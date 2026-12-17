@@ -2,7 +2,7 @@
 
 **25 minutes · Parts at the Bench · Production and finance roles**
 
-Open **New game → Workshop scenarios → Parts at the Bench → Start selected case**. Protect the Guard plates due at minute 95 and the Drive cabinet due at minute 170. The maintenance lead chooses when to stop **Inspection and test** for a 16-minute preventive service. The finance lead checks whether cash can cover the $120 charge when work starts. Keep the default crew, layout and purchasing unchanged across runs.
+Open **Train others → Workshop scenarios → Parts at the Bench → Start selected case**. Protect the Guard plates due at minute 95 and the Drive cabinet due at minute 170. The maintenance lead chooses when to stop **Inspection and test** for a 16-minute preventive service. The finance lead checks whether cash can cover the $120 charge when work starts. Keep the default crew, layout and purchasing unchanged across runs.
 
 ## Play the shift
 

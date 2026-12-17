@@ -1,0 +1,578 @@
+{
+	"id": "hp8-bad-news-up",
+	"kind": "method_module",
+	"method_id": "HP8",
+	"tier": "C",
+	"wave": 4,
+	"title": {
+		"en": "Bad news up the chain: what gets reported next",
+		"es": "Malas noticias hacia arriba: qué se reporta después"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages and counting. Reading a simple concern log. Giving feedback and difficult conversations (#803) and safety culture (#612) come first.",
+		"es": "Porcentajes y conteos. Leer un registro sencillo de inquietudes. Dar retroalimentación y conversaciones difíciles (#803) y cultura de seguridad (#612) van antes."
+	},
+	"outcomes": [
+		{
+			"id": "measure",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out reported closure and verified closure from the same concern log.",
+				"es": "Calcular el cierre reportado y el cierre verificado a partir del mismo registro de inquietudes."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge whether a closed concern shows a fix, and say what a count of reports does and does not show.",
+				"es": "Juzgar si una inquietud cerrada muestra una solución, y decir qué muestra y qué no muestra un conteo de reportes."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Edmondson, A. (1999), Psychological safety and learning behavior in work teams, Administrative Science Quarterly 44(2), 350-383 (edition and DOI to be confirmed)",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "OSHA, Worker participation, safety-management guidance on prompt response, feedback and non-retaliation (page edition and access date to be confirmed)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Reported closure versus verified closure; reading what a team reports after bad news goes up; responding to a report so people keep reporting; a recurring concern reopens its earlier action.",
+				"es": "Cierre reportado frente a cierre verificado; leer lo que un equipo reporta cuando las malas noticias suben; responder a un reporte para que la gente siga reportando; una inquietud que reaparece reabre su acción anterior."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Measuring psychological safety with a validated instrument; causal claims about team learning; root-cause analysis; disciplinary procedure; how to fix each concern technically.",
+				"es": "Medir la seguridad psicológica con un instrumento validado; afirmaciones causales sobre el aprendizaje de equipos; análisis de causa raíz; procedimiento disciplinario; cómo arreglar técnicamente cada inquietud."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Six concerns per team on the same work, fixed in advance by the scenario author. The manager sees only the reports and closure marks. A report count is never a score of safety.",
+				"es": "Seis inquietudes por equipo sobre el mismo trabajo, fijadas de antemano por el autor del escenario. El gerente ve solo los reportes y las marcas de cierre. Un conteo de reportes nunca es una puntuación de seguridad."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Two teams, two logs",
+				"es": "Dos equipos, dos registros"
+			},
+			"brief": {
+				"en": "Team A reported 5 concerns on the line. Four are marked closed, one is open. Team B reported 2 concerns on the same work and both are marked closed. Each team had six concerns in the scenario. The on-site check found 4 of team A's six fixed and 2 of team B's six. Work out the reported closure rate for each team, then the share of the six that were verified fixed.",
+				"es": "El equipo A reportó 5 inquietudes en la línea. Cuatro están marcadas como cerradas y una está abierta. El equipo B reportó 2 inquietudes sobre el mismo trabajo y ambas están marcadas como cerradas. Cada equipo tuvo seis inquietudes en el escenario. La revisión en sitio encontró 4 de las seis del equipo A solucionadas y 2 de las seis del equipo B. Calcula el cierre reportado de cada equipo y luego la proporción de las seis que fueron soluciones verificadas."
+			},
+			"data": {
+				"team_a": {
+					"reported": 5,
+					"marked_closed": 4,
+					"verified_fixed_of_six": 4
+				},
+				"team_b": {
+					"reported": 2,
+					"marked_closed": 2,
+					"verified_fixed_of_six": 2
+				}
+			},
+			"imperfect": {
+				"en": "The marks are the manager's record, not a check. Team B's four unreported concerns are not in the log. The six-concern totals come from the on-site check, which covers only the scenario's fixed concerns.",
+				"es": "Las marcas son el registro del gerente, no una revisión. Las cuatro inquietudes no reportadas del equipo B no están en el registro. Los totales de seis inquietudes vienen de la revisión en sitio, que cubre solo las inquietudes fijadas del escenario."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "a_reported",
+						"label": {
+							"en": "Team A reported closure (%)",
+							"es": "Cierre reportado del equipo A (%)"
+						},
+						"expect": {
+							"value": 80
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "4 marked closed of 5 reported: 80%.",
+							"es": "4 marcadas como cerradas de 5 reportadas: 80%."
+						}
+					},
+					{
+						"id": "b_reported",
+						"label": {
+							"en": "Team B reported closure (%)",
+							"es": "Cierre reportado del equipo B (%)"
+						},
+						"expect": {
+							"value": 100
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "2 marked closed of 2 reported: 100%. Two reports is a small base.",
+							"es": "2 marcadas como cerradas de 2 reportadas: 100%. Dos reportes es una base pequeña."
+						}
+					},
+					{
+						"id": "a_verified",
+						"label": {
+							"en": "Team A verified fixes (% of six)",
+							"es": "Soluciones verificadas del equipo A (% de seis)"
+						},
+						"expect": {
+							"value": 66.6667
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "4 verified of 6 concerns: 66.7%. The one open concern and the unreported one are not fixes.",
+							"es": "4 verificadas de 6 inquietudes: 66,7%. La abierta y la no reportada no son soluciones."
+						},
+						"errors": [
+							{
+								"near": 80,
+								"tolerance": 0.5,
+								"misconception": "reported_as_actual",
+								"why": {
+									"en": "That is the reported closure rate. It counts marks, not fixes that held when checked.",
+									"es": "Es el cierre reportado. Cuenta marcas, no soluciones que se mantuvieron al revisarlas."
+								}
+							}
+						]
+					},
+					{
+						"id": "b_verified",
+						"label": {
+							"en": "Team B verified fixes (% of six)",
+							"es": "Soluciones verificadas del equipo B (% de seis)"
+						},
+						"expect": {
+							"value": 33.3333
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "2 verified of 6 concerns: 33.3%. Team B's 100% closure hides four concerns nobody reported.",
+							"es": "2 verificadas de 6 inquietudes: 33,3%. El cierre de 100% del equipo B oculta cuatro inquietudes que nadie reportó."
+						},
+						"errors": [
+							{
+								"near": 100,
+								"tolerance": 0.5,
+								"misconception": "reported_as_actual",
+								"why": {
+									"en": "100% is the reported closure rate. Two reports closed do not show that the other four were fixed.",
+									"es": "100% es el cierre reportado. Dos reportes cerrados no muestran que las otras cuatro se solucionaron."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Take the bad news up",
+				"es": "Llevar las malas noticias hacia arriba"
+			},
+			"brief": {
+				"en": "You manage team A. Your report to the plant manager is due today. Team A has one open concern and four closures, of which four were verified on site. Choose what you send up. Your choice is judged on what the message lets the plant manager act on, not on how good the numbers look.",
+				"es": "Diriges el equipo A. Tu informe al gerente de planta vence hoy. El equipo A tiene una inquietud abierta y cuatro cierres, de los cuales cuatro se verificaron en sitio. Elige qué envías hacia arriba. Tu elección se juzga por lo que el mensaje permite al gerente actuar, no por lo bien que se ven los números."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The open concern is still being checked.",
+				"es": "La inquietud abierta todavía se está revisando."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "rate_only",
+						"label": {
+							"en": "Send: 80% of concerns closed, all on track.",
+							"es": "Enviar: 80% de las inquietudes cerradas, todo va bien."
+						},
+						"level": 0,
+						"why": {
+							"en": "Only the reported rate. It drops the open concern and says nothing about whether the fixes held.",
+							"es": "Solo la tasa reportada. Deja fuera la inquietud abierta y no dice si las soluciones se mantuvieron."
+						}
+					},
+					{
+						"id": "named_open",
+						"label": {
+							"en": "Send: 80% closed, one open concern named with its owner and date.",
+							"es": "Enviar: 80% cerradas, una inquietud abierta nombrada con responsable y fecha."
+						},
+						"level": 1,
+						"why": {
+							"en": "Honest about the open item. It does not yet say which closures were verified, so the plant manager cannot tell how much holds.",
+							"es": "Honesto sobre el asunto abierto. Aún no dice qué cierres se verificaron, así que el gerente no sabe cuánto se mantiene."
+						}
+					},
+					{
+						"id": "verified_plan",
+						"label": {
+							"en": "Send: four fixes verified on site, one open with owner and date, and what you need from the plant manager.",
+							"es": "Enviar: cuatro soluciones verificadas en sitio, una abierta con responsable y fecha, y lo que necesitas del gerente de planta."
+						},
+						"level": 2,
+						"why": {
+							"en": "States what is verified, what is open, what is not yet known, and the action and request. The plant manager can act on it. Reports received later are not penalised.",
+							"es": "Dice qué está verificado, qué está abierto, qué no se sabe todavía, y la acción y la petición. El gerente de planta puede actuar. Los reportes recibidos después no se penalizan."
+						}
+					},
+					{
+						"id": "praise_quiet",
+						"label": {
+							"en": "Send: team B has 100% closure, so use them as the model.",
+							"es": "Enviar: el equipo B tiene 100% de cierre, así que usarlos como modelo."
+						},
+						"level": 0,
+						"why": {
+							"en": "Rewards the team that reported least. Two reports closed do not show four other concerns were fixed.",
+							"es": "Premia al equipo que menos reportó. Dos reportes cerrados no muestran que otras cuatro inquietudes se solucionaron."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a repeat concern",
+			"es": "Caso nuevo: una inquietud que se repite"
+		},
+		"brief": {
+			"en": "A crew reports 10 concerns about a hoist in one month. Seven are marked closed. Two of those seven come back as the same concern within a month. Work out the reported closure rate, then the share of closures that came back. Say whether the repeats mean the crew stopped reporting.",
+			"es": "Una cuadrilla reporta 10 inquietudes sobre un polipasto en un mes. Siete están marcadas como cerradas. Dos de esas siete vuelven como la misma inquietud en un mes. Calcula el cierre reportado y luego la proporción de cierres que volvieron. Di si las repeticiones significan que la cuadrilla dejó de reportar."
+		},
+		"data": {},
+		"imperfect": {
+			"en": "The second report of a repeat has no link to the first until someone attaches it.",
+			"es": "El segundo reporte de una repetición no está ligado al primero hasta que alguien lo adjunta."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "reported_closure",
+					"label": {
+						"en": "Reported closure (%)",
+						"es": "Cierre reportado (%)"
+					},
+					"expect": {
+						"value": 70
+					},
+					"tolerance": 0.1,
+					"why": {
+						"en": "7 marked closed of 10 reported: 70%.",
+						"es": "7 marcadas como cerradas de 10 reportadas: 70%."
+					}
+				},
+				{
+					"id": "recurrence",
+					"label": {
+						"en": "Closures that came back (%)",
+						"es": "Cierres que volvieron (%)"
+					},
+					"expect": {
+						"value": 28.5714
+					},
+					"tolerance": 0.1,
+					"why": {
+						"en": "Only closures can come back: 2 of 7 closures is 28.6%. Repeats reopen the earlier action; they are not new reports missed.",
+						"es": "Solo los cierres pueden volver: 2 de 7 cierres es 28,6%. Las repeticiones reabren la acción anterior; no son reportes nuevos perdidos."
+					},
+					"errors": [
+						{
+							"near": 20,
+							"tolerance": 0.5,
+							"misconception": "recurrence_over_reports",
+							"why": {
+								"en": "2 of 10 divides by all reports. Only the seven closures can come back.",
+								"es": "2 de 10 divide entre todos los reportes. Solo los siete cierres pueden volver."
+							}
+						}
+					]
+				}
+			]
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "measure",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No correct closure rate.",
+							"es": "Ninguna tasa de cierre correcta."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Reported closure right for both teams.",
+							"es": "Cierre reportado correcto para ambos equipos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.a_reported",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.b_reported",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Reported and verified closure right for both teams.",
+							"es": "Cierre reportado y verificado correctos para ambos equipos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.a_reported",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.b_reported",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.a_verified",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.b_verified",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Reads a closed mark as a fix, or reads a report count as safety.",
+							"es": "Lee una marca de cierre como solución, o un conteo de reportes como seguridad."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Separates verified fixes from marks on the log.",
+							"es": "Separa las soluciones verificadas de las marcas del registro."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.a_verified",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Separates verified fixes and sends up the message that lets the plant manager act.",
+							"es": "Separa las soluciones verificadas y envía el mensaje que permite al gerente actuar."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.a_verified",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.choice",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "measure",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.recurrence",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "reported_as_actual",
+			"title": {
+				"en": "A closed mark means the problem is fixed",
+				"es": "Una marca de cierre significa que el problema está resuelto"
+			},
+			"explain": {
+				"en": "A closure is a mark on the log. The fix is what holds when someone checks it on site. Report the rate of verified fixes beside the reported rate, and name what is still open or unchecked.",
+				"es": "Un cierre es una marca en el registro. La solución es lo que se mantiene cuando alguien la revisa en sitio. Reporta la tasa de soluciones verificadas junto a la reportada, y nombra lo que sigue abierto o sin revisar."
+			},
+			"exposed_by": [
+				"s1",
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.reported_as_actual",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "recurrence_over_reports",
+			"title": {
+				"en": "A repeat is measured against all reports",
+				"es": "Una repetición se mide contra todos los reportes"
+			},
+			"explain": {
+				"en": "Only closed concerns can come back. Divide repeats by closures, then reopen the earlier action and link the new report to it. A repeat is not proof that people stopped reporting, and a low report count is not proof of safety.",
+				"es": "Solo las inquietudes cerradas pueden volver. Divide las repeticiones entre los cierres, reabre la acción anterior y liga el nuevo reporte a ella. Una repetición no prueba que la gente dejó de reportar, y un conteo bajo de reportes no prueba seguridad."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.recurrence_over_reports",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 60,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: when a manager hears bad news, what is the first thing people stop saying?",
+					"es": "Calentamiento: cuando un gerente recibe malas noticias, ¿qué es lo primero que la gente deja de decir?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenario 1 in pairs: reported closure, then verified closure for the same two logs.",
+					"es": "Escenario 1 en parejas: cierre reportado, luego cierre verificado para los mismos dos registros."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenario 2: write the message to the plant manager; compare the four options.",
+					"es": "Escenario 2: escribir el mensaje al gerente de planta; comparar las cuatro opciones."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Unfamiliar repeat-concern case alone, then debrief.",
+					"es": "Caso nuevo de inquietud repetida en solitario, luego puesta en común."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "If a team reports more concerns after you respond well, is that a bad sign, a good sign, or neither? What else would you check?",
+				"es": "Si un equipo reporta más inquietudes después de que respondes bien, ¿es mala señal, buena señal o ninguna? ¿Qué más revisarías?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Edmondson, A. (1999), Psychological safety and learning behavior in work teams (edition to be confirmed)",
+				"status": "to be confirmed"
+			},
+			{
+				"cite": "OSHA, Worker participation, safety-management guidance (page edition to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Human performance; organisational learning; safety culture",
+				"es": "Desempeño humano; aprendizaje organizacional; cultura de seguridad"
+			}
+		]
+	}
+}

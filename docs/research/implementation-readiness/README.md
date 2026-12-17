@@ -6,7 +6,7 @@
 
 Use [the consolidated development entry point](../../../CLAUDE.md), [current programme drift](../../programme/research-scope-drift-2026-12-05.json), [decision reconciliation](../../programme/decision-reconciliation.json) and [targeted priority packets](../../programme/priority-context-packets.json). The 4 December snapshots below are immutable historical leads; #32 is PDCA only, #168 is accrual routing, and #167 is closed. Do not treat the 19-epic snapshot as current. The helpers default to committed `HEAD` after consolidation. Use the selected live issue and current Cairn architecture; strict drift failure requires review, not bypass.
 
-## Historical independent review — 4 December 2026
+## Historical automated check (AI agent, no human reviewer) — 4 December 2026
 
 Reviewed main `da2bf3dc65cb887b5e354fb7f57de18da4d0ba30`. The current delta supersedes stale status assertions below: 150 open issues; all 19 architectures registered and 112 open-feature coverage hashes matched; 153 registered Godot suites; GitHub source verification succeeded. Four additional tasks closed since original snapshot. No independent Godot or Cairn adapter run. Read the delta and selected issue rather than rerunning the original broad audit.
 

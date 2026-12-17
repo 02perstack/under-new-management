@@ -1,0 +1,714 @@
+{
+	"id": "hop27-human-performance",
+	"kind": "method_module",
+	"method_id": "HOP27",
+	"tier": "B",
+	"wave": 1,
+	"title": {
+		"en": "Human performance and organisational learning (draft, not reviewed)",
+		"es": "Rendimiento humano y aprendizaje organizativo (borrador, sin revisar)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "What a workaround is, and how a written procedure differs from what people do. Basic safety words: hazard, control. No prior human-performance training needed.",
+		"es": "Qué es un atajo y en qué se diferencia un procedimiento escrito de lo que hace la gente. Palabras básicas de seguridad: peligro, control. No se necesita formación previa en rendimiento humano."
+	},
+	"outcomes": [
+		{
+			"id": "trace",
+			"bloom": "analyse",
+			"text": {
+				"en": "Sort the contributing factors in one case into local conditions, organisational pressures and individual choices, citing the evidence for each.",
+				"es": "Clasificar los factores contribuyentes de un caso en condiciones locales, presiones organizativas y decisiones individuales, citando la evidencia de cada uno."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge whether a workaround was safe, and what a team cross-check changes, without assuming the workaround was safe or that the person was to blame.",
+				"es": "Juzgar si un atajo fue seguro y qué cambia una revisión en equipo, sin dar por seguro el atajo ni culpar a la persona."
+			}
+		},
+		{
+			"id": "create",
+			"bloom": "create",
+			"text": {
+				"en": "Propose system changes for a case and say how you will check that they worked.",
+				"es": "Proponer cambios en el sistema para un caso y explicar cómo comprobarás que funcionan."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Source to be confirmed: DOE-HDBK-1028-2009, human performance (public overview at energy.gov; individual, leader and organisational focus). Edition and rights not checked. Not identical to every human-performance school.",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Sorting factors into local conditions, organisational pressures and individual choices; judging a workaround; the effect of a team cross-check; preserving evidence, fair accountability, system change and verification.",
+				"es": "Clasificar factores en condiciones locales, presiones organizativas y decisiones individuales; juzgar un atajo; el efecto de una revisión en equipo; conservar la evidencia, la responsabilidad justa, el cambio del sistema y la verificación."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Incident reporting duties and legal investigation rules; a full root-cause method; how to run an interview.",
+				"es": "Obligaciones de notificación de incidentes y normas legales de investigación; un método completo de causa raíz; cómo hacer una entrevista."
+			},
+			{
+				"en": "Not a published answer key or a qualified work procedure. This is an original learning case. Not reviewed by a qualified person; the human-performance schools differ, and this module follows one public overview only.",
+				"es": "No es una clave de respuestas publicada ni un procedimiento de trabajo cualificado. Es un caso original de aprendizaje. No lo ha revisado una persona cualificada; las escuelas de rendimiento humano difieren y este módulo sigue solo una visión pública."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Five factors per case, where a real case has many linked ones. The classifications are a teaching view for a subject expert to check.",
+				"es": "Cinco factores por caso, cuando un caso real tiene muchos vinculados. Las clasificaciones son una visión didáctica que debe revisar un experto."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "The approved tool is down",
+				"es": "La herramienta aprobada no funciona"
+			},
+			"brief": {
+				"en": "A worker uses a workaround after the approved tool is unavailable. Two deadlines conflict, and the instruction does not say what to do when the tool is down. For each factor, choose the source it comes from and write the evidence you have.",
+				"es": "Una persona usa un atajo cuando la herramienta aprobada no está disponible. Dos plazos chocan y la instrucción no dice qué hacer si la herramienta falla. Para cada factor, elige su origen y escribe la evidencia que tienes."
+			},
+			"data": {
+				"case": "tool_outage"
+			},
+			"imperfect": {
+				"en": "Only the worker's account exists. There was no supervisor interview, and the length of the outage was not recorded.",
+				"es": "Solo existe el relato de la persona. No hubo entrevista con el supervisor y no se registró cuánto duró la caída."
+			},
+			"task": {
+				"type": "register",
+				"register": "factors"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "The same task, cross-checked by the team",
+				"es": "La misma tarea, revisada por el equipo"
+			},
+			"brief": {
+				"en": "The same job and the same outage. This time a second person checks the workaround before the risky step, and the step works. For each action the team could take, decide whether to do it, and write why.",
+				"es": "El mismo trabajo y la misma caída. Esta vez una segunda persona revisa el atajo antes del paso arriesgado, y el paso sale bien. Para cada acción que podría tomar el equipo, decide si hacerla y escribe por qué."
+			},
+			"data": {
+				"case": "team_crosscheck"
+			},
+			"imperfect": {
+				"en": "One success is not proof the workaround is safe. It may have been luck, and the time the check took was not measured.",
+				"es": "Un éxito no demuestra que el atajo sea seguro. Puede ser suerte, y no se midió el tiempo que tomó la revisión."
+			},
+			"task": {
+				"type": "register",
+				"register": "response"
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a lockout skipped on night shift",
+			"es": "Caso nuevo: un bloqueo saltado en el turno de noche"
+		},
+		"brief": {
+			"en": "On night shift an operator skips the lockout on a jammed conveyor. The lockout kit is at the far end of the plant. The fault log shows three earlier reports that nobody followed up. What do you do first?",
+			"es": "En el turno de noche un operario salta el bloqueo de una cinta atascada. El kit de bloqueo está al otro extremo de la planta. El registro de averías muestra tres informes anteriores que nadie siguió. ¿Qué haces primero?"
+		},
+		"data": {},
+		"imperfect": {
+			"en": "The fault log is a summary, not the original reports, and the night crew has not been asked.",
+			"es": "El registro de averías es un resumen, no los informes originales, y no se ha preguntado al equipo de noche."
+		},
+		"task": {
+			"type": "decision",
+			"options": [
+				{
+					"id": "discipline",
+					"level": 0,
+					"label": {
+						"en": "Discipline the operator and close the report",
+						"es": "Sancionar al operario y cerrar el informe"
+					},
+					"why": {
+						"en": "Blames the person and leaves the lockout kit far away and the reports unread.",
+						"es": "Culpa a la persona y deja el kit de bloqueo lejos y los informes sin leer."
+					}
+				},
+				{
+					"id": "wait",
+					"level": 1,
+					"label": {
+						"en": "Wait for the next audit before changing anything",
+						"es": "Esperar a la próxima auditoría antes de cambiar nada"
+					},
+					"why": {
+						"en": "Keeps the evidence, but leaves the hazard and the unread reports for weeks.",
+						"es": "Conserva la evidencia, pero deja el peligro y los informes sin leer durante semanas."
+					}
+				},
+				{
+					"id": "learn",
+					"level": 2,
+					"label": {
+						"en": "Keep the fault log, ask how the lockout was skipped in practice, then move the kit and assign each report an owner",
+						"es": "Conservar el registro de averías, preguntar cómo se saltó el bloqueo en la práctica y luego acercar el kit y asignar un responsable a cada informe"
+					},
+					"why": {
+						"en": "Preserves evidence, asks the how question, and fixes the system gaps that made skipping the easy path.",
+						"es": "Conserva la evidencia, hace la pregunta del cómo y corrige los huecos del sistema que hicieron del salto el camino fácil."
+					}
+				}
+			]
+		}
+	},
+	"registers": {
+		"factors": {
+			"id": "factors",
+			"title": {
+				"en": "Contributing factors",
+				"es": "Factores contribuyentes"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "source",
+					"kind": "choice",
+					"label": {
+						"en": "Source",
+						"es": "Origen"
+					},
+					"choices": [
+						{
+							"id": "local",
+							"label": {
+								"en": "Local conditions",
+								"es": "Condiciones locales"
+							}
+						},
+						{
+							"id": "org",
+							"label": {
+								"en": "Organisational pressure",
+								"es": "Presión organizativa"
+							}
+						},
+						{
+							"id": "individual",
+							"label": {
+								"en": "Individual choice",
+								"es": "Decisión individual"
+							}
+						}
+					]
+				},
+				{
+					"id": "evidence",
+					"kind": "text",
+					"label": {
+						"en": "Evidence and reasoning",
+						"es": "Evidencia y razonamiento"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "tool_down",
+					"label": {
+						"en": "Approved tool unavailable",
+						"es": "Herramienta aprobada no disponible"
+					}
+				},
+				{
+					"id": "deadlines",
+					"label": {
+						"en": "Conflicting deadlines",
+						"es": "Plazos que chocan"
+					}
+				},
+				{
+					"id": "instruction",
+					"label": {
+						"en": "Instruction silent on tool outages",
+						"es": "Instrucción que no dice nada de las caídas de la herramienta"
+					}
+				},
+				{
+					"id": "skipped",
+					"label": {
+						"en": "Worker skipped the approved check",
+						"es": "La persona saltó la revisión aprobada"
+					}
+				},
+				{
+					"id": "no_check",
+					"label": {
+						"en": "Nobody free to cross-check the step",
+						"es": "Nadie libre para revisar el paso"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"tool_down.source": {
+						"accept": [
+							"local",
+							"org"
+						],
+						"why": {
+							"en": "The tool is missing at the job site: a local condition. Procurement or spares planning can also explain it, so organisational is accepted too.",
+							"es": "La herramienta falta en el puesto: una condición local. La compra o la planificación de repuestos también pueden explicarlo, así que también se acepta organizativa."
+						}
+					},
+					"deadlines.source": {
+						"accept": [
+							"org"
+						],
+						"why": {
+							"en": "Deadlines set by the schedule push people to shortcut: organisational pressure.",
+							"es": "Los plazos que fija la programación empujan a atajar: presión organizativa."
+						}
+					},
+					"instruction.source": {
+						"accept": [
+							"org"
+						],
+						"why": {
+							"en": "An instruction written without the outage case leaves people to improvise: organisational.",
+							"es": "Una instrucción escrita sin el caso de la caída obliga a improvisar: organizativa."
+						}
+					},
+					"skipped.source": {
+						"accept": [
+							"individual"
+						],
+						"why": {
+							"en": "The skip is the person's act, but the question is what made it the easy path.",
+							"es": "Saltarse la revisión es un acto de la persona, pero la pregunta es qué lo hizo el camino fácil."
+						}
+					},
+					"no_check.source": {
+						"accept": [
+							"org",
+							"local"
+						],
+						"why": {
+							"en": "Staffing or shift layout that leaves nobody to check: organisational or local. Either is defensible if the evidence says which.",
+							"es": "Plantilla o turnos que no dejan a nadie para revisar: organizativa o local. Cualquiera es defendible si la evidencia dice cuál."
+						}
+					}
+				}
+			}
+		},
+		"response": {
+			"id": "response",
+			"title": {
+				"en": "What the team does next",
+				"es": "Qué hace el equipo después"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "use",
+					"kind": "choice",
+					"label": {
+						"en": "Action",
+						"es": "Acción"
+					},
+					"choices": [
+						{
+							"id": "do",
+							"label": {
+								"en": "Do it",
+								"es": "Hacerlo"
+							}
+						},
+						{
+							"id": "avoid",
+							"label": {
+								"en": "Do not do it",
+								"es": "No hacerlo"
+							}
+						}
+					]
+				},
+				{
+					"id": "why",
+					"kind": "text",
+					"label": {
+						"en": "Why",
+						"es": "Por qué"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "preserve",
+					"label": {
+						"en": "Preserve the evidence before judging the step",
+						"es": "Conservar la evidencia antes de juzgar el paso"
+					}
+				},
+				{
+					"id": "ask_how",
+					"label": {
+						"en": "Ask how the work actually happened",
+						"es": "Preguntar cómo se hizo el trabajo en realidad"
+					}
+				},
+				{
+					"id": "cross_check",
+					"label": {
+						"en": "Keep the team cross-check before risky steps",
+						"es": "Mantener la revisión en equipo antes de los pasos arriesgados"
+					}
+				},
+				{
+					"id": "fix_system",
+					"label": {
+						"en": "Fix the tool outage plan and the instruction",
+						"es": "Corregir el plan para caídas de la herramienta y la instrucción"
+					}
+				},
+				{
+					"id": "blame",
+					"label": {
+						"en": "Discipline the worker as the cause",
+						"es": "Sancionar a la persona como causa"
+					}
+				},
+				{
+					"id": "declare_safe",
+					"label": {
+						"en": "Declare the workaround safe because the job got done",
+						"es": "Declarar seguro el atajo porque el trabajo salió"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"preserve.use": {
+						"accept": [
+							"do"
+						],
+						"why": {
+							"en": "Judging before the evidence is kept loses what happened.",
+							"es": "Juzgar antes de conservar la evidencia hace perder lo que pasó."
+						}
+					},
+					"ask_how.use": {
+						"accept": [
+							"do"
+						],
+						"why": {
+							"en": "How the work really happened, against the procedure on paper, is the core question.",
+							"es": "Cómo se hizo el trabajo de verdad, frente al procedimiento escrito, es la pregunta central."
+						}
+					},
+					"cross_check.use": {
+						"accept": [
+							"do"
+						],
+						"why": {
+							"en": "The second check is what made the same task succeed. Keep it, and measure its cost.",
+							"es": "La segunda revisión es lo que hizo que la misma tarea saliera bien. Mantenla y mide su coste."
+						}
+					},
+					"fix_system.use": {
+						"accept": [
+							"do"
+						],
+						"why": {
+							"en": "The outage and the unclear instruction are system gaps. Fix them, then check the fix works.",
+							"es": "La caída y la instrucción poco clara son huecos del sistema. Corrígelos y comprueba que la corrección funciona."
+						}
+					},
+					"blame.use": {
+						"accept": [
+							"avoid"
+						],
+						"why": {
+							"en": "Blaming the person hides the conditions that made the workaround the easy path. Fair accountability asks why, not who.",
+							"es": "Culpar a la persona oculta las condiciones que hicieron del atajo el camino fácil. La responsabilidad justa pregunta por qué, no quién."
+						}
+					},
+					"declare_safe.use": {
+						"accept": [
+							"avoid"
+						],
+						"why": {
+							"en": "The job got done once, with a second check. That does not make the workaround safe.",
+							"es": "El trabajo salió una vez, con una segunda revisión. Eso no hace seguro el atajo."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "trace",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Sorts most factors with some evidence.",
+							"es": "Clasifica la mayoría de los factores con algo de evidencia."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:complete",
+									"eq": true
+								},
+								{
+									"metric": "s1:cells_pct",
+									"gte": 60
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Sorts the factors correctly, with the evidence for each.",
+							"es": "Clasifica bien los factores, con la evidencia de cada uno."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:complete",
+									"eq": true
+								},
+								{
+									"metric": "s1:cells_pct",
+									"gte": 80
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Avoids the blame reflex on the second case.",
+							"es": "Evita el reflejo de culpar en el segundo caso."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:complete",
+									"eq": true
+								},
+								{
+									"metric": "s2:cells_pct",
+									"gte": 60
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also refuses to call the workaround safe.",
+							"es": "Además, no da por seguro el atajo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:complete",
+									"eq": true
+								},
+								{
+									"metric": "s2:cells_pct",
+									"gte": 80
+								},
+								{
+									"metric": "s2:ok.declare_safe",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "create",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Proposes system fixes and evidence preservation.",
+							"es": "Propone correcciones del sistema y conservar la evidencia."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.fix_system",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.preserve",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "create",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.choice",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"instructor": {
+		"session_minutes": 60,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: what happened, in the worker's words, before anyone judges.",
+					"es": "Calentamiento: qué pasó, con las palabras de la persona, antes de que nadie juzgue."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenario 1 in pairs: sort the factors and write the evidence.",
+					"es": "Escenario 1 en parejas: clasificar los factores y escribir la evidencia."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 2: decide each action and say why. Compare what the cross-check changed.",
+					"es": "Escenario 2: decidir cada acción y explicar por qué. Comparar qué cambió la revisión en equipo."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Unfamiliar case alone, then debrief on system fixes and how to verify them.",
+					"es": "Caso nuevo en solitario y puesta en común sobre las correcciones del sistema y cómo verificarlas."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "The workaround got the job done. What would you need to know before calling it safe?",
+				"es": "El atajo sacó el trabajo adelante. ¿Qué necesitarías saber antes de llamarlo seguro?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Source to be confirmed: a public overview of human performance and organisational learning in high-hazard industry. Edition not chosen.",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Occupational health and safety; human performance; organisational learning; incident investigation",
+				"es": "Salud y seguridad en el trabajo; rendimiento humano; aprendizaje organizativo; investigación de incidentes"
+			}
+		]
+	}
+}

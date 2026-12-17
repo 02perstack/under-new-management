@@ -1,0 +1,627 @@
+{
+  "id": "cm5-service-level",
+  "kind": "method_module",
+  "method_id": "CM5",
+  "tier": "C",
+  "wave": 3,
+  "title": {
+    "en": "Service level and its cost",
+    "es": "Nivel de servicio y su costo"
+  },
+  "review": {
+    "state": "draft",
+    "reviewer": "",
+    "date": ""
+  },
+  "prior_knowledge": {
+    "en": "Percentages. Cost per person per month. Reading a case log.",
+    "es": "Porcentajes. Costo por persona al mes. Leer un registro de casos."
+  },
+  "outcomes": [
+    {
+      "id": "measure",
+      "bloom": "apply",
+      "text": {
+        "en": "Measure a service level against a response and a resolution target, counting open cases past the target as misses.",
+        "es": "Medir un nivel de servicio frente a una meta de respuesta y de resolución, contando como incumplimientos los casos abiertos más allá de la meta."
+      }
+    },
+    {
+      "id": "cost",
+      "bloom": "analyse",
+      "text": {
+        "en": "Work out how many extra staff a higher service level needs and what it costs.",
+        "es": "Calcular cuánto personal extra necesita un nivel de servicio más alto y cuánto cuesta."
+      }
+    },
+    {
+      "id": "choose",
+      "bloom": "evaluate",
+      "text": {
+        "en": "Judge which service level and which figure to promise a customer, given the cost and the data.",
+        "es": "Juzgar qué nivel de servicio y qué cifra prometer a un cliente, dados el costo y los datos."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "cite": "Customer service or operations management text on service level agreements and their cost (title and edition to be confirmed). No source on main yet; the worked figures are the author's own case, not a published example.",
+      "status": "to be confirmed"
+    }
+  ],
+  "scope": {
+    "covers": [
+      {
+        "en": "Response and resolution service levels as percentages of cases in a defined cohort; open cases past the target counted as misses; staff needed to lift a service level and the cost per point gained; choosing which figure to promise.",
+        "es": "Niveles de servicio de respuesta y de resolución como porcentajes de casos en una cohorte definida; casos abiertos más allá de la meta contados como incumplimientos; personal necesario para subir un nivel de servicio y costo por punto ganado; elegir qué cifra prometer."
+      }
+    ],
+    "not_covered": [
+      {
+        "en": "Service credits and legal penalties, queueing models for staffing, customer satisfaction scores (see NPS, CM8), and drafting contract terms (see CM4).",
+        "es": "Créditos por servicio y penalizaciones legales, modelos de colas para dotar personal, puntajes de satisfacción del cliente (ver NPS, CM8) y redacción de cláusulas contractuales (ver CM4)."
+      }
+    ],
+    "simplifications": [
+      {
+        "en": "Each extra agent clears the same number of extra cases. Real staffing is lumpy and skills differ. The targets are given, not negotiated.",
+        "es": "Cada agente extra atiende el mismo número de casos extra. El personal real no es divisible y las habilidades difieren. Las metas se dan, no se negocian."
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "s1",
+      "difficulty": 1,
+      "follow_up": false,
+      "title": {
+        "en": "Measure response and resolution against targets",
+        "es": "Medir respuesta y resolución frente a metas"
+      },
+      "brief": {
+        "en": "A support desk logged 20 cases this week. Target 1: first response within 2 hours; 18 cases met it. Target 2: resolution within 24 hours; 15 cases met it. Two cases were still open past 24 hours; they stay in the cohort and count as misses. Work out the response service level (%), the resolution service level (%) and the number of cases that missed the resolution target.",
+        "es": "Una mesa de soporte registró 20 casos esta semana. Meta 1: primera respuesta en 2 horas; 18 casos la cumplieron. Meta 2: resolución en 24 horas; 15 casos la cumplieron. Dos casos seguían abiertos después de 24 horas; siguen en la cohorte y cuentan como incumplimientos. Calcula el nivel de servicio de respuesta (%), el nivel de servicio de resolución (%) y el número de casos que no cumplieron la meta de resolución."
+      },
+      "sheet": [
+        {
+          "en": "Cases logged 20; response within 2 h met by 18",
+          "es": "Casos registrados 20; respuesta en 2 h cumplida por 18"
+        },
+        {
+          "en": "Resolution within 24 h met by 15; 2 still open past 24 h",
+          "es": "Resolución en 24 h cumplida por 15; 2 siguen abiertos después de 24 h"
+        },
+        {
+          "en": "Cohort: all 20 cases logged this week",
+          "es": "Cohorte: los 20 casos registrados esta semana"
+        }
+      ],
+      "data": {
+        "cases": 20,
+        "response_met": 18,
+        "resolution_met": 15,
+        "open_past_24h": 2
+      },
+      "imperfect": {
+        "en": "The two open cases are not finished, so the log does not say how long they will take. Some desks drop open cases from the count, which makes the figure look better.",
+        "es": "Los dos casos abiertos no están terminados, así que el registro no dice cuánto tardarán. Algunas mesas quitan los casos abiertos del conteo, lo que mejora la cifra."
+      },
+      "task": {
+        "type": "calculation",
+        "items": [
+          {
+            "id": "response_pct",
+            "label": {
+              "en": "Response within 2 h (%)",
+              "es": "Respuesta en 2 h (%)"
+            },
+            "expect": {
+              "value": 90
+            },
+            "why": {
+              "en": "18 / 20 = 90%.",
+              "es": "18 / 20 = 90%."
+            },
+            "tolerance": 0.05
+          },
+          {
+            "id": "resolution_pct",
+            "label": {
+              "en": "Resolution within 24 h (%)",
+              "es": "Resolución en 24 h (%)"
+            },
+            "expect": {
+              "value": 75
+            },
+            "why": {
+              "en": "15 / 20 = 75%. The 2 open cases past 24 hours stay in the count as misses.",
+              "es": "15 / 20 = 75%. Los 2 casos abiertos después de 24 horas siguen en el conteo como incumplimientos."
+            },
+            "tolerance": 0.05,
+            "errors": [
+              {
+                "near": 83.33,
+                "tolerance": 0.05,
+                "misconception": "closed_cases_only",
+                "why": {
+                  "en": "83.3% divides by the 18 closed cases only. The two open cases past the target are misses in the cohort, not left out.",
+                  "es": "83,3% divide solo entre los 18 casos cerrados. Los dos casos abiertos más allá de la meta son incumplimientos en la cohorte, no se excluyen."
+                }
+              }
+            ]
+          },
+          {
+            "id": "resolution_misses",
+            "label": {
+              "en": "Cases that missed the resolution target",
+              "es": "Casos que no cumplieron la meta de resolución"
+            },
+            "expect": {
+              "value": 5
+            },
+            "why": {
+              "en": "20 - 15 = 5 cases, including the 2 still open.",
+              "es": "20 - 15 = 5 casos, incluidos los 2 todavía abiertos."
+            },
+            "tolerance": 0.01
+          }
+        ]
+      }
+    },
+    {
+      "id": "s2",
+      "difficulty": 2,
+      "follow_up": false,
+      "title": {
+        "en": "What a higher service level costs",
+        "es": "Cuánto cuesta un nivel de servicio más alto"
+      },
+      "brief": {
+        "en": "The desk handles 200 cases a month and meets the 2-hour response target on 180 of them (90%). The customer now asks for 95%. One extra agent costs $3,000 a month and clears 25 more cases a month inside the target. Work out the cases that must be met at 95%, the agents needed (whole people, rounded up), the extra monthly cost and the cost per point of service level gained.",
+        "es": "La mesa atiende 200 casos al mes y cumple la meta de respuesta de 2 horas en 180 (90%). El cliente ahora pide 95%. Un agente extra cuesta $3,000 al mes y atiende 25 casos más al mes dentro de la meta. Calcula los casos que deben cumplirse al 95%, los agentes necesarios (personas enteras, redondeando hacia arriba), el costo mensual extra y el costo por punto de nivel de servicio ganado."
+      },
+      "sheet": [
+        {
+          "en": "200 cases a month; 180 met the target now (90%)",
+          "es": "200 casos al mes; 180 cumplen la meta ahora (90%)"
+        },
+        {
+          "en": "Customer asks 95%. One agent costs $3,000 a month and clears 25 more cases inside target",
+          "es": "El cliente pide 95%. Un agente cuesta $3,000 al mes y atiende 25 casos más dentro de la meta"
+        }
+      ],
+      "data": {
+        "cases_a_month": 200,
+        "met_now": 180,
+        "target_pct": 95,
+        "agent_cost": 3000,
+        "cases_per_agent": 25,
+        "current_pct": 90
+      },
+      "imperfect": {
+        "en": "The 25 cases per agent is an average from last quarter. It may fall as the desk takes harder cases.",
+        "es": "Los 25 casos por agente son un promedio del trimestre pasado. Puede bajar si la mesa atiende casos más difíciles."
+      },
+      "task": {
+        "type": "calculation",
+        "items": [
+          {
+            "id": "cases_needed",
+            "label": {
+              "en": "Cases to meet at 95%",
+              "es": "Casos a cumplir al 95%"
+            },
+            "expect": {
+              "value": 190
+            },
+            "why": {
+              "en": "95% x 200 = 190 cases.",
+              "es": "95% x 200 = 190 casos."
+            },
+            "tolerance": 0.01
+          },
+          {
+            "id": "agents_needed",
+            "label": {
+              "en": "Extra agents needed (whole people)",
+              "es": "Agentes extra necesarios (personas enteras)"
+            },
+            "expect": {
+              "value": 1
+            },
+            "why": {
+              "en": "190 - 180 = 10 more cases. 10 / 25 = 0.4, which rounds up to 1 agent.",
+              "es": "190 - 180 = 10 casos más. 10 / 25 = 0,4, que se redondea a 1 agente."
+            },
+            "tolerance": 0.01,
+            "errors": [
+              {
+                "near": 0,
+                "tolerance": 0.5,
+                "misconception": "round_capacity_down",
+                "why": {
+                  "en": "You cannot hire 0.4 of a person. One whole agent is needed to clear the 10 extra cases.",
+                  "es": "No puedes contratar 0,4 de una persona. Se necesita un agente completo para atender los 10 casos extra."
+                }
+              }
+            ]
+          },
+          {
+            "id": "extra_cost",
+            "label": {
+              "en": "Extra cost a month ($)",
+              "es": "Costo extra al mes ($)"
+            },
+            "expect": {
+              "value": 3000
+            },
+            "why": {
+              "en": "1 agent x $3,000 a month.",
+              "es": "1 agente x $3.000 al mes."
+            },
+            "tolerance": 0.5
+          },
+          {
+            "id": "cost_per_point",
+            "label": {
+              "en": "Cost per point of service level ($ a month)",
+              "es": "Costo por punto de nivel de servicio ($ al mes)"
+            },
+            "expect": {
+              "value": 600
+            },
+            "why": {
+              "en": "$3,000 / (95 - 90) points = $600 a point a month.",
+              "es": "$3.000 / (95 - 90) puntos = $600 por punto al mes."
+            },
+            "tolerance": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "difficulty": 3,
+      "follow_up": false,
+      "title": {
+        "en": "Which figure to promise the customer",
+        "es": "Qué cifra prometer al cliente"
+      },
+      "brief": {
+        "en": "The contract asks for 'resolution within 24 hours for 80% of cases'. From scenario 1, the desk resolved 75% of all cases in time, or 83% if only the 18 closed cases are counted. The desk must choose what to report and what to promise. Pick the best option and explain it.",
+        "es": "El contrato pide 'resolución en 24 horas para 80% de los casos'. Del escenario 1, la mesa resolvió a tiempo 75% de todos los casos, o 83% si solo se cuentan los 18 casos cerrados. La mesa debe elegir qué reportar y qué prometer. Elige la mejor opción y explícala."
+      },
+      "sheet": [
+        {
+          "en": "Resolution in time: 75% of 20 cases counting open ones; 83% of the 18 closed ones",
+          "es": "Resolución a tiempo: 75% de 20 casos contando los abiertos; 83% de los 18 cerrados"
+        },
+        {
+          "en": "Contract target: 80% resolved within 24 hours",
+          "es": "Meta del contrato: 80% resuelto en 24 horas"
+        }
+      ],
+      "imperfect": {
+        "en": "The 83% leaves out the 2 open cases past 24 hours, so it is a count of closed cases only, not of all requests.",
+        "es": "El 83% deja fuera los 2 casos abiertos después de 24 horas, así que es un conteo solo de casos cerrados, no de todas las solicitudes."
+      },
+      "task": {
+        "type": "decision",
+        "options": [
+          {
+            "id": "closed_only",
+            "label": {
+              "en": "Report 83% on closed cases only and promise 80%",
+              "es": "Reportar 83% solo en casos cerrados y prometer 80%"
+            },
+            "level": 0,
+            "why": {
+              "en": "This drops the 2 open cases past 24 hours. It passes on paper while the customer is still waiting.",
+              "es": "Esto deja fuera los 2 casos abiertos después de 24 horas. Cumple en el papel mientras el cliente sigue esperando."
+            }
+          },
+          {
+            "id": "cohort_with_plan",
+            "label": {
+              "en": "Report 75% with open cases counted as misses, and cost the step to 80% before promising it",
+              "es": "Reportar 75% con los casos abiertos contados como incumplimientos, y costear el paso a 80% antes de prometerlo"
+            },
+            "level": 2,
+            "why": {
+              "en": "It counts every case the customer raised, shows the real gap and lets the desk price the change before promising it.",
+              "es": "Cuenta cada caso que levantó el cliente, muestra la brecha real y permite fijar el precio del cambio antes de prometerlo."
+            }
+          },
+          {
+            "id": "average_hours",
+            "label": {
+              "en": "Report the average hours to resolve and promise no share",
+              "es": "Reportar el promedio de horas para resolver y no prometer una proporción"
+            },
+            "level": 0,
+            "why": {
+              "en": "An average hides the late cases. The customer asked for a share within 24 hours, not an average.",
+              "es": "Un promedio oculta los casos tardíos. El cliente pidió una proporción dentro de 24 horas, no un promedio."
+            }
+          },
+          {
+            "id": "promise_95",
+            "label": {
+              "en": "Promise 95% now, before costing any extra staff",
+              "es": "Prometer 95% ahora, antes de costear personal extra"
+            },
+            "level": 1,
+            "why": {
+              "en": "It may be right, but a promise made before the cost is known is a risk the desk cannot price.",
+              "es": "Puede ser correcto, pero una promesa hecha antes de conocer el costo es un riesgo que la mesa no puede valorar."
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "follow_up_case": {
+    "id": "f1",
+    "difficulty": 4,
+    "follow_up": true,
+    "title": {
+      "en": "Unfamiliar case: a parts desk",
+      "es": "Caso nuevo: una mesa de repuestos"
+    },
+    "brief": {
+      "en": "A parts desk got 60 requests this month. Target: answer within 4 hours for 90% of them. 51 were answered in time. The other 9 count as misses, including 3 still open past 4 hours. Work out the service level (%) and the number of requests that must be on time to reach 90%.",
+      "es": "Una mesa de repuestos recibió 60 solicitudes este mes. Meta: responder en 4 horas para 90% de ellas. 51 se respondieron a tiempo. Las otras 9 cuentan como incumplimientos, incluidas 3 todavía abiertas después de 4 horas. Calcula el nivel de servicio (%) y el número de solicitudes que deben estar a tiempo para llegar a 90%."
+    },
+    "data": {
+      "requests": 60,
+      "on_time": 51,
+      "target_pct": 90,
+      "open_past_4h": 3
+    },
+    "imperfect": {
+      "en": "The 4-hour target comes from a desk note, not a signed agreement.",
+      "es": "La meta de 4 horas viene de una nota de la mesa, no de un acuerdo firmado."
+    },
+    "task": {
+      "type": "calculation",
+      "items": [
+        {
+          "id": "level_pct",
+          "label": {
+            "en": "Service level (%)",
+            "es": "Nivel de servicio (%)"
+          },
+          "expect": {
+            "value": 85
+          },
+          "why": {
+            "en": "51 / 60 = 85%. The 9 misses, including the 3 still open, stay in the count.",
+            "es": "51 / 60 = 85%. Los 9 incumplimientos, incluidos los 3 todavía abiertos, siguen en el conteo."
+          },
+          "tolerance": 0.05
+        },
+        {
+          "id": "needed_count",
+          "label": {
+            "en": "Requests that must be on time for 90%",
+            "es": "Solicitudes que deben estar a tiempo para 90%"
+          },
+          "expect": {
+            "value": 54
+          },
+          "why": {
+            "en": "90% x 60 = 54, so 3 more requests on time.",
+            "es": "90% x 60 = 54, es decir, 3 solicitudes más a tiempo."
+          },
+          "tolerance": 0.01
+        }
+      ]
+    }
+  },
+  "rubric": {
+    "pass": {
+      "min_pct": 60,
+      "min_each_level": 1
+    },
+    "outcomes": [
+      {
+        "id": "measure",
+        "weight": 2,
+        "levels": [
+          {
+            "level": 0,
+            "name": {"en": "Not yet", "es": "Aún no"},
+            "descriptor": {"en": "Did not measure the service level.", "es": "No midió el nivel de servicio."}
+          },
+          {
+            "level": 1,
+            "name": {"en": "Partly", "es": "Parcial"},
+            "descriptor": {"en": "Response and resolution percentages right.", "es": "Porcentajes de respuesta y resolución correctos."},
+            "when": {
+              "all": [
+                {"metric": "s1:ok.response_pct", "eq": true},
+                {"metric": "s1:ok.resolution_pct", "eq": true}
+              ]
+            }
+          },
+          {
+            "level": 2,
+            "name": {"en": "Secure", "es": "Seguro"},
+            "descriptor": {"en": "Open cases counted as misses, and the same method on a new case.", "es": "Casos abiertos contados como incumplimientos y el mismo método en un caso nuevo."},
+            "when": {
+              "all": [
+                {"metric": "s1:ok.resolution_pct", "eq": true},
+                {"metric": "s1:ok.resolution_misses", "eq": true}
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "cost",
+        "weight": 2,
+        "levels": [
+          {
+            "level": 0,
+            "name": {"en": "Not yet", "es": "Aún no"},
+            "descriptor": {"en": "Did not cost the higher service level.", "es": "No costeó el nivel de servicio más alto."}
+          },
+          {
+            "level": 1,
+            "name": {"en": "Partly", "es": "Parcial"},
+            "descriptor": {"en": "Cases needed and whole agents right.", "es": "Casos necesarios y agentes enteros correctos."},
+            "when": {
+              "all": [
+                {"metric": "s2:ok.cases_needed", "eq": true},
+                {"metric": "s2:ok.agents_needed", "eq": true}
+              ]
+            }
+          },
+          {
+            "level": 2,
+            "name": {"en": "Secure", "es": "Seguro"},
+            "descriptor": {"en": "Also the monthly cost and the cost per point.", "es": "También el costo mensual y el costo por punto."},
+            "when": {
+              "all": [
+                {"metric": "s2:ok.cases_needed", "eq": true},
+                {"metric": "s2:ok.agents_needed", "eq": true},
+                {"metric": "s2:ok.extra_cost", "eq": true},
+                {"metric": "s2:ok.cost_per_point", "eq": true}
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "choose",
+        "weight": 2,
+        "levels": [
+          {
+            "level": 0,
+            "name": {"en": "Not yet", "es": "Aún no"},
+            "descriptor": {"en": "Promised a figure that hides open cases or the cost.", "es": "Prometió una cifra que oculta los casos abiertos o el costo."}
+          },
+          {
+            "level": 1,
+            "name": {"en": "Secure", "es": "Seguro"},
+            "descriptor": {"en": "Reported the cohort figure and costed the step before promising it.", "es": "Reportó la cifra de la cohorte y costeó el paso antes de prometerlo."},
+            "when": {
+              "all": [
+                {"metric": "s3:ok.choice", "eq": true}
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "follow_up": {
+      "scenario": "f1",
+      "required": true,
+      "outcomes": [
+        {
+          "id": "measure",
+          "when": {
+            "all": [
+              {"metric": "ok.level_pct", "eq": true},
+              {"metric": "ok.needed_count", "eq": true}
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "misconceptions": [
+    {
+      "id": "closed_cases_only",
+      "title": {
+        "en": "Open cases do not count",
+        "es": "Los casos abiertos no cuentan"
+      },
+      "explain": {
+        "en": "Dividing by closed cases only makes the service look better. Cases still open past the target are misses in the cohort.",
+        "es": "Dividir solo entre los casos cerrados hace ver mejor el servicio. Los casos abiertos más allá de la meta son incumplimientos en la cohorte."
+      },
+      "exposed_by": ["s1", "s3"],
+      "detect": {
+        "any": [
+          {"metric": "misconception.closed_cases_only", "eq": true}
+        ]
+      }
+    },
+    {
+      "id": "round_capacity_down",
+      "title": {
+        "en": "Rounding agents down",
+        "es": "Redondear agentes hacia abajo"
+      },
+      "explain": {
+        "en": "Staff come in whole people. A part agent does not clear the last cases, so round up.",
+        "es": "El personal se contrata en personas enteras. Un agente parcial no atiende los últimos casos, así que se redondea hacia arriba."
+      },
+      "exposed_by": ["s2"],
+      "detect": {
+        "any": [
+          {"metric": "misconception.round_capacity_down", "eq": true}
+        ]
+      }
+    }
+  ],
+  "instructor": {
+    "session_minutes": 60,
+    "plan": [
+      {
+        "minutes": 5,
+        "activity": {
+          "en": "Warm-up: a shop queue. Who is served within five minutes, and who counts as served?",
+          "es": "Calentamiento: una fila en una tienda. ¿Quién se atiende en cinco minutos y quién cuenta como atendido?"
+        }
+      },
+      {
+        "minutes": 15,
+        "activity": {
+          "en": "Scenario 1 alone: response and resolution, with the two open cases as misses.",
+          "es": "Escenario 1 en solitario: respuesta y resolución, con los dos casos abiertos como incumplimientos."
+        }
+      },
+      {
+        "minutes": 15,
+        "activity": {
+          "en": "Scenario 2 in pairs: the cost of 95% and rounding up staff.",
+          "es": "Escenario 2 en parejas: el costo del 95% y el redondeo del personal."
+        }
+      },
+      {
+        "minutes": 15,
+        "activity": {
+          "en": "Scenario 3: which figure the desk promises, and why.",
+          "es": "Escenario 3: qué cifra promete la mesa y por qué."
+        }
+      },
+      {
+        "minutes": 10,
+        "activity": {
+          "en": "Unfamiliar parts desk case, then debrief.",
+          "es": "Caso nuevo de la mesa de repuestos y revisión."
+        }
+      }
+    ],
+    "discussion": [
+      {
+        "en": "Who gains when open cases drop out of the report? Who pays?",
+        "es": "¿Quién gana cuando los casos abiertos salen del informe? ¿Quién paga?"
+      }
+    ],
+    "reading": [
+      {
+        "cite": "Customer service or operations management text on service level agreements (title and edition to be confirmed)",
+        "status": "to be confirmed"
+      }
+    ],
+    "course_topics": [
+      {
+        "en": "Customer service operations; service level agreements; staffing cost",
+        "es": "Operaciones de servicio al cliente; acuerdos de nivel de servicio; costo de personal"
+      }
+    ]
+  }
+}

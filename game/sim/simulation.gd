@@ -886,7 +886,7 @@ func worker_wage(worker: Dictionary) -> float:
 	return float(worker.get("wage",0.0 if s.get("workplace",{}).get("custom_roster",false) else 0.5))
 
 ## #168: the wage of every worker who processed an order during `minute`; it is capitalised to work in progress.
-## shortcut: only the main station processing step counts; routed-task labour stays in wages until #169 maps it.
+## shortcut: only the main station processing step counts; routed-task labour stays in wages (not mapped to inventory yet; #169, now closed, did not cover it).
 func direct_wage_at(minute: int) -> float:
 	var wages: float=0.0
 	for worker in s.workers:
@@ -2570,7 +2570,7 @@ func worker_incident_active(worker: Dictionary) -> bool:
 	return window_active(worker.get("incident_absences",[]))
 
 ## Routed reservations share the existing roster and factory floor.
-## ponytail: derive ownership from tasks; no second reservation ledger.
+## Ownership is derived from the tasks; there is no second reservation ledger.
 func routed_tasks() -> Array:
 	return s.get(RouteModel.KEY,{}).get("tasks",[]).filter(func(entry): return entry.status!="finished")
 

@@ -1,7 +1,7 @@
 """Original brand art for Under New Management: app icon, wordmark, boot splash and menu backdrop.
 
-Everything is drawn here with Pillow from shapes and numbers; no image-generation tool, no photos, no
-copied art. Only the project's two OFL fonts (Art/Fonts) are used, for the wordmark lettering.
+Everything is drawn here with Pillow from shapes and numbers; no photos and no copied art. The art was made
+with AI tools (ChatGPT and Claude); see Art/PROVENANCE.md. Only the project's two OFL fonts (Art/Fonts) are used, for the wordmark lettering.
 Run from the project root:  python harness/art_source/brand.py
 Writes Art/Brand/icon.png, icon.ico, wordmark.png, splash.png and Art/Menu/backdrop.webp.
 """
