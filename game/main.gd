@@ -6,6 +6,7 @@ const RefusalAdvice=preload("res://game/ui/refusal_advice.gd")
 const Units=preload("res://game/sim/units.gd")
 const MotionArt=preload("res://game/render/motion_art.gd")
 const Model = preload("res://game/sim/simulation.gd")
+const OrderLog = preload("res://game/sim/order_log.gd")
 const ScenarioStars=preload("res://game/sim/scenario_stars.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
 const ProductUI = preload("res://game/ui/product_ui.gd")
@@ -246,7 +247,7 @@ const BACKUP_PATH = "user://first_shift.backup.json"
 const PENDING_PATH = "user://first_shift.pending.json"
 const AUTOSAVE_INTERVAL = 60
 ## A save keeps up to three copies of the game, each about 20 KB larger every shift, so this is some 1,000 shifts.
-## shortcut: history is never trimmed, and saving slows as it grows; trim settled orders and old entries if that hurts.
+## Settled orders are history: each save appends them once to an append-only log (order_log.gd), so saving stays flat as it grows.
 const MAX_SAVE_BYTES = 67108864
 var save_panel: PanelContainer
 var save_selector: OptionButton
@@ -1520,7 +1521,7 @@ func update_placement() -> void: placement_tool.update_placement()
 func toggle_walk() -> void:
 	walking=not walking
 	placement_tool.cancel_tool()
-	set_status("Walk mode: click a reachable floor tile. The owner is an observer in this prototype." if walking else "Management mode: select a station or inspect an order.")
+	set_status("Walk mode: click a reachable floor tile. In walk mode you watch the floor and cannot give orders." if walking else "Management mode: select a station or inspect an order.")
 
 func switch_scenario() -> void:
 	var friday: bool=not model.s.get("friday",false)
@@ -1730,26 +1731,32 @@ func slot_paths(slot: int) -> Array[String]:
 
 ## Slot path -> MD5 of the file there, for saves this session has already validated.
 var save_checked: Dictionary={}
+## The history log this session is appending to (see history_commit); empty when the next save starts a new one.
+var history_log: Dictionary={}
 
 func save_game(slot: int=0, item_name: String="") -> bool:
 	var paths=slot_paths(slot)
+	var history=history_commit()
+	if history.has("error"):
+		refuse("Save failed while writing the order history. Previous save retained. Free some disk space, then save again.")
+		return false
 	var f=FileAccess.open(paths[2],FileAccess.WRITE)
 	if f==null:
 		refuse("Save failed: could not open local save file. Check free disk space, then save again.")
 		return false
-	f.store_string(JSON.stringify({"version":1,"build":ProjectSettings.get_setting("application/config/version"),"saved_at":Time.get_datetime_string_from_system(),"name":item_name,"current":model.s,"ghost":ghost.s if ghost!=null else null,"opening_shift":opening_shift,"tracked_order":tracked_order,"guide_progress":shell.guide_snapshot()}))
+	f.store_string(JSON.stringify(snapshot_envelope(item_name,history)))
 	f.flush()
 	var write_error=f.get_error()
 	f.close()
 	if write_error!=OK:
 		refuse("Save failed while writing. Previous save retained. Free some disk space, then save again.")
 		return false
-	if read_candidate(paths[2]).is_empty():
+	if not save_file_readable(paths[2]) or (not history.is_empty() and not history_states_valid()):
 		refuse("Save failed validation. Previous save retained. Save again, or choose another slot.")
 		return false
 	var checked: String=FileAccess.get_md5(paths[2])
 	# Re-reading a long game's previous save doubled the cost of saving; skip it while those bytes are the ones checked.
-	if save_checked.get(paths[0],"-")==FileAccess.get_md5(paths[0]) or not read_candidate(paths[0]).is_empty():
+	if save_checked.get(paths[0],"-")==FileAccess.get_md5(paths[0]) or save_file_readable(paths[0]):
 		var backup_error=DirAccess.copy_absolute(ProjectSettings.globalize_path(paths[0]),ProjectSettings.globalize_path(paths[1]))
 		if backup_error!=OK:
 			refuse("Could not back up the previous save. Previous save retained. Choose another slot.")
@@ -1760,6 +1767,96 @@ func save_game(slot: int=0, item_name: String="") -> bool:
 	save_checked[paths[0]]=checked
 	if slot!=3: set_status(L.f("√ Saved both timelines to %s at %s.",[slot_label(slot,item_name),Time.get_time_string_from_system().left(5)]))
 	return true
+
+func snapshot_envelope(item_name: String, history: Dictionary) -> Dictionary:
+	var envelope={"version":1,"build":ProjectSettings.get_setting("application/config/version"),"saved_at":Time.get_datetime_string_from_system(),"name":item_name,"current":OrderLog.snapshot(model.s,history.get("current",0)),"ghost":OrderLog.snapshot(ghost.s,history.get("ghost",0)) if ghost!=null else null,"opening_shift":opening_shift,"tracked_order":tracked_order,"guide_progress":shell.guide_snapshot()}
+	if not history.is_empty(): envelope["history"]=history
+	return envelope
+
+## Appends the orders that settled since this log's last save, and returns the reference the snapshot stores:
+## {} while no order is archived, {"error":...} when the log cannot be written. A session keeps appending to one
+## log only while that log is exactly what it last wrote for this state; otherwise (a new game, another save
+## loaded) it starts a new log, so no save that points at an older log is changed.
+func history_commit() -> Dictionary:
+	var lineage: Dictionary=history_log
+	var ghost_state=ghost.s if ghost!=null else null
+	var continuing: bool=not lineage.is_empty() and is_same(lineage.state,model.s) and is_same(lineage.jobs,model.s.jobs)
+	continuing=continuing and (is_same(lineage.ghost,ghost_state) if ghost_state!=null else lineage.ghost==null)
+	continuing=continuing and log_length(lineage.get("log","")) == lineage.get("bytes",-1)
+	if not continuing:
+		lineage={"log":"","bytes":0,"counts":{"current":0,"ghost":0},"state":model.s,"jobs":model.s.jobs,"ghost":ghost_state}
+	var counts: Dictionary=lineage.counts
+	var archived: Dictionary={"current":OrderLog.settled_through(model.s.jobs,counts.current),"ghost":OrderLog.settled_through(ghost.s.jobs,counts.ghost) if ghost!=null else 0}
+	var text: String=OrderLog.lines(model.s,"current",counts.current,archived.current)
+	if ghost!=null: text+=OrderLog.lines(ghost.s,"ghost",counts.ghost,archived.ghost)
+	if not text.is_empty():
+		if lineage.log.is_empty():
+			lineage.log=OrderLog.new_name()
+			while FileAccess.file_exists("user://"+lineage.log): lineage.log=OrderLog.new_name()
+		var file=FileAccess.open("user://"+lineage.log,FileAccess.READ_WRITE if lineage.bytes>0 else FileAccess.WRITE)
+		if file==null: return {"error":"open"}
+		file.seek_end()
+		file.store_string(text)
+		var error=file.get_error()
+		file.flush()
+		lineage.bytes=file.get_length()
+		file.close()
+		if error!=OK: return {"error":"write"}
+		lineage.counts=archived
+	if archived.current==0 and archived.ghost==0:
+		history_log={}
+		return {}
+	history_log=lineage
+	return {"log":lineage.log,"bytes":lineage.bytes,"current":archived.current,"ghost":archived.ghost}
+
+## Takes a loaded save's log as this session's, when the log is still exactly as that save left it.
+func history_adopt(data: Dictionary) -> void:
+	history_log={}
+	var reference: Dictionary=data.get("history_ref",{})
+	if reference.is_empty() or log_length(reference.log)!=reference.bytes: return
+	history_log={"log":reference.log,"bytes":reference.bytes,"counts":{"current":reference.current,"ghost":reference.ghost},"state":model.s,"jobs":model.s.jobs,"ghost":ghost.s if ghost!=null else null}
+
+func log_length(name: String) -> int:
+	var file=FileAccess.open("user://"+name,FileAccess.READ) if name!="" else null
+	if file==null: return -1
+	var size=file.get_length()
+	file.close()
+	return size
+
+## Whether a save file on disk is readable. A save with a history reference is checked by its log's length here,
+## because reading the whole log on every save would make saving slow again; the caller checks the state itself.
+func save_file_readable(path: String) -> bool:
+	if not FileAccess.file_exists(path): return false
+	var parser=JSON.new()
+	if parser.parse(FileAccess.get_file_as_string(path))!=OK or not parser.data is Dictionary: return false
+	var data: Dictionary=parser.data
+	if data.get("history") is Dictionary:
+		var reference: Dictionary=data.history
+		return OrderLog.valid_name(reference.get("log")) and int(reference.get("bytes",-1))>=0 and log_length(reference.log)>=int(reference.bytes)
+	return not read_candidate(path).is_empty()
+
+func history_states_valid() -> bool:
+	return model.validate_state() and (ghost==null or ghost.validate_state())
+
+## Rebuilds the orders a snapshot keeps in its log, so the save reads back as one whole state.
+func restore_history(data: Dictionary, allow: bool) -> Dictionary:
+	var reference=data.history
+	if not allow or not reference is Dictionary or not data.get("current") is Dictionary or not data.current.get("jobs") is Array: return {}
+	var counts={"current":int(reference.get("current",-1)),"ghost":int(reference.get("ghost",-1))}
+	var size=int(reference.get("bytes",-1))
+	if not OrderLog.valid_name(reference.get("log")) or counts.current<0 or counts.ghost<0 or size<0: return {}
+	var raw: PackedByteArray=FileAccess.get_file_as_bytes("user://"+reference.log)
+	if raw.size()<size: return {}
+	var rows: Dictionary=OrderLog.read(raw.slice(0,size),counts)
+	if rows.is_empty(): return {}
+	data.current.jobs=rows.current+data.current.jobs
+	if data.get("ghost")!=null:
+		if not data.ghost is Dictionary or not data.ghost.get("jobs") is Array: return {}
+		data.ghost.jobs=rows.ghost+data.ghost.jobs
+	elif counts.ghost>0: return {}
+	data.erase("history")
+	data.history_ref={"log":reference.log,"bytes":size,"current":counts.current,"ghost":counts.ghost}
+	return data
 
 func read_slot(slot: int) -> Dictionary:
 	var paths=slot_paths(slot)
@@ -1776,12 +1873,13 @@ func read_slot(slot: int) -> Dictionary:
 
 func read_candidate(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path): return {}
-	return parse_save_text(FileAccess.get_file_as_string(path))
+	return parse_save_text(FileAccess.get_file_as_string(path),true)
 
 ## Why the last parse_save_text() refused validation, or "" when it did not get that far.
 var save_problem: String=""
 
-func parse_save_text(text: String) -> Dictionary:
+## allow_history: only a slot file may name a history log; text from outside the game (portable saves) must be whole.
+func parse_save_text(text: String, allow_history: bool=false) -> Dictionary:
 	save_problem=""
 	if text.to_utf8_buffer().size()>MAX_SAVE_BYTES: return {}
 	var parser=JSON.new()
@@ -1789,6 +1887,9 @@ func parse_save_text(text: String) -> Dictionary:
 	var data=parser.data
 	if not data is Dictionary or not Units.whole(data.get("version"),1,1): return {}
 	if not data.get("name","") is String: return {}
+	if data.has("history"):
+		data=restore_history(data,allow_history)
+		if data.is_empty(): return {}
 	data=SaveValidation.normalize(data)
 	Model.migrate_state(data.get("current"))
 	Model.migrate_state(data.get("ghost"))
@@ -1884,6 +1985,7 @@ func restore_save_data(data: Dictionary) -> void:
 	if data.get("ghost")!=null:
 		ghost=Model.new()
 		ghost.s=data.ghost
+	history_adopt(data)
 	opening_shift=data.get("opening_shift",{}).duplicate(true)
 	floor_camera.fit_site_camera()
 	experiment_panel.hide()

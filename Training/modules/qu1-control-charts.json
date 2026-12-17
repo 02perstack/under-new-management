@@ -1,0 +1,1354 @@
+{
+	"id": "qu1-control-charts",
+	"kind": "method_module",
+	"method_id": "QU1",
+	"tier": "A",
+	"wave": 2,
+	"title": {
+		"en": "Control charts: signal or noise (QU1)",
+		"es": "Gráficos de control: señal o ruido (QU1)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Mean, range and standard deviation; reading a time series; what a specification limit is (STAT, #887).",
+		"es": "Media, rango y desviación estándar; leer una serie temporal; qué es un límite de especificación (STAT, #887)."
+	},
+	"outcomes": [
+		{
+			"id": "limits",
+			"bloom": "apply",
+			"text": {
+				"en": "Compute individuals and mean-and-range control limits from a baseline in time order.",
+				"es": "Calcular límites de control de individuos y de medias y rangos a partir de una línea base en orden temporal."
+			}
+		},
+		{
+			"id": "signal",
+			"bloom": "analyse",
+			"text": {
+				"en": "Separate a change in centre from a change in spread against frozen limits.",
+				"es": "Separar un cambio de centrado de un cambio de dispersión frente a límites fijados."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge what to do when the chart and the product specification disagree.",
+				"es": "Juzgar qué hacer cuando el gráfico y la especificación del producto no coinciden."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Build a response plan that records, for each new subgroup, the signal, the specification status and the action.",
+				"es": "Construir un plan de respuesta que registre, para cada subgrupo nuevo, la señal, el estado frente a la especificación y la acción."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.3.2.2, individuals control charts, https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm (web page read 2026-12-15; edition to be confirmed)",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.3.2.1, mean, range and s charts (constants), https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc321.htm (web page read 2026-12-15; edition to be confirmed)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Individuals chart from the average moving range; mean and range charts for subgroups of three; frozen baseline; signals against specification limits.",
+				"es": "Gráfico de individuos con el rango móvil medio; gráficos de medias y rangos para subgrupos de tres; línea base fijada; señales frente a especificación."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Run rules, s, p, np, c, u, CUSUM and EWMA charts, moving-range chart limits, average run length, subgroup sizes other than three and capability (QU2).",
+				"es": "Reglas de rachas, gráficos s, p, np, c, u, CUSUM y EWMA, límites del gráfico de rangos móviles, longitud media de racha, otros tamaños de subgrupo y capacidad (QU2)."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Only points beyond the limits count as signals. Four subgroups keep the arithmetic short and are far too few for a real baseline.",
+				"es": "Solo cuentan como señal los puntos fuera de los límites. Cuatro subgrupos acortan el cálculo y son muy pocos para una línea base real."
+			},
+			{
+				"en": "The player enters numbers and table entries; there is no drawing surface, so the instructor checks the hand-drawn chart.",
+				"es": "El jugador introduce números y entradas de tabla; no hay superficie de dibujo, así que el instructor revisa el gráfico hecho a mano."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Flow rate, ten batches",
+				"es": "Caudal, diez lotes"
+			},
+			"brief": {
+				"en": "Ten batch flow rates are in time order. Compute the individuals chart before anyone adjusts the valve. Use limits = mean ± 3 × average moving range / 1.128.",
+				"es": "Diez caudales de lote en orden temporal. Calcula el gráfico de individuos antes de que alguien ajuste la válvula. Límites = media ± 3 × rango móvil medio / 1,128."
+			},
+			"sheet": [
+				{
+					"en": "Batches 1 to 10: 49.6, 47.6, 49.9, 51.3, 47.8, 51.2, 52.6, 52.4, 53.6, 52.1",
+					"es": "Lotes 1 a 10: 49.6, 47.6, 49.9, 51.3, 47.8, 51.2, 52.6, 52.4, 53.6, 52.1"
+				},
+				{
+					"en": "A moving range is the absolute difference between one batch and the one before it.",
+					"es": "Un rango móvil es la diferencia absoluta entre un lote y el anterior."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Only ten points, and the last ones run high. Inside the limits does not prove the process is stable.",
+				"es": "Solo diez puntos, y los últimos van altos. Estar dentro de los límites no demuestra que el proceso sea estable."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "mean",
+						"label": {
+							"en": "Centre line",
+							"es": "Línea central"
+						},
+						"expect": {
+							"value": 50.81
+						},
+						"tolerance": 0.001,
+						"why": {
+							"en": "Sum of the ten values divided by 10: 50.81.",
+							"es": "Suma de los diez valores entre 10: 50.81."
+						}
+					},
+					{
+						"id": "mrbar",
+						"label": {
+							"en": "Average moving range",
+							"es": "Rango móvil medio"
+						},
+						"expect": {
+							"value": 1.8778
+						},
+						"tolerance": 0.005,
+						"why": {
+							"en": "Nine differences, not ten: 1.8778.",
+							"es": "Nueve diferencias, no diez: 1.8778."
+						}
+					},
+					{
+						"id": "ucl",
+						"label": {
+							"en": "Upper control limit",
+							"es": "Límite de control superior"
+						},
+						"expect": {
+							"value": 55.8041
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "50.81 + 3 × 1.8778 / 1.128 = 55.8041.",
+							"es": "50.81 + 3 × 1.8778 / 1,128 = 55.8041."
+						},
+						"errors": [
+							{
+								"near": 56.911557,
+								"tolerance": 0.01,
+								"misconception": "overall_sd",
+								"why": {
+									"en": "That uses the overall standard deviation, which absorbs any shift. Use the average moving range.",
+									"es": "Eso usa la desviación global, que absorbe cualquier cambio. Usa el rango móvil medio."
+								}
+							},
+							{
+								"near": 52.58305,
+								"tolerance": 0.01,
+								"misconception": "sorted_data",
+								"why": {
+									"en": "The values were sorted. Moving ranges need time order.",
+									"es": "Se ordenaron los valores. Los rangos móviles necesitan el orden temporal."
+								}
+							},
+							{
+								"near": 55.304681,
+								"tolerance": 0.01,
+								"misconception": "first_range",
+								"why": {
+									"en": "The first batch has no moving range; divide by 9.",
+									"es": "El primer lote no tiene rango móvil; divide entre 9."
+								}
+							}
+						]
+					},
+					{
+						"id": "lcl",
+						"label": {
+							"en": "Lower control limit",
+							"es": "Límite de control inferior"
+						},
+						"expect": {
+							"value": 45.8159
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "50.81 - 3 × 1.8778 / 1.128 = 45.8159.",
+							"es": "50.81 - 3 × 1.8778 / 1,128 = 45.8159."
+						}
+					},
+					{
+						"id": "outside",
+						"label": {
+							"en": "Points outside the limits",
+							"es": "Puntos fuera de los límites"
+						},
+						"expect": {
+							"value": 0
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "All ten lie between the limits.",
+							"es": "Los diez están entre los límites."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Subgroups of three",
+				"es": "Subgrupos de tres"
+			},
+			"brief": {
+				"en": "Four baseline subgroups of three parts (mm) set the limits. Freeze them, then two new subgroups arrive. Keep the new ones out of the baseline.",
+				"es": "Cuatro subgrupos base de tres piezas (mm) fijan los límites. Fíjalos; luego llegan dos subgrupos nuevos. No los metas en la línea base."
+			},
+			"sheet": [
+				{
+					"en": "Baseline, in time order: [9, 10, 11]; [10, 11, 12]; [8, 9, 10]; [9, 10, 11]",
+					"es": "Línea base, en orden: [9, 10, 11]; [10, 11, 12]; [8, 9, 10]; [9, 10, 11]"
+				},
+				{
+					"en": "Constants for n = 3: A2 = 1.023, D3 = 0, D4 = 2.575. Mean chart: grand mean ± A2 × average range. Range chart: D3 and D4 × average range.",
+					"es": "Constantes para n = 3: A2 = 1,023, D3 = 0, D4 = 2,575. Medias: media global ± A2 × rango medio. Rangos: D3 y D4 × rango medio."
+				},
+				{
+					"en": "New subgroup A: [12, 13, 14]; new subgroup B: [7, 10, 13]",
+					"es": "Subgrupo nuevo A: [12, 13, 14]; subgrupo nuevo B: [7, 10, 13]"
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The baseline is four subgroups, too few to trust in a plant.",
+				"es": "La línea base son cuatro subgrupos, muy pocos para fiarse en planta."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "grand_mean",
+						"label": {
+							"en": "Grand mean (mm)",
+							"es": "Media global (mm)"
+						},
+						"expect": {
+							"value": 10
+						},
+						"tolerance": 0.001,
+						"why": {
+							"en": "Mean of the four baseline means: 10.",
+							"es": "Media de las cuatro medias base: 10."
+						},
+						"errors": [
+							{
+								"near": 10.5,
+								"tolerance": 0.01,
+								"misconception": "recompute_limits",
+								"why": {
+									"en": "The new subgroups were pooled into the baseline, which hides the signal.",
+									"es": "Se mezclaron los subgrupos nuevos con la base, lo que oculta la señal."
+								}
+							}
+						]
+					},
+					{
+						"id": "rbar",
+						"label": {
+							"en": "Average range (mm)",
+							"es": "Rango medio (mm)"
+						},
+						"expect": {
+							"value": 2
+						},
+						"tolerance": 0.001,
+						"why": {
+							"en": "Each baseline range is 2.",
+							"es": "Cada rango base es 2."
+						}
+					},
+					{
+						"id": "ucl_x",
+						"label": {
+							"en": "Mean chart upper limit (mm)",
+							"es": "Límite superior de medias (mm)"
+						},
+						"expect": {
+							"value": 12.046
+						},
+						"tolerance": 0.005,
+						"why": {
+							"en": "10 + 1.023 × 2 = 12.046.",
+							"es": "10 + 1,023 × 2 = 12,046."
+						},
+						"errors": [
+							{
+								"near": 13.228,
+								"tolerance": 0.01,
+								"misconception": "recompute_limits",
+								"why": {
+									"en": "Those limits include the new subgroups. Freeze the baseline first.",
+									"es": "Esos límites incluyen los subgrupos nuevos. Fija antes la línea base."
+								}
+							}
+						]
+					},
+					{
+						"id": "lcl_x",
+						"label": {
+							"en": "Mean chart lower limit (mm)",
+							"es": "Límite inferior de medias (mm)"
+						},
+						"expect": {
+							"value": 7.954
+						},
+						"tolerance": 0.005,
+						"why": {
+							"en": "10 - 1.023 × 2 = 7.954.",
+							"es": "10 - 1,023 × 2 = 7,954."
+						}
+					},
+					{
+						"id": "ucl_r",
+						"label": {
+							"en": "Range chart upper limit (mm)",
+							"es": "Límite superior de rangos (mm)"
+						},
+						"expect": {
+							"value": 5.15
+						},
+						"tolerance": 0.005,
+						"why": {
+							"en": "2.575 × 2 = 5.15.",
+							"es": "2,575 × 2 = 5,15."
+						}
+					},
+					{
+						"id": "mean_a",
+						"label": {
+							"en": "Mean of new subgroup A (mm)",
+							"es": "Media del subgrupo A (mm)"
+						},
+						"expect": {
+							"value": 13
+						},
+						"tolerance": 0.001,
+						"why": {
+							"en": "13, above 12.046: the centre moved.",
+							"es": "13, por encima de 12,046: se movió el centrado."
+						}
+					},
+					{
+						"id": "range_b",
+						"label": {
+							"en": "Range of new subgroup B (mm)",
+							"es": "Rango del subgrupo B (mm)"
+						},
+						"expect": {
+							"value": 6
+						},
+						"tolerance": 0.001,
+						"why": {
+							"en": "6, above 5.15: the spread changed although the mean is 10.",
+							"es": "6, por encima de 5,15: cambió la dispersión aunque la media es 10."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "In control, out of spec",
+				"es": "En control, fuera de especificación"
+			},
+			"brief": {
+				"en": "Subgroups P and Q have just been measured. Production wants to ship both because both averages are inside the control limits. Choose the response.",
+				"es": "Acaban de medirse los subgrupos P y Q. Producción quiere enviar ambos porque las dos medias están dentro de los límites de control. Elige la respuesta."
+			},
+			"sheet": [
+				{
+					"en": "Frozen limits from the baseline: mean chart 7.954 to 12.046 mm; range chart 0 to 5.15 mm.",
+					"es": "Límites fijados con la línea base: medias 7.954 a 12.046 mm; rangos 0 a 5.15 mm."
+				},
+				{
+					"en": "Customer specification: 8 to 12 mm, limits included, for every part.",
+					"es": "Especificación del cliente: 8 a 12 mm, límites incluidos, para cada pieza."
+				},
+				{
+					"en": "P: [7, 10, 13]",
+					"es": "P: [7, 10, 13]"
+				},
+				{
+					"en": "Q: [11.9, 12, 12.1]",
+					"es": "Q: [11,9, 12, 12,1]"
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Three parts per subgroup say little about the parts not measured.",
+				"es": "Tres piezas por subgrupo dicen poco sobre las no medidas."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "ship",
+						"label": {
+							"en": "Release both: both averages are inside the limits",
+							"es": "Liberar ambos: las dos medias están dentro"
+						},
+						"level": 0,
+						"why": {
+							"en": "P has a range signal and parts at 7 and 13 mm; Q has a part at 12.1 mm.",
+							"es": "P tiene señal de rango y piezas de 7 y 13 mm; Q tiene una pieza de 12,1 mm."
+						}
+					},
+					{
+						"id": "split",
+						"label": {
+							"en": "Hold both for sorting; investigate the spread for P; do not adjust the process on Q alone",
+							"es": "Retener ambos para clasificar; investigar la dispersión de P; no ajustar el proceso solo por Q"
+						},
+						"level": 2,
+						"why": {
+							"en": "Containment follows the specification; process action follows the chart.",
+							"es": "La contención sigue la especificación; la acción sobre el proceso sigue el gráfico."
+						}
+					},
+					{
+						"id": "recentre",
+						"label": {
+							"en": "Hold both and move the process average down",
+							"es": "Retener ambos y bajar la media del proceso"
+						},
+						"level": 1,
+						"why": {
+							"en": "Holding is right, but P's problem is spread and Q alone is no signal.",
+							"es": "Retener es correcto, pero el problema de P es la dispersión y Q solo no es señal."
+						}
+					},
+					{
+						"id": "widen",
+						"label": {
+							"en": "Widen the control limits to the specification and release",
+							"es": "Ampliar los límites de control a la especificación y liberar"
+						},
+						"level": 0,
+						"why": {
+							"en": "Customer tolerance is not a control limit, and a chart does not authorise release.",
+							"es": "La tolerancia del cliente no es un límite de control, y un gráfico no autoriza liberar."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Write the response plan",
+				"es": "Escribe el plan de respuesta"
+			},
+			"brief": {
+				"en": "Four new subgroups arrive. For each, record the chart signal, the specification status and the action. Then sketch both charts by hand with the baseline and the new points.",
+				"es": "Llegan cuatro subgrupos nuevos. Para cada uno, registra la señal, el estado frente a la especificación y la acción. Después dibuja a mano ambos gráficos con la base y los puntos nuevos."
+			},
+			"sheet": [
+				{
+					"en": "Frozen limits from the baseline: mean chart 7.954 to 12.046 mm; range chart 0 to 5.15 mm.",
+					"es": "Límites fijados con la línea base: medias 7.954 a 12.046 mm; rangos 0 a 5.15 mm."
+				},
+				{
+					"en": "Specification: 8 to 12 mm, limits included.",
+					"es": "Especificación: 8 a 12 mm, límites incluidos."
+				},
+				{
+					"en": "G1: [9.8, 10.1, 10.2]",
+					"es": "G1: [9.8, 10.1, 10.2]"
+				},
+				{
+					"en": "G2: [7, 10, 13]",
+					"es": "G2: [7, 10, 13]"
+				},
+				{
+					"en": "G3: [11.9, 12, 12.1]",
+					"es": "G3: [11.9, 12, 12.1]"
+				},
+				{
+					"en": "G4: [12.2, 12.3, 12.4]",
+					"es": "G4: [12.2, 12.3, 12.4]"
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The times between subgroups were not recorded, so a gap in production could be hidden.",
+				"es": "No se anotó el tiempo entre subgrupos, así que podría ocultarse una parada."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan"
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 5,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: one reading per shift",
+			"es": "Caso nuevo: una lectura por turno"
+		},
+		"brief": {
+			"en": "A coating line gives one thickness reading per shift. Freeze the individuals limits on the first eight shifts, then judge the next three. Limits = mean ± 3 × average moving range / 1.128.",
+			"es": "Una línea de recubrimiento da una lectura de espesor por turno. Fija los límites de individuos con los ocho primeros turnos y juzga los tres siguientes. Límites = media ± 3 × rango móvil medio / 1,128."
+		},
+		"sheet": [
+			{
+				"en": "Baseline shifts 1 to 8 (µm): 20.1, 19.9, 20.2, 20, 19.8, 20.1, 20, 19.9",
+				"es": "Turnos base 1 a 8 (µm): 20.1, 19.9, 20.2, 20, 19.8, 20.1, 20, 19.9"
+			},
+			{
+				"en": "New shifts 9 to 11 (µm): 20.2, 20.6, 19.6",
+				"es": "Turnos nuevos 9 a 11 (µm): 20.2, 20.6, 19.6"
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "One reading per shift cannot show variation within a shift.",
+			"es": "Una lectura por turno no muestra la variación dentro del turno."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "ucl",
+					"label": {
+						"en": "Upper control limit (µm)",
+						"es": "Límite superior (µm)"
+					},
+					"expect": {
+						"value": 20.5319
+					},
+					"tolerance": 0.005,
+					"why": {
+						"en": "20.0 + 3 × 0.2 / 1.128 = 20.532.",
+						"es": "20.0 + 3 × 0.2 / 1,128 = 20.532."
+					},
+					"errors": [
+						{
+							"near": 20.860832,
+							"tolerance": 0.01,
+							"misconception": "recompute_limits",
+							"why": {
+								"en": "The new readings were included in the limits.",
+								"es": "Se incluyeron las lecturas nuevas en los límites."
+							}
+						}
+					]
+				},
+				{
+					"id": "lcl",
+					"label": {
+						"en": "Lower control limit (µm)",
+						"es": "Límite inferior (µm)"
+					},
+					"expect": {
+						"value": 19.4681
+					},
+					"tolerance": 0.005,
+					"why": {
+						"en": "19.468.",
+						"es": "19.468."
+					}
+				},
+				{
+					"id": "outside",
+					"label": {
+						"en": "New points outside the limits",
+						"es": "Puntos nuevos fuera de los límites"
+					},
+					"expect": {
+						"value": 1
+					},
+					"tolerance": 0,
+					"why": {
+						"en": "Only 20.6 lies outside.",
+						"es": "Solo 20,6 queda fuera."
+					}
+				}
+			]
+		}
+	},
+	"registers": {
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Response plan",
+				"es": "Plan de respuesta"
+			},
+			"rows": [
+				{
+					"id": "g1",
+					"label": {
+						"en": "Subgroup G1",
+						"es": "Subgrupo G1"
+					}
+				},
+				{
+					"id": "g2",
+					"label": {
+						"en": "Subgroup G2",
+						"es": "Subgrupo G2"
+					}
+				},
+				{
+					"id": "g3",
+					"label": {
+						"en": "Subgroup G3",
+						"es": "Subgrupo G3"
+					}
+				},
+				{
+					"id": "g4",
+					"label": {
+						"en": "Subgroup G4",
+						"es": "Subgrupo G4"
+					}
+				}
+			],
+			"columns": [
+				{
+					"id": "signal",
+					"kind": "choice",
+					"label": {
+						"en": "Chart signal",
+						"es": "Señal del gráfico"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "No signal",
+								"es": "Sin señal"
+							}
+						},
+						{
+							"id": "centre",
+							"label": {
+								"en": "Centre signal (mean chart)",
+								"es": "Señal de centrado (gráfico de medias)"
+							}
+						},
+						{
+							"id": "spread",
+							"label": {
+								"en": "Spread signal (range chart)",
+								"es": "Señal de dispersión (gráfico de rangos)"
+							}
+						}
+					]
+				},
+				{
+					"id": "spec",
+					"kind": "choice",
+					"label": {
+						"en": "Specification",
+						"es": "Especificación"
+					},
+					"choices": [
+						{
+							"id": "in",
+							"label": {
+								"en": "All parts in spec",
+								"es": "Todas las piezas en especificación"
+							}
+						},
+						{
+							"id": "out",
+							"label": {
+								"en": "At least one part out of spec",
+								"es": "Al menos una pieza fuera"
+							}
+						}
+					]
+				},
+				{
+					"id": "action",
+					"kind": "choice",
+					"label": {
+						"en": "Action",
+						"es": "Acción"
+					},
+					"choices": [
+						{
+							"id": "run",
+							"label": {
+								"en": "Release and keep sampling",
+								"es": "Liberar y seguir muestreando"
+							}
+						},
+						{
+							"id": "hold_investigate",
+							"label": {
+								"en": "Hold the parts and investigate the process",
+								"es": "Retener las piezas e investigar el proceso"
+							}
+						},
+						{
+							"id": "contain",
+							"label": {
+								"en": "Sort or hold the bad part; no process change on this alone",
+								"es": "Separar o retener la pieza mala; sin cambiar el proceso solo por esto"
+							}
+						}
+					]
+				}
+			],
+			"answer": {
+				"cells": {
+					"g1.signal": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Mean 10 against 7.954 to 12.046; range 0.4 against 0 to 5.15.",
+							"es": "Media 10 frente a 7.954 a 12.046; rango 0.4 frente a 0 a 5.15."
+						}
+					},
+					"g1.spec": {
+						"accept": [
+							"in"
+						],
+						"why": {
+							"en": "Compare each single part with 8 to 12 mm, limits included. Control limits are not the specification.",
+							"es": "Compara cada pieza con 8 a 12 mm, límites incluidos. Los límites de control no son la especificación."
+						}
+					},
+					"g1.action": {
+						"accept": [
+							"run"
+						],
+						"why": {
+							"en": "A chart signal calls for an investigation; a part out of spec calls for containment, signal or not.",
+							"es": "Una señal pide investigar; una pieza fuera de especificación pide contención, haya señal o no."
+						}
+					},
+					"g2.signal": {
+						"accept": [
+							"spread"
+						],
+						"why": {
+							"en": "Mean 10 against 7.954 to 12.046; range 6 against 0 to 5.15.",
+							"es": "Media 10 frente a 7.954 a 12.046; rango 6 frente a 0 a 5.15."
+						}
+					},
+					"g2.spec": {
+						"accept": [
+							"out"
+						],
+						"why": {
+							"en": "Compare each single part with 8 to 12 mm, limits included. Control limits are not the specification.",
+							"es": "Compara cada pieza con 8 a 12 mm, límites incluidos. Los límites de control no son la especificación."
+						}
+					},
+					"g2.action": {
+						"accept": [
+							"hold_investigate"
+						],
+						"why": {
+							"en": "A chart signal calls for an investigation; a part out of spec calls for containment, signal or not.",
+							"es": "Una señal pide investigar; una pieza fuera de especificación pide contención, haya señal o no."
+						}
+					},
+					"g3.signal": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Mean 12 against 7.954 to 12.046; range 0.2 against 0 to 5.15.",
+							"es": "Media 12 frente a 7.954 a 12.046; rango 0.2 frente a 0 a 5.15."
+						}
+					},
+					"g3.spec": {
+						"accept": [
+							"out"
+						],
+						"why": {
+							"en": "Compare each single part with 8 to 12 mm, limits included. Control limits are not the specification.",
+							"es": "Compara cada pieza con 8 a 12 mm, límites incluidos. Los límites de control no son la especificación."
+						}
+					},
+					"g3.action": {
+						"accept": [
+							"contain"
+						],
+						"why": {
+							"en": "A chart signal calls for an investigation; a part out of spec calls for containment, signal or not.",
+							"es": "Una señal pide investigar; una pieza fuera de especificación pide contención, haya señal o no."
+						}
+					},
+					"g4.signal": {
+						"accept": [
+							"centre"
+						],
+						"why": {
+							"en": "Mean 12.3 against 7.954 to 12.046; range 0.2 against 0 to 5.15.",
+							"es": "Media 12.3 frente a 7.954 a 12.046; rango 0.2 frente a 0 a 5.15."
+						}
+					},
+					"g4.spec": {
+						"accept": [
+							"out"
+						],
+						"why": {
+							"en": "Compare each single part with 8 to 12 mm, limits included. Control limits are not the specification.",
+							"es": "Compara cada pieza con 8 a 12 mm, límites incluidos. Los límites de control no son la especificación."
+						}
+					},
+					"g4.action": {
+						"accept": [
+							"hold_investigate"
+						],
+						"why": {
+							"en": "A chart signal calls for an investigation; a part out of spec calls for containment, signal or not.",
+							"es": "Una señal pide investigar; una pieza fuera de especificación pide contención, haya señal o no."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "limits",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.ucl",
+								"eq": true
+							},
+							{
+								"metric": "ok.lcl",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "signal",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.outside",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		},
+		"outcomes": [
+			{
+				"id": "limits",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No correct limits.",
+							"es": "Sin límites correctos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Individuals limits right.",
+							"es": "Límites de individuos correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.ucl",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.lcl",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Subgroup limits right too.",
+							"es": "También los de subgrupos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.ucl",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.lcl",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.ucl_x",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.lcl_x",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.ucl_r",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "signal",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Centre and spread not separated.",
+							"es": "No separa centrado y dispersión."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Spread signal measured.",
+							"es": "Mide la señal de dispersión."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.range_b",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Both kinds of signal found.",
+							"es": "Encuentra ambos tipos de señal."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.range_b",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.mean_a",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.g2.signal",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.g4.signal",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Confuses control and specification limits.",
+							"es": "Confunde límites de control y de especificación."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Contains the bad parts.",
+							"es": "Contiene las piezas malas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.g3.action",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Separates containment from process action.",
+							"es": "Separa contención de acción sobre el proceso."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.choice",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.g3.action",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No usable plan.",
+							"es": "Sin plan útil."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Signals recorded for the hard cases.",
+							"es": "Señales registradas en los casos difíciles."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.g2.action",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.g3.signal",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Every action fits its evidence.",
+							"es": "Cada acción encaja con la evidencia."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.g1.action",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.g2.action",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.g3.action",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.g4.action",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		]
+	},
+	"misconceptions": [
+		{
+			"id": "overall_sd",
+			"title": {
+				"en": "Control limits come from the overall standard deviation",
+				"es": "Los límites salen de la desviación global"
+			},
+			"explain": {
+				"en": "A shift inflates the overall spread and hides itself. Use short-term variation.",
+				"es": "Un cambio infla la dispersión global y se oculta. Usa la variación de corto plazo."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.overall_sd",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "sorted_data",
+			"title": {
+				"en": "Order does not matter",
+				"es": "El orden no importa"
+			},
+			"explain": {
+				"en": "A control chart is a time series; sorting destroys the moving ranges.",
+				"es": "Un gráfico de control es una serie temporal; ordenar destruye los rangos móviles."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.sorted_data",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "first_range",
+			"title": {
+				"en": "Every point has a moving range",
+				"es": "Todo punto tiene rango móvil"
+			},
+			"explain": {
+				"en": "Ten points give nine moving ranges.",
+				"es": "Diez puntos dan nueve rangos móviles."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.first_range",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "recompute_limits",
+			"title": {
+				"en": "Recompute the limits with each new point",
+				"es": "Recalcular los límites con cada punto"
+			},
+			"explain": {
+				"en": "Freeze the baseline; change it only with a recorded reason.",
+				"es": "Fija la línea base; cámbiala solo con un motivo registrado."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.recompute_limits",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "spec_is_limit",
+			"title": {
+				"en": "Inside the control limits means good to ship",
+				"es": "Dentro de los límites de control significa que se puede enviar"
+			},
+			"explain": {
+				"en": "Control limits describe the process; the specification decides each part.",
+				"es": "Los límites de control describen el proceso; la especificación decide cada pieza."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "decision_level",
+						"eq": 0
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 105,
+		"plan": [
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Common and special causes; control limits against specification limits.",
+					"es": "Causas comunes y especiales; límites de control frente a especificación."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Scenario 1 by hand, plot the chart, compare the three wrong limits.",
+					"es": "Escenario 1 a mano, dibujar el gráfico, comparar los tres límites erróneos."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenario 2: freeze limits, centre against spread.",
+					"es": "Escenario 2: fijar límites, centrado frente a dispersión."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 3 debate: who may release?",
+					"es": "Debate del escenario 3: ¿quién puede liberar?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenario 4: design a sampling plan (rational subgroups, chronological ID, chart choice, response, verification) and fill the response table.",
+					"es": "Escenario 4: diseñar el muestreo (subgrupos racionales, identificación temporal, elección de gráfico, respuesta, verificación) y rellenar la tabla."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Unfamiliar follow-up alone.",
+					"es": "Caso nuevo en solitario."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "What cause would you look for when only the range signals, and what evidence would you need? (Marked by the instructor, not the game.)",
+				"es": "¿Qué causa buscarías cuando solo señala el rango y qué evidencia necesitarías? (Lo valora el instructor, no el juego.)"
+			},
+			{
+				"en": "How many subgroups would you collect before trusting limits, and why?",
+				"es": "¿Cuántos subgrupos recogerías antes de fiarte de los límites y por qué?"
+			},
+			{
+				"en": "When is it right to recompute the baseline, and who approves it?",
+				"es": "¿Cuándo es correcto recalcular la base y quién lo aprueba?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.3.2.2, https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm (web page read 2026-12-15; edition to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Quality management; statistical process control; operations improvement",
+				"es": "Gestión de la calidad; control estadístico de procesos; mejora de operaciones"
+			}
+		]
+	}
+}

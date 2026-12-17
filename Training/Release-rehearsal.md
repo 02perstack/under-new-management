@@ -4,7 +4,7 @@ Use one exact Windows and Web version and record the SHA-256 files alongside res
 
 ## Clean Windows session
 
-1. Extract to a path with spaces and open `UnderNewManagement.exe`. Start **New game → Guided First Shift**. Select a machine, fork Ghost, record a prediction, and make a layout edit. Follow a batch from its order history. Save to a named slot at a known minute using **Menu → Save**.
+1. Extract to a path with spaces and open `UnderNewManagement.exe`. Start **Learn → Guided First Shift**. Select a machine, fork Ghost, record a prediction, and make a layout edit. Follow a batch from its order history. Save to a named slot at a known minute using **Menu → Save**.
 2. Quit, relaunch, and select **Continue**. Check the saved minute, layout, guide progress, batch marker, and aligned baseline. Check that the camera frames the site after reload. Separately, open an inspector from the floor and check that Back restores its previous camera and selection.
 3. Run the workshop and sandbox journeys at 100% and an enlarged system scale. Capture before and after screenshots and any shader log. Record input, actual window size, and the first clipped or unreachable control.
 4. On a disposable Windows test profile, save the same manual slot twice. Verify the backup is readable before corrupting the primary. Relaunch, load that slot, and record whether the game reports backup recovery and restores the first save's minute. Keep participant saves outside this test.

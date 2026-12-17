@@ -1,4 +1,4 @@
-# 11A handover (incomplete: usage limit reached)
+# Build 11A handover notes (unfinished)
 
 Done: proof_logistics_tests.gd (82 checks) and proof_save_tests.gd (38 checks) pass when run alone. They are NOT yet registered in harness/config.json or requirements.json (ACC-101/102 entries, completion patterns, status updates still to do).
 Not done: proof_planner_tests.gd (HF-19/20/22) was not written. proof_crowded_build_tests.gd is uncommitted and WIP: after a Build-mode compound move (game.activate_floor_tile) then game.layout_history_step(false), station state stays moved even though the status says "Layout change undone." (model-level move + undo_layout works). Needs investigation: possible real defect in the in-game undo path, or a test setup issue.

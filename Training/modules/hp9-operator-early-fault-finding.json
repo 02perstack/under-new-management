@@ -1,0 +1,625 @@
+{
+	"id": "hp9-operator-early-fault-finding",
+	"kind": "method_module",
+	"method_id": "HP9",
+	"tier": "C",
+	"wave": 2,
+	"title": {
+		"en": "Operators find early faults on a share of the maintenance plan",
+		"es": "Los operarios encuentran fallas tempranas en una parte del plan de mantenimiento"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Basic shift reporting. Knowing the difference between planned routine care and a fault.",
+		"es": "Reporte básico de turno. Saber la diferencia entre el cuidado rutinario planificado y una falla."
+	},
+	"outcomes": [
+		{
+			"id": "classify",
+			"bloom": "apply",
+			"text": {
+				"en": "Sort each operator observation into the right route: planned routine care, report for assessment, or escalate a repeat fault.",
+				"es": "Clasificar cada observación del operario en la vía correcta: cuidado rutinario planificado, reporte para evaluación o escalar una falla repetida."
+			}
+		},
+		{
+			"id": "prioritise",
+			"bloom": "analyse",
+			"text": {
+				"en": "Rank observations by how often the fault recurs before deciding what to escalate.",
+				"es": "Ordenar las observaciones por la frecuencia con que se repite la falla antes de decidir qué escalar."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "DOE Human Performance Improvement (HPI) overview (general source; title and edition to be confirmed)",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "Operator-driven reliability (named source pending; to be confirmed)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Operator observation of abnormal noise or condition with equipment ID and time; the three routes (planned routine care within authorization, report for maintenance assessment, escalate a repeat fault); counting repeats in seven days; ranking by repeats.",
+				"es": "Observación del operario de ruido o condición anormal con identificación del equipo y hora; las tres vías (cuidado rutinario planificado dentro de la autorización, reporte para evaluación de mantenimiento, escalar una falla repetida); contar repeticiones en siete días; ordenar por repeticiones."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Designing autonomous maintenance (#574) or TPM (#573), root-cause analysis, repair procedures, setting maintenance intervals, and what an operator is authorized to do at a given site.",
+				"es": "Diseño de mantenimiento autónomo (#574) o TPM (#573), análisis de causa raíz, procedimientos de reparación, definición de intervalos de mantenimiento y qué puede hacer un operario en un sitio dado."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Each observation has one route. Real cases can need more than one step. The seven-day count is given, not pulled from logs. Authorization levels differ by site and the module uses one set.",
+				"es": "Cada observación tiene una vía. En la práctica puede hacer falta más de un paso. El conteo de siete días se da, no se saca de registros. Los niveles de autorización cambian por sitio y el módulo usa uno solo."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Read the operator notes and pick the route",
+				"es": "Leer las notas del operario y elegir la vía"
+			},
+			"brief": {
+				"en": "Worked example first: 'Press 2 squeals for the first time; the operator notes the time and machine ID' is a report: record it and send it for maintenance assessment. The operator must not adjust or repair it. 'Press 2 squeals for the third time in a week, after each reset' is a repeat fault: escalate the pattern and check the corrective action. Now five notes from a press-shop shift. For each one choose the route, enter how many times this fault was seen in the last 7 days including this one (0 for planned routine care), then rank the notes by that count from the highest.",
+				"es": "Primero un ejemplo resuelto: 'La prensa 2 chilla por primera vez; el operario anota la hora y el ID de la máquina' es un reporte: registrarlo y enviarlo para evaluación de mantenimiento. El operario no debe ajustarla ni repararla. 'La prensa 2 chilla por tercera vez en una semana, después de cada reinicio' es una falla repetida: escalar el patrón y verificar la acción correctiva. Ahora cinco notas de un turno en la nave de prensas. Para cada una elige la vía, anota cuántas veces se vio esta falla en los últimos 7 días incluyendo esta (0 para cuidado rutinario planificado), y luego ordena las notas por ese conteo de mayor a menor."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The counts come from one operator's own notebook for the week. One reset was not written down, so a count may be low. One note gives no time. Two notes could fit more than one route; the accepted answer is the one the worked example's rule gives.",
+				"es": "Los conteos vienen de la libreta de un solo operario para la semana. Un reinicio no se anotó, así que un conteo puede estar bajo. Una nota no tiene hora. Dos notas podrían caber en más de una vía; se acepta la respuesta que da la regla del ejemplo."
+			},
+			"task": {
+				"type": "register",
+				"register": "observe"
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 2,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a packing line",
+			"es": "Caso nuevo: una línea de empaque"
+		},
+		"brief": {
+			"en": "A packing line, one shift. Five operator notes: (1) filler nozzle drips, seen 2 times this week including this one; (2) sensor lamp flickers, first time seen; (3) sight-glass cleaning on the daily card, planned routine care; (4) pump whine at start-up, seen 3 times this week including this one; (5) label printer smears, first time seen. Give the number of notes that must be escalated, the number to report for assessment, and the number of planned routine care items.",
+			"es": "Una línea de empaque, un turno. Cinco notas del operario: (1) la boquilla de llenado gotea, vista 2 veces esta semana incluyendo esta; (2) la lámpara del sensor parpadea, primera vez que se ve; (3) limpieza del visor según la tarjeta diaria, cuidado rutinario planificado; (4) la bomba zumba al arrancar, vista 3 veces esta semana incluyendo esta; (5) la impresora de etiquetas mancha, primera vez que se ve. Indica cuántas notas hay que escalar, cuántas reportar para evaluación y cuántos ítems de cuidado rutinario planificado hay."
+		},
+		"data": {},
+		"imperfect": {
+			"en": "One shift only. The counts are the operator's own. Repeat rules are the ones in the worked example: two or more sightings in seven days, after an earlier action, count as a repeat.",
+			"es": "Un solo turno. Los conteos son del propio operario. Las reglas de repetición son las del ejemplo: dos o más avistamientos en siete días, después de una acción previa, cuentan como repetición."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "escalate_count",
+					"label": {
+						"en": "Notes to escalate",
+						"es": "Notas a escalar"
+					},
+					"expect": {
+						"value": 2
+					},
+					"why": {
+						"en": "Notes 1 and 4 are repeats (2 and 3 sightings): 2 escalations.",
+						"es": "Las notas 1 y 4 son repeticiones (2 y 3 avistamientos): 2 escalaciones."
+					},
+					"tolerance": 0.5
+				},
+				{
+					"id": "report_count",
+					"label": {
+						"en": "Notes to report for assessment",
+						"es": "Notas a reportar para evaluación"
+					},
+					"expect": {
+						"value": 2
+					},
+					"why": {
+						"en": "Notes 2 and 5 are first sightings: report, do not adjust. 2 reports.",
+						"es": "Las notas 2 y 5 son primeros avistamientos: reportar, no ajustar. 2 reportes."
+					},
+					"tolerance": 0.5
+				},
+				{
+					"id": "routine_count",
+					"label": {
+						"en": "Planned routine care items",
+						"es": "Ítems de cuidado rutinario planificado"
+					},
+					"expect": {
+						"value": 1
+					},
+					"why": {
+						"en": "Note 3 is on the daily card and within authorization: 1 item.",
+						"es": "La nota 3 está en la tarjeta diaria y dentro de la autorización: 1 ítem."
+					},
+					"tolerance": 0.5
+				}
+			]
+		}
+	},
+	"registers": {
+		"observe": {
+			"id": "observe",
+			"title": {
+				"en": "Route the operator notes",
+				"es": "Enrutar las notas del operario"
+			},
+			"columns": [
+				{
+					"id": "route",
+					"kind": "choice",
+					"label": {
+						"en": "Route",
+						"es": "Vía"
+					},
+					"choices": [
+						{
+							"id": "within_authority",
+							"label": {
+								"en": "Planned routine care within authorization",
+								"es": "Cuidado rutinario planificado dentro de la autorización"
+							}
+						},
+						{
+							"id": "report",
+							"label": {
+								"en": "Report: record and send for maintenance assessment",
+								"es": "Reportar: registrar y enviar para evaluación de mantenimiento"
+							}
+						},
+						{
+							"id": "escalate_pattern",
+							"label": {
+								"en": "Escalate the repeat pattern and check corrective action",
+								"es": "Escalar el patrón repetido y verificar la acción correctiva"
+							}
+						}
+					]
+				},
+				{
+					"id": "times_seen",
+					"kind": "number",
+					"label": {
+						"en": "Times seen in 7 days, including this one (0 if routine)",
+						"es": "Veces vista en 7 días, incluyendo esta (0 si es rutinaria)"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "r1",
+					"label": {
+						"en": "Press 2 squeals on start-up for the first time; note at 06:40 with machine ID P2",
+						"es": "La prensa 2 chilla al arrancar por primera vez; nota a las 06:40 con ID de máquina P2"
+					}
+				},
+				{
+					"id": "r2",
+					"label": {
+						"en": "Press 3 gearbox hums again, the fourth time this week, reset by the operator each time",
+						"es": "El reductor de la prensa 3 zumba otra vez, la cuarta vez esta semana, reiniciado por el operario cada vez"
+					}
+				},
+				{
+					"id": "r3",
+					"label": {
+						"en": "Planned oil top-up on the card for conveyor 1; operator is trained and authorized",
+						"es": "Relleno de aceite planificado en la tarjeta para el transportador 1; el operario está capacitado y autorizado"
+					}
+				},
+				{
+					"id": "r4",
+					"label": {
+						"en": "Conveyor 2 sensor trips, the third time this week; operator resets it and it runs again",
+						"es": "El sensor del transportador 2 se dispara, la tercera vez esta semana; el operario lo reinicia y vuelve a correr"
+					}
+				},
+				{
+					"id": "r5",
+					"label": {
+						"en": "Guard on press 3 found loose, second time this week; operator must not change the guard",
+						"es": "La guarda de la prensa 3 se encuentra suelta, segunda vez esta semana; el operario no debe cambiar la guarda"
+					}
+				}
+			],
+			"rank": {
+				"by": "times_seen",
+				"order": "desc",
+				"why_inconsistent": {
+					"en": "Your order does not follow your own counts. Put the most repeated fault first.",
+					"es": "Tu orden no sigue tus propios conteos. Pon primero la falla más repetida."
+				}
+			},
+			"answer": {
+				"cells": {
+					"r1.route": {
+						"accept": [
+							"report"
+						],
+						"why": {
+							"en": "First sighting: record it with time and machine ID, send it for assessment. Do not repair it.",
+							"es": "Primer avistamiento: registrarlo con hora e ID de máquina, enviarlo para evaluación. No lo repare."
+						}
+					},
+					"r1.times_seen": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "It is the first time: 1.",
+							"es": "Es la primera vez: 1."
+						}
+					},
+					"r2.route": {
+						"accept": [
+							"escalate_pattern"
+						],
+						"why": {
+							"en": "Repeated after every reset: escalate the pattern. A reset is not a fix.",
+							"es": "Se repite después de cada reinicio: escalar el patrón. Un reinicio no es una reparación."
+						}
+					},
+					"r2.times_seen": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "The fourth time this week, including this one: 4.",
+							"es": "La cuarta vez esta semana, incluyendo esta: 4."
+						}
+					},
+					"r3.route": {
+						"accept": [
+							"within_authority"
+						],
+						"why": {
+							"en": "Planned routine care on the card, within authorization. It is not a fault.",
+							"es": "Cuidado rutinario planificado en la tarjeta, dentro de la autorización. No es una falla."
+						}
+					},
+					"r3.times_seen": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Routine care is not a fault: 0.",
+							"es": "El cuidado rutinario no es una falla: 0."
+						}
+					},
+					"r4.route": {
+						"accept": [
+							"escalate_pattern"
+						],
+						"why": {
+							"en": "A trip that comes back after each reset is a repeat pattern: escalate it.",
+							"es": "Un disparo que vuelve después de cada reinicio es un patrón repetido: escalarlo."
+						}
+					},
+					"r4.times_seen": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "The third time this week: 3.",
+							"es": "La tercera vez esta semana: 3."
+						}
+					},
+					"r5.route": {
+						"accept": [
+							"report"
+						],
+						"why": {
+							"en": "A loose guard is a protection issue: report it. The operator does not change the guard.",
+							"es": "Una guarda suelta es un tema de protección: reportarlo. El operario no cambia la guarda."
+						}
+					},
+					"r5.times_seen": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "The second time this week: 2.",
+							"es": "La segunda vez esta semana: 2."
+						}
+					}
+				},
+				"rank": {
+					"accept": [
+						[
+							"r2",
+							"r4",
+							"r5",
+							"r1",
+							"r3"
+						]
+					],
+					"top": 2,
+					"match": "order",
+					"why": {
+						"en": "Counts: 4, 3, 2, 1, 0. The most repeated faults are the ones to escalate first. Ranking by how it looks, or by who is nearby, hides the pattern.",
+						"es": "Conteos: 4, 3, 2, 1, 0. Las fallas más repetidas son las que hay que escalar primero. Ordenar por cómo se ve o por quién está cerca oculta el patrón."
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "classify",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Did not route the notes.",
+							"es": "No enrutó las notas."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "At least half the cells right.",
+							"es": "Al menos la mitad de las celdas correctas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 50
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Every route and count right.",
+							"es": "Todas las vías y conteos correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "prioritise",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Did not rank by repeats.",
+							"es": "No ordenó por repeticiones."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Ranked consistently with their own counts.",
+							"es": "Orden coherente con sus propios conteos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:rank_consistent",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Ranking matches the accepted order.",
+							"es": "El orden coincide con el aceptado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:rank_ok",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "classify",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.escalate_count",
+								"eq": true
+							},
+							{
+								"metric": "ok.report_count",
+								"eq": true
+							},
+							{
+								"metric": "ok.routine_count",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "reset_is_fix",
+			"title": {
+				"en": "If the machine runs again after a reset, the fault is fixed",
+				"es": "Si la máquina vuelve a correr tras un reinicio, la falla está arreglada"
+			},
+			"explain": {
+				"en": "A reset clears the alarm; the cause is still there. A fault that comes back after each reset is a repeat pattern and goes to escalation.",
+				"es": "Un reinicio borra la alarma; la causa sigue ahí. Una falla que vuelve después de cada reinicio es un patrón repetido y va a escalamiento."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.r2.route",
+						"eq": false
+					},
+					{
+						"metric": "ok.r4.route",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "operator_adjusts_guard",
+			"title": {
+				"en": "A loose guard is quick to tighten, so the operator can do it",
+				"es": "Una guarda suelta se aprieta rápido, así que el operario puede hacerlo"
+			},
+			"explain": {
+				"en": "Protection is not the operator's to change without authorization. Record it, report it and let maintenance assess it.",
+				"es": "La protección no es del operario para cambiarla sin autorización. Registrarlo, reportarlo y dejar que mantenimiento lo evalúe."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.r5.route",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "routine_is_fault",
+			"title": {
+				"en": "Every task the operator does is a fault to report",
+				"es": "Cada tarea del operario es una falla que reportar"
+			},
+			"explain": {
+				"en": "Planned routine care within authorization is part of the operator's share of the plan. Reporting every routine task floods maintenance and hides the real faults.",
+				"es": "El cuidado rutinario planificado dentro de la autorización es parte de la porción del operario en el plan. Reportar cada tarea rutinaria satura a mantenimiento y oculta las fallas reales."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.r3.route",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 45,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Worked example: report against escalate, and why a reset is not a fix.",
+					"es": "Ejemplo resuelto: reportar frente a escalar, y por qué un reinicio no es una reparación."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Route the five notes alone, count the repeats, then compare in pairs.",
+					"es": "Enrutar las cinco notas solos, contar las repeticiones y luego comparar en parejas."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Unfamiliar packing-line case and debrief.",
+					"es": "Caso nuevo de línea de empaque y revisión."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Which of the five notes would you escalate first, and who on the maintenance team has to hear it?",
+				"es": "¿Cuál de las cinco notas escalarías primero y quién del equipo de mantenimiento tiene que escucharla?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "DOE Human Performance Improvement (HPI) overview (general source; title and edition to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Maintenance management; human performance; operator-driven reliability",
+				"es": "Gestión del mantenimiento; desempeño humano; confiabilidad impulsada por el operario"
+			}
+		]
+	}
+}

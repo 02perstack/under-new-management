@@ -20,6 +20,7 @@
   },
   "godot_suites": [
     "a3_method_tests.gd",
+    "access_marker_tests.gd",
     "accessibility_combined_tests.gd",
     "activity_costing_tests.gd",
     "aisle_rule_ui_tests.gd",
@@ -200,6 +201,7 @@
     "physical_freight_tests.gd",
     "planner_catalogue_tests.gd",
     "planner_preview_tests.gd",
+    "planner_spanish_tests.gd",
     "planner_terrain_ui_tests.gd",
     "plant_gap_tests.gd",
     "plant_hazard_cases_tests.gd",
@@ -260,6 +262,7 @@
     "safety_work_tests.gd",
     "save_file_faults_tests.gd",
     "save_format_tests.gd",
+    "save_history_log_tests.gd",
     "save_integrity_tests.gd",
     "save_recovery_tests.gd",
     "scenario_basics_editor_tests.gd",
@@ -332,6 +335,7 @@
     "yard_contention_tests.gd"
   ],
   "completion": {
+    "access_marker_tests.gd": {"pattern": "PASS: access marker \\d+ checks: PF-90\\b", "count": 1},
     "market_late_pay_tests.gd": {"pattern": "PASS: market late pay \\d+ checks: PF-130\\b", "count": 1},
     "crew_switch_tests.gd": {"pattern": "PASS: crew navigation wraps both ways", "count": 1},
     "profile_report_tests.gd": {"pattern": "PASS: profile selection, training comparison", "count": 1},
@@ -912,6 +916,10 @@
       "pattern": "Ledger: 0 failures\\.",
       "count": 1
     },
+    "planner_spanish_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
     "localization_coverage_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -1250,6 +1258,10 @@
     },
     "save_file_faults_tests.gd": {"pattern": "PASS: save and file faults", "count": 1},
     "save_format_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "save_history_log_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
     },
