@@ -1,5 +1,7 @@
 # Leadership cases and strategy comparison (Build 17C)
 
+> Codes in brackets, such as PX-071 or ACC-290, link this text to rows in the project's requirements ledger. Build numbers such as "build 17C" name the development build that added a feature. See [IDs you will meet](../docs/README.md#ids-you-will-meet).
+
 ## Coach, delegate or intervene (PX-050, ACC-290)
 
 `cases/leadership-cases.json` runs The Rush Order three times with the same authored policy, changing only the leader's route. `leadership_cases_tests.gd` measures each one.
