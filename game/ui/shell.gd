@@ -1122,12 +1122,13 @@ func open_previous() -> void:
 	if return_screen==PAUSE: open_pause()
 	else: open_title()
 
-func confirm_discard(title: String, action: Callable) -> void:
+func confirm_discard(title: String, action: Callable, text: String="Progress since the last save may be lost.") -> void:
 	var focus=get_viewport().gui_get_focus_owner()
 	var focus_ref=weakref(focus) if focus!=null else null
 	var dialog=ConfirmationDialog.new()
 	dialog.title=title
-	dialog.dialog_text="Progress since the last save may be lost."
+	dialog.dialog_text=text
+	dialog.dialog_autowrap=text.length()>60
 	dialog.confirmed.connect(action)
 	dialog.confirmed.connect(dialog.queue_free)
 	var cancel=func():

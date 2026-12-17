@@ -1574,6 +1574,9 @@ func confirm_restart() -> void:
 
 func restart() -> void:
 	if session_ended(): shell.keep_attempt(model) # PX-010
+	if model.s.has("replay_objective"):
+		report_dialogs.ReplayQuestion.start(self,model.s.replay_objective.variant)
+		return
 	if model.s.has("business"):
 		if opening_shift.is_empty():
 			refuse("This save has no shift opening snapshot. Load an earlier save or start a new session.")

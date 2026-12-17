@@ -1,0 +1,110 @@
+extends "res://tests/test_case.gd"
+## #435 (ACC-2975..2978): the player path. A shift from a normal new game is finished, replayed toward a declared
+## question from the same opening, and its report shows each gate and each trade-off separately.
+
+const Objectives=preload("res://game/sim/replay_objectives.gd")
+const SaveValidation=preload("res://game/sim/save_validation.gd")
+var game
+
+func link(text: String) -> Button:
+	for child in game.report_links.get_children():
+		if child is Button and not child.is_queued_for_deletion() and child.text.contains(text): return child
+	return null
+
+func dialog() -> ConfirmationDialog:
+	for child in game.shell.get_children():
+		if child is ConfirmationDialog and not child.is_queued_for_deletion(): return child
+	return null
+
+func finish() -> void:
+	for minute in 3000:
+		if game.session_ended(): return
+		game.model.tick()
+		if game.ghost!=null: game.ghost.tick()
+
+func run() -> void:
+	game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	game.shell.start_guide()
+	var opening: Dictionary=game.opening_shift.duplicate(true)
+	game.show_report()
+	check(link("different question")==null,"ACC-2975: an unfinished shift offers no question")
+	finish()
+	check(game.session_ended(),"the first shift finishes")
+	game.show_report()
+	var on_time: int=game.model.on_time()
+	var cash: int=int(game.model.s.cash)
+	var offer: Button=link("different question")
+	check(offer!=null,"ACC-2975: a finished shift from a normal new game offers a different question")
+	if offer==null: return done()
+	offer.pressed.emit()
+	await process_frame
+	check(game.report_text.text.contains("at least 1 new qualification"),"ACC-2975: each question states its targets before it is chosen")
+	var choice: Button=link("Protect training time")
+	check(choice!=null and link("more cash kept")!=null,"ACC-2975: several questions are offered")
+	if choice==null: return done()
+	var finished_state: Dictionary=game.model.s.duplicate(true)
+	choice.pressed.emit()
+	await process_frame
+	check(dialog()!=null and game.model.s==finished_state,"ACC-2976: choosing asks first and changes nothing yet")
+	if dialog()==null: return done()
+	dialog().canceled.emit()
+	await process_frame
+	check(game.model.s==finished_state,"ACC-2976: declining keeps the finished shift")
+	choice.pressed.emit()
+	await process_frame
+	dialog().confirmed.emit()
+	await process_frame
+	var question: Dictionary=game.model.s.get("replay_objective",{})
+	check(question.get("variant",{}).get("id")=="training","ACC-2976: the run carries the chosen question")
+	var start: Dictionary=game.model.s.duplicate(true)
+	start.erase("replay_objective")
+	check(start==opening and game.opening_shift==opening,"ACC-2976: the replay starts from the same opening")
+	check(question.get("first",{}).get("on_time")==on_time and question.first.get("cash")==cash,"ACC-2976: the first result is kept")
+	check(game.report_panel.visible and not game.running and game.report_text.text.contains("Protect training time") and game.report_text.text.contains("at least 1 new qualification"),"ACC-2977: the question and its targets are on screen before the player acts")
+	check(SaveValidation.check_state(JSON.parse_string(JSON.stringify(game.model.s))),"ACC-2977: a run with a question saves and loads")
+	var broken: Dictionary=game.model.s.duplicate(true)
+	broken.replay_objective.variant.erase("training_min")
+	broken.replay_objective.variant.erase("on_time_min")
+	check(not SaveValidation.check_state(JSON.parse_string(JSON.stringify(broken))),"ACC-2977: a save whose question has no gate is refused")
+
+	finish()
+	game.show_report()
+	var text: String=game.report_text.text
+	check(text.contains("Not met: qualifications 0, target at least 1"),"ACC-2978: a missed gate is named with its figure and target: "+text.left(900))
+	check(text.contains("On time: first run %d, this run %d" % [on_time,game.model.on_time()]) and text.contains("Cash: first run") and text.contains("Passed first check: first run") and text.contains("Qualifications: first run"),"ACC-2978: each trade-off is its own line against the first run")
+	check(not text.to_lower().contains("overall score"),"ACC-2978: there is no combined score")
+	var trained=game.model.copy_model()
+	trained.s.training=1
+	check(Objectives.gates(trained,{"training_min":1})[0].met and not Objectives.gates(game.model,{"training_min":1})[0].met,"ACC-2978: the training gate counts completed qualifications")
+
+	# A further question is still measured against the first run, and Restart keeps the question.
+	game.restart()
+	check(game.model.s.get("replay_objective",{}).get("variant",{}).get("id")=="training" and game.model.s.minute==opening.minute,"ACC-2976: restarting a question run keeps its question and opening")
+	finish()
+	game.model.s.replay_objective.first.cash=4321
+	game.show_report()
+	link("different question").pressed.emit()
+	await process_frame
+	link("more cash kept").pressed.emit()
+	await process_frame
+	dialog().confirmed.emit()
+	await process_frame
+	check(game.model.s.replay_objective.first.cash==4321 and game.model.s.replay_objective.variant.cash_min==4322,"ACC-2976: a later question is still set from and compared with the first run")
+
+	var shop=game.Model.new()
+	shop.start_business(1)
+	shop.s.replay_objective={}
+	for minute in 3000:
+		if shop.shift_ended(): break
+		shop.tick()
+	shop.s.cash=maxf(shop.s.cash,1.0)
+	var message: String=shop.next_business_shift()
+	check(int(shop.s.business.shift)==2 and not shop.s.has("replay_objective"),"ACC-2977: the next campaign shift does not inherit the question: "+message)
+	done()
+
+func done() -> void:
+	if failures.is_empty(): print("PASS: %d replay question checks" % checks)
+	game.queue_free()
+	quit(0 if failures.is_empty() else 1)
