@@ -43,7 +43,7 @@ func run() -> void:
 	CasesUi.show_list(game)
 	check(game.report_links.get_children().any(func(b): return b.text==L.t("Method modules (draft, not reviewed)")),"the case files link to the module list")
 	Player.show_list(game)
-	check(game.report_text.text.contains("Draft, not reviewed") and game.report_links.get_children().any(func(b): return b.text.begins_with("FRAMEWORK EXAMPLE")),"the list shows the module with its draft label")
+	check(game.report_text.text.contains("Research-based, not reviewed by a qualified person") and game.report_links.get_children().any(func(b): return b.text.begins_with("FRAMEWORK EXAMPLE")),"the list shows the module with its draft label")
 	var dialog: AcceptDialog=Player.open(game,"framework-example")
 	await process_frame
 	var box: LineEdit=find(dialog,"item_mtbf")
@@ -76,7 +76,7 @@ func run() -> void:
 	var es: AcceptDialog=Player.open(game,"framework-example")
 	await process_frame
 	text=" ".join(es.find_children("*","Label",true,false).map(func(l): return l.text))
-	check(text.contains("Borrador, sin revisar") and not text.contains("Draft, not reviewed"),"the screen shows Spanish when Spanish is chosen")
+	check(text.contains("Basado en investigación, no revisado por una persona cualificada") and not text.contains("Research-based, not reviewed by a qualified person"),"the screen shows Spanish when Spanish is chosen")
 	check(find(es,"CheckButton").text!="Check my answer","screen words are translated")
 	L.select_locale("en")
 	if failures.is_empty():

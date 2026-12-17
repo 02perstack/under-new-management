@@ -17288,5 +17288,25 @@
     ],
     "dependencies": [],
     "next_action": "Order 01 is due at minute 65 and passes due undelivered at 66; the clock waits for its late delivery at 71. Whether an overdue undelivered order should stop the clock (Stage 57) needs an owner decision: it also stops campaign and night-shift runs. Not played by a person."
+  },
+  {
+    "id": "ACC-2602",
+    "description": "#1225 Every unreviewed method module and plant hazard lesson shows the tier 2 policy label 'Research-based, not reviewed by a qualified person' in English and Spanish (screens and instructor export); a named, dated review replaces it on a module",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "tests/plant_hazard_lesson_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/method_module.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/plant_hazard_lesson_tests.gd",
+      "tests/method_module_tests.gd",
+      "tests/module_player_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No module or lesson has a recorded review."
   }
 ]

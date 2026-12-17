@@ -5691,7 +5691,7 @@ const CLASSROOM={
 	"Earlier electrical mastery shortened the scheduled outage from 40 to 30 minutes.":"El dominio eléctrico anterior acortó la parada programada de 40 a 30 minutos.",
 	"Plant hazard lessons (draft, not reviewed)":"Lecciones de peligros de planta (borrador, sin revisar)",
 	"Plant hazard lessons (draft, not reviewed). Each lesson teaches a management decision, not a task procedure. A qualified person has not checked them.":"Lecciones de peligros de planta (borrador, sin revisar). Cada lección enseña una decisión de gestión, no un procedimiento de trabajo. Ninguna persona cualificada las ha revisado.",
-	"Draft, not reviewed by a qualified person":"Borrador, sin revisar por una persona cualificada",
+	"Research-based, not reviewed by a qualified person":"Basado en investigación, no revisado por una persona cualificada",
 	"Which response would you choose?":"¿Qué respuesta elegirías?",
 	"A defensible response":"Una respuesta defendible",
 	"Not a defensible response":"No es una respuesta defendible",
