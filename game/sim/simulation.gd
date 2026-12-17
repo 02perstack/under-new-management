@@ -2202,7 +2202,7 @@ func finish_station_batch(index: int, job: Dictionary, operator_name: String="")
 			job.status="Component ready"
 			trace_order(job,"Component inspected and staged for assembly.")
 		elif job.has("outbound_order") and hand_to_outbound(job): pass
-		elif s.has("finance") or not held_material_lots(job).is_empty():
+		elif s.has("finance") or not held_material_lots(job).is_empty() or int(s.get("hand_send",-1))==int(job.id):
 			job.status="Ready to dispatch"
 			book_finished_goods(job)
 			job.inspected_at=s.minute
@@ -2467,9 +2467,24 @@ func is_campaign() -> bool: return mode()=="campaign"
 ## Campaign or sandbox: a business with its own finance, products and shifts.
 func is_business() -> bool: return mode() in ["campaign","sandbox"]
 
+## #432: the player sends the order they chose to send themselves.
+func choose_hand_send(id: int) -> void:
+	s.hand_send=id
+
+func send_order_myself(id: int) -> String:
+	if int(s.get("hand_send",-1))!=id or s.jobs[id].status!="Ready to dispatch" or not held_material_lots(s.jobs[id]).is_empty(): return "That order is not waiting for you to send it."
+	var job: Dictionary=s.jobs[id]
+	s.erase("hand_send")
+	job.erase("output_slot")
+	trace_order(job,"Sent to the customer by the owner.")
+	deliver_order(job)
+	return "Order sent to the customer."
+
 func copy_model():
 	var other = get_script().new()
 	other.s = s.duplicate(true)
+	# Nobody is there to press Send in a Ghost or a trial.
+	other.s.erase("hand_send")
 	return other
 
 ## E5: log an event from a declared EventText template, so it translates without a regex.
@@ -3393,7 +3408,7 @@ func advance_supply_and_costs() -> void:
 	if s.has("finance"): advance_logistics()
 	else:
 		for job in live_jobs():
-			if job.status=="Ready to dispatch" and held_material_lots(job).is_empty():
+			if job.status=="Ready to dispatch" and held_material_lots(job).is_empty() and int(s.get("hand_send",-1))!=int(job.id):
 				job.erase("output_slot")
 				deliver_order(job)
 	unload_blocked_batches()
