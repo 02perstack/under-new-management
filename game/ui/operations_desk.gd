@@ -226,6 +226,8 @@ func show_reports() -> void:
 	begin("SAFETY REPORTS","reports")
 	var lines: Array=[L.t("SAFETY REPORTS · worker concerns, near misses and stop-work"),L.t(Safety.BASIS)]
 	lines.append(L.t("Any worker may stop work at one machine. A report nobody owns climbs from the floor lead to the general manager to the owner every 10 minutes."))
+	lines.append(follow_through_line())
+	link(L.t("Supervisor authority and follow-through"),show_authority)
 	var at: int=machine()
 	var reporter: int=person(anyone)
 	var hazard: String=Safety.REPORT_HAZARDS[report_hazard%Safety.REPORT_HAZARDS.size()]
@@ -290,6 +292,28 @@ func show_reports() -> void:
 	back_links()
 	finish(lines)
 
+func follow_through_line() -> String:
+	var rate: Dictionary=SafetyWork.follow_through(model())
+	if int(rate.percent)<0: return L.t("Reporting trust: nothing is due an answer yet.")
+	return L.f("Reporting trust: follow-through %d%% · %d checked fix(es) · %d past their date · %d concern(s) nobody has recorded",[int(rate.percent),int(rate.kept),int(rate.late),int(rate.unheard)])
+
+## #438: the fixed authority list and how the follow-through rate is counted.
+func show_authority() -> void:
+	begin("SUPERVISOR AUTHORITY","authority")
+	var lines: Array=[L.t("SUPERVISOR AUTHORITY · this company's policy in the game"),L.t(SafetyBasis.STOP_WORK_NOTE),
+		L.t("Generic exercise · Not reviewed by a qualified person"),"",L.t("A SUPERVISOR MAY DO ALONE")]
+	for text in SafetyWork.ALONE: lines.append("  "+L.t(text))
+	lines.append("")
+	lines.append(L.t("MUST GO TO THE OWNER"))
+	for text in SafetyWork.OWNER_ONLY: lines.append("  "+L.t(text))
+	lines.append("")
+	lines.append(follow_through_line())
+	lines.append(L.t("Follow-through is the checked fixes divided by the checked fixes, the reports past their date and the concerns nobody has recorded. A new report is not counted until its date passes: the first date you set, or one shift. Raising a concern costs nothing. Leaving one unsaid or unanswered does."))
+	lines.append(L.t("At your own workplace: find out what your supervisor may decide alone, who decides the rest, and what happened to the last concern somebody raised."))
+	link(L.t("Safety reports"),show_reports)
+	back_links()
+	finish(lines)
+
 func report_links(record: Dictionary) -> void:
 	var id: int=int(record.id)
 	if record.has("restart"):
@@ -309,6 +333,9 @@ func report_links(record: Dictionary) -> void:
 	elif not record.has("evidence"):
 		var owner: int=int(record.investigation.owner)
 		link(L.f("Report %d: %s records the evidence",[id,worker_name(owner)]),func(): act(Safety.record_evidence(model(),id,owner,note("evidence")),show_reports))
+	if not record.history.is_empty() and Safety.restart_blockers(record).is_empty() and not record.has("owner_ok"):
+		link(L.f("Report %d: escalate, and as owner approve this restart",id),func(): act(Safety.owner_decision(model(),id,true),show_reports))
+		link(L.f("Report %d: escalate, and as owner send it back for a stronger fix",id),func(): act(Safety.owner_decision(model(),id,false),show_reports))
 	var boss: int=person(func(index): return Safety.has_authority(model(),index))
 	link(L.f("Report %d: authorise restart (%s)",[id,worker_name(boss)]),func(): act(Safety.authorise_restart(model(),id,boss),show_reports))
 
