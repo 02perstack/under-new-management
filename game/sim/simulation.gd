@@ -886,7 +886,7 @@ func worker_wage(worker: Dictionary) -> float:
 	return float(worker.get("wage",0.0 if s.get("workplace",{}).get("custom_roster",false) else 0.5))
 
 ## #168: the wage of every worker who processed an order during `minute`; it is capitalised to work in progress.
-## shortcut: only the main station processing step counts; routed-task labour stays in wages until #169 maps it.
+## shortcut: only the main station processing step counts; routed-task labour stays in wages (not mapped to inventory yet; #169, now closed, did not cover it).
 func direct_wage_at(minute: int) -> float:
 	var wages: float=0.0
 	for worker in s.workers:
@@ -2570,7 +2570,7 @@ func worker_incident_active(worker: Dictionary) -> bool:
 	return window_active(worker.get("incident_absences",[]))
 
 ## Routed reservations share the existing roster and factory floor.
-## ponytail: derive ownership from tasks; no second reservation ledger.
+## Ownership is derived from the tasks; there is no second reservation ledger.
 func routed_tasks() -> Array:
 	return s.get(RouteModel.KEY,{}).get("tasks",[]).filter(func(entry): return entry.status!="finished")
 
@@ -3009,6 +3009,14 @@ const STEPS=[Vector2i(1,0),Vector2i(0,1),Vector2i(-1,0),Vector2i(0,-1)]
 
 func operational_path(start: Vector2i, target: Vector2i) -> Array:
 	return path_between(start,target,Vector2i(-1,-1),SafetyIncidents.restricted_tiles(s))
+
+## The tile the operator stands on for a machine of `footprint` placed at `cell` and turned `rotation`; the placement preview uses it too.
+static func service_tile(cell: Vector2i, rotation: int, footprint: Vector2i) -> Vector2i:
+	var size: Vector2i=Vector2i(footprint.y,footprint.x) if rotation%2==1 else footprint
+	var offset: Vector2i=SERVICE_DIRECTIONS[rotation]
+	if offset==Vector2i.DOWN: offset.y=size.y
+	if offset==Vector2i.RIGHT: offset.x=size.x
+	return cell+offset
 
 func service_cell(index: int) -> Vector2i:
 	var station: Dictionary=s.stations[index]

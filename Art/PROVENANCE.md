@@ -1,6 +1,6 @@
 # Art provenance
 
-Every picture in the repository has a row here. A test (`harness/tests/test_art_provenance.py`) fails when a shipped image has no entry. "Project licence" means the licence in `LICENSE`. Some artwork was made with AI image tools and then adapted in code. No picture was copied from another project or a stock library.
+Every picture in the repository has a row here. A test (`harness/tests/test_art_provenance.py`) fails when a shipped image has no entry. "Project licence" means the licence in `LICENSE`. All artwork in this project was made with AI image tools: ChatGPT image generation (OpenAI) and Claude (Anthropic), which also wrote the generator scripts named below. The owner approved AI-made artwork on 16 December 2026 ([#1020](https://github.com/02perstack/under-new-management/issues/1020#issuecomment-7761898192)). Both providers' terms assign their rights in outputs to the user. In some countries AI-generated images may not be protected by copyright, so the project licence grants only the rights the project holds. No picture was copied from another project, a photo or a stock library.
 
 | Path | What it is | Origin | Licence |
 |---|---|---|---|
@@ -19,12 +19,12 @@ To regenerate the brand art, run `python harness/art_source/brand.py` from the p
 
 ## Catalogue
 
-`Art/Catalogue/*.jpg` and `*.png` (paper spread, order slip, desk, book cloth, coffee ring, page curl, paperclip) are drawn procedurally by `harness/art_source/catalogue.py` (Python, Pillow and NumPy, fixed seed). No outside image or AI tool is used. Rerun the script to regenerate them.
+`Art/Catalogue/*.jpg` and `*.png` (paper spread, order slip, desk, book cloth, coffee ring, page curl, paperclip) are drawn procedurally by `harness/art_source/catalogue.py` (Python, Pillow and NumPy, fixed seed). No outside image is used. Rerun the script to regenerate them.
 
 ## Fonts
 
-`Art/Fonts/Baloo2-Variable.ttf` and `Art/Fonts/Nunito-Variable.ttf` are not project art. They are SIL Open Font License 1.1 fonts, and `Art/Fonts/STIXGeneral*.ttf` is the STIX Fonts licence (STIX Fonts Project), all listed in `THIRD_PARTY_NOTICES.md`.
+`Art/Fonts/Baloo2-Variable.ttf` and `Art/Fonts/Nunito-Variable.ttf` are not project art. They are SIL Open Font License 1.1 fonts (Baloo 2 version 1.700, Nunito version 3.602), and `Art/Fonts/STIXGeneral*.ttf` (version 1.0.0) is under the STIX Fonts licence (STIX Fonts Project), all listed in `THIRD_PARTY_NOTICES.md`.
 
 ## Retired
 
-`Art/Menu/work-in-motion.png` (old "Work in Motion" wordmark) and `Art/Menu/workshop.webp` (old menu background) were made with an AI image tool whose name and terms were never recorded. They are removed; restore them only from git history, and do not ship them.
+`Art/Menu/work-in-motion.png` (old "Work in Motion" wordmark) and `Art/Menu/workshop.webp` (old menu background) were made with an AI image tool whose name and terms were never recorded. They are removed and must not ship.

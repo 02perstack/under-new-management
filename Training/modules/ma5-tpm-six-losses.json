@@ -1,0 +1,549 @@
+{
+	"id": "ma5-tpm-six-losses",
+	"kind": "method_module",
+	"method_id": "MA5",
+	"tier": "A",
+	"wave": 2,
+	"title": {
+		"en": "TPM Pillars and the Six Big Losses (MA5)",
+		"es": "Pilares del TPM y las seis grandes pérdidas (MA5)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "OEE as a product of three factors. Time and count arithmetic (planned, run, ideal cycle, good pieces). Reading a shift log with gaps.",
+		"es": "OEE como producto de tres factores. Aritmética de tiempos y cantidades (planificado, marcha, ciclo ideal, piezas buenas). Leer un registro de turno con huecos."
+	},
+	"outcomes": [
+		{
+			"id": "measure",
+			"bloom": "apply",
+			"text": {
+				"en": "Calculate availability, performance, quality and OEE for a line from its time and count records, and state the units used.",
+				"es": "Calcular disponibilidad, rendimiento, calidad y OEE de una línea a partir de sus registros de tiempo y cantidad, e indicar las unidades usadas."
+			}
+		},
+		{
+			"id": "locate",
+			"bloom": "analyse",
+			"text": {
+				"en": "Turn the six big losses into a loss bridge in ideal-equivalent minutes and find which loss sits at the constraint.",
+				"es": "Convertir las seis grandes pérdidas en un puente de pérdidas en minutos equivalentes ideales y encontrar qué pérdida está en la restricción."
+			}
+		},
+		{
+			"id": "choose",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge which TPM pillar to fund first from the loss evidence, and say what the choice does not fix.",
+				"es": "Juzgar qué pilar del TPM financiar primero según la evidencia de pérdidas, y decir qué no resuelve la elección."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Nakajima, Introduction to TPM (edition and chapter to be confirmed)",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "ISO 22400, key performance indicators for manufacturing operations management (edition and OEE clauses to be confirmed)",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "Where sources differ on how to count speed loss and quality loss, this module uses the ideal-cycle convention shown in each sheet; the convention is a teaching choice, source to be confirmed.",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "OEE from availability, performance and quality; the six big losses as a loss bridge in ideal-equivalent minutes; choosing a TPM pillar to fund from the constraint's loss.",
+				"es": "OEE a partir de disponibilidad, rendimiento y calidad; las seis grandes pérdidas como puente de pérdidas en minutos equivalentes ideales; elegir un pilar del TPM a financiar según la pérdida de la restricción."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Autonomous maintenance and operator care in detail (modules and cases of their own), root-cause methods, FMECA (module MA3), reliability-centred task selection, and the full TPM pillar programme.",
+				"es": "Mantenimiento autónomo y cuidado del operador en detalle (módulos y casos propios), métodos de causa raíz, AMFEC (módulo MA3), selección de tareas por fiabilidad y el programa completo de pilares del TPM."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Ideal cycle time is fixed per line. Breakdown and setup are logged as whole minutes. The pillar choice is scored on one constraint only; the simulation does not model cash, safety or people effects of a pillar.",
+				"es": "El tiempo de ciclo ideal es fijo por línea. Las averías y los cambios se registran en minutos enteros. La elección del pilar se puntúa solo sobre una restricción; la simulación no modela efectos de caja, seguridad ni personas."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "One line, clean records",
+				"es": "Una línea, registros claros"
+			},
+			"brief": {
+				"en": "Work out the three OEE factors and OEE for one line from its shift record. Show the units you used.",
+				"es": "Calcula los tres factores del OEE y el OEE de una línea a partir de su registro de turno. Indica las unidades que usaste."
+			},
+			"sheet": [
+				{
+					"en": "Shift record: planned production time 400 min. Breakdown 40 min. Setup 20 min. Ideal cycle 1 min per piece. Pieces made 300. Good pieces 285.",
+					"es": "Registro de turno: tiempo de producción planificado 400 min. Avería 40 min. Cambio 20 min. Ciclo ideal 1 min por pieza. Piezas fabricadas 300. Piezas buenas 285."
+				},
+				{
+					"en": "Availability = run time / planned time. Performance = (ideal cycle x pieces made) / run time. Quality = good pieces / pieces made. OEE = availability x performance x quality.",
+					"es": "Disponibilidad = tiempo de marcha / tiempo planificado. Rendimiento = (ciclo ideal x piezas fabricadas) / tiempo de marcha. Calidad = piezas buenas / piezas fabricadas. OEE = disponibilidad x rendimiento x calidad."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The record is clean, but the pieces made count includes a few units that were later reworked; the module counts them as made.",
+				"es": "El registro está limpio, pero el número de piezas fabricadas incluye algunas unidades que luego se retrabajaron; el módulo las cuenta como fabricadas."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "availability",
+						"label": {"en": "Availability", "es": "Disponibilidad"},
+						"why": {"en": "Run time is 400 - 40 - 20 = 340 min; 340 / 400 = 0.85.", "es": "El tiempo de marcha es 400 - 40 - 20 = 340 min; 340 / 400 = 0,85."},
+						"expect": {"value": 0.85},
+						"tolerance": 0.005
+					},
+					{
+						"id": "performance",
+						"label": {"en": "Performance", "es": "Rendimiento"},
+						"why": {"en": "Ideal output is 1 min x 300 pieces = 300 min; 300 / 340 = 0.8824.", "es": "La producción ideal es 1 min x 300 piezas = 300 min; 300 / 340 = 0,8824."},
+						"expect": {"value": 0.882353},
+						"tolerance": 0.002
+					},
+					{
+						"id": "quality",
+						"label": {"en": "Quality", "es": "Calidad"},
+						"why": {"en": "285 good of 300 made; 285 / 300 = 0.95.", "es": "285 buenas de 300 fabricadas; 285 / 300 = 0,95."},
+						"expect": {"value": 0.95},
+						"tolerance": 0.002
+					},
+					{
+						"id": "oee",
+						"label": {"en": "OEE", "es": "OEE"},
+						"why": {"en": "0.85 x 0.8824 x 0.95 = 0.7125.", "es": "0,85 x 0,8824 x 0,95 = 0,7125."},
+						"expect": {"value": 0.7125},
+						"tolerance": 0.002,
+						"errors": [
+							{
+								"near": 0.8075,
+								"tolerance": 0.002,
+								"misconception": "skips_speed",
+								"why": {"en": "You multiplied availability by quality and left out performance. OEE has three factors.", "es": "Multiplicaste disponibilidad por calidad y dejaste fuera el rendimiento. El OEE tiene tres factores."}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Two shifts, a range in the log",
+				"es": "Dos turnos, un rango en el registro"
+			},
+			"brief": {
+				"en": "The breakdown entry is a range. Choose a defensible figure, say which one, then build the loss bridge for the whole day.",
+				"es": "La entrada de avería es un rango. Elige una cifra defendible, di cuál es y luego construye el puente de pérdidas del día completo."
+			},
+			"sheet": [
+				{
+					"en": "Shift log: planned production time 480 min. Breakdown logged as 30 to 50 min (one entry is unclear). Setup 30 min. Ideal cycle 1 min per piece. Pieces made 360. Good pieces 324.",
+					"es": "Registro de turno: tiempo de producción planificado 480 min. Avería registrada como 30 a 50 min (una entrada no está clara). Cambio 30 min. Ciclo ideal 1 min por pieza. Piezas fabricadas 360. Piezas buenas 324."
+				},
+				{
+					"en": "Loss bridge in ideal-equivalent minutes: availability loss = planned - run time; speed loss = run time - (ideal cycle x pieces made); quality loss = (pieces made - good pieces) x ideal cycle. The three add up to planned time - (ideal cycle x good pieces).",
+					"es": "Puente de pérdidas en minutos equivalentes ideales: pérdida de disponibilidad = planificado - tiempo de marcha; pérdida de velocidad = tiempo de marcha - (ciclo ideal x piezas fabricadas); pérdida de calidad = (piezas fabricadas - piezas buenas) x ciclo ideal. Las tres suman planificado - (ciclo ideal x piezas buenas)."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The breakdown is a range, 30 to 50 min. Using the midpoint of 40 min is one defensible choice; the availability figure moves with it, and the total loss does not.",
+				"es": "La avería es un rango, 30 a 50 min. Usar el punto medio de 40 min es una elección defendible; la disponibilidad cambia con ella, y la pérdida total no."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "availability",
+						"label": {"en": "Availability (using 40 min breakdown)", "es": "Disponibilidad (con avería de 40 min)"},
+						"why": {"en": "Run time is 480 - 40 - 30 = 410 min; 410 / 480 = 0.8542.", "es": "El tiempo de marcha es 480 - 40 - 30 = 410 min; 410 / 480 = 0,8542."},
+						"expect": {"value": 0.854167},
+						"tolerance": 0.003
+					},
+					{
+						"id": "performance",
+						"label": {"en": "Performance", "es": "Rendimiento"},
+						"why": {"en": "Ideal output 360 min over 410 run min; 360 / 410 = 0.8780.", "es": "Producción ideal 360 min sobre 410 min de marcha; 360 / 410 = 0,8780."},
+						"expect": {"value": 0.878049},
+						"tolerance": 0.003
+					},
+					{
+						"id": "oee",
+						"label": {"en": "OEE", "es": "OEE"},
+						"why": {"en": "Availability x performance is 360 / 480 = 0.75; x quality 0.9 gives 0.675.", "es": "Disponibilidad x rendimiento es 360 / 480 = 0,75; por calidad 0,9 da 0,675."},
+						"expect": {"value": 0.675},
+						"tolerance": 0.002
+					},
+					{
+						"id": "loss_total_min",
+						"label": {"en": "Total loss, ideal-equivalent minutes", "es": "Pérdida total, minutos equivalentes ideales"},
+						"why": {"en": "480 - (324 x 1) = 156 min. Availability 70 + speed 50 + quality 36 = 156.", "es": "480 - (324 x 1) = 156 min. Disponibilidad 70 + velocidad 50 + calidad 36 = 156."},
+						"expect": {"value": 156},
+						"tolerance": 2,
+						"errors": [
+							{
+								"near": 70,
+								"tolerance": 2,
+								"misconception": "availability_only",
+								"why": {"en": "You counted only the availability loss. Speed and quality losses are real minutes too.", "es": "Contaste solo la pérdida de disponibilidad. Las pérdidas de velocidad y de calidad también son minutos reales."}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Which pillar first",
+				"es": "Qué pilar primero"
+			},
+			"brief": {
+				"en": "Money covers one TPM pillar project this quarter. Choose the one the loss evidence supports and say what it leaves unfixed.",
+				"es": "El dinero cubre un proyecto de pilar del TPM este trimestre. Elige el que respalda la evidencia de pérdidas y di qué deja sin resolver."
+			},
+			"sheet": [
+				{
+					"en": "The packing line is the constraint. Its breakdowns cost 60 min of output per shift and it has no qualified spare operator. The labeller scraps 2% of its output. The press is not the constraint and its speed loss sells no output.",
+					"es": "La línea de envasado es la restricción. Sus averías cuestan 60 min de producción por turno y no tiene operario de reserva cualificado. La etiquetadora desecha el 2% de su producción. La prensa no es la restricción y su pérdida de velocidad no vende producción."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The 60 min figure comes from a supervisor's estimate; the operator-skill gap is not measured.",
+				"es": "La cifra de 60 min viene de una estimación del supervisor; el déficit de habilidades del operario no está medido."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "constraint_care",
+						"label": {"en": "Fund operator care and planned maintenance on the packing line first", "es": "Financiar primero el cuidado del operador y el mantenimiento planificado en la línea de envasado"},
+						"level": 2,
+						"why": {"en": "It targets the loss that limits sales, with an owner and a measure. Quality on the labeller can follow.", "es": "Actúa sobre la pérdida que limita las ventas, con responsable y medida. La calidad en la etiquetadora puede seguir después."}
+					},
+					{
+						"id": "labeller_first",
+						"label": {"en": "Fund quality improvement on the labeller first", "es": "Financiar primero la mejora de calidad en la etiquetadora"},
+						"level": 1,
+						"why": {"en": "A real loss, but it is small next to the constraint's breakdowns. Useful second.", "es": "Pérdida real, pero pequeña frente a las averías de la restricción. Útil en segundo lugar."}
+					},
+					{
+						"id": "all_equal",
+						"label": {"en": "Fund all six pillars equally so no loss is missed", "es": "Financiar los seis pilares por igual para no perder ninguna pérdida"},
+						"level": 0,
+						"why": {"en": "Spreads money across losses that do not limit output. Funding pillars is not the same as fixing the loss.", "es": "Reparte el dinero entre pérdidas que no limitan la producción. Financiar pilares no es lo mismo que resolver la pérdida."}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a bottling line",
+			"es": "Caso nuevo: una línea de embotellado"
+		},
+		"brief": {
+			"en": "A bottling line you have not seen before. Use the same method from the record alone: find the three factors, OEE and the total loss. The ideal cycle is 0.5 min per piece.",
+			"es": "Una línea de embotellado que no has visto antes. Usa el mismo método solo con el registro: halla los tres factores, el OEE y la pérdida total. El ciclo ideal es de 0,5 min por pieza."
+		},
+		"sheet": [
+			{
+				"en": "Shift record: planned production time 600 min. Breakdown 90 min. Setup 30 min. Ideal cycle 0.5 min per piece. Pieces made 800. Good pieces 760.",
+				"es": "Registro de turno: tiempo de producción planificado 600 min. Avería 90 min. Cambio 30 min. Ciclo ideal 0,5 min por pieza. Piezas fabricadas 800. Piezas buenas 760."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Breakdown and setup are logged as whole minutes.",
+			"es": "La avería y el cambio se registran en minutos enteros."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "availability",
+					"label": {"en": "Availability", "es": "Disponibilidad"},
+					"why": {"en": "Run time 600 - 90 - 30 = 480 min; 480 / 600 = 0.8.", "es": "Tiempo de marcha 600 - 90 - 30 = 480 min; 480 / 600 = 0,8."},
+					"expect": {"value": 0.8},
+					"tolerance": 0.005
+				},
+				{
+					"id": "performance",
+					"label": {"en": "Performance", "es": "Rendimiento"},
+					"why": {"en": "Ideal output 0.5 x 800 = 400 min; 400 / 480 = 0.8333.", "es": "Producción ideal 0,5 x 800 = 400 min; 400 / 480 = 0,8333."},
+					"expect": {"value": 0.833333},
+					"tolerance": 0.003
+				},
+				{
+					"id": "oee",
+					"label": {"en": "OEE", "es": "OEE"},
+					"why": {"en": "0.8 x 0.8333 x 0.95 = 0.6333.", "es": "0,8 x 0,8333 x 0,95 = 0,6333."},
+					"expect": {"value": 0.633333},
+					"tolerance": 0.003,
+					"errors": [
+						{
+							"near": 0.76,
+							"tolerance": 0.003,
+							"misconception": "skips_speed",
+							"why": {"en": "Performance is missing from the product. OEE has three factors.", "es": "Falta el rendimiento en el producto. El OEE tiene tres factores."}
+						}
+					]
+				},
+				{
+					"id": "loss_total_min",
+					"label": {"en": "Total loss, ideal-equivalent minutes", "es": "Pérdida total, minutos equivalentes ideales"},
+					"why": {"en": "600 - (760 x 0.5) = 220 min.", "es": "600 - (760 x 0,5) = 220 min."},
+					"expect": {"value": 220},
+					"tolerance": 3
+				}
+			]
+		}
+	},
+	"registers": {},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "measure",
+					"when": {
+						"all": [
+							{"metric": "items_pct", "gte": 75},
+							{"metric": "complete", "eq": true}
+						]
+					}
+				},
+				{
+					"id": "locate",
+					"when": {
+						"all": [
+							{"metric": "ok.loss_total_min", "eq": true},
+							{"metric": "complete", "eq": true}
+						]
+					}
+				}
+			]
+		},
+		"outcomes": [
+			{
+				"id": "measure",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {"en": "Not yet", "es": "Aún no"},
+						"descriptor": {"en": "OEE or its factors do not follow the records.", "es": "El OEE o sus factores no siguen los registros."}
+					},
+					{
+						"level": 1,
+						"name": {"en": "Partly", "es": "Parcial"},
+						"descriptor": {"en": "Factors right on the clear line.", "es": "Factores correctos en la línea clara."},
+						"when": {
+							"all": [
+								{"metric": "s1:items_pct", "gte": 75},
+								{"metric": "s1:complete", "eq": true}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {"en": "Secure", "es": "Seguro"},
+						"descriptor": {"en": "Factors and OEE right when the log has a range.", "es": "Factores y OEE correctos cuando el registro tiene un rango."},
+						"when": {
+							"all": [
+								{"metric": "s1:items_pct", "gte": 75},
+								{"metric": "s2:items_pct", "gte": 75},
+								{"metric": "s2:complete", "eq": true}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "locate",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {"en": "Not yet", "es": "Aún no"},
+						"descriptor": {"en": "The loss bridge does not add up to the planned time less good output.", "es": "El puente de pérdidas no cuadra con el tiempo planificado menos la producción buena."}
+					},
+					{
+						"level": 1,
+						"name": {"en": "Partly", "es": "Parcial"},
+						"descriptor": {"en": "Total loss right in the range case.", "es": "Pérdida total correcta en el caso con rango."},
+						"when": {
+							"all": [
+								{"metric": "s2:ok.loss_total_min", "eq": true},
+								{"metric": "s2:complete", "eq": true}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {"en": "Secure", "es": "Seguro"},
+						"descriptor": {"en": "Loss bridge and OEE right together in the range case.", "es": "Puente de pérdidas y OEE correctos juntos en el caso con rango."},
+						"when": {
+							"all": [
+								{"metric": "s2:ok.loss_total_min", "eq": true},
+								{"metric": "s2:items_pct", "gte": 75},
+								{"metric": "s2:complete", "eq": true}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "choose",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {"en": "Not yet", "es": "Aún no"},
+						"descriptor": {"en": "Funds a pillar that does not touch the constraint's loss.", "es": "Financia un pilar que no toca la pérdida de la restricción."}
+					},
+					{
+						"level": 1,
+						"name": {"en": "Defensible", "es": "Defendible"},
+						"descriptor": {"en": "Funds the pillar that acts on the constraint's loss.", "es": "Financia el pilar que actúa sobre la pérdida de la restricción."},
+						"when": {
+							"all": [
+								{"metric": "s3:ok.choice", "eq": true},
+								{"metric": "s3:complete", "eq": true}
+							]
+						}
+					}
+				]
+			}
+		]
+	},
+	"misconceptions": [
+		{
+			"id": "oee_skips_speed",
+			"title": {"en": "OEE is availability times quality", "es": "El OEE es disponibilidad por calidad"},
+			"explain": {"en": "Performance is one of the three factors. A line that runs slowly loses OEE even with no breakdowns and no scrap.", "es": "El rendimiento es uno de los tres factores. Una línea lenta pierde OEE aunque no tenga averías ni desechos."},
+			"exposed_by": ["s1", "f1"],
+			"detect": {
+				"all": [
+					{"metric": "misconception.skips_speed", "eq": true}
+				]
+			}
+		},
+		{
+			"id": "loss_is_breakdowns_only",
+			"title": {"en": "Only breakdowns and setups are losses", "es": "Solo las averías y los cambios son pérdidas"},
+			"explain": {"en": "Speed loss and quality loss are lost minutes too. A bridge that stops at availability hides the loss at the constraint.", "es": "Las pérdidas de velocidad y de calidad también son minutos perdidos. Un puente que se queda en disponibilidad oculta la pérdida de la restricción."},
+			"exposed_by": ["s2"],
+			"detect": {
+				"all": [
+					{"metric": "misconception.availability_only", "eq": true}
+				]
+			}
+		},
+		{
+			"id": "pillars_as_buffs",
+			"title": {"en": "Funding every pillar is the same as fixing the loss", "es": "Financiar todos los pilares equivale a resolver la pérdida"},
+			"explain": {"en": "A pillar is a way of working, not a buff. Money goes to the loss that limits output, with an owner and a measure.", "es": "Un pilar es una forma de trabajar, no un bonificador. El dinero va a la pérdida que limita la producción, con responsable y medida."},
+			"exposed_by": ["s3"],
+			"detect": {
+				"all": [
+					{"metric": "ok.choice", "eq": false}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 120,
+		"plan": [
+			{
+				"minutes": 15,
+				"activity": {"en": "Warm-up: which loss would you fix first on a line you know, and why?", "es": "Calentamiento: ¿qué pérdida arreglarías primero en una línea que conoces, y por qué?"}
+			},
+			{
+				"minutes": 25,
+				"activity": {"en": "Scenario 1 in pairs: compute the three factors and OEE, then compare units.", "es": "Escenario 1 en parejas: calcular los tres factores y el OEE, y luego comparar unidades."}
+			},
+			{
+				"minutes": 25,
+				"activity": {"en": "Scenario 2: choose a figure for the breakdown range and build the loss bridge.", "es": "Escenario 2: elegir una cifra para el rango de avería y construir el puente de pérdidas."}
+			},
+			{
+				"minutes": 25,
+				"activity": {"en": "Scenario 3: choose the pillar that acts on the constraint.", "es": "Escenario 3: elegir el pilar que actúa sobre la restricción."}
+			},
+			{
+				"minutes": 20,
+				"activity": {"en": "Unfamiliar bottling-line case alone.", "es": "Caso nuevo de la línea de embotellado en solitario."}
+			},
+			{
+				"minutes": 10,
+				"activity": {"en": "Debrief: what OEE hides when the constraint is not the machine you measured.", "es": "Puesta en común: qué oculta el OEE cuando la restricción no es la máquina que se midió."}
+			}
+		],
+		"discussion": [
+			{
+				"en": "The breakdown log says 30 to 50 min. Does your choice change the decision? Does the total loss change?",
+				"es": "El registro de averías dice 30 a 50 min. ¿Cambia tu elección la decisión? ¿Cambia la pérdida total?"
+			},
+			{
+				"en": "A high OEE on a non-constraint machine sells no extra output. What would you measure instead?",
+				"es": "Un OEE alto en una máquina que no es la restricción no vende producción extra. ¿Qué medirías en su lugar?"
+			},
+			{
+				"en": "Who owns the operator-care action, and how do you know it worked after three months?",
+				"es": "¿Quién es responsable de la acción de cuidado del operador, y cómo sabes que funcionó tras tres meses?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Nakajima, Introduction to TPM (edition and chapters to be confirmed)",
+				"status": "to be confirmed"
+			},
+			{
+				"cite": "ISO 22400 (edition and clauses to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Maintenance management; lean operations; overall equipment effectiveness; continuous improvement",
+				"es": "Gestión del mantenimiento; operaciones lean; eficacia global del equipo; mejora continua"
+			}
+		]
+	}
+}

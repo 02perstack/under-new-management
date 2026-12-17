@@ -7445,6 +7445,7 @@
       "simulation.gd"
     ],
     "tests": [
+      "tests/access_marker_tests.gd",
       "planner_preview_tests.gd"
     ],
     "dependencies": [],
