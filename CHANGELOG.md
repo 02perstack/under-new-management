@@ -5,6 +5,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Saving by keyboard (17 December)
 - Tab stays inside the Save and Load panel, so the slot and the Save button stay reachable after using Export or tabbing past Back (part of #42).
 
+## First 30 minutes polish (17 December)
+- One marked Start your first shift button; the guide labels the machine it names; a move shows its $100 cost first; the build panel leaves the floor while you place; alert notifications stay off the speed buttons; the trainer switch, run scoring and teaching notes by case are under Settings > Trainer controls and the Debug menu needs `-- --debug-menu` (#1223).
+
 ## Stop the clock for an overdue order (17 December)
 - Settings can stop the clock when an order passes its promised time without being delivered. It is off by default (#429).
 
