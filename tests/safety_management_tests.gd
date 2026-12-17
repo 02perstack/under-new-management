@@ -55,6 +55,7 @@ func run() -> void:
 	game.model.tick()
 	game.refresh()
 	authorised_work()
+	review_findings()
 	if failures.is_empty():
 		print("PASS: safety management page: authorised work (%d checks)." % checks)
 	quit(1 if not failures.is_empty() else 0)
@@ -124,7 +125,6 @@ func authorised_work() -> void:
 	check(page().contains("Work may start"),"an authorised contractor may start")
 
 	# Records that name a machine or a worker by position stay safe.
-	check(m.station_records_from(0),"a machine with an authorisation cannot be dismantled from under it")
 	check(Model.valid_systems(m.s),"the state the page made is a valid save")
 	Authority.drop_worker(m.s,int(Authority.data(m).permits[0].by))
 	check(Authority.data(m).permits.is_empty(),"a signer who leaves the floor takes their signatures with them")
@@ -134,3 +134,66 @@ func authorised_work() -> void:
 	open_tab(L.t("Authorised work"))
 	check(page().contains("Cualquiera puede parar el trabajo"),"the page is in Spanish")
 	L.select_locale("en")
+
+func business():
+	var m=Model.new()
+	m.start_business(1)
+	m.s.cash=500000
+	for worker in m.s.workers: worker.skills=m.s.stations.map(func(station): return int(station.kind))
+	return m
+
+func grant(m, station: int) -> void:
+	Authority.authorise(m,{"type":"worker","index":0},station,"guarding",1)
+	check(Authority.permit_index(m,{"type":"worker","index":0},station,"guarding")>=0,"setup: authorised on machine %d" % station)
+
+## Review of PR #1256: permits name machines by position, so they must follow layout changes.
+func review_findings() -> void:
+	var m=business()
+	var placed: bool=false
+	for y in m.site_height():
+		for x in m.site_width():
+			if not placed: placed=m.place(int(m.s.stations[0].kind),Vector2i(x,y)).begins_with("Layout updated")
+	check(placed,"setup: a machine was bought")
+	grant(m,m.s.stations.size()-1)
+	check(m.undo_layout()=="Layout change undone.","setup: the purchase is undone")
+	check(Authority.data(m).permits.is_empty() and Model.valid_systems(m.s),"1: undoing a purchase drops its machine's permits and the save stays valid")
+
+	m=business()
+	grant(m,1)
+	var count: int=m.s.stations.size()
+	var message: String=preload("res://game/sim/site_market.gd").start_move(m,"mill",[0,2])
+	check(m.s.stations.size()==count-2,"2: a move selling two machines is not stopped halfway by a permit: "+message)
+	check(Authority.data(m).permits.size()==1 and int(Authority.data(m).permits[0].station)==0,"2: the kept machine's permit follows it")
+
+	m=business()
+	var dismantled: String=m.dismantle_station(0)
+	check(dismantled.begins_with("Dismantled"),"setup: Cutting dismantled: "+dismantled)
+	grant(m,0)
+	check(m.undo_layout()=="Layout change undone.","setup: the dismantling is undone")
+	check(Authority.data(m).permits.size()==1 and int(Authority.data(m).permits[0].station)==1,"4: the permit still names Assembly after undo")
+	check(m.redo_layout()=="Layout change redone." and int(Authority.data(m).permits[0].station)==0,"4: and after redo")
+
+	m=business()
+	grant(m,0)
+	var holder: Dictionary={"type":"worker","index":0}
+	check(Authority.check(m,holder,0,"guarding").allowed,"setup: work may start before the stop")
+	preload("res://game/sim/safety_incidents.gd").hold(m.s.stations[0],"report",1)
+	var row: Dictionary=Authority.check(m,holder,0,"guarding")
+	check(not row.allowed and row.reason.contains("stopped for a danger"),"3: an open danger stop blocks the start and says why")
+	preload("res://game/sim/safety_incidents.gd").release(m.s.stations[0],"report")
+
+	game.model=m
+	game.ghost=m.copy_model()
+	game.refresh()
+	L.select_locale("es")
+	preload("res://game/sim/safety_incidents.gd").hold(m.s.stations[0],"report",1)
+	open_tab(L.t("Authorised work"))
+	press("Intentar empezar el trabajo")
+	check(page().contains("Trabajo bloqueado.") and page().contains("parada por un peligro") and not page().contains("Work blocked"),"low: the refusal is in Spanish: "+page().left(700))
+	L.select_locale("en")
+	preload("res://game/sim/safety_incidents.gd").release(m.s.stations[0],"report")
+
+	m.s.workers[0].departed=0
+	open_tab("Authorised work")
+	press("Withdraw %s's authorisation (left the company)" % str(m.s.workers[0].name))
+	check(Authority.data(m).permits.is_empty(),"5: a departed holder's authorisation can be withdrawn")

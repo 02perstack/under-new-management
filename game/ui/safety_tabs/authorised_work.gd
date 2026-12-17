@@ -72,7 +72,8 @@ func build(ui, lines: Array) -> void:
 			ui.open())
 	ui.link(L.f("Try to start work: %s",person_name),func():
 		var row: Dictionary=Authority.check(model,person,machine,work)
-		ui.say(Authority.start_work(model,person,machine,work),not row.allowed,[next_step(person,row,at)]))
+		var answer: String=L.f("Work may start: %s is present, competent and authorised.",person_name) if row.allowed else L.t("Work blocked. ")+L.f(row.why,L.dynamic(row.subject))
+		ui.say(answer,not row.allowed,[next_step(person,row,at)]))
 	if Authority.permit_index(model,person,machine,work)<0:
 		ui.link(L.f("Authorise %s for this work",person_name),func():
 			var before: int=Authority.data(model).permits.size()
@@ -83,6 +84,11 @@ func build(ui, lines: Array) -> void:
 			var before: int=Authority.data(model).permits.size()
 			var message: String=Authority.revoke(model,person,machine,work,by)
 			ui.say(message,Authority.data(model).permits.size()==before))
+	for record in Authority.data(model).permits:
+		if record.type!="worker" or not s.workers[int(record.index)].has("departed"): continue
+		var gone: Dictionary={"type":"worker","index":int(record.index)}
+		ui.link(L.f("Withdraw %s's authorisation (left the company)",ui.worker_name(int(record.index))),func():
+			ui.say(Authority.revoke(model,gone,int(record.station),str(record.kind),by),false))
 	if person.type=="contractor":
 		var inside: bool=Authority.attending(model,person)
 		ui.link(L.f("Sign %s out" if inside else "Sign %s in",person_name),func():
@@ -113,6 +119,7 @@ func build(ui, lines: Array) -> void:
 func next_step(person: Dictionary, row: Dictionary, at: String) -> String:
 	var contractor: bool=person.type=="contractor"
 	if row.allowed: return L.t("All three answers are yes. If anything looks dangerous once work has begun, stop.")
+	if row.stopped: return L.t("What to do next: keep clear. Open Stop work or report a danger and see it through: the cause fixed, checked, and the restart authorised.")
 	if not row.attending: return L.t("What to do next: sign them in when they arrive on site, then try again.") if contractor else L.t("What to do next: wait until they are on shift, or choose someone who is at work now.")
 	if not row.competent: return L.f("What to do next: ask their company for someone who is competent on %s. A signature cannot replace competence.",at) if contractor else L.f("What to do next: choose someone with the skill for %s, or train this person first. A signature cannot replace competence.",at)
 	return L.t("What to do next: ask another employee who is at work to sign an authorisation for this person, this machine and this work. Then try again.")
