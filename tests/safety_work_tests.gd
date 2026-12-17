@@ -209,6 +209,14 @@ func run() -> void:
 	Work.set_due(t,1,int(t.s.minute)+30)
 	t.s.minute+=31
 	check(Work.follow_through(t).percent==0 and Work.follow_through(t).late==1,"past its date with no checked fix counts against follow-through")
+	Work.set_due(t,1,int(t.s.minute)+120)
+	check(Work.follow_through(t).late==1 and Model.valid_systems(t.s),"setting a new date does not clear a late report")
+	var undated=fresh()
+	Safety.report(undated,0,0,"Noise","Loud","concern",false)
+	Safety.investigate(undated,1,0,"Listen")
+	undated.s.minute+=undated.SHIFT_LENGTH+1
+	Work.set_due(undated,1,int(undated.s.minute)+120)
+	check(Work.follow_through(undated).late==1,"a first date set after the shift has passed does not clear a late report")
 	Safety.correct(t,1,"Fit a cover")
 	Safety.record_evidence(t,1,0,"Quieter at the bench")
 	Safety.authorise_restart(t,1,0)

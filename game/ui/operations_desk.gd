@@ -308,7 +308,7 @@ func show_authority() -> void:
 	for text in SafetyWork.OWNER_ONLY: lines.append("  "+L.t(text))
 	lines.append("")
 	lines.append(follow_through_line())
-	lines.append(L.t("Follow-through is the checked fixes divided by the checked fixes, the reports past their date and the concerns nobody has recorded. A new report is not counted until its date passes: the date you set, or one shift. Raising a concern costs nothing. Leaving one unsaid or unanswered does."))
+	lines.append(L.t("Follow-through is the checked fixes divided by the checked fixes, the reports past their date and the concerns nobody has recorded. A new report is not counted until its date passes: the first date you set, or one shift. Raising a concern costs nothing. Leaving one unsaid or unanswered does."))
 	lines.append(L.t("At your own workplace: find out what your supervisor may decide alone, who decides the rest, and what happened to the last concern somebody raised."))
 	link(L.t("Safety reports"),show_reports)
 	back_links()

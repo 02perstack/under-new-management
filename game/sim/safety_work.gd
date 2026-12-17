@@ -258,6 +258,10 @@ static func set_due(model, id: int, due: int) -> String:
 	var record: Dictionary=Safety.find_report(model,id)
 	if record.is_empty() or not record.has("investigation"): return "Assign an investigation owner first."
 	if due<=int(model.s.minute) or due>int(model.s.minute)+2880: return "Choose a date later than now and within two days."
+	# Follow-through counts against the first date, so moving the date cannot clear a late report.
+	if not record.has("first_due"):
+		var shift_end: int=int(record.minute)+model.SHIFT_LENGTH
+		record.first_due=int(record.get("due",due if int(model.s.minute)<=shift_end else shift_end))
 	record.due=due
 	return "Report %d is due by minute %d." % [id,due]
 
@@ -287,13 +291,12 @@ const OWNER_ONLY=["Restart a machine after a correction on the report did not ho
 ## Reporting trust: of the concerns that are due an answer, how many got a checked fix. A report counts only once it
 ## is verified or past its date, and a concern nobody has recorded counts too, so raising one never lowers the rate
 ## against leaving it unsaid, and keeping reports low earns nothing. Display only: no result reads it.
-# shortcut: a later set_due moves the date; keep the first date if moving it becomes a way to hide late work.
 static func follow_through(model) -> Dictionary:
 	var kept: int=0
 	var late: int=0
 	var waiting: int=0
 	for record in Safety.reports(model.s):
-		var deadline: int=int(record.restart.verify_from)+model.SHIFT_LENGTH if record.has("restart") else int(record.get("due",int(record.minute)+model.SHIFT_LENGTH))
+		var deadline: int=int(record.restart.verify_from)+model.SHIFT_LENGTH if record.has("restart") else int(record.get("first_due",record.get("due",int(record.minute)+model.SHIFT_LENGTH)))
 		if record.has("verified"): kept+=1
 		elif int(model.s.minute)>deadline: late+=1
 		else: waiting+=1
@@ -401,6 +404,7 @@ static func valid_state(state: Dictionary) -> bool:
 	for record in Safety.reports(state):
 		if not valid_worker_improvement(record,workers,minute): return false
 		if record.has("due") and not Units.whole(record.due,1,2147483647): return false
+		if record.has("first_due") and not Units.whole(record.first_due,1,2147483647): return false
 		var asked=record.get("consulted",[])
 		if not asked is Array or asked.size()>8: return false
 		for entry in asked:

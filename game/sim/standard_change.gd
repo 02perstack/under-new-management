@@ -103,7 +103,7 @@ static func outcome(p: Dictionary) -> int:
 static func measured_text(kind: String, m: Dictionary) -> String:
 	var value: float=local(kind,m)[0]
 	var shown: String="not observed" if value<0 else ("%d%%" % roundi(value*100) if kind=="dmaic" else "%.1f" % value)
-	return "shift %d · %s %s · promises missed %d of %d · first pass %d of %d · safety concerns %d" % [int(R.num(m,"shift")),
+	return "shift %d · %s %s · promises missed %d of %d · first pass %d of %d · open safety incidents %d" % [int(R.num(m,"shift")),
 		KINDS.get(kind,{}).get("local","local measure"),shown,int(R.num(m,"missed")),int(R.num(m,"due")),int(R.num(m,"passes")),int(R.num(m,"checks")),int(R.num(m,"safety"))]
 
 static func review_text(p: Dictionary) -> String:
