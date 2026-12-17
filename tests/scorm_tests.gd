@@ -27,10 +27,10 @@ func run() -> void:
 		calls.append(code)
 		return text if code.begins_with("window.unmCase") else str(accept)
 	var game=Game.new()
-	Scorm.launch(game)
+	Scorm.launch(game.start_workplace_case,func(): return game.model,game.set_status)
 	check(game.opened.is_empty() and Scorm.case_name.is_empty(),"A page with no packaged case opens nothing.")
 	text=source
-	Scorm.launch(game)
+	Scorm.launch(game.start_workplace_case,func(): return game.model,game.set_status)
 	check(game.opened==source and Scorm.case_name=="The Rush Order","The packaged case opens.")
 	calls.clear()
 	check(Scorm.report(game.model,80.0)=="Result sent to your learning platform." and calls==["String(!!window.unmScorm && window.unmScorm.finish(80.0))"],"The case's score goes to the bridge.")
@@ -44,7 +44,7 @@ func run() -> void:
 	calls.clear()
 	check(Scorm.report(other,100.0).is_empty() and calls.is_empty(),"Another game finished inside the package sends nothing.")
 	game.refusal="Bad file."
-	Scorm.launch(game)
+	Scorm.launch(game.start_workplace_case,func(): return game.model,game.set_status)
 	check(Scorm.case_name.is_empty() and game.status.contains("Bad file."),"A case the game refuses says so and reports nothing.")
 	Scorm.fake=Callable() # a lambda left in a static variable crashes the engine on exit
 	if failures.is_empty(): print("PASS: scorm %d checks: ACC-1600 " % checks)

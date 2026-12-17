@@ -9,6 +9,7 @@ func run() -> void:
 	new_sessions_start_at_1x(game)
 	first_moment_pauses_then_follows_choice(game)
 	the_clock_stops_in_play(game)
+	first_shift_waits_for_minute_71(game)
 	game.queue_free()
 	await process_frame
 	check(checks>10,"every section ran")
@@ -59,3 +60,17 @@ func the_clock_stops_in_play(game) -> void:
 	if next_order>=0:
 		game.refresh()
 		check("(" in game.game_menu.get_popup().get_item_text(7),"the advance control names its destination")
+
+## #429 criterion 5 (owner map, 11 December 2026): an untouched First Shift holds all 8 orders and no decision until the
+## first promise goes late at minute 71, where the clock stops; the waiting before it needs no skip control.
+func first_shift_waits_for_minute_71(game) -> void:
+	game.reset_shift(false)
+	check(game.model.s.jobs.size()==8 and game.model.s.minute==0,"the First Shift opens with its 8 orders at minute 0")
+	fast(game)
+	game.toggle_run()
+	var frames: int=0
+	while game.running and frames<4000:
+		frames+=1
+		game._process(0.1)
+	check(game.model.s.minute==71 and not game.running and int(game.model.s.late)==1,"the untouched First Shift first stops at minute 71, when its first promise goes late (minute %d)" % game.model.s.minute)
+	check(game.status.text==game.PAUSE_MESSAGES["deadlines"],"the stop says why: "+game.status.text)

@@ -69,6 +69,11 @@ func run() -> void:
 		check(Packs.parse(JSON.stringify(candidate)).has("error"),"refused: "+str(change.keys()))
 	var template: Dictionary=Packs.parse(Packs.template(L.TABLES,Packs.case_texts(game.model)))
 	check(not template.has("error") and template.messages.has("Keep every promise.") and template.messages.size()>1000,"the saved template is a valid pack: "+str(template.get("error","")))
+	check(Packs.valid_catalogue(Packs.catalogue_english("catalogue.r06.note"),"La formación cruzada es 50% más rápida") and not Packs.valid_catalogue(Packs.catalogue_english("catalogue.r06.note"),"[url=x]a[/url]") and Packs.catalogue_english("catalogue.").is_empty(),"#1002: a catalogue translation is checked against its English, not its id")
+	var blank: Dictionary=JSON.parse_string(Packs.template(L.TABLES))
+	var catalogue_keys: Array=blank.messages.keys().filter(func(key): return str(key).begins_with("catalogue."))
+	check(catalogue_keys.size()>100 and catalogue_keys.all(func(key): return not str(blank.messages[key]).is_empty()),"#1002: every catalogue entry in the template shows its English")
+	check(blank.messages["catalogue.m00.name"]=="Horizontal band saw" and blank.messages["catalogue.stage.0.long"]=="Cutting & stock prep" and blank.messages["catalogue.department.quality.name"]=="Quality" and blank.messages["catalogue.direction.in"]=="In","#1002: catalogue entries carry the catalogue's own English: "+str([blank.messages["catalogue.m00.name"],blank.messages["catalogue.stage.0.long"],blank.messages["catalogue.direction.in"]]))
 
 	Packs.remove("fr")
 	L.load_packs()
