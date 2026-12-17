@@ -5,6 +5,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Case files (17 December)
 - Case file answers no longer give themselves away by length (English and Spanish), the score and pass or fail show without scrolling, and Back returns to Learn (#1222).
 
+## Time controls (17 December)
+- Advancing to the next order stops for a fault, a machine stop, a quality hold or a late delivery, and names one that lands in the same minute as the order. A new shift and an adopted plan start paused at 1x (part of #429).
+
 ## Action feedback (17 December)
 - Cancelling a placement or move says so, a save confirmation names its scenario, purchasing and customer bids outside a campaign say how to start one, and alert toasts lead with the most urgent (#69).
 
