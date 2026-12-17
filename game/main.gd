@@ -8,6 +8,7 @@ const Model = preload("res://game/sim/simulation.gd")
 const OrderLog = preload("res://game/sim/order_log.gd")
 const ScenarioStars=preload("res://game/sim/scenario_stars.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
+const DecisionMomentUi=preload("res://game/ui/decision_moment_ui.gd")
 const ProductUI = preload("res://game/ui/product_ui.gd")
 const LayoutTools = preload("res://game/planner/layout_tools.gd")
 const Exchange = preload("res://game/ui/document_exchange.gd")
@@ -32,6 +33,7 @@ var advance_until: int=-1
 ## #429: the first important moment of a session always pauses; later ones only where the player chose it.
 var decision_seen:=false
 const PAUSE_MESSAGES={"critical":"Paused: a fault or safety incident needs attention.",
+	"holds":"Paused: a machine stop or quality hold needs attention.",
 	"deadlines":"Paused: a delivery missed its time.","commitments":"Paused: a new order arrived. Review the commitment."}
 var stick_directions: Dictionary={}
 const SECONDS_PER_TICK = 0.3
@@ -674,8 +676,8 @@ func make_toolbar() -> void:
 	menu.add_item("Simple guided mode",18)
 	for entry in [["Inventory ledger",8],["Dock appointments",9],["Scheduling rules",10],["Constraint and flow",11],["Outbound desk",12],["Ghost evidence",13],["Finance desk",14],["People desk",15],["Safety and quality desk",16]]: menu.add_item(entry[0],entry[1])
 	menu.id_pressed.connect(handle_game_menu)
-	# #327: developer exports live in a debug menu that exists only in debug and developer builds, never in a player export.
-	if OS.is_debug_build():
+	# #327, #1223: developer exports live in a debug menu that needs a debug build and `-- --debug-menu`; players never see it.
+	if OS.is_debug_build() and "--debug-menu" in OS.get_cmdline_user_args():
 		var developer=PopupMenu.new()
 		developer.name="DebugMenu"
 		developer.add_item("Export comparison JSON",0)
@@ -826,6 +828,11 @@ func make_report_panel() -> void:
 	trials_button.text="Run Ghost experiment"
 	trials_button.pressed.connect(experiment_ui.open_experiment)
 	content.add_child(trials_button)
+	var moment_button=Button.new()
+	moment_button.name="TryDifferentDecision"
+	moment_button.text="Try a different decision"
+	moment_button.pressed.connect(func(): report_panel.hide(); DecisionMomentUi.open(self))
+	content.add_child(moment_button)
 	report_back=Button.new()
 	report_back.text="Back to floor"
 	report_back.focus_mode=Control.FOCUS_ALL
@@ -1050,6 +1057,7 @@ func business_action(method: String) -> void:
 	report_action(Callable(model,method))
 	if model.s.business.shift!=previous_shift:
 		run_started=Time.get_datetime_string_from_system()
+		reset_speed()
 		ghost=model.copy_model()
 		ghost_taken_at=0
 		opening_shift=model.s.duplicate(true)
@@ -1061,7 +1069,7 @@ func business_action(method: String) -> void:
 		if not shift_rituals.pending().is_empty(): shift_rituals.show_handover()
 		if model.s.business.sector>previous_sector:
 			workshop_audio.play_cue("commission")
-			set_status("%s commissioned. The new chapter order is ready to review." % Model.SECTORS[model.s.business.sector])
+			set_status(L.f("%s commissioned. The new chapter order is ready to review.",L.t(Model.SECTORS[model.s.business.sector])))
 			CampaignProgressUI.show_board(self)
 	refresh()
 
@@ -1071,11 +1079,12 @@ func set_status_text(text: String) -> String:
 	return text
 
 func set_status(message: String) -> void:
-	status.text=L.show(message)
+	status.text=L.dynamic(message)
 
 ## A refusal: the reason on the status line with the refusal sound (ACC-970).
 func refuse(message: String) -> void:
-	set_status(RefusalAdvice.add(message))
+	var advised: String=RefusalAdvice.add(message)
+	status.text=L.dynamic(message)+advised.trim_prefix(message)
 	workshop_audio.feedback("refuse")
 
 ## Runs a model action that answers with a message; one that changed nothing was refused.
@@ -1292,10 +1301,11 @@ func refresh_orders() -> void:
 		var j: Dictionary=orders[i]
 		b.set_meta("order",j.id)
 		var due_in_shift: int=j.due-model.shift_start()
-		var due_label: String="overdue from prior shift" if due_in_shift<0 else "due %dm" % due_in_shift
+		var due_label: String=L.t("overdue from prior shift") if due_in_shift<0 else L.f("due %dm",due_in_shift)
 		var issue: String=hud_panels.order_issue(j)
 		var state: String="! "+issue if not issue.is_empty() else ("ON TIME" if j.status=="Delivered" and j.finished<=j.due else j.status)
-		b.text="%02d  %s\n%s · %s" % [j.id+1,j.name,state,due_label]
+		state="! "+L.t(issue) if not issue.is_empty() else L.t(state)
+		b.text="%02d  %s\n%s · %s" % [j.id+1,L.t(j.name),state,due_label]
 		b.add_theme_color_override("font_color",TEAL if j.status=="Delivered" else (GOLD if not issue.is_empty() else INK))
 		b.tooltip_text=model.reason(j)
 
@@ -1488,26 +1498,46 @@ func toggle_run() -> void:
 
 ## #429: a new or loaded session never inherits the last one's speed.
 func reset_time_controls() -> void:
+	reset_speed()
+	decision_seen=model.s.get("minute",0)>0
+
+func reset_speed() -> void:
 	speed=1
 	speed_picker.select(speed_picker.get_item_index(1))
-	decision_seen=model.s.get("minute",0)>0
 
 ## Why the clock should stop after this tick, or "". Cheap reads only: it runs every tick.
 func pause_reason(before: Dictionary) -> String:
 	var now: Dictionary=alert_snapshot()
 	var changed: Array=[]
 	if now.faults>int(before.faults) or now.incidents>int(before.incidents): changed.append("critical")
+	if now.holds.any(func(id): return id not in before.holds): changed.append("holds")
 	if now.late>int(before.late): changed.append("deadlines")
 	if now.orders>int(before.orders): changed.append("commitments")
 	for kind in changed:
-		if not decision_seen or bool(shell.settings.get_value("time",kind,false)):
+		# A skip is for waiting with no decision in it: a hazard or a missed deadline always ends it.
+		var skipped_over: bool=advance_until>=0 and kind!="commitments"
+		if not decision_seen or skipped_over or bool(shell.settings.get_value("time","critical" if kind=="holds" else kind,false)):
 			decision_seen=true
-			return PAUSE_MESSAGES[kind]
-	return ""
+			var overdue: String=overdue_reason(before,now)
+			return PAUSE_MESSAGES[kind] if overdue.is_empty() else L.t(PAUSE_MESSAGES[kind])+" "+overdue
+	return overdue_reason(before,now)
+
+## Owner decision on #429: only by choice, and then once, in the minute after an order's promise. An order that
+## arrives with its promise already past does not stop the clock.
+func overdue_reason(before: Dictionary, now: Dictionary) -> String:
+	if not bool(shell.settings.get_value("time","overdue",false)): return ""
+	var orders: PackedStringArray=[]
+	for job in model.live_jobs():
+		if int(job.due)<int(before.minute) or int(job.due)>=int(now.minute): continue
+		if job.has("component_for") or job.status in ["Delivered","Scheduled","Consumed"]: continue
+		orders.append("%02d" % (int(job.id)+1))
+	if orders.is_empty(): return ""
+	if orders.size()==1: return L.f("Paused: order %02d is past its promised time and has not been delivered.",int(orders[0]))
+	return L.f("Paused: orders %s are past their promised time and have not been delivered.",", ".join(orders))
 
 func set_speed(value: int) -> void:
 	speed=value
-	set_status("Simulation speed: %d×. One tick represents one manufacturing minute." % speed)
+	set_status(L.f("Simulation speed: %d×. One tick represents one manufacturing minute.",speed))
 
 ## #430: a recorded baseline is replaced only after the player agrees; the first capture needs no question.
 func fork_baseline(confirmed: bool=false) -> void:
@@ -1517,7 +1547,7 @@ func fork_baseline(confirmed: bool=false) -> void:
 	experiment_result={}
 	ghost=model.copy_model()
 	ghost_taken_at=model.s.minute
-	set_status("Baseline captured at %dm. Change your factory; the baseline keeps its original layout and policy." % model.s.minute)
+	set_status(L.f("Baseline captured at %dm. Change your factory; the baseline keeps its original layout and policy.",model.s.minute))
 	refresh()
 
 func begin_build(kind: int) -> void: placement_tool.begin_build(kind)
@@ -2080,6 +2110,7 @@ func _process(delta) -> void:
 		var deliveries_before: int=model.s.completed
 		var alerts_before: Dictionary=alert_snapshot()
 		var sound_before: Dictionary=equipment_snapshot()
+		var pause_before: Dictionary=alerts_before
 		var cells_before: Dictionary=MotionArt.job_cells(model)
 		var ticks=0
 		var began: int=Time.get_ticks_usec()
@@ -2111,10 +2142,12 @@ func _process(delta) -> void:
 				people_surface.show_overnight()
 				break
 			if advance_until>=0 and model.s.minute>=advance_until:
+				# Something else can happen in the arrival minute; the order is named already.
+				var also: String="" if model.s.get("business",{}).has("night") else pause_reason(pause_before.merged({"orders":alert_snapshot().orders},true))
 				advance_until=-1
 				accumulator=0.0
 				running=false
-				set_status("Scheduled order received. Review the new commitment.")
+				set_status("Scheduled order received. Review the new commitment." if also.is_empty() else L.t("Scheduled order received. Review the new commitment.")+" "+L.t(also))
 				save_game(3)
 				autosave_due=false
 				refresh()
@@ -2136,13 +2169,15 @@ func _process(delta) -> void:
 				autosave_due=false
 				shell.open_end_report()
 				break
-			var pause: String="" if model.s.get("business",{}).has("night") else pause_reason(alerts_before)
+			# A workshop checkpoint has already stopped the clock with its own prompt.
+			var pause: String="" if workshop_checkpoint or model.s.get("business",{}).has("night") else pause_reason(pause_before)
+			pause_before=alert_snapshot()
 			if not pause.is_empty():
 				advance_until=-1
 				accumulator=0.0
 				running=false
+				refresh() # first: it announces a changed shift goal, which must not replace the reason
 				set_status(pause)
-				refresh()
 				break
 			if model.s.get("casual_factory",false) and model.s.completed>deliveries_before:
 				save_game(3)
@@ -2194,10 +2229,14 @@ func _process(delta) -> void:
 func alert_snapshot() -> Dictionary:
 	var worked: int=0
 	var faults: int=0
-	for machine in model.s.stations:
+	# Which machines are stopped, not how many: one can restart as another stops. Safety holds count as incidents.
+	var holds: Array=[-1] if model.s.get("quality_hold",false) else []
+	for index in model.s.stations.size():
+		var machine: Dictionary=model.s.stations[index]
+		if machine.has("holds") or machine.get("stop_work",false) or model.link_outage_active(machine): holds.append(index)
 		worked+=int(machine.get("worked",0))
 		faults+=int(machine.get("broken",false))
-	return {"minute":int(model.s.minute),"worked":worked,"faults":faults,"training":int(model.s.training),
+	return {"minute":int(model.s.minute),"worked":worked,"faults":faults,"holds":holds,"training":int(model.s.training),
 		"completed":int(model.s.completed),"late":int(model.s.late),
 		"orders":model.s.jobs.reduce(func(count,job): return count+int(not job.has("component_for")),0),
 		"incidents":model.s.get("safety_incidents",[]).size()}
@@ -2390,7 +2429,7 @@ func start_workplace_case(source: String) -> String:
 	ghost=model.copy_model()
 	opening_shift=model.s.duplicate(true)
 	floor_camera.fit_site_camera()
-	set_status("Workplace scenario loaded: "+model.s.workplace.name)
+	set_status(L.f("Workplace scenario loaded: %s",model.s.workplace.name))
 	if shell.is_open(): shell.enter_session()
 	refresh()
 	return ""

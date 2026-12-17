@@ -94,7 +94,7 @@ func requests(view: Rect2) -> Array:
 	var selected: int=main.selected_station
 	if selected>=0 and selected<stations.size() and view.has_point(station_point(selected)):
 		var issue: String=main.hud_panels.machine_issue(selected)
-		var text: String=Status.machine_line(L.machine_name(stations[selected]) if stations[selected].has("catalogue_id") else main.model.station_name(stations[selected]),main.model.station_activity(selected),issue,true)
+		var text: String=Status.machine_line(L.machine_name(stations[selected]) if stations[selected].has("catalogue_id") else L.t(main.model.station_name(stations[selected])),main.model.station_activity(selected),issue,true)
 		# Recognition never replaces an active machine warning.
 		if issue.is_empty():
 			var credits: Array=SafetyWork.worker_credits(main.model,selected)
@@ -106,7 +106,7 @@ func requests(view: Rect2) -> Array:
 		var issue: String=main.hud_panels.machine_issue(index)
 		if issue.is_empty() or not view.has_point(station_point(index)): continue
 		alerts.append({"station":index,"kind":"alert","severity":Status.severity_for(issue),
-			"text":"%s · %s · %s" % [Status.severity_text(Status.severity_for(issue)),L.t(issue),main.model.station_name(stations[index])]})
+			"text":"%s · %s · %s" % [Status.severity_text(Status.severity_for(issue)),L.t(issue),L.t(main.model.station_name(stations[index]))]})
 	alerts.sort_custom(func(a,b): return a.severity>b.severity if a.severity!=b.severity else a.station<b.station)
 	found.append_array(alerts)
 	for request in found:

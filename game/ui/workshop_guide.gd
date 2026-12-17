@@ -108,6 +108,13 @@ func has_debrief() -> bool:
 	return kind==GuideState.FIRST_SHIFT and game.shell.guide_step>=4
 
 func after_tick() -> bool:
+	var hand: int=int(game.model.s.get("hand_send",-1))
+	if hand>=0 and hand<game.model.s.jobs.size() and int(game.model.s.minute) not in guide().get("outage",[]) and game.model.s.jobs[hand].status=="Ready to dispatch" and int(game.model.s.jobs[hand].get("inspected_at",game.model.s.minute))==int(game.model.s.minute):
+		game.running=false
+		game.advance_until=-1
+		game.set_status(L.f("Order %02d is finished and checked. Open it and send it to the customer.",hand+1))
+		game.refresh()
+		return true
 	var exercise=guide()
 	if exercise.get("kind")!=GuideState.FIRST_SHIFT_AWAY or suppressed_model==game.model: return false
 	var minute: int=game.model.s.minute

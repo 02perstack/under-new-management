@@ -5,6 +5,24 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Three practice shifts (17 December)
 - The workshop library has three connected shifts in which the same complaint has a different cause each time, with less help each shift, hints on request, a skippable introduction and earlier decisions carried forward (#434).
 
+## First 30 minutes polish (17 December)
+- One marked Start your first shift button; the guide labels the machine it names; a move shows its $100 cost first; the build panel leaves the floor while you place; alert notifications stay off the speed buttons; the trainer switch, run scoring and teaching notes by case are under Settings > Trainer controls and the Debug menu needs `-- --debug-menu` (#1223).
+
+## Stop the clock for an overdue order (17 December)
+- Settings can stop the clock when an order passes its promised time without being delivered. It is off by default (#429).
+
+## Try a different decision (17 December)
+- **Try a different decision** in the shift report marks a moment, runs two choices from it over the same minutes and compares what each caused, with the limits of the comparison beside the figures. The mark survives a restart, and carrying on with either version asks first and can be undone (#433).
+
+## Follow one order (17 December)
+- An order opens with who asked for what and by when, and its stages from material to the customer. The word queue appears after the order has waited, and you can choose to send a finished order out yourself and read the customer's reply (part of #432).
+
+## Case files (17 December)
+- Case file answers no longer give themselves away by length (English and Spanish), the score and pass or fail show without scrolling, and Back returns to Learn (#1222).
+
+## Time controls (17 December)
+- Advancing to the next order stops for a fault, a machine stop, a quality hold or a late delivery, and names one that lands in the same minute as the order. A new shift and an adopted plan start paused at 1x (part of #429).
+
 ## Action feedback (17 December)
 - Cancelling a placement or move says so, a save confirmation names its scenario, purchasing and customer bids outside a campaign say how to start one, and alert toasts lead with the most urgent (#69).
 
@@ -33,6 +51,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 ## First-shift fixes (17 December)
 - After a shift the status line names a button you can press: Close tutorial during the guide, Continue to next shift in a campaign (#1211).
+
+## First-shift fixes: Spanish (17 December)
+- In Spanish, floor status lines, order status, machine labels, crew tips, the hire refusal, guide steps and audio and controls settings are translated; the title menu fits with a save and the on-time box is no longer cut short (#1219).
 
 ## First-shift fixes: notices and controls (17 December)
 - Captions and alert notifications move clear of the inspector card, camera buttons, Build tools and desk buttons in a small window; a caption with no room waits its turn (#1214).

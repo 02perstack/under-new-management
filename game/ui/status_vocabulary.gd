@@ -91,13 +91,13 @@ static func motion_rows(model) -> Array[Dictionary]:
 			var cell: Vector2i=model.cell_vec(worker.cell)
 			if worker.task=="Carrying": position=L.f("Carried by %s at tile %d,%d",[worker.name,cell.x,cell.y])
 			elif int(worker.get("station",-1))>=0:
-				position=L.f("At %s",model.station_name(model.s.stations[worker.station]))
+				position=L.f("At %s",L.t(model.station_name(model.s.stations[worker.station])))
 				state_word=L.f("%s %s",[L.t(str(worker.task)),L.t(types[int(job.stage)]) if int(job.stage)<types.size() else ""]).strip_edges()
 			else: position=L.f("With %s at tile %d,%d",[worker.name,cell.x,cell.y])
 			break
 		if position.is_empty():
 			for index in model.s.stations.size():
-				if int(model.s.stations[index].get("blocked_job",-1))==int(job.id): position=L.f("On %s (output blocked)",model.station_name(model.s.stations[index]))
+				if int(model.s.stations[index].get("blocked_job",-1))==int(job.id): position=L.f("On %s (output blocked)",L.t(model.station_name(model.s.stations[index])))
 		if position.is_empty():
 			match str(job.status):
 				"Automated transfer": position=L.t("On an automated transfer")

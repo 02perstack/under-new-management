@@ -46,14 +46,17 @@ static func show_case(game, id: String) -> void:
 				game.set_status(L.t(Cases.answer(game.model,id,choice)))
 				show_case(game,id))
 	else:
-		lines.append(L.f("Score %d of 8 · %s",[Cases.total(model,id),status(model,id)]))
+		# The result goes first (a compact window shows only the first line until Details is opened) and the page returns to the top, so it is read without scrolling (#1222).
+		var result: Array[String]=[L.f("Score %d of 8 · %s",[Cases.total(model,id),status(model,id)])]
 		if Cases.passed(model,id):
-			lines.append("%s\n%s" % [L.dynamic(Cases.method_name(model,id)),L.dynamic(data.reveal)])
+			result.append("%s\n%s" % [L.dynamic(Cases.method_name(model,id)),L.dynamic(data.reveal)])
 		else:
-			lines.append(L.t("The method is not named yet. Every answer needs to be at least partly right, and the total needs to reach 6."))
+			result.append(L.t("The method is not named yet. Every answer needs to be at least partly right, and the total needs to reach 6."))
 			game.report_link(L.t("Try the case again"),func():
 				Cases.retry(game.model,id)
 				show_case(game,id))
+		lines=result.slice(0,1)+lines.slice(0,1)+result.slice(1)+lines.slice(1)
+		game.report_scroll.set_deferred("scroll_vertical",0)
 	game.report_link(L.t("All case files"),func(): show_list(game))
 	game.report_text.text="\n\n".join(lines)
 	game.open_detail_report()

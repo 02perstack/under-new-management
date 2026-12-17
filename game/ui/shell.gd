@@ -314,13 +314,13 @@ func open_title() -> void:
 		first.name="FirstShift"
 		first.theme_type_variation="AccentButton"
 		first.custom_minimum_size.y=theme.default_font_size+34
+		add_start_here(first)
 	for door in DOORS:
 		var id: String=door[0]
 		var card=add_action(L.t(id)+"
 "+L.t(door[1]),func(): open_door(id))
 		card.set_meta("door",id)
 		style_title_button(card,id)
-		if id=="Learn" and slot<0: add_start_here(card)
 	var utility=HBoxContainer.new()
 	utility.name="UtilityRow"
 	utility.add_theme_constant_override("separation",8)
@@ -369,7 +369,7 @@ func continue_card(data: Dictionary) -> Control:
 	return card
 
 const DOORS=[
-	["Learn","First shift guide","Guided first shift, one step at a time."],
+	["Learn","Case files and lessons","Guided first shift, case files and method modules."],
 	["Play","Casual to campaign","Casual Factory, the campaign, Industry Circuit and today's challenge."],
 	["Train others","Workshop cases","Workshop cases for a facilitated session."],
 	["Create","Sites and packs","Site designer and scenario packs. Advanced."]]
@@ -380,14 +380,14 @@ func add_start_here(card: Button) -> void:
 	mark.name="StartHere"
 	mark.text=L.t("Start here")
 	mark.add_theme_color_override("font_color",UiTheme.INK)
-	mark.add_theme_font_size_override("font_size",maxi(12,theme.default_font_size-6))
+	mark.add_theme_font_size_override("font_size",12)
 	mark.add_theme_stylebox_override("normal",UiTheme.button_style(UiTheme.BUTTER,"normal",8))
 	mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	mark.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	mark.grow_horizontal=Control.GROW_DIRECTION_BEGIN
-	mark.offset_left=-72
-	mark.offset_right=-72
-	mark.offset_top=6
+	mark.offset_left=-8
+	mark.offset_right=-8
+	mark.offset_top=-14
 	card.add_child(mark)
 
 ## Each door opens its own short list (#318).
@@ -416,7 +416,15 @@ func open_door(id: String) -> void:
 
 ## Case files and method modules live in the report panel and keep progress on the shift in play, so they open over the floor.
 func open_learning(show: Callable) -> void:
+	var in_session: bool=session_open
 	enter_session()
+	# Back from here is the Learn door, not the floor of whichever game was last open (#1222).
+	game.inspector_history.clear()
+	game.inspector_history.push(game,func():
+		session_open=in_session
+		open_door("Learn")
+		return menu_box.get_child(0) as Control)
+	game.inspector_history.entries.back().caption="Back to Learn"
 	show.call(game)
 
 func open_casual_start() -> void:
@@ -632,7 +640,8 @@ func update_menu_layout() -> void:
 		menu_logo.custom_minimum_size.y=minf(102,logical_size.y*0.13)
 		# Room for the title art and every menu button, so Settings, Load game and Quit are not hidden below a fold.
 		var rows: int=menu_box.get_children().filter(func(child): return child is Button).size()+DOORS.size()
-		target_height=(font_size+35)*maxi(rows,6)+88
+		# #1219: a save adds the Continue card, which the row count does not know about.
+		target_height=maxf((font_size+35)*maxi(rows,6)+88,menu_box.get_combined_minimum_size().y)
 	landing_logo.custom_minimum_size=Vector2(minf(520,logical_size.x*0.41),minf(378,logical_size.y*0.51))
 	menu_scroll.custom_minimum_size=Vector2(minf(target_width,available_width),minf(target_height,available_height))
 	var map=menu_box.get_node_or_null("District")
@@ -772,6 +781,11 @@ func make_guide_card() -> void:
 	guide_text.custom_minimum_size.x=240
 	guide_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(guide_text)
+	var follow=Button.new()
+	follow.name="GuideFollowOrder"
+	follow.text="Follow my first order"
+	follow.pressed.connect(func(): game.inspect_order(0))
+	content.add_child(follow)
 	guide_baseline=Button.new()
 	guide_baseline.text="Save a copy to compare against"
 	guide_baseline.theme_type_variation="AccentButton"
@@ -887,12 +901,12 @@ func update_guide() -> void:
 		"2 / 5   Save a copy\nSave a copy to compare against, so you can see what your change does.",
 		"3 / 5   Move a machine\nClick Assembly, press Move (the four-arrow icon), then pick the taped tile closer to Cutting.",
 		"4 / 5   Run both plans\nPress Run and watch the first enclosure move from Cutting through Assembly.",
-		"5 / 5   Compare the results\nBoth plans finished the first enclosure’s Assembly. Tiles walked so far: %d in Plan, %d in Ghost. Open Business, then Review, for the full comparison." % [game.model.s.travel,game.ghost.s.travel if game.ghost!=null else 0],
+		L.f("5 / 5   Compare the results\nBoth plans finished the first enclosure’s Assembly. Tiles walked so far: %d in Plan, %d in Ghost. Open Business, then Review, for the full comparison.",[game.model.s.travel,game.ghost.s.travel if game.ghost!=null else 0]),
 		"First Shift complete\nDid shorter travel improve delivery? Try another layout to see what changes."
 	]
 	# #1218: a finished shift has no step left to ask for, after a run to the end or Continue.
 	var over: bool=guide_step<4 and game.session_ended()
-	var text: String="Shift over\nThis shift ended before the guide did. Try another layout to go through the steps." if over else str(instructions[guide_step])
+	var text: String=L.t("Shift over\nThis shift ended before the guide did. Try another layout to go through the steps.") if over else L.t(instructions[guide_step])
 	if guide_text.text!=text: guide_text.text=text
 	guide_baseline.visible=guide_step==1 and not over
 	guide_prediction.visible=guide_step==2 and not over
@@ -1138,6 +1152,11 @@ func open_settings() -> void:
 	add_action(L.f("Interface: %s",L.t("Simple guided mode") if SimpleMode.enabled(game) else L.t("Full interface")),func():
 		SimpleMode.toggle(game)
 		open_settings())
+	var trainer: bool=settings.get_value("gameplay","trainer_controls",false)
+	add_action(L.f("Trainer controls: %s",L.t("On" if trainer else "Off")),func():
+		settings.set_value("gameplay","trainer_controls",not trainer)
+		store_settings()
+		open_settings())
 	var languages: Array=L.languages()
 	var at: int=maxi(0,languages.map(func(row): return row[0]).find(TranslationServer.get_locale()))
 	add_action(L.f("Language: %s",languages[at][1]),func():
@@ -1202,7 +1221,7 @@ func open_display_settings() -> void:
 		change_setting("accessibility","floor_text",not settings.get_value("accessibility","floor_text",false))
 	)
 	add_settings_section("Pause the clock when")
-	for choice in [["commitments","A new order arrives: %s"],["deadlines","A delivery is late: %s"],["critical","A fault or incident happens: %s"]]:
+	for choice in [["commitments","A new order arrives: %s"],["deadlines","A delivery is late: %s"],["overdue","An order is overdue and not delivered: %s"],["critical","A fault or incident happens: %s"]]:
 		add_action(L.f(choice[1],L.t("On" if settings.get_value("time",choice[0],false) else "Off")),func():
 			change_setting("time",choice[0],not settings.get_value("time",choice[0],false))
 		)
@@ -1223,7 +1242,7 @@ func add_settings_section(title: String) -> void:
 
 func open_audio_settings() -> void:
 	show_page("audio","Audio")
-	add_action("Master sound: "+("Muted" if settings.get_value("audio","muted",false) else "On"),func():
+	add_action(L.f("Master sound: %s",L.t("Muted" if settings.get_value("audio","muted",false) else "On")),func():
 		change_setting("audio","muted",not settings.get_value("audio","muted",false))
 	)
 	add_audio_level("Master","volume",100)
@@ -1237,13 +1256,13 @@ func add_audio_level(label: String, key: String, default_value: int) -> void:
 	volume.step=5
 	volume.value=settings.get_value("audio",key,default_value)
 	var volume_label=Label.new()
-	volume_label.text="%s volume: %d%%" % [label,volume.value]
+	volume_label.text=L.f("%s volume: %d%%",[L.t(label),volume.value])
 	volume.focus_mode=Control.FOCUS_ALL
-	volume.tooltip_text=label+" volume"
+	volume.tooltip_text=L.f("%s volume",L.t(label))
 	menu_box.add_child(volume_label)
 	menu_box.add_child(volume)
 	volume.value_changed.connect(func(value: float):
-		volume_label.text="%s volume: %d%%" % [label,value]
+		volume_label.text=L.f("%s volume: %d%%",[L.t(label),value])
 		settings.set_value("audio",key,value)
 		apply_audio_settings()
 		save_settings()
