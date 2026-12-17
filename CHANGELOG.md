@@ -5,7 +5,11 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## First-shift fixes: alert board (17 December)
 - The alert board lists an open order due within 30 minutes as At risk, so a pause for a late delivery no longer opens onto "No stoppages or risks right now" (#1213).
 
+## First-shift fixes (17 December)
+- After a shift the status line names a button you can press: Close tutorial during the guide, Continue to next shift in a campaign (#1211).
+
 ## Mid-December batch (16 December)
+- Role-day text no longer teaches that stopping a machine for danger needs permission; restart and override are what need authority (#1226).
 - Draft method modules, not reviewed by a subject expert: service level, TPM pillars, failure-mode monitoring, control charts, process capability, gauge study, autonomous maintenance, reliability block diagrams and the human-performance and regional compliance drafts (#1129, #1130, #1131, #1133, #1134, #1135, #1136, #1139, #1140, #1141, #1142, #1143, #1146, #1147, #1148, #1149, #1152, #1153, #1155, #1156, #1157); every training module is checked to load (#1151).
 - Draft hazard lessons, not reviewed (#1161, #1163, #1164, #1166, #1167); each hazard lesson shows its jurisdictions, review status and sources (#1127); a rubric level may grade the unfamiliar follow-up case (#1165); transfer assessment export names its rubric (#1150).
 - Customer returns from shipped lots get a route (#1169); settled orders go to an append-only history log so saving stays flat (#1172); Spanish for the planner dialogs (#1162).

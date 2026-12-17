@@ -1719,6 +1719,16 @@ func layout_floor_shortcuts() -> void:
 		start+=span+8.0
 
 
+## #1211: names a button the player can press now. The guide disables Restart, and a campaign shift goes on from its report.
+func shift_complete_message() -> String:
+	if host.shell.guiding():
+		if host.shell.guide_step>=3: return "Shift complete. Close the report, then open Business and Review to compare the two plans."
+		return "Shift complete. Close the report and press Close tutorial to try another plan from the Menu."
+	if host.model.is_campaign() and not host.report_dialogs.is_rush_workshop() and host.model.campaign_cash_blocker().is_empty():
+		return "Shift complete. Open Business, then Review, and press Continue to next shift."
+	return "Shift complete. Close the report and press Restart to try another plan."
+
+
 ## A new message shows for NOTICE_MS, sized to its text, then fades. Reduced motion holds it, then hides it.
 func sync_notice(now_ms: int) -> void:
 	if status_box==null: return
