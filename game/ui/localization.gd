@@ -1,7 +1,7 @@
 extends RefCounted
 ## Localisation pilot: Spanish with English fallback. English source text is the message key, so
 ## anything without a Spanish entry shows in English. Catalogue rows are keyed by catalogue id at
-## display time (ACC-022); simulation-composed messages are translated by Es.PATTERNS.
+## display time (ACC-022); simulation-composed messages are translated through EventText templates, then the remaining Es.PATTERNS.
 
 const Es=preload("res://game/ui/localization_es.gd")
 const PILOT={
@@ -31,7 +31,7 @@ const PILOT={
 const Packs=preload("res://game/ui/translation_pack.gd")
 const Learning=preload("res://game/ui/learning_es.gd")
 const EventText=preload("res://game/sim/event_text.gd")
-const TABLES=[PILOT,Es.UI,Es.HUD,Es.CREW,Es.CATALOGUE,Es.PLACE,Es.REPORT,Es.POLISH,Es.INVESTIGATION,Es.PLANNER,Es.PRODUCTION,Es.STATEMENTS,Es.RITUALS,Es.CLASSROOM,Learning.TEXT]
+const TABLES=[PILOT,Es.UI,Es.EVENTS,Es.HUD,Es.CREW,Es.CATALOGUE,Es.PLACE,Es.REPORT,Es.POLISH,Es.INVESTIGATION,Es.PLANNER,Es.PRODUCTION,Es.STATEMENTS,Es.RITUALS,Es.CLASSROOM,Learning.TEXT]
 
 static var installed: Translation
 static var pack_translations: Array=[]
@@ -284,8 +284,14 @@ static func line(text: String, depth: int=0, misses=null) -> String:
 		var spanish: String=spanish_entry(event[0]) if misses!=null else raw(event[0])
 		var entry: Dictionary=numbered_entry(event[0]) if misses==null else {}
 		if not entry.is_empty() or (not spanish.is_empty() and spanish!=event[0]):
-			var values: Array=event[1].map(func(value): return line(value,depth+1,misses) if value is String else value)
-			return spanish % values if entry.is_empty() else fill_numbered(entry,values)
+			var values: Array=[]
+			for index in event[1].size():
+				var value: String=event[1][index]
+				if event[2][index]=="t": value=line(value,depth+1,misses)
+				elif event[2][index]=="l": value=", ".join(Array(value.split(", ")).map(func(item): return line(item,depth+1,misses)))
+				values.append(value)
+			if not entry.is_empty(): entry={"text":EventText.text_form(entry.text),"order":entry.order}
+			return EventText.text_form(spanish) % values if entry.is_empty() else fill_numbered(entry,values)
 	# The composed-message patterns are Spanish; another language keeps the English line.
 	if misses==null and not spanish(): return text
 	if compiled.is_empty():
