@@ -416,7 +416,15 @@ func open_door(id: String) -> void:
 
 ## Case files and method modules live in the report panel and keep progress on the shift in play, so they open over the floor.
 func open_learning(show: Callable) -> void:
+	var in_session: bool=session_open
 	enter_session()
+	# Back from here is the Learn door, not the floor of whichever game was last open (#1222).
+	game.inspector_history.clear()
+	game.inspector_history.push(game,func():
+		session_open=in_session
+		open_door("Learn")
+		return menu_box.get_child(0) as Control)
+	game.inspector_history.entries.back().caption="Back to Learn"
 	show.call(game)
 
 func open_casual_start() -> void:
