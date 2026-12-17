@@ -1719,6 +1719,16 @@ func layout_floor_shortcuts() -> void:
 		start+=span+8.0
 
 
+## #1211: names a button the player can press now. The guide disables Restart, and a campaign shift goes on from its report.
+func shift_complete_message() -> String:
+	if host.shell.guiding():
+		if host.shell.guide_step>=3: return "Shift complete. Close the report, then open Business and Review to compare the two plans."
+		return "Shift complete. Close the report and press Close tutorial to try another plan from the Menu."
+	if host.model.is_campaign() and not host.report_dialogs.is_rush_workshop() and host.model.campaign_cash_blocker().is_empty():
+		return "Shift complete. Open Business, then Review, and press Continue to next shift."
+	return "Shift complete. Close the report and press Restart to try another plan."
+
+
 ## A new message shows for NOTICE_MS, sized to its text, then fades. Reduced motion holds it, then hides it.
 func sync_notice(now_ms: int) -> void:
 	if status_box==null: return
@@ -1744,6 +1754,7 @@ func sync_notice(now_ms: int) -> void:
 ## or web-locked play included) for CAPTION_SECONDS of its kind. Cues raised together each get their own row;
 ## a repeat of a showing cue restarts that row's time. floor_hud.gd:show_caption
 func show_caption(cue: String, _text: String, kind: String) -> void:
+	if kind=="interface": return  # #1214: a selection shows itself; its sound needs no banner
 	var now: int=Time.get_ticks_msec()
 	var heard: Array=host.workshop_audio.cue_log
 	if not heard.is_empty() and heard.back().cue==cue: now=int(heard.back().ms)
@@ -1851,6 +1862,8 @@ func caption_obstacles() -> Array[Rect2]:
 		host.help_panel,host.save_panel,worker_card,host.orders_drawer[0],host.station_drawer[0]]
 	if host.build_mode: nodes.append_array(shelf.cards.get_children()+host.build_tools+[catalogue_button,rooms_button,rotate_button])
 	nodes.append_array([ghost_button,happening_button,host.alerts_button])
+	# #1214: nor a floor control. An open desk or report already covers those.
+	if not desk_open(): nodes.append_array(camera_buttons+rail+top_buttons+[minimap,crew_box,host.play_button,speed_box,rotate_button,cancel_move_button])
 	if host.shell!=null and host.shell.guide_card!=null: nodes.append(host.shell.guide_card)
 	if host.workshop_guide!=null: nodes.append(host.workshop_guide)
 	for node in nodes:
@@ -1867,6 +1880,9 @@ func free_caption_slot(showing: Array) -> Dictionary:
 	var tools_bottom: float=minf(bottom,host.build_hint.position.y-6.0)
 	var choices: Array=[[left,bottom,caption_area.size.x],[left,bottom,1130.0-left],[1134.0,bottom,286.0],[left,tools_bottom,caption_area.size.x],
 		[left,tools_bottom,1130.0-left],[1134.0,tools_bottom,286.0],[100.0,(goals_box.position.y if goals_box.visible else ticket_bottom)-8.0,212.0]]
+	# #1214: before falling back onto the camera buttons, stack above them.
+	choices.insert(3,[left,camera_box.position.y-8.0,caption_area.size.x])
+	choices.insert(4,[1134.0,camera_box.position.y-8.0,286.0])
 	if host.report_panel.visible:
 		choices.push_front([110.0,895.0,1210.0])
 	var chosen: Array=choices[2] if host.report_panel.visible or host.business_panel.visible else choices[0]

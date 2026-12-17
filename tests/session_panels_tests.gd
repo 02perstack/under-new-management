@@ -8,6 +8,8 @@ func run() -> void:
 	root.add_child(game)
 	if DisplayServer.get_name()=="headless": root.size=Vector2i(640,360)
 	await settle()
+	# #1093: the constructor check above runs before _ready; startup itself must not load the desks either.
+	check(game.production_surface_module==null and game.freight_surface_module==null,"desks are still unloaded after startup")
 	var manager=game.get_node_or_null("SessionPanels")
 	if manager==null: manager=Panels.install(game)
 	game.shell.enter_session()
