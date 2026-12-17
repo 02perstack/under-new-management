@@ -301,7 +301,7 @@ func follow_through_line() -> String:
 func show_authority() -> void:
 	begin("SUPERVISOR AUTHORITY","authority")
 	var lines: Array=[L.t("SUPERVISOR AUTHORITY · this company's policy in the game"),L.t(SafetyBasis.STOP_WORK_NOTE),
-		L.t("Research-based, not reviewed by a qualified person"),"",L.t("A SUPERVISOR MAY DO ALONE")]
+		L.t("Generic exercise · Not reviewed by a qualified person"),"",L.t("A SUPERVISOR MAY DO ALONE")]
 	for text in SafetyWork.ALONE: lines.append("  "+L.t(text))
 	lines.append("")
 	lines.append(L.t("MUST GO TO THE OWNER"))

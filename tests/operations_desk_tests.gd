@@ -127,7 +127,7 @@ func reports() -> void:
 	game.operations_desk.show_reports()
 	check(page().contains("follow-through") and page().contains("1 checked fix"),"the reports page shows the follow-through rate")
 	press("Supervisor authority and follow-through")
-	check(page().contains("MAY DO ALONE") and page().contains("MUST GO TO THE OWNER") and page().contains("separate from any legal right") and page().contains("not reviewed by a qualified person"),"the authority page states the limits, labelled and kept apart from law")
+	check(page().contains("MAY DO ALONE") and page().contains("MUST GO TO THE OWNER") and page().contains("separate from any legal right") and page().contains("Not reviewed by a qualified person"),"the authority page states the limits, labelled and kept apart from law")
 
 func hazards() -> void:
 	fresh()
