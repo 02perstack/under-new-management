@@ -106,6 +106,61 @@ static func bypass(model, id: int) -> String:
 	if area.is_empty(): return "Choose a recorded hazard area."
 	return "Protection is not traded away: no cost, time or output is gained by leaving it out. Fit a control instead."
 
+# ------------------------------------------------------------------ Draft control challenge (#535 #536 #538)
+## Read-only choice and prediction layer over the existing hazard comparison. The budget is a
+## teaching constraint in the same currency units as Hazards.apply_control. There is no new
+## safety simulation, spend, reward or persistent state. A hypothetical baseline is never a
+## permission to operate, and an exposure index is never a count or probability of injuries.
+const CHALLENGE_MAX_MINUTES=120
+const CHALLENGE_PREDICTIONS=["","lower","same","higher"]
+
+static func control_challenge_options(model, id: int, budget: int) -> Array:
+	var area: Dictionary=Hazards.find_area(model,id)
+	if area.is_empty() or budget<0: return []
+	var specs: Dictionary=Hazards.KINDS[area.kind].controls
+	var design_fitted: bool=area.controls.any(func(c): return specs[c].type=="design")
+	var needs_design: bool=area.kind in EQUIPMENT_KINDS and not design_fitted
+	var rows: Array=rank_controls(model,id)
+	for row in rows:
+		row.required=needs_design and row.type=="design"
+		row.protection_blocked=needs_design and row.type!="design"
+		row.affordable=int(row.cost)<=budget and float(model.s.cash)>=int(row.cost)
+		row.selectable=not row.fitted and not row.protection_blocked and row.affordable
+	return rows
+
+## The prediction is optional and only compared with the result, never scored. Unknown conditions,
+## already installed controls, insufficient funds and missing required protection cannot launch a
+## comparison. Both runs are copies made inside Hazards.compare_control, not actual shifts.
+static func run_control_challenge(model, id: int, control: String, budget: int, minutes: int, prediction: String="") -> Dictionary:
+	if budget<0 or minutes<1 or minutes>CHALLENGE_MAX_MINUTES or prediction not in CHALLENGE_PREDICTIONS:
+		return {"ok":false,"reason":"invalid_input"}
+	var selected: Dictionary={}
+	for row in control_challenge_options(model,id,budget):
+		if row.control==control: selected=row
+	if selected.is_empty(): return {"ok":false,"reason":"unknown_control"}
+	if selected.fitted: return {"ok":false,"reason":"already_fitted"}
+	if selected.protection_blocked: return {"ok":false,"reason":"required_protection"}
+	if not selected.affordable: return {"ok":false,"reason":"budget"}
+	var compared: Dictionary=Hazards.compare_control(model,id,control,minutes)
+	if compared.has("error"): return {"ok":false,"reason":"comparison_unavailable","detail":compared.error}
+	if not compared.get("same_orders",false): return {"ok":false,"reason":"comparison_unavailable"}
+	var a: Dictionary=compared.without
+	var b: Dictionary=compared.with
+	var delta: float=float(a.exposure)-float(b.exposure)
+	# Zero worked minutes on either run mean that a lower total cannot establish a better
+	# control at comparable work. Keep the observed totals but mark the inference unknown.
+	var observable: bool=int(a.worked_minutes)>0 and int(b.worked_minutes)>0
+	var direction: String="unknown"
+	if observable:
+		direction="same" if is_zero_approx(delta) else ("lower" if delta>0.0 else "higher")
+	var per_work_lower: bool=observable and float(b.per_worked_minute)<float(a.per_worked_minute)
+	return {"ok":true,"comparison":compared,"budget":budget,"control_cost":int(selected.cost),
+		"budget_remaining":budget-int(selected.cost),"minutes":minutes,"prediction":prediction,
+		"observed":direction,"prediction_matches":null if prediction=="" or not observable else prediction==direction,
+		"avoided_exposure_index":maxf(0.0,delta),"comparable_work_observed":observable,
+		"per_worked_minute_lower":per_work_lower,"recognition_evidence":observable and delta>0.0 and per_work_lower,
+		"limits":["simulated_exposure_only","baseline_not_permission","no_injury_prediction","no_automatic_reward"]}
+
 # ------------------------------------------------------------------ Incident investigation (#446)
 
 static func incident(model, index: int) -> Dictionary:
@@ -222,6 +277,87 @@ static func consult(model, id: int, worker: int, note: String) -> String:
 static func overdue(model, record: Dictionary) -> bool:
 	return record.has("due") and not record.has("verified") and int(model.s.minute)>int(record.due)
 
+# Evidence reconstruction and team discussion live in safety_evidence_exercises.gd.
+
+# ------------------------------------------------------------------ Worker-led safety improvements (#539)
+
+## A suggestion is tied to an actual report and a currently recorded hazard.
+## A possible control is not a worker's idea until the reporter confirms it.
+static func worker_idea_options(model, report_id: int, budget: int) -> Array:
+	var report: Dictionary=Safety.find_report(model,report_id)
+	if report.is_empty() or report.has("verified") or report.has("restart") or report.has("worker_improvement"): return []
+	var rows: Array=[]
+	for area in area_kinds(model,int(report.station)):
+		if HAZARD_OF_KIND.get(area.kind)!=report.hazard: continue
+		for option in control_challenge_options(model,int(area.id),budget):
+			if not option.fitted:
+				rows.append(option.merged({"area":int(area.id),"worker":int(report.by),"report":report_id}))
+	return rows
+
+## Run a bounded preview, then keep the control only when it improves observed exposure
+## at comparable work. No hold is removed to make the preview succeed. The worker must
+## confirm their own suggestion; management approval and the existing investigation
+## are required. The existing report workflow still owns verification and restart.
+static func trial_worker_idea(model, report_id: int, worker: int, approver: int, area_id: int, control: String, budget: int, minutes: int) -> Dictionary:
+	var report: Dictionary=Safety.find_report(model,report_id)
+	if report.is_empty() or int(report.by)!=worker or not Safety.present(model,worker):
+		return {"ok":false,"reason":"reporter_confirmation_required"}
+	if not Safety.has_authority(model,approver): return {"ok":false,"reason":"approval_required"}
+	if not report.has("investigation") or report.has("action") or report.has("restart") or report.has("worker_improvement"):
+		return {"ok":false,"reason":"open_investigation_required"}
+	var allowed: bool=worker_idea_options(model,report_id,budget).any(func(row): return int(row.area)==area_id and row.control==control and row.selectable)
+	if not allowed: return {"ok":false,"reason":"unavailable_idea"}
+	var trial: Dictionary=run_control_challenge(model,area_id,control,budget,minutes)
+	if not trial.ok: return trial
+	if not trial.recognition_evidence: return {"ok":false,"reason":"insufficient_comparative_evidence","trial":trial}
+	var area: Dictionary=Hazards.find_area(model,area_id)
+	var spec: Dictionary=Hazards.KINDS[area.kind].controls[control]
+	Hazards.apply_control(model,area_id,control)
+	if control not in area.controls: return {"ok":false,"reason":"installation_unavailable","trial":trial}
+	Safety.correct(model,report_id,spec.title)
+	var a: Dictionary=trial.comparison.without
+	var b: Dictionary=trial.comparison.with
+	report.worker_improvement={"worker":worker,"approved_by":approver,"area":area_id,"control":control,
+		"minute":int(model.s.minute),"cost":int(spec.cost),"minutes":minutes,
+		"before":roundi(float(a.exposure)*100),"after":roundi(float(b.exposure)*100),
+		"before_work":int(a.worked_minutes),"after_work":int(b.worked_minutes)}
+	return {"ok":true,"trial":trial,"pending_verification":true}
+
+## Credit belongs to the original reporter, not the approver or the verifier.
+## Only verified corrections whose installed control still exists appear on the floor.
+static func worker_credits(model, station: int) -> Array:
+	var rows: Array=[]
+	for report in Safety.reports(model.s):
+		if int(report.station)!=station or not report.has("worker_improvement") or not report.has("verified"): continue
+		var idea: Dictionary=report.worker_improvement
+		var area: Dictionary=Hazards.find_area(model,int(idea.area))
+		if area.is_empty() or int(area.station)!=station or idea.control not in area.controls: continue
+		var spec: Dictionary=Hazards.KINDS[area.kind].controls[idea.control]
+		if report.get("action",{}).get("text")!=spec.title: continue
+		# A later attempt may use the same title, but it is not the original trial.
+		if int(report.action.minute)!=int(idea.minute): continue
+		if int(report.verified.minute)<int(idea.minute): continue
+		rows.append({"report":int(report.id),"worker":int(idea.worker),"name":model.s.workers[int(idea.worker)].name,"control":spec.title})
+	return rows
+
+static func valid_worker_improvement(record: Dictionary, workers: int, minute: int) -> bool:
+	if not record.has("worker_improvement"): return true
+	var idea=record.worker_improvement
+	if not idea is Dictionary or idea.size()!=11 or not record.has("investigation"): return false
+	if not Units.whole(idea.get("worker"),0,workers-1) or int(idea.worker)!=int(record.by): return false
+	if not Units.whole(idea.get("approved_by"),0,workers-1) or not Units.whole(idea.get("area"),1,2147483647): return false
+	if not Units.whole(idea.get("minute"),int(record.minute),minute) or not Units.whole(idea.get("minutes"),1,CHALLENGE_MAX_MINUTES): return false
+	var kind: String=""
+	for key in HAZARD_OF_KIND:
+		if HAZARD_OF_KIND[key]==record.hazard: kind=key
+	if kind.is_empty() or not Hazards.KINDS[kind].controls.has(idea.get("control")): return false
+	if not Units.whole(idea.get("cost"),int(Hazards.KINDS[kind].controls[idea.control].cost),int(Hazards.KINDS[kind].controls[idea.control].cost)): return false
+	for key in ["before","after"]:
+		if not Units.whole(idea.get(key),0,2147483647): return false
+	for key in ["before_work","after_work"]:
+		if not Units.whole(idea.get(key),1,int(idea.minutes)): return false
+	return int(idea.before)>int(idea.after) and int(idea.before)*int(idea.after_work)>int(idea.after)*int(idea.before_work)
+
 # ------------------------------------------------------------------ Validation
 
 static func valid_state(state: Dictionary) -> bool:
@@ -239,6 +375,7 @@ static func valid_state(state: Dictionary) -> bool:
 			if not inv.has("action") or not done is Dictionary or done.size()!=4 or not Units.whole(done.get("by"),0,workers-1): return false
 			if not Units.whole(done.get("minute"),int(inv.check_from),minute) or done.get("held")!=true or not Safety.note_ok(done.get("note")): return false
 	for record in Safety.reports(state):
+		if not valid_worker_improvement(record,workers,minute): return false
 		if record.has("due") and not Units.whole(record.due,1,2147483647): return false
 		var asked=record.get("consulted",[])
 		if not asked is Array or asked.size()>8: return false

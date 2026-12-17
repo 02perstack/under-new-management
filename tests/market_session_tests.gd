@@ -184,6 +184,9 @@ func network() -> void:
 	again.session=Session.open(folder.path_join("c"))
 	again.start(0,"127.0.0.1")
 	check(look(again,a).table==after_a.table and look(again,b).table==after_b.table,"They see it too after the host restarts.")
+	var near: Array=["127.0.0.1","::1","10.1.2.3","172.16.0.9","172.31.255.1","192.168.1.20","169.254.3.4","fe80::1","fd12:3456::1"]
+	var far: Array=["8.8.8.8","172.15.0.1","172.32.0.1","100.64.0.1","2001:db8::1","192.169.0.1"]
+	check(near.all(Host.local_peer) and not far.any(Host.local_peer),"Only this computer and private networks are served.")
 	check(Host.options(PackedStringArray(["--market-host","teams=6","port=9000","junk=1"])).teams=="6" and not Host.requested(PackedStringArray([])),"The host starts only on request.")
 	host.server.stop()
 	again.server.stop()
