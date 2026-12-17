@@ -17290,6 +17290,25 @@
     "next_action": "Order 01 is due at minute 65 and passes due undelivered at 66; the clock waits for its late delivery at 71. Whether an overdue undelivered order should stop the clock (Stage 57) needs an owner decision: it also stops campaign and night-shift runs. Not played by a person."
   },
   {
+    "id": "ACC-2603",
+    "description": "#1227 Every method module carries the method id and tier of its row in docs/planning/method-tiers.md (tested); the framework example is not in the players' module list; there is no fixed cap on how many modules a save can record",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "tests/method_module_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/method_module.gd",
+      "game/sim/method_modules.gd",
+      "game/ui/module_player.gd"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd",
+      "tests/module_player_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Module file names and save ids are unchanged, so existing saves keep their attempts."
+  },
+  {
     "id": "ACC-2601",
     "description": "#1224 A plant hazard lesson is reachable by a player only once it records three different university or professional-institute sources, each with a link, a jurisdiction and a checked date; the case-files link is hidden while none qualifies",
     "release": "v1",

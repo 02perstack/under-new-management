@@ -1,12 +1,12 @@
 {
 	"id": "sa4-human-performance-learning",
 	"kind": "method_module",
-	"method_id": "SA4",
-	"tier": "B",
+	"method_id": "HP10",
+	"tier": "C",
 	"wave": 1,
 	"title": {
-		"en": "Human performance and organisational learning (draft, not reviewed)",
-		"es": "Desempeño humano y aprendizaje organizativo (borrador, sin revisar)"
+		"en": "Process safety culture: what a clean injury record hides (draft, not reviewed)",
+		"es": "Cultura de seguridad de procesos: lo que oculta un historial sin lesiones (borrador, sin revisar)"
 	},
 	"review": {
 		"state": "draft",

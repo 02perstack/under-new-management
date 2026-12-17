@@ -1,8 +1,8 @@
 {
 	"id": "crm1-crew-resource-management",
 	"kind": "method_module",
-	"method_id": "CRM1",
-	"tier": "B",
+	"method_id": "HP7",
+	"tier": "C",
 	"wave": 2,
 	"title": {
 		"en": "Crew resource management: a team exercise (draft, not reviewed)",
