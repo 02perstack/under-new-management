@@ -2132,7 +2132,7 @@ func _process(delta) -> void:
 				report_dialogs.record_finished_run() # before the autosave, so the save keeps its marker
 				save_game(3)
 				autosave_due=false
-				report_dialogs.show_report()
+				shell.open_end_report()
 				break
 			var pause: String="" if model.s.get("business",{}).has("night") else pause_reason(alerts_before)
 			if not pause.is_empty():
