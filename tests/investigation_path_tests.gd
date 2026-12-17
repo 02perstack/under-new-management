@@ -388,7 +388,7 @@ func pinned_promise(game, locale: String) -> void:
 	if id<0: return
 	var job: Dictionary=game.model.s.jobs[id]
 	var button: Button=game.rush_promise_button
-	check(button.visible and button.text==L.f("Promise · #%02d due %dm · %s",[id+1,job.due,Investigation.risk(game.model,job)]),"[%s] the pinned promise shows order, due time and risk (%s)" % [locale,button.text])
+	check(button.visible and button.text==L.f("Promise · #%02d %s · %s",[id+1,Investigation.due_text(game.model,job),Investigation.risk(game.model,job)]),"[%s] the pinned promise shows order, due time and risk (%s)" % [locale,button.text])
 	for other in game.model.s.jobs:
 		if not other.has("component_for") and other.status not in ["Delivered","Scheduled","Consumed"]:
 			check(other.due>=job.due,"[%s] the pinned promise is the earliest due open order" % locale)

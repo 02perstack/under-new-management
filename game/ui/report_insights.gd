@@ -10,6 +10,12 @@ static func totals(model) -> Dictionary:
 	var overdue: int=model.s.jobs.filter(func(job): return not job.has("component_for") and job.status!="Delivered" and job.due<model.s.minute).size()
 	return {"on_time":model.on_time(),"late":int(model.s.late),"overdue":overdue,"due":int(model.s.completed)+overdue}
 
+## #1221: a customer order this shift's figures count: not a part, and not delivered in an earlier shift.
+static func counted(model, job: Dictionary) -> bool:
+	if job.has("component_for"): return false
+	var start: int=model.shift_start()
+	return job.status!="Delivered" or start==0 or int(job.finished)>start
+
 static func headline(model) -> String:
 	var t: Dictionary=totals(model)
 	if t.due==0: return L.t("No order has been delivered or passed its due time yet.")
@@ -23,6 +29,7 @@ static func bar(count: int, of: int) -> String:
 ## Plan and Ghost on one scale, only when both have run the same number of minutes.
 static func comparison(model, ghost) -> String:
 	if ghost==null: return L.t("No saved copy (Ghost), so there is nothing to compare.")
+	if ghost.s.stations.is_empty(): return L.t("The saved copy (Ghost) has no machines, so it cannot make an order and there is nothing to compare yet.")
 	if ghost.s.minute!=model.s.minute: return L.f("Ghost is at minute %d and the plan at minute %d, so they are not compared.",[ghost.s.minute,model.s.minute])
 	var scale: int=maxi(totals(model).due,totals(ghost).due)
 	return L.f("Plan   %s  %d on time",[bar(model.on_time(),scale),model.on_time()])+"\n"+L.f("Ghost  %s  %d on time",[bar(ghost.on_time(),scale),ghost.on_time()])
@@ -33,24 +40,20 @@ static func attempt(model) -> Dictionary:
 	var missed: Array=[]
 	var value: int=0
 	for job in model.s.jobs:
-		if job.has("component_for"): continue
+		if not counted(model,job): continue
 		if job.status=="Delivered" and job.finished<=job.due:
 			kept.append(job.name)
-			if this_shift(model,job): value+=int(job.price)
+			value+=int(job.price)
 		elif job.status=="Delivered" or job.due<model.s.minute: missed.append(job.name)
 	return {"shift":int(model.s.get("business",{}).get("shift",0)),"minute":int(model.s.minute),"on_time":model.on_time(),
-		"late":missed.size(),"cash":int(model.s.cash),"on_time_value":value,"kept":kept.slice(0,4),"missed":missed.slice(0,4)}
-
-## An order delivered in an earlier shift is not part of this shift's result.
-static func this_shift(model, job: Dictionary) -> bool:
-	return job.status!="Delivered" or model.shift_start()==0 or int(job.finished)>model.shift_start()
+		"late":missed.size(),"cash":int(model.s.cash),"on_time_value":value,"kept":kept.slice(0,4),"missed":missed.slice(0,4),"kept_count":kept.size()}
 
 ## #1215: what lateness cost, in the prices already on the orders. No fee is invented: modes without one say so.
 static func lateness(model, ghost=null, previous: Dictionary={}) -> String:
 	var late: int=0
 	var lost: int=0
 	for job in model.s.jobs:
-		if job.has("component_for") or not this_shift(model,job): continue
+		if not counted(model,job): continue
 		if (job.finished>job.due if job.status=="Delivered" else job.due<model.s.minute):
 			late+=1
 			lost+=int(job.price)
@@ -79,11 +82,14 @@ static func lateness(model, ghost=null, previous: Dictionary={}) -> String:
 		lines.append(L.t("This exercise charges no late fee, so closing cash does not fall. Judge the plan by the work that arrived on time."))
 	return "\n".join(lines)
 
-static func names(jobs: Array) -> String:
-	return L.t("none") if jobs.is_empty() else ", ".join(jobs.map(func(job): return L.job(str(job))))
+## At most four names are kept, so the rest of the count is said.
+static func names(jobs: Array, count: int=0) -> String:
+	if jobs.is_empty(): return L.t("none")
+	var listed: String=", ".join(jobs.map(func(job): return L.job(str(job))))
+	return listed if count<=jobs.size() else L.f("%s and %d more",[listed,count-jobs.size()])
 
 static func promises(result: Dictionary) -> String:
-	return L.f("Promises kept: %s. Missed: %s.",[names(result.kept),names(result.missed)])
+	return L.f("Promises kept: %s. Missed: %s.",[names(result.kept,int(result.get("kept_count",0))),names(result.missed,int(result.late))])
 
 ## Which attempts count as the same shift: mode, case, business origin and shift number.
 static func attempt_key(model) -> String:
@@ -93,7 +99,7 @@ static func attempt_key(model) -> String:
 ## What this run gained and gave up against the previous attempt, or else against Ghost at the same minute.
 static func trade_off(model, ghost, previous: Dictionary={}) -> String:
 	var other: Dictionary=previous
-	if other.is_empty() and ghost!=null and ghost.s.minute==model.s.minute: other=attempt(ghost)
+	if other.is_empty() and ghost!=null and ghost.s.minute==model.s.minute and not ghost.s.stations.is_empty(): other=attempt(ghost)
 	if other.is_empty(): return ""
 	var now: Dictionary=attempt(model)
 	var line: String=L.f("Trade-off against %s: %+d on time, %+d missed, %s cash.",[
@@ -138,7 +144,7 @@ static func before_next_shift(model) -> String:
 static func worst_late(model) -> Dictionary:
 	var worst: Dictionary={}
 	for job in model.s.jobs:
-		if job.has("component_for"): continue
+		if not counted(model,job): continue
 		var late: bool=job.finished>job.due if job.status=="Delivered" else job.due<model.s.minute
 		if late and (worst.is_empty() or job.wait>worst.wait): worst=job
 	return worst
@@ -193,11 +199,13 @@ static func arithmetic(model, ghost) -> String:
 	var flow: Dictionary=model.FlowMetrics.capture(model)
 	var period: String=L.f("this shift, minute %d to %d",[flow.start,flow.minute])
 	var all: String=L.f("the whole session up to minute %d",model.s.minute)
+	# Completed and late deliveries are reset at every business shift.
+	var counted_over: String=period if model.s.has("business") else all
 	var now: String=L.f("minute %d only",model.s.minute)
 	var rows: Array=[]
 	var add=func(name: String, sum: String, units: String, when: String, source: String):
 		rows.append(L.t(name)+"\n  "+sum+"\n  "+L.f("Units: %s · Period: %s · From: %s",[L.t(units),when,L.t(source)]))
-	add.call("On time",L.f("%d on time = %d delivered − %d late. %d due = %d delivered + %d open past due.",[t.on_time,model.s.completed,t.late,t.due,model.s.completed,t.overdue]),"orders",all,"order book")
+	add.call("On time",L.f("%d on time = %d delivered − %d late. %d due = %d delivered + %d open past due.",[t.on_time,model.s.completed,t.late,t.due,model.s.completed,t.overdue]),"orders",counted_over,"order book")
 	add.call("Cash",L.f("%s now: every payment in minus every payment out.",L.money(int(model.s.cash))),"dollars",now,"cash ledger")
 	add.call("Tiles walked",L.f("%d = one for each tile each person stepped onto.",model.s.travel),"tiles",all,"people's walking")
 	add.call("Floor now",L.f("%d in production, %d queued, %d blocked, %d awaiting dispatch, %d in transit: one count per order in that state.",[flow.current.wip,flow.current.queued,flow.current.blocked,flow.current.dispatch,flow.current.in_transit]),"orders",now,"order states")
@@ -231,7 +239,7 @@ static func arithmetic(model, ghost) -> String:
 	if model.s.get("friday",false):
 		add.call("Rush",L.f("On time means finished by minute %d. %d sent to rework = one for each failed check. %s spent on changes = the cost of each intervention added up.",[int(model.s.jobs[model.RUSH_ORDER].due),model.s.rework,L.money(int(model.s.interventions))]),"minutes, batches and dollars",all,"rush order and interventions")
 	if model.is_campaign():
-		add.call("Customer promise",L.f("%d of %d = orders delivered on time ÷ the on-time deliveries this difficulty asks for. Each closed shift line repeats that shift's on-time count and closing cash.",[model.on_time(),model.delivery_target()]),"orders",all,"order book and shift history")
+		add.call("Customer promise",L.f("%d of %d = orders delivered on time ÷ the on-time deliveries this difficulty asks for. Each closed shift line repeats that shift's on-time count and closing cash.",[model.on_time(),model.delivery_target()]),"orders",counted_over,"order book and shift history")
 	if String(model.s.get("workplace",{}).get("name",""))=="The Rush Order" and model.s.jobs.size()>4:
 		add.call("Rush promises",L.f("Control module is due at minute %d and the guard batch at minute %d. A promise is kept when the order finishes by its due minute.",[int(model.s.jobs[0].due),int(model.s.jobs[4].due)]),"minutes",all,"order book")
 	if ghost!=null: add.call("Against Ghost",L.f("On time %d − %d; tiles walked %d − %d; cash %s − %s. Plan minus Ghost.",[model.on_time(),ghost.on_time(),model.s.travel,ghost.s.travel,L.money(int(model.s.cash)),L.money(int(ghost.s.cash))]),"orders, tiles and dollars",L.f("plan at minute %d, Ghost at minute %d",[model.s.minute,ghost.s.minute]),"the saved copy")
@@ -243,7 +251,7 @@ static func happening(model) -> Dictionary:
 	var orders: int=model.s.jobs.reduce(func(count,job): return count+int(not job.has("component_for")),0)
 	# A finished shift answers how it went, not what is waiting.
 	if model.shift_ended() or (orders>0 and model.open_orders()==0 and not model.s.get("casual_factory",false)):
-		return {"text":L.f("The shift is over. %d of %d orders were delivered on time.",[model.on_time(),orders]),"station":-1,"job":-1}
+		return {"text":L.f("The shift is over. %d of %d orders were delivered on time.",[model.on_time(),totals(model).due]),"station":-1,"job":-1}
 	var queues: Dictionary={}
 	var waiting: Array=model.s.jobs.filter(func(job): return job.status in ["Waiting","Blocked output"])
 	if waiting.is_empty(): waiting=model.s.jobs.filter(func(job): return job.status=="Backlog" and not job.has("component_for"))

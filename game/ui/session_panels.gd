@@ -1095,6 +1095,7 @@ func set_report_totals(on_time: int, late: int, open_orders: int) -> void:
 	var totals=Insights.totals(host.model)
 	var summary=cell(comparison,L.f("%d shipped  /  %d on time  /  %d late  /  %d still overdue",[host.model.s.completed,on_time,late,totals.overdue]),"184c46","fff4d4")
 	summary.name="DispatchSummary"
+	if kind=="empty": ghost=null
 	var clock_matches: bool=kind in ["snapshot","rerun"]
 	if not clock_matches or (host.model.s.completed==0 and ghost.s.completed==0):
 		if ghost!=null and not clock_matches:
