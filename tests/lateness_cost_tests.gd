@@ -21,6 +21,11 @@ func run() -> void:
 	assert(clean.contains("No order missed its promise. $800") and not clean.contains("trust"),clean)
 	for index in 6: model.s.jobs[index].finished=400
 	model.s.late=6
+	# At trust 0 there is no point to lose, and the report does not claim one.
+	model.s.business.trust=0
+	var floor_text: String=Insights.lateness(model)
+	assert(floor_text.contains("already 0/6") and not floor_text.contains("costs one point") and floor_text.contains("6 orders instead of 8"),floor_text)
+	model.s.business.trust=2
 	var worse: String=Insights.lateness(model,null,good)
 	assert(worse.contains("$600 of work missed its promise (orders late: 6). $200"),worse)
 	assert(worse.contains("$600 less work to customers on time than your previous attempt"),worse)
@@ -44,7 +49,7 @@ func run() -> void:
 	assert(plain.contains("charges no late fee") and not plain.contains("trust"),plain)
 	for text in ["WHAT LATENESS COST","your previous attempt","This exercise charges no late fee, so closing cash does not fall. Judge the plan by the work that arrived on time."]:
 		assert(L.spanish_entry(text)!="","no Spanish for: "+text)
-	for key in ["No order missed its promise. %s of work reached customers on time.","%s of work missed its promise (orders late: %d). %s of work reached customers on time.","This plan got %s more work to customers on time than %s.","This plan got %s less work to customers on time than %s.","This plan got the same value of work to customers on time as %s.","You needed %d orders on time and kept %d. Closing the shift like this costs one point of customer trust, and next shift customers send %d orders instead of %d, with bid prices %d%% lower."]:
+	for key in ["No order missed its promise. %s of work reached customers on time.","%s of work missed its promise (orders late: %d). %s of work reached customers on time.","This plan got %s more work to customers on time than %s.","This plan got %s less work to customers on time than %s.","This plan got the same value of work to customers on time as %s.","You needed %d orders on time and kept %d. Customer trust is already 0/6, so it cannot fall further. Next shift customers send %d orders instead of %d, with bid prices %d%% lower.","You needed %d orders on time and kept %d. Closing the shift like this costs one point of customer trust, and next shift customers send %d orders instead of %d, with bid prices %d%% lower."]:
 		assert(L.spanish_entry(key)!="","no Spanish for: "+key)
 	print("PASS: lateness cost")
 	quit()

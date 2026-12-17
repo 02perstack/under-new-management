@@ -70,7 +70,10 @@ static func lateness(model, ghost=null, previous: Dictionary={}) -> String:
 		else: lines.append(L.f("This plan got the same value of work to customers on time as %s.",L.t(against)))
 	if model.s.has("business") and not model.is_workplace() and not model.is_sandbox() and not model.Chapters.enabled(model):
 		if model.on_time()<model.delivery_target():
-			lines.append(L.f("You needed %d orders on time and kept %d. Closing the shift like this costs one point of customer trust, and next shift customers send %d orders instead of %d, with bid prices %d%% lower.",
+			# next_business_shift clamps trust at 0, so there may be no point left to lose.
+			var template: String="You needed %d orders on time and kept %d. Closing the shift like this costs one point of customer trust, and next shift customers send %d orders instead of %d, with bid prices %d%% lower."
+			if int(model.s.business.get("trust",0))<=0: template="You needed %d orders on time and kept %d. Customer trust is already 0/6, so it cannot fall further. Next shift customers send %d orders instead of %d, with bid prices %d%% lower."
+			lines.append(L.f(template,
 				[model.delivery_target(),model.on_time(),int(model.DEMAND_LEVELS.weak.orders),int(model.DEMAND_LEVELS.steady.orders),-int(model.DEMAND_LEVELS.weak.bid_percent)]))
 	elif late>0 and not model.s.jobs.any(func(job): return job.has("market")):
 		lines.append(L.t("This exercise charges no late fee, so closing cash does not fall. Judge the plan by the work that arrived on time."))
