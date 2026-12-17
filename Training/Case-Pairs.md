@@ -1,5 +1,7 @@
 # Case pairs and facilitator rubrics
 
+> Codes in brackets, such as PX-071 or ACC-290, link this text to rows in the project's requirements ledger. Build numbers such as "build 17C" name the development build that added a feature. See [IDs you will meet](../docs/README.md#ids-you-will-meet).
+
 Data lives in `Training/cases/`; `case_pairs_tests.gd` runs every case on the existing Training scenarios, so each statement below is measured, not asserted.
 
 ## Two credible responses per core case (PX-071)
@@ -24,7 +26,7 @@ An early review cannot close a lot corrective action, an ineffective later revie
 
 ## Design verification and diagnosis (PX-077)
 
-Design verification (belt clearance, Inspection moved) is checked against declared requirements. Diagnosis (wrong bottleneck) uses observed waiting jobs by stage to find the constraint. The two cases use different scenarios and methods.
+Design verification (belt clearance, Inspection moved) is checked against declared requirements. Diagnosis (wrong bottleneck) uses observed waiting orders by stage to find the constraint. The two cases use different scenarios and methods.
 
 ## Local incentive backfire (PX-078)
 

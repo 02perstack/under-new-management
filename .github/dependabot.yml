@@ -8,3 +8,12 @@ updates:
     directory: /harness
     schedule:
       interval: monthly
+    groups:
+      harness-tools:
+        patterns: ["*"]
+    ignore:
+      # CI runs Python 3.11; these releases need 3.12 or later. Remove when CI moves up.
+      - dependency-name: numpy
+        versions: [">=2.5"]
+      - dependency-name: scipy
+        versions: [">=1.18"]

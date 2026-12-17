@@ -1,5 +1,7 @@
 # Tempting upgrade, transfer exercise and cover options
 
+> Codes in brackets, such as PX-071 or ACC-290, link this text to rows in the project's requirements ledger. Build numbers such as "build 17C" name the development build that added a feature. See [IDs you will meet](../docs/README.md#ids-you-will-meet).
+
 ## A measured tempting upgrade (PX-073)
 
 Open **Workshop → The wrong bottleneck → Review → Compare equipment upgrades**. The comparison runs the saved opening four ways for the same 240 simulated minutes. It discloses its shared purchasing, cover-training and material-handling policy. It leaves the live factory unchanged and exports a JSON comparison. Existing Ghost controls remain available to test the player's own intervention.
