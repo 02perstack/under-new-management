@@ -15847,6 +15847,23 @@
     "next_action": "Draft, not reviewed: sources not yet recorded and no qualified person has checked the wording. The check is not yet called by work dispatch."
   },
   {
+    "id": "ACC-3053",
+    "description": "#449 Resource recovery tab of Safety management: shows cost, value, net, labour, landfill and avoided carbon for each option on the recorded scrap (or a labelled example when there is none), records the chosen strategy without moving money and says what the choice gave up",
+    "release": "v1",
+    "owner": "Safety management",
+    "acceptance": "tests/safety_recovery_screen_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/safety_tabs/resource_recovery.gd",
+      "game/sim/safety_recovery.gd"
+    ],
+    "tests": [
+      "tests/safety_recovery_screen_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: rates are teaching values, sources not yet recorded and no qualified person has checked the wording. Results are a projection."
+  },
+  {
     "id": "ACC-2502",
     "description": "#447 Ergonomic conditions: reach, force, repetition and carry bands give a task demand score; design changes lower it; exposure is shown shift by shift for the current and a proposed design",
     "release": "v1",
