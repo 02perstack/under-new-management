@@ -98,6 +98,10 @@ static func suggestion(model) -> String:
 	var lead: String=L.f("Biggest delay: %s, %s waiting.",[L.job(worst.name),L.duration(int(worst.wait))])
 	if worst.status=="Delivered": return lead+" "+L.t("It has been delivered and the cause of its wait was not recorded, so no experiment is suggested.")
 	var reason: String=model.reason(worst)
+	# A stopped machine later on the route outranks whatever the order is queueing for now (#1212).
+	for kind in model.remaining_operations(worst):
+		var breakdown: String=model.breakdown_reason(int(kind))
+		if not breakdown.is_empty(): return lead+" "+L.dynamic(breakdown)+"\n"+L.f("Try next: %s",L.t("Keep a spare part in stock and repair the machine as soon as it fails. More capacity will not help while it is down."))
 	var stage: String=L.t(model.TYPES[worst.stage]) if worst.stage<model.TYPES.size() else ""
 	var advice: String=""
 	if reason.contains("WIP slot"): advice=L.t("Save a copy, raise the work-in-progress limit and compare.")

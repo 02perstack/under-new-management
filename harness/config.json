@@ -32,6 +32,7 @@
     "bid_money_tests.gd",
     "board_pack_tests.gd",
     "brand_pack_tests.gd",
+    "breakdown_cause_tests.gd",
     "budget_variance_tests.gd",
     "bug_sweep_tests.gd",
     "build_shelf_tests.gd",
@@ -437,6 +438,10 @@
     },
     "shift_glance_tests.gd": {
       "pattern": "PASS: shift glance",
+      "count": 1
+    },
+    "breakdown_cause_tests.gd": {
+      "pattern": "PASS: breakdown cause",
       "count": 1
     },
     "shift_summary_tests.gd": {
