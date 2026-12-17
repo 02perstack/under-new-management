@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Playtest fixes to results and reports (16 December)
+- The recruit button is disabled between shifts and says that recruiting opens when the next shift starts (#1220).
+
 ## First-shift fixes: guide and job ticket (17 December)
 - The job ticket ticks each step as the guide passes it, and a shift that ended before the guide did says so instead of asking for step 1 (#1218).
 - The guided run holds 12x and 60x at 4x while you watch, pauses when both plans can be compared, and ticks Compare only when you open Review (#1216).

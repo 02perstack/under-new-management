@@ -130,6 +130,7 @@
     "handling_tests.gd",
     "handover_tests.gd",
     "heijunka_tests.gd",
+    "hire_between_shifts_tests.gd",
     "hoshin_tests.gd",
     "hud_review_tests.gd",
     "hud_strip_tests.gd",
@@ -437,6 +438,10 @@
     },
     "shift_glance_tests.gd": {
       "pattern": "PASS: shift glance",
+      "count": 1
+    },
+    "hire_between_shifts_tests.gd": {
+      "pattern": "PASS: hire between shifts",
       "count": 1
     },
     "shift_summary_tests.gd": {
