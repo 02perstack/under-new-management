@@ -17290,6 +17290,23 @@
     "next_action": "Order 01 is due at minute 65 and passes due undelivered at 66; the clock waits for its late delivery at 71. Whether an overdue undelivered order should stop the clock (Stage 57) needs an owner decision: it also stops campaign and night-shift runs. Not played by a person."
   },
   {
+    "id": "ACC-2700",
+    "description": "A late order waiting on a broken machine names the breakdown and the state of its spare part, in the order traveller and the shift report (#1212)",
+    "release": "v1",
+    "owner": "Shift report",
+    "acceptance": "tests/breakdown_cause_tests.gd: with Assembly broken the reason reads none in stock, on order with arrival minute, in stock or repair underway, in English and Spanish, and the report's suggested experiment does not advise more capacity.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/ui/report_insights.gd"
+    ],
+    "tests": [
+      "tests/breakdown_cause_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
     "id": "ACC-2704",
     "description": "The recruit button is disabled outside a running business shift and says when recruiting works (#1220)",
     "release": "v1",

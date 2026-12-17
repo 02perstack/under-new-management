@@ -32,6 +32,7 @@
     "bid_money_tests.gd",
     "board_pack_tests.gd",
     "brand_pack_tests.gd",
+    "breakdown_cause_tests.gd",
     "budget_variance_tests.gd",
     "bug_sweep_tests.gd",
     "build_shelf_tests.gd",
@@ -350,106 +351,12 @@
     "yard_contention_tests.gd"
   ],
   "completion": {
-    "learn_path_tests.gd": {"pattern": "PASS: learn path \\d+ checks: PF-70 PF-72\\b", "count": 1},
-    "panel_callbacks_tests.gd": {
-      "pattern": "PASS: panel callbacks \\d+ checks: ACC-2148 ",
-      "count": 1
-    },
-    "guidance_ladder_tests.gd": {
-      "pattern": "PASS: guidance fades from evidence to question to hints on request",
-      "count": 1
-    },
-    "first_delivery_feedback_tests.gd": {
-      "pattern": "\\bPASS\\b",
-      "count": 1
-    },
-    "message_templates_tests.gd": {
-      "pattern": "PASS: composed messages translate through templates",
-      "count": 1
-    },
-    "missed_order_recovery_tests.gd": {
-      "pattern": "PASS: missed order recovery",
-      "count": 1
-    },
-    "replay_objectives_tests.gd": {
-      "pattern": "PASS: \\d+ replay objective checks",
-      "count": 1
-    },
-    "long_history_tests.gd": {
-      "pattern": "PASS: long history \\d+ checks: ACC-2105 ACC-2106 ACC-2107 ACC-2108 ACC-2109",
-      "count": 1
-    },
-    "safety_evidence_exercises_tests.gd": {
-      "pattern": "PASS: safety evidence exercises, \\d+ checks\\.",
-      "count": 1
-    },
-    "access_marker_tests.gd": {"pattern": "PASS: access marker \\d+ checks: PF-90\\b", "count": 1},
-    "market_late_pay_tests.gd": {"pattern": "PASS: market late pay \\d+ checks: PF-130\\b", "count": 1},
-    "crew_switch_tests.gd": {"pattern": "PASS: crew navigation wraps both ways", "count": 1},
-    "profile_report_tests.gd": {"pattern": "PASS: profile selection, training comparison", "count": 1},
-    "report_styles_tests.gd": {"pattern": "PASS: 99 report heading styles", "count": 1},
-    "floor_feel_tests.gd": {
-      "pattern": "PASS: floor feel",
-      "count": 1
-    },
-    "market_session_tests.gd": {
-      "pattern": "PASS: market session \\d+ checks: ACC-1610 ACC-1611 ACC-1612 ACC-1613 ACC-2300 ",
-      "count": 1
-    },
-    "muted_keyboard_tests.gd": {
-      "pattern": "PASS: muted keyboard \\d+ checks: ACC-2162 .*ACC-2163 .*ACC-2164 ",
-      "count": 1
-    },
-    "safety_work_tests.gd": {
-      "pattern": "Safety work: \\d+ checks, 0 failures\\.",
-      "count": 1
-    },
-    "safety_walk_tests.gd": {
-      "pattern": "Safety walk: \\d+ checks, 0 failures\\.",
-      "count": 1
-    },
-    "safety_psychosocial_tests.gd": {
-      "pattern": "Safety psychosocial: \\d+ checks, 0 failures\\.",
-      "count": 1
-    },
-    "safety_recovery_tests.gd": {
-      "pattern": "Safety recovery: \\d+ checks, 0 failures\\.",
-      "count": 1
-    },
-    "safety_drills_tests.gd": {
-      "pattern": "Safety drills: \\d+ checks, 0 failures\\.",
-      "count": 1
-    },
-    "safety_ergonomics_tests.gd": {
-      "pattern": "Safety ergonomics: \\d+ checks, 0 failures\\.",
-      "count": 1
-    },
-    "safety_authority_tests.gd": {
-      "pattern": "Safety authority: \\d+ checks, 0 failures\\.",
-      "count": 1
-    },
-    "scorm_tests.gd": {
-      "pattern": "PASS: scorm \\d+ checks: ACC-1600 ",
-      "count": 1
-    },
-    "screen_reader_tests.gd": {
-      "pattern": "PASS: screen reader text: \\d+ focusable controls named",
-      "count": 1
-    },
-    "shift_glance_tests.gd": {
-      "pattern": "PASS: shift glance",
-      "count": 1
-    },
-    "hire_between_shifts_tests.gd": {
-      "pattern": "PASS: hire between shifts",
-      "count": 1
-    },
-    "shift_summary_tests.gd": {
-      "pattern": "PASS: shift summary",
-      "count": 1
-    },
     "a3_method_tests.gd": {
       "pattern": "PASS: A3",
+      "count": 1
+    },
+    "access_marker_tests.gd": {
+      "pattern": "PASS: access marker \\d+ checks: PF-90\\b",
       "count": 1
     },
     "accessibility_combined_tests.gd": {
@@ -488,6 +395,10 @@
       "pattern": "PASS: a provider's name and logo appear",
       "count": 1
     },
+    "breakdown_cause_tests.gd": {
+      "pattern": "PASS: breakdown cause",
+      "count": 1
+    },
     "budget_variance_tests.gd": {
       "pattern": "Budget variance: \\d+ checks, 0 failures\\.",
       "count": 1
@@ -496,12 +407,24 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "build_shelf_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "building_gap_tests.gd": {
+      "pattern": "PASS: building gap \\d+ checks: ACC-1500 .*ACC-1509 ",
+      "count": 1
+    },
     "bullwhip_tests.gd": {
       "pattern": "PASS: bullwhip chain reproduces the reference orders and reconciles units .ACC-760.",
       "count": 1
     },
     "business_calendar_ui_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "business_gap_tests.gd": {
+      "pattern": "PASS: business gap \\d+ checks: ACC-1460 ",
       "count": 1
     },
     "calendar_acceptance_tests.gd": {
@@ -522,14 +445,6 @@
     },
     "callout_text_tests.gd": {
       "pattern": "PASS: callout text",
-      "count": 1
-    },
-    "building_gap_tests.gd": {
-      "pattern": "PASS: building gap \\d+ checks: ACC-1500 .*ACC-1509 ",
-      "count": 1
-    },
-    "business_gap_tests.gd": {
-      "pattern": "PASS: business gap \\d+ checks: ACC-1460 ",
       "count": 1
     },
     "campaign_cash_ui_tests.gd": {
@@ -588,34 +503,6 @@
       "pattern": "PASS: delivery slips, owed money",
       "count": 1
     },
-    "route_wait_tests.gd": {
-      "pattern": "PASS: every reported route wait",
-      "count": 1
-    },
-    "measured_floor_tests.gd": {
-      "pattern": "PASS: measured floor calibration",
-      "count": 1
-    },
-    "management_rows_tests.gd": {
-      "pattern": "PASS: management rows",
-      "count": 1
-    },
-    "menu_gap_tests.gd": {
-      "pattern": "PASS: \\d+ menu checks",
-      "count": 1
-    },
-    "message_gap_tests.gd": {
-      "pattern": "PASS: message gaps",
-      "count": 1
-    },
-    "factory_edit_tests.gd": {
-      "pattern": "PASS: removal preview",
-      "count": 1
-    },
-    "changeover_live_tests.gd": {
-      "pattern": "PASS: live changeover preparation",
-      "count": 1
-    },
     "casual_progress_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -626,6 +513,10 @@
     },
     "catalogue_money_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "changeover_live_tests.gd": {
+      "pattern": "PASS: live changeover preparation",
       "count": 1
     },
     "cohort_view_tests.gd": {
@@ -686,6 +577,10 @@
     },
     "crew_duties_tests.gd": {
       "pattern": "PASS: crew duties \\d+ checks",
+      "count": 1
+    },
+    "crew_switch_tests.gd": {
+      "pattern": "PASS: crew navigation wraps both ways",
       "count": 1
     },
     "crew_wellbeing_tests.gd": {
@@ -772,6 +667,14 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "factory_edit_tests.gd": {
+      "pattern": "PASS: removal preview",
+      "count": 1
+    },
+    "finance_module_tests.gd": {
+      "pattern": "PASS: finance modules \\d+ checks: ACC-1900",
+      "count": 1
+    },
     "finance_surface_tests.gd": {
       "pattern": "PASS: finance surface \\d+ checks: ACC-261 .*ACC-262 .*ACC-263 .*ACC-264 .*ACC-265 .*ACC-266 .*ACC-267 ",
       "count": 1
@@ -784,12 +687,24 @@
       "pattern": "PASS: [0-9]+ financing checks",
       "count": 1
     },
+    "first_delivery_feedback_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
     "five_s_tests.gd": {
       "pattern": "PASS: five s \\d+ checks: ACC-307 ",
       "count": 1
     },
     "floor_art_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "floor_feel_tests.gd": {
+      "pattern": "PASS: floor feel",
+      "count": 1
+    },
+    "floor_handling_tests.gd": {
+      "pattern": "PASS: floor handling \\d+ checks: ACC-1520 ACC-1521 ACC-1522 ACC-1523 ACC-1524\\.",
       "count": 1
     },
     "floor_look_tests.gd": {
@@ -852,11 +767,15 @@
       "pattern": "PASS: glossary \\d+ checks",
       "count": 1
     },
-    "guided_shift_tests.gd": {
-      "pattern": "\\bPASS\\b",
+    "guidance_ladder_tests.gd": {
+      "pattern": "PASS: guidance fades from evidence to question to hints on request",
       "count": 1
     },
     "guided_journey_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "guided_shift_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
     },
@@ -870,6 +789,10 @@
     },
     "heijunka_tests.gd": {
       "pattern": "PASS: heijunka levels",
+      "count": 1
+    },
+    "hire_between_shifts_tests.gd": {
+      "pattern": "PASS: hire between shifts",
       "count": 1
     },
     "hoshin_tests.gd": {
@@ -964,6 +887,14 @@
       "pattern": "PASS: leadership timing \\d+ checks: ACC-310 ",
       "count": 1
     },
+    "lean_modules_tests.gd": {
+      "pattern": "PASS: lean modules \\d+ checks: ACC-1950 ACC-1951 ACC-1952 ACC-1953",
+      "count": 1
+    },
+    "learn_path_tests.gd": {
+      "pattern": "PASS: learn path \\d+ checks: PF-70 PF-72\\b",
+      "count": 1
+    },
     "learner_record_tests.gd": {
       "pattern": "PASS: learner record persists",
       "count": 1
@@ -974,10 +905,6 @@
     },
     "ledger_tests.gd": {
       "pattern": "Ledger: 0 failures\\.",
-      "count": 1
-    },
-    "planner_spanish_tests.gd": {
-      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "localization_coverage_tests.gd": {
@@ -996,6 +923,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "long_history_tests.gd": {
+      "pattern": "PASS: long history \\d+ checks: ACC-2105 ACC-2106 ACC-2107 ACC-2108 ACC-2109",
+      "count": 1
+    },
     "machine_inspector_tests.gd": {
       "pattern": "PASS: a clicked machine shows its name",
       "count": 1
@@ -1004,12 +935,24 @@
       "pattern": "PASS: maintenance horizon \\d+ checks: ACC-720 ",
       "count": 1
     },
+    "maintenance_modules_tests.gd": {
+      "pattern": "PASS: maintenance modules \\d+ checks: ACC-1862 ACC-1863 ACC-1864",
+      "count": 1
+    },
     "maintenance_tests.gd": {
       "pattern": "PASS: maintenance \\d+ checks: ACC-277 .*ACC-278 ",
       "count": 1
     },
+    "management_rows_tests.gd": {
+      "pattern": "PASS: management rows",
+      "count": 1
+    },
     "market_demand_tests.gd": {
       "pattern": "PASS: market demand \\d+ checks: ACC-962 ACC-963 ",
+      "count": 1
+    },
+    "market_late_pay_tests.gd": {
+      "pattern": "PASS: market late pay \\d+ checks: PF-130\\b",
       "count": 1
     },
     "market_oracle_tests.gd": {
@@ -1028,12 +971,20 @@
       "pattern": "PASS: market screen \\d+ checks: ACC-964 ",
       "count": 1
     },
+    "market_session_tests.gd": {
+      "pattern": "PASS: market session \\d+ checks: ACC-1610 ACC-1611 ACC-1612 ACC-1613 ACC-2300 ",
+      "count": 1
+    },
     "market_tests.gd": {
       "pattern": "PASS: market \\d+ checks: ACC-930 ACC-931 ",
       "count": 1
     },
     "material_lot_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "measured_floor_tests.gd": {
+      "pattern": "PASS: measured floor calibration",
       "count": 1
     },
     "measured_planner_tests.gd": {
@@ -1044,12 +995,40 @@
       "pattern": "PASS:\\ measured\\ terrain\\ persists,\\ validates\\ and\\ constrains\\ live\\ vehicle\\ routes\\.",
       "count": 1
     },
+    "menu_gap_tests.gd": {
+      "pattern": "PASS: \\d+ menu checks",
+      "count": 1
+    },
+    "message_gap_tests.gd": {
+      "pattern": "PASS: message gaps",
+      "count": 1
+    },
+    "message_templates_tests.gd": {
+      "pattern": "PASS: composed messages translate through templates",
+      "count": 1
+    },
     "method_cases_tests.gd": {
       "pattern": "PASS: method cases \\d+ checks",
       "count": 1
     },
     "method_floor_library_tests.gd": {
       "pattern": "PASS: method floor library \\d+ checks: ACC-900 ",
+      "count": 1
+    },
+    "method_module_tests.gd": {
+      "pattern": "PASS: method module \\d+ checks: ACC-1703",
+      "count": 1
+    },
+    "missed_order_recovery_tests.gd": {
+      "pattern": "PASS: missed order recovery",
+      "count": 1
+    },
+    "module_player_tests.gd": {
+      "pattern": "PASS: module player \\d+ checks: ACC-1860 ACC-1861",
+      "count": 1
+    },
+    "muted_keyboard_tests.gd": {
+      "pattern": "PASS: muted keyboard \\d+ checks: ACC-2162 .*ACC-2163 .*ACC-2164 ",
       "count": 1
     },
     "name_after_cases_tests.gd": {
@@ -1082,6 +1061,10 @@
     },
     "packaging_tests.gd": {
       "pattern": "PASS: packaging profiles, packing stations, label holds, staging, consolidation, vehicle fit and axle-load preview\\.",
+      "count": 1
+    },
+    "panel_callbacks_tests.gd": {
+      "pattern": "PASS: panel callbacks \\d+ checks: ACC-2148 ",
       "count": 1
     },
     "panel_figures_tests.gd": {
@@ -1140,6 +1123,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "planner_spanish_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
     "planner_terrain_ui_tests.gd": {
       "pattern": "PASS:\\ terrain\\ UI\\ authors,\\ rejects,\\ edits,\\ saves\\ and\\ reopens",
       "count": 1
@@ -1182,6 +1169,10 @@
     },
     "production_surface_tests.gd": {
       "pattern": "PASS: production surface",
+      "count": 1
+    },
+    "profile_report_tests.gd": {
+      "pattern": "PASS: profile selection, training comparison",
       "count": 1
     },
     "project_methods_tests.gd": {
@@ -1244,6 +1235,10 @@
       "pattern": "PASS: root-cause evidence survives log rotation with stable identity",
       "count": 1
     },
+    "rcm_modules_tests.gd": {
+      "pattern": "PASS: rcm modules \\d+ checks: ACC-1970 ACC-1971 ACC-1972 ACC-1973",
+      "count": 1
+    },
     "receiving_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -1268,6 +1263,18 @@
       "pattern": "Regional Supply Relay, wait_for_shortfall=",
       "count": 2
     },
+    "register_builder_tests.gd": {
+      "pattern": "PASS: register builder \\d+ checks: ACC-1701",
+      "count": 1
+    },
+    "replay_objectives_tests.gd": {
+      "pattern": "PASS: \\d+ replay objective checks",
+      "count": 1
+    },
+    "report_styles_tests.gd": {
+      "pattern": "PASS: 99 report heading styles",
+      "count": 1
+    },
     "returns_tests.gd": {
       "pattern": "PASS: missed carrier slot options, separate fulfilment events, proof of delivery, OTIF, payments and returns\\.",
       "count": 1
@@ -1280,12 +1287,12 @@
       "pattern": "Risk register: \\d+ checks, 0 failures\\.",
       "count": 1
     },
-    "role_day_tests.gd": {
-      "pattern": "PASS: role days \\d+ checks: #451 ",
-      "count": 1
-    },
     "role_cases_tests.gd": {
       "pattern": "PASS: role cases \\d+ checks: seven role days ",
+      "count": 1
+    },
+    "role_day_tests.gd": {
+      "pattern": "PASS: role days \\d+ checks: #451 ",
       "count": 1
     },
     "room_abilities_tests.gd": {
@@ -1298,6 +1305,14 @@
     },
     "route_model_tests.gd": {
       "pattern": "PASS: item revisions, routes, capabilities",
+      "count": 1
+    },
+    "route_wait_tests.gd": {
+      "pattern": "PASS: every reported route wait",
+      "count": 1
+    },
+    "rubric_engine_tests.gd": {
+      "pattern": "PASS: rubric engine \\d+ checks: ACC-1702",
       "count": 1
     },
     "run_camera_tests.gd": {
@@ -1316,7 +1331,46 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
-    "save_file_faults_tests.gd": {"pattern": "PASS: save and file faults", "count": 1},
+    "safety_authority_tests.gd": {
+      "pattern": "Safety authority: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "safety_drills_tests.gd": {
+      "pattern": "Safety drills: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "safety_ergonomics_tests.gd": {
+      "pattern": "Safety ergonomics: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "safety_evidence_exercises_tests.gd": {
+      "pattern": "PASS: safety evidence exercises, \\d+ checks\\.",
+      "count": 1
+    },
+    "safety_method_modules_tests.gd": {
+      "pattern": "PASS: safety method modules \\d+ checks: ACC-1850",
+      "count": 1
+    },
+    "safety_psychosocial_tests.gd": {
+      "pattern": "Safety psychosocial: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "safety_recovery_tests.gd": {
+      "pattern": "Safety recovery: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "safety_walk_tests.gd": {
+      "pattern": "Safety walk: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "safety_work_tests.gd": {
+      "pattern": "Safety work: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "save_file_faults_tests.gd": {
+      "pattern": "PASS: save and file faults",
+      "count": 1
+    },
     "save_format_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -1373,7 +1427,6 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
-    "time_control_tests.gd": {"pattern": "PASS: time controls", "count": 1},
     "scheduling_tests.gd": {
       "pattern": "PASS: release, dispatch and assignment rules",
       "count": 1
@@ -1382,16 +1435,24 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
-    "seeded_challenge_tests.gd": {
-      "pattern": "\\bPASS\\b",
+    "scorm_tests.gd": {
+      "pattern": "PASS: scorm \\d+ checks: ACC-1600 ",
+      "count": 1
+    },
+    "screen_reader_tests.gd": {
+      "pattern": "PASS: screen reader text: \\d+ focusable controls named",
+      "count": 1
+    },
+    "sector_floor_tests.gd": {
+      "pattern": "PASS: sector floors \\d+ checks: ACC-1360 .*ACC-1365 .*ACC-1405 ",
       "count": 1
     },
     "sector_look_tests.gd": {
       "pattern": "PASS: sector looks \\d+ checks: ACC-1420 .*ACC-1425 ",
       "count": 1
     },
-    "sector_floor_tests.gd": {
-      "pattern": "PASS: sector floors \\d+ checks: ACC-1360 .*ACC-1365 .*ACC-1405 ",
+    "seeded_challenge_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "session_panels_tests.gd": {
@@ -1406,6 +1467,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "shift_glance_tests.gd": {
+      "pattern": "PASS: shift glance",
+      "count": 1
+    },
     "shift_goals_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -1416,6 +1481,10 @@
     },
     "shift_rituals_tests.gd": {
       "pattern": "PASS: shift rituals \\d+ checks: ACC-420 ACC-421 ",
+      "count": 1
+    },
+    "shift_summary_tests.gd": {
+      "pattern": "PASS: shift summary",
       "count": 1
     },
     "simple_mode_tests.gd": {
@@ -1482,6 +1551,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "stats_tests.gd": {
+      "pattern": "PASS: stats \\d+ checks: ACC-1700",
+      "count": 1
+    },
     "stop_work_tests.gd": {
       "pattern": "PASS: stop work \\d+ checks: ACC-300 ",
       "count": 1
@@ -1492,6 +1565,10 @@
     },
     "supervised_practice_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "supply_module_tests.gd": {
+      "pattern": "PASS: supply modules \\d+ checks: ACC-1901",
       "count": 1
     },
     "sweep_proof_tests.gd": {
@@ -1514,6 +1591,10 @@
       "pattern": "PASS: every UiTheme button variation keeps 4\\.5:1 text in every active state and the focus ring keeps 3:1 \\(\\d+ checks\\)\\.",
       "count": 1
     },
+    "time_control_tests.gd": {
+      "pattern": "PASS: time controls",
+      "count": 1
+    },
     "title_doors_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -1528,10 +1609,6 @@
     },
     "translation_pack_tests.gd": {
       "pattern": "PASS: a case plays end to end in an installed translation pack",
-      "count": 1
-    },
-    "build_shelf_tests.gd": {
-      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "ui_restyle_tests.gd": {
@@ -1584,54 +1661,6 @@
     },
     "yard_contention_tests.gd": {
       "pattern": "\\bPASS\\b",
-      "count": 1
-    },
-    "floor_handling_tests.gd": {
-      "pattern": "PASS: floor handling \\d+ checks: ACC-1520 ACC-1521 ACC-1522 ACC-1523 ACC-1524\\.",
-      "count": 1
-    },
-    "stats_tests.gd": {
-      "pattern": "PASS: stats \\d+ checks: ACC-1700",
-      "count": 1
-    },
-    "register_builder_tests.gd": {
-      "pattern": "PASS: register builder \\d+ checks: ACC-1701",
-      "count": 1
-    },
-    "rubric_engine_tests.gd": {
-      "pattern": "PASS: rubric engine \\d+ checks: ACC-1702",
-      "count": 1
-    },
-    "method_module_tests.gd": {
-      "pattern": "PASS: method module \\d+ checks: ACC-1703",
-      "count": 1
-    },
-    "finance_module_tests.gd": {
-      "pattern": "PASS: finance modules \\d+ checks: ACC-1900",
-      "count": 1
-    },
-    "supply_module_tests.gd": {
-      "pattern": "PASS: supply modules \\d+ checks: ACC-1901",
-      "count": 1
-    },
-    "safety_method_modules_tests.gd": {
-      "pattern": "PASS: safety method modules \\d+ checks: ACC-1850",
-      "count": 1
-    },
-    "module_player_tests.gd": {
-      "pattern": "PASS: module player \\d+ checks: ACC-1860 ACC-1861",
-      "count": 1
-    },
-    "maintenance_modules_tests.gd": {
-      "pattern": "PASS: maintenance modules \\d+ checks: ACC-1862 ACC-1863 ACC-1864",
-      "count": 1
-    },
-    "lean_modules_tests.gd": {
-      "pattern": "PASS: lean modules \\d+ checks: ACC-1950 ACC-1951 ACC-1952 ACC-1953",
-      "count": 1
-    },
-    "rcm_modules_tests.gd": {
-      "pattern": "PASS: rcm modules \\d+ checks: ACC-1970 ACC-1971 ACC-1972 ACC-1973",
       "count": 1
     }
   }
