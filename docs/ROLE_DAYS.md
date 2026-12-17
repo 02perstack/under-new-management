@@ -14,8 +14,9 @@ Original ten roles, data only: pilots #452 production operator, #461 team leader
 
 * **No one who does the job has checked any role.** `review.status` is `not checked by a person who does the job`; the test
   rejects any other value, and code never changes it. Issue criterion 5 of each role stays open.
-* Sources are cited by publisher, title and number with `read_in_this_build: false`. Their wording was not re-read and is
-  not quoted. Re-read each one when the reviewer is found.
+* The original ten roles cite sources by publisher, title and number with `read_in_this_build: false`; their wording was
+  not re-read and is not quoted. The thirty draft roles also cite public guidance read on 16 December 2026
+  (`read_in_this_build: true`); none of this is practitioner approval. Re-read each source with the reviewer.
 * Stop-work authority for operators is a game setting (the sim gives it to the acting floor lead and general manager),
   not a statement about any workplace.
 * There is no screen yet. `RoleDay.view(model,id)` returns what the role sees; `RoleDay.run(id)` returns goals and debrief.
