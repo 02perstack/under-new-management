@@ -199,6 +199,7 @@
     "operations_desk_tests.gd",
     "operations_effects_tests.gd",
     "order_allocation_tests.gd",
+    "order_path_tests.gd",
     "organisation_tests.gd",
     "owner_observation_tests.gd",
     "packaging_tests.gd",
@@ -1065,6 +1066,10 @@
     },
     "order_allocation_tests.gd": {
       "pattern": "PASS: order allocation \\d+ checks: ACC-2200",
+      "count": 1
+    },
+    "order_path_tests.gd": {
+      "pattern": "PASS: order path",
       "count": 1
     },
     "organisation_tests.gd": {

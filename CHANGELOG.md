@@ -5,6 +5,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Missed orders (17 December)
 - The end-of-shift report cites the shift record for both ways on from a missed order, and states where a replay restarts, what it keeps and what it loses (#431).
 
+## Follow one order (17 December)
+- An order opens with who asked for what and by when, and its stages from material to the customer. The word queue appears after the order has waited, and you can choose to send a finished order out yourself and read the customer's reply (part of #432).
+
 ## Case files (17 December)
 - Case file answers no longer give themselves away by length (English and Spanish), the score and pass or fail show without scrolling, and Back returns to Learn (#1222).
 

@@ -5,6 +5,7 @@ extends RefCounted
 ## Split out of main.gd as a pure refactor: `main` is the floor scene (main.gd); every
 ## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
 
+const OrderPath=preload("res://game/ui/order_path.gd")
 const Model = preload("res://game/sim/simulation.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
 const ShiftSummary=preload("res://game/ui/shift_summary.gd")
@@ -192,6 +193,8 @@ func inspect_order(id: int, queue_kind: int=-1):
 	var history: Array=job.get("trace",[])
 	var heading: String="COMPONENT" if job.has("component_for") else "ORDER"
 	main.report_text.text="%s %02d  /  %s\n\n%s\n%s waiting before assignment\n\n%s" % [heading,id+1,job.name,main.model.reason(job),L.duration(int(job.wait)),L.dynamic("\n".join(history.slice(-9))) if not history.is_empty() else "No production events recorded yet."]
+	var path: String=OrderPath.text(main.model,job)
+	if not path.is_empty(): main.report_text.text=path+"\n\n"+main.report_text.text
 	if job.has("workpiece"): main.report_text.text+="\nWorkpiece · %d kg · %d cm" % [job.workpiece.kg,job.workpiece.cm]
 	var trace: String=main.model.material_trace_summary(job)
 	if job.has("recipe_snapshot"):
@@ -247,6 +250,20 @@ func inspect_order(id: int, queue_kind: int=-1):
 				report_navigation_link("Review safety stop at assigned machine",from_order,func(): show_safety_incidents(station))
 		report_navigation_link("Talk to "+str(worker.name),from_order,func(): main.hud_panels.talk_to_worker(index))
 		break
+	var hand: int=int(main.model.s.get("hand_send",-1))
+	if hand==id and job.status=="Ready to dispatch":
+		report_link(L.f("Send Order %02d to the customer",id+1),func():
+			main.set_status(main.model.send_order_myself(id))
+			main.refresh()
+			inspect_order(id,queue_kind)
+		)
+	elif hand<0 and not main.model.s.has("finance") and not path.is_empty() and job.status in ["Backlog","Waiting","Assigned"]:
+		report_link(L.t("Send this order myself when it is finished"),func():
+			main.model.choose_hand_send(id)
+			main.tracked_order=id
+			main.set_status(L.f("The clock will stop when Order %02d is ready to send.",id+1))
+			inspect_order(id,queue_kind)
+		)
 	report_link("Stop following batch" if main.tracked_order==id else "Follow this batch",func():
 		main.tracked_order=-1 if main.tracked_order==id else id
 		main.report_panel.hide()

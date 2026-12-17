@@ -781,6 +781,11 @@ func make_guide_card() -> void:
 	guide_text.custom_minimum_size.x=240
 	guide_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(guide_text)
+	var follow=Button.new()
+	follow.name="GuideFollowOrder"
+	follow.text="Follow my first order"
+	follow.pressed.connect(func(): game.inspect_order(0))
+	content.add_child(follow)
 	guide_baseline=Button.new()
 	guide_baseline.text="Save a copy to compare against"
 	guide_baseline.theme_type_variation="AccentButton"
