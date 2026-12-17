@@ -31,7 +31,7 @@ func run() -> void:
 	var operator: Dictionary=roles.production_operator
 	for part in [operator.question,operator.debrief]:
 		check(part.en.to_lower().contains("stop for danger") and part.en.to_lower().contains("restart") and part.en.contains("overrid"),"operator text says anyone can stop for danger and restart/override need authority")
-		check(part.es.contains("parar ante un peligro") and part.es.contains("rearrancar") and part.es.contains("anular"),"the Spanish operator text says the same")
+		check(part.es.to_lower().contains("parar ante un peligro") and part.es.to_lower().contains("rearrancar") and part.es.to_lower().contains("anular"),"the Spanish operator text says the same")
 	var taught: String=JSON.stringify(roles).to_lower()
 	for wrong in ["stopping a machine is not yours","do not hold stop-work authority","stopping the line is their call","no tienes autoridad para parar","parar una máquina no te corresponde","parar la línea le corresponde"]:
 		check(not taught.contains(wrong),"no role day says: "+wrong)
