@@ -1,0 +1,532 @@
+{
+  "version": 1,
+  "note": "Draft workplace scenarios (#511, #512, #513, #515, #516). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources are to be confirmed. Issue #514 is a parent tracker for #515-#522 and has no case of its own. sim_hazard null means no report-book hazard label fits, so the scenario is not measured on the floor.",
+  "jurisdiction_profiles": [
+    "New South Wales",
+    "federal OSHA (general industry)"
+  ],
+  "run": {
+    "floor_ticks": 24,
+    "report_at": 5,
+    "restart_at_fix": 12,
+    "restart_at_redesign": 30,
+    "run_to": 45
+  },
+  "cases": [
+    {
+      "id": "fatigue-in-roster",
+      "issue": 511,
+      "title": "A roster that runs on overtime",
+      "station": 0,
+      "sim_hazard": null,
+      "situation": "Overtime has covered a staffing gap for three weeks. The same people are on long shifts back to back, and a large order is due at the end of the month.",
+      "evidence_trail": [
+        "Timesheets show most of the team above 55 hours a week for three weeks running.",
+        "Two near-miss reports this month describe a missed step while tired and a driver who was slow to react at shift end.",
+        "The roster planner says the gap is two people, and no temporary agency has been asked."
+      ],
+      "responses": [
+        {
+          "id": "rebalance-roster",
+          "label": "Rebalance the work and cut the long shifts, with a fixed limit on consecutive days",
+          "defensible": true,
+          "pattern": "rebalance_work",
+          "benefit": "The fatigue load falls for everyone on the roster, not only the most tired.",
+          "cost": "Some orders slip, and the customer needs to hear about it.",
+          "debrief": "Rebalancing the roster removes the cause; a limit makes the change hold beyond the month.",
+          "es": {
+            "label": "Repartir el trabajo y reducir los turnos largos, con un límite fijo de días seguidos",
+            "benefit": "La carga de fatiga baja para todos en la plantilla, no solo para los más cansados.",
+            "cost": "Algunos pedidos se retrasan y el cliente tiene que saberlo.",
+            "debrief": "Repartir la plantilla elimina la causa; un límite hace que el cambio dure más allá del mes."
+          }
+        },
+        {
+          "id": "add-capability",
+          "label": "Bring in temporary capability for the gap, with a limit on consecutive long shifts",
+          "defensible": true,
+          "pattern": "add_capability",
+          "benefit": "The gap is filled by people trained for the work, and the limit protects the team.",
+          "cost": "Agency staff need induction, and the cost is higher.",
+          "debrief": "Adding capacity is defensible when the new people are trained and the limit is kept.",
+          "es": {
+            "label": "Traer capacidad temporal para cubrir el hueco, con un límite de turnos largos seguidos",
+            "benefit": "El hueco lo cubren personas formadas para el trabajo, y el límite protege al equipo.",
+            "cost": "El personal de la empresa temporal necesita acogida y el coste es mayor.",
+            "debrief": "Añadir capacidad es defendible cuando las nuevas personas están formadas y se mantiene el límite."
+          }
+        },
+        {
+          "id": "self-report-rest",
+          "label": "Keep the overtime and ask people to rest when they feel tired",
+          "defensible": false,
+          "pattern": "rely_on_self_report",
+          "benefit": "The order is kept with no change to the roster or the customer promise.",
+          "cost": "People judge their own fatigue while tired, and the gap continues for the whole month.",
+          "debrief": "Asking tired people to judge their own fatigue leaves the roster that caused it unchanged.",
+          "es": {
+            "label": "Mantener las horas extra y pedir a la gente que descanse si nota cansancio",
+            "benefit": "El pedido se cumple sin cambiar la plantilla ni la promesa al cliente.",
+            "cost": "Las personas juzgan su propio cansancio estando cansadas, y el hueco sigue todo el mes.",
+            "debrief": "Pedir a personas cansadas que juzguen su propio cansancio deja intacta la plantilla que lo causa."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "A night shift that keeps growing",
+        "situation": "The night crew is asked to stay a third night a week, and the team lead says it is only until a hire starts. What would you check before agreeing?",
+        "principle": "A temporary extension tends to become the roster, so check the limit as well as the reason.",
+        "es": {
+          "title": "Un turno de noche que no para de crecer",
+          "situation": "Al equipo de noche le piden quedarse una tercera noche a la semana, y la jefa de equipo dice que es solo hasta que entre una contratación. ¿Qué comprobarías antes de aceptar?",
+          "principle": "Una prolongación temporal tiende a convertirse en la plantilla; comprueba el límite además del motivo."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "Una plantilla que funciona con horas extra",
+        "situation": "Las horas extra cubren desde hace tres semanas un hueco de personal. En la plantilla aparecen las mismas personas en turnos largos seguidos, y hay un pedido grande que vence a final de mes.",
+        "evidence_trail": [
+          "Los registros de horas muestran que la mayoría del equipo supera las 55 horas semanales desde hace tres semanas.",
+          "Dos avisos de casi accidente de este mes describen un paso olvidado por cansancio y una conductora que reaccionó tarde al final del turno.",
+          "El planificador dice que el hueco son dos personas, y no se ha pedido a ninguna empresa de trabajo temporal."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    },
+    {
+      "id": "bullying-report",
+      "issue": 512,
+      "title": "The complaint about a top performer",
+      "station": 0,
+      "sim_hazard": null,
+      "situation": "A strong performer is named in a complaint from two team members who say they are shouted at during handovers. The manager values the output and thinks the complaints are about style.",
+      "evidence_trail": [
+        "Two written complaints describe repeated raised voices at handover, made separately of each other.",
+        "The manager says the performer's output is the best on the team and that the complaints are about style.",
+        "Nobody has yet spoken to the people named; the complaints sit in an email to the manager and not in the report book."
+      ],
+      "responses": [
+        {
+          "id": "protect-and-process",
+          "label": "Protect the complainants now, start a fair process that hears both sides, and look at the handover conditions",
+          "defensible": true,
+          "pattern": "protect_and_process",
+          "benefit": "The people who reported are safe, the process is fair, and the handover pressure is examined too.",
+          "cost": "The performer is unsettled, and the manager loses time they wanted for output.",
+          "debrief": "A fair process protects the people who reported and gives the performer a real account of the concern.",
+          "es": {
+            "label": "Proteger ahora a quienes denunciaron, iniciar un proceso justo que escuche a ambas partes y revisar las condiciones del relevo",
+            "benefit": "Quienes informaron están a salvo, el proceso es justo y también se examina la presión del relevo.",
+            "cost": "La persona que rinde se siente incómoda, y el jefe pierde tiempo que quería para la producción.",
+            "debrief": "Un proceso justo protege a quienes informaron y da a la persona que rinde una explicación real de la queja."
+          }
+        },
+        {
+          "id": "independent-review",
+          "label": "Bring in an independent review of the complaints, with interim measures that protect the complainants while it runs",
+          "defensible": true,
+          "pattern": "independent_review",
+          "benefit": "The review is not run by the manager whose output is at stake, and the complainants are protected meanwhile.",
+          "cost": "It takes longer, and the team sees a formal process that may feel heavy.",
+          "debrief": "An independent review is defensible when the person deciding is not the one whose results are in question.",
+          "es": {
+            "label": "Encargar una revisión independiente de las quejas, con medidas provisionales que protejan a quienes denunciaron mientras dura",
+            "benefit": "La revisión no la lleva el jefe cuyos resultados están en juego, y las personas denunciantes quedan protegidas mientras tanto.",
+            "cost": "Lleva más tiempo, y el equipo ve un proceso formal que puede resultar pesado.",
+            "debrief": "Una revisión independiente es defendible cuando quien decide no es quien tiene en juego los resultados."
+          }
+        },
+        {
+          "id": "quiet-fix",
+          "label": "Ask the performer to stop quietly and keep the complaints out of the record",
+          "defensible": false,
+          "pattern": "quiet_fix",
+          "benefit": "The matter is closed without a fuss and the output is not disturbed.",
+          "cost": "The complainants are not protected, the conditions stay the same, and the record is incomplete.",
+          "debrief": "A quiet fix leaves the complainants exposed and removes the evidence that the conditions need to change.",
+          "es": {
+            "label": "Pedir a la persona que rinde que pare en silencio y no dejar las quejas en el registro",
+            "benefit": "El asunto se cierra sin ruido y la producción no se altera.",
+            "cost": "Quienes denunciaron no quedan protegidos, las condiciones siguen igual y el registro queda incompleto.",
+            "debrief": "Un arreglo en silencio deja expuestas a quienes denunciaron y quita la evidencia que hace falta para cambiar las condiciones."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "A supervisor who calls it banter",
+        "situation": "A supervisor says a team's teasing is harmless banter, and a newer worker has stopped attending the Monday meeting. What evidence would you look for before deciding?",
+        "principle": "Harm shows in who stops speaking up, not only in the words used.",
+        "es": {
+          "title": "Un supervisor que lo llama broma",
+          "situation": "Un supervisor dice que las bromas de un equipo son inofensivas, y una persona recién llegada ha dejado de asistir a la reunión del lunes. ¿Qué evidencia buscarías antes de decidir?",
+          "principle": "El daño se ve en quién deja de hablar, no solo en las palabras que se usan."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "La queja sobre una persona que rinde",
+        "situation": "Una persona que rinde bien aparece nombrada en una queja de dos compañeros que dicen que les gritan durante los relevos. El jefe valora la producción y cree que las quejas son cuestión de estilo.",
+        "evidence_trail": [
+          "Dos quejas escritas describen gritos repetidos en el relevo, hechas por separado.",
+          "El jefe dice que la producción de la persona es la mejor del equipo y que las quejas son cuestión de estilo.",
+          "Nadie ha hablado aún con las personas nombradas; las quejas están en un correo al jefe y no en el libro de avisos."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    },
+    {
+      "id": "biological-exposure",
+      "issue": 513,
+      "title": "A cleaning task turns up a risk",
+      "station": 0,
+      "sim_hazard": null,
+      "situation": "A routine clean of a drain area uncovers a substance the team did not expect. A cleaner has a small graze on one hand and wants to finish before the shift ends.",
+      "evidence_trail": [
+        "The site hazard register does not list the drain area as a biological risk.",
+        "The substance smells sour, and the supervisor has not seen anything like it before.",
+        "A neighbouring site had a similar drain problem last year, and a worker there reported a skin rash."
+      ],
+      "responses": [
+        {
+          "id": "isolate-and-specialist",
+          "label": "Isolate the area, keep people out, and bring in specialist help before anyone continues",
+          "defensible": true,
+          "pattern": "isolate_and_specialist",
+          "benefit": "Exposure stops at once, and the risk is assessed by people trained for it.",
+          "cost": "The drain is out of use longer and the shift plan changes.",
+          "debrief": "Isolating first protects everyone and lets specialists judge the risk, not the team on the day.",
+          "es": {
+            "label": "Aislar el área, mantener a la gente fuera y pedir ayuda especialista antes de seguir",
+            "benefit": "La exposición se detiene de inmediato, y el riesgo lo evalúan personas formadas para ello.",
+            "cost": "El desagüe queda fuera de uso más tiempo y cambia el plan del turno.",
+            "debrief": "Aislar primero protege a todos y deja que los especialistas juzguen el riesgo, no el equipo del momento."
+          }
+        },
+        {
+          "id": "support-and-contain",
+          "label": "Support the cleaner first with a health check and a clear report, and keep the area closed until specialists have assessed it",
+          "defensible": true,
+          "pattern": "support_and_contain",
+          "benefit": "The person is looked after, and the area stays contained while it is assessed.",
+          "cost": "The drain stays closed and the schedule for Monday is lost.",
+          "debrief": "Supporting the person and keeping the area closed is defensible because both the person and the hazard are handled.",
+          "es": {
+            "label": "Atender primero a la persona con un control de salud y un parte claro, y mantener el área cerrada hasta que los especialistas la evalúen",
+            "benefit": "La persona recibe atención y el área queda contenida mientras se evalúa.",
+            "cost": "El desagüe sigue cerrado y se pierde el calendario del lunes.",
+            "debrief": "Atender a la persona y mantener el área cerrada es defendible porque se gestionan a la vez la persona y el peligro."
+          }
+        },
+        {
+          "id": "finish-as-usual",
+          "label": "Finish the clean with the usual gloves so the drain is clear for Monday",
+          "defensible": false,
+          "pattern": "finish_as_usual",
+          "benefit": "The drain is clear for Monday and the schedule holds.",
+          "cost": "A substance nobody has identified is handled by people who may already be exposed.",
+          "debrief": "Finishing as usual treats an unknown exposure as routine and ignores the person who may be affected.",
+          "es": {
+            "label": "Terminar la limpieza como siempre con los guantes habituales para dejar el desagüe libre el lunes",
+            "benefit": "El desagüe queda libre para el lunes y el calendario se cumple.",
+            "cost": "Una sustancia que nadie ha identificado la manejan personas que quizá ya están expuestas.",
+            "debrief": "Terminar como siempre trata una exposición desconocida como rutina e ignora a la persona que puede estar afectada."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "A cooling tower with a film",
+        "situation": "A cooling tower shows a slimy film, and the maintenance contractor says it is normal. Who should decide whether it is a risk, and on what evidence?",
+        "principle": "A contractor's normal is not your site's assessment; ask for the evidence before the work starts.",
+        "es": {
+          "title": "Una torre de refrigeración con una película",
+          "situation": "Una torre de refrigeración muestra una película viscosa, y el contratista de mantenimiento dice que es normal. ¿Quién debe decidir si es un riesgo, y con qué evidencia?",
+          "principle": "Lo normal para un contratista no es la evaluación de tu planta; pide la evidencia antes de empezar el trabajo."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "Un desagüe con un riesgo que nadie esperaba",
+        "situation": "Una limpieza rutinaria de una zona de desagües descubre una sustancia que el equipo no esperaba. Una persona de limpieza tiene un pequeño rasguño en una mano y quiere terminar antes de que acabe el turno.",
+        "evidence_trail": [
+          "El registro de peligros de la planta no incluye la zona de desagües como riesgo biológico.",
+          "La sustancia huele ácida, y el supervisor nunca había visto algo así.",
+          "Una planta vecina tuvo un problema similar de desagüe el año pasado, y un trabajador informó de una erupción en la piel."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    },
+    {
+      "id": "near-miss-learning",
+      "issue": 515,
+      "title": "The near miss nobody wants to open",
+      "station": 0,
+      "sim_hazard": "Near miss",
+      "situation": "A pallet nearly falls from a rack onto a walkway. Nobody was hurt, and the supervisor wants to log it quickly and move on before the audit.",
+      "evidence_trail": [
+        "The near-miss card says the pallet was mis-stacked and names no cause.",
+        "Two earlier cards about the same rack were closed with no action.",
+        "The reporter says they were told to keep it quiet because the line was behind."
+      ],
+      "responses": [
+        {
+          "id": "investigate-and-fix",
+          "label": "Investigate the conditions, fix the cause, and thank the reporter",
+          "defensible": true,
+          "pattern": "investigate_fix",
+          "benefit": "The conditions that let the pallet slip are found and changed, and people keep reporting.",
+          "cost": "The line is slowed for a short time while the rack is checked.",
+          "debrief": "Investigating the conditions treats a near miss as a warning, and thanking the reporter keeps reports coming.",
+          "es": {
+            "label": "Investigar las condiciones, corregir la causa y agradecer a quien informó",
+            "benefit": "Se encuentran y cambian las condiciones que dejaron caer la paleta, y la gente sigue informando.",
+            "cost": "La línea se ralentiza un rato mientras se revisa la estantería.",
+            "debrief": "Investigar las condiciones trata un casi accidente como una advertencia, y agradecer al informante mantiene los avisos."
+          }
+        },
+        {
+          "id": "reopen-and-contain",
+          "label": "Reopen the earlier cards, check the rack, and keep the walkway closed until it is safe",
+          "defensible": true,
+          "pattern": "reopen_and_contain",
+          "benefit": "The walkway stays safe while the history is pulled together and any pattern is seen.",
+          "cost": "The walkway is closed and deliveries may wait.",
+          "debrief": "Reopening earlier cards shows whether a near miss is a pattern; containing the walkway protects people while the review runs.",
+          "es": {
+            "label": "Reabrir las tarjetas anteriores, revisar la estantería y mantener el pasillo cerrado hasta que sea seguro",
+            "benefit": "El pasillo queda seguro mientras se reúne el historial y se ve si hay un patrón.",
+            "cost": "El pasillo se cierra y las entregas pueden esperar.",
+            "debrief": "Reabrir las tarjetas anteriores muestra si el casi accidente es un patrón; contener el pasillo protege a la gente mientras dura la revisión."
+          }
+        },
+        {
+          "id": "blame-and-close",
+          "label": "Log it as operator mis-stacking and close the card",
+          "defensible": false,
+          "pattern": "blame_and_close",
+          "benefit": "The card is closed quickly and the audit looks tidy.",
+          "cost": "The rack is still unchecked, the reporter learns not to report, and the next pallet may not miss.",
+          "debrief": "Blaming the operator closes the card and leaves the conditions that caused the near miss.",
+          "es": {
+            "label": "Registrarlo como error de apilado del operario y cerrar la tarjeta",
+            "benefit": "La tarjeta se cierra rápido y la auditoría parece ordenada.",
+            "cost": "La estantería sigue sin revisar, quien informó aprende a no informar, y la siguiente paleta quizá no falle.",
+            "debrief": "Culpar al operario cierra la tarjeta y deja las condiciones que causaron el casi accidente."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "A small scrape at a loading bay",
+        "situation": "A forklift scrapes a door frame, and the driver says it was nothing. Which evidence would show whether it is a near miss worth investigating?",
+        "principle": "A small event is evidence about conditions; the size of the outcome says little about the cause.",
+        "es": {
+          "title": "Un raspón pequeño en la zona de carga",
+          "situation": "Una carretilla raspa el marco de una puerta y el conductor dice que no fue nada. ¿Qué evidencia mostraría si es un casi accidente que merece investigarse?",
+          "principle": "Un suceso pequeño es evidencia sobre las condiciones; el tamaño del resultado dice poco sobre la causa."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "Casi cae una paleta",
+        "situation": "Una paleta casi cae de una estantería sobre un pasillo. Nadie resultó herido, y el supervisor quiere registrarlo rápido y seguir antes de la auditoría.",
+        "evidence_trail": [
+          "La tarjeta de casi accidente dice que la paleta estaba mal apilada y no nombra ninguna causa.",
+          "Dos tarjetas anteriores sobre la misma estantería se cerraron sin ninguna acción.",
+          "La persona que informó dice que le pidieron que lo callara porque la línea iba atrasada."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    },
+    {
+      "id": "injury-response",
+      "issue": 516,
+      "title": "Someone is hurt on a busy shift",
+      "station": 0,
+      "sim_hazard": null,
+      "situation": "A worker is hurt during a busy shift and is sitting on the floor, talking but in pain. The line is running, and the supervisor asks whether the shift can keep going.",
+      "evidence_trail": [
+        "The worker says they slipped on a wet floor near the dock door, and a co-worker saw it happen.",
+        "The first-aid kit is in the office, and the trained first-aider is on a break.",
+        "The area has not been marked, and the cause, a leaking hose, is still wet."
+      ],
+      "responses": [
+        {
+          "id": "help-contain-preserve",
+          "label": "Get trained help to the worker now, stop the area, and keep the evidence until it has been looked at",
+          "defensible": true,
+          "pattern": "help_contain_preserve",
+          "benefit": "The worker is cared for, others are protected, and the cause can be found.",
+          "cost": "The line stops for part of the shift.",
+          "debrief": "Getting help first and keeping the wet area as it is gives an honest account of the cause.",
+          "es": {
+            "label": "Llevar ayuda formada a la persona ahora, parar la zona y conservar la evidencia hasta revisarla",
+            "benefit": "La persona recibe atención, otros quedan protegidos y se puede encontrar la causa.",
+            "cost": "La línea se para durante parte del turno.",
+            "debrief": "Pedir ayuda primero y conservar la zona mojada tal como está da un relato honesto de la causa."
+          }
+        },
+        {
+          "id": "transfer-and-record",
+          "label": "Take the worker to suitable care, have a supervisor take over the line, and record the injury in full",
+          "defensible": true,
+          "pattern": "transfer_and_record",
+          "benefit": "The worker gets proper care, and the line is run by someone responsible.",
+          "cost": "Two people are away from the work and the shift is reshuffled.",
+          "debrief": "Sending the worker for care with a clear handover is defensible when it is done properly and recorded in full.",
+          "es": {
+            "label": "Llevar a la persona a una atención adecuada, que un supervisor se haga cargo de la línea y registrar la lesión por completo",
+            "benefit": "La persona recibe atención adecuada y la línea la dirige alguien responsable.",
+            "cost": "Dos personas se apartan del trabajo y el turno se reorganiza.",
+            "debrief": "Enviar a la persona a recibir atención con un relevo claro es defendible si se hace bien y se registra por completo."
+          }
+        },
+        {
+          "id": "finish-and-log",
+          "label": "Ask the worker to finish the shift and log the injury at the end",
+          "defensible": false,
+          "pattern": "continue_and_log",
+          "benefit": "The shift keeps its output, and the record is tidy at the end of the day.",
+          "cost": "The worker is not checked, the wet floor is not dealt with, and the evidence dries up.",
+          "debrief": "Delaying care and clearing the area loses evidence and leaves the hazard for the next person.",
+          "es": {
+            "label": "Pedir a la persona que termine el turno y registrar la lesión al final",
+            "benefit": "El turno mantiene su producción y el registro queda ordenado al final del día.",
+            "cost": "La persona no se revisa, la zona mojada no se atiende y la evidencia se seca.",
+            "debrief": "Retrasar la atención y limpiar la zona pierde evidencia y deja el peligro para la siguiente persona."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "A splinter, a bruise, and a hose",
+        "situation": "A worker says a minor bruise is fine, but the hose that caused it has leaked again. What would you record, and who would you tell?",
+        "principle": "A minor outcome does not close a cause; record the hazard as well as the injury.",
+        "es": {
+          "title": "Una astilla, un moratón y una manguera",
+          "situation": "Una persona dice que un moratón leve está bien, pero la manguera que lo causó ha vuelto a perder. ¿Qué registrarías y a quién se lo dirías?",
+          "principle": "Un resultado leve no cierra una causa; registra el peligro además de la lesión."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "Un resbalón en el muelle",
+        "situation": "Una persona se resbala con el suelo mojado cerca de la puerta del muelle y se queda sentada en el suelo, hablando pero con dolor. La línea sigue funcionando y el supervisor pregunta si el turno puede continuar.",
+        "evidence_trail": [
+          "La persona dice que resbaló en el suelo mojado cerca de la puerta del muelle, y un compañero lo vio.",
+          "El botiquín está en la oficina, y la persona formada en primeros auxilios está en pausa.",
+          "La zona no está señalizada, y la causa, una manguera con fugas, sigue mojada."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    }
+  ]
+}

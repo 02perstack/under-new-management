@@ -497,6 +497,11 @@ func open_ship(lot_id: int, reopen: Callable) -> ConfirmationDialog:
 	return ask(L.f("Ship %s",lot_name(lot_id)),[{"name":L.t("Units"),"min":1,"max":int(entry.quantity),"value":int(entry.quantity)}],
 		func(values): act(ship_lot(lot_id,int(values[0]),shipment),reopen))
 
+## Routes the customer return (MF-008) from the shipped lot's action list; was only reachable from tests.
+func open_take_return(shipment: String, key: String, units: int, reopen: Callable) -> ConfirmationDialog:
+	return ask(L.f("Customer return from %s",shipment),[{"name":L.t("Units"),"min":1,"max":units,"value":1}],
+		func(values): act(take_return(shipment,key,int(values[0])),reopen))
+
 func open_invoice(shipment: String, item: String, units: int, reopen: Callable) -> ConfirmationDialog:
 	var jobs: Array=billable_orders(item)
 	var names: Array=jobs.map(func(job): return "%s %s" % [job_ref(job),job.name])
@@ -834,6 +839,7 @@ func lot_actions(entry: Dictionary, reopen: Callable) -> void:
 			var open_units: int=main.model.uninvoiced_shipped(shipment,item)
 			if open_units>0 and main.model.s.has("finance") and not billable_orders(item).is_empty():
 				main.report_dialogs.report_link(L.f("Invoice shipment %s…",shipment),func(): open_invoice(shipment,item,open_units,reopen))
+			main.report_dialogs.report_link(L.f("Book a customer return from %s…",shipment),func(): open_take_return(shipment,item,int(entry.quantity),reopen))
 	if entry.state in ["blocked","quarantined"] and int(entry.po)>=0:
 		main.report_dialogs.report_link(L.f("Return %s to the supplier",lot_name(id)),func(): act(return_lot(id),reopen))
 	main.report_dialogs.report_navigation_link(L.f("Trace %s",lot_name(id)),reopen,func(): show_trace(id,reopen))

@@ -42,7 +42,7 @@ const chosen=parentFilter?groups.filter(g=>String(g.parent)===parentFilter):grou
 if(!root)fatal("Pass --cairn-root <absolute path to installed skills/cairn>.");
 if(!fs.existsSync(path.join(root,"providers","github.js"))||!fs.existsSync(path.join(root,"structure.js")))fatal("Cairn root is not the installed skills/cairn directory.");
 if(apply&&(!/^\d+$/.test(parentFilter||"")||all))fatal("Apply requires exactly one --parent N; bulk writes disabled during consolidation. Dry run is default.");
-if(apply&&!/^https:\/\/github\.com\/02perstack\/work-in-motion-\/issues\/\d+#issuecomment-\d+$/.test(opt("--approval-reference")||""))fatal("Apply requires --approval-reference pointing to the recorded owner approval. The operator must verify its exact scope; a URL is not itself approval.");
+if(apply&&!/^https:\/\/github\.com\/02perstack\/(under-new-management|work-in-motion-)\/issues\/\d+#issuecomment-\d+$/.test(opt("--approval-reference")||""))fatal("Apply requires --approval-reference pointing to the recorded owner approval. The operator must verify its exact scope; a URL is not itself approval.");
 if(parentFilter&&!chosen.length&&!amendmentsOnly)fatal("Unknown parent");
 const target=adapter(["target"]);
 if(normalize(String(target.target||""))!==repo)fatal("Wrong GitHub checkout: "+JSON.stringify(target));

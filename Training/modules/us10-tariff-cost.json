@@ -1,0 +1,410 @@
+{
+	"id": "us10-tariff-cost",
+	"kind": "method_module",
+	"method_id": "US10",
+	"tier": "C",
+	"wave": 4,
+	"title": {
+		"en": "Costing a purchase under tariffs (US10)",
+		"es": "Costear una compra con aranceles (US10)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Total cost of ownership (#708). Incoterms and customs basics (#719). Percentages. Adding up a landed cost.",
+		"es": "Costo total de propiedad (#708). Incoterms y aduanas básicos (#719). Porcentajes. Sumar un costo puesto en destino."
+	},
+	"outcomes": [
+		{
+			"id": "cost",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out the duty and the landed outlay for a purchase from stated customs value, rate, freight and fees.",
+				"es": "Calcular el arancel y el costo puesto en destino de una compra a partir del valor aduanero, la tasa, el flete y las tarifas indicados."
+			}
+		},
+		{
+			"id": "compare",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Compare two quotes on landed cost and say what the number does not settle (origin, classification, entry date, contract responsibility).",
+				"es": "Comparar dos cotizaciones por costo puesto en destino y decir qué no resuelve la cifra (origen, clasificación, fecha de entrada, responsabilidad contractual)."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "US Customs and Border Protection help articles linked in issue #968 (content, edition and date to be confirmed)",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "Named textbook on purchasing and international trade (title and edition to be confirmed)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Duty as a stipulated ad valorem rate on customs value. Landed outlay = customs value + duty + freight + other fees, with freight outside customs value in this toy case. Comparing two quotes on landed cost.",
+				"es": "Arancel como tasa ad valorem estipulada sobre el valor aduanero. Costo puesto en destino = valor aduanero + arancel + flete + otras tarifas, con el flete fuera del valor aduanero en este caso de juguete. Comparar dos cotizaciones por costo puesto en destino."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Actual HTS classification or rate lookup, real valuation rules, domestic-content rules, trade remedies, exemptions and drawback, and any customs or tariff advice.",
+				"es": "Clasificación HTS real o búsqueda de tasas, reglas reales de valoración, reglas de contenido nacional, medidas comerciales, exenciones y reembolsos, y cualquier asesoría aduanera o arancelaria."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "One item, one stipulated rate, freight assumed outside customs value. Real valuation may add freight or other charges to customs value. The rate is illustrative, not a looked-up rate. Legal claims need review by a qualified person for the jurisdiction.",
+				"es": "Un artículo, una tasa estipulada, flete supuesto fuera del valor aduanero. La valoración real puede sumar el flete u otros cargos al valor aduanero. La tasa es ilustrativa, no consultada. Las afirmaciones legales requieren revisión de una persona calificada para la jurisdicción."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Landed cost of one quote",
+				"es": "Costo puesto en destino de una cotización"
+			},
+			"brief": {
+				"en": "Customs value 10000, stipulated ad valorem duty rate 8%, freight 500 (outside customs value in this toy case), other fees 100. Work out the duty and the landed outlay. The approved alternative quote lands at 11200; say which of the two you would take before you know origin and classification.",
+				"es": "Valor aduanero 10000, tasa ad valorem estipulada del 8%, flete 500 (fuera del valor aduanero en este caso de juguete), otras tarifas 100. Calcula el arancel y el costo puesto en destino. La cotización alternativa aprobada llega a 11200; di cuál tomarías antes de conocer el origen y la clasificación."
+			},
+			"data": {
+				"customs_value": 10000,
+				"rate_pct": 8,
+				"freight": 500,
+				"fees": 100,
+				"alternative_landed": 11200
+			},
+			"imperfect": {
+				"en": "The rate is stipulated, not looked up. The alternative quote's origin and classification are not given, so its lower landed figure may not be comparable.",
+				"es": "La tasa está estipulada, no consultada. No se dan el origen ni la clasificación de la cotización alternativa, así que su cifra menor puede no ser comparable."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "duty",
+						"label": "Duty (currency units)",
+						"expect": {
+							"value": 800
+						},
+						"why": {
+							"en": "8% of customs value 10000 = 800. Freight is not in customs value in this case.",
+							"es": "8% del valor aduanero 10000 = 800. El flete no está en el valor aduanero en este caso."
+						},
+						"tolerance": 0.5,
+						"errors": [
+							{
+								"near": 840,
+								"tolerance": 0.5,
+								"misconception": "freight_in_customs_value",
+								"why": {
+									"en": "840 is 8% of 10500, which adds freight to customs value. This case assumes freight is outside it. Real valuation rules must be checked.",
+									"es": "840 es el 8% de 10500, que suma el flete al valor aduanero. Este caso supone que el flete queda fuera. Hay que revisar las reglas reales de valoración."
+								}
+							}
+						]
+					},
+					{
+						"id": "landed",
+						"label": "Landed outlay (currency units)",
+						"expect": {
+							"value": 11400
+						},
+						"why": {
+							"en": "10000 + duty 800 + freight 500 + fees 100 = 11400. The alternative at 11200 is cheaper on this number alone, but the number does not settle origin, classification, entry date or who carries the duty.",
+							"es": "10000 + arancel 800 + flete 500 + tarifas 100 = 11400. La alternativa de 11200 es más barata solo por esta cifra, pero la cifra no resuelve el origen, la clasificación, la fecha de entrada ni quién paga el arancel."
+						},
+						"tolerance": 0.5,
+						"errors": [
+							{
+								"near": 11440,
+								"tolerance": 0.5,
+								"misconception": "freight_in_customs_value",
+								"why": {
+									"en": "11440 follows from the freight-in-value error. Freight sits outside customs value here.",
+									"es": "11440 viene del error de sumar el flete al valor. Aquí el flete queda fuera del valor aduanero."
+								}
+							}
+						]
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 2,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a different rate and freight",
+			"es": "Caso nuevo: otra tasa y otro flete"
+		},
+		"brief": {
+			"en": "Customs value 4000, stipulated duty rate 5%, freight 600 (outside customs value), no other fees. Work out the duty and the landed outlay.",
+			"es": "Valor aduanero 4000, tasa estipulada del 5%, flete 600 (fuera del valor aduanero), sin otras tarifas. Calcula el arancel y el costo puesto en destino."
+		},
+		"data": {
+			"customs_value": 4000,
+			"rate_pct": 5,
+			"freight": 600,
+			"fees": 0
+		},
+		"imperfect": {
+			"en": "The rate is again a stipulated figure, and the freight is a quote, not a final invoice.",
+			"es": "La tasa vuelve a ser una cifra estipulada, y el flete es una cotización, no una factura final."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "duty",
+					"label": "Duty (currency units)",
+					"expect": {
+						"value": 200
+					},
+					"why": {
+						"en": "5% of 4000 = 200.",
+						"es": "5% de 4000 = 200."
+					},
+					"tolerance": 0.5
+				},
+				{
+					"id": "landed",
+					"label": "Landed outlay (currency units)",
+					"expect": {
+						"value": 4800
+					},
+					"why": {
+						"en": "4000 + 200 + 600 + 0 = 4800.",
+						"es": "4000 + 200 + 600 + 0 = 4800."
+					},
+					"tolerance": 0.5
+				}
+			]
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "cost",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Neither duty nor landed outlay right.",
+							"es": "Ni arancel ni costo puesto en destino correctos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Duty right.",
+							"es": "Arancel correcto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.duty",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Duty and landed outlay right, including the unfamiliar case.",
+							"es": "Arancel y costo puesto en destino correctos, incluido el caso nuevo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.duty",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.landed",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "compare",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Compared on price alone, with no caveat.",
+							"es": "Comparó solo por precio, sin advertencias."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Landed outlay right, comparison made.",
+							"es": "Costo puesto en destino correcto y comparación hecha."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.landed",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Landed outlay right and the caveats on origin, classification and responsibility stated.",
+							"es": "Costo puesto en destino correcto y advertencias sobre origen, clasificación y responsabilidad indicadas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.landed",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.duty",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "cost",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.duty",
+								"eq": true
+							},
+							{
+								"metric": "ok.landed",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "freight_in_customs_value",
+			"title": {
+				"en": "Freight always goes into the duty base",
+				"es": "El flete siempre entra en la base del arancel"
+			},
+			"explain": {
+				"en": "Whether freight is part of customs value depends on the valuation rules and the terms of sale. Here it is outside by assumption; check the real rule before you rely on it.",
+				"es": "Que el flete forme parte del valor aduanero depende de las reglas de valoración y de los términos de venta. Aquí queda fuera por supuesto; revisa la regla real antes de confiar en ella."
+			},
+			"exposed_by": ["s1"],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.freight_in_customs_value",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 40,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: a quote that looks cheaper but arrives with duty you did not price.",
+					"es": "Calentamiento: una cotización que parece más barata pero llega con un arancel que no se calculó."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 1 alone: duty and landed outlay, then the two-quote decision.",
+					"es": "Escenario 1 en solitario: arancel y costo puesto en destino, luego la decisión entre dos cotizaciones."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Unfamiliar case, then debrief on what the landed figure does not settle.",
+					"es": "Caso nuevo y revisión sobre lo que la cifra de costo puesto en destino no resuelve."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "The alternative quote is 200 cheaper on landed cost. What would you need to know about its origin and classification before you switch?",
+				"es": "La cotización alternativa es 200 más barata en costo puesto en destino. ¿Qué necesitarías saber de su origen y clasificación antes de cambiar?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Named textbook on purchasing and international trade, landed cost and duty (title and edition to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Purchasing; international trade; total cost of ownership",
+				"es": "Compras; comercio internacional; costo total de propiedad"
+			}
+		]
+	}
+}

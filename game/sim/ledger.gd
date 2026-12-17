@@ -15,7 +15,7 @@ const SPEND_ACCOUNT={"labor":"wages","direct_labor":"wip","upkeep":"upkeep","car
 const MAX_CENTS=100000000000000
 ## Routine spending (wages, carrying, energy, every spend() call) accrues per account and posts one entry per
 ## account per shift (220 minutes), so the journal stays small; cash still moves, and reconciles, every minute.
-## shortcut: entries still accumulate across shifts; weekly period close (#171) must compact them.
+## shortcut: entries still accumulate across shifts; a period close must compact them (#1034).
 const ACCRUAL_MINUTES=220
 ## Accruals are whole millionths of a cent, so they survive a save exactly.
 const MICRO=1000000
