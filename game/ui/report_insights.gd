@@ -170,11 +170,12 @@ static func recovery(model, can_replay: bool, opening: Dictionary={}) -> String:
 	if can_replay:
 		lines.append(L.t("Try another plan: Replay this shift starts again from the shift's opening state. Layout, people, cash and orders go back to that state; this attempt's result is kept as your previous attempt."))
 		lines.append(L.f("On record for this option: %s waited %s. A replay is where you can change what it waited for.",[L.job(job.name),L.duration(int(job.wait))]))
-		# Without a snapshot, restart() starts the scenario again at minute 0.
-		if opening.is_empty(): lines.append(L.t("RETRY POINT: the start of this scenario, minute 0."))
+		# Without a snapshot, restart() starts the scenario again; Friday Rush opens at minute 24.
+		var from: int=int(opening.get("minute",24 if model.s.get("friday",false) else 0))
+		if opening.is_empty(): lines.append(L.f("RETRY POINT: the start of this scenario, minute %d.",from))
 		else: lines.append(L.f("RETRY POINT: the opening of this shift, minute %d, with %s cash.",[int(opening.minute),L.money(int(opening.cash))]))
-		lines.append(L.f("Kept: this attempt's result (%d on time, %d missed) as your previous attempt, its entry in your learner record, and your saved games.",[int(result.on_time),int(result.late)]))
-		lines.append(L.f("Lost: everything after minute %d, including layout and staffing changes, purchases, deliveries, cash earned or spent, and this attempt's order records. Save first if you want to come back to them.",int(opening.get("minute",0))))
+		lines.append(L.f("Kept: this attempt's result (%d on time, %d missed) as your previous attempt, its entry in your learner record, and your saves in slots 1 to 3. The autosave is replaced as you play the replay.",[int(result.on_time),int(result.late)]))
+		lines.append(L.f("Lost: everything after minute %d, including layout and staffing changes, purchases, deliveries, cash earned or spent, and this attempt's order records. Save first if you want to come back to them.",from))
 	else: lines.append(L.t("Try another plan: this save has no shift opening snapshot, so it cannot be replayed from here. Load an earlier save or plan the change for the next shift."))
 	lines.append(L.t("These are two reasonable options, not the only ones."))
 	return "\n".join(lines)

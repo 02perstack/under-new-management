@@ -38,6 +38,7 @@ func run() -> void:
 	# Reading the record never changes it.
 	assert(late==before,"recovery() changed the order")
 	await retry_keeps_what_it_says(game)
+	await retry_without_a_business(game)
 	print("PASS: missed order recovery")
 	quit()
 
@@ -68,7 +69,7 @@ func retry_keeps_what_it_says(game) -> void:
 	assert(shown.contains("On record for this option: %s waited %s." % [L.job(late.name),L.duration(int(late.wait))]),shown)
 	# Criterion 3: the retry point and its limits are stated before the player chooses.
 	assert(shown.contains("RETRY POINT: the opening of this shift, minute %d, with %s cash." % [int(opening.minute),L.money(int(opening.cash))]),shown)
-	assert(shown.contains("Kept: this attempt's result (%d on time, %d missed) as your previous attempt, its entry in your learner record, and your saved games." % [int(result.on_time),int(result.late)]),shown)
+	assert(shown.contains("Kept: this attempt's result (%d on time, %d missed) as your previous attempt, its entry in your learner record, and your saves in slots 1 to 3. The autosave is replaced as you play the replay." % [int(result.on_time),int(result.late)]),shown)
 	assert(shown.contains("Lost: everything after minute %d," % int(opening.minute)),shown)
 	var record=LearnerRecord.new()
 	record.load_record()
@@ -100,3 +101,31 @@ func retry_keeps_what_it_says(game) -> void:
 	assert(FileAccess.get_md5(game.slot_paths(1)[0])==file,"the retry leaves the saved game as it was")
 	game.load_game(1)
 	assert(game.session_ended() and int(game.model.s.cash)==int(result.cash),"the saved attempt still opens")
+
+## The first lesson has an opening but no business; Friday Rush has no opening and starts at minute 24.
+func retry_without_a_business(game) -> void:
+	game.shell.start_guide()
+	await process_frame
+	var opening: Dictionary=game.opening_shift.duplicate(true)
+	assert(not opening.is_empty() and not game.model.s.has("business"))
+	finish(game)
+	game.report_dialogs.show_report()
+	assert(game.report_text.text.contains("RETRY POINT: the opening of this shift, minute 0,"),game.report_text.text)
+	game.report_replay.pressed.emit()
+	await process_frame
+	assert(game.model.s==opening,"replaying the first lesson returns its own due dates and lesson")
+	game.reset_shift(true)
+	var from: int=int(game.model.s.minute)
+	assert(from>0 and game.opening_shift.is_empty())
+	finish(game)
+	var shown: String=Insights.recovery(game.model,true)
+	assert(shown.contains("the start of this scenario, minute %d." % from) and shown.contains("Lost: everything after minute %d," % from),shown)
+	game.restart()
+	assert(int(game.model.s.minute)==from)
+
+func finish(game) -> void:
+	for minute in range(5000):
+		if game.session_ended(): break
+		game.model.tick()
+		if game.ghost!=null: game.ghost.tick()
+	assert(game.session_ended())
