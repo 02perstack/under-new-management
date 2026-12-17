@@ -1,0 +1,631 @@
+{
+	"id": "hp27-safety-ii-resilience",
+	"kind": "method_module",
+	"method_id": "HP27",
+	"tier": "B",
+	"wave": 1,
+	"title": {
+		"en": "Safety-II: adapting to delays and capacity limits (HP27, draft, not reviewed)",
+		"es": "Safety-II: adaptarse a retrasos y límites de capacidad (HP27, borrador, sin revisar)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Hazard controls and the hierarchy of controls. Simple totals and differences. What a shift handover is.",
+		"es": "Controles de peligros y la jerarquía de controles. Sumas y diferencias sencillas. Qué es un relevo de turno."
+	},
+	"outcomes": [
+		{
+			"id": "adapt",
+			"bloom": "apply",
+			"text": {
+				"en": "Name the adaptations that kept service and controls working through a material delay, and separate authorised changes from workarounds.",
+				"es": "Nombrar las adaptaciones que mantuvieron el servicio y los controles durante un retraso de material, y separar los cambios autorizados de los atajos."
+			}
+		},
+		{
+			"id": "limit",
+			"bloom": "analyse",
+			"text": {
+				"en": "Compare demand with the capacity that is really available, and recognise when a shortfall is a limit rather than a gap to close by working faster.",
+				"es": "Comparar la demanda con la capacidad realmente disponible, y reconocer cuándo un faltante es un límite y no un hueco que cerrar trabajando más deprisa."
+			}
+		},
+		{
+			"id": "escalate",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge a shift that met service through an unauthorised bypass, and decide whether to stop it and escalate.",
+				"es": "Juzgar un turno que cumplió el servicio mediante un bypass no autorizado, y decidir si se para y se escala."
+			}
+		},
+		{
+			"id": "create",
+			"bloom": "create",
+			"text": {
+				"en": "Write a monitor, anticipate, respond, learn record for a delay case, with the robust capacity it proposes.",
+				"es": "Escribir un registro de vigilar, anticipar, responder y aprender para un caso de retraso, con la capacidad robusta que propone."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Source to be confirmed: a named Safety-II or resilience engineering text. Edition pending.",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "Related, not direct authority: DOE-HDBK-1028-2009, human performance improvement overview (https://www.energy.gov/ehss/articles/doe-hdbk-1028-2009). Section to be confirmed.",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Adaptations under delay: which kept controls effective and where margins were thin. Capacity shortfall against available people and material. Escalating and changing the promise. A monitor, anticipate, respond, learn record.",
+				"es": "Adaptaciones con retraso: cuáles mantuvieron los controles eficaces y dónde el margen fue escaso. Faltante de capacidad frente a personas y material disponibles. Escalar y cambiar la promesa. Un registro de vigilar, anticipar, responder y aprender."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Formal incident investigation methods, numeric risk ratings, qualified work procedures and legal reporting duties. Not reviewed by a subject expert.",
+				"es": "Métodos formales de investigación de incidentes, valoraciones numéricas de riesgo, procedimientos de trabajo cualificados y deberes legales de notificación. No revisado por una persona experta en la materia."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Shifts and delays are given as numbers. The player does not observe shifts; the case text stands in for observation.",
+				"es": "Los turnos y retrasos vienen dados como cifras. El jugador no observa turnos; el texto del caso hace de observación."
+			},
+			{
+				"en": "The record is judged through one decision in the follow-up case. The game does not yet hold a written record format.",
+				"es": "El registro se evalúa con una decisión en el caso de seguimiento. El juego aún no tiene un formato de registro escrito."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Ten shifts, one material delay",
+				"es": "Diez turnos, un retraso de material"
+			},
+			"brief": {
+				"en": "Ten shifts ran while a material delivery was two days late. Shift leads changed the sequence early and told the planner. Count the shifts that met service through an authorised change, and the shifts where the margin was thin.",
+				"es": "Diez turnos funcionaron mientras una entrega de material llevaba dos días de retraso. Los jefes de turno cambiaron la secuencia pronto y avisaron al planificador. Cuenta los turnos que cumplieron el servicio con un cambio autorizado, y los turnos con margen escaso."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The delay log counts shifts, not the margin each shift had left. Two shift notes are missing.",
+				"es": "El registro de retrasos cuenta turnos, no el margen que quedaba en cada uno. Faltan dos notas de turno."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "recovered",
+						"label": {
+							"en": "Shifts that met service through an authorised change (of 10)",
+							"es": "Turnos que cumplieron el servicio con un cambio autorizado (de 10)"
+						},
+						"expect": {
+							"value": 7
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "Seven shifts met service through early communication and authorised replanning. Count authorised changes, not all shifts.",
+							"es": "Siete turnos cumplieron el servicio mediante comunicación temprana y replanificación autorizada. Cuenta cambios autorizados, no todos los turnos."
+						},
+						"errors": [
+							{
+								"near": 10,
+								"tolerance": 0,
+								"misconception": "absence_is_safety",
+								"why": {
+									"en": "Ten is every shift. Service being met and no injury recorded does not show the controls held.",
+									"es": "Diez son todos los turnos. Que se cumpliera el servicio y no hubiera lesiones no demuestra que los controles funcionaran."
+								}
+							}
+						]
+					},
+					{
+						"id": "thin",
+						"label": {
+							"en": "Shifts where the margin was thin (of 10)",
+							"es": "Turnos con margen escaso (de 10)"
+						},
+						"expect": {
+							"value": 3
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "Three shifts ran with little left before a control or the service was lost. Examine these, even though service was met.",
+							"es": "Tres turnos funcionaron con poco margen antes de perder un control o el servicio. Examina estos, aunque se cumpliera el servicio."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Demand above the people available",
+				"es": "Demanda por encima de la gente disponible"
+			},
+			"brief": {
+				"en": "Demand for the day is 15 units. One qualified worker is absent. The remaining qualified people can make 11 units with the controls kept in place. Find how many units short the day is.",
+				"es": "La demanda del día es de 15 unidades. Falta un trabajador cualificado. Las personas cualificadas restantes pueden hacer 11 unidades manteniendo los controles. Calcula cuántas unidades faltan en el día."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The absent worker's cover is a trainee who is not yet qualified on the controls.",
+				"es": "El sustituto del trabajador ausente es un aprendiz que aún no está cualificado en los controles."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "shortfall",
+						"label": {
+							"en": "Units short for the day (demand 15, capacity 11)",
+							"es": "Unidades que faltan en el día (demanda 15, capacidad 11)"
+						},
+						"expect": {
+							"value": 4
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "Shortfall is demand minus the capacity you can use with the controls in place: 15 minus 11 is 4. Working faster is not extra capacity unless the controls still hold.",
+							"es": "El faltante es la demanda menos la capacidad que se puede usar con los controles puestos: 15 menos 11 son 4. Trabajar más deprisa no es capacidad extra si los controles dejan de cumplirse."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0,
+								"misconception": "shortfall_hidden",
+								"why": {
+									"en": "Zero assumes the line can close the gap by working faster. The gap is a capacity limit: recognise it, escalate and change the promise.",
+									"es": "Cero supone que la línea puede cerrar el hueco trabajando más deprisa. El hueco es un límite de capacidad: reconócelo, escálalo y cambia la promesa."
+								}
+							}
+						]
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a jam cleared by a bypass",
+			"es": "Caso nuevo: un atasco despejado con un bypass"
+		},
+		"brief": {
+			"en": "One shift cleared a jam by bypassing a guard. The line ran and service was met. The supervisor calls it a good shift and wants the bypass repeated. Choose what you do.",
+			"es": "Un turno despejó un atasco puenteando una protección. La línea funcionó y se cumplió el servicio. El supervisor lo llama buen turno y quiere repetir el puenteo. Elige qué haces."
+		},
+		"data": {},
+		"imperfect": {
+			"en": "One shift only. Nobody checked whether the guard was restored before the line restarted.",
+			"es": "Solo un turno. Nadie comprobó si la protección se repuso antes de rearrancar la línea."
+		},
+		"task": {
+			"type": "decision",
+			"options": [
+				{
+					"id": "stop_escalate",
+					"level": 2,
+					"label": {
+						"en": "Stop the bypass, restore the guard, record the margin lost and escalate the capacity limit",
+						"es": "Parar el bypass, reponer la protección, registrar el margen perdido y escalar el límite de capacidad"
+					},
+					"why": {
+						"en": "Service was met by an unauthorised change while a control was missing. The limit needs a decision above the shift.",
+						"es": "El servicio se cumplió con un cambio no autorizado mientras faltaba un control. El límite necesita una decisión por encima del turno."
+					}
+				},
+				{
+					"id": "log_keep",
+					"level": 1,
+					"label": {
+						"en": "Keep the bypass for now but log it",
+						"es": "Mantener el bypass por ahora pero registrarlo"
+					},
+					"why": {
+						"en": "Logging helps, but the control is still missing and nobody with authority has accepted the risk.",
+						"es": "Registrarlo ayuda, pero el control sigue faltando y nadie con autoridad ha aceptado el riesgo."
+					}
+				},
+				{
+					"id": "repeat",
+					"level": 0,
+					"label": {
+						"en": "Call it a good shift and make the bypass the standard way",
+						"es": "Llamarlo buen turno y hacer del bypass la forma estándar"
+					},
+					"why": {
+						"en": "No injury on one shift is not evidence that the controls work. Making an unauthorised workaround standard hides the risk.",
+						"es": "Que no haya lesiones en un turno no prueba que los controles funcionen. Hacer estándar un atajo no autorizado oculta el riesgo."
+					}
+				}
+			]
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "adapt",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Separates the authorised changes from the rest for most shifts.",
+							"es": "Separa los cambios autorizados del resto en casi todos los turnos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.recovered",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Counts the authorised changes and the thin shifts correctly.",
+							"es": "Cuenta correctamente los cambios autorizados y los turnos con margen escaso."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.recovered",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.thin",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "limit",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the units short when the capacity is given.",
+							"es": "Halla las unidades que faltan cuando se da la capacidad."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.shortfall",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Finds the shortfall and links it to the thin shifts as a limit.",
+							"es": "Halla el faltante y lo relaciona con los turnos de margen escaso como un límite."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.shortfall",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.thin",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "escalate",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Answers the shortfall step.",
+							"es": "Responde el paso del faltante."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:complete",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Names the shortfall as a limit that must be escalated.",
+							"es": "Nombra el faltante como un límite que hay que escalar."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.shortfall",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "create",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Completes the analysis of both shift cases.",
+							"es": "Completa el análisis de los dos casos de turno."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:complete",
+									"eq": true
+								},
+								{
+									"metric": "s2:complete",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Both cases are right, so the record has sound evidence to build on.",
+							"es": "Ambos casos son correctos, así que el registro tiene pruebas sólidas sobre las que construir."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.recovered",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.shortfall",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "escalate",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.choice",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "create",
+					"when": {
+						"all": [
+							{
+								"metric": "decision_level",
+								"gte": 1
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "absence_is_safety",
+			"title": {
+				"en": "No injury means the controls worked",
+				"es": "Sin lesiones, los controles funcionaron"
+			},
+			"explain": {
+				"en": "Service being met and no injury recorded are not evidence that controls held. Count the authorised changes and the thin shifts.",
+				"es": "Que se cumpla el servicio y no haya lesiones no prueba que los controles funcionaran. Cuenta los cambios autorizados y los turnos con margen escaso."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.absence_is_safety",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "shortfall_hidden",
+			"title": {
+				"en": "Working faster closes the gap",
+				"es": "Trabajar más deprisa cierra el hueco"
+			},
+			"explain": {
+				"en": "A shortfall is a capacity limit, not a pace problem. Recognise it and escalate. Working faster hides the risk and breaks the promise later.",
+				"es": "Un faltante es un límite de capacidad, no un problema de ritmo. Reconócelo y escálalo. Trabajar más deprisa oculta el riesgo y rompe la promesa más tarde."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.shortfall_hidden",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 60,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Why the written procedure and the real shift differ, and what an adaptation is.",
+					"es": "Por qué difieren el procedimiento escrito y el turno real, y qué es una adaptación."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenario 1 in pairs: count the authorised changes and the thin shifts.",
+					"es": "Escenario 1 en parejas: cuenta los cambios autorizados y los turnos de margen escaso."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 2: the capacity limit and what it means for the promise.",
+					"es": "Escenario 2: el límite de capacidad y lo que significa para la promesa."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Unfamiliar case alone, then debrief on the bypass.",
+					"es": "Caso nuevo en solitario y puesta en común sobre el bypass."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "When is a shift that met service a sign that the controls held, and when is it a warning?",
+				"es": "¿Cuándo es un turno que cumplió el servicio una señal de que los controles funcionaron, y cuándo es una advertencia?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Source to be confirmed: a Safety-II or resilience engineering text on work as done and work as imagined. Edition not chosen.",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Human performance and organisational learning; capacity planning",
+				"es": "Rendimiento humano y aprendizaje organizativo; planificación de la capacidad"
+			}
+		]
+	}
+}
