@@ -174,6 +174,7 @@ func update_placement() -> void:
 	var rotate_key: String=OS.get_keycode_string(main.shell.shortcut("rotate"))
 	var select_hint: String=L.t("Enter places") if main.keyboard_floor else L.f("Click to place or press %s for floor cursor",OS.get_keycode_string(main.shell.floor_shortcut()))
 	var message: String=L.f("%s · %s rotates · Ctrl+Z undoes",[select_hint,rotate_key]) if main.placement_error.is_empty() else L.f("%s  [%s rotates]",[RefusalAdvice.add(L.dynamic(main.placement_error)),rotate_key])
+	if main.moving: message=L.f("Moving costs %s",L.money(SitePlacement.MOVE_COST))+"  ·  "+message
 	if main.build_kind>=0: message+="  ·  "+L.t("Shift places more")
 	if not main.placement_preview.is_empty(): message+="  ·  "+SitePlacement.preview_text(main.placement_preview)
 	if main.build_mode: main.build_hint.text=message
