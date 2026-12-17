@@ -118,6 +118,11 @@ func floor_flow() -> void:
 	await process_frame
 	check(int(game.model.s.shift_track.index)==3 and game.model.s.shift_track.history.size()==2,"shift 3 follows with both earlier shifts")
 	check(not guide.instruction.text.contains("Mara") and guide.note_button.visible,"shift 3 shows no diagnosis until asked")
+	for hint in 3:
+		guide.note_button.pressed.emit()
+		for frame in 4: await process_frame
+	check(Ladder.hints_used(game.model.s)==3 and game.model.s.minute==0,"all three hints can be read before the shift runs")
+	check(guide.size.y<700,"the card with every hint still leaves Hide help on a 900px screen (%d px)" % guide.size.y)
 	while not game.model.shift_ended(): game.model.tick()
 	game.show_report()
 	await process_frame

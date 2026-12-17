@@ -161,7 +161,8 @@ func show_ladder() -> void:
 	if not track.is_empty():
 		title=L.f("Shift %d of 3 · practice",int(track.index))
 		lines.push_front(L.f("Target: at least %d of %d orders on time.",[int(track.target),state.jobs.size()]))
-		if int(state.minute)==0:
+		# The brief and history give way to hints: together they push Hide help off a 900px screen.
+		if int(state.minute)==0 and Ladder.hints_used(state)==0:
 			lines.push_front(L.t(str(state.workplace.get("brief",""))))
 			lines.append_array(history_lines(track))
 		lines.append(L.t("Help never changes the simulation. This is practice, not an assessment."))
