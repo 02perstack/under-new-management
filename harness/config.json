@@ -148,6 +148,7 @@
     "kaizen_gemba_tests.gd",
     "kanban_tests.gd",
     "keyboard_journey_tests.gd",
+    "lateness_cost_tests.gd",
     "layout_preflight_residual_tests.gd",
     "layout_routes_tests.gd",
     "layout_tests.gd",
@@ -437,6 +438,10 @@
     },
     "shift_glance_tests.gd": {
       "pattern": "PASS: shift glance",
+      "count": 1
+    },
+    "lateness_cost_tests.gd": {
+      "pattern": "PASS: lateness cost",
       "count": 1
     },
     "shift_summary_tests.gd": {

@@ -1602,6 +1602,7 @@ func show_report() -> void:
 		head.append(Insights.promises(Insights.attempt(main.model)))
 		main.report_replay.visible=not main.model.s.has("business") or not main.opening_shift.is_empty()
 	if main.session_ended():
+		head.append(Insights.lateness(main.model,main.ghost,main.shell.previous_attempt(main.model)))
 		head.append("\n".join(ShiftSummary.build(main.model,main.ghost,main.ghost_taken_at)))
 		var recovery: String=Insights.recovery(main.model,main.report_replay.visible)
 		if not recovery.is_empty(): head.append(recovery)

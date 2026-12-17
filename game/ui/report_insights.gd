@@ -31,12 +31,46 @@ static func comparison(model, ghost) -> String:
 static func attempt(model) -> Dictionary:
 	var kept: Array=[]
 	var missed: Array=[]
+	var value: int=0
 	for job in model.s.jobs:
 		if job.has("component_for"): continue
-		if job.status=="Delivered" and job.finished<=job.due: kept.append(job.name)
+		if job.status=="Delivered" and job.finished<=job.due:
+			kept.append(job.name)
+			value+=int(job.price)
 		elif job.status=="Delivered" or job.due<model.s.minute: missed.append(job.name)
 	return {"shift":int(model.s.get("business",{}).get("shift",0)),"minute":int(model.s.minute),"on_time":model.on_time(),
-		"late":missed.size(),"cash":int(model.s.cash),"kept":kept.slice(0,4),"missed":missed.slice(0,4)}
+		"late":missed.size(),"cash":int(model.s.cash),"on_time_value":value,"kept":kept.slice(0,4),"missed":missed.slice(0,4)}
+
+## #1215: what lateness cost, in the prices already on the orders. No fee is invented: modes without one say so.
+static func lateness(model, ghost=null, previous: Dictionary={}) -> String:
+	var late: int=0
+	var lost: int=0
+	for job in model.s.jobs:
+		if job.has("component_for"): continue
+		if (job.finished>job.due if job.status=="Delivered" else job.due<model.s.minute):
+			late+=1
+			lost+=int(job.price)
+	var now: int=int(attempt(model).on_time_value)
+	var lines: Array[String]=[L.t("WHAT LATENESS COST")]
+	if late==0: lines.append(L.f("No order missed its promise. %s of work reached customers on time.",L.money(now)))
+	else: lines.append(L.f("%s of work missed its promise (orders late: %d). %s of work reached customers on time.",[L.money(lost),late,L.money(now)]))
+	var other: Dictionary=previous
+	var against: String="your previous attempt"
+	if not other.has("on_time_value") and ghost!=null and ghost.s.minute==model.s.minute:
+		other=attempt(ghost)
+		against="Ghost"
+	if other.has("on_time_value"):
+		var gap: int=now-int(other.on_time_value)
+		if gap>0: lines.append(L.f("This plan got %s more work to customers on time than %s.",[L.money(gap),L.t(against)]))
+		elif gap<0: lines.append(L.f("This plan got %s less work to customers on time than %s.",[L.money(-gap),L.t(against)]))
+		else: lines.append(L.f("This plan got the same value of work to customers on time as %s.",L.t(against)))
+	if model.s.has("business") and not model.is_workplace() and not model.is_sandbox() and not model.Chapters.enabled(model):
+		if model.on_time()<model.delivery_target():
+			lines.append(L.f("You needed %d orders on time and kept %d. Closing the shift like this costs one point of customer trust, and next shift customers send %d orders instead of %d, with bid prices %d%% lower.",
+				[model.delivery_target(),model.on_time(),int(model.DEMAND_LEVELS.weak.orders),int(model.DEMAND_LEVELS.steady.orders),-int(model.DEMAND_LEVELS.weak.bid_percent)]))
+	elif late>0 and not model.s.jobs.any(func(job): return job.has("market")):
+		lines.append(L.t("This exercise charges no late fee, so closing cash does not fall. Judge the plan by the work that arrived on time."))
+	return "\n".join(lines)
 
 static func names(jobs: Array) -> String:
 	return L.t("none") if jobs.is_empty() else ", ".join(jobs.map(func(job): return L.job(str(job))))
