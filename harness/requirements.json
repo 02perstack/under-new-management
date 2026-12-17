@@ -17121,7 +17121,7 @@
       "tests/missed_order_recovery_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "#431 criteria 3-4 (a retry point at a decision point, and proof that retrying keeps what the screen says) remain open; #433 owns the decision-point bookmark. Not checked in a played build."
+    "next_action": "Criteria 3-4 are covered by ACC-2875. #433 owns a later decision-point bookmark."
   },
   {
     "id": "ACC-2105",
@@ -18074,5 +18074,39 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and a scripted run of the real game; not played by a person. Tier 2 safety content, not reviewed by a qualified person."
+  },
+  {
+    "id": "ACC-2885",
+    "description": "The first launch, title and settings show one miniature workshop scene: whole beside the menu, bright on landing and title, dimmed behind settings (#61)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "title_doors_tests.gd: the scene's bounds fit in the right 60% of the stage, and the backdrop is visible on landing, title and settings, dimmed only on settings.",
+    "status": "implemented",
+    "sources": [
+      "game/render/daybreak.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/title_doors_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Owner visual sign-off is outstanding."
+  },
+  {
+    "id": "ACC-2875",
+    "description": "#431 criteria 2-4: each response to a missed order cites the shift record, and the end-of-shift report states the retry point (the shift's opening minute and cash) with what a replay keeps and loses; the replay, run after a save and load, matches those statements",
+    "release": "v1",
+    "owner": "UI: reports",
+    "acceptance": "tests/missed_order_recovery_tests.gd finishes a campaign shift with a missed order, saves, loads and presses Replay this shift: the state equals the saved opening, the previous attempt, learner record and save file are unchanged.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/missed_order_recovery_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
   }
 ]

@@ -1628,7 +1628,7 @@ func show_report() -> void:
 	if main.session_ended():
 		head.append(Insights.lateness(main.model,main.ghost,main.shell.previous_attempt(main.model)))
 		head.append("\n".join(ShiftSummary.build(main.model,main.ghost,main.ghost_taken_at)))
-		var recovery: String=Insights.recovery(main.model,main.report_replay.visible)
+		var recovery: String=Insights.recovery(main.model,main.report_replay.visible,main.opening_shift)
 		if not recovery.is_empty(): head.append(recovery)
 		offer_celebration()
 	head.append(Insights.comparison(main.model,main.ghost))
