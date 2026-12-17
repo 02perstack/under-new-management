@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Action feedback (17 December)
+- Cancelling a placement or move says so, a save confirmation names its scenario, purchasing and customer bids outside a campaign say how to start one, and alert toasts lead with the most urgent (#69).
+
 ## Playtest fixes to results and reports (16 December)
 - End-of-shift figures agree: promises list this shift's orders, the customer promise names its target, overdue orders miss the no-late goal, an empty Ghost is not a baseline and the promise pill shows time left (#1221).
 - The end-of-shift report shows what lateness cost: the value of work that missed its promise, the value delivered on time against the previous attempt or Ghost, and in a campaign the trust and next-shift orders lost (#1215).
@@ -30,6 +33,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 ## Mid-December batch (16 December)
 - Unreviewed modules and lessons say Research-based only once their three sources are recorded; until then they say Draft, sources not yet recorded (#1245).
+- A refused stop-work hold says anyone can stop for danger; the formal hold, restart and override are what need authority (#1244).
 - Unreviewed method modules and hazard lessons show the review policy's label, Research-based, not reviewed by a qualified person, in English and Spanish (#1225).
 - Method modules show their catalogue IDs and sizes, the framework example is no longer in the players' list, and the 60-module cap is gone (#1227).
 - Plant hazard lessons are hidden from players until each records three checked university or professional-institute sources (#1224).
