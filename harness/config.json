@@ -255,6 +255,7 @@
     "safety_authority_tests.gd",
     "safety_drills_tests.gd",
     "safety_ergonomics_tests.gd",
+    "safety_evidence_exercises_tests.gd",
     "safety_method_modules_tests.gd",
     "safety_psychosocial_tests.gd",
     "safety_recovery_tests.gd",
@@ -334,6 +335,10 @@
     "yard_contention_tests.gd"
   ],
   "completion": {
+    "safety_evidence_exercises_tests.gd": {
+      "pattern": "PASS: safety evidence exercises, \\d+ checks\\.",
+      "count": 1
+    },
     "access_marker_tests.gd": {"pattern": "PASS: access marker \\d+ checks: PF-90\\b", "count": 1},
     "market_late_pay_tests.gd": {"pattern": "PASS: market late pay \\d+ checks: PF-130\\b", "count": 1},
     "crew_switch_tests.gd": {"pattern": "PASS: crew navigation wraps both ways", "count": 1},
