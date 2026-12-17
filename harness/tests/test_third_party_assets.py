@@ -3,9 +3,11 @@ import subprocess
 import unittest
 from pathlib import Path
 
+from harness import release
+
 ROOT = Path(__file__).resolve().parents[2]
 DOC = ROOT / 'docs' / 'THIRD_PARTY_ASSETS.md'
-ASSETS = ('.ttf', '.otf', '.woff', '.woff2', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif', '.ico', '.wav', '.ogg', '.mp3')
+ASSETS = release.ASSETS  # one list, so a kind the packager checks (.mp4, .webm, .glb) cannot skip the inventory
 NOT_SHIPPED = ('Training/', 'fixtures/', 'tests/')  # same exclusions as the notice test in test_package_content.py
 
 

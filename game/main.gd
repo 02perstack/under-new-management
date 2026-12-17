@@ -2119,7 +2119,7 @@ func _process(delta) -> void:
 				break
 			if session_ended():
 				running=false
-				set_status("Shift complete. Close the report and press Restart to try another plan.")
+				set_status(hud.shift_complete_message())
 				if report_dialogs.is_rush_workshop():
 					var rush: Dictionary=model.s.jobs[0]
 					var guard: Dictionary=model.s.jobs[4]
@@ -2132,7 +2132,7 @@ func _process(delta) -> void:
 				report_dialogs.record_finished_run() # before the autosave, so the save keeps its marker
 				save_game(3)
 				autosave_due=false
-				report_dialogs.show_report()
+				shell.open_end_report()
 				break
 			var pause: String="" if model.s.get("business",{}).has("night") else pause_reason(alerts_before)
 			if not pause.is_empty():

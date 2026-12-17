@@ -65,6 +65,8 @@ func run() -> void:
 			print("PASS: Standard campaign shortfall report offers accounted one-time bridge funding.")
 		var advance=report_button(game,"Continue to next shift")
 		assert(advance!=null)
+		# #1211: the end-of-shift status line names the report's enabled button, not Restart.
+		assert(game.hud.shift_complete_message().contains("press Continue to next shift") and not advance.disabled)
 		advance.pressed.emit()
 		assert(game.model.s.business.shift==2 and game.ghost.s==game.model.s)
 	quit()

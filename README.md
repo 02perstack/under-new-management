@@ -44,7 +44,7 @@ You solve the problem first. Then the game tells you that what you did has a nam
 | Supply and finance | Reorder points, ABC and XYZ, forecasting, full double-entry ledger, break-even, payback, NPV, IRR |
 | People | Cross-training, skills matrix, delegation, coaching, difficult conversations, huddles, Hoshin Kanri |
 
-Most of these methods appear as decisions in the simulation. The deeper method lessons are early drafts that no expert has reviewed yet; for now they open from the case files in the campaign progress report. Safety content is for practice and discussion, not certification.
+Most of these methods appear as decisions in the simulation. The deeper method lessons are early drafts that no expert has reviewed yet; they open from **Learn**, under Case files and Method modules. Safety content is for practice and discussion, not certification.
 
 ## Safety you can act on
 

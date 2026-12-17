@@ -5,7 +5,23 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Playtest fixes to results and reports (16 December)
 - The recruit button is disabled between shifts and says that recruiting opens when the next shift starts (#1220).
 
+## First-shift fixes: guide and job ticket (17 December)
+- The job ticket ticks each step as the guide passes it, and a shift that ended before the guide did says so instead of asking for step 1 (#1218).
+- The guided run holds 12x and 60x at 4x while you watch, pauses when both plans can be compared, and ticks Compare only when you open Review (#1216).
+
+## First-shift fixes: banners (17 December)
+- Selecting no longer raises an "INTERFACE · Selected." banner, and floor notes such as "Placed." stack clear of the rotate and zoom buttons (#1214).
+
+## First-shift fixes: alert board (17 December)
+- The alert board lists an open order due within 30 minutes as At risk, so a pause for a late delivery no longer opens onto "No stoppages or risks right now" (#1213).
+
+## First-shift fixes (17 December)
+- After a shift the status line names a button you can press: Close tutorial during the guide, Continue to next shift in a campaign (#1211).
+
 ## Mid-December batch (16 December)
+- Method modules show their catalogue IDs and sizes, the framework example is no longer in the players' list, and the 60-module cap is gone (#1227).
+- Plant hazard lessons are hidden from players until each records three checked university or professional-institute sources (#1224).
+- Role-day text no longer teaches that stopping a machine for danger needs permission; restart and override are what need authority (#1226).
 - Draft method modules, not reviewed by a subject expert: service level, TPM pillars, failure-mode monitoring, control charts, process capability, gauge study, autonomous maintenance, reliability block diagrams and the human-performance and regional compliance drafts (#1129, #1130, #1131, #1133, #1134, #1135, #1136, #1139, #1140, #1141, #1142, #1143, #1146, #1147, #1148, #1149, #1152, #1153, #1155, #1156, #1157); every training module is checked to load (#1151).
 - Draft hazard lessons, not reviewed (#1161, #1163, #1164, #1166, #1167); each hazard lesson shows its jurisdictions, review status and sources (#1127); a rubric level may grade the unfamiliar follow-up case (#1165); transfer assessment export names its rubric (#1150).
 - Customer returns from shipped lots get a route (#1169); settled orders go to an append-only history log so saving stays flat (#1172); Spanish for the planner dialogs (#1162).
