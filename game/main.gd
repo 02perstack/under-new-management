@@ -1513,6 +1513,12 @@ func pause_reason(before: Dictionary) -> String:
 		if not decision_seen or skipped_over or bool(shell.settings.get_value("time","critical" if kind=="holds" else kind,false)):
 			decision_seen=true
 			return PAUSE_MESSAGES[kind]
+	# Owner decision on #429: only by choice, and then for each order once, in the minute after its promise.
+	if bool(shell.settings.get_value("time","overdue",false)):
+		for job in model.live_jobs():
+			if int(job.due)<int(before.minute) or int(job.due)>=int(now.minute): continue
+			if job.has("component_for") or job.status in ["Delivered","Scheduled","Consumed"]: continue
+			return L.f("Paused: order %02d is past its promised time and has not been delivered.",int(job.id)+1)
 	return ""
 
 func set_speed(value: int) -> void:
