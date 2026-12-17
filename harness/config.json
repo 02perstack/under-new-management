@@ -24,6 +24,7 @@
     "a3_method_tests.gd",
     "access_marker_tests.gd",
     "accessibility_combined_tests.gd",
+    "action_feedback_tests.gd",
     "activity_costing_tests.gd",
     "aisle_rule_ui_tests.gd",
     "art_vocabulary_tests.gd",
@@ -364,6 +365,10 @@
     },
     "accessibility_combined_tests.gd": {
       "pattern": "PASS: accessibility combined \\d+ checks: keyboard-only core loop .* nothing clipped",
+      "count": 1
+    },
+    "action_feedback_tests.gd": {
+      "pattern": "PASS: action feedback",
       "count": 1
     },
     "activity_costing_tests.gd": {

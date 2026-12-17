@@ -61,6 +61,8 @@ const NEXT={
 	"Expansion needs trust 2/6 and %s.":"Deliver on time and collect payments.",
 	"Bridge funding requires cash below %s.":"Use it only if cash drops that low.",
 	"The one-time bridge has already been used.":"Open the recovery plan instead.",
+	"Purchasing is available in new business campaigns.":"Open Menu, choose Main menu, then Play to start a campaign.",
+	"Customer bids are available in campaign businesses.":"Open Menu, choose Main menu, then Play to start a campaign.",
 }
 
 ## The refusal with its advice, in the player's language. Unknown or already helpful reasons pass unchanged.

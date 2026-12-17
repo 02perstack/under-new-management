@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Action feedback (17 December)
+- Cancelling a placement or move says so, a save confirmation names its scenario, purchasing and customer bids outside a campaign say how to start one, and alert toasts lead with the most urgent (#69).
+
 ## Playtest fixes to results and reports (16 December)
 - End-of-shift figures agree: promises list this shift's orders, the customer promise names its target, overdue orders miss the no-late goal, an empty Ghost is not a baseline and the promise pill shows time left (#1221).
 - The end-of-shift report shows what lateness cost: the value of work that missed its promise, the value delivered on time against the previous attempt or Ghost, and in a campaign the trust and next-shift orders lost (#1215).

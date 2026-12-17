@@ -17549,5 +17549,26 @@
     ],
     "dependencies": [],
     "next_action": "Draft wording, not reviewed by a qualified person."
+  },
+  {
+    "id": "ACC-2705",
+    "description": "Action feedback left open on #69: cancelling a placement or move says so, a save confirmation names its scenario, purchasing and customer bids outside a campaign say how to start one, and alert toasts lead with the most urgent category",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "tests/action_feedback_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/placement_tool.gd",
+      "game/ui/floor_camera.gd",
+      "game/main.gd",
+      "game/ui/hud_panels.gd",
+      "game/ui/refusal_advice.gd",
+      "game/ui/alert_inbox.gd"
+    ],
+    "tests": [
+      "tests/action_feedback_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
   }
 ]
