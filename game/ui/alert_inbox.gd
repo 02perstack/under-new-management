@@ -102,6 +102,14 @@ func rebuild() -> void:
 		stack.add_child(more)
 
 
+## #1214: the stack moves left of the inspector card where the two would meet (a small window widens the card).
+func place() -> void:
+	if stack==null or not stack.visible: return
+	var card: Control=main.hud.worker_card
+	var x: float=STACK_RECT.position.x
+	if card.visible: x=minf(x,card.position.x-stack.size.x-10.0)
+	if stack.position.x!=x: stack.position.x=x
+
 func toast_row(entry: Dictionary) -> Control:
 	var panel=PanelContainer.new()
 	panel.add_theme_stylebox_override("panel",UiTheme.panel_style(UiTheme.INK,10,UiTheme.INK,2,0))
