@@ -84,6 +84,7 @@
     "culture_tests.gd",
     "curriculum_catalogue_tests.gd",
     "debrief_board_tests.gd",
+    "decision_moment_ui_tests.gd",
     "delegation_tests.gd",
     "demand_tests.gd",
     "difficult_conversation_tests.gd",
@@ -199,6 +200,7 @@
     "operations_desk_tests.gd",
     "operations_effects_tests.gd",
     "order_allocation_tests.gd",
+    "order_path_tests.gd",
     "organisation_tests.gd",
     "owner_observation_tests.gd",
     "packaging_tests.gd",
@@ -605,6 +607,10 @@
     },
     "debrief_board_tests.gd": {
       "pattern": "PASS: the debrief board shows",
+      "count": 1
+    },
+    "decision_moment_ui_tests.gd": {
+      "pattern": "PASS: \\d+ decision moment screen checks",
       "count": 1
     },
     "delegation_tests.gd": {
@@ -1065,6 +1071,10 @@
     },
     "order_allocation_tests.gd": {
       "pattern": "PASS: order allocation \\d+ checks: ACC-2200",
+      "count": 1
+    },
+    "order_path_tests.gd": {
+      "pattern": "PASS: order path",
       "count": 1
     },
     "organisation_tests.gd": {
