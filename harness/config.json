@@ -7,7 +7,9 @@
     "market_performance_tests.gd": "Measures wall-clock tick time; run without competing game suites.",
     "speed_tests.gd": "Checks per-minute wall-clock time; run without competing game suites.",
     "performance_tests.gd": "Measures wall-clock tick, draw, save and load budgets; run without competing game suites to avoid benchmark contamination.",
-    "campaign_end_to_end_tests.gd": "Build 19 parallel runs repeatedly exceeded the 120-second campaign limit; isolate the complete campaign matrix while preserving its workload and timeout."
+    "campaign_end_to_end_functioning_tests.gd": "#1177: one origin of the campaign matrix with the per-minute state check; run without competing game suites.",
+    "campaign_end_to_end_tests.gd": "Build 19 parallel runs repeatedly exceeded the 120-second campaign limit. Since #1177 it plays one origin; the other two have their own suites.",
+    "campaign_end_to_end_turnaround_tests.gd": "#1177: one origin of the campaign matrix with the per-minute state check; run without competing game suites."
   },
   "suite_timeouts": {
     "controller_tests.gd": 30,
@@ -44,7 +46,9 @@
     "callout_text_tests.gd",
     "campaign_cash_ui_tests.gd",
     "campaign_chapters_tests.gd",
+    "campaign_end_to_end_functioning_tests.gd",
     "campaign_end_to_end_tests.gd",
+    "campaign_end_to_end_turnaround_tests.gd",
     "campaign_map_tests.gd",
     "campaign_tests.gd",
     "capacity_plan_tests.gd",
@@ -479,9 +483,17 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "campaign_end_to_end_functioning_tests.gd": {
+      "pattern": "finale saved, restored, reported and continued",
+      "count": 3
+    },
     "campaign_end_to_end_tests.gd": {
       "pattern": "finale saved, restored, reported and continued",
-      "count": 9
+      "count": 3
+    },
+    "campaign_end_to_end_turnaround_tests.gd": {
+      "pattern": "finale saved, restored, reported and continued",
+      "count": 3
     },
     "campaign_map_tests.gd": {
       "pattern": "\\bPASS\\b",

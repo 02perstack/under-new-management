@@ -12,7 +12,7 @@ func run() -> void:
 	var saved_files: Dictionary={}
 	remember_slot(game,3,saved_files)
 	var failed=false
-	for origin in Origins.size():
+	for origin in origins():
 		if not run_campaign(game,origin,1,false):
 			failed=true
 		for difficulty in Model.DIFFICULTIES.size():
@@ -32,8 +32,13 @@ func run() -> void:
 				file.close()
 	game.queue_free()
 	await process_frame
-	if not failed: print("PASS: campaign end to end — 3 legacy campaigns reach their goal and 9 authored campaigns (3 origins × 3 difficulties) reach the finale, save and restore it, show the report and continue to a valid next shift.")
+	if not failed: print("PASS: campaign end to end (%s) — the legacy campaign reaches its goal and 3 authored campaigns (one per difficulty) reach the finale, save and restore it, show the report and continue to a valid next shift." % ", ".join(origins().map(func(o): return Origins[o])))
 	quit(1 if failed else 0)
+
+## The origins this suite plays. One origin per suite keeps each well inside the harness time limit (#1177):
+## campaign_end_to_end_functioning_tests.gd and campaign_end_to_end_turnaround_tests.gd play the other two.
+func origins() -> Array:
+	return [0]
 
 func run_campaign(game, origin: int, difficulty: int, authored: bool) -> bool:
 	var model=Model.new()
