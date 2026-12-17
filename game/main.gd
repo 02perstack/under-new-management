@@ -1728,6 +1728,8 @@ func open_save_panel(for_save: bool) -> void:
 	update_save_name()
 	save_panel.show()
 	refresh()
+	# #42: Tab stays in the panel; outside it the floor's closed Tab chain never comes back to the slot and Save.
+	session_panels.focus_panel.call_deferred(save_panel,true)
 	# PX-081: keyboard focus moves into the save panel so Tab and Enter reach its controls.
 	save_selector.grab_focus.call_deferred()
 

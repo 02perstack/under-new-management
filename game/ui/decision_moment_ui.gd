@@ -224,7 +224,8 @@ static func text(body: VBoxContainer, value: String) -> Label:
 static func button(body: VBoxContainer, caption: String, action: Callable) -> void:
 	var control=Button.new()
 	control.text=caption
-	control.pressed.connect(action)
+	# Deferred: these actions remove the dialog, which must first finish handling the Enter that pressed them (#42).
+	control.pressed.connect(action,CONNECT_DEFERRED)
 	body.add_child(control)
 
 static func starting(moment: Dictionary) -> String:
