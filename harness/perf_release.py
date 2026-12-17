@@ -30,6 +30,8 @@ MARK = 'PERFJSON '
 MEMORY_LIMITS = {
     # main 234e84f, one local run, headless Chrome 158 (2026-12-17)
     'web': {'wasm_memory_peak_mb': 198.8},
+    # the higher of the two CI package runs of PR #1208 (runs 49977644019, 49978081248; 2026-12-17, GitHub windows runner)
+    'windows headless': {'peak_working_set_mb': 276.0, 'peak_private_mb': 242.8},
 }
 MEMORY_FACTOR = 1.5
 WASM_HOOK = '''(() => { const seen = window.__wasmMemories = [];
