@@ -14484,6 +14484,23 @@
     "next_action": "Owner visual sign-off is outstanding."
   },
   {
+    "id": "ACC-2885",
+    "description": "The first launch, title and settings show one miniature workshop scene: whole beside the menu, bright on landing and title, dimmed behind settings (#61)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "title_doors_tests.gd: the scene's bounds fit in the right 60% of the stage, and the backdrop is visible on landing, title and settings, dimmed only on settings.",
+    "status": "implemented",
+    "sources": [
+      "game/render/daybreak.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/title_doors_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Owner visual sign-off is outstanding."
+  },
+  {
     "id": "ACC-1340",
     "description": "A fresh player reaches the guided shift's goal by mouse and keyboard (#57)",
     "release": "v1",
