@@ -39,9 +39,11 @@ func run() -> void:
 	var off: String="Trainer: reflection prompt is off (turn on)"
 	game.show_report()
 	check(link(game,off)==null,"a player's shift report has no trainer switch")
+	check(link(game,"Teaching notes by case")==null,"a player's shift report has no teaching notes")
 	shell.settings.set_value("gameplay","trainer_controls",true)
 	game.show_report()
 	check(link(game,off)!=null,"Trainer controls on in Settings brings the trainer switch back")
+	check(link(game,"Teaching notes by case")!=null,"Trainer controls on brings the teaching notes back")
 	shell.settings.set_value("gameplay","trainer_controls",false)
 	game.report_panel.hide()
 	shell.open_settings()
@@ -87,6 +89,18 @@ func run() -> void:
 	game.refresh()
 	await settle()
 	check(game.pending_template.is_empty() and game.build_tools.all(func(tool): return tool.visible) and not hud.cancel_move_button.visible,"Cancel placement brings the build tools back")
+	game.begin_catalogue_build(spec)
+	game.model.s.cash=1000000
+	var before: int=game.model.s.stations.size()
+	for index in 400:
+		game.hover=Vector2i(index%20,index/20)
+		game.placement_tool.update_placement()
+		if game.placement_error.is_empty(): break
+	game.floor_camera.activate_floor_tile(game.hover)
+	game.refresh()
+	await settle()
+	check(game.model.s.stations.size()==before+1 and game.pending_template.is_empty(),"the picked machine is placed")
+	check(game.build_tools.all(func(tool): return tool.visible) and not hud.cancel_move_button.visible,"placing the machine brings the build tools back")
 	game.begin_catalogue_build(spec)
 	game.set_build_mode(false)
 	await settle()

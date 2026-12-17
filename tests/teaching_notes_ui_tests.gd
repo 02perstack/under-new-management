@@ -16,6 +16,7 @@ func run() -> void:
 	var game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
+	game.shell.settings.set_value("gameplay","trainer_controls",true)
 	game.show_report()
 	var link: Button=null
 	for node in game.report_links.get_children():

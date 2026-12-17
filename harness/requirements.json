@@ -17664,7 +17664,7 @@
   },
   {
     "id": "ACC-2860",
-    "description": "The trainer's reflection switch shows only with Settings > Trainer controls on or a workshop session running, and the Debug menu only in a debug build started with -- --debug-menu (#1223)",
+    "description": "The trainer's reflection switch, run scoring and teaching notes by case show only with Settings > Trainer controls on or a workshop session running, and the Debug menu only in a debug build started with -- --debug-menu (#1223)",
     "release": "v1",
     "owner": "Operations",
     "acceptance": "first_30_minutes_tests.gd",
