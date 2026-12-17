@@ -104,6 +104,7 @@ func catalogue_ids() -> void:
 	for found in row.search_all(FileAccess.get_file_as_string("res://docs/planning/method-tiers.md")): rows[found.get_string(1)]=found.get_string(2)
 	check(rows.size()>300,"the catalogue table is read")
 	var seen: Dictionary={}
+	var titles: Dictionary={}
 	for id in Module.list():
 		var loaded: Dictionary=Module.load_file(Module.DIR+id+".json")
 		check(not loaded.has("error"),id+" loads")
@@ -113,6 +114,9 @@ func catalogue_ids() -> void:
 		check(rows.get(method,"")==loaded.module.tier,"%s: %s is tier %s in the catalogue" % [id,method,rows.get(method,"?")])
 		check(not seen.has(method),"%s: %s is also claimed by %s" % [id,method,seen.get(method,"")])
 		seen[method]=id
+		var title: String=str(loaded.module.title.en)
+		check(not titles.has(title),"%s shows the same title as %s" % [id,titles.get(title,"")])
+		titles[title]=id
 
 ## #1227: a learner who has attempted 60 modules can still attempt the next one.
 func no_module_cap() -> void:

@@ -17306,6 +17306,6 @@
       "tests/module_player_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Module file names and save ids are unchanged, so existing saves keep their attempts. sa4-human-performance-learning and hop27-human-performance overlap in title and may want merging."
+    "next_action": "Module file names and save ids are unchanged, so existing saves keep their attempts."
   }
 ]
