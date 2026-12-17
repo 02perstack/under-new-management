@@ -75,11 +75,21 @@ static func authorise(model, person: Dictionary, station: int, kind: String, by:
 	data(model).permits.append({"type":person.type,"index":int(person.index),"station":station,"kind":kind,"by":by,"minute":int(model.s.minute)})
 	return "%s is authorised for %s at %s." % [person_name(model,person),Hazards.KINDS[kind].title,model.station_name(model.s.stations[station])]
 
-static func revoke(model, person: Dictionary, station: int, kind: String) -> String:
+## `by` is the employee named as withdrawing it; -1 withdraws without a name.
+static func revoke(model, person: Dictionary, station: int, kind: String, by: int=-1) -> String:
 	var index: int=permit_index(model,person,station,kind)
 	if index<0: return "No authorisation to withdraw."
+	if by>=0 and not Safety.present(model,by): return "An employee at work must sign the withdrawal."
 	data(model).permits.remove_at(index)
-	return "Authorisation withdrawn."
+	if by<0: return "Authorisation withdrawn."
+	var message: String="Authorisation withdrawn by %s." % str(model.s.workers[by].name)
+	model.log_event(message)
+	return message
+
+## A worker who leaves this floor's list takes their authorisations, and the ones they signed, with them.
+static func drop_worker(state: Dictionary, index: int) -> void:
+	if not state.has(KEY): return
+	state[KEY].permits=state[KEY].permits.filter(func(p): return int(p.by)!=index and not (p.type=="worker" and int(p.index)==index))
 
 ## The three answers kept apart, plus the first missing one as the reason.
 static func check(model, person: Dictionary, station: int, kind: String) -> Dictionary:

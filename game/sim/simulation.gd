@@ -3177,7 +3177,7 @@ func dismantle_station(index: int) -> String:
 ## True when a stored record names this machine or a later one by its position, which removal would shift.
 func station_records_from(index: int) -> bool:
 	var lists: Array=[s.get(Delegation.KEY,{}).get("cases",[]),s.get(Hazards.KEY,{}).get("areas",[]),
-		s.get(Maintenance.KEY,{}).get("orders",[]),s.get(SafetyIncidents.REPORTS,{}).get("reports",[])]
+		s.get(Maintenance.KEY,{}).get("orders",[]),s.get(SafetyIncidents.REPORTS,{}).get("reports",[]),s.get("safety_authority",{}).get("permits",[])]
 	if lists.any(func(list): return list.any(func(entry): return int(entry.get("station",-1))>=index)): return true
 	if s.get(Maintenance.KEY,{}).has("hazard"): return true
 	return s.get(Maintenance.CONTINUITY,{}).get("events",[]).any(func(event): return event.stations.any(func(at): return int(at)>=index))
