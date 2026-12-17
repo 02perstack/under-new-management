@@ -139,6 +139,40 @@ static func hold(model, participants: Array, shared: Array, minutes: int, listen
 	model.log_event(text)
 	return {"ok":true,"text":text,"record":record}
 
+## #543: a briefing for a team whose first languages differ. Supports are chosen by the
+## participants, never inferred from names. The exercise supplies teach-back responses;
+## matching the board action is evidence of this exercise only, not safety qualification.
+const ACCESS_METHODS=["interpreter","demonstration","translated_materials"]
+
+static func accessible_hold(model, participants: Array, shared: Array, minutes: int, responses: Array) -> Dictionary:
+	var fail=func(reason: String): return {"ok":false,"reason":reason}
+	if participants.is_empty() or shared.is_empty() or responses.size()!=participants.size(): return fail.call("all_participants_need_responses")
+	var current: Dictionary={}
+	for item in board(model).items: current[item.key]=item.action
+	var distinct: Array=[]
+	for key in shared:
+		if key not in current or key in distinct: return fail.call("choose_current_action_items")
+		distinct.append(key)
+	var seen: Array=[]
+	var evidence: Array=[]
+	for response in responses:
+		if not response is Dictionary or not Units.whole(response.get("worker"),0,model.s.workers.size()-1): return fail.call("invalid_response")
+		var worker: int=int(response.worker)
+		if worker not in participants or worker in seen or response.get("method") not in ACCESS_METHODS: return fail.call("individual_support_required")
+		if not response.get("answers") is Dictionary or response.answers.size()!=distinct.size(): return fail.call("teach_back_incomplete")
+		for key in distinct:
+			if response.answers.get(key)!=current[key]: return fail.call("clarify_before_proceeding")
+		seen.append(worker)
+		evidence.append({"worker":worker,"method":response.method,"checked":distinct.duplicate()})
+	var required: int=needed_minutes(distinct.size(),true)+participants.size()*distinct.size()
+	if minutes<required: return fail.call("allow_time_for_teach_back")
+	var result: Dictionary=hold(model,participants,distinct,minutes,true)
+	if not result.ok: return result
+	if result.get("repeat",false): return fail.call("briefing_already_recorded")
+	result.record["access"]=evidence
+	result.record.needed=required
+	return result
+
 ## Visible opportunity cost: the person-minutes spent beyond what the agenda needed.
 static func wasted_person_minutes(record: Dictionary) -> int:
 	return (int(record.minutes)-int(record.needed))*record.participants.size()
@@ -154,4 +188,13 @@ static func valid_state(state) -> bool:
 		if not rec.participants.all(func(p): return Units.whole(p,0,workers-1)) or not rec.shared.all(func(k): return k is String and k.length()<80): return false
 		if not rec.get("listened") is bool or int(rec.get("person_minutes",-1))!=int(rec.minutes)*rec.participants.size() or not Units.whole(rec.get("needed"),0,MAX_MINUTES+LISTEN_MINUTES): return false
 		if int(rec.needed)>int(rec.minutes) or not rec.actions.all(func(a): return a is String and a.length()<20): return false
+		if rec.has("access"):
+			if not rec.access is Array or rec.access.size()!=rec.participants.size() or not rec.listened or rec.shared.is_empty(): return false
+			var seen: Array=[]
+			for response in rec.access:
+				if not response is Dictionary or not Units.whole(response.get("worker"),0,workers-1): return false
+				if int(response.worker) not in rec.participants or int(response.worker) in seen or response.get("method") not in ACCESS_METHODS: return false
+				if not response.get("checked") is Array or response.checked.size()!=rec.shared.size() or not rec.shared.all(func(key): return key in response.checked): return false
+				seen.append(int(response.worker))
+			if int(rec.needed)!=needed_minutes(rec.shared.size(),true)+rec.participants.size()*rec.shared.size(): return false
 	return true

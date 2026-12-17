@@ -27,6 +27,7 @@ func produced(model, minutes: int) -> int:
 	return model.s.stations.reduce(func(sum, st): return sum+int(st.worked),0)
 
 func run() -> void:
+	accessible_briefing()
 	var model=fixture()
 	# The board is a pure read: opening it any number of times adds no record and changes no state.
 	var before: String=snapshot(model)
@@ -132,3 +133,32 @@ func huddle_run(minutes: int) -> Model:
 	var model=fixture(false)
 	Huddle.hold(model,[0,1,2],[ITEM],minutes,true)
 	return model
+
+
+## #543: an authored mixed-language group selects individual communication support and
+## demonstrates the actual current action. No proficiency or language is inferred from identity.
+func accessible_briefing() -> void:
+	var model=fixture()
+	var before: String=snapshot(model)
+	var current: Dictionary=Huddle.board(model)
+	var action: String=current.items[0].action
+	var responses: Array=[
+		{"worker":0,"method":"demonstration","answers":{ITEM:action}},
+		{"worker":1,"method":"interpreter","answers":{ITEM:action}},
+		{"worker":2,"method":"translated_materials","answers":{ITEM:action}}]
+	check(not Huddle.accessible_hold(model,[0,1,2],[ITEM],6,responses.slice(0,2)).ok and snapshot(model)==before,"missing participant response cannot be treated as understanding")
+	var wrong: Array=responses.duplicate(true)
+	wrong[1].answers[ITEM]="Restart without checking"
+	check(not Huddle.accessible_hold(model,[0,1,2],[ITEM],6,wrong).ok and snapshot(model)==before,"incorrect teach-back requires clarification without committing")
+	check(not Huddle.accessible_hold(model,[0,1,2],[ITEM],5,responses).ok and snapshot(model)==before,"individual checks take real time")
+	var made: Dictionary=Huddle.accessible_hold(model,[0,1,2],[ITEM],6,responses)
+	check(made.ok,"all three individual support and teach-back responses permit the briefing")
+	if not made.ok: return
+	check(made.record.access.size()==3 and made.record.needed==6 and made.record.person_minutes==18,"individual evidence and person-minute cost recorded")
+	check(model.s.stations[2].broken,"briefing is not permission to repair or restart")
+	check(model.validate_state() and Save.check_state(Save.normalize(JSON.parse_string(JSON.stringify(model.s)))),"access evidence survives save validation")
+	var damaged: Dictionary=model.s.duplicate(true)
+	damaged.huddle.records[0].access[1].worker=0
+	check(not Huddle.valid_state(damaged),"duplicate worker response cannot validate")
+	var committed: String=snapshot(model)
+	check(not Huddle.accessible_hold(model,[0,1,2],[ITEM],6,responses).ok and snapshot(model)==committed,"duplicate briefing cannot add a second cost")
