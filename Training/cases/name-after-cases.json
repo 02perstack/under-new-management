@@ -252,7 +252,7 @@
      }
     },
     {
-     "label": "Takt 6 min. Keep watching the machine; hold no stock.",
+     "label": "Takt 6 min. Keep the operator watching the machine through every cycle and hold no stock at all.",
      "answer": {
       "takt": 6,
       "sequence": "serial",

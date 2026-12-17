@@ -9,6 +9,84 @@ const ConceptIndex=preload("res://game/ui/concept_index.gd")
 const CampaignProgressUI=preload("res://game/ui/campaign_progress_ui.gd")
 const L=preload("res://game/ui/localization.gd")
 
+const NameAfter=preload("res://game/sim/name_after_cases.gd")
+const Hazards=preload("res://game/ui/plant_hazard_ui.gd")
+
+## ACC-2850 (#1222): length must not point at the answer. rows: [[right?, text], ...] per question, in the selected locale.
+## No right option may be over 1.25 times the longest wrong one, and the longest option may be a right one only about as
+## often as chance (the chance share plus `slack` questions).
+func length_tells(name: String, questions: Array, chance: float, slack: int) -> void:
+	var longest_right := 0
+	for rows in questions:
+		var right := 0
+		var wrong := 0
+		for row in rows:
+			var size: int=L.dynamic(str(row[1])).length()
+			if row[0]: right=maxi(right,size)
+			else: wrong=maxi(wrong,size)
+		check(wrong>0 and right<=wrong*1.25,"%s: the right option (%d) is within 1.25x of the longest wrong one (%d): %s" % [name,right,wrong,str(rows[0][1]).left(50)])
+		if right>wrong: longest_right+=1
+	check(longest_right<=ceili(questions.size()*chance)+slack,"%s: a right option is the longest in %d of %d questions" % [name,longest_right,questions.size()])
+
+func check_option_lengths() -> void:
+	for locale in ["en","es"]:
+		L.select_locale(locale)
+		var every: Array=[]
+		for id in Cases.cases():
+			var own: Array=Cases.cases()[id].questions.map(func(q): return q.options.map(func(o): return [int(o.score)==2,o.text]))
+			length_tells("%s %s" % [locale,id],own,1.0/3,0)
+			every.append_array(own)
+		length_tells(locale+" method-cases.json",every,1.0/3,0)
+		var model=Model.new()
+		model.start_business(1)
+		var named: Array=[]
+		for c in NameAfter.cases():
+			if not c.has("options"): continue
+			var rows: Array=[]
+			for index in c.options.size(): rows.append([NameAfter.evaluate(model,c.id,index).passed,c.options[index].label])
+			check(rows.filter(func(r): return r[0]).size()==1,str(c.id)+": exactly one passing option")
+			named.append(rows)
+		length_tells(locale+" name-after-cases.json",named,0.25,0)
+		for file in DirAccess.get_files_at(Hazards.DIR):
+			if not file.ends_with(".json"): continue
+			var lessons: Array=[]
+			for entry in JSON.parse_string(FileAccess.get_file_as_string(Hazards.DIR+file)).cases:
+				lessons.append(entry.responses.map(func(r): return [r.defensible,str(Hazards.text(r,"label"))]))
+			# Two of the three responses are defensible in most lessons, so chance is two thirds.
+			length_tells("%s %s" % [locale,file],lessons,2.0/3,0)
+	L.select_locale("en")
+
+## #1222: the pass or fail line is on screen when the last answer is given, and Back returns to the Learn door.
+func check_result_and_back(game) -> void:
+	for size in [Vector2i(960,600),Vector2i(1440,900)]:
+		for best in [true,false]:
+			root.size=size
+			game.model.s.erase(Cases.KEY)
+			game.shell.open_door("Learn")
+			for frame in 3: await process_frame
+			game.shell.open_learning(preload("res://game/ui/method_cases_ui.gd").show_case.bind("the_customer_return"))
+			for frame in 4: await process_frame
+			for choice in pick("the_customer_return",best):
+				game.report_scroll.scroll_vertical=100000
+				game.report_links.get_child(choice).pressed.emit()
+				for frame in 4: await process_frame
+			var line: String="Score %d of 8" % (8 if best else 0)
+			var where := "%s %s" % [str(size),"pass" if best else "fail"]
+			# A compact window folds the report behind Details and shows its first line, so any label may carry it.
+			var seen_at: Array=[]
+			for label in game.report_panel.find_children("*","Label",true,false):
+				var at: int=label.text.find(line)
+				if at<0 or not label.is_visible_in_tree(): continue
+				var box: Rect2=label.get_character_bounds(at)
+				box.position+=label.global_position
+				var frame_rect: Rect2=game.report_scroll.get_global_rect() if game.report_scroll.is_ancestor_of(label) else game.report_panel.get_global_rect()
+				if frame_rect.encloses(box) and root.get_visible_rect().encloses(box): seen_at.append(box)
+			check(not seen_at.is_empty(),"ACC-2851: the result is visible without scrolling, "+where)
+			check(game.report_back.text==L.t("Back to Learn"),"ACC-2852: the button says where it goes, "+where)
+			game.report_back.pressed.emit()
+			for frame in 3: await process_frame
+			check(game.shell.visible and game.shell.screen=="door_Learn" and not game.report_panel.visible,"ACC-2852: Back returns to Learn, "+where)
+
 ## The option index of the highest score (or lowest) for each question.
 func pick(id: String, best: bool) -> Array:
 	var out: Array=[]
@@ -115,6 +193,8 @@ func run() -> void:
 		mixed[3]=low[3]
 		play(one_zero,id,mixed)
 		check(Cases.total(one_zero,id)==6 and not Cases.passed(one_zero,id),id+": 6 of 8 with a zero in one criterion does not pass")
+	check_option_lengths()
+	await check_result_and_back(game)
 	check(seen==needed,"the eight cases cover issues 236 237 239 232 233 234 32 245: "+str(seen))
 	# Order and bounds.
 	var model=Model.new()

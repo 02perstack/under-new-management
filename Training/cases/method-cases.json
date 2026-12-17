@@ -14,17 +14,17 @@
     "options": [
      {
       "score": 2,
-      "text": "Almost nothing. Cutting already makes 105 a shift, so extra parts only pile up in front of Assembly.",
-      "why": "Correct: output is capped by the slowest step, and 420 / 8 = 52 units."
+      "text": "Almost nothing: the extra parts will wait in front of Assembly.",
+      "why": "Correct: Cutting already makes 105 a shift. Output is capped by the slowest step, and 420 / 8 = 52 units."
      },
      {
       "score": 1,
-      "text": "A small gain, because more parts mean fewer stoppages for Cutting.",
+      "text": "A small gain, because with more parts coming Cutting will stop less often.",
       "why": "Cutting is not stopping for lack of parts; it already outruns Assembly."
      },
      {
       "score": 0,
-      "text": "Up to 70 units: faster cutting closes the gap.",
+      "text": "Up to 70 units, because faster cutting feeds the whole line sooner.",
       "why": "It would not. Doubling the fastest step leaves the shift capped at 52."
      }
     ]
@@ -35,17 +35,17 @@
     "options": [
      {
       "score": 2,
-      "text": "A queue always waits in front of Assembly, Inspection often idles for parts, and Assembly never stops all shift.",
-      "why": "Queue before, starvation after and constant load all point to one place."
+      "text": "Parts queue before Assembly and Inspection waits for parts.",
+      "why": "A queue before, starvation after and a machine that never stops all point to one place."
      },
      {
       "score": 1,
-      "text": "The Assembly crew say they are always busy.",
+      "text": "The Assembly crew report that they are busy from start to finish.",
       "why": "Plausible but anecdotal; busy people are not proof of the limiting step."
      },
      {
       "score": 0,
-      "text": "Cutting is the most expensive machine, so it must matter most.",
+      "text": "Cutting is the most expensive machine on the line, so it matters most.",
       "why": "Cost says nothing about which step limits the flow."
      }
     ]
@@ -56,17 +56,17 @@
     "options": [
      {
       "score": 1,
-      "text": "Buy a second Assembly machine now.",
+      "text": "Buy a second Assembly machine now, so the slowest step has twice the capacity.",
       "why": "It lifts the bound, but you paid cash before using the capacity you already own; Inspection then caps you at 84."
      },
      {
       "score": 2,
-      "text": "Keep Assembly running: stagger breaks, stage parts, and release material only at Assembly's pace.",
-      "why": "Those 24 minutes are 3 units at no cost, and paced release stops the pile-up."
+      "text": "Stagger breaks, stage parts and release work at Assembly's pace.",
+      "why": "That keeps Assembly running: the 24 minutes are 3 units at no cost, and paced release stops the pile-up."
      },
      {
       "score": 0,
-      "text": "Start more jobs everywhere so no machine is idle.",
+      "text": "Start more jobs at every step, so that no machine or operator is left idle.",
       "why": "Busy machines upstream only build stock; throughput stays 52."
      }
     ]
@@ -77,18 +77,18 @@
     "options": [
      {
       "score": 0,
-      "text": "Keep treating Assembly as the limit and keep protecting it.",
+      "text": "Keep treating Assembly as the limit, since protecting it is what produced the gain.",
       "why": "The limit moved. Policy built for the old constraint now wastes effort."
      },
      {
       "score": 1,
-      "text": "Stop: 70 units meets demand.",
+      "text": "Stop here: the line now makes 70 units, which is what demand asks for.",
       "why": "Fine today, but with no margin at 70 and Inspection at 84 you have not checked what limits you next."
      },
      {
       "score": 2,
-      "text": "Re-identify: Assembly now equals demand and Inspection is next; adjust the release pace and watch Inspection.",
-      "why": "Improving a limit moves it, so you look again before the next decision."
+      "text": "Check again which step limits the line and reset the release pace.",
+      "why": "Improving a limit moves it: Assembly now equals demand and Inspection is next, so you look again before the next decision."
      }
     ]
    }
@@ -109,17 +109,17 @@
     "options": [
      {
       "score": 0,
-      "text": "Into processing, so faster machines and people will shorten it.",
+      "text": "Into processing, so faster machines and faster people will shorten it.",
       "why": "Processing is 54 of 2,880 minutes; even a 20% speed-up saves 11."
      },
      {
       "score": 2,
-      "text": "Waiting between steps. Hands-on time is 54 of 2,880 minutes, under 2%.",
-      "why": "Right: the job spends over 98% of its life waiting."
+      "text": "Almost all of them into waiting between one step and the next.",
+      "why": "Right: hands-on time is 54 of 2,880 minutes, so the job spends over 98% of its life waiting."
      },
      {
       "score": 1,
-      "text": "About half waiting, half processing.",
+      "text": "About half into waiting between steps and half into the work itself.",
       "why": "Too generous to processing; check the arithmetic against 54 minutes."
      }
     ]
@@ -130,18 +130,18 @@
     "options": [
      {
       "score": 1,
-      "text": "Use the routing sheet times.",
+      "text": "Take the standard times for each operation from the routing sheets.",
       "why": "Routings record intended work, not the queues, rework loops or who triggers each step."
      },
      {
       "score": 0,
-      "text": "Ask each department for its own average lead time.",
+      "text": "Ask each department for its own average lead time and add them up.",
       "why": "Averages by department hide the waits between departments."
      },
      {
       "score": 2,
-      "text": "Walk the real path from order to ship, timing each step and counting the jobs waiting before it, and note who signals each move.",
-      "why": "Observed process time, queue and signal at every step is the raw material of a map."
+      "text": "Follow real jobs, timing each step and each queue.",
+      "why": "Observed process time, the jobs waiting and who signals each move, at every step, are the raw material of a map."
      }
     ]
    },
@@ -151,18 +151,18 @@
     "options": [
      {
       "score": 1,
-      "text": "Add an inspector to shorten the Inspection queue.",
+      "text": "Add a second inspector on days, so the Inspection queue is worked off sooner.",
       "why": "It treats one wait but not why jobs arrive in a lump of 10."
      },
      {
       "score": 0,
-      "text": "Buy a faster cutting machine.",
+      "text": "Buy a faster cutting machine, so all 10 modules are cut and released sooner.",
       "why": "Cutting is not where the time is lost."
      },
      {
       "score": 2,
-      "text": "Move parts in small transfer batches of 2 and cap work waiting before Assembly, so queues cannot build.",
-      "why": "Smaller moves start the next step sooner and a cap stops the queue returning."
+      "text": "Move parts on in twos and cap the queue before Assembly.",
+      "why": "Small transfer batches start the next step sooner and a cap stops the queue returning."
      }
     ]
    },
@@ -172,17 +172,17 @@
     "options": [
      {
       "score": 0,
-      "text": "Redraw the map and file it.",
+      "text": "Redraw the map with the change in place and file it with the baseline.",
       "why": "A picture is not a measurement."
      },
      {
       "score": 2,
-      "text": "Walk and time it again with the same method, compare the 2,880-minute baseline, and look for the new biggest wait.",
-      "why": "Same method, same units: a fair comparison, and it shows the next target."
+      "text": "Time it again the same way and compare with 2,880 minutes.",
+      "why": "Same method, same units: a fair comparison, and it shows the next biggest wait to work on."
      },
      {
       "score": 1,
-      "text": "Check that this week's orders shipped on time.",
+      "text": "Check that all of this week's orders shipped by their promised dates.",
       "why": "On-time shipping can hide a longer queue behind a bigger buffer."
      }
     ]
@@ -204,17 +204,17 @@
     "options": [
      {
       "score": 2,
-      "text": "Fewer breakdowns, as leaks, loose bolts and missing lubrication are found early; the 10 minutes cost output at first.",
-      "why": "Right: small abnormalities are cheap to fix and costly to ignore, and the time is a real cost."
+      "text": "Fewer breakdowns over time, at some cost in output at first.",
+      "why": "Right: leaks, loose bolts and missing lubrication are found while cheap to fix, and the 10 minutes are a real cost."
      },
      {
       "score": 0,
-      "text": "Stops vanish at once and it costs nothing.",
+      "text": "Stops drop away within days, and the check costs no real output.",
       "why": "Neither is realistic: gains build slowly and the minutes are lost output."
      },
      {
       "score": 1,
-      "text": "No change: only maintenance can affect breakdowns.",
+      "text": "No change, because only the maintenance team can affect breakdowns.",
       "why": "Operators see the machine every shift and are first to notice what changes."
      }
     ]
@@ -225,18 +225,18 @@
     "options": [
      {
       "score": 0,
-      "text": "The loudest complaint on the floor.",
+      "text": "Take the complaint that operators raise most often and most strongly.",
       "why": "Volume is not data."
      },
      {
       "score": 1,
-      "text": "The maintenance work-order count.",
+      "text": "Count the maintenance work orders raised on the press this quarter.",
       "why": "It counts repairs requested, not minutes lost or minor stops nobody reports."
      },
      {
       "score": 2,
-      "text": "Log every stop for a few shifts with time and cause, separating breakdowns, minor jams and waiting for maintenance. Availability is 357 / 420 = 85%.",
-      "why": "A stop log puts a number and a cause on each loss."
+      "text": "Log every stop for a few shifts, with minutes and cause.",
+      "why": "A stop log separates breakdowns, minor jams and waiting for maintenance, and puts a number on each. Availability is 357 / 420 = 85%."
      }
     ]
    },
@@ -246,18 +246,18 @@
     "options": [
      {
       "score": 1,
-      "text": "Hire another technician.",
+      "text": "Hire a third technician, so the backlog of routine work can be cleared.",
       "why": "May help, but costs more and leaves the operators who know the machine uninvolved."
      },
      {
       "score": 0,
-      "text": "Run to failure and repair when it stops, to maximise run time.",
+      "text": "Run it until it fails and repair it then, to keep the run time as high as possible.",
       "why": "That is exactly the pattern producing two breakdowns a shift."
      },
      {
       "score": 2,
-      "text": "Operators take routine cleaning, lubrication and tightening to a written standard; technicians keep planned work and skilled repairs.",
-      "why": "Routine care goes to those at the machine and skilled time goes where it is needed."
+      "text": "Operators do the routine care; technicians do skilled work.",
+      "why": "Cleaning, lubrication and tightening to a written standard go to those at the machine, and skilled time goes where it is needed."
      }
     ]
    },
@@ -267,17 +267,17 @@
     "options": [
      {
       "score": 2,
-      "text": "Keep logging, find the root cause of the top remaining stop and update the standard.",
-      "why": "Equipment care improves by repeating the loop on the largest remaining loss."
+      "text": "Find why that jam recurs and change the routine to prevent it.",
+      "why": "Equipment care improves by repeating the loop: keep logging, find the root cause of the top remaining stop, update the standard."
      },
      {
       "score": 0,
-      "text": "Drop the 10-minute routine, since stops have fallen.",
+      "text": "Drop the 10-minute routine and give the time back to output, since stops have fallen.",
       "why": "The gain depends on the routine; stopping it will let the losses return."
      },
      {
       "score": 1,
-      "text": "Celebrate and stop logging.",
+      "text": "Tell the team the target is met, stop the stop log and save them the paperwork.",
       "why": "You lose the evidence that would find the next loss."
      }
     ]
@@ -299,18 +299,18 @@
     "options": [
      {
       "score": 0,
-      "text": "Yes: 4% is far below 10%.",
+      "text": "Yes: 4% is far below 10%, and nothing else was done to the station.",
       "why": "Rates from different mixes are not comparable."
      },
      {
       "score": 1,
-      "text": "Probably, so check again next month.",
+      "text": "Probably, but it is one month, so check that it holds again next month.",
       "why": "Cautious but it ignores the mix change already in the data."
      },
      {
       "score": 2,
-      "text": "Not yet: part B fails far more than part A and the mix changed, so compare like with like.",
-      "why": "Right: first ask whether the two months are comparable."
+      "text": "Not yet: the two months made a different mix of parts.",
+      "why": "Right: part B fails far more than part A, so first ask whether the two months are comparable."
      }
     ]
    },
@@ -320,17 +320,17 @@
     "options": [
      {
       "score": 1,
-      "text": "Collect a larger sample and compare the totals again.",
+      "text": "Collect three more months of output and compare the total rates again.",
       "why": "More data helps, but totals will still mix two different parts."
      },
      {
       "score": 2,
-      "text": "Split by part (A 3/170 = 1.8%, B 5/30 = 16.7%) and re-weight to last month's 100/100 mix: about 9%.",
-      "why": "At equal mix the rate is about 9% against 10%, so little real gain."
+      "text": "Split by part and re-weight to last month's mix.",
+      "why": "A fails 3/170 = 1.8% and B 5/30 = 16.7%. At last month's 100/100 mix that is about 9% against 10%, so little real gain."
      },
      {
       "score": 0,
-      "text": "Average the last four weeks.",
+      "text": "Average the last four weekly defect rates to smooth out the bad days.",
       "why": "An average hides the mix problem."
      }
     ]
@@ -341,17 +341,17 @@
     "options": [
      {
       "score": 2,
-      "text": "Treat it as no proven gain; analyse why part B fails, then pilot a fix there with a prediction made first.",
-      "why": "Part B holds most of the defects, so that is where improvement can show."
+      "text": "Bank nothing yet; find out why part B fails and pilot a fix.",
+      "why": "Part B holds most of the defects, so that is where an improvement can show, with a prediction made before the pilot."
      },
      {
       "score": 1,
-      "text": "Fit the fixture on all lines because it is cheap.",
+      "text": "Fit the fixture on all lines now, because it is cheap and may well help.",
       "why": "Cheap can still be pointless; you would copy an unproven change."
      },
      {
       "score": 0,
-      "text": "Declare success and bank the saving.",
+      "text": "Report the fall from 10% to 4% to the manager and bank the saving.",
       "why": "You would bank a saving the data does not support."
      }
     ]
@@ -362,18 +362,18 @@
     "options": [
      {
       "score": 1,
-      "text": "It is inside the noise; wait another month before acting.",
+      "text": "Treat it as inside normal noise and wait another month before acting.",
       "why": "Possible, but a control plan names a trigger and a response, it does not just wait."
      },
      {
       "score": 0,
-      "text": "Close the project: it was 10% before.",
+      "text": "Close the project: 6% is still a large improvement on the 10% it started at.",
       "why": "The target was 5%; the control window says it did not hold."
      },
      {
       "score": 2,
-      "text": "The target was missed: use the response plan, look for drift in the mix or the fixture and fix it, rather than averaging it away.",
-      "why": "Control means a limit, a trigger and a named response."
+      "text": "Use the response plan and look for what has drifted.",
+      "why": "The target was 5% and it was missed. Control means a limit, a trigger and a named response, such as checking the mix and the fixture, not averaging it away."
      }
     ]
    }
@@ -394,17 +394,17 @@
     "options": [
      {
       "score": 0,
-      "text": "The name of whoever packs the kits.",
+      "text": "The name of whoever packs the kits, so the page has a clear owner.",
       "why": "Blame stops the inquiry and teaches nothing."
      },
      {
       "score": 2,
-      "text": "Current condition and gap, measured where the work happens: 62% on time against 95%, by line and by kit, after going to look.",
-      "why": "A fact-based gap is the base everything else must answer to."
+      "text": "The current condition and the gap, as measured on the floor.",
+      "why": "A fact-based gap, 62% on time against 95% by line and by kit, is the base everything else must answer to."
      },
      {
       "score": 1,
-      "text": "Your proposed countermeasure, so the page is convincing.",
+      "text": "Your proposed countermeasure, so the page persuades from line one.",
       "why": "Starting at the answer skips the problem it is supposed to solve."
      }
     ]
@@ -415,18 +415,18 @@
     "options": [
      {
       "score": 1,
-      "text": "Survey the pickers for their opinions.",
+      "text": "Survey all the pickers on what they think is making the kits late.",
       "why": "Useful context, but opinions are not what happened to each kit."
      },
      {
       "score": 0,
-      "text": "Assume the supplier is unreliable.",
+      "text": "Put it down to the supplier and ask purchasing for their delivery record.",
       "why": "An assumption is not a cause."
      },
      {
       "score": 2,
-      "text": "Trace the 14 late kits: 11 lack the same three fasteners whose bins have no reorder point. Ask why on that evidence.",
-      "why": "Going to the evidence narrows the problem from everything to three bins."
+      "text": "Trace the 14 late kits and see what each one was missing.",
+      "why": "Going to the evidence narrows the problem from everything to three bins: 11 lack the same three fasteners, whose bins have no reorder point."
      }
     ]
    },
@@ -436,18 +436,18 @@
     "options": [
      {
       "score": 1,
-      "text": "Two weeks of stock of every part.",
+      "text": "Hold two weeks of stock of every part, so no kit waits for material.",
       "why": "It would cover the cause but ties up $2,400 and hides the next gap."
      },
      {
       "score": 0,
-      "text": "Tell pickers to be more careful.",
+      "text": "Brief the pickers to check every kit twice before it leaves the store.",
       "why": "No change to the system, so the same failures return."
      },
      {
       "score": 2,
-      "text": "A reorder point and a visual card on the three bins, with an owner, a date and the stock alternative priced beside it.",
-      "why": "It targets the cause, costs little and shows the trade-off honestly."
+      "text": "A reorder point and a visual card on the three bins.",
+      "why": "It targets the cause and costs little. With an owner, a date and the $2,400 stock alternative priced beside it, the trade-off is shown honestly."
      }
     ]
    },
@@ -457,17 +457,17 @@
     "options": [
      {
       "score": 0,
-      "text": "Done once the cards are printed.",
+      "text": "Mark it done once the cards are printed and fitted to the three bins.",
       "why": "Doing the countermeasure is not the same as the problem going away."
      },
      {
       "score": 2,
-      "text": "A measure and a date: weekly on-time kits to 95% within 30 days, a review with the manager and what was learned.",
-      "why": "A measure, a date and a reviewer make learning checkable."
+      "text": "On-time kits, checked weekly, with a review date in 30 days.",
+      "why": "A measure (95% on time), a date, a review with the manager and a note of what was learned make learning checkable."
      },
      {
       "score": 1,
-      "text": "Check in when someone remembers.",
+      "text": "Leave it with the planner to check back in if late kits are raised again.",
       "why": "Without a date the follow-up usually does not happen."
      }
     ]
@@ -489,17 +489,17 @@
     "options": [
      {
       "score": 1,
-      "text": "Start the root-cause analysis straight away.",
+      "text": "Start the root-cause analysis straight away, while the evidence is fresh.",
       "why": "The cause matters, but the customer is still receiving bad parts."
      },
      {
       "score": 2,
-      "text": "Contain: sort the stock at the customer, in transit and in our warehouse, ship certified-clean replacements and record counts.",
-      "why": "Containment protects the customer while the cause is found."
+      "text": "Sort the suspect stock everywhere and ship checked replacements.",
+      "why": "Containment, at the customer, in transit and in our warehouse, with counts recorded, protects the customer while the cause is found."
      },
      {
       "score": 0,
-      "text": "Send an apology and wait for the customer's report.",
+      "text": "Apologise formally and ask the customer for their full report before acting.",
       "why": "Words do not stop defective parts reaching the line."
      }
     ]
@@ -510,18 +510,18 @@
     "options": [
      {
       "score": 0,
-      "text": "Retrain the operators.",
+      "text": "Retrain the night-shift operators on how the die must be set up and run.",
       "why": "Nothing in the evidence points at operator knowledge."
      },
      {
       "score": 1,
-      "text": "Accept the setpoint as the cause because the lot matches.",
+      "text": "Accept the setpoint change as the cause, because every crack is in that lot.",
       "why": "A match is a strong lead, not a verified cause."
      },
      {
       "score": 2,
-      "text": "Verify it: reproduce the crack at the old and new setpoint, and ask separately why inspection let it escape.",
-      "why": "A cause is verified by testing it, and the escape needs its own answer."
+      "text": "Try to reproduce the crack, and ask why it passed inspection.",
+      "why": "A match is only a lead. A cause is verified by testing it at the old and new setpoint, and the escape needs its own answer."
      }
     ]
    },
@@ -531,17 +531,17 @@
     "options": [
      {
       "score": 1,
-      "text": "Add more inspection of finished housings.",
+      "text": "Add a second, full inspection of every finished housing before it ships.",
       "why": "It catches more but leaves the cause in place and adds cost."
      },
      {
       "score": 2,
-      "text": "Put the setpoint under change control with sign-off and add a boss check to the control plan; confirm on trial lots before ending containment.",
-      "why": "It removes the cause, covers the escape and proves it before relaxing."
+      "text": "Put the setpoint under change control and add a boss check.",
+      "why": "It removes the cause with a sign-off, covers the escape in the control plan, and trial lots prove it before containment ends."
      },
      {
       "score": 0,
-      "text": "Tell night shift to be careful with settings.",
+      "text": "Brief night shift to take extra care whenever they change a machine setting.",
       "why": "A request is not a control."
      }
     ]
@@ -552,18 +552,18 @@
     "options": [
      {
       "score": 0,
-      "text": "Close it when the customer stops asking.",
+      "text": "Close it when the customer confirms their line is running normally again.",
       "why": "Silence is not evidence the problem is fixed."
      },
      {
       "score": 1,
-      "text": "Close it once the lot has been replaced.",
+      "text": "Close it once lot L-418 has been fully replaced and the credit note issued.",
       "why": "Replacing the lot fixes this lot, not the process."
      },
      {
       "score": 2,
-      "text": "Check the same practice on other dies and lines, keep containment until 30 days with no returns, then close and credit the team.",
-      "why": "Preventing recurrence means looking elsewhere and waiting for proof."
+      "text": "Check other dies and lines, then close after 30 clean days.",
+      "why": "Preventing recurrence means looking elsewhere, keeping containment until there is proof, and then closing with credit to the team."
      }
     ]
    }
@@ -584,18 +584,18 @@
     "options": [
      {
       "score": 1,
-      "text": "A prediction of 'fewer than 10%'.",
+      "text": "That the misread rate will come in below today's rate of 10%.",
       "why": "Too loose: normal variation alone could beat it."
      },
      {
       "score": 0,
-      "text": "No prediction: see what happens.",
+      "text": "Nothing yet: run the week with an open mind and see what happens.",
       "why": "Without one you can explain any result afterwards."
      },
      {
       "score": 2,
-      "text": "Baseline 20/200 (10%), a trial of 200 packs and a locked prediction of 3% or less, below the 3.6% noise limit.",
-      "why": "A prediction below the noise limit can be told apart from luck."
+      "text": "A locked prediction: 3% or less over 200 packs.",
+      "why": "Against a baseline of 20/200, a result below the 3.6% noise limit can be told apart from luck. 'Below 10%' could happen by chance."
      }
     ]
    },
@@ -605,18 +605,18 @@
     "options": [
      {
       "score": 1,
-      "text": "Better than 10%, so it worked.",
+      "text": "It worked: the misread rate more than halved, from 10% to 4%.",
       "why": "Better, yes, but 4% is above the 3.6% limit, so it could be chance."
      },
      {
       "score": 0,
-      "text": "Close enough to 3%: count the prediction as met.",
+      "text": "Count the prediction as met: 4% is within a point of the 3% predicted.",
       "why": "Moving the goalpost after the result defeats the point of a prediction."
      },
      {
       "score": 2,
-      "text": "The prediction was missed and 4% sits inside normal variation, so the gain is not shown.",
-      "why": "Right: read the result against the locked prediction and the noise."
+      "text": "The prediction was missed, so the gain is not shown.",
+      "why": "Right: read the result against the locked prediction and the noise. 4% is above the 3.6% limit, so it could be chance."
      }
     ]
    },
@@ -626,17 +626,17 @@
     "options": [
      {
       "score": 0,
-      "text": "Adopt it on every line.",
+      "text": "Adopt it on every line now, since the trial beat the baseline.",
       "why": "You would spread a change that has not been shown to work."
      },
      {
       "score": 2,
-      "text": "Revise: keep it running or sharpen the change and run a larger trial; do not adopt it as proven.",
-      "why": "It keeps the possible gain alive without paying for an unproven one."
+      "text": "Sharpen the change and run a larger trial before adopting it.",
+      "why": "It keeps the possible gain alive without paying to spread one that is not yet proven."
      },
      {
       "score": 1,
-      "text": "Abandon the change.",
+      "text": "Abandon the change and put the time into a different idea.",
       "why": "Safe but wasteful: the result was better than baseline, only unproven."
      }
     ]
@@ -647,18 +647,18 @@
     "options": [
      {
       "score": 1,
-      "text": "That it sort of worked.",
+      "text": "That the new template seemed to help and the bench liked using it.",
       "why": "Vague notes cannot start a better cycle."
      },
      {
       "score": 0,
-      "text": "Nothing: it was only a trial.",
+      "text": "Nothing formal: it was only a trial and nothing was adopted from it.",
       "why": "Unrecorded learning is repeated at full cost."
      },
      {
       "score": 2,
-      "text": "The locked prediction, trial size, observed rate and the noise limit, so the next cycle starts from this result.",
-      "why": "The next Plan is only as good as what this cycle recorded."
+      "text": "The prediction, trial size, result and noise limit.",
+      "why": "The next Plan is only as good as what this cycle recorded, and these four let it start from this result."
      }
     ]
    }
@@ -679,18 +679,18 @@
     "options": [
      {
       "score": 0,
-      "text": "Do better than last year.",
+      "text": "Deliver noticeably better on time than the factory managed last year.",
       "why": "Nobody could tell at quarter end whether it was met."
      },
      {
       "score": 1,
-      "text": "On-time delivery 90%.",
+      "text": "Reach 90% on-time delivery and hold the whole team to that number.",
       "why": "A target alone leaves out the starting point, the period and the limits."
      },
      {
       "score": 2,
-      "text": "From 70% to 90% for the original order cohort this quarter, with no fall in quality or safety measures.",
-      "why": "Baseline, target, cohort, period and guardrails make it checkable."
+      "text": "70% to 90% this quarter, with quality and safety held.",
+      "why": "Baseline, target, period and guardrails, counted on the original order cohort, make it checkable."
      }
     ]
    },
@@ -700,17 +700,17 @@
     "options": [
      {
       "score": 2,
-      "text": "Measure against the original promises, flag the moved dates, and say the 84% is not supported.",
-      "why": "Moving the date changes the denominator, not the service."
+      "text": "Report against the original promise dates and flag the moved ones.",
+      "why": "Moving the date changes the denominator, not the service, so the 84% is not supported."
      },
      {
       "score": 0,
-      "text": "Report 84% and aim for 95%.",
+      "text": "Report 84% as strong progress and raise the quarter's target to 95%.",
       "why": "You would celebrate a figure produced by moving the goalposts."
      },
      {
       "score": 1,
-      "text": "Report 84% with a note that some dates moved.",
+      "text": "Report 84%, with a footnote saying that some due dates were moved.",
       "why": "Honest but still headlines a number the original cohort does not support."
      }
     ]
@@ -721,18 +721,18 @@
     "options": [
      {
       "score": 1,
-      "text": "Split it evenly, 30 hours each.",
+      "text": "Split the pool evenly, 30 hours each, so neither function is favoured.",
       "why": "Simple but ignores what each need is for and who is accountable."
      },
      {
       "score": 0,
-      "text": "Give Operations its 40; Quality samples less.",
+      "text": "Give Operations its full 40, since delivery is the target, and have Quality sample less.",
       "why": "It trades away the guardrail to chase the target."
      },
      {
       "score": 2,
-      "text": "Hold a two-way discussion with Operations, Quality, Finance and Safety, negotiate timing and scope of the 10-hour gap, and name an owner for each commitment.",
-      "why": "Challenge both ways, then commit with named owners."
+      "text": "Negotiate the 10-hour gap together and name the owners.",
+      "why": "Challenge both ways with Operations, Quality, Finance and Safety on timing and scope, then commit with a named owner for each commitment."
      }
     ]
    },
@@ -742,17 +742,17 @@
     "options": [
      {
       "score": 0,
-      "text": "Move the due dates so the numbers still look right.",
+      "text": "Move the later due dates out, so the plan stays inside what is affordable.",
       "why": "This hides the missed work instead of managing it."
      },
      {
       "score": 2,
-      "text": "Renegotiate priorities openly, protect the quality and safety guardrails, revise targets or timing with the owners and record what was learned.",
-      "why": "A plan is revised through review, not hidden."
+      "text": "Reset priorities with the owners and keep the guardrails.",
+      "why": "A plan is revised through open review: protect quality and safety, change targets or timing with the owners and record what was learned."
      },
      {
       "score": 1,
-      "text": "Keep the target and push people harder.",
+      "text": "Keep the 90% target as it is and ask each team to find the extra effort.",
       "why": "It ignores that the resources behind the plan changed."
      }
     ]
