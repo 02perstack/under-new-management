@@ -150,7 +150,8 @@ func investigate(entity: String, index: int) -> void:
 
 
 func back_caption() -> String:
-	return "Back to previous view" if main.inspector_history.has_entries(main) else "Back to floor"
+	if not main.inspector_history.has_entries(main): return "Back to floor"
+	return main.inspector_history.entries.back().get("caption","Back to previous view")
 
 
 func open_detail_report() -> void:

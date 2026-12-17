@@ -5,6 +5,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## First 30 minutes polish (17 December)
 - One marked Start your first shift button; the guide labels the machine it names; a move shows its $100 cost first; the build panel leaves the floor while you place; alert notifications stay off the speed buttons; the trainer switch, run scoring and teaching notes by case are under Settings > Trainer controls and the Debug menu needs `-- --debug-menu` (#1223).
 
+## Case files (17 December)
+- Case file answers no longer give themselves away by length (English and Spanish), the score and pass or fail show without scrolling, and Back returns to Learn (#1222).
+
 ## Time controls (17 December)
 - Advancing to the next order stops for a fault, a machine stop, a quality hold or a late delivery, and names one that lands in the same minute as the order. A new shift and an adopted plan start paused at 1x (part of #429).
 
