@@ -50,6 +50,12 @@ func button(parent: Node, text: String) -> Button:
 		if child.is_visible_in_tree() and child.text.split("\n")[0].begins_with(text): return child
 	return null
 
+## #1218: the job ticket ticks exactly the steps the guide has passed, with no refresh from another action.
+func ticket_agrees(when: String) -> void:
+	var goals: Array=preload("res://game/ui/job_ticket.gd").GUIDE_GOALS
+	var ticked: int=goals.filter(func(goal): return game.hud.goals_label.text.contains("[x] DONE · "+goal)).size()
+	check(ticked==game.shell.guide_step,"the ticket agrees with the guide %s (%d ticked, step %d)" % [when,ticked,game.shell.guide_step])
+
 func machine(name: String) -> Vector2:
 	var foreman=game.foreman
 	var index: int=foreman.station_index(name)
@@ -71,10 +77,12 @@ func run() -> void:
 
 	await click(machine("Cutting"))
 	check(shell.guide_step==1,"clicking Cutting completes step 1 (step %d)" % shell.guide_step)
+	ticket_agrees("after clicking Cutting")
 	# This step by keyboard: focus the button, then Enter.
 	shell.guide_baseline.grab_focus()
 	await key(KEY_ENTER)
 	check(shell.guide_step==2,"saving a copy completes step 2")
+	ticket_agrees("after saving a copy")
 	await click(machine("Assembly"))
 	var move: Button=null
 	for found in game.find_children("*","Button",true,false):
@@ -84,20 +92,57 @@ func run() -> void:
 	await click(game.floor_camera.iso(Vector2(tile)))
 	check(shell.guide_step==3,"moving Assembly completes step 3 (step %d)" % shell.guide_step)
 
-	game.speed=60
+	ticket_agrees("after Move")
+	game.speed_picker.select(game.speed_picker.get_item_index(12))
+	game.speed_picker.item_selected.emit(game.speed_picker.selected)
 	Engine.time_scale=20.0
 	await press(game.play_button,"Run")
 	check(game.running,"Run starts the shift")
+	# #1216: the watch step holds 12x at 4x, and the run stops when the comparison is ready.
 	var started: int=Time.get_ticks_msec()
+	while game.running and shell.guide_step==3 and game.speed>4 and Time.get_ticks_msec()-started<5000: await process_frame
+	check(game.speed==4,"the watch step runs at 4x (%dx)" % game.speed)
+	while game.running and Time.get_ticks_msec()-started<60000: await process_frame
+	check(shell.guide_step==4 and not game.running and not game.session_ended(),"the run stops for the compare step (step %d at minute %d)" % [shell.guide_step,game.model.s.minute])
+	game.speed_picker.select(game.speed_picker.get_item_index(60))
+	game.speed_picker.item_selected.emit(game.speed_picker.selected)
+	await press(game.play_button,"Run again")
+	started=Time.get_ticks_msec()
 	while game.running and game.model.s.completed<8 and Time.get_ticks_msec()-started<60000: await process_frame
 	Engine.time_scale=1.0
 	check(game.model.s.completed==8 and game.model.s.late==0,"the goal is reached: %d delivered, %d late at minute %d" % [game.model.s.completed,game.model.s.late,game.model.s.minute])
 	check(shell.guide_step==4,"both plans reach the compare step (step %d)" % shell.guide_step)
-	if not game.report_panel.visible:
-		await press(game.optional_toolbar[0],"Business")
-		var review: Button=button(game.business_panel,"Review")
-		await press(review,"Review")
+	await settle()
+	check(shell.guide_step==4,"the report that opens by itself does not tick Compare (step %d)" % shell.guide_step)
+	game.report_panel.hide()
+	await settle()
+	await press(game.optional_toolbar[0],"Business")
+	var review: Button=button(game.business_panel,"Review")
+	await press(review,"Review")
 	check(shell.guide_step==5,"reviewing the shift completes the guide (step %d)" % shell.guide_step)
+	game.report_panel.hide()
+	await settle()
+	ticket_agrees("after Review")
+	# #1218: retry, then Continue on a shift that ended before the guide did.
+	shell.start_guide()
+	await settle()
+	ticket_agrees("after Try another layout")
+	game.speed_picker.select(game.speed_picker.get_item_index(60))
+	game.speed_picker.item_selected.emit(game.speed_picker.selected)
+	Engine.time_scale=20.0
+	started=Time.get_ticks_msec()
+	while not game.session_ended() and Time.get_ticks_msec()-started<120000:
+		game.running=true
+		await process_frame
+	Engine.time_scale=1.0
+	game.report_panel.hide()
+	game.save_game(3)
+	game.load_game(3)
+	game.report_panel.hide()
+	await settle()
+	ticket_agrees("after Continue")
+	check(shell.guide_text.text.begins_with("Shift over") and shell.guide_replay.visible,"a finished shift is not asked for step 1: "+shell.guide_text.text)
+	check(not game.foreman.active(),"the foreman stops asking on a finished shift")
 	game.queue_free()
 	await settle()
 	if failures.is_empty():

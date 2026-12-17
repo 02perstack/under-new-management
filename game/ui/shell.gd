@@ -119,6 +119,9 @@ var guide_baseline: Button
 var guided_model
 var guide_step: int=-1
 var guide_edit_minute: int=-1
+var guide_ticket: Array=[null,-1]  ## the model and step the job ticket last showed
+## #1216: true while the game opens the shift report by itself, which is not the player's Review.
+var guide_report_auto: bool=false
 
 func setup(host) -> void:
 	L.install()
@@ -825,8 +828,29 @@ func _process(_delta: float) -> void:
 				guide_edit_minute=-1
 			else:
 				guide_edit_minute=edit_minute
+				var watching: bool=guide_step==3
 				guide_step=4 if guide_comparison_ready() else 3
+				hold_guide(watching)
 	update_guide()
+
+## #1216: the watch step runs at 4× at most, and the run stops when there is a comparison to open.
+func hold_guide(watching: bool) -> void:
+	if not game.running: return
+	if guide_step==3 and game.speed>4:
+		game.speed_picker.select(game.speed_picker.get_item_index(4))
+		game.speed_picker.item_selected.emit(game.speed_picker.selected)
+		game.set_status("The guide runs this part at 4× so you can watch both plans.")
+	elif guide_step==4 and watching:
+		game.running=false
+		game.advance_until=-1
+		game.accumulator=0.0
+		game.set_status("Paused: both plans have made the first enclosure. Open Business, then Review, to compare them.")
+		game.refresh()
+
+func open_end_report() -> void:
+	guide_report_auto=true
+	game.report_dialogs.show_report()
+	guide_report_auto=false
 
 func guide_comparison_ready() -> bool:
 	return game.model.s.minute>guide_edit_minute and game.model.s.minute==game.ghost.s.minute \
@@ -850,7 +874,7 @@ func committed_guide_edit_minute() -> int:
 	return guide_edit_minute
 
 func record_ghost_review() -> void:
-	if guide_step!=4 or guided_model!=game.model or game.ghost==null:
+	if guide_step!=4 or guide_report_auto or guided_model!=game.model or game.ghost==null:
 		return
 	if not guide_comparison_ready() or committed_guide_edit_minute()<0:
 		return
@@ -866,10 +890,16 @@ func update_guide() -> void:
 		"5 / 5   Compare the results\nBoth plans finished the first enclosure’s Assembly. Tiles walked so far: %d in Plan, %d in Ghost. Open Business, then Review, for the full comparison." % [game.model.s.travel,game.ghost.s.travel if game.ghost!=null else 0],
 		"First Shift complete\nDid shorter travel improve delivery? Try another layout to see what changes."
 	]
-	if guide_text.text!=instructions[guide_step]: guide_text.text=instructions[guide_step]
-	guide_baseline.visible=guide_step==1
-	guide_prediction.visible=guide_step==2
-	guide_replay.visible=guide_step==5
+	# #1218: a finished shift has no step left to ask for, after a run to the end or Continue.
+	var over: bool=guide_step<4 and game.session_ended()
+	var text: String="Shift over\nThis shift ended before the guide did. Try another layout to go through the steps." if over else str(instructions[guide_step])
+	if guide_text.text!=text: guide_text.text=text
+	guide_baseline.visible=guide_step==1 and not over
+	guide_prediction.visible=guide_step==2 and not over
+	guide_replay.visible=guide_step==5 or over
+	if guide_ticket[0]!=game.model or guide_ticket[1]!=guide_step:
+		guide_ticket=[game.model,guide_step]
+		game.hud.sync_goals()
 	guide_goal.text=L.f("Goal: all %d orders on time. So far: %d.",[GUIDE_DUES.size(),game.model.on_time()])
 	game.hud.gate_guide()
 	guide_card.visible=not visible and game.active_drawer!="orders" and not game.report_panel.visible and not game.business_panel.visible
