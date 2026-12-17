@@ -28,6 +28,8 @@ static func goals(model) -> Array:
 			"met" if delivered>=target else ("missed" if now>mid or ended else "active")))
 	if now>=mid:
 		var late: int=finished_in(orders,mid+1,finish).filter(func(job): return int(job.finished)>int(job.due)).size()
+		# At the close an order still open past its due minute is a missed promise, so the goal is not ticked (#1221).
+		if ended: late+=orders.filter(func(job): return int(job.finished)<0 and int(job.due)<mini(now,finish)).size()
 		shown.append(goal("no_late_after_mid","No late deliveries for the rest of the shift",[],late,0,
 			"missed" if late>0 else ("met" if ended else "active")))
 	if now>=last_quarter:

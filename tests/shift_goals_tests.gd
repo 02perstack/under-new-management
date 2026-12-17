@@ -36,8 +36,11 @@ func run() -> void:
 	ShiftGoals.goals(model)
 	check(JSON.stringify(model.s)==before,"reading goals leaves the model unchanged")
 	model.s.minute=220
+	check(state(model,"no_late_after_mid")=="missed","orders still open past due at the close miss the second goal")
+	for job in model.s.jobs:
+		if int(job.finished)<0: job.due=999
 	check(state(model,"no_late_after_mid")=="met","the second goal is met when the shift ends with no late delivery")
-	model.s.jobs[2].finished=200
+	model.s.jobs[2].merge({"finished":200,"due":190},true)
 	check(state(model,"no_late_after_mid")=="missed","a late delivery after mid-shift misses the second goal")
 
 	var missed=Model.new()

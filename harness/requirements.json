@@ -17511,5 +17511,26 @@
     ],
     "dependencies": [],
     "next_action": "No module or lesson has a recorded review."
+  },
+  {
+    "id": "ACC-2702",
+    "description": "End-of-shift figures count the current shift, say what they count and agree: promises kept and missed, the on-time target, the no-late goal, the Ghost baseline and the promise pill (#1221)",
+    "release": "v1",
+    "owner": "Shift report",
+    "acceptance": "tests/report_figures_tests.gd: orders delivered in an earlier shift are not listed, overdue orders miss the no-late goal, a Ghost with no machines is not compared, and the pinned promise shows time left or time overdue.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd",
+      "game/ui/shift_summary.gd",
+      "game/ui/session_panels.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/investigation.gd",
+      "game/sim/shift_goals.gd"
+    ],
+    "tests": [
+      "tests/report_figures_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not reviewed by a person."
   }
 ]
