@@ -1,7 +1,6 @@
 extends Control
 const BusinessDesk=preload("res://game/ui/business_desk.gd")
 const Scorm=preload("res://game/ui/scorm.gd")
-const MarketHost=preload("res://game/market_host.gd")
 const RefusalAdvice=preload("res://game/ui/refusal_advice.gd")
 const Units=preload("res://game/sim/units.gd")
 const MotionArt=preload("res://game/render/motion_art.gd")
@@ -162,7 +161,6 @@ const FloorCallouts=preload("res://game/ui/floor_callouts.gd")
 const FloorSignals=preload("res://game/ui/floor_signals.gd")
 const ForemanGuide=preload("res://game/ui/foreman_guide.gd")
 const InventorySurface=preload("res://game/ui/inventory_surface.gd")
-const GhostEvidenceUi=preload("res://game/ui/ghost_evidence_ui.gd")
 const LayoutRoutesUi=preload("res://game/ui/layout_routes_ui.gd")
 const DebriefBoardUi=preload("res://game/ui/debrief_board.gd")
 const FinanceSurface=preload("res://game/ui/finance_surface.gd")
@@ -288,7 +286,12 @@ var freight_surface:
 		if freight_surface_module==null: freight_surface_module=load("res://game/ui/freight_surface.gd").new(self)
 		return freight_surface_module
 var freight_surface_module=null
-var ghost_evidence=GhostEvidenceUi.new(self)
+## Evidence desk is only constructed when first requested.
+var ghost_evidence:
+	get:
+		if ghost_evidence_module==null: ghost_evidence_module=load("res://game/ui/ghost_evidence_ui.gd").new(self)
+		return ghost_evidence_module
+var ghost_evidence_module=null
 var layout_routes=LayoutRoutesUi.new(self)
 var debrief_board
 var finance_surface=FinanceSurface.new(self)
@@ -321,8 +324,8 @@ const GAME_MENU_TIPS={18:"Fewer panels and a next-step prompt. Choose it again f
 var production_button: Button
 
 func _ready() -> void:
-	if MarketHost.requested(): # #132: only when the instructor asks for it
-		MarketHost.take_over(self)
+	if "--market-host" in OS.get_cmdline_user_args(): # #132: only when the instructor asks for it
+		load("res://game/market_host.gd").take_over(self)
 		return
 	theme=UiTheme.build()
 	DialogFit.watch(get_tree())
@@ -1249,7 +1252,7 @@ func chapter_brief_text(chapter: Dictionary) -> String:
 	var mastery: String=L.f("Also deliver %s by shift minute %d.",[L.job(chapter.mastery_name),chapter.mastery_minute])
 	if chapter.cash_target>=0: mastery+=" "+L.f("Close with at least %s cash.",[L.money(chapter.cash_target)])
 	elif not chapter.mastery_condition.is_empty(): mastery+=" "+L.t(chapter.mastery_condition)
-	return "%s\n%s\n%s\n%s" % [L.t(chapter.title),description,chapter_commitment(chapter),L.f("Optional mastery · %s",[mastery])]
+	return "%s\n%s\n%s\n%s\n%s" % [L.t(chapter.title),L.t(chapter.bridge),description,chapter_commitment(chapter),L.f("Optional mastery · %s",[mastery])]
 
 func refresh_orders() -> void:
 	var query=order_filter.text.strip_edges().to_lower()

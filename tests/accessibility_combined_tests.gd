@@ -1,7 +1,7 @@
 extends "res://tests/keyboard_journey_tests.gd"
 ## Accessibility combined (HC-30, PX-083, AUD-08): the keyboard-only core loop of keyboard_journey_tests.gd
 ## (title, Sandbox practice, floor cursor select and inspect, build, run, review, save, resume) with the
-## largest menu text, large floor text and reduced motion all on, in the smallest supported window
+## largest menu text, large floor text, reduced motion and muted sound all on, in the smallest supported window
 ## (Shell.WINDOW_SIZES[0]). At the title, on the floor and on the shift report, every visible button and
 ## single-line label sits inside the window and its text fits its box.
 ## Limitation: headless window and injected key events; fonts measured, not seen.
@@ -18,15 +18,16 @@ func run() -> void:
 	var shell=game.shell
 	shell.settings.set_value("accessibility","menu_text_size",Shell.MENU_TEXT_SIZES.back())
 	shell.settings.set_value("accessibility","floor_text",true)
+	shell.settings.set_value("audio","muted",true) # #42 Stage 73: the combined journey runs with sound muted
 	shell.apply_settings()
 	game.reduced_motion=true
 	await settle()
-	check(shell.menu_text_size()==Shell.MENU_TEXT_SIZES.back() and game.floor_text_extra()>0 and game.reduced_motion,"largest menu text, large floor text and reduced motion are all on")
+	check(shell.menu_text_size()==Shell.MENU_TEXT_SIZES.back() and game.floor_text_extra()>0 and game.reduced_motion and AudioServer.is_bus_mute(0),"largest menu text, large floor text, reduced motion and muted sound are all on")
 	shell.open_title()
 	await settle()
 	unclipped(shell,"title")
 	await journey(game)
-	check(game.reduced_motion and game.floor_text_extra()>0,"the settings hold through the whole loop")
+	check(game.reduced_motion and game.floor_text_extra()>0 and AudioServer.is_bus_mute(0),"the settings, muted sound included, hold through the whole loop")
 	await screens(game,"")
 	root.size=Shell.WINDOW_SIZES.back()
 	game.shell.update_menu_layout()

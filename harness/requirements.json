@@ -16132,6 +16132,195 @@
     "next_action": "Draft, not reviewed: no subject expert has checked it. Sources and editions are to be confirmed. Partly meets its issue until reviewed. The follow-up uses module_consequence.gd, not maintenance.gd compare_policies, which has no cost-of-failure or criticality input."
   },
   {
+    "id": "ACC-1990",
+    "description": "Layout preflight residuals (#1044 Stage 58): a decimal comma such as 1,5 m is refused instead of read as 15 m, a route step with no machine of its kind is a missing-equipment finding, the pickup warning follows the run horizon, and a duplicate machine name in a layout import is refused with the draft unchanged",
+    "release": "v1",
+    "owner": "Build and Sandbox",
+    "acceptance": "tests/layout_preflight_residual_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/units.gd",
+      "game/sim/scenario_preflight.gd",
+      "game/sim/scenario_layout.gd"
+    ],
+    "tests": [
+      "tests/layout_preflight_residual_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; not played by a person. HF-22 bins, aisle/rack location hierarchy and per-area route ports remain open."
+  },
+  {
+    "id": "ACC-1991",
+    "description": "Campaign story arc (#441 Stage 70): each chapter briefing carries its draft bridge line, the finale names the outage that earlier electrical mastery shortened from 40 to 30 minutes, and a delivered chapter whose responsibility was not exercised says so in the debrief without a competence claim",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "tests/campaign_story_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/campaign_chapters.gd",
+      "game/ui/report_dialogs.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/campaign_story_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft English text, not reviewed; Spanish is a draft translation. Automated checks only; not played by a person. No unlock or score change."
+  },
+  {
+    "id": "ACC-2153",
+    "description": "Market Stage 55 paper oracle: three firms at prices 600/900/1200 share fixed demand by relative pull, booked face value is not revenue, ties go to the earlier firm slot (#129)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_oracle_tests.gd: 18 orders split 11 trade/7 urgent; pulls 36:16:9 give trade 6/3/2 and urgent 4/2/1, totals 10/5/3, nothing unmet; contract face value 6480/4860/3840 with no sales yet; equal firms give leftovers to earlier slots; a price of 1 takes all 18 and never more.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market.gd"
+    ],
+    "tests": [
+      "tests/market_oracle_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-962"
+    ],
+    "next_action": "Owner review: the allocation does not cap by future capacity (accepted demand is commitment pressure); no elasticity or calibration claim."
+  },
+  {
+    "id": "ACC-2154",
+    "description": "Market Stage 65 boundary: a common price change moves no total demand; relative attraction is not aggregate demand elasticity (#129)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_oracle_tests.gd: two identical firms, seed 0, demand 12 split 7/5 at 450, 900 and 1800 alike; booked price 5850, 11700 and 23400.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market.gd"
+    ],
+    "tests": [
+      "tests/market_oracle_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-962"
+    ],
+    "next_action": "A willingness-to-buy or outside-option model needs explicit owner approval and a new rules number."
+  },
+  {
+    "id": "ACC-2155",
+    "description": "The market screen shows last shift's demand and orders that went to no firm apart from still-open orders, and states that total demand is fixed and that demand won differs from sales (#166)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_oracle_tests.gd: the screen states the fixed-demand boundary and shows the market report's own demand and unmet count after a shift; Spanish entries exist.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/market_panel.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/market_oracle_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-964"
+    ],
+    "next_action": "Local market save on restart (audit A11) waits for the owner to agree the persistence boundary under #132/#166."
+  },
+  {
+    "id": "ACC-2159",
+    "description": "#74 Stage 71: a deterministic wall-clock control trace through the adaptive score: calm, busy at three waiting, pressure on a hold, calm only after six continuous calm seconds, planning on pause, results at the close; a new risk cancels the relaxation; each change logged once",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/soundscape_trace_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/audio/workshop_audio.gd"
+    ],
+    "tests": [
+      "tests/soundscape_trace_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Headless source trace only: no audio was played or listened to. The human listening checklist in #74 Stage 71 (Windows and visible Web) remains open. Crossfade gain curves, clicks and loop seams are not measurable headless; the Web unlock and 1x/60x paths are not exercised (choose_context takes the frame delta, not simulation speed: main.gd _process)."
+  },
+  {
+    "id": "ACC-2160",
+    "description": "#74 Stage 71: layer gain oracle at zoom 1.3 with 3 machines and 2 vehicles is room -10 dB, machines -13 dB, movement -14.8 dB; an alert ducks each active layer by 6 dB; no machines or vehicles is -60 dB (internal gains, not measured loudness)",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/soundscape_trace_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/audio/workshop_audio.gd"
+    ],
+    "tests": [
+      "tests/soundscape_trace_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Headless source trace only: no audio was played or listened to. The human listening checklist in #74 Stage 71 (Windows and visible Web) remains open."
+  },
+  {
+    "id": "ACC-2161",
+    "description": "#74 Stage 71: with Master and every channel muted during a context change a fault still records its visible caption, and the soundscape layer gains never change a channel volume set in Settings",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/soundscape_trace_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/audio/workshop_audio.gd"
+    ],
+    "tests": [
+      "tests/soundscape_trace_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Headless source trace only: no audio was played or listened to. The human listening checklist in #74 Stage 71 (Windows and visible Web) remains open."
+  },
+  {
+    "id": "ACC-2162",
+    "description": "#42 Stage 73: a muted, reduced-motion, largest-text keyboard journey by pushed keys only counts presses per task, keeps focus on a visible control inside the window after each transition, returns with Shift+Tab, and navigation never starts the shift or moves the clock",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/muted_keyboard_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/muted_keyboard_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Injected key events headless at 960x600 in English only; Spanish, the normal desktop size and the full title to export to quit journey of #42 are still open, as are human observations on the exact artifact."
+  },
+  {
+    "id": "ACC-2163",
+    "description": "#42 Stage 73: holding the remapped Run key toggles the shift once; typing it into the order search types the letter and does not start the shift; after Tab leaves the field the key runs the shift once",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/muted_keyboard_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_camera.gd"
+    ],
+    "tests": [
+      "tests/muted_keyboard_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Injected key events headless; physical keyboard repeat not tested."
+  },
+  {
+    "id": "ACC-2164",
+    "description": "#42 Stage 73: Escape closes a keyboard-opened shift report without opening the pause menu and focus returns to a visible control (the panel's own invoker, else Run), with sound muted and reduced motion on throughout",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/muted_keyboard_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_camera.gd",
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/muted_keyboard_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The Run fallback is used when the invoker was inside a panel that also closed (Review in the business desk). Nested confirmations, alert jumps and browser focus leaving the canvas are still open."
+  },
+  {
     "id": "ACC-1974",
     "description": "Plant hazard lesson screen (#497-#504): opened from the case files, lists every case in Training/plant-hazards, shows the situation, evidence trail and review status, plays any response to its benefit, cost, debrief, unfamiliar follow-up and labelled sources, in English and Spanish",
     "release": "v1",

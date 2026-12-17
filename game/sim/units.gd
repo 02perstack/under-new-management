@@ -31,7 +31,11 @@ static func parse_length(text: String) -> Dictionary:
 ## Splits text into number/unit pairs and sums them in the base unit of `table`.
 ## Units must appear in descending size when mixed (ft before in, lb before oz) and only once.
 static func parse_quantity(text: String, table: Dictionary) -> Dictionary:
-	var source: String=text.strip_edges().to_lower().replace(",","")
+	var source: String=text.strip_edges().to_lower()
+	# #1044: a comma only groups thousands (1,500 mm). "1,5 m" is refused, not read as 15 m; no locale guess.
+	if source.count(",")!=RegEx.create_from_string("(?<=\\d),(?=\\d{3}(?!\\d))").search_all(source).size():
+		return {"error":"Use a point for decimals, for example 1.5 m."}
+	source=source.replace(",","")
 	if source.is_empty() or source.length()>64: return {"error":"Enter a value with a unit, for example 10 ft 6 in or 3.2 m."}
 	var tokens: Array=tokenize(source)
 	if tokens.is_empty(): return {"error":"Enter a value with a unit, for example 10 ft 6 in or 3.2 m."}
