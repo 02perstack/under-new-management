@@ -21,6 +21,12 @@ const UNDO={"hold":"Nothing to undo: this leaves the plan as it is.",
 
 ## The floor as it was before a version was taken up, so that step can be undone. Gone after a restart.
 static var before: Dictionary={}
+## The model the last "Carry on with" put on the floor, and its state then. Another game or a loaded save has another model.
+static var carried_model: int=0
+static var carried_identity: String=""
+
+static func can_undo(main) -> bool:
+	return not before.is_empty() and main.model.get_instance_id()==carried_model
 
 ## {} when nothing is marked; {"error"} when the file cannot be trusted; otherwise the saved record.
 static func read() -> Dictionary:
@@ -78,8 +84,12 @@ static func carry_on(main, record: Dictionary, id: String) -> void:
 		twin.s=record.ghost.duplicate(true)
 		for minute in int(run.elapsed): twin.tick()
 		ghost=twin.s
-	before={"current":main.model.s.duplicate(true),"ghost":main.ghost.s.duplicate(true) if main.ghost!=null else null,"opening_shift":main.opening_shift.duplicate(true)}
+	# Trying the other version straight after keeps the player's own floor as the undo target.
+	if not can_undo(main) or Replay.identity(main.model.s)!=carried_identity:
+		before={"current":main.model.s.duplicate(true),"ghost":main.ghost.s.duplicate(true) if main.ghost!=null else null,"opening_shift":main.opening_shift.duplicate(true)}
 	main.restore_save_data({"current":run.model.s,"ghost":ghost,"opening_shift":record.opening_shift.duplicate(true)})
+	carried_model=main.model.get_instance_id()
+	carried_identity=Replay.identity(main.model.s)
 	main.set_status(L.f("You are carrying on with \"%s\", at minute %d. Paused.",[L.t(Strategies.NAMES[id]),int(main.model.s.minute)]))
 
 static func undo(main) -> void:
@@ -153,7 +163,8 @@ static func open(main, notice: String="") -> void:
 				for id in record.choices:
 					if Replay.branch(moment,id).has("refused"): continue
 					var name: String=L.t(Strategies.NAMES[id])
-					var question: String=L.f("Carry on with \"%s\"? This replaces the factory on your floor, now at minute %d, with that version's result. Save first if you want to keep the floor as it is.",[name,int(main.model.s.minute)])+"\n\n"+L.t(UNDO[id])
+					var other: String="" if factory(moment.state)==factory(main.model.s) else L.t("This mark was made in a different factory from the one on your floor.")+"\n\n"
+					var question: String=other+L.f("Carry on with \"%s\"? This replaces the factory on your floor, now at minute %d, with that version's result. Save first if you want to keep the floor as it is.",[name,int(main.model.s.minute)])+"\n\n"+L.t(UNDO[id])
 					button(body,L.f("Carry on with: %s",name),func(): ask(main,question,"Carry on with it",func(): carry_on(main,record,id)))
 				button(body,L.t("Try another second choice"),func(): ask(main,L.f("This replaces the result for \"%s\". The first choice and the mark stay.",L.t(Strategies.NAMES[record.choices[1]])),"Replace that result",func():
 					record.choices=[record.choices[0]]
@@ -161,11 +172,14 @@ static func open(main, notice: String="") -> void:
 					open(main)))
 		text(body,L.t("A new mark replaces this one and its results."))
 		marker(main,body,true)
-	if not before.is_empty():
+	if can_undo(main):
 		var cost: int=int(main.model.s.minute)-int(before.current.minute)
 		button(body,L.f("Undo carrying on: back to minute %d",int(before.current.minute)),func():
 			ask(main,L.f("Go back to the factory as it was before you carried on, at minute %d? What it costs: the version on your floor now, %+d minutes from there, is discarded unless you save it.",[int(before.current.minute),cost]),"Go back",func(): undo(main)))
 	Dialogs.present(main,dialog)
+
+static func factory(state: Dictionary) -> String:
+	return str(state.get("workplace",{}).get("name",""))
 
 static func marker(main, body: VBoxContainer, replaces: bool) -> void:
 	var row=HBoxContainer.new()

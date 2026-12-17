@@ -109,6 +109,32 @@ func run() -> void:
 	await confirm()
 	expect(Replay.identity(game.model.s)==floor_before,"ACC-2953: undo puts the earlier floor back")
 
+	# Trying both versions in turn must not replace the floor that undo returns to.
+	for choice in ["Limit work in progress to 2","Keep the current plan"]:
+		Moment.open(game)
+		await settle()
+		await press(screen(),"Carry on with: "+choice)
+		await confirm()
+	Moment.open(game)
+	await settle()
+	await press(screen(),"Undo carrying on: back to minute %d" % marked)
+	await confirm()
+	expect(Replay.identity(game.model.s)==floor_before,"ACC-2953: undo after carrying on with both versions returns to the player's own floor")
+
+	# Undo belongs to the factory that carried on; another game is never replaced by it.
+	Moment.open(game)
+	await settle()
+	await press(screen(),"Carry on with: Limit work in progress to 2")
+	await confirm()
+	game.start_casual_factory("Lean Start")
+	await settle()
+	Moment.open(game)
+	await settle()
+	expect(not shown().contains("Undo carrying on"),"ACC-2952: undo is not offered in another factory: "+shown())
+	await press(screen(),"Carry on with: Limit work in progress to 2")
+	expect(game.get_node("DecisionMomentQuestion").dialog_text.contains("different factory"),"ACC-2952: a mark from another factory is named before it replaces this one")
+	game.get_node("DecisionMomentQuestion").free()
+
 	# An earlier result is not replaced without asking.
 	Moment.open(game)
 	await settle()

@@ -5766,6 +5766,7 @@ const CLASSROOM={
 	"Second choice":"Segunda opción",
 	"Now return to the mark and make another choice. It starts from the same factory as the first.":"Ahora vuelve a la marca y toma otra opción. Empieza desde la misma fábrica que la primera.",
 	"Return to the mark and run this choice":"Volver a la marca y correr esta opción",
+	"This mark was made in a different factory from the one on your floor.":"Esta marca se hizo en una fábrica distinta de la que tienes en tu planta.",
 	"Carry on with \"%s\"? This replaces the factory on your floor, now at minute %d, with that version's result. Save first if you want to keep the floor as it is.":"¿Seguir con «%s»? Esto reemplaza la fábrica de tu planta, ahora en el minuto %d, por el resultado de esa versión. Guarda antes si quieres conservar la planta como está.",
 	"Carry on with it":"Seguir con ella",
 	"Carry on with: %s":"Seguir con: %s",
