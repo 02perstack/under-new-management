@@ -130,7 +130,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn('UnderNewManagement.exe', steps); self.assertIn('index.html', steps)
         self.assertIn('git archive --format=zip', steps); self.assertIn('candidate-build12', steps)
         self.assertIn('harness.artifacts', steps); self.assertIn('--build-source-sha256', steps)
-        self.assertIn('Work-in-Motion-Evidence-Build12-Candidate.zip', steps)
+        self.assertIn('UnderNewManagement-Evidence-Build12-Candidate.zip', steps)
         self.assertIn('Build12-Candidate-SHA256SUMS.txt', steps)
         self.assertIn('TEMP=', steps); self.assertIn('export12', steps)
 
@@ -150,11 +150,11 @@ class ReleaseTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()) as out: self.assertEqual(release.main(args), 0)
         self.assertIn('1.', out.getvalue())
         (self.base / 'outputs').mkdir()
-        (self.base / 'outputs' / 'Work-in-Motion-Source-Build12-Candidate.zip').write_bytes(b'x')
+        (self.base / 'outputs' / 'UnderNewManagement-Source-Build12-Candidate.zip').write_bytes(b'x')
         with contextlib.redirect_stdout(io.StringIO()) as out: self.assertEqual(release.main(args), 1)
         self.assertIn('Refusing to overwrite', out.getvalue())
         with self.assertRaises(FileExistsError): release.refuse_overwrite(self.plan)
-        self.assertEqual((self.base / 'outputs' / 'Work-in-Motion-Source-Build12-Candidate.zip').read_bytes(), b'x')
+        self.assertEqual((self.base / 'outputs' / 'UnderNewManagement-Source-Build12-Candidate.zip').read_bytes(), b'x')
 
     def test_zip_never_overwrites_and_checksums_self_verify(self):
         d = self.base / 'src'; (d / 'sub').mkdir(parents=True)

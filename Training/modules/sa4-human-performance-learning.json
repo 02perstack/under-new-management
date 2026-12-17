@@ -1,0 +1,419 @@
+{
+	"id": "sa4-human-performance-learning",
+	"kind": "method_module",
+	"method_id": "SA4",
+	"tier": "B",
+	"wave": 1,
+	"title": {
+		"en": "Human performance and organisational learning (draft, not reviewed)",
+		"es": "Desempeño humano y aprendizaje organizativo (borrador, sin revisar)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Reading a simple dashboard. What a leading and a lagging indicator are. No process-safety background needed.",
+		"es": "Leer un panel sencillo. Qué es un indicador adelantado y uno retrasado. No se necesita formación en seguridad de procesos."
+	},
+	"outcomes": [
+		{
+			"id": "metrics",
+			"bloom": "apply",
+			"text": {
+				"en": "Tell when a clean personal-safety figure hides an unresolved process-control concern.",
+				"es": "Distinguir cuándo una cifra limpia de seguridad personal oculta una preocupación sin resolver sobre el control de procesos."
+			}
+		},
+		{
+			"id": "evidence",
+			"bloom": "analyse",
+			"text": {
+				"en": "Judge whether a report rests on complete evidence, and say what is missing before acting on it.",
+				"es": "Juzgar si un informe se basa en evidencia completa y decir qué falta antes de actuar."
+			}
+		},
+		{
+			"id": "accountability",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Compare executive follow-up options for a critical concern: an owner, an independent review, limits on operation and feedback to the person who raised it.",
+				"es": "Comparar opciones de seguimiento de la dirección ante una preocupación crítica: un responsable, una revisión competente, límites a la operación y una respuesta a quien la planteó."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Source to be confirmed: U.S. Chemical Safety Board public findings on organizational and safety deficiencies at all levels of the BP Texas City refinery (2005). https://www.csb.gov/u-s-chemical-safety-board-concludes-organizational-and-safety-deficiencies-at-all-levels-of-the-bp-corporation-caused-march-2005-texas-city-disaster-that-killed-15-injured-180/ Wording and edition to be checked by a subject expert.",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "Source to be confirmed: a reference on process-safety leading and lagging indicators and on reporting culture. Not yet chosen.",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Separating a clean injury count from evidence that controls work; judging incomplete reports; choosing an executive response to an open critical concern; protecting people who raise concerns.",
+				"es": "Separar un recuento limpio de lesiones de la evidencia de que los controles funcionan; juzgar informes incompletos; elegir una respuesta de la dirección ante una preocupación crítica abierta; proteger a quien plantea preocupaciones."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Casualty figures and incident reconstruction: the module teaches organisational lessons, not how an accident happened or how to reproduce a hazardous sequence. The Longford and Bhopal primary inquiries are not taught here until their sources are independently verified. Legal duties and country-specific law. Running an investigation. Scoring people on injuries.",
+				"es": "Cifras de víctimas y reconstrucción de accidentes: el módulo enseña lecciones organizativas, no cómo ocurrió un accidente ni cómo reproducir una secuencia peligrosa. Las investigaciones primarias de Longford y Bhopal no se enseñan aquí hasta verificar sus fuentes. Obligaciones legales y leyes de cada país. Dirigir una investigación. Evaluar a personas por lesiones."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "The three cases are original learning cases written for the game. They are not reconstructions of real events, and the figures are invented for teaching.",
+				"es": "Los tres casos son casos didácticos originales escritos para el juego. No son reconstrucciones de hechos reales y las cifras son inventadas con fines didácticos."
+			},
+			{
+				"en": "Each case is scored on the one best option. The rubric sees the choice, not the reasoning; the instructor judges the reasoning in discussion.",
+				"es": "Cada caso se puntúa por la mejor opción. La rúbrica ve la elección, no el razonamiento; el instructor juzga el razonamiento en el debate."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "A green board and an open override log",
+				"es": "Un panel en verde y un registro de anulaciones abierto"
+			},
+			"brief": {
+				"en": "The plant's safety board shows 400 days with no recordable injuries. The same month's control log shows 37 overrides on the reactor line's high-pressure alarm, and nobody is named as owner of the log. Your manager asks what the board should be told. Choose the response.",
+				"es": "El panel de seguridad de la planta muestra 400 días sin lesiones registrables. El registro de control del mismo mes muestra 37 anulaciones de la alarma de alta presión de la línea del reactor, y nadie figura como responsable del registro. Su jefe pregunta qué debe saber el consejo. Elija la respuesta."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The override count comes from one month's log. The log does not say who approved each override, so a review may find more open bypasses or fewer.",
+				"es": "El recuento de anulaciones viene del registro de un solo mes. El registro no indica quién aprobó cada anulación, así que una revisión podría encontrar más derivaciones abiertas o menos."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "dashboard_only",
+						"label": {
+							"en": "Report the 400 injury-free days as the headline and leave the override log for next quarter.",
+							"es": "Presentar los 400 días sin lesiones como titular y dejar el registro de anulaciones para el próximo trimestre."
+						},
+						"level": 0,
+						"why": {
+							"en": "A clean personal-safety figure says little about whether critical process controls work. Injury counts look backwards and miss this kind of risk.",
+							"es": "Una cifra limpia de seguridad personal dice poco sobre si funcionan los controles críticos de proceso. Los recuentos de lesiones miran hacia atrás y no detectan este riesgo."
+						}
+					},
+					{
+						"id": "footnote",
+						"label": {
+							"en": "Report the 400 days and add the overrides as a footnote for the team to watch.",
+							"es": "Presentar los 400 días y añadir las anulaciones como nota al pie para que el equipo las vigile."
+						},
+						"level": 1,
+						"why": {
+							"en": "Better, because the concern is visible. But a footnote gives no owner, no review and no limit on running with bypasses.",
+							"es": "Mejor, porque la preocupación queda visible. Pero una nota al pie no da responsable, ni revisión, ni límite para operar con derivaciones."
+						}
+					},
+					{
+						"id": "assign_restrict",
+						"label": {
+							"en": "Assign a competent engineer to review the overrides now, restrict operation of the bypassed units until the review is done, and report both figures to the board.",
+							"es": "Asignar ahora a un ingeniero competente la revisión de las anulaciones, restringir la operación de las unidades derivadas hasta terminar la revisión e informar al consejo de ambas cifras."
+						},
+						"level": 2,
+						"why": {
+							"en": "The open critical concern gets a competent owner and a limit on unsafe operation, and the board sees the full picture.",
+							"es": "La preocupación crítica abierta recibe un responsable competente y un límite a la operación insegura, y el consejo ve el cuadro completo."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Incomplete evidence from a shift engineer",
+				"es": "Evidencia incompleta de un ingeniero de turno"
+			},
+			"brief": {
+				"en": "A shift engineer reports that a scheduled safety-system test was skipped twice and asks for the step to be reinstated. The site manager replies that the reporter is overly cautious and the safety figures are clean. The engineer has two shift logs, not the full test record. Choose the response.",
+				"es": "Un ingeniero de turno informa de que una prueba programada de un sistema de seguridad se omitió dos veces y pide que se restablezca el paso. El director de planta responde que el informante es demasiado cauto y que las cifras de seguridad son buenas. El ingeniero tiene dos registros de turno, no el registro completo de la prueba. Elija la respuesta."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "Two shift logs are not the full test record, and the engineer may have missed a make-up test done on another shift.",
+				"es": "Dos registros de turno no son el registro completo de la prueba, y el ingeniero podría no haber visto una prueba de recuperación hecha en otro turno."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "close_report",
+						"label": {
+							"en": "Thank the engineer, note that the figures are clean, and close the report.",
+							"es": "Agradecer al ingeniero, anotar que las cifras son buenas y cerrar el informe."
+						},
+						"level": 0,
+						"why": {
+							"en": "Incomplete evidence is a reason to investigate, not a reason to drop the concern. Closing the report silences the one person who saw the gap.",
+							"es": "La evidencia incompleta es motivo para investigar, no para descartar la preocupación. Cerrar el informe silencia a la única persona que vio el hueco."
+						}
+					},
+					{
+						"id": "review_keep_running",
+						"label": {
+							"en": "Ask for the full test records and review them, but keep the test schedule as it is until then.",
+							"es": "Pedir los registros completos de la prueba y revisarlos, pero mantener el calendario de pruebas como está hasta entonces."
+						},
+						"level": 1,
+						"why": {
+							"en": "Asking for the records is right. Leaving a possibly skipped safety test unaddressed while you wait is not.",
+							"es": "Pedir los registros es correcto. Dejar sin atender una posible omisión de una prueba de seguridad mientras se espera no lo es."
+						}
+					},
+					{
+						"id": "pause_and_protect",
+						"label": {
+							"en": "Thank the engineer, pause the affected step until a competent person has reviewed the records, and make clear the engineer will not be blamed for raising it.",
+							"es": "Agradecer al ingeniero, detener el paso afectado hasta que una persona competente revise los registros y dejar claro que no será culpado por plantearlo."
+						},
+						"level": 2,
+						"why": {
+							"en": "The concern gets a competent review and a limit on operation while the evidence is incomplete, and the reporter stays willing to speak up.",
+							"es": "La preocupación recibe una revisión competente y un límite a la operación mientras la evidencia está incompleta, y quien informa sigue dispuesto a hablar."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a bonus and the near-miss count",
+			"es": "Caso nuevo: una prima y el recuento de casi accidentes"
+		},
+		"brief": {
+			"en": "A warehouse pays a team bonus for each month with no reportable incident. Near-miss reports fell from 30 to 4 in the same quarter that the yard camera logged several near-strikes between forklifts and pedestrians. The site manager wants to keep the bonus and stop the camera review. Choose the response.",
+			"es": "Un almacén paga una prima por equipo cada mes sin incidentes registrables. Los informes de casi accidentes bajaron de 30 a 4 en el mismo trimestre en que la cámara del patio registró varios casi choques entre carretillas y peatones. El director quiere mantener la prima y detener la revisión de las cámaras. Elija la respuesta."
+		},
+		"data": {},
+		"imperfect": {
+			"en": "The camera shows near-strikes but not who would have reported them. The drop in reports may be real, or people may have stopped reporting because of the bonus.",
+			"es": "La cámara muestra casi choques pero no quién los habría informado. La caída de informes puede ser real, o la gente puede haber dejado de informar por la prima."
+		},
+		"task": {
+			"type": "decision",
+			"options": [
+				{
+					"id": "keep_bonus_drop_review",
+					"label": {
+						"en": "Keep the bonus and stop the camera review, since the reports already show fewer incidents.",
+						"es": "Mantener la prima y detener la revisión de las cámaras, ya que los informes ya muestran menos incidentes."
+					},
+					"level": 0,
+					"why": {
+						"en": "Fewer reports under a bonus is what you would expect if reporting stopped. The camera evidence is the only check on the count.",
+						"es": "Menos informes con una prima es lo que cabría esperar si se dejó de informar. La evidencia de la cámara es la única comprobación del recuento."
+					}
+				},
+				{
+					"id": "encourage_reporting",
+					"label": {
+						"en": "Keep the bonus and ask supervisors to encourage people to report more near misses.",
+						"es": "Mantener la prima y pedir a los supervisores que animen a informar más casi accidentes."
+					},
+					"level": 1,
+					"why": {
+						"en": "It addresses the drop, but it leaves the bonus that rewards silence in place, so the pressure stays.",
+						"es": "Atiende la caída, pero deja la prima que premia el silencio, así que la presión se mantiene."
+					}
+				},
+				{
+					"id": "review_incentive",
+					"label": {
+						"en": "Review the bonus rule as a reporting incentive, compare camera logs with the reports, and reopen the near-miss process with protected reporting.",
+						"es": "Revisar la regla de la prima como incentivo a informar, comparar los registros de cámara con los informes y reabrir el proceso de casi accidentes con informes protegidos."
+					},
+					"level": 2,
+					"why": {
+						"en": "The bonus is treated as a cause of the gap. The camera and reports are compared, and people who report are protected.",
+						"es": "La prima se trata como causa de la brecha. Se comparan cámara e informes y se protege a quien informa."
+					}
+				}
+			]
+		}
+	},
+	"registers": {},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {"scenario": "f1"},
+		"outcomes": [
+			{
+				"id": "metrics",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {"en": "Not yet", "es": "Aún no"},
+						"descriptor": {"en": "No evidence at this level.", "es": "Sin evidencia en este nivel."}
+					},
+					{
+						"level": 1,
+						"name": {"en": "Partly", "es": "Parcial"},
+						"descriptor": {"en": "Sees that a clean injury figure does not show that controls work.", "es": "Ve que una cifra limpia de lesiones no demuestra que los controles funcionen."},
+						"when": {"all": [{"metric": "s1:ok.choice", "eq": true}]}
+					}
+				]
+			},
+			{
+				"id": "evidence",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {"en": "Not yet", "es": "Aún no"},
+						"descriptor": {"en": "No evidence at this level.", "es": "Sin evidencia en este nivel."}
+					},
+					{
+						"level": 1,
+						"name": {"en": "Partly", "es": "Parcial"},
+						"descriptor": {"en": "Works out what evidence is missing before judging the report.", "es": "Identifica qué evidencia falta antes de juzgar el informe."},
+						"when": {"all": [{"metric": "s2:complete", "eq": true}]}
+					},
+					{
+						"level": 2,
+						"name": {"en": "Secure", "es": "Seguro"},
+						"descriptor": {"en": "Acts on the concern while the evidence is still incomplete.", "es": "Actúa sobre la preocupación mientras la evidencia sigue incompleta."},
+						"when": {"all": [{"metric": "s2:ok.choice", "eq": true}]}
+					}
+				]
+			},
+			{
+				"id": "accountability",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {"en": "Not yet", "es": "Aún no"},
+						"descriptor": {"en": "No evidence at this level.", "es": "Sin evidencia en este nivel."}
+					},
+					{
+						"level": 1,
+						"name": {"en": "Partly", "es": "Parcial"},
+						"descriptor": {"en": "Answers the executive question for the first case.", "es": "Responde a la cuestión de la dirección en el primer caso."},
+						"when": {"all": [{"metric": "s1:complete", "eq": true}]}
+					},
+					{
+						"level": 2,
+						"name": {"en": "Secure", "es": "Seguro"},
+						"descriptor": {"en": "Names a competent owner, limits unsafe operation and protects the person who raised the concern, in both cases.", "es": "Nombra un responsable competente, limita la operación insegura y protege a quien planteó la preocupación, en ambos casos."},
+						"when": {"all": [{"metric": "s1:ok.choice", "eq": true}, {"metric": "s2:ok.choice", "eq": true}]}
+					}
+				]
+			}
+		]
+	},
+	"misconceptions": [
+		{
+			"id": "lagging_is_enough",
+			"title": {
+				"en": "A clean injury count shows the process is safe",
+				"es": "Un recuento limpio de lesiones demuestra que el proceso es seguro"
+			},
+			"explain": {
+				"en": "Injury counts look backwards. A critical control can fail for months with no injury. Ask what the open concern is before you trust the board.",
+				"es": "Los recuentos de lesiones miran hacia atrás. Un control crítico puede fallar durante meses sin lesiones. Pregunte cuál es la preocupación abierta antes de fiarse del panel."
+			},
+			"exposed_by": ["s1"],
+			"detect": {
+				"any": [{"metric": "s1:decision_level", "eq": 0}]
+			}
+		},
+		{
+			"id": "incomplete_means_no_action",
+			"title": {
+				"en": "Incomplete evidence means nothing needs to change",
+				"es": "La evidencia incompleta significa que no hay que cambiar nada"
+			},
+			"explain": {
+				"en": "Missing records are a reason to find them, and to pause the risky step while you do. Closing the report because the proof is partial lets the gap stay open.",
+				"es": "Los registros que faltan son motivo para buscarlos, y para detener el paso arriesgado mientras tanto. Cerrar el informe porque la prueba es parcial deja abierto el hueco."
+			},
+			"exposed_by": ["s2"],
+			"detect": {
+				"any": [{"metric": "s2:decision_level", "eq": 0}]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 60,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: why a clean injury count says little about whether controls work.",
+					"es": "Calentamiento: por qué un recuento limpio de lesiones dice poco sobre si funcionan los controles."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenarios 1 and 2 in pairs: choose a response and give the reason in one sentence each.",
+					"es": "Escenarios 1 y 2 en parejas: elegir una respuesta y dar la razón en una frase cada una."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Debrief on executive accountability: owner, review, limits on operation and feedback to the reporter. No casualty scoring.",
+					"es": "Puesta en común sobre la responsabilidad de la dirección: responsable, revisión, límites a la operación y respuesta a quien informa. Sin puntuar víctimas."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Unfamiliar case alone, then debrief on what the bonus rewards.",
+					"es": "Caso nuevo en solitario y puesta en común sobre lo que premia la prima."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "What would you need to see in the override log before you believed the board had the full story?",
+				"es": "¿Qué necesitaría ver en el registro de anulaciones antes de creer que el consejo tiene el cuadro completo?"
+			},
+			{
+				"en": "A reporter is right but the site is under pressure to show clean figures. What protects the reporter, and who has to act?",
+				"es": "Quien informa tiene razón, pero la planta tiene presión para mostrar cifras limpias. ¿Qué protege a quien informa y quién debe actuar?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Source to be confirmed: the U.S. Chemical Safety Board public findings on the 2005 Texas City refinery disaster (organizational deficiencies). Edition not chosen.",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Process safety; leading and lagging indicators; organisational learning; reporting culture; leadership accountability.",
+				"es": "Seguridad de procesos; indicadores adelantados y retrasados; aprendizaje organizativo; cultura de informe; responsabilidad de la dirección."
+			}
+		]
+	}
+}

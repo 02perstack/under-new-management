@@ -1,0 +1,386 @@
+{
+	"id": "hp4-critical-control-verification",
+	"kind": "method_module",
+	"method_id": "HP4",
+	"tier": "B",
+	"wave": 3,
+	"title": {
+		"en": "Critical-control verification (draft, not reviewed)",
+		"es": "Verificación de controles críticos (borrador, sin revisar)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "The hierarchy of controls and a basic risk matrix (SA1, SA2). Know what a critical control is for: it stops a fatality if it works.",
+		"es": "La jerarquía de controles y una matriz de riesgo básica (SA1, SA2). Saber para qué sirve un control crítico: evita una muerte si funciona."
+	},
+	"outcomes": [
+		{
+			"id": "verify",
+			"bloom": "apply",
+			"text": {
+				"en": "Record each critical control's purpose, owner, required performance and evidence date, and say whether the evidence is current.",
+				"es": "Registrar el propósito, responsable, rendimiento requerido y fecha de evidencia de cada control crítico, y decir si la evidencia está vigente."
+			}
+		},
+		{
+			"id": "analyse",
+			"bloom": "analyse",
+			"text": {
+				"en": "Find every independent hold reason in a situation, and show that clearing one does not clear the others.",
+				"es": "Hallar cada motivo de retención independiente en una situación, y mostrar que resolver uno no libera los demás."
+			}
+		},
+		{
+			"id": "evaluate",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Decide whether work may continue when a mandatory control has no current evidence, even if most other controls are verified.",
+				"es": "Decidir si el trabajo puede continuar cuando un control obligatorio no tiene evidencia vigente, aunque la mayoría de los demás estén verificados."
+			}
+		},
+		{
+			"id": "create",
+			"bloom": "create",
+			"text": {
+				"en": "Write a verification record and hold list for a job the player has not seen, from the supervisor's account.",
+				"es": "Escribir un registro de verificación y una lista de retenciones para un trabajo que el jugador no ha visto, a partir del relato del supervisor."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "OSHA, worker participation guidance (general worker reporting; not a technical verification standard): https://www.osha.gov/safety-management/worker-participation",
+			"status": "confirmed"
+		},
+		{
+			"cite": "Source to be confirmed: ICMM critical control management guidance. Edition pending.",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Naming critical controls; recording purpose, owner, performance requirement and evidence currency; holds and escalation; the rule that verified coverage does not authorise work with a missing mandatory control.",
+				"es": "Nombrar controles críticos; registrar propósito, responsable, requisito de rendimiento y vigencia de la evidencia; retenciones y escalado; la regla de que la cobertura verificada no autoriza trabajar con un control obligatorio ausente."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Technical design or sign-off of a control, test methods for specific equipment, and the legal duty to verify. Not reviewed by a qualified person; no legal basis is stated here.",
+				"es": "Diseño técnico o aprobación de un control, métodos de prueba de equipos concretos y el deber legal de verificar. No revisado por una persona cualificada; aquí no se indica base legal."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Each case has four to five controls with a yes or no hold and three evidence states. Real sites have many more controls and partial evidence.",
+				"es": "Cada caso tiene de cuatro a cinco controles con retención sí o no y tres estados de evidencia. Las obras reales tienen muchos más controles y evidencia parcial."
+			},
+			{
+				"en": "The performance requirement is given, not chosen. The method stops working when critical controls are not yet identified.",
+				"es": "El requisito de rendimiento viene dado, no se elige. El método deja de servir cuando los controles críticos aún no están identificados."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Five controls, one stale record",
+				"es": "Cinco controles, un registro caducado"
+			},
+			"brief": {
+				"en": "Five controls apply to the lift. Four have current evidence and work when checked. The fifth, the fall-arrest anchor check, was last recorded eight months ago. For each control, state the evidence state and whether it holds work.",
+				"es": "Cinco controles aplican a la elevación. Cuatro tienen evidencia vigente y funcionan al comprobarlos. El quinto, la comprobación del anclaje antícaídas, se registró hace ocho meses. Para cada control, indica el estado de la evidencia y si retiene el trabajo."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The record for the anchor check is in a paper binder. Nobody has confirmed whether the anchor was re-tested after the last repair.",
+				"es": "El registro de la comprobación del anclaje está en un archivador de papel. Nadie ha confirmado si el anclaje se volvió a probar tras la última reparación."
+			},
+			"task": {
+				"type": "register",
+				"register": "controls"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Two independent holds",
+				"es": "Dos retenciones independientes"
+			},
+			"brief": {
+				"en": "A tank entry has three checks. The gas reading is not recorded. The crane inspection tag is out of date. The fire extinguisher is checked. Mark each check's evidence state and whether it holds work. Then say what happens if the gas reading is recorded but the crane tag stays out of date.",
+				"es": "Una entrada a un tanque tiene tres comprobaciones. La lectura de gas no está registrada. La etiqueta de inspección de la grúa está caducada. El extintor está comprobado. Marca el estado de evidencia de cada comprobación y si retiene el trabajo. Luego di qué pasa si la lectura de gas se registra pero la etiqueta de la grúa sigue caducada."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The shift log shows the gas reading as taken, but the reading sheet is blank.",
+				"es": "El registro del turno indica que la lectura de gas se tomó, pero la hoja de lectura está en blanco."
+			},
+			"task": {
+				"type": "register",
+				"register": "holds"
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: ladder access",
+			"es": "Caso nuevo: acceso por escalera"
+		},
+		"brief": {
+			"en": "Verify the three controls for access to a roof ladder and list every hold reason. The supervisor gives the controls from memory.",
+			"es": "Verifica los tres controles para el acceso a una escalera de cubierta y lista cada motivo de retención. El supervisor da los controles de memoria."
+		},
+		"data": {},
+		"imperfect": {
+			"en": "Nobody has watched the check done. The supervisor's list has no dates.",
+			"es": "Nadie ha visto hacer la comprobación. La lista del supervisor no tiene fechas."
+		},
+		"task": {
+			"type": "register",
+			"register": "ladder"
+		}
+	},
+	"registers": {
+		"controls": {
+			"id": "controls",
+			"title": {
+				"en": "Critical controls for the lift",
+				"es": "Controles críticos de la elevación"
+			},
+			"columns": [
+				{
+					"id": "evidence",
+					"kind": "choice",
+					"choices": [
+						{"id": "current", "label": {"en": "Current", "es": "Vigente"}},
+						{"id": "stale", "label": {"en": "Stale", "es": "Caducada"}},
+						{"id": "none", "label": {"en": "No evidence", "es": "Sin evidencia"}}
+					],
+					"label": {"en": "Evidence", "es": "Evidencia"}
+				},
+				{
+					"id": "hold",
+					"kind": "choice",
+					"choices": [
+						{"id": "yes", "label": {"en": "Hold work", "es": "Retener trabajo"}},
+						{"id": "no", "label": {"en": "Work may continue", "es": "El trabajo puede seguir"}}
+					],
+					"label": {"en": "Hold", "es": "Retención"}
+				}
+			],
+			"rows": [
+				{"id": "c1", "label": {"en": "Energy isolation lock", "es": "Bloqueo de aislamiento de energía"}},
+				{"id": "c2", "label": {"en": "Gas test before entry", "es": "Prueba de gas antes de entrar"}},
+				{"id": "c3", "label": {"en": "Fall-arrest anchor check", "es": "Comprobación del anclaje antícaídas"}},
+				{"id": "c4", "label": {"en": "Guard interlock test", "es": "Prueba del enclavamiento de protección"}},
+				{"id": "c5", "label": {"en": "Pressure relief valve check", "es": "Comprobación de la válvula de alivio"}}
+			],
+			"answer": {
+				"cells": {
+					"c1.evidence": {"accept": ["current"], "why": {"en": "The lock was checked this shift.", "es": "El bloqueo se comprobó en este turno."}},
+					"c1.hold": {"accept": ["no"], "why": {"en": "Verified control with current evidence does not hold work.", "es": "Un control verificado con evidencia vigente no retiene el trabajo."}},
+					"c2.evidence": {"accept": ["current"], "why": {"en": "The test was recorded today.", "es": "La prueba se registró hoy."}},
+					"c2.hold": {"accept": ["no"], "why": {"en": "Verified control with current evidence does not hold work.", "es": "Un control verificado con evidencia vigente no retiene el trabajo."}},
+					"c3.evidence": {"accept": ["stale"], "why": {"en": "Eight months old. Old evidence is not current evidence.", "es": "Tiene ocho meses. La evidencia antigua no es evidencia vigente."}},
+					"c3.hold": {"accept": ["yes"], "why": {"en": "A mandatory control without current evidence holds work. Other controls being verified does not change this.", "es": "Un control obligatorio sin evidencia vigente retiene el trabajo. Que los demás estén verificados no lo cambia."}},
+					"c4.evidence": {"accept": ["current"], "why": {"en": "The interlock test passed this month.", "es": "La prueba del enclavamiento se superó este mes."}},
+					"c4.hold": {"accept": ["no"], "why": {"en": "Verified control with current evidence does not hold work.", "es": "Un control verificado con evidencia vigente no retiene el trabajo."}},
+					"c5.evidence": {"accept": ["current"], "why": {"en": "The valve check is recorded for this week.", "es": "La comprobación de la válvula está registrada para esta semana."}},
+					"c5.hold": {"accept": ["no"], "why": {"en": "Verified control with current evidence does not hold work.", "es": "Un control verificado con evidencia vigente no retiene el trabajo."}}
+				}
+			}
+		},
+		"holds": {
+			"id": "holds",
+			"title": {
+				"en": "Hold reasons for tank entry",
+				"es": "Motivos de retención para entrar al tanque"
+			},
+			"columns": [
+				{
+					"id": "evidence",
+					"kind": "choice",
+					"choices": [
+						{"id": "current", "label": {"en": "Current", "es": "Vigente"}},
+						{"id": "stale", "label": {"en": "Stale", "es": "Caducada"}},
+						{"id": "none", "label": {"en": "No evidence", "es": "Sin evidencia"}}
+					],
+					"label": {"en": "Evidence", "es": "Evidencia"}
+				},
+				{
+					"id": "hold",
+					"kind": "choice",
+					"choices": [
+						{"id": "yes", "label": {"en": "Hold work", "es": "Retener trabajo"}},
+						{"id": "no", "label": {"en": "Work may continue", "es": "El trabajo puede seguir"}}
+					],
+					"label": {"en": "Hold", "es": "Retención"}
+				}
+			],
+			"rows": [
+				{"id": "h1", "label": {"en": "Gas reading", "es": "Lectura de gas"}},
+				{"id": "h2", "label": {"en": "Crane inspection tag", "es": "Etiqueta de inspección de la grúa"}},
+				{"id": "h3", "label": {"en": "Fire extinguisher check", "es": "Comprobación del extintor"}}
+			],
+			"answer": {
+				"cells": {
+					"h1.evidence": {"accept": ["none"], "why": {"en": "The reading sheet is blank, so there is no evidence.", "es": "La hoja de lectura está en blanco, así que no hay evidencia."}},
+					"h1.hold": {"accept": ["yes"], "why": {"en": "No reading, no entry. The shift log does not count as evidence.", "es": "Sin lectura, no hay entrada. El registro del turno no cuenta como evidencia."}},
+					"h2.evidence": {"accept": ["stale"], "why": {"en": "The tag is out of date.", "es": "La etiqueta está caducada."}},
+					"h2.hold": {"accept": ["yes"], "why": {"en": "A separate hold reason. Recording the gas reading does not clear it.", "es": "Es un motivo de retención independiente. Registrar la lectura de gas no lo libera."}},
+					"h3.evidence": {"accept": ["current"], "why": {"en": "Checked this week.", "es": "Comprobado esta semana."}},
+					"h3.hold": {"accept": ["no"], "why": {"en": "Verified with current evidence.", "es": "Verificado con evidencia vigente."}}
+				}
+			}
+		},
+		"ladder": {
+			"id": "ladder",
+			"title": {
+				"en": "Roof ladder access controls",
+				"es": "Controles de acceso por escalera de cubierta"
+			},
+			"columns": [
+				{
+					"id": "evidence",
+					"kind": "choice",
+					"choices": [
+						{"id": "current", "label": {"en": "Current", "es": "Vigente"}},
+						{"id": "stale", "label": {"en": "Stale", "es": "Caducada"}},
+						{"id": "none", "label": {"en": "No evidence", "es": "Sin evidencia"}}
+					],
+					"label": {"en": "Evidence", "es": "Evidencia"}
+				},
+				{
+					"id": "hold",
+					"kind": "choice",
+					"choices": [
+						{"id": "yes", "label": {"en": "Hold work", "es": "Retener trabajo"}},
+						{"id": "no", "label": {"en": "Work may continue", "es": "El trabajo puede seguir"}}
+					],
+					"label": {"en": "Hold", "es": "Retención"}
+				}
+			],
+			"rows": [
+				{"id": "l1", "label": {"en": "Ladder inspection tag", "es": "Etiqueta de inspección de la escalera"}},
+				{"id": "l2", "label": {"en": "Anchor load test", "es": "Prueba de carga del anclaje"}},
+				{"id": "l3", "label": {"en": "Rescue plan posted", "es": "Plan de rescate publicado"}}
+			],
+			"answer": {
+				"cells": {
+					"l1.evidence": {"accept": ["current"], "why": {"en": "The tag is dated this month.", "es": "La etiqueta tiene fecha de este mes."}},
+					"l1.hold": {"accept": ["no"], "why": {"en": "Verified control with current evidence.", "es": "Control verificado con evidencia vigente."}},
+					"l2.evidence": {"accept": ["none"], "why": {"en": "No test is recorded. The supervisor's memory is not evidence.", "es": "No hay prueba registrada. La memoria del supervisor no es evidencia."}},
+					"l2.hold": {"accept": ["yes"], "why": {"en": "A mandatory control with no evidence holds work.", "es": "Un control obligatorio sin evidencia retiene el trabajo."}},
+					"l3.evidence": {"accept": ["stale"], "why": {"en": "The plan is for an old site layout.", "es": "El plan es de una distribución antigua de la obra."}},
+					"l3.hold": {"accept": ["yes"], "why": {"en": "Stale evidence on a mandatory control holds work.", "es": "La evidencia caducada de un control obligatorio retiene el trabajo."}}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "verify",
+				"weight": 2,
+				"levels": [
+					{"level": 0, "name": {"en": "Not yet", "es": "Aún no"}, "descriptor": {"en": "No evidence at this level.", "es": "Sin evidencia en este nivel."}},
+					{"level": 1, "name": {"en": "Partly", "es": "Parcial"}, "descriptor": {"en": "Most controls recorded with evidence state on the first case.", "es": "La mayoría de controles registrados con estado de evidencia en el primer caso."}, "when": {"all": [{"metric": "s1:complete", "eq": true}, {"metric": "s1:cells_pct", "gte": 60}]}},
+					{"level": 2, "name": {"en": "Secure", "es": "Seguro"}, "descriptor": {"en": "Every evidence state right on the first case and 80% or more on the second.", "es": "Todos los estados de evidencia correctos en el primer caso y 80% o más en el segundo."}, "when": {"all": [{"metric": "s1:cells_pct", "gte": 100}, {"metric": "s2:cells_pct", "gte": 80}]}}
+				]
+			},
+			{
+				"id": "analyse",
+				"weight": 2,
+				"levels": [
+					{"level": 0, "name": {"en": "Not yet", "es": "Aún no"}, "descriptor": {"en": "No evidence at this level.", "es": "Sin evidencia en este nivel."}},
+					{"level": 1, "name": {"en": "Partly", "es": "Parcial"}, "descriptor": {"en": "The gas reading hold found.", "es": "Encontrada la retención de la lectura de gas."}, "when": {"all": [{"metric": "s2:ok.h1.hold", "eq": true}]}},
+					{"level": 2, "name": {"en": "Secure", "es": "Seguro"}, "descriptor": {"en": "Both holds found and the second case complete.", "es": "Ambas retenciones encontradas y el segundo caso completo."}, "when": {"all": [{"metric": "s2:complete", "eq": true}, {"metric": "s2:cells_pct", "gte": 100}]}}
+				]
+			},
+			{
+				"id": "evaluate",
+				"weight": 1,
+				"levels": [
+					{"level": 0, "name": {"en": "Not yet", "es": "Aún no"}, "descriptor": {"en": "No evidence at this level.", "es": "Sin evidencia en este nivel."}},
+					{"level": 1, "name": {"en": "Partly", "es": "Parcial"}, "descriptor": {"en": "The stale anchor check is held.", "es": "La comprobación caducada del anclaje retiene el trabajo."}, "when": {"all": [{"metric": "s1:ok.c3.hold", "eq": true}]}},
+					{"level": 2, "name": {"en": "Secure", "es": "Seguro"}, "descriptor": {"en": "The stale anchor is held and the unfamiliar case holds its no-evidence control.", "es": "El anclaje caducado retiene el trabajo y el caso nuevo retiene su control sin evidencia."}, "when": {"all": [{"metric": "s1:ok.c3.hold", "eq": true}, {"metric": "f1:ok.l2.hold", "eq": true}]}}
+				]
+			},
+			{
+				"id": "create",
+				"weight": 1,
+				"levels": [
+					{"level": 0, "name": {"en": "Not yet", "es": "Aún no"}, "descriptor": {"en": "No evidence at this level.", "es": "Sin evidencia en este nivel."}},
+					{"level": 1, "name": {"en": "Partly", "es": "Parcial"}, "descriptor": {"en": "Unfamiliar case recorded with holds given.", "es": "Caso nuevo registrado con retenciones indicadas."}, "when": {"all": [{"metric": "f1:complete", "eq": true}]}},
+					{"level": 2, "name": {"en": "Secure", "es": "Seguro"}, "descriptor": {"en": "Unfamiliar case fully accepted.", "es": "Caso nuevo totalmente aceptado."}, "when": {"all": [{"metric": "f1:complete", "eq": true}, {"metric": "f1:cells_pct", "gte": 100}]}}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{"id": "verify", "when": {"all": [{"metric": "f1:cells_pct", "gte": 75}, {"metric": "f1:complete", "eq": true}]}},
+				{"id": "evaluate", "when": {"all": [{"metric": "f1:ok.l2.hold", "eq": true}]}}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "coverage_is_enough",
+			"title": {"en": "Most controls verified means go", "es": "Si la mayoría está verificado, se puede seguir"},
+			"explain": {"en": "Four of five verified is 80 percent. The missing mandatory control still stops the lift. Coverage does not replace a missing control.", "es": "Cuatro de cinco verificados es el 80 por ciento. El control obligatorio que falta sigue deteniendo la elevación. La cobertura no reemplaza a un control ausente."},
+			"exposed_by": ["s1"],
+			"detect": {"any": [{"metric": "s1:ok.c3.hold", "eq": false}]}
+		},
+		{
+			"id": "one_clears_all",
+			"title": {"en": "Clearing one hold clears the rest", "es": "Resolver una retención libera las demás"},
+			"explain": {"en": "Each hold has its own reason. Recording the gas reading does not clear the crane tag. List every hold and clear them one at a time.", "es": "Cada retención tiene su propio motivo. Registrar la lectura de gas no libera la etiqueta de la grúa. Lista cada retención y libérala una a una."},
+			"exposed_by": ["s2"],
+			"detect": {"any": [{"metric": "s2:ok.h2.hold", "eq": false}]}
+		},
+		{
+			"id": "memory_is_evidence",
+			"title": {"en": "What the supervisor remembers is evidence", "es": "Lo que recuerda el supervisor es evidencia"},
+			"explain": {"en": "A verbal account is not a verification record. Ask for the date and who checked it, or record no evidence.", "es": "Un relato verbal no es un registro de verificación. Pide la fecha y quién lo comprobó, o registra que no hay evidencia."},
+			"exposed_by": ["f1"],
+			"detect": {"any": [{"metric": "f1:ok.l2.evidence", "eq": false}]}
+		}
+	],
+	"instructor": {
+		"session_minutes": 60,
+		"plan": [
+			{"minutes": 10, "activity": {"en": "Why a control that is not verified is not a control.", "es": "Por qué un control no verificado no es un control."}},
+			{"minutes": 20, "activity": {"en": "Scenario 1 in pairs: the stale anchor and the hold.", "es": "Escenario 1 en parejas: el anclaje caducado y la retención."}},
+			{"minutes": 15, "activity": {"en": "Scenario 2: two holds, one cleared.", "es": "Escenario 2: dos retenciones, una liberada."}},
+			{"minutes": 15, "activity": {"en": "Unfamiliar case alone, then debrief.", "es": "Caso nuevo en solitario y puesta en común."}}
+		],
+		"discussion": [
+			{"en": "Who may say a critical control is verified, and what must they show you?", "es": "¿Quién puede decir que un control crítico está verificado y qué debe mostrarte?"}
+		],
+		"reading": [
+			{"cite": "Source to be confirmed: ICMM critical control management guidance. Edition pending.", "status": "to be confirmed"}
+		],
+		"course_topics": [
+			{"en": "Occupational health and safety management; critical controls; worker participation", "es": "Gestión de seguridad y salud en el trabajo; controles críticos; participación de los trabajadores"}
+		]
+	}
+}

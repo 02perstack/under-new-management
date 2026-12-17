@@ -32,3 +32,15 @@ __pycache__/
 
 # Claude Code worktrees and local session state (nothing under .claude is tracked)
 /.claude/
+
+# Keys, certificates and local environments (anywhere in the tree)
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+.venv/
+node_modules/
+.pytest_cache/

@@ -4,7 +4,7 @@ At the start of the shift, the shop has a control-harness order and no electrica
 
 ## Brief and predict
 
-1. Start **New game → Workshop scenarios → The revised ETA**, or paste [revised-eta.json](revised-eta.json) into the workplace scenario importer. Ghost captures the opening shift.
+1. Start **Train others → Workshop scenarios → The revised ETA**, or paste [revised-eta.json](revised-eta.json) into the workplace scenario importer. Ghost captures the opening shift.
 2. Choose a supplier in Inventory before starting the clock. Standard costs $840 with a 28-minute quoted lead time. Express costs $1,050 with a 12-minute quoted lead time. Economy costs $756 with a 48-minute quoted lead time. Predict when kits will actually arrive and whether both electrical orders can be delivered by their due minutes.
 3. Run to minute 18, then check the supplier event and incoming inventory. Run to minute 32, then inspect the new customer order. At close, compare shipments, delivery timing, and cash with Ghost. Restart the scenario and test a second supplier under the same conditions.
 

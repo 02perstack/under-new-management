@@ -1,5 +1,7 @@
 # New-Stage Workshops (build 8)
 
+> Codes in brackets, such as PX-071 or ACC-290, link this text to rows in the project's requirements ledger. Build numbers such as "build 17C" name the development build that added a feature. See [IDs you will meet](../docs/README.md#ids-you-will-meet).
+
 Three single-shift workplace scenarios use the process stages added in build 7. In each one,
 nobody starts qualified for the new stage. Nothing ships until someone is trained, so training is
 the first decision.

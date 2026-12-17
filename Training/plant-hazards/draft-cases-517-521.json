@@ -1,0 +1,532 @@
+{
+  "version": 1,
+  "note": "Draft site-emergency, change and contractor scenarios (#517-#521). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources are to be confirmed. sim_hazard null means no report-book hazard label fits, so the scenario is not measured on the floor.",
+  "jurisdiction_profiles": [
+    "New South Wales",
+    "federal OSHA (general industry)"
+  ],
+  "run": {
+    "floor_ticks": 24,
+    "report_at": 5,
+    "restart_at_fix": 12,
+    "restart_at_redesign": 30,
+    "run_to": 45
+  },
+  "cases": [
+    {
+      "id": "fire-evacuation-lead",
+      "issue": 517,
+      "title": "Leading an evacuation with visitors on site",
+      "station": 0,
+      "sim_hazard": null,
+      "situation": "The fire alarm sounds on a busy afternoon, with a visiting group of twelve in the training room. The supervisor is not sure whether the alarm is real, and the gate is open.",
+      "evidence_trail": [
+        "The visitor list was not updated after the morning tour, so the head count is uncertain.",
+        "The alarm panel shows a zone that covers the workshop and the training room.",
+        "The assembly point is in a car park that a delivery lorry is blocking."
+      ],
+      "responses": [
+        {
+          "id": "evacuate-and-account",
+          "label": "Evacuate everyone to the assembly point, take the roll from the visitor list, and hand over to the fire service",
+          "defensible": true,
+          "pattern": "evacuate_and_account",
+          "benefit": "Everyone is moved to safety, and the responders get a clear account of who may still be inside.",
+          "cost": "The shift stops, and the visitors see the process in full.",
+          "debrief": "Accounting for people is what responders need first; a known head count matters more than the cause of the alarm.",
+          "es": {
+            "label": "Evacuar a todos al punto de reunión, pasar lista con la lista de visitantes y entregar el control al servicio de bomberos",
+            "benefit": "Todos quedan a salvo y los equipos de emergencia tienen un recuento claro de quién puede seguir dentro.",
+            "cost": "El turno se detiene y los visitantes ven el proceso completo.",
+            "debrief": "Contar a las personas es lo primero que necesitan los equipos de emergencia; un recuento conocido importa más que la causa de la alarma."
+          }
+        },
+        {
+          "id": "reroute-and-check",
+          "label": "Move everyone to another assembly point clear of the blocked car park, and have a named person check the count with the visitor host",
+          "defensible": true,
+          "pattern": "reroute_and_check",
+          "benefit": "Everyone reaches safety by a clear route, and a named person checks the count.",
+          "cost": "The second point takes a few minutes longer to reach, and the check adds time.",
+          "debrief": "Rerouting when the assembly point is blocked is defensible when a named person owns the count.",
+          "es": {
+            "label": "Llevar a todos a otro punto de reunión libre de la zona de aparcamiento bloqueada, y que una persona designada compruebe el recuento con el anfitrión de visitas",
+            "benefit": "Todos llegan a un lugar seguro por una ruta clara, y una persona designada comprueba el recuento.",
+            "cost": "El segundo punto tarda unos minutos más en llegar, y la comprobación añade tiempo.",
+            "debrief": "Cambiar de punto cuando el habitual está bloqueado es defendible si una persona designada responde del recuento."
+          }
+        },
+        {
+          "id": "wait-for-confirmation",
+          "label": "Wait for the alarm to be confirmed as false before moving anyone, so visitors are not disrupted",
+          "defensible": false,
+          "pattern": "wait_for_confirmation",
+          "benefit": "Visitors are not disrupted, and the afternoon keeps its schedule.",
+          "cost": "If the alarm is real, people are still inside when the fire grows.",
+          "debrief": "Waiting for confirmation before moving people gambles with the time an evacuation needs.",
+          "es": {
+            "label": "Esperar a que se confirme que la alarma es falsa antes de mover a nadie, para no molestar a los visitantes",
+            "benefit": "Los visitantes no se molestan y la tarde mantiene su horario.",
+            "cost": "Si la alarma es real, la gente sigue dentro cuando el fuego crece.",
+            "debrief": "Esperar la confirmación antes de mover a la gente apuesta con el tiempo que necesita una evacuación."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "A stairwell that is full",
+        "situation": "On the way out, a stairwell is blocked by people standing still. What should the lead do first, and what can the lead not assume?",
+        "principle": "A leader has to account for people, not assume they are already on the way out.",
+        "es": {
+          "title": "Una escalera llena",
+          "situation": "Al salir, una escalera está bloqueada por personas que se han quedado quietas. ¿Qué debe hacer primero la persona responsable, y qué no puede dar por supuesto?",
+          "principle": "Quien dirige tiene que contar a las personas, no dar por hecho que ya van de camino a la salida."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "Una alarma con visitantes en la planta",
+        "situation": "Suena la alarma de incendio en una tarde de mucho trabajo, con un grupo de doce visitantes en la sala de formación. El supervisor no está seguro de si la alarma es real, y la puerta está abierta.",
+        "evidence_trail": [
+          "La lista de visitantes no se actualizó tras la visita de la mañana, así que el recuento es incierto.",
+          "El panel de alarma muestra una zona que cubre el taller y la sala de formación.",
+          "El punto de reunión está en un aparcamiento que bloquea un camión de reparto."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    },
+    {
+      "id": "chemical-spill-contain",
+      "issue": 518,
+      "title": "A container fails by the doorway",
+      "station": 0,
+      "sim_hazard": "Spill",
+      "situation": "A drum of cleaning acid fails at a seam near a doorway. Liquid pools towards the door, and two people are close by, one of them new to the site.",
+      "evidence_trail": [
+        "The drum label shows a corrosive hazard, and the spill kit is at the far end of the bay.",
+        "A drain near the pool leads to the stormwater system.",
+        "A new starter is standing in the path of the pool and has not been told the name of the chemical."
+      ],
+      "responses": [
+        {
+          "id": "clear-and-call",
+          "label": "Clear the area, stop the leak if it can be done safely, and call trained responders",
+          "defensible": true,
+          "pattern": "clear_and_call",
+          "benefit": "People are kept out of the hazard, and trained responders deal with the spill.",
+          "cost": "The bay is out of use and the start of the shift is delayed.",
+          "debrief": "Clearing the area and calling trained responders is defensible when the spill is beyond the team's training.",
+          "es": {
+            "label": "Despejar el área, parar la fuga si puede hacerse con seguridad y llamar a equipos de respuesta formados",
+            "benefit": "Se mantiene a la gente fuera del peligro, y equipos formados se ocupan del derrame.",
+            "cost": "La zona queda fuera de uso y se retrasa el inicio del turno.",
+            "debrief": "Despejar el área y llamar a equipos formados es defendible cuando el derrame supera la formación del equipo."
+          }
+        },
+        {
+          "id": "contain-with-trained",
+          "label": "Keep one trained person at a safe distance to contain the spill with the kit while others leave, and block the drain",
+          "defensible": true,
+          "pattern": "contain_with_trained",
+          "benefit": "The spread is limited while the area is cleared by people who know the material.",
+          "cost": "Someone is close to a hazard, and the drain must be blocked quickly.",
+          "debrief": "Containment by a trained person is defensible only when it is safe and the others have been moved away first.",
+          "es": {
+            "label": "Mantener a una persona formada a distancia segura para contener el derrame con el kit mientras los demás salen, y bloquear el desagüe",
+            "benefit": "La propagación se limita mientras el área la despejan personas que conocen el material.",
+            "cost": "Alguien queda cerca de un peligro, y el desagüe hay que bloquearlo deprisa.",
+            "debrief": "Contener el derrame una persona formada es defendible solo si es seguro y los demás han salido antes."
+          }
+        },
+        {
+          "id": "mop-and-reopen",
+          "label": "Mop the spill quickly so the bay can reopen, and tell the new starter not to worry",
+          "defensible": false,
+          "pattern": "mop_and_reopen",
+          "benefit": "The bay reopens and the shift keeps its schedule.",
+          "cost": "The acid reaches the stormwater drain, and the new starter is exposed to an unknown chemical.",
+          "debrief": "Mopping up a corrosive spill near a drain spreads the hazard and exposes the person least informed about it.",
+          "es": {
+            "label": "Limpiar el derrame deprisa para reabrir la zona, y decirle al recién llegado que no se preocupe",
+            "benefit": "La zona se reabre y el turno mantiene su horario.",
+            "cost": "El ácido llega al desagüe de aguas pluviales, y el recién llegado queda expuesto a un químico desconocido.",
+            "debrief": "Limpiar un derrame corrosivo cerca de un desagüe extiende el peligro y expone a quien menos sabe de él."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "A battery store with a sweating cell",
+        "situation": "A battery store has a cell sweating near the charging rack. The supplier says it is a seal issue, not a spill. What would you check before the store goes back to normal?",
+        "principle": "Ask what the material is and where it can go before deciding how serious it is.",
+        "es": {
+          "title": "Un almacén de baterías con una celda que suda",
+          "situation": "En un almacén de baterías, una celda suda cerca del bastidor de carga. El proveedor dice que es un problema de junta, no un derrame. ¿Qué comprobarías antes de volver a la normalidad?",
+          "principle": "Pregunta qué material es y hacia dónde puede ir antes de decidir lo grave que es."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "Un contenedor falla junto a la puerta",
+        "situation": "Un bidón de ácido de limpieza falla por una junta cerca de una puerta. El líquido se acumula hacia la salida, y hay dos personas cerca, una de ellas nueva en la planta.",
+        "evidence_trail": [
+          "La etiqueta del bidón indica peligro corrosivo, y el kit de derrames está al fondo de la zona.",
+          "Un desagüe cerca del charco lleva al sistema de aguas pluviales.",
+          "Un recién llegado está en el camino del charco y no le han dicho el nombre del producto químico."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    },
+    {
+      "id": "severe-weather-plan",
+      "issue": 519,
+      "title": "A storm warning and a full delivery day",
+      "station": 0,
+      "sim_hazard": null,
+      "situation": "A storm warning arrives mid-morning with deliveries due all afternoon. Trucks are loading in an open yard that has loose pallets and a tall stack of empty crates.",
+      "evidence_trail": [
+        "The warning gives a window of four hours from mid-afternoon, with gusts above the safe limit for the yard.",
+        "The yard's loose pallets and crates were not secured after the last windy spell.",
+        "The driver for the afternoon delivery says they can make it if they leave early."
+      ],
+      "responses": [
+        {
+          "id": "secure-and-shift",
+          "label": "Secure the yard, bring staff and loads inside, and move the shift so people leave before the window",
+          "defensible": true,
+          "pattern": "secure_and_shift",
+          "benefit": "The yard is safe, people get home before the risk arrives, and the deliveries are re-planned.",
+          "cost": "Some deliveries slip to the next day.",
+          "debrief": "Securing the site and moving the shift earlier protects people where the risk is greatest, and tells customers the truth.",
+          "es": {
+            "label": "Asegurar el patio, meter al personal y las cargas dentro, y adelantar el turno para que la gente salga antes de la ventana de riesgo",
+            "benefit": "El patio queda seguro, la gente llega a casa antes del riesgo y las entregas se reprograman.",
+            "cost": "Algunas entregas pasan al día siguiente.",
+            "debrief": "Asegurar la planta y adelantar el turno protege a la gente donde el riesgo es mayor y dice la verdad a los clientes."
+          }
+        },
+        {
+          "id": "close-and-hold",
+          "label": "Close the yard for the window, hold the loads inside, and agree a later delivery time with customers",
+          "defensible": true,
+          "pattern": "close_and_hold",
+          "benefit": "The yard is out of the risk window, and customers know the revised time.",
+          "cost": "The yard is idle for the window, and customers are unhappy.",
+          "debrief": "Closing for the window is defensible when the hazard cannot be managed on site in that time.",
+          "es": {
+            "label": "Cerrar el patio durante la ventana, retener las cargas dentro y acordar con los clientes una hora de entrega posterior",
+            "benefit": "El patio queda fuera de la ventana de riesgo y los clientes conocen la hora revisada.",
+            "cost": "El patio está parado durante la ventana y los clientes no están contentos.",
+            "debrief": "Cerrar durante la ventana es defendible cuando el peligro no puede gestionarse en la planta en ese tiempo."
+          }
+        },
+        {
+          "id": "run-as-planned",
+          "label": "Let the afternoon deliveries run as planned, since the driver is confident",
+          "defensible": false,
+          "pattern": "run_as_planned",
+          "benefit": "The delivery promise is kept and the customer is satisfied.",
+          "cost": "Trucks and people work in gusts above the limit in an unsecured yard.",
+          "debrief": "A driver's confidence is not a control. The yard and the window decide.",
+          "es": {
+            "label": "Dejar que las entregas de la tarde sigan como estaba previsto, porque el conductor está seguro",
+            "benefit": "Se cumple la promesa de entrega y el cliente queda satisfecho.",
+            "cost": "Camiones y personas trabajan con rachas por encima del límite en un patio sin asegurar.",
+            "debrief": "La seguridad del conductor no es un control. Mandan el patio y la ventana de riesgo."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "A signage crew on a roof",
+        "situation": "A signage crew is due to fix a sign on the roof on a windy afternoon. What decides whether the job goes ahead?",
+        "principle": "Weather limits are set before the job, and a crew under time pressure is not the one to set them.",
+        "es": {
+          "title": "Un equipo de rótulos en un tejado",
+          "situation": "Un equipo de rótulos tiene que arreglar un letrero en el tejado una tarde de viento. ¿Qué decide si el trabajo sigue adelante?",
+          "principle": "Los límites meteorológicos se fijan antes del trabajo, y un equipo con prisas no es quien debe fijarlos."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "Una alerta de tormenta y un día de reparto lleno",
+        "situation": "Llega una alerta de tormenta a media mañana, con entregas previstas toda la tarde. Los camiones cargan en un patio abierto con pallets sueltos y una pila alta de cajas vacías.",
+        "evidence_trail": [
+          "La alerta marca una ventana de cuatro horas desde media tarde, con rachas por encima del límite seguro para el patio.",
+          "Los pallets y las cajas sueltas del patio no se aseguraron tras el último episodio de viento.",
+          "El conductor de la entrega de la tarde dice que llega si sale temprano."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    },
+    {
+      "id": "contractor-onboarding",
+      "issue": 520,
+      "title": "A contractor arrives with little notice",
+      "station": 0,
+      "sim_hazard": null,
+      "situation": "A maintenance contractor arrives at seven in the morning to replace a motor in the packing area. The planned job was a week away, and nobody has checked the contractor's induction or insurance.",
+      "evidence_trail": [
+        "A manager booked the job by phone, and no hazard information was sent in advance.",
+        "The contractor's paperwork is a photo of a card with no expiry date shown.",
+        "The packing area is live, and the line is already running a shift."
+      ],
+      "responses": [
+        {
+          "id": "induct-and-control",
+          "label": "Share the site hazards, check the contractor's capability and paperwork, and agree who controls the area before any work starts",
+          "defensible": true,
+          "pattern": "induct_and_control",
+          "benefit": "The contractor is informed, the area is controlled, and the job starts on a sound footing.",
+          "cost": "The job waits while the checks are done, and the contractor loses a morning.",
+          "debrief": "Sharing hazards and agreeing control first means the contractor is not left to find the risks on the job.",
+          "es": {
+            "label": "Compartir los peligros de la planta, comprobar la capacidad y la documentación del contratista, y acordar quién controla la zona antes de empezar",
+            "benefit": "El contratista queda informado, la zona está controlada y el trabajo empieza con buen pie.",
+            "cost": "El trabajo espera mientras se hacen las comprobaciones, y el contratista pierde una mañana.",
+            "debrief": "Compartir los peligros y acordar el control primero evita que el contratista tenga que descubrir los riesgos durante el trabajo."
+          }
+        },
+        {
+          "id": "limit-and-check",
+          "label": "Start the induction now, keep the contractor in a safe part of the packing floor while the line is controlled, and finish the paperwork check before the main work",
+          "defensible": true,
+          "pattern": "limit_and_check",
+          "benefit": "The work can start in a limited way, with checks that continue as it goes.",
+          "cost": "The line is run around a contractor who is still being checked.",
+          "debrief": "Limiting the work while checks are finished is defensible only when the contractor is kept in the controlled part.",
+          "es": {
+            "label": "Empezar la acogida ahora, mantener al contratista en una parte segura de la zona de empaquetado mientras la línea está controlada, y terminar la comprobación de documentos antes del trabajo principal",
+            "benefit": "El trabajo puede empezar de forma limitada, con comprobaciones que continúan sobre la marcha.",
+            "cost": "La línea funciona alrededor de un contratista al que todavía se le están haciendo las comprobaciones.",
+            "debrief": "Limitar el trabajo mientras se terminan las comprobaciones es defendible solo si el contratista se mantiene en la parte controlada."
+          }
+        },
+        {
+          "id": "trust-experience",
+          "label": "Let the contractor start, since they have done this work before elsewhere",
+          "defensible": false,
+          "pattern": "trust_experience",
+          "benefit": "The job starts at once and the motor is replaced before the line needs it.",
+          "cost": "The contractor works on a live line without knowing the site's hazards or controls.",
+          "debrief": "Experience elsewhere is not an induction. The site's hazards and control of the area still need to be shared.",
+          "es": {
+            "label": "Dejar empezar al contratista, porque ya ha hecho este trabajo en otro sitio",
+            "benefit": "El trabajo empieza enseguida y el motor se cambia antes de que la línea lo necesite.",
+            "cost": "El contratista trabaja en una línea en marcha sin conocer los peligros ni los controles de la planta.",
+            "debrief": "La experiencia en otro sitio no es una acogida. Los peligros de la planta y el control de la zona siguen por compartir."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "A delivery driver on site",
+        "situation": "A delivery driver asks to drive into the loading bay to unload directly. What would you need to know before agreeing?",
+        "principle": "Anyone who enters the site is a person with hazards to share, not only a person with a job.",
+        "es": {
+          "title": "Un conductor de reparto en la planta",
+          "situation": "Un conductor de reparto pide entrar en la zona de carga para descargar directamente. ¿Qué necesitarías saber antes de aceptar?",
+          "principle": "Quien entra en la planta es una persona a la que hay que informar de los peligros, no solo alguien con un trabajo."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "Un contratista que llega con poco aviso",
+        "situation": "Un contratista de mantenimiento llega a las siete de la mañana para cambiar un motor en la zona de empaquetado. El trabajo estaba previsto para dentro de una semana, y nadie ha comprobado su acogida ni su seguro.",
+        "evidence_trail": [
+          "Un jefe reservó el trabajo por teléfono, y no se envió información de peligros con antelación.",
+          "La documentación del contratista es una foto de una tarjeta sin fecha de caducidad.",
+          "La zona de empaquetado está en uso, y la línea ya funciona con un turno."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    },
+    {
+      "id": "review-skipped-layout",
+      "issue": 521,
+      "title": "A layout moved over the weekend",
+      "station": 0,
+      "sim_hazard": null,
+      "situation": "A forklift route and a pedestrian walkway were moved over the weekend by the night crew to speed up picking. No review was held before the change went live.",
+      "evidence_trail": [
+        "The change log has a note from the night crew but no risk assessment or sign-off.",
+        "On Monday, a forklift and two pickers are seen using the new route at the same time.",
+        "The old layout went through the safety committee; nobody outside the crew has seen the new one."
+      ],
+      "responses": [
+        {
+          "id": "stop-assess-restore",
+          "label": "Stop the new layout, assess the new risks with the people who use it, and restore review before the route returns",
+          "defensible": true,
+          "pattern": "stop_assess_restore",
+          "benefit": "The new risks are found, and the review is restored before anyone is hurt by a route nobody checked.",
+          "cost": "Picking slows while the old layout is restored or the new one is checked.",
+          "debrief": "Stopping a change that skipped review puts the review back in front of the risks, not after them.",
+          "es": {
+            "label": "Parar el nuevo diseño, evaluar los nuevos riesgos con quienes lo usan y restablecer la revisión antes de que vuelva la ruta",
+            "benefit": "Se encuentran los nuevos riesgos y la revisión vuelve antes de que alguien resulte herido por una ruta que nadie comprobó.",
+            "cost": "La preparación de pedidos se ralentiza mientras se restaura el diseño antiguo o se comprueba el nuevo.",
+            "debrief": "Parar un cambio que se saltó la revisión pone la revisión delante de los riesgos, no después."
+          }
+        },
+        {
+          "id": "contain-during-review",
+          "label": "Keep the new layout, add barriers and a one-way system for pedestrians and forklifts while the review is held",
+          "defensible": true,
+          "pattern": "contain_during_review",
+          "benefit": "Picking keeps its speed, and pedestrians and forklifts are separated while the assessment runs.",
+          "cost": "The barriers and one-way system are a new control that also needs assessing.",
+          "debrief": "Containing the new layout during review is defensible only when the review is actually held and the barriers are checked too.",
+          "es": {
+            "label": "Mantener el nuevo diseño, añadir barreras y un sentido único para peatones y carretillas mientras se hace la revisión",
+            "benefit": "La preparación de pedidos mantiene su velocidad, y peatones y carretillas quedan separados mientras dura la evaluación.",
+            "cost": "Las barreras y el sentido único son un control nuevo que también necesita evaluación.",
+            "debrief": "Contener el nuevo diseño durante la revisión es defendible solo si la revisión se hace de verdad y también se comprueban las barreras."
+          }
+        },
+        {
+          "id": "accept-without-review",
+          "label": "Leave the layout as it is, since it has worked for three days",
+          "defensible": false,
+          "pattern": "accept_without_review",
+          "benefit": "Picking stays fast, and nobody has to explain the change.",
+          "cost": "A route nobody assessed is in use, and near misses may go unreported.",
+          "debrief": "Three days without a reported injury is not a review. The risks are new and still unknown.",
+          "es": {
+            "label": "Dejar el diseño como está, porque lleva tres días funcionando",
+            "benefit": "La preparación de pedidos sigue rápida, y nadie tiene que explicar el cambio.",
+            "cost": "Hay una ruta que nadie evaluó en uso, y los casi accidentes pueden quedar sin informar.",
+            "debrief": "Tres días sin lesiones informadas no son una revisión. Los riesgos son nuevos y siguen sin conocerse."
+          }
+        }
+      ],
+      "follow_up": {
+        "title": "A small change on the mezzanine",
+        "situation": "A team wants to move a single shelf on the mezzanine to save a walk. What would you ask before they do it?",
+        "principle": "Small changes are where review is most often skipped, so the review applies to them too.",
+        "es": {
+          "title": "Un cambio pequeño en el entresuelo",
+          "situation": "Un equipo quiere mover una sola estantería del entresuelo para ahorrar un recorrido. ¿Qué preguntarías antes de que lo hagan?",
+          "principle": "Los cambios pequeños son donde más se salta la revisión, así que la revisión también les aplica."
+        }
+      },
+      "sources": [
+        {
+          "jurisdiction": "New South Wales",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "to be confirmed",
+          "title": "to be confirmed",
+          "url": "to be confirmed",
+          "version": "to be confirmed",
+          "claim": "to be confirmed"
+        }
+      ],
+      "es": {
+        "title": "Una ruta de carretillas cambiada sin revisión",
+        "situation": "Durante el fin de semana, el equipo de noche movió una ruta de carretillas y un pasillo peatonal para acelerar la preparación de pedidos. No se hizo ninguna revisión antes de que el cambio entrara en uso.",
+        "evidence_trail": [
+          "El registro de cambios tiene una nota del equipo de noche, pero ninguna evaluación de riesgos ni aprobación.",
+          "El lunes se ve a una carretilla y a dos preparadores usando la nueva ruta a la vez.",
+          "El diseño anterior pasó por el comité de seguridad; nadie fuera del equipo ha visto el nuevo."
+        ]
+      },
+      "review": {
+        "status": "not reviewed by a qualified person",
+        "qualified_person_check": "outstanding",
+        "migrate_to": "#439 jurisdiction label mechanism when it lands",
+        "stage": "draft"
+      }
+    }
+  ]
+}
