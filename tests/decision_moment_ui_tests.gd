@@ -1,0 +1,145 @@
+extends "res://tests/test_case.gd"
+## #433 (ACC-2950..2954): from a new Casual Factory, through the real report button and dialog: mark a moment,
+## try two choices, compare them, survive a restart, carry on with one version and undo that.
+
+const Moment=preload("res://game/ui/decision_moment_ui.gd")
+const Replay=preload("res://game/sim/decision_replay.gd")
+var game
+
+func expect(condition: bool, message: String) -> void:
+	check(condition,message)
+
+func settle() -> void:
+	for frame in 4: await process_frame
+
+func press(parent: Node, text: String) -> bool:
+	for node in parent.find_children("*","Button",true,false):
+		if node.text==text:
+			node.pressed.emit()
+			await settle()
+			return true
+	expect(false,"button not found: "+text)
+	return false
+
+func screen() -> Node: return game.get_node_or_null("DecisionMoment")
+
+func shown() -> String:
+	if screen()==null: return ""
+	var lines: Array[String]=[]
+	for node in screen().find_children("*","Label",true,false): lines.append(node.text)
+	for node in screen().find_children("*","Button",true,false): lines.append(node.text)
+	return "\n".join(lines)
+
+func confirm() -> void:
+	var question=game.get_node_or_null("DecisionMomentQuestion")
+	expect(question!=null,"a question is asked first")
+	if question!=null:
+		question.confirmed.emit()
+		await settle()
+
+func pick(id: String) -> void:
+	var picker: OptionButton=screen().find_child("Choice",true,false)
+	for index in picker.item_count:
+		if picker.get_item_metadata(index)==id:
+			picker.select(index)
+			picker.item_selected.emit(index)
+
+func start() -> void:
+	game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await settle()
+	game.shell.enter_session()
+
+func run() -> void:
+	DirAccess.remove_absolute(Moment.PATH)
+	await start()
+	game.start_casual_factory("First Workshop")
+	await settle()
+	game.running=false
+	game.show_report()
+	await settle()
+	await press(game.report_panel,"Try a different decision")
+	expect(screen()!=null,"ACC-2950: the report opens the screen")
+	await press(screen(),"Mark this moment")
+	expect(FileAccess.file_exists(Moment.PATH),"ACC-2950: the mark is a user:// file")
+	var live: String=Replay.identity(game.model.s)
+	var marked: int=int(game.model.s.minute)
+
+	# Irreversibility is stated before the choice is made.
+	pick("machine")
+	expect(shown().contains("Cannot be undone"),"ACC-2953: an irreversible choice is marked before it happens")
+	pick("hold")
+	screen().find_child("Expectation",true,false).text="Nothing will finish late"
+	await press(screen(),"Make this choice and run it")
+	expect(Moment.read().get("choices")==["hold"],"ACC-2951: the first choice is recorded")
+	expect(shown().contains("First choice: Keep the current plan") and shown().contains("Nothing will finish late"),"ACC-2951: the first result and the expectation are shown: "+shown())
+	expect(Replay.identity(game.model.s)==live,"ACC-2954: trying a choice leaves the floor unchanged")
+
+	# Restart: a new game scene reads the same mark back.
+	game.queue_free()
+	await settle()
+	await start()
+	Moment.open(game)
+	await settle()
+	expect(shown().contains("First choice: Keep the current plan") and shown().contains("Nothing will finish late"),"ACC-2950: the mark, the choice and the expectation survive a restart: "+shown())
+	pick("wip")
+	expect(shown().contains("Can be undone"),"ACC-2953: a reversible choice says how")
+	await press(screen(),"Return to the mark and run this choice")
+	var words: String=shown()
+	for part in ["Starting conditions for both","First choice: Keep the current plan","Second choice: Limit work in progress to 2","Orders delivered","How chance is handled","What this cannot show"]:
+		expect(words.contains(part),"ACC-2951: the comparison shows "+part+": "+words)
+	expect(words.contains("first differed at minute") or words.contains("never differed") or words.contains("no logged event differed"),"ACC-2951: the comparison says when the runs first differed: "+words)
+
+	var record: Dictionary=Moment.read()
+	var first: String=Replay.branch(record.moment,"hold").identity
+	var second: String=Replay.branch(record.moment,"wip").identity
+	expect(Replay.branch(record.moment,"hold").identity==first and Replay.identity(record.moment.state)==record.moment.identity,"ACC-2954: running the second choice changes neither the first run nor the mark")
+	expect(int(record.moment.minute)==marked,"ACC-2954: both start at the marked minute")
+
+	# Keep a version: asked first, then undoable.
+	var floor_before: String=Replay.identity(game.model.s)
+	await press(screen(),"Carry on with: Limit work in progress to 2")
+	expect(Replay.identity(game.model.s)==floor_before,"ACC-2952: nothing is replaced before the player confirms")
+	await confirm()
+	expect(Replay.identity(game.model.s)==second,"ACC-2952: the floor is now that version's result")
+	Moment.open(game)
+	await settle()
+	await press(screen(),"Undo carrying on: back to minute %d" % marked)
+	expect(game.get_node("DecisionMomentQuestion").dialog_text.contains("What it costs"),"ACC-2953: undo states its cost")
+	await confirm()
+	expect(Replay.identity(game.model.s)==floor_before,"ACC-2953: undo puts the earlier floor back")
+
+	# An earlier result is not replaced without asking.
+	Moment.open(game)
+	await settle()
+	await press(screen(),"Try another second choice")
+	expect(Moment.read().choices==["hold","wip"],"ACC-2952: the result stays until the player confirms")
+	await confirm()
+	expect(Moment.read().choices==["hold"],"ACC-2952: after confirming, the first choice and the mark stay")
+	await press(screen(),"Mark a new moment")
+	expect(Moment.read().choices==["hold"],"ACC-2952: a new mark asks before replacing the old one")
+
+	# A refused second choice is shown and not compared. Casual Factory is not a business shift, so no fixture.
+	game.get_node("DecisionMomentQuestion").free()
+	game.start_casual_factory("First Workshop")
+	set_cash(game.model,10)
+	Moment.mark(game,30)
+	await settle()
+	pick("hold")
+	await press(screen(),"Make this choice and run it")
+	pick("fixture")
+	await press(screen(),"Return to the mark and run this choice")
+	words=shown()
+	expect(words.contains("Refused at this moment") and words.contains("not compared") and not words.contains("first differed"),"ACC-2951: a refused choice is shown and not compared: "+words)
+	expect(not words.contains("Carry on with: Fit the Assembly fixture"),"ACC-2952: a refused choice cannot be taken up")
+
+	# A damaged file is reported, not replayed.
+	var file=FileAccess.open(Moment.PATH,FileAccess.WRITE)
+	file.store_string("{}")
+	file.close()
+	Moment.open(game)
+	await settle()
+	expect(shown().contains("The marked moment cannot be used"),"ACC-2950: a damaged mark is refused: "+shown())
+	DirAccess.remove_absolute(Moment.PATH)
+	if failures.is_empty(): print("PASS: %d decision moment screen checks" % checks)
+	quit(0 if failures.is_empty() else 1)

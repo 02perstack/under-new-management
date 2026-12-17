@@ -84,6 +84,7 @@
     "culture_tests.gd",
     "curriculum_catalogue_tests.gd",
     "debrief_board_tests.gd",
+    "decision_moment_ui_tests.gd",
     "delegation_tests.gd",
     "demand_tests.gd",
     "difficult_conversation_tests.gd",
@@ -609,6 +610,10 @@
     },
     "delegation_tests.gd": {
       "pattern": "PASS: delegation \\d+ checks: ACC-250 .*ACC-251 ",
+      "count": 1
+    },
+    "decision_moment_ui_tests.gd": {
+      "pattern": "PASS: \\d+ decision moment screen checks",
       "count": 1
     },
     "demand_tests.gd": {
