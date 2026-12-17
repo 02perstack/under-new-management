@@ -2209,7 +2209,8 @@ func finish_station_batch(index: int, job: Dictionary, operator_name: String="")
 			trace_order(job,"Passed inspection. Awaiting dispatch.")
 		else:
 			deliver_order(job)
-	if station.get("output_buffer",0)>0 and job.status in ["Waiting","Ready to dispatch"]:
+	# An order waiting for the player waits at dispatch, not in the machine's output space.
+	if station.get("output_buffer",0)>0 and job.status in ["Waiting","Ready to dispatch"] and int(s.get("hand_send",-1))!=int(job.id):
 		job.output_slot=job.cell.duplicate()
 	if s.has(QualityGates.KEY) and job.status=="Waiting": QualityGates.on_arrival(self,job)
 
@@ -2467,11 +2468,13 @@ func is_campaign() -> bool: return mode()=="campaign"
 ## Campaign or sandbox: a business with its own finance, products and shifts.
 func is_business() -> bool: return mode() in ["campaign","sandbox"]
 
-## #432: the player sends the order they chose to send themselves.
+## #432: the player sends the order they chose to send themselves. After this long the dock sends it, so a forgotten order cannot keep a shift open.
+const HAND_SEND_MINUTES=60
 func choose_hand_send(id: int) -> void:
 	s.hand_send=id
 
 func send_order_myself(id: int) -> String:
+	if shift_ended(): return "The shift has ended. This order cannot be sent now."
 	if int(s.get("hand_send",-1))!=id or s.jobs[id].status!="Ready to dispatch" or not held_material_lots(s.jobs[id]).is_empty(): return "That order is not waiting for you to send it."
 	var job: Dictionary=s.jobs[id]
 	s.erase("hand_send")
@@ -3408,7 +3411,11 @@ func advance_supply_and_costs() -> void:
 	if s.has("finance"): advance_logistics()
 	else:
 		for job in live_jobs():
-			if job.status=="Ready to dispatch" and held_material_lots(job).is_empty() and int(s.get("hand_send",-1))!=int(job.id):
+			if int(s.get("hand_send",-1))==int(job.id) and job.status=="Ready to dispatch":
+				if s.minute<int(job.get("inspected_at",0))+HAND_SEND_MINUTES: continue
+				s.erase("hand_send")
+				trace_order(job,"Nobody sent it for an hour, so the dock sent it.")
+			if job.status=="Ready to dispatch" and held_material_lots(job).is_empty():
 				job.erase("output_slot")
 				deliver_order(job)
 	unload_blocked_batches()

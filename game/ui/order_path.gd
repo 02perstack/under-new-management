@@ -16,14 +16,16 @@ static func customer(job: Dictionary) -> String:
 	return str(job.get("customer",CUSTOMERS[int(job.id)%CUSTOMERS.size()]))
 
 static func clock(minute: int) -> String:
-	return "%02d:%02d" % [(8+minute/60)%24,minute%60]
+	var time: String="%02d:%02d" % [(8+minute/60)%24,minute%60]
+	var day: int=(minute+8*60)/1440
+	return time if day==0 else L.f("%s on day %d",[time,day+1])
 
 static func row(done: int, index: int, name: String, adds: String) -> String:
 	var mark: String="[x]" if index<done else ("[>]" if index==done else "[ ]")
 	return "%s %s · %s" % [mark,L.t(name),L.t(adds)]
 
 static func text(model, job: Dictionary) -> String:
-	if job.has("component_for") or job.status in ["Consumed","Component ready"]: return ""
+	if job.has("component_for") or job.status in ["Scheduled","Consumed","Component ready"]: return ""
 	var who: String=customer(job)
 	var what: String=L.job(job.name)
 	var lines: Array[String]=[L.t("Keep a promise to a customer."),

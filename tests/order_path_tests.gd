@@ -18,6 +18,7 @@ func run() -> void:
 		return
 	words()
 	held_for_the_player()
+	holding_has_limits()
 	await from_a_new_game()
 	if failures.is_empty(): print("PASS: order path (%d checks)" % checks)
 	else:
@@ -84,6 +85,35 @@ func held_for_the_player() -> void:
 	m.send_order_myself(0)
 	check(m.s.jobs[0].status=="Delivered" and int(m.s.jobs[0].finished)==int(m.s.minute) and int(m.s.completed)==completed+1,"sending it delivers it now")
 	check(not m.s.has("hand_send") and m.send_order_myself(0).contains("not waiting"),"it is sent once")
+
+## Review findings on #1253: the hold must not block a machine, outlive an hour or change a closed shift.
+func holding_has_limits() -> void:
+	var m=Model.new()
+	m.set_station_output_buffer(2,1)
+	m.choose_hand_send(0)
+	for minute in 2000:
+		m.tick()
+		if m.s.jobs[0].status=="Ready to dispatch": break
+	check(m.s.jobs[0].status=="Ready to dispatch" and not m.s.jobs[0].has("output_slot"),"a held order does not take the machine's output space")
+	var ready: int=int(m.s.minute)
+	for minute in 59: m.tick()
+	check(m.s.jobs[0].status=="Ready to dispatch","it waits for most of an hour")
+	m.tick()
+	m.tick()
+	check(m.s.jobs[0].status=="Delivered" and int(m.s.jobs[0].finished)<=ready+61 and not m.s.has("hand_send"),"after an hour the dock sends it, so the shift can end")
+	var closed=Model.new()
+	closed.start_friday()
+	closed.choose_hand_send(0)
+	while not closed.shift_ended(): closed.tick()
+	closed.s.jobs[0].status="Ready to dispatch"
+	closed.s.jobs[0].finished=-1
+	closed.s.jobs[0].inspected_at=int(closed.s.minute)
+	var completed: int=int(closed.s.completed)
+	check(closed.send_order_myself(0).contains("shift has ended") and int(closed.s.completed)==completed,"nothing is sent after the shift has closed")
+	var rush: Dictionary=Model.new().s.jobs[0].duplicate()
+	rush.status="Scheduled"
+	check(OrderPath.text(m,rush).is_empty(),"an order no customer has placed yet makes no promise")
+	check(OrderPath.clock(1500)=="09:00 on day 2" and OrderPath.clock(60)=="09:00","a later day is named")
 
 func link(text: String) -> Button:
 	for child in game.report_links.get_children():
