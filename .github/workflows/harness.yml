@@ -17,8 +17,11 @@ jobs:
     outputs:
       package: ${{ steps.scope.outputs.package }}
     steps:
-      - uses: actions/checkout@v7
-      # A pull request that only edits repository documents builds the same game, so it skips packaging.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      # A pull request that only edits repository documents, or only Training/modules/*.json, skips packaging.
+      # Every pull request runs the full source gates. Packaging is the only step skipped for module-only PRs.
       - name: Decide whether packaging is needed
         id: scope
         shell: bash
@@ -30,26 +33,40 @@ jobs:
           package=true
           if [ -n "$PR" ]; then
             files="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)')"
-            if ! grep -qvE '^(docs/|\.github/ISSUE_TEMPLATE/|\.github/pull_request_template\.md$|(README|CHANGELOG|CONTRIBUTING|CODE_OF_CONDUCT|SECURITY|CLAUDE)\.md$|CITATION\.cff$)' <<<"$files"; then
+            if ! grep -qvE '^(docs/|Training/modules/[^/]+\.json$|\.github/ISSUE_TEMPLATE/|\.github/pull_request_template\.md$|(README|CHANGELOG|CONTRIBUTING|CODE_OF_CONDUCT|SECURITY|CLAUDE)\.md$|CITATION\.cff$)' <<<"$files"; then
               package=false
             fi
           fi
           echo "package=$package" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.11'
+      # The cache key is the version and checksum, so a new pin is a new key. The cache holds only the download:
+      # the checksum is checked on every run, and a file that fails it is downloaded again.
+      - name: Restore checksum-pinned engine download
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ runner.temp }}/unm-godot-download
+          key: godot-4.7.2-linux-x86_64-cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4
       - name: Install checksum-pinned baseline engine
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/unm-godot"
+          sum=cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4
+          mkdir -p "$RUNNER_TEMP/unm-godot-download" "$RUNNER_TEMP/unm-godot"
+          cd "$RUNNER_TEMP/unm-godot-download"
+          if ! sha256sum -c --status <<<"$sum  godot.zip" 2>/dev/null; then
+            rm -f godot.zip
+            curl --fail --silent --show-error --location --retry 3 -o godot.zip https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          fi
+          echo "$sum  godot.zip" | sha256sum -c -
           cd "$RUNNER_TEMP/unm-godot"
-          curl --fail --silent --show-error --location --retry 3 -o godot.zip https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
-          echo 'cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  godot.zip' | sha256sum -c -
-          unzip -q godot.zip
+          unzip -q -o "$RUNNER_TEMP/unm-godot-download/godot.zip"
           mv Godot_v4.7.2-stable_linux.x86_64 godot
           chmod +x godot
           echo "$RUNNER_TEMP/unm-godot" >> "$GITHUB_PATH"
+      - name: Install Pillow for the art contrast check
+        run: python -m pip install --disable-pip-version-check pillow==13.0.0
       - name: Execute source gates
         id: source_gates
         run: python -m harness verify
@@ -58,7 +75,7 @@ jobs:
         run: python docs/research/implementation-readiness/focused_verify.py --ci-failure
       - name: Preserve all evidence
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: harness-evidence
           path: harness/evidence/
@@ -72,11 +89,13 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.11'
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: harness-evidence
           path: harness/evidence
@@ -114,7 +133,7 @@ jobs:
         run: |
           set -euo pipefail
           tmp="$(cygpath -m "$RUNNER_TEMP")"
-          python -m pip install --disable-pip-version-check playwright==1.63.0
+          python -m pip install --disable-pip-version-check playwright==1.66.0
           python -m harness.web_smoke --web "$tmp/build/web/under-new-management" --evidence "$tmp/smoke"
       # #47: reported, never gating. A shared runner with no GPU is not a player's computer.
       - name: Measure the Windows release build on the 50-worker site
@@ -128,7 +147,7 @@ jobs:
       # The repository is public, so keep the record only: uploading the packages would distribute an unapproved build.
       - name: Preserve manifest, checksums and build logs
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: release-record
           path: |

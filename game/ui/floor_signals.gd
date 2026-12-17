@@ -299,7 +299,7 @@ func update_notice() -> void:
 		notice.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		notice.vertical_alignment=VERTICAL_ALIGNMENT_BOTTOM
 		notice.grow_vertical=Control.GROW_DIRECTION_BEGIN
-		notice.position=Vector2(470,690)
+		notice.position=Vector2(470,630)
 		notice.size=Vector2(500,90)
 		notice.add_theme_font_size_override("font_size",20)
 		notice.add_theme_color_override("font_color",Color("fffaf0"))
