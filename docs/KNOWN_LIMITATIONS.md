@@ -2,7 +2,7 @@
 
 Position on 2026-12-16 (build20-dev, `main` at `f724ca1`). This is not a release. Native GitHub issues are the backlog; the [V1 checklist](V1_RELEASE_CHECKLIST.md) holds the person checks and gates. Earlier findings and sweep history are in this file's git history.
 
-Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 847 rows, 808 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
+Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 848 rows, 809 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
 
 ## Speed on a large site
 Measured on one developer machine only; figures and method in [PERFORMANCE.md](PERFORMANCE.md). No worker count is claimed as supported, and no minimum hardware is established.
@@ -21,7 +21,7 @@ These exist in the source and pass their tests, but a player cannot open them fr
 - **Role days:** ten roles (operator, team leader, plant manager, warehouse, maintenance and quality managers, finance controller, operations director, chief financial officer, board director) run as data with no screen ([ROLE_DAYS.md](ROLE_DAYS.md), [#451](https://github.com/02perstack/under-new-management/issues/451)).
 - **Safety manager systems:** authorised work, ergonomics, emergency drills, resource recovery, work design and the safety walk are game logic with no screen ([#445](https://github.com/02perstack/under-new-management/issues/445), [#447](https://github.com/02perstack/under-new-management/issues/447), [#448](https://github.com/02perstack/under-new-management/issues/448), [#449](https://github.com/02perstack/under-new-management/issues/449), [#450](https://github.com/02perstack/under-new-management/issues/450), [#533](https://github.com/02perstack/under-new-management/issues/533)).
 - **Comparing layouts, a shift change time and an order revision** have no caller ([#1041](https://github.com/02perstack/under-new-management/issues/1041)).
-- **Case files, method modules and plant hazard lessons** open only from a link in the campaign progress report, not from Learn. Module and hazard attempts are not written to the learner record.
+- **Case files and method modules** open only from a link in the campaign progress report, not from Learn. Module attempts are not written to the learner record. **Plant hazard lessons** are hidden until each records three checked university or professional-institute sources ([#1224](https://github.com/02perstack/under-new-management/issues/1224)); today none does.
 
 ## Seen in scripted play, not yet checked by a person
 Bots and scripts played these on 2026-12-14 ([proposals, section 11](planning/player-fun-and-safety-proposals.md)). A human playtest may differ.

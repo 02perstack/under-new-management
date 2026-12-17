@@ -13,7 +13,7 @@ Nothing here has been trialled in a real classroom yet. Treat it as practice and
 | Debrief page, team comparison and learner record | Playable |
 | Class market on the instructor's computer ([setup](CLASSROOM.md)) | Playable |
 | One case as a SCORM 1.2 package ([setup and limits](CLASSROOM.md)) | Playable |
-| Plant hazard lessons: eight cases, opened from the case files | Draft |
+| Plant hazard lessons: draft cases, hidden from players until each records its three sources ([#1224](https://github.com/02perstack/under-new-management/issues/1224)) | Draft, hidden |
 | A 75-minute introductory session an outside instructor can run ([plan](INTRO_SESSION.md)) | Draft; not yet run by anyone ([#436](https://github.com/02perstack/under-new-management/issues/436)) |
 | Cohort view and a practice record at a pass level, not a certificate ([draft pass marks](PASS_MARKS.md)) | Playable |
 | Progress across a programme inside a learning platform | Planned ([#102](https://github.com/02perstack/under-new-management/issues/102), [#145](https://github.com/02perstack/under-new-management/issues/145)) |

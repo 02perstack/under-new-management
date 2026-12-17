@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
-## ACC-1974: the plant hazard lesson screen (#497-#504). Reachable from the case files, lists every case in
-## Training/plant-hazards, plays a response to its debrief, follow-up and labelled sources, and shows Spanish.
+## ACC-1974, ACC-2601: the plant hazard lesson screen (#497-#504). No lesson is reachable until it records three checked
+## university or professional-institute sources (#1224). The screen itself is played with in-memory sourced copies.
 const Ui=preload("res://game/ui/plant_hazard_ui.gd")
 const CasesUi=preload("res://game/ui/method_cases_ui.gd")
 const L=preload("res://game/ui/localization.gd")
@@ -21,14 +21,29 @@ func run() -> void:
 	game.launch_business(1)
 	for frame in 3: await process_frame
 	CasesUi.show_list(game)
-	var door: Button=link(game,L.t("Plant hazard lessons (draft, not reviewed)"))
-	check(door!=null,"the case files link to the hazard lessons")
-	if door: door.pressed.emit()
+	check((link(game,L.t("Plant hazard lessons (draft, not reviewed)"))!=null)==(not Ui.player_cases().is_empty()),"the case files link to the hazard lessons only when a lesson is sourced")
+	Ui.show_list(game)
+	for entry in cases:
+		check((link(game,str(entry.title))!=null)==Ui.sourced(entry),"a player is offered %s only when it is sourced" % entry.id)
+		Ui.show_case(game,str(entry.id))
+		check(game.report_text.text.contains(str(entry.evidence_trail[0]))==Ui.sourced(entry),"a player can open %s only when it is sourced" % entry.id)
+	var source:=func(n: int, kind: String="university"): return {"jurisdiction":"Test","type":kind,"title":"Fixture","version":"1","url":"https://example.test/%d" % n,"checked":"2026-12-17"}
+	var three: Array=[source.call(1),source.call(2,"professional institute"),source.call(3)]
+	check(Ui.sourced({"sources":three}),"three checked university or institute sources are enough")
+	check(not Ui.sourced({"sources":three.slice(0,2)}),"two sources are not enough")
+	check(not Ui.sourced({"sources":[three[0],three[0],three[0]]}),"one source recorded three times is not enough")
+	check(not Ui.sourced({"sources":three.slice(0,2)+[source.call(3,"regulator guidance")]}),"regulator guidance does not count towards the three")
+	for bad in [["checked",""],["checked","to be confirmed"],["url","to be confirmed"],["jurisdiction","to be confirmed"]]:
+		var broken: Dictionary=source.call(3)
+		broken[bad[0]]=bad[1]
+		check(not Ui.sourced({"sources":three.slice(0,2)+[broken]}),"a source with %s '%s' does not count" % bad)
+	check(not Ui.sourced({}) and not Ui.sourced({"sources":"to be confirmed"}),"missing or malformed sources hide the lesson")
+	Ui.show_list(game,cases)
 	check(game.report_text.text.contains("draft, not reviewed") and game.report_text.text.contains("not a task procedure"),"the list carries the draft label")
 	for entry in cases:
 		check(link(game,str(entry.title))!=null,"the list offers "+str(entry.id))
 	for entry in cases:
-		Ui.show_case(game,str(entry.id))
+		Ui.show_case(game,str(entry.id),-1,cases)
 		check(game.report_text.text.contains(str(entry.evidence_trail[0])) and game.report_text.text.contains("Draft, not reviewed"),str(entry.id)+" shows its evidence and review status")
 		var basis: String=Ui.basis_line(entry)
 		check(basis.contains("New South Wales") and basis.contains("federal OSHA") and basis.contains("Draft, not reviewed by a qualified person") and game.report_text.text.contains(basis),str(entry.id)+" names the jurisdictions it rests on, unreviewed")
@@ -41,7 +56,7 @@ func run() -> void:
 		check(entry.sources.all(func(s): return shown.contains(str(s.url)) and shown.contains(str(s.type))),str(entry.id)+" shows each source's link and type")
 		check(link(game,L.t("Try another response"))!=null,str(entry.id)+" lets the learner weigh another response")
 	L.select_locale("es")
-	Ui.show_case(game,str(cases[0].id))
+	Ui.show_case(game,str(cases[0].id),-1,cases)
 	check(game.report_text.text.contains(str(cases[0].es.situation)) and link(game,str(cases[0].responses[0].es.label))!=null,"the lesson shows Spanish when Spanish is chosen")
 	check(game.report_text.text.contains("Se basa en") and game.report_text.text.contains("Borrador, sin revisar"),"the basis line shows Spanish when Spanish is chosen")
 	L.select_locale("en")

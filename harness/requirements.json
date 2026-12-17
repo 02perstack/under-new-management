@@ -17288,5 +17288,22 @@
     ],
     "dependencies": [],
     "next_action": "Order 01 is due at minute 65 and passes due undelivered at 66; the clock waits for its late delivery at 71. Whether an overdue undelivered order should stop the clock (Stage 57) needs an owner decision: it also stops campaign and night-shift runs. Not played by a person."
+  },
+  {
+    "id": "ACC-2601",
+    "description": "#1224 A plant hazard lesson is reachable by a player only once it records three different university or professional-institute sources, each with a link, a jurisdiction and a checked date; the case-files link is hidden while none qualifies",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "tests/plant_hazard_lesson_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/method_cases_ui.gd"
+    ],
+    "tests": [
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No lesson qualifies today, so all are hidden. Sourcing stays with each lesson's issue (#497-#531)."
   }
 ]

@@ -8,7 +8,7 @@ Each item below is in the source; none has been accepted by a person on a releas
 - **Learn:** Guided First Shift and a field guide.
 - **Play:** Casual Factory, Campaign, Industry Circuit, a daily seeded challenge, Sandbox practice and a market against three computer rivals.
 - **Train others:** a workshop scenario library and a timed workshop session for one case.
-- **Case files:** method cases, draft method modules and draft plant hazard lessons, opened from the campaign progress report (not reviewed by a subject expert).
+- **Case files:** method cases and draft method modules, opened from the campaign progress report (not reviewed by a subject expert). Draft plant hazard lessons are hidden until their sources are recorded.
 - **Instructor screens,** reached from the shift report: learner record, cohort view and a certificate at a pass level; a draft 75-minute introductory session plan ([INTRO_SESSION.md](INTRO_SESSION.md)).
 - **Building:** build from the floor with a picture shelf, drag-drawn rooms and a mail-order catalogue.
 - **Create:** the site designer and data-only scenario packs.
