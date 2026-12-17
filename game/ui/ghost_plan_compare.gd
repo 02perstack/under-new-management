@@ -240,6 +240,7 @@ func confirm_adoption() -> void:
 			host.running=false
 			host.advance_until=-1
 			host.accumulator=0.0
+			host.reset_speed()
 			host.tracked_order=-1
 			host.selected_station=-1
 			host.shell.stop_guide()

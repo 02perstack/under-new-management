@@ -44,9 +44,9 @@ func run() -> void:
 		check(link(game,str(entry.title))!=null,"the list offers "+str(entry.id))
 	for entry in cases:
 		Ui.show_case(game,str(entry.id),-1,cases)
-		check(game.report_text.text.contains(str(entry.evidence_trail[0])) and game.report_text.text.contains("Research-based, not reviewed by a qualified person"),str(entry.id)+" shows its evidence and review status")
+		check(game.report_text.text.contains(str(entry.evidence_trail[0])) and game.report_text.text.contains("Draft, not reviewed by a qualified person; sources not yet recorded"),str(entry.id)+" shows its evidence and review status")
 		var basis: String=Ui.basis_line(entry)
-		check(basis.contains("New South Wales") and basis.contains("federal OSHA") and basis.contains("Research-based, not reviewed by a qualified person") and game.report_text.text.contains(basis),str(entry.id)+" names the jurisdictions it rests on, unreviewed")
+		check(basis.contains("New South Wales") and basis.contains("federal OSHA") and basis.contains("Draft, not reviewed by a qualified person; sources not yet recorded") and game.report_text.text.contains(basis),str(entry.id)+" names the jurisdictions it rests on, unreviewed")
 		check(entry.responses.all(func(r): return link(game,str(r.label))!=null),str(entry.id)+" offers every response")
 		var bad: Dictionary=entry.responses.filter(func(r): return not r.defensible)[0]
 		link(game,str(bad.label)).pressed.emit()
@@ -58,19 +58,22 @@ func run() -> void:
 	L.select_locale("es")
 	Ui.show_case(game,str(cases[0].id),-1,cases)
 	check(game.report_text.text.contains(str(cases[0].es.situation)) and link(game,str(cases[0].responses[0].es.label))!=null,"the lesson shows Spanish when Spanish is chosen")
-	check(game.report_text.text.contains("Se basa en") and game.report_text.text.contains("Basado en investigación, no revisado por una persona cualificada"),"the basis line shows Spanish when Spanish is chosen")
+	check(game.report_text.text.contains("Se basa en") and game.report_text.text.contains("Borrador, no revisado por una persona cualificada; fuentes aún sin registrar"),"the basis line shows Spanish when Spanish is chosen")
 	for entry in cases:
-		check(Ui.basis_line(entry).contains("Basado en investigación, no revisado por una persona cualificada"),str(entry.id)+" shows the tier 2 policy label in Spanish")
+		check(Ui.basis_line(entry).contains("Borrador, no revisado por una persona cualificada; fuentes aún sin registrar"),str(entry.id)+" shows the unsourced draft label in Spanish")
 	L.select_locale("en")
 	for entry in cases:
-		check(Ui.basis_line(entry).contains("Research-based, not reviewed by a qualified person"),str(entry.id)+" shows the tier 2 policy label in English")
+		check(Ui.basis_line(entry).contains("Draft, not reviewed by a qualified person; sources not yet recorded"),str(entry.id)+" shows the unsourced draft label in English")
+	var recorded: Dictionary={"sources":[]}
+	for n in 3: recorded.sources.append({"type":"university","url":"https://example.edu/%d" % n,"jurisdiction":"England","checked":"2026-12-17"})
+	check(Ui.basis_line(recorded).contains("Research-based, not reviewed by a qualified person"),"#1245 ACC-2605 a lesson with three recorded sources shows the tier 2 policy label")
 	var Module=load("res://game/sim/method_module.gd")
 	var labelled: int=0
 	for id in Module.list():
 		var loaded: Dictionary=Module.load_file(Module.DIR+id+".json")
 		if loaded.has("error") or Module.is_reviewed(loaded.module): continue
 		labelled+=1
-		check(Module.review_label(loaded.module,"en")=="Research-based, not reviewed by a qualified person" and Module.review_label(loaded.module,"es")=="Basado en investigación, no revisado por una persona cualificada",id+" shows the tier 2 policy label in both languages")
+		check(Module.review_label(loaded.module,"en")=="Draft, not reviewed by a qualified person; sources not yet recorded" and Module.review_label(loaded.module,"es")=="Borrador, no revisado por una persona cualificada; fuentes aún sin registrar",id+" shows the unsourced draft label in both languages")
 	check(labelled>=40,"the label was checked on the shipped modules (%d)" % labelled)
 	if failures.is_empty():
 		print("PASS: plant hazard lesson %d checks: ACC-1974" % checks)

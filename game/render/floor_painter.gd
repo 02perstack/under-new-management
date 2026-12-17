@@ -281,7 +281,7 @@ func draw_backdrop(canvas: CanvasItem) -> void:
 				Batched.line(canvas,point,point-Vector2(0,23)*main.zoom,Color("b0a893"),maxf(2,8*main.zoom),true)
 			"door":
 				diamond(point,Color("75866b"),FLOOR_GOLD,canvas)
-				canvas.draw_string(main.font,point+Vector2(-16,4)*main.zoom,"DOOR",HORIZONTAL_ALIGNMENT_LEFT,-1,10+floor_text_extra(),UiTheme.TANGERINE_DARK)
+				canvas.draw_string(main.font,point+Vector2(-16,4)*main.zoom,L.t("DOOR"),HORIZONTAL_ALIGNMENT_LEFT,-1,10+floor_text_extra(),UiTheme.TANGERINE_DARK)
 	# HF-20: the planner's yards and ramps show on the floor too.
 	for region in main.model.s.get("site",{}).get("terrain",[]):
 		var bounds: Array=region.bounds
@@ -602,7 +602,7 @@ func draw_overlays(walls: Array, wall_focus) -> void:
 	var op=main.floor_camera.iso(main.owner_pos)
 	Batched.circle(main,op,8*main.zoom,Color("17272d"))
 	if main.workshop_art.workers.size()>4: draw_workshop_sprite(main.workshop_art.workers[4],op,91.0)
-	main.draw_string(main.font,op+Vector2(-13,20)*main.zoom,"YOU",HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),Color("234e45"))
+	main.draw_string(main.font,op+Vector2(-13,20)*main.zoom,L.t("YOU"),HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),Color("234e45"))
 	FloorArt.draw_overhead(main,main.model,main.zoom)
 	main.wall_view.draw(main,main.floor_camera.iso,main.zoom,walls,true,wall_focus,main.font)
 	draw_daylight()
@@ -621,7 +621,7 @@ func draw_overlays(walls: Array, wall_focus) -> void:
 		diamond(p,Color(color,0.25),color)
 		diamond(access,Color(color,0.12),color)
 		Batched.line(main,p,access,color,2,true)
-		main.draw_string(main.font,access+Vector2(-21,4),"Access",HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),color)
+		main.draw_string(main.font,access+Vector2(-21,4),L.t("Access"),HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),color)
 		draw_placement_findings()
 	draw_room_works()
 	draw_site_preview()
@@ -856,8 +856,11 @@ func draw_workshop_sprite(texture: Texture2D, p: Vector2, size: float) -> void:
 		main.draw_texture_rect(texture,Rect2(p-Vector2(0.5,0.672)*size*main.zoom,Vector2.ONE*size*main.zoom),false)
 
 
+func station_title(station: Dictionary) -> String:
+	return L.t(main.model.station_name(station)).to_upper()
+
 func draw_station_name(point: Vector2, station: Dictionary, level: int) -> void:
-	var title: String=main.model.station_name(station).to_upper()
+	var title: String=station_title(station)
 	var font_size: int=station_name_font_size()
 	# #62: a long name stacks one word per line, so it stays over its own machine.
 	var lines: PackedStringArray=[title]
@@ -1017,7 +1020,7 @@ func draw_site_preview() -> void:
 	if SitePlacement.layer(id)=="object":
 		var access: Vector2i=SitePlacement.access_tile(main.hover,dims,main.placement_rotation)
 		diamond(main.floor_camera.iso(Vector2(access)),Color(color,0.1),color)
-		main.draw_string(main.font,main.floor_camera.iso(Vector2(access))+Vector2(-21,4),"Access",HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),color)
+		main.draw_string(main.font,main.floor_camera.iso(Vector2(access))+Vector2(-21,4),L.t("Access"),HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),color)
 	var ghost_tint: Color=Color(1,1,1,0.55)
 	if id=="h07": FloorArt.draw_runway(main,main.hover,dims,main.zoom,ghost_tint)
 	elif SitePlacement.layer(id) in ["object","floor"]: FloorArt.draw_placed(main,{"id":id,"cell":main.hover,"size":dims,"rotation":main.placement_rotation},main.zoom,ghost_tint)

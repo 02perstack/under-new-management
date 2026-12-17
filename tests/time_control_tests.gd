@@ -10,6 +10,8 @@ func run() -> void:
 	first_moment_pauses_then_follows_choice(game)
 	the_clock_stops_in_play(game)
 	first_shift_waits_for_minute_71(game)
+	an_advance_never_skips_a_hazard_or_deadline(game)
+	a_new_shift_starts_at_1x(game)
 	game.queue_free()
 	await process_frame
 	check(checks>10,"every section ran")
@@ -74,3 +76,57 @@ func first_shift_waits_for_minute_71(game) -> void:
 		game._process(0.1)
 	check(game.model.s.minute==71 and not game.running and int(game.model.s.late)==1,"the untouched First Shift first stops at minute 71, when its first promise goes late (minute %d)" % game.model.s.minute)
 	check(game.status.text==game.PAUSE_MESSAGES["deadlines"],"the stop says why: "+game.status.text)
+
+## ACC-2800: a skip is for waiting that holds no decision, so a hold or a late delivery ends it whatever the settings say.
+func advance_with_outage_at(game, minute: int) -> void:
+	check(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/revised-eta.json")).is_empty(),"the case with a rush order at minute 32 opens")
+	game.decision_seen=true
+	for kind in ["commitments","deadlines","critical"]: game.shell.settings.set_value("time",kind,false)
+	game.model.s.stations[2].outages=[[minute,minute+30]]
+	game.toggle_run()
+	game.advance_until=32 # what advance_to_scheduled_order sets once no released work is open
+	var frames: int=0
+	while game.running and frames<2000:
+		frames+=1
+		game._process(0.1)
+
+func an_advance_never_skips_a_hazard_or_deadline(game) -> void:
+	advance_with_outage_at(game,10)
+	check(game.model.s.minute==10 and not game.running and game.advance_until<0,"an advance stops at the minute a machine stops (minute %d)" % game.model.s.minute)
+	check("machine" in game.status.text,"the stop names the machine stop: "+game.status.text)
+	advance_with_outage_at(game,32)
+	check(game.model.s.minute==32 and "Scheduled order received" in game.status.text and "machine" in game.status.text,"an order and a machine stop in the same minute are both named: "+game.status.text)
+	# One stop ends in the minute another begins, so the number of stopped machines never changes.
+	check(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/revised-eta.json")).is_empty(),"the case opens again")
+	game.decision_seen=true
+	game.model.s.stations[2].outages=[[0,10]]
+	game.model.s.stations[1].outages=[[10,40]]
+	game.toggle_run()
+	game.advance_until=32
+	var frames: int=0
+	while game.running and frames<2000:
+		frames+=1
+		game._process(0.1)
+	check(game.model.s.minute==10 and "machine" in game.status.text,"a stop that begins as another ends still ends the advance (minute %d)" % game.model.s.minute)
+	game.reset_shift(true)
+	game.decision_seen=true
+	var before: Dictionary=game.alert_snapshot()
+	before.late-=1
+	check(game.pause_reason(before).is_empty(),"in ordinary running a later late delivery follows the setting")
+	game.advance_until=999
+	check(game.pause_reason(before)==game.PAUSE_MESSAGES["deadlines"],"during an advance a late delivery always stops the clock")
+	game.advance_until=-1
+	before=game.alert_snapshot()
+	game.model.s.quality_hold=true
+	game.decision_seen=false
+	check("quality hold" in game.pause_reason(before),"a quality hold is a critical event")
+
+## ACC-2801: the next business shift is a new scenario for the clock.
+func a_new_shift_starts_at_1x(game) -> void:
+	game.reset_shift(false)
+	game.model.start_business(0)
+	while not game.model.shift_ended(): game.model.tick()
+	set_cash(game.model,5000)
+	fast(game)
+	game.business_action("next_business_shift")
+	check(int(game.model.s.business.shift)==2 and game.speed==1 and game.speed_picker.get_selected_id()==1 and not game.running,"the next shift starts paused at 1x")

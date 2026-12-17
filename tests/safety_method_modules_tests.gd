@@ -49,13 +49,13 @@ func run() -> void:
 		var m: Dictionary=load_module(id)
 		if m.is_empty(): continue
 		check(Module.module_issue(m)=="" and m.kind=="method_module" and not Module.is_reviewed(m),id+": valid and still a draft")
-		check(Module.review_label(m,"en")=="Research-based, not reviewed by a qualified person" and m.title.en.contains("draft, not reviewed"),id+": says draft, not reviewed")
+		check(Module.review_label(m,"en")=="Draft, not reviewed by a qualified person; sources not yet recorded" and m.title.en.contains("draft, not reviewed"),id+": says draft, not reviewed")
 		check(Module.spanish_gaps(m).is_empty(),id+": Spanish for every text "+str(Module.spanish_gaps(m).slice(0,3)))
 		check(m.sources.all(func(s): return s.status=="to be confirmed"),id+": no source claimed as confirmed")
 		check(JSON.stringify(m.scope).contains("Not reviewed by a qualified person") and JSON.stringify(m.scope).contains("not in scope"),id+": legal basis not reviewed, law out of scope")
 		check(m.scenarios.size()==(3 if m.tier=="A" else 2),id+": scenarios for its tier")
 		check(m.outcomes.map(func(o): return o.bloom).has("create") and m.outcomes.map(func(o): return o.bloom).has("evaluate"),id+": outcomes reach evaluate and create")
-		check(Module.export_markdown(m,"en").contains("Research-based, not reviewed by a qualified person") and Module.export_markdown(m,"es").contains("Basado en investigación, no revisado por una persona cualificada"),id+": instructor export in both languages")
+		check(Module.export_markdown(m,"en").contains("Draft, not reviewed by a qualified person; sources not yet recorded") and Module.export_markdown(m,"es").contains("Borrador, no revisado por una persona cualificada; fuentes aún sin registrar"),id+": instructor export in both languages")
 		# The right work passes, and each scenario's answer key is accepted by its own checker.
 		var all: Dictionary={}
 		for s in m.scenarios+[m.follow_up_case]: all[str(s.id)]=right_response(m,str(s.id))
