@@ -2119,7 +2119,7 @@ func _process(delta) -> void:
 				break
 			if session_ended():
 				running=false
-				set_status("Shift complete. Close the report and press Restart to try another plan.")
+				set_status(hud.shift_complete_message())
 				if report_dialogs.is_rush_workshop():
 					var rush: Dictionary=model.s.jobs[0]
 					var guard: Dictionary=model.s.jobs[4]

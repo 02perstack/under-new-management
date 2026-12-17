@@ -16384,7 +16384,7 @@
     ],
     "notes": "Proved by: simulation.gd:uninvoiced_shipped, simulation.gd:invoice_shipment, order_allocation_tests.gd:run",
     "next_action": "Headless model proof only. #21 still needs the full staffed-loading, rejects/rework and delayed-delivery journey on screen, and a person to check the invoice dialog."
-    },
+  },
   {
     "id": "ACC-2300",
     "description": "The class market host refuses renamed-site requests, cannot be framed, limits one computer to 16 connections and reads a slow request only when bytes arrive (#1015)",
@@ -17226,7 +17226,7 @@
     "description": "A name in a composed message stays exactly as written; logged numbers keep their digits (#83 Stage 69 IL04)",
     "release": "v1",
     "owner": "Localisation",
-    "acceptance": "message_templates_tests.gd: a worker named Back or Continue (or with %s, ñ, «») stays as written in Spanish; Order 05 keeps 05; translatable arguments still translate; an opaque name is not a coverage miss.",
+    "acceptance": "message_templates_tests.gd: a worker named Back or Continue (or with %s, \u00f1, \u00ab\u00bb) stays as written in Spanish; Order 05 keeps 05; translatable arguments still translate; an opaque name is not a coverage miss.",
     "status": "implemented",
     "sources": [
       "game/sim/event_text.gd",
@@ -17321,5 +17321,71 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-2654",
+    "description": "Selecting raises no caption banner, and a floor caption leaves the rotate and zoom buttons clear (#1214)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "caption_soundscape_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/caption_soundscape_tests.gd",
+      "tests/ux_faults_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-2651",
+    "description": "An open customer order due within 30 minutes is on the alert board as a Delivery alert, At risk (#1213)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "hud_review_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/investigation.gd"
+    ],
+    "tests": [
+      "tests/hud_review_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-2650",
+    "description": "The end-of-shift status line names a button the player can press: Close tutorial while the guide disables Restart, Continue to next shift in a campaign (#1211)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "guided_shift_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/guided_shift_tests.gd",
+      "tests/campaign_cash_ui_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-2600",
+    "description": "#1226 Role-day text says anyone can stop for danger and that restarting a machine or overriding its guard needs authority (English and Spanish); no role day says stopping needs permission",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "tests/role_day_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json"
+    ],
+    "tests": [
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft wording, not reviewed by a qualified person. Role days have no screen yet (#452)."
   }
 ]
