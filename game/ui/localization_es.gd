@@ -5552,6 +5552,7 @@ const RITUALS={
 	"%s: \"Our %s arrived %s after you promised it.\"":"%s: \"Nuestro pedido (%s) llegó %s después de lo prometido.\"",
 	"%s: \"Our %s arrived on time. Thank you.\"":"%s: \"Nuestro pedido (%s) llegó a tiempo. Gracias.\"",
 	"That order is not waiting for you to send it.":"Ese pedido no está esperando a que lo envíes.",
+	"Passed inspection. Waiting for you to send it.":"Ha pasado la inspección. Espera a que lo envíes.",
 	"Order sent to the customer.":"Pedido enviado al cliente.",
 	"Sent to the customer by the owner.":"Enviado al cliente por la persona propietaria.",
 	"Send Order %02d to the customer":"Enviar el pedido %02d al cliente",

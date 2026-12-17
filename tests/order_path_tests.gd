@@ -76,6 +76,7 @@ func held_for_the_player() -> void:
 		if m.s.jobs[0].status=="Ready to dispatch": break
 	check(m.s.jobs[0].status=="Ready to dispatch" and m.s.jobs[0].finished<0,"the chosen order waits at dispatch when it is finished")
 	check(auto.s.jobs[0].status=="Delivered","an order nobody chose still leaves by itself")
+	check(m.reason(m.s.jobs[0])=="Passed inspection. Waiting for you to send it.","the order says it is waiting for the player: "+m.reason(m.s.jobs[0]))
 	check(SaveValidation.check_state(m.s),"a waiting order is a valid save")
 	for minute in 15: m.tick()
 	check(m.s.jobs[0].status=="Ready to dispatch","it keeps waiting until the player sends it")

@@ -3837,7 +3837,7 @@ func reason(job: Dictionary) -> String:
 	if job.status=="Scheduled": return "The customer places this order at minute %d." % job.get("scenario_arrival",42)
 	if job.status=="Ready to dispatch":
 		if s.has("shipping"): return Shipping.order_status(self,job)
-		return "Passed inspection. Waiting for dispatch capacity."
+		return "Passed inspection. Waiting for you to send it." if int(s.get("hand_send",-1))==int(job.id) else "Passed inspection. Waiting for dispatch capacity."
 	if job.status=="In transit": return "Dispatched. Expected delivery at %dm." % job.delivery_due
 	if job.status=="Delivered":
 		var delivery="Delivered at %dm · due %dm" % [job.finished,job.due]
