@@ -37,9 +37,20 @@ func run() -> void:
 	game.set_status("Click to place")
 	press(game,KEY_ESCAPE)
 	assert(game.build_kind<0)
-	assert(game.status.text=="Placement cancelled. Nothing was placed or charged.","Escape out of a placement: "+game.status.text)
+	assert(game.status.text=="Placement cancelled. Nothing more will be placed or charged.","Escape out of a placement: "+game.status.text)
 	assert(JSON.stringify(game.model.s)==before,"cancelling changed the factory")
-	if game.build_mode: game.set_build_mode(false,false)
+	# Shift keeps the machine in hand after a paid placement, so Escape must not say nothing was charged.
+	game.placement_tool.begin_build(0)
+	var cash: float=model.s.cash
+	var placed: bool=false
+	for y in range(model.site_height()):
+		for x in range(model.site_width()):
+			if not placed and model.place(0,Vector2i(x,y),-1,0,true).is_empty():
+				placed=model.place(0,Vector2i(x,y)).begins_with("Layout updated")
+	assert(placed and model.s.cash<cash and game.build_kind==0)
+	press(game,KEY_ESCAPE)
+	assert(game.status.text=="Placement cancelled. Nothing more will be placed or charged.","Escape after a paid placement: "+game.status.text)
+	if game.build_mode: game.placement_tool.set_build_mode(false,false)
 	game.set_status("untouched")
 	game.cancel_tool()
 	assert(game.status.text=="untouched","nothing in hand, nothing to announce")
@@ -58,7 +69,7 @@ func run() -> void:
 		inbox.inbox.append({"category":row[0],"index":row[1],"open":true,"toast":true})
 	assert(inbox.toasts().map(func(entry): return entry.index)==[3,5,2,1,4],str(inbox.toasts()))
 
-	for key in ["Placement cancelled. Nothing was placed or charged.","Move cancelled. The machine stays where it was.","√ Saved both timelines to %s at %s.","Open Menu, choose Main menu, then Play to start a campaign."]:
+	for key in ["Placement cancelled. Nothing more will be placed or charged.","Move cancelled. The machine stays where it was.","√ Saved both timelines to %s at %s.","Open Menu, choose Main menu, then Play to start a campaign."]:
 		assert(L.spanish_entry(key)!="","no Spanish for: "+key)
 	print("PASS: action feedback")
 	quit()

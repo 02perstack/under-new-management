@@ -1874,7 +1874,7 @@ const PLACE={
 	"Recruiting opens when the next shift starts":"Podrás contratar cuando empiece el próximo turno",
 	"Purchasing is available in new business campaigns.":"Las compras están disponibles en campañas de empresa nuevas.",
 	"Customer bids are available in campaign businesses.":"Las ofertas a clientes están disponibles en empresas de campaña.",
-	"Placement cancelled. Nothing was placed or charged.":"Colocación cancelada. No se ha colocado ni cobrado nada.",
+	"Placement cancelled. Nothing more will be placed or charged.":"Colocación cancelada. No se colocará ni se cobrará nada más.",
 	"Open Menu, choose Main menu, then Play to start a campaign.":"Abre Menú, elige Menú principal y después Jugar para empezar una campaña.",
 	"Shift %d starts in %s. Customer trust %d/6.":"El turno %d empieza en %s. Confianza de clientes %d/6.",
 	"%s repair started.":"Reparación de %s iniciada.",
