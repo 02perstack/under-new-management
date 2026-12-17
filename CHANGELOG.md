@@ -5,6 +5,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Try a different decision (17 December)
 - **Try a different decision** in the shift report marks a moment, runs two choices from it over the same minutes and compares what each caused, with the limits of the comparison beside the figures. The mark survives a restart, and carrying on with either version asks first and can be undone (#433).
 
+## Time controls (17 December)
+- Advancing to the next order stops for a fault, a machine stop, a quality hold or a late delivery, and names one that lands in the same minute as the order. A new shift and an adopted plan start paused at 1x (part of #429).
+
 ## Action feedback (17 December)
 - Cancelling a placement or move says so, a save confirmation names its scenario, purchasing and customer bids outside a campaign say how to start one, and alert toasts lead with the most urgent (#69).
 
@@ -33,6 +36,12 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 ## First-shift fixes (17 December)
 - After a shift the status line names a button you can press: Close tutorial during the guide, Continue to next shift in a campaign (#1211).
+
+## First-shift fixes: Spanish (17 December)
+- In Spanish, floor status lines, order status, machine labels, crew tips, the hire refusal, guide steps and audio and controls settings are translated; the title menu fits with a save and the on-time box is no longer cut short (#1219).
+
+## First-shift fixes: notices and controls (17 December)
+- Captions and alert notifications move clear of the inspector card, camera buttons, Build tools and desk buttons in a small window; a caption with no room waits its turn (#1214).
 
 ## Mid-December batch (16 December)
 - Unreviewed modules and lessons say Research-based only once their three sources are recorded; until then they say Draft, sources not yet recorded (#1245).

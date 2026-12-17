@@ -17624,6 +17624,43 @@
     "next_action": "Automated checks only. Not reviewed by a person."
   },
   {
+    "id": "ACC-2656",
+    "description": "Spanish shows floor status lines, order status, machine names on floor labels, YOU, crew tips, the hire refusal, guide steps and the audio and controls settings in Spanish; the title menu fits with a save and the on-time box is not truncated (#1219)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "localization_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/render/floor_painter.gd",
+      "game/ui/shell.gd",
+      "game/ui/localization_es.gd",
+      "game/sim/event_text.gd"
+    ],
+    "tests": [
+      "tests/localization_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-2655",
+    "description": "Floor captions and alert notifications leave floor controls clear, in small windows, with large text, beside the inspector card and in Build; a caption with no room waits its turn (#1214)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "caption_soundscape_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd",
+      "game/ui/alert_inbox.gd"
+    ],
+    "tests": [
+      "tests/caption_soundscape_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
     "id": "ACC-2605",
     "description": "#1245 An unreviewed method module or plant hazard lesson says 'Research-based' only with three recorded university or professional-institute sources (confirmed, link, jurisdiction, checked date); otherwise 'Draft, not reviewed by a qualified person; sources not yet recorded', in English and Spanish",
     "release": "v1",
@@ -17679,5 +17716,40 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-2800",
+    "description": "Advancing to the next scheduled order never skips a hazard or a missed deadline: a fault, safety incident, machine stop, quality hold or late delivery ends the advance whatever the pause settings say, and one in the arrival minute is named with the order; a machine stop or quality hold is a critical event for the pause settings (#429)",
+    "release": "v1",
+    "owner": "Time controls",
+    "acceptance": "tests/time_control_tests.gd: an advance to minute 32 stops at a machine stop at minute 10; a stop at minute 32 is named with the order; a late delivery stops an advance with the setting off; a quality hold pauses at the first decision.",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/time_control_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-2801",
+    "description": "The next business shift and an adopted factory plan start paused at 1x, whatever speed was selected before (#429)",
+    "release": "v1",
+    "owner": "Time controls",
+    "acceptance": "tests/time_control_tests.gd advances a finished business shift from 60x; tests/ghost_methods_tests.gd adopts a plan from 60x; both read 1x and paused.",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/ghost_plan_compare.gd"
+    ],
+    "tests": [
+      "tests/time_control_tests.gd",
+      "tests/ghost_methods_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
   }
 ]
