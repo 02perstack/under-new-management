@@ -1,0 +1,1056 @@
+{
+	"id": "qu3-gauge-study",
+	"kind": "method_module",
+	"method_id": "QU3",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Gauge study: gauge or process? (QU3)",
+		"es": "Estudio del calibre: ¿calibre o proceso? (QU3)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Mean, standard deviation and degrees of freedom (STAT); control charts (QU1).",
+		"es": "Media, desviación estándar y grados de libertad (STAT); gráficos de control (QU1)."
+	},
+	"outcomes": [
+		{
+			"id": "repeat",
+			"bloom": "apply",
+			"text": {
+				"en": "Compute a pooled repeatability standard deviation.",
+				"es": "Calcular una desviación de repetibilidad combinada."
+			}
+		},
+		{
+			"id": "separate",
+			"bloom": "analyse",
+			"text": {
+				"en": "Separate repeatability from a difference between operators.",
+				"es": "Separar la repetibilidad de una diferencia entre operarios."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge what a small study cannot show and what to do with a doubtful part.",
+				"es": "Juzgar lo que un estudio pequeño no muestra y qué hacer con una pieza dudosa."
+			}
+		},
+		{
+			"id": "design",
+			"bloom": "create",
+			"text": {
+				"en": "Design a crossed gauge study that could separate gauge from parts.",
+				"es": "Diseñar un estudio cruzado capaz de separar calibre y piezas."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 2.4.4.1, repeatability example, https://www.itl.nist.gov/div898/handbook/mpc/section4/mpc441.htm (web page read 2026-12-15; edition to be confirmed)",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 2.4, gauge R&R studies, https://www.itl.nist.gov/div898/handbook/mpc/section4/mpc4.htm (web page read 2026-12-15; edition to be confirmed)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Pooled repeatability, a two-operator comparison on one part, and the design of a crossed study for non-destructive measurement.",
+				"es": "Repetibilidad combinada, comparación de dos operarios sobre una pieza y diseño de un estudio cruzado no destructivo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Crossed ANOVA variance components, %GRR, ndc, bias and linearity studies, destructive or nested gauge R&R, attribute agreement.",
+				"es": "Componentes de varianza ANOVA, %GRR, ndc, sesgo y linealidad, R&R destructivo o anidado, concordancia por atributos."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "The game does not compute a full gauge R&R, so it does not split total spread into gauge and part shares. No pass mark for %GRR is set.",
+				"es": "El juego no calcula un R&R completo, así que no reparte la dispersión entre calibre y piezas. No fija un umbral de %GRR."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Twelve days of repeats",
+				"es": "Doce días de repeticiones"
+			},
+			"brief": {
+				"en": "Each of 12 run-and-day groups holds 6 repeat readings of one resistivity wafer (ohm.cm). Pool their standard deviations: square each, weight by its degrees of freedom (readings minus 1), divide by total degrees of freedom, take the square root.",
+				"es": "Cada uno de 12 grupos (tanda y día) tiene 6 lecturas repetidas de una oblea de resistividad (ohm.cm). Combina sus desviaciones: eleva al cuadrado, pondera por los grados de libertad (lecturas menos 1), divide entre el total y saca la raíz."
+			},
+			"sheet": [
+				{
+					"en": "Group standard deviations: 0.1024, 0.0943, 0.0622, 0.0702, 0.0627, 0.0622, 0.0996, 0.0533, 0.0364, 0.0768, 0.1042, 0.0868",
+					"es": "Desviaciones por grupo: 0.1024, 0.0943, 0.0622, 0.0702, 0.0627, 0.0622, 0.0996, 0.0533, 0.0364, 0.0768, 0.1042, 0.0868"
+				},
+				{
+					"en": "6 readings in each group",
+					"es": "6 lecturas en cada grupo"
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The groups differ by almost a factor of three; pooling assumes one underlying repeatability.",
+				"es": "Los grupos difieren casi en un factor de tres; combinarlos supone una sola repetibilidad."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "df",
+						"label": {
+							"en": "Total degrees of freedom",
+							"es": "Grados de libertad totales"
+						},
+						"expect": {
+							"value": 60
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "12 groups × 5.",
+							"es": "12 grupos × 5."
+						}
+					},
+					{
+						"id": "sp",
+						"label": {
+							"en": "Pooled standard deviation (ohm.cm, 5 decimals)",
+							"es": "Desviación combinada (ohm.cm, 5 decimales)"
+						},
+						"expect": {
+							"value": 0.07871
+						},
+						"tolerance": 2e-05,
+						"why": {
+							"en": "Root of the weighted mean of the squares: 0.07871.",
+							"es": "Raíz de la media ponderada de los cuadrados: 0.07871."
+						},
+						"errors": [
+							{
+								"near": 0.075925,
+								"tolerance": 0.0001,
+								"misconception": "average_sds",
+								"why": {
+									"en": "That averages the standard deviations. Pool the variances.",
+									"es": "Eso promedia las desviaciones. Combina las varianzas."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Two inspectors, one part",
+				"es": "Dos inspectores, una pieza"
+			},
+			"brief": {
+				"en": "Inspectors A and B each measure the same reference part three times. Scrap went up when B works. Find each mean and sample standard deviation, the pooled within-operator standard deviation and the difference B minus A.",
+				"es": "Los inspectores A y B miden tres veces la misma pieza patrón. El desecho sube con B. Calcula cada media y desviación muestral, la desviación combinada dentro del operario y la diferencia B menos A."
+			},
+			"sheet": [
+				{
+					"en": "A (mm): 10.00, 10.02, 9.98",
+					"es": "A (mm): 10,00, 10,02, 9,98"
+				},
+				{
+					"en": "B (mm): 10.10, 10.12, 10.08",
+					"es": "B (mm): 10,10, 10,12, 10,08"
+				},
+				{
+					"en": "Pooled, with equal readings: square root of the average of the two variances.",
+					"es": "Combinada, con igual número de lecturas: raíz del promedio de las dos varianzas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "One part and no certified value: nobody can say who is right, or how it behaves on other sizes.",
+				"es": "Una sola pieza y sin valor certificado: no se sabe quién acierta ni qué pasa en otros tamaños."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "mean_a",
+						"label": {
+							"en": "Mean A (mm)",
+							"es": "Media A (mm)"
+						},
+						"expect": {
+							"value": 10.0
+						},
+						"tolerance": 0.001,
+						"why": {
+							"en": "10.00.",
+							"es": "10,00."
+						}
+					},
+					{
+						"id": "mean_b",
+						"label": {
+							"en": "Mean B (mm)",
+							"es": "Media B (mm)"
+						},
+						"expect": {
+							"value": 10.1
+						},
+						"tolerance": 0.001,
+						"why": {
+							"en": "10.10.",
+							"es": "10,10."
+						}
+					},
+					{
+						"id": "sd_a",
+						"label": {
+							"en": "Standard deviation A (mm)",
+							"es": "Desviación A (mm)"
+						},
+						"expect": {
+							"value": 0.02
+						},
+						"tolerance": 0.0005,
+						"why": {
+							"en": "0.02, dividing by n - 1.",
+							"es": "0,02, dividiendo entre n - 1."
+						}
+					},
+					{
+						"id": "sd_b",
+						"label": {
+							"en": "Standard deviation B (mm)",
+							"es": "Desviación B (mm)"
+						},
+						"expect": {
+							"value": 0.02
+						},
+						"tolerance": 0.0005,
+						"why": {
+							"en": "0.02.",
+							"es": "0,02."
+						}
+					},
+					{
+						"id": "sp",
+						"label": {
+							"en": "Pooled within-operator (mm)",
+							"es": "Combinada intra-operario (mm)"
+						},
+						"expect": {
+							"value": 0.02
+						},
+						"tolerance": 0.0005,
+						"why": {
+							"en": "0.02.",
+							"es": "0,02."
+						},
+						"errors": [
+							{
+								"near": 0.057619,
+								"tolerance": 0.001,
+								"misconception": "mix_operators",
+								"why": {
+									"en": "All six readings were mixed, so the operator difference is counted as repeatability.",
+									"es": "Se mezclaron las seis lecturas y la diferencia entre operarios cuenta como repetibilidad."
+								}
+							}
+						]
+					},
+					{
+						"id": "diff",
+						"label": {
+							"en": "B minus A (mm)",
+							"es": "B menos A (mm)"
+						},
+						"expect": {
+							"value": 0.1
+						},
+						"tolerance": 0.001,
+						"why": {
+							"en": "0.10, five times the repeat spread: check setup and method before blaming the process.",
+							"es": "0,10, cinco veces la dispersión: revisa preparación y método antes de culpar al proceso."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Plan the real study",
+				"es": "Planifica el estudio real"
+			},
+			"brief": {
+				"en": "The check on one part cannot settle it. The dimension can be measured again without damage. Plan a crossed study, and say what to do today with a doubtful part.",
+				"es": "La prueba con una pieza no lo resuelve. La cota puede volver a medirse sin daño. Planifica un estudio cruzado y di qué hacer hoy con una pieza dudosa."
+			},
+			"sheet": [
+				{
+					"en": "Two shifts, several usual operators, about ten minutes per part.",
+					"es": "Dos turnos, varios operarios habituales, unos diez minutos por pieza."
+				},
+				{
+					"en": "Inspectors A and B differed by 0.10 mm on one part; no certified reference value is available.",
+					"es": "Los inspectores A y B difirieron 0,10 mm en una pieza; no hay valor patrón certificado."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Operator time is limited, so the study cannot be large.",
+				"es": "El tiempo de operario es limitado y el estudio no puede ser grande."
+			},
+			"task": {
+				"type": "register",
+				"register": "study"
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a bore fixture",
+			"es": "Caso nuevo: un útil para agujeros"
+		},
+		"brief": {
+			"en": "Two operators each measure one bore three times on a new fixture. Find the pooled within-operator standard deviation and the difference B minus A.",
+			"es": "Dos operarios miden tres veces un agujero en un útil nuevo. Calcula la desviación combinada y la diferencia B menos A."
+		},
+		"sheet": [
+			{
+				"en": "A (mm): 25.01, 25.03, 25.02",
+				"es": "A (mm): 25,01, 25,03, 25,02"
+			},
+			{
+				"en": "B (mm): 25.05, 25.03, 25.07",
+				"es": "B (mm): 25,05, 25,03, 25,07"
+			},
+			{
+				"en": "Pooled, with equal readings: square root of the average of the two sample variances.",
+				"es": "Combinada: raíz del promedio de las dos varianzas muestrales."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Equal means on one bore do not show that the operators agree elsewhere.",
+			"es": "Medias iguales en un agujero no demuestran acuerdo en otros."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "sp",
+					"label": {
+						"en": "Pooled within-operator (mm)",
+						"es": "Combinada intra-operario (mm)"
+					},
+					"expect": {
+						"value": 0.01581
+					},
+					"tolerance": 0.0005,
+					"why": {
+						"en": "Variances 0.0001 and 0.0004; root of their mean: 0.0158.",
+						"es": "Varianzas 0,0001 y 0,0004; raíz de su media: 0,0158."
+					},
+					"errors": [
+						{
+							"near": 0.015,
+							"tolerance": 0.0003,
+							"misconception": "average_sds",
+							"why": {
+								"en": "That averages the standard deviations. Average the variances.",
+								"es": "Eso promedia las desviaciones. Promedia las varianzas."
+							}
+						}
+					]
+				},
+				{
+					"id": "diff",
+					"label": {
+						"en": "B minus A (mm)",
+						"es": "B menos A (mm)"
+					},
+					"expect": {
+						"value": 0.03
+					},
+					"tolerance": 0.001,
+					"why": {
+						"en": "Mean B 25.05 minus mean A 25.02.",
+						"es": "Media B 25,05 menos media A 25,02."
+					}
+				}
+			]
+		}
+	},
+	"registers": {
+		"study": {
+			"id": "study",
+			"title": {
+				"en": "Gauge study plan",
+				"es": "Plan del estudio del calibre"
+			},
+			"rows": [
+				{
+					"id": "study",
+					"label": {
+						"en": "Your study",
+						"es": "Tu estudio"
+					}
+				}
+			],
+			"columns": [
+				{
+					"id": "parts",
+					"kind": "choice",
+					"label": {
+						"en": "Which parts",
+						"es": "Qué piezas"
+					},
+					"choices": [
+						{
+							"id": "one",
+							"label": {
+								"en": "One reference part",
+								"es": "Una pieza patrón"
+							}
+						},
+						{
+							"id": "range",
+							"label": {
+								"en": "Parts across the working range",
+								"es": "Piezas de todo el rango"
+							}
+						},
+						{
+							"id": "good",
+							"label": {
+								"en": "Only good parts from one batch",
+								"es": "Solo piezas buenas de un lote"
+							}
+						}
+					]
+				},
+				{
+					"id": "operators",
+					"kind": "choice",
+					"label": {
+						"en": "Who measures",
+						"es": "Quién mide"
+					},
+					"choices": [
+						{
+							"id": "best",
+							"label": {
+								"en": "The best inspector",
+								"es": "El mejor inspector"
+							}
+						},
+						{
+							"id": "several",
+							"label": {
+								"en": "Several of the usual operators",
+								"es": "Varios operarios habituales"
+							}
+						}
+					]
+				},
+				{
+					"id": "repeats",
+					"kind": "choice",
+					"label": {
+						"en": "Readings per part and operator",
+						"es": "Lecturas por pieza y operario"
+					},
+					"choices": [
+						{
+							"id": "single",
+							"label": {
+								"en": "One",
+								"es": "Una"
+							}
+						},
+						{
+							"id": "repeat",
+							"label": {
+								"en": "Two or more",
+								"es": "Dos o más"
+							}
+						}
+					]
+				},
+				{
+					"id": "order",
+					"kind": "choice",
+					"label": {
+						"en": "Order",
+						"es": "Orden"
+					},
+					"choices": [
+						{
+							"id": "sequence",
+							"label": {
+								"en": "Each operator does parts 1 to 10 in turn and sees earlier readings",
+								"es": "Cada operario mide de la 1 a la 10 y ve lecturas previas"
+							}
+						},
+						{
+							"id": "blind",
+							"label": {
+								"en": "Random order, readings hidden",
+								"es": "Orden aleatorio, lecturas ocultas"
+							}
+						}
+					]
+				},
+				{
+					"id": "records",
+					"kind": "choice",
+					"label": {
+						"en": "What is recorded",
+						"es": "Qué se registra"
+					},
+					"choices": [
+						{
+							"id": "average",
+							"label": {
+								"en": "Only each part's average",
+								"es": "Solo el promedio de cada pieza"
+							}
+						},
+						{
+							"id": "ids",
+							"label": {
+								"en": "Part, operator, repeat, method and gauge calibration",
+								"es": "Pieza, operario, repetición, método y calibración"
+							}
+						}
+					]
+				},
+				{
+					"id": "doubt",
+					"kind": "choice",
+					"label": {
+						"en": "A shipment part reads near the limit",
+						"es": "Una pieza de envío mide cerca del límite"
+					},
+					"choices": [
+						{
+							"id": "ship",
+							"label": {
+								"en": "Ship: the gauge repeats well",
+								"es": "Enviar: el calibre repite bien"
+							}
+						},
+						{
+							"id": "hold",
+							"label": {
+								"en": "Quarantine and re-measure with a verified method",
+								"es": "Retener y volver a medir con un método verificado"
+							}
+						}
+					]
+				}
+			],
+			"answer": {
+				"cells": {
+					"study.parts": {
+						"accept": [
+							"range"
+						],
+						"why": {
+							"en": "Parts must span the range or the study cannot compare gauge spread with part spread.",
+							"es": "Las piezas deben cubrir el rango para comparar la dispersión del calibre con la de las piezas."
+						}
+					},
+					"study.operators": {
+						"accept": [
+							"several"
+						],
+						"why": {
+							"en": "Operator differences show only with several operators.",
+							"es": "Las diferencias entre operarios solo aparecen con varios."
+						}
+					},
+					"study.repeats": {
+						"accept": [
+							"repeat"
+						],
+						"why": {
+							"en": "Repeatability needs repeated readings.",
+							"es": "La repetibilidad exige lecturas repetidas."
+						}
+					},
+					"study.order": {
+						"accept": [
+							"blind"
+						],
+						"why": {
+							"en": "Visible or ordered readings pull repeats together.",
+							"es": "Las lecturas visibles u ordenadas acercan las repeticiones."
+						}
+					},
+					"study.records": {
+						"accept": [
+							"ids"
+						],
+						"why": {
+							"en": "Averages destroy the information the study is for.",
+							"es": "Los promedios destruyen la información del estudio."
+						}
+					},
+					"study.doubt": {
+						"accept": [
+							"hold"
+						],
+						"why": {
+							"en": "Precision alone says nothing about bias, so it cannot release a part.",
+							"es": "La precisión sola no dice nada del sesgo y no libera una pieza."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "repeat",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.sp",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "separate",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.diff",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		},
+		"outcomes": [
+			{
+				"id": "repeat",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Pooled value not right.",
+							"es": "Valor combinado incorrecto."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Published example reproduced.",
+							"es": "Reproduce el ejemplo publicado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.sp",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also right between operators.",
+							"es": "También correcto entre operarios."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.sp",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.sp",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "separate",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Operator difference mixed with repeat spread.",
+							"es": "Mezcla diferencia de operario y repetición."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Difference found.",
+							"es": "Encuentra la diferencia."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.diff",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Difference and repeatability both right.",
+							"es": "Diferencia y repetibilidad correctas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.diff",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.sp",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Releases or judges on precision alone.",
+							"es": "Libera o juzga solo por precisión."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Holds the doubtful part.",
+							"es": "Retiene la pieza dudosa."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.study.doubt",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Holds it and insists on parts across the range.",
+							"es": "La retiene y exige piezas de todo el rango."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.study.doubt",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.study.parts",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "design",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Study could not separate anything.",
+							"es": "El estudio no separaría nada."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Parts, operators and repeats right.",
+							"es": "Piezas, operarios y repeticiones correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.study.parts",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.study.operators",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.study.repeats",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also blind order and full records.",
+							"es": "También orden ciego y registros completos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.study.parts",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.study.operators",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.study.repeats",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.study.order",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.study.records",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		]
+	},
+	"misconceptions": [
+		{
+			"id": "average_sds",
+			"title": {
+				"en": "Standard deviations can be averaged",
+				"es": "Las desviaciones se promedian"
+			},
+			"explain": {
+				"en": "Variances add; pool them by degrees of freedom and then take the root.",
+				"es": "Se suman varianzas; combínalas por grados de libertad y saca la raíz."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.average_sds",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "mix_operators",
+			"title": {
+				"en": "All readings are one sample",
+				"es": "Todas las lecturas son una muestra"
+			},
+			"explain": {
+				"en": "Mixing operators hides who or what differs.",
+				"es": "Mezclar operarios oculta quién o qué difiere."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.mix_operators",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "precision_releases",
+			"title": {
+				"en": "A repeatable gauge can release a part",
+				"es": "Un calibre repetible puede liberar una pieza"
+			},
+			"explain": {
+				"en": "Repeatability says nothing about bias.",
+				"es": "La repetibilidad no dice nada del sesgo."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.study.doubt",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 60,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Repeatability, reproducibility, bias and resolution.",
+					"es": "Repetibilidad, reproducibilidad, sesgo y resolución."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 1: pool the published example.",
+					"es": "Escenario 1: combinar el ejemplo publicado."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 2: two inspectors.",
+					"es": "Escenario 2: dos inspectores."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Scenario 3: plan the study.",
+					"es": "Escenario 3: planificar el estudio."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Unfamiliar follow-up and debrief.",
+					"es": "Caso nuevo y puesta en común."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Should %GRR be judged against tolerance or process variation, and who decides?",
+				"es": "¿El %GRR se juzga contra la tolerancia o la variación del proceso, y quién decide?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 2.4.5.1, resolution, https://www.itl.nist.gov/div898/handbook/mpc/section4/mpc451.htm (web page read 2026-12-15; edition to be confirmed)",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Quality management; metrology; measurement systems analysis",
+				"es": "Gestión de la calidad; metrología; análisis de sistemas de medida"
+			}
+		]
+	}
+}

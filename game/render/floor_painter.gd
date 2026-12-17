@@ -614,7 +614,8 @@ func draw_overlays(walls: Array, wall_focus) -> void:
 	draw_floor_view()
 	if main.model.floor_has(main.hover) and (main.moving or main.build_kind>=0):
 		var color: Color=FLOOR_TEAL if main.placement_error.is_empty() else WARNING_RED
-		var service=main.hover+Model.SERVICE_DIRECTIONS[main.placement_rotation]
+		var base: Vector2i=main.build_footprint if not main.moving or main.selected_station<0 else main.model.cell_vec(main.model.s.stations[main.selected_station].get("footprint",[1,1]))
+		var service=Model.service_tile(main.hover,main.placement_rotation,base)
 		var p=main.floor_camera.iso(Vector2(main.hover))
 		var access=main.floor_camera.iso(Vector2(service))
 		diamond(p,Color(color,0.25),color)

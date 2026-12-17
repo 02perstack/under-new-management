@@ -157,7 +157,7 @@ class Plan:
         self.godot, self.templates = godot, Path(templates)
         self.profile = self.root / 'harness' / 'runtime' / f'export{build}'
         self.evidence = self.root / 'harness' / 'evidence' / f'artifact-build{build}'
-        self.zips = {k: self.outputs / f'Work-in-Motion-{k}-Build{build}-Candidate.zip' for k in KINDS}
+        self.zips = {k: self.outputs / f'UnderNewManagement-{k}-Build{build}-Candidate.zip' for k in KINDS}
         self.sums = self.outputs / f'Build{build}-Candidate-SHA256SUMS.txt'
         self.manifest = self.outputs / f'Build{build}-Candidate-MANIFEST.json'
 

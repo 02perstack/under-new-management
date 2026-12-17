@@ -12,7 +12,7 @@ Draft for owner approval. Owner direction: every methodology and training area i
 6. **Misconceptions.** The common mistakes are listed, and at least one scenario is built to expose each.
 7. **Assessment.** A rubric with levels, recorded evidence, and an unfamiliar follow-up case. Luck never changes the score.
 8. **Instructor material.** Objectives, a 90 to 180 minute session plan, discussion questions, rationale for each answer, a reading list, and the course topics it fits.
-9. **Review.** A named subject expert or academic checks it, with date. Until then it is labelled "draft, not reviewed". We never claim a review that did not happen.
+9. **Review.** Tier 2 (legal and safety) content ships before review, cited to university or recognised institute sources and labelled "research-based, not reviewed by a qualified person". A named subject expert or academic reviews it after release, with date (see docs/REVIEW_POLICY.md). We never claim a review that did not happen.
 10. **Honest scope.** What is not covered, and where the simulation simplifies.
 
 ## Size tiers (every tier teaches, at college level)
@@ -31,4 +31,4 @@ The 347 methods in `methods-catalogue.md` are all in scope. Each gets a tier and
 
 - Cases such as the eight plant hazard cases and the three role days are Tier B at best today: one scenario each, no player-built analysis, no instructor material, no expert review.
 - The existing method floors (DMAIC, A3, kaizen and the others) have not been graded against this list.
-- Subject-expert review cannot be supplied by us, so no module of any tier can be called reviewed without people outside the project. Until then every one is labelled "draft, not reviewed".
+- Subject-expert review cannot be supplied by us, so no module of any tier can be called reviewed without people outside the project. Until a named reviewer signs off, the label stays on (see docs/REVIEW_POLICY.md).
