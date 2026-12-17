@@ -161,14 +161,14 @@
         },
         {
           "id": "mop-and-sign",
-          "label": "Keep mopping every hour and put out a wet floor sign",
+          "label": "Keep mopping every hour, put out a wet floor sign and issue non-slip shoes to the team",
           "defensible": false,
           "pattern": "mop_and_sign",
           "benefit": "The line keeps running, and the sign shows the floor is being looked after.",
           "cost": "The leak continues, and the floor is slippery between mops, which is when people fall.",
           "debrief": "A sign warns people about the hazard; it does not remove it, and the mop only covers the leak for an hour.",
           "es": {
-            "label": "Seguir fregando cada hora y poner un cartel de suelo mojado",
+            "label": "Seguir fregando cada hora, poner un cartel de suelo mojado y dar calzado antideslizante al equipo",
             "benefit": "La línea sigue funcionando, y el cartel muestra que el suelo se atiende.",
             "cost": "La fuga continúa, y el suelo resbala entre fregados, que es cuando la gente se cae.",
             "debrief": "Un cartel avisa del peligro; no lo elimina, y la fregona solo tapa la fuga una hora."
@@ -264,14 +264,14 @@
         },
         {
           "id": "cheaper-and-care",
-          "label": "Buy the cheaper gloves and tell operators to take more care at the edge",
+          "label": "Buy the cheaper gloves in every size, and brief operators to take more care when handling at the edge",
           "defensible": false,
           "pattern": "cheaper_and_care",
           "benefit": "The cost falls, and the purchasing target is met.",
           "cost": "The hazard at the tray stays, and operators are asked to manage a cut risk with their attention.",
           "debrief": "Asking for more care leaves the edge in place. Gloves cannot protect against a hazard that has not been removed.",
           "es": {
-            "label": "Comprar los guantes más baratos y pedir a los operarios más cuidado en el borde",
+            "label": "Comprar los guantes más baratos en todas las tallas y pedir a los operarios más cuidado al manipular junto al borde",
             "benefit": "El coste baja y se cumple el objetivo de compras.",
             "cost": "El peligro de la bandeja sigue, y se pide a los operarios que controlen un riesgo de corte con su atención.",
             "debrief": "Pedir más cuidado deja el borde como está. Los guantes no protegen de un peligro que no se ha eliminado."
@@ -367,14 +367,14 @@
         },
         {
           "id": "leave-as-is",
-          "label": "Leave the containers where they are, since the team has been fine so far",
+          "label": "Leave the containers where they are for now, since the team has been fine so far, and add a second extinguisher beside them",
           "defensible": false,
           "pattern": "leave_as_is",
           "benefit": "The work is quicker, and nobody has to change how they store anything.",
           "cost": "Open containers near a heat source can ignite, and the team has no plan for when they do.",
           "debrief": "Having been fine so far is not a storage plan. The quantity and ignition control decide the risk.",
           "es": {
-            "label": "Dejar los envases donde están, porque hasta ahora el equipo ha estado bien",
+            "label": "Dejar los envases donde están por ahora, porque hasta ahora el equipo ha estado bien, y añadir un segundo extintor junto a ellos",
             "benefit": "El trabajo es más rápido, y nadie tiene que cambiar cómo almacena nada.",
             "cost": "Los envases abiertos cerca de una fuente de calor pueden encenderse, y el equipo no tiene plan para ese caso.",
             "debrief": "Haber estado bien hasta ahora no es un plan de almacenamiento. La cantidad y el control de ignición deciden el riesgo."
@@ -470,14 +470,14 @@
         },
         {
           "id": "reopen-and-avoid",
-          "label": "Reopen the rack at seven and tell staff to avoid the damaged bay",
+          "label": "Reopen the rack at seven so dispatch is not held up, tape off the damaged bay and tell staff to keep clear of it until the repair",
           "defensible": false,
           "pattern": "reopen_and_avoid",
           "benefit": "Picking starts on time, and the schedule holds.",
           "cost": "The pallets above the damaged bay stay in place, and the beam may fail while people work below.",
           "debrief": "Telling people to avoid a bay does not make a damaged rack safe while it is still loaded.",
           "es": {
-            "label": "Reabrir el bastidor a las siete y pedir al personal que evite la zona dañada",
+            "label": "Reabrir la estantería a las siete para no frenar los envíos, acordonar el módulo dañado y pedir al personal que no se acerque hasta la reparación",
             "benefit": "La preparación empieza a tiempo y se cumple el calendario.",
             "cost": "Las paletas sobre la zona dañada se quedan, y la viga puede fallar mientras la gente trabaja debajo.",
             "debrief": "Pedir a la gente que evite una zona no hace seguro un bastidor dañado mientras sigue cargado."

@@ -17716,5 +17716,62 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-2850",
+    "description": "Case file answer options do not give themselves away by length, in English and Spanish (#1222)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "method_cases_tests.gd measures every option set in Training/cases/method-cases.json, Training/cases/name-after-cases.json and Training/plant-hazards/*.json in both languages: no right option is over 1.25 times the longest wrong one, and a right option is the longest only about as often as chance per file (and per method case). In the method cases the right option is also the shortest only about as often as chance.",
+    "status": "implemented",
+    "sources": [
+      "Training/cases/method-cases.json",
+      "Training/cases/name-after-cases.json",
+      "Training/plant-hazards/draft-cases-506-510.json",
+      "Training/plant-hazards/draft-cases-511-516.json",
+      "Training/plant-hazards/draft-cases-517-521.json",
+      "Training/plant-hazards/draft-cases-522-527.json",
+      "Training/plant-hazards/draft-cases-528-531.json",
+      "Training/plant-hazards/plant-hazard-cases.json",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/method_cases_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Measures length only. Rewritten options and their Spanish have not been read by a subject expert or a native speaker. Method module options are not measured."
+  },
+  {
+    "id": "ACC-2851",
+    "description": "A finished case file shows its score and pass or fail without scrolling (#1222)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "method_cases_tests.gd finishes a case with a pass and with a fail at 960x600 and 1440x900 and finds the score line on screen inside the report.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/method_cases_ui.gd"
+    ],
+    "tests": [
+      "tests/method_cases_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-2852",
+    "description": "Back from case files opened through the Learn door returns to Learn (#1222)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "method_cases_tests.gd opens a case from the Learn door, checks the button reads Back to Learn and that pressing it shows the Learn door with the report closed.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/method_cases_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
   }
 ]
