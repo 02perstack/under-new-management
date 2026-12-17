@@ -274,6 +274,7 @@
     "safety_drills_tests.gd",
     "safety_ergonomics_tests.gd",
     "safety_evidence_exercises_tests.gd",
+    "safety_management_tests.gd",
     "safety_method_modules_tests.gd",
     "safety_psychosocial_tests.gd",
     "safety_recovery_tests.gd",
@@ -1365,6 +1366,10 @@
     },
     "safety_evidence_exercises_tests.gd": {
       "pattern": "PASS: safety evidence exercises, \\d+ checks\\.",
+      "count": 1
+    },
+    "safety_management_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "safety_method_modules_tests.gd": {
