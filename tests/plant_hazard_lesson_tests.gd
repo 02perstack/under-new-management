@@ -33,7 +33,7 @@ func run() -> void:
 	check(not Ui.sourced({"sources":three.slice(0,2)}),"two sources are not enough")
 	check(not Ui.sourced({"sources":[three[0],three[0],three[0]]}),"one source recorded three times is not enough")
 	check(not Ui.sourced({"sources":three.slice(0,2)+[source.call(3,"regulator guidance")]}),"regulator guidance does not count towards the three")
-	for bad in [["checked",""],["checked","to be confirmed"],["url","to be confirmed"],["jurisdiction","to be confirmed"]]:
+	for bad in [["checked",""],["checked","to be confirmed"],["url","to be confirmed"],["jurisdiction","to be confirmed"],["jurisdiction"," To be confirmed"],["jurisdiction",null],["url","https://"],["url","https://example.test/1/"],["url","https://example.test/1#part"]]:
 		var broken: Dictionary=source.call(3)
 		broken[bad[0]]=bad[1]
 		check(not Ui.sourced({"sources":three.slice(0,2)+[broken]}),"a source with %s '%s' does not count" % bad)

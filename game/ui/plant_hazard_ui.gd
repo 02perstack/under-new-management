@@ -27,7 +27,9 @@ static func sourced(entry: Dictionary) -> bool:
 	for source in sources:
 		if not source is Dictionary or str(source.get("type","")) not in ["university","professional institute"]: continue
 		var url: String=str(source.get("url",""))
-		if not url.begins_with("https://") or str(source.get("jurisdiction","")) in ["","to be confirmed"]: continue
+		url=url.get_slice("#",0).trim_suffix("/")
+		if not url.begins_with("https://") or url.length()<12: continue
+		if str(source.get("jurisdiction") if source.get("jurisdiction") is String else "").strip_edges().to_lower() in ["","to be confirmed"]: continue
 		if date.search(str(source.get("checked","")))==null: continue
 		found[url]=true
 	return found.size()>=3
@@ -60,7 +62,7 @@ static func show_list(game, from: Array=player_cases()) -> void:
 static func basis_line(entry: Dictionary) -> String:
 	var places: Array[String]=[]
 	for source in entry.get("sources",[]):
-		if not places.has(str(source.jurisdiction)): places.append(str(source.jurisdiction))
+		if not places.has(str(source.get("jurisdiction",""))): places.append(str(source.get("jurisdiction","")))
 	return "%s: %s\n%s" % [L.t("Rests on"),"; ".join(PackedStringArray(places)),L.t("Draft, not reviewed by a qualified person")]
 
 static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases()) -> void:
@@ -85,7 +87,7 @@ static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases
 			lines.append("%s · %s\n%s\n%s" % [L.t("Follow-up"),str(text(follow,"title")),str(text(follow,"situation")),str(text(follow,"principle"))])
 		var sources: Array[String]=[]
 		for source in entry.get("sources",[]):
-			sources.append("- %s · %s · %s\n  %s · %s" % [str(source.jurisdiction),str(source.type),str(source.title),str(source.version),str(source.url)])
+			sources.append("- %s · %s · %s\n  %s · %s" % ["jurisdiction","type","title","version","url"].map(func(key): return str(source.get(key,""))))
 		lines.append(L.t("Sources (not legal advice)")+"\n"+"\n".join(sources))
 		game.report_link(L.t("Try another response"),func(): show_case(game,id,-1,from))
 	game.report_link(L.t("All hazard lessons"),func(): show_list(game,from))
