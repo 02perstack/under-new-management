@@ -31,24 +31,24 @@ static func compare(reference, named: Array, horizon: int) -> Dictionary:
 
 static func prepare(reference, named: Array, horizon: int) -> Dictionary:
 	if reference==null or horizon<1 or horizon>reference.SHIFT_LENGTH:
-		return {"error":"Choose a common horizon from 1 to 220 minutes."}
+		return {"error":Localization.t("Choose a common horizon from 1 to 220 minutes.")}
 	if horizon>remaining_minutes(reference) or reference.shift_ended():
-		return {"error":"Choose a horizon that ends within this scenario or shift."}
-	if named.size()<2 or named.size()>6: return {"error":"Select two to six plans to compare with Ghost."}
+		return {"error":Localization.t("Choose a horizon that ends within this scenario or shift.")}
+	if named.size()<2 or named.size()>6: return {"error":Localization.t("Select two to six plans to compare with Ghost.")}
 	for entry in named:
 		if not entry is Dictionary or not entry.get("name") is String or entry.get("model")==null:
-			return {"error":"Choose valid named plans."}
+			return {"error":Localization.t("Choose valid named plans.")}
 		var model=entry.model
 		if model.s.minute!=reference.s.minute or model.shift_start()!=reference.shift_start() or model.shift_ended():
-			return {"error":"Every plan must start at the same minute in the same open shift."}
-		if horizon>remaining_minutes(model): return {"error":"Every plan must remain open for the common horizon."}
+			return {"error":Localization.t("Every plan must start at the same minute in the same open shift.")}
+		if horizon>remaining_minutes(model): return {"error":Localization.t("Every plan must remain open for the common horizon.")}
 		for key in ["business","workplace","friday","casual_factory"]:
-			if model.s.has(key)!=reference.s.has(key): return {"error":"The plans must use the same game mode."}
+			if model.s.has(key)!=reference.s.has(key): return {"error":Localization.t("The plans must use the same game mode.")}
 		for key in ["origin","sector","shift","sandbox"]:
 			if model.s.get("business",{}).get(key)!=reference.s.get("business",{}).get(key):
-				return {"error":"Choose plans from the same campaign opening."}
+				return {"error":Localization.t("Choose plans from the same campaign opening.")}
 		if model.s.get("workplace",{}).get("name","")!=reference.s.get("workplace",{}).get("name",""):
-			return {"error":"Choose plans from the same workshop."}
+			return {"error":Localization.t("Choose plans from the same workshop.")}
 	return {"format_version":1,"record_type":"named_plan_comparison","start":reference.s.minute,"minutes":horizon,
 		"baseline_state":reference.s.duplicate(true),"plans":[]}
 
@@ -70,21 +70,21 @@ static func replay(payload) -> Dictionary:
 
 static func restore_comparison(payload) -> Dictionary:
 	if not payload is Dictionary or not Units.whole(payload.get("format_version"),1,1) or payload.get("record_type")!="named_plan_comparison":
-		return {"error":"Open a named plan comparison JSON file."}
+		return {"error":Localization.t("Open a named plan comparison JSON file.")}
 	var plans=payload.get("plans")
 	if not plans is Array or plans.size()<2 or plans.size()>6:
-		return {"error":"The comparison needs two to six plans."}
+		return {"error":Localization.t("The comparison needs two to six plans.")}
 	var rebuilt: Array=[]
 	var baseline=null
 	for entry in plans:
 		if not entry is Dictionary or not entry.get("name") is String or not Variants.valid_title(entry.name):
-			return {"error":"A saved plan has an invalid name."}
+			return {"error":Localization.t("A saved plan has an invalid name.")}
 		var restored=Variants.restore_models({"plan":entry.get("start_state"),"baseline":payload.get("baseline_state")})
 		if restored.has("error"): return restored
 		if baseline==null: baseline=restored.baseline
 		rebuilt.append({"name":entry.name,"model":restored.plan})
 	var minutes=payload.get("minutes")
-	if not minutes is int: return {"error":"Invalid comparison horizon."}
+	if not minutes is int: return {"error":Localization.t("Invalid comparison horizon.")}
 	return {"baseline":baseline,"plans":rebuilt,"minutes":minutes}
 
 static func open(game) -> void:
@@ -98,8 +98,8 @@ static func open(game) -> void:
 
 func setup(game) -> void:
 	host=game
-	title="Compare saved plans"
-	ok_button_text="Compare"
+	title=Localization.t("Compare saved plans")
+	ok_button_text=Localization.t("Compare")
 	dialog_hide_on_ok=false
 	var scroller=ScrollContainer.new()
 	scroller.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
@@ -110,7 +110,7 @@ func setup(game) -> void:
 	scroller.add_child(content)
 	var intro=Label.new()
 	intro.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	intro.text="Select two to six plans from the same opening minute. Results use one common Ghost."
+	intro.text=Localization.t("Select two to six plans from the same opening minute. Results use one common Ghost.")
 	content.add_child(intro)
 	game.session_panels.format_work_dialog(self,content,intro)
 	content.custom_minimum_size.x=0
@@ -124,10 +124,10 @@ func setup(game) -> void:
 		var variant=Variants.load_variant(plan_name)
 		if variant.has("error"): continue
 		candidates.append({"name":plan_name,"model":variant.plan})
-	for candidate in candidates: picker.add_item(candidate.name)
+	for candidate in candidates: picker.add_item(Localization.t(candidate.name))
 	picker.select(0)
 	var horizon=SpinBox.new()
-	horizon.prefix="Simulated minutes: "
+	horizon.prefix=Localization.t("Simulated minutes: ")
 	horizon.min_value=1
 	horizon.max_value=clampi(remaining_minutes(game.model),1,game.Model.SHIFT_LENGTH)
 	horizon.value=mini(60,int(horizon.max_value))
@@ -135,10 +135,10 @@ func setup(game) -> void:
 	result_label=RichTextLabel.new()
 	result_label.custom_minimum_size=Vector2(0,150)
 	result_label.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	result_label.text="Save a named factory comparison from the experiment panel to add a plan."
+	result_label.text=Localization.t("Save a named factory comparison from the experiment panel to add a plan.")
 	content.add_child(result_label)
 	export_button=Button.new()
-	export_button.text="Export plan results JSON"
+	export_button.text=Localization.t("Export plan results JSON")
 	export_button.disabled=true
 	export_button.pressed.connect(export_results)
 	content.add_child(export_button)
@@ -146,7 +146,7 @@ func setup(game) -> void:
 	adopt_picker.hide()
 	content.add_child(adopt_picker)
 	adopt_button=Button.new()
-	adopt_button.text="Adopt the selected opening plan"
+	adopt_button.text=Localization.t("Adopt the selected opening plan")
 	adopt_button.hide()
 	adopt_button.pressed.connect(confirm_adoption)
 	content.add_child(adopt_button)
@@ -157,7 +157,7 @@ func setup(game) -> void:
 		run_comparison(host.ghost,selected,int(horizon.value))
 	)
 	var replay_button=Button.new()
-	replay_button.text="Replay plan results JSON"
+	replay_button.text=Localization.t("Replay plan results JSON")
 	replay_button.pressed.connect(open_replay)
 	content.add_child(replay_button)
 	var opener: Control=game.get_viewport().gui_get_focus_owner()
@@ -183,7 +183,7 @@ func run_comparison(reference, named: Array, horizon: int) -> void:
 		snapshots.append({"name":entry.name,"model":opening})
 		runs.append(opening.copy_model())
 	for index in runs.size():
-		result_label.text="Simulating Ghost…" if index==0 else "Simulating plan %d of %d…" % [index,named.size()]
+		result_label.text=Localization.t("Simulating Ghost…") if index==0 else Localization.f("Simulating plan %d of %d…",[index,named.size()])
 		await get_tree().process_frame
 		if not visible or is_queued_for_deletion(): return
 		var slice_started: int=Time.get_ticks_usec()
@@ -209,11 +209,11 @@ func show_result(output: Dictionary) -> void:
 		result_label.text=result.error
 		return
 	var base: Dictionary=result.baseline
-	var lines=["Ghost: %d on time · %d open · $%d cash" % [base.on_time,base.open,base.cash]]
+	var lines=[Localization.f("Ghost: %d on time · %d open · $%d cash",[base.on_time,base.open,base.cash])]
 	for row in result.plans:
 		var metrics: Dictionary=row.metrics
-		lines.append("%s: %d on time · %d open · $%d cash · %+d tiles" % [
-			row.name,metrics.on_time,metrics.open,metrics.cash,metrics.travel-base.travel])
+		lines.append(Localization.f("%s: %d on time · %d open · $%d cash · %+d tiles",[
+			row.name,metrics.on_time,metrics.open,metrics.cash,metrics.travel-base.travel]))
 	result_label.text=Localization.show("\n\n".join(lines))
 	adopt_picker.clear()
 	for row in result.plans: adopt_picker.add_item(row.name)
@@ -224,9 +224,9 @@ func confirm_adoption() -> void:
 	if active or adopt_picker.selected<0: return
 	var entry: Dictionary=result.plans[adopt_picker.selected]
 	var confirm=ConfirmationDialog.new()
-	confirm.title="Adopt factory plan"
+	confirm.title=Localization.t("Adopt factory plan")
 	confirm.dialog_text=adoption_text(entry)
-	confirm.ok_button_text="Adopt plan"
+	confirm.ok_button_text=Localization.t("Adopt plan")
 	confirm.confirmed.connect(func():
 		var outcome:=apply_adoption(host.model,entry,result.baseline_state,result.plans)
 		if outcome.has("error"): host.set_status(outcome.error)
@@ -247,7 +247,7 @@ func confirm_adoption() -> void:
 			host.fit_site_camera()
 			host.save_game(3)
 			host.refresh()
-			host.set_status("Adopted %s. Ghost retains the comparison baseline." % entry.name)
+			host.set_status(Localization.f("Adopted %s. Ghost retains the comparison baseline.",[entry.name]))
 			hide()
 			queue_free()
 		confirm.queue_free()
@@ -291,23 +291,23 @@ static func apply_adoption(current, entry: Dictionary, reference: Dictionary, co
 	var restored=Variants.restore_models({"plan":entry.get("start_state",{}).duplicate(true),"baseline":reference.duplicate(true)})
 	if restored.has("error"): return restored
 	if current.s.minute!=restored.baseline.s.minute or current.shift_start()!=restored.baseline.shift_start():
-		return {"error":"The factory clock has advanced. Run a current comparison before adopting a plan."}
+		return {"error":Localization.t("The factory clock has advanced. Run a current comparison before adopting a plan.")}
 	if current.s.get("workplace",{}).get("name","")!=restored.baseline.s.get("workplace",{}).get("name",""):
-		return {"error":"The plan belongs to a different workplace scenario."}
+		return {"error":Localization.t("The plan belongs to a different workplace scenario.")}
 	for key in ["business","workplace","friday","casual_factory"]:
 		if current.s.has(key)!=restored.baseline.s.has(key) or current.s.has(key)!=restored.plan.s.has(key):
-			return {"error":"The plan belongs to a different game mode."}
+			return {"error":Localization.t("The plan belongs to a different game mode.")}
 	for key in ["origin","sector","shift","sandbox"]:
 		if current.s.get("business",{}).get(key)!=restored.baseline.s.get("business",{}).get(key) or current.s.get("business",{}).get(key)!=restored.plan.s.get("business",{}).get(key):
-			return {"error":"The plan belongs to a different business opening."}
+			return {"error":Localization.t("The plan belongs to a different business opening.")}
 	if current.s.get("workplace",{}).get("name","")!=restored.plan.s.get("workplace",{}).get("name",""):
-		return {"error":"The plan belongs to a different workplace scenario."}
+		return {"error":Localization.t("The plan belongs to a different workplace scenario.")}
 	var live: Dictionary=SaveValidation.normalize(current.s.duplicate(true))
 	var matches: bool=live==restored.baseline.s or live==restored.plan.s
 	for row in compared:
 		if matches: break
 		matches=live==SaveValidation.normalize(row.start_state.duplicate(true))
-	if not matches: return {"error":"The live factory has changed since this comparison. Compare it again before adopting."}
+	if not matches: return {"error":Localization.t("The live factory has changed since this comparison. Compare it again before adopting.")}
 	return restored
 
 func open_replay() -> void:
@@ -327,8 +327,8 @@ func export_results() -> void:
 	var filename="factory_plan_results.json"
 	var payload=JSON.stringify(result,"\t")
 	if payload.to_utf8_buffer().size()>Variants.MAX_BYTES:
-		host.set_status("The comparison is too large to replay. Select fewer plans.")
+		host.set_status(Localization.t("The comparison is too large to replay. Select fewer plans."))
 		return
 	DocumentExchange.save_json(self,filename,payload,func(outcome: Dictionary):
-		host.set_status(outcome.get("error","Plan results exported."))
+		host.set_status(outcome.get("error",Localization.t("Plan results exported.")))
 	)

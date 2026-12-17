@@ -1,0 +1,356 @@
+{
+	"id": "ma8-monitoring-technique",
+	"kind": "method_module",
+	"method_id": "MA8",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Monitoring technique for each failure mode (MA8)",
+		"es": "Técnica de vigilancia para cada modo de fallo (MA8)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Failure modes and warning period (module MA3), alarm limits and condition-based maintenance (module MA7), and simple annual cost arithmetic.",
+		"es": "Modos de fallo y periodo de aviso (módulo MA3), límites de alarma y mantenimiento basado en la condición (módulo MA7), y aritmética simple de costes anuales."
+	},
+	"outcomes": [
+		{
+			"id": "pick",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out the usable warning for each monitoring technique by subtracting the lead time the repair needs.",
+				"es": "Calcular el aviso útil de cada técnica de vigilancia restando el tiempo de anticipación que necesita la reparación."
+			}
+		},
+		{
+			"id": "measure",
+			"bloom": "analyse",
+			"text": {
+				"en": "From failure records, count the failures each technique caught in time and the share it missed.",
+				"es": "A partir de los registros de fallos, contar los fallos que cada técnica detectó a tiempo y la fracción que no detectó."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Choose the technique with the lowest expected annual cost, counting the monitoring bill and the cost of misses.",
+				"es": "Elegir la técnica con el menor coste anual esperado, contando el coste de la vigilancia y el coste de los fallos no detectados."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "ISO 17359, Condition monitoring and diagnostics of machines: general guidelines (edition to be confirmed)",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "ISO 13379-1, Condition monitoring and diagnostics of machines: data interpretation (edition to be confirmed)",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "The usable warning a technique gives after the repair lead time, the share of failures it misses, and the expected annual cost of each technique against its misses.",
+				"es": "El aviso útil que da una técnica tras el tiempo de anticipación de la reparación, la fracción de fallos que no detecta y el coste anual esperado de cada técnica frente a sus fallos no detectados."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Choosing the sensor and reading spectra (see module MA7), detection rates from a validated trial, combining two techniques on one failure mode, and P-F curve intervals.",
+				"es": "Elegir el sensor y leer espectros (ver módulo MA7), tasas de detección de un ensayo validado, combinar dos técnicas en un mismo modo de fallo e intervalos según la curva P-F."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Each failure counts once with the same cost whenever it is missed, and each technique's warning time is treated as fixed for the whole machine.",
+				"es": "Cada fallo cuenta una vez con el mismo coste cuando no se detecta, y el tiempo de aviso de cada técnica se trata como fijo para toda la máquina."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Usable warning on a pump bearing",
+				"es": "Aviso útil en un cojinete de bomba"
+			},
+			"brief": {
+				"en": "A pump bearing wears out. The repair needs 4 weeks of warning to plan parts and the shutdown. Work out the usable warning for each technique: its warning time less the 4 weeks, or 0 if that is negative. Then count the techniques that give usable warning.",
+				"es": "Un cojinete de bomba se desgasta. La reparación necesita 4 semanas de aviso para planear piezas y la parada. Calcula el aviso útil de cada técnica: su tiempo de aviso menos las 4 semanas, o 0 si sale negativo. Luego cuenta las técnicas que dan aviso útil."
+			},
+			"sheet": [
+				{
+					"en": "Repair lead time: 4 weeks. Vibration warns 6 weeks before failure, about 1,200 $ a year. Thermography warns 3 weeks, about 600 $ a year. Oil analysis warns 9 weeks, about 900 $ a year.",
+					"es": "Tiempo de reparación: 4 semanas. La vibración avisa 6 semanas antes del fallo, unos 1.200 $ al año. La termografía avisa 3 semanas, unos 600 $ al año. El análisis de aceite avisa 9 semanas, unos 900 $ al año."
+				},
+				{
+					"en": "The warning times come from three failures on one pump. The oil figure is the supplier's best case.",
+					"es": "Los tiempos de aviso vienen de tres fallos en una misma bomba. La cifra del aceite es el mejor caso del proveedor."
+				}
+			],
+			"imperfect": {
+				"en": "The warning times come from three failures on one pump, and the oil figure is the supplier's best case. Treat them as estimates.",
+				"es": "Los tiempos de aviso vienen de tres fallos en una misma bomba, y la cifra del aceite es el mejor caso del proveedor. Tómalos como estimaciones."
+			},
+			"data": {
+				"repair_weeks": 4,
+				"techniques": [
+					{"id": "vibration", "warning_weeks": 6, "cost_per_year": 1200},
+					{"id": "thermography", "warning_weeks": 3, "cost_per_year": 600},
+					{"id": "oil", "warning_weeks": 9, "cost_per_year": 900}
+				]
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "vib_usable",
+						"label": {"en": "Usable warning, vibration (weeks)", "es": "Aviso útil, vibración (semanas)"},
+						"expect": {"value": 2},
+						"tolerance": 0,
+						"why": {"en": "6 weeks of warning less the 4 the repair needs: 2 weeks.", "es": "6 semanas de aviso menos las 4 que necesita la reparación: 2 semanas."},
+						"errors": [
+							{"near": 6, "tolerance": 0, "misconception": "raw_warning_not_usable", "why": {"en": "That is the raw warning time. The repair needs 4 weeks of it, so subtract 4.", "es": "Eso es el aviso bruto. La reparación necesita 4 semanas, así que resta 4."}}
+						]
+					},
+					{
+						"id": "thermo_usable",
+						"label": {"en": "Usable warning, thermography (weeks)", "es": "Aviso útil, termografía (semanas)"},
+						"expect": {"value": 0},
+						"tolerance": 0,
+						"why": {"en": "3 weeks of warning is less than the 4 the repair needs, so none is usable: 0.", "es": "3 semanas de aviso son menos que las 4 que necesita la reparación, así que ninguna es útil: 0."},
+						"errors": [
+							{"near": 3, "tolerance": 0, "misconception": "raw_warning_not_usable", "why": {"en": "Thermography gives 3 weeks, less than the 4 the repair needs. Usable warning is 0, not 3.", "es": "La termografía da 3 semanas, menos que las 4 que necesita la reparación. El aviso útil es 0, no 3."}}
+						]
+					},
+					{
+						"id": "oil_usable",
+						"label": {"en": "Usable warning, oil analysis (weeks)", "es": "Aviso útil, análisis de aceite (semanas)"},
+						"expect": {"value": 5},
+						"tolerance": 0,
+						"why": {"en": "9 weeks of warning less the 4 the repair needs: 5 weeks.", "es": "9 semanas de aviso menos las 4 que necesita la reparación: 5 semanas."}
+					},
+					{
+						"id": "count_ok",
+						"label": {"en": "Techniques that give usable warning", "es": "Técnicas que dan aviso útil"},
+						"expect": {"value": 2},
+						"tolerance": 0,
+						"why": {"en": "Vibration (2 weeks) and oil analysis (5 weeks). Thermography gives none.", "es": "Vibración (2 semanas) y análisis de aceite (5 semanas). La termografía no da ninguno."}
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Expected annual cost, including the monitoring bill",
+				"es": "Coste anual esperado, con el coste de la vigilancia"
+			},
+			"brief": {
+				"en": "The same wear mode has failed 12 times in 3 years. For each technique, the failures it caught in time were counted; the rest were missed. Price each technique for a year: its monitoring cost, plus 4 failures a year times the share missed times 20,000 $ per miss. Compare the totals.",
+				"es": "El mismo modo de desgaste ha fallado 12 veces en 3 años. Para cada técnica se contaron los fallos que detectó a tiempo; el resto se perdieron. Pon precio a cada técnica para un año: su coste de vigilancia, más 4 fallos al año por la fracción no detectada por 20.000 $ por fallo no detectado. Compara los totales."
+			},
+			"sheet": [
+				{
+					"en": "Failures in 3 years: 12. Caught with usable warning: vibration 9, oil analysis 7, thermography 4. Cost of a missed failure: 20,000 $.",
+					"es": "Fallos en 3 años: 12. Detectados con aviso útil: vibración 9, análisis de aceite 7, termografía 4. Coste de un fallo no detectado: 20.000 $."
+				},
+				{
+					"en": "Monitoring cost per year: vibration 1,200 $, oil analysis 900 $, thermography 600 $.",
+					"es": "Coste de vigilancia al año: vibración 1.200 $, análisis de aceite 900 $, termografía 600 $."
+				}
+			],
+			"imperfect": {
+				"en": "Twelve failures is a small sample, and the caught counts depend on how the team logged warnings. Read the totals as indicative.",
+				"es": "Doce fallos es una muestra pequeña, y los conteos de detección dependen de cómo el equipo registró los avisos. Lee los totales como orientativos."
+			},
+			"data": {
+				"years": 3,
+				"failures": 12,
+				"caught": {"vibration": 9, "oil": 7, "thermography": 4},
+				"missed_cost": 20000,
+				"monitoring_per_year": {"vibration": 1200, "oil": 900, "thermography": 600}
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "missed_vib",
+						"label": {"en": "Share of failures missed by vibration", "es": "Fracción de fallos no detectados por vibración"},
+						"expect": {"value": 0.25},
+						"tolerance": 0.005,
+						"why": {"en": "Vibration caught 9 of 12, so it missed 3: 3/12 = 0.25.", "es": "La vibración detectó 9 de 12, así que se le escaparon 3: 3/12 = 0,25."}
+					},
+					{
+						"id": "annual_vib",
+						"label": {"en": "Expected annual cost, vibration ($)", "es": "Coste anual esperado, vibración ($)"},
+						"expect": {"value": 21200},
+						"tolerance": 1,
+						"why": {"en": "Monitoring 1,200 plus 4 failures x 0.25 missed x 20,000 = 20,000: total 21,200.", "es": "Vigilancia 1.200 más 4 fallos x 0,25 no detectados x 20.000 = 20.000: total 21.200."}
+					},
+					{
+						"id": "annual_oil",
+						"label": {"en": "Expected annual cost, oil analysis ($)", "es": "Coste anual esperado, análisis de aceite ($)"},
+						"expect": {"value": 34233.33},
+						"tolerance": 1,
+						"why": {"en": "Oil misses 5 of 12: 4 x 5/12 x 20,000 = 33,333.33, plus monitoring 900: 34,233.33.", "es": "El aceite no detecta 5 de 12: 4 x 5/12 x 20.000 = 33.333,33, más vigilancia 900: 34.233,33."},
+						"errors": [
+							{"near": 33333.33, "tolerance": 1, "misconception": "ignore_monitoring_cost", "why": {"en": "That is only the expected cost of misses. Add the 900 $ monitoring bill.", "es": "Eso es solo el coste esperado de los fallos no detectados. Suma los 900 $ de vigilancia."}}
+						]
+					},
+					{
+						"id": "annual_thermo",
+						"label": {"en": "Expected annual cost, thermography ($)", "es": "Coste anual esperado, termografía ($)"},
+						"expect": {"value": 53933.33},
+						"tolerance": 1,
+						"why": {"en": "Thermography misses 8 of 12: 4 x 8/12 x 20,000 = 53,333.33, plus 600: 53,933.33.", "es": "La termografía no detecta 8 de 12: 4 x 8/12 x 20.000 = 53.333,33, más 600: 53.933,33."}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a compressor valve",
+			"es": "Caso nuevo: una válvula de compresor"
+		},
+		"brief": {
+			"en": "The same method on a compressor valve that starts to leak before it fails. The repair needs 3 weeks of warning. Ultrasonic monitoring warns 5 weeks ahead; vibration warns 2 weeks ahead. Work out the usable warning for each, then count the techniques that give usable warning.",
+			"es": "El mismo método con una válvula de compresor que empieza a perder antes de fallar. La reparación necesita 3 semanas de aviso. El ultrasonido avisa 5 semanas antes; la vibración, 2 semanas. Calcula el aviso útil de cada una y luego cuenta las técnicas que dan aviso útil."
+		},
+		"sheet": [
+			{
+				"en": "Leak detected by ultrasonic monitoring: 5 weeks before failure. Vibration: 2 weeks before failure. Repair lead time: 3 weeks.",
+				"es": "Fuga detectada por ultrasonido: 5 semanas antes del fallo. Vibración: 2 semanas antes del fallo. Tiempo de reparación: 3 semanas."
+			}
+		],
+		"imperfect": {
+			"en": "Only two failures are on record, and a valve leak signal is new to this plant.",
+			"es": "Solo hay dos fallos registrados, y la señal de fuga en válvulas es nueva en esta planta."
+		},
+		"data": {
+			"repair_weeks": 3,
+			"warning_weeks": {"ultrasonic": 5, "vibration": 2}
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "usable_ultra",
+					"label": {"en": "Usable warning, ultrasonic (weeks)", "es": "Aviso útil, ultrasonido (semanas)"},
+					"expect": {"value": 2},
+					"tolerance": 0,
+					"why": {"en": "5 weeks less the 3 the repair needs: 2 weeks.", "es": "5 semanas menos las 3 que necesita la reparación: 2 semanas."}
+				},
+				{
+					"id": "usable_vib",
+					"label": {"en": "Usable warning, vibration (weeks)", "es": "Aviso útil, vibración (semanas)"},
+					"expect": {"value": 0},
+					"tolerance": 0,
+					"why": {"en": "2 weeks is less than the 3 needed, so none is usable: 0.", "es": "2 semanas son menos que las 3 necesarias, así que ninguna es útil: 0."},
+					"errors": [
+						{"near": 2, "tolerance": 0, "misconception": "raw_warning_not_usable", "why": {"en": "That is the raw warning time. Subtract the 3 weeks the repair needs.", "es": "Ese es el aviso bruto. Resta las 3 semanas que necesita la reparación."}}
+					]
+				},
+				{
+					"id": "count_f1",
+					"label": {"en": "Techniques that give usable warning", "es": "Técnicas que dan aviso útil"},
+					"expect": {"value": 1},
+					"tolerance": 0,
+					"why": {"en": "Only ultrasonic monitoring, with 2 usable weeks.", "es": "Solo el ultrasonido, con 2 semanas útiles."}
+				}
+			]
+		}
+	},
+	"rubric": {
+		"pass": {"min_pct": 60, "min_each_level": 1},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{"id": "pick", "when": {"all": [{"metric": "ok.usable_ultra", "eq": true}]}},
+				{"id": "measure", "when": {"all": [{"metric": "ok.count_f1", "eq": true}]}},
+				{"id": "judge", "when": {"all": [{"metric": "items_pct", "gte": 100}]}}
+			]
+		},
+		"outcomes": [
+			{
+				"id": "pick",
+				"weight": 2,
+				"levels": [
+					{"level": 0, "name": {"en": "Not yet", "es": "Aún no"}, "descriptor": {"en": "No usable warning worked out.", "es": "Ningún aviso útil calculado."}},
+					{"level": 1, "name": {"en": "Partly", "es": "Parcial"}, "descriptor": {"en": "Usable warning right for vibration and oil analysis.", "es": "Aviso útil correcto para vibración y análisis de aceite."}, "when": {"all": [{"metric": "s1:ok.vib_usable", "eq": true}, {"metric": "s1:ok.oil_usable", "eq": true}]}},
+					{"level": 2, "name": {"en": "Secure", "es": "Seguro"}, "descriptor": {"en": "Also the thermography case (0, not the raw 3 weeks) and the count of usable techniques.", "es": "También el caso de la termografía (0, no las 3 semanas brutas) y el recuento de técnicas útiles."}, "when": {"all": [{"metric": "s1:ok.vib_usable", "eq": true}, {"metric": "s1:ok.oil_usable", "eq": true}, {"metric": "s1:ok.thermo_usable", "eq": true}, {"metric": "s1:ok.count_ok", "eq": true}]}}
+				]
+			},
+			{
+				"id": "measure",
+				"weight": 2,
+				"levels": [
+					{"level": 0, "name": {"en": "Not yet", "es": "Aún no"}, "descriptor": {"en": "Caught and missed failures not counted.", "es": "Fallos detectados y no detectados sin contar."}},
+					{"level": 1, "name": {"en": "Partly", "es": "Parcial"}, "descriptor": {"en": "Share missed right for vibration.", "es": "Fracción no detectada correcta para vibración."}, "when": {"all": [{"metric": "s2:ok.missed_vib", "eq": true}]}},
+					{"level": 2, "name": {"en": "Secure", "es": "Seguro"}, "descriptor": {"en": "Every count and share in the failure record right.", "es": "Todos los conteos y fracciones del registro de fallos correctos."}, "when": {"all": [{"metric": "s2:items_pct", "gte": 100}]}}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 2,
+				"levels": [
+					{"level": 0, "name": {"en": "Not yet", "es": "Aún no"}, "descriptor": {"en": "Expected annual cost not worked out.", "es": "Coste anual esperado no calculado."}},
+					{"level": 1, "name": {"en": "Partly", "es": "Parcial"}, "descriptor": {"en": "Expected annual cost right for vibration.", "es": "Coste anual esperado correcto para vibración."}, "when": {"all": [{"metric": "s2:ok.annual_vib", "eq": true}]}},
+					{"level": 2, "name": {"en": "Secure", "es": "Seguro"}, "descriptor": {"en": "All three annual costs right, so the cheapest choice is justified by the numbers.", "es": "Los tres costes anuales correctos, así que la elección más barata se justifica con los números."}, "when": {"all": [{"metric": "s2:ok.annual_vib", "eq": true}, {"metric": "s2:ok.annual_oil", "eq": true}, {"metric": "s2:ok.annual_thermo", "eq": true}]}}
+				]
+			}
+		]
+	},
+	"misconceptions": [
+		{
+			"id": "raw_warning_not_usable",
+			"title": {"en": "Warning time is usable time", "es": "El tiempo de aviso es tiempo útil"},
+			"explain": {"en": "The repair needs its own lead time. A technique that warns 3 or 6 weeks ahead may leave no usable warning at all.", "es": "La reparación necesita su propio tiempo de anticipación. Una técnica que avisa con 3 o 6 semanas puede no dejar ningún aviso útil."},
+			"exposed_by": ["s1"],
+			"detect": {"any": [{"metric": "misconception.raw_warning_not_usable", "eq": true}]}
+		},
+		{
+			"id": "ignore_monitoring_cost",
+			"title": {"en": "The monitoring bill does not count", "es": "El coste de la vigilancia no cuenta"},
+			"explain": {"en": "A total that leaves out the yearly monitoring cost makes the costliest technique look cheap. Add the bill, then compare.", "es": "Un total que deja fuera el coste anual de vigilancia hace parecer barata la técnica más cara. Suma la factura y luego compara."},
+			"exposed_by": ["s2"],
+			"detect": {"any": [{"metric": "misconception.ignore_monitoring_cost", "eq": true}]}
+		}
+	],
+	"instructor": {
+		"session_minutes": 110,
+		"plan": [
+			{"minutes": 15, "activity": {"en": "Warm-up: a smoke alarm. How early is early enough to act?", "es": "Calentamiento: una alarma de humo. ¿Cuánto antes es lo bastante pronto para actuar?"}},
+			{"minutes": 30, "activity": {"en": "Scenario 1: usable warning for three techniques on one pump bearing.", "es": "Escenario 1: aviso útil de tres técnicas en un cojinete de bomba."}},
+			{"minutes": 30, "activity": {"en": "Scenario 2: count the misses and price each technique for a year.", "es": "Escenario 2: contar los fallos no detectados y poner precio a cada técnica para un año."}},
+			{"minutes": 20, "activity": {"en": "Unfamiliar valve case alone.", "es": "Caso nuevo de la válvula, en solitario."}},
+			{"minutes": 15, "activity": {"en": "Debrief: a cheap technique that warns too late.", "es": "Puesta en común: una técnica barata que avisa demasiado tarde."}}
+		],
+		"discussion": [
+			{"en": "Vibration gives 2 usable weeks and the fewest misses per dollar. What would you do for a failure that warns only one week ahead?", "es": "La vibración da 2 semanas útiles y menos fallos no detectados por dólar. ¿Qué harías con un fallo que avisa solo una semana antes?"},
+			{"en": "Twelve failures set the miss shares. How many would you want before you trusted the cheapest choice?", "es": "Doce fallos fijan las fracciones no detectadas. ¿Cuántos querrías antes de fiarte de la opción más barata?"}
+		],
+		"reading": [
+			{"cite": "ISO 17359 (edition to be confirmed)", "status": "to be confirmed"},
+			{"cite": "ISO 13379-1 (edition to be confirmed)", "status": "to be confirmed"}
+		],
+		"course_topics": [
+			{"en": "Maintenance management; reliability engineering; condition monitoring", "es": "Gestión del mantenimiento; ingeniería de fiabilidad; vigilancia de condición"}
+		]
+	}
+}

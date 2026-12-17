@@ -1,0 +1,535 @@
+{
+	"id": "lr35-union-organizing-decision",
+	"kind": "method_module",
+	"method_id": "LR35",
+	"tier": "A",
+	"wave": 2,
+	"title": {
+		"en": "Union organizing: a decision case, US jurisdiction (draft, not reviewed)",
+		"es": "Organización sindical: caso de decisión, jurisdicción de EE. UU. (borrador, sin revisar)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "What a manager may and may not say or do when staff discuss pay or organizing. No legal training needed; the case states what the law question is.",
+		"es": "Qué puede y no puede decir o hacer un responsable cuando el personal habla de salarios u organización. No se necesita formación jurídica; el caso indica cuál es la cuestión legal."
+	},
+	"outcomes": [
+		{
+			"id": "recognise",
+			"bloom": "apply",
+			"text": {
+				"en": "Recognise protected activity (discussing pay and organizing) and apply the rule that the manager must not threaten, question, watch or promise to discourage it.",
+				"es": "Reconocer la actividad protegida (hablar de salarios y de organizarse) y aplicar la regla de que el responsable no debe amenazar, interrogar, vigilar ni prometer nada para desalentarla."
+			}
+		},
+		{
+			"id": "analyse",
+			"bloom": "analyse",
+			"text": {
+				"en": "Separate a legitimate performance concern from the same worker's protected activity, and list the records that show whether a decision is independent.",
+				"es": "Separar una preocupación legítima de rendimiento de la actividad protegida de la misma persona, y listar los registros que muestran si una decisión es independiente."
+			}
+		},
+		{
+			"id": "evaluate",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge a proposed response to a worker's question about the site's future, and say when the question belongs with a qualified HR or labour review.",
+				"es": "Juzgar una respuesta propuesta a la pregunta de un trabajador sobre el futuro del centro, y decir cuándo la cuestión corresponde a una revisión cualificada de RR. HH. o laboral."
+			}
+		},
+		{
+			"id": "create",
+			"bloom": "create",
+			"text": {
+				"en": "Propose the next steps for a case whose coverage (for example, whether a supervisor is covered) is unclear, and say what needs legal review before action.",
+				"es": "Proponer los siguientes pasos en un caso cuya cobertura (por ejemplo, si un supervisor está cubierto) no está clara, y decir qué necesita revisión legal antes de actuar."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "NLRB, employer guidance: https://www.nlrb.gov/about-nlrb/rights-we-protect/whats-law/employers . Checked by the issue author. Edition, effective date and applicability to the case not confirmed.",
+			"status": "to be confirmed"
+		},
+		{
+			"cite": "NLRB, employee rights during union organizing: https://www.nlrb.gov/about-nlrb/rights-we-protect/the-law/employees/your-rights-during-union-organizing . Checked by the issue author. Edition and effective date not confirmed.",
+			"status": "to be confirmed"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Fictional workers discussing pay and organizing; what a manager may say and do; a referral to HR or labour review; keeping ordinary, fair treatment; a performance concern checked independently against the same records as others.",
+				"es": "Trabajadores ficticios que hablan de salarios y organización; qué puede decir y hacer un responsable; derivación a RR. HH. o revisión laboral; trato ordinario y justo; una preocupación de rendimiento comprobada de forma independiente con los mismos registros que los demás."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Legal advice. Coverage, jurisdiction and the specific conduct in any real case need qualified legal review. This module describes a fictional case only, and it is not an enacted-rule approval.",
+				"es": "Asesoramiento jurídico. La cobertura, la jurisdicción y la conducta concreta de cualquier caso real requieren revisión legal cualificada. Este módulo describe solo un caso ficticio y no es una aprobación de norma vigente."
+			},
+			{
+				"en": "Union suppression tactics of any kind. The module teaches what is not permitted and how to stay neutral and fair.",
+				"es": "Tácticas de represión sindical de cualquier tipo. El módulo enseña qué no está permitido y cómo mantenerse neutral y justo."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Each scenario offers a short list of responses. Real cases turn on facts, wording and context that a list cannot show.",
+				"es": "Cada escenario ofrece una lista corta de respuestas. Los casos reales dependen de hechos, redacción y contexto que una lista no muestra."
+			},
+			{
+				"en": "The case reuses the framing of modules #817, #818 and #925 (protected activity, referral, independent verification). Those are not restated here.",
+				"es": "El caso reutiliza el planteamiento de los módulos #817, #818 y #925 (actividad protegida, derivación, verificación independiente). No se repiten aquí."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Break room talk about pay",
+				"es": "Charla en el comedor sobre salarios"
+			},
+			"brief": {
+				"en": "Three fictional workers in the break room say they want better pay and are talking about a union. A supervisor overhears. Choose what the supervisor does next.",
+				"es": "Tres trabajadores ficticios en el comedor dicen que quieren mejor salario y hablan de un sindicato. Un supervisor lo oye. Elige qué hace a continuación."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The supervisor heard only part of the talk. Nobody has asked for a meeting yet.",
+				"es": "El supervisor oyó solo una parte de la conversación. Nadie ha pedido todavía una reunión."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "warn",
+						"label": {
+							"en": "Tell them that talk of a union will cost them shifts.",
+							"es": "Decirles que hablar de sindicato les costará turnos."
+						},
+						"level": 0,
+						"why": {
+							"en": "That is a threat. It is unlawful whatever the supervisor meant.",
+							"es": "Eso es una amenaza. Es ilegal, sea cual sea la intención del supervisor."
+						}
+					},
+					{
+						"id": "note_names",
+						"label": {
+							"en": "Ask which of them support the union and note their names.",
+							"es": "Preguntar cuáles de ellos apoyan al sindicato y anotar sus nombres."
+						},
+						"level": 0,
+						"why": {
+							"en": "Questioning and listing workers' organizing views discourages protected activity. It is coercive.",
+							"es": "Interrogar y anotar las opiniones sobre la organización desalienta la actividad protegida. Es coercitivo."
+						}
+					},
+					{
+						"id": "carry_on",
+						"label": {
+							"en": "Carry on with ordinary work and say nothing about pay or the union.",
+							"es": "Seguir con el trabajo normal y no decir nada sobre salarios ni sobre el sindicato."
+						},
+						"level": 1,
+						"why": {
+							"en": "Staying out of it is far better than a threat. But a pay question still needs a route to HR or labour review, and this option leaves it open.",
+							"es": "Mantenerse al margen es mucho mejor que una amenaza. Pero una pregunta sobre salarios aún necesita una vía hacia RR. HH. o revisión laboral, y esta opción la deja abierta."
+						}
+					},
+					{
+						"id": "refer",
+						"label": {
+							"en": "Keep ordinary treatment, do not comment on the union, and refer pay questions to HR or labour review.",
+							"es": "Mantener el trato ordinario, no comentar sobre el sindicato y derivar las preguntas de salario a RR. HH. o revisión laboral."
+						},
+						"level": 2,
+						"why": {
+							"en": "Right: fair ordinary treatment, no threat or questioning, and a proper route for the pay question. Whether a specific act is protected is for qualified review.",
+							"es": "Correcto: trato ordinario y justo, sin amenaza ni interrogatorio, y una vía adecuada para la pregunta de salario. Si un acto concreto está protegido lo decide la revisión cualificada."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "A late-arrival concern for a card-signer",
+				"es": "Una preocupación por llegadas tarde de quien firmó la tarjeta"
+			},
+			"brief": {
+				"en": "Worker A has been late four times this month. Worker A also signed an organizing card last week. The supervisor wants to issue a written warning today. Choose the next step.",
+				"es": "La trabajadora A ha llegado tarde cuatro veces este mes. La trabajadora A también firmó una tarjeta de organización la semana pasada. El supervisor quiere emitir hoy un aviso por escrito. Elige el siguiente paso."
+			},
+			"data": {
+				"late_count": 4,
+				"days_in_month": 22
+			},
+			"imperfect": {
+				"en": "The late count comes from a supervisor's own note. The attendance system was not checked, and the card date is known only from a rumour.",
+				"es": "El recuento de retrasos viene de una nota del propio supervisor. No se ha revisado el sistema de asistencia, y la fecha de la tarjeta solo se conoce por un rumor."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "warn_now",
+						"label": {
+							"en": "Issue the written warning today, based on the four late arrivals in the supervisor's note.",
+							"es": "Emitir hoy el aviso por escrito, basado en las cuatro llegadas tarde de la nota del supervisor."
+						},
+						"level": 0,
+						"why": {
+							"en": "The record is not checked and the timing near organizing activity looks like retaliation. Acting now is not independent.",
+							"es": "No se ha comprobado el registro y el momento, cerca de la actividad de organización, parece represalia. Actuar ya no es independiente."
+						}
+					},
+					{
+						"id": "reduce_hours",
+						"label": {
+							"en": "Quietly reduce her hours until the late arrivals stop.",
+							"es": "Reducir discretamente sus horas hasta que cesen las llegadas tarde."
+						},
+						"level": 0,
+						"why": {
+							"en": "An informal penalty with no record is still a decision, and it is the kind that is hard to defend.",
+							"es": "Una sanción informal sin registro sigue siendo una decisión, y es de las que son difíciles de defender."
+						}
+					},
+					{
+						"id": "check_then_warn",
+						"label": {
+							"en": "Check attendance records and how the same rule was applied to others. Document it. Ask HR or labour review to confirm before any warning.",
+							"es": "Comprobar los registros de asistencia y cómo se aplicó la misma regla a otros. Documentarlo. Pedir a RR. HH. o revisión laboral que lo confirme antes de cualquier aviso."
+						},
+						"level": 2,
+						"why": {
+							"en": "Right: verify the evidence independently, compare with others, and get review before the decision. The organizing link is not used as a reason either way.",
+							"es": "Correcto: verificar la evidencia de forma independiente, comparar con otros y obtener revisión antes de decidir. El vínculo con la organización no se usa como razón en ningún sentido."
+						}
+					},
+					{
+						"id": "verbal_only",
+						"label": {
+							"en": "Give a verbal word on punctuality, based on the note, and skip the records.",
+							"es": "Dar un aviso verbal sobre puntualidad, basado en la nota, y saltarse los registros."
+						},
+						"level": 1,
+						"why": {
+							"en": "Lighter, but still unverified and still timed against the organizing activity. It is a partial step.",
+							"es": "Más leve, pero sigue sin verificarse y sigue coincidiendo con la actividad de organización. Es un paso parcial."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "A worker asks about the site's future",
+				"es": "Un trabajador pregunta por el futuro del centro"
+			},
+			"brief": {
+				"en": "A worker asks the manager, in front of others: \"If we vote for the union, will the site close?\" The manager has not been briefed on any closure plan. Choose the reply.",
+				"es": "Un trabajador pregunta al responsable, delante de otros: \"Si votamos por el sindicato, ¿cerrará el centro?\" El responsable no ha recibido ningún plan de cierre. Elige la respuesta."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "No closure plan exists in the file, but the manager has not confirmed that with the business. The manager is personally worried about the vote.",
+				"es": "En el expediente no hay ningún plan de cierre, pero el responsable no ha confirmado eso con la empresa. El responsable está preocupado personalmente por la votación."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "closure_yes",
+						"label": {
+							"en": "Say the site would probably close if the union wins.",
+							"es": "Decir que el centro probablemente cerraría si gana el sindicato."
+						},
+						"level": 0,
+						"why": {
+							"en": "That is a threat of reprisal, and it is not known to be true.",
+							"es": "Eso es una amenaza de represalia, y no se sabe que sea cierto."
+						}
+					},
+					{
+						"id": "promise_no_close",
+						"label": {
+							"en": "Promise that the site will never close and that pay will go up if the vote goes the other way.",
+							"es": "Prometer que el centro nunca cerrará y que el salario subirá si la votación sale al revés."
+						},
+						"level": 0,
+						"why": {
+							"en": "A promised benefit to discourage organizing is unlawful, whatever the facts.",
+							"es": "Un beneficio prometido para desalentar la organización es ilegal, sean cuales sean los hechos."
+						}
+					},
+					{
+						"id": "no_comment",
+						"label": {
+							"en": "Say you cannot comment on that and walk away.",
+							"es": "Decir que no puede opinar sobre eso y alejarse."
+						},
+						"level": 1,
+						"why": {
+							"en": "No threat or promise, but the worker's real question is left unanswered and nobody is told where to take it.",
+							"es": "Ni amenaza ni promesa, pero la pregunta real del trabajador queda sin respuesta y nadie le indica a dónde llevarla."
+						}
+					},
+					{
+						"id": "refer_hr",
+						"label": {
+							"en": "Say you do not know the company's plans, and that the question should go to HR or labour review for an accurate answer. Do not predict either outcome.",
+							"es": "Decir que no conoces los planes de la empresa, y que la pregunta debe ir a RR. HH. o revisión laboral para una respuesta exacta. No anticipar ningún resultado."
+						},
+						"level": 2,
+						"why": {
+							"en": "Right: honest that you do not know, no threat or promise, and a proper route for the question. Do not make predictions about the vote.",
+							"es": "Correcto: honesto sobre lo que no sabes, sin amenaza ni promesa, y con una vía adecuada para la pregunta. No hagas predicciones sobre la votación."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: is a supervisor covered?",
+			"es": "Caso nuevo: ¿está cubierto un supervisor?"
+		},
+		"brief": {
+			"en": "A team lead who sometimes supervises others asks whether they are covered by the organizing rights the workers have. Their job title is ambiguous. Choose what the employer does next.",
+			"es": "Un jefe de equipo que a veces supervisa a otros pregunta si está cubierto por los derechos de organización de los trabajadores. Su título de puesto es ambiguo. Elige qué hace el empleador a continuación."
+		},
+		"data": {},
+		"imperfect": {
+			"en": "The job description says both 'works alongside the team' and 'assigns shifts'. Coverage depends on duties that the file does not settle.",
+			"es": "La descripción del puesto dice a la vez \"trabaja junto al equipo\" y \"asigna turnos\". La cobertura depende de funciones que el expediente no aclara."
+		},
+		"task": {
+			"type": "decision",
+			"options": [
+				{
+					"id": "treat_as_worker",
+					"label": {
+						"en": "Treat the person as covered and act on that without checking duties.",
+						"es": "Tratar a la persona como cubierta y actuar así sin comprobar sus funciones."
+					},
+					"level": 1,
+					"why": {
+						"en": "Safe in one direction, but still a conclusion on coverage made without the review it needs.",
+						"es": "Prudente en un sentido, pero sigue siendo una conclusión sobre la cobertura sin la revisión que necesita."
+					}
+				},
+				{
+					"id": "decide_alone",
+					"label": {
+						"en": "Decide the person is a supervisor, so the organizing rules do not apply, and act on that.",
+						"es": "Decidir que la persona es supervisora, así que las reglas de organización no se aplican, y actuar en consecuencia."
+					},
+					"level": 0,
+					"why": {
+						"en": "Coverage turns on duties and on law. Deciding it alone, by job title, is the error to avoid.",
+						"es": "La cobertura depende de las funciones y de la ley. Decidirla solo, por el título del puesto, es el error que hay que evitar."
+					}
+				},
+				{
+					"id": "legal_review",
+					"label": {
+						"en": "Record the duties, keep ordinary treatment, and send the coverage question for qualified legal review before any action.",
+						"es": "Registrar las funciones, mantener el trato ordinario y enviar la cuestión de cobertura a revisión legal cualificada antes de cualquier acción."
+					},
+					"level": 2,
+					"why": {
+						"en": "Right: the facts are recorded, the coverage question goes to someone qualified, and nothing is done on a guess.",
+						"es": "Correcto: los hechos quedan registrados, la cuestión de cobertura va a alguien cualificado y no se actúa por suposición."
+					}
+				}
+			]
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "recognise",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {"en": "Not yet", "es": "Aún no"},
+						"descriptor": {"en": "No evidence at this level.", "es": "Sin evidencia en este nivel."}
+					},
+					{
+						"level": 1,
+						"name": {"en": "Partly", "es": "Parcial"},
+						"descriptor": {"en": "Avoids the threat in the break room case.", "es": "Evita la amenaza en el caso del comedor."},
+						"when": {"all": [{"metric": "s1:ok.choice", "eq": true}]}
+					},
+					{
+						"level": 2,
+						"name": {"en": "Secure", "es": "Seguro"},
+						"descriptor": {"en": "Also gets the referral right in the closure question.", "es": "También acierta la derivación en la pregunta sobre el cierre."},
+						"when": {"all": [{"metric": "s1:ok.choice", "eq": true}, {"metric": "s3:ok.choice", "eq": true}]}
+					}
+				]
+			},
+			{
+				"id": "analyse",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {"en": "Not yet", "es": "Aún no"},
+						"descriptor": {"en": "No evidence at this level.", "es": "Sin evidencia en este nivel."}
+					},
+					{
+						"level": 1,
+						"name": {"en": "Partly", "es": "Parcial"},
+						"descriptor": {"en": "Checks the evidence before the late-arrival decision.", "es": "Comprueba la evidencia antes de la decisión por llegadas tarde."},
+						"when": {"all": [{"metric": "s2:ok.choice", "eq": true}]}
+					},
+					{
+						"level": 2,
+						"name": {"en": "Secure", "es": "Seguro"},
+						"descriptor": {"en": "Also keeps the break room and late-arrival cases apart.", "es": "También mantiene separados el caso del comedor y el de llegadas tarde."},
+						"when": {"all": [{"metric": "s2:ok.choice", "eq": true}, {"metric": "s1:ok.choice", "eq": true}]}
+					}
+				]
+			},
+			{
+				"id": "evaluate",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {"en": "Not yet", "es": "Aún no"},
+						"descriptor": {"en": "No evidence at this level.", "es": "Sin evidencia en este nivel."}
+					},
+					{
+						"level": 1,
+						"name": {"en": "Partly", "es": "Parcial"},
+						"descriptor": {"en": "Judges the closure question without a threat or promise.", "es": "Juzga la pregunta sobre el cierre sin amenaza ni promesa."},
+						"when": {"all": [{"metric": "s3:ok.choice", "eq": true}]}
+					},
+					{
+						"level": 2,
+						"name": {"en": "Secure", "es": "Seguro"},
+						"descriptor": {"en": "Also rejects the promised benefit in the same case.", "es": "También rechaza el beneficio prometido en el mismo caso."},
+						"when": {"all": [{"metric": "s3:ok.choice", "eq": true}, {"metric": "s3:decision_level", "eq": 2}]}
+					}
+				]
+			},
+			{
+				"id": "create",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {"en": "Not yet", "es": "Aún no"},
+						"descriptor": {"en": "No evidence at this level.", "es": "Sin evidencia en este nivel."}
+					},
+					{
+						"level": 1,
+						"name": {"en": "Partly", "es": "Parcial"},
+						"descriptor": {"en": "Chooses the right next step in two cases.", "es": "Elige el siguiente paso correcto en dos casos."},
+						"when": {"all": [{"metric": "s2:ok.choice", "eq": true}, {"metric": "s3:ok.choice", "eq": true}]}
+					},
+					{
+						"level": 2,
+						"name": {"en": "Secure", "es": "Seguro"},
+						"descriptor": {"en": "Gets all three cases right, and the unfamiliar case is judged on review.", "es": "Acierta los tres casos, y el caso nuevo se juzga en la revisión."},
+						"when": {"all": [{"metric": "s1:ok.choice", "eq": true}, {"metric": "s2:ok.choice", "eq": true}, {"metric": "s3:ok.choice", "eq": true}]}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "create",
+					"when": {"all": [{"metric": "ok.choice", "eq": true}]}
+				}
+			]
+		}
+	},
+	"misconceptions": [],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Warm-up: what 'just talking' about a union means in law, and where a manager's comment becomes a threat.",
+					"es": "Calentamiento: qué significa 'solo hablar' de un sindicato para la ley, y dónde un comentario del responsable se convierte en amenaza."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Scenarios 1 and 2 in pairs: choose a response, then say which record would show the decision is independent.",
+					"es": "Escenarios 1 y 2 en parejas: elegir una respuesta y decir qué registro mostraría que la decisión es independiente."
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenario 3: the closure question. Compare the replies, and write down what cannot be promised.",
+					"es": "Escenario 3: la pregunta sobre el cierre. Comparar las respuestas y anotar qué no puede prometerse."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Unfamiliar case alone (coverage of a team lead), then debrief on why legal review comes before action.",
+					"es": "Caso nuevo en solitario (cobertura de un jefe de equipo) y puesta en común sobre por qué la revisión legal va antes de actuar."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "A manager says 'I was only joking'. Does the intent change whether the comment is a threat? Why or why not?",
+				"es": "Un responsable dice 'era broma'. ¿Cambia la intención si el comentario es una amenaza? ¿Por qué sí o por qué no?"
+			},
+			{
+				"en": "The late-arrival rule is fair, but it was applied to one person this month. What do you check before you act?",
+				"es": "La regla de llegadas tarde es justa, pero este mes se aplicó a una sola persona. ¿Qué compruebas antes de actuar?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Source to be confirmed: NLRB employer and employee guidance on union organizing (see the sources list). Edition and effective date not chosen.",
+				"status": "to be confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Employment relations; labour law (US); HR policy; supervisory conduct and documentation",
+				"es": "Relaciones laborales; derecho laboral (EE. UU.); política de RR. HH.; conducta y documentación de la supervisión"
+			}
+		]
+	}
+}

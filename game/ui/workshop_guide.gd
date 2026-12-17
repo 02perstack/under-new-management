@@ -308,9 +308,12 @@ func export_transfer_assessment() -> void:
 	var exercise:=guide()
 	if exercise.get("kind")!=GuideState.TRANSFER or not exercise.has("rubric"): return
 	var record={"format_version":1,"original_case":exercise.get("original_case","Your First Shift Away"),"transfer_case":game.model.s.workplace.name,
-		"criteria":["prediction","evidence","trade_off","follow_up"],"original_scores":exercise.prior_rubric,
+		"criteria":["prediction","evidence","trade_off","follow_up"],"rubric_version":1,"original_scores":exercise.prior_rubric,
 		"transfer_scores":exercise.rubric,"simulated_minute":game.model.s.minute,
-		"on_time":game.model.on_time(),"closing_cash":game.model.s.cash}
+		"on_time":game.model.on_time(),"closing_cash":game.model.s.cash,
+		# #33: the game does not track hints here, so hints_used stays null rather than 0; a facilitator fills judgement.
+		"hints_used":null,"facilitator_judgement":null,
+		"claim":"Game scores are not proof of transfer. Transfer needs an independent facilitator to observe an unfamiliar run."}
 	if exercise.has("rush_evidence"):
 		record.original_evidence=exercise.rush_evidence
 		record.transfer_notes=exercise.notes.duplicate(true)
