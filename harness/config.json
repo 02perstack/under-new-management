@@ -154,6 +154,7 @@
     "leadership_cases_tests.gd",
     "leadership_timing_tests.gd",
     "lean_modules_tests.gd",
+    "learn_path_tests.gd",
     "learner_record_tests.gd",
     "ledger_replay_tests.gd",
     "ledger_tests.gd",
@@ -347,6 +348,7 @@
     "yard_contention_tests.gd"
   ],
   "completion": {
+    "learn_path_tests.gd": {"pattern": "PASS: learn path \\d+ checks: PF-70 PF-72\\b", "count": 1},
     "panel_callbacks_tests.gd": {
       "pattern": "PASS: panel callbacks \\d+ checks: ACC-2148 ",
       "count": 1
