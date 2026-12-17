@@ -193,7 +193,7 @@ static func supervisor_authority(model, worker: int) -> bool:
 	return false
 
 static func stop_work(model, worker: int, station: int, hazard: String, note: String) -> String:
-	if not supervisor_authority(model,worker): return "Anyone can stop for danger. Only the formal stop-work hold on the record needs the acting floor lead or general manager; restart and override of a safety stop need authority too."
+	if not supervisor_authority(model,worker): return "Anyone can stop for danger: raise a report with stop work on. Only the supervisor's formal stop-work hold on the record needs the acting floor lead or general manager; restart and override of a safety stop need authority too."
 	var before: int=reports(model.s).size()
 	var text: String=report(model,worker,station,hazard,note,"concern",true)
 	if reports(model.s).size()==before: return text
