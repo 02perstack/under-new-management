@@ -1772,6 +1772,7 @@ func show_caption(cue: String, _text: String, kind: String) -> void:
 		row.label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 		row.label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		row.label.text_overrun_behavior=TextServer.OVERRUN_NO_TRIMMING
+		row.label.clip_text=true  # the row sizes it; a minimum height left over from a narrower slot must not
 		row.panel.add_child(row.label)
 		caption_box.add_child(row.panel)
 		row.label.size=Vector2(caption_area.size.x-28.0,0)
@@ -1824,17 +1825,28 @@ func arrange_captions() -> void:
 	showing.sort_custom(caption_before)
 	var font_size: int=int(caption_area.size.y)
 	caption_slot=free_caption_slot(showing)
+	# #1214: what still fits nowhere waits for a place, least urgent first, instead of covering a control.
+	while showing.size()>1 and not caption_slot.clear and not desk_open():
+		var last: Dictionary=showing.pop_back()
+		last.shown=-1
+		last.until=-1
+		caption_slot=free_caption_slot(showing)
 	var top: float=0.0
+	var columns: int=int(caption_slot.get("columns",1))
+	var per: int=ceili(float(showing.size())/columns)
+	var column_width: float=caption_column_width(caption_slot.width,columns)
 	for row in caption_rows: row.panel.visible=int(row.shown)>=0
-	for row in showing:
+	for index in showing.size():
+		var row: Dictionary=showing[index]
+		if per>0 and index%per==0: top=0.0
 		var strip: bool=row.kind=="interface"
-		var width: float=caption_slot.strip.size.x if strip else caption_slot.width
+		var width: float=caption_slot.strip.size.x if strip else column_width
 		var inner: float=width-28.0
 		row.label.add_theme_font_size_override("font_size",font_size)
 		var text_height: float=caption_text_height(row.label.text,inner,font_size)
 		var height: float=maxf(float(UiTheme.TARGET),ceilf(text_height)+24.0)
 		if not strip: top-=height
-		row.panel.position=caption_slot.strip.position-caption_slot.anchor if strip else Vector2(0,top)
+		row.panel.position=caption_slot.strip.position-caption_slot.anchor if strip else Vector2((index/maxi(per,1))*(column_width+CAPTION_GAP),top)
 		row.panel.size=Vector2(width,height)
 		row.label.position=Vector2(14,(height-ceilf(text_height)-4.0)*0.5)
 		# Width first: an autowrapped label measures its minimum height at its current width.
@@ -1852,7 +1864,7 @@ func arrange_captions() -> void:
 	if not showing.is_empty(): UiTheme.set_accessible(caption_box," / ".join(showing.map(func(row): return row.label.text)))
 
 static func caption_text_height(text: String, width: float, font_size: int) -> float:
-	return UiTheme.strong_font().get_multiline_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,width,font_size,-1,
+	return UiTheme.strong_font().get_multiline_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,width-6.0,font_size,-1,
 		TextServer.BREAK_MANDATORY|TextServer.BREAK_WORD_BOUND|TextServer.BREAK_ADAPTIVE).y
 
 ## Open panels, drawers, cards and build tools: the controls a caption must not cover.
@@ -1863,7 +1875,7 @@ func caption_obstacles() -> Array[Rect2]:
 	if host.build_mode: nodes.append_array(shelf.cards.get_children()+host.build_tools+[catalogue_button,rooms_button,rotate_button])
 	nodes.append_array([ghost_button,happening_button,host.alerts_button])
 	# #1214: nor a floor control. An open desk or report already covers those.
-	if not desk_open(): nodes.append_array(camera_buttons+rail+top_buttons+[minimap,crew_box,host.play_button,speed_box,rotate_button,cancel_move_button])
+	if not desk_open(): nodes.append_array(camera_buttons+rail+top_buttons+[minimap,crew_box,host.play_button,speed_box,rotate_button,cancel_move_button,goals_box,host.alert_inbox.stack])
 	if host.shell!=null and host.shell.guide_card!=null: nodes.append(host.shell.guide_card)
 	if host.workshop_guide!=null: nodes.append(host.workshop_guide)
 	for node in nodes:
@@ -1886,16 +1898,31 @@ func free_caption_slot(showing: Array) -> Dictionary:
 	if host.report_panel.visible:
 		choices.push_front([110.0,895.0,1210.0])
 	var chosen: Array=choices[2] if host.report_panel.visible or host.business_panel.visible else choices[0]
+	# A small window can fill every usual place; then the stack takes the lowest free spot of another column,
+	# standing on top of whatever control is in the way.
+	if not desk_open() and not showing.is_empty():
+		var floors: Array=blocked.map(func(rect): return rect.position.y-8.0)
+		floors.append(bottom)
+		floors.sort()
+		floors.reverse()
+		for area in [[left,caption_area.size.x,1],[notice_left+70.0,620.0,1],[420.0,620.0,1],[notice_left+70.0,460.0,1],
+			[notice_left+70.0,1000.0,2],[420.0,1000.0,2],[notice_left+70.0,680.0,2],[112.0,660.0,2],[112.0,740.0,2],[112.0,930.0,3],[112.0,1300.0,3],[112.0,1300.0,4]]:
+			for under in floors: choices.append([area[0],under,area[1],area[2]])
 	var stack: Rect2=Rect2()
+	var heights: Dictionary={}
+	var columns: int=1
 	for choice in choices:
-		var tall: float=0.0
-		for row in showing:
-			if row.kind!="interface": tall+=maxf(float(UiTheme.TARGET),ceilf(caption_text_height(row.label.text,choice[2]-28.0,font_size))+24.0)+CAPTION_GAP
+		var split: int=int(choice[3]) if choice.size()>3 else 1
+		var shape: Array=[choice[2],split]
+		if not heights.has(shape): heights[shape]=caption_stack_height(showing,choice[2],split,font_size)
+		var tall: float=heights[shape]
+		if choice.size()>3 and choice[1]-tall<top_buttons[0].get_global_rect().end.y+8.0: continue
 		var area: Rect2=Rect2(choice[0],choice[1]-tall,choice[2],tall)
 		if choice==chosen: stack=area
 		if not blocked.any(func(rect): return rect.intersects(area)):
 			chosen=choice
 			stack=area
+			columns=split
 			break
 	# #68: the lens tabs are gone, so interface captions take the row under the top strip.
 	var chip_list: Rect2=Rect2(310.0,strip_under,0.0,UiTheme.TARGET)
@@ -1910,7 +1937,25 @@ func free_caption_slot(showing: Array) -> Dictionary:
 		if not blocked.any(func(rect): return rect.intersects(candidate)):
 			strip=candidate
 			break
-	return {"anchor":Vector2(chosen[0],chosen[1]),"width":float(chosen[2]),"strip":strip}
+	return {"anchor":Vector2(chosen[0],chosen[1]),"width":float(chosen[2]),"columns":columns,"strip":strip,
+		"clear":not blocked.any(func(rect): return rect!=stack and rect.intersects(stack))}
+
+static func caption_column_width(width: float, columns: int) -> float:
+	return (width-CAPTION_GAP*(columns-1))/columns
+
+## Height of the tallest column when the rows, most urgent first, fill `columns` columns in turn.
+static func caption_stack_height(showing: Array, width: float, columns: int, font_size: int) -> float:
+	var tall: Array=[]
+	tall.resize(columns)
+	tall.fill(0.0)
+	var per: int=ceili(float(showing.size())/columns)
+	for index in showing.size():
+		var row: Dictionary=showing[index]
+		if row.kind!="interface": tall[index/per]+=caption_row_height(row.label.text,caption_column_width(width,columns),font_size)+CAPTION_GAP
+	return tall.max()
+
+static func caption_row_height(text: String, width: float, font_size: int) -> float:
+	return maxf(float(UiTheme.TARGET),ceilf(caption_text_height(text,width-28.0,font_size))+24.0)
 
 func settle_caption_labels() -> void:
 	arrange_pending=false
@@ -1930,7 +1975,12 @@ func sync_caption(now_ms: int) -> void:
 	var waiting: Array=caption_rows.filter(func(row): return int(row.shown)<0)
 	waiting.sort_custom(caption_before)
 	for row in waiting:
-		if caption_rows.filter(func(other): return int(other.shown)>=0).size()>=CAPTION_SLOTS: break
+		var showing: Array=caption_rows.filter(func(other): return int(other.shown)>=0)
+		if showing.size()>=CAPTION_SLOTS: break
+		if not showing.is_empty() and not desk_open():
+			showing.append(row)
+			showing.sort_custom(caption_before)
+			if not free_caption_slot(showing).clear: break
 		row.shown=now_ms
 		row.until=now_ms+hold_ms(row.kind)
 		log_shown(row,now_ms)
@@ -1951,6 +2001,7 @@ func visible_captions() -> Array:
 func _process(_delta: float) -> void:
 	sync_caption(Time.get_ticks_msec())
 	sync_notice(Time.get_ticks_msec())
+	if host!=null and host.alert_inbox!=null: host.alert_inbox.place()
 	# The Business desk and the guidance card open and close without a refresh.
 	if host!=null and happening_button!=null and [desk_open(),crowded()]!=covered: sync()
 

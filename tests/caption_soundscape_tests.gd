@@ -39,6 +39,7 @@ func run() -> void:
 	await captions(game)
 	stacked(game)
 	await fit(game)
+	await clear_of_controls(game)
 	await soundscape(game)
 	game.queue_free()
 	await settle()
@@ -143,6 +144,85 @@ func captions(game) -> void:
 	game.shell.settings.set_value("audio","muted",false)
 	game.shell.apply_audio_settings()
 	proved.append("ACC-238 muted pushed events and click captioned at the same moment, mark and word, timed, Spanish")
+
+# ---------------------------------------------------------------- Clear of controls (#1214, ACC-2655)
+
+func covered(game, rect: Rect2) -> Array:
+	var hud=game.hud
+	var controls: Array=hud.camera_buttons+hud.machine_proxies+hud.worker_buttons+game.build_tools+[hud.rotate_button,hud.cancel_move_button,hud.rooms_button]
+	var hit: Array=[]
+	for control in controls:
+		if control.is_visible_in_tree() and control.get_global_rect().intersects(rect): hit.append(str(control.name))
+	return hit
+
+## A full stack of captions, and the alert notifications, leave every floor control clear, also in a small window.
+func clear_of_controls(game) -> void:
+	var hud=game.hud
+	var checked: int=0
+	for entry in [[Vector2i(1440,900),false],[Vector2i(960,600),false],[Vector2i(960,600),true]]:
+		root.size=entry[0]
+		game.shell.settings.set_value("accessibility","floor_text",entry[1])
+		game.apply_floor_text(2 if entry[1] else 0)
+		game.layout_floor_toolbar()
+		for mode in ["floor","machine","worker","build","move"]:
+			game.set_build_mode(false)
+			game.cancel_tool()
+			game.set_floor_drawer("",false)
+			game.selected_worker=-1
+			game.selected_station=-1
+			match mode:
+				"machine":
+					game.selected_station=0
+					game.set_floor_drawer("machine",false)
+				"worker": game.select_worker(0)
+				"build": game.set_build_mode(true)
+				"move":
+					game.selected_station=0
+					game.moving=true
+			var dues: Array=range(3).map(func(index): return int(game.model.s.jobs[index].due))
+			for index in 3: game.model.s.jobs[index].due=-1
+			game.alert_inbox.inbox.clear()
+			game.alert_inbox.signature=""
+			game.refresh()
+			await settle(8)
+			var label: String="%d × %d%s %s" % [entry[0].x,entry[0].y," large text" if entry[1] else "",mode]
+			var stack: Control=game.alert_inbox.stack
+			check(mode=="build" or stack.is_visible_in_tree(),"%s: an alert notification shows" % label)
+			if stack.is_visible_in_tree():
+				for toast in stack.get_children():
+					check(covered(game,toast.get_global_rect()).is_empty(),"%s: an alert notification covers %s" % [label,covered(game,toast.get_global_rect())])
+			clear_captions(game)
+			for cue in ["fault","late","delivery","training","commission","complete","placement"]: game.workshop_audio.play_cue(cue)
+			await settle(6)
+			check(hud.caption_rows.size()==7 and hud.visible_captions().any(func(row): return row.cue=="fault"),"%s: every caption is kept and the fault shows at once" % label)
+			if not entry[1]: check(hud.visible_captions().size()==7,"%s: all seven captions show" % label)
+			for row in hud.visible_captions():
+				check(covered(game,row.rect).is_empty(),"%s: the %s caption covers %s" % [label,row.cue,covered(game,row.rect)])
+			# A caption with no room waits and shows once the ones before it have gone.
+			var seen: Dictionary={}
+			var now: int=Time.get_ticks_msec()
+			for step in 8:
+				for row in hud.visible_captions():
+					seen[row.cue]=true
+					check(covered(game,row.rect).is_empty(),"%s: the waiting %s caption covers %s" % [label,row.cue,covered(game,row.rect)])
+				now+=5000
+				hud.sync_caption(now)
+			check(seen.size()==7 and hud.caption_rows.is_empty(),"%s: all seven captions showed in turn: %s" % [label,seen.keys()])
+			for index in 3: game.model.s.jobs[index].due=dues[index]
+			checked+=1
+	clear_captions(game)
+	game.set_build_mode(false)
+	game.cancel_tool()
+	game.set_floor_drawer("",false)
+	game.selected_worker=-1
+	game.selected_station=-1
+	root.size=Vector2i(1440,900)
+	game.shell.settings.set_value("accessibility","floor_text",false)
+	game.apply_floor_text(0)
+	game.layout_floor_toolbar()
+	game.refresh()
+	await settle()
+	proved.append("ACC-2655 alert notifications and a full caption stack leave floor controls clear in %d window and mode cases" % checked)
 
 # ---------------------------------------------------------------- Stacked captions and fit
 
