@@ -4,7 +4,7 @@ extends RefCounted
 ## imperfect data, the player's task for each (register, calculation, chart or decision), the rubric, misconceptions, scope,
 ## a draft-or-reviewed label and the instructor pack. This file reads and checks that data and turns a player's response into
 ## evidence for rubric_engine.gd. It never changes the simulation and uses no random numbers.
-## Review label: a module is "draft, not reviewed" until review.state is "reviewed" with a named reviewer and a date.
+## Review label: a module is "research-based, not reviewed by a qualified person" until review.state is "reviewed" with a named reviewer and a date.
 const Text=preload("res://game/sim/module_text.gd")
 const Reg=preload("res://game/sim/register_builder.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
@@ -14,7 +14,7 @@ const KINDS=["method_module","framework_example"]
 const TIERS={"A":3,"B":2,"C":1} # fewest scenarios (the follow-up case is extra)
 const BLOOM=["apply","analyse","evaluate","create"]
 const TASKS=["register","calculation","chart","decision"]
-const DRAFT_LABEL={"en":"Draft, not reviewed","es":"Borrador, sin revisar"}
+const DRAFT_LABEL={"en":"Research-based, not reviewed by a qualified person","es":"Basado en investigación, no revisado por una persona cualificada"} # docs/REVIEW_POLICY.md tier 2, rule 3: exact wording
 const MAX_SCENARIOS=6
 
 static func parse(text: String) -> Dictionary:

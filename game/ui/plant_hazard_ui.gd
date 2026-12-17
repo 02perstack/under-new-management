@@ -63,7 +63,7 @@ static func basis_line(entry: Dictionary) -> String:
 	var places: Array[String]=[]
 	for source in entry.get("sources",[]):
 		if not places.has(str(source.get("jurisdiction",""))): places.append(str(source.get("jurisdiction","")))
-	return "%s: %s\n%s" % [L.t("Rests on"),"; ".join(PackedStringArray(places)),L.t("Draft, not reviewed by a qualified person")]
+	return "%s: %s\n%s" % [L.t("Rests on"),"; ".join(PackedStringArray(places)),L.t("Research-based, not reviewed by a qualified person")]
 
 static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases()) -> void:
 	var entry: Dictionary=find_case(id,from)

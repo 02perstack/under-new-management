@@ -23,7 +23,7 @@ func run() -> void:
 	check(Module.load_file("res://Training/modules/missing.json").has("error") and Module.parse("[1]").has("error") and Module.parse("{").has("error"),"missing or malformed files give an error, not a crash")
 
 	# The label is never "reviewed" without a reviewer and a date.
-	check(Module.review_label(m,"en")=="Draft, not reviewed" and Module.review_label(m,"es")=="Borrador, sin revisar" and not Module.is_reviewed(m),"a draft says draft, not reviewed")
+	check(Module.review_label(m,"en")=="Research-based, not reviewed by a qualified person" and Module.review_label(m,"es")=="Basado en investigación, no revisado por una persona cualificada" and not Module.is_reviewed(m),"a draft says draft, not reviewed")
 	check(issue_of(m,func(x): x.review.state="reviewed").contains("named reviewer"),"claiming a review with no reviewer is refused")
 	check(issue_of(m,func(x): x.review={"state":"draft","reviewer":"A. Person","date":""}).contains("draft names no reviewer"),"a draft that names a reviewer is refused")
 	var reviewed: Dictionary=m.duplicate(true)
@@ -78,13 +78,13 @@ func run() -> void:
 
 	# Instructor export.
 	var md: String=Module.export_markdown(m,"en")
-	check(md.begins_with("# FRAMEWORK EXAMPLE") and md.contains("**Draft, not reviewed**") and md.contains("Framework example: it shows how"),"export: title, draft label, framework-example note")
+	check(md.begins_with("# FRAMEWORK EXAMPLE") and md.contains("**Research-based, not reviewed by a qualified person**") and md.contains("Framework example: it shows how"),"export: title, draft label, framework-example note")
 	check(md.contains("## Session plan (90 min)") and md.contains("- 15 min:") and md.contains("## Discussion questions") and md.contains("When would a plain average"),"export: session plan and discussion questions")
 	check(md.contains("MTBF (hours) = 900 (±1)") and md.contains("MTBF (hours) = 533.333 (±1)") and md.contains("crane.sev accepts [4.0,5.0]") and md.contains("accepted ranking: crane > press > label"),"export: answer key, from the statistics engine for stat-based items")
 	check(md.contains("unfamiliar follow-up case") and md.contains("Imperfect data") and md.contains("## Misconceptions") and md.contains("## Rubric") and md.contains("(to be confirmed)") or md.contains("to be confirmed"),"export: follow-up case, imperfect data, misconceptions, rubric, source status")
 	var md_es: String=Module.export_markdown(m,"es")
-	check(md_es.contains("**Borrador, sin revisar**") and md_es.contains("## Plan de sesión (90 min)") and md_es.contains("## Preguntas para el debate") and md_es.contains("Gravedad") or md_es.contains("Escenarios y clave"),"the Spanish export uses Spanish headings and texts")
-	check(not md_es.contains("Draft, not reviewed"),"the Spanish export carries no English label")
+	check(md_es.contains("**Basado en investigación, no revisado por una persona cualificada**") and md_es.contains("## Plan de sesión (90 min)") and md_es.contains("## Preguntas para el debate") and md_es.contains("Gravedad") or md_es.contains("Escenarios y clave"),"the Spanish export uses Spanish headings and texts")
+	check(not md_es.contains("Research-based, not reviewed by a qualified person"),"the Spanish export carries no English label")
 	check(Module.spanish_gaps(m).is_empty(),"the example has every text in both languages")
 	var gap: Dictionary=m.duplicate(true)
 	gap.scope.covers[0]={"en":"Only English"}
