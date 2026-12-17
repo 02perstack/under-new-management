@@ -17290,6 +17290,23 @@
     "next_action": "Order 01 is due at minute 65 and passes due undelivered at 66; the clock waits for its late delivery at 71. Whether an overdue undelivered order should stop the clock (Stage 57) needs an owner decision: it also stops campaign and night-shift runs. Not played by a person."
   },
   {
+    "id": "ACC-2701",
+    "description": "The end-of-shift result shows the value of work that missed its promise and compares plans by the value delivered on time, using existing order prices and existing trust and demand rules (#1215)",
+    "release": "v1",
+    "owner": "Shift report",
+    "acceptance": "tests/lateness_cost_tests.gd: late and on-time value, comparison with the previous attempt or Ghost, the campaign's existing trust and next-shift demand consequence, and no invented fee outside a business.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/lateness_cost_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
     "id": "ACC-2703",
     "description": "A finished campaign shift warns of materials the next shift's orders lack and of worn or broken machines with no spare part, and a purchase updates the cash shown at once (#1217)",
     "release": "v1",

@@ -3,6 +3,9 @@
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
 ## Playtest fixes to results and reports (16 December)
+- The end-of-shift report shows what lateness cost: the value of work that missed its promise, the value delivered on time against the previous attempt or Ghost, and in a campaign the trust and next-shift orders lost (#1215).
+
+## Playtest fixes to results and reports (16 December)
 - The shift report warns before the next shift when its orders lack stock or a worn or broken machine has no spare part, and ordering stock updates the cash shown at once (#1217).
 
 ## Playtest fixes to results and reports (16 December)
