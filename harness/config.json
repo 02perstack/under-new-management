@@ -1282,6 +1282,10 @@
       "pattern": "PASS: \\d+ replay objective checks",
       "count": 1
     },
+    "report_figures_tests.gd": {
+      "pattern": "PASS: report figures",
+      "count": 1
+    },
     "report_styles_tests.gd": {
       "pattern": "PASS: 99 report heading styles",
       "count": 1
@@ -1492,10 +1496,6 @@
     },
     "shift_rituals_tests.gd": {
       "pattern": "PASS: shift rituals \\d+ checks: ACC-420 ACC-421 ",
-      "count": 1
-    },
-    "report_figures_tests.gd": {
-      "pattern": "PASS: report figures",
       "count": 1
     },
     "shift_summary_tests.gd": {
