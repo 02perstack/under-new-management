@@ -15847,6 +15847,23 @@
     "next_action": "Draft, not reviewed: sources not yet recorded and no qualified person has checked the wording. The check is not yet called by work dispatch."
   },
   {
+    "id": "ACC-3052",
+    "description": "#450 Work design tab of Safety management: shows the five team work factors with demands read from the floor, projects a team pressure index over ten shifts with and without a tried design control, records the control and says when it missed; rates and names no person",
+    "release": "v1",
+    "owner": "Safety management",
+    "acceptance": "tests/safety_psychosocial_screen_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/safety_tabs/psychosocial.gd",
+      "game/sim/safety_psychosocial.gd"
+    ],
+    "tests": [
+      "tests/safety_psychosocial_screen_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: sources not yet recorded and no qualified person has checked the wording. The index is a projection; controls do not change the floor."
+  },
+  {
     "id": "ACC-2502",
     "description": "#447 Ergonomic conditions: reach, force, repetition and carry bands give a task demand score; design changes lower it; exposure is shown shift by shift for the current and a proposed design",
     "release": "v1",
