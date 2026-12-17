@@ -367,6 +367,10 @@
       "pattern": "PASS: accessibility combined \\d+ checks: keyboard-only core loop .* nothing clipped",
       "count": 1
     },
+    "action_feedback_tests.gd": {
+      "pattern": "PASS: action feedback",
+      "count": 1
+    },
     "activity_costing_tests.gd": {
       "pattern": "Activity costing: [0-9]+ checks, 0 failures.",
       "count": 1
@@ -1497,10 +1501,6 @@
     },
     "shift_rituals_tests.gd": {
       "pattern": "PASS: shift rituals \\d+ checks: ACC-420 ACC-421 ",
-      "count": 1
-    },
-    "action_feedback_tests.gd": {
-      "pattern": "PASS: action feedback",
       "count": 1
     },
     "shift_summary_tests.gd": {
