@@ -63,8 +63,10 @@ func update() -> void:
 
 func toasts() -> Array[Dictionary]:
 	var shown: Array[Dictionary]=[]
-	for entry in inbox:
-		if entry.open and entry.toast: shown.append(entry)
+	# Most urgent first, newest first within a category, so only MAX_TOASTS rows never hide a safety stop (#69).
+	for category in Investigation.CATEGORIES:
+		for entry in inbox:
+			if entry.open and entry.toast and entry.category==category: shown.append(entry)
 	return shown
 
 
@@ -99,6 +101,14 @@ func rebuild() -> void:
 		more.pressed.connect(open_inbox)
 		stack.add_child(more)
 
+
+## #1214: the stack moves left of the inspector card where the two would meet (a small window widens the card).
+func place() -> void:
+	if stack==null or not stack.visible: return
+	var card: Control=main.hud.worker_card
+	var x: float=STACK_RECT.position.x
+	if card.visible: x=minf(x,card.position.x-stack.size.x-10.0)
+	if stack.position.x!=x: stack.position.x=x
 
 func toast_row(entry: Dictionary) -> Control:
 	var panel=PanelContainer.new()

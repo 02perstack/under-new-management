@@ -1528,7 +1528,7 @@ func dismantle_selected() -> void: placement_tool.dismantle_selected()
 
 func begin_move() -> void: placement_tool.begin_move()
 
-func cancel_tool() -> void: placement_tool.cancel_tool()
+func cancel_tool() -> void: placement_tool.cancel_by_player()
 
 func update_placement() -> void: placement_tool.update_placement()
 
@@ -1779,7 +1779,7 @@ func save_game(slot: int=0, item_name: String="") -> bool:
 		refuse("Could not replace the save. Previous save retained. Close programs using the file, or choose another slot.")
 		return false
 	save_checked[paths[0]]=checked
-	if slot!=3: set_status(L.f("√ Saved both timelines to %s at %s.",[slot_label(slot,item_name),Time.get_time_string_from_system().left(5)]))
+	if slot!=3: set_status(L.f("√ Saved both timelines to %s at %s.",["%s (%s)" % [slot_label(slot,item_name),shell.describe_save({"current":model.s}).get_slice("\n",0)],Time.get_time_string_from_system().left(5)]))
 	return true
 
 func snapshot_envelope(item_name: String, history: Dictionary) -> Dictionary:
