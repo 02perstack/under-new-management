@@ -1061,7 +1061,7 @@ func business_action(method: String) -> void:
 		if not shift_rituals.pending().is_empty(): shift_rituals.show_handover()
 		if model.s.business.sector>previous_sector:
 			workshop_audio.play_cue("commission")
-			set_status("%s commissioned. The new chapter order is ready to review." % Model.SECTORS[model.s.business.sector])
+			set_status(L.f("%s commissioned. The new chapter order is ready to review.",L.t(Model.SECTORS[model.s.business.sector])))
 			CampaignProgressUI.show_board(self)
 	refresh()
 
@@ -1071,11 +1071,12 @@ func set_status_text(text: String) -> String:
 	return text
 
 func set_status(message: String) -> void:
-	status.text=L.show(message)
+	status.text=L.dynamic(message)
 
 ## A refusal: the reason on the status line with the refusal sound (ACC-970).
 func refuse(message: String) -> void:
-	set_status(RefusalAdvice.add(message))
+	var advised: String=RefusalAdvice.add(message)
+	status.text=L.dynamic(message)+advised.trim_prefix(message)
 	workshop_audio.feedback("refuse")
 
 ## Runs a model action that answers with a message; one that changed nothing was refused.
@@ -1292,10 +1293,11 @@ func refresh_orders() -> void:
 		var j: Dictionary=orders[i]
 		b.set_meta("order",j.id)
 		var due_in_shift: int=j.due-model.shift_start()
-		var due_label: String="overdue from prior shift" if due_in_shift<0 else "due %dm" % due_in_shift
+		var due_label: String=L.t("overdue from prior shift") if due_in_shift<0 else L.f("due %dm",due_in_shift)
 		var issue: String=hud_panels.order_issue(j)
 		var state: String="! "+issue if not issue.is_empty() else ("ON TIME" if j.status=="Delivered" and j.finished<=j.due else j.status)
-		b.text="%02d  %s\n%s · %s" % [j.id+1,j.name,state,due_label]
+		state="! "+L.t(issue) if not issue.is_empty() else L.t(state)
+		b.text="%02d  %s\n%s · %s" % [j.id+1,L.t(j.name),state,due_label]
 		b.add_theme_color_override("font_color",TEAL if j.status=="Delivered" else (GOLD if not issue.is_empty() else INK))
 		b.tooltip_text=model.reason(j)
 
@@ -1507,7 +1509,7 @@ func pause_reason(before: Dictionary) -> String:
 
 func set_speed(value: int) -> void:
 	speed=value
-	set_status("Simulation speed: %d×. One tick represents one manufacturing minute." % speed)
+	set_status(L.f("Simulation speed: %d×. One tick represents one manufacturing minute.",speed))
 
 ## #430: a recorded baseline is replaced only after the player agrees; the first capture needs no question.
 func fork_baseline(confirmed: bool=false) -> void:
@@ -1517,7 +1519,7 @@ func fork_baseline(confirmed: bool=false) -> void:
 	experiment_result={}
 	ghost=model.copy_model()
 	ghost_taken_at=model.s.minute
-	set_status("Baseline captured at %dm. Change your factory; the baseline keeps its original layout and policy." % model.s.minute)
+	set_status(L.f("Baseline captured at %dm. Change your factory; the baseline keeps its original layout and policy.",model.s.minute))
 	refresh()
 
 func begin_build(kind: int) -> void: placement_tool.begin_build(kind)
@@ -2390,7 +2392,7 @@ func start_workplace_case(source: String) -> String:
 	ghost=model.copy_model()
 	opening_shift=model.s.duplicate(true)
 	floor_camera.fit_site_camera()
-	set_status("Workplace scenario loaded: "+model.s.workplace.name)
+	set_status(L.f("Workplace scenario loaded: %s",model.s.workplace.name))
 	if shell.is_open(): shell.enter_session()
 	refresh()
 	return ""

@@ -28,6 +28,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## First-shift fixes (17 December)
 - After a shift the status line names a button you can press: Close tutorial during the guide, Continue to next shift in a campaign (#1211).
 
+## First-shift fixes: Spanish (17 December)
+- In Spanish, floor status lines, order status, machine labels, crew tips, the hire refusal, guide steps and audio and controls settings are translated; the title menu fits with a save and the on-time box is no longer cut short (#1219).
+
 ## Mid-December batch (16 December)
 - Unreviewed method modules and hazard lessons show the review policy's label, Research-based, not reviewed by a qualified person, in English and Spanish (#1225).
 - Method modules show their catalogue IDs and sizes, the framework example is no longer in the players' list, and the 60-module cap is gone (#1227).
