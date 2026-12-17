@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from harness.core import concurrency_plan, read_json, verify, write_json
+from harness.core import concurrency_plan, merge_evidence, read_json, shard_suites, validate_evidence, verify, write_json
 
 PASS = "print('PASS')"
 SUITES = {
@@ -34,7 +34,7 @@ class ParallelVerifyTests(unittest.TestCase):
             godot_version='4.7.2', timeout_seconds=10, suite_timeouts={'slow_tests.gd': 1},
             godot_suites=sorted(suites), completion={n: dict(pattern=r'\bPASS\b', count=1) for n in suites}, **extra))
 
-    def run_verify(self, jobs):
+    def run_verify(self, jobs, shard=None, path=False):
         def commands(root, config):
             return [('harness-tests', [sys.executable, '-c', "print('\\nOK')"], dict(pattern=r'\nOK\s*$', count=1)),
                     ('godot-import', [sys.executable, '-c', 'pass'], None)] + \
@@ -42,7 +42,8 @@ class ParallelVerifyTests(unittest.TestCase):
         tools = dict(tools=dict(godot=dict(exit_code=0, output='4.7.2.stable.official')))
         with patch('harness.core.gate_commands', commands), patch('harness.core.trace_errors', return_value=[]), \
              patch('harness.core.doctor', return_value=tools):
-            return read_json(verify(self.root, 120, jobs=jobs))
+            result = verify(self.root, 120, jobs=jobs, shard=shard)
+            return result if path else read_json(result)
 
     def outcome(self, report):
         return {g['name']: g['passed'] for g in report['gates']}
@@ -105,6 +106,32 @@ class ParallelVerifyTests(unittest.TestCase):
 
     def test_jobs_must_be_positive(self):
         with self.assertRaises(ValueError): self.run_verify(-1)
+
+
+    # CI splits verify across machines: the shards together run every gate exactly as one run would.
+    def test_shards_partition_suites_and_spread_serial_ones(self):
+        config = dict(godot_suites=sorted('abcdefg'), serial_suites={'a': 'x', 'b': 'x'})
+        parts = [shard_suites(config, (k, 3)) for k in (1, 2, 3)]
+        self.assertEqual(set('abcdefg'), set().union(*parts))
+        self.assertEqual(7, sum(map(len, parts)))
+        self.assertNotEqual(*[next(k for k, p in enumerate(parts) if s in p) for s in 'ab'])  # serial suites split up
+
+    def test_merged_shards_validate_like_one_run(self):
+        self.config({'a_tests.gd': PASS, 'b_tests.gd': PASS, 'c_tests.gd': PASS})
+        tools = dict(tools=dict(godot=dict(exit_code=0, output='4.7.2.stable.official')))
+        paths = [self.run_verify(2, shard=(k, 2), path=True) for k in (1, 2)]
+        with patch('harness.core.source_digest', return_value=read_json(paths[0])['source_sha256']):
+            merged = merge_evidence(paths, self.root)
+            report = validate_evidence(merged, self.root)
+        self.assertEqual(['trace', 'harness-tests', 'godot-import', 'a_tests.gd', 'b_tests.gd', 'c_tests.gd'],
+                         [g['name'] for g in report['gates']])
+        self.assertTrue(report['passed'])
+
+    def test_a_failing_shard_fails_the_merge_and_missing_shards_are_refused(self):
+        self.config({'a_tests.gd': PASS, 'fail_tests.gd': SUITES['fail_tests.gd']})
+        paths = [self.run_verify(2, shard=(k, 2), path=True) for k in (1, 2)]
+        self.assertFalse(read_json(merge_evidence(paths, self.root))['passed'])
+        with self.assertRaises(ValueError): merge_evidence(paths[:1], self.root)
 
 
 if __name__ == '__main__': unittest.main()

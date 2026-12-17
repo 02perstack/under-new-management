@@ -293,9 +293,20 @@ def gate_commands(root, config):
     return commands
 
 
-def verify(root=ROOT, budget_seconds=1800, jobs=None):
+def shard_suites(config, shard):
+    """The Godot suites shard (k, n) runs: serial suites dealt out first, then the rest, round-robin."""
+    k, n = shard
+    serial = [name for name in config['godot_suites'] if name in config.get('serial_suites', {})]
+    rest = [name for name in config['godot_suites'] if name not in serial]
+    return {name for index, name in enumerate(serial + rest) if index % n == k - 1}
+
+
+def verify(root=ROOT, budget_seconds=1800, jobs=None, shard=None):
+    """shard=(k, n): run only shard k of n (CI runs the n shards on separate machines; merge_evidence joins them).
+    Every shard runs trace and godot-import; harness-tests runs in shard 1."""
     start = time.monotonic()
     config = read_json(root/'harness/config.json')
+    if shard and not 1 <= shard[0] <= shard[1]: raise ValueError('shard must be K/N with 1 <= K <= N')
     jobs = int(jobs or config.get('jobs') or default_jobs())
     if jobs < 1: raise ValueError('jobs must be at least 1')
     run_id = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S') + '-' + uuid.uuid4().hex[:8]
@@ -305,6 +316,7 @@ def verify(root=ROOT, budget_seconds=1800, jobs=None):
     report = dict(schema=1, run_id=run_id, started=now(), source_sha256=digest(encoded(before)),
                   source_files=before, environment=doctor(), gates=[], scope='automated-source',
                   release_verified=False, jobs=jobs)
+    if shard: report['shard'] = list(shard)
     profile = root/'harness/runtime'/run_id
     trace = trace_errors(root)
     engine = report['environment']['tools'].get('godot', {})
@@ -316,6 +328,9 @@ def verify(root=ROOT, budget_seconds=1800, jobs=None):
     serial = concurrency_plan(root, config) if jobs > 1 else {}
     report['serial_suites'] = serial
     commands = gate_commands(root, config)
+    if shard:
+        keep = shard_suites(config, shard) | {'godot-import'} | ({'harness-tests'} if shard[0] == 1 else set())
+        commands = [c for c in commands if c[0] in keep]
     order = {name: position for position, (name, _, _) in enumerate(commands)}
     specs = []
     for name, command, completion in commands:
@@ -338,6 +353,36 @@ def verify(root=ROOT, budget_seconds=1800, jobs=None):
     report['passed'] = report['source_unchanged'] and all(g['passed'] for g in report['gates'])
     report['finished'] = now()
     write_json(directory/'report.json', report)
+    return directory/'report.json'
+
+
+def merge_evidence(paths, root=ROOT):
+    """Join the shard reports of one source into a single run, as one unsharded verify would have written it."""
+    reports = [(Path(p).resolve(), read_json(p)) for p in paths]
+    if not reports: raise ValueError('No shard reports to merge')
+    shards = sorted(tuple(r.get('shard') or ()) for _, r in reports)
+    n = shards[0][1] if shards[0] else 0
+    if not n or shards != [(k, n) for k in range(1, n+1)]: raise ValueError('Shard reports must be exactly 1/N..N/N')
+    if len({r['source_sha256'] for _, r in reports}) != 1: raise ValueError('Shard reports are for different sources')
+    run_id = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S') + '-' + uuid.uuid4().hex[:8]
+    directory = root/'harness/evidence'/run_id
+    directory.mkdir(parents=True)
+    first = dict(sorted(reports, key=lambda item: item[1]['shard'][0])[0][1])
+    gates = {}
+    for folder, report in sorted(reports, key=lambda item: item[1]['shard'][0]):
+        for gate in report['gates']:
+            if gate['name'] in gates:  # trace and godot-import run in every shard: keep shard 1's, but every one must pass
+                if not gate['passed']: gates[gate['name']] = dict(gate, passed=False)
+                continue
+            shutil.copyfile(safe_path(folder.parent, gate['log']), directory/gate['log'])
+            gates[gate['name']] = gate
+    order = {name: position for position, name in enumerate(['trace', 'harness-tests', 'godot-import', *read_json(root/'harness/config.json')['godot_suites']])}
+    first.update(run_id=run_id, gates=sorted(gates.values(), key=lambda g: order.get(g['name'], len(order))),
+                 shards=[r['run_id'] for _, r in reports], wall_seconds=max(r.get('wall_seconds', 0) for _, r in reports),
+                 source_unchanged=all(r.get('source_unchanged') for _, r in reports), finished=now())
+    first.pop('shard', None)
+    first['passed'] = first['source_unchanged'] and all(g['passed'] for g in first['gates'])
+    write_json(directory/'report.json', first)
     return directory/'report.json'
 
 
