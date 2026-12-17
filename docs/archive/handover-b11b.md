@@ -1,4 +1,4 @@
-# Session 11B handover
+# Build 11B handover notes
 
 Suites: proof_people_tests.gd (ACC-110), proof_campaign_tests.gd (ACC-111), proof_ghost_tests.gd (ACC-112), proof_art_capture_tests.gd (ACC-113).
 

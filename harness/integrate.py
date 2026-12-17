@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 
-IDENTITY = ['-c', 'user.name=Work-in-Motion-harness', '-c', 'user.email=harness@localhost']
+IDENTITY = ['-c', 'user.name=UNM-harness', '-c', 'user.email=harness@localhost']
 ALLOWED = ('harness/config.json', 'harness/requirements.json')
 # Text files whose conflicts are resolved by keeping both sides (ours, then theirs) when every conflict hunk
 # is add-only on both sides: each side only inserted lines, deleting or changing nothing from the base.

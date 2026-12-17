@@ -1,4 +1,5 @@
 extends "res://tests/test_case.gd"
+## Manual visual probe, not a test suite: harness/config.json does not run it. Images go to user://, not the project folder.
 ## Paused visual fixture only. Synthetic workers are never saved.
 
 const L=preload("res://game/ui/localization.gd")
@@ -80,5 +81,5 @@ func capture(game,label):
 		for j in range(i):
 			check(not names[i].grow(2).intersects(names[j].grow(2)),"worker plate clearance")
 	var picture = root.get_texture().get_image()
-	print(label, picture.get_size(), picture.save_png("res://names_"+OS.get_environment("PROBE_LANG")+"_"+str(picture.get_width())+"_"+label+".png"))
+	print(label, picture.get_size(), picture.save_png("user://names_"+OS.get_environment("PROBE_LANG")+"_"+str(picture.get_width())+"_"+label+".png"))
 

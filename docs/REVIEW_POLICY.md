@@ -1,7 +1,7 @@
 # Review policy
 
-Status: proposed by the project owner for approval. Until approved, the rules in
-`docs/METHOD_MODULES.md` and `docs/planning/college-level-standard.md` still apply.
+Status: approved by the project owner on 16 December 2026. Where `docs/METHOD_MODULES.md` or
+`docs/planning/college-level-standard.md` disagree with this policy, this policy applies.
 
 ## Principle
 
@@ -33,7 +33,8 @@ This policy changes *when* expert review happens, not whether the label is hones
 ## What does not change
 
 - The `review.state` field is set to `reviewed` only with a real reviewer's name and date.
-- No issue is closed by hand. Human-gated issues stay open until the named person signs off.
+- No issue is closed by hand as done. Human-gated issues stay open until the named person signs off.
+- One exception: a method nobody has started may be closed as not planned and listed in its epic's method catalogue. It reopens and links back to the epic when work on it starts.
 - Releases stay with the owner.
 - Every change still goes through the merge gate, and central files stay single-writer.
 
