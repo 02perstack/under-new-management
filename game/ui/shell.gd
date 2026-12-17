@@ -120,7 +120,7 @@ var guided_model
 var guide_step: int=-1
 var guide_edit_minute: int=-1
 var guide_ticket: Array=[null,-1]  ## the model and step the job ticket last showed
-## #1216: true while the game opens the shift report by itself, which is not the player's Review.
+## #1216: true until the report the game opened by itself closes; its re-renders are not the player's Review.
 var guide_report_auto: bool=false
 
 func setup(host) -> void:
@@ -811,6 +811,7 @@ func stop_guide() -> void:
 	if game!=null and game.hud!=null: game.hud.gate_guide()
 
 func _process(_delta: float) -> void:
+	if not game.report_panel.visible: guide_report_auto=false
 	if guide_step<0: return
 	if guided_model!=game.model:
 		stop_guide()
@@ -850,7 +851,6 @@ func hold_guide(watching: bool) -> void:
 func open_end_report() -> void:
 	guide_report_auto=true
 	game.report_dialogs.show_report()
-	guide_report_auto=false
 
 func guide_comparison_ready() -> bool:
 	return game.model.s.minute>guide_edit_minute and game.model.s.minute==game.ghost.s.minute \
