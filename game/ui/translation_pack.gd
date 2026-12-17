@@ -7,6 +7,8 @@ const Units=preload("res://game/sim/units.gd")
 const Pack=preload("res://game/sim/content_pack.gd")
 const Es=preload("res://game/ui/localization_es.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
+const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
+const Interface=preload("res://game/ui/interface_strings.gd")
 const FORMAT="work-in-motion-translation"
 const VERSION=1
 const FOLDER="user://translations"
@@ -45,6 +47,11 @@ static func valid_message(key: String, value: String) -> bool:
 	return value.length()<=MAX_LENGTH and value.count("%")==key.count("%") and (placeholders(value)==placeholders(key) or not numbered(key,value).is_empty()) \
 		and value.count("[")<=key.count("[") and Pack.data_only(value)
 
+## #1002: a catalogue key is an id, so its translation is checked against the English it stands for. Catalogue text
+## is only ever passed as an argument, never used as a format, so a % in it ("50% faster") is literal.
+static func valid_catalogue(english: String, value: String) -> bool:
+	return value.length()<=MAX_LENGTH and value.count("[")<=english.count("[") and Pack.data_only(value)
+
 static func parse(text: String) -> Dictionary:
 	if text.to_utf8_buffer().size()>MAX_BYTES: return {"error":"Translation pack exceeds the 2 MiB limit."}
 	var json=JSON.new()
@@ -63,7 +70,8 @@ static func parse(text: String) -> Dictionary:
 		var value=messages[key]
 		if not value is String or key.length()>MAX_LENGTH: return {"error":"Every message is text."}
 		if value.is_empty(): continue
-		if not valid_message(key,value): return {"error":"Check the placeholders, brackets and links in the translation of: "+key.left(80)}
+		var valid: bool=valid_catalogue(catalogue_english(key),value) if key.begins_with("catalogue.") else valid_message(key,value)
+		if not valid: return {"error":"Check the placeholders, brackets and links in the translation of: "+key.left(80)}
 		kept[key]=value
 	if kept.is_empty(): return {"error":"The pack has no translated messages."}
 	var formats=data.get("formats",{})
@@ -103,15 +111,32 @@ static func remove(locale: String) -> void:
 	if installed().any(func(pack): return pack.locale==locale): DirAccess.remove_absolute(FOLDER+"/%s.json" % locale)
 
 ## A blank pack for a translator: every interface string, plus the texts of the case on the floor.
-## Catalogue rows are keyed by id, so they start empty (and stay English until filled).
+## Catalogue rows are keyed by id, so they start with the catalogue's English (#1002), which is also their fallback.
 static func template(tables: Array, case_texts: Array=[]) -> String:
 	var messages: Dictionary={}
 	for table in tables:
-		for key in table: messages[key]="" if str(key).begins_with("catalogue.") else key
+		for key in table: messages[key]=catalogue_english(key) if str(key).begins_with("catalogue.") else key
 	for day in ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]: messages[day]=day
+	for text in Interface.TEXTS: messages[text]=text
 	for text in case_texts:
 		if not str(text).is_empty(): messages[str(text)]=str(text)
 	return JSON.stringify({"format":FORMAT,"version":VERSION,"locale":"fr","name":"Français","messages":messages},"\t")
+
+## #1002: the English a catalogue key stands for (catalogue.<id>.<field>, catalogue.stage.<n>.<field>,
+## catalogue.department.<id>.name or a named value such as catalogue.ability.<value>), as L.catalogue falls back to it.
+static func catalogue_english(key: String) -> String:
+	var parts: PackedStringArray=key.trim_prefix("catalogue.").split(".")
+	if parts.size()<2: return ""
+	if parts[0] in ["ability","kind","field","direction"]: return parts[1].replace("_"," ").capitalize()
+	var data: Dictionary=Catalogue.data()
+	var lists: Array=[data.stages] if parts[0]=="stage" else ([data.departments] if parts[0]=="department" else data.values())
+	var id: String=parts[1] if parts[0] in ["stage","department"] else parts[0]
+	var field: String=parts[parts.size()-1]
+	for list in lists:
+		if not list is Array: continue
+		for row in list:
+			if row is Dictionary and str(row.get("id","")).trim_suffix(".0")==id: return str(row.get(field,row.get("name","")))
+	return ""
 
 static func case_texts(model) -> Array:
 	var workplace: Dictionary=model.s.get("workplace",{})

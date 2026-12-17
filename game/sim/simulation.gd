@@ -47,6 +47,7 @@ const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
 const SitePlacement=preload("res://game/sim/site_placement.gd")
 const RoomWorks=preload("res://game/sim/room_works.gd")
 const WorkshopGuideState=preload("res://game/sim/workshop_guide_state.gd")
+const GuidanceLadder=preload("res://game/sim/guidance_ladder.gd")
 const Rooms=preload("res://game/sim/room_abilities.gd")
 const CrewLook=preload("res://game/sim/crew_profile.gd")
 ## Delegated roles and scripted site cases, equipment profiles and retained condition.
@@ -740,7 +741,7 @@ func warehouse_load(location: int) -> int:
 	for lot in s.supply.lots:
 		if lot.location==location: units+=lot.remaining
 	if location>=0:
-		for job in s.jobs:
+		for job in live_jobs(): # #1034: drawn every frame; a settled order holds no warehouse stock
 			units+=Warehouse.reserved_at(job,location)
 	return units
 
@@ -853,6 +854,7 @@ func calendar_snapshot() -> Dictionary:
 
 func open_orders() -> int:
 	var count: int=0
+	# #1034: stays a whole-history scan; live_jobs() caches the settled prefix, and a reopened order would be missed.
 	for job in s.jobs:
 		if not job.has("component_for") and job.status!="Delivered": count+=1
 	return count
@@ -2479,6 +2481,10 @@ func log_f(template: String, args: Array, context: Dictionary={}) -> void:
 func mark_learner_attempt(shift: int, id: String) -> void:
 	s.learner_attempt={"shift":shift,"id":id}
 
+## #434: the next on-request hint of the case's guidance, counted for the learner record; "" when none is left.
+func take_guidance_hint() -> String:
+	return GuidanceLadder.take_hint(s)
+
 func log_event(message: String, context: Dictionary={}) -> void:
 	s.events.push_front("%03dm  %s" % [s.minute,message])
 	if s.events.size()>8: s.events.resize(8)
@@ -2778,7 +2784,7 @@ func record_tooling_trial(index: int, trial: Dictionary) -> void:
 	if index>=0 and index<s.stations.size(): s.stations[index].tooling_trial=trial
 
 func set_record(key: String, value) -> void:
-	assert(key in ["plan_adoption","workshop_guide","sandbox_goal","scheduling_rules","reflection"],"set_record only stores whole records the caller validated")
+	assert(key in ["plan_adoption","workshop_guide","sandbox_goal","scheduling_rules","reflection","guidance"],"set_record only stores whole records the caller validated")
 	s[key]=value
 
 func set_crew_plan(preferences: Array) -> String:
@@ -3982,6 +3988,7 @@ static func systems() -> Array[Dictionary]:
 		{name="method case files",valid=func(st): return MethodCases.valid_state(st)},
 		{name="receiving schedule",valid=func(st): return valid_schedule_impact(st)},
 		{name="workshop guide",valid=func(st): return WorkshopGuideState.valid(st,SHIFT_LENGTH)},
+		{name="guidance ladder",valid=func(st): return GuidanceLadder.valid_state(st)},
 		{name="board targets",valid=func(st): return BoardPack.valid_state(st)},
 		{name="investment appraisal",valid=func(st): return InvestmentAppraisal.valid_state(st)},
 		{name="risk register",valid=func(st): return RiskRegister.valid_state(st),advance=func(sim): if sim.s.has(RiskRegister.KEY): RiskRegister.advance(sim)},

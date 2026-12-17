@@ -4,14 +4,22 @@ const People=preload("res://game/sim/people.gd")
 const RoomAbilities=preload("res://game/sim/room_abilities.gd")
 const Localization=preload("res://game/ui/localization.gd")
 
-var game
+var model_now: Callable
+var pause: Callable
+var refresh: Callable
+var set_status: Callable
 var summary: Label
 var pickers: Array[OptionButton]=[]
 var rows: Array[HBoxContainer]=[]
 var shift_change: SpinBox
 
-func setup(owner_game) -> void:
-	game=owner_game
+## `pause` stops the clock and any placement tool before the plan opens.
+func setup(current_model: Callable, pause_game: Callable, refresh_view: Callable, show_status: Callable) -> void:
+	model_now=current_model
+	pause=pause_game
+	refresh=refresh_view
+	set_status=show_status
+	var model=model_now.call()
 	title=Localization.t("Shift plan")
 	ok_button_text=Localization.t("Apply crew plan")
 	confirmed.connect(save_plan)
@@ -20,12 +28,12 @@ func setup(owner_game) -> void:
 	add_child(content)
 	summary=Label.new()
 	content.add_child(summary)
-	for kind in game.model.TYPES.size():
+	for kind in model.TYPES.size():
 		var row=HBoxContainer.new()
 		content.add_child(row)
 		rows.append(row)
 		var label=Label.new()
-		label.text=game.model.TYPES[kind]
+		label.text=model.TYPES[kind]
 		label.custom_minimum_size.x=110
 		row.add_child(label)
 		var picker=OptionButton.new()
@@ -46,9 +54,8 @@ func setup(owner_game) -> void:
 	change_row.add_child(shift_change)
 
 func open_plan() -> void:
-	var model=game.model
-	game.running=false
-	game.cancel_tool()
+	var model=model_now.call()
+	pause.call()
 	var lines: Array[String]=[Localization.f("%d open orders · WIP limit %d · %s dispatch",[model.open_orders(),model.s.cap,model.s.policy]),
 		Localization.t("Choose a preferred worker. Other qualified workers cover when needed."),
 		Localization.t("Coverage looks ahead 30m using known availability. Live assignments can change it."),""]
@@ -78,15 +85,16 @@ func open_plan() -> void:
 		lines.append(Localization.f("%s: %d qualified, %d free, %d available stations%s",[model.TYPES[kind],forecast.qualified,available,stations,gap]))
 	summary.text="\n".join(lines)
 	shift_change.value=int(model.s.get("shift_change_minutes",0))
-	game.refresh()
+	refresh.call()
 	popup_centered()
 
 func save_plan() -> void:
 	var preferences: Array=[]
 	for picker in pickers:
 		preferences.append(picker.get_selected_id()-1)
-	var status: String=game.model.set_crew_plan(preferences)
-	if int(shift_change.value)!=int(game.model.s.get("shift_change_minutes",0)):
-		status+=" "+RoomAbilities.set_shift_change(game.model,int(shift_change.value))
-	game.set_status(status)
-	game.refresh()
+	var model=model_now.call()
+	var status: String=model.set_crew_plan(preferences)
+	if int(shift_change.value)!=int(model.s.get("shift_change_minutes",0)):
+		status+=" "+RoomAbilities.set_shift_change(model,int(shift_change.value))
+	set_status.call(status)
+	refresh.call()

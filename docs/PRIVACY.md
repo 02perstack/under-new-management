@@ -21,6 +21,7 @@ On Windows these live in Godot's user data folder (`user://`). In the browser th
 | Instructor cohort: learner records you drop in | `user://cohort/` |
 | Your own plans, blueprints, Ghost experiments, brand and translation packs | `user://factory_blueprints.json`, `ghost_experiments`, `brand.json`, `translations`, `content-packs.json` |
 | Class market session (instructor only) | `user://market_session` |
+| Class save host: learner codes and each learner's latest save (provider only) | the host's `folder`, default `user://class_saves` |
 | Log | `user://logs/godot.log` |
 
 The learner record is a private local file. It keeps a random id and the name you type. It does not match records by name, and it is not a certificate (`game/sim/learner_record.gd`). Delete the files, or clear site data in the browser, to remove everything.
@@ -31,9 +32,10 @@ The learner record is a private local file. It keeps a random id and the name yo
 - **Problem report:** saved to a file and never sent (the game says "Nothing was sent"). It holds the build version, whether the save loads, the full save and the last 200 log lines with your home folder name removed. Read it before you send it to anyone.
 - **SCORM package:** when a case runs inside a learning platform, the page sends the platform three things: score, pass or fail, and completion (`cmi.core.score.*`, `cmi.core.lesson_status`; `harness/scorm_bridge.js`). The platform decides what else it records about the learner. The game sends no name.
 - **Class market:** only if an instructor starts the host. Students open a page in a browser on the instructor's network. Team decisions go to the host over plain HTTP, so anyone on that network could read the join codes. No student names are collected or stored. The session folder holds the join codes, so treat it like a password list. See [CLASSROOM.md](CLASSROOM.md).
+- **Class save host:** only if a training provider starts it. A learner uploads a portable save with a learner code; it is kept in the host's folder until the provider deletes it. Codes only, no names. Plain HTTP unless the provider puts HTTPS in front. See [SELF_HOSTING.md](SELF_HOSTING.md).
 
 ## Gaps
 
 - No independent privacy review has been done.
-- The web build is hosted by whoever serves it; this project has no public web address yet, and the host's own logging is outside the game.
+- The web build is hosted by the training provider who serves it (owner decision, #1014); the project runs no hosted service, and the provider's own logging is outside the game.
 - Whether learner records or SCORM results are personal data in your country, and what you must tell learners, is for the course owner to decide.

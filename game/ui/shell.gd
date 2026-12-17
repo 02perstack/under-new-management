@@ -18,6 +18,8 @@ const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
 const ScreenArt=preload("res://game/render/screen_art.gd")
 const MarketPanel=preload("res://game/ui/market_panel.gd")
+const MethodCasesUi=preload("res://game/ui/method_cases_ui.gd")
+const ModulePlayer=preload("res://game/ui/module_player.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const CAMPAIGN_PROGRESS_PATH="user://campaign_progress.cfg"
 const CASUAL_PROGRESS_PATH="user://casual_progress.cfg"
@@ -391,6 +393,8 @@ func open_door(id: String) -> void:
 	match id:
 		"Learn":
 			add_mode("Guided First Shift","Learn to change a layout and compare the result.",start_guide)
+			add_mode("Case files","A problem from the floor, four decisions, then the method behind them.",func(): open_learning(MethodCasesUi.show_list))
+			add_mode("Method modules (draft, not reviewed)","A scenario, the work itself, then feedback. No subject expert has reviewed these yet.",func(): open_learning(ModulePlayer.show_list))
 		"Play":
 			add_mode("Casual Factory","Short challenges with a clear goal and stars to earn.",open_casual_start)
 			add_mode("Campaign","Grow a business across shifts.",open_campaign)
@@ -406,6 +410,11 @@ func open_door(id: String) -> void:
 			add_mode("Design a site (advanced)","Set the floor shape, machines and routes.",game.open_site_setup)
 			add_mode("Scenario packs (advanced)","Import a data-only pack in the workshop library.",game.open_workshop_library)
 			add_mode("Brand pack","Show a training provider's name and logo.",func(): BrandPack.open(game))
+
+## Case files and method modules live in the report panel and keep progress on the shift in play, so they open over the floor.
+func open_learning(show: Callable) -> void:
+	enter_session()
+	show.call(game)
 
 func open_casual_start() -> void:
 	show_page("casual_start","Casual Factory")
