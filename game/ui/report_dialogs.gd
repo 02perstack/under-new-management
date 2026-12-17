@@ -1572,7 +1572,9 @@ func show_report() -> void:
 		report_link("Assumptions behind this trade-off",show_sandbox_assumptions)
 		report_link("Replay from the opening with one decision changed",show_sandbox_decisions)
 	main.shell.record_ghost_review()
-	if main.model.s.has("workshop_guide") and not main.model.is_sandbox():
+	# #1223: the trainer's switch is for trainers: Settings > Trainer controls, or a running workshop session.
+	var trainer: bool=main.shell.settings.get_value("gameplay","trainer_controls",false) or main.has_node("WorkshopSession")
+	if trainer and main.model.s.has("workshop_guide") and not main.model.is_sandbox():
 		var on: bool=main.model.s.workshop_guide.get("reflection_on",false)
 		report_link(L.t("Trainer: reflection prompt is on (turn off)") if on else L.t("Trainer: reflection prompt is off (turn on)"),func():
 			Reflection.set_enabled(main.model,not on)

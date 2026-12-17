@@ -314,13 +314,13 @@ func open_title() -> void:
 		first.name="FirstShift"
 		first.theme_type_variation="AccentButton"
 		first.custom_minimum_size.y=theme.default_font_size+34
+		add_start_here(first)
 	for door in DOORS:
 		var id: String=door[0]
 		var card=add_action(L.t(id)+"
 "+L.t(door[1]),func(): open_door(id))
 		card.set_meta("door",id)
 		style_title_button(card,id)
-		if id=="Learn" and slot<0: add_start_here(card)
 	var utility=HBoxContainer.new()
 	utility.name="UtilityRow"
 	utility.add_theme_constant_override("separation",8)
@@ -369,7 +369,7 @@ func continue_card(data: Dictionary) -> Control:
 	return card
 
 const DOORS=[
-	["Learn","First shift guide","Guided first shift, one step at a time."],
+	["Learn","Case files and lessons","Guided first shift, case files and method modules."],
 	["Play","Casual to campaign","Casual Factory, the campaign, Industry Circuit and today's challenge."],
 	["Train others","Workshop cases","Workshop cases for a facilitated session."],
 	["Create","Sites and packs","Site designer and scenario packs. Advanced."]]
@@ -387,7 +387,7 @@ func add_start_here(card: Button) -> void:
 	mark.grow_horizontal=Control.GROW_DIRECTION_BEGIN
 	mark.offset_left=-72
 	mark.offset_right=-72
-	mark.offset_top=6
+	mark.offset_top=10
 	card.add_child(mark)
 
 ## Each door opens its own short list (#318).
@@ -1138,6 +1138,11 @@ func open_settings() -> void:
 	add_mode("Controls and shortcuts","Change the keys used on the floor.",open_controls)
 	add_action(L.f("Interface: %s",L.t("Simple guided mode") if SimpleMode.enabled(game) else L.t("Full interface")),func():
 		SimpleMode.toggle(game)
+		open_settings())
+	var trainer: bool=settings.get_value("gameplay","trainer_controls",false)
+	add_action(L.f("Trainer controls: %s",L.t("On" if trainer else "Off")),func():
+		settings.set_value("gameplay","trainer_controls",not trainer)
+		store_settings()
 		open_settings())
 	var languages: Array=L.languages()
 	var at: int=maxi(0,languages.map(func(row): return row[0]).find(TranslationServer.get_locale()))
