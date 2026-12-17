@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Stop the clock for an overdue order (17 December)
+- Settings can stop the clock when an order passes its promised time without being delivered. It is off by default (#429).
+
 ## Time controls (17 December)
 - Advancing to the next order stops for a fault, a machine stop, a quality hold or a late delivery, and names one that lands in the same minute as the order. A new shift and an adopted plan start paused at 1x (part of #429).
 

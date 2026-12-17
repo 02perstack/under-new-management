@@ -17661,5 +17661,23 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-2805",
+    "description": "Settings has a saved choice, off by default, to stop the clock when an order passes its promised time without being delivered; while it is off the clock behaves as before (#429, owner decision C of 17 December 2026)",
+    "release": "v1",
+    "owner": "Time controls",
+    "acceptance": "tests/time_control_tests.gd: off by default with no stop in a first shift or a campaign; the Settings button saves it; on, the clock stops the minute after each promise, names the order and lets Run continue; delivered and unplaced orders do not stop it.",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/shell.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/time_control_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
   }
 ]

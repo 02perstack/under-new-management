@@ -12,6 +12,7 @@ func run() -> void:
 	first_shift_waits_for_minute_71(game)
 	an_advance_never_skips_a_hazard_or_deadline(game)
 	a_new_shift_starts_at_1x(game)
+	an_overdue_order_stops_the_clock_only_by_choice(game)
 	game.queue_free()
 	await process_frame
 	check(checks>10,"every section ran")
@@ -130,3 +131,73 @@ func a_new_shift_starts_at_1x(game) -> void:
 	fast(game)
 	game.business_action("next_business_shift")
 	check(int(game.model.s.business.shift)==2 and game.speed==1 and game.speed_picker.get_selected_id()==1 and not game.running,"the next shift starts paused at 1x")
+
+## ACC-2805 (owner decision C, 17 December 2026): an overdue, undelivered order stops the clock only if the player turns it on.
+func run_until_it_stops(game) -> void:
+	game.toggle_run()
+	var frames: int=0
+	while game.running and frames<4000:
+		frames+=1
+		game._process(0.1)
+
+func setting_button(game) -> Button:
+	game.shell.open_display_settings()
+	for button in game.shell.find_children("*","Button",true,false):
+		if not button.is_queued_for_deletion() and button.text.begins_with("An order is overdue and not delivered"): return button
+	return null
+
+func an_overdue_order_stops_the_clock_only_by_choice(game) -> void:
+	for kind in ["commitments","deadlines","critical"]: game.shell.settings.set_value("time",kind,false)
+	check(not game.shell.settings.has_section_key("time","overdue"),"nobody has chosen the overdue stop yet")
+	var button: Button=setting_button(game)
+	check(button!=null and button.text.ends_with("Off"),"Settings offers the overdue stop, off by default")
+	if button==null: return
+	game.shell.visible=false
+	game.reset_shift(false)
+	game.decision_seen=true
+	game.model.set_due_dates([20])
+	game.model.s.minute=20
+	var before: Dictionary=game.alert_snapshot()
+	game.model.s.minute=21
+	check(game.pause_reason(before).is_empty(),"while it is off, an order passing its promise does not stop the clock")
+	game.model.start_business(0)
+	game.model.s.minute=int(game.model.s.jobs[0].due)
+	before=game.alert_snapshot()
+	game.model.s.minute+=1
+	check(game.pause_reason(before).is_empty(),"while it is off, a campaign run is unaffected")
+	setting_button(game).pressed.emit()
+	var saved:=ConfigFile.new()
+	check(saved.load(game.shell.SETTINGS_PATH)==OK and saved.get_value("time","overdue",false)==true,"turning it on is saved")
+	check(setting_button(game).text.ends_with("On"),"the screen shows it is on")
+	game.shell.visible=false
+	game.reset_shift(false)
+	game.decision_seen=true
+	game.model.set_due_dates([20,40])
+	run_until_it_stops(game)
+	check(game.model.s.minute==21 and not game.running,"with it on, the clock stops the minute after the promise (minute %d)" % game.model.s.minute)
+	check(game.status.text=="Paused: order 01 is past its promised time and has not been delivered.","the stop names the order: "+game.status.text)
+	run_until_it_stops(game)
+	check(game.model.s.minute==41 and "02" in game.status.text,"Run goes on, and the next overdue order stops it once more (minute %d)" % game.model.s.minute)
+	game.reset_shift(false)
+	game.model.set_due_dates([20])
+	before=game.alert_snapshot()
+	game.model.s.minute=21
+	game.model.s.jobs[0].status="Delivered"
+	check(game.pause_reason(before).is_empty(),"a delivered order is not overdue")
+	game.model.s.jobs[0].status="Scheduled"
+	check(game.pause_reason(before).is_empty(),"nor is one no customer has placed yet")
+	game.reset_shift(false)
+	game.decision_seen=true
+	game.model.set_due_dates([20,20])
+	before=game.alert_snapshot()
+	game.model.s.minute=21
+	check(game.pause_reason(before)=="Paused: orders 01, 02 are past their promised time and have not been delivered.","orders promised for the same minute are all named: "+game.pause_reason(before))
+	game.model.set_due_dates([20,90])
+	game.model.s.minute=20
+	before=game.alert_snapshot()
+	game.model.s.minute=21
+	game.model.s.late=int(game.model.s.late)+1
+	game.decision_seen=false
+	check(game.pause_reason(before)==game.PAUSE_MESSAGES["deadlines"]+" Paused: order 01 is past its promised time and has not been delivered.","another stop in the same minute does not hide the overdue order: "+game.pause_reason(before))
+	game.shell.settings.set_value("time","overdue",false)
+	game.shell.store_settings()

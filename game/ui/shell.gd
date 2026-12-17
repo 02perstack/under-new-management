@@ -1203,7 +1203,7 @@ func open_display_settings() -> void:
 		change_setting("accessibility","floor_text",not settings.get_value("accessibility","floor_text",false))
 	)
 	add_settings_section("Pause the clock when")
-	for choice in [["commitments","A new order arrives: %s"],["deadlines","A delivery is late: %s"],["critical","A fault or incident happens: %s"]]:
+	for choice in [["commitments","A new order arrives: %s"],["deadlines","A delivery is late: %s"],["overdue","An order is overdue and not delivered: %s"],["critical","A fault or incident happens: %s"]]:
 		add_action(L.f(choice[1],L.t("On" if settings.get_value("time",choice[0],false) else "Off")),func():
 			change_setting("time",choice[0],not settings.get_value("time",choice[0],false))
 		)
