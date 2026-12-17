@@ -17606,6 +17606,82 @@
     "next_action": "Automated checks only. Not reviewed by a person."
   },
   {
+    "id": "ACC-2705",
+    "description": "Action feedback left open on #69: cancelling a placement or move says so, a save confirmation names its scenario, purchasing and customer bids outside a campaign say how to start one, and alert toasts lead with the most urgent category",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "tests/action_feedback_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/placement_tool.gd",
+      "game/ui/floor_camera.gd",
+      "game/main.gd",
+      "game/ui/hud_panels.gd",
+      "game/ui/refusal_advice.gd",
+      "game/ui/alert_inbox.gd"
+    ],
+    "tests": [
+      "tests/action_feedback_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-2802",
+    "description": "An order's traveler opens with the promise in everyday words (customer, product, quantity, due time) and its stages from material to customer, with what each stage adds; a new guided game offers Follow my first order (#432)",
+    "release": "v1",
+    "owner": "Order view",
+    "acceptance": "tests/order_path_tests.gd: the text for a new, waiting, ready and delivered order in English and Spanish, and the guide button opening it.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/order_path.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/shell.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/order_path_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-2803",
+    "description": "The order view shows a delay once the order has waited and introduces the word queue only after a wait of ten minutes (#432)",
+    "release": "v1",
+    "owner": "Order view",
+    "acceptance": "tests/order_path_tests.gd: no delay or term at 0 minutes, the delay without the term at 4, both at 12.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/order_path.gd"
+    ],
+    "tests": [
+      "tests/order_path_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-2804",
+    "description": "The player can choose to send an order out themselves: the clock stops when it has passed inspection, their press delivers it, and the customer acknowledges it on time or says how late; an order nobody chose, and any Ghost or trial copy, still delivers by itself (#432)",
+    "release": "v1",
+    "owner": "Order view",
+    "acceptance": "tests/order_path_tests.gd: the model hold and send, the valid save, the copy, and the same journey through the real buttons from a new guided game.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/workshop_guide.gd",
+      "game/ui/job_ticket.gd",
+      "game/ui/order_path.gd"
+    ],
+    "tests": [
+      "tests/order_path_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
     "id": "ACC-2656",
     "description": "Spanish shows floor status lines, order status, machine names on floor labels, YOU, crew tips, the hire refusal, guide steps and the audio and controls settings in Spanish; the title menu fits with a save and the on-time box is not truncated (#1219)",
     "release": "v1",
@@ -17679,25 +17755,39 @@
     "next_action": "Draft wording, not reviewed by a qualified person."
   },
   {
-    "id": "ACC-2705",
-    "description": "Action feedback left open on #69: cancelling a placement or move says so, a save confirmation names its scenario, purchasing and customer bids outside a campaign say how to start one, and alert toasts lead with the most urgent category",
+    "id": "ACC-2800",
+    "description": "Advancing to the next scheduled order never skips a hazard or a missed deadline: a fault, safety incident, machine stop, quality hold or late delivery ends the advance whatever the pause settings say, and one in the arrival minute is named with the order; a machine stop or quality hold is a critical event for the pause settings (#429)",
     "release": "v1",
-    "owner": "Operations",
-    "acceptance": "tests/action_feedback_tests.gd",
+    "owner": "Time controls",
+    "acceptance": "tests/time_control_tests.gd: an advance to minute 32 stops at a machine stop at minute 10; a stop at minute 32 is named with the order; a late delivery stops an advance with the setting off; a quality hold pauses at the first decision.",
     "status": "implemented",
     "sources": [
-      "game/ui/placement_tool.gd",
-      "game/ui/floor_camera.gd",
       "game/main.gd",
-      "game/ui/hud_panels.gd",
-      "game/ui/refusal_advice.gd",
-      "game/ui/alert_inbox.gd"
+      "game/ui/localization_es.gd"
     ],
     "tests": [
-      "tests/action_feedback_tests.gd"
+      "tests/time_control_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-2801",
+    "description": "The next business shift and an adopted factory plan start paused at 1x, whatever speed was selected before (#429)",
+    "release": "v1",
+    "owner": "Time controls",
+    "acceptance": "tests/time_control_tests.gd advances a finished business shift from 60x; tests/ghost_methods_tests.gd adopts a plan from 60x; both read 1x and paused.",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/ghost_plan_compare.gd"
+    ],
+    "tests": [
+      "tests/time_control_tests.gd",
+      "tests/ghost_methods_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
   },
   {
     "id": "ACC-2850",
@@ -17755,40 +17845,5 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and a scripted run of the real game; not played by a person."
-  },
-  {
-    "id": "ACC-2800",
-    "description": "Advancing to the next scheduled order never skips a hazard or a missed deadline: a fault, safety incident, machine stop, quality hold or late delivery ends the advance whatever the pause settings say, and one in the arrival minute is named with the order; a machine stop or quality hold is a critical event for the pause settings (#429)",
-    "release": "v1",
-    "owner": "Time controls",
-    "acceptance": "tests/time_control_tests.gd: an advance to minute 32 stops at a machine stop at minute 10; a stop at minute 32 is named with the order; a late delivery stops an advance with the setting off; a quality hold pauses at the first decision.",
-    "status": "implemented",
-    "sources": [
-      "game/main.gd",
-      "game/ui/localization_es.gd"
-    ],
-    "tests": [
-      "tests/time_control_tests.gd"
-    ],
-    "dependencies": [],
-    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
-  },
-  {
-    "id": "ACC-2801",
-    "description": "The next business shift and an adopted factory plan start paused at 1x, whatever speed was selected before (#429)",
-    "release": "v1",
-    "owner": "Time controls",
-    "acceptance": "tests/time_control_tests.gd advances a finished business shift from 60x; tests/ghost_methods_tests.gd adopts a plan from 60x; both read 1x and paused.",
-    "status": "implemented",
-    "sources": [
-      "game/main.gd",
-      "game/ui/ghost_plan_compare.gd"
-    ],
-    "tests": [
-      "tests/time_control_tests.gd",
-      "tests/ghost_methods_tests.gd"
-    ],
-    "dependencies": [],
-    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
   }
 ]

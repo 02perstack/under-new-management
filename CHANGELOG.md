@@ -5,6 +5,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Replay with a different question (17 December)
 - A finished shift can be played again from the same opening toward a declared question (more cash kept, recover a late order, protect training time). The report shows each target and each trade-off against the first run separately, with no combined score (part of #435).
 
+## Follow one order (17 December)
+- An order opens with who asked for what and by when, and its stages from material to the customer. The word queue appears after the order has waited, and you can choose to send a finished order out yourself and read the customer's reply (part of #432).
+
 ## Case files (17 December)
 - Case file answers no longer give themselves away by length (English and Spanish), the score and pass or fail show without scrolling, and Back returns to Learn (#1222).
 
