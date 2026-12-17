@@ -324,8 +324,12 @@ const GAME_MENU_TIPS={18:"Fewer panels and a next-step prompt. Choose it again f
 var production_button: Button
 
 func _ready() -> void:
-	if "--market-host" in OS.get_cmdline_user_args(): # #132: only when the instructor asks for it
+	var launch_args=OS.get_cmdline_user_args()
+	if "--market-host" in launch_args: # #132: only when the instructor asks for it
 		load("res://game/market_host.gd").take_over(self)
+		return
+	if "--save-host" in launch_args: # #230: only when the provider asks for it
+		load("res://game/save_host.gd").start_saves(self)
 		return
 	theme=UiTheme.build()
 	DialogFit.watch(get_tree())

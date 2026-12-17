@@ -13,6 +13,7 @@ This project has no security mailbox and no paid bounty. Reports are handled by 
 ## What is in scope
 
 - **Class market host** (`game/market_host.gd`, `game/sim/market_session.gd`): the instructor's local web server. It speaks plain HTTP, uses join codes as its only authority and has no accounts. Reports of anything that goes beyond what [CLASSROOM.md](docs/CLASSROOM.md) already says it exposes are in scope: reading files on the host, running code, bypassing the 8 KB request limit, acting as another team without its code, or stopping the host with a small request.
+- **Class save host** (`game/save_host.gd`, `game/sim/save_store.gd`): the same server code with a 2 MiB body limit, holding learner codes and saves. In scope beyond what [SELF_HOSTING.md](docs/SELF_HOSTING.md) says it exposes: reading or replacing another learner's save, using a revoked code, storing a save the game would refuse, or reading files on the host.
 - **Saves and imports:** loading a crafted save, scenario, workshop file, translation pack or portable save that crashes the game, escapes the user data folder or runs code. The game rejects invalid saves (`game/sim/save_validation.gd`); a way around that is in scope.
 - **SCORM package** (`harness/scorm.py`, `harness/scorm_bridge.js`): the package and its script. Score forgery in the learner's browser is a known limit, not a vulnerability.
 - **Web build and release packages:** anything that makes a packaged file differ from the source it was built from.

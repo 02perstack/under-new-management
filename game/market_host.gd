@@ -18,6 +18,10 @@ const MAX_BODY=4096
 const TIMEOUT_MS=10000
 
 var session
+## Largest request body; game/save_host.gd allows a whole save.
+var max_body: int=MAX_BODY
+## Host names answered besides numeric addresses and localhost, lower case: the name a reverse proxy forwards.
+var allowed_hosts: PackedStringArray=[]
 var server:=TCPServer.new()
 ## {peer, in: PackedByteArray, out: PackedByteArray, since}
 var clients: Array=[]
@@ -104,7 +108,7 @@ func serve(client: Dictionary) -> bool:
 	peer.poll()
 	if peer.get_status()!=StreamPeerTCP.STATUS_CONNECTED: return false
 	if client.out.is_empty():
-		var waiting: int=mini(peer.get_available_bytes(),MAX_HEAD+MAX_BODY+1-client.in.size())
+		var waiting: int=mini(peer.get_available_bytes(),MAX_HEAD+max_body+1-client.in.size())
 		# Read again only when bytes arrived, so a slow sender costs nothing between them (#1015).
 		if waiting>0:
 			client.in.append_array(peer.get_data(waiting)[1])
@@ -118,7 +122,7 @@ func serve(client: Dictionary) -> bool:
 
 ## The whole reply for the bytes so far, or empty while the request is still arriving.
 func respond(bytes: PackedByteArray) -> PackedByteArray:
-	if bytes.size()>MAX_HEAD+MAX_BODY: return reply(413,"")
+	if bytes.size()>MAX_HEAD+max_body: return reply(413,"")
 	# Everything a browser sends here is ASCII.
 	for byte in bytes:
 		if byte==0 or byte>127: return reply(400,"")
@@ -132,19 +136,22 @@ func respond(bytes: PackedByteArray) -> PackedByteArray:
 	# Only an address typed as a number: a web page that renames its own site to this computer is refused (#1015).
 	var host: String=str(headers.get("host",""))
 	host=host.trim_prefix("[").get_slice("]",0) if host.begins_with("[") else host.get_slice(":",0)
-	if not (host.is_valid_ip_address() or host=="localhost"): return reply(421,"")
-	if head[0].begins_with("GET / "): return reply(200,Page.html(),"text/html")
+	if not (host.is_valid_ip_address() or host=="localhost" or host.to_lower() in allowed_hosts): return reply(421,"")
+	if head[0].begins_with("GET / "): return reply(200,page(),"text/html")
 	if not head[0].begins_with("POST /api "): return reply(404,"")
 	# A page on another site cannot send this type without being asked first, and is never answered.
 	if not str(headers.get("content-type","")).begins_with("application/json"): return reply(415,"")
 	var length: String=headers.get("content-length","")
-	if not length.is_valid_int() or length.to_int()<1 or length.to_int()>MAX_BODY: return reply(413,"")
+	if not length.is_valid_int() or length.to_int()<1 or length.to_int()>max_body: return reply(413,"")
 	var body: String=text.substr(split+4)
 	if body.length()<length.to_int(): return PackedByteArray()
 	var json=JSON.new()
 	if json.parse(body.substr(0,length.to_int()))!=OK: return reply(400,"")
 	var answer: Dictionary=session.handle(json.data)
 	return reply(200,JSON.stringify(translated(answer)),"application/json")
+
+func page() -> String:
+	return Page.html()
 
 ## Names and notes the simulation writes in English, shown in the host's language.
 static func translated(answer: Dictionary) -> Dictionary:
