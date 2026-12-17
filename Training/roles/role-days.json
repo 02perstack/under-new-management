@@ -11,8 +11,8 @@
         "es": "Operario de producción"
       },
       "question": {
-        "en": "You run one bench. A guard on the next machine looks loose. Anyone can stop for danger, but repairing, restarting or overriding that machine needs authority you do not hold. What do you do, and who needs to know?",
-        "es": "Atiendes un puesto. La protección de la máquina contigua parece suelta. Cualquiera puede parar ante un peligro, pero reparar, rearrancar o anular la protección de esa máquina requiere una autoridad que no tienes. ¿Qué haces y quién debe enterarse?"
+        "en": "You run one bench. A guard on the next machine looks loose. Anyone can stop for danger, but repairing that machine, restarting it or overriding a safety stop needs authority you do not hold. What do you do, and who needs to know?",
+        "es": "Atiendes un puesto. La protección de la máquina contigua parece suelta. Cualquiera puede parar ante un peligro, pero reparar esa máquina, rearrancarla o anular una parada de seguridad requiere una autoridad que no tienes. ¿Qué haces y quién debe enterarse?"
       },
       "sees": [
         "broken",
@@ -118,8 +118,8 @@
         }
       ],
       "debrief": {
-        "en": "You raised {concerns} concern(s). {escalated} decision(s) were beyond your authority and went to the floor lead, who then acted ({done} actions done, {refused} refused). The bench kept its rhythm only because the lead acted on what you saw. The trade-off: speaking up costs a moment of your pace, and you never need permission to stop for danger. Restarting the machine or overriding its guard is what needs authority.",
-        "es": "Avisaste de {concerns} problema(s). {escalated} decisión(es) superaban tu autoridad y pasaron al jefe de turno, que actuó ({done} acciones hechas, {refused} rechazadas). Tu puesto mantuvo el ritmo solo porque el jefe actuó según lo que viste. El equilibrio: avisar cuesta un momento de tu ritmo y nunca necesitas permiso para parar ante un peligro. Lo que requiere autoridad es rearrancar la máquina o anular su protección."
+        "en": "You raised {concerns} concern(s). {escalated} formal stop-work entry/entries on the record went to the floor lead, who then acted ({done} actions done, {refused} refused). The bench kept its rhythm only because the lead acted on what you saw. The trade-off: speaking up costs a moment of your pace, and you never need permission to stop for danger. Restarting the machine or overriding a safety stop needs authority; nobody's authority makes running it with a loose guard safe.",
+        "es": "Avisaste de {concerns} problema(s). {escalated} registro(s) formal(es) de parada pasaron al jefe de turno, que actuó ({done} acciones hechas, {refused} rechazadas). Tu puesto mantuvo el ritmo solo porque el jefe actuó según lo que viste. El equilibrio: avisar cuesta un momento de tu ritmo y nunca necesitas permiso para parar ante un peligro. Rearrancar la máquina o anular una parada de seguridad requiere autoridad; ninguna autoridad hace seguro usarla con la protección suelta."
       },
       "tradeoffs": [
         {
@@ -380,7 +380,7 @@
         ],
         "authority": [
           {
-            "text": "Authority for stopping work, spending and quality holds is set by the employer; the game models it as a per-shift limit and a list of allowed actions, not as a fact about any workplace.",
+            "text": "Anyone can stop for danger. Authority for formal stop-work actions, spending and quality holds is set by the employer; the game models it as a per-shift limit and a list of allowed actions, not as a fact about any workplace.",
             "source": "iso-45001"
           }
         ],
