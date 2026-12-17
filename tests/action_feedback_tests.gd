@@ -1,0 +1,64 @@
+extends "res://tests/test_case.gd"
+## ACC-2705 (#69): cancelling says so, a save names its scenario, an unsupported workspace offers a way on and alert toasts lead with the most urgent.
+
+const L=preload("res://game/ui/localization.gd")
+const Advice=preload("res://game/ui/refusal_advice.gd")
+
+func press(game, code: Key) -> void:
+	var event:=InputEventKey.new()
+	event.keycode=code
+	event.physical_keycode=code
+	event.pressed=true
+	game.floor_camera._unhandled_key_input(event)
+
+func run() -> void:
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	game.shell.enter_session()
+	game.reset_shift(false)
+	await process_frame
+	var model=game.model
+	var before: String=JSON.stringify(model.s)
+
+	game.selected_station=0
+	game.placement_tool.begin_move()
+	assert(game.moving)
+	game.set_status("Click to place")
+	press(game,KEY_ESCAPE)
+	assert(not game.moving)
+	assert(game.status.text=="Move cancelled. The machine stays where it was.","Escape out of a move: "+game.status.text)
+	game.selected_station=0
+	game.placement_tool.begin_move()
+	game.set_status("Click to place")
+	game.cancel_tool()
+	assert(game.status.text=="Move cancelled. The machine stays where it was.","Cancel move button: "+game.status.text)
+	game.placement_tool.begin_build(0)
+	game.set_status("Click to place")
+	press(game,KEY_ESCAPE)
+	assert(game.build_kind<0)
+	assert(game.status.text=="Placement cancelled. Nothing was placed or charged.","Escape out of a placement: "+game.status.text)
+	assert(JSON.stringify(game.model.s)==before,"cancelling changed the factory")
+	if game.build_mode: game.set_build_mode(false,false)
+	game.set_status("untouched")
+	game.cancel_tool()
+	assert(game.status.text=="untouched","nothing in hand, nothing to announce")
+
+	game.hud_panels.open_inventory()
+	assert(game.status.text.contains("Purchasing is available in new business campaigns.") and game.status.text.contains("Main menu"),game.status.text)
+	game.hud_panels.open_customer_bids()
+	assert(game.status.text.contains("Customer bids are available in campaign businesses.") and game.status.text.contains("Main menu"),game.status.text)
+
+	assert(game.save_game(0))
+	assert(game.status.text.contains("Slot 1") and game.status.text.contains("First Shift"),"a save names its slot and scenario: "+game.status.text)
+
+	var inbox=game.alert_inbox
+	inbox.inbox.clear()
+	for row in [["Delivery",1],["Stock",2],["Safety",3],["Delivery",4],["Equipment",5]]:
+		inbox.inbox.append({"category":row[0],"index":row[1],"open":true,"toast":true})
+	assert(inbox.toasts().map(func(entry): return entry.index)==[3,5,2,1,4],str(inbox.toasts()))
+
+	for key in ["Placement cancelled. Nothing was placed or charged.","Move cancelled. The machine stays where it was.","√ Saved both timelines to %s at %s.","Open Menu, choose Main menu, then Play to start a campaign."]:
+		assert(L.spanish_entry(key)!="","no Spanish for: "+key)
+	print("PASS: action feedback")
+	quit()
