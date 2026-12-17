@@ -234,6 +234,10 @@ func measure_frames(game, speed: int) -> void:
 ## shared runner, Xeon Platinum 8370C, 4 logical CPUs, no GPU), same factors. -1 means not recorded for that build:
 ## release builds count no static memory, and the CI report did not print the Ghost frame. Web and rendered release
 ## builds have no recorded thresholds: they are reported, never held to another build's numbers.
+## Owner decision 2026-12-17 (#1093): the editor build's peak static memory is mostly the transient of compiling every
+## script at startup, not what a player's build uses, so it warns instead of failing. Release-build memory is measured
+## from outside the engine and held to its own limits by harness/perf_release.py (MEMORY_LIMITS).
+const EDITOR_WARNINGS=["peak static memory (MB)"]
 const RELEASE_SOURCE="slowest of 3 CI headless Windows release runs on main 0ac491f, d371b50, 35bf0f8 (2026-12-15, Xeon 8370C, 4 CPUs, no GPU)"
 func budgets() -> void:
 	var build: String="editor" if OS.is_debug_build() else ("web release" if OS.has_feature("web") else ("headless release" if DisplayServer.get_name()=="headless" else "rendered release"))
@@ -261,5 +265,9 @@ func budgets() -> void:
 			continue
 		var limit: float=baseline*row[4]
 		perf.budgets.append({"name":row[0],"measured":row[1],"build":build,"baseline":baseline,"factor":row[4],"budget":limit})
+		if build=="editor" and row[0] in EDITOR_WARNINGS:
+			if float(row[1])>limit: print("WARNING: %s %s: measured %s exceeds %s; not failed, see EDITOR_WARNINGS" % [build,row[0],str(row[1]),str(limit)])
+			perf.budgets.back().warning=true
+			continue
 		check(float(row[1])<=limit,"%s budget %s: measured %s exceeds %s (baseline %s x %s)" % [build,row[0],str(row[1]),str(limit),str(baseline),str(row[4])])
 	check(perf.save_bytes<1048576,"a mature-shift save stays under 1 MiB")

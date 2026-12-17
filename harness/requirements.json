@@ -6919,7 +6919,7 @@
     "description": "Save, load, size and memory regression budgets",
     "release": "v1",
     "owner": "Simulation and saves",
-    "acceptance": "The suite times main.gd save_game and read_slot plus restore_save_data on the end-of-shift state, reports the save size against the 64 MiB load limit, samples Performance and OS memory monitors at load, after the shift and after save/load, and fails when time, size or peak static memory exceeds its budget.",
+    "acceptance": "The suite times main.gd save_game and read_slot plus restore_save_data on the end-of-shift state, reports the save size against the 64 MiB load limit, samples Performance and OS memory monitors at load, after the shift and after save/load, and fails when time or size exceeds its budget. In the editor build peak static memory only warns; release-build peak process memory is held to MEMORY_LIMITS by harness/perf_release.py (#1093).",
     "status": "implemented",
     "sources": [
       "performance_tests.gd"
