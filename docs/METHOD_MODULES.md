@@ -47,7 +47,7 @@ rubric, misconceptions, instructor
 
 Every scenario has `title`, `brief`, `imperfect` (what is wrong with the data), `data` (anything the screen shows) and a `task`.
 
-**Review label.** A module says "Research-based, not reviewed by a qualified person" (docs/REVIEW_POLICY.md, tier 2) unless `review.state` is `"reviewed"` with a real reviewer name and date. The checker refuses anything else. Do not set it yourself.
+**Review label.** A module says "Draft, not reviewed by a qualified person; sources not yet recorded" until it has three `confirmed` sources from a university or professional institute, each with `type`, `url`, `jurisdiction` and `checked` date; then it says "Research-based, not reviewed by a qualified person" (docs/REVIEW_POLICY.md, tier 2). Both hold unless `review.state` is `"reviewed"` with a real reviewer name and date. The checker refuses anything else. Do not set it yourself.
 
 ### Task types
 
@@ -120,4 +120,4 @@ var slips = Rubric.misconceptions(m, book, "en")    # to show in the debrief
 - A chart task is a list of numbers to enter, not a drawing surface.
 - No scenario variation by random draw. If a module needs variants, use `game/sim/draws.gd` (keyed hash draws); nothing scored may call a random function, and a test checks this for the four files.
 - `export_presets.cfg` includes `Training/*.json`. Check that a file in `Training/modules/` is really packed into an exported build before shipping the first module (not checked).
-- Labels follow docs/REVIEW_POLICY.md: tier 2 modules ship labelled "research-based, not reviewed by a qualified person"; every module keeps that label until a named outside reviewer signs off.
+- Labels follow docs/REVIEW_POLICY.md: tier 2 modules ship labelled "research-based, not reviewed by a qualified person" once their three sources are recorded and "draft, not reviewed by a qualified person; sources not yet recorded" until then; a module stays unreviewed until a named outside reviewer signs off.

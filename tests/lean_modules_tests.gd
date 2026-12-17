@@ -127,7 +127,7 @@ func run() -> void:
 	Rubric.record(wb,"s1",Module.check_task(m2,"s1",{"state":{"cells":bad,"order":order.duplicate()}},"en").metrics,1)
 	Rubric.record(wb,"f1",Module.check_task(m2,"f1",{"values":{"waiting_min":1,"processing_min":1,"total_min":1}},"en").metrics,2)
 	check(Rubric.evaluate(m2,wb,"en").status=="not_passed","LE2: all-wrong sorting does not pass")
-	check(Module.export_markdown(m2,"en").contains("**Research-based, not reviewed by a qualified person**") and Module.spanish_gaps(m2).is_empty(),"LE2: instructor export and Spanish are complete")
+	check(Module.export_markdown(m2,"en").contains("**Draft, not reviewed by a qualified person; sources not yet recorded**") and Module.spanish_gaps(m2).is_empty(),"LE2: instructor export and Spanish are complete")
 
 	for id in ["le13-takt-line-balancing","le4-standard-work","le16-oee","le2-eight-wastes"]:
 		check(Module.list().has(id),id+" is listed by Module.list(), so the module player opens it")

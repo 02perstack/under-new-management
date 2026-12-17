@@ -822,7 +822,7 @@ func refresh_station_details() -> void:
 		main.station_queue_button.text="Work queue · %d waiting" % waiting
 		var state_word: String=Status.state_text(issue if Status.STATES.has(issue) else activity)
 		if not issue.is_empty(): state_word+=" · "+Status.severity_text(Status.severity_for(issue))
-		main.inspector.text=L.f("%s\n%s · %d processing minutes",[main.model.station_name(st),state_word,st.worked])
+		main.inspector.text=L.f("%s\n%s · %d processing minutes",[L.t(main.model.station_name(st)),state_word,st.worked])
 		# Sweep (PX-027): the floor glyph's own state word.
 		main.inspector.text+=" · "+L.f("Floor state: %s",L.t(main.floor_painter.MACHINE_STATES[main.floor_painter.machine_state(main.selected_station)]))
 		if not safety_hold.is_empty(): main.inspector.text+="\n"+safety_hold.hazard
