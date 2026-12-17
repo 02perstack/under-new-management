@@ -35,6 +35,19 @@ func run() -> void:
 	seen.append(model.reason(job))
 	for text in seen: assert(L.untranslated_parts(text).is_empty(),"no Spanish for: "+text)
 	assert(L.untranslated_parts("Keep a spare part in stock and repair the machine as soon as it fails. More capacity will not help while it is down.").is_empty())
+	# An order never released for lack of material is a material problem, whatever is broken further on.
+	model.s.supply.spares=0
+	model.s.supply.spare_due=0
+	stations[0].service_left=0
+	var stage: int=job.stage
+	job.status="Backlog"
+	job.stage=0
+	job.wait=190
+	model.s.supply.stock=[0,0,0]
+	var short: String=Insights.suggestion(model)
+	assert(short.contains("buy the missing material") and not short.contains("broken down"),short)
+	job.status="Waiting"
+	job.stage=stage
 	for station in stations:
 		station.broken=false
 		station.erase("service_left")
