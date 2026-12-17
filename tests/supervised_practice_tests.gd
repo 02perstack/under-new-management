@@ -49,7 +49,7 @@ func verify_pair() -> void:
 	assert(not SaveValidation.check_state(invalid))
 	var replay=Model.new()
 	replay.s=SaveValidation.normalize(restored_state)
-	check(Painter.practice_partner(replay,0)==1,"restored active pair is visible")
+	check(Painter.practice_partner(replay,0)==1 and Painter.practice_partner(replay,1)==0,"restored active pair is visible from either end")
 	while model.s.minute<28:
 		model.tick()
 		replay.tick()

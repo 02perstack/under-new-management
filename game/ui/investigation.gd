@@ -30,8 +30,8 @@ static func alerts(game) -> Array[Dictionary]:
 		if worker.has("departed") or not model.worker_incident_active(worker): continue
 		found.append({"category":"Staffing","entity":"person","index":index,"issue":"Unavailable","name":str(worker.name)})
 	for job in model.s.jobs:
-		var issue: String=game.order_issue(job)
-		var category: String={"Materials":"Stock","Material held":"Quality","Rework":"Quality","Overdue":"Delivery"}.get(issue,"")
+		var issue: String=alert_issue(game,job)
+		var category: String={"Materials":"Stock","Material held":"Quality","Rework":"Quality","Overdue":"Delivery","At risk":"Delivery"}.get(issue,"")
 		if category.is_empty(): continue
 		found.append({"category":category,"entity":entity_for_job(job),"index":int(job.id),"issue":issue,"name":"#%02d %s" % [job.id+1,L.job(job.name)]})
 	found.sort_custom(func(a,b):
@@ -40,6 +40,15 @@ static func alerts(game) -> Array[Dictionary]:
 		return rank_a<rank_b if rank_a!=rank_b else a.index<b.index
 	)
 	return found
+
+## #1213: the order's issue, or "At risk" for a customer promise due within the warning window.
+static func alert_issue(game, job: Dictionary) -> String:
+	var issue: String=game.order_issue(job)
+	if issue.is_empty() and not job.has("component_for") and at_risk(game.model,job): return "At risk"
+	return issue
+
+static func at_risk(model, job: Dictionary) -> bool:
+	return job.status not in ["Delivered","Scheduled","Component ready","Consumed","In transit"] and job.due>=model.s.minute and job.due-model.s.minute<=30
 
 static func alert_label(alert: Dictionary) -> String:
 	return "! %s · %s · %s" % [L.t(alert.category),L.dynamic(str(alert.name)),L.t(alert.issue)]
@@ -126,7 +135,7 @@ static func job_card(game, id: int) -> Dictionary:
 	var job: Dictionary=model.s.jobs[id]
 	var entity: String=entity_for_job(job)
 	var result: Dictionary=blank(L.t("BATCH" if entity=="batch" else "ORDER"),"#%02d %s" % [id+1,L.dynamic(str(job.name))])
-	var issue: String=game.order_issue(job)
+	var issue: String=alert_issue(game,job)
 	result.stalled=not issue.is_empty()
 	result.status=L.t(issue if result.stalled else str(job.status))
 	result.cause=L.dynamic(model.reason(job))
@@ -158,7 +167,7 @@ static func job_card(game, id: int) -> Dictionary:
 				result.responses.append({"label":L.f("Review lot %d",lot+1),"action":func(): game.inspect_material_lot(lot,id,-1),"navigate":true})
 			if OrderStatus.is_resting(job) and not model.held_material_lots(job).is_empty():
 				result.responses.append({"label":L.t("Scrap batch and remake…"),"action":func(): game.confirm_batch_remake(id,-1),"navigate":false})
-		"Overdue":
+		"Overdue","At risk":
 			result.owner=L.t("You (owner) set dispatch priority and the customer promise.")
 			if model.s.policy!="Due date":
 				result.responses.append({"label":L.t("Dispatch earliest due date first"),"action":func():

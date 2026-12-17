@@ -41,7 +41,6 @@ const TEXTS=[
 	"Choose minute %d–%d. Service costs %s when it starts.",
 	"Choose…",
 	"Clear the SPC alarm at %s",
-	"Close tutorial",
 	"Close workshop guidance",
 	"Commissioning · %dm",
 	"Compare",

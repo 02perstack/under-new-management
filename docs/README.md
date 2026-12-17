@@ -31,7 +31,7 @@ Start with the [main README](../README.md) for the project, source preview and f
 | [INTRO_SESSION.md](INTRO_SESSION.md) | 75-minute introductory session for an instructor: preparation, plan, fallback, debrief and record sheets (draft) |
 | [TRAINING.md](TRAINING.md) | What a trainer can use today, what is draft and what is planned |
 | [ROADMAP.md](ROADMAP.md) | Where the game is going |
-| [ROLE_DAYS.md](ROLE_DAYS.md) | The role-day framework, ten built roles (no screen yet), 30 planned roles |
+| [ROLE_DAYS.md](ROLE_DAYS.md) | The role-day framework, 40 roles as data (10 original, 30 drafts; no screen yet) |
 | [REVIEW_POLICY.md](REVIEW_POLICY.md) | What "reviewed" means and who reviews each kind of content |
 | [METHOD_MODULES.md](METHOD_MODULES.md) | How a method module is written |
 | [PASS_MARKS.md](PASS_MARKS.md) | Pass marks for each assessment and why they were chosen (draft) |
