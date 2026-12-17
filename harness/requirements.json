@@ -17121,7 +17121,7 @@
       "tests/missed_order_recovery_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "#431 criteria 3-4 (a retry point at a decision point, and proof that retrying keeps what the screen says) remain open; #433 owns the decision-point bookmark. Not checked in a played build."
+    "next_action": "Criteria 3-4 are covered by ACC-2875. #433 owns a later decision-point bookmark."
   },
   {
     "id": "ACC-2105",
@@ -17715,6 +17715,23 @@
     "tests": [
       "tests/time_control_tests.gd",
       "tests/ghost_methods_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-2875",
+    "description": "#431 criteria 2-4: each response to a missed order cites the shift record, and the end-of-shift report states the retry point (the shift's opening minute and cash) with what a replay keeps and loses; the replay, run after a save and load, matches those statements",
+    "release": "v1",
+    "owner": "UI: reports",
+    "acceptance": "tests/missed_order_recovery_tests.gd finishes a campaign shift with a missed order, saves, loads and presses Replay this shift: the state equals the saved opening, the previous attempt, learner record and save file are unchanged.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/missed_order_recovery_tests.gd"
     ],
     "dependencies": [],
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."

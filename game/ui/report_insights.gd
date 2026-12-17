@@ -151,7 +151,7 @@ static func worst_late(model) -> Dictionary:
 
 ## #431: the missed promise traced to what its record holds, then two responses with what each keeps.
 ## Neither is presented as the only answer; the original due minute is never rewritten.
-static func recovery(model, can_replay: bool) -> String:
+static func recovery(model, can_replay: bool, opening: Dictionary={}) -> String:
 	var job: Dictionary=worst_late(model)
 	if job.is_empty(): return ""
 	var lines: Array[String]=[L.t("A MISSED PROMISE AND TWO WAYS ON")]
@@ -165,7 +165,16 @@ static func recovery(model, can_replay: bool) -> String:
 		for line in record.slice(-4): lines.append("  "+L.dynamic(str(line)))
 	if job.status!="Delivered": lines.append(L.f("Waiting now: %s",L.dynamic(model.reason(job))))
 	lines.append(L.t("Continue with this plan: the floor, cash and order book stay as they are. The order keeps its original due minute on record."))
-	if can_replay: lines.append(L.t("Try another plan: Replay this shift starts again from the shift's opening state. Layout, people, cash and orders go back to that state; this attempt's result is kept as your previous attempt."))
+	var result: Dictionary=attempt(model)
+	lines.append(L.f("On record for this option: %d on time, %d missed, %s cash at minute %d.",[int(result.on_time),int(result.late),L.money(int(result.cash)),int(result.minute)]))
+	if can_replay:
+		lines.append(L.t("Try another plan: Replay this shift starts again from the shift's opening state. Layout, people, cash and orders go back to that state; this attempt's result is kept as your previous attempt."))
+		lines.append(L.f("On record for this option: %s waited %s. A replay is where you can change what it waited for.",[L.job(job.name),L.duration(int(job.wait))]))
+		# Without a snapshot, restart() starts the scenario again at minute 0.
+		if opening.is_empty(): lines.append(L.t("RETRY POINT: the start of this scenario, minute 0."))
+		else: lines.append(L.f("RETRY POINT: the opening of this shift, minute %d, with %s cash.",[int(opening.minute),L.money(int(opening.cash))]))
+		lines.append(L.f("Kept: this attempt's result (%d on time, %d missed) as your previous attempt, its entry in your learner record, and your saved games.",[int(result.on_time),int(result.late)]))
+		lines.append(L.f("Lost: everything after minute %d, including layout and staffing changes, purchases, deliveries, cash earned or spent, and this attempt's order records. Save first if you want to come back to them.",int(opening.get("minute",0))))
 	else: lines.append(L.t("Try another plan: this save has no shift opening snapshot, so it cannot be replayed from here. Load an earlier save or plan the change for the next shift."))
 	lines.append(L.t("These are two reasonable options, not the only ones."))
 	return "\n".join(lines)
