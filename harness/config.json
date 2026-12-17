@@ -258,6 +258,7 @@
     "report_styles_tests.gd",
     "returns_tests.gd",
     "revised_eta_tests.gd",
+    "revision_reconcile_tests.gd",
     "risk_register_tests.gd",
     "role_cases_tests.gd",
     "role_day_tests.gd",
@@ -1321,6 +1322,10 @@
     },
     "room_works_tests.gd": {
       "pattern": "PASS: room works",
+      "count": 1
+    },
+    "revision_reconcile_tests.gd": {
+      "pattern": "PASS: two revisions, split shipments",
       "count": 1
     },
     "route_model_tests.gd": {

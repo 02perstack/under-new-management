@@ -17718,5 +17718,23 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3054",
+    "description": "A revisioned customer order reconciles end to end: a later revision's finished output can be stocked, a split shipment made for one order invoices only that order, and two revisions invoice and collect $1,120 once across a save and reload (#21)",
+    "release": "v1",
+    "owner": "Revisioned orders",
+    "acceptance": "tests/revision_reconcile_tests.gd: 4 revision-1 units in shipments of 1 and 3 and 6 revision-2 units in 2 and 4; receivables and receipts match WIM-BOM-REF-001 at minutes 30 to 130 with a save and reload at 30; a shipment for order 01 cannot bill order 03 before any invoice; bill lines of 2 and 3 need 10 staged parts for two assemblies.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/sim/simulation.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/revision_reconcile_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
   }
 ]

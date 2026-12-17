@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Revisioned orders (17 December)
+- A new revision's finished units can be stocked and sold, and a shipment can be marked as being for one customer order so no other order can invoice it (part of #21).
+
 ## Case files (17 December)
 - Case file answers no longer give themselves away by length (English and Spanish), the score and pass or fail show without scrolling, and Back returns to Learn (#1222).
 

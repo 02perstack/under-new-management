@@ -994,6 +994,8 @@ func invoice_shipment(id: int, shipment: String, units: int, ordered: int, item:
 	var job: Dictionary=s.jobs[id]
 	if job.has("payment_due") or job.status=="Delivered": return "Order %02d is already invoiced in full." % (id+1)
 	if item!=job.get("ledger_item",item): return "Order %02d ships %s." % [id+1,job.ledger_item]
+	for record in s.get(InventoryPolicy.KEY,{}).get("lots",[]):
+		if record.state=="shipped" and record.shipment==shipment and record.item==item and int(record.get("order",id))!=id: return "Shipment %s is for order %02d." % [shipment,int(record.order)+1]
 	if not Items.valid_id(shipment) or units<1 or uninvoiced_shipped(shipment,item)<units: return "Shipment %s has not shipped %d uninvoiced units of %s." % [shipment,units,item]
 	return add_shipment_invoice(job,shipment,units,ordered,item)
 

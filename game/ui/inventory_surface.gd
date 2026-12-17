@@ -474,8 +474,8 @@ func complete_order(work_order: int, key: String, quantity: int, route: String) 
 	var result: Dictionary=Ledger.complete(ledger(),work_order,key,quantity,minute(),route,place)
 	return done(result.error) if result.has("error") else L.f("WO %d made %s as %s.",[work_order+1,amount(key,quantity),lot_name(int(result.lot.id))])
 
-func ship_lot(lot_id: int, quantity: int, shipment: String) -> String:
-	var result: Dictionary=Ledger.ship(ledger(),lot_id,quantity,shipment,minute())
+func ship_lot(lot_id: int, quantity: int, shipment: String, order: int=-1) -> String:
+	var result: Dictionary=Ledger.ship(ledger(),lot_id,quantity,shipment,minute(),order)
 	return done(result.error) if result.has("error") else L.f("Shipped %d of %s on %s.",[quantity,lot_name(lot_id),shipment])
 
 ## Finished route work orders whose issued kit has not been stocked yet (#21).
@@ -487,15 +487,21 @@ func stock_order(order: Dictionary) -> String:
 	var result: Dictionary=Ledger.complete_work_order(ledger(),order,minute(),Ledger.first_zone(ledger(),"finished"))
 	return done(result.error) if result.has("error") else L.f("WO %d made %s as %s.",[int(order.id)+1,amount(result.lot.item,int(result.lot.quantity)),lot_name(int(result.lot.id))])
 
-## Floor orders a stock shipment may bill: unbilled in full and not started on the floor.
-func billable_orders(item: String) -> Array:
-	return main.model.s.jobs.filter(func(job): return job.status!="Delivered" and not job.has("payment_due") and int(job.get("started",-1))<0 and job.get("ledger_item",item)==item)
+## Floor orders a stock shipment may bill: unbilled in full, not started on the floor, and the order the shipment is for if one was named.
+func billable_orders(item: String, shipment: String="") -> Array:
+	var named: Array=ledger().lots.filter(func(entry): return entry.state=="shipped" and entry.shipment==shipment and entry.item==item and entry.has("order")).map(func(entry): return int(entry.order))
+	return main.model.s.jobs.filter(func(job): return job.status!="Delivered" and not job.has("payment_due") and int(job.get("started",-1))<0 and job.get("ledger_item",item)==item and (named.is_empty() or int(job.id) in named))
 
 func open_ship(lot_id: int, reopen: Callable) -> ConfirmationDialog:
 	var entry: Dictionary=Ledger.lot(ledger(),lot_id)
 	var shipment: String="SHIP-%d" % (ledger().lots.filter(func(other): return other.state=="shipped").size()+1)
-	return ask(L.f("Ship %s",lot_name(lot_id)),[{"name":L.t("Units"),"min":1,"max":int(entry.quantity),"value":int(entry.quantity)}],
-		func(values): act(ship_lot(lot_id,int(values[0]),shipment),reopen))
+	var fields: Array=[{"name":L.t("Units"),"min":1,"max":int(entry.quantity),"value":int(entry.quantity)}]
+	var jobs: Array=billable_orders(entry.item) if main.model.s.has("finance") else []
+	var names: Array=[L.t("Decide when invoicing")]+jobs.map(func(job): return "%s %s" % [job_ref(job),job.name])
+	if not jobs.is_empty(): fields.append({"name":L.t("For order"),"options":names})
+	return ask(L.f("Ship %s",lot_name(lot_id)),fields,func(values):
+		var chosen: int=names.find(values[1])-1 if values.size()>1 else -1
+		act(ship_lot(lot_id,int(values[0]),shipment,int(jobs[chosen].id) if chosen>=0 else -1),reopen))
 
 ## Routes the customer return (MF-008) from the shipped lot's action list; was only reachable from tests.
 func open_take_return(shipment: String, key: String, units: int, reopen: Callable) -> ConfirmationDialog:
@@ -503,7 +509,7 @@ func open_take_return(shipment: String, key: String, units: int, reopen: Callabl
 		func(values): act(take_return(shipment,key,int(values[0])),reopen))
 
 func open_invoice(shipment: String, item: String, units: int, reopen: Callable) -> ConfirmationDialog:
-	var jobs: Array=billable_orders(item)
+	var jobs: Array=billable_orders(item,shipment)
 	var names: Array=jobs.map(func(job): return "%s %s" % [job_ref(job),job.name])
 	# Default to every unit of the item still in finished stock or shipped, so a part shipment does not bill the whole price.
 	var made: int=0
@@ -837,7 +843,7 @@ func lot_actions(entry: Dictionary, reopen: Callable) -> void:
 			var shipment: String=entry.shipment
 			var item: String=entry.item
 			var open_units: int=main.model.uninvoiced_shipped(shipment,item)
-			if open_units>0 and main.model.s.has("finance") and not billable_orders(item).is_empty():
+			if open_units>0 and main.model.s.has("finance") and not billable_orders(item,shipment).is_empty():
 				main.report_dialogs.report_link(L.f("Invoice shipment %s…",shipment),func(): open_invoice(shipment,item,open_units,reopen))
 			main.report_dialogs.report_link(L.f("Book a customer return from %s…",shipment),func(): open_take_return(shipment,item,int(entry.quantity),reopen))
 	if entry.state in ["blocked","quarantined"] and int(entry.po)>=0:
