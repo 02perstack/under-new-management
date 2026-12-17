@@ -27,6 +27,14 @@ func run() -> void:
 	check(RoleDay.run("nobody").is_empty(),"an unknown role gives nothing")
 	var shown=func(id): return results[id].view.sees.map(func(s): return s.id)
 	check("cash" not in shown.call("production_operator") and "cash" in shown.call("plant_manager"),"the operator cannot see cash, the manager can")
+	# #1226: no role day may teach that stopping for danger needs permission; restart and override do.
+	var operator: Dictionary=roles.production_operator
+	for part in [operator.question,operator.debrief]:
+		check(part.en.to_lower().contains("stop for danger") and part.en.to_lower().contains("restart") and part.en.contains("overrid"),"operator text says anyone can stop for danger and restart/override need authority")
+		check(part.es.contains("parar ante un peligro") and part.es.contains("rearrancar") and part.es.contains("anular"),"the Spanish operator text says the same")
+	var taught: String=JSON.stringify(roles).to_lower()
+	for wrong in ["stopping a machine is not yours","do not hold stop-work authority","stopping the line is their call","no tienes autoridad para parar","parar una máquina no te corresponde","parar la línea le corresponde"]:
+		check(not taught.contains(wrong),"no role day says: "+wrong)
 	check(results.production_operator.counts.escalated==1,"the operator's stop-work decision is escalated, not performed")
 	check(results.production_operator.counts.concerns>=1,"the operator's concern is on the real safety record")
 	check(results.production_operator.goals.all(func(g): return g.met),"the operator day meets its goals")
