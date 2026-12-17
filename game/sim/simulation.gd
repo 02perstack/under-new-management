@@ -3794,6 +3794,18 @@ func choose_lift(worker: Dictionary, job: Dictionary, target: Vector2i) -> void:
 	worker.heavy=true
 	trace_order(job,"%s has no equipment for the %d kg batch: half speed and double fatigue." % [worker.name,int(load.kg)])
 
+## #1212: why no machine of this kind can run when all of them have broken down; "" otherwise.
+func breakdown_reason(kind: int) -> String:
+	var found: Array=s.stations.filter(func(station): return station.kind==kind)
+	if found.is_empty() or not found.all(func(station): return station.get("broken",false)): return ""
+	var name: String=TYPES[kind]
+	for station in found:
+		if station.get("service_left",0)>0: return "%s has broken down. Repair is underway: %dm left." % [name,station.service_left]
+	if not s.has("supply") or s.has(Maintenance.KEY): return "%s has broken down. It needs a repair before work can continue." % name
+	if s.supply.get("spares",0)>0: return "%s has broken down. A spare part is in stock and the repair has not started." % name
+	if s.supply.get("spare_due",0)>0: return "%s has broken down. The spare part on order arrives at minute %d." % [name,s.supply.spare_due]
+	return "%s has broken down. Repair needs a spare part and none is in stock." % name
+
 func reason(job: Dictionary) -> String:
 	if job.has("vehicle"): return "Waiting for the requested vehicle to bring it to the machine."
 	if job.status=="Consumed": return "Joined into "+str(s.jobs[job.component_for].name)+"."
@@ -3863,6 +3875,8 @@ func reason(job: Dictionary) -> String:
 		var stages: Array=s.stations.filter(func(station): return station.kind==job.stage)
 		if not stages.is_empty() and stages.all(func(station): return not active_safety_hold(station).is_empty()):
 			return "All %s stations have an active safety hold. Review the incident to resume work." % TYPES[job.stage]
+	var breakdown: String=breakdown_reason(int(job.stage))
+	if not breakdown.is_empty(): return breakdown
 	for st in s.stations:
 		if st.kind==job.stage and station_available(st) and not shared_tool_available(st):
 			if not s.stations.any(func(machine): return machine.kind==job.stage and station_available(machine) and shared_tool_available(machine)):

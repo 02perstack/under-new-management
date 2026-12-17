@@ -1083,7 +1083,9 @@ func report_action(action: Callable) -> void:
 	var before: int=model.s.hash()
 	var message: String=action.call()
 	if model.s.hash()==before: refuse(message)
-	else: set_status(message)
+	else:
+		set_status(message)
+		refresh() # a paused floor would otherwise keep showing the old cash (#1217)
 
 func open_floor_drawer(drawer: String) -> void:
 	if keyboard_floor: floor_camera.set_keyboard_floor(false,false)
@@ -2119,7 +2121,7 @@ func _process(delta) -> void:
 				break
 			if session_ended():
 				running=false
-				set_status("Shift complete. Close the report and press Restart to try another plan.")
+				set_status(hud.shift_complete_message())
 				if report_dialogs.is_rush_workshop():
 					var rush: Dictionary=model.s.jobs[0]
 					var guard: Dictionary=model.s.jobs[4]
@@ -2132,7 +2134,7 @@ func _process(delta) -> void:
 				report_dialogs.record_finished_run() # before the autosave, so the save keeps its marker
 				save_game(3)
 				autosave_due=false
-				report_dialogs.show_report()
+				shell.open_end_report()
 				break
 			var pause: String="" if model.s.get("business",{}).has("night") else pause_reason(alerts_before)
 			if not pause.is_empty():

@@ -1,12 +1,12 @@
 {
 	"id": "hp27-safety-ii-resilience",
 	"kind": "method_module",
-	"method_id": "HP27",
-	"tier": "B",
+	"method_id": "HP2",
+	"tier": "C",
 	"wave": 1,
 	"title": {
-		"en": "Safety-II: adapting to delays and capacity limits (HP27, draft, not reviewed)",
-		"es": "Safety-II: adaptarse a retrasos y límites de capacidad (HP27, borrador, sin revisar)"
+		"en": "Safety-II: adapting to delays and capacity limits (HP2, draft, not reviewed)",
+		"es": "Safety-II: adaptarse a retrasos y límites de capacidad (HP2, borrador, sin revisar)"
 	},
 	"review": {
 		"state": "draft",
