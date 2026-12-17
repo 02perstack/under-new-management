@@ -50,11 +50,19 @@ func start() -> void:
 	await settle()
 	game.shell.enter_session()
 
+## A new factory opens on its order board, which is modal: close it first, as a player must.
+func casual(challenge: String) -> void:
+	game.start_casual_factory(challenge)
+	await settle()
+	for dialog in game.find_children("*","ConfirmationDialog",true,false):
+		if dialog.visible and dialog.title=="Casual Factory":
+			game.remove_child(dialog)
+			dialog.queue_free()
+
 func run() -> void:
 	DirAccess.remove_absolute(Moment.PATH)
 	await start()
-	game.start_casual_factory("First Workshop")
-	await settle()
+	await casual("First Workshop")
 	game.running=false
 	game.show_report()
 	await settle()
@@ -126,8 +134,7 @@ func run() -> void:
 	await settle()
 	await press(screen(),"Carry on with: Limit work in progress to 2")
 	await confirm()
-	game.start_casual_factory("Lean Start")
-	await settle()
+	await casual("Lean Start")
 	Moment.open(game)
 	await settle()
 	expect(not shown().contains("Undo carrying on"),"ACC-2952: undo is not offered in another factory: "+shown())
@@ -147,7 +154,7 @@ func run() -> void:
 
 	# A refused second choice is shown and not compared. Casual Factory is not a business shift, so no fixture.
 	game.get_node("DecisionMomentQuestion").free()
-	game.start_casual_factory("First Workshop")
+	await casual("First Workshop")
 	set_cash(game.model,10)
 	Moment.mark(game,30)
 	await settle()
