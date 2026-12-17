@@ -65,6 +65,7 @@ The host is off unless you start it, and stops when you close it.
 - A code is the only authority. There are no accounts, and no student names are collected or stored.
 - Someone on the network can slow or block the host by flooding it.
 - Requests are limited to 8 KB, two addresses and plain JSON; no objects are decoded from the network. No file on your computer is served.
+- Only this computer and private networks (10.x, 172.16–31.x, 192.168.x, link-local, IPv6 unique-local) are answered; a connection from any other address is closed. This is a backstop, not a firewall: still use `bind` and allow private networks only.
 - The session folder holds the codes. Treat it like a password list.
 
 ### Running it for a class: security notes for providers

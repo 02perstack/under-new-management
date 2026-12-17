@@ -1,16 +1,22 @@
 import argparse
 import json
 import sys
-from .core import ROOT, Ledger, doctor, trace_errors, verify, validate_evidence, plan, run_task, recover, release_status
+from .core import ROOT, Ledger, doctor, trace_errors, verify, merge_evidence, validate_evidence, plan, run_task, recover, release_status
 
 
 def main():
     parser = argparse.ArgumentParser(description='Under New Management evidence harness')
     sub = parser.add_subparsers(dest='command', required=True)
-    for name in ('doctor','trace','status','release-check'): sub.add_parser(name)
+    for name in ('doctor','trace','status'): sub.add_parser(name)
+    release = sub.add_parser('release-check')
+    release.add_argument('--release', choices=('v1','v2','v3'), default='v1',
+                         help='check eligibility for the selected release; does not approve or publish it')
     v = sub.add_parser('verify')
     v.add_argument('--jobs', type=int, default=None,
                    help='concurrent Godot suites (default: config "jobs" or min(6, cpu_count//2); 1 = serial)')
+    v.add_argument('--shard', default=None, help='K/N: run only shard K of N; join the shards with merge-evidence')
+    m = sub.add_parser('merge-evidence', help='join shard reports into one verified run')
+    m.add_argument('reports', nargs='+')
     p = sub.add_parser('plan')
     p.add_argument('task'); p.add_argument('requirements', nargs='+')
     p.add_argument('--max-attempts', type=int, default=2)
@@ -24,9 +30,14 @@ def main():
             errors=trace_errors(); result=dict(passed=not errors, errors=errors)
             print(json.dumps(result,indent=2)); return int(bool(errors))
         elif args.command == 'verify':
-            path=verify(jobs=args.jobs); print(path); validate_evidence(path); return 0
+            shard=tuple(int(x) for x in args.shard.split('/')) if args.shard else None
+            path=verify(jobs=args.jobs, shard=shard); print(path)
+            if shard: return int(not read_report(path)['passed'])
+            validate_evidence(path); return 0
+        elif args.command == 'merge-evidence':
+            path=merge_evidence(args.reports); print(path); validate_evidence(path); return 0
         elif args.command == 'release-check':
-            result=release_status()
+            result=release_status(release=args.release)
             print(json.dumps(result,indent=2)); return int(not result['release_verified'])
         else:
             ledger=Ledger(ROOT/'harness/state/ledger.sqlite3')
@@ -41,6 +52,10 @@ def main():
         print(json.dumps(result,indent=2)); return 0
     except (ValueError,OSError,KeyError) as exc:
         print('BLOCKED: '+str(exc),file=sys.stderr); return 1
+
+
+def read_report(path):
+    return json.loads(open(path, encoding='utf-8').read())
 
 
 if __name__ == '__main__': sys.exit(main())

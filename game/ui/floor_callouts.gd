@@ -7,6 +7,7 @@ extends RefCounted
 const Status=preload("res://game/ui/status_vocabulary.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
+const SafetyWork=preload("res://game/sim/safety_work.gd")
 
 var main
 var labels: Array=[]
@@ -94,6 +95,10 @@ func requests(view: Rect2) -> Array:
 	if selected>=0 and selected<stations.size() and view.has_point(station_point(selected)):
 		var issue: String=main.hud_panels.machine_issue(selected)
 		var text: String=Status.machine_line(L.machine_name(stations[selected]) if stations[selected].has("catalogue_id") else main.model.station_name(stations[selected]),main.model.station_activity(selected),issue,true)
+		# Recognition never replaces an active machine warning.
+		if issue.is_empty():
+			var credits: Array=SafetyWork.worker_credits(main.model,selected)
+			if not credits.is_empty(): text+="\n"+L.f("Safety improvement: %s",[credits.back().name])
 		found.append({"station":selected,"kind":"selected","text":text})
 	var alerts: Array=[]
 	for index in stations.size():
