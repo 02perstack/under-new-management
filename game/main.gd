@@ -8,6 +8,7 @@ const Model = preload("res://game/sim/simulation.gd")
 const OrderLog = preload("res://game/sim/order_log.gd")
 const ScenarioStars=preload("res://game/sim/scenario_stars.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
+const DecisionMomentUi=preload("res://game/ui/decision_moment_ui.gd")
 const ProductUI = preload("res://game/ui/product_ui.gd")
 const LayoutTools = preload("res://game/planner/layout_tools.gd")
 const Exchange = preload("res://game/ui/document_exchange.gd")
@@ -827,6 +828,11 @@ func make_report_panel() -> void:
 	trials_button.text="Run Ghost experiment"
 	trials_button.pressed.connect(experiment_ui.open_experiment)
 	content.add_child(trials_button)
+	var moment_button=Button.new()
+	moment_button.name="TryDifferentDecision"
+	moment_button.text="Try a different decision"
+	moment_button.pressed.connect(func(): report_panel.hide(); DecisionMomentUi.open(self))
+	content.add_child(moment_button)
 	report_back=Button.new()
 	report_back.text="Back to floor"
 	report_back.focus_mode=Control.FOCUS_ALL
