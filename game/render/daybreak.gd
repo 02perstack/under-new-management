@@ -39,6 +39,7 @@ func edge(points: Array,width: float=3.0) -> void:
 	draw_polyline(PackedVector2Array(points+[points[0]]),Ink,width,true)
 
 func sprite(tex: Texture2D,x: float,y: float,width: float,flip: bool=false) -> void:
+	if tex==null: return  # a sprite missing from a build leaves a gap, not a half-drawn scene
 	width*=1.2
 	var h=width*tex.get_height()/tex.get_width()
 	draw_set_transform(point(x,y),0,Vector2(-1 if flip else 1,1))

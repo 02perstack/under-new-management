@@ -8,7 +8,6 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Stop the clock for an overdue order (17 December)
 - Settings can stop the clock when an order passes its promised time without being delivered. It is off by default (#429).
 
-
 ## Try a different decision (17 December)
 - **Try a different decision** in the shift report marks a moment, runs two choices from it over the same minutes and compares what each caused, with the limits of the comparison beside the figures. The mark survives a restart, and carrying on with either version asks first and can be undone (#433).
 
