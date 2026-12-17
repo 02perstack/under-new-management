@@ -50,10 +50,13 @@ func run() -> void:
 	for entry in cases:
 		check(Ui.basis_line(entry).contains("Research-based, not reviewed by a qualified person"),str(entry.id)+" shows the tier 2 policy label in English")
 	var Module=load("res://game/sim/method_module.gd")
+	var labelled: int=0
 	for id in Module.list():
 		var loaded: Dictionary=Module.load_file(Module.DIR+id+".json")
 		if loaded.has("error") or Module.is_reviewed(loaded.module): continue
+		labelled+=1
 		check(Module.review_label(loaded.module,"en")=="Research-based, not reviewed by a qualified person" and Module.review_label(loaded.module,"es")=="Basado en investigación, no revisado por una persona cualificada",id+" shows the tier 2 policy label in both languages")
+	check(labelled>=40,"the label was checked on the shipped modules (%d)" % labelled)
 	if failures.is_empty():
 		print("PASS: plant hazard lesson %d checks: ACC-1974" % checks)
 		quit(0)
