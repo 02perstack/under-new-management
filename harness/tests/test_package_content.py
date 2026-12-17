@@ -82,6 +82,14 @@ class PackageContentTests(unittest.TestCase):
             (site / 'autosave.json').unlink(); (site / 'LICENSE').write_text('changed')
             with self.assertRaisesRegex(ValueError, 'Notice missing or changed'): release.check_site(site, ROOT)
 
+    def test_launch_guide_explains_the_unsigned_windows_warning(self):
+        # #1022: owner declined code signing, so the shipped guide must explain the warning. Revisit if signing is enabled.
+        self.assertIn('codesign/enable=false', (ROOT / 'export_presets.cfg').read_text(encoding='utf-8'))
+        self.assertIn('docs/LAUNCH_GUIDE.md', release.NOTICES)
+        guide = (ROOT / 'docs/LAUNCH_GUIDE.md').read_text(encoding='utf-8')
+        for words in ('not code-signed', 'Windows protected your PC', 'unknown-publisher', 'More info', 'Run anyway', 'SHA-256'):
+            self.assertIn(words, guide)
+
     def test_player_documents_name_the_version(self):
         # #1019: run on the source tree; integrate.py bumps the version, so the docs must follow before a release.
         self.assertEqual(release.check_versions(ROOT), release.game_version(ROOT))
