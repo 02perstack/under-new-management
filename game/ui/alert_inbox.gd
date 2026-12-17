@@ -63,8 +63,10 @@ func update() -> void:
 
 func toasts() -> Array[Dictionary]:
 	var shown: Array[Dictionary]=[]
-	for entry in inbox:
-		if entry.open and entry.toast: shown.append(entry)
+	# Most urgent first, newest first within a category, so only MAX_TOASTS rows never hide a safety stop (#69).
+	for category in Investigation.CATEGORIES:
+		for entry in inbox:
+			if entry.open and entry.toast and entry.category==category: shown.append(entry)
 	return shown
 
 
