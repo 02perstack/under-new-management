@@ -53,10 +53,6 @@ func build(ui, lines: Array) -> void:
 			granted=L.f("yes, signed by %s at minute %d",[ui.worker_name(int(record.by)),int(record.minute)])
 		lines.append("  "+L.f("%s (%s) · attendance: %s · competence: %s · authorisation: %s",[Authority.person_name(model,entry),role,
 			L.t("yes") if row.attending else L.t("no"),L.t("yes") if row.competent else L.t("no"),granted]))
-	if not ui.result.is_empty():
-		lines.append("")
-		lines.append(L.t("WHAT JUST HAPPENED"))
-		for line in ui.result: lines.append("  "+line)
 	ui.link(L.f("Machine: %s (change)",at),func():
 		machine+=1
 		ui.open())

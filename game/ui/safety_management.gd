@@ -21,6 +21,8 @@ func open(index: int=tab) -> void:
 	begin("SAFETY MANAGEMENT","safety_management")
 	var lines: Array=[L.f("SAFETY MANAGEMENT · %s",L.t(tabs[tab].TITLE)),
 		L.t("Anyone can stop work for danger. Stopping needs no authorisation, no certificate and nobody's permission: stop, get clear, then report it.")]
+	if not result.is_empty():
+		lines.append_array(["",L.t("WHAT JUST HAPPENED")]+result.map(func(line): return "  "+line)+[""])
 	for i in tabs.size():
 		var button: Button=link(("● " if i==tab else "")+L.t(tabs[i].TITLE),open.bind(i))
 		button.disabled=i==tab
