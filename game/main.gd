@@ -8,6 +8,7 @@ const Model = preload("res://game/sim/simulation.gd")
 const OrderLog = preload("res://game/sim/order_log.gd")
 const ScenarioStars=preload("res://game/sim/scenario_stars.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
+const DecisionMomentUi=preload("res://game/ui/decision_moment_ui.gd")
 const ProductUI = preload("res://game/ui/product_ui.gd")
 const LayoutTools = preload("res://game/planner/layout_tools.gd")
 const Exchange = preload("res://game/ui/document_exchange.gd")
@@ -827,6 +828,11 @@ func make_report_panel() -> void:
 	trials_button.text="Run Ghost experiment"
 	trials_button.pressed.connect(experiment_ui.open_experiment)
 	content.add_child(trials_button)
+	var moment_button=Button.new()
+	moment_button.name="TryDifferentDecision"
+	moment_button.text="Try a different decision"
+	moment_button.pressed.connect(func(): report_panel.hide(); DecisionMomentUi.open(self))
+	content.add_child(moment_button)
 	report_back=Button.new()
 	report_back.text="Back to floor"
 	report_back.focus_mode=Control.FOCUS_ALL
@@ -1512,8 +1518,22 @@ func pause_reason(before: Dictionary) -> String:
 		var skipped_over: bool=advance_until>=0 and kind!="commitments"
 		if not decision_seen or skipped_over or bool(shell.settings.get_value("time","critical" if kind=="holds" else kind,false)):
 			decision_seen=true
-			return PAUSE_MESSAGES[kind]
-	return ""
+			var overdue: String=overdue_reason(before,now)
+			return PAUSE_MESSAGES[kind] if overdue.is_empty() else L.t(PAUSE_MESSAGES[kind])+" "+overdue
+	return overdue_reason(before,now)
+
+## Owner decision on #429: only by choice, and then once, in the minute after an order's promise. An order that
+## arrives with its promise already past does not stop the clock.
+func overdue_reason(before: Dictionary, now: Dictionary) -> String:
+	if not bool(shell.settings.get_value("time","overdue",false)): return ""
+	var orders: PackedStringArray=[]
+	for job in model.live_jobs():
+		if int(job.due)<int(before.minute) or int(job.due)>=int(now.minute): continue
+		if job.has("component_for") or job.status in ["Delivered","Scheduled","Consumed"]: continue
+		orders.append("%02d" % (int(job.id)+1))
+	if orders.is_empty(): return ""
+	if orders.size()==1: return L.f("Paused: order %02d is past its promised time and has not been delivered.",int(orders[0]))
+	return L.f("Paused: orders %s are past their promised time and have not been delivered.",", ".join(orders))
 
 func set_speed(value: int) -> void:
 	speed=value
@@ -2156,8 +2176,8 @@ func _process(delta) -> void:
 				advance_until=-1
 				accumulator=0.0
 				running=false
+				refresh() # first: it announces a changed shift goal, which must not replace the reason
 				set_status(pause)
-				refresh()
 				break
 			if model.s.get("casual_factory",false) and model.s.completed>deliveries_before:
 				save_game(3)

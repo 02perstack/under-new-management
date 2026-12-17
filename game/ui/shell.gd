@@ -781,6 +781,11 @@ func make_guide_card() -> void:
 	guide_text.custom_minimum_size.x=240
 	guide_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(guide_text)
+	var follow=Button.new()
+	follow.name="GuideFollowOrder"
+	follow.text="Follow my first order"
+	follow.pressed.connect(func(): game.inspect_order(0))
+	content.add_child(follow)
 	guide_baseline=Button.new()
 	guide_baseline.text="Save a copy to compare against"
 	guide_baseline.theme_type_variation="AccentButton"
@@ -1216,7 +1221,7 @@ func open_display_settings() -> void:
 		change_setting("accessibility","floor_text",not settings.get_value("accessibility","floor_text",false))
 	)
 	add_settings_section("Pause the clock when")
-	for choice in [["commitments","A new order arrives: %s"],["deadlines","A delivery is late: %s"],["critical","A fault or incident happens: %s"]]:
+	for choice in [["commitments","A new order arrives: %s"],["deadlines","A delivery is late: %s"],["overdue","An order is overdue and not delivered: %s"],["critical","A fault or incident happens: %s"]]:
 		add_action(L.f(choice[1],L.t("On" if settings.get_value("time",choice[0],false) else "Off")),func():
 			change_setting("time",choice[0],not settings.get_value("time",choice[0],false))
 		)
