@@ -93,6 +93,17 @@ func run() -> void:
 	await process_frame
 	check(game.model.s.replay_objective.first.cash==4321 and game.model.s.replay_objective.variant.cash_min==4322,"ACC-2976: a later question is still set from and compared with the first run")
 
+	# Review: a target the first run already meets is no target, and a question run whose opening was lost still restarts.
+	var rich: Dictionary=game.model.s.replay_objective.first
+	rich.cash=1000000
+	rich.qualifications=1
+	var asked: Array=game.report_dialogs.ReplayQuestion.questions(game.model)
+	check(not asked.any(func(item): return item.id=="less_money"),"ACC-2975: no cash question when the cash gate cannot exceed the first run")
+	check(asked.filter(func(item): return item.id=="training")[0].training_min==2,"ACC-2975: the training gate asks for more qualifications than the first run had")
+	game.opening_shift={}
+	game.restart()
+	check(game.model.s.has("jobs") and not game.model.s.has("replay_objective"),"ACC-2977: restart without a kept opening never loads an empty shift")
+
 	var shop=game.Model.new()
 	shop.start_business(1)
 	shop.s.replay_objective={}

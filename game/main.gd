@@ -1574,7 +1574,7 @@ func confirm_restart() -> void:
 
 func restart() -> void:
 	if session_ended(): shell.keep_attempt(model) # PX-010
-	if model.s.has("replay_objective"):
+	if model.s.has("replay_objective") and not opening_shift.is_empty(): # a save can lose its opening; never load {}
 		report_dialogs.ReplayQuestion.start(self,model.s.replay_objective.variant)
 		return
 	if model.s.has("business"):

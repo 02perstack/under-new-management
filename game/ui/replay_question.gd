@@ -25,9 +25,10 @@ static func first_run(model) -> Dictionary:
 static func questions(model) -> Array:
 	if not Objectives.variants(model).is_empty(): return Objectives.variants(model)
 	var first: Dictionary=first_run(model)
-	var list: Array=[{"id":"less_money","name":"Same deliveries, more cash kept","on_time_min":int(first.on_time),"cash_min":clampi(int(first.cash)+1,0,1000000)}]
+	var list: Array=[]
+	if int(first.cash)<1000000: list.append({"id":"less_money","name":"Same deliveries, more cash kept","on_time_min":int(first.on_time),"cash_min":maxi(int(first.cash)+1,0)})
 	if int(first.open)+int(first.late)>0: list.append({"id":"recover","name":"Recover a late order","on_time_min":int(first.on_time)+1})
-	list.append({"id":"training","name":"Protect training time","training_min":1,"on_time_min":maxi(int(first.on_time)-1,0)})
+	list.append({"id":"training","name":"Protect training time","training_min":mini(int(first.get("qualifications",0))+1,100),"on_time_min":maxi(int(first.on_time)-1,0)})
 	return list
 
 static func targets(item: Dictionary) -> String:
