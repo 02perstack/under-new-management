@@ -197,6 +197,15 @@ func run() -> void:
 	limit.s.minute=int(rec.restart.verify_from)
 	Safety.verify_report(limit,1,0,false,"Still loose")
 	check(not rec.has("owner_ok"),"one approval covers one attempt")
+	var stubborn=fresh_with_same(limit)
+	for attempt in 8:
+		Safety.correct(stubborn,1,"Another try")
+		Safety.record_evidence(stubborn,1,0,"Checked")
+		Safety.owner_decision(stubborn,1,true)
+		Safety.authorise_restart(stubborn,1,0)
+		stubborn.s.minute=int(Safety.find_report(stubborn,1).restart.verify_from)
+		Safety.verify_report(stubborn,1,0,false,"Still loose")
+	check(Safety.find_report(stubborn,1).history.size()==8 and Model.valid_systems(stubborn.s),"more failed corrections than the history holds still save")
 	var forged=fresh_with_same(limit)
 	Safety.find_report(forged,1).owner_ok={"minute":"soon"}
 	check(not Model.valid_systems(forged.s),"a corrupt approval is rejected")

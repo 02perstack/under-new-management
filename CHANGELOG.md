@@ -5,6 +5,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Safety concerns followed through (17 December)
 - Safety reports show a follow-through rate for reporting trust and a page listing what a supervisor may do alone. A restart after a correction that did not hold goes to the owner, who approves it or sends it back. Raising more concerns no longer lowers the People desk measure or an improvement review (#438).
 
+## Stop the clock for an overdue order (17 December)
+- Settings can stop the clock when an order passes its promised time without being delivered. It is off by default (#429).
+
 ## Try a different decision (17 December)
 - **Try a different decision** in the shift report marks a moment, runs two choices from it over the same minutes and compares what each caused, with the limits of the comparison beside the figures. The mark survives a restart, and carrying on with either version asks first and can be undone (#433).
 

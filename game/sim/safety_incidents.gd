@@ -333,6 +333,7 @@ static func verify_report(model, id: int, by: int, held: bool, note: String) -> 
 		record.verified={"by":by,"minute":int(model.s.minute),"note":note.strip_edges()}
 		model.log_f("Report %d correction verified by %s: %s",[id,model.s.workers[by].name,record.verified.note])
 		return "Correction held. Report %d closed and kept on record." % id
+	if record.history.size()>=8: record.history.pop_front() # a save holds 8; a ninth made it unloadable
 	record.history.append({"investigation":record.investigation,"action":record.action,"evidence":record.evidence,"restart":record.restart,
 		"failed":{"by":by,"minute":int(model.s.minute),"note":note.strip_edges()}})
 	for key in ["action","evidence","restart","owner_ok"]: record.erase(key)
