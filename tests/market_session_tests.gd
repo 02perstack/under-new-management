@@ -164,6 +164,9 @@ func network() -> void:
 	var b: String=code_of(host.session,1,"sales")
 	var page: String=request(host,"GET / HTTP/1.1\r\nHost: 127.0.0.1:8910\r\n\r\n")
 	check(page.begins_with("HTTP/1.1 200") and page.contains("Class market") and not page.contains(host.session.host_code) and not page.contains(a),"The page is served and holds no code.")
+	# #1015: the review accepts 'unsafe-inline' only while no outside text can reach the page as markup.
+	for sink in ["innerHTML","outerHTML","insertAdjacentHTML","document.write"]:
+		check(not page.contains(sink),"The page writes text only, never markup: %s." % sink)
 	check(request(host,"GET /market.save HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n").begins_with("HTTP/1.1 404"),"No file is served.")
 	check(api(host,"{}","text/plain").begins_with("HTTP/1.1 415"),"A form from another site is refused.")
 	check(api(host,"{").begins_with("HTTP/1.1 400") and api(host,"x".repeat(Host.MAX_BODY+1)).begins_with("HTTP/1.1 413"),"A broken or oversized body is refused.")

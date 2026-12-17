@@ -26,6 +26,7 @@ func run() -> void:
 	await settle()
 	await cash_chip_checks(game)
 	await overdue_badge_checks(game)
+	at_risk_alert_checks(game)
 	await tooltip_checks(game)
 	await text_scale_checks(game)
 	await roster_badge_checks(game)
@@ -134,6 +135,26 @@ func overdue_badge_checks(game) -> void:
 	game.refresh()
 	await settle()
 	proved.append("an overdue order shows a visible, unclipped !N badge on Orders in %d window, text-size and language cases" % checked)
+
+## #1213 (ACC-2651): an open order due within 30 minutes is on the alert board before it is late.
+func at_risk_alert_checks(game) -> void:
+	const Investigation=preload("res://game/ui/investigation.gd")
+	var job: Dictionary=game.model.s.jobs[0]
+	var due: int=job.due
+	var minute: int=int(game.model.s.minute)
+	for entry in [[minute,"At risk"],[minute+30,"At risk"],[minute+31,""],[minute-1,"Overdue"]]:
+		job.due=entry[0]
+		var issues: Array=Investigation.alerts(game).filter(func(alert): return alert.category=="Delivery" and int(alert.index)==int(job.id)).map(func(alert): return alert.issue)
+		check(issues==([] if entry[1]=="" else [entry[1]]),"order due %d at minute %d raises %s: %s" % [entry[0],minute,entry[1],issues])
+	job.due=minute+20
+	game.report_dialogs.show_alert_board()
+	check(game.report_links.get_children().any(func(link): return link is Button and link.text.ends_with("At risk")),"the alert board lists the at-risk order")
+	check(game.report_text.text!=L.t("No stoppages or risks right now."),"the board does not say no risks")
+	game.report_panel.hide()
+	game.inspector_history.clear()
+	job.due=due
+	game.refresh()
+	proved.append("an order due within 30 minutes is on the alert board as At risk")
 
 # --- ACC-033: tooltips on the visible rail and HUD buttons ---------------------------------------
 
