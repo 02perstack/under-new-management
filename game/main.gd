@@ -2170,8 +2170,8 @@ func _process(delta) -> void:
 				advance_until=-1
 				accumulator=0.0
 				running=false
+				refresh() # first: it announces a changed shift goal, which must not replace the reason
 				set_status(pause)
-				refresh()
 				break
 			if model.s.get("casual_factory",false) and model.s.completed>deliveries_before:
 				save_game(3)

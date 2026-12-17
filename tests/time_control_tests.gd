@@ -186,6 +186,13 @@ func an_overdue_order_stops_the_clock_only_by_choice(game) -> void:
 	check(game.pause_reason(before).is_empty(),"a delivered order is not overdue")
 	game.model.s.jobs[0].status="Scheduled"
 	check(game.pause_reason(before).is_empty(),"nor is one no customer has placed yet")
+	# A shift goal changes in the same minute as order 03 goes overdue, and its message must not replace the reason.
+	game.reset_shift(false)
+	game.decision_seen=true
+	for stop in 8:
+		if game.model.s.minute>=110: break
+		run_until_it_stops(game)
+	check(game.model.s.minute==110 and "Paused: order 03 is past its promised time" in game.status.text,"a shift-goal message does not replace the overdue reason (minute %d): %s" % [game.model.s.minute,game.status.text])
 	game.reset_shift(false)
 	game.decision_seen=true
 	game.model.set_due_dates([20,20])
