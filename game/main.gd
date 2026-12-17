@@ -1083,7 +1083,9 @@ func report_action(action: Callable) -> void:
 	var before: int=model.s.hash()
 	var message: String=action.call()
 	if model.s.hash()==before: refuse(message)
-	else: set_status(message)
+	else:
+		set_status(message)
+		refresh() # a paused floor would otherwise keep showing the old cash (#1217)
 
 func open_floor_drawer(drawer: String) -> void:
 	if keyboard_floor: floor_camera.set_keyboard_floor(false,false)

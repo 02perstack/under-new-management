@@ -17288,5 +17288,23 @@
     ],
     "dependencies": [],
     "next_action": "Order 01 is due at minute 65 and passes due undelivered at 66; the clock waits for its late delivery at 71. Whether an overdue undelivered order should stop the clock (Stage 57) needs an owner decision: it also stops campaign and night-shift runs. Not played by a person."
+  },
+  {
+    "id": "ACC-2703",
+    "description": "A finished campaign shift warns of materials the next shift's orders lack and of worn or broken machines with no spare part, and a purchase updates the cash shown at once (#1217)",
+    "release": "v1",
+    "owner": "Shift report",
+    "acceptance": "tests/next_shift_warning_tests.gd: the warning appears only at the shift close, reads without changing the save, names stock and spares, clears when both are covered, and the HUD cash matches the model straight after ordering stock.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd",
+      "game/ui/report_dialogs.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/next_shift_warning_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not reviewed by a person."
   }
 ]
