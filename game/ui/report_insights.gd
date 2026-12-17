@@ -125,11 +125,13 @@ static func arithmetic(model, ghost) -> String:
 	var flow: Dictionary=model.FlowMetrics.capture(model)
 	var period: String=L.f("this shift, minute %d to %d",[flow.start,flow.minute])
 	var all: String=L.f("the whole session up to minute %d",model.s.minute)
+	# Completed and late deliveries are reset at every business shift.
+	var counted_over: String=period if model.s.has("business") else all
 	var now: String=L.f("minute %d only",model.s.minute)
 	var rows: Array=[]
 	var add=func(name: String, sum: String, units: String, when: String, source: String):
 		rows.append(L.t(name)+"\n  "+sum+"\n  "+L.f("Units: %s · Period: %s · From: %s",[L.t(units),when,L.t(source)]))
-	add.call("On time",L.f("%d on time = %d delivered − %d late. %d due = %d delivered + %d open past due.",[t.on_time,model.s.completed,t.late,t.due,model.s.completed,t.overdue]),"orders",all,"order book")
+	add.call("On time",L.f("%d on time = %d delivered − %d late. %d due = %d delivered + %d open past due.",[t.on_time,model.s.completed,t.late,t.due,model.s.completed,t.overdue]),"orders",counted_over,"order book")
 	add.call("Cash",L.f("%s now: every payment in minus every payment out.",L.money(int(model.s.cash))),"dollars",now,"cash ledger")
 	add.call("Tiles walked",L.f("%d = one for each tile each person stepped onto.",model.s.travel),"tiles",all,"people's walking")
 	add.call("Floor now",L.f("%d in production, %d queued, %d blocked, %d awaiting dispatch, %d in transit: one count per order in that state.",[flow.current.wip,flow.current.queued,flow.current.blocked,flow.current.dispatch,flow.current.in_transit]),"orders",now,"order states")
@@ -163,7 +165,7 @@ static func arithmetic(model, ghost) -> String:
 	if model.s.get("friday",false):
 		add.call("Rush",L.f("On time means finished by minute %d. %d sent to rework = one for each failed check. %s spent on changes = the cost of each intervention added up.",[int(model.s.jobs[model.RUSH_ORDER].due),model.s.rework,L.money(int(model.s.interventions))]),"minutes, batches and dollars",all,"rush order and interventions")
 	if model.is_campaign():
-		add.call("Customer promise",L.f("%d of %d = orders delivered on time ÷ the on-time deliveries this difficulty asks for. Each closed shift line repeats that shift's on-time count and closing cash.",[model.on_time(),model.delivery_target()]),"orders",all,"order book and shift history")
+		add.call("Customer promise",L.f("%d of %d = orders delivered on time ÷ the on-time deliveries this difficulty asks for. Each closed shift line repeats that shift's on-time count and closing cash.",[model.on_time(),model.delivery_target()]),"orders",counted_over,"order book and shift history")
 	if String(model.s.get("workplace",{}).get("name",""))=="The Rush Order" and model.s.jobs.size()>4:
 		add.call("Rush promises",L.f("Control module is due at minute %d and the guard batch at minute %d. A promise is kept when the order finishes by its due minute.",[int(model.s.jobs[0].due),int(model.s.jobs[4].due)]),"minutes",all,"order book")
 	if ghost!=null: add.call("Against Ghost",L.f("On time %d − %d; tiles walked %d − %d; cash %s − %s. Plan minus Ghost.",[model.on_time(),ghost.on_time(),model.s.travel,ghost.s.travel,L.money(int(model.s.cash)),L.money(int(ghost.s.cash))]),"orders, tiles and dollars",L.f("plan at minute %d, Ghost at minute %d",[model.s.minute,ghost.s.minute]),"the saved copy")
@@ -175,7 +177,7 @@ static func happening(model) -> Dictionary:
 	var orders: int=model.s.jobs.reduce(func(count,job): return count+int(not job.has("component_for")),0)
 	# A finished shift answers how it went, not what is waiting.
 	if model.shift_ended() or (orders>0 and model.open_orders()==0 and not model.s.get("casual_factory",false)):
-		return {"text":L.f("The shift is over. %d of %d orders were delivered on time.",[model.on_time(),orders]),"station":-1,"job":-1}
+		return {"text":L.f("The shift is over. %d of %d orders were delivered on time.",[model.on_time(),totals(model).due]),"station":-1,"job":-1}
 	var queues: Dictionary={}
 	var waiting: Array=model.s.jobs.filter(func(job): return job.status in ["Waiting","Blocked output"])
 	if waiting.is_empty(): waiting=model.s.jobs.filter(func(job): return job.status=="Backlog" and not job.has("component_for"))

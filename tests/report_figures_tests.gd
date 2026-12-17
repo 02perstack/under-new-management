@@ -30,6 +30,18 @@ func run() -> void:
 	assert(result.late==5 and Insights.totals(model).overdue==5,str(result))
 	assert(Insights.promises(result).contains("and 1 more"),Insights.promises(result))
 
+	# The floor summary counts the same orders as the report headline, and the per-shift rows say so.
+	model.s.business.shift=2
+	assert(model.shift_ended() and model.s.jobs.size()>7)
+	assert(Insights.headline(model).contains("2 of 7 orders on time"),Insights.headline(model))
+	assert(Insights.happening(model).text=="The shift is over. 2 of 7 orders were delivered on time.",Insights.happening(model).text)
+	var rows: PackedStringArray=Insights.arithmetic(model,null).split("\n\n")
+	for name in ["On time","Customer promise"]:
+		var row: String=""
+		for entry in rows:
+			if entry.begins_with(name+"\n"): row=entry
+		assert(row.contains("Period: this shift, minute 480") and not row.contains("whole session"),name+": "+row)
+
 	# Five orders overdue: the no-late goal is not met, however the shift ended.
 	var goal: Dictionary=Goals.goals(model).filter(func(entry): return entry.id=="no_late_after_mid")[0]
 	assert(goal.state=="missed" and goal.progress==5,str(goal))
