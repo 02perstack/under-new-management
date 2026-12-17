@@ -32,5 +32,16 @@ func verify() -> void:
 	dialog.pickers[0].select(dialog.pickers[0].get_item_index(2))
 	dialog.save_plan()
 	assert(game.model.preferred_worker(0)==1)
-	print("PASS: crew preference, qualified fallback, rejected invalid plan and Ghost isolation.")
+	# #1041: the shift plan sets the shift-change time the locker room shortens.
+	dialog.open_plan()
+	assert(dialog.shift_change.value==0)
+	dialog.shift_change.value=12
+	dialog.save_plan()
+	assert(game.model.s.shift_change_minutes==12)
+	dialog.open_plan()
+	assert(dialog.shift_change.value==12)
+	dialog.shift_change.value=0
+	dialog.save_plan()
+	assert(not game.model.s.has("shift_change_minutes"))
+	print("PASS: crew preference, qualified fallback, rejected invalid plan, Ghost isolation and shift-change time.")
 	quit()

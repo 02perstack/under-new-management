@@ -1800,11 +1800,13 @@ func history_commit() -> Dictionary:
 		if file==null: return {"error":"open"}
 		file.seek_end()
 		file.store_string(text)
-		var error=file.get_error()
 		file.flush()
-		lineage.bytes=file.get_length()
+		var length: int=file.get_length()
+		var error=file.get_error()
 		file.close()
-		if error!=OK: return {"error":"write"}
+		# A failed append can leave a torn line; keeping the last good length makes the next save start a new log.
+		if error!=OK or length!=lineage.bytes+text.to_utf8_buffer().size(): return {"error":"write"}
+		lineage.bytes=length
 		lineage.counts=archived
 	if archived.current==0 and archived.ghost==0:
 		history_log={}
