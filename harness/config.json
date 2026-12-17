@@ -106,6 +106,7 @@
     "finance_surface_tests.gd",
     "finance_tests.gd",
     "financing_tests.gd",
+    "first_30_minutes_tests.gd",
     "first_delivery_feedback_tests.gd",
     "five_s_tests.gd",
     "floor_art_tests.gd",
@@ -693,6 +694,10 @@
     },
     "financing_tests.gd": {
       "pattern": "PASS: [0-9]+ financing checks",
+      "count": 1
+    },
+    "first_30_minutes_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "first_delivery_feedback_tests.gd": {

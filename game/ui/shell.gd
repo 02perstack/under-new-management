@@ -380,14 +380,14 @@ func add_start_here(card: Button) -> void:
 	mark.name="StartHere"
 	mark.text=L.t("Start here")
 	mark.add_theme_color_override("font_color",UiTheme.INK)
-	mark.add_theme_font_size_override("font_size",maxi(12,theme.default_font_size-6))
+	mark.add_theme_font_size_override("font_size",12)
 	mark.add_theme_stylebox_override("normal",UiTheme.button_style(UiTheme.BUTTER,"normal",8))
 	mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	mark.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	mark.grow_horizontal=Control.GROW_DIRECTION_BEGIN
-	mark.offset_left=-72
-	mark.offset_right=-72
-	mark.offset_top=10
+	mark.offset_left=-8
+	mark.offset_right=-8
+	mark.offset_top=-14
 	card.add_child(mark)
 
 ## Each door opens its own short list (#318).

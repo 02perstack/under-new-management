@@ -17661,5 +17661,103 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-2860",
+    "description": "The trainer's reflection switch shows only with Settings > Trainer controls on or a workshop session running, and the Debug menu only in a debug build started with -- --debug-menu (#1223)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "first_30_minutes_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_dialogs.gd",
+      "game/ui/shell.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/first_30_minutes_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-2861",
+    "description": "Once a machine or item is picked for placement, the build shelf and family buttons leave the floor, with Rotate and Cancel placement on screen (#1223)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "first_30_minutes_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/first_30_minutes_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-2862",
+    "description": "Alert notifications stay below the speed buttons, also after the window is resized (#1223)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "first_30_minutes_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/alert_inbox.gd"
+    ],
+    "tests": [
+      "tests/first_30_minutes_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-2863",
+    "description": "A new player's title has one first-shift start entry, Start your first shift, and it carries the Start here mark (#1223)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "first_30_minutes_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/first_30_minutes_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-2864",
+    "description": "The guided shift draws the name of the machine its step points at (#1223)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "first_30_minutes_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/foreman_guide.gd"
+    ],
+    "tests": [
+      "tests/first_30_minutes_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-2865",
+    "description": "Picking a machine up to move it shows the $100 cost before the move is made (#1223)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "first_30_minutes_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/placement_tool.gd"
+    ],
+    "tests": [
+      "tests/first_30_minutes_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
   }
 ]
