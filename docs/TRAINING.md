@@ -38,6 +38,6 @@ Score machines, build a register, set a reorder point or work out NPV. The game 
 
 ## Planned for workers
 
-- **Job roles** ([#451](https://github.com/02perstack/under-new-management/issues/451)): production operator, new starter, apprentice, maintenance technician, quality inspector, storeperson, dispatch coordinator, safety representative and more. Ten roles exist in the engine as data, with no screen yet ([ROLE_DAYS.md](ROLE_DAYS.md)).
+- **Job roles** ([#451](https://github.com/02perstack/under-new-management/issues/451)): production operator, new starter, apprentice, maintenance technician, quality inspector, storeperson, dispatch coordinator, safety representative and more. Forty roles exist in the engine as data, with no screen yet ([ROLE_DAYS.md](ROLE_DAYS.md)).
 - **32 hazard situations** ([#496](https://github.com/02perstack/under-new-management/issues/496), [#505](https://github.com/02perstack/under-new-management/issues/505), [#514](https://github.com/02perstack/under-new-management/issues/514), [#523](https://github.com/02perstack/under-new-management/issues/523)): guarding, stored energy, mobile plant, heights, manual tasks, fatigue, pressure to skip a control and more. The first eight (plant hazards) are playable as drafts.
 - **Safety games** ([#532](https://github.com/02perstack/under-new-management/issues/532)): hazard walk, incident detective, controls on a budget. The safety walk exists as game logic with no screen yet.
