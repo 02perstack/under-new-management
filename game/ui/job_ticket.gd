@@ -7,6 +7,11 @@ extends RefCounted
 const ShiftGoals=preload("res://game/sim/shift_goals.gd")
 const TeachingNotes=preload("res://game/sim/teaching_notes.gd")
 const L=preload("res://game/ui/localization.gd")
+const Investigation=preload("res://game/ui/investigation.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
+
+## #432 Stage 57: the recorded reason an order waits, as the end of "is waiting for ...".
+const WAITING_FOR={"Output blocked":"space for its finished output","Material held":"its held material to be released","Waiting for materials":"materials"}
 
 ## The five guided steps in the player's words (the foreman says the same on the floor).
 const GUIDE_GOALS=["Click a machine to see how it is doing","Save a copy to compare against","Move Assembly closer to Cutting","Run both plans","Compare the results in Business, then Review"]
@@ -61,3 +66,44 @@ static func line(entry: Dictionary) -> String:
 		"met": return "[x] "+L.f("DONE · %s",text)
 		"missed": return "[!] "+L.f("MISSED · %s",text)+(" — %s" % L.dynamic(entry.reason) if entry.has("reason") else "")
 	return "[ ] "+text+(" · %d/%d" % [entry.progress,entry.target] if entry.target>1 else "")
+
+## #432 Stage 57: one line on where the followed order stands, read only from what the model recorded.
+## Custody words follow the status: dispatch and the carrier never say the customer has it, and money is
+## only said to be invoiced or received once the ledger fields exist. "" for a component or consumed order.
+static func progress_line(model, job: Dictionary) -> String:
+	if job.has("component_for") or job.status in ["Consumed","Component ready"]: return ""
+	var order: int=int(job.id)+1
+	if job.status=="Delivered":
+		var late: int=int(job.finished)-int(job.due)
+		var reached: String=L.f("Order %02d reached the customer %d minutes late.",[order,late]) if late>0 else L.f("Order %02d reached the customer on time.",order)
+		# A returned order's money is the return's story, not this line's.
+		var money: String="" if job.has("returned_at") else payment_words(job)
+		if money.is_empty() and not job.has("returned_at"): money=L.f("%s received.",L.money(int(job.price)))
+		return reached+(" "+money if not money.is_empty() else "")
+	var shipped: String=payment_words(job)
+	if not shipped.is_empty(): shipped=" "+L.f("%d of %d units shipped.",[model.shipped_units(job),int(job.ordered_units)])+" "+shipped
+	if job.status=="In transit": return L.f("Order %02d released to carrier.",order)+shipped
+	if job.status=="Ready to dispatch": return L.f("Order %02d sent to dispatch.",order)+shipped
+	var reason: String=Investigation.blocked_reason(model,job)
+	if not reason.is_empty(): return L.f("Order %02d is waiting for %s.",[order,L.t(WAITING_FOR.get(reason,reason))])+shipped
+	var step: int=int(job.get("route_index",job.stage))
+	if OrderStatus.is_unreleased(job) or step<=0:
+		var quantity: int=int(job.get("ordered_units",job.get("product",{}).get("quantity",1)))
+		return L.f("Your customer is waiting for Order %02d, %d units by minute %d.",[order,quantity,int(job.due)])+shipped
+	var done: int=int(job.route[step-1]) if job.has("route") else step-1
+	var route_size: int=job.route.size() if job.has("route") else model.CORE_STAGES
+	var next: String=L.t(model.TYPES[int(job.stage)]) if step<route_size and int(job.stage)<model.TYPES.size() else L.t("dispatch")
+	return L.f("%s complete. Next: %s.",[L.t(model.TYPES[done]),next])+shipped
+
+## What the ledger says about the order's money: invoiced with the earliest unpaid due minute, or received in full.
+static func payment_words(job: Dictionary) -> String:
+	var bills: Array=job.get("shipments",[]).duplicate()
+	if job.has("payment_due"): bills.append({"amount":int(job.price),"payment_due":int(job.payment_due),"paid":job.has("paid_at")})
+	if bills.is_empty(): return ""
+	var total: int=0
+	var due: int=-1
+	for bill in bills:
+		total+=int(bill.amount)
+		if not (bill.get("paid",false) or bill.has("paid_at")) and (due<0 or int(bill.payment_due)<due): due=int(bill.payment_due)
+	if due<0: return L.f("%s received.",L.money(total))
+	return L.f("%s invoiced; payment due at minute %d.",[L.money(total),due])

@@ -16782,5 +16782,376 @@
     ],
     "dependencies": [],
     "next_action": "Not checked with a real screen reader. Open orders, selection and available actions are not in the list yet (Stage 73)."
+  },
+  {
+    "id": "ACC-1975",
+    "description": "Floor shortcuts (Ghost layer, What is happening?, job ticket goals, rush promise) stay hidden under every docked panel, not only the four management desks (#62)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: with the Help, Save, Products or Experiment panel open the Ghost layer and What is happening? buttons are hidden, and they return when the panel closes.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Visibility only. Canvas label overlaps (worker names under rings and progress bars, long station names in Your First Shift Away), rendered screenshots at the supported sizes and focus order are not checked."
+  },
+  {
+    "id": "ACC-2125",
+    "description": "The followed order's job ticket line reads the Stage 57 first-delivery script from recorded state: customer waiting, stage complete and next, blocked for its recorded reason, sent to dispatch, released to carrier, reached the customer on time or N minutes late grouped with the invoice and due minute, then received; each change is said once on the status line (#432)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "first_delivery_feedback_tests.gd: each script line from model state; dispatch and carrier never mention the customer or money; delivery and invoice in one tick read as one line and never as cash until paid_at; two same-tick deliveries keep their own order, timing and amount; a partial shipment says 20 of 40 shipped and the invoice owed; Spanish reads; the ticket shows the line, a change is announced once, and save and reload restore it without repeating it.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/job_ticket.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/first_delivery_feedback_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No manual dispatch command was added: the line reports custody the simulation records. The first retained promise celebration (#430, #320), a guide prompt tying to the line, and the inspect who/what/when drill-down are not wired here; no human playtest."
+  },
+  {
+    "id": "ACC-2137",
+    "description": "#434 Stage 56 reduced help across connected shifts: an authored case may carry a guidance block whose level shows the evidence source (1), only an optional question (2) or hints on request (3); hints taken are counted in the save, validated on load and written to the learner record as hints_used",
+    "release": "v1",
+    "owner": "Learning progression",
+    "acceptance": "tests/guidance_ladder_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/guidance_ladder.gd",
+      "game/ui/workshop_guide.gd",
+      "game/sim/learner_record.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/guidance_ladder_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Support only. The three Stage 56 shift cases (wrong-bottleneck, late-kit/held-shipment, parts-at-the-bench variants with guidance blocks and versioned expected results) are scenario authoring in Training/** and are not done. No human pilot; hint text is case content."
+  },
+  {
+    "id": "ACC-2130",
+    "description": "#433: a decision moment is saved with its full model state, including random seeds, and loads back with the same Stage 58 identity",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/replay_objectives_tests.gd: bookmark/to_text/from_text round trip keeps the normalised state digest; unsupported decisions and horizons are refused.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/decision_replay.gd",
+      "game/sim/replay_objectives.gd",
+      "game/sim/scenario_io.gd",
+      "game/sim/save_validation.gd"
+    ],
+    "tests": [
+      "tests/replay_objectives_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No player screen yet: the save, load and replay are simulation calls only."
+  },
+  {
+    "id": "ACC-2131",
+    "description": "#433: the recorded decision and one alternative replay over the same horizon and report the first divergent event",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/replay_objectives_tests.gd: Repeating the recorded decision is identical; the alternative runs the same minutes, the first differing event is named, earlier events match and the live model is unchanged.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/decision_replay.gd",
+      "game/sim/replay_objectives.gd",
+      "game/sim/scenario_io.gd",
+      "game/sim/save_validation.gd"
+    ],
+    "tests": [
+      "tests/replay_objectives_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No cause is inferred for the divergence. Decisions are the StrategyLedger set. No player screen yet."
+  },
+  {
+    "id": "ACC-2132",
+    "description": "#433: refused branches, edited or stale moments and runs cut short by the shift end are reported, never silently compared",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/replay_objectives_tests.gd: A refused alternative keeps its refusal and compares nothing; a tampered or other-engine moment is refused; a run cut by the shift end reports the minutes actually run.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/decision_replay.gd",
+      "game/sim/replay_objectives.gd",
+      "game/sim/scenario_io.gd",
+      "game/sim/save_validation.gd"
+    ],
+    "tests": [
+      "tests/replay_objectives_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Branches stop at the shift end together; unequal exposure is flagged by comparable=false."
+  },
+  {
+    "id": "ACC-2133",
+    "description": "#435: scenarios declare 1-3 objective variants (on-time and closing-cash gates) that are validated on import and on load",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/replay_objectives_tests.gd: Malformed variants (none, no gate, duplicate id, unknown field such as a score, negative gate) are refused; a save with a broken variant is refused.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/decision_replay.gd",
+      "game/sim/replay_objectives.gd",
+      "game/sim/scenario_io.gd",
+      "game/sim/save_validation.gd"
+    ],
+    "tests": [
+      "tests/replay_objectives_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed. Gates are on-time orders and closing cash only; no player screen to pick a variant yet."
+  },
+  {
+    "id": "ACC-2134",
+    "description": "#435: two different strategies meet one objective on the UNM-RP-01 fixture",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/replay_objectives_tests.gd: Due date (A-first) and Highest value first (B-first, price tie) both meet 'both on time, reserve kept' and differ in per-order slack.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/decision_replay.gd",
+      "game/sim/replay_objectives.gd",
+      "game/sim/scenario_io.gd",
+      "game/sim/save_validation.gd"
+    ],
+    "tests": [
+      "tests/replay_objectives_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft Stage 57 fixture mapped to this simulation: inspection 1m, wages 0, dues +66m for measured pickup, walk and delivery. Not a calibrated forecast."
+  },
+  {
+    "id": "ACC-2135",
+    "description": "#435: trade-offs are reported separately from the objective, never as a single score",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/replay_objectives_tests.gd: trade_offs gives on time, late, open, cash, travel and slack apart from the gates; a slower B cut separates the strategies and one run can meet another variant while missing this one.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/decision_replay.gd",
+      "game/sim/replay_objectives.gd",
+      "game/sim/scenario_io.gd",
+      "game/sim/save_validation.gd"
+    ],
+    "tests": [
+      "tests/replay_objectives_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Trade-offs are not yet shown on a screen."
+  },
+  {
+    "id": "ACC-2148",
+    "description": "The shift plan, regional transfer and SCORM launch panels take the model and the callbacks they use, not the main scene (#80)",
+    "release": "v1",
+    "owner": "UI",
+    "acceptance": "tests/panel_callbacks_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shift_plan_ui.gd",
+      "game/ui/regional_network_ui.gd",
+      "game/ui/scorm.gd"
+    ],
+    "tests": [
+      "tests/panel_callbacks_tests.gd",
+      "tests/scorm_tests.gd",
+      "tests/shift_plan_tests.gd",
+      "tests/regional_network_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Other panels in game/ui still take the main scene; convert them as features touch them (#80)."
+  },
+  {
+    "id": "ACC-2120",
+    "description": "#431 criteria 1-2: the end-of-shift report traces the longest-waiting missed order to its due minute, delivery or open state, recorded wait and order record, then offers 'Continue with this plan' and 'Try another plan' with what each keeps, stating neither is the only answer",
+    "release": "v1",
+    "owner": "UI: reports",
+    "acceptance": "tests/missed_order_recovery_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/missed_order_recovery_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "#431 criteria 3-4 (a retry point at a decision point, and proof that retrying keeps what the screen says) remain open; #433 owns the decision-point bookmark. Not checked in a played build."
+  },
+  {
+    "id": "ACC-2105",
+    "description": "A long game keeps every order record (no trimming or renumbering of order ids) while per-minute work reads only the live, unsettled orders",
+    "release": "v1",
+    "owner": "Simulation core",
+    "acceptance": "tests/long_history_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/long_history_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "#1034: measured on a 12-shift legacy campaign in the test; 100-shift, process memory and frame timing are not measured here. Business history is kept by design (Stage 72); no archival."
+  },
+  {
+    "id": "ACC-2106",
+    "description": "Open-order count and warehouse load, read every minute and every frame, use live orders and match the whole-history answer",
+    "release": "v1",
+    "owner": "Simulation core",
+    "acceptance": "tests/long_history_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/long_history_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "#1034: measured on a 12-shift legacy campaign in the test; 100-shift, process memory and frame timing are not measured here. Business history is kept by design (Stage 72); no archival."
+  },
+  {
+    "id": "ACC-2107",
+    "description": "Save growth per completed shift is measured on a legacy campaign (about 26-28 KB, ledger lines and order records) and guarded against regressions; not a capacity guarantee",
+    "release": "v1",
+    "owner": "Simulation core",
+    "acceptance": "tests/long_history_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/long_history_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "#1034: measured on a 12-shift legacy campaign in the test; 100-shift, process memory and frame timing are not measured here. Business history is kept by design (Stage 72); no archival."
+  },
+  {
+    "id": "ACC-2108",
+    "description": "A long save round-trips: it validates, its ledger reconciles, order ids are kept and the same live orders are rebuilt",
+    "release": "v1",
+    "owner": "Simulation core",
+    "acceptance": "tests/long_history_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/long_history_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "#1034: measured on a 12-shift legacy campaign in the test; 100-shift, process memory and frame timing are not measured here. Business history is kept by design (Stage 72); no archival."
+  },
+  {
+    "id": "ACC-2109",
+    "description": "A restored long game starts and plays a further shift with a reconciling ledger",
+    "release": "v1",
+    "owner": "Simulation core",
+    "acceptance": "tests/long_history_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/long_history_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "#1034: measured on a 12-shift legacy campaign in the test; 100-shift, process memory and frame timing are not measured here. Business history is kept by design (Stage 72); no archival."
+  },
+  {
+    "id": "ACC-2142",
+    "description": "Composed play messages translate through declared templates instead of Spanish-only regexes (#83)",
+    "release": "v1",
+    "owner": "Localisation",
+    "acceptance": "message_templates_tests.gd: each of the 350+ messages moved from Es.PATTERNS to EventText.MESSAGES has Spanish with the same placeholders, is declared once, and a logged line translates through its own template; the Spanish-only pattern count cannot grow (148 left).",
+    "status": "implemented",
+    "sources": [
+      "game/sim/event_text.gd",
+      "game/ui/localization.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/message_templates_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "148 Spanish-only patterns remain (alternations, optional parts, money and reordered arguments). Native Spanish review."
+  },
+  {
+    "id": "ACC-2143",
+    "description": "A name in a composed message stays exactly as written; logged numbers keep their digits (#83 Stage 69 IL04)",
+    "release": "v1",
+    "owner": "Localisation",
+    "acceptance": "message_templates_tests.gd: a worker named Back or Continue (or with %s, ñ, «») stays as written in Spanish; Order 05 keeps 05; translatable arguments still translate; an opaque name is not a coverage miss.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/event_text.gd",
+      "game/ui/localization.gd"
+    ],
+    "tests": [
+      "tests/message_templates_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The 160 older TEMPLATES still translate every text argument; mark their name arguments opaque. Saves keep plain English text."
+  },
+  {
+    "id": "ACC-2144",
+    "description": "A pack language translates messages written during play (#999)",
+    "release": "v1",
+    "owner": "Localisation",
+    "acceptance": "message_templates_tests.gd: an installed French pack translates a converted message with a name kept as written; English is unchanged.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization.gd",
+      "game/ui/translation_pack.gd"
+    ],
+    "tests": [
+      "tests/message_templates_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Criterion 3 is partial: the remaining 148 patterns are still Spanish-only, so a pack shows those lines in English."
+  },
+  {
+    "id": "ACC-2145",
+    "description": "The blank pack template shows the English of catalogue entries and of interface strings set in code (#1002)",
+    "release": "v1",
+    "owner": "Localisation",
+    "acceptance": "translation_pack_tests.gd and message_templates_tests.gd: catalogue entries carry the catalogue's English and a translation with 50% is accepted; every literal the code puts on screen (L.t/L.f, Control text, items, tabs) is in the template with its English, and a new one fails the suite until listed in interface_strings.gd.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/translation_pack.gd",
+      "game/ui/interface_strings.gd"
+    ],
+    "tests": [
+      "tests/message_templates_tests.gd",
+      "tests/translation_pack_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Text built from variables only is not found by the source scan. No translator has used the template."
+  },
+  {
+    "id": "ACC-1976",
+    "description": "The untouched First Shift holds its 8 orders with no decision until minute 71, where the clock stops for the first late delivery (#429 criterion 5, owner map of 11 December 2026)",
+    "release": "v1",
+    "owner": "Time controls",
+    "acceptance": "tests/time_control_tests.gd: from minute 0 at 60x the untouched First Shift first stops at minute 71 with one late delivery and says why.",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/time_control_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Order 01 is due at minute 65 and passes due undelivered at 66; the clock waits for its late delivery at 71. Whether an overdue undelivered order should stop the clock (Stage 57) needs an owner decision: it also stops campaign and night-shift runs. Not played by a person."
   }
 ]

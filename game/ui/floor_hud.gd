@@ -468,7 +468,7 @@ func dock_panels() -> Array[Control]:
 	return [host.report_panel,host.business_panel,host.inventory_panel,host.people_panel,host.help_panel,host.save_panel,host.product_panel,host.experiment_panel]
 
 func desk_open() -> bool:
-	return host.business_panel.visible or host.people_panel.visible or host.report_panel.visible or host.inventory_panel.visible
+	return dock_panels().any(func(panel: Control) -> bool: return panel!=null and panel.visible)
 
 func install_docking() -> void:
 	for panel in dock_panels(): panel.visibility_changed.connect(dock.bind(panel))
@@ -1607,6 +1607,10 @@ func sync_goals() -> void:
 	var header: String=L.t("JOB TICKET")
 	if host.tracked_order>=0 and host.tracked_order<host.model.s.jobs.size():
 		var job: Dictionary=host.model.s.jobs[host.tracked_order]
+		# #432 Stage 57: the followed order says where it stands, through delivery and payment.
+		var progress: String=JobTicket.progress_line(host.model,job)
+		if not progress.is_empty(): lines.push_front(progress)
+		announce_progress(progress)
 		if job.status!="Delivered":
 			var step="#%02d   "%(host.tracked_order+1)+L.job(job.name)+"   /   "+L.dynamic(job.status)
 			for worker in host.model.s.workers:
@@ -1615,6 +1619,7 @@ func sync_goals() -> void:
 					break
 			lines.push_front(step)
 			header="#%02d   "%(host.tracked_order+1)+L.dynamic(job.status)
+	else: progress_said=[host.model,-1,""]
 	# A small window cannot hold the open ticket under a guidance card, so it folds to its icon.
 	if not ticket_chosen: ticket_open=not compact
 	goals_label.text="
@@ -1631,6 +1636,16 @@ func sync_goals() -> void:
 ".join(lines))
 	announce_goals(ShiftGoals.goals(host.model))
 	place_goals()
+
+## Says a change in the followed order's progress once on the status line. A new model (a load, a new shift)
+## or a newly followed order only sets the baseline, so a reload never repeats a milestone.
+var progress_said: Array=[null,-1,""]
+
+func announce_progress(progress: String) -> void:
+	var key: Array=[host.model,host.tracked_order,progress]
+	if progress_said[0]==host.model and progress_said[1]==host.tracked_order and progress_said[2]!=progress and not progress.is_empty():
+		host.set_status(progress)
+	progress_said=key
 
 static func first_active_line(goals: Array) -> String:
 	for goal in goals:

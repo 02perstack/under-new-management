@@ -25,7 +25,7 @@ func verify() -> void:
 	root.add_child(game)
 	var dialog=ShiftPlan.new()
 	game.add_child(dialog)
-	dialog.setup(game)
+	dialog.setup(func(): return game.model,func(): game.running=false,game.refresh,game.set_status)
 	dialog.open_plan()
 	assert(dialog.summary.text.contains("Cutting: 2 qualified"))
 	assert(dialog.pickers[0].get_selected_id()==0)

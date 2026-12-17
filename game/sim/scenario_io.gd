@@ -13,6 +13,7 @@ const PlannerZones=preload("res://game/sim/planner_zones.gd")
 const MachineServices=preload("res://game/sim/machine_services.gd")
 const SiteAreas=preload("res://game/sim/site_areas.gd")
 const Units=preload("res://game/sim/units.gd")
+const ReplayObjectives=preload("res://game/sim/replay_objectives.gd")
 const MAX_TEXT = 65536
 const MAX_BRIEF = 600
 const MAX_HINTS = 5
@@ -220,6 +221,10 @@ static func apply_case(model, data: Dictionary) -> String:
 			or not hints.all(func(hint): return hint is String and not hint.strip_edges().is_empty() and hint.length()<=MAX_HINT):
 			return "Case hints are 1–%d lines of up to %d characters." % [MAX_HINTS,MAX_HINT]
 		model.s.workplace.hints=hints.map(func(hint): return hint.strip_edges())
+	if data.has("objective_variants"):
+		var variant_error: String=ReplayObjectives.problem(data.objective_variants)
+		if not variant_error.is_empty(): return variant_error
+		model.s.workplace.objective_variants=data.objective_variants.duplicate(true)
 	return ""
 
 ## Validate and register one scenario machine.

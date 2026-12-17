@@ -104,6 +104,7 @@
     "finance_surface_tests.gd",
     "finance_tests.gd",
     "financing_tests.gd",
+    "first_delivery_feedback_tests.gd",
     "five_s_tests.gd",
     "floor_art_tests.gd",
     "floor_feel_tests.gd",
@@ -123,6 +124,7 @@
     "ghost_methods_tests.gd",
     "ghost_variants_tests.gd",
     "glossary_tests.gd",
+    "guidance_ladder_tests.gd",
     "guided_journey_tests.gd",
     "guided_shift_tests.gd",
     "handling_tests.gd",
@@ -159,6 +161,7 @@
     "localization_money_tests.gd",
     "localization_tests.gd",
     "logic_regression_tests.gd",
+    "long_history_tests.gd",
     "machine_inspector_tests.gd",
     "maintenance_horizon_tests.gd",
     "maintenance_modules_tests.gd",
@@ -178,9 +181,11 @@
     "measured_terrain_tests.gd",
     "menu_gap_tests.gd",
     "message_gap_tests.gd",
+    "message_templates_tests.gd",
     "method_cases_tests.gd",
     "method_floor_library_tests.gd",
     "method_module_tests.gd",
+    "missed_order_recovery_tests.gd",
     "module_player_tests.gd",
     "muted_keyboard_tests.gd",
     "name_after_cases_tests.gd",
@@ -191,6 +196,7 @@
     "organisation_tests.gd",
     "owner_observation_tests.gd",
     "packaging_tests.gd",
+    "panel_callbacks_tests.gd",
     "panel_figures_tests.gd",
     "panel_layout_tests.gd",
     "partial_blueprint_tests.gd",
@@ -241,6 +247,7 @@
     "regional_network_tests.gd",
     "regional_relay_tests.gd",
     "register_builder_tests.gd",
+    "replay_objectives_tests.gd",
     "report_styles_tests.gd",
     "returns_tests.gd",
     "revised_eta_tests.gd",
@@ -340,6 +347,34 @@
     "yard_contention_tests.gd"
   ],
   "completion": {
+    "panel_callbacks_tests.gd": {
+      "pattern": "PASS: panel callbacks \\d+ checks: ACC-2148 ",
+      "count": 1
+    },
+    "guidance_ladder_tests.gd": {
+      "pattern": "PASS: guidance fades from evidence to question to hints on request",
+      "count": 1
+    },
+    "first_delivery_feedback_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "message_templates_tests.gd": {
+      "pattern": "PASS: composed messages translate through templates",
+      "count": 1
+    },
+    "missed_order_recovery_tests.gd": {
+      "pattern": "PASS: missed order recovery",
+      "count": 1
+    },
+    "replay_objectives_tests.gd": {
+      "pattern": "PASS: \\d+ replay objective checks",
+      "count": 1
+    },
+    "long_history_tests.gd": {
+      "pattern": "PASS: long history \\d+ checks: ACC-2105 ACC-2106 ACC-2107 ACC-2108 ACC-2109",
+      "count": 1
+    },
     "safety_evidence_exercises_tests.gd": {
       "pattern": "PASS: safety evidence exercises, \\d+ checks\\.",
       "count": 1
