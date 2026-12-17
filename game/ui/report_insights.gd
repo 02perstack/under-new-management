@@ -36,17 +36,21 @@ static func attempt(model) -> Dictionary:
 		if job.has("component_for"): continue
 		if job.status=="Delivered" and job.finished<=job.due:
 			kept.append(job.name)
-			value+=int(job.price)
+			if this_shift(model,job): value+=int(job.price)
 		elif job.status=="Delivered" or job.due<model.s.minute: missed.append(job.name)
 	return {"shift":int(model.s.get("business",{}).get("shift",0)),"minute":int(model.s.minute),"on_time":model.on_time(),
 		"late":missed.size(),"cash":int(model.s.cash),"on_time_value":value,"kept":kept.slice(0,4),"missed":missed.slice(0,4)}
+
+## An order delivered in an earlier shift is not part of this shift's result.
+static func this_shift(model, job: Dictionary) -> bool:
+	return job.status!="Delivered" or model.shift_start()==0 or int(job.finished)>model.shift_start()
 
 ## #1215: what lateness cost, in the prices already on the orders. No fee is invented: modes without one say so.
 static func lateness(model, ghost=null, previous: Dictionary={}) -> String:
 	var late: int=0
 	var lost: int=0
 	for job in model.s.jobs:
-		if job.has("component_for"): continue
+		if job.has("component_for") or not this_shift(model,job): continue
 		if (job.finished>job.due if job.status=="Delivered" else job.due<model.s.minute):
 			late+=1
 			lost+=int(job.price)
@@ -56,7 +60,7 @@ static func lateness(model, ghost=null, previous: Dictionary={}) -> String:
 	else: lines.append(L.f("%s of work missed its promise (orders late: %d). %s of work reached customers on time.",[L.money(lost),late,L.money(now)]))
 	var other: Dictionary=previous
 	var against: String="your previous attempt"
-	if not other.has("on_time_value") and ghost!=null and ghost.s.minute==model.s.minute:
+	if not other.has("on_time_value") and ghost!=null and ghost.s.minute==model.s.minute and not ghost.s.stations.is_empty():
 		other=attempt(ghost)
 		against="Ghost"
 	if other.has("on_time_value"):

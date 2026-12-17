@@ -25,6 +25,10 @@ func run() -> void:
 	assert(worse.contains("$600 of work missed its promise (orders late: 6). $200"),worse)
 	assert(worse.contains("$600 less work to customers on time than your previous attempt"),worse)
 	assert(worse.contains("6 orders instead of 8") and worse.contains("one point of customer trust"),worse)
+	# Orders delivered in an earlier shift are not counted again.
+	model.s.business.shift_start=350
+	assert(Insights.lateness(model).contains("$600 of work missed its promise (orders late: 6). $0"),Insights.lateness(model))
+	model.s.business.shift_start=0
 	# A previous attempt saved before this figure existed is not compared.
 	var old: Dictionary=good.duplicate()
 	old.erase("on_time_value")
