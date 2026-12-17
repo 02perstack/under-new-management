@@ -70,7 +70,7 @@ static func before_next_shift(model) -> String:
 	next.next_business_shift()
 	var need: Array=[0,0,0]
 	for job in next.s.jobs:
-		if job.status in ["Backlog","Scheduled"]:
+		if model.OrderStatus.is_unreleased(job):
 			var bill: Array=next.order_bill(job)
 			for kind in need.size(): need[kind]+=int(bill[kind])
 	var lines: Array[String]=[]
