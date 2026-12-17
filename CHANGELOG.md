@@ -4,6 +4,8 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 ## Safety management (17 December)
 - The Safety and quality desk has a Safety management page. Its first tab, Authorised work, shows attendance, competence and authorisation separately for employees and contractors, and lets you add a contractor, authorise or withdraw with a named signer and try to start high-risk work (#445).
+## Time controls (17 December)
+- Advancing to the next order stops for a fault, a machine stop, a quality hold or a late delivery, and names one that lands in the same minute as the order. A new shift and an adopted plan start paused at 1x (part of #429).
 
 ## Action feedback (17 December)
 - Cancelling a placement or move says so, a save confirmation names its scenario, purchasing and customer bids outside a campaign say how to start one, and alert toasts lead with the most urgent (#69).
@@ -33,6 +35,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 ## First-shift fixes (17 December)
 - After a shift the status line names a button you can press: Close tutorial during the guide, Continue to next shift in a campaign (#1211).
+
+## First-shift fixes: Spanish (17 December)
+- In Spanish, floor status lines, order status, machine labels, crew tips, the hire refusal, guide steps and audio and controls settings are translated; the title menu fits with a save and the on-time box is no longer cut short (#1219).
 
 ## First-shift fixes: notices and controls (17 December)
 - Captions and alert notifications move clear of the inspector card, camera buttons, Build tools and desk buttons in a small window; a caption with no room waits its turn (#1214).

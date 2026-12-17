@@ -632,7 +632,8 @@ func update_menu_layout() -> void:
 		menu_logo.custom_minimum_size.y=minf(102,logical_size.y*0.13)
 		# Room for the title art and every menu button, so Settings, Load game and Quit are not hidden below a fold.
 		var rows: int=menu_box.get_children().filter(func(child): return child is Button).size()+DOORS.size()
-		target_height=(font_size+35)*maxi(rows,6)+88
+		# #1219: a save adds the Continue card, which the row count does not know about.
+		target_height=maxf((font_size+35)*maxi(rows,6)+88,menu_box.get_combined_minimum_size().y)
 	landing_logo.custom_minimum_size=Vector2(minf(520,logical_size.x*0.41),minf(378,logical_size.y*0.51))
 	menu_scroll.custom_minimum_size=Vector2(minf(target_width,available_width),minf(target_height,available_height))
 	var map=menu_box.get_node_or_null("District")
@@ -887,12 +888,12 @@ func update_guide() -> void:
 		"2 / 5   Save a copy\nSave a copy to compare against, so you can see what your change does.",
 		"3 / 5   Move a machine\nClick Assembly, press Move (the four-arrow icon), then pick the taped tile closer to Cutting.",
 		"4 / 5   Run both plans\nPress Run and watch the first enclosure move from Cutting through Assembly.",
-		"5 / 5   Compare the results\nBoth plans finished the first enclosure’s Assembly. Tiles walked so far: %d in Plan, %d in Ghost. Open Business, then Review, for the full comparison." % [game.model.s.travel,game.ghost.s.travel if game.ghost!=null else 0],
+		L.f("5 / 5   Compare the results\nBoth plans finished the first enclosure’s Assembly. Tiles walked so far: %d in Plan, %d in Ghost. Open Business, then Review, for the full comparison.",[game.model.s.travel,game.ghost.s.travel if game.ghost!=null else 0]),
 		"First Shift complete\nDid shorter travel improve delivery? Try another layout to see what changes."
 	]
 	# #1218: a finished shift has no step left to ask for, after a run to the end or Continue.
 	var over: bool=guide_step<4 and game.session_ended()
-	var text: String="Shift over\nThis shift ended before the guide did. Try another layout to go through the steps." if over else str(instructions[guide_step])
+	var text: String=L.t("Shift over\nThis shift ended before the guide did. Try another layout to go through the steps.") if over else L.t(instructions[guide_step])
 	if guide_text.text!=text: guide_text.text=text
 	guide_baseline.visible=guide_step==1 and not over
 	guide_prediction.visible=guide_step==2 and not over
@@ -1223,7 +1224,7 @@ func add_settings_section(title: String) -> void:
 
 func open_audio_settings() -> void:
 	show_page("audio","Audio")
-	add_action("Master sound: "+("Muted" if settings.get_value("audio","muted",false) else "On"),func():
+	add_action(L.f("Master sound: %s",L.t("Muted" if settings.get_value("audio","muted",false) else "On")),func():
 		change_setting("audio","muted",not settings.get_value("audio","muted",false))
 	)
 	add_audio_level("Master","volume",100)
@@ -1237,13 +1238,13 @@ func add_audio_level(label: String, key: String, default_value: int) -> void:
 	volume.step=5
 	volume.value=settings.get_value("audio",key,default_value)
 	var volume_label=Label.new()
-	volume_label.text="%s volume: %d%%" % [label,volume.value]
+	volume_label.text=L.f("%s volume: %d%%",[L.t(label),volume.value])
 	volume.focus_mode=Control.FOCUS_ALL
-	volume.tooltip_text=label+" volume"
+	volume.tooltip_text=L.f("%s volume",L.t(label))
 	menu_box.add_child(volume_label)
 	menu_box.add_child(volume)
 	volume.value_changed.connect(func(value: float):
-		volume_label.text="%s volume: %d%%" % [label,value]
+		volume_label.text=L.f("%s volume: %d%%",[L.t(label),value])
 		settings.set_value("audio",key,value)
 		apply_audio_settings()
 		save_settings()
