@@ -2,7 +2,7 @@
 
 Position on 2026-12-16 (build20-dev, `main` at `f724ca1`). This is not a release. Native GitHub issues are the backlog; the [V1 checklist](V1_RELEASE_CHECKLIST.md) holds the person checks and gates. Earlier findings and sweep history are in this file's git history.
 
-Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 848 rows, 809 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
+Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 860 rows, 821 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
 
 ## Speed on a large site
 Measured on one developer machine only; figures and method in [PERFORMANCE.md](PERFORMANCE.md). No worker count is claimed as supported, and no minimum hardware is established.
@@ -18,10 +18,10 @@ The largest sample site (50 workers) **does not hold 60 frames a second in the b
 
 ## Built but not reachable from a menu
 These exist in the source and pass their tests, but a player cannot open them from a menu yet ([#1041](https://github.com/02perstack/under-new-management/issues/1041)).
-- **Role days:** ten roles (operator, team leader, plant manager, warehouse, maintenance and quality managers, finance controller, operations director, chief financial officer, board director) run as data with no screen ([ROLE_DAYS.md](ROLE_DAYS.md), [#451](https://github.com/02perstack/under-new-management/issues/451)).
+- **Role days:** 40 roles (ten original, from production operator to board director, and 30 later drafts) run as data with no screen ([ROLE_DAYS.md](ROLE_DAYS.md), [#451](https://github.com/02perstack/under-new-management/issues/451)).
 - **Safety manager systems:** authorised work, ergonomics, emergency drills, resource recovery, work design and the safety walk are game logic with no screen ([#445](https://github.com/02perstack/under-new-management/issues/445), [#447](https://github.com/02perstack/under-new-management/issues/447), [#448](https://github.com/02perstack/under-new-management/issues/448), [#449](https://github.com/02perstack/under-new-management/issues/449), [#450](https://github.com/02perstack/under-new-management/issues/450), [#533](https://github.com/02perstack/under-new-management/issues/533)).
-- **Comparing layouts, a shift change time and an order revision** have no caller ([#1041](https://github.com/02perstack/under-new-management/issues/1041)).
-- **Case files, method modules and plant hazard lessons** open only from a link in the campaign progress report, not from Learn. Module and hazard attempts are not written to the learner record.
+- **Adding an item or order revision** has no caller (its editor belongs to [#21](https://github.com/02perstack/under-new-management/issues/21)) ([#1041](https://github.com/02perstack/under-new-management/issues/1041)).
+- **Module and plant hazard attempts** are not written to the learner record. Case files and method modules open from **Learn**. **Plant hazard lessons** are hidden until each records three checked university or professional-institute sources ([#1224](https://github.com/02perstack/under-new-management/issues/1224)); today none does.
 
 ## Seen in scripted play, not yet checked by a person
 Bots and scripts played these on 2026-12-14 ([proposals, section 11](planning/player-fun-and-safety-proposals.md)). A human playtest may differ.
@@ -49,6 +49,12 @@ Re-checked on main at 8f4d3d9 (2026-12-15); each is fixed and covered by a passi
 - Floor text that ignored Larger floor text: `tests/floor_look_tests.gd` (vehicle, dock and truck captions) and `tests/polish_ui_tests.gd` (station, badge, door and dispatch captions).
 - Site keys M, Delete, `[` and `]` that could not be remapped: `tests/polish_ui_tests.gd` (remappable with W, Q and E; pushed key events follow the new key).
 - Small preflight text at 800×600: `tests/scenario_preflight_tests.gd` (text at least 16 px at 800×600). Seeing it at that window size still needs a person (above).
+
+## Re-check for #1019 (2026-12-17, `main` at `ccc9c61`)
+Source reading and headless suites on one Windows 11 computer, by an AI agent. Not a release build and not a person's review.
+- Re-checked and corrected above: role-day count; layout comparison (reachable from the site designer's traffic study) and shift change time (reachable from the shift plan, `tests/shift_plan_tests.gd`), both removed from the unreachable list; case files and modules on Learn (`tests/learn_path_tests.gd`).
+- Re-checked and unchanged: role days and safety manager systems have no screen; item revision has no caller; module attempts are not recorded; the browser title menu has no Quit; a late market order pays 70%. The four suites named under #1039 pass again.
+- Not re-checked here: every frame rate and timing figure, browser behaviour in a browser, the scripted-play findings, and everything under "needs a person". Each limit still has to be re-checked on the frozen release build.
 
 ## Open in the requirement register
 The 39 open rows are all V1 and are listed in the [V1 checklist](V1_RELEASE_CHECKLIST.md): mostly acceptance by a person on a release candidate, plus HF-22 (area templates), which is only partly built.

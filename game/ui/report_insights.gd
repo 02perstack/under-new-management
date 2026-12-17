@@ -38,12 +38,49 @@ static func comparison(model, ghost) -> String:
 static func attempt(model) -> Dictionary:
 	var kept: Array=[]
 	var missed: Array=[]
+	var value: int=0
 	for job in model.s.jobs:
 		if not counted(model,job): continue
-		if job.status=="Delivered" and job.finished<=job.due: kept.append(job.name)
+		if job.status=="Delivered" and job.finished<=job.due:
+			kept.append(job.name)
+			value+=int(job.price)
 		elif job.status=="Delivered" or job.due<model.s.minute: missed.append(job.name)
 	return {"shift":int(model.s.get("business",{}).get("shift",0)),"minute":int(model.s.minute),"on_time":model.on_time(),
-		"late":missed.size(),"cash":int(model.s.cash),"kept":kept.slice(0,4),"missed":missed.slice(0,4),"kept_count":kept.size()}
+		"late":missed.size(),"cash":int(model.s.cash),"on_time_value":value,"kept":kept.slice(0,4),"missed":missed.slice(0,4),"kept_count":kept.size()}
+
+## #1215: what lateness cost, in the prices already on the orders. No fee is invented: modes without one say so.
+static func lateness(model, ghost=null, previous: Dictionary={}) -> String:
+	var late: int=0
+	var lost: int=0
+	for job in model.s.jobs:
+		if not counted(model,job): continue
+		if (job.finished>job.due if job.status=="Delivered" else job.due<model.s.minute):
+			late+=1
+			lost+=int(job.price)
+	var now: int=int(attempt(model).on_time_value)
+	var lines: Array[String]=[L.t("WHAT LATENESS COST")]
+	if late==0: lines.append(L.f("No order missed its promise. %s of work reached customers on time.",L.money(now)))
+	else: lines.append(L.f("%s of work missed its promise (orders late: %d). %s of work reached customers on time.",[L.money(lost),late,L.money(now)]))
+	var other: Dictionary=previous
+	var against: String="your previous attempt"
+	if not other.has("on_time_value") and ghost!=null and ghost.s.minute==model.s.minute and not ghost.s.stations.is_empty():
+		other=attempt(ghost)
+		against="Ghost"
+	if other.has("on_time_value"):
+		var gap: int=now-int(other.on_time_value)
+		if gap>0: lines.append(L.f("This plan got %s more work to customers on time than %s.",[L.money(gap),L.t(against)]))
+		elif gap<0: lines.append(L.f("This plan got %s less work to customers on time than %s.",[L.money(-gap),L.t(against)]))
+		else: lines.append(L.f("This plan got the same value of work to customers on time as %s.",L.t(against)))
+	if model.s.has("business") and not model.is_workplace() and not model.is_sandbox() and not model.Chapters.enabled(model):
+		if model.on_time()<model.delivery_target():
+			# next_business_shift clamps trust at 0, so there may be no point left to lose.
+			var template: String="You needed %d orders on time and kept %d. Closing the shift like this costs one point of customer trust, and next shift customers send %d orders instead of %d, with bid prices %d%% lower."
+			if int(model.s.business.get("trust",0))<=0: template="You needed %d orders on time and kept %d. Customer trust is already 0/6, so it cannot fall further. Next shift customers send %d orders instead of %d, with bid prices %d%% lower."
+			lines.append(L.f(template,
+				[model.delivery_target(),model.on_time(),int(model.DEMAND_LEVELS.weak.orders),int(model.DEMAND_LEVELS.steady.orders),-int(model.DEMAND_LEVELS.weak.bid_percent)]))
+	elif late>0 and not model.s.jobs.any(func(job): return job.has("market")):
+		lines.append(L.t("This exercise charges no late fee, so closing cash does not fall. Judge the plan by the work that arrived on time."))
+	return "\n".join(lines)
 
 ## At most four names are kept, so the rest of the count is said.
 static func names(jobs: Array, count: int=0) -> String:
@@ -70,6 +107,38 @@ static func trade_off(model, ghost, previous: Dictionary={}) -> String:
 		now.on_time-int(other.on_time),now.late-int(other.late),L.signed_money(now.cash-int(other.cash))])
 	if previous.is_empty(): return line
 	return L.f("PREVIOUS ATTEMPT (minute %d): %d on time, %d missed, %s cash.",[int(previous.minute),int(previous.on_time),int(previous.late),L.money(int(previous.cash))])+" "+promises(previous)+"\n"+line
+
+## #1217: what the next shift will run short of, said while there is still time to buy it; "" when nothing is.
+## Demand is read by opening the next shift on a copy, so it is the real order book, not an estimate.
+static func before_next_shift(model) -> String:
+	if not model.shift_ended() or not model.is_campaign() or model.is_workplace() or not model.s.has("supply"): return ""
+	var supply: Dictionary=model.s.supply
+	var next=model.copy_model()
+	next.next_business_shift()
+	var need: Array=[0,0,0]
+	for job in next.s.jobs:
+		if model.OrderStatus.is_unreleased(job):
+			var bill: Array=next.order_bill(job)
+			for kind in need.size(): need[kind]+=int(bill[kind])
+	var lines: Array[String]=[]
+	for kind in need.size():
+		var coming: int=0
+		for delivery in supply.incoming:
+			if int(delivery.kind)==kind: coming+=int(delivery.units)
+		var have: int=model.usable_stock(kind)
+		if need[kind]>have+coming: lines.append(L.f("%s: next shift's orders need %d. You have %d and %d on order.",[L.t(model.MATERIALS[kind]),need[kind],have,coming]))
+	if int(supply.get("spares",0))==0 and int(supply.get("spare_due",0))==0:
+		for station in model.s.stations:
+			# A repair underway has used the spare, and a service resets wear.
+			if int(station.get("service_left",0))>0: continue
+			var name: String=L.t(model.station_name(station))
+			if station.get("broken",false): lines.append(L.f("%s has broken down and you have no spare part. It stays stopped until you order one and repair it.",name))
+			elif int(station.get("wear",0))*2>=model.FAILURE_WEAR and not model.s.has(model.Maintenance.KEY):
+				lines.append(L.f("%s has run %d of the %d minutes after which it can break down, and you have no spare part.",[name,int(station.get("wear",0)),model.FAILURE_WEAR]))
+	if lines.is_empty(): return ""
+	lines.push_front(L.t("BEFORE THE NEXT SHIFT"))
+	lines.append(L.t("Order from Materials and purchasing before you continue."))
+	return "\n".join(lines)
 
 ## The late customer order (delivered late or open past due) that waited longest; {} when none is late.
 static func worst_late(model) -> Dictionary:
@@ -108,6 +177,11 @@ static func suggestion(model) -> String:
 	var lead: String=L.f("Biggest delay: %s, %s waiting.",[L.job(worst.name),L.duration(int(worst.wait))])
 	if worst.status=="Delivered": return lead+" "+L.t("It has been delivered and the cause of its wait was not recorded, so no experiment is suggested.")
 	var reason: String=model.reason(worst)
+	# A stopped machine later on the route outranks whatever the order is queueing for now (#1212).
+	var short: bool=worst.status=="Backlog" and model.s.has("supply") and not model.material_shortage(worst).is_empty()
+	for kind in ([] if short else model.remaining_operations(worst)):
+		var breakdown: String=model.breakdown_reason(int(kind))
+		if not breakdown.is_empty(): return lead+" "+L.dynamic(breakdown)+"\n"+L.f("Try next: %s",L.t("Keep a spare part in stock and repair the machine as soon as it fails. More capacity will not help while it is down."))
 	var stage: String=L.t(model.TYPES[worst.stage]) if worst.stage<model.TYPES.size() else ""
 	var advice: String=""
 	if reason.contains("WIP slot"): advice=L.t("Save a copy, raise the work-in-progress limit and compare.")

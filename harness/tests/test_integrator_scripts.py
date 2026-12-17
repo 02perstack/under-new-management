@@ -218,6 +218,16 @@ class ReleaseExecuteTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'docs/SUPPORT_GUIDE.md'): self.execute()
         self.assertFalse(self.plan.outputs.exists())
 
+    def test_packages_naming_different_versions_get_no_manifest(self):
+        real = release.stage_notices
+        def stale(root, dest):
+            real(root, dest)
+            if Path(dest).name == Path(release.WEB_DIR).name: put(Path(dest), 'docs/RELEASE_NOTES.md', 'build0-dev\n')
+        with mock.patch.object(release, 'stage_notices', stale), mock.patch.object(release, 'check_notices'):
+            with self.assertRaisesRegex(ValueError, r'Web: docs/RELEASE_NOTES\.md does not name build1-dev'): self.execute()
+        self.assertFalse(self.plan.manifest.exists())
+        self.assertFalse(self.plan.sums.exists())
+
     def test_dirty_source_fails(self):
         put(self.repo, 'untracked.gd', 'x')
         with self.assertRaisesRegex(ValueError, 'not clean'): self.execute()

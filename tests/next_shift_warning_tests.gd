@@ -1,0 +1,51 @@
+extends "res://tests/test_case.gd"
+## ACC-2703 (#1217): the finished shift warns of stock and spares the next one lacks, and a purchase shows in cash at once.
+
+const Insights=preload("res://game/ui/report_insights.gd")
+const L=preload("res://game/ui/localization.gd")
+
+func run() -> void:
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	game.shell.launch(1,false)
+	await process_frame
+	var model=game.model
+	assert(Insights.before_next_shift(model)=="","no warning while the shift is running")
+	var minutes: int=0
+	while not model.shift_ended() and minutes<3000:
+		model.tick()
+		minutes+=1
+	model.s.supply.stock=[0,0,0]
+	model.s.supply.incoming=[]
+	for station in model.s.stations:
+		station.broken=false
+		station.wear=0
+	model.s.stations[0].wear=140
+	var before: String=JSON.stringify(model.s)
+	var warning: String=Insights.before_next_shift(model)
+	assert(JSON.stringify(model.s)==before,"reading the warning changed the shift")
+	assert(warning.contains("BEFORE THE NEXT SHIFT") and warning.contains("next shift's orders need"),warning)
+	assert(warning.contains("has run 140 of the 165 minutes"),warning)
+	model.s.stations[0].broken=true
+	assert(Insights.before_next_shift(model).contains("has broken down and you have no spare part"))
+	# A repair already underway has used the spare: nothing to order.
+	model.s.stations[0].service_left=12
+	assert(not Insights.before_next_shift(model).contains("spare"),Insights.before_next_shift(model))
+	model.s.stations[0].erase("service_left")
+	model.s.supply.spares=1
+	assert(not Insights.before_next_shift(model).contains("spare"))
+	model.s.supply.stock=[999,999,999]
+	assert(Insights.before_next_shift(model)=="",Insights.before_next_shift(model))
+	# The purchase message and the cash on screen change together.
+	game.hud_panels.open_inventory()
+	var shown: Label=game.hud.cash_value
+	game.refresh()
+	var cash: float=model.s.cash
+	game.material_buttons[0].pressed.emit()
+	assert(model.s.cash<cash)
+	assert(shown.text==L.money(int(model.s.cash)),"HUD shows %s, cash is %s" % [shown.text,str(model.s.cash)])
+	for key in ["BEFORE THE NEXT SHIFT","%s: next shift's orders need %d. You have %d and %d on order.","%s has broken down and you have no spare part. It stays stopped until you order one and repair it.","%s has run %d of the %d minutes after which it can break down, and you have no spare part.","Order from Materials and purchasing before you continue."]:
+		assert(L.spanish_entry(key)!="","no Spanish for: "+key)
+	print("PASS: next shift warning")
+	quit()

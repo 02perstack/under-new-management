@@ -106,8 +106,9 @@ func captions(game) -> void:
 		click.global_position=centre
 		root.push_input(click)
 	await settle(2)
-	var shown: Dictionary=game.hud.captions_shown.back()
-	check(shown.cue=="ui" and shown.text=="(>) INTERFACE · Selected." and shown.ms==game.workshop_audio.cue_log.back().ms,"a pushed click on an interface button is captioned at the moment it sounds: "+str(shown))
+	# #1214 (ACC-2654): the click still sounds, but raises no banner.
+	check(game.workshop_audio.cue_log.back().cue=="ui","a pushed click on an interface button sounds")
+	check(not game.hud.caption_rows.any(func(row): return row.cue=="ui") and not game.hud.captions_shown.any(func(entry): return entry.cue=="ui"),"a selection produces no banner")
 	game.placement_tool.set_build_mode(false)
 	# Distinct meaning without colour: every captioned kind has its own mark and word.
 	var marks: Array=FloorHud.CAPTION_MARKS.values().map(func(pair): return pair[0])
@@ -188,13 +189,13 @@ func stacked(game) -> void:
 	game.model.s.completed-=1
 	game.model.s.late-=1
 	# Every captioned cue at once: each has its own row, shown at the moment it plays, nothing waits.
-	var captioned: Array=WorkshopAudio.EVENT_CUES.keys().filter(func(cue): return WorkshopAudio.EVENT_CUES[cue].kind!="ambient")
+	var captioned: Array=WorkshopAudio.EVENT_CUES.keys().filter(func(cue): return WorkshopAudio.EVENT_CUES[cue].kind not in ["ambient","interface"])
 	check(FloorHud.CAPTION_SLOTS>=captioned.size(),"the stack has a slot for every captioned cue (%d of %d)" % [FloorHud.CAPTION_SLOTS,captioned.size()])
 	clear_captions(game)
 	for cue in ["complete","placement","delivery","ui","training","commission","fault","late"]: game.workshop_audio.play_cue(cue)
 	rows=hud.visible_captions()
 	cues=rows.map(func(row): return row.cue)
-	check(rows.size()==captioned.size() and captioned.all(func(cue): return cues.has(cue)),"all eight captions show together: "+str(cues))
+	check(rows.size()==captioned.size() and captioned.all(func(cue): return cues.has(cue)),"all seven captions show together: "+str(cues))
 	check(rows.back().cue=="fault" and rows[rows.size()-2].cue=="late","the urgent fault stays nearest the status line, the late warning next, though they played last")
 	check(hud.caption_rows.all(func(row): return int(row.shown)==int(row.ms) and int(row.ms)==heard_ms(game,row.cue)),"every caption shows at the moment its cue plays; none waits")
 	# A repeat of a showing cue restarts its own row instead of adding or replacing another.
@@ -231,7 +232,7 @@ func fit(game) -> void:
 			var label: String="%d × %d %s%s" % [entry[0].x,entry[0].y,locale," large text" if entry[1] else ""]
 			check(hud.compact==(entry[0].x<1000),"%s uses the expected HUD" % label)
 			var rows: Array=hud.visible_captions()
-			check(rows.size()==8,"%s shows all eight captions: %d" % [label,rows.size()])
+			check(rows.size()==7,"%s shows all seven captions: %d" % [label,rows.size()])
 			var floor_rect: Rect2=Rect2(Vector2.ZERO,Vector2(1440,900))
 			var top_limit: float=hud.top_buttons[0].get_global_rect().end.y
 			var map_rect: Rect2=hud.minimap.get_global_rect()
@@ -248,6 +249,21 @@ func fit(game) -> void:
 			for index in range(1,rows.size()):
 				check(not rows[index-1].rect.intersects(rows[index].rect),"%s caption rows do not overlap" % label)
 			checked+=1
+	# #1214: a lone note leaves the rotate and zoom buttons clear.
+	root.size=Vector2i(1440,900)
+	game.shell.settings.set_value("accessibility","floor_text",false)
+	L.select_locale("en")
+	game.apply_floor_text(0)
+	game.layout_floor_toolbar()
+	game.refresh()
+	clear_captions(game)
+	await settle(2)
+	game.workshop_audio.play_cue("placement")
+	await settle(2)
+	var note: Array=hud.visible_captions()
+	check(note.size()==1,"the placement note shows")
+	for button in hud.camera_buttons:
+		check(button.is_visible_in_tree() and not note.any(func(row): return row.rect.intersects(button.get_global_rect())),"the placement note leaves %s clear" % button.name)
 	clear_captions(game)
 	root.size=Vector2i(1440,900)
 	game.shell.settings.set_value("accessibility","floor_text",false)
