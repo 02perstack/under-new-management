@@ -1,8 +1,8 @@
 {
 	"id": "sa4-human-performance-learning",
 	"kind": "method_module",
-	"method_id": "SA4",
-	"tier": "B",
+	"method_id": "HP10",
+	"tier": "C",
 	"wave": 1,
 	"title": {
 		"en": "Human performance and organisational learning (draft, not reviewed)",

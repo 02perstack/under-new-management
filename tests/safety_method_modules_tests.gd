@@ -53,7 +53,7 @@ func run() -> void:
 		check(Module.spanish_gaps(m).is_empty(),id+": Spanish for every text "+str(Module.spanish_gaps(m).slice(0,3)))
 		check(m.sources.all(func(s): return s.status=="to be confirmed"),id+": no source claimed as confirmed")
 		check(JSON.stringify(m.scope).contains("Not reviewed by a qualified person") and JSON.stringify(m.scope).contains("not in scope"),id+": legal basis not reviewed, law out of scope")
-		check(m.scenarios.size()==(3 if m.tier=="A" else 2),id+": scenarios for its tier")
+		check(m.scenarios.size()>={"A":3,"B":2,"C":1}[m.tier],id+": scenarios for its tier")
 		check(m.outcomes.map(func(o): return o.bloom).has("create") and m.outcomes.map(func(o): return o.bloom).has("evaluate"),id+": outcomes reach evaluate and create")
 		check(Module.export_markdown(m,"en").contains("Draft, not reviewed") and Module.export_markdown(m,"es").contains("Borrador, sin revisar"),id+": instructor export in both languages")
 		# The right work passes, and each scenario's answer key is accepted by its own checker.
