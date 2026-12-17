@@ -17534,6 +17534,23 @@
     "next_action": "Automated checks only. Not reviewed by a person."
   },
   {
+    "id": "ACC-2655",
+    "description": "Floor captions and alert notifications leave floor controls clear, in small windows, with large text, beside the inspector card and in Build; a caption with no room waits its turn (#1214)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "caption_soundscape_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd",
+      "game/ui/alert_inbox.gd"
+    ],
+    "tests": [
+      "tests/caption_soundscape_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
     "id": "ACC-2605",
     "description": "#1245 An unreviewed method module or plant hazard lesson says 'Research-based' only with three recorded university or professional-institute sources (confirmed, link, jurisdiction, checked date); otherwise 'Draft, not reviewed by a qualified person; sources not yet recorded', in English and Spanish",
     "release": "v1",
