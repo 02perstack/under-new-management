@@ -582,7 +582,7 @@ func _unhandled_key_input(event) -> void:
 			var had_overlay: bool=main.save_panel.visible or main.help_panel.visible or main.report_panel.visible or main.business_panel.visible or main.inventory_panel.visible or main.experiment_panel.visible or main.people_panel.visible or main.product_panel.visible or not main.active_drawer.is_empty() or main.build_kind>=0 or main.moving or main.placement_tool.site_tool_active() or not main.pending_paste.is_empty() or main.placement_tool.selecting_region or main.selected_worker>=0
 			if main.selected_worker>=0: main.select_worker(-1)
 			for overlay in [main.save_panel,main.help_panel,main.report_panel,main.business_panel,main.inventory_panel,main.experiment_panel,main.people_panel,main.product_panel]: overlay.hide()
-			main.placement_tool.cancel_tool()
+			main.placement_tool.cancel_by_player()
 			main.set_floor_drawer("",false)
 			if not had_overlay: main.shell.open_pause()
 			# #42: after the panels' own focus restore, a keyboard close never leaves focus nowhere; Run is the fallback.
