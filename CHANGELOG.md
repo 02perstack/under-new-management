@@ -16,6 +16,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 - After a shift the status line names a button you can press: Close tutorial during the guide, Continue to next shift in a campaign (#1211).
 
 ## Mid-December batch (16 December)
+- Plant hazard lessons are hidden from players until each records three checked university or professional-institute sources (#1224).
 - Role-day text no longer teaches that stopping a machine for danger needs permission; restart and override are what need authority (#1226).
 - Draft method modules, not reviewed by a subject expert: service level, TPM pillars, failure-mode monitoring, control charts, process capability, gauge study, autonomous maintenance, reliability block diagrams and the human-performance and regional compliance drafts (#1129, #1130, #1131, #1133, #1134, #1135, #1136, #1139, #1140, #1141, #1142, #1143, #1146, #1147, #1148, #1149, #1152, #1153, #1155, #1156, #1157); every training module is checked to load (#1151).
 - Draft hazard lessons, not reviewed (#1161, #1163, #1164, #1166, #1167); each hazard lesson shows its jurisdictions, review status and sources (#1127); a rubric level may grade the unfamiliar follow-up case (#1165); transfer assessment export names its rubric (#1150).
