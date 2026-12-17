@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Three practice shifts (17 December)
+- The workshop library has three connected shifts in which the same complaint has a different cause each time, with less help each shift, hints on request, a skippable introduction and earlier decisions carried forward (#434).
+
 ## Action feedback (17 December)
 - Cancelling a placement or move says so, a save confirmation names its scenario, purchasing and customer bids outside a campaign say how to start one, and alert toasts lead with the most urgent (#69).
 

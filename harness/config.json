@@ -1612,6 +1612,10 @@
       "pattern": "PASS: every UiTheme button variation keeps 4\\.5:1 text in every active state and the focus ring keeps 3:1 \\(\\d+ checks\\)\\.",
       "count": 1
     },
+    "three_shifts_tests.gd": {
+      "pattern": "PASS: three connected shifts",
+      "count": 1
+    },
     "time_control_tests.gd": {
       "pattern": "PASS: time controls",
       "count": 1

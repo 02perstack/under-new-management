@@ -17606,5 +17606,43 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-2960",
+    "description": "#434 three connected practice shifts in Training/shifts/: each names its capability, decision and expected evidence, is missed untouched and met by two different sound answers, and the earlier shifts' answers miss the later shifts' targets, all measured by running the simulation",
+    "release": "v1",
+    "owner": "Learning progression",
+    "acceptance": "tests/three_shifts_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/shifts/shift-1-busy-machine.json",
+      "Training/shifts/shift-2-same-late-orders.json",
+      "Training/shifts/shift-3-everyone-qualified.json"
+    ],
+    "tests": [
+      "tests/three_shifts_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft teaching content, not reviewed by a qualified person; no human playtest."
+  },
+  {
+    "id": "ACC-2961",
+    "description": "#434 the shifts run in order from the workshop library: the shift report continues to the next shift whether or not the target was met, earlier results and decisions carry in the save, the introduction can be skipped, and help folds away, reopens and offers counted hints on every shift without changing the simulation",
+    "release": "v1",
+    "owner": "Learning progression",
+    "acceptance": "tests/three_shifts_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/shift_track.gd",
+      "game/ui/workshop_guide.gd",
+      "game/sim/guidance_ladder.gd",
+      "game/ui/casual_mode.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/three_shifts_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person. #33 owns evidence of transfer."
   }
 ]
