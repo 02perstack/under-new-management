@@ -5,7 +5,8 @@ A staging copy of the tracked files is exported with the benchmark as its main l
 renderer and the game code are the release ones; the game packages themselves hold no benchmark.
 Writes perf.json and report.md under harness/runtime/perf-release/<target>. A headless release build is held to
 the thresholds recorded in performance_tests.gd from the CI runner; web and rendered builds have none recorded yet.
-Breaches are reported, not failed, because another machine is not that runner.
+Breaches are reported, not failed, because another machine is not that runner. Peak process memory is the exception:
+it is held to MEMORY_LIMITS (#1093), because memory hardly depends on the machine's speed.
 """
 from pathlib import Path
 import argparse
@@ -24,6 +25,13 @@ PRESETS = {'web': ('Web', 'index.html'), 'windows': ('Windows Desktop', 'UnderNe
 MARK = 'PERFJSON '
 # Release builds count no static memory, so the process is measured from outside. WebAssembly memory only grows,
 # so its size at the end is the run's peak. The hook records every memory the page creates or instantiates.
+# #1093, owner decision 2026-12-17: release-build peak memory limits, the measured baseline times 1.5 (the factor
+# performance_tests.gd uses for memory). Keyed by target and mode; a measure with no entry is reported, not held.
+MEMORY_LIMITS = {
+    # main 234e84f, one local run, headless Chrome 158 (2026-12-17)
+    'web': {'wasm_memory_peak_mb': 198.8},
+}
+MEMORY_FACTOR = 1.5
 WASM_HOOK = '''(() => { const seen = window.__wasmMemories = [];
   const Memory = WebAssembly.Memory;
   WebAssembly.Memory = function (...a) { const m = new Memory(...a); seen.push(m); return m; };
@@ -119,6 +127,13 @@ def windows_peak(proc):
     return {'peak_working_set_mb': mb(counters.PeakWorkingSetSize), 'peak_private_mb': mb(counters.PeakPagefileUsage)}
 
 
+def memory_limits(kind, measured):
+    """[{name, measured, baseline, factor, limit}] for each measured process-memory value with a recorded baseline."""
+    baselines = MEMORY_LIMITS.get(kind, {})
+    return [{'name': name, 'measured': value, 'baseline': baselines[name], 'factor': MEMORY_FACTOR,
+             'limit': round(baselines[name] * MEMORY_FACTOR, 1)} for name, value in measured.items() if name in baselines]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target', choices=PRESETS, required=True)
@@ -150,6 +165,7 @@ def main(argv=None):
     git = lambda *a: subprocess.run(['git', *a], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
     process_memory = identity.pop('process_memory', {})
     if process_memory: perf['process_memory'] = process_memory
+    perf['memory_limits'] = memory_limits(args.target + (' headless' if args.headless else ''), process_memory)
     perf['identity'] = dict(measured=now(), target=args.target + ' release export' + (' (headless)' if args.headless else ''),
                             commit=git('rev-parse', 'HEAD') + (' plus uncommitted changes' if git('status', '--porcelain') else ''),
                             pck_sha256=sha256_file(next(build.glob('*.pck'))) + ' (benchmark staging build)',
@@ -158,6 +174,10 @@ def main(argv=None):
     (work / 'perf.json').write_text(json.dumps(perf, indent=1), encoding='utf-8')
     (work / 'report.md').write_text(text, encoding='utf-8')
     print(text)
+    over = [m['name'] for m in perf['memory_limits'] if m['measured'] > m['limit']]
+    if over:
+        print('FAIL: release peak memory over its limit:', ', '.join(over))
+        return 1
     return 0
 
 

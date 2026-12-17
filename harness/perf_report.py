@@ -81,10 +81,15 @@ def render(perf, sizes=()):
     if process:  # measured outside the engine, so a release build has a number too
         lines += ['', '## Process memory (release build)', '']
         lines += ['- %s: %s MB' % (key.replace('_mb', '').replace('_', ' '), value) for key, value in process.items()]
+        for m in perf.get('memory_limits', []):
+            lines.append('- limit for %s: %s MB (baseline %s x %s): %s' % (m['name'].replace('_mb', '').replace('_', ' '), m['limit'],
+                         m['baseline'], m['factor'], 'over' if m['measured'] > m['limit'] else 'within'))
     if perf.get('budgets'):
         recorded = [b for b in perf['budgets'] if b.get('budget') is not None]
-        over = [b['name'] for b in recorded if b['measured'] > b['budget']]
+        over = [b['name'] for b in recorded if b['measured'] > b['budget'] and not b.get('warning')]
+        warned = [b['name'] for b in recorded if b['measured'] > b['budget'] and b.get('warning')]
         lines += ['', 'Regression budgets exceeded: %s.' % (', '.join(over) or 'none')]
+        if warned: lines += ['', 'Warnings (over the threshold, not failed): %s.' % ', '.join(warned)]
         th = perf.get('thresholds')
         if th:  # #47: say which build the thresholds were recorded on, never apply one build's to another
             lines += ['', '## Thresholds (%s build)' % th['build'], '', 'Recorded from: %s.' % th['source'], '',

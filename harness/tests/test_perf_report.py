@@ -44,6 +44,15 @@ class PerfReportTests(unittest.TestCase):
         self.assertIn('## Process memory (release build)', text)
         self.assertIn('- wasm memory peak: 312.0 MB', text)
         self.assertNotIn('Process memory', perf_report.render(PERF))
+        limited = dict(PERF, process_memory={'wasm_memory_peak_mb': 312.0},
+                       memory_limits=[{'name': 'wasm_memory_peak_mb', 'measured': 312.0, 'baseline': 198.8, 'factor': 1.5, 'limit': 298.2}])
+        self.assertIn('- limit for wasm memory peak: 298.2 MB (baseline 198.8 x 1.5): over', perf_report.render(limited))
+
+    def test_release_memory_limits_apply_only_where_recorded(self):
+        import harness.perf_release as release
+        within = release.memory_limits('web', {'wasm_memory_peak_mb': 250.0})
+        self.assertEqual(within, [{'name': 'wasm_memory_peak_mb', 'measured': 250.0, 'baseline': 198.8, 'factor': 1.5, 'limit': 298.2}])
+        self.assertEqual(release.memory_limits('windows', {'peak_private_mb': 999.0}), [])
 
     def test_export_sizes_finds_pck_and_wasm_only(self):
         with tempfile.TemporaryDirectory() as folder:
