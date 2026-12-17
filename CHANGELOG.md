@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## First-shift fixes: banners (17 December)
+- Selecting no longer raises an "INTERFACE · Selected." banner, and floor notes such as "Placed." stack clear of the rotate and zoom buttons (#1214).
+
 ## First-shift fixes: alert board (17 December)
 - The alert board lists an open order due within 30 minutes as At risk, so a pause for a late delivery no longer opens onto "No stoppages or risks right now" (#1213).
 
