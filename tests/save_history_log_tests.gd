@@ -52,8 +52,25 @@ func history_round_trip() -> void:
 	settle(game.model,[5])
 	check(game.save_game(SLOT,"History") and log_lines(log_name)==7,"a save after loading appends the order that settled")
 	check(JSON.stringify(game.read_slot(SLOT).current.jobs)==JSON.stringify(game.model.s.jobs),"the reloaded history matches the live one")
+	torn_append_starts_new_log(log_name)
 	for path in paths:
 		if FileAccess.file_exists(path): DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+## A failed append (disk full) leaves a torn line past the length this session recorded. The next save must not
+## append after it, or the save passes the length check and then cannot be read back.
+func torn_append_starts_new_log(log_name: String) -> void:
+	check(int(game.history_log.get("bytes",-1))==game.log_length(log_name),"the session records the log's full length after a good append")
+	var file=FileAccess.open("user://"+log_name,FileAccess.READ_WRITE)
+	file.seek_end()
+	file.store_string("{\"k\":\"current\",\"i\":6,\"jo")
+	file.close()
+	settle(game.model,[6])
+	check(game.save_game(SLOT,"History"),"a save after a torn append succeeds")
+	var data: Dictionary=game.read_slot(SLOT)
+	check(data.history_ref.log!=log_name,"a save after a torn append starts a new log")
+	check(JSON.stringify(data.current.jobs)==JSON.stringify(game.model.s.jobs),"a save after a torn append reads back every order")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://"+log_name))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://"+data.history_ref.log))
 
 ## Marks orders as delivered and fully paid: settled, so the log takes them and they never change again.
 func settle(model, indexes: Array) -> void:

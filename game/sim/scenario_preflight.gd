@@ -173,6 +173,9 @@ static func check_operations(model, findings: Array[Dictionary]) -> void:
 			var line="Order %d · %s needs a %s machine that fits %d kg and %d cm." % [job.id+1,job.name,Model.TYPES[operation],workpiece.kg,workpiece.cm]
 			add(findings,"Machines",false,line,"stations",model.service_cell(index),index)
 	for operation in required:
+		# #1044: a route step with no machine of that kind at all is missing equipment, not a size mismatch.
+		if not model.s.stations.any(func(machine): return machine.kind==operation):
+			add(findings,"Machines",false,"No %s machine is on the floor, but an order's route needs one." % Model.TYPES[operation],"stations")
 		var skilled: Array=model.s.workers.filter(func(worker): return operation in worker.skills)
 		var first: int=model.s.stations.find_custom(func(machine): return machine.kind==operation)
 		if skilled.is_empty():
@@ -190,8 +193,12 @@ static func check_logistics(model, findings: Array[Dictionary]) -> void:
 	if not model.s.has("shipping"): return
 	var config: Dictionary=model.s.shipping
 	var pickup: int=Model.Shipping.next_pickup(config,1)
-	if pickup>Model.SHIFT_LENGTH:
-		add(findings,"Logistics",false,"Every carrier pickup this shift is cancelled.","shipping",model.dispatch_cell())
+	var horizon: int=int(model.s.workplace.get("run_minutes",Model.SHIFT_LENGTH))
+	if pickup>horizon:
+		add(findings,"Logistics",false,"Every carrier pickup in this run is cancelled.","shipping",model.dispatch_cell())
+	elif pickup>Model.SHIFT_LENGTH:
+		# #1044: a run longer than one shift still has a later pickup, so it is not "every pickup cancelled".
+		add(findings,"Logistics",false,"No carrier pickup in the first shift. The first available pickup is minute %d." % pickup,"shipping",model.dispatch_cell())
 	elif not config.get("cancelled_pickups",[]).is_empty():
 		add(findings,"Logistics",false,"%d carrier pickups are cancelled. The first available pickup is minute %d." % [
 			config.cancelled_pickups.size(),pickup],"shipping",model.dispatch_cell())

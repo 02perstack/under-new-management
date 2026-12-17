@@ -5,6 +5,7 @@ extends "res://tests/test_case.gd"
 
 const RoleDay=preload("res://game/sim/role_day.gd")
 const PILOTS=["production_operator","team_leader","plant_manager"]
+const DRAFTS=["new_starter","worker_safety_representative","shift_supervisor","internal_auditor","apprentice_tradesperson","maintenance_technician","quality_inspector","procurement_officer","supply_chain_manager","storeperson","dispatch_coordinator","department_manager","production_planner","continuous_improvement_lead","process_engineer","project_manager","estimator","sales_representative","customer_service_officer","commercial_manager","accounts_officer","environmental_officer","people_adviser","chief_people_officer","small_business_owner","chief_commercial_officer","chief_technology_officer","chief_executive_officer","product_design_engineer","systems_manager"]
 
 func run() -> void:
 	var roles: Dictionary=RoleDay.roles()
@@ -31,9 +32,87 @@ func run() -> void:
 	check(results.production_operator.goals.all(func(g): return g.met),"the operator day meets its goals")
 	check(results.team_leader.counts.audit_refused>=1,"the team leader meets the edge of their authority")
 	check(results.plant_manager.counts.audit_refused>=1 and results.plant_manager.counts.done>=1,"the manager's limit refuses a move after one lands")
+	for id in DRAFTS:
+		check(roles.has(id),id+" has draft content")
+		var result: Dictionary=RoleDay.run(id)
+		check(not result.is_empty(),id+" produces a result")
+		if result.is_empty(): continue
+		check(result.valid,id+" leaves a valid model state")
+		check(result.review==RoleDay.UNCHECKED,id+" does not claim practitioner review")
+		check(result.debrief.find("{")<0,id+" fills all debrief placeholders")
+		var spanish: Dictionary=RoleDay.run(id,true)
+		check(spanish.debrief.find("{")<0 and spanish.debrief!=result.debrief,id+" provides a complete Spanish debrief")
+		check(result.goals.all(func(g): return g.met),id+" scripted objectives are met")
+		check("cash" not in result.view.sees.map(func(row): return row.id),id+" cannot see company cash")
+		if id in ["new_starter","worker_safety_representative"]:
+			check(result.counts.concerns>=1 and result.counts.escalated==1,id+" reports a real concern and cannot execute the repair")
+		if id=="internal_auditor":
+			check(result.counts.audit_refused>=1 and result.counts.escalated==1,id+" sees actual refusal and cannot make an operational purchase")
+		if id=="shift_supervisor":
+			check(result.counts.audit_refused>=1,id+" cannot purchase using floor delegation")
+		if id in ["procurement_officer","supply_chain_manager"]:
+			check(result.counts.suppliers_observed==2 and result.counts.supplier_late>=1 and result.counts.supplier_short>=3,id+" exposes observed late and short receipts")
+			check(result.counts.done>=1,id+" commits an actual order")
+		if id=="storeperson":
+			check(result.counts.receipts==2 and result.counts.rack_units==5,id+" observes real putaway and separate receiving lots")
+		if id=="dispatch_coordinator":
+			check(result.counts.collection_booked==1 and result.counts.refused>=1,id+" books one actual collection without duplicate purchase")
+		if id=="department_manager":
+			check(result.counts.backup_decisions==1 and result.counts.audit_refused>=1,"qualified backup shares the budget")
+		if id=="production_planner":
+			check(result.counts.plan_months==1 and result.counts.refused==1,"frozen plan cannot be overwritten")
+		if id=="continuous_improvement_lead":
+			check(result.counts.kaizen_trials==2 and result.counts.kaizen_better==1 and result.counts.kaizen_reported==1,"real bench trials retain failed evidence")
+		if id=="process_engineer":
+			check(result.counts.comparable_trials==2 and result.comparisons.size()==1,"paired control and disruption result returned")
+			if result.comparisons.size()==1:
+				var origins: Dictionary=result.comparisons[0].origins
+				check(not origins.is_empty() and origins.values().all(func(row): return row.get("difference")=="counterfactual"),"each metric difference explicitly counterfactual")
+		if id=="project_manager":
+			check(result.counts.project_steps==1 and result.counts.project_links==1 and result.counts.refused==1,"premature benefit check refused")
+		if id in ["estimator","sales_representative","commercial_manager"]:
+			check(result.quote_evidence.size()==2 and result.counts.booked_quote==1,id+" compares actual quote economics and retains a booked estimate")
+			for quote in result.quote_evidence:
+				check(quote.has("margin") and quote.has("cash_out") and quote.has("contribution_per_scarce_minute"),id+" reports margin, cash and scarce capacity")
+		if id=="sales_representative":
+			check(result.counts.refused==1,"second booking refused")
+		if id=="customer_service_officer":
+			check(result.counts.revised_commitment==1 and result.counts.refused==1,"one accepted commitment change only")
+		if id=="accounts_officer":
+			check(result.account_evidence.size()==3 and result.counts.account_checks==3 and result.counts.returned_orders==1,"three reconciliations and one return")
+			if result.account_evidence.size()==3:
+				check(result.account_evidence[0].outstanding>result.account_evidence[1].outstanding and result.account_evidence[2].outstanding==0,"invoice cancellation and subsequent collection are distinct")
+		if id=="environmental_officer":
+			check(result.environment_evidence.size()==1 and result.counts.environment_pairs==1,"equal-duration environmental comparison")
+			if result.environment_evidence.size()==1:
+				var pair: Dictionary=result.environment_evidence[0]
+				for branch in [pair.current,pair.option]:
+					check(branch.has("energy_kwh") and branch.has("carbon_kg") and branch.has("scrap_cents") and branch.has("delivered") and branch.has("machine_minutes"),"environmental evidence includes output and waste")
+		if id=="people_adviser":
+			check(result.counts.reserved_windows==1 and result.counts.conversations==1 and result.labour_evidence.size()==2,"listening and protected appointment with paired coverage")
+			if result.labour_evidence.size()==2:
+				var before: Dictionary=result.labour_evidence[0]
+				var after: Dictionary=result.labour_evidence[1]
+				check(before.window==after.window and int(before.available_minutes[0].minutes)-int(after.available_minutes[0].minutes)==10,"reserved appointment removes ten regular minutes from the next-shift window")
+				check(before.available_minutes.slice(1)==after.available_minutes.slice(1),"no unrelated workers lose time")
+		if id=="chief_people_officer":
+			check(result.counts.development_goals==1 and result.counts.refused==1 and result.counts.labour_previews==1,"evidence-based development and qualified cover")
+		if id=="small_business_owner":
+			check(result.counts.audit_refused>=1,"owner's purchasing delegation enforces a limit")
+		if id=="chief_commercial_officer":
+			check(result.quote_evidence.size()==2 and result.counts.customer_terms==1,"future terms after comparing customer economics")
+		if id=="chief_technology_officer":
+			check(result.counts.capital_comparisons==1 and result.counts.capital_planned==1,"investment options and named capability project")
+		if id=="chief_executive_officer":
+			check(result.counts.board_targets==1 and result.counts.board_reads==1 and result.counts.strategy_pairs==1 and result.counts.refused>=1,"frozen target and paired strategy evidence")
+		if id=="product_design_engineer":
+			check(result.counts.product_revision==2 and result.counts.product_preserved==2 and result.counts.refused==1,"future revision preserves committed orders and refuses incompatible module")
+		if id=="systems_manager":
+			check(result.counts.capital_planned==1 and result.counts.refused==1,"not-ready capability launch remains blocked")
+		print(id,result.counts,result.goals.map(func(g): return g.met))
 	for id in PILOTS: print(id,results[id].counts,results[id].goals.map(func(g): return g.met))
 	if failures.is_empty():
-		print("PASS: role days %d checks: #451 three pilot roles run as data over the one simulation with sourced research, Spanish text and no claimed expert check." % checks)
+		print("PASS: role days %d checks: #451 pilot and draft roles run as data over the one simulation with sourced research, Spanish text and no claimed expert check." % checks)
 		quit(0)
 	else:
 		print("FAIL: %d role day checks failed." % failures.size())

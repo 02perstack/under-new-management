@@ -1,12 +1,14 @@
 extends AcceptDialog
 
 const People=preload("res://game/sim/people.gd")
+const RoomAbilities=preload("res://game/sim/room_abilities.gd")
 const Localization=preload("res://game/ui/localization.gd")
 
 var game
 var summary: Label
 var pickers: Array[OptionButton]=[]
 var rows: Array[HBoxContainer]=[]
+var shift_change: SpinBox
 
 func setup(owner_game) -> void:
 	game=owner_game
@@ -30,6 +32,18 @@ func setup(owner_game) -> void:
 		picker.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		row.add_child(picker)
 		pickers.append(picker)
+	# #1041: the time to change into work clothes and PPE; a locker room shortens it.
+	var change_row=HBoxContainer.new()
+	content.add_child(change_row)
+	var change_label=Label.new()
+	change_label.text=Localization.t("Shift change (minutes)")
+	change_label.custom_minimum_size.x=110
+	change_row.add_child(change_label)
+	shift_change=SpinBox.new()
+	shift_change.max_value=RoomAbilities.SHIFT_CHANGE_MAX
+	shift_change.tooltip_text=Localization.t("Time the crew spends changing into work clothes and PPE when a shift opens. A locker room shortens it. 0 = none.")
+	shift_change.get_line_edit().accessibility_name=change_label.text
+	change_row.add_child(shift_change)
 
 func open_plan() -> void:
 	var model=game.model
@@ -63,6 +77,7 @@ func open_plan() -> void:
 		if kind not in used: continue
 		lines.append(Localization.f("%s: %d qualified, %d free, %d available stations%s",[model.TYPES[kind],forecast.qualified,available,stations,gap]))
 	summary.text="\n".join(lines)
+	shift_change.value=int(model.s.get("shift_change_minutes",0))
 	game.refresh()
 	popup_centered()
 
@@ -70,5 +85,8 @@ func save_plan() -> void:
 	var preferences: Array=[]
 	for picker in pickers:
 		preferences.append(picker.get_selected_id()-1)
-	game.set_status(game.model.set_crew_plan(preferences))
+	var status: String=game.model.set_crew_plan(preferences)
+	if int(shift_change.value)!=int(game.model.s.get("shift_change_minutes",0)):
+		status+=" "+RoomAbilities.set_shift_change(game.model,int(shift_change.value))
+	game.set_status(status)
 	game.refresh()

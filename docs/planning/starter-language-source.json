@@ -1,0 +1,1895 @@
+{
+  "schema": 1,
+  "status": "untranslated_source_worksheet_not_installable",
+  "source_revision": "c3da8e1248b7b9ead20bfb355fb8c65db7f39d5a",
+  "scope": "Selected public title, settings, pack installer, Guided First Shift, floor and Casual Factory / First Workshop strings; seed inventory, not full coverage. Exact English literals checked against named source files. Some are not yet wired through L; review actual runtime paths before commissioning translation. No private/custom case data.",
+  "locales": [
+    {
+      "locale": "id_ID",
+      "issue": 1006
+    },
+    {
+      "locale": "vi_VN",
+      "issue": 1007
+    },
+    {
+      "locale": "pt_BR",
+      "issue": 1008
+    },
+    {
+      "locale": "bn_BD",
+      "issue": 1011,
+      "blocked_by_font_issue": 1010
+    }
+  ],
+  "entries": [
+    {
+      "key": "Continue",
+      "english": "Continue",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Title and entry navigation"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Start your first shift",
+      "english": "Start your first shift",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Title and entry navigation"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Learn",
+      "english": "Learn",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Title and entry navigation"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Play",
+      "english": "Play",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Title and entry navigation"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Train others",
+      "english": "Train others",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Title and entry navigation"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Create",
+      "english": "Create",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Title and entry navigation"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "First shift guide",
+      "english": "First shift guide",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Title and entry navigation"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Casual to campaign",
+      "english": "Casual to campaign",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Title and entry navigation"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Workshop cases",
+      "english": "Workshop cases",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Title and entry navigation"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Sites and packs",
+      "english": "Sites and packs",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Title and entry navigation"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Start here",
+      "english": "Start here",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Title and entry navigation"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Load game",
+      "english": "Load game",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Title and entry navigation"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Settings",
+      "english": "Settings",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Title and entry navigation"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Credits",
+      "english": "Credits",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Title and entry navigation"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Quit",
+      "english": "Quit",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Title and entry navigation"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Guided First Shift",
+      "english": "Guided First Shift",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Title and entry navigation"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Learn to change a layout and compare the result.",
+      "english": "Learn to change a layout and compare the result.",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Title and entry navigation"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Casual Factory",
+      "english": "Casual Factory",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Title and entry navigation"
+        },
+        {
+          "path": "game/ui/casual_mode.gd",
+          "surface": "Casual Factory / First Workshop"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Short challenges with a clear goal and stars to earn.",
+      "english": "Short challenges with a clear goal and stars to earn.",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Title and entry navigation"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "First Workshop",
+      "english": "First Workshop",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Title and entry navigation"
+        },
+        {
+          "path": "game/ui/casual_mode.gd",
+          "surface": "Casual Factory / First Workshop"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Campaign",
+      "english": "Campaign",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Title and entry navigation"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Sandbox practice",
+      "english": "Sandbox practice",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Title and entry navigation"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Back",
+      "english": "Back",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Title and entry navigation"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Changes are saved on this computer.",
+      "english": "Changes are saved on this computer.",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Settings and language selection"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Display and accessibility",
+      "english": "Display and accessibility",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Settings and language selection"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Window mode, text size, grid contrast and motion.",
+      "english": "Window mode, text size, grid contrast and motion.",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Settings and language selection"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Audio",
+      "english": "Audio",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Settings and language selection"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Music, workshop sounds and alerts.",
+      "english": "Music, workshop sounds and alerts.",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Settings and language selection"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Controls and shortcuts",
+      "english": "Controls and shortcuts",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Settings and language selection"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Change the keys used on the floor.",
+      "english": "Change the keys used on the floor.",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Settings and language selection"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Interface: %s",
+      "english": "Interface: %s",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Settings and language selection"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Simple guided mode",
+      "english": "Simple guided mode",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Settings and language selection"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Full interface",
+      "english": "Full interface",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Settings and language selection"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Language: %s",
+      "english": "Language: %s",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Settings and language selection"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Translation packs…",
+      "english": "Translation packs…",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Settings and language selection"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Lengths: %s",
+      "english": "Lengths: %s",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Settings and language selection"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Feet and inches",
+      "english": "Feet and inches",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Settings and language selection"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Metres",
+      "english": "Metres",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Settings and language selection"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Currency symbol",
+      "english": "Currency symbol",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Settings and language selection"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Save problem report…",
+      "english": "Save problem report…",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Settings and language selection"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Window size: %d × %d",
+      "english": "Window size: %d × %d",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Settings and language selection"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Readability and motion",
+      "english": "Readability and motion",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Settings and language selection"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Translation packs",
+      "english": "Translation packs",
+      "contexts": [
+        {
+          "path": "game/ui/translation_pack_ui.gd",
+          "surface": "Pack installer"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Close",
+      "english": "Close",
+      "contexts": [
+        {
+          "path": "game/ui/translation_pack_ui.gd",
+          "surface": "Pack installer"
+        },
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Install up to %d language packs.",
+      "english": "Install up to %d language packs.",
+      "contexts": [
+        {
+          "path": "game/ui/translation_pack_ui.gd",
+          "surface": "Pack installer"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Installed languages",
+      "english": "Installed languages",
+      "contexts": [
+        {
+          "path": "game/ui/translation_pack_ui.gd",
+          "surface": "Pack installer"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Remove selected language",
+      "english": "Remove selected language",
+      "contexts": [
+        {
+          "path": "game/ui/translation_pack_ui.gd",
+          "surface": "Pack installer"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "%s installed. Choose it with the Language button.",
+      "english": "%s installed. Choose it with the Language button.",
+      "contexts": [
+        {
+          "path": "game/ui/translation_pack_ui.gd",
+          "surface": "Pack installer"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Open translation pack…",
+      "english": "Open translation pack…",
+      "contexts": [
+        {
+          "path": "game/ui/translation_pack_ui.gd",
+          "surface": "Pack installer"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Save translation template…",
+      "english": "Save translation template…",
+      "contexts": [
+        {
+          "path": "game/ui/translation_pack_ui.gd",
+          "surface": "Pack installer"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Template saved.",
+      "english": "Template saved.",
+      "contexts": [
+        {
+          "path": "game/ui/translation_pack_ui.gd",
+          "surface": "Pack installer"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Save a copy to compare against",
+      "english": "Save a copy to compare against",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Guided First Shift (includes direct assignments needing runtime wiring)"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Record a prediction",
+      "english": "Record a prediction",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Guided First Shift (includes direct assignments needing runtime wiring)"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Try another layout",
+      "english": "Try another layout",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Guided First Shift (includes direct assignments needing runtime wiring)"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Close tutorial",
+      "english": "Close tutorial",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Guided First Shift (includes direct assignments needing runtime wiring)"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "1 / 5   Look at a machine\nClick a machine on the floor to see how it is doing.",
+      "english": "1 / 5   Look at a machine\nClick a machine on the floor to see how it is doing.",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Guided First Shift (includes direct assignments needing runtime wiring)"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "2 / 5   Save a copy\nSave a copy to compare against, so you can see what your change does.",
+      "english": "2 / 5   Save a copy\nSave a copy to compare against, so you can see what your change does.",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Guided First Shift (includes direct assignments needing runtime wiring)"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "3 / 5   Move a machine\nClick Assembly, press Move (the four-arrow icon), then pick the taped tile closer to Cutting.",
+      "english": "3 / 5   Move a machine\nClick Assembly, press Move (the four-arrow icon), then pick the taped tile closer to Cutting.",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Guided First Shift (includes direct assignments needing runtime wiring)"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "4 / 5   Run both plans\nPress Run and watch the first enclosure move from Cutting through Assembly.",
+      "english": "4 / 5   Run both plans\nPress Run and watch the first enclosure move from Cutting through Assembly.",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Guided First Shift (includes direct assignments needing runtime wiring)"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "5 / 5   Compare the results\nBoth plans finished the first enclosure’s Assembly. Tiles walked so far: %d in Plan, %d in Ghost. Open Business, then Review, for the full comparison.",
+      "english": "5 / 5   Compare the results\nBoth plans finished the first enclosure’s Assembly. Tiles walked so far: %d in Plan, %d in Ghost. Open Business, then Review, for the full comparison.",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Guided First Shift (includes direct assignments needing runtime wiring)"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "First Shift complete\nDid shorter travel improve delivery? Try another layout to see what changes.",
+      "english": "First Shift complete\nDid shorter travel improve delivery? Try another layout to see what changes.",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Guided First Shift (includes direct assignments needing runtime wiring)"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Goal: all %d orders on time. So far: %d.",
+      "english": "Goal: all %d orders on time. So far: %d.",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Guided First Shift (includes direct assignments needing runtime wiring)"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Try another layout from First Shift?",
+      "english": "Try another layout from First Shift?",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Guided First Shift (includes direct assignments needing runtime wiring)"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Progress since the last save may be lost.",
+      "english": "Progress since the last save may be lost.",
+      "contexts": [
+        {
+          "path": "game/ui/shell.gd",
+          "surface": "Guided First Shift (includes direct assignments needing runtime wiring)"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Save note",
+      "english": "Save note",
+      "contexts": [
+        {
+          "path": "game/ui/workshop_guide.gd",
+          "surface": "Guided reflection and debrief"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Which route should become shorter after you move the machine? What change in travel or deliveries would you expect?",
+      "english": "Which route should become shorter after you move the machine? What change in travel or deliveries would you expect?",
+      "contexts": [
+        {
+          "path": "game/ui/workshop_guide.gd",
+          "surface": "Guided reflection and debrief"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Compare travel and deliveries with Ghost. What matched your prediction, and which layout would you test next?",
+      "english": "Compare travel and deliveries with Ghost. What matched your prediction, and which layout would you test next?",
+      "contexts": [
+        {
+          "path": "game/ui/workshop_guide.gd",
+          "surface": "Guided reflection and debrief"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Record one or two observations",
+      "english": "Record one or two observations",
+      "contexts": [
+        {
+          "path": "game/ui/workshop_guide.gd",
+          "surface": "Guided reflection and debrief"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Enter a note before saving.",
+      "english": "Enter a note before saving.",
+      "contexts": [
+        {
+          "path": "game/ui/workshop_guide.gd",
+          "surface": "Guided reflection and debrief"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Predictions are locked after the first operating change or elapsed minute. Record your explanation in the debrief.",
+      "english": "Predictions are locked after the first operating change or elapsed minute. Record your explanation in the debrief.",
+      "contexts": [
+        {
+          "path": "game/ui/workshop_guide.gd",
+          "surface": "Guided reflection and debrief"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "The shift changed while this note was open. The prediction is locked.",
+      "english": "The shift changed while this note was open. The prediction is locked.",
+      "contexts": [
+        {
+          "path": "game/ui/workshop_guide.gd",
+          "surface": "Guided reflection and debrief"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Layout result · %d tiles walked versus %d in Ghost.",
+      "english": "Layout result · %d tiles walked versus %d in Ghost.",
+      "contexts": [
+        {
+          "path": "game/ui/workshop_guide.gd",
+          "surface": "Guided reflection and debrief"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Record layout debrief",
+      "english": "Record layout debrief",
+      "contexts": [
+        {
+          "path": "game/ui/workshop_guide.gd",
+          "surface": "Guided reflection and debrief"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Restart Guided First Shift?",
+      "english": "Restart Guided First Shift?",
+      "contexts": [
+        {
+          "path": "game/ui/workshop_guide.gd",
+          "surface": "Guided reflection and debrief"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "This replaces the current shift. Save the result first if you want to keep it.",
+      "english": "This replaces the current shift. Save the result first if you want to keep it.",
+      "contexts": [
+        {
+          "path": "game/ui/workshop_guide.gd",
+          "surface": "Guided reflection and debrief"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Build",
+      "english": "Build",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Crew",
+      "english": "Crew",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Orders",
+      "english": "Orders",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Business",
+      "english": "Business",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Menu",
+      "english": "Menu",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Run",
+      "english": "Run",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Pause",
+      "english": "Pause",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Select",
+      "english": "Select",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Move",
+      "english": "Move",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Manage",
+      "english": "Manage",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Ghost layer",
+      "english": "Ghost layer",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Catalogue…",
+      "english": "Catalogue…",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Inspector",
+      "english": "Inspector",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Click a machine or a person on the floor to inspect it.",
+      "english": "Click a machine or a person on the floor to inspect it.",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Select: click a machine, order marker or person on the floor.",
+      "english": "Select: click a machine, order marker or person on the floor.",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "What is happening?",
+      "english": "What is happening?",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "ON TIME",
+      "english": "ON TIME",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "ON TIME · %d OPEN",
+      "english": "ON TIME · %d OPEN",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "SHIFT %d",
+      "english": "SHIFT %d",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "%s · SHIFT %d",
+      "english": "%s · SHIFT %d",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Shift clock",
+      "english": "Shift clock",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Condition is not tracked on this floor",
+      "english": "Condition is not tracked on this floor",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "No work running · %d waiting",
+      "english": "No work running · %d waiting",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "%d processing minutes so far",
+      "english": "%d processing minutes so far",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Order · due minute %d · %s",
+      "english": "Order · due minute %d · %s",
+      "contexts": [
+        {
+          "path": "game/ui/floor_hud.gd",
+          "surface": "Floor and first delivery controls"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Deliver three orders and commission a Mk 2 machine.",
+      "english": "Deliver three orders and commission a Mk 2 machine.",
+      "contexts": [
+        {
+          "path": "game/ui/casual_mode.gd",
+          "surface": "Casual Factory / First Workshop"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Accept order",
+      "english": "Accept order",
+      "contexts": [
+        {
+          "path": "game/ui/casual_mode.gd",
+          "surface": "Casual Factory / First Workshop"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "My workshop",
+      "english": "My workshop",
+      "contexts": [
+        {
+          "path": "game/ui/casual_mode.gd",
+          "surface": "Casual Factory / First Workshop"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Returned",
+      "english": "Returned",
+      "contexts": [
+        {
+          "path": "game/ui/casual_mode.gd",
+          "surface": "Casual Factory / First Workshop"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Paid",
+      "english": "Paid",
+      "contexts": [
+        {
+          "path": "game/ui/casual_mode.gd",
+          "surface": "Casual Factory / First Workshop"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Delivered",
+      "english": "Delivered",
+      "contexts": [
+        {
+          "path": "game/ui/casual_mode.gd",
+          "surface": "Casual Factory / First Workshop"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Invoiced",
+      "english": "Invoiced",
+      "contexts": [
+        {
+          "path": "game/ui/casual_mode.gd",
+          "surface": "Casual Factory / First Workshop"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Guard panel pair",
+      "english": "Guard panel pair",
+      "contexts": [
+        {
+          "path": "game/ui/casual_mode.gd",
+          "surface": "Casual Factory / First Workshop"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Precision pump skid",
+      "english": "Precision pump skid",
+      "contexts": [
+        {
+          "path": "game/ui/casual_mode.gd",
+          "surface": "Casual Factory / First Workshop"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Priority brackets",
+      "english": "Priority brackets",
+      "contexts": [
+        {
+          "path": "game/ui/casual_mode.gd",
+          "surface": "Casual Factory / First Workshop"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Panel cutter",
+      "english": "Panel cutter",
+      "contexts": [
+        {
+          "path": "Training/fabrication-shop.json",
+          "surface": "First Workshop authored stations"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Assembly bench",
+      "english": "Assembly bench",
+      "contexts": [
+        {
+          "path": "Training/fabrication-shop.json",
+          "surface": "First Workshop authored stations"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Test desk",
+      "english": "Test desk",
+      "contexts": [
+        {
+          "path": "Training/fabrication-shop.json",
+          "surface": "First Workshop authored stations"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Mounting brackets",
+      "english": "Mounting brackets",
+      "contexts": [
+        {
+          "path": "Training/fabrication-shop.json",
+          "surface": "First Workshop authored orders"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Guard panel",
+      "english": "Guard panel",
+      "contexts": [
+        {
+          "path": "Training/fabrication-shop.json",
+          "surface": "First Workshop authored orders"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    },
+    {
+      "key": "Pump frame",
+      "english": "Pump frame",
+      "contexts": [
+        {
+          "path": "Training/fabrication-shop.json",
+          "surface": "First Workshop authored orders"
+        }
+      ],
+      "translations": {
+        "id_ID": "",
+        "vi_VN": "",
+        "pt_BR": "",
+        "bn_BD": ""
+      }
+    }
+  ]
+}

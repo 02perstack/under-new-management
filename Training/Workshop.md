@@ -12,7 +12,7 @@ Use these single-shift cases with managers, supervisors, and executives. Allow 3
 | --- | --- | --- |
 | [Your First Shift Away](first-shift-away.json) | Buy kits directly or delegate purchasing and manage an Assembly outage. | Did authority improve delivery? Which delays still needed a different response? |
 | [The revised ETA](Revised-ETA.md) | Compare Standard and Express before a supplier disruption and a rush order. | When is the Express premium worthwhile, and which arrival would make it ineffective? |
-| [The late kit](late-kit.json) | Order electrical kits immediately or protect cash and release only ready jobs. Compare purchase timing and WIP limits. | Which commitments were held by stock, release, or capacity? If supplier lead time changes, does your preference change? |
+| [The late kit](late-kit.json) | Order electrical kits immediately or protect cash and release only ready orders. Compare purchase timing and WIP limits. | Which commitments were held by stock, release, or capacity? If supplier lead time changes, does your preference change? |
 | [The short delivery](short-delivery.json) | Check in a partial delivery, contain the uninspected units and decide whether to buy more or work around the shortage. | When did each load become usable? Which delay came from the supplier, receiving or inspection? |
 | [Two Loads, One Dock](two-loads-one-dock.json) | Make room for a second shipment, verify a safety hold and plan around fixed carrier pickups. | Which delays came from receiving, warehouse space, Assembly or the carrier? Which commitment did each decision protect? |
 | [Mixed Fleet](two-loads-mixed-fleet.json) | Follow the hand cart and forklift through separate loads and use Shipping to inspect their assignments. | Which load needs the forklift? Where does waiting for an occupied tile affect the delivery promise? |
@@ -105,7 +105,7 @@ For the first run, contain at minute zero and order replacement sheet. For the s
 ## Night Shift Fabrication
 
 1. Open **Night Shift Fabrication** from Workshop scenarios. Run to minute 12 and pause. Select the Frame cutter. Mara has clocked out, so processing stops and the reserved order remains on the machine.
-2. Try **Assign qualified cover** before minute 20. No qualified incoming worker is on shift. Run to minute 20, pause, and assign Jules to the cutter. Inspect the order traveler to confirm what moved and what processing remained.
+2. Try **Assign qualified cover** before minute 20. No qualified incoming worker is on shift. Run to minute 20, pause, and assign Jules to the cutter. Inspect the order traveller to confirm what moved and what processing remained.
 3. Save, reload, and follow the frame through the overnight welding and inspection window. The customer deadline spans midnight. Compare the handover against Ghost, where the cutter has no owner intervention.
 4. Follow Saturday's bracket order. It is released at day 6, 00:05, and Sam covers Cutting and Inspection. Open **Receiving** after minute 7207 and check in two units from the scheduled shipment. Compare the delivery promises, reported shortage and wages charged for rostered minutes in Review. The scenario closes at minute 7500.
 5. For transfer, try a shorter overlap between the two Cutting operators. Explain how a late arrival, inaccessible machine, or unqualified replacement changes the handoff decision.
@@ -118,7 +118,7 @@ To compare staffing plans during play, open **Crew → Weekly roster** in a live
 
 ## Crew development follow-up
 
-Open a crew member's clipboard and set a three-operation goal in a process they already know. Use the crew plan to direct upcoming work while keeping production and coverage commitments. The goal records the order and time of each completed operation, including operations finished after handover by the person who actually completed them. Use each evidence link to review the order traveler. After the third operation, record the agreed next step. The record carries forward across campaign shifts and saves. To extend the exercise, use supervised practice and sign-off first, then set a goal in the new qualification.
+Open a crew member's clipboard and set a three-operation goal in a process they already know. Use the crew plan to direct upcoming work while keeping production and coverage commitments. The goal records the order and time of each completed operation, including operations finished after handover by the person who actually completed them. Use each evidence link to review the order traveller. After the third operation, record the agreed next step. The record carries forward across campaign shifts and saves. To extend the exercise, use supervised practice and sign-off first, then set a goal in the new qualification.
 
 ### Rush assessment and transfer
 

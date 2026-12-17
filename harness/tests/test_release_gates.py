@@ -1,9 +1,14 @@
 import tempfile
+import io
+import json
+from contextlib import redirect_stdout, redirect_stderr
+from unittest.mock import patch
 import unittest
 from pathlib import Path
 
 from harness.core import digest, release_status, source_digest, write_json, GATE_EVIDENCE
 import harness.core as core
+from harness.__main__ import main
 
 
 class ReleaseGateTests(unittest.TestCase):
@@ -102,6 +107,40 @@ class ReleaseGateTests(unittest.TestCase):
         self.assertTrue(self.status('v2')['release_verified'], self.status('v2')['blockers'])
         write_json(self.root/'harness/evidence/freeze-v1.json', dict(freeze, approved_by=''))
         self.assertIn('V1', self.reasons(self.status('v2')))
+
+    def test_v3_needs_v2_freeze_not_v1(self):
+        self.all_v1()
+        self.verify_gate('V3', self.human('platform-acceptance'))
+        self.assertIn('V2', self.reasons(self.status('v3')))
+        freeze = dict(type='release-freeze', release='v1', commit='abc',
+                      approved_by='owner', artifacts=self.art())
+        path = 'harness/evidence/freeze-predecessor.json'
+        write_json(self.root/path, freeze)
+        next(g for g in self.policy if g['id'] == 'V3')['predecessor_freeze'] = path
+        self.assertIn('V2', self.reasons(self.status('v3')))
+        freeze['release'] = 'v2'
+        write_json(self.root/path, freeze)
+        self.assertTrue(self.status('v3')['release_verified'])
+        self.pkg.write_bytes(b'changed')
+        self.assertIn('V2', self.reasons(self.status('v3')))
+
+    def test_cli_selects_later_release_and_returns_blocked(self):
+        write_json(self.root/'harness/release-gates.json', self.policy)
+        for release, expected in [('v1', 'GAME-ROUTE'), ('v2', 'V1'), ('v3', 'V2')]:
+            argv = ['harness', 'release-check'] + ([] if release == 'v1' else ['--release', release])
+            out = io.StringIO()
+            with patch('sys.argv', argv), patch('harness.__main__.release_status',
+                    side_effect=lambda release: release_status(self.root, release)), redirect_stdout(out):
+                self.assertEqual(1, main())
+            record = json.loads(out.getvalue())
+            self.assertEqual(release, record['release'])
+            self.assertIn(expected, self.reasons(record))
+
+    def test_cli_rejects_unknown_release(self):
+        with patch('sys.argv', ['harness','release-check','--release','v9']), redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as cm:
+                main()
+        self.assertEqual(2, cm.exception.code)
 
     def test_shipped_policy_stays_blocked(self):
         s = release_status(); self.assertFalse(s['release_verified'])

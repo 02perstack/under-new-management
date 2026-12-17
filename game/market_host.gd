@@ -72,6 +72,12 @@ static func private_address(address: String) -> bool:
 	if address.begins_with("10.") or address.begins_with("192.168."): return true
 	return address.begins_with("172.") and address.get_slice(".",1).to_int()>=16 and address.get_slice(".",1).to_int()<=31
 
+## This computer, or a private or link-local network (IPv4, or IPv6 unique-local and link-local).
+static func local_peer(address: String) -> bool:
+	if address=="::1" or address.begins_with("127.") or address.begins_with("169.254.") or private_address(address): return true
+	var lower: String=address.to_lower()
+	return lower.begins_with("fe8") or lower.begins_with("fe9") or lower.begins_with("fea") or lower.begins_with("feb") or lower.begins_with("fc") or lower.begins_with("fd")
+
 func start(port: int, bind: String="*") -> Error:
 	return server.listen(port,bind)
 
@@ -88,7 +94,8 @@ func poll() -> void:
 	while server.is_connection_available():
 		var peer: StreamPeerTCP=server.take_connection()
 		var address: String=peer.get_connected_host()
-		if clients.size()>=MAX_CLIENTS or clients.filter(func(c): return c.address==address).size()>=MAX_PER_ADDRESS: peer.disconnect_from_host()
+		# Listening on every adapter must not mean serving a public one: only this computer and private networks.
+		if not local_peer(address) or clients.size()>=MAX_CLIENTS or clients.filter(func(c): return c.address==address).size()>=MAX_PER_ADDRESS: peer.disconnect_from_host()
 		else: clients.append({"peer":peer,"address":address,"in":PackedByteArray(),"out":PackedByteArray(),"since":Time.get_ticks_msec()})
 	for client in clients.duplicate():
 		if not serve(client):
