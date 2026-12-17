@@ -2,14 +2,14 @@ extends RefCounted
 ## Module player state (ACC-1860): the optional save section `method_modules` keeps the attempts a learner made on each
 ## method module, as rubric_engine.gd books: {module id: {"attempts": [{n, scenario, metrics, minute}]}}. The section stays
 ## small (save budget): only the metrics the module's rubric and misconceptions read are kept, at most MAX_ATTEMPTS per
-## module (oldest retries go first; the latest attempt of each scenario is always kept) and MAX_MODULES modules.
+## module (oldest retries go first; the latest attempt of each scenario is always kept). The number of modules is bounded
+## by the files in Training/modules/ and nothing else, so a new module is never refused.
 ## Nothing here is random, and a module that is not in Training/modules/ makes a save invalid, so ids are never invented.
 const Module=preload("res://game/sim/method_module.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
 const Consequence=preload("res://game/sim/module_consequence.gd")
 const KEY="method_modules"
 const MAX_ATTEMPTS=12
-const MAX_MODULES=60
 
 ## The metric names (without the scenario prefix) a module's scoring can read.
 static func kept_metrics(module: Dictionary) -> Array:
@@ -32,7 +32,6 @@ static func book(model, id: String) -> Dictionary:
 static func attempt(model, module: Dictionary, scenario_id: String, response: Dictionary, lang: String="en") -> Dictionary:
 	if Module.scenario(module,scenario_id).is_empty(): return {"error":"Choose one of the module's scenarios."}
 	var all: Dictionary=model.s.get(KEY,{})
-	if not all.has(str(module.id)) and all.size()>=MAX_MODULES: return {"error":"Too many modules are open."}
 	var result: Dictionary=Module.check_task(module,scenario_id,response,lang)
 	var spec: Dictionary=Module.scenario(module,scenario_id).get("task",{}).get("consequence",{})
 	if not spec.is_empty() and response.has("state"): # the work meets the numbers: expected loss from the player's order and tasks
@@ -66,7 +65,7 @@ static func attempt(model, module: Dictionary, scenario_id: String, response: Di
 static func valid_state(state: Dictionary) -> bool:
 	if not state.has(KEY): return true
 	var all=state[KEY]
-	if not all is Dictionary or all.size()>MAX_MODULES: return false
+	if not all is Dictionary: return false
 	for id in all:
 		var entry=all[id]
 		if not entry is Dictionary or entry.size()!=1 or not entry.get("attempts") is Array or entry.attempts.size()>MAX_ATTEMPTS: return false

@@ -347,10 +347,14 @@
     "workshop_guide_tests.gd",
     "workshop_session_tests.gd",
     "workshop_template_tests.gd",
-    "yard_contention_tests.gd"
+    "yard_contention_tests.gd",
+    "hire_between_shifts_tests.gd"
   ],
   "completion": {
-    "learn_path_tests.gd": {"pattern": "PASS: learn path \\d+ checks: PF-70 PF-72\\b", "count": 1},
+    "learn_path_tests.gd": {
+      "pattern": "PASS: learn path \\d+ checks: PF-70 PF-72\\b",
+      "count": 1
+    },
     "panel_callbacks_tests.gd": {
       "pattern": "PASS: panel callbacks \\d+ checks: ACC-2148 ",
       "count": 1
@@ -383,11 +387,26 @@
       "pattern": "PASS: safety evidence exercises, \\d+ checks\\.",
       "count": 1
     },
-    "access_marker_tests.gd": {"pattern": "PASS: access marker \\d+ checks: PF-90\\b", "count": 1},
-    "market_late_pay_tests.gd": {"pattern": "PASS: market late pay \\d+ checks: PF-130\\b", "count": 1},
-    "crew_switch_tests.gd": {"pattern": "PASS: crew navigation wraps both ways", "count": 1},
-    "profile_report_tests.gd": {"pattern": "PASS: profile selection, training comparison", "count": 1},
-    "report_styles_tests.gd": {"pattern": "PASS: 99 report heading styles", "count": 1},
+    "access_marker_tests.gd": {
+      "pattern": "PASS: access marker \\d+ checks: PF-90\\b",
+      "count": 1
+    },
+    "market_late_pay_tests.gd": {
+      "pattern": "PASS: market late pay \\d+ checks: PF-130\\b",
+      "count": 1
+    },
+    "crew_switch_tests.gd": {
+      "pattern": "PASS: crew navigation wraps both ways",
+      "count": 1
+    },
+    "profile_report_tests.gd": {
+      "pattern": "PASS: profile selection, training comparison",
+      "count": 1
+    },
+    "report_styles_tests.gd": {
+      "pattern": "PASS: 99 report heading styles",
+      "count": 1
+    },
     "floor_feel_tests.gd": {
       "pattern": "PASS: floor feel",
       "count": 1
@@ -1316,7 +1335,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
-    "save_file_faults_tests.gd": {"pattern": "PASS: save and file faults", "count": 1},
+    "save_file_faults_tests.gd": {
+      "pattern": "PASS: save and file faults",
+      "count": 1
+    },
     "save_format_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -1373,7 +1395,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
-    "time_control_tests.gd": {"pattern": "PASS: time controls", "count": 1},
+    "time_control_tests.gd": {
+      "pattern": "PASS: time controls",
+      "count": 1
+    },
     "scheduling_tests.gd": {
       "pattern": "PASS: release, dispatch and assignment rules",
       "count": 1
@@ -1632,6 +1657,10 @@
     },
     "rcm_modules_tests.gd": {
       "pattern": "PASS: rcm modules \\d+ checks: ACC-1970 ACC-1971 ACC-1972 ACC-1973",
+      "count": 1
+    },
+    "hire_between_shifts_tests.gd": {
+      "pattern": "PASS: hire between shifts",
       "count": 1
     }
   }

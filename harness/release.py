@@ -206,6 +206,7 @@ class Plan:
         yield 'add to Windows and Web payloads: ' + ', '.join(NOTICES) + ', Training/'
         yield f"zip {self.work / 'windows'} -> {self.zips['Windows']}"
         yield f"zip {self.work / WEB_DIR} -> {self.zips['Web']}"
+        yield 'check that the Source, Windows and Web zips name one version (harness.package_versions)'
         yield f"zip evidence ({', '.join(q.name for q in self.evidence_members())}) -> {self.zips['Evidence']}"
         yield f'check notices, asset cover and private data in the Source, Windows and Web zips; write {self.manifest}'
         yield f'write + self-check {self.sums}'
@@ -272,6 +273,7 @@ def run(cmd, env=None, log=None, cwd=ROOT):
 def execute(p):
     from .artifacts import files, verify_zip
     from .core import source_digest
+    from .package_versions import check_packages  # it imports this module
     refuse_overwrite(p)
     if not (p.templates).is_dir(): raise FileNotFoundError(f'Export templates not found: {p.templates}. Set --templates.')
     commit = require_candidate(p.root, p.tag)
@@ -312,6 +314,9 @@ def execute(p):
         verify_zip(p.zips[kind], files(folder))
         check_notices(p.zips[kind], p.root)
         check_private(p.zips[kind])
+    # #1018: read the finished zips, not the working tree; a mismatch leaves no manifest or checksums.
+    packaged = check_packages({k: p.zips[k] for k in ('Source', 'Windows', 'Web')})
+    if packaged != version: raise ValueError(f'Source package names version {packaged}, the checkout names {version}')
     zip_tree(p.evidence_members(), p.zips['Evidence'])
     write_manifest(p, commit, digest, version)
     print('checksums verified:', write_checksums([*p.zips.values(), p.manifest], p.sums))
