@@ -1,0 +1,1112 @@
+{
+  "id": "ma9-pm-optimisation",
+  "kind": "method_module",
+  "method_id": "MA9",
+  "tier": "B",
+  "wave": 2,
+  "title": {
+    "en": "Preventive maintenance optimisation (MA9)",
+    "es": "Optimización del mantenimiento preventivo (MA9)"
+  },
+  "review": {
+    "state": "draft",
+    "reviewer": "",
+    "date": ""
+  },
+  "prior_knowledge": {
+    "en": "Failure modes and consequences (RCM). PM compliance. Rates and percentages.",
+    "es": "Modos de fallo y consecuencias (RCM). Cumplimiento del preventivo. Tasas y porcentajes."
+  },
+  "outcomes": [
+    {
+      "id": "calc",
+      "bloom": "apply",
+      "text": {
+        "en": "Work out PM compliance, labour minutes and breakdowns per 1000 running hours.",
+        "es": "Calcular el cumplimiento, los minutos de mano de obra y las averías por 1000 horas de marcha."
+      }
+    },
+    {
+      "id": "analyse",
+      "bloom": "analyse",
+      "text": {
+        "en": "Separate fewer breakdowns from a lower breakdown rate when running hours differ.",
+        "es": "Distinguir menos averías de una tasa de averías menor cuando las horas de marcha cambian."
+      }
+    },
+    {
+      "id": "judge",
+      "bloom": "evaluate",
+      "text": {
+        "en": "Judge when there is too little evidence to cut a task, and which tasks cost cannot cut.",
+        "es": "Juzgar cuándo hay pocos datos para quitar una tarea y qué tareas no se quitan por coste."
+      }
+    },
+    {
+      "id": "design",
+      "bloom": "create",
+      "text": {
+        "en": "Write a revised task list that merges, keeps or trials each task.",
+        "es": "Redactar una lista revisada que una, mantenga o pruebe cada tarea."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "cite": "US DOE Federal Energy Management Program, operations and maintenance overview (edition and page to be confirmed)",
+      "status": "to be confirmed"
+    },
+    {
+      "cite": "SAE JA1011, evaluation criteria for reliability-centred maintenance processes (edition and clauses to be confirmed)",
+      "status": "to be confirmed"
+    }
+  ],
+  "scope": {
+    "covers": [
+      {
+        "en": "Merging, keeping, stretching and dropping preventive tasks, with compliance, labour and breakdown rate.",
+        "es": "Unir, mantener, espaciar y eliminar tareas preventivas, con cumplimiento, mano de obra y tasa de averías."
+      }
+    ],
+    "not_covered": [
+      {
+        "en": "Real service intervals, statistical interval setting (Weibull), spare-part lead times and safety-critical task approval.",
+        "es": "Intervalos de servicio reales, ajuste estadístico de intervalos (Weibull), plazos de repuestos y aprobación de tareas críticas de seguridad."
+      }
+    ],
+    "simplifications": [
+      {
+        "en": "Invented facts. Merging is taken to remove only the duplicated preparation and to leave the failure rate unchanged. Compliance counts only work done inside its due window.",
+        "es": "Datos inventados. Unir solo elimina la preparación duplicada y no cambia la tasa de fallos. El cumplimiento solo cuenta el trabajo hecho dentro de su ventana."
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "s1",
+      "difficulty": 1,
+      "follow_up": false,
+      "title": {
+        "en": "Trim the weekly list",
+        "es": "Recortar la lista semanal"
+      },
+      "brief": {
+        "en": "You plan maintenance. For each weekly task, choose an action and give the planned minutes per week after it. When two tasks are merged, book the saved preparation against task B. Production wants the line back sooner; safety wants nothing required by law touched.",
+        "es": "Planificas el mantenimiento. Para cada tarea semanal elige una acción y da los minutos previstos por semana. Si unes dos tareas, descuenta la preparación ahorrada en la tarea B. Producción quiere recuperar la línea antes; seguridad no quiere que se toque nada exigido por ley."
+      },
+      "sheet": [
+        {
+          "en": "A: 30 min, includes 10 min of access and isolation. Fitter.",
+          "es": "A: 30 min, incluye 10 min de acceso y bloqueo. Mecánico."
+        },
+        {
+          "en": "B: 30 min, includes the same 10 min of access and isolation on the same conveyor. Fitter.",
+          "es": "B: 30 min, incluye los mismos 10 min de acceso y bloqueo en el mismo transportador. Mecánico."
+        },
+        {
+          "en": "C: 20 min. Found 1 loose connection in 20 weeks that would have stopped the line.",
+          "es": "C: 20 min. Halló 1 conexión floja en 20 semanas que habría parado la línea."
+        },
+        {
+          "en": "D: 20 min. Machine installed 4 weeks ago; nothing found yet.",
+          "es": "D: 20 min. Máquina instalada hace 4 semanas; aún no se halló nada."
+        },
+        {
+          "en": "E: 15 min. The law requires this test every week.",
+          "es": "E: 15 min. La ley exige esta prueba cada semana."
+        },
+        {
+          "en": "F: 10 min. Operators already make the same visual look daily and report leaks.",
+          "es": "F: 10 min. Los operarios ya hacen a diario la misma mirada y notifican fugas."
+        }
+      ],
+      "imperfect": {
+        "en": "Task times are planned times, not measured ones.",
+        "es": "Los tiempos son previstos, no medidos."
+      },
+      "data": {},
+      "task": {
+        "type": "register",
+        "register": "pm"
+      }
+    },
+    {
+      "id": "s2",
+      "difficulty": 2,
+      "follow_up": false,
+      "title": {
+        "en": "Did the change work?",
+        "es": "¿Funcionó el cambio?"
+      },
+      "brief": {
+        "en": "After a change to the list, the manager says breakdowns fell from 3 to 2, so the trial worked. Check that with the numbers. Then decide what 4 quiet weeks on the new labeller prove.",
+        "es": "Tras cambiar la lista, la dirección dice que las averías bajaron de 3 a 2, así que funcionó. Compruébalo con cifras. Después decide qué demuestran 4 semanas sin fallos en la etiquetadora nueva."
+      },
+      "sheet": [
+        {
+          "en": "Before: 40 PM jobs due, 30 done inside the window, 6 done late.",
+          "es": "Antes: 40 trabajos previstos, 30 en plazo, 6 con retraso."
+        },
+        {
+          "en": "After: 32 PM jobs due, 29 done inside the window, 1 done late.",
+          "es": "Después: 32 trabajos previstos, 29 en plazo, 1 con retraso."
+        },
+        {
+          "en": "Before: 3 breakdowns in 1500 running hours. After: 2 breakdowns in 800 running hours.",
+          "es": "Antes: 3 averías en 1500 horas de marcha. Después: 2 averías en 800 horas de marcha."
+        },
+        {
+          "en": "Planned minutes per week: 100 before, 90 after.",
+          "es": "Minutos previstos por semana: 100 antes, 90 después."
+        },
+        {
+          "en": "A similar older labeller had 1 failure in 20 weeks. The new one has had 0 in 4 weeks.",
+          "es": "Una etiquetadora antigua similar tuvo 1 fallo en 20 semanas. La nueva lleva 0 en 4 semanas."
+        }
+      ],
+      "imperfect": {
+        "en": "The two periods are different lengths, and demand was lower after the change.",
+        "es": "Los dos periodos tienen distinta duración y la demanda fue menor después."
+      },
+      "data": {},
+      "task": {
+        "type": "calculation",
+        "items": [
+          {
+            "id": "comp0",
+            "label": {
+              "en": "Compliance before (%)",
+              "es": "Cumplimiento antes (%)"
+            },
+            "expect": {
+              "value": 75.0
+            },
+            "tolerance": 0.1,
+            "why": {
+              "en": "30 / 40 = 75%.",
+              "es": "30 / 40 = 75%."
+            },
+            "errors": [
+              {
+                "near": 90.0,
+                "tolerance": 0.1,
+                "why": {
+                  "en": "Late jobs are done, but not done on time.",
+                  "es": "Los trabajos tardíos están hechos, pero no en plazo."
+                },
+                "misconception": "late_counts"
+              }
+            ]
+          },
+          {
+            "id": "comp1",
+            "label": {
+              "en": "Compliance after (%)",
+              "es": "Cumplimiento después (%)"
+            },
+            "expect": {
+              "value": 90.625
+            },
+            "tolerance": 0.5,
+            "why": {
+              "en": "29 / 32 = 90.6%.",
+              "es": "29 / 32 = 90.6%."
+            },
+            "errors": [
+              {
+                "near": 93.75,
+                "tolerance": 0.5,
+                "why": {
+                  "en": "Count only the jobs inside the window.",
+                  "es": "Cuenta solo los trabajos en plazo."
+                },
+                "misconception": "late_counts"
+              }
+            ]
+          },
+          {
+            "id": "rate0",
+            "label": {
+              "en": "Breakdowns per 1000 running hours, before",
+              "es": "Averías por 1000 horas, antes"
+            },
+            "expect": {
+              "value": 2.0
+            },
+            "tolerance": 0.05,
+            "why": {
+              "en": "3 / 1500 x 1000 = 2.0.",
+              "es": "3 / 1500 x 1000 = 2,0."
+            },
+            "errors": []
+          },
+          {
+            "id": "rate1",
+            "label": {
+              "en": "Breakdowns per 1000 running hours, after",
+              "es": "Averías por 1000 horas, después"
+            },
+            "expect": {
+              "value": 2.5
+            },
+            "tolerance": 0.05,
+            "why": {
+              "en": "2 / 800 x 1000 = 2.5: fewer breakdowns, but a higher rate.",
+              "es": "2 / 800 x 1000 = 2,5: menos averías pero una tasa mayor."
+            },
+            "errors": [
+              {
+                "near": 2,
+                "tolerance": 0.05,
+                "why": {
+                  "en": "That is a count. Divide by running hours.",
+                  "es": "Eso es un recuento. Divide entre las horas de marcha."
+                },
+                "misconception": "count_not_rate"
+              }
+            ]
+          },
+          {
+            "id": "saved",
+            "label": {
+              "en": "Planned labour saved per year of 50 weeks (hours)",
+              "es": "Mano de obra prevista ahorrada en 50 semanas (horas)"
+            },
+            "expect": {
+              "value": 8.3333
+            },
+            "tolerance": 0.1,
+            "why": {
+              "en": "(100 - 90) x 50 / 60 = 8.3 h.",
+              "es": "(100 - 90) x 50 / 60 = 8,3 h."
+            },
+            "errors": []
+          },
+          {
+            "id": "expected_d",
+            "label": {
+              "en": "Failures expected in 4 weeks at the older labeller's rate",
+              "es": "Fallos esperados en 4 semanas al ritmo de la antigua"
+            },
+            "expect": {
+              "value": 0.2
+            },
+            "tolerance": 0.01,
+            "why": {
+              "en": "1/20 per week x 4 = 0.2. Seeing none is what you would expect anyway, so it does not show the task is unneeded.",
+              "es": "1/20 por semana x 4 = 0,2. No ver ninguno es lo esperable, así que no demuestra que la tarea sobre."
+            },
+            "errors": []
+          }
+        ]
+      }
+    }
+  ],
+  "follow_up_case": {
+    "id": "f1",
+    "difficulty": 3,
+    "follow_up": true,
+    "title": {
+      "en": "Unfamiliar case: the cold store",
+      "es": "Caso nuevo: la cámara frigorífica"
+    },
+    "brief": {
+      "en": "A cold store wants one visit for two fan tasks. Work out the weekly minutes after the change, compliance and breakdown rate.",
+      "es": "Una cámara frigorífica quiere una sola visita para dos tareas de ventiladores. Calcula los minutos semanales tras el cambio, el cumplimiento y la tasa de averías."
+    },
+    "sheet": [
+      {
+        "en": "Task X: 40 min. Task Y: 40 min. Both include the same 15 min of defrost and isolation on the same fan; same trade.",
+        "es": "Tarea X: 40 min. Tarea Y: 40 min. Ambas incluyen los mismos 15 min de desescarche y bloqueo del mismo ventilador; mismo oficio."
+      },
+      {
+        "en": "Task Z: 30 min, a legally required check.",
+        "es": "Tarea Z: 30 min, comprobación exigida por ley."
+      },
+      {
+        "en": "50 jobs due, 44 done inside the window, 4 done late.",
+        "es": "50 trabajos previstos, 44 en plazo, 4 con retraso."
+      },
+      {
+        "en": "3 breakdowns in 2400 running hours.",
+        "es": "3 averías en 2400 horas de marcha."
+      }
+    ],
+    "imperfect": {
+      "en": "No record says how long the joint visit takes in practice.",
+      "es": "No hay registro de cuánto dura de verdad la visita conjunta."
+    },
+    "data": {},
+    "task": {
+      "type": "calculation",
+      "items": [
+        {
+          "id": "minutes",
+          "label": {
+            "en": "Planned minutes per week after the change",
+            "es": "Minutos semanales tras el cambio"
+          },
+          "expect": {
+            "value": 95
+          },
+          "tolerance": 0.5,
+          "why": {
+            "en": "40 + 40 - 15 + 30 = 95.",
+            "es": "40 + 40 - 15 + 30 = 95."
+          },
+          "errors": [
+            {
+              "near": 65,
+              "tolerance": 0.5,
+              "why": {
+                "en": "Task Z is required by law and stays.",
+                "es": "La tarea Z es obligatoria y se queda."
+              },
+              "misconception": "cut_required"
+            },
+            {
+              "near": 80,
+              "tolerance": 0.5,
+              "why": {
+                "en": "Only one of the two preparations is duplicated.",
+                "es": "Solo se duplica una de las dos preparaciones."
+              }
+            }
+          ]
+        },
+        {
+          "id": "comp",
+          "label": {
+            "en": "Compliance (%)",
+            "es": "Cumplimiento (%)"
+          },
+          "expect": {
+            "value": 88.0
+          },
+          "tolerance": 0.1,
+          "why": {
+            "en": "44 / 50 = 88%.",
+            "es": "44 / 50 = 88%."
+          },
+          "errors": [
+            {
+              "near": 96.0,
+              "tolerance": 0.1,
+              "why": {
+                "en": "Late jobs do not count.",
+                "es": "Los tardíos no cuentan."
+              },
+              "misconception": "late_counts"
+            }
+          ]
+        },
+        {
+          "id": "rate",
+          "label": {
+            "en": "Breakdowns per 1000 running hours",
+            "es": "Averías por 1000 horas"
+          },
+          "expect": {
+            "value": 1.25
+          },
+          "tolerance": 0.01,
+          "why": {
+            "en": "3 / 2400 x 1000 = 1.25.",
+            "es": "3 / 2400 x 1000 = 1,25."
+          },
+          "errors": [
+            {
+              "near": 3,
+              "tolerance": 0.01,
+              "why": {
+                "en": "Divide by running hours.",
+                "es": "Divide entre las horas de marcha."
+              },
+              "misconception": "count_not_rate"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "registers": {
+    "pm": {
+      "id": "pm",
+      "title": {
+        "en": "Weekly preventive task list",
+        "es": "Lista semanal de tareas preventivas"
+      },
+      "columns": [
+        {
+          "id": "action",
+          "kind": "choice",
+          "label": {
+            "en": "Action",
+            "es": "Acción"
+          },
+          "choices": [
+            {
+              "id": "keep",
+              "label": {
+                "en": "Keep as is",
+                "es": "Mantener igual"
+              }
+            },
+            {
+              "id": "merge",
+              "label": {
+                "en": "Merge into one visit",
+                "es": "Unir en una visita"
+              }
+            },
+            {
+              "id": "stretch",
+              "label": {
+                "en": "Every two weeks, as a trial",
+                "es": "Quincenal, a prueba"
+              }
+            },
+            {
+              "id": "drop",
+              "label": {
+                "en": "Drop",
+                "es": "Eliminar"
+              }
+            }
+          ]
+        },
+        {
+          "id": "minutes",
+          "kind": "number",
+          "min": 0,
+          "max": 500,
+          "label": {
+            "en": "Planned minutes per week after the change",
+            "es": "Minutos semanales previstos tras el cambio"
+          }
+        }
+      ],
+      "rows": [
+        {
+          "id": "a",
+          "label": {
+            "en": "A: conveyor bearing inspection",
+            "es": "A: inspección de rodamientos del transportador"
+          }
+        },
+        {
+          "id": "b",
+          "label": {
+            "en": "B: conveyor chain lubrication",
+            "es": "B: lubricación de la cadena del transportador"
+          }
+        },
+        {
+          "id": "c",
+          "label": {
+            "en": "C: wrapper heater connections",
+            "es": "C: conexiones del calentador de la envolvedora"
+          }
+        },
+        {
+          "id": "d",
+          "label": {
+            "en": "D: new labeller roller check",
+            "es": "D: revisión de rodillos de la etiquetadora nueva"
+          }
+        },
+        {
+          "id": "e",
+          "label": {
+            "en": "E: guard interlock test",
+            "es": "E: prueba del enclavamiento del resguardo"
+          }
+        },
+        {
+          "id": "f",
+          "label": {
+            "en": "F: visual leak look on the compressor",
+            "es": "F: mirada de fugas en el compresor"
+          }
+        }
+      ],
+      "answer": {
+        "cells": {
+          "a.action": {
+            "accept": [
+              "merge"
+            ],
+            "why": {
+              "en": "Same access, isolation and trade as task B: do both on one visit.",
+              "es": "Mismo acceso, bloqueo y oficio que la tarea B: hacer ambas en una visita."
+            }
+          },
+          "a.minutes": {
+            "accept": [
+              30
+            ],
+            "why": {
+              "en": "Task A keeps its 30 minutes, including the one preparation.",
+              "es": "La tarea A conserva sus 30 minutos, con la única preparación."
+            }
+          },
+          "b.action": {
+            "accept": [
+              "merge"
+            ],
+            "why": {
+              "en": "Same access, isolation and trade as task A: do both on one visit.",
+              "es": "Mismo acceso, bloqueo y oficio que la tarea A: hacer ambas en una visita."
+            }
+          },
+          "b.minutes": {
+            "accept": [
+              20
+            ],
+            "why": {
+              "en": "30 - 10 = 20: the second preparation disappears.",
+              "es": "30 - 10 = 20: desaparece la segunda preparación."
+            }
+          },
+          "c.action": {
+            "accept": [
+              "keep"
+            ],
+            "why": {
+              "en": "It found a real failure that would stop the line. Keep it.",
+              "es": "Detectó un fallo real que pararía la línea. Mantenerla."
+            }
+          },
+          "c.minutes": {
+            "accept": [
+              20
+            ],
+            "why": {
+              "en": "Unchanged: 20.",
+              "es": "Sin cambios: 20."
+            }
+          },
+          "d.action": {
+            "accept": [
+              "keep"
+            ],
+            "why": {
+              "en": "No failures in only 4 weeks says very little. Keep it and gather evidence.",
+              "es": "Cero fallos en solo 4 semanas dice muy poco. Mantenerla y reunir datos."
+            }
+          },
+          "d.minutes": {
+            "accept": [
+              20
+            ],
+            "why": {
+              "en": "Unchanged: 20.",
+              "es": "Sin cambios: 20."
+            }
+          },
+          "e.action": {
+            "accept": [
+              "keep"
+            ],
+            "why": {
+              "en": "Required by law at this interval. Cost does not change it.",
+              "es": "Exigida por ley con este intervalo. El coste no lo cambia."
+            }
+          },
+          "e.minutes": {
+            "accept": [
+              15
+            ],
+            "why": {
+              "en": "Unchanged: 15.",
+              "es": "Sin cambios: 15."
+            }
+          },
+          "f.action": {
+            "accept": [
+              "drop",
+              "stretch"
+            ],
+            "why": {
+              "en": "Operators already do the same look every day. Drop it, or lengthen the interval as a trial with a way back.",
+              "es": "Los operarios ya hacen la misma mirada a diario. Eliminarla, o alargar el intervalo a prueba con vuelta atrás."
+            }
+          },
+          "f.minutes": {
+            "accept": [
+              0,
+              5
+            ],
+            "why": {
+              "en": "0 if dropped, or 5 a week on average if done every two weeks.",
+              "es": "0 si se elimina, o 5 por semana de media si es quincenal."
+            }
+          }
+        }
+      }
+    }
+  },
+  "rubric": {
+    "pass": {
+      "min_pct": 60,
+      "min_each_level": 1
+    },
+    "follow_up": {
+      "scenario": "f1",
+      "required": true,
+      "outcomes": [
+        {
+          "id": "calc",
+          "when": {
+            "all": [
+              {
+                "metric": "ok.minutes",
+                "eq": true
+              },
+              {
+                "metric": "ok.comp",
+                "eq": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "analyse",
+          "when": {
+            "all": [
+              {
+                "metric": "ok.rate",
+                "eq": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "outcomes": [
+      {
+        "id": "calc",
+        "weight": 2,
+        "levels": [
+          {
+            "level": 0,
+            "name": {
+              "en": "Not yet",
+              "es": "Aún no"
+            },
+            "descriptor": {
+              "en": "Not shown.",
+              "es": "No demostrado."
+            }
+          },
+          {
+            "level": 1,
+            "name": {
+              "en": "Partly",
+              "es": "Parcial"
+            },
+            "descriptor": {
+              "en": "Both compliance figures right.",
+              "es": "Ambos cumplimientos correctos."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "s2:ok.comp0",
+                  "eq": true
+                },
+                {
+                  "metric": "s2:ok.comp1",
+                  "eq": true
+                }
+              ]
+            }
+          },
+          {
+            "level": 2,
+            "name": {
+              "en": "Secure",
+              "es": "Seguro"
+            },
+            "descriptor": {
+              "en": "Labour saved and task minutes right too.",
+              "es": "También la mano de obra y los minutos."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "s2:ok.comp0",
+                  "eq": true
+                },
+                {
+                  "metric": "s2:ok.comp1",
+                  "eq": true
+                },
+                {
+                  "metric": "s2:ok.saved",
+                  "eq": true
+                },
+                {
+                  "metric": "s1:ok.b.minutes",
+                  "eq": true
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "analyse",
+        "weight": 2,
+        "levels": [
+          {
+            "level": 0,
+            "name": {
+              "en": "Not yet",
+              "es": "Aún no"
+            },
+            "descriptor": {
+              "en": "Not shown.",
+              "es": "No demostrado."
+            }
+          },
+          {
+            "level": 1,
+            "name": {
+              "en": "Partly",
+              "es": "Parcial"
+            },
+            "descriptor": {
+              "en": "Breakdown rate after the change right.",
+              "es": "Tasa posterior correcta."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "s2:ok.rate1",
+                  "eq": true
+                }
+              ]
+            }
+          },
+          {
+            "level": 2,
+            "name": {
+              "en": "Secure",
+              "es": "Seguro"
+            },
+            "descriptor": {
+              "en": "Both rates right.",
+              "es": "Ambas tasas correctas."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "s2:ok.rate1",
+                  "eq": true
+                },
+                {
+                  "metric": "s2:ok.rate0",
+                  "eq": true
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "judge",
+        "weight": 2,
+        "levels": [
+          {
+            "level": 0,
+            "name": {
+              "en": "Not yet",
+              "es": "Aún no"
+            },
+            "descriptor": {
+              "en": "Not shown.",
+              "es": "No demostrado."
+            }
+          },
+          {
+            "level": 1,
+            "name": {
+              "en": "Partly",
+              "es": "Parcial"
+            },
+            "descriptor": {
+              "en": "Required test kept.",
+              "es": "Mantiene la prueba obligatoria."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "s1:ok.e.action",
+                  "eq": true
+                }
+              ]
+            }
+          },
+          {
+            "level": 2,
+            "name": {
+              "en": "Secure",
+              "es": "Seguro"
+            },
+            "descriptor": {
+              "en": "Keeps the new labeller task and knows why 4 weeks prove little.",
+              "es": "Mantiene la tarea de la etiquetadora nueva y sabe por qué 4 semanas prueban poco."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "s1:ok.e.action",
+                  "eq": true
+                },
+                {
+                  "metric": "s1:ok.d.action",
+                  "eq": true
+                },
+                {
+                  "metric": "s2:ok.expected_d",
+                  "eq": true
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "design",
+        "weight": 1,
+        "levels": [
+          {
+            "level": 0,
+            "name": {
+              "en": "Not yet",
+              "es": "Aún no"
+            },
+            "descriptor": {
+              "en": "Not shown.",
+              "es": "No demostrado."
+            }
+          },
+          {
+            "level": 1,
+            "name": {
+              "en": "Partly",
+              "es": "Parcial"
+            },
+            "descriptor": {
+              "en": "Complete list with A and B merged.",
+              "es": "Lista completa con A y B unidas."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "s1:complete",
+                  "eq": true
+                },
+                {
+                  "metric": "s1:ok.a.action",
+                  "eq": true
+                },
+                {
+                  "metric": "s1:ok.b.action",
+                  "eq": true
+                }
+              ]
+            }
+          },
+          {
+            "level": 2,
+            "name": {
+              "en": "Secure",
+              "es": "Seguro"
+            },
+            "descriptor": {
+              "en": "Every action defensible.",
+              "es": "Todas las acciones defendibles."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "s1:complete",
+                  "eq": true
+                },
+                {
+                  "metric": "s1:ok.a.action",
+                  "eq": true
+                },
+                {
+                  "metric": "s1:ok.b.action",
+                  "eq": true
+                },
+                {
+                  "metric": "s1:ok.c.action",
+                  "eq": true
+                },
+                {
+                  "metric": "s1:ok.d.action",
+                  "eq": true
+                },
+                {
+                  "metric": "s1:ok.e.action",
+                  "eq": true
+                },
+                {
+                  "metric": "s1:ok.f.action",
+                  "eq": true
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "misconceptions": [
+    {
+      "id": "late_counts",
+      "title": {
+        "en": "A late job counts toward compliance",
+        "es": "Un trabajo tardío cuenta como cumplido"
+      },
+      "explain": {
+        "en": "Compliance measures work done inside its window.",
+        "es": "El cumplimiento mide el trabajo hecho en plazo."
+      },
+      "exposed_by": [
+        "s2",
+        "f1"
+      ],
+      "detect": {
+        "any": [
+          {
+            "metric": "misconception.late_counts",
+            "eq": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "count_not_rate",
+      "title": {
+        "en": "Fewer breakdowns means better reliability",
+        "es": "Menos averías significa más fiabilidad"
+      },
+      "explain": {
+        "en": "Compare per running hour.",
+        "es": "Compara por hora de marcha."
+      },
+      "exposed_by": [
+        "s2",
+        "f1"
+      ],
+      "detect": {
+        "any": [
+          {
+            "metric": "misconception.count_not_rate",
+            "eq": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "cut_required",
+      "title": {
+        "en": "Cost can remove a required task",
+        "es": "El coste puede eliminar una tarea obligatoria"
+      },
+      "explain": {
+        "en": "Legal and safety-critical tasks are outside cost trimming.",
+        "es": "Las tareas legales y críticas quedan fuera del recorte."
+      },
+      "exposed_by": [
+        "f1"
+      ],
+      "detect": {
+        "any": [
+          {
+            "metric": "misconception.cut_required",
+            "eq": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "no_failures_no_need",
+      "title": {
+        "en": "No failures yet, so the task is not needed",
+        "es": "Sin fallos aún, la tarea sobra"
+      },
+      "explain": {
+        "en": "A short exposure can show zero failures by chance.",
+        "es": "Una exposición corta puede dar cero fallos por azar."
+      },
+      "exposed_by": [
+        "s1"
+      ],
+      "detect": {
+        "any": [
+          {
+            "metric": "ok.d.action",
+            "eq": false
+          }
+        ]
+      }
+    }
+  ],
+  "instructor": {
+    "session_minutes": 60,
+    "plan": [
+      {
+        "minutes": 5,
+        "activity": {
+          "en": "Warm-up: which tasks would you cut first, and on what evidence?",
+          "es": "Calentamiento: ¿qué tareas quitarías primero y con qué pruebas?"
+        }
+      },
+      {
+        "minutes": 20,
+        "activity": {
+          "en": "Scenario 1 in pairs: revise the list and defend each action.",
+          "es": "Escenario 1 en parejas: revisar la lista y defender cada acción."
+        }
+      },
+      {
+        "minutes": 20,
+        "activity": {
+          "en": "Scenario 2: compliance, rate and exposure.",
+          "es": "Escenario 2: cumplimiento, tasa y exposición."
+        }
+      },
+      {
+        "minutes": 15,
+        "activity": {
+          "en": "Unfamiliar cold-store case alone, then debrief.",
+          "es": "Caso nuevo de la cámara frigorífica en solitario y puesta en común."
+        }
+      }
+    ],
+    "discussion": [
+      {
+        "en": "What result would make you reverse a trial, and who decides?",
+        "es": "¿Qué resultado te haría revertir una prueba y quién lo decide?"
+      }
+    ],
+    "reading": [
+      {
+        "cite": "US DOE Federal Energy Management Program, operations and maintenance overview (edition and page to be confirmed)",
+        "status": "to be confirmed"
+      }
+    ],
+    "course_topics": [
+      {
+        "en": "Maintenance planning; reliability-centred maintenance; maintenance performance measures",
+        "es": "Planificación del mantenimiento; mantenimiento centrado en fiabilidad; indicadores de mantenimiento"
+      }
+    ]
+  }
+}
