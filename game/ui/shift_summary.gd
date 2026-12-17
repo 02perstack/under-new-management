@@ -8,6 +8,7 @@ const Insights=preload("res://game/ui/report_insights.gd")
 ## What the Ghost copy is: a snapshot taken at some minute, or a finished rerun of the same minutes.
 static func baseline_kind(model, ghost, taken_at: int=0) -> String:
 	if ghost==null: return "none"
+	if ghost.s.stations.is_empty(): return "empty"
 	if ghost.s.minute!=model.s.minute: return "unmatched"
 	return "rerun" if taken_at==0 and model.shift_ended() else "snapshot"
 
@@ -21,6 +22,7 @@ static func changes(model, ghost) -> Dictionary:
 static func baseline_line(model, ghost, taken_at: int=0) -> String:
 	match baseline_kind(model,ghost,taken_at):
 		"none": return L.t("Baseline: none saved, so nothing is compared.")
+		"empty": return L.t("Baseline: none yet. The saved copy (Ghost) has no machines, so nothing is compared.")
 		"unmatched": return L.f("Baseline: Ghost stopped at minute %d and this plan at minute %d, so they are not compared.",[ghost.s.minute,model.s.minute])
 		"rerun": return L.f("Baseline: Ghost, a completed rerun of minutes 0 to %d with the same orders.",[model.s.minute])
 	return L.f("Baseline: Ghost, a snapshot saved at minute %d and played to minute %d. It is not a rerun, so it shows what happened, not what would have happened.",[taken_at,model.s.minute])
@@ -32,7 +34,7 @@ static func money_line(model) -> String:
 
 static func build(model, ghost, taken_at: int=0) -> Array[String]:
 	var lines: Array[String]=[L.t("WHAT YOUR CHANGE ACHIEVED"),baseline_line(model,ghost,taken_at),money_line(model)]
-	if baseline_kind(model,ghost,taken_at) in ["none","unmatched"]:
+	if baseline_kind(model,ghost,taken_at) in ["none","empty","unmatched"]:
 		lines.append(Insights.suggestion(model))
 		return lines
 	var delta: int=model.on_time()-ghost.on_time()

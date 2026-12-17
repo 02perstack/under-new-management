@@ -1394,8 +1394,8 @@ func append_campaign_results(lines: Array[String]) -> void:
 	var business: Dictionary=main.model.s.business
 	var complete: bool=main.model.business_goal_met()
 	var chapter: String=Model.SECTORS[business.sector]
-	lines.push_front("%s · Shift %d\nCustomer promise: %d/%d on-time deliveries" % [
-		chapter,business.shift,main.model.on_time(),main.model.delivery_target()])
+	lines.push_front(L.f("%s · Shift %d\nCustomer promise: %d orders on time this shift · target %d",[
+		L.t(chapter),business.shift,main.model.on_time(),main.model.delivery_target()]))
 	var brief=Model.Chapters.brief(main.model)
 	if not brief.is_empty():
 		var result=Model.Chapters.result(main.model)
@@ -1556,7 +1556,7 @@ func show_report() -> void:
 		if not history.is_empty():
 			var last: Dictionary=history[0]
 			lines.append(L.f("Previous shift: %d on time, %d shipped, %s cash.",[last.on_time,last.shipped,L.money(int(last.cash))]))
-	if main.ghost!=null and main.ghost.s.minute==main.model.s.minute:
+	if main.ghost!=null and main.ghost.s.minute==main.model.s.minute and not main.ghost.s.stations.is_empty():
 		var baseline_quality: Dictionary=main.ghost.quality_metrics()
 		if baseline_quality.first_checks>0:
 			lines.append("Ghost quality: %d/%d first pass   •   %s rework" % [baseline_quality.first_passes,baseline_quality.first_checks,L.duration(int(baseline_quality.rework_minutes))])

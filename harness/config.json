@@ -249,6 +249,7 @@
     "regional_relay_tests.gd",
     "register_builder_tests.gd",
     "replay_objectives_tests.gd",
+    "report_figures_tests.gd",
     "report_styles_tests.gd",
     "returns_tests.gd",
     "revised_eta_tests.gd",
@@ -437,6 +438,10 @@
     },
     "shift_glance_tests.gd": {
       "pattern": "PASS: shift glance",
+      "count": 1
+    },
+    "report_figures_tests.gd": {
+      "pattern": "PASS: report figures",
       "count": 1
     },
     "shift_summary_tests.gd": {

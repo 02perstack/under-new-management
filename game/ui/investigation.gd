@@ -242,7 +242,13 @@ static func add_promise(game, result: Dictionary) -> void:
 		return
 	var job: Dictionary=model.s.jobs[id]
 	if job.has("component_for"): job=model.s.jobs[job.component_for]
-	result.promise=L.f("#%02d %s · due %dm · %s",[int(job.id)+1,L.dynamic(str(job.name)),int(job.due),risk(model,job)])
+	result.promise=L.f("#%02d %s · %s · %s",[int(job.id)+1,L.dynamic(str(job.name)),due_text(model,job),risk(model,job)])
+
+## Time to or past the due minute; a bare "due 155m" read as time remaining (#1221).
+static func due_text(model, job: Dictionary) -> String:
+	if job.status=="Delivered": return L.f("was due at minute %d",int(job.due))
+	var left: int=int(job.due)-int(model.s.minute)
+	return L.f("due in %s",L.duration(left)) if left>=0 else L.f("overdue by %s",L.duration(-left))
 
 ## Risk of a customer promise as text: Late, At risk (due within 30 minutes and not dispatched),
 ## On track, or Delivered.
@@ -276,7 +282,7 @@ static func pinned_promise(game) -> int:
 
 static func promise_label(game, id: int) -> String:
 	var job: Dictionary=game.model.s.jobs[id]
-	return L.f("Promise · #%02d due %dm · %s",[id+1,int(job.due),risk(game.model,job)])
+	return L.f("Promise · #%02d %s · %s",[id+1,due_text(game.model,job),risk(game.model,job)])
 
 ## Card text in section order. Every section has a heading word, so status never relies on colour.
 static func card_text(result: Dictionary) -> String:

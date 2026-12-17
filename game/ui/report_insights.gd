@@ -10,6 +10,12 @@ static func totals(model) -> Dictionary:
 	var overdue: int=model.s.jobs.filter(func(job): return not job.has("component_for") and job.status!="Delivered" and job.due<model.s.minute).size()
 	return {"on_time":model.on_time(),"late":int(model.s.late),"overdue":overdue,"due":int(model.s.completed)+overdue}
 
+## #1221: a customer order this shift's figures count: not a part, and not delivered in an earlier shift.
+static func counted(model, job: Dictionary) -> bool:
+	if job.has("component_for"): return false
+	var start: int=model.shift_start()
+	return job.status!="Delivered" or start==0 or int(job.finished)>start
+
 static func headline(model) -> String:
 	var t: Dictionary=totals(model)
 	if t.due==0: return L.t("No order has been delivered or passed its due time yet.")
@@ -23,6 +29,7 @@ static func bar(count: int, of: int) -> String:
 ## Plan and Ghost on one scale, only when both have run the same number of minutes.
 static func comparison(model, ghost) -> String:
 	if ghost==null: return L.t("No saved copy (Ghost), so there is nothing to compare.")
+	if ghost.s.stations.is_empty(): return L.t("The saved copy (Ghost) has no machines, so it cannot make an order and there is nothing to compare yet.")
 	if ghost.s.minute!=model.s.minute: return L.f("Ghost is at minute %d and the plan at minute %d, so they are not compared.",[ghost.s.minute,model.s.minute])
 	var scale: int=maxi(totals(model).due,totals(ghost).due)
 	return L.f("Plan   %s  %d on time",[bar(model.on_time(),scale),model.on_time()])+"\n"+L.f("Ghost  %s  %d on time",[bar(ghost.on_time(),scale),ghost.on_time()])
@@ -32,17 +39,20 @@ static func attempt(model) -> Dictionary:
 	var kept: Array=[]
 	var missed: Array=[]
 	for job in model.s.jobs:
-		if job.has("component_for"): continue
+		if not counted(model,job): continue
 		if job.status=="Delivered" and job.finished<=job.due: kept.append(job.name)
 		elif job.status=="Delivered" or job.due<model.s.minute: missed.append(job.name)
 	return {"shift":int(model.s.get("business",{}).get("shift",0)),"minute":int(model.s.minute),"on_time":model.on_time(),
-		"late":missed.size(),"cash":int(model.s.cash),"kept":kept.slice(0,4),"missed":missed.slice(0,4)}
+		"late":missed.size(),"cash":int(model.s.cash),"kept":kept.slice(0,4),"missed":missed.slice(0,4),"kept_count":kept.size()}
 
-static func names(jobs: Array) -> String:
-	return L.t("none") if jobs.is_empty() else ", ".join(jobs.map(func(job): return L.job(str(job))))
+## At most four names are kept, so the rest of the count is said.
+static func names(jobs: Array, count: int=0) -> String:
+	if jobs.is_empty(): return L.t("none")
+	var listed: String=", ".join(jobs.map(func(job): return L.job(str(job))))
+	return listed if count<=jobs.size() else L.f("%s and %d more",[listed,count-jobs.size()])
 
 static func promises(result: Dictionary) -> String:
-	return L.f("Promises kept: %s. Missed: %s.",[names(result.kept),names(result.missed)])
+	return L.f("Promises kept: %s. Missed: %s.",[names(result.kept,int(result.get("kept_count",0))),names(result.missed,int(result.late))])
 
 ## Which attempts count as the same shift: mode, case, business origin and shift number.
 static func attempt_key(model) -> String:
@@ -52,7 +62,7 @@ static func attempt_key(model) -> String:
 ## What this run gained and gave up against the previous attempt, or else against Ghost at the same minute.
 static func trade_off(model, ghost, previous: Dictionary={}) -> String:
 	var other: Dictionary=previous
-	if other.is_empty() and ghost!=null and ghost.s.minute==model.s.minute: other=attempt(ghost)
+	if other.is_empty() and ghost!=null and ghost.s.minute==model.s.minute and not ghost.s.stations.is_empty(): other=attempt(ghost)
 	if other.is_empty(): return ""
 	var now: Dictionary=attempt(model)
 	var line: String=L.f("Trade-off against %s: %+d on time, %+d missed, %s cash.",[
@@ -65,7 +75,7 @@ static func trade_off(model, ghost, previous: Dictionary={}) -> String:
 static func worst_late(model) -> Dictionary:
 	var worst: Dictionary={}
 	for job in model.s.jobs:
-		if job.has("component_for"): continue
+		if not counted(model,job): continue
 		var late: bool=job.finished>job.due if job.status=="Delivered" else job.due<model.s.minute
 		if late and (worst.is_empty() or job.wait>worst.wait): worst=job
 	return worst

@@ -1,0 +1,56 @@
+extends "res://tests/test_case.gd"
+## ACC-2702 (#1221): end-of-shift figures count one shift, say what they count and agree with each other.
+
+const Model=preload("res://game/sim/simulation.gd")
+const Insights=preload("res://game/ui/report_insights.gd")
+const Summary=preload("res://game/ui/shift_summary.gd")
+const Goals=preload("res://game/sim/shift_goals.gd")
+const Investigation=preload("res://game/ui/investigation.gd")
+const L=preload("res://game/ui/localization.gd")
+
+func run() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	model.s.business.shift_start=480
+	model.s.minute=900
+	for job in model.s.jobs:
+		job.status="Waiting"
+		job.due=600
+		job.finished=-1
+	# Delivered in shift 1: not one of this shift's promises.
+	model.s.jobs[0].status="Delivered"
+	model.s.jobs[0].finished=200
+	model.s.jobs[0].name="Old enclosure"
+	for index in [1,2]:
+		model.s.jobs[index].status="Delivered"
+		model.s.jobs[index].finished=550
+	model.s.completed=2
+	var result: Dictionary=Insights.attempt(model)
+	assert(result.on_time==2 and result.kept_count==2 and not "Old enclosure" in result.kept,str(result))
+	assert(result.late==5 and Insights.totals(model).overdue==5,str(result))
+	assert(Insights.promises(result).contains("and 1 more"),Insights.promises(result))
+
+	# Five orders overdue: the no-late goal is not met, however the shift ended.
+	var goal: Dictionary=Goals.goals(model).filter(func(entry): return entry.id=="no_late_after_mid")[0]
+	assert(goal.state=="missed" and goal.progress==5,str(goal))
+
+	# A Ghost with no machines is no baseline.
+	var ghost=Model.new()
+	ghost.start_business(0)
+	ghost.s.minute=900
+	assert(Summary.baseline_kind(model,ghost)=="empty")
+	assert(Insights.comparison(model,ghost).contains("has no machines") and not Insights.comparison(model,ghost).contains("0 on time"))
+	assert(Insights.trade_off(model,ghost)=="")
+	assert(not "\n".join(Summary.build(model,ghost)).contains("against Ghost"))
+
+	# The promise pill gives time left or time over, not a bare minute.
+	var job: Dictionary=model.s.jobs[3]
+	model.s.minute=445
+	assert(Investigation.due_text(model,job)=="due in "+L.duration(155),Investigation.due_text(model,job))
+	model.s.minute=900
+	assert(Investigation.due_text(model,job)=="overdue by "+L.duration(300))
+	assert(Investigation.due_text(model,model.s.jobs[1])=="was due at minute 600")
+	for key in ["The saved copy (Ghost) has no machines, so it cannot make an order and there is nothing to compare yet.","Baseline: none yet. The saved copy (Ghost) has no machines, so nothing is compared.","%s and %d more","%s · Shift %d\nCustomer promise: %d orders on time this shift · target %d","was due at minute %d","due in %s","overdue by %s","Promise · #%02d %s · %s"]:
+		assert(L.spanish_entry(key)!="","no Spanish for: "+key)
+	print("PASS: report figures")
+	quit()
