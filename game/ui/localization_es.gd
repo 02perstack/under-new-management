@@ -1410,6 +1410,7 @@ const EVENTS={
 	"%s is not on the crew.":"%s no forma parte del equipo.",
 	"%s is loaded to %d%% of next shift.":"%s está cargada al %d %% del próximo turno.",
 	"%s is due service (wear %d).":"%s necesita mantenimiento (desgaste %d).",
+	"Anyone can stop for danger. Only the formal stop-work hold on the record needs the acting floor lead or general manager; restart and override of a safety stop need authority too.":"Cualquiera puede parar ante un peligro. Solo la parada formal que queda registrada necesita al jefe de planta en funciones o al gerente general; el rearranque y la anulación de una parada de seguridad también requieren autorización.",
 	"%s reported %s at %s: %s Work stopped at this machine only; other work continues.":"%s informó de %s en %s: %s Trabajo detenido solo en esta máquina; el resto continúa.",
 	"Report %d investigation owned by %s. Evidence check: %s":"Investigación del informe %d a cargo de %s. Comprobación de evidencia: %s",
 	"%s authorised restart at %s after report %d. Verify the correction from minute %d.":"%s autorizó el rearranque en %s tras el informe %d. Verifica la corrección desde el minuto %d.",
