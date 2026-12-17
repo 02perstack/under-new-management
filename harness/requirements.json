@@ -17288,5 +17288,21 @@
     ],
     "dependencies": [],
     "next_action": "Order 01 is due at minute 65 and passes due undelivered at 66; the clock waits for its late delivery at 71. Whether an overdue undelivered order should stop the clock (Stage 57) needs an owner decision: it also stops campaign and night-shift runs. Not played by a person."
+  },
+  {
+    "id": "ACC-2600",
+    "description": "#1226 Role-day text says anyone can stop for danger and that restarting a machine or overriding its guard needs authority (English and Spanish); no role day says stopping needs permission",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "tests/role_day_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json"
+    ],
+    "tests": [
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft wording, not reviewed by a qualified person. Role days have no screen yet (#452)."
   }
 ]
