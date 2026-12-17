@@ -1,4 +1,5 @@
 extends RefCounted
+const Module=preload("res://game/sim/method_module.gd")
 ## #497-#504 plant hazard lessons, opened from the case files. Reads every case listed in Training/plant-hazards/*.json,
 ## so new case data appears without code. Each case shows the situation and evidence, then the learner picks a response
 ## and sees its benefit, cost and debrief, the unfamiliar follow-up and the labelled sources. Draft, not reviewed.
@@ -20,19 +21,7 @@ static func cases() -> Array:
 ## docs/REVIEW_POLICY.md tier 2: a player sees a lesson only once it records three different sources from a university or
 ## professional institute, each with a link, a jurisdiction and the date it was checked. Law and regulator sources do not count.
 static func sourced(entry: Dictionary) -> bool:
-	var sources=entry.get("sources",[])
-	if not sources is Array: return false
-	var found: Dictionary={}
-	var date:=RegEx.create_from_string("^\\d{4}-\\d{2}-\\d{2}$")
-	for source in sources:
-		if not source is Dictionary or str(source.get("type","")) not in ["university","professional institute"]: continue
-		var url: String=str(source.get("url",""))
-		url=url.get_slice("#",0).trim_suffix("/")
-		if not url.begins_with("https://") or url.length()<12: continue
-		if str(source.get("jurisdiction") if source.get("jurisdiction") is String else "").strip_edges().to_lower() in ["","to be confirmed"]: continue
-		if date.search(str(source.get("checked","")))==null: continue
-		found[url]=true
-	return found.size()>=3
+	return Module.sourced(entry)
 
 static func player_cases() -> Array:
 	return cases().filter(sourced)
@@ -63,7 +52,7 @@ static func basis_line(entry: Dictionary) -> String:
 	var places: Array[String]=[]
 	for source in entry.get("sources",[]):
 		if not places.has(str(source.get("jurisdiction",""))): places.append(str(source.get("jurisdiction","")))
-	return "%s: %s\n%s" % [L.t("Rests on"),"; ".join(PackedStringArray(places)),L.t("Research-based, not reviewed by a qualified person")]
+	return "%s: %s\n%s" % [L.t("Rests on"),"; ".join(PackedStringArray(places)),L.t(Module.label_for(entry).en)]
 
 static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases()) -> void:
 	var entry: Dictionary=find_case(id,from)

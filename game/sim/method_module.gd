@@ -4,7 +4,7 @@ extends RefCounted
 ## imperfect data, the player's task for each (register, calculation, chart or decision), the rubric, misconceptions, scope,
 ## a draft-or-reviewed label and the instructor pack. This file reads and checks that data and turns a player's response into
 ## evidence for rubric_engine.gd. It never changes the simulation and uses no random numbers.
-## Review label: a module is "research-based, not reviewed by a qualified person" until review.state is "reviewed" with a named reviewer and a date.
+## Review label: a module is "draft, sources not yet recorded" (or, with its sources recorded, "research-based, not reviewed by a qualified person") until review.state is "reviewed" with a named reviewer and a date.
 const Text=preload("res://game/sim/module_text.gd")
 const Reg=preload("res://game/sim/register_builder.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
@@ -15,6 +15,7 @@ const TIERS={"A":3,"B":2,"C":1} # fewest scenarios (the follow-up case is extra)
 const BLOOM=["apply","analyse","evaluate","create"]
 const TASKS=["register","calculation","chart","decision"]
 const DRAFT_LABEL={"en":"Research-based, not reviewed by a qualified person","es":"Basado en investigación, no revisado por una persona cualificada"} # docs/REVIEW_POLICY.md tier 2, rule 3: exact wording
+const UNSOURCED_LABEL={"en":"Draft, not reviewed by a qualified person; sources not yet recorded","es":"Borrador, no revisado por una persona cualificada; fuentes aún sin registrar"}
 const MAX_SCENARIOS=6
 
 static func parse(text: String) -> Dictionary:
@@ -50,10 +51,31 @@ static func is_reviewed(module: Dictionary) -> bool:
 	var r: Dictionary=module.get("review",{})
 	return str(r.get("state",""))=="reviewed" and str(r.get("reviewer","")).strip_edges()!="" and str(r.get("date","")).strip_edges()!=""
 
+## docs/REVIEW_POLICY.md tier 2, rule 1: three different sources from a university or professional institute, each with a
+## link, a jurisdiction and the date it was checked. Law and regulator sources do not count, nor a source still to be confirmed.
+static func sourced(entry: Dictionary) -> bool:
+	var sources=entry.get("sources",[])
+	if not sources is Array: return false
+	var found: Dictionary={}
+	var date:=RegEx.create_from_string("^\\d{4}-\\d{2}-\\d{2}$")
+	for source in sources:
+		if not source is Dictionary or str(source.get("type","")) not in ["university","professional institute"]: continue
+		if str(source.get("status","confirmed"))!="confirmed": continue
+		var url: String=str(source.get("url",""))
+		url=url.get_slice("#",0).trim_suffix("/")
+		if not url.begins_with("https://") or url.length()<12: continue
+		if str(source.get("jurisdiction") if source.get("jurisdiction") is String else "").strip_edges().to_lower() in ["","to be confirmed"]: continue
+		if date.search(str(source.get("checked","")))==null: continue
+		found[url]=true
+	return found.size()>=3
+
+static func label_for(entry: Dictionary) -> Dictionary:
+	return DRAFT_LABEL if sourced(entry) else UNSOURCED_LABEL
+
 ## The label every screen and export shows. Never "reviewed" without a reviewer and a date.
 static func review_label(module: Dictionary, lang: String="en") -> String:
 	if is_reviewed(module): return "%s: %s, %s" % [Text.pick({"en":"Reviewed by","es":"Revisado por"},lang),module.review.reviewer,module.review.date]
-	return Text.pick(DRAFT_LABEL,lang)
+	return Text.pick(label_for(module),lang)
 
 # ---- checking a player's work --------------------------------------------------------------------------------------------
 

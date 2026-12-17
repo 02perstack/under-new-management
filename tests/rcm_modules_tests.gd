@@ -50,10 +50,10 @@ func run() -> void:
 		if not loaded.has("module"): continue
 		var m: Dictionary=loaded.module
 		mods[id]=m
-		check(Module.review_label(m,"en")=="Research-based, not reviewed by a qualified person" and not Module.is_reviewed(m),id+": labelled draft, not reviewed")
+		check(Module.review_label(m,"en")=="Draft, not reviewed by a qualified person; sources not yet recorded" and not Module.is_reviewed(m),id+": labelled draft, not reviewed")
 		check(Module.spanish_gaps(m).is_empty(),id+": every text has Spanish: "+str(Module.spanish_gaps(m).slice(0,3)))
 		check(m.sources.all(func(s): return s.status=="to be confirmed"),id+": no source claims to be confirmed")
-		check(Module.export_markdown(m,"en").contains("## Session plan") and Module.export_markdown(m,"es").contains("Basado en investigación, no revisado por una persona cualificada"),id+": instructor pack exports in both languages")
+		check(Module.export_markdown(m,"en").contains("## Session plan") and Module.export_markdown(m,"es").contains("Borrador, no revisado por una persona cualificada; fuentes aún sin registrar"),id+": instructor pack exports in both languages")
 	if mods.size()<4:
 		finish()
 		return

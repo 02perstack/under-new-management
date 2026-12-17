@@ -23,7 +23,18 @@ func run() -> void:
 	check(Module.load_file("res://Training/modules/missing.json").has("error") and Module.parse("[1]").has("error") and Module.parse("{").has("error"),"missing or malformed files give an error, not a crash")
 
 	# The label is never "reviewed" without a reviewer and a date.
-	check(Module.review_label(m,"en")=="Research-based, not reviewed by a qualified person" and Module.review_label(m,"es")=="Basado en investigación, no revisado por una persona cualificada" and not Module.is_reviewed(m),"a draft says draft, not reviewed")
+	check(Module.review_label(m,"en")=="Draft, not reviewed by a qualified person; sources not yet recorded" and Module.review_label(m,"es")=="Borrador, no revisado por una persona cualificada; fuentes aún sin registrar" and not Module.is_reviewed(m),"a draft says draft, not reviewed")
+	# #1245 ACC-2605: "Research-based" only once three university or institute sources are confirmed and recorded.
+	var sourced: Dictionary=m.duplicate(true)
+	sourced.sources=[]
+	for n in 3: sourced.sources.append({"cite":"Source %d" % n,"status":"confirmed","type":"university","url":"https://example.edu/%d" % n,"jurisdiction":"England","checked":"2026-12-17"})
+	check(Module.review_label(sourced,"en")=="Research-based, not reviewed by a qualified person" and Module.review_label(sourced,"es")=="Basado en investigación, no revisado por una persona cualificada","#1245 ACC-2605 three recorded sources earn the tier 2 policy label")
+	var short: Dictionary=sourced.duplicate(true)
+	short.sources[2].status="to be confirmed"
+	check(not Module.review_label(short,"en").contains("Research-based") and not Module.review_label(short,"es").contains("investigación"),"#1245 ACC-2605 a source still to be confirmed does not count")
+	short=sourced.duplicate(true)
+	short.sources.pop_back()
+	check(not Module.review_label(short,"en").contains("Research-based"),"#1245 ACC-2605 two recorded sources are not enough")
 	check(issue_of(m,func(x): x.review.state="reviewed").contains("named reviewer"),"claiming a review with no reviewer is refused")
 	check(issue_of(m,func(x): x.review={"state":"draft","reviewer":"A. Person","date":""}).contains("draft names no reviewer"),"a draft that names a reviewer is refused")
 	var reviewed: Dictionary=m.duplicate(true)
@@ -78,13 +89,13 @@ func run() -> void:
 
 	# Instructor export.
 	var md: String=Module.export_markdown(m,"en")
-	check(md.begins_with("# FRAMEWORK EXAMPLE") and md.contains("**Research-based, not reviewed by a qualified person**") and md.contains("Framework example: it shows how"),"export: title, draft label, framework-example note")
+	check(md.begins_with("# FRAMEWORK EXAMPLE") and md.contains("**Draft, not reviewed by a qualified person; sources not yet recorded**") and md.contains("Framework example: it shows how"),"export: title, draft label, framework-example note")
 	check(md.contains("## Session plan (90 min)") and md.contains("- 15 min:") and md.contains("## Discussion questions") and md.contains("When would a plain average"),"export: session plan and discussion questions")
 	check(md.contains("MTBF (hours) = 900 (±1)") and md.contains("MTBF (hours) = 533.333 (±1)") and md.contains("crane.sev accepts [4.0,5.0]") and md.contains("accepted ranking: crane > press > label"),"export: answer key, from the statistics engine for stat-based items")
 	check(md.contains("unfamiliar follow-up case") and md.contains("Imperfect data") and md.contains("## Misconceptions") and md.contains("## Rubric") and md.contains("(to be confirmed)") or md.contains("to be confirmed"),"export: follow-up case, imperfect data, misconceptions, rubric, source status")
 	var md_es: String=Module.export_markdown(m,"es")
-	check(md_es.contains("**Basado en investigación, no revisado por una persona cualificada**") and md_es.contains("## Plan de sesión (90 min)") and md_es.contains("## Preguntas para el debate") and md_es.contains("Gravedad") or md_es.contains("Escenarios y clave"),"the Spanish export uses Spanish headings and texts")
-	check(not md_es.contains("Research-based, not reviewed by a qualified person"),"the Spanish export carries no English label")
+	check(md_es.contains("**Borrador, no revisado por una persona cualificada; fuentes aún sin registrar**") and md_es.contains("## Plan de sesión (90 min)") and md_es.contains("## Preguntas para el debate") and md_es.contains("Gravedad") or md_es.contains("Escenarios y clave"),"the Spanish export uses Spanish headings and texts")
+	check(not md_es.contains("Draft, not reviewed by a qualified person; sources not yet recorded"),"the Spanish export carries no English label")
 	check(Module.spanish_gaps(m).is_empty(),"the example has every text in both languages")
 	var gap: Dictionary=m.duplicate(true)
 	gap.scope.covers[0]={"en":"Only English"}
