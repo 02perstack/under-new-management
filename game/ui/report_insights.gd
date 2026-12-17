@@ -82,6 +82,8 @@ static func before_next_shift(model) -> String:
 		if need[kind]>have+coming: lines.append(L.f("%s: next shift's orders need %d. You have %d and %d on order.",[L.t(model.MATERIALS[kind]),need[kind],have,coming]))
 	if int(supply.get("spares",0))==0 and int(supply.get("spare_due",0))==0:
 		for station in model.s.stations:
+			# A repair underway has used the spare, and a service resets wear.
+			if int(station.get("service_left",0))>0: continue
 			var name: String=L.t(model.station_name(station))
 			if station.get("broken",false): lines.append(L.f("%s has broken down and you have no spare part. It stays stopped until you order one and repair it.",name))
 			elif int(station.get("wear",0))*2>=model.FAILURE_WEAR and not model.s.has(model.Maintenance.KEY):

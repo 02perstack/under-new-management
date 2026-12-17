@@ -29,6 +29,10 @@ func run() -> void:
 	assert(warning.contains("has run 140 of the 165 minutes"),warning)
 	model.s.stations[0].broken=true
 	assert(Insights.before_next_shift(model).contains("has broken down and you have no spare part"))
+	# A repair already underway has used the spare: nothing to order.
+	model.s.stations[0].service_left=12
+	assert(not Insights.before_next_shift(model).contains("spare"),Insights.before_next_shift(model))
+	model.s.stations[0].erase("service_left")
 	model.s.supply.spares=1
 	assert(not Insights.before_next_shift(model).contains("spare"))
 	model.s.supply.stock=[999,999,999]
