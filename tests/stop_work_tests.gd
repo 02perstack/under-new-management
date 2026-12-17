@@ -23,7 +23,14 @@ func _initialize() -> void:
 	Delegation.appoint(model,"floor",1,2,80)
 	var cash: int=int(model.s.cash)
 	# Exploit: no authority.
-	check(Safety.stop_work(model,3,0,"Guard fault","Guard loose").contains("needs the acting"),"a worker without delegated authority cannot stop work")
+	var refusal: String=Safety.stop_work(model,3,0,"Guard fault","Guard loose")
+	check(refusal.begins_with("Anyone can stop for danger: raise a report") and refusal.contains("formal stop-work hold on the record") and refusal.contains("acting floor lead or general manager") and refusal.contains("restart") and refusal.contains("override"),"#1244 ACC-2604 the refusal says anyone can stop for danger and names what needs authority: "+refusal)
+	var L=load("res://game/ui/localization.gd")
+	L.install()
+	L.select_locale("es")
+	var es: String=L.t(refusal)
+	check(es.begins_with("Cualquiera puede parar ante un peligro:") and es.contains("rearranque") and es.contains("anulación"),"#1244 ACC-2604 the refusal is in Spanish: "+es)
+	L.select_locale("en")
 	check(not model.s.stations[0].has("holds") and Safety.reports(model.s).is_empty(),"a refused stop changes nothing")
 	check(Safety.stop_work(model,1,0,"Not a hazard","x").begins_with("Choose"),"a stop needs a valid hazard")
 	# The acting supervisor stops one machine.

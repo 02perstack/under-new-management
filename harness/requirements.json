@@ -17534,6 +17534,23 @@
     "next_action": "Automated checks only. Not reviewed by a person."
   },
   {
+    "id": "ACC-2604",
+    "description": "#1244 A refused supervisor stop-work hold says anyone can stop for danger and that the formal hold on the record, restart and override need authority, in English and Spanish",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "tests/stop_work_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_incidents.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/stop_work_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft wording, not reviewed by a qualified person."
+  },
+  {
     "id": "ACC-2705",
     "description": "Action feedback left open on #69: cancelling a placement or move says so, a save confirmation names its scenario, purchasing and customer bids outside a campaign say how to start one, and alert toasts lead with the most urgent category",
     "release": "v1",

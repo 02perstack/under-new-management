@@ -32,6 +32,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 - After a shift the status line names a button you can press: Close tutorial during the guide, Continue to next shift in a campaign (#1211).
 
 ## Mid-December batch (16 December)
+- A refused stop-work hold says anyone can stop for danger; the formal hold, restart and override are what need authority (#1244).
 - Unreviewed method modules and hazard lessons show the review policy's label, Research-based, not reviewed by a qualified person, in English and Spanish (#1225).
 - Method modules show their catalogue IDs and sizes, the framework example is no longer in the players' list, and the 60-module cap is gone (#1227).
 - Plant hazard lessons are hidden from players until each records three checked university or professional-institute sources (#1224).
