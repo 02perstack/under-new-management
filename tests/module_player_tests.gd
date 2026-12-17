@@ -43,7 +43,7 @@ func run() -> void:
 	CasesUi.show_list(game)
 	check(game.report_links.get_children().any(func(b): return b.text==L.t("Method modules (draft, not reviewed)")),"the case files link to the module list")
 	Player.show_list(game)
-	check(game.report_text.text.contains("Research-based, not reviewed by a qualified person") and game.report_links.get_children().any(func(b): return b.text.begins_with("FRAMEWORK EXAMPLE")),"the list shows the module with its draft label")
+	check(game.report_text.text.contains("Research-based, not reviewed by a qualified person") and game.report_links.get_children().size()>=Module.list().size()-1 and not game.report_links.get_children().any(func(b): return b.text.begins_with("FRAMEWORK EXAMPLE")) and not game.report_text.text.contains("FRAMEWORK EXAMPLE"),"the list shows the method modules with their label and not the framework example")
 	var dialog: AcceptDialog=Player.open(game,"framework-example")
 	await process_frame
 	var box: LineEdit=find(dialog,"item_mtbf")

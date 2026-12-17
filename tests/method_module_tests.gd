@@ -11,6 +11,8 @@ func issue_of(m: Dictionary, edit: Callable) -> String:
 
 func run() -> void:
 	check(Module.list().has("framework-example"),"modules are found in Training/modules")
+	catalogue_ids()
+	no_module_cap()
 	for id in Module.list(): # a module no other suite names must still open in the player
 		var any: Dictionary=Module.load_file(Module.DIR+id+".json")
 		check(any.has("module"),"%s loads: %s" % [id,any.get("error","")])
@@ -94,3 +96,36 @@ func run() -> void:
 	else:
 		print("FAIL: method module %d of %d checks failed" % [failures.size(),checks])
 		quit(1)
+
+## #1227: every shipped module carries the id and tier of its row in docs/planning/method-tiers.md, and no id twice.
+func catalogue_ids() -> void:
+	var rows: Dictionary={}
+	var row:=RegEx.create_from_string("(?m)^\\| ([A-Z]+[0-9]+) \\| [^|]+ \\| ([ABC]) \\|")
+	for found in row.search_all(FileAccess.get_file_as_string("res://docs/planning/method-tiers.md")): rows[found.get_string(1)]=found.get_string(2)
+	check(rows.size()>300,"the catalogue table is read")
+	var seen: Dictionary={}
+	var titles: Dictionary={}
+	for id in Module.list():
+		var loaded: Dictionary=Module.load_file(Module.DIR+id+".json")
+		check(not loaded.has("error"),id+" loads")
+		if loaded.has("error") or loaded.module.kind!="method_module": continue
+		var method: String=loaded.module.method_id
+		check(rows.has(method),"%s: %s is a catalogue id" % [id,method])
+		check(rows.get(method,"")==loaded.module.tier,"%s: %s is tier %s in the catalogue" % [id,method,rows.get(method,"?")])
+		check(not seen.has(method),"%s: %s is also claimed by %s" % [id,method,seen.get(method,"")])
+		seen[method]=id
+		var title: String=str(loaded.module.title.en)
+		check(not titles.has(title),"%s shows the same title as %s" % [id,titles.get(title,"")])
+		titles[title]=id
+
+## #1227: a learner who has attempted 60 modules can still attempt the next one.
+func no_module_cap() -> void:
+	var Modules=load("res://game/sim/method_modules.gd")
+	var model=load("res://game/sim/simulation.gd").new()
+	model.start_business(1)
+	var all: Dictionary={}
+	for n in 60: all["earlier-%d" % n]={"attempts":[]}
+	model.s[Modules.KEY]=all
+	var m: Dictionary=Module.load_file(Module.DIR+"framework-example.json").module
+	var result: Dictionary=Modules.attempt(model,m,str(m.scenarios[0].id),{})
+	check(not result.has("error") and model.s[Modules.KEY].size()==61,"the 61st module is recorded")

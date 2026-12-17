@@ -2,6 +2,18 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Playtest fixes to results and reports (16 December)
+- The end-of-shift report shows what lateness cost: the value of work that missed its promise, the value delivered on time against the previous attempt or Ghost, and in a campaign the trust and next-shift orders lost (#1215).
+
+## Playtest fixes to results and reports (16 December)
+- The shift report warns before the next shift when its orders lack stock or a worn or broken machine has no spare part, and ordering stock updates the cash shown at once (#1217).
+
+## Playtest fixes to results and reports (16 December)
+- The order traveller and shift report name a machine breakdown and a missing spare part as the cause of a wait, instead of blaming capacity (#1212).
+
+## Playtest fixes to results and reports (16 December)
+- The recruit button is disabled between shifts and says that recruiting opens when the next shift starts (#1220).
+
 ## First-shift fixes: guide and job ticket (17 December)
 - The job ticket ticks each step as the guide passes it, and a shift that ended before the guide did says so instead of asking for step 1 (#1218).
 - The guided run holds 12x and 60x at 4x while you watch, pauses when both plans can be compared, and ticks Compare only when you open Review (#1216).
@@ -17,6 +29,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 ## Mid-December batch (16 December)
 - Unreviewed method modules and hazard lessons show the review policy's label, Research-based, not reviewed by a qualified person, in English and Spanish (#1225).
+- Method modules show their catalogue IDs and sizes, the framework example is no longer in the players' list, and the 60-module cap is gone (#1227).
 - Plant hazard lessons are hidden from players until each records three checked university or professional-institute sources (#1224).
 - Role-day text no longer teaches that stopping a machine for danger needs permission; restart and override are what need authority (#1226).
 - Draft method modules, not reviewed by a subject expert: service level, TPM pillars, failure-mode monitoring, control charts, process capability, gauge study, autonomous maintenance, reliability block diagrams and the human-performance and regional compliance drafts (#1129, #1130, #1131, #1133, #1134, #1135, #1136, #1139, #1140, #1141, #1142, #1143, #1146, #1147, #1148, #1149, #1152, #1153, #1155, #1156, #1157); every training module is checked to load (#1151).
