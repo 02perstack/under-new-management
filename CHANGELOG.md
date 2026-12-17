@@ -5,6 +5,15 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## A miniature workshop on the title (17 December)
 - The first launch, title and settings show the whole workshop as a miniature in morning light, beside the menu, drawn from the floor's own sprites (#61).
 
+## Missed orders (17 December)
+- The end-of-shift report cites the shift record for both ways on from a missed order, and states where a replay restarts, what it keeps and what it loses (#431).
+
+## Three practice shifts (17 December)
+- The workshop library has three connected shifts in which the same complaint has a different cause each time, with less help each shift, hints on request, a skippable introduction and earlier decisions carried forward (#434).
+
+## First 30 minutes polish (17 December)
+- One marked Start your first shift button; the guide labels the machine it names; a move shows its $100 cost first; the build panel leaves the floor while you place; alert notifications stay off the speed buttons; the trainer switch, run scoring and teaching notes by case are under Settings > Trainer controls and the Debug menu needs `-- --debug-menu` (#1223).
+
 ## Stop the clock for an overdue order (17 December)
 - Settings can stop the clock when an order passes its promised time without being delivered. It is off by default (#429).
 

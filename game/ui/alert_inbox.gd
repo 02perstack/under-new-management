@@ -109,6 +109,10 @@ func place() -> void:
 	var x: float=STACK_RECT.position.x
 	if card.visible: x=minf(x,card.position.x-stack.size.x-10.0)
 	if stack.position.x!=x: stack.position.x=x
+	# #1223: a resize moves the top strip and its speed buttons without changing the alerts.
+	var y: float=main.hud.strip_under+68.0
+	if main.hud.speed_box.visible: y=maxf(y,main.hud.speed_box.get_global_rect().end.y+8.0)
+	if stack.position.y!=y: stack.position.y=y
 
 func toast_row(entry: Dictionary) -> Control:
 	var panel=PanelContainer.new()

@@ -107,6 +107,7 @@
     "finance_surface_tests.gd",
     "finance_tests.gd",
     "financing_tests.gd",
+    "first_30_minutes_tests.gd",
     "first_delivery_feedback_tests.gd",
     "five_s_tests.gd",
     "floor_art_tests.gd",
@@ -337,6 +338,7 @@
     "teaching_notes_ui_tests.gd",
     "teaching_tests.gd",
     "theme_contrast_tests.gd",
+    "three_shifts_tests.gd",
     "time_control_tests.gd",
     "title_doors_tests.gd",
     "tpm_practice_tests.gd",
@@ -699,6 +701,10 @@
     },
     "financing_tests.gd": {
       "pattern": "PASS: [0-9]+ financing checks",
+      "count": 1
+    },
+    "first_30_minutes_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "first_delivery_feedback_tests.gd": {
@@ -1619,6 +1625,10 @@
     },
     "theme_contrast_tests.gd": {
       "pattern": "PASS: every UiTheme button variation keeps 4\\.5:1 text in every active state and the focus ring keeps 3:1 \\(\\d+ checks\\)\\.",
+      "count": 1
+    },
+    "three_shifts_tests.gd": {
+      "pattern": "PASS: three connected shifts",
       "count": 1
     },
     "time_control_tests.gd": {

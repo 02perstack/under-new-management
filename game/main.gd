@@ -676,8 +676,8 @@ func make_toolbar() -> void:
 	menu.add_item("Simple guided mode",18)
 	for entry in [["Inventory ledger",8],["Dock appointments",9],["Scheduling rules",10],["Constraint and flow",11],["Outbound desk",12],["Ghost evidence",13],["Finance desk",14],["People desk",15],["Safety and quality desk",16]]: menu.add_item(entry[0],entry[1])
 	menu.id_pressed.connect(handle_game_menu)
-	# #327: developer exports live in a debug menu that exists only in debug and developer builds, never in a player export.
-	if OS.is_debug_build():
+	# #327, #1223: developer exports live in a debug menu that needs a debug build and `-- --debug-menu`; players never see it.
+	if OS.is_debug_build() and "--debug-menu" in OS.get_cmdline_user_args():
 		var developer=PopupMenu.new()
 		developer.name="DebugMenu"
 		developer.add_item("Export comparison JSON",0)
@@ -1594,7 +1594,8 @@ func confirm_restart() -> void:
 
 func restart() -> void:
 	if session_ended(): shell.keep_attempt(model) # PX-010
-	if model.s.has("business"):
+	# The First Shift lesson has no business but does have an opening to return to (#431).
+	if model.s.has("business") or not opening_shift.is_empty():
 		if opening_shift.is_empty():
 			refuse("This save has no shift opening snapshot. Load an earlier save or start a new session.")
 			return

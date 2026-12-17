@@ -18,10 +18,11 @@ static func from_case(authored) -> Dictionary:
 	if not authored is Dictionary or not authored.get(KEY) is Dictionary: return {}
 	var g: Dictionary=authored[KEY]
 	var record={"level":g.get("level"),"evidence":g.get("evidence",""),"question":g.get("question",""),"hints":g.get("hints",[]),"used":0}
+	if g.has("always"): record.always=g.always
 	return record if valid_record(record) else {}
 
 static func valid_record(g) -> bool:
-	if not g is Dictionary or not Units.whole(g.get("level"),EVIDENCE,ON_REQUEST): return false
+	if not g is Dictionary or not Units.whole(g.get("level"),EVIDENCE,ON_REQUEST) or not g.get("always",false) is bool: return false
 	for k in ["evidence","question"]:
 		if not g.get(k) is String or g[k].length()>TEXT_LIMIT: return false
 	var hints=g.get("hints")
@@ -42,9 +43,9 @@ static func prompt(state: Dictionary) -> String:
 		QUESTION: return g.question
 	return ""
 
-## Hints are only given on request at level 3; level 1 and 2 already show their help.
+## Hints are given on request at level 3, and at any level when the case says help is always available.
 static func hints_left(state: Dictionary) -> int:
-	if level(state)!=ON_REQUEST: return 0
+	if level(state)!=ON_REQUEST and not state.get(KEY,{}).get("always",false): return 0
 	return state[KEY].hints.size()-int(state[KEY].used)
 
 ## Reveals the next hint and counts it; "" when none is left.

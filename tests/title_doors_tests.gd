@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## #318: the title offers four doors, each with its own short list; Start here marks Learn for a new player;
+## #318: the title offers four doors, each with its own short list; Start here marks the first-shift button for a new player;
 ## Continue only with a save; Load, Settings and Credits stay on the first screen; keyboard order follows the doors.
 const L=preload("res://game/ui/localization.gd")
 
@@ -35,7 +35,7 @@ func run() -> void:
 	check(not title.has("Continue"),"no Continue without a save")
 	check(shell.menu_box.find_children("StartHere","Label",true,false).size()==1,"a new player sees one Start here mark")
 	var learn: Button=shell.menu_box.get_children().filter(func(c): return c is Button and c.text.begins_with("Learn"))[0]
-	check(learn.find_children("StartHere","Label",true,false).size()==1,"Start here sits on Learn")
+	check(shell.menu_box.get_node("FirstShift").find_children("StartHere","Label",true,false).size()==1,"Start here sits on Start your first shift")
 	check(learn.get_children().any(func(c): return c is Control and c.get_script()!=null),"Learn carries its drawn door art")
 	# Everything the title promises is on screen without scrolling.
 	for window in [Vector2i(1440,900),Vector2i(1280,800)]:
