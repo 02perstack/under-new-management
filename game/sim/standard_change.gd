@@ -34,7 +34,7 @@ static func observe(model) -> Dictionary:
 	return {"shift":int(model.s.business.shift) if model.s.has("business") else 1+int(model.s.minute)/model.SHIFT_LENGTH,
 		"delivered":int(model.s.completed),"due":int(card.delivery.due),"missed":int(card.delivery.missed),
 		"checks":int(quality.get("first_checks",0)),"passes":int(quality.get("first_passes",0)),
-		"safety":int(card.safety.open_incidents)+model.s.get("safety_reports",{}).get("reports",[]).size(),
+		"safety":int(card.safety.open_incidents), # worker reports are left out: more reporting is not a safety loss
 		"wip":model.s.jobs.filter(func(job): return OrderStatus.is_wip(job)).size(),
 		"changeover":float(setups[0])/setups[1] if setups[1]>0 else -1.0,"levers":levers}
 

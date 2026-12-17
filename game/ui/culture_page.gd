@@ -2,7 +2,7 @@ extends "res://game/ui/desk_page.gd"
 ## #125: the CULTURE page: each measure with its counts, opening to the crew events that moved it.
 
 const Culture=preload("res://game/sim/culture.gd")
-const TITLES={"commitments":"Promises kept","requests":"Time-off requests granted","absences":"Absences","resignations":"Notices and departures","concerns":"Safety concerns closed"}
+const TITLES={"commitments":"Promises kept","requests":"Time-off requests granted","absences":"Absences","resignations":"Notices and departures","concerns":"Safety concerns followed through"}
 const KIND_TEXT={"kept":"promise kept","broken":"promise broken","approved":"request approved","declined":"request declined","ignored":"request ignored",
 	"sick":"off ill","notice":"handed in notice","left":"left the company"}
 
