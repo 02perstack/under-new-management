@@ -1249,7 +1249,7 @@ func chapter_brief_text(chapter: Dictionary) -> String:
 	var mastery: String=L.f("Also deliver %s by shift minute %d.",[L.job(chapter.mastery_name),chapter.mastery_minute])
 	if chapter.cash_target>=0: mastery+=" "+L.f("Close with at least %s cash.",[L.money(chapter.cash_target)])
 	elif not chapter.mastery_condition.is_empty(): mastery+=" "+L.t(chapter.mastery_condition)
-	return "%s\n%s\n%s\n%s" % [L.t(chapter.title),description,chapter_commitment(chapter),L.f("Optional mastery · %s",[mastery])]
+	return "%s\n%s\n%s\n%s\n%s" % [L.t(chapter.title),L.t(chapter.bridge),description,chapter_commitment(chapter),L.f("Optional mastery · %s",[mastery])]
 
 func refresh_orders() -> void:
 	var query=order_filter.text.strip_edges().to_lower()

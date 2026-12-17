@@ -1402,6 +1402,8 @@ func append_campaign_results(lines: Array[String]) -> void:
 			brief.title,"Mastered" if result.mastered else ("Complete" if result.complete else "Commitment missed"),
 			brief.commitment,brief.mastery])
 		if not result.mastery_evidence.is_empty(): lines.append(result.mastery_evidence)
+		if result.complete and not result.responsibility_met:
+			lines.append(L.t(Model.Chapters.UNEVIDENCED)+"\n"+L.dynamic(str(result.responsibility_evidence)))
 		report_link("Review chapter order",func(): inspect_order(brief.primary_id))
 	var recovery: String=main.model.campaign_cash_blocker()
 	if not recovery.is_empty():
