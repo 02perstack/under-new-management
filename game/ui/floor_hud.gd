@@ -1826,7 +1826,7 @@ func arrange_captions() -> void:
 	var font_size: int=int(caption_area.size.y)
 	caption_slot=free_caption_slot(showing)
 	# #1214: what still fits nowhere waits for a place, least urgent first, instead of covering a control.
-	while showing.size()>1 and not caption_slot.clear and not desk_open():
+	while showing.size()>1 and not caption_slot.clear and not host.report_panel.visible:
 		var last: Dictionary=showing.pop_back()
 		last.shown=-1
 		last.until=-1
@@ -1875,7 +1875,8 @@ func caption_obstacles() -> Array[Rect2]:
 	if host.build_mode: nodes.append_array(shelf.cards.get_children()+host.build_tools+[catalogue_button,rooms_button,rotate_button])
 	nodes.append_array([ghost_button,happening_button,host.alerts_button])
 	# #1214: nor a floor control. An open desk or report already covers those.
-	if not desk_open(): nodes.append_array(camera_buttons+rail+top_buttons+[minimap,crew_box,host.play_button,speed_box,rotate_button,cancel_move_button,goals_box,host.alert_inbox.stack])
+	if not host.report_panel.visible: nodes.append_array(top_buttons+[host.play_button,speed_box])
+	if not desk_open(): nodes.append_array(camera_buttons+rail+[minimap,crew_box,rotate_button,cancel_move_button,goals_box,host.alert_inbox.stack])
 	if host.shell!=null and host.shell.guide_card!=null: nodes.append(host.shell.guide_card)
 	if host.workshop_guide!=null: nodes.append(host.workshop_guide)
 	for node in nodes:
@@ -1885,7 +1886,24 @@ func caption_obstacles() -> Array[Rect2]:
 ## Where captions go now: the usual stack above the status line, or the first place that covers no open control.
 ## A routine interface caption has its own strip beside the overlay chips.
 func free_caption_slot(showing: Array) -> Dictionary:
-	var blocked: Array[Rect2]=caption_obstacles()
+	var slot: Dictionary=caption_slot_around(showing,caption_obstacles())
+	# #1214: an open desk can fill a small window. A caption may then lie on the desk, but not on its controls.
+	if not slot.clear and desk_open() and not host.report_panel.visible: slot=caption_slot_around(showing,desk_controls())
+	return slot
+
+func desk_controls() -> Array[Rect2]:
+	var rects: Array[Rect2]=[]
+	for button in root.find_children("*","BaseButton",true,false):
+		if not button.is_visible_in_tree() or caption_box.is_ancestor_of(button): continue
+		var rect: Rect2=button.get_global_rect()
+		var parent: Node=button.get_parent()
+		while parent is Control:
+			if parent is ScrollContainer: rect=rect.intersection(parent.get_global_rect())
+			parent=parent.get_parent()
+		if rect.has_area(): rects.append(rect)
+	return rects
+
+func caption_slot_around(showing: Array, blocked: Array[Rect2]) -> Dictionary:
 	var left: float=caption_area.position.x
 	var bottom: float=caption_area.position.y
 	var font_size: int=int(caption_area.size.y)
@@ -1900,7 +1918,7 @@ func free_caption_slot(showing: Array) -> Dictionary:
 	var chosen: Array=choices[2] if host.report_panel.visible or host.business_panel.visible else choices[0]
 	# A small window can fill every usual place; then the stack takes the lowest free spot of another column,
 	# standing on top of whatever control is in the way.
-	if not desk_open() and not showing.is_empty():
+	if not host.report_panel.visible and not showing.is_empty():
 		var floors: Array=blocked.map(func(rect): return rect.position.y-8.0)
 		floors.append(bottom)
 		floors.sort()
@@ -1977,7 +1995,7 @@ func sync_caption(now_ms: int) -> void:
 	for row in waiting:
 		var showing: Array=caption_rows.filter(func(other): return int(other.shown)>=0)
 		if showing.size()>=CAPTION_SLOTS: break
-		if not showing.is_empty() and not desk_open():
+		if not showing.is_empty() and not host.report_panel.visible:
 			showing.append(row)
 			showing.sort_custom(caption_before)
 			if not free_caption_slot(showing).clear: break

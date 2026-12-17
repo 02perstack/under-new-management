@@ -210,6 +210,29 @@ func clear_of_controls(game) -> void:
 			check(seen.size()==7 and hud.caption_rows.is_empty(),"%s: all seven captions showed in turn: %s" % [label,seen.keys()])
 			for index in 3: game.model.s.jobs[index].due=dues[index]
 			checked+=1
+	# An open desk fills a small window: the captions that show leave its controls clear.
+	game.set_build_mode(false)
+	game.cancel_tool()
+	root.size=Vector2i(960,600)
+	game.layout_floor_toolbar()
+	game.launch_business(1)
+	for mode in ["business","people","inventory"]:
+		hud.close_panels()
+		match mode:
+			"business": game.open_business()
+			"people": game.open_people(0)
+			"inventory": game.open_inventory()
+		game.refresh()
+		await settle(8)
+		clear_captions(game)
+		for cue in ["fault","late","delivery"]: game.workshop_audio.play_cue(cue)
+		await settle(6)
+		check(hud.desk_open() and hud.caption_rows.size()==3,"960 × 600 %s: the desk is open and three captions are raised" % mode)
+		for row in hud.visible_captions():
+			var hit: Array=hud.desk_controls().filter(func(rect): return rect.intersects(row.rect))
+			check(hit.is_empty(),"960 × 600 %s: the %s caption at %s covers desk controls at %s" % [mode,row.cue,row.rect,hit])
+		checked+=1
+	hud.close_panels()
 	clear_captions(game)
 	game.set_build_mode(false)
 	game.cancel_tool()
