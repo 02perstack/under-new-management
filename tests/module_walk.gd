@@ -21,7 +21,7 @@ static func walk(t, file: String, tier_scenarios: int, slips_in_calculations: bo
 	if not loaded.has("module"): return {}
 	var m: Dictionary=loaded.module
 	t.check(m.kind=="method_module" and m.scenarios.size()==tier_scenarios,file+" has "+str(tier_scenarios)+" scenarios plus a follow-up case")
-	t.check(Module.review_label(m,"en")=="Research-based, not reviewed by a qualified person" and not Module.is_reviewed(m),file+" is labelled draft, not reviewed")
+	t.check(Module.review_label(m,"en")=="Draft, not reviewed by a qualified person; sources not yet recorded" and not Module.is_reviewed(m),file+" is labelled draft, not reviewed")
 	t.check(Module.spanish_gaps(m).is_empty(),file+" has every text in Spanish: "+str(Module.spanish_gaps(m)))
 	t.check(m.sources.all(func(x): return x.status=="to be confirmed"),file+" names no textbook it cannot confirm")
 	var book: Dictionary=Rubric.new_book()
@@ -56,4 +56,4 @@ static func grade(t, file: String, played: Dictionary) -> void:
 	var bad: Dictionary=Rubric.evaluate(m,played.wrong,"en")
 	t.check(bad.status=="not_passed",file+": all-wrong play does not pass")
 	var md: String=Module.export_markdown(m,"en")
-	t.check(md.contains("**Research-based, not reviewed by a qualified person**") and md.contains("## Rubric") and md.contains("## Misconceptions"),file+": instructor export carries the draft label, rubric and misconceptions")
+	t.check(md.contains("**Draft, not reviewed by a qualified person; sources not yet recorded**") and md.contains("## Rubric") and md.contains("## Misconceptions"),file+": instructor export carries the draft label, rubric and misconceptions")

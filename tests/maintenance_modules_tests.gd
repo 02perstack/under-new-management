@@ -38,12 +38,12 @@ func run() -> void:
 	for id in IDS:
 		mods[id]=load_module(id)
 		var m: Dictionary=mods[id]
-		check(Module.review_label(m,"en")=="Research-based, not reviewed by a qualified person" and not Module.is_reviewed(m),id+": labelled draft, not reviewed")
+		check(Module.review_label(m,"en")=="Draft, not reviewed by a qualified person; sources not yet recorded" and not Module.is_reviewed(m),id+": labelled draft, not reviewed")
 		check(Module.spanish_gaps(m).is_empty(),id+": every text has Spanish: "+str(Module.spanish_gaps(m).slice(0,3)))
 		check(m.sources.all(func(s): return s.status=="to be confirmed"),id+": no source claims to be confirmed")
 		var md: String=Module.export_markdown(m,"en")
-		check(md.contains("## Session plan") and md.contains("## Misconceptions") and md.contains("Research-based, not reviewed by a qualified person"),id+": instructor pack exports")
-		check(Module.export_markdown(m,"es").contains("Basado en investigación, no revisado por una persona cualificada"),id+": Spanish instructor pack")
+		check(md.contains("## Session plan") and md.contains("## Misconceptions") and md.contains("Draft, not reviewed by a qualified person; sources not yet recorded"),id+": instructor pack exports")
+		check(Module.export_markdown(m,"es").contains("Borrador, no revisado por una persona cualificada; fuentes aún sin registrar"),id+": Spanish instructor pack")
 
 	# --- MA12: worked examples against the statistics engine.
 	var a: Dictionary=mods["ma12-mtbf-mttr"]

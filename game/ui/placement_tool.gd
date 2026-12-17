@@ -144,6 +144,15 @@ func cancel_tool() -> void:
 	main.queue_redraw()
 
 
+## #69: Escape and Cancel say what happened. cancel_tool stays silent for the paths that report their own result.
+func cancel_by_player() -> void:
+	var message: String=""
+	if main.moving: message="Move cancelled. The machine stays where it was."
+	elif main.build_kind>=0 or site_tool_active(): message="Placement cancelled. Nothing more will be placed or charged."
+	cancel_tool()
+	if not message.is_empty(): main.set_status(L.t(message))
+
+
 func update_placement() -> void:
 	if selecting_region:
 		update_region_hint()

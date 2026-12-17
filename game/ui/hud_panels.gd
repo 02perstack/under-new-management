@@ -454,7 +454,7 @@ func open_crew_development(index: int, review: bool) -> void:
 func open_inventory() -> void:
 	main.localise_toolbar()
 	if not main.model.s.has("supply"):
-		main.set_status("Purchasing is available in new business campaigns.")
+		main.refuse("Purchasing is available in new business campaigns.")
 		return
 	main.running=false
 	main.business_panel.hide()
@@ -520,7 +520,7 @@ func open_campaign_progress() -> void:
 
 func open_customer_bids() -> void:
 	if not main.model.campaign_bids_available():
-		main.set_status("Customer bids are available in campaign businesses.")
+		main.refuse("Customer bids are available in campaign businesses.")
 		return
 	if main.model.s.business.has("booked_bid"):
 		main.set_status(str(main.model.s.business.booked_bid.name)+" is already booked for next shift.")
