@@ -5,6 +5,12 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Safety concerns followed through (17 December)
 - Safety reports show a follow-through rate for reporting trust and a page listing what a supervisor may do alone. A restart after a correction that did not hold goes to the owner, who approves it or sends it back. Raising more concerns no longer lowers the People desk measure or an improvement review (#438).
 
+## Three practice shifts (17 December)
+- The workshop library has three connected shifts in which the same complaint has a different cause each time, with less help each shift, hints on request, a skippable introduction and earlier decisions carried forward (#434).
+
+## First 30 minutes polish (17 December)
+- One marked Start your first shift button; the guide labels the machine it names; a move shows its $100 cost first; the build panel leaves the floor while you place; alert notifications stay off the speed buttons; the trainer switch, run scoring and teaching notes by case are under Settings > Trainer controls and the Debug menu needs `-- --debug-menu` (#1223).
+
 ## Stop the clock for an overdue order (17 December)
 - Settings can stop the clock when an order passes its promised time without being delivered. It is off by default (#429).
 
