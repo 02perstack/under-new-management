@@ -1590,7 +1590,9 @@ func show_report() -> void:
 		report_link("Assumptions behind this trade-off",show_sandbox_assumptions)
 		report_link("Replay from the opening with one decision changed",show_sandbox_decisions)
 	main.shell.record_ghost_review()
-	if main.model.s.has("workshop_guide") and not main.model.is_sandbox():
+	# #1223: the reflection switch, run scoring and teaching notes are for trainers: Settings > Trainer controls, or a running workshop session.
+	var trainer: bool=main.shell.settings.get_value("gameplay","trainer_controls",false) or main.has_node("WorkshopSession")
+	if trainer and main.model.s.has("workshop_guide") and not main.model.is_sandbox():
 		var on: bool=main.model.s.workshop_guide.get("reflection_on",false)
 		report_link(L.t("Trainer: reflection prompt is on (turn off)") if on else L.t("Trainer: reflection prompt is off (turn on)"),func():
 			Reflection.set_enabled(main.model,not on)
@@ -1600,9 +1602,9 @@ func show_report() -> void:
 	main.workshop_guide.append_debrief(lines)
 	if main.session_ended():
 		record_finished_run()
-		if not recorded_attempt.is_empty(): report_link(L.t("Score this run (process rubric)"),show_run_scoring)
+		if trainer and not recorded_attempt.is_empty(): report_link(L.t("Score this run (process rubric)"),show_run_scoring)
 	report_link("Learner record and teaching notes",show_learner_record)
-	report_link(L.t("Teaching notes by case"),show_teaching_notes)
+	if trainer: report_link(L.t("Teaching notes by case"),show_teaching_notes)
 	IndustryCampaign.append_report(main,lines)
 	if main.session_ended():
 		var changes: Array[Dictionary]=GhostPromiseReview.changed_promises(main.model,main.ghost)

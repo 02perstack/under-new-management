@@ -1,0 +1,148 @@
+{
+ "version": 1,
+ "name": "Shift 2: The same late orders",
+ "cash": 9000,
+ "wip_cap": 8,
+ "stock": [
+  0,
+  8,
+  0
+ ],
+ "brief": "Practice shift 2 of 3. A new week, a cabinet customer, and the same complaint: the orders are going to be late. The crew and machines look like last shift. Check whether the cause is the same before you repeat last shift's answer.",
+ "shift": {
+  "index": 2,
+  "target": 5,
+  "capability": "Test whether a familiar symptom has the familiar cause.",
+  "decision": "Whether to buy capacity, material, or nothing.",
+  "evidence": "Orders say they are waiting for electrical kits; machines and assemblers stand idle. Inventory shows 8 kits against 24 needed."
+ },
+ "guidance": {
+  "level": 2,
+  "always": true,
+  "evidence": "",
+  "question": "Orders are waiting. Are they waiting for a machine, for a person, or for something else? Where would each show?",
+  "hints": [
+   "Open a waiting order and read why it cannot move.",
+   "Count the electrical kits in Inventory against what the eight orders need.",
+   "One sound answer: buy two or more lots of electrical kits at the start. Standard costs less, Express arrives sooner."
+  ]
+ },
+ "process_minutes": [
+  10,
+  14,
+  6
+ ],
+ "workers": [
+  {
+   "name": "Mara",
+   "skills": [
+    0
+   ],
+   "x": 1,
+   "y": 8,
+   "hourly_wage": 30
+  },
+  {
+   "name": "Jules",
+   "skills": [
+    1
+   ],
+   "x": 2,
+   "y": 8,
+   "hourly_wage": 30
+  },
+  {
+   "name": "Ren",
+   "skills": [
+    1
+   ],
+   "x": 3,
+   "y": 8,
+   "hourly_wage": 30
+  },
+  {
+   "name": "Sam",
+   "skills": [
+    2
+   ],
+   "x": 4,
+   "y": 8,
+   "hourly_wage": 30
+  }
+ ],
+ "stations": [
+  {
+   "kind": 0,
+   "x": 2,
+   "y": 2
+  },
+  {
+   "kind": 1,
+   "x": 5,
+   "y": 3
+  },
+  {
+   "kind": 2,
+   "x": 8,
+   "y": 5
+  }
+ ],
+ "orders": [
+  {
+   "name": "Cabinet order 1",
+   "material": 1,
+   "units": 3,
+   "due": 110,
+   "price": 1400
+  },
+  {
+   "name": "Cabinet order 2",
+   "material": 1,
+   "units": 3,
+   "due": 125,
+   "price": 1400
+  },
+  {
+   "name": "Cabinet order 3",
+   "material": 1,
+   "units": 3,
+   "due": 140,
+   "price": 1400
+  },
+  {
+   "name": "Cabinet order 4",
+   "material": 1,
+   "units": 3,
+   "due": 155,
+   "price": 1400
+  },
+  {
+   "name": "Cabinet order 5",
+   "material": 1,
+   "units": 3,
+   "due": 170,
+   "price": 1400
+  },
+  {
+   "name": "Cabinet order 6",
+   "material": 1,
+   "units": 3,
+   "due": 185,
+   "price": 1400
+  },
+  {
+   "name": "Cabinet order 7",
+   "material": 1,
+   "units": 3,
+   "due": 200,
+   "price": 1400
+  },
+  {
+   "name": "Cabinet order 8",
+   "material": 1,
+   "units": 3,
+   "due": 215,
+   "price": 1400
+  }
+ ]
+}
