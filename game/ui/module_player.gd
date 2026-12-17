@@ -23,7 +23,7 @@ static func show_list(game) -> void:
 	var lines: Array[String]=[L.t("Method modules: a scenario, the work itself, then feedback. Every module here is a draft that no subject expert has reviewed.")]
 	for id in Module.list():
 		var loaded: Dictionary=Module.load_file(Module.DIR+id+".json")
-		if loaded.has("error"): continue
+		if loaded.has("error") or loaded.module.kind=="framework_example": continue # the example is for authors, not players
 		var m: Dictionary=loaded.module
 		var shown: String=Text.pick(m.title,lang())
 		lines.append("%s · %s" % [shown,status_line(game.model,m)])

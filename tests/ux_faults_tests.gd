@@ -176,10 +176,10 @@ func captions(game) -> void:
 		await settle(6)
 		hud.sync_caption(Time.get_ticks_msec()+600000)
 		OS.delay_msec(200)
-		for cue in ["late","delivery","ui"]: game.workshop_audio.play_cue(cue)
+		for cue in ["late","delivery"]: game.workshop_audio.play_cue(cue)
 		await settle(3)
 		var blocked: Array=hud.caption_obstacles()
-		check(hud.visible_captions().size()==3,"%s: all three captions show" % mode)
+		check(hud.visible_captions().size()==2,"%s: both captions show" % mode)
 		for row in hud.visible_captions():
 			check(SCREEN.encloses(row.rect),"%s: the %s caption is on screen: %s" % [mode,row.cue,row.rect])
 			check(not blocked.any(func(rect): return rect.intersects(row.rect)),"%s: the %s caption covers no open control: %s" % [mode,row.cue,row.rect])

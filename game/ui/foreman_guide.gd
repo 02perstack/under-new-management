@@ -41,7 +41,7 @@ func clock() -> int:
 
 func active() -> bool:
 	var shell=main.shell
-	return shell!=null and shell.guide_step>=0 and shell.guided_model==main.model and not shell.is_open() and not main.report_panel.visible
+	return shell!=null and shell.guide_step>=0 and shell.guided_model==main.model and not shell.is_open() and not main.report_panel.visible and not (shell.guide_step<4 and main.session_ended())
 
 ## Notes a completed step: the foreman confirms it for CONFIRM_MS. Called every frame; cheap.
 func sync() -> void:
