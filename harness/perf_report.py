@@ -77,6 +77,10 @@ def render(perf, sizes=()):
         lines += ['', '## Memory', '', '| Point | Static MB | Static peak MB | Objects | Nodes | Resources |', '|---|---|---|---|---|---|']
         for point, m in memory.items():
             lines.append('| %s | %s | %s | %s | %s | %s |' % (point, m.get('static_mb'), m.get('static_peak_mb'), m.get('objects'), m.get('nodes'), m.get('resources')))
+    process = perf.get('process_memory', {})
+    if process:  # measured outside the engine, so a release build has a number too
+        lines += ['', '## Process memory (release build)', '']
+        lines += ['- %s: %s MB' % (key.replace('_mb', '').replace('_', ' '), value) for key, value in process.items()]
     if perf.get('budgets'):
         recorded = [b for b in perf['budgets'] if b.get('budget') is not None]
         over = [b['name'] for b in recorded if b['measured'] > b['budget']]

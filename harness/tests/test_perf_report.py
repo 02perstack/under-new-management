@@ -39,6 +39,12 @@ class PerfReportTests(unittest.TestCase):
         self.assertIn('Not real Web browser frame rate.', text)
         self.assertIn('Draw note: headless CPU-side only.', text)
 
+    def test_process_memory_is_reported_when_measured(self):
+        text = perf_report.render(dict(PERF, process_memory={'wasm_memory_peak_mb': 312.0}))
+        self.assertIn('## Process memory (release build)', text)
+        self.assertIn('- wasm memory peak: 312.0 MB', text)
+        self.assertNotIn('Process memory', perf_report.render(PERF))
+
     def test_export_sizes_finds_pck_and_wasm_only(self):
         with tempfile.TemporaryDirectory() as folder:
             base = pathlib.Path(folder)

@@ -20,7 +20,7 @@ Headless Chrome 158, 1440×900, Intel Iris Xe (Direct3D11), Windows 11. 50 worke
 
 - **60 frames a second (16.7 ms) is reached only while paused.** At 1× the median is about 36 frames a second and at 60× about 14. An earlier run of the same code on a busier machine gave 16.6 ms paused, 26.7 ms at 1× and 44.7 ms at 60×, so the 60× figure varies widely.
 - **60× is not really 60×.** The game asks for 200 game minutes a second. Before, it ran about 36; after, 21–27, because ticking now stops after 10 ms of a frame so that the picture keeps moving.
-- Not measured: input delay, GPU time, memory (release builds report none), a visible browser window, any other browser or machine.
+- Not measured: input delay, GPU time, a visible browser window, any other browser or machine.
 
 ## Where the time went
 - In WebGL, Godot gives every circle, polygon, outline and smooth line its own buffer and GPU call. `game/render/batched.gd` draws them as batched triangles; floor screenshots before and after differ by more than a quarter of full brightness in under 0.06% of pixels. `tests/frame_cost_tests.gd` fails if a floor file goes back to the direct calls.
@@ -31,6 +31,13 @@ Headless Chrome 158, 1440×900, Intel Iris Xe (Direct3D11), Windows 11. 50 worke
 - With the floor redraw switched off entirely, a frame at 1× **still took about 19 ms** in an instrumented browser run, so redrawing less cannot alone reach 60 frames a second at 50 workers: the amount drawn by the floor and the screens together has to shrink, or be cached as pictures.
 - Giving each worker and machine its own canvas item (moved, not repainted) was **not built**. In the instrumented run, taking all worker drawing script out saved about 11 ms of a 46 ms frame at 1×; about 8 ms of that was the position scan above, since fixed, so little is left to gain for workers.
 - At 60× a tick (median about 5 ms, up to 38) is the limit on how fast game time can pass.
+
+## Peak memory in release builds
+Release builds count no static memory, so `harness.perf_release` measures the process from outside: in the browser, the size of the game's WebAssembly memory (it only grows, so its size at the end is the peak of the run); on Windows, the process's peak working set and peak private bytes.
+
+- **Browser release build, 2026-12-17:** WebAssembly memory peaked at **198.8 MB** for the 50-worker, 22-station benchmark (main `234e84f`; headless Chrome 158, Intel Iris Xe, one run). This is the whole heap: engine, scripts, scene and game state.
+- The editor (debug) suite's 249 MB limit counts something else: allocations Godot tracks in a debug build, whose peak comes mostly from compiling about 250 scripts at startup (`localization.gd` alone takes the peak from 25 to 205 MB in the editor build). The two numbers cannot be compared directly.
+- No threshold is recorded for release memory yet.
 
 ## Thresholds per build (#47)
 `tests/performance_tests.gd` holds one regression baseline per build and applies the one for the build it runs in; the report names that build. A threshold is the baseline times 2 (2.5 for single maxima, 1.5 for save size and memory). They catch large regressions on the machine they were recorded on; they are not frame-rate targets.
