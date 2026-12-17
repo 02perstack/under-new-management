@@ -5,6 +5,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Stop the clock for an overdue order (17 December)
 - Settings can stop the clock when an order passes its promised time without being delivered. It is off by default (#429).
 
+## Case files (17 December)
+- Case file answers no longer give themselves away by length (English and Spanish), the score and pass or fail show without scrolling, and Back returns to Learn (#1222).
+
 ## Time controls (17 December)
 - Advancing to the next order stops for a fault, a machine stop, a quality hold or a late delivery, and names one that lands in the same minute as the order. A new shift and an adopted plan start paused at 1x (part of #429).
 
