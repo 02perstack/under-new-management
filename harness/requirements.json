@@ -16988,7 +16988,97 @@
       "tests/replay_objectives_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "No player screen yet: the save, load and replay are simulation calls only."
+    "next_action": "Player screen added in ACC-2950..2954."
+  },
+  {
+    "id": "ACC-2950",
+    "description": "#433: from the shift report a player marks a moment before a decision; the mark, its choices and the expectation are a user:// file that survives a restart, and a damaged file is refused",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/decision_moment_ui_tests.gd: Opens from the report in a new Casual Factory, marks, frees and reloads the main scene and reads the same first result back; an unreadable file is reported.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/decision_moment_ui.gd",
+      "game/sim/decision_replay.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/decision_moment_ui_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not tried with a learner and not reviewed. Choices are the five StrategyLedger decisions; no cause inference."
+  },
+  {
+    "id": "ACC-2951",
+    "description": "#433: after two choices from one mark the screen compares them over the same minutes: starting conditions, each run's figures, when the runs first differed, how chance is handled and what the comparison cannot show; a refused choice is shown and not compared",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/decision_moment_ui_tests.gd: Asserts each part of the comparison text for Keep the current plan against Limit work in progress to 2, and that a fixture refused for lack of cash is shown with no comparison.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/decision_moment_ui.gd",
+      "game/sim/decision_replay.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/decision_moment_ui_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not tried with a learner and not reviewed. Choices are the five StrategyLedger decisions; no cause inference."
+  },
+  {
+    "id": "ACC-2952",
+    "description": "#433: the learner chooses which tried version to carry on with; the floor, a second result and the mark are only replaced after a confirmation",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/decision_moment_ui_tests.gd: Asserts the floor digest is unchanged until Carry on is confirmed and equals the chosen run's digest after it; replacing the second result and re-marking ask first.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/decision_moment_ui.gd",
+      "game/sim/decision_replay.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/decision_moment_ui_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not tried with a learner and not reviewed. Choices are the five StrategyLedger decisions; no cause inference."
+  },
+  {
+    "id": "ACC-2953",
+    "description": "#433: an irreversible choice is marked before it is made, a reversible one says how to undo it, and carrying on with a version can be undone with its cost stated",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/decision_moment_ui_tests.gd: Asserts the note under the picker for a machine and a WIP limit, the cost in the undo question and that undo restores the earlier floor digest.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/decision_moment_ui.gd",
+      "game/sim/decision_replay.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/decision_moment_ui_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not tried with a learner and not reviewed. Choices are the five StrategyLedger decisions; no cause inference."
+  },
+  {
+    "id": "ACC-2954",
+    "description": "#433: trying either choice changes neither the floor, the mark nor the other run",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/decision_moment_ui_tests.gd: Asserts the live floor digest is unchanged by a trial, and that the first run's digest and the mark's digest are unchanged after the second run.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/decision_moment_ui.gd",
+      "game/sim/decision_replay.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/decision_moment_ui_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not tried with a learner and not reviewed. Choices are the five StrategyLedger decisions; no cause inference."
   },
   {
     "id": "ACC-2131",
