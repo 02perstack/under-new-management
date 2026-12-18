@@ -5,6 +5,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Transfer score with hints and judgement (17 December)
 - The transfer exercise gives hints only when asked and counts them. Its score records the rubric version, hints used, a facilitator judgement and what was seen, says it is not proof of transfer, and a facilitator pack describes the session (part of #33).
 
+## Item revisions (17 December)
+- Production routing can create a new revision of an item and release work to it, and each work order shows the revision it is built to (part of #21).
+
 ## Replay with a different question (17 December)
 - A finished shift can be played again from the same opening toward a declared question (more cash kept, recover a late order, protect training time). The report shows each target and each trade-off against the first run separately, with no combined score (part of #435).
 
