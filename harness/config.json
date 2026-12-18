@@ -280,8 +280,10 @@
     "rush_assessment_tests.gd",
     "safety_authority_tests.gd",
     "safety_drills_tests.gd",
+    "safety_ergonomics_screen_tests.gd",
     "safety_ergonomics_tests.gd",
     "safety_evidence_exercises_tests.gd",
+    "safety_management_tests.gd",
     "safety_method_modules_tests.gd",
     "safety_psychosocial_tests.gd",
     "safety_recovery_tests.gd",
@@ -334,6 +336,7 @@
     "statements_tests.gd",
     "station_buffer_tests.gd",
     "stats_tests.gd",
+    "stock_labour_valuation_tests.gd",
     "stop_work_tests.gd",
     "strategy_policy_tests.gd",
     "supervised_practice_tests.gd",
@@ -1400,12 +1403,20 @@
       "pattern": "Safety drills: \\d+ checks, 0 failures\\.",
       "count": 1
     },
+    "safety_ergonomics_screen_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
     "safety_ergonomics_tests.gd": {
       "pattern": "Safety ergonomics: \\d+ checks, 0 failures\\.",
       "count": 1
     },
     "safety_evidence_exercises_tests.gd": {
       "pattern": "PASS: safety evidence exercises, \\d+ checks\\.",
+      "count": 1
+    },
+    "safety_management_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "safety_method_modules_tests.gd": {
@@ -1614,6 +1625,10 @@
     },
     "stats_tests.gd": {
       "pattern": "PASS: stats \\d+ checks: ACC-1700",
+      "count": 1
+    },
+    "stock_labour_valuation_tests.gd": {
+      "pattern": "PASS: opening stock at declared cost and routed labour",
       "count": 1
     },
     "stop_work_tests.gd": {
