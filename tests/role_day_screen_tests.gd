@@ -27,7 +27,12 @@ func run() -> void:
 	check(safe.done and careless.done and safe.valid and careless.valid,"both days finish and leave a valid state")
 	check(not RoleDay.play(ID,[]).done and RoleDay.play(ID,[]).options.size()==3,"the day opens on a real choice")
 	check(safe.counts.exposed_minutes==0 and careless.counts.exposed_minutes>0,"choices change who works beside the guard: %d / %d" % [safe.counts.exposed_minutes,careless.counts.exposed_minutes])
-	check(waited.counts.exposed_minutes>0 and waited.counts.exposed_minutes<careless.counts.exposed_minutes,"telling late is better than never: %d / %d" % [waited.counts.exposed_minutes,careless.counts.exposed_minutes])
+	check(waited.counts.exposed_minutes>0 and waited.counts.exposed_minutes<careless.counts.exposed_minutes,"told but left running is better than silence: %d / %d" % [waited.counts.exposed_minutes,careless.counts.exposed_minutes])
+	for first in 3:
+		for second in 3:
+			for third in 2:
+				var path: Dictionary=RoleDay.play(ID,[first,second,third])
+				check(path.done and path.valid and (first==0 or not path.goals.all(func(goal): return goal.met)),"only stopping it at once can meet every goal: %s %s" % [[first,second,third],path.counts])
 	check(safe.counts.held_minutes>0 and safe.counts.held_minutes<60,"stopping costs time, and the fix gives the machine back: %d" % safe.counts.held_minutes)
 	check(safe.goals.all(func(goal): return goal.met),"the safe day meets every goal: "+str(safe.goals))
 	check(careless.goals.all(func(goal): return not goal.met),"saying nothing meets none: "+str(careless.goals))
@@ -55,6 +60,7 @@ func run() -> void:
 		door[0].pressed.emit()
 		for i in 4: await process_frame
 		var spanish: bool=locale=="es"
+		var floor_before: Dictionary=game.model.s.duplicate(true)
 		press(RoleDay.text(RoleDay.roles()[ID].title,spanish))
 		for moment in SAFE.size():
 			await process_frame
@@ -63,7 +69,13 @@ func run() -> void:
 		var shown: String=game.report_text.text
 		check(shown.contains(RoleDay.play(ID,SAFE,spanish).debrief) and shown.contains(L.f("Goals met: %d of %d. Your best: %d.",[3,3,3])),"the result is on screen in %s: %s" % [locale,shown.left(400)])
 		check(shown.contains(L.t("No person who does this job has checked this day.")),"the screen says it is unchecked, in "+locale)
+		check(game.model.s==floor_before,"the player's own floor is untouched")
 		if spanish: check(not shown.contains("Goals met") and not shown.contains("What happened"),"no English left: "+shown.left(400))
+		press(L.t("Play the day again"))
+		for moment in CARELESS.size():
+			await process_frame
+			press(RoleDay.text(RoleDay.roles()[ID].moments[moment].options[CARELESS[moment]].text,spanish))
+		check(game.report_text.text.contains(L.f("Goals met: %d of %d. Your best: %d.",[0,3,3])),"a worse replay keeps the best: "+game.report_text.text.left(200))
 		game.report_panel.hide()
 	game.queue_free()
 	await process_frame

@@ -18395,7 +18395,7 @@
     "description": "A role day can be played on a shared screen: decision moments over the one simulation, measured consequences and a debrief.",
     "release": "v1",
     "owner": "#452",
-    "acceptance": "Learn > Role days offers the production operator day in English and Spanish; its three choices change the minutes worked beside the hazard and stopped, a restart by the operator is refused, goals and debrief are shown, and the best result is kept. Stopping for danger never needs permission. No person who does the job has checked it.",
+    "acceptance": "Learn > Role days offers the production operator day in English and Spanish; its three choices change the minutes worked beside the hazard and stopped, a restart by the operator is refused, goals and debrief are shown, and the best result is kept. Stopping for danger never needs permission. The issue's Stage 41 scenario (withdrawing from one's own exposure with the lead unavailable) is not played. No person who does the job has checked it.",
     "status": "implemented",
     "sources": [
       "game/ui/role_day_ui.gd",

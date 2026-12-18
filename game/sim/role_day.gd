@@ -287,6 +287,7 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			var safe: String=Safety.report(model,int(d.worker),int(d.station),str(d.hazard),str(d.note),"concern",true)
 			return {"ok":safe.contains("reported"),"text":safe}
 		"authorise_restart":
+			if not Safety.reports(model.s).any(func(r): return r.stopped and not r.has("restart")): return {"ok":true,"text":""}
 			if not Safety.has_authority(model,int(d.worker)): return {"ok":false,"text":"Restart needs the acting floor lead, general manager or business lead."}
 			var restarted: String=""
 			for r in Safety.reports(model.s): restarted=Safety.authorise_restart(model,int(r.id),int(d.worker))
