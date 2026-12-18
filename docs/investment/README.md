@@ -9,8 +9,9 @@ Nothing here authorises a purchase, a subscription or any spending. Where no bud
 ## Rules
 
 - **Unknown is not zero.** Leave a cell empty when a figure is unknown and write `0` only when it is known to be nothing. A total with an empty part is reported as "at least", not as the total.
-- **Count a cost once.** A subscription is recorded as cash once, when paid. Where part of it is attributed to a work package, put that share in `allocated_usage` and leave `cash_outlay` empty on that row. Never add API usage covered by the subscription on top of it. Review hours go in `human_hours`, not also into a cash column.
-- **Economic cost and cash are different totals.** Economic cost = cash outlay attributed directly + allocated usage + hours × rate. Cash = what was actually paid.
+- **Outcomes are counted once per work package,** in `accepted_outcomes` of the budget file, not on each cost row.
+- **Count a cost once.** A subscription is recorded as cash once, when paid. Record that payment with `cost_type` `subscription_payment`. Where part of it is attributed to a work package, add an `allocation` row with that share in `allocated_usage` and `0` in `cash_outlay`. Never add API usage covered by the subscription on top of it. Review hours go in `human_hours`, not also into a cash column.
+- **Economic cost and cash are different totals.** Economic cost = `cash_outlay` of `direct` rows + `allocated_usage` + `human_hours` × `imputed_rate`; `subscription_payment` rows are left out, because their use is counted by the allocations. Cash = every `cash_outlay`.
 - **One currency per total.** Convert outside the register and note the rate used.
 
 ## Files
@@ -23,6 +24,7 @@ Nothing here authorises a purchase, a subscription or any spending. Where no bud
 
 ## Budget, variance and forecast (monthly)
 
+- `cap`, `actual`, `committed` and the estimates are on one basis, written in `basis`: `economic` or `cash`. Use one row per work package and `category` (work, AI and compute, infrastructure, validation, delivery), with its `unit` (money or hours).
 - `actual` comes from the register. `committed` is promised but not yet paid.
 - Forecast at completion = actual + committed + remaining, worked out for low, base and high.
 - Variance = cap − forecast at completion. With no cap it is left empty.
@@ -42,4 +44,4 @@ Record the reason, the next evidence needed and the date to look again.
 
 ## Worked example (invented figures)
 
-A $100 subscription share, $20 of compute paid directly and two hours of review at $30: economic cost $180 ($100 + $20 + $60). If the subscription was paid that month, cash is $120. With three accepted outcomes the cost per outcome is $60. With none, the ratio is unavailable, not zero.
+A $100 subscription share (an `allocation` row), $20 of compute paid directly (a `direct` row) and two hours of review at $30: economic cost $180 ($100 + $20 + $60). If the subscription was paid that month, cash is $120. With three accepted outcomes the cost per outcome is $60. With none, the ratio is unavailable, not zero.
