@@ -18932,5 +18932,24 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3410",
+    "description": "Shared network diagram task for method modules: the player adds and removes links between given boxes, sees it drawn and listed, and is checked on meaning (implied order links and listed alternative diagrams are accepted; loops refused unless the diagram type allows them)",
+    "release": "v1",
+    "owner": "Method modules: Module player",
+    "acceptance": "tests/diagram_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/diagram.gd",
+      "game/ui/diagram_builder.gd",
+      "game/sim/method_module.gd",
+      "game/ui/module_player.gd"
+    ],
+    "tests": [
+      "tests/diagram_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No shipped module uses it yet, so a player cannot reach it from a new game. Not driven by a person, a controller or a screen reader."
   }
 ]

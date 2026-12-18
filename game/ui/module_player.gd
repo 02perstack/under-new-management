@@ -10,6 +10,7 @@ const Module=preload("res://game/sim/method_module.gd")
 const Modules=preload("res://game/sim/method_modules.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
 const RegisterTable=preload("res://game/ui/register_table.gd")
+const DiagramBuilder=preload("res://game/ui/diagram_builder.gd")
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
 const TARGET=44
@@ -165,6 +166,17 @@ static func render(ctx: Dictionary) -> void:
 				keep.custom_minimum_size.y=TARGET
 				keep.pressed.connect(func(): save_text(ctx,keep,"%s-%s-plan.md" % [m.id,s.id],work_text(m,str(s.id),table.state)))
 				body.add_child(keep)
+		"diagram":
+			var builder:=DiagramBuilder.new()
+			builder.name="Diagram"
+			body.add_child(builder)
+			builder.setup(task)
+			var check:=Button.new()
+			check.name="CheckButton"
+			check.text=L.t("Check my answer")
+			check.custom_minimum_size.y=TARGET
+			check.pressed.connect(func(): submit.call({"links":builder.links}))
+			body.add_child(check)
 		"decision":
 			var chosen:=[""]
 			var group:=ButtonGroup.new()

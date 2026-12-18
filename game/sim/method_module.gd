@@ -10,12 +10,13 @@ const Reg=preload("res://game/sim/register_builder.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
 const Stats=preload("res://game/sim/stats.gd")
 const Consequence=preload("res://game/sim/module_consequence.gd")
+const Diagram=preload("res://game/sim/diagram.gd")
 const CRITERIA=["within_hours","mandatory","loss_within","filled"]
 const DIR="res://Training/modules/"
 const KINDS=["method_module","framework_example"]
 const TIERS={"A":3,"B":2,"C":1} # fewest scenarios (the follow-up case is extra)
 const BLOOM=["apply","analyse","evaluate","create"]
-const TASKS=["register","calculation","chart","decision"]
+const TASKS=["register","calculation","chart","decision","diagram"]
 const DRAFT_LABEL={"en":"Research-based, not reviewed by a qualified person","es":"Basado en investigación, no revisado por una persona cualificada"} # docs/REVIEW_POLICY.md tier 2, rule 3: exact wording
 const UNSOURCED_LABEL={"en":"Draft, not reviewed by a qualified person; sources not yet recorded","es":"Borrador, no revisado por una persona cualificada; fuentes aún sin registrar"}
 const MAX_SCENARIOS=6
@@ -96,6 +97,13 @@ static func check_task(module: Dictionary, scenario_id: String, response: Dictio
 			return out
 		"calculation","chart":
 			return _check_numbers(task,response.get("values",{}),lang)
+		"diagram":
+			var links: Array=response.get("links",[])
+			var found: Dictionary=Diagram.check(task,links)
+			var explain: String="" if found.ok else Text.pick(task.why,lang)
+			for side in [["missing",{"en":"Missing","es":"Falta"}],["extra",{"en":"Should not be there","es":"Sobra"}]]:
+				if not found[side[0]].is_empty(): explain+=" %s: %s." % [Text.pick(side[1],lang),_links(task,found[side[0]],lang)]
+			return {"metrics":{"ok.diagram":found.ok,"complete":not links.is_empty()},"items":[{"id":"diagram","ok":found.ok,"explain":explain}]}
 		"decision":
 			var chosen: String=str(response.get("choice",""))
 			for o in task.get("options",[]):
@@ -123,6 +131,11 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 	for i in list.size():
 		out.metrics["crit."+str(list[i].id)]=met[i].ok
 		out.criteria.append({"id":met[i].id,"ok":met[i].ok,"text":Text.pick(list[i].text,lang),"explain":"" if met[i].ok else Text.pick(list[i].why,lang)})
+
+static func _links(task: Dictionary, links: Array, lang: String) -> String:
+	var names: Dictionary={}
+	for n in task.nodes: names[str(n.id)]=Text.pick(n.label,lang)
+	return ", ".join(links.map(func(l): return "%s → %s" % [names[str(l[0])],names[str(l[1])]]))
 
 static func expected_value(item: Dictionary):
 	var expect: Dictionary=item.get("expect",{})
@@ -226,7 +239,7 @@ static func module_issue(m: Dictionary) -> String:
 static func _task_issue(m: Dictionary, s: Dictionary, where: String) -> String:
 	var task=s.get("task",{})
 	var type: String=str(task.get("type","")) if task is Dictionary else ""
-	if not type in TASKS: return "%s: task type must be register, calculation, chart or decision" % where
+	if not type in TASKS: return "%s: task type must be register, calculation, chart, decision or diagram" % where
 	match type:
 		"register":
 			if not m.get("registers",{}).has(str(task.get("register",""))): return "%s: task names a register the module does not define" % where
@@ -238,6 +251,9 @@ static func _task_issue(m: Dictionary, s: Dictionary, where: String) -> String:
 			for item in task.items:
 				if str(item.get("id",""))=="" or not Text.has_english(item.get("label","")) or not Text.has_english(item.get("why","")): return "%s: each item needs id, label and why" % where
 				if expected_value(item)==null: return "%s: item %s has no usable expected value" % [where,item.get("id","")]
+		"diagram":
+			var bad: String=Diagram.task_issue(task)
+			if bad!="": return "%s: %s" % [where,bad]
 		"decision":
 			var options: Array=task.get("options",[])
 			if options.size()<2 or options.any(func(o): return str(o.get("id",""))=="" or not Text.has_english(o.get("label","")) or not Text.has_english(o.get("why",""))): return "%s: a decision needs 2 or more options, each with id, label and why" % where
@@ -291,6 +307,9 @@ static func export_markdown(m: Dictionary, lang: String="en") -> String:
 		match str(s.task.type):
 			"calculation","chart":
 				for item in s.task.items: out.append("- %s = %s (±%s). %s" % [t.call(item.label),_num(expected_value(item)),_num(item.get("tolerance",0)),t.call(item.why)])
+			"diagram":
+				for accepted in s.task.accept: out.append("- %s: %s" % [t.call({"en":"accepted diagram","es":"diagrama aceptado"}),_links(s.task,accepted,lang)])
+				out.append(t.call(s.task.why))
 			"decision":
 				for o in s.task.options: out.append("- %s [level %d]: %s" % [t.call(o.label),int(o.level),t.call(o.why)])
 			"register":

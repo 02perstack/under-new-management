@@ -89,6 +89,7 @@
     "delegation_tests.gd",
     "delivery_request_tests.gd",
     "demand_tests.gd",
+    "diagram_tests.gd",
     "difficult_conversation_tests.gd",
     "dispatch_route_tests.gd",
     "display_units_tests.gd",
@@ -645,6 +646,10 @@
     },
     "demand_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "diagram_tests.gd": {
+      "pattern": "PASS: diagram \\d+ checks: ACC-3410",
       "count": 1
     },
     "difficult_conversation_tests.gd": {

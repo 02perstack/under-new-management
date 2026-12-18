@@ -70,6 +70,8 @@ Every scenario has `title`, `brief`, `imperfect` (what is wrong with the data), 
 - A register task may add `consequence` and `criteria` to make it a Create task. Each criterion is `{id, kind, text, why}` with `kind` `within_hours`, `mandatory` (`rows`), `loss_within` (`pct`) or `filled` (`column`, `min_length`); it is recorded as the metric `crit.<id>`. The game checks that reasons exist, not that they are good.
 - `decision`: `{"type": "decision", "options": [{id, label, level 0-2, why}]}`. Use it only as the last step after the player has done a calculation or built a register. Picking from a list alone does not meet the standard.
 
+- `diagram`: `{"type": "diagram", "nodes": [{id, label}], "accept": [[[from, to], ...], ...], "why": text}`. `"meaning": "order"` accepts any links that give the same before-and-after order; the default `"links"` compares links exactly. `"acyclic": false` allows loops. Recorded as `ok.diagram`.
+
 ### Register spec
 
 ```

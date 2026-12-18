@@ -34,6 +34,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## One voice in the guided shift (18 December)
 - While the guided first shift runs, delivery-risk notices wait in Alerts instead of popping up over the guide, and return when it ends or is closed (part of #432).
 
+## Network diagrams for method modules (18 December)
+- A method module can ask you to build a network diagram and checks what it means, not how it is drawn. No module uses it yet (part of #989).
+
 ## Asset criticality as the model method module (18 December)
 - MA1 has two new steps: work out weights and the cost of a failure from published figures, and write your own planned-service plan for a food line, scored against stated rules. A plan that leaves a machine that can kill unserved does not pass, however cheap it looks (part of #569).
 - Every method module has an Instructor pack button. MA1 names three university sources and where they disagree, and is labelled research-based, not reviewed by a qualified person.
