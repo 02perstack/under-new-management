@@ -1,0 +1,45 @@
+# Development investment registers (#261)
+
+Blank templates for the programme owner. They are about the real cost of building and delivering the game, never the money inside it (#135).
+
+**Do not commit real figures.** Copy the files somewhere private and fill them in there. This repository is public. Only approved totals may be quoted on an issue.
+
+Nothing here authorises a purchase, a subscription or any spending. Where no budget has been set, write `unallocated`; the default for new paid tooling is then no new spend.
+
+## Rules
+
+- **Unknown is not zero.** Leave a cell empty when a figure is unknown and write `0` only when it is known to be nothing. A total with an empty part is reported as "at least", not as the total.
+- **Count a cost once.** A subscription is recorded as cash once, when paid. Where part of it is attributed to a work package, put that share in `allocated_usage` and leave `cash_outlay` empty on that row. Never add API usage covered by the subscription on top of it. Review hours go in `human_hours`, not also into a cash column.
+- **Economic cost and cash are different totals.** Economic cost = cash outlay attributed directly + allocated usage + hours × rate. Cash = what was actually paid.
+- **One currency per total.** Convert outside the register and note the rate used.
+
+## Files
+
+| File | Use |
+|---|---|
+| [actuals-register.csv](actuals-register.csv) | One row per cost, with its evidence |
+| [budget-forecast.csv](budget-forecast.csv) | Per work package: limit, spent, committed, and what is left to do as low, base and high |
+| [decision-log.csv](decision-log.csv) | Continue, pause or reduce, and why |
+
+## Budget, variance and forecast (monthly)
+
+- `actual` comes from the register. `committed` is promised but not yet paid.
+- Forecast at completion = actual + committed + remaining, worked out for low, base and high.
+- Variance = cap − forecast at completion. With no cap it is left empty.
+- Write what the estimate assumes, mark each row one-off or recurring, and include work, AI and compute, infrastructure, and human commercial or acceptance checks. Include the cost of delivery too: preparation time per session, support effort per customer, scenario reuse, dependence on the creator facilitating, and upkeep of custom requests.
+- Estimate effort from the open features and tasks. Do not give dates you cannot support.
+- After each month, compare the base estimate with what happened, explain the difference and write the corrective action.
+
+## Continue or pause
+
+Review at a set point, not only when money runs short. Money already spent is not a reason to continue.
+
+- **Continue** when measurable value and acceptance progress justify what is still to be spent.
+- **Pause** when acceptance keeps failing, the scope is uncertain, demand is unvalidated (see [demand discovery](../demand/README.md)) or the limit is breached.
+- **Reduce** only by an explicit decision of the owner. Never by quietly closing a requirement.
+
+Record the reason, the next evidence needed and the date to look again.
+
+## Worked example (invented figures)
+
+A $100 subscription share, $20 of compute paid directly and two hours of review at $30: economic cost $180 ($100 + $20 + $60). If the subscription was paid that month, cash is $120. With three accepted outcomes the cost per outcome is $60. With none, the ratio is unavailable, not zero.
