@@ -545,6 +545,9 @@ func sector_extras(environment: Dictionary, lines: Array) -> void:
 			if environment.picks.orders.has(job.name) and not environment.get("pickface",{}).get("picks",{}).has(str(order)):
 				link(L.f("Pick order %02d (%d pallets)",[order+1,int(environment.picks.orders[job.name])]),func(): act(SectorFloor.pick(model(),order),show_quality))
 
+const CHART_BASELINES=[20,30,40,50]
+const CHART_SIZES=[5,10,20]
+
 func show_quality() -> void:
 	begin("QUALITY GATES","quality")
 	var lines: Array=[L.t("QUALITY GATES · sampling, calibration, nonconformance and prevention")]
@@ -565,6 +568,7 @@ func show_quality() -> void:
 	var gm: int=person(func(index): return QualityGates.has_authority(model(),index,true))
 	lines.append("")
 	lines.append(L.t("GATES"))
+	if lead<0: lines.append("  "+L.t("Nobody holds quality authority, so no chart can be chosen or process adjusted. Appoint a Quality lead at People desk > Delegation."))
 	for entry in book.gates:
 		lines.append("  "+L.f("%s · before %s · every %d order(s) · gauge %s",[L.dynamic(entry.name),L.t(model().TYPES[int(entry.stage)]),int(entry.every),L.dynamic(entry.gauge)]))
 		var approval: Dictionary=QualityGates.setup_approval(model(),entry.id)
@@ -574,7 +578,12 @@ func show_quality() -> void:
 		if lead>=0: link(L.f("Approve the setup at %s (%s)",[L.dynamic(entry.name),worker_name(lead)]),func(): act(QualityGates.approve_setup(model(),gate_id,lead,note("setup")),show_quality))
 		for line in QualityGates.chart_lines(model(),gate_id): lines.append("    "+L.dynamic(line))
 		if lead>=0:
-			link(L.f("Review the %s p-chart (%s)",[L.dynamic(entry.name),worker_name(lead)]),func(): act(QualityGates.review_chart(model(),gate_id,QualityGates.MIN_BASELINE,lead),show_quality))
+			var chosen: Dictionary=QualityGates.chart_settings(model(),gate_id)
+			var baseline: int=CHART_BASELINES[(CHART_BASELINES.find(chosen.baseline)+1)%CHART_BASELINES.size()]
+			var size: int=CHART_SIZES[(CHART_SIZES.find(chosen.size)+1)%CHART_SIZES.size()]
+			link(L.f("Baseline for %s: %d tests (change to %d)",[L.dynamic(entry.name),chosen.baseline,baseline]),func(): act(QualityGates.set_chart(model(),gate_id,baseline,chosen.size,lead),show_quality))
+			link(L.f("Subgroup size for %s: %d tests (change to %d)",[L.dynamic(entry.name),chosen.size,size]),func(): act(QualityGates.set_chart(model(),gate_id,chosen.baseline,size,lead),show_quality))
+			link(L.f("Review the %s p-chart (%s)",[L.dynamic(entry.name),worker_name(lead)]),func(): act(QualityGates.review_chart(model(),gate_id,chosen.baseline,lead,chosen.size),show_quality))
 			link(L.f("Adjust the process at %s",L.dynamic(entry.name)),func(): act(QualityGates.adjust_process(model(),gate_id,lead,note("adjust")),show_quality))
 			if s().get(QualityGates.KEY,{}).get("spc",{}).has(gate_id): link(L.f("Clear the SPC alarm at %s",L.dynamic(entry.name)),func(): act(QualityGates.clear_alarm(model(),gate_id,lead,note("alarm_clear")),show_quality))
 	lines.append(L.t("GAUGES"))
