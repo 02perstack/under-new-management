@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 - The transfer exercise gives hints only when asked and counts them. Its score records the rubric version, hints used, a facilitator judgement and what was seen, says it is not proof of transfer, and a facilitator pack describes the session (part of #33).
 
 ## Safety management (17 December)
+- Safety management has an Ergonomics tab: describe a machine's task by reach, force, repetition and carry, try a design change against projected exposure over twenty shifts, then make it or pick another (#447).
 - The Safety and quality desk has a Safety management page. Its first tab, Authorised work, shows attendance, competence and authorisation separately for employees and contractors, and lets you add a contractor, authorise or withdraw with a named signer and try to start high-risk work (#445).
 
 ## Floor panels by keyboard (17 December)

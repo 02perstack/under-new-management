@@ -279,6 +279,7 @@
     "rush_assessment_tests.gd",
     "safety_authority_tests.gd",
     "safety_drills_tests.gd",
+    "safety_ergonomics_screen_tests.gd",
     "safety_ergonomics_tests.gd",
     "safety_evidence_exercises_tests.gd",
     "safety_management_tests.gd",
@@ -1394,6 +1395,10 @@
     },
     "safety_drills_tests.gd": {
       "pattern": "Safety drills: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "safety_ergonomics_screen_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "safety_ergonomics_tests.gd": {
