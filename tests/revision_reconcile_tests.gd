@@ -14,6 +14,7 @@ var checks: int=0
 
 func _initialize() -> void:
 	journey()
+	named_shipment_holds_order()
 	duplicate_component_lines()
 	print("Revision reconcile: %d checks, %d failures." % [checks,failures])
 	if failures==0: print("PASS: two revisions, split shipments, $1,120 invoiced and collected once, reload, wrong-order refusal and duplicate bill lines.")
@@ -120,6 +121,20 @@ func journey() -> void:
 	for record in bad.lots:
 		if record.has("order"): record.order=-4
 	check(not Ledger.ledger_issue(bad).is_empty(),"a corrupt shipment order link is rejected")
+
+func named_shipment_holds_order() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	check(Ledger.configure(model,{"items":{"guard-panel@1":{"unit":"ea"},"guard-rail@1":{"unit":"ea"},"guard@1":{"unit":"ea"}},
+		"zones":[{"id":"Line","kind":"lineside","capacity":100,"cell":[0,0]},{"id":"FG","kind":"finished","capacity":20,"cell":[2,0]}],
+		"opening":[{"item":"guard-panel@1","quantity":4,"zone":"Line"},{"item":"guard-rail@1","quantity":8,"zone":"Line"}]}).is_empty(),"the ledger configures")
+	model.s[Routes.KEY]=definition(bill(2))
+	var made: Dictionary=make(model,4,2)
+	check(Ledger.ship(model.s[Ledger.KEY],int(made.lot.id),4,"SHIP-1",0,0).has("lot"),"the units leave for order 01")
+	for tick in 600: model.tick()
+	check(int(model.s.jobs[0].get("started",-1))<0 and model.s.jobs[0].status=="Backlog","an order with stock shipped for it is not released to the floor")
+	check(model.s.released>0,"other orders are still released")
+	check(model.invoice_shipment(0,"SHIP-1",4,4,"guard@1").is_empty(),"and its shipment still invoices")
 
 func duplicate_component_lines() -> void:
 	var built: Dictionary=definition([],[{"item":"guard-rail","qty":2},{"item":"guard-rail","qty":3}])

@@ -3559,6 +3559,11 @@ func advance_crew() -> Dictionary:
 				w.task="Available"
 	return {"restrictions":restrictions,"room_tiles":room_tiles,"routes":routes}
 
+## Stock already shipped for an order holds it off the floor: a started order cannot be invoiced from stock.
+## shortcut: a part shipment holds the whole order; making only the remainder needs its own rule.
+func stock_promised(id: int) -> bool:
+	return s.get(InventoryPolicy.KEY,{}).get("lots",[]).any(func(record): return record.state=="shipped" and int(record.get("order",-1))==id)
+
 ## Releases backlog onto the floor within the work-in-progress limit and release rule.
 func release_work() -> void:
 	var release_queue: Array = floor_jobs()
@@ -3572,7 +3577,7 @@ func release_work() -> void:
 	var available_slots: int=0 if release_paused() or bare else maxi(0,s.cap-active_count())
 	var constraint=constraint_release_plan() if available_slots>0 and s.get("release_rule","Standard")=="Constraint" else {}
 	for job in release_queue:
-		if job.status=="Backlog" and available_slots>0 and material_ready(job) and Parts.ready(self,job):
+		if job.status=="Backlog" and available_slots>0 and material_ready(job) and Parts.ready(self,job) and not stock_promised(int(job.id)):
 			var feeds_constraint: bool=not constraint.is_empty() and constraint.kind in remaining_operations(job)
 			if feeds_constraint and constraint.active>=constraint.limit: continue
 			if feeds_constraint: constraint.active+=1
