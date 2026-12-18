@@ -236,6 +236,7 @@
     "production_parts_tests.gd",
     "production_surface_tests.gd",
     "profile_report_tests.gd",
+    "programme_path_tests.gd",
     "project_methods_tests.gd",
     "project_panel_tests.gd",
     "project_record_tests.gd",
@@ -288,6 +289,7 @@
     "safety_method_modules_tests.gd",
     "safety_psychosocial_screen_tests.gd",
     "safety_psychosocial_tests.gd",
+    "safety_recovery_screen_tests.gd",
     "safety_recovery_tests.gd",
     "safety_walk_tests.gd",
     "safety_work_tests.gd",
@@ -1229,6 +1231,10 @@
       "pattern": "PASS: profile selection, training comparison",
       "count": 1
     },
+    "programme_path_tests.gd": {
+      "pattern": "PASS: programme path",
+      "count": 1
+    },
     "project_methods_tests.gd": {
       "pattern": "PASS: improvement project methods and screen",
       "count": 1
@@ -1435,6 +1441,10 @@
     },
     "safety_psychosocial_tests.gd": {
       "pattern": "Safety psychosocial: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "safety_recovery_screen_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "safety_recovery_tests.gd": {
