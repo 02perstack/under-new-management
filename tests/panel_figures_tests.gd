@@ -90,11 +90,12 @@ func run() -> void:
 	var names: Array=[]
 	if developer!=null:
 		for index in developer.item_count: names.append(developer.get_item_text(index))
-	check((developer!=null)==OS.is_debug_build(),"the debug menu exists exactly in debug builds")
-	if OS.is_debug_build(): check(developer!=null and "Export comparison JSON" in names and "Export readable comparison" in names,"Menu > Debug menu holds the exports: %s" % [names])
+	check((developer!=null)==(OS.is_debug_build() and "--debug-menu" in OS.get_cmdline_user_args()),"the debug menu exists only when a debug build asks for it")
+	var wanted: bool=OS.is_debug_build() and "--debug-menu" in OS.get_cmdline_user_args()
+	if wanted: check(developer!=null and "Export comparison JSON" in names and "Export readable comparison" in names,"Menu > Debug menu holds the exports: %s" % [names])
 	var listed: bool=false
 	for index in menu.item_count: listed=listed or menu.get_item_text(index)=="Debug menu"
-	check(listed==OS.is_debug_build(),"the game menu lists the Debug menu only in debug builds")
+	check(listed==wanted,"the game menu lists the Debug menu only in debug builds started with --debug-menu")
 	game.report_panel.hide()
 	if failures.is_empty():
 		print("PASS: each management panel opens with large key figures over small labels in the HUD's type size, the report carries the Ghost comparison, and exports sit in the Debug menu.")

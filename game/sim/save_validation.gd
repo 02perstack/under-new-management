@@ -136,6 +136,9 @@ static func valid_core(state) -> bool:
 			if record.has("review_shift") and (not valid_counter_record(record,["review_shift","review_on_time"]) or not numbers(record,["review_cash"])): return false
 	if state.get("workplace",{}).has("commitment") and not valid_commitment(state.workplace.commitment,state.jobs): return false
 	if state.get("workplace",{}).has("objective_variants") and not ReplayObjectives.problem(state.workplace.objective_variants).is_empty(): return false
+	if state.has("replay_objective"):
+		var question=state.replay_objective
+		if not question is Dictionary or not question.get("first") is Dictionary or not numbers(question.first,question.first.keys()) or not ReplayObjectives.problem([question.get("variant")]).is_empty(): return false
 	if state.has("finance") and not numbers(state.finance,["opening_cash","receivables","collected","expenses","next_dispatch"]): return false
 	if state.get("finance",{}).has("recovery_funding") and not numbers(state.finance,["recovery_funding"]): return false
 	if state.has("finance") and state.finance.has("shift"):
