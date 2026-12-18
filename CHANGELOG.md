@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Hiring against stated skills (17 December)
+- Crew > Compare candidates and hire: mark each process required or desirable, compare unnamed candidates, hire one, and see who is now qualified and what training still has to close (#1287).
+
 ## One delivery request, three levels (17 December)
 - The workshop library has a case where a customer asks for an earlier delivery and you answer it as supervisor, plant manager and chief executive, each with its own evidence, authority and horizon; the result shows which decision caused what. Its progress is not saved (#440).
 

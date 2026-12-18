@@ -68,6 +68,9 @@ const BAY_LIFTS=[0.0,3.0,5.5]
 const VOICES=["direct","careful","upbeat"]
 
 var drafts: Dictionary={}       ## role -> {holder, backup, limit}: the delegation editor
+var criteria: Dictionary={}     ## process -> 1 required, 2 desirable: the hiring page
+var hired: Dictionary={}        ## {model, name, before}: the last reviewed hire, for its consequences
+var refusal: String=""          ## why the last hire did not happen, shown on the page
 var demand: int=0
 var handling_profile: String="standard"
 var handling_aid: String=""
@@ -109,6 +112,7 @@ func open_desk() -> void:
 		[L.t("Site cases"),open_cases,open_cases>0],[L.t("coverage gap"),gaps.size(),gaps.size()>0]])
 	var lines: Array=[L.f("PEOPLE DESK · shift %d · minute %d · %d people",[shift(),int(model().s.minute),present_crew().size()])]
 	lines.append(L.f("%d of %d roles delegated · %d open site case(s) · %d coverage gap(s) next shift",[roles,Delegation.ROLE_ORDER.size(),open_cases,gaps.size()]))
+	if model().s.has("business"): link(L.t("Hiring"),show_hiring)
 	link(L.t("Delegation"),func(): show_delegation())
 	link(L.t("Site cases"),show_cases)
 	link(L.t("Roster board"),show_roster)
@@ -134,6 +138,82 @@ func present_crew() -> Array:
 	for index in model().s.workers.size():
 		if not model().s.workers[index].has("departed"): crew.append(index)
 	return crew
+
+# ---------------------------------------------------------------- hiring (#1287)
+
+func qualified_counts() -> Dictionary:
+	var counts: Dictionary={}
+	for kind in model().workplace_stages():
+		counts[int(kind)]=model().s.workers.filter(func(worker): return not worker.has("departed") and kind in worker.skills).size()
+	return counts
+
+func skill_list(skills: Array) -> String:
+	if skills.is_empty(): return L.t("none")
+	return ", ".join(skills.map(func(kind): return L.t(model().TYPES[int(kind)])))
+
+func chosen(level: int) -> Array:
+	return criteria.keys().filter(func(kind): return criteria[kind]==level)
+
+## The candidates stay numbered until hired, so the comparison rests on the stated skills alone.
+## people_surface.gd:show_hiring
+func show_hiring() -> void:
+	begin("HIRING","hiring")
+	var lines: Array=[L.f("HIRING · shift %d · cash %s · one hire costs %s",[shift(),L.money(int(model().s.cash)),L.money(People.HIRE_COST)])]
+	var counts: Dictionary=qualified_counts()
+	if not refusal.is_empty(): lines.append(L.f("NOT HIRED · %s",L.dynamic(refusal)))
+	refusal=""
+	hiring_result(lines,counts)
+	lines.append(L.t("PEOPLE QUALIFIED NOW"))
+	for kind in counts: lines.append("  %s: %d" % [L.t(model().TYPES[kind]),counts[kind]])
+	var required: Array=chosen(1)
+	var desirable: Array=chosen(2)
+	lines.append(L.f("Required: %s",skill_list(required)))
+	lines.append(L.f("Desirable: %s",skill_list(desirable)))
+	for kind in counts:
+		var key: int=kind
+		link(L.f("%s: %s",[L.t(model().TYPES[key]),L.t(["not needed","required","desirable"][criteria.get(key,0)])]),func():
+			criteria[key]=(int(criteria.get(key,0))+1)%3
+			show_hiring())
+	var review: Dictionary=People.recruitment_review(model(),required,desirable)
+	if review.has("error"):
+		lines.append(L.t("Mark at least one process as required to compare candidates against it."))
+		review=People.recruitment_review(model(),counts.keys())
+	lines.append("")
+	lines.append(L.t("CANDIDATES"))
+	for row in review.rows:
+		var number: int=int(row.candidate)+1
+		var line: String=L.f("Candidate %d · can do: %s",[number,skill_list(row.skills)])
+		if not required.is_empty():
+			line+=" · "+(L.t("meets every required skill") if row.required_met else L.f("lacks required: %s",skill_list(row.missing)))
+			if not desirable.is_empty(): line+=" · "+L.f("desirable %d of %d",[row.desirable_met.size(),desirable.size()])
+		lines.append("  "+line)
+		var index: int=row.candidate
+		link(L.f("Hire candidate %d",number),func(): act(hire_candidate(index),show_hiring))
+	back_links()
+	finish(lines)
+
+func hire_candidate(index: int) -> String:
+	var before: Dictionary=qualified_counts()
+	var workers: int=model().s.workers.size()
+	var message: String=People.hire_reviewed(model(),chosen(1),chosen(2),index)
+	if model().s.workers.size()>workers: hired={"model":model(),"name":model().s.workers.back().name,"before":before}
+	else: refusal=message
+	return message
+
+## What the hire changed, and what training still has to close.
+func hiring_result(lines: Array, counts: Dictionary) -> void:
+	if hired.get("model")!=model(): return
+	var found: Array=model().s.workers.filter(func(worker): return worker.name==hired.name)
+	if found.is_empty(): return
+	lines.append(L.f("HIRED %s · people qualified, before → now",hired.name))
+	for kind in counts: lines.append("  %s %d → %d" % [L.t(model().TYPES[kind]),int(hired.before.get(kind,0)),counts[kind]])
+	var missed: Array=chosen(2).filter(func(kind): return kind not in found[0].skills)
+	if not missed.is_empty():
+		lines.append(L.f("Training gap: %s cannot yet do %s. Close it with supervised practice from Crew.",[hired.name,skill_list(missed)]))
+	var thin: Array=counts.keys().filter(func(kind): return counts[kind]<2)
+	if not thin.is_empty():
+		lines.append(L.f("Fewer than two people qualified: %s. One absence can stop that work.",skill_list(thin)))
+	lines.append("")
 
 # ---------------------------------------------------------------- delegation (PX-043, PX-044, HC-05)
 
