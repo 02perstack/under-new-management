@@ -83,6 +83,7 @@ static func progress_line(model, job: Dictionary) -> String:
 	var shipped: String=payment_words(job)
 	if not shipped.is_empty(): shipped=" "+L.f("%d of %d units shipped.",[model.shipped_units(job),int(job.ordered_units)])+" "+shipped
 	if job.status=="In transit": return L.f("Order %02d released to carrier.",order)+shipped
+	if job.status=="Ready to dispatch" and int(model.s.get("hand_send",-1))==int(job.id): return L.f("Order %02d is finished and checked. Open it and send it to the customer.",order)
 	if job.status=="Ready to dispatch": return L.f("Order %02d sent to dispatch.",order)+shipped
 	var reason: String=Investigation.blocked_reason(model,job)
 	if not reason.is_empty(): return L.f("Order %02d is waiting for %s.",[order,L.t(WAITING_FOR.get(reason,reason))])+shipped

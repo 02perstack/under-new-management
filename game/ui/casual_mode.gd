@@ -79,6 +79,7 @@ func open_workshop_library():
 		["Parts at the Bench","parts-at-the-bench","Route components to machines that fit the workpiece, then bring the parts together at the Assembly bench."],
 		["The revised ETA","revised-eta","Choose a kit supplier before a scheduled delay and protect a new customer promise. Compare delivery and cash in Ghost."],
 		["The Rush Order","rush-order","A premium order needs missing kits. Plan qualified coverage through an Assembly outage and an Inspection absence, then compare commitments in Ghost."],
+		["Three shifts: find what limits the work","shifts/shift-1-busy-machine","Three short practice shifts, one after the other, with less help each time. The same complaint can have a different cause, so last shift's answer may not work."],
 		["The wrong bottleneck","wrong-bottleneck","Find the resource limiting output before paying for more capacity."],
 		["The fit check","fit-check","Compare containment, coaching, and a fixture against delivery pressure."],
 		["The cash commitment","cash-commitment","Test how purchasing decisions affect cash before customers pay."]
