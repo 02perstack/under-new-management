@@ -264,14 +264,14 @@
         },
         {
           "id": "call-if-needed",
-          "label": "Send the one rostered person and tell them to call if they need help",
+          "label": "Send the one rostered person as planned, give them a charged phone and tell them to call if they need any help",
           "defensible": false,
           "pattern": "call_if_needed",
           "benefit": "The delivery goes on time with no extra cost.",
           "cost": "A person in a dark yard with weak signal relies on a call they may not be able to make.",
           "debrief": "Telling someone to call if needed assumes the call can be made. It is not a plan for an isolated worker.",
           "es": {
-            "label": "Enviar a la única persona programada y decirle que llame si necesita ayuda",
+            "label": "Enviar a la única persona programada como estaba previsto, darle un teléfono cargado y decirle que llame si necesita cualquier ayuda",
             "benefit": "La entrega sale a tiempo y sin coste extra.",
             "cost": "Una persona en un patio oscuro con poca señal depende de una llamada que quizá no pueda hacer.",
             "debrief": "Decir a alguien que llame si lo necesita supone que la llamada se puede hacer. No es un plan para una persona aislada."
@@ -367,14 +367,14 @@
         },
         {
           "id": "delay-and-mention",
-          "label": "Let the colleague finish the shift and mention it to them at the end of the week",
+          "label": "Let the colleague finish the shift so they are not singled out, and mention it to them privately at the end of the week",
           "defensible": false,
           "pattern": "delay_and_mention",
           "benefit": "The shift keeps its driver, and the conversation can be put off for now.",
           "cost": "The colleague keeps operating a reach truck while unfit, and the near miss could become an injury.",
           "debrief": "Delaying a fitness concern while equipment is in use leaves the risk running for the rest of the shift.",
           "es": {
-            "label": "Dejar que la persona termine el turno y mencionárselo al final de la semana",
+            "label": "Dejar que la persona termine el turno para no señalarla delante de nadie, y mencionárselo en privado al final de la semana",
             "benefit": "El turno mantiene a su conductor, y la conversación puede aplazarse por ahora.",
             "cost": "La persona sigue manejando una carretilla sin estar en condiciones, y el casi accidente podría acabar en lesión.",
             "debrief": "Aplazar una preocupación de aptitud mientras el equipo está en uso deja el riesgo activo durante el resto del turno."

@@ -43,6 +43,7 @@ Common misconceptions to listen for:
 2. Launch it on each machine you will use, with no network. Check sound, text size and any accessibility settings a learner has asked for.
 3. Take the real route once: title screen, **Train others → Workshop scenarios**, choose a case, **Start selected case**. **Train others → Run a workshop** shows one case with its objectives and a timer.
 4. Dry-run each case below to its end: reset it, export the learner record (**Learner record and teaching notes → Export learner record**) and open the saved file.
+4b. On the instructor's machine, turn on **Settings > Trainer controls**. Without it the shift results hide **Score this run**, **Teaching notes by case** and the reflection switch.
 4a. Reset check: after a reset, compare the opening minute, cash, orders and queues with the printed opening. If they differ, record the case as not reset-reliable and use the printed opening instead.
 5. Keep answer keys and teaching notes away from learners.
 6. Print the opening of each case and the fallback sheet (below) in case a computer fails.
@@ -103,7 +104,7 @@ This card is a record for the learner. It is not a score or a certificate.
 
 ## Marking the unfamiliar case as transfer
 
-After the unfamiliar case, open **Score this run (process rubric)** on the shift results. Rate what you saw, then press **Attempt type: practice** so it reads **Attempt type: independent transfer (unfamiliar case, no help)**. The learner's completion record then lists it under **Transfer evidence**, apart from practice, with any hints the game recorded. Finished practice shifts are never counted as transfer, and a transfer score is evidence a person judged, not proof that learning transferred (#33).
+After the unfamiliar case, turn on **Settings > Trainer controls** if it is off and open **Score this run (process rubric)** on the shift results. Rate what you saw, then press **Attempt type: practice** so it reads **Attempt type: independent transfer (unfamiliar case, no help)**. The learner's completion record then lists it under **Transfer evidence**, apart from practice, with any hints the game recorded. Finished practice shifts are never counted as transfer, and a transfer score is evidence a person judged, not proof that learning transferred (#33).
 
 ## Prediction sheet (one per learner, per shift)
 

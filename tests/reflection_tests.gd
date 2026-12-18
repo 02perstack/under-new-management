@@ -22,6 +22,7 @@ func run() -> void:
 	var game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
+	game.shell.settings.set_value("gameplay","trainer_controls",true)
 	check(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/first-shift-away.json")).is_empty(),"the workshop shift starts")
 	var model=game.model
 	check(SaveValidation.check_state(JSON.parse_string(JSON.stringify(model.s))) and not model.s.has("reflection"),"a save without a reflection stays valid and unchanged")
