@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Transfer score with hints and judgement (17 December)
+- The transfer exercise gives hints only when asked and counts them. Its score records the rubric version, hints used, a facilitator judgement and what was seen, says it is not proof of transfer, and a facilitator pack describes the session (part of #33).
+
 ## Floor labels that stay readable (17 December)
 - A selected machine's name no longer covers the machine next to it, worker names move clear of the guidance card and other controls, and Alerts no longer covers the order book's buttons in a small window. Machine callouts stay off open desks, dock signs sit in front of the walls, and large text no longer hides the order book heading (#62).
 
@@ -19,6 +22,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 - The Safety and quality desk has a Safety management page. Its first tab, Authorised work, shows attendance, competence and authorisation separately for employees and contractors, and lets you add a contractor, authorise or withdraw with a named signer and try to start high-risk work (#445).
 - Safety management has an Ergonomics tab: describe a machine's task by reach, force, repetition and carry, try a design change against projected exposure over twenty shifts, then make it or pick another (#447).
 - The Safety and quality desk has a Safety management page. Its first tab, Authorised work, shows attendance, competence and authorisation separately for employees and contractors, and lets you add a contractor, authorise or withdraw with a named signer and try to start high-risk work (#445).
+
 ## Floor panels by keyboard (17 December)
 - The field guide, Products and Ghost experiment panels keep Tab inside too, and a decision dialog button pressed twice at once acts only once (part of #42).
 
