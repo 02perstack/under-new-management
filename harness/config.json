@@ -136,6 +136,7 @@
     "handover_tests.gd",
     "heijunka_tests.gd",
     "hire_between_shifts_tests.gd",
+    "hiring_page_tests.gd",
     "hoshin_tests.gd",
     "hud_review_tests.gd",
     "hud_strip_tests.gd",
@@ -236,6 +237,7 @@
     "production_parts_tests.gd",
     "production_surface_tests.gd",
     "profile_report_tests.gd",
+    "programme_path_tests.gd",
     "project_methods_tests.gd",
     "project_panel_tests.gd",
     "project_record_tests.gd",
@@ -269,6 +271,7 @@
     "revision_reconcile_tests.gd",
     "risk_register_tests.gd",
     "role_cases_tests.gd",
+    "role_day_screen_tests.gd",
     "role_day_tests.gd",
     "room_abilities_tests.gd",
     "room_works_tests.gd",
@@ -288,6 +291,7 @@
     "safety_method_modules_tests.gd",
     "safety_psychosocial_screen_tests.gd",
     "safety_psychosocial_tests.gd",
+    "safety_recovery_screen_tests.gd",
     "safety_recovery_tests.gd",
     "safety_walk_tests.gd",
     "safety_work_tests.gd",
@@ -829,6 +833,10 @@
       "pattern": "PASS: hire between shifts",
       "count": 1
     },
+    "hiring_page_tests.gd": {
+      "pattern": "PASS: hiring page",
+      "count": 1
+    },
     "hoshin_tests.gd": {
       "pattern": "PASS: hoshin \\d+ checks: ACC-351 ",
       "count": 1
@@ -1229,6 +1237,10 @@
       "pattern": "PASS: profile selection, training comparison",
       "count": 1
     },
+    "programme_path_tests.gd": {
+      "pattern": "PASS: programme path",
+      "count": 1
+    },
     "project_methods_tests.gd": {
       "pattern": "PASS: improvement project methods and screen",
       "count": 1
@@ -1361,6 +1373,10 @@
       "pattern": "PASS: role cases \\d+ checks: seven role days ",
       "count": 1
     },
+    "role_day_screen_tests.gd": {
+      "pattern": "PASS: role day screen \\d+ checks",
+      "count": 1
+    },
     "role_day_tests.gd": {
       "pattern": "PASS: role days \\d+ checks: #451 ",
       "count": 1
@@ -1435,6 +1451,10 @@
     },
     "safety_psychosocial_tests.gd": {
       "pattern": "Safety psychosocial: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "safety_recovery_screen_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "safety_recovery_tests.gd": {

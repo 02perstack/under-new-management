@@ -18716,5 +18716,94 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3300",
+    "description": "A role day can be played on a shared screen: decision moments over the one simulation, measured consequences and a debrief.",
+    "release": "v1",
+    "owner": "#452",
+    "acceptance": "Learn > Role days offers the production operator day in English and Spanish; its three choices change the minutes worked beside the hazard and stopped, a restart by the operator is refused, goals and debrief are shown, and the best result is kept. Stopping for danger never needs permission. The issue's Stage 41 scenario (withdrawing from one's own exposure with the lead unavailable) is not played. No person who does the job has checked it.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/role_day_ui.gd",
+      "game/sim/role_day.gd",
+      "Training/roles/role-days.json"
+    ],
+    "tests": [
+      "tests/role_day_screen_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3058",
+    "description": "A workforce manager states the required and desirable skills, compares candidates against them, hires one and sees the resulting coverage and training gap (#1287)",
+    "release": "v1",
+    "owner": "Recruitment",
+    "acceptance": "tests/hiring_page_tests.gd: from a new campaign game the crew panel opens the hiring page; an unmet required skill, no candidate, no cash and no free floor tile are refused without change; a hire through People.hire_reviewed costs $480, shows qualified people before and after and names the desirable skill left to training, with Spanish text.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/people_surface.gd",
+      "game/ui/hud_panels.gd",
+      "game/sim/people.gd"
+    ],
+    "tests": [
+      "tests/hiring_page_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3057",
+    "description": "#441 criteria 1-2: the campaign progress screen defines five programme stages and what shows readiness for each, marks the current stage from decisions recorded on shifts that delivered, says what is missing and links to the next step; it locks nothing and states it is not a qualification",
+    "release": "v1",
+    "owner": "UI: reports",
+    "acceptance": "tests/programme_path_tests.gd: a late order or a decision without the delivered promise shows nothing; decision and promise together mark the stage; the record survives a JSON round trip, damaged records are rejected and a sandbox has no programme.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/campaign_chapters.gd",
+      "game/ui/campaign_progress_ui.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/programme_path_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Criteria 3-6 of #441 remain. Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-3059",
+    "description": "A quality manager chooses the baseline and subgroup size for a gate, and the adjustment is judged and later scored against that chart (#1278)",
+    "release": "v1",
+    "owner": "Quality",
+    "acceptance": "tests/spc_practice_tests.gd: the epic's 40 observations signal on 20/10 and are within limits on 30/5; the chosen chart is saved and validated, drives process_state, the recorded adjustment and the assessment through a save and reload, keeps an open alarm, and calls an impossible chart uncharted; the quality desk changes the chart; Spanish text.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/spc_practice_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3053",
+    "description": "#449 Resource recovery tab of Safety management: shows cost, value, net, labour, landfill and avoided carbon for each option on the recorded scrap (or a labelled example when there is none), records the chosen strategy without moving money and says what the choice gave up",
+    "release": "v1",
+    "owner": "Safety management",
+    "acceptance": "tests/safety_recovery_screen_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/safety_tabs/resource_recovery.gd",
+      "game/sim/safety_recovery.gd"
+    ],
+    "tests": [
+      "tests/safety_recovery_screen_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: rates are teaching values, sources not yet recorded and no qualified person has checked the wording. Results are a projection."
   }
 ]
