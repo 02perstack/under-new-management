@@ -287,6 +287,7 @@
     "safety_method_modules_tests.gd",
     "safety_psychosocial_screen_tests.gd",
     "safety_psychosocial_tests.gd",
+    "safety_recovery_screen_tests.gd",
     "safety_recovery_tests.gd",
     "safety_walk_tests.gd",
     "safety_work_tests.gd",
@@ -1430,6 +1431,10 @@
     },
     "safety_psychosocial_tests.gd": {
       "pattern": "Safety psychosocial: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "safety_recovery_screen_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "safety_recovery_tests.gd": {

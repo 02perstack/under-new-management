@@ -15864,6 +15864,40 @@
     "next_action": "Draft, not reviewed: sources not yet recorded and no qualified person has checked the wording. Exposure is a projection; it is not tied to work actually done."
   },
   {
+    "id": "ACC-3052",
+    "description": "#450 Work design tab of Safety management: shows the five team work factors with demands read from the floor, projects a team pressure index over ten shifts with and without a tried design control, records the control and says when it missed; rates and names no person",
+    "release": "v1",
+    "owner": "Safety management",
+    "acceptance": "tests/safety_psychosocial_screen_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/safety_tabs/psychosocial.gd",
+      "game/sim/safety_psychosocial.gd"
+    ],
+    "tests": [
+      "tests/safety_psychosocial_screen_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: sources not yet recorded and no qualified person has checked the wording. The index is a projection; controls do not change the floor."
+  },
+  {
+    "id": "ACC-3053",
+    "description": "#449 Resource recovery tab of Safety management: shows cost, value, net, labour, landfill and avoided carbon for each option on the recorded scrap (or a labelled example when there is none), records the chosen strategy without moving money and says what the choice gave up",
+    "release": "v1",
+    "owner": "Safety management",
+    "acceptance": "tests/safety_recovery_screen_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/safety_tabs/resource_recovery.gd",
+      "game/sim/safety_recovery.gd"
+    ],
+    "tests": [
+      "tests/safety_recovery_screen_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: rates are teaching values, sources not yet recorded and no qualified person has checked the wording. Results are a projection."
+  },
+  {
     "id": "ACC-2502",
     "description": "#447 Ergonomic conditions: reach, force, repetition and carry bands give a task demand score; design changes lower it; exposure is shown shift by shift for the current and a proposed design",
     "release": "v1",
@@ -18407,40 +18441,6 @@
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
   },
   {
-    "id": "ACC-3010",
-    "description": "#33: the transfer exercise is unhinted until the learner asks, counts each hint, and its score and export record the rubric version, hints used, facilitator judgement and what was seen, labelled as not proof of transfer",
-    "release": "v1",
-    "owner": "Learning",
-    "acceptance": "tests/workshop_guide_tests.gd scores the transfer case after one hint: the report, the saved state and the export hold the same version, hint count and judgement, and a judgement outside the choices is rejected.",
-    "status": "implemented",
-    "sources": [
-      "game/ui/workshop_guide.gd",
-      "game/sim/workshop_guide_state.gd"
-    ],
-    "tests": [
-      "tests/workshop_guide_tests.gd"
-    ],
-    "dependencies": [],
-    "next_action": "Independent facilitator observation of an unfamiliar run is outstanding (#33)."
-  },
-  {
-    "id": "ACC-3011",
-    "description": "#33: facilitator pack with brief, unhinted pre and post forms, transfer case, rubric anchors, observation sheet and optional workplace follow-up, holding no participant data",
-    "release": "v1",
-    "owner": "Learning",
-    "acceptance": "Training/Transfer-Session.md holds each part; a person checks that it can be run without the author.",
-    "status": "implemented",
-    "sources": [
-      "Training/Transfer-Session.md",
-      "harness/release.py"
-    ],
-    "tests": [
-      "tests/workshop_guide_tests.gd"
-    ],
-    "dependencies": [],
-    "next_action": "Not run and not reviewed by a person. Form equivalence is untested."
-  },
-  {
     "id": "ACC-3054",
     "description": "A revisioned customer order reconciles end to end: a later revision's finished output can be stocked, a split shipment made for one order invoices only that order, and two revisions invoice and collect $1,120 once across a save and reload (#21)",
     "release": "v1",
@@ -18473,6 +18473,40 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3010",
+    "description": "#33: the transfer exercise is unhinted until the learner asks, counts each hint, and its score and export record the rubric version, hints used, facilitator judgement and what was seen, labelled as not proof of transfer",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "tests/workshop_guide_tests.gd scores the transfer case after one hint: the report, the saved state and the export hold the same version, hint count and judgement, and a judgement outside the choices is rejected.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/workshop_guide.gd",
+      "game/sim/workshop_guide_state.gd"
+    ],
+    "tests": [
+      "tests/workshop_guide_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Independent facilitator observation of an unfamiliar run is outstanding (#33)."
+  },
+  {
+    "id": "ACC-3011",
+    "description": "#33: facilitator pack with brief, unhinted pre and post forms, transfer case, rubric anchors, observation sheet and optional workplace follow-up, holding no participant data",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "Training/Transfer-Session.md holds each part; a person checks that it can be run without the author.",
+    "status": "implemented",
+    "sources": [
+      "Training/Transfer-Session.md",
+      "harness/release.py"
+    ],
+    "tests": [
+      "tests/workshop_guide_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not run and not reviewed by a person. Form equivalence is untested."
   },
   {
     "id": "ACC-3020",
@@ -18526,8 +18560,8 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and an agent play check only. No instructor has used it."
-    },
-    {
+  },
+  {
     "id": "ACC-3056",
     "description": "Opening stock is valued at a declared cost and routed labour goes into work in progress (#101, audit A12, owner decision A)",
     "release": "v1",
@@ -18545,23 +18579,6 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and a scripted run of the real game; not played by a person or reviewed by a finance reviewer."
-  },
-  {
-    "id": "ACC-3052",
-    "description": "#450 Work design tab of Safety management: shows the five team work factors with demands read from the floor, projects a team pressure index over ten shifts with and without a tried design control, records the control and says when it missed; rates and names no person",
-    "release": "v1",
-    "owner": "Safety management",
-    "acceptance": "tests/safety_psychosocial_screen_tests.gd",
-    "status": "implemented",
-    "sources": [
-      "game/ui/safety_tabs/psychosocial.gd",
-      "game/sim/safety_psychosocial.gd"
-    ],
-    "tests": [
-      "tests/safety_psychosocial_screen_tests.gd"
-    ],
-    "dependencies": [],
-    "next_action": "Draft, not reviewed: sources not yet recorded and no qualified person has checked the wording. The index is a projection; controls do not change the floor."
   },
   {
     "id": "ACC-2905",
