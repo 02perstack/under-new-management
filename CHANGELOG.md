@@ -2,6 +2,18 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Ask what is happening (17 December)
+- A machine, person or order answers What is this?, Why does it matter? and What can I do?, and so do five report figures. What is happening? now counts early signs of trouble and links to each (#71).
+
+## Find an action (17 December)
+- Press K (or Menu → Find an action) and type part of an action's name to see its cost, why it is unavailable, and open it (#1300).
+## Picking strategy (17 December)
+- The inventory ledger page offers a picking shift: compare oldest first, earliest expiry first and nearest first by travel minutes and units that will expire, pick the orders, and read what actually expired in the shift report (#1261).
+## Play a day as a production operator (18 December)
+- Learn now has Role days: decide what to do about a loose guard and see how long someone worked beside it, what stopping cost and who may restart the machine (part of #452; draft, not checked by anyone who does the job).
+
+## Hiring against stated skills (17 December)
+- Crew > Compare candidates and hire: mark each process required or desirable, compare unnamed candidates, hire one, and see who is now qualified and what training still has to close (#1287).
 ## Where you are in the programme (17 December)
 - Campaign progress shows five stages from one order to running the business, what shows readiness for each, what this shift's record is missing and the next step. A decision counts only on a shift that delivers. It locks nothing and is not a qualification (part of #441).
 ## Choose the chart an adjustment is judged against (17 December)
