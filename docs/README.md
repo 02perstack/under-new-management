@@ -65,6 +65,7 @@ Start with the [main README](../README.md) for the project, source preview and f
 | Document | What it holds |
 | --- | --- |
 | [research/implementation-readiness](research/implementation-readiness/README.md) | Dated research handover and support tools; snapshots, not tasks |
+| [demand](demand/README.md) | Interview protocol, consent note and empty evidence templates for demand discovery (#262) |
 | [programme](programme/README.md) | Dated reconciliation of audit findings, decisions and scope (5 December 2026) |
 
 ### Historical

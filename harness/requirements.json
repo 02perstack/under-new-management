@@ -18249,6 +18249,132 @@
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
   },
   {
+    "id": "ACC-2995",
+    "description": "#440 criterion 1: each level of the delivery request shows its own horizon, authority and evidence; the supervisor sees no money and the plant manager no price or cash",
+    "release": "v1",
+    "owner": "UI: roles",
+    "acceptance": "delivery_request_tests.gd: the dialog test reads each level's text.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/delivery_request.gd",
+      "game/ui/delivery_request_ui.gd",
+      "Training/roles/delivery-request.json"
+    ],
+    "tests": [
+      "tests/delivery_request_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-2996",
+    "description": "#440 criterion 2: the supervisor view shows orders, skills and dispatch forecasts to minute 100, takes a floor priority and an advised date",
+    "release": "v1",
+    "owner": "UI: roles",
+    "acceptance": "delivery_request_tests.gd: the dialog test drives the supervisor level from the workshop library.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/delivery_request.gd",
+      "game/ui/delivery_request_ui.gd",
+      "Training/roles/delivery-request.json"
+    ],
+    "tests": [
+      "tests/delivery_request_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-2997",
+    "description": "#440 criterion 3: the plant manager view shows who the earlier priority left free and work forecasts per measure, takes a measure and a recommended date",
+    "release": "v1",
+    "owner": "UI: roles",
+    "acceptance": "delivery_request_tests.gd: the dialog test reads the carried advice and free cutter, then decides.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/delivery_request.gd",
+      "game/ui/delivery_request_ui.gd",
+      "Training/roles/delivery-request.json"
+    ],
+    "tests": [
+      "tests/delivery_request_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-2998",
+    "description": "#440 criterion 4: the chief executive view shows price, money and customer standing per date and accepts, counters or keeps the booked date",
+    "release": "v1",
+    "owner": "UI: roles",
+    "acceptance": "delivery_request_tests.gd: the dialog test reads the forecasts, then decides.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/delivery_request.gd",
+      "game/ui/delivery_request_ui.gd",
+      "Training/roles/delivery-request.json"
+    ],
+    "tests": [
+      "tests/delivery_request_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-2999",
+    "description": "#440 criterion 5: decisions carry between levels and the result traces to them, with each single decision swapped",
+    "release": "v1",
+    "owner": "UI: roles",
+    "acceptance": "delivery_request_tests.gd: the supervisor's priority changes who can be trained; the result screen names each decision; the player's business hash is unchanged.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/delivery_request.gd",
+      "game/ui/delivery_request_ui.gd",
+      "Training/roles/delivery-request.json"
+    ],
+    "tests": [
+      "tests/delivery_request_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3000",
+    "description": "#440 criterion 6: at least two answers exist at each level that reach a result no other run in the same situation beats; for the chief executive this holds after 2 of the 8 combinations of earlier decisions, and in the other 6 one date is best",
+    "release": "v1",
+    "owner": "UI: roles",
+    "acceptance": "delivery_request_tests.gd: the suite enumerates all 24 runs and compares price, other late orders and minutes, training cost, standing and whether the date was kept.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/delivery_request.gd",
+      "game/ui/delivery_request_ui.gd",
+      "Training/roles/delivery-request.json"
+    ],
+    "tests": [
+      "tests/delivery_request_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3054",
+    "description": "A revisioned customer order reconciles end to end: a later revision's finished output can be stocked, a split shipment made for one order invoices only that order, and two revisions invoice and collect $1,120 once across a save and reload (#21)",
+    "release": "v1",
+    "owner": "Revisioned orders",
+    "acceptance": "tests/revision_reconcile_tests.gd: 4 revision-1 units in shipments of 1 and 3 and 6 revision-2 units in 2 and 4; receivables and receipts match WIM-BOM-REF-001 at minutes 30 to 130 with a save and reload at 30; a shipment for order 01 cannot bill order 03 before any invoice; bill lines of 2 and 3 need 10 staged parts for two assemblies.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/sim/simulation.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/revision_reconcile_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
     "id": "ACC-3055",
     "description": "A factory manager can create a new revision of an item (route, yield, size, mass, bill quantities, default) on the Production routing page, release it, and see which revision each work order is built to (#21)",
     "release": "v1",

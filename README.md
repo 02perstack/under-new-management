@@ -44,6 +44,8 @@ You solve the problem first. Then the game tells you that what you did has a nam
 | Supply and finance | Reorder points, ABC and XYZ, forecasting, full double-entry ledger, break-even, payback, NPV, IRR |
 | People | Cross-training, skills matrix, delegation, coaching, difficult conversations, huddles, Hoshin Kanri |
 
+![The Asset Criticality lesson: five machines scored for safety, output, quality and repair cost, then ranked](docs/media/method-lesson.png)
+
 Most of these methods appear as decisions in the simulation. The deeper method lessons are early drafts that no expert has reviewed yet; they open from **Learn**, under Case files and Method modules. Safety content is for practice and discussion, not certification.
 
 ## Safety you can act on
@@ -79,6 +81,8 @@ godot --path under-new-management
 ## Made by
 
 **Nathan Taylor**, an operations leader with experience across construction, manufacturing, Defence, trades and business management. [Connect on LinkedIn](https://www.linkedin.com/in/nathan-taylor02/)
+
+**History:** the project was called Factory / Fork, then Work in Motion. It is now a development preview with numbered source builds; none has been published as a release.
 
 **How it is made:** the game is designed and directed by Nathan and built with AI assistance. Claude Code (Anthropic) wrote much of the code, tests and documentation, and an automated test harness checks every change. All artwork was made with AI image tools (ChatGPT and Claude). See [Art/PROVENANCE.md](Art/PROVENANCE.md) for details.
 
