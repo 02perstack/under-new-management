@@ -18247,5 +18247,39 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3010",
+    "description": "#33: the transfer exercise is unhinted until the learner asks, counts each hint, and its score and export record the rubric version, hints used, facilitator judgement and what was seen, labelled as not proof of transfer",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "tests/workshop_guide_tests.gd scores the transfer case after one hint: the report, the saved state and the export hold the same version, hint count and judgement, and a judgement outside the choices is rejected.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/workshop_guide.gd",
+      "game/sim/workshop_guide_state.gd"
+    ],
+    "tests": [
+      "tests/workshop_guide_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Independent facilitator observation of an unfamiliar run is outstanding (#33)."
+  },
+  {
+    "id": "ACC-3011",
+    "description": "#33: facilitator pack with brief, unhinted pre and post forms, transfer case, rubric anchors, observation sheet and optional workplace follow-up, holding no participant data",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "Training/Transfer-Session.md holds each part; a person checks that it can be run without the author.",
+    "status": "implemented",
+    "sources": [
+      "Training/Transfer-Session.md",
+      "harness/release.py"
+    ],
+    "tests": [
+      "tests/workshop_guide_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not run and not reviewed by a person. Form equivalence is untested."
   }
 ]
