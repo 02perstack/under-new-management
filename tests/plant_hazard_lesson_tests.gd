@@ -73,7 +73,10 @@ func run() -> void:
 		var loaded: Dictionary=Module.load_file(Module.DIR+id+".json")
 		if loaded.has("error") or Module.is_reviewed(loaded.module): continue
 		labelled+=1
-		check(Module.review_label(loaded.module,"en")=="Draft, not reviewed by a qualified person; sources not yet recorded" and Module.review_label(loaded.module,"es")=="Borrador, no revisado por una persona cualificada; fuentes aún sin registrar",id+" shows the unsourced draft label in both languages")
+		var sourced: bool=id=="ma1-asset-criticality" # three university sources recorded (ACC-3401)
+		var en: String="Research-based, not reviewed by a qualified person" if sourced else "Draft, not reviewed by a qualified person; sources not yet recorded"
+		var es: String="Basado en investigación, no revisado por una persona cualificada" if sourced else "Borrador, no revisado por una persona cualificada; fuentes aún sin registrar"
+		check(Module.review_label(loaded.module,"en")==en and Module.review_label(loaded.module,"es")==es,id+" shows the draft label its sources earn, in both languages")
 	check(labelled>=40,"the label was checked on the shipped modules (%d)" % labelled)
 	if failures.is_empty():
 		print("PASS: plant hazard lesson %d checks: ACC-1974" % checks)
