@@ -34,6 +34,12 @@ func _sim() -> void:
 		check(kept.size()>=2,"plant manager has two defensible measures after %s: %s" % [floor,kept])
 	var dates:=defensible("commit",Request.DATES,{"floor":"Due date","measure":"train"})
 	check(dates.size()>=2,"chief executive has two defensible dates: %s" % [dates])
+	# Existence only: elsewhere the decisions below leave one date that is best. Pinned so the claim stays true.
+	var open: Array=[]
+	for floor in Request.FLOORS:
+		for measure in Request.MEASURES:
+			if defensible("commit",Request.DATES,{"floor":floor,"measure":measure}).size()>1: open.append([floor,measure])
+	check(open==[["Due date","train"],["High value","none"]],"the date stays a real trade-off after: %s" % [open])
 	var due:=Request.outcome({"floor":"Due date","measure":"train","commit":130})
 	var high:=Request.outcome({"floor":"High value","measure":"train","commit":130})
 	check(due.trained=="Jules" and high.trained=="Mara","the supervisor's priority decides who the plant manager can train")

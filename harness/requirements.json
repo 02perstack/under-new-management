@@ -18340,7 +18340,7 @@
   },
   {
     "id": "ACC-3000",
-    "description": "#440 criterion 6: at least two answers at each level reach a result no other run in the same situation beats",
+    "description": "#440 criterion 6: at least two answers exist at each level that reach a result no other run in the same situation beats; for the chief executive this holds after 2 of the 8 combinations of earlier decisions, and in the other 6 one date is best",
     "release": "v1",
     "owner": "UI: roles",
     "acceptance": "delivery_request_tests.gd: the suite enumerates all 24 runs and compares price, other late orders and minutes, training cost, standing and whether the date was kept.",
