@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "name": "One delivery request",
+  "cash": 2400,
+  "wip_cap": 3,
+  "run_minutes": 260,
+  "stock": [20, 0, 0],
+  "site": {"width": 12, "height": 10, "receiving": [0, 5], "dispatch": [9, 5]},
+  "input_sources": {"stock": "assumption", "stations": "assumption", "orders": "assumption", "workers": "assumption"},
+  "workers": [
+    {"name": "Mara", "skills": [0], "x": 1, "y": 5, "hourly_wage": 30},
+    {"name": "Jules", "skills": [0], "x": 3, "y": 5, "hourly_wage": 30},
+    {"name": "Ren", "skills": [1, 2], "x": 6, "y": 4, "hourly_wage": 36},
+    {"name": "Sam", "skills": [2], "x": 7, "y": 7, "hourly_wage": 30}
+  ],
+  "stations": [
+    {"name": "Primary cutter", "kind": 0, "x": 2, "y": 2},
+    {"name": "Second cutter", "kind": 0, "x": 3, "y": 3},
+    {"name": "Assembly bench", "kind": 1, "x": 6, "y": 2},
+    {"name": "Inspection desk", "kind": 2, "x": 7, "y": 4}
+  ],
+  "orders": [
+    {"name": "School lockers", "material": 0, "units": 3, "due": 100, "price": 900},
+    {"name": "Library shelving", "material": 0, "units": 2, "due": 125, "price": 820},
+    {"name": "Depot guards", "material": 0, "units": 3, "due": 150, "price": 1100},
+    {"name": "Clinic bed rails", "material": 0, "units": 3, "due": 200, "price": 1900},
+    {"name": "Workshop trolleys", "material": 0, "units": 2, "due": 185, "price": 760}
+  ]
+}
