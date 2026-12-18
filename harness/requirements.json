@@ -16322,6 +16322,73 @@
     "next_action": "The Run fallback is used when the invoker was inside a panel that also closed (Review in the business desk). Nested confirmations, alert jumps and browser focus leaving the canvas are still open."
   },
   {
+    "id": "ACC-2895",
+    "description": "#42: in Spanish at 1440x900, muted and with reduced motion, keys alone go from the title to Try a different decision, mark a moment, run two choices (the second picked from the list), show the comparison and carry on with that version after confirming",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/muted_keyboard_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/decision_moment_ui.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/muted_keyboard_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Injected key events headless; a physical keyboard pass, the native file dialog and the exact release artifact are not covered."
+  },
+  {
+    "id": "ACC-2896",
+    "description": "#42: keys alone save the carried-on floor to a slot and export it as a portable save that parses; Tab stays inside the Save panel so the slot and Save stay reachable after Export",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/muted_keyboard_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/muted_keyboard_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Injected key events headless; a physical keyboard pass, the native file dialog and the exact release artifact are not covered."
+  },
+  {
+    "id": "ACC-2897",
+    "description": "#42: keys alone return to the main menu, Continue the saved floor and reopen the marked moment with both choices",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/muted_keyboard_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/ui/decision_moment_ui.gd"
+    ],
+    "tests": [
+      "tests/muted_keyboard_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Injected key events headless; a physical keyboard pass, the native file dialog and the exact release artifact are not covered."
+  },
+  {
+    "id": "ACC-2898",
+    "description": "#42: Quit in the pause menu asks first, Escape declines and returns focus to Quit, and confirming by keyboard quits the game",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/muted_keyboard_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/muted_keyboard_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Injected key events headless; a physical keyboard pass, the native file dialog and the exact release artifact are not covered."
+  },
+  {
     "id": "ACC-1974",
     "description": "Plant hazard lesson screen (#497-#504): opened from the case files, lists every case in Training/plant-hazards, shows the situation, evidence trail and review status, plays any response to its benefit, cost, debrief, unfamiliar follow-up and labelled sources, in English and Spanish",
     "release": "v1",

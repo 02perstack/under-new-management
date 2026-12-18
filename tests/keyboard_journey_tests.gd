@@ -313,7 +313,7 @@ func dialog_focus(game) -> void:
 ## Review from the toolbar, or (compact HUD below 1000 × 625) from the Manage menu: Tab to Manage, Enter
 ## opens it, arrows reach Review, Enter chooses it.
 func review_by_keyboard(game) -> void:
-	var review: Button=game.optional_toolbar.filter(func(button): return button.text=="Review")[0]
+	var review: Button=game.optional_toolbar.filter(func(button): return button.text in ["Review",L.t("Review")])[0]
 	if review.is_visible_in_tree():
 		await activate(review,"Review")
 		return

@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Saving by keyboard (17 December)
+- Tab stays inside the Save and Load panel, so the slot and the Save button stay reachable after using Export or tabbing past Back (part of #42).
+
 ## Safety concerns followed through (17 December)
 - Safety reports show a follow-through rate for reporting trust and a page listing what a supervisor may do alone. A restart after a correction that did not hold goes to the owner, who approves it or sends it back. Raising more concerns no longer lowers the People desk measure or an improvement review (#438).
 
