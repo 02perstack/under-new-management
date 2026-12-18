@@ -1670,6 +1670,7 @@ func next_business_shift() -> String:
 	business.defects=0
 	business.lead_spend=0
 	s.erase("quality")
+	s.erase("replay_objective") # #435: a question belongs to the shift it was asked about
 	if repayment>0: Ledger.move(self,repayment,"loans","cash","repay","shift:%d" % (business.shift-1))
 	# The reset of a negative workplace balance is new owner money.
 	if cash!=s.cash: Ledger.move(self,cash-s.cash,"cash","equity","reset","shift:%d" % (business.shift-1))
@@ -2803,7 +2804,7 @@ func record_tooling_trial(index: int, trial: Dictionary) -> void:
 	if index>=0 and index<s.stations.size(): s.stations[index].tooling_trial=trial
 
 func set_record(key: String, value) -> void:
-	assert(key in ["plan_adoption","workshop_guide","sandbox_goal","scheduling_rules","reflection","guidance","shift_track"],"set_record only stores whole records the caller validated")
+	assert(key in ["plan_adoption","workshop_guide","sandbox_goal","scheduling_rules","reflection","guidance","shift_track","replay_objective"],"set_record only stores whole records the caller validated")
 	s[key]=value
 
 func set_crew_plan(preferences: Array) -> String:
