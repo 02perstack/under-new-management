@@ -282,6 +282,7 @@
     "safety_drills_tests.gd",
     "safety_ergonomics_tests.gd",
     "safety_evidence_exercises_tests.gd",
+    "safety_management_tests.gd",
     "safety_method_modules_tests.gd",
     "safety_psychosocial_tests.gd",
     "safety_recovery_tests.gd",
@@ -1061,7 +1062,7 @@
       "count": 1
     },
     "muted_keyboard_tests.gd": {
-      "pattern": "PASS: muted keyboard \\d+ checks: ACC-2162 .*ACC-2163 .*ACC-2164 .*ACC-2895 .*ACC-2896 .*ACC-2897 .*ACC-2898 ",
+      "pattern": "PASS: muted keyboard \\d+ checks: ACC-2162 .*ACC-2163 .*ACC-2164 .*ACC-2899 .*ACC-2895 .*ACC-2896 .*ACC-2897 .*ACC-2898 ",
       "count": 1
     },
     "name_after_cases_tests.gd": {
@@ -1406,6 +1407,10 @@
     },
     "safety_evidence_exercises_tests.gd": {
       "pattern": "PASS: safety evidence exercises, \\d+ checks\\.",
+      "count": 1
+    },
+    "safety_management_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "safety_method_modules_tests.gd": {
