@@ -5,6 +5,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Floor action messages in Spanish (18 December)
 - About 200 messages from shift actions, maintenance, practice and training choices now read in Spanish (part of #1219).
 
+## Item revisions (17 December)
+- Production routing can create a new revision of an item and release work to it, and each work order shows the revision it is built to (part of #21).
+
 ## Replay with a different question (17 December)
 - A finished shift can be played again from the same opening toward a declared question (more cash kept, recover a late order, protect training time). The report shows each target and each trade-off against the first run separately, with no combined score (part of #435).
 
