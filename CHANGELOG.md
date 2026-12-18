@@ -5,6 +5,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Stock and labour in the accounts (17 December)
 - A business opens with its stock valued at a declared cost, funded by the owner, and the wages of routed work go into work in progress and on to finished goods. The statements show both figures, and older saves are valued once when they load (part of #101).
 
+## Replay with a different question (17 December)
+- A finished shift can be played again from the same opening toward a declared question (more cash kept, recover a late order, protect training time). The report shows each target and each trade-off against the first run separately, with no combined score (part of #435).
+
 ## Saving by keyboard (17 December)
 - Tab stays inside the Save and Load panel, so the slot and the Save button stay reachable after using Export or tabbing past Back (part of #42).
 
