@@ -263,6 +263,7 @@
     "report_styles_tests.gd",
     "returns_tests.gd",
     "revised_eta_tests.gd",
+    "revision_editor_tests.gd",
     "risk_register_tests.gd",
     "role_cases_tests.gd",
     "role_day_tests.gd",
@@ -1323,6 +1324,10 @@
     },
     "revised_eta_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "revision_editor_tests.gd": {
+      "pattern": "PASS: revision editor",
       "count": 1
     },
     "risk_register_tests.gd": {
