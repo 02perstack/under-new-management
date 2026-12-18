@@ -18249,6 +18249,40 @@
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
   },
   {
+    "id": "ACC-3054",
+    "description": "A revisioned customer order reconciles end to end: a later revision's finished output can be stocked, a split shipment made for one order invoices only that order, and two revisions invoice and collect $1,120 once across a save and reload (#21)",
+    "release": "v1",
+    "owner": "Revisioned orders",
+    "acceptance": "tests/revision_reconcile_tests.gd: 4 revision-1 units in shipments of 1 and 3 and 6 revision-2 units in 2 and 4; receivables and receipts match WIM-BOM-REF-001 at minutes 30 to 130 with a save and reload at 30; a shipment for order 01 cannot bill order 03 before any invoice; bill lines of 2 and 3 need 10 staged parts for two assemblies.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/sim/simulation.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/revision_reconcile_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3055",
+    "description": "A factory manager can create a new revision of an item (route, yield, size, mass, bill quantities, default) on the Production routing page, release it, and see which revision each work order is built to (#21)",
+    "release": "v1",
+    "owner": "Revisioned orders",
+    "acceptance": "tests/revision_editor_tests.gd: from a new campaign game the routing page sets up the product's revisions, the dialog adds revision 2, a release is built to it and the earlier work order keeps revision 1.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/production_surface.gd"
+    ],
+    "tests": [
+      "tests/revision_editor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
     "id": "ACC-3056",
     "description": "Opening stock is valued at a declared cost and routed labour goes into work in progress (#101, audit A12, owner decision A)",
     "release": "v1",
