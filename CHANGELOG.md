@@ -2,6 +2,8 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Find an action (17 December)
+- Press K (or Menu → Find an action) and type part of an action's name to see its cost, why it is unavailable, and open it (#1300).
 ## Picking strategy (17 December)
 - The inventory ledger page offers a picking shift: compare oldest first, earliest expiry first and nearest first by travel minutes and units that will expire, pick the orders, and read what actually expired in the shift report (#1261).
 ## Play a day as a production operator (18 December)

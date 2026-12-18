@@ -1,4 +1,5 @@
 extends RefCounted
+const ActionSearch=preload("res://game/ui/action_search.gd")
 const Batched=preload("res://game/render/batched.gd")
 
 ## Camera, view settings and floor input: iso projection, zoom/rotate/pan, wall modes, overlays,
@@ -570,6 +571,7 @@ func _unhandled_key_input(event) -> void:
 				main.refresh()
 		KEY_SPACE: main.toggle_run()
 		# #68: the top strip's buttons have keys.
+		KEY_K: if not event.ctrl_pressed and not main.shell.guiding(): ActionSearch.open(main)
 		KEY_B: if not event.ctrl_pressed: main.mode_button.pressed.emit()
 		KEY_P: if not event.ctrl_pressed: main.crew_toggle.pressed.emit()
 		KEY_O: if not event.ctrl_pressed: main.orders_toggle.pressed.emit()
