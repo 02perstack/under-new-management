@@ -24,8 +24,9 @@ static func stream_kg(model, quarter: int=-1, site: String="") -> int:
 	return int(EnvRollup.totals(model,quarter,site).scrap_cents)/CENTS_PER_KG
 
 ## One row per option: cost, value back, net (value minus cost), labour, landfill and carbon avoided.
-static func trade_offs(model, quarter: int=-1, site: String="") -> Array:
-	var kg: int=stream_kg(model,quarter,site)
+## `kg` >= 0 compares the options on that mass instead of the recorded stream.
+static func trade_offs(model, quarter: int=-1, site: String="", kg: int=-1) -> Array:
+	if kg<0: kg=stream_kg(model,quarter,site)
 	var rows: Array=[]
 	for key in OPTIONS:
 		var o: Dictionary=OPTIONS[key]
