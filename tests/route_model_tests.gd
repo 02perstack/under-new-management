@@ -556,8 +556,7 @@ func revisioned_order_to_split_shipment() -> void:
 		check(Ledger.issue(ledger,int(Ledger.reserve(ledger,"WO 2",line[0],line[1],60).reservation.id),int(b.id),60).is_empty(),"order B draws "+line[0])
 	for step in ["assemble","inspect","pack"]: Routes.complete_operation(definition,b,step)
 	before=JSON.stringify(ledger)
-	check(Ledger.complete_work_order(ledger,b,65,"FG").has("error") and JSON.stringify(ledger)==before,"revision 2 output is refused until guard@2 is a stocked item")
-	ledger.items["guard@2"]={"unit":"ea"}
+	check(Ledger.complete_work_order(ledger,b,65,"nowhere").has("error") and JSON.stringify(ledger)==before,"a refused revision 2 output does not add guard@2 as a stocked item")
 	made=Ledger.complete_work_order(ledger,b,65,"FG")
 	check(made.has("lot") and made.lot.item=="guard@2" and int(made.lot.quantity)==6,"order B stocks six revision-2 guards, not revision 1")
 	check(Ledger.ship(ledger,int(made.lot.id),2,"B1",70).has("lot") and Ledger.ship(ledger,int(made.lot.id),4,"B2",90).has("lot"),"order B ships as two and four")

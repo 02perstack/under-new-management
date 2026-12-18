@@ -5,6 +5,15 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Transfer score with hints and judgement (17 December)
 - The transfer exercise gives hints only when asked and counts them. Its score records the rubric version, hints used, a facilitator judgement and what was seen, says it is not proof of transfer, and a facilitator pack describes the session (part of #33).
 
+## Floor panels by keyboard (17 December)
+- The field guide, Products and Ghost experiment panels keep Tab inside too, and a decision dialog button pressed twice at once acts only once (part of #42).
+
+## One delivery request, three levels (17 December)
+- The workshop library has a case where a customer asks for an earlier delivery and you answer it as supervisor, plant manager and chief executive, each with its own evidence, authority and horizon; the result shows which decision caused what. Its progress is not saved (#440).
+
+## Revisioned orders (17 December)
+- A new revision's finished units can be stocked and sold, and a shipment can be marked as being for one customer order so no other order can invoice it (part of #21).
+
 ## Item revisions (17 December)
 - Production routing can create a new revision of an item and release work to it, and each work order shows the revision it is built to (part of #21).
 
