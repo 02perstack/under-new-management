@@ -172,6 +172,7 @@ const ShiftPlanUi=preload("res://game/ui/shift_plan_ui.gd")
 const SessionPanels=preload("res://game/ui/session_panels.gd")
 const FieldGuide=preload("res://game/ui/field_guide.gd")
 const ItemInventory=preload("res://game/sim/item_inventory.gd")
+const ActionSearch=preload("res://game/ui/action_search.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
 const ScenarioIo=preload("res://game/sim/scenario_io.gd")
 const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
@@ -316,7 +317,7 @@ var shift_rituals:
 		return shift_rituals_module
 var shift_rituals_module=null
 ## What each later Game menu entry opens, shown as its tooltip (English source text).
-const GAME_MENU_TIPS={18:"Fewer panels and a next-step prompt. Choose it again for the full interface. Hazards stay visible.",8:"Stock by location, lot and state, with every movement.",9:"Inbound dock slots, arrivals and receipts.",
+const GAME_MENU_TIPS={19:"Type an action's name to see its cost and why it is unavailable. Key: K.",18:"Fewer panels and a next-step prompt. Choose it again for the full interface. Hazards stay visible.",8:"Stock by location, lot and state, with every movement.",9:"Inbound dock slots, arrivals and receipts.",
 	10:"Release, dispatch and assignment rules with the capacity plan.",11:"The constraint stage and timed flow through the floor.",
 	12:"Pack loads, book carriers and follow orders out of the gate to payment.",13:"Ghost run inputs, calibration and the evidence behind each result.",
 	14:"Quotes and bids, cash forecast, capital plan, daily management and the balanced review.",
@@ -674,6 +675,7 @@ func make_toolbar() -> void:
 	menu.add_item("Advance to next scheduled order",7)
 	menu.add_item("Shift report",17)
 	menu.add_item("Simple guided mode",18)
+	menu.add_item("Find an action",19)
 	for entry in [["Inventory ledger",8],["Dock appointments",9],["Scheduling rules",10],["Constraint and flow",11],["Outbound desk",12],["Ghost evidence",13],["Finance desk",14],["People desk",15],["Safety and quality desk",16]]: menu.add_item(entry[0],entry[1])
 	menu.id_pressed.connect(handle_game_menu)
 	# #327, #1223: developer exports live in a debug menu that needs a debug build and `-- --debug-menu`; players never see it.
@@ -1440,6 +1442,7 @@ func handle_game_menu(id: int) -> void:
 		16: operations_desk.open_desk()
 		17: report_dialogs.show_report()
 		18: SimpleMode.toggle(self)
+		19: ActionSearch.open(self)
 		100: confirm_session_change("Return to the main menu?",shell.open_title)
 
 func next_scheduled_order() -> int:

@@ -31,11 +31,11 @@ const MENU_TEXT_SIZES = [16, 20, 24]
 ## Remappable floor keys, stored as physical key codes (ACC-084). "floor" keeps its own F6/F8 setting.
 const SHORTCUTS={"run":KEY_SPACE,"routes":KEY_V,"rotate":KEY_R,"centre":KEY_HOME,"floor":KEY_F6,
 	"walls":KEY_W,"camera_left":KEY_Q,"camera_right":KEY_E,"move":KEY_M,"dismantle":KEY_DELETE,"narrow":KEY_BRACKETLEFT,"widen":KEY_BRACKETRIGHT,
-	"build":KEY_B,"crew":KEY_P,"orders":KEY_O,"business":KEY_U,"ghost":KEY_G}
+	"build":KEY_B,"crew":KEY_P,"orders":KEY_O,"business":KEY_U,"ghost":KEY_G,"find":KEY_K}
 ## English captions on the Controls page.
 const SHORTCUT_LABELS={"run":"Run","routes":"Routes","rotate":"Rotate","centre":"Centre","floor":"Floor",
 	"walls":"Cycle walls","camera_left":"Camera left","camera_right":"Camera right","move":"Move site item","dismantle":"Dismantle site item",
-	"narrow":"Narrow site tool","widen":"Widen site tool","build":"Build","crew":"Crew","orders":"Orders","business":"Business","ghost":"Ghost layer"}
+	"narrow":"Narrow site tool","widen":"Widen site tool","build":"Build","crew":"Crew","orders":"Orders","business":"Business","ghost":"Ghost layer","find":"Find an action"}
 const TITLE = "title"
 const PAUSE = "pause"
 const LANDING = "landing"
@@ -744,7 +744,7 @@ func add_mode(title: String, description: String, action: Callable) -> void:
 	card.custom_minimum_size.y=theme.default_font_size*2+18
 
 ## Restart, Friday Rush and Simple guided mode all replace the guided shift.
-const GUIDE_BLOCKED_MENU=[2,4,18]
+const GUIDE_BLOCKED_MENU=[2,4,18,19]
 
 ## True while the guided shift is still teaching (#57).
 func guiding() -> bool:
