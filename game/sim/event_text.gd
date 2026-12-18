@@ -169,12 +169,18 @@ const TEMPLATES=[
 	"%d %s received.",
 	"%s now uses %s.",
 	"Moved %s ($%d).",
+	"This site has no outbound picks.",
+	"This shift's picks are already made.",
+	"The picking shift is over.",
 ]
 
 ## #83/#999: composed messages that used to be Spanish-only regexes. Each value names the arguments in order:
 ## o = a name or label shown exactly as written, t = text translated in turn, l = a ", " list of such text, n = a number.
 ## A pack translates the English template like any other message.
 const MESSAGES={
+	"Picking strategy set to %s.":"t",
+	"Picked %s: %d travel minutes, %d units expire this shift.":"tnn",
+	"%s joined for $%d and earns $36/hr.":"on",
 	"%s p-chart: %d subgroups of %d, centre %s (baseline %d/%d).":"onnonn",
 	"Out of control (%s): every order is sampled at this gate until a corrective adjustment is made and the alarm is cleared.":"o",
 	"Adjustments: %d, of which %d made while the chart was in control (tampering).":"nn",

@@ -25,6 +25,7 @@
     "access_marker_tests.gd",
     "accessibility_combined_tests.gd",
     "action_feedback_tests.gd",
+    "action_search_tests.gd",
     "activity_costing_tests.gd",
     "aisle_rule_ui_tests.gd",
     "art_vocabulary_tests.gd",
@@ -136,6 +137,7 @@
     "handover_tests.gd",
     "heijunka_tests.gd",
     "hire_between_shifts_tests.gd",
+    "hiring_page_tests.gd",
     "hoshin_tests.gd",
     "hud_review_tests.gd",
     "hud_strip_tests.gd",
@@ -221,6 +223,7 @@
     "period_observations_tests.gd",
     "physical_belt_tests.gd",
     "physical_freight_tests.gd",
+    "picking_strategy_tests.gd",
     "planner_catalogue_tests.gd",
     "planner_preview_tests.gd",
     "planner_spanish_tests.gd",
@@ -270,6 +273,7 @@
     "revision_reconcile_tests.gd",
     "risk_register_tests.gd",
     "role_cases_tests.gd",
+    "role_day_screen_tests.gd",
     "role_day_tests.gd",
     "room_abilities_tests.gd",
     "room_works_tests.gd",
@@ -385,6 +389,10 @@
     },
     "action_feedback_tests.gd": {
       "pattern": "PASS: action feedback",
+      "count": 1
+    },
+    "action_search_tests.gd": {
+      "pattern": "PASS: action search",
       "count": 1
     },
     "activity_costing_tests.gd": {
@@ -831,6 +839,10 @@
       "pattern": "PASS: hire between shifts",
       "count": 1
     },
+    "hiring_page_tests.gd": {
+      "pattern": "PASS: hiring page",
+      "count": 1
+    },
     "hoshin_tests.gd": {
       "pattern": "PASS: hoshin \\d+ checks: ACC-351 ",
       "count": 1
@@ -1171,6 +1183,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "picking_strategy_tests.gd": {
+      "pattern": "PASS: picking strategy",
+      "count": 1
+    },
     "planner_catalogue_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -1365,6 +1381,10 @@
     },
     "role_cases_tests.gd": {
       "pattern": "PASS: role cases \\d+ checks: seven role days ",
+      "count": 1
+    },
+    "role_day_screen_tests.gd": {
+      "pattern": "PASS: role day screen \\d+ checks",
       "count": 1
     },
     "role_day_tests.gd": {

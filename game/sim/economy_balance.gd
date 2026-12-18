@@ -442,7 +442,7 @@ static func authored_steps(file: String) -> Dictionary:
 			# Assembly bench so the guard batch is not the price of the rush order.
 			return {"supplier":1,"train_gaps":false,"opening":[["train Jules for Assembly",func(m): return m.train(1),"Training started"],
 				["second Assembly",func(m): return m.place(1,Vector2i(5,4)),"Layout updated"]]}
-		"first-shift-away.json":
+		"first-shift-away.json","picking-shift.json":
 			# Buy electrical kits express, add Assembly cover for the minute-72 outage and coach setups.
 			return {"supplier":1,"opening":[["second Assembly",func(m): return m.place(1,Vector2i(5,5)),"Layout updated"],
 				["coach the setup standard",func(m): return m.coach_setup(),"is coaching for 18m"]]}

@@ -18803,5 +18803,134 @@
     ],
     "dependencies": [],
     "next_action": "Draft, not reviewed: rates are teaching values, sources not yet recorded and no qualified person has checked the wording. Results are a projection."
+  },
+  {
+    "id": "ACC-2920",
+    "description": "A learner can ask What is this?, Why does it matter? and What can I do? of a machine, person or order, go to the full card, and return to the same place (#71)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "tests/shift_glance_tests.gd: a machine card asks the three questions, More detail opens the investigation card, Back closes to the same selection.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/explain.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/shift_glance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-2921",
+    "description": "A key report figure gives its period, unit, source events and the orders it affects (#71)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "tests/shift_glance_tests.gd: On time shows units, period and the orders behind it, with the same three questions.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/explain.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/report_insights.gd"
+    ],
+    "tests": [
+      "tests/shift_glance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-2922",
+    "description": "Early signs (growing queue, repeat rework, long walk, service due, order not started near its due time) come from live state, marked Seen or Estimate (#71)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "tests/shift_glance_tests.gd: constructed state raises the signs, the button counts them and they are gone after the shift.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/explain.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/shift_glance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3061",
+    "description": "A manager presses one key, types an action's name in English or Spanish and gets the matching Business desk actions with their cost and, when unavailable, the reason; choosing one opens it in place (#1300)",
+    "release": "v1",
+    "owner": "Business workspaces",
+    "acceptance": "tests/action_search_tests.gd: K opens the search in a campaign game, English and Spanish words match, a disabled action shows its reason and Enter focuses it on the desk without running it.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/action_search.gd",
+      "game/ui/floor_camera.gd",
+      "game/ui/shell.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/action_search_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3060",
+    "description": "A warehouse manager can compare oldest first, earliest expiry first and nearest first for a shift's outbound picks, choose one for every reservation, and see travel minutes and expired units afterwards (#1261)",
+    "release": "v1",
+    "owner": "Warehouse picking",
+    "acceptance": "tests/picking_strategy_tests.gd: from a normal game the ledger page opens the picking shift; the preview and the shift report show travel and expiring units.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/ui/inventory_surface.gd",
+      "game/ui/report_dialogs.gd",
+      "Training/picking-shift.json"
+    ],
+    "tests": [
+      "tests/picking_strategy_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3300",
+    "description": "A role day can be played on a shared screen: decision moments over the one simulation, measured consequences and a debrief.",
+    "release": "v1",
+    "owner": "#452",
+    "acceptance": "Learn > Role days offers the production operator day in English and Spanish; its three choices change the minutes worked beside the hazard and stopped, a restart by the operator is refused, goals and debrief are shown, and the best result is kept. Stopping for danger never needs permission. The issue's Stage 41 scenario (withdrawing from one's own exposure with the lead unavailable) is not played. No person who does the job has checked it.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/role_day_ui.gd",
+      "game/sim/role_day.gd",
+      "Training/roles/role-days.json"
+    ],
+    "tests": [
+      "tests/role_day_screen_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3058",
+    "description": "A workforce manager states the required and desirable skills, compares candidates against them, hires one and sees the resulting coverage and training gap (#1287)",
+    "release": "v1",
+    "owner": "Recruitment",
+    "acceptance": "tests/hiring_page_tests.gd: from a new campaign game the crew panel opens the hiring page; an unmet required skill, no candidate, no cash and no free floor tile are refused without change; a hire through People.hire_reviewed costs $480, shows qualified people before and after and names the desirable skill left to training, with Spanish text.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/people_surface.gd",
+      "game/ui/hud_panels.gd",
+      "game/sim/people.gd"
+    ],
+    "tests": [
+      "tests/hiring_page_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
   }
 ]

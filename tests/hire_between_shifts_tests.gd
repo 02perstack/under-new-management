@@ -12,7 +12,7 @@ func run() -> void:
 	game.open_people()
 	var button: Button=game.people_panel.find_child("Recruit",true,false)
 	game.refresh()
-	assert(not button.disabled and button.text.begins_with("Recruit next candidate"),button.text)
+	assert(not button.disabled and button.text.begins_with("Compare candidates and hire"),button.text)
 	var minutes: int=0
 	while not game.model.shift_ended() and minutes<3000:
 		game.model.tick()
@@ -23,7 +23,7 @@ func run() -> void:
 	game.model.next_business_shift()
 	assert(not game.model.shift_ended())
 	game.open_people()
-	assert(not button.disabled and button.text.begins_with("Recruit next candidate"),button.text)
+	assert(not button.disabled and button.text.begins_with("Compare candidates and hire"),button.text)
 	for key in ["Recruiting is available in a business campaign","Recruiting opens when the next shift starts"]:
 		assert(L.spanish_entry(key)!="","no Spanish for: "+key)
 	print("PASS: hire between shifts")

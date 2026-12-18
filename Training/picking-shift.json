@@ -1,0 +1,192 @@
+{
+ "version": 1,
+ "name": "Picking Shift",
+ "cash": 6600,
+ "wip_cap": 5,
+ "stock": [
+  16,
+  0,
+  0
+ ],
+ "site": {
+  "width": 12,
+  "height": 10,
+  "receiving": [
+   0,
+   5
+  ],
+  "dispatch": [
+   10,
+   7
+  ]
+ },
+ "stations": [
+  {
+   "name": "Cutting cell",
+   "kind": 0,
+   "x": 2,
+   "y": 2
+  },
+  {
+   "name": "Assembly bench",
+   "kind": 1,
+   "x": 5,
+   "y": 3,
+   "outages": [
+    [
+     72,
+     92
+    ]
+   ]
+  },
+  {
+   "name": "Inspection desk",
+   "kind": 2,
+   "x": 7,
+   "y": 5
+  }
+ ],
+ "orders": [
+  {
+   "name": "Service retrofit",
+   "material": 1,
+   "units": 3,
+   "due": 106,
+   "price": 1620,
+   "setup": 2
+  },
+  {
+   "name": "Field enclosure",
+   "material": 0,
+   "units": 2,
+   "due": 96,
+   "price": 880,
+   "setup": 2
+  },
+  {
+   "name": "Mounting bracket",
+   "material": 0,
+   "units": 2,
+   "due": 138,
+   "price": 780
+  },
+  {
+   "name": "Precision housing",
+   "material": 0,
+   "units": 3,
+   "due": 165,
+   "price": 1320,
+   "setup": 2
+  },
+  {
+   "name": "Control module",
+   "material": 1,
+   "units": 3,
+   "due": 195,
+   "price": 1440
+  },
+  {
+   "name": "Guard batch",
+   "material": 0,
+   "units": 2,
+   "due": 216,
+   "price": 800
+  }
+ ],
+ "inventory_ledger": {
+  "minutes_per_tile": 1,
+  "items": {
+   "SEALANT@1": {
+    "unit": "ea"
+   },
+   "ADHESIVE@1": {
+    "unit": "ea"
+   }
+  },
+  "zones": [
+   {
+    "id": "Bay",
+    "kind": "outbound",
+    "capacity": 60,
+    "cell": [
+     0,
+     8
+    ]
+   },
+   {
+    "id": "Near",
+    "kind": "raw",
+    "capacity": 40,
+    "cell": [
+     1,
+     8
+    ]
+   },
+   {
+    "id": "Middle",
+    "kind": "raw",
+    "capacity": 40,
+    "cell": [
+     5,
+     8
+    ]
+   },
+   {
+    "id": "Far",
+    "kind": "raw",
+    "capacity": 40,
+    "cell": [
+     9,
+     8
+    ]
+   }
+  ],
+  "opening": [
+   {
+    "item": "SEALANT@1",
+    "quantity": 4,
+    "zone": "Middle",
+    "expires_at": 400
+   },
+   {
+    "item": "SEALANT@1",
+    "quantity": 4,
+    "zone": "Far",
+    "expires_at": 100
+   },
+   {
+    "item": "SEALANT@1",
+    "quantity": 4,
+    "zone": "Near",
+    "expires_at": 500
+   },
+   {
+    "item": "ADHESIVE@1",
+    "quantity": 6,
+    "zone": "Far",
+    "expires_at": 110
+   },
+   {
+    "item": "ADHESIVE@1",
+    "quantity": 6,
+    "zone": "Near",
+    "expires_at": 600
+   }
+  ],
+  "wave": {
+   "ends": 120,
+   "picks": [
+    {
+     "ref": "Order A",
+     "item": "SEALANT@1",
+     "quantity": 4
+    },
+    {
+     "ref": "Order B",
+     "item": "ADHESIVE@1",
+     "quantity": 6
+    }
+   ]
+  }
+ }
+}

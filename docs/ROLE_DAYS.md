@@ -19,7 +19,11 @@ Original ten roles, data only: pilots #452 production operator, #461 team leader
   (`read_in_this_build: true`); none of this is practitioner approval. Re-read each source with the reviewer.
 * Stop-work authority for operators is a game setting (the sim gives it to the acting floor lead and general manager),
   not a statement about any workplace.
-* There is no screen yet. `RoleDay.view(model,id)` returns what the role sees; `RoleDay.run(id)` returns goals and debrief.
+* Only roles that list `moments` can be played on screen (Learn > Role days); so far the production operator. The others are scripts: `RoleDay.run(id)`.
+
+## Playable days (#452, shared screen)
+
+Add to a role: `play` (`setup` for a running floor, the `station` whose hazard the day follows, `length` in minutes), `moments` (`at`, bilingual `prompt`, two or more `options`, each with bilingual `text` and `after` and the decisions it makes in `do`), `play_goals` (`fact` is a key of `counts` in `play`) and `play_debrief`. `RoleDay.play(id, picks)` replays the day on a fresh model, so the screen (`game/ui/role_day_ui.gd`) keeps no state and the player's own floor is never touched. The measures today follow one machine hazard; a role about something else needs its measure added to `play`.
 
 ## Adding a role
 
