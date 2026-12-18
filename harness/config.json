@@ -864,6 +864,10 @@
       "pattern": "PASS: interface sounds and score journey",
       "count": 1
     },
+    "intro_session_tests.gd": {
+      "pattern": "PASS: session cases reset to the same opening",
+      "count": 1
+    },
     "inventory_posting_tests.gd": {
       "pattern": "PASS: bought material flows",
       "count": 1
@@ -882,10 +886,6 @@
     },
     "investment_appraisal_tests.gd": {
       "pattern": "Investment appraisal: \\d+ checks, 0 failures\\.",
-      "count": 1
-    },
-    "intro_session_tests.gd": {
-      "pattern": "PASS: session cases reset to the same opening",
       "count": 1
     },
     "item_inventory_tests.gd": {
