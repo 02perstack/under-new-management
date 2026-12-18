@@ -26,7 +26,7 @@ static func loss(spec: Dictionary, order: Array, choices: Dictionary={}) -> Dict
 		if str(spec.kind)=="task_choice":
 			var task: String=str(choices.get(str(id),"none"))
 			var t: Dictionary=spec.get("tasks",{}).get(task,{"hours":0,"effect":0.0})
-			hours=float(t.hours)
+			hours=float(m.get("task_hours",{}).get(task,t.hours)) # a machine may need more or fewer hours for a task
 			effect=float(m.get("effects",{}).get(task,t.effect)) # a machine may override a task's effect (a calendar task does nothing for a random failure)
 			extra=float(m.get("task_cost",{}).get(task,t.get("cost",0)))
 			chosen=effect>0.0 or hours>0.0 or extra>0.0 # a task that does nothing still uses the hours and the money
@@ -49,3 +49,42 @@ static func run(spec: Dictionary, order: Array, choices: Dictionary={}) -> Dicti
 	var none: Dictionary=loss(spec,[],{})
 	var tol: float=float(spec.get("tolerance_pct",10.0))
 	return {"mine":mine.loss,"reference":ref.loss,"none":none.loss,"served":mine.served,"reference_served":ref.served,"hours_used":mine.hours_used,"ok":float(mine.loss)<=float(ref.loss)*(1.0+tol/100.0)}
+
+## A Create task's stated criteria, each met or not: [{id, ok}]. `cells` is the player's register, `result` is run().
+## within_hours: every task chosen fits the hours. mandatory: each listed row has a task and it was done, whatever it
+## costs. loss_within: expected loss within `pct` of the cheapest plan that also meets hours and mandatory. filled:
+## every row has at least `min_length` characters in `column` (the words are for a person to judge, not the game).
+static func criteria(spec: Dictionary, list: Array, cells: Dictionary, rows: Array, result: Dictionary) -> Array:
+	var chosen: Array=rows.filter(func(id): return str(cells.get(id+".task","none"))!="none")
+	var out: Array=[]
+	for c in list:
+		var ok: bool=false
+		match str(c.kind):
+			"within_hours": ok=rows.all(func(id): return cells.has(id+".task")) and chosen.all(func(id): return id in result.served)
+			"mandatory": ok=c.rows.all(func(id): return str(id) in result.served)
+			"loss_within": ok=float(result.mine)<=float(best_loss(spec,list))*(1.0+float(c.pct)/100.0)
+			"filled": ok=rows.all(func(id): return str(cells.get(id+"."+str(c.column),"")).strip_edges().length()>=int(c.get("min_length",1)))
+		out.append({"id":str(c.id),"ok":ok})
+	return out
+
+## The cheapest plan that fits the hours and does every mandatory row, found by trying every plan (a few hundred).
+static func best_loss(spec: Dictionary, list: Array) -> int:
+	var must: Array=[]
+	for c in list:
+		if str(c.kind)=="mandatory": must.append_array(c.rows)
+	var plans: Array=[{}]
+	for id in spec.machines:
+		var next: Array=[]
+		for p in plans:
+			for task in ["none"]+spec.tasks.keys():
+				var q: Dictionary=p.duplicate()
+				q[id]=task
+				next.append(q)
+		plans=next
+	var best: int=-1
+	for p in plans:
+		var r: Dictionary=loss(spec,spec.machines.keys(),p)
+		var fits: bool=p.keys().all(func(id): return p[id]=="none" or id in r.served) and must.all(func(id): return str(id) in r.served)
+		if fits and (best<0 or r.loss<best): best=r.loss
+	return best
+

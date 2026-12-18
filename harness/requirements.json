@@ -18699,6 +18699,112 @@
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
   },
   {
+    "id": "ACC-3400",
+    "description": "Method module Create task: the player writes a plan (choices and reasons) that is scored against criteria stated before checking (fits the hours, fatal risks served, expected loss near the best safe plan, a reason on every row); any plan meeting them is accepted, and the plan can be saved to a file for an instructor",
+    "release": "v1",
+    "owner": "Method modules: Module player",
+    "acceptance": "tests/ma1_template_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/module_consequence.gd",
+      "game/sim/method_module.gd",
+      "game/ui/module_player.gd",
+      "Training/modules/ma1-asset-criticality.json"
+    ],
+    "tests": [
+      "tests/ma1_template_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The game checks that reasons exist, not that they are good. Not played by a person."
+  },
+  {
+    "id": "ACC-3401",
+    "description": "MA1 reproduces published worked examples (Lopes and others 2020, AHP weights, idealized priorities and consistency ratio; Vatn 2024, Example 4.1 cost of a failure) from sources recorded with links and check dates, states where they disagree and carries the research-based, not reviewed label",
+    "release": "v1",
+    "owner": "Method modules: Module player",
+    "acceptance": "tests/ma1_template_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/stats.gd",
+      "Training/modules/ma1-asset-criticality.json"
+    ],
+    "tests": [
+      "tests/ma1_template_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person. The 4-3-2-1 weights and 1-to-5 bands remain teaching choices with no published worked example."
+  },
+  {
+    "id": "ACC-3402",
+    "description": "The instructor pack of a method module opens from the module screen in English or Spanish, with objectives, session plan, facts, answers and reasons, criteria, disagreements and sources, and saves to a file",
+    "release": "v1",
+    "owner": "Method modules: Module player",
+    "acceptance": "tests/ma1_template_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/module_player.gd",
+      "game/sim/method_module.gd",
+      "game/ui/document_exchange.gd"
+    ],
+    "tests": [
+      "tests/ma1_template_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The pack holds the answers and is open to any player. Saving to a file not tried in the browser build."
+  },
+  {
+    "id": "ACC-3057",
+    "description": "#441 criteria 1-2: the campaign progress screen defines five programme stages and what shows readiness for each, marks the current stage from decisions recorded on shifts that delivered, says what is missing and links to the next step; it locks nothing and states it is not a qualification",
+    "release": "v1",
+    "owner": "UI: reports",
+    "acceptance": "tests/programme_path_tests.gd: a late order or a decision without the delivered promise shows nothing; decision and promise together mark the stage; the record survives a JSON round trip, damaged records are rejected and a sandbox has no programme.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/campaign_chapters.gd",
+      "game/ui/campaign_progress_ui.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/programme_path_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Criteria 3-6 of #441 remain. Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-3059",
+    "description": "A quality manager chooses the baseline and subgroup size for a gate, and the adjustment is judged and later scored against that chart (#1278)",
+    "release": "v1",
+    "owner": "Quality",
+    "acceptance": "tests/spc_practice_tests.gd: the epic's 40 observations signal on 20/10 and are within limits on 30/5; the chosen chart is saved and validated, drives process_state, the recorded adjustment and the assessment through a save and reload, keeps an open alarm, and calls an impossible chart uncharted; the quality desk changes the chart; Spanish text.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/spc_practice_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3053",
+    "description": "#449 Resource recovery tab of Safety management: shows cost, value, net, labour, landfill and avoided carbon for each option on the recorded scrap (or a labelled example when there is none), records the chosen strategy without moving money and says what the choice gave up",
+    "release": "v1",
+    "owner": "Safety management",
+    "acceptance": "tests/safety_recovery_screen_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/safety_tabs/resource_recovery.gd",
+      "game/sim/safety_recovery.gd"
+    ],
+    "tests": [
+      "tests/safety_recovery_screen_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: rates are teaching values, sources not yet recorded and no qualified person has checked the wording. Results are a projection."
+  },
+  {
     "id": "ACC-2920",
     "description": "A learner can ask What is this?, Why does it matter? and What can I do? of a machine, person or order, go to the full card, and return to the same place (#71)",
     "release": "v1",
@@ -18826,57 +18932,5 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
-  },
-  {
-    "id": "ACC-3057",
-    "description": "#441 criteria 1-2: the campaign progress screen defines five programme stages and what shows readiness for each, marks the current stage from decisions recorded on shifts that delivered, says what is missing and links to the next step; it locks nothing and states it is not a qualification",
-    "release": "v1",
-    "owner": "UI: reports",
-    "acceptance": "tests/programme_path_tests.gd: a late order or a decision without the delivered promise shows nothing; decision and promise together mark the stage; the record survives a JSON round trip, damaged records are rejected and a sandbox has no programme.",
-    "status": "implemented",
-    "sources": [
-      "game/sim/campaign_chapters.gd",
-      "game/ui/campaign_progress_ui.gd",
-      "game/ui/report_dialogs.gd"
-    ],
-    "tests": [
-      "tests/programme_path_tests.gd"
-    ],
-    "dependencies": [],
-    "next_action": "Criteria 3-6 of #441 remain. Automated checks and a scripted run of the real game; not played by a person."
-  },
-  {
-    "id": "ACC-3059",
-    "description": "A quality manager chooses the baseline and subgroup size for a gate, and the adjustment is judged and later scored against that chart (#1278)",
-    "release": "v1",
-    "owner": "Quality",
-    "acceptance": "tests/spc_practice_tests.gd: the epic's 40 observations signal on 20/10 and are within limits on 30/5; the chosen chart is saved and validated, drives process_state, the recorded adjustment and the assessment through a save and reload, keeps an open alarm, and calls an impossible chart uncharted; the quality desk changes the chart; Spanish text.",
-    "status": "implemented",
-    "sources": [
-      "game/sim/quality_gates.gd",
-      "game/ui/operations_desk.gd"
-    ],
-    "tests": [
-      "tests/spc_practice_tests.gd"
-    ],
-    "dependencies": [],
-    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
-  },
-  {
-    "id": "ACC-3053",
-    "description": "#449 Resource recovery tab of Safety management: shows cost, value, net, labour, landfill and avoided carbon for each option on the recorded scrap (or a labelled example when there is none), records the chosen strategy without moving money and says what the choice gave up",
-    "release": "v1",
-    "owner": "Safety management",
-    "acceptance": "tests/safety_recovery_screen_tests.gd",
-    "status": "implemented",
-    "sources": [
-      "game/ui/safety_tabs/resource_recovery.gd",
-      "game/sim/safety_recovery.gd"
-    ],
-    "tests": [
-      "tests/safety_recovery_screen_tests.gd"
-    ],
-    "dependencies": [],
-    "next_action": "Draft, not reviewed: rates are teaching values, sources not yet recorded and no qualified person has checked the wording. Results are a projection."
   }
 ]

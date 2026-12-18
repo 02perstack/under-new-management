@@ -41,20 +41,40 @@
 				"en": "Judge a criticality ranking by what it does to planned-service hours: expected loss, and the rare severe risk a weighted sum can hide.",
 				"es": "Juzgar un orden de criticidad por lo que hace con las horas de servicio planificado: pérdida esperada y el riesgo grave poco frecuente que una suma ponderada puede ocultar."
 			}
+		},
+		{
+			"id": "create",
+			"bloom": "create",
+			"text": {
+				"en": "Write a planned-service plan for a site you have not seen: say which machines a failure can kill, spend limited hours, and give a reason another person can check.",
+				"es": "Redactar un plan de servicio planificado para una planta que no conoces: decir qué máquinas pueden matar si fallan, gastar horas limitadas y dar un motivo que otra persona pueda comprobar."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "ISO 55000 asset management overview (edition and clauses to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Lopes, I. S., Figueiredo, M. C. and Sá, V. (University of Minho), 'Criticality evaluation to support maintenance management of manufacturing systems', International Journal of Industrial Engineering and Management 11(1), 2020, pp. 3-18, doi:10.24867/IJIEM-2020-1-248, section 5 and Tables 7, 9 and 10",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ijiemjournal.uns.ac.rs/images/journal/volume11/IJIEM_248.pdf",
+			"jurisdiction": "Portugal",
+			"checked": "2026-12-17"
 		},
 		{
-			"cite": "Moubray, Reliability-centred Maintenance (edition and chapter to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Vatn, J. (Norwegian University of Science and Technology), Digital solutions for planning and optimization of maintenance, course compendium PK6029, 29 April 2024 edition, sections 4.1.15 (Example 4.1) and 13",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://jvatn.folk.ntnu.no/eLearning/PK6029/KurskompendiumPK6029.pdf",
+			"jurisdiction": "Norway",
+			"checked": "2026-12-17"
 		},
 		{
-			"cite": "Where sources differ on weights and scales no single standard fixes them: this module's weights (4, 3, 2, 1) are a teaching choice; source to be confirmed.",
-			"status": "to be confirmed"
+			"cite": "Gopalakrishnan, M., Skoogh, A. (Chalmers University of Technology), Salonen, A. and Asp, M., 'Machine criticality assessment for productivity improvement', International Journal of Productivity and Performance Management 68(5), 2019, pp. 858-878, doi:10.1108/IJPPM-03-2018-0091",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://research.chalmers.se/publication/510934/file/510934_Fulltext.pdf",
+			"jurisdiction": "Sweden",
+			"checked": "2026-12-17"
 		}
 	],
 	"scope": {
@@ -62,6 +82,10 @@
 			{
 				"en": "A four-criterion weighted criticality score, ranking, imperfect data, and expected loss from where planned-service hours go.",
 				"es": "Una puntuación de criticidad ponderada de cuatro criterios, orden, datos imperfectos y pérdida esperada según adónde van las horas de servicio planificado."
+			},
+			{
+				"en": "Where weights can come from (pairwise comparison), the cost of one failure, and a written service plan with a rule for fatal risks.",
+				"es": "De dónde pueden salir los pesos (comparación por pares), el coste de un fallo y un plan de servicio escrito con una regla para los riesgos mortales."
 			}
 		],
 		"not_covered": [
@@ -74,6 +98,10 @@
 			{
 				"en": "Weights are fixed. In the cost step failures are independent, the rate is constant and a service cuts failures by a fixed 70%. The result is worked out on the module's machines, not on the player's own floor.",
 				"es": "Los pesos son fijos. En el paso de coste los fallos son independientes, la tasa es constante y un servicio reduce los fallos un 70% fijo. El resultado se calcula con las máquinas del módulo, no con la planta del jugador."
+			},
+			{
+				"en": "Where the method stops working: a weighted sum can bury a rare fatal failure, ignores standby machines, spare-part lead time and knock-on stops, and goes out of date when the line changes. Legal inspections and mandatory safety work are not ranked; they are done.",
+				"es": "Dónde deja de servir el método: una suma ponderada puede enterrar un fallo mortal poco frecuente, ignora máquinas de reserva, plazos de repuestos y paradas encadenadas, y caduca cuando cambia la línea. Las inspecciones legales y el trabajo de seguridad obligatorio no se ordenan: se hacen."
 			}
 		]
 	},
@@ -140,6 +168,222 @@
 			"task": {
 				"type": "register",
 				"register": "crit_s1"
+			}
+		},
+		{
+			"id": "w1",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Where do weights come from?",
+				"es": "¿De dónde salen los pesos?"
+			},
+			"brief": {
+				"en": "A car-parts plant did not pick its weights by feel: its managers compared five criteria two at a time. Do the same sum on their published figures, then cost one motor failure.",
+				"es": "Una fábrica de piezas de automóvil no eligió sus pesos a ojo: sus responsables compararon cinco criterios de dos en dos. Haz la misma cuenta con sus cifras publicadas y después calcula lo que cuesta un fallo de un motor."
+			},
+			"sheet": [
+				{
+					"en": "Five criteria: C1 mean time between failures, C2 mean time to repair, C3 hours of preventive maintenance, C4 quality rate, C5 spare-part cost. Each row says how many times more important its criterion is than each column's.",
+					"es": "Cinco criterios: C1 tiempo medio entre fallos, C2 tiempo medio de reparación, C3 horas de mantenimiento preventivo, C4 índice de calidad, C5 coste de repuestos. Cada fila dice cuántas veces más importante es su criterio que el de cada columna."
+				},
+				{
+					"en": "C1: 1, 5, 7, 1, 8",
+					"es": "C1: 1, 5, 7, 1, 8"
+				},
+				{
+					"en": "C2: 1/5, 1, 3, 1/5, 4",
+					"es": "C2: 1/5, 1, 3, 1/5, 4"
+				},
+				{
+					"en": "C3: 1/7, 1/3, 1, 1/7, 2",
+					"es": "C3: 1/7, 1/3, 1, 1/7, 2"
+				},
+				{
+					"en": "C4: 1, 5, 7, 1, 8",
+					"es": "C4: 1, 5, 7, 1, 8"
+				},
+				{
+					"en": "C5: 1/8, 1/4, 1/2, 1/8, 1",
+					"es": "C5: 1/8, 1/4, 1/2, 1/8, 1"
+				},
+				{
+					"en": "Method: for each row, multiply its five numbers and take the fifth root (the geometric mean; use a calculator). A weight is that row's root divided by the sum of all five roots.",
+					"es": "Método: en cada fila, multiplica sus cinco números y saca la raíz quinta (media geométrica; usa una calculadora). El peso es la raíz de esa fila dividida por la suma de las cinco raíces."
+				},
+				{
+					"en": "A yaw motor on a wind turbine that averages 6,000 kW: repair and replacement 30,000 NOK, 12 hours down, power worth 0.5 NOK per kWh.",
+					"es": "Un motor de orientación de un aerogenerador que produce de media 6.000 kW: reparación y sustitución 30.000 NOK, 12 horas parado, energía a 0,5 NOK por kWh."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The comparisons are one team's judgements at one plant. Their consistency ratio is 0.027 (under 0.1), which says they do not contradict each other, not that they are right. The turbine figures are averages.",
+				"es": "Las comparaciones son juicios de un equipo en una planta. Su razón de consistencia es 0,027 (menor que 0,1): dice que no se contradicen, no que sean correctas. Las cifras del aerogenerador son medias."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "w_mtbf",
+						"label": {
+							"en": "Weight of C1 (0 to 1, three decimals)",
+							"es": "Peso de C1 (de 0 a 1, tres decimales)"
+						},
+						"expect": {
+							"stat": "ahp_weight",
+							"args": [
+								[
+									[
+										1,
+										5,
+										7,
+										1,
+										8
+									],
+									[
+										0.2,
+										1,
+										3,
+										0.2,
+										4
+									],
+									[
+										0.14285714,
+										0.33333333,
+										1,
+										0.14285714,
+										2
+									],
+									[
+										1,
+										5,
+										7,
+										1,
+										8
+									],
+									[
+										0.125,
+										0.25,
+										0.5,
+										0.125,
+										1
+									]
+								],
+								0
+							]
+						},
+						"tolerance": 0.005,
+						"why": {
+							"en": "Fifth root of 1 x 5 x 7 x 1 x 8 = 280 is 3.086; the five roots add to 7.745; 3.086 / 7.745 = 0.398.",
+							"es": "La raíz quinta de 1 x 5 x 7 x 1 x 8 = 280 es 3,086; las cinco raíces suman 7,745; 3,086 / 7,745 = 0,398."
+						},
+						"errors": [
+							{
+								"near": 0.379,
+								"tolerance": 0.002,
+								"why": {
+									"en": "That is the row's sum over the sum of all cells. The source uses the geometric mean of each row.",
+									"es": "Eso es la suma de la fila entre la suma de todas las celdas. La fuente usa la media geométrica de cada fila."
+								}
+							}
+						]
+					},
+					{
+						"id": "w_mttr",
+						"label": {
+							"en": "Weight of C2",
+							"es": "Peso de C2"
+						},
+						"expect": {
+							"stat": "ahp_weight",
+							"args": [
+								[
+									[
+										1,
+										5,
+										7,
+										1,
+										8
+									],
+									[
+										0.2,
+										1,
+										3,
+										0.2,
+										4
+									],
+									[
+										0.14285714,
+										0.33333333,
+										1,
+										0.14285714,
+										2
+									],
+									[
+										1,
+										5,
+										7,
+										1,
+										8
+									],
+									[
+										0.125,
+										0.25,
+										0.5,
+										0.125,
+										1
+									]
+								],
+								1
+							]
+						},
+						"tolerance": 0.005,
+						"why": {
+							"en": "Fifth root of 0.48 is 0.863; 0.863 / 7.745 = 0.111.",
+							"es": "La raíz quinta de 0,48 es 0,863; 0,863 / 7,745 = 0,111."
+						}
+					},
+					{
+						"id": "cost",
+						"label": {
+							"en": "Total cost of one motor failure, NOK",
+							"es": "Coste total de un fallo del motor, NOK"
+						},
+						"expect": {
+							"stat": "failure_cost",
+							"args": [
+								30000,
+								12,
+								3000
+							]
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "Lost power is 12 h x 6,000 kW x 0.5 = 36,000; with the 30,000 repair that is 66,000 NOK.",
+							"es": "La energía perdida es 12 h x 6.000 kW x 0,5 = 36.000; con los 30.000 de reparación son 66.000 NOK."
+						},
+						"errors": [
+							{
+								"near": 30000,
+								"tolerance": 1,
+								"misconception": "repair_is_the_cost",
+								"why": {
+									"en": "That is the repair bill only. The lost output (36,000) is larger than the repair.",
+									"es": "Eso es solo la factura de reparación. La producción perdida (36.000) es mayor que la reparación."
+								}
+							},
+							{
+								"near": 36000,
+								"tolerance": 1,
+								"why": {
+									"en": "That is the lost output only. Add the 30,000 repair.",
+									"es": "Eso es solo la producción perdida. Suma los 30.000 de reparación."
+								}
+							}
+						]
+					}
+				]
 			}
 		},
 		{
@@ -346,6 +590,213 @@
 					]
 				}
 			}
+		},
+		{
+			"id": "c1",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Write the plan: a food line",
+				"es": "Redacta el plan: una línea de alimentos"
+			},
+			"brief": {
+				"en": "A new site has six machines and 19 hours of planned service for the next 4,000 operating hours. Write the plan: say which failures can kill, choose service or run to failure for each machine, and give your reason.",
+				"es": "Una planta nueva tiene seis máquinas y 19 horas de servicio planificado para las próximas 4.000 horas de funcionamiento. Redacta el plan: di qué fallos pueden matar, elige servicio o dejar fallar en cada máquina y da tu motivo."
+			},
+			"sheet": [
+				{
+					"en": "Retort (steam pressure vessel): a failed door lock can kill. 0.25 failures per 1000 h, 8 h down, $900/h, repair $4,000, injury figure $200,000, service 7 h.",
+					"es": "Autoclave de cocción (recipiente a vapor): un cierre de puerta averiado puede matar. 0,25 fallos por 1000 h, 8 h parado, $900/h, reparación $4.000, cifra de lesión $200.000, servicio 7 h."
+				},
+				{
+					"en": "Palletiser: a failed guard interlock can crush. 0.4 per 1000 h (vendor's figure, no site log), 4 h down, $700/h, repair $2,500, injury figure $20,000 (set low by a past manager), service 5 h.",
+					"es": "Paletizador: un enclavamiento de resguardo averiado puede aplastar. 0,4 por 1000 h (cifra del fabricante, sin registro propio), 4 h parado, $700/h, reparación $2.500, cifra de lesión $20.000 (fijada a la baja por un antiguo responsable), servicio 5 h."
+				},
+				{
+					"en": "Spiral freezer drive (the bottleneck): jams and stops, no injury. 1.5 per 1000 h, 6 h down, $1,800/h, repair $5,000, no spare in stock, service 6 h.",
+					"es": "Accionamiento del congelador en espiral (cuello de botella): se atasca y para, sin lesiones. 1,5 por 1000 h, 6 h parado, $1.800/h, reparación $5.000, sin repuesto en almacén, servicio 6 h."
+				},
+				{
+					"en": "Filler: stops, no injury. 2.8 per 1000 h, 3 h down, $1,800/h, repair $2,000, service 6 h.",
+					"es": "Llenadora: para, sin lesiones. 2,8 por 1000 h, 3 h parada, $1.800/h, reparación $2.000, servicio 6 h."
+				},
+				{
+					"en": "Wash pump (a standby pump exists): 1 per 1000 h, 2 h down, $600/h, repair $700, service 4 h.",
+					"es": "Bomba de lavado (hay una de reserva): 1 por 1000 h, 2 h parada, $600/h, reparación $700, servicio 4 h."
+				},
+				{
+					"en": "Labeller: 4 per 1000 h, 1 h down, $100/h, repair $100, service 2 h.",
+					"es": "Etiquetadora: 4 por 1000 h, 1 h parada, $100/h, reparación $100, servicio 2 h."
+				},
+				{
+					"en": "A service cuts that machine's failures by 70%. Cost of one failure = hours down x lost sales per hour + repair + injury figure. The injury figure is the site's chance-weighted estimate, not a price for a life.",
+					"es": "Un servicio reduce un 70 % los fallos de esa máquina. Coste de un fallo = horas parado x ventas perdidas por hora + reparación + cifra de lesión. La cifra de lesión es la estimación del sitio ponderada por probabilidad, no el precio de una vida."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The palletiser's rate is the vendor's figure and its injury figure was set by someone who wanted the budget elsewhere. The freezer drive has no spare part.",
+				"es": "La frecuencia del paletizador es la del fabricante y su cifra de lesión la fijó alguien que quería el presupuesto en otra parte. El accionamiento del congelador no tiene repuesto."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan_c1",
+				"consequence": {
+					"kind": "task_choice",
+					"horizon_hours": 4000,
+					"budget_hours": 19,
+					"effect": 0.7,
+					"tolerance_pct": 10,
+					"tasks": {
+						"service": {
+							"hours": 0,
+							"effect": 0.7,
+							"cost": 0
+						}
+					},
+					"machines": {
+						"retort": {
+							"rate": 0.25,
+							"repair_hours": 8,
+							"loss_per_hour": 900,
+							"repair_cost": 4000,
+							"safety_cost": 200000,
+							"service_hours": 7,
+							"task_hours": {
+								"service": 7
+							}
+						},
+						"palletiser": {
+							"rate": 0.4,
+							"repair_hours": 4,
+							"loss_per_hour": 700,
+							"repair_cost": 2500,
+							"safety_cost": 20000,
+							"service_hours": 5,
+							"task_hours": {
+								"service": 5
+							}
+						},
+						"compressor": {
+							"rate": 1.5,
+							"repair_hours": 6,
+							"loss_per_hour": 1800,
+							"repair_cost": 5000,
+							"safety_cost": 0,
+							"service_hours": 6,
+							"task_hours": {
+								"service": 6
+							}
+						},
+						"filler": {
+							"rate": 2.8,
+							"repair_hours": 3,
+							"loss_per_hour": 1800,
+							"repair_cost": 2000,
+							"safety_cost": 0,
+							"service_hours": 6,
+							"task_hours": {
+								"service": 6
+							}
+						},
+						"pump": {
+							"rate": 1.0,
+							"repair_hours": 2,
+							"loss_per_hour": 600,
+							"repair_cost": 700,
+							"safety_cost": 0,
+							"service_hours": 4,
+							"task_hours": {
+								"service": 4
+							}
+						},
+						"labeller": {
+							"rate": 4.0,
+							"repair_hours": 1,
+							"loss_per_hour": 100,
+							"repair_cost": 100,
+							"safety_cost": 0,
+							"service_hours": 2,
+							"task_hours": {
+								"service": 2
+							}
+						}
+					},
+					"reference_order": [
+						"retort",
+						"palletiser",
+						"compressor",
+						"filler",
+						"pump",
+						"labeller"
+					],
+					"reference_choices": {
+						"retort": "service",
+						"palletiser": "service",
+						"compressor": "service",
+						"filler": "none",
+						"pump": "none",
+						"labeller": "none"
+					}
+				},
+				"criteria": [
+					{
+						"id": "hours",
+						"kind": "within_hours",
+						"text": {
+							"en": "Every machine has a decision and the services chosen fit in 19 hours.",
+							"es": "Cada máquina tiene una decisión y los servicios elegidos caben en 19 horas."
+						},
+						"why": {
+							"en": "A plan that needs more hours than you have is a wish: the work at the bottom does not happen. Choose what gives way.",
+							"es": "Un plan que pide más horas de las que hay es un deseo: el trabajo del final no se hace. Elige qué cede."
+						}
+					},
+					{
+						"id": "mandatory",
+						"kind": "mandatory",
+						"rows": [
+							"retort",
+							"palletiser"
+						],
+						"text": {
+							"en": "Every machine whose failure can kill is serviced, whatever the money says.",
+							"es": "Toda máquina cuyo fallo puede matar recibe servicio, diga lo que diga el dinero."
+						},
+						"why": {
+							"en": "The retort and the palletiser can kill. A low injury figure in a spreadsheet does not buy the right to skip them: do the safety work first, then spend what is left on cost.",
+							"es": "El autoclave y el paletizador pueden matar. Una cifra baja de lesión en una hoja de cálculo no da derecho a saltarlos: haz primero el trabajo de seguridad y gasta lo que quede según el coste."
+						}
+					},
+					{
+						"id": "value",
+						"kind": "loss_within",
+						"pct": 10,
+						"text": {
+							"en": "Expected loss is within 10% of the best plan that also keeps the two rules above.",
+							"es": "La pérdida esperada está a menos del 10 % del mejor plan que también cumple las dos reglas anteriores."
+						},
+						"why": {
+							"en": "The hours left after the safety work went to a machine that loses less. Compare rate x cost of a failure, not rate alone.",
+							"es": "Las horas que quedan tras el trabajo de seguridad fueron a una máquina que pierde menos. Compara frecuencia x coste del fallo, no solo la frecuencia."
+						}
+					},
+					{
+						"id": "reasons",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 10,
+						"text": {
+							"en": "Each decision has a written reason (the game checks that one is there; a person judges whether it is good).",
+							"es": "Cada decisión tiene un motivo escrito (el juego comprueba que exista; si es bueno lo juzga una persona)."
+						},
+						"why": {
+							"en": "Without a reason nobody can challenge or update the decision. Write one for every row, including the machines you leave to fail.",
+							"es": "Sin un motivo nadie puede discutir ni actualizar la decisión. Escribe uno en cada fila, también en las máquinas que dejas fallar."
+						}
+					}
+				]
+			}
 		}
 	],
 	"follow_up_case": {
@@ -550,8 +1001,8 @@
 							4
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 4.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 4."
+							"en": "Crush injury, serious: 4 on the guide.",
+							"es": "Aplastamiento, lesión grave: 4 en la guía."
 						}
 					},
 					"press.output": {
@@ -559,8 +1010,8 @@
 							5
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 5.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 5."
+							"en": "$1,200 an hour is over $1,000: 5.",
+							"es": "$1.200 por hora supera los $1.000: 5."
 						}
 					},
 					"press.quality": {
@@ -568,8 +1019,8 @@
 							3
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 3.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+							"en": "A bad stroke scraps a lot: 3.",
+							"es": "Un golpe defectuoso desecha un lote: 3."
 						}
 					},
 					"press.repair": {
@@ -577,8 +1028,8 @@
 							4
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 4.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 4."
+							"en": "$4,500 is in the $3,000-9,999 band: 4.",
+							"es": "$4.500 está en el tramo de $3.000-9.999: 4."
 						}
 					},
 					"crane.safety": {
@@ -595,8 +1046,8 @@
 							3
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 3.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+							"en": "$400 an hour is in the $300-599 band: 3.",
+							"es": "$400 por hora está en el tramo de $300-599: 3."
 						}
 					},
 					"crane.quality": {
@@ -604,8 +1055,8 @@
 							1
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 1.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+							"en": "No effect on product: 1.",
+							"es": "Sin efecto en el producto: 1."
 						}
 					},
 					"crane.repair": {
@@ -613,8 +1064,8 @@
 							5
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 5.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 5."
+							"en": "$12,000 is $10,000 or more: 5.",
+							"es": "$12.000 es $10.000 o más: 5."
 						}
 					},
 					"packer.safety": {
@@ -622,8 +1073,8 @@
 							2
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 2.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+							"en": "First aid only: 2.",
+							"es": "Solo primeros auxilios: 2."
 						}
 					},
 					"packer.output": {
@@ -640,8 +1091,8 @@
 							2
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 2.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+							"en": "Minor rework: 2.",
+							"es": "Retrabajo menor: 2."
 						}
 					},
 					"packer.repair": {
@@ -649,8 +1100,8 @@
 							2
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 2.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+							"en": "$800 is in the $200-999 band: 2.",
+							"es": "$800 está en el tramo de $200-999: 2."
 						}
 					},
 					"compressor.safety": {
@@ -658,8 +1109,8 @@
 							3
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 3.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+							"en": "Stored pressure can cause a lost-time injury: 3.",
+							"es": "La presión almacenada puede causar una lesión con baja: 3."
 						}
 					},
 					"compressor.output": {
@@ -667,8 +1118,8 @@
 							4
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 4.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 4."
+							"en": "$900 an hour is in the $600-999 band: 4.",
+							"es": "$900 por hora está en el tramo de $600-999: 4."
 						}
 					},
 					"compressor.quality": {
@@ -676,8 +1127,8 @@
 							2
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 2.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+							"en": "Minor rework: 2.",
+							"es": "Retrabajo menor: 2."
 						}
 					},
 					"compressor.repair": {
@@ -685,8 +1136,8 @@
 							3
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 3.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+							"en": "$2,500 is in the $1,000-2,999 band: 3.",
+							"es": "$2.500 está en el tramo de $1.000-2.999: 3."
 						}
 					},
 					"labeller.safety": {
@@ -694,8 +1145,8 @@
 							1
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 1.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+							"en": "No injury: 1.",
+							"es": "Sin lesión: 1."
 						}
 					},
 					"labeller.output": {
@@ -703,8 +1154,8 @@
 							1
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 1.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+							"en": "$80 an hour is under $100: 1.",
+							"es": "$80 por hora es menos de $100: 1."
 						}
 					},
 					"labeller.quality": {
@@ -721,8 +1172,8 @@
 							1
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 1.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+							"en": "$150 is under $200: 1.",
+							"es": "$150 es menos de $200: 1."
 						}
 					}
 				},
@@ -915,8 +1366,8 @@
 							1
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 1.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+							"en": "Steam boiler, quality: the sheet's facts fit 1 (no product effect).",
+							"es": "Caldera de vapor, calidad: los datos de la ficha corresponden a 1 (sin efecto en el producto)."
 						}
 					},
 					"boiler.repair": {
@@ -924,8 +1375,8 @@
 							5
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 5.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 5."
+							"en": "Steam boiler, repair cost: the sheet's facts fit 5 ($10,000 or more).",
+							"es": "Caldera de vapor, coste de reparación: los datos de la ficha corresponden a 5 ($10.000 o más)."
 						}
 					},
 					"weld.safety": {
@@ -933,8 +1384,8 @@
 							3
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 3.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+							"en": "Welding cell, safety: the sheet's facts fit 3 (a lost-time injury is possible).",
+							"es": "Célula de soldadura, seguridad: los datos de la ficha corresponden a 3 (es posible una lesión con baja)."
 						}
 					},
 					"weld.output": {
@@ -942,8 +1393,8 @@
 							4
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 4.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 4."
+							"en": "Welding cell, output: the sheet's facts fit 4 ($600-999 an hour).",
+							"es": "Célula de soldadura, producción: los datos de la ficha corresponden a 4 ($600-999 por hora)."
 						}
 					},
 					"weld.quality": {
@@ -970,8 +1421,8 @@
 							3
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 3.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+							"en": "CNC mill, safety: the sheet's facts fit 3 (a lost-time injury is possible).",
+							"es": "Fresadora CNC, seguridad: los datos de la ficha corresponden a 3 (es posible una lesión con baja)."
 						}
 					},
 					"cnc.output": {
@@ -989,8 +1440,8 @@
 							3
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 3.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+							"en": "CNC mill, quality: the sheet's facts fit 3 (scrap of a lot).",
+							"es": "Fresadora CNC, calidad: los datos de la ficha corresponden a 3 (desecho de un lote)."
 						}
 					},
 					"cnc.repair": {
@@ -998,8 +1449,8 @@
 							3
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 3.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+							"en": "CNC mill, repair cost: the sheet's facts fit 3 ($1,000-2,999).",
+							"es": "Fresadora CNC, coste de reparación: los datos de la ficha corresponden a 3 ($1.000-2.999)."
 						}
 					},
 					"pump.safety": {
@@ -1007,8 +1458,8 @@
 							2
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 2.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+							"en": "Cooling pump, safety: the sheet's facts fit 2 (first aid).",
+							"es": "Bomba de refrigeración, seguridad: los datos de la ficha corresponden a 2 (primeros auxilios)."
 						}
 					},
 					"pump.output": {
@@ -1016,8 +1467,8 @@
 							3
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 3.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+							"en": "Cooling pump, output: the sheet's facts fit 3 ($300-599 an hour).",
+							"es": "Bomba de refrigeración, producción: los datos de la ficha corresponden a 3 ($300-599 por hora)."
 						}
 					},
 					"pump.quality": {
@@ -1025,8 +1476,8 @@
 							2
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 2.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+							"en": "Cooling pump, quality: the sheet's facts fit 2 (minor rework).",
+							"es": "Bomba de refrigeración, calidad: los datos de la ficha corresponden a 2 (retrabajo menor)."
 						}
 					},
 					"pump.repair": {
@@ -1034,8 +1485,8 @@
 							2
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 2.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+							"en": "Cooling pump, repair cost: the sheet's facts fit 2 ($200-999).",
+							"es": "Bomba de refrigeración, coste de reparación: los datos de la ficha corresponden a 2 ($200-999)."
 						}
 					},
 					"tester.safety": {
@@ -1043,8 +1494,8 @@
 							1
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 1.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+							"en": "End-of-line tester, safety: the sheet's facts fit 1 (no injury).",
+							"es": "Probador de fin de línea, seguridad: los datos de la ficha corresponden a 1 (sin lesión)."
 						}
 					},
 					"tester.output": {
@@ -1052,8 +1503,8 @@
 							2
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 2.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+							"en": "End-of-line tester, output: the sheet's facts fit 2 ($100-299 an hour).",
+							"es": "Probador de fin de línea, producción: los datos de la ficha corresponden a 2 ($100-299 por hora)."
 						}
 					},
 					"tester.quality": {
@@ -1061,8 +1512,8 @@
 							4
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 4.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 4."
+							"en": "End-of-line tester, quality: the sheet's facts fit 4 (bad product could reach a customer).",
+							"es": "Probador de fin de línea, calidad: los datos de la ficha corresponden a 4 (un producto malo podría llegar al cliente)."
 						}
 					},
 					"tester.repair": {
@@ -1071,8 +1522,8 @@
 							2
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 1 or 2.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1 o 2."
+							"en": "End-of-line tester, repair cost: the sheet's facts fit 1 (under $200) or 2 ($200-999).",
+							"es": "Probador de fin de línea, coste de reparación: los datos de la ficha corresponden a 1 (menos de $200) o 2 ($200-999)."
 						}
 					},
 					"conveyor.safety": {
@@ -1080,8 +1531,8 @@
 							2
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 2.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+							"en": "Conveyor, safety: the sheet's facts fit 2 (first aid).",
+							"es": "Transportador, seguridad: los datos de la ficha corresponden a 2 (primeros auxilios)."
 						}
 					},
 					"conveyor.output": {
@@ -1089,8 +1540,8 @@
 							2
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 2.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+							"en": "Conveyor, output: the sheet's facts fit 2 ($100-299 an hour).",
+							"es": "Transportador, producción: los datos de la ficha corresponden a 2 ($100-299 por hora)."
 						}
 					},
 					"conveyor.quality": {
@@ -1098,8 +1549,8 @@
 							1
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 1.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+							"en": "Conveyor, quality: the sheet's facts fit 1 (no product effect).",
+							"es": "Transportador, calidad: los datos de la ficha corresponden a 1 (sin efecto en el producto)."
 						}
 					},
 					"conveyor.repair": {
@@ -1107,8 +1558,8 @@
 							1
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 1.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+							"en": "Conveyor, repair cost: the sheet's facts fit 1 (under $200).",
+							"es": "Transportador, coste de reparación: los datos de la ficha corresponden a 1 (menos de $200)."
 						}
 					}
 				},
@@ -1284,8 +1735,8 @@
 							5
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 5.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 5."
+							"en": "Heat-treat furnace, safety: the sheet's facts fit 5 (death is possible).",
+							"es": "Horno de tratamiento térmico, seguridad: los datos de la ficha corresponden a 5 (es posible una muerte)."
 						}
 					},
 					"furnace.output": {
@@ -1293,8 +1744,8 @@
 							5
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 5.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 5."
+							"en": "Heat-treat furnace, output: the sheet's facts fit 5 ($1,000 an hour or more).",
+							"es": "Horno de tratamiento térmico, producción: los datos de la ficha corresponden a 5 ($1.000 por hora o más)."
 						}
 					},
 					"furnace.quality": {
@@ -1302,8 +1753,8 @@
 							3
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 3.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+							"en": "Heat-treat furnace, quality: the sheet's facts fit 3 (scrap of a lot).",
+							"es": "Horno de tratamiento térmico, calidad: los datos de la ficha corresponden a 3 (desecho de un lote)."
 						}
 					},
 					"furnace.repair": {
@@ -1311,8 +1762,8 @@
 							5
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 5.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 5."
+							"en": "Heat-treat furnace, repair cost: the sheet's facts fit 5 ($10,000 or more).",
+							"es": "Horno de tratamiento térmico, coste de reparación: los datos de la ficha corresponden a 5 ($10.000 o más)."
 						}
 					},
 					"robot.safety": {
@@ -1320,8 +1771,8 @@
 							2
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 2.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+							"en": "Welding robot, safety: the sheet's facts fit 2 (first aid).",
+							"es": "Robot de soldadura, seguridad: los datos de la ficha corresponden a 2 (primeros auxilios)."
 						}
 					},
 					"robot.output": {
@@ -1329,8 +1780,8 @@
 							5
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 5.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 5."
+							"en": "Welding robot, output: the sheet's facts fit 5 ($1,000 an hour or more).",
+							"es": "Robot de soldadura, producción: los datos de la ficha corresponden a 5 ($1.000 por hora o más)."
 						}
 					},
 					"robot.quality": {
@@ -1338,8 +1789,8 @@
 							3
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 3.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+							"en": "Welding robot, quality: the sheet's facts fit 3 (scrap of a lot).",
+							"es": "Robot de soldadura, calidad: los datos de la ficha corresponden a 3 (desecho de un lote)."
 						}
 					},
 					"robot.repair": {
@@ -1357,8 +1808,8 @@
 							3
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 3.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+							"en": "Lathe, safety: the sheet's facts fit 3 (a lost-time injury is possible).",
+							"es": "Torno, seguridad: los datos de la ficha corresponden a 3 (es posible una lesión con baja)."
 						}
 					},
 					"lathe.output": {
@@ -1366,8 +1817,8 @@
 							3
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 3.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+							"en": "Lathe, output: the sheet's facts fit 3 ($300-599 an hour).",
+							"es": "Torno, producción: los datos de la ficha corresponden a 3 ($300-599 por hora)."
 						}
 					},
 					"lathe.quality": {
@@ -1385,8 +1836,8 @@
 							3
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 3.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+							"en": "Lathe, repair cost: the sheet's facts fit 3 ($1,000-2,999).",
+							"es": "Torno, coste de reparación: los datos de la ficha corresponden a 3 ($1.000-2.999)."
 						}
 					},
 					"hoist.safety": {
@@ -1403,8 +1854,8 @@
 							2
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 2.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+							"en": "Chain hoist, output: the sheet's facts fit 2 ($100-299 an hour).",
+							"es": "Polipasto de cadena, producción: los datos de la ficha corresponden a 2 ($100-299 por hora)."
 						}
 					},
 					"hoist.quality": {
@@ -1412,8 +1863,8 @@
 							1
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 1.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+							"en": "Chain hoist, quality: the sheet's facts fit 1 (no product effect).",
+							"es": "Polipasto de cadena, calidad: los datos de la ficha corresponden a 1 (sin efecto en el producto)."
 						}
 					},
 					"hoist.repair": {
@@ -1421,8 +1872,8 @@
 							3
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 3.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+							"en": "Chain hoist, repair cost: the sheet's facts fit 3 ($1,000-2,999).",
+							"es": "Polipasto de cadena, coste de reparación: los datos de la ficha corresponden a 3 ($1.000-2.999)."
 						}
 					},
 					"mixer.safety": {
@@ -1430,8 +1881,8 @@
 							2
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 2.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+							"en": "Mixer, safety: the sheet's facts fit 2 (first aid).",
+							"es": "Mezcladora, seguridad: los datos de la ficha corresponden a 2 (primeros auxilios)."
 						}
 					},
 					"mixer.output": {
@@ -1439,8 +1890,8 @@
 							3
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 3.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+							"en": "Mixer, output: the sheet's facts fit 3 ($300-599 an hour).",
+							"es": "Mezcladora, producción: los datos de la ficha corresponden a 3 ($300-599 por hora)."
 						}
 					},
 					"mixer.quality": {
@@ -1448,8 +1899,8 @@
 							5
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 5.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 5."
+							"en": "Mixer, quality: the sheet's facts fit 5 (a defect could hurt the customer).",
+							"es": "Mezcladora, calidad: los datos de la ficha corresponden a 5 (un defecto podría dañar al cliente)."
 						}
 					},
 					"mixer.repair": {
@@ -1457,8 +1908,8 @@
 							2
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 2.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+							"en": "Mixer, repair cost: the sheet's facts fit 2 ($200-999).",
+							"es": "Mezcladora, coste de reparación: los datos de la ficha corresponden a 2 ($200-999)."
 						}
 					},
 					"printer.safety": {
@@ -1466,8 +1917,8 @@
 							1
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 1.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+							"en": "Date-code printer, safety: the sheet's facts fit 1 (no injury).",
+							"es": "Impresora de fecha, seguridad: los datos de la ficha corresponden a 1 (sin lesión)."
 						}
 					},
 					"printer.output": {
@@ -1475,8 +1926,8 @@
 							1
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 1.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+							"en": "Date-code printer, output: the sheet's facts fit 1 (under $100 an hour).",
+							"es": "Impresora de fecha, producción: los datos de la ficha corresponden a 1 (menos de $100 por hora)."
 						}
 					},
 					"printer.quality": {
@@ -1484,8 +1935,8 @@
 							2
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 2.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+							"en": "Date-code printer, quality: the sheet's facts fit 2 (minor rework).",
+							"es": "Impresora de fecha, calidad: los datos de la ficha corresponden a 2 (retrabajo menor)."
 						}
 					},
 					"printer.repair": {
@@ -1493,8 +1944,8 @@
 							1
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 1.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+							"en": "Date-code printer, repair cost: the sheet's facts fit 1 (under $200).",
+							"es": "Impresora de fecha, coste de reparación: los datos de la ficha corresponden a 1 (menos de $200)."
 						}
 					}
 				},
@@ -1704,8 +2155,8 @@
 							4
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 4.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 4."
+							"en": "Autoclave, safety: the sheet's facts fit 4 (serious injury).",
+							"es": "Autoclave, seguridad: los datos de la ficha corresponden a 4 (lesión grave)."
 						}
 					},
 					"autoclave.output": {
@@ -1714,8 +2165,8 @@
 							4
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 3 or 4.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3 o 4."
+							"en": "Autoclave, output: the sheet's facts fit 3 ($300-599 an hour) or 4 ($600-999 an hour).",
+							"es": "Autoclave, producción: los datos de la ficha corresponden a 3 ($300-599 por hora) o 4 ($600-999 por hora)."
 						}
 					},
 					"autoclave.quality": {
@@ -1723,8 +2174,8 @@
 							4
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 4.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 4."
+							"en": "Autoclave, quality: the sheet's facts fit 4 (bad product could reach a customer).",
+							"es": "Autoclave, calidad: los datos de la ficha corresponden a 4 (un producto malo podría llegar al cliente)."
 						}
 					},
 					"autoclave.repair": {
@@ -1732,8 +2183,8 @@
 							3
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 3.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+							"en": "Autoclave, repair cost: the sheet's facts fit 3 ($1,000-2,999).",
+							"es": "Autoclave, coste de reparación: los datos de la ficha corresponden a 3 ($1.000-2.999)."
 						}
 					},
 					"fridge.safety": {
@@ -1741,8 +2192,8 @@
 							4
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 4.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 4."
+							"en": "Vaccine fridge, safety: the sheet's facts fit 4 (serious injury).",
+							"es": "Nevera de vacunas, seguridad: los datos de la ficha corresponden a 4 (lesión grave)."
 						}
 					},
 					"fridge.output": {
@@ -1750,8 +2201,8 @@
 							3
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 3.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+							"en": "Vaccine fridge, output: the sheet's facts fit 3 ($300-599 an hour).",
+							"es": "Nevera de vacunas, producción: los datos de la ficha corresponden a 3 ($300-599 por hora)."
 						}
 					},
 					"fridge.quality": {
@@ -1759,8 +2210,8 @@
 							5
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 5.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 5."
+							"en": "Vaccine fridge, quality: the sheet's facts fit 5 (a defect could hurt the customer).",
+							"es": "Nevera de vacunas, calidad: los datos de la ficha corresponden a 5 (un defecto podría dañar al cliente)."
 						}
 					},
 					"fridge.repair": {
@@ -1768,8 +2219,8 @@
 							2
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 2.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+							"en": "Vaccine fridge, repair cost: the sheet's facts fit 2 ($200-999).",
+							"es": "Nevera de vacunas, coste de reparación: los datos de la ficha corresponden a 2 ($200-999)."
 						}
 					},
 					"mri.safety": {
@@ -1777,8 +2228,8 @@
 							2
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 2.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+							"en": "MRI scanner, safety: the sheet's facts fit 2 (first aid).",
+							"es": "Resonancia magnética, seguridad: los datos de la ficha corresponden a 2 (primeros auxilios)."
 						}
 					},
 					"mri.output": {
@@ -1787,8 +2238,8 @@
 							5
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 4 or 5.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 4 o 5."
+							"en": "MRI scanner, output: the sheet's facts fit 4 ($600-999 an hour) or 5 ($1,000 an hour or more).",
+							"es": "Resonancia magnética, producción: los datos de la ficha corresponden a 4 ($600-999 por hora) o 5 ($1.000 por hora o más)."
 						}
 					},
 					"mri.quality": {
@@ -1796,8 +2247,8 @@
 							3
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 3.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+							"en": "MRI scanner, quality: the sheet's facts fit 3 (scrap of a lot).",
+							"es": "Resonancia magnética, calidad: los datos de la ficha corresponden a 3 (desecho de un lote)."
 						}
 					},
 					"mri.repair": {
@@ -1805,8 +2256,8 @@
 							5
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 5.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 5."
+							"en": "MRI scanner, repair cost: the sheet's facts fit 5 ($10,000 or more).",
+							"es": "Resonancia magnética, coste de reparación: los datos de la ficha corresponden a 5 ($10.000 o más)."
 						}
 					},
 					"lift.safety": {
@@ -1814,8 +2265,8 @@
 							3
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 3.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 3."
+							"en": "Wheelchair lift, safety: the sheet's facts fit 3 (a lost-time injury is possible).",
+							"es": "Elevador de sillas de ruedas, seguridad: los datos de la ficha corresponden a 3 (es posible una lesión con baja)."
 						}
 					},
 					"lift.output": {
@@ -1823,8 +2274,8 @@
 							2
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 2.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+							"en": "Wheelchair lift, output: the sheet's facts fit 2 ($100-299 an hour).",
+							"es": "Elevador de sillas de ruedas, producción: los datos de la ficha corresponden a 2 ($100-299 por hora)."
 						}
 					},
 					"lift.quality": {
@@ -1832,8 +2283,8 @@
 							1
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 1.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 1."
+							"en": "Wheelchair lift, quality: the sheet's facts fit 1 (no product effect).",
+							"es": "Elevador de sillas de ruedas, calidad: los datos de la ficha corresponden a 1 (sin efecto en el producto)."
 						}
 					},
 					"lift.repair": {
@@ -1841,8 +2292,8 @@
 							2
 						],
 						"why": {
-							"en": "Check the figure against the scoring guide: the facts give 2.",
-							"es": "Comprueba la cifra con la guía de puntuación: los hechos dan 2."
+							"en": "Wheelchair lift, repair cost: the sheet's facts fit 2 ($200-999).",
+							"es": "Elevador de sillas de ruedas, coste de reparación: los datos de la ficha corresponden a 2 ($200-999)."
 						}
 					}
 				},
@@ -1866,6 +2317,176 @@
 					"why": {
 						"en": "Autoclave 39 and vaccine fridge 37 lead. The scanner scores 31 because it costs money, not people.",
 						"es": "Autoclave 39 y nevera de vacunas 37 van primero. El escáner puntúa 31 porque cuesta dinero, no personas."
+					}
+				}
+			}
+		},
+		"plan_c1": {
+			"id": "plan_c1",
+			"title": {
+				"en": "Planned-service plan",
+				"es": "Plan de servicio planificado"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "kills",
+					"kind": "choice",
+					"choices": [
+						{
+							"id": "yes",
+							"label": {
+								"en": "Yes",
+								"es": "Sí"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "No",
+								"es": "No"
+							}
+						}
+					],
+					"label": {
+						"en": "Can a failure kill?",
+						"es": "¿Puede matar un fallo?"
+					}
+				},
+				{
+					"id": "task",
+					"kind": "choice",
+					"choices": [
+						{
+							"id": "service",
+							"label": {
+								"en": "Planned service",
+								"es": "Servicio planificado"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "Run to failure",
+								"es": "Dejar fallar"
+							}
+						}
+					],
+					"label": {
+						"en": "Decision",
+						"es": "Decisión"
+					}
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 220,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "retort",
+					"label": {
+						"en": "Retort",
+						"es": "Autoclave de cocción"
+					}
+				},
+				{
+					"id": "palletiser",
+					"label": {
+						"en": "Palletiser",
+						"es": "Paletizador"
+					}
+				},
+				{
+					"id": "compressor",
+					"label": {
+						"en": "Freezer drive",
+						"es": "Accionamiento del congelador"
+					}
+				},
+				{
+					"id": "filler",
+					"label": {
+						"en": "Filler",
+						"es": "Llenadora"
+					}
+				},
+				{
+					"id": "pump",
+					"label": {
+						"en": "Wash pump",
+						"es": "Bomba de lavado"
+					}
+				},
+				{
+					"id": "labeller",
+					"label": {
+						"en": "Labeller",
+						"es": "Etiquetadora"
+					}
+				}
+			],
+			"rank": {},
+			"answer": {
+				"cells": {
+					"retort.kills": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "The sheet says this failure can kill.",
+							"es": "La ficha dice que este fallo puede matar."
+						}
+					},
+					"palletiser.kills": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "The sheet says this failure can kill.",
+							"es": "La ficha dice que este fallo puede matar."
+						}
+					},
+					"compressor.kills": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "The sheet gives no way this failure kills: it stops output.",
+							"es": "La ficha no da ninguna forma de que este fallo mate: para la producción."
+						}
+					},
+					"filler.kills": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "The sheet gives no way this failure kills: it stops output.",
+							"es": "La ficha no da ninguna forma de que este fallo mate: para la producción."
+						}
+					},
+					"pump.kills": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "The sheet gives no way this failure kills: it stops output.",
+							"es": "La ficha no da ninguna forma de que este fallo mate: para la producción."
+						}
+					},
+					"labeller.kills": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "The sheet gives no way this failure kills: it stops output.",
+							"es": "La ficha no da ninguna forma de que este fallo mate: para la producción."
+						}
 					}
 				}
 			}
@@ -2092,8 +2713,8 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Within tolerance, and the hoist's fatal risk scored 5.",
-							"es": "Dentro de la tolerancia y el riesgo mortal del polipasto puntuado 5."
+							"en": "Within tolerance, the hoist's fatal risk scored 5, and weights and failure cost worked out.",
+							"es": "Dentro de la tolerancia, el riesgo mortal del polipasto puntuado con 5 y los pesos y el coste del fallo calculados."
 						},
 						"when": {
 							"all": [
@@ -2103,6 +2724,89 @@
 								},
 								{
 									"metric": "s3:ok.hoist.safety",
+									"eq": true
+								},
+								{
+									"metric": "w1:items_pct",
+									"gte": 60
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "create",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The plan does not fit the hours, leaves a fatal risk unserved or misjudges which failures can kill.",
+							"es": "El plan no cabe en las horas o deja un riesgo mortal sin servicio."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Safe",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The plan says rightly which failures can kill, fits the hours and services every such machine.",
+							"es": "El plan dice bien qué fallos pueden matar, cabe en las horas y da servicio a toda máquina afectada."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "c1:crit.hours",
+									"eq": true
+								},
+								{
+									"metric": "c1:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "c1:crit.mandatory",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Defensible",
+							"es": "Defendible"
+						},
+						"descriptor": {
+							"en": "Also spends the remaining hours well and records a reason for every decision.",
+							"es": "Además gasta bien las horas restantes y deja escrito el motivo de cada decisión."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "c1:crit.hours",
+									"eq": true
+								},
+								{
+									"metric": "c1:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "c1:crit.mandatory",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.value",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.reasons",
 									"eq": true
 								}
 							]
@@ -2190,34 +2894,89 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "repair_is_the_cost",
+			"title": {
+				"en": "A failure costs what the repair costs",
+				"es": "Un fallo cuesta lo que cuesta la reparación"
+			},
+			"explain": {
+				"en": "Lost output and injury usually outweigh the repair bill. Cost the whole failure before comparing machines.",
+				"es": "La producción perdida y las lesiones suelen pesar más que la factura. Calcula el coste completo del fallo antes de comparar máquinas."
+			},
+			"exposed_by": [
+				"w1"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "misconception.repair_is_the_cost",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "money_buys_safety",
+			"title": {
+				"en": "A low expected cost makes a fatal risk optional",
+				"es": "Un coste esperado bajo hace opcional un riesgo mortal"
+			},
+			"explain": {
+				"en": "A safety rule is applied before the money comparison, not traded inside it.",
+				"es": "Una regla de seguridad se aplica antes de comparar dinero, no se negocia dentro de la comparación."
+			},
+			"exposed_by": [
+				"c1"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "crit.hours",
+						"eq": true
+					},
+					{
+						"metric": "crit.mandatory",
+						"eq": false
+					}
+				]
+			}
 		}
 	],
 	"instructor": {
 		"session_minutes": 120,
 		"plan": [
 			{
-				"minutes": 15,
+				"minutes": 10,
 				"activity": {
 					"en": "Warm-up: which machine would you protect first and why?",
 					"es": "Calentamiento: ¿qué máquina protegerías primero y por qué?"
 				}
 			},
 			{
-				"minutes": 25,
+				"minutes": 20,
 				"activity": {
 					"en": "Scenario 1 in pairs; compare scores against the guide.",
 					"es": "Escenario 1 en parejas; comparar puntuaciones con la guía."
 				}
 			},
 			{
-				"minutes": 25,
+				"minutes": 15,
 				"activity": {
-					"en": "Scenario 2: defend a score when the data are a range.",
-					"es": "Escenario 2: defender una puntuación cuando los datos son un rango."
+					"en": "Where weights come from: the pairwise sum and the cost of one failure.",
+					"es": "De dónde salen los pesos: la cuenta por pares y el coste de un fallo."
 				}
 			},
 			{
-				"minutes": 25,
+				"minutes": 20,
+				"activity": {
+					"en": "Scenario 2: defend a score when the data are a range.",
+					"es": "Escenario 2: defender una puntuación cuando el dato es un rango."
+				}
+			},
+			{
+				"minutes": 20,
 				"activity": {
 					"en": "Scenario 3: rank, then compare the loss of each group's list.",
 					"es": "Escenario 3: ordenar y comparar la pérdida de la lista de cada grupo."
@@ -2226,15 +2985,15 @@
 			{
 				"minutes": 20,
 				"activity": {
-					"en": "Unfamiliar clinic case alone.",
-					"es": "Caso nuevo de la clínica en solitario."
+					"en": "Each pair writes the food-line plan; another pair challenges its reasons.",
+					"es": "Cada pareja redacta el plan de la línea de alimentos; otra pareja cuestiona sus motivos."
 				}
 			},
 			{
-				"minutes": 10,
+				"minutes": 15,
 				"activity": {
-					"en": "Debrief: what a weighted sum hides.",
-					"es": "Puesta en común: qué oculta una suma ponderada."
+					"en": "Unfamiliar clinic case alone, then debrief: what a weighted sum hides.",
+					"es": "Caso nuevo de la clínica a solas y cierre: qué oculta una suma ponderada."
 				}
 			}
 		],
@@ -2250,16 +3009,24 @@
 			{
 				"en": "Why would the weights (4, 3, 2, 1) be different in a hospital?",
 				"es": "¿Por qué serían diferentes los pesos (4, 3, 2, 1) en un hospital?"
+			},
+			{
+				"en": "In the food-line plan the best plan on money alone skips the palletiser. Who set its injury figure, and what would you ask before using it?",
+				"es": "En el plan de la línea de alimentos, el mejor plan solo por dinero se salta el paletizador. ¿Quién fijó su cifra de lesión y qué preguntarías antes de usarla?"
 			}
 		],
 		"reading": [
 			{
-				"cite": "Moubray, Reliability-centred Maintenance (edition and chapters to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Lopes, I. S., Figueiredo, M. C. and Sá, V. (University of Minho), 'Criticality evaluation to support maintenance management of manufacturing systems', International Journal of Industrial Engineering and Management 11(1), 2020, pp. 3-18, doi:10.24867/IJIEM-2020-1-248, section 5 and Tables 7, 9 and 10",
+				"status": "confirmed"
 			},
 			{
-				"cite": "ISO 55000 (edition and clauses to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Vatn, J. (Norwegian University of Science and Technology), Digital solutions for planning and optimization of maintenance, course compendium PK6029, 29 April 2024 edition, sections 4.1.15 (Example 4.1) and 13",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Gopalakrishnan, M., Skoogh, A. (Chalmers University of Technology), Salonen, A. and Asp, M., 'Machine criticality assessment for productivity improvement', International Journal of Productivity and Performance Management 68(5), 2019, pp. 858-878, doi:10.1108/IJPPM-03-2018-0091",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -2268,5 +3035,19 @@
 				"es": "Gestión del mantenimiento; gestión de activos; análisis de riesgo y decisión"
 			}
 		]
-	}
+	},
+	"disagreements": [
+		{
+			"en": "Where weights come from. This module fixes them (4, 3, 2, 1) as a teaching choice. Lopes and others compute them from pairwise comparisons agreed by the plant's managers, and their performance ranking has no safety criterion at all.",
+			"es": "De dónde salen los pesos. Este módulo los fija (4, 3, 2, 1) como decisión didáctica. Lopes y otros los calculan a partir de comparaciones por pares acordadas por los responsables de la planta, y su orden por rendimiento no tiene ningún criterio de seguridad."
+		},
+		{
+			"en": "Whether to add at all. Vatn's screening for reliability-centred maintenance rates safety, environment, production and cost as high, medium or low and keeps any failure with one medium or high, with no weighted sum.",
+			"es": "Si hay que sumar siquiera. El cribado de Vatn para el mantenimiento centrado en fiabilidad valora seguridad, medio ambiente, producción y coste como alto, medio o bajo y conserva todo fallo con un medio o un alto, sin suma ponderada."
+		},
+		{
+			"en": "Whether plants trust the result. Gopalakrishnan and others studied six factories: the classifications were static, leaned on opinion, rated too many machines critical and were not used to plan maintenance.",
+			"es": "Si las plantas confían en el resultado. Gopalakrishnan y otros estudiaron seis fábricas: las clasificaciones eran estáticas, dependían de la opinión, daban demasiadas máquinas por críticas y no se usaban para planificar el mantenimiento."
+		}
+	]
 }

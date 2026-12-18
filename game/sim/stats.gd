@@ -181,9 +181,33 @@ static func payback(flows: Array) -> Dictionary:
 # ---- by name, so module data can name its reference answer -----------------------------------------------------------
 
 ## Functions a module's data may call by name. Each takes one array of arguments.
-const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","z_for_service","normal_cdf"]
+const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","z_for_service","normal_cdf","ahp_weight","failure_cost"]
 
 ## {"value": float} or {"error": text}. Only scalar functions are reachable by name; use the typed functions for records.
+## Analytic Hierarchy Process weights from a pairwise comparison matrix (geometric mean of each row, normalised), with
+## lambda max and Saaty's consistency index and ratio (random index table to 9 criteria).
+static func ahp(matrix: Array) -> Dictionary:
+	var n: int=matrix.size()
+	var ri: Array=[0.0,0.0,0.0,0.58,0.9,1.12,1.24,1.32,1.41,1.45]
+	if n<2 or n>=ri.size(): return {"error":"Compare 2 to 9 criteria."}
+	var means: Array=[]
+	for row in matrix:
+		if not row is Array or row.size()!=n: return {"error":"The matrix must be square."}
+		var product: float=1.0
+		for v in row:
+			if not (v is float or v is int) or v<=0: return {"error":"Every comparison must be above zero."}
+			product*=float(v)
+		means.append(pow(product,1.0/n))
+	var total: float=means.reduce(func(a,b): return a+b)
+	var weights: Array=means.map(func(x): return x/total)
+	var lambda_max: float=0.0
+	for j in n:
+		var column: float=0.0
+		for i in n: column+=float(matrix[i][j])
+		lambda_max+=column*weights[j]
+	var ci: float=(lambda_max-n)/(n-1)
+	return {"weights":weights,"lambda_max":lambda_max,"ci":ci,"cr":ci/ri[n] if ri[n]>0 else 0.0}
+
 static func call_named(name: String, args: Array) -> Dictionary:
 	if not name in NAMED: return {"error":"Unknown statistic: %s" % name}
 	var value=null
@@ -198,5 +222,9 @@ static func call_named(name: String, args: Array) -> Dictionary:
 		"npv": value=npv(args[0],float(args[1])) if args.size()==2 and args[0] is Array else NAN
 		"z_for_service": value=z_for_service(float(args[0])) if args.size()==1 else NAN
 		"normal_cdf": value=normal_cdf(float(args[0])) if args.size()==1 else NAN
+		"ahp_weight": # [matrix, criterion index from 0]
+			var h: Dictionary=ahp(args[0]) if args.size()==2 and args[0] is Array else {}
+			value=h.weights[int(args[1])] if h.has("weights") and int(args[1])>=0 and int(args[1])<h.weights.size() else NAN
+		"failure_cost": value=float(args[0])+float(args[1])*float(args[2]) if args.size()==3 else NAN # repair + hours x lost output per hour
 	if not ok(value): return {"error":"Those inputs do not fit %s." % name}
 	return {"value":float(value)}

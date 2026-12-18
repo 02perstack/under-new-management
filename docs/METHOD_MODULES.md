@@ -6,6 +6,18 @@ A module is **one JSON file** in `Training/modules/`. You write data, not code. 
 
 The format example is `Training/modules/framework-example.json`. It is marked **framework example**: it shows the format and teaches no method. Copy it to start. The other 20 files in `Training/modules/` (count on 2026-12-15) are authored draft modules: being in the folder does not mean a module is reachable in the game, reviewed by a subject expert or ready to teach.
 
+## Copy MA1
+
+`Training/modules/ma1-asset-criticality.json` with `tests/ma1_template_tests.gd` is the pattern. A new module needs:
+
+1. Sources you have fetched and read, each with `type`, `url`, `jurisdiction`, `checked`; `disagreements` where they differ.
+2. A published worked example the module computes (`expect.stat`), asserted in its test against the printed figures.
+3. Facts in `sheet`, both languages (`data` shows raw English keys).
+4. A written reason for every accepted answer.
+5. A Create task: a register with `consequence` and `criteria`, and a test that two different plans pass and an unsafe one fails.
+
+The instructor pack needs no work: it is built from the file.
+
 ## The four pieces
 
 | Piece | Files | What it does |
@@ -55,6 +67,7 @@ Every scenario has `title`, `brief`, `imperfect` (what is wrong with the data), 
   - `expect` is `{"value": 900}` or `{"stat": "mtbf", "args": [[runs]]}` (the statistics library works out the answer, so data and formula cannot drift apart).
   - `errors` is a list of known slips: `{"near": 300, "tolerance": 1, "misconception": "average_failed_only", "why": "..."}`. A matching wrong answer shows that explanation and records the misconception.
 - `register`: `{"type": "register", "register": "risk"}`, naming an entry in `registers`.
+- A register task may add `consequence` and `criteria` to make it a Create task. Each criterion is `{id, kind, text, why}` with `kind` `within_hours`, `mandatory` (`rows`), `loss_within` (`pct`) or `filled` (`column`, `min_length`); it is recorded as the metric `crit.<id>`. The game checks that reasons exist, not that they are good.
 - `decision`: `{"type": "decision", "options": [{id, label, level 0-2, why}]}`. Use it only as the last step after the player has done a calculation or built a register. Picking from a list alone does not meet the standard.
 
 ### Register spec
@@ -115,7 +128,7 @@ var slips = Rubric.misconceptions(m, book, "en")    # to show in the debrief
 - Done and tested: the four pieces above and the framework example.
 - Module player (ACC-1860, ACC-1861): `game/ui/module_player.gd` opens any module from Case files > Method modules. It shows the scenario data, takes numbers, a register or a decision, marks it and shows the rubric result and misconceptions. Attempts are saved in the optional section `method_modules` (`game/sim/method_modules.gd`): only the metrics the rubric reads, 12 attempts per module at most, validated on load. Old saves load unchanged.
 - Played modules (all draft, not reviewed): `ma12-mtbf-mttr` (tier B), `ma1-asset-criticality` and `ma3-fmeca` (tier A). A scenario may carry `sheet` (the facts to show, both languages) and a register task may carry `consequence` (`game/sim/module_consequence.gd`: expected loss from where planned-service hours or tasks go, on the module's own machines).
-- Not done: the attempt book is not linked to the learner record.
+- Not done: the attempt book is not linked to the learner record. It keeps the metrics a rubric reads, not the learner's words; a plan is kept only if the learner saves it to a file.
 - The register table is placed in the module player; it has not been tried with a screen reader or a physical controller (it uses ordinary focus, so it should work).
 - A chart task is a list of numbers to enter, not a drawing surface.
 - No scenario variation by random draw. If a module needs variants, use `game/sim/draws.gd` (keyed hash draws); nothing scored may call a random function, and a test checks this for the four files.
