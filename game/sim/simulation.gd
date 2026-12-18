@@ -243,6 +243,7 @@ func start_business(origin: int, difficulty: int=1, chapters_enabled: bool=false
 	Ledger.open(s)
 	begin_shift_finances()
 	s.supply={"stock":[16,0,0],"received":[16,0,0],"used":[0,0,0],"incoming":[],"spend":0}
+	declare_opening_stock()
 	configure_contract(0)
 	if chapters_enabled: Chapters.start(self,0)
 	if origin==0: s.stations.clear()
@@ -891,7 +892,7 @@ func worker_wage(worker: Dictionary) -> float:
 	return float(worker.get("wage",0.0 if s.get("workplace",{}).get("custom_roster",false) else 0.5))
 
 ## #168: the wage of every worker who processed an order during `minute`; it is capitalised to work in progress.
-## shortcut: only the main station processing step counts; routed-task labour stays in wages (not mapped to inventory yet; #169, now closed, did not cover it).
+## Station processing and routed-task minutes count; external changeover preparation stays in wages.
 func direct_wage_at(minute: int) -> float:
 	var wages: float=0.0
 	for worker in s.workers:
@@ -1364,6 +1365,26 @@ func release_direct_labor(job: Dictionary) -> void:
 	job.labor_posts=int(job.get("labor_posts",0))+1
 	if Ledger.release(self,"wip",cents,"order:%d:%d" % [job.id,job.labor_posts]).is_empty(): job.cost_cents=int(job.get("cost_cents",0))+cents
 
+## #101: a routed task's worked minute is paid to its work order. Labour is wip until the route completes, then finished goods.
+func book_routed_labor(order: Dictionary, worker: Dictionary) -> void:
+	var wage: float=worker_wage(worker)
+	spend(wage,"direct_labor")
+	var micro: int=roundi(wage*100.0*Ledger.MICRO)
+	order.labor_micro=int(order.get("labor_micro",0))+micro
+	order.labour_paid_micro=int(order.get("labour_paid_micro",0))+micro
+	settle_work_order(order)
+
+func settle_work_order(order: Dictionary) -> void:
+	if not s.has("finance") or (order.status!="complete" and int(s.minute)%Ledger.WEEK_MINUTES!=Ledger.WEEK_MINUTES-1): return # a closing week keeps unfinished labour
+	var cents: int=int(order.get("labor_micro",0))/Ledger.MICRO
+	if cents>0:
+		order.labor_posts=int(order.get("labor_posts",0))+1
+		if Ledger.release(self,"wip",cents,"work_order:%d:%d" % [order.id,order.labor_posts]).is_empty():
+			order.labor_micro=int(order.labor_micro)-cents*Ledger.MICRO
+			order.cost_cents=int(order.get("cost_cents",0))+cents
+	var delta: int=int(order.get("cost_cents",0))-int(order.get("fg_cents",0))
+	if order.status=="complete" and delta!=0 and Ledger.move(self,delta/100.0,"finished_goods","wip","finish","work_order:%d:" % int(order.id)).is_empty(): order.fg_cents=int(order.get("fg_cents",0))+delta
+
 ## #169: a discarded batch's carried cost (wip, and finished goods if it had finished) is written off to materials expense.
 func write_off_order_cost(job: Dictionary) -> void:
 	release_direct_labor(job)
@@ -1373,6 +1394,37 @@ func write_off_order_cost(job: Dictionary) -> void:
 	job.cost_cents=int(job.get("cogs_cents",0))
 	job.fg_cents=int(job.get("cogs_cents",0))
 
+## #101: opening material is valued at the standard material price. The value waits in supply.opening_cents until
+## ensure_material_lots splits the stock into lots; the key also marks a save as already valued.
+func declare_opening_stock() -> void:
+	var cents: Array=[]
+	var total: int=0
+	for kind in MATERIALS.size():
+		cents.append(int(s.supply.stock[kind])*MATERIAL_PRICES[kind]*100)
+		total+=cents[-1]
+	s.supply.opening_cents=cents
+	Ledger.declare_stock(s,total,"opening","stock")
+
+## A save from before #101: opening units still on hand get their declared cost in one migration entry. Runs once.
+static func migrate_opening_stock(state: Dictionary) -> void:
+	var supply=state.get("supply")
+	if not state.has("finance") or not supply is Dictionary or supply.has("opening_cents") or not supply.get("stock") is Array or supply.stock.size()!=MATERIALS.size() or not Ledger.valid_snapshot(state): return
+	var cents: Array=[0,0,0]
+	var total: int=0
+	if not supply.has("lots"):
+		for kind in MATERIALS.size():
+			if not Units.whole(supply.stock[kind],0,10000000): return
+			cents[kind]=int(supply.stock[kind])*MATERIAL_PRICES[kind]*100
+			total+=cents[kind]
+	elif supply.lots is Array:
+		for lot in supply.lots:
+			if not lot is Dictionary or lot.has("value_cents") or not str(lot.get("supplier","")).begins_with("Opening inventory"): continue
+			if not Units.whole(lot.get("kind"),0,MATERIALS.size()-1) or not Units.whole(lot.get("remaining"),0,10000000): return
+			lot.value_cents=int(lot.remaining)*MATERIAL_PRICES[int(lot.kind)]*100
+			total+=lot.value_cents
+	supply.opening_cents=cents
+	Ledger.declare_stock(state,total,"migration","opening-stock")
+
 func ensure_material_lots() -> void:
 	if s.supply.has("lots"): return
 	s.supply.lots=[]
@@ -1380,6 +1432,9 @@ func ensure_material_lots() -> void:
 		var units: int=s.supply.stock[kind]
 		if units>0:
 			append_material_lot(kind,units,"Opening inventory (origin unrecorded)",s.minute)
+			if s.supply.has("opening_cents"):
+				s.supply.lots[-1].value_cents=int(s.supply.opening_cents[kind])
+				s.supply.opening_cents[kind]=0
 
 func append_material_lot(kind: int, units: int, supplier: String, minute: int) -> void:
 	s.supply.lots.append({"id":s.supply.lots.size(),"kind":kind,"received":units,"remaining":units,"supplier":supplier,"minute":minute})
@@ -1616,6 +1671,7 @@ func start_sandbox(origin: int) -> void:
 	s.cash=SANDBOX_CASH
 	s.finance.opening_cash=s.cash
 	Ledger.open(s)
+	declare_opening_stock()
 	begin_shift_finances()
 
 func next_business_shift() -> String:
@@ -2707,9 +2763,22 @@ func advance_preps() -> void:
 
 func advance_routed_tasks() -> void:
 	advance_preps()
+	for order in s.get(RouteModel.KEY,{}).get("work_orders",[]):
+		settle_work_order(order)
 	for entry in routed_tasks():
-		if entry.has("required_minutes") and entry.status=="running":
+		if entry.status!="running": continue
+		var worked: bool=false
+		if entry.has("required_minutes"):
+			var before: int=int(entry.worked_minutes)
 			RouteModel.advance_timed_task(entry,int(s.minute),routed_task_available(entry))
+			worked=int(entry.worked_minutes)>before
+		else: worked=routed_task_available(entry)
+		if not worked or int(entry.get("work_order",-1))<0: continue
+		for worker in s.workers:
+			if str(worker.name)!=entry.person: continue
+			worker.direct_paid=s.minute
+			worker.direct_job=-1
+			worker.direct_work_order=int(entry.work_order)
 
 func available_for_assignment(worker: Dictionary, kind: int) -> bool:
 	return not routed_worker_reserved(worker) and worker.job<0 and worker.get("role","") not in SUPPORT_ROLES and worker.task not in ["Dock duty","Inbound dock duty","Equipment duty","To purchasing office",Vehicles.DUTY] and worker.training==0 and worker.get("break_until",0)<=s.minute \
@@ -3404,9 +3473,15 @@ func pay_crew() -> void:
 	# Direct labour is paid in the minute after the work, as ever, but to the order recorded when the worker processed it.
 	var direct: float=0.0
 	for worker in s.workers:
-		if int(worker.get("direct_paid",-1))==s.minute-1 and int(worker.get("direct_job",-1))>=0:
+		if int(worker.get("direct_paid",-1))!=s.minute-1: continue
+		var work_orders: Array=s.get(RouteModel.KEY,{}).get("work_orders",[])
+		var routed: int=int(worker.get("direct_work_order",-1))
+		if int(worker.get("direct_job",-1))>=0:
 			direct+=worker_wage(worker)
 			book_direct_labor(s.jobs[worker.direct_job],worker)
+		elif routed>=0 and routed<work_orders.size() and s.has("finance"):
+			direct+=worker_wage(worker)
+			book_routed_labor(work_orders[routed],worker)
 	spend(wages-minf(wages,direct),"labor")
 
 ## Deliveries, spare parts, servicing, wages and carrying costs, logistics and vehicles.
@@ -4012,7 +4087,9 @@ static func systems() -> Array[Dictionary]:
 		{name="route",valid=func(st): return routed_state_valid(st),migrate=func(st): RouteModel.migrate(st)},
 		{name="inventory policy",valid=func(st): return InventoryPolicy.valid_state(st),migrate=func(st): InventoryPolicy.migrate(st)},
 		# Ledger validity runs in state_problem after the finance rules; this entry only migrates.
-		{name="ledger",valid=func(_st): return true,migrate=func(st): Ledger.migrate(st)},
+		{name="ledger",valid=func(_st): return true,migrate=func(st):
+			Ledger.migrate(st)
+			migrate_opening_stock(st)},
 		{name="schedule",valid=func(st): return Scheduling.valid_state(st),migrate=func(st): Scheduling.migrate(st)},
 		{name="packaging",valid=func(st): return Packaging.valid_state(st),migrate=func(st): Packaging.migrate(st)},
 		{name="load plan",valid=func(st): return LoadPlan.valid_state(st),migrate=func(st): LoadPlan.migrate(st)},

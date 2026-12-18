@@ -20,6 +20,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Item revisions (17 December)
 - Production routing can create a new revision of an item and release work to it, and each work order shows the revision it is built to (part of #21).
 
+## Stock and labour in the accounts (17 December)
+- A business opens with its stock valued at a declared cost, funded by the owner, and the wages of routed work go into work in progress and on to finished goods. The statements show both figures, and older saves are valued once when they load (part of #101).
+
 ## Replay with a different question (17 December)
 - A finished shift can be played again from the same opening toward a declared question (more cash kept, recover a late order, protect training time). The report shows each target and each trade-off against the first run separately, with no combined score (part of #435).
 
