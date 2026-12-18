@@ -235,6 +235,7 @@
     "production_parts_tests.gd",
     "production_surface_tests.gd",
     "profile_report_tests.gd",
+    "programme_path_tests.gd",
     "project_methods_tests.gd",
     "project_panel_tests.gd",
     "project_record_tests.gd",
@@ -1223,6 +1224,10 @@
     },
     "profile_report_tests.gd": {
       "pattern": "PASS: profile selection, training comparison",
+      "count": 1
+    },
+    "programme_path_tests.gd": {
+      "pattern": "PASS: programme path",
       "count": 1
     },
     "project_methods_tests.gd": {

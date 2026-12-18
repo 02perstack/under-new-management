@@ -18510,6 +18510,24 @@
     "next_action": "Automated checks and a scripted run of the real game; not played by a person or reviewed by a finance reviewer."
   },
   {
+    "id": "ACC-3057",
+    "description": "#441 criteria 1-2: the campaign progress screen defines five programme stages and what shows readiness for each, marks the current stage from decisions recorded on shifts that delivered, says what is missing and links to the next step; it locks nothing and states it is not a qualification",
+    "release": "v1",
+    "owner": "UI: reports",
+    "acceptance": "tests/programme_path_tests.gd: a late order or a decision without the delivered promise shows nothing; decision and promise together mark the stage; the record survives a JSON round trip, damaged records are rejected and a sandbox has no programme.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/campaign_chapters.gd",
+      "game/ui/campaign_progress_ui.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/programme_path_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Criteria 3-6 of #441 remain. Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
     "id": "ACC-3059",
     "description": "A quality manager chooses the baseline and subgroup size for a gate, and the adjustment is judged and later scored against that chart (#1278)",
     "release": "v1",
