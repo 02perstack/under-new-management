@@ -12,6 +12,8 @@ func run() -> void:
 	for kind in model.MATERIALS.size():
 		model.s.supply.stock[kind]=0
 		model.s.supply.received[kind]=0
+	model.s.supply.opening_cents=[0,0,0] # this run starts with no stock at all
+	Ledger.open(model.s)
 	var bought: int=0
 	var seen: Dictionary={}
 	for minute in 900:
@@ -127,6 +129,7 @@ func custody_checks() -> void:
 	var old=Model.new()
 	old.start_business(1)
 	old.ensure_material_lots()
+	Ledger.open(old.s)
 	for lot in old.s.supply.lots: lot.erase("value_cents")
 	for job in old.s.jobs:
 		for key in ["cost_cents","fg_cents","cogs_cents","labor_micro"]: job.erase(key)

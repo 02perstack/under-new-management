@@ -95,7 +95,7 @@ func shortage_cause() -> void:
 	game.launch_business(1,false)
 	var model=game.model
 	var job: Dictionary=model.s.jobs[0]
-	job.price=900
+	job.price=1900 # above the $1,280 of declared opening stock, so invoices stay the largest
 	job.payment_term=100000
 	model.deliver_order(job)
 	model.spend(float(model.s.cash)-5.0)
@@ -103,7 +103,7 @@ func shortage_cause() -> void:
 	check(model.s.cash>0 and not forecast.shortage.is_empty(),"cash is positive and a shortage is forecast")
 	check(forecast.get("tied",{}).get("receivables")==Ledger.balance(model,"receivables")/100 and forecast.tied.largest=="receivables","the journal names unpaid invoices: "+str(forecast.get("tied")))
 	game.finance_surface.show_cash()
-	check(game.report_text.text.contains("owed to you $900") and game.report_text.text.contains("Largest cause outside cash: unpaid invoices."),game.report_text.text)
+	check(game.report_text.text.contains("owed to you $1,900") and game.report_text.text.contains("Largest cause outside cash: unpaid invoices."),game.report_text.text)
 
 ## #36: from the map, both promises are stated and kept in the results, and a replay still shows the earlier run.
 func rush_showcase() -> void:
