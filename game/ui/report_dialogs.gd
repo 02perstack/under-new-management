@@ -8,6 +8,7 @@ extends RefCounted
 const OrderPath=preload("res://game/ui/order_path.gd")
 const SessionDebrief=preload("res://game/ui/session_debrief.gd")
 const Model = preload("res://game/sim/simulation.gd")
+const Explain=preload("res://game/ui/explain.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
 const ShiftSummary=preload("res://game/ui/shift_summary.gd")
 const ReplayQuestion=preload("res://game/ui/replay_question.gd")
@@ -142,6 +143,7 @@ func investigate(entity: String, index: int) -> void:
 		var target_entity: String=item.entity
 		var target: int=item.index
 		report_navigation_link(item.label,reopen,func(): investigate(target_entity,target))
+	question_links(entity,index,reopen)
 	var centre: Vector2i=card.centre
 	report_navigation_link(L.t("Centre camera"),reopen,func():
 		main.floor_camera.centre_floor(centre)
@@ -155,6 +157,47 @@ func investigate(entity: String, index: int) -> void:
 func back_caption() -> String:
 	if not main.inspector_history.has_entries(main): return "Back to floor"
 	return main.inspector_history.entries.back().get("caption","Back to previous view")
+
+
+## #71: a short answer first, the full card one step deeper; Back returns to where the question was asked.
+func ask(entity: String, index: int, question: String) -> void:
+	clear_report_links()
+	main.session_panels.set_report_style(Explain.QUESTIONS[question].to_upper())
+	main.report_text.text=Explain.answer(main,entity,index,question)
+	var reopen=func(): ask(entity,index,question)
+	question_links(entity,index,reopen,question)
+	if question=="do":
+		for response in Investigation.card(main,entity,index).responses:
+			if response.navigate: report_navigation_link(response.label,reopen,response.action)
+			else: report_link(response.label,response.action)
+	report_navigation_link(L.t("More detail"),reopen,func(): investigate(entity,index))
+	open_detail_report()
+
+
+func question_links(entity: String, index: int, reopen: Callable, asked: String="") -> void:
+	for question in Explain.QUESTIONS:
+		if question!=asked: report_navigation_link(L.t(Explain.QUESTIONS[question]),reopen,func(): ask(entity,index,question))
+
+
+func ask_figure(figure: String, question: String) -> void:
+	clear_report_links()
+	main.session_panels.set_report_style(Explain.QUESTIONS[question].to_upper())
+	var reopen=func(): ask_figure(figure,question)
+	var orders: Array=Explain.figure_orders(main.model,figure)
+	# The first line is the one compact layouts show without opening Details.
+	var text: String=Insights.figures(main.model,main.ghost)[figure].replace(L.t(figure)+"\n  ",L.t(figure)+": ")
+	if question!="what": text=L.t(figure)+": "+L.t(Explain.FIGURES[figure][0 if question=="why" else 1])
+	text+="\n\n"+L.t("Orders and events behind it:")+"\n"
+	text+="\n".join(orders.slice(0,8).map(Explain.source_event)) if not orders.is_empty() else L.t("No order is behind it yet.")
+	if orders.size()>8: text+="\n"+L.f("%d more orders are not listed.",orders.size()-8)
+	main.report_text.text=text
+	for other in Explain.QUESTIONS:
+		if other!=question: report_navigation_link(L.t(Explain.QUESTIONS[other]),reopen,func(): ask_figure(figure,other))
+	for job in orders.slice(0,8):
+		var id: int=int(job.id)
+		report_navigation_link("#%02d %s" % [id+1,L.job(str(job.name))],reopen,func(): inspect_order(id))
+	if figure=="Cash" and main.model.s.has("finance"): report_navigation_link(L.t("Trace money on the finance desk"),reopen,main.finance_surface.open_desk)
+	open_detail_report()
 
 
 func open_detail_report() -> void:
@@ -283,6 +326,7 @@ func inspect_order(id: int, queue_kind: int=-1):
 		main.queue_redraw()
 	)
 	report_navigation_link(L.t("Investigate cause and response"),from_order,func(): investigate(Investigation.entity_for_job(job),id))
+	question_links(Investigation.entity_for_job(job),id,from_order)
 	open_detail_report()
 
 
@@ -1684,6 +1728,9 @@ func show_arithmetic() -> void:
 	clear_report_links()
 	main.session_panels.set_report_style("HOW THE NUMBERS WORK")
 	main.report_text.text=Insights.arithmetic(main.model,main.ghost)
+	var shown: Dictionary=Insights.figures(main.model,main.ghost)
+	for figure in Explain.FIGURES:
+		if shown.has(figure): report_navigation_link(L.f("Ask about: %s",L.t(figure)),show_arithmetic,func(): ask_figure(figure,"what"))
 	open_detail_report()
 
 
@@ -1692,12 +1739,20 @@ func show_happening() -> void:
 	clear_report_links()
 	main.session_panels.set_report_style("WHAT IS HAPPENING")
 	main.report_text.text=reading.text
+	var signs: Array[Dictionary]=Explain.warnings(main.model)
+	if not signs.is_empty():
+		main.report_text.text+="\n\n"+L.t("EARLY SIGNS")+"\n"+"\n".join(signs.map(func(found): return found.text))
 	var station: int=reading.station
 	if station>=0:
 		main.selected_station=station
 		report_navigation_link(L.f("Inspect %s",L.t(main.model.station_name(main.model.s.stations[station]))),show_happening,func(): investigate("machine",station))
 	var job: int=reading.job
 	if job>=0: report_navigation_link(L.t("Inspect the first waiting order"),show_happening,func(): inspect_order(job))
+	for found in signs:
+		if found.entity.is_empty(): continue
+		var entity: String=found.entity
+		var index: int=found.index
+		report_navigation_link(L.f("Look into: %s",found.text.get_slice(" · ",1)),show_happening,func(): investigate(entity,index))
 	open_detail_report()
 
 

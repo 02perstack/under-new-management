@@ -205,6 +205,10 @@ static func suggestion(model) -> String:
 
 ## Every report figure with its value, how it is worked out, its units, its period and where it comes from.
 static func arithmetic(model, ghost) -> String:
+	return "\n\n".join(figures(model,ghost).values())
+
+## The same rows keyed by figure name, so one can be asked about (#71).
+static func figures(model, ghost) -> Dictionary:
 	var t: Dictionary=totals(model)
 	var flow: Dictionary=model.FlowMetrics.capture(model)
 	var period: String=L.f("this shift, minute %d to %d",[flow.start,flow.minute])
@@ -212,9 +216,9 @@ static func arithmetic(model, ghost) -> String:
 	# Completed and late deliveries are reset at every business shift.
 	var counted_over: String=period if model.s.has("business") else all
 	var now: String=L.f("minute %d only",model.s.minute)
-	var rows: Array=[]
+	var rows: Dictionary={}
 	var add=func(name: String, sum: String, units: String, when: String, source: String):
-		rows.append(L.t(name)+"\n  "+sum+"\n  "+L.f("Units: %s · Period: %s · From: %s",[L.t(units),when,L.t(source)]))
+		rows[name]=(L.t(name)+"\n  "+sum+"\n  "+L.f("Units: %s · Period: %s · From: %s",[L.t(units),when,L.t(source)]))
 	add.call("On time",L.f("%d on time = %d delivered − %d late. %d due = %d delivered + %d open past due.",[t.on_time,model.s.completed,t.late,t.due,model.s.completed,t.overdue]),"orders",counted_over,"order book")
 	add.call("Cash",L.f("%s now: every payment in minus every payment out.",L.money(int(model.s.cash))),"dollars",now,"cash ledger")
 	add.call("Tiles walked",L.f("%d = one for each tile each person stepped onto.",model.s.travel),"tiles",all,"people's walking")
@@ -253,7 +257,7 @@ static func arithmetic(model, ghost) -> String:
 	if String(model.s.get("workplace",{}).get("name",""))=="The Rush Order" and model.s.jobs.size()>4:
 		add.call("Rush promises",L.f("Control module is due at minute %d and the guard batch at minute %d. A promise is kept when the order finishes by its due minute.",[int(model.s.jobs[0].due),int(model.s.jobs[4].due)]),"minutes",all,"order book")
 	if ghost!=null: add.call("Against Ghost",L.f("On time %d − %d; tiles walked %d − %d; cash %s − %s. Plan minus Ghost.",[model.on_time(),ghost.on_time(),model.s.travel,ghost.s.travel,L.money(int(model.s.cash)),L.money(int(ghost.s.cash))]),"orders, tiles and dollars",L.f("plan at minute %d, Ghost at minute %d",[model.s.minute,ghost.s.minute]),"the saved copy")
-	return "\n\n".join(rows)
+	return rows
 
 ## Two sentences about the floor now: where most work waits, and the recorded reason the first of it waits.
 ## A long queue is reported as a queue; it is not called the bottleneck.

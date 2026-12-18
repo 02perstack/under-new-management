@@ -18699,6 +18699,60 @@
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
   },
   {
+    "id": "ACC-2920",
+    "description": "A learner can ask What is this?, Why does it matter? and What can I do? of a machine, person or order, go to the full card, and return to the same place (#71)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "tests/shift_glance_tests.gd: a machine card asks the three questions, More detail opens the investigation card, Back closes to the same selection.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/explain.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/shift_glance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-2921",
+    "description": "A key report figure gives its period, unit, source events and the orders it affects (#71)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "tests/shift_glance_tests.gd: On time shows units, period and the orders behind it, with the same three questions.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/explain.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/report_insights.gd"
+    ],
+    "tests": [
+      "tests/shift_glance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-2922",
+    "description": "Early signs (growing queue, repeat rework, long walk, service due, order not started near its due time) come from live state, marked Seen or Estimate (#71)",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "tests/shift_glance_tests.gd: constructed state raises the signs, the button counts them and they are gone after the shift.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/explain.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/shift_glance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
     "id": "ACC-3061",
     "description": "A manager presses one key, types an action's name in English or Spanish and gets the matching Business desk actions with their cost and, when unavailable, the reason; choosing one opens it in place (#1300)",
     "release": "v1",
