@@ -37,7 +37,9 @@ static func index(main) -> Array:
 	for button in main.business_panel.find_children("*","Button",true,false):
 		if not button.visible or button.name=="BusinessBack" or button.text.is_empty(): continue
 		var key: String=str(button.get_meta("key",button.name))
-		if not OTHER.has(key) and OTHER.has(button.text): key=button.text
+		# The toolbar is already translated here, so match on the English source it remembers.
+		var source: String=str(button.get_meta("source_text",button.text))
+		if not OTHER.has(key) and OTHER.has(source): key=source
 		var difficulty: bool=button==main.difficulty_button
 		if not (button.has_meta("note") or OTHER.has(key) or difficulty): continue
 		var cost: String=L.t("Free · applies to the next campaign you start." if difficulty else OTHER.get(key,""))
