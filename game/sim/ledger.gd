@@ -70,6 +70,12 @@ static func migrate(state: Dictionary) -> void:
 		lines.append({"account":"equity","debit_cents":0,"credit_cents":total})
 		post_state(state,lines,{"minute":int(state.get("minute",0)),"kind":"migration","ref":"inventory"})
 
+## #101 (owner decision on audit A12): stock a business opens with is owner-funded raw material at its declared cost.
+static func declare_stock(state: Dictionary, cents: int, kind: String, ref: String) -> void:
+	if cents<=0 or not state.has(KEY): return
+	var refused: String=post_state(state,[{"account":"raw_inventory","debit_cents":cents,"credit_cents":0},{"account":"equity","debit_cents":0,"credit_cents":cents}],{"minute":int(state.get("minute",0)),"kind":kind,"ref":ref})
+	if not refused.is_empty(): push_error(refused)
+
 static func balance(model, account: String) -> int:
 	return int(model.s.get(KEY,{}).get("accounts",{}).get(account,0))
 
@@ -207,7 +213,6 @@ static func reconciles(state: Dictionary) -> bool:
 ## #170: recomputes raw_inventory, wip and finished_goods from the custody records (lots, deliveries in transit or at the
 ## dock, item records, orders) without reading the ledger, and returns why they differ from the accounts ("" when they agree).
 ## A balanced posting that is missing or wrong leaves every other check balanced; only this comparison catches it.
-## shortcut: opening stock and routed-task labour carry no cost in the records either, so they agree at zero.
 static func custody_problem(state: Dictionary) -> String:
 	if not state.has(KEY) or not state.has("finance"): return ""
 	var held: Dictionary=custody(state)
@@ -220,6 +225,7 @@ static func custody(state: Dictionary) -> Dictionary:
 	var raw: int=SiteStock.carried_cents(state) # stock at other sites and on the road (#121)
 	var supply: Dictionary=state.get("supply",{})
 	for lot in supply.get("lots",[]): raw+=int(lot.get("value_cents",0))
+	for cents in supply.get("opening_cents",[]): raw+=int(cents) # declared, not yet split into lots
 	var paid_loads: Array=supply.get("incoming",[]).duplicate()
 	if supply.get("receiving",{}).get("dock",{}) is Dictionary and not supply.get("receiving",{}).get("dock",{}).is_empty(): paid_loads.append(supply.receiving.dock)
 	for load in paid_loads: raw+=int(load.sku_price)*int(load.units)*100 if load.has("sku") else int(load.get("cost",0))*100
@@ -229,6 +235,11 @@ static func custody(state: Dictionary) -> Dictionary:
 	for job in state.get("jobs",[]):
 		if job.status!="Consumed": wip+=int(job.get("cost_cents",0))-int(job.get("fg_cents",0))
 		finished+=int(job.get("fg_cents",0))-int(job.get("cogs_cents",0))
+	# Routed work orders: labour is wip until the route completes, then finished goods.
+	# shortcut: pieces a merge operation consumes keep their labour in finished_goods; move it to the parent when work orders sell.
+	for order in state.get("production_definition",{}).get("work_orders",[]):
+		wip+=int(order.get("cost_cents",0))-int(order.get("fg_cents",0))
+		finished+=int(order.get("fg_cents",0))
 	return {"raw_inventory":raw,"wip":wip,"finished_goods":finished}
 
 ## Full O(n) replay for audits and tests: every entry balances and the entries sum to the snapshot. Loading checks

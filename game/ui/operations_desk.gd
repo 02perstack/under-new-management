@@ -74,6 +74,11 @@ var response: int=0
 var bullwhip_pattern: String="alternating"
 var bullwhip_policy: String="adaptive"
 var wiring: Array=[]           ## machines picked for the next power circuit, in restart order
+var safety_management_page=null
+var safety_management:
+	get:
+		if safety_management_page==null: safety_management_page=load("res://game/ui/safety_management.gd").new(main)
+		return safety_management_page
 var last_result: Array=[]      ## comparison lines shown once on the page that ran them
 
 func s() -> Dictionary:
@@ -170,6 +175,7 @@ func open_desk() -> void:
 	link(L.t("Environment against cost"),show_environment)
 
 	link(L.t("Supply chain: order amplification"),show_bullwhip)
+	link(L.t("Safety management"),func(): safety_management.open())
 	link(L.t("Safety reports"),show_reports)
 	link(L.t("Hazards and egress"),show_hazards)
 	link(L.t("Vehicle and pedestrian traffic"),show_traffic)
