@@ -34,6 +34,10 @@ func run() -> void:
 	game.open_people()
 	game.people_panel.find_child("Recruit",true,false).pressed.emit()
 	check(game.report_text.text.begins_with("HIRING"),"the crew panel opens the hiring page: "+game.report_text.text)
+	# A mark left over from another game, for a process this business does not have, must not block hiring.
+	game.people_surface.criteria[99]=1
+	check(game.people_surface.chosen(1).is_empty(),"a stale skill mark is ignored")
+	game.people_surface.criteria.clear()
 	var workers: int=game.model.s.workers.size()
 	check(press("Hire candidate 2"),"hire link before criteria")
 	check(game.model.s.workers.size()==workers,"no hire without a required skill")

@@ -89,6 +89,7 @@ static func parse(text: String) -> Dictionary:
 	model.s.cap=int(data.wip_cap)
 	model.s.supply.stock=stock.map(func(units): return int(units))
 	model.s.supply.received=model.s.supply.stock.duplicate()
+	model.declare_opening_stock()
 	if data.has("receiving"):
 		var receiving_error=Model.Receiving.configure(model.s.supply,data.receiving,Model.MATERIALS.size(),Model.SUPPLY_LOT,Model.SHIFT_LENGTH,model.shift_limit())
 		if not receiving_error.is_empty(): return {"error":receiving_error}

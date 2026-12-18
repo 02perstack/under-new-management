@@ -152,7 +152,7 @@ func skill_list(skills: Array) -> String:
 	return ", ".join(skills.map(func(kind): return L.t(model().TYPES[int(kind)])))
 
 func chosen(level: int) -> Array:
-	return criteria.keys().filter(func(kind): return criteria[kind]==level)
+	return criteria.keys().filter(func(kind): return criteria[kind]==level and kind in model().workplace_stages())
 
 ## The candidates stay numbered until hired, so the comparison rests on the stated skills alone.
 ## people_surface.gd:show_hiring
