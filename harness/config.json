@@ -146,6 +146,7 @@
     "inspector_card_tests.gd",
     "inspector_history_tests.gd",
     "interface_audio_tests.gd",
+    "intro_session_tests.gd",
     "inventory_posting_tests.gd",
     "inventory_screen_tests.gd",
     "inventory_surface_tests.gd",
@@ -285,6 +286,7 @@
     "safety_evidence_exercises_tests.gd",
     "safety_management_tests.gd",
     "safety_method_modules_tests.gd",
+    "safety_psychosocial_screen_tests.gd",
     "safety_psychosocial_tests.gd",
     "safety_recovery_tests.gd",
     "safety_walk_tests.gd",
@@ -867,6 +869,10 @@
       "pattern": "PASS: interface sounds and score journey",
       "count": 1
     },
+    "intro_session_tests.gd": {
+      "pattern": "PASS: session cases reset to the same opening",
+      "count": 1
+    },
     "inventory_posting_tests.gd": {
       "pattern": "PASS: bought material flows",
       "count": 1
@@ -1421,6 +1427,10 @@
     },
     "safety_method_modules_tests.gd": {
       "pattern": "PASS: safety method modules \\d+ checks: ACC-1850",
+      "count": 1
+    },
+    "safety_psychosocial_screen_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "safety_psychosocial_tests.gd": {

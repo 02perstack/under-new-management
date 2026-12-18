@@ -15830,6 +15830,40 @@
     "next_action": "Opened by the Safety management page (ACC-3050). Draft, not reviewed: a qualified person must check the content and wording. The gate is not yet called by work dispatch."
   },
   {
+    "id": "ACC-3050",
+    "description": "#445 Safety management page: opened from the Safety and quality desk, its Authorised work tab shows attendance, competence and authorisation separately for employees and contractors, adds a contractor, authorises and withdraws with a named signer, and refuses a start with the reason and the next step",
+    "release": "v1",
+    "owner": "Safety management",
+    "acceptance": "tests/safety_management_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/safety_management.gd",
+      "game/ui/safety_tabs/authorised_work.gd"
+    ],
+    "tests": [
+      "tests/safety_management_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: sources not yet recorded and no qualified person has checked the wording. The check is not yet called by work dispatch."
+  },
+  {
+    "id": "ACC-3051",
+    "description": "#447 Ergonomics tab of Safety management: records a machine's task demands, shows each band and projected exposure over twenty shifts with and without a tried design change, records the change and names the worst demand when a change misses",
+    "release": "v1",
+    "owner": "Safety management",
+    "acceptance": "tests/safety_ergonomics_screen_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/safety_tabs/ergonomics.gd",
+      "game/sim/safety_ergonomics.gd"
+    ],
+    "tests": [
+      "tests/safety_ergonomics_screen_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: sources not yet recorded and no qualified person has checked the wording. Exposure is a projection; it is not tied to work actually done."
+  },
+  {
     "id": "ACC-2502",
     "description": "#447 Ergonomic conditions: reach, force, repetition and carry bands give a task demand score; design changes lower it; exposure is shown shift by shift for the current and a proposed design",
     "release": "v1",
@@ -16389,6 +16423,22 @@
     "next_action": "Injected key events headless; a physical keyboard pass, the native file dialog and the exact release artifact are not covered."
   },
   {
+    "id": "ACC-2899",
+    "description": "#42: the field guide, Products and Ghost experiment panels keep Tab and Shift+Tab inside the panel while open, including their number fields",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/muted_keyboard_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/muted_keyboard_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Injected key events headless, sandbox floor in English; a physical keyboard pass is not covered."
+  },
+  {
     "id": "ACC-1974",
     "description": "Plant hazard lesson screen (#497-#504): opened from the case files, lists every case in Training/plant-hazards, shows the situation, evidence trail and review status, plays any response to its benefit, cost, debrief, unfamiliar follow-up and labelled sources, in English and Spanish",
     "release": "v1",
@@ -16552,7 +16602,7 @@
     "description": "Introductory 75-minute instructor session pack (#436): preparation, timed plan, fallback, debrief, prediction sheet, instructor record and independent pilot condition, labelled draft",
     "release": "v1",
     "owner": "Ghost and Workshops",
-    "acceptance": "harness/tests/test_intro_session.py: the plan sums to 75 minutes in the agreed parts, the draft and no-pilot statements are present, every named screen label exists in the game, the named cases exist and links resolve",
+    "acceptance": "harness/tests/test_intro_session.py: the plan sums to 75 minutes in the agreed parts, the draft and no-pilot statements are present, every named screen label exists in the game, the listed case versions and paper sheets match the case files and links resolve",
     "status": "implemented",
     "sources": [
       "docs/INTRO_SESSION.md",
@@ -16564,7 +16614,7 @@
     "dependencies": [
       "PX-100"
     ],
-    "next_action": "Document checks only. Still open (#436): an instructor who did not build the game runs it without the author and records timings; the purpose-built #434 shift cases and the Stage 39 method export gap are separate."
+    "next_action": "Document checks only. Still open (#436): an instructor who did not build the game runs it without the author and records timings; the Stage 39 method export gap is separate."
   },
   {
     "id": "ACC-2320",
@@ -18357,6 +18407,40 @@
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
   },
   {
+    "id": "ACC-3010",
+    "description": "#33: the transfer exercise is unhinted until the learner asks, counts each hint, and its score and export record the rubric version, hints used, facilitator judgement and what was seen, labelled as not proof of transfer",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "tests/workshop_guide_tests.gd scores the transfer case after one hint: the report, the saved state and the export hold the same version, hint count and judgement, and a judgement outside the choices is rejected.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/workshop_guide.gd",
+      "game/sim/workshop_guide_state.gd"
+    ],
+    "tests": [
+      "tests/workshop_guide_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Independent facilitator observation of an unfamiliar run is outstanding (#33)."
+  },
+  {
+    "id": "ACC-3011",
+    "description": "#33: facilitator pack with brief, unhinted pre and post forms, transfer case, rubric anchors, observation sheet and optional workplace follow-up, holding no participant data",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "Training/Transfer-Session.md holds each part; a person checks that it can be run without the author.",
+    "status": "implemented",
+    "sources": [
+      "Training/Transfer-Session.md",
+      "harness/release.py"
+    ],
+    "tests": [
+      "tests/workshop_guide_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not run and not reviewed by a person. Form equivalence is untested."
+  },
+  {
     "id": "ACC-3054",
     "description": "A revisioned customer order reconciles end to end: a later revision's finished output can be stocked, a split shipment made for one order invoices only that order, and two revisions invoice and collect $1,120 once across a save and reload (#21)",
     "release": "v1",
@@ -18389,6 +18473,180 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3020",
+    "description": "#436: each of the four cases of the introductory session returns to the same opening state by Menu > Restart, by loading the case again and in a new start of the game",
+    "release": "v1",
+    "owner": "Ghost and Workshops",
+    "acceptance": "tests/intro_session_tests.gd: the model state identity after play and reset equals the first opening for all four cases.",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/session_debrief.gd"
+    ],
+    "tests": [
+      "tests/intro_session_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. No instructor has used it."
+  },
+  {
+    "id": "ACC-3021",
+    "description": "#436: the session's decision comparison runs from the start of shift 1: the ready-made extra machine costs cash and delivers no more on time, and a machine placed by the learner delivers more",
+    "release": "v1",
+    "owner": "Ghost and Workshops",
+    "acceptance": "tests/intro_session_tests.gd: hold and machine branches over the whole shift, then a second Assembly machine at (5,6) on the floor.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/decision_replay.gd",
+      "game/sim/strategy_ledger.gd",
+      "docs/INTRO_SESSION.md"
+    ],
+    "tests": [
+      "tests/intro_session_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. No instructor has used it."
+  },
+  {
+    "id": "ACC-3022",
+    "description": "#436: with Trainer controls on, the shift report exports a debrief timeline with game and case version, the opening, the expectation written at the decision mark, the shift log in order and the result; ordinary play does not show it; the learner record's attempts carry game and case versions",
+    "release": "v1",
+    "owner": "Ghost and Workshops",
+    "acceptance": "tests/intro_session_tests.gd: the link is absent without Trainer controls and present with them; the text holds each part.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/session_debrief.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/document_exchange.gd"
+    ],
+    "tests": [
+      "tests/intro_session_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. No instructor has used it."
+  },
+  {
+    "id": "ACC-3056",
+    "description": "Opening stock is valued at a declared cost and routed labour goes into work in progress (#101, audit A12, owner decision A)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "stock_labour_valuation_tests.gd: campaign and sandbox opening sheets post to raw_inventory at the standard material price and opening parts at their unit price, against owner equity; an older save is valued once on load, only for the units still on hand; on the changeover floor a routed task's paid minutes are carried on its work order as work in progress, move to finished goods on completion, and the sheet order ships with cost of sales equal to declared material plus direct labour, with custody agreeing every minute, wages reconciled, statements agreeing and the valuation surviving a reload. The statements screen shows the declared cost and the capitalised labour.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/ledger.gd",
+      "game/sim/simulation.gd",
+      "game/sim/statements.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/stock_labour_valuation_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person or reviewed by a finance reviewer."
+  },
+  {
+    "id": "ACC-3052",
+    "description": "#450 Work design tab of Safety management: shows the five team work factors with demands read from the floor, projects a team pressure index over ten shifts with and without a tried design control, records the control and says when it missed; rates and names no person",
+    "release": "v1",
+    "owner": "Safety management",
+    "acceptance": "tests/safety_psychosocial_screen_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/safety_tabs/psychosocial.gd",
+      "game/sim/safety_psychosocial.gd"
+    ],
+    "tests": [
+      "tests/safety_psychosocial_screen_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: sources not yet recorded and no qualified person has checked the wording. The index is a projection; controls do not change the floor."
+  },
+  {
+    "id": "ACC-2905",
+    "description": "The selected machine's floor name stays off neighbouring machines by the callout placement rule, at both floor text sizes in Your First Shift Away (#62)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_readability_tests.gd: at 1440x900 and 960x600 each station of the case selected in turn; its name plate intersects no other station rectangle, or yields to the callout that names it.",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd",
+      "game/ui/status_vocabulary.gd"
+    ],
+    "tests": [
+      "tests/floor_readability_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and scripted screenshots of the real game; not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-2906",
+    "description": "Floor worker names stay off the HUD controls the machine callouts avoid, including the workshop guidance card (#62)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_readability_tests.gd: in Your First Shift Away no drawn name intersects floor_callouts.gd:control_rects.",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd",
+      "game/ui/floor_callouts.gd"
+    ],
+    "tests": [
+      "tests/floor_readability_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and scripted screenshots of the real game; not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-2907",
+    "description": "With the order book open, neither the promise strip nor the Alerts shortcut covers its actions, in the full and compact layouts (#62)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_readability_tests.gd: at 1440x900 and 960x600 the promise strip is hidden and Alerts intersects no drawer control.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/floor_readability_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and scripted screenshots of the real game; not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-2908",
+    "description": "The order book keeps its heading and key figures readable and inside the drawer in a small Spanish window with large text (#62)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_readability_tests.gd: at 960x600 the heading box holds a whole line and the figure row ends inside the order list.",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/floor_readability_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and scripted screenshots of the real game; not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-2909",
+    "description": "Machine callouts are not drawn over an open desk (#62)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_readability_tests.gd: a broken machine's callout shows on the floor and none is placed with the Business desk open.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_callouts.gd"
+    ],
+    "tests": [
+      "tests/floor_readability_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and scripted screenshots of the real game; not played or reviewed by a person."
   },
   {
     "id": "ACC-3252",
@@ -18439,75 +18697,6 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
-  },
-  {
-    "id": "ACC-3050",
-    "description": "#445 Safety management page: opened from the Safety and quality desk, its Authorised work tab shows attendance, competence and authorisation separately for employees and contractors, adds a contractor, authorises and withdraws with a named signer, and refuses a start with the reason and the next step",
-    "release": "v1",
-    "owner": "Safety management",
-    "acceptance": "tests/safety_management_tests.gd",
-    "status": "implemented",
-    "sources": [
-      "game/ui/safety_management.gd",
-      "game/ui/safety_tabs/authorised_work.gd"
-    ],
-    "tests": [
-      "tests/safety_management_tests.gd"
-    ],
-    "dependencies": [],
-    "next_action": "Draft, not reviewed: sources not yet recorded and no qualified person has checked the wording. The check is not yet called by work dispatch."
-  },
-  {
-    "id": "ACC-3051",
-    "description": "#447 Ergonomics tab of Safety management: records a machine's task demands, shows each band and projected exposure over twenty shifts with and without a tried design change, records the change and names the worst demand when a change misses",
-    "release": "v1",
-    "owner": "Safety management",
-    "acceptance": "tests/safety_ergonomics_screen_tests.gd",
-    "status": "implemented",
-    "sources": [
-      "game/ui/safety_tabs/ergonomics.gd",
-      "game/sim/safety_ergonomics.gd"
-    ],
-    "tests": [
-      "tests/safety_ergonomics_screen_tests.gd"
-    ],
-    "dependencies": [],
-    "next_action": "Draft, not reviewed: sources not yet recorded and no qualified person has checked the wording. Exposure is a projection; it is not tied to work actually done."
-  },
-  {
-    "id": "ACC-2899",
-    "description": "#42: the field guide, Products and Ghost experiment panels keep Tab and Shift+Tab inside the panel while open, including their number fields",
-    "release": "v1",
-    "owner": "Art, accessibility, sound",
-    "acceptance": "tests/muted_keyboard_tests.gd",
-    "status": "implemented",
-    "sources": [
-      "game/ui/session_panels.gd"
-    ],
-    "tests": [
-      "tests/muted_keyboard_tests.gd"
-    ],
-    "dependencies": [],
-    "next_action": "Injected key events headless, sandbox floor in English; a physical keyboard pass is not covered."
-  },
-  {
-    "id": "ACC-3056",
-    "description": "Opening stock is valued at a declared cost and routed labour goes into work in progress (#101, audit A12, owner decision A)",
-    "release": "v1",
-    "owner": "Candidate acceptance",
-    "acceptance": "stock_labour_valuation_tests.gd: campaign and sandbox opening sheets post to raw_inventory at the standard material price and opening parts at their unit price, against owner equity; an older save is valued once on load, only for the units still on hand; on the changeover floor a routed task's paid minutes are carried on its work order as work in progress, move to finished goods on completion, and the sheet order ships with cost of sales equal to declared material plus direct labour, with custody agreeing every minute, wages reconciled, statements agreeing and the valuation surviving a reload. The statements screen shows the declared cost and the capitalised labour.",
-    "status": "implemented",
-    "sources": [
-      "game/sim/ledger.gd",
-      "game/sim/simulation.gd",
-      "game/sim/statements.gd",
-      "game/ui/finance_surface.gd"
-    ],
-    "tests": [
-      "tests/stock_labour_valuation_tests.gd"
-    ],
-    "dependencies": [],
-    "next_action": "Automated checks and a scripted run of the real game; not played by a person or reviewed by a finance reviewer."
   },
   {
     "id": "ACC-3061",
