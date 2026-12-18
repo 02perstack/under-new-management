@@ -1729,6 +1729,8 @@ func open_save_panel(for_save: bool) -> void:
 	update_save_name()
 	save_panel.show()
 	refresh()
+	# #42: Save and Load show different controls, and switching while open raises no visibility change.
+	session_panels.loop_focus(save_panel,false)
 	# PX-081: keyboard focus moves into the save panel so Tab and Enter reach its controls.
 	save_selector.grab_focus.call_deferred()
 

@@ -882,8 +882,9 @@ func setup(game) -> void:
 	# #42: the other floor panels need the same Tab loop; the floor's closed Tab chain never leads back into them.
 	for panel in [host.help_panel,host.save_panel,host.product_panel,host.experiment_panel]:
 		panel.visibility_changed.connect(loop_focus.bind(panel,true))
-	# A guide page replaces its term buttons, so its loop is rebuilt.
-	host.help_panel.find_child("Terms",true,false).child_order_changed.connect(loop_focus.bind(host.help_panel,false))
+	# A guide page replaces its term buttons and enables or disables Previous and Next, so its loop is rebuilt.
+	for turn in host.help_panel.find_child("GuidePages",true,false).get_children():
+		turn.pressed.connect(loop_focus.bind(host.help_panel,false))
 	host.ui.resized.connect(layout_all)
 	host.get_window().size_changed.connect(layout_all)
 	host.report_links.child_order_changed.connect(report_links_changed)
@@ -1290,7 +1291,7 @@ func focus_panel(panel: PanelContainer, enter: bool) -> void:
 		controls[index].focus_next=controls[index].get_path_to(controls[(index+1)%controls.size()])
 		controls[index].focus_previous=controls[index].get_path_to(controls[posmod(index-1,controls.size())])
 	var focused=get_viewport().gui_get_focus_owner()
-	if (enter or focused==null or is_panel_control(focused)) and not controls.is_empty() and focused not in controls:
+	if (enter or focused==null or is_panel_control(focused) or panel.is_ancestor_of(focused)) and not controls.is_empty() and focused not in controls:
 		controls[0].grab_focus()
 	# #323: a panel always opens at its top. Queued after the focus scroll that follow_focus defers.
 	if enter: scroll_to_top.call_deferred(panel)
