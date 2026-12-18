@@ -1594,6 +1594,9 @@ func confirm_restart() -> void:
 
 func restart() -> void:
 	if session_ended(): shell.keep_attempt(model) # PX-010
+	if model.s.has("replay_objective") and not opening_shift.is_empty(): # a save can lose its opening; never load {}
+		report_dialogs.ReplayQuestion.start(self,model.s.replay_objective.variant)
+		return
 	# The First Shift lesson has no business but does have an opening to return to (#431).
 	if model.s.has("business") or not opening_shift.is_empty():
 		if opening_shift.is_empty():
