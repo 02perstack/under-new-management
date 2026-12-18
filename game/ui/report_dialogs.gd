@@ -6,6 +6,7 @@ extends RefCounted
 ## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
 
 const OrderPath=preload("res://game/ui/order_path.gd")
+const SessionDebrief=preload("res://game/ui/session_debrief.gd")
 const Model = preload("res://game/sim/simulation.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
 const ShiftSummary=preload("res://game/ui/shift_summary.gd")
@@ -1605,7 +1606,9 @@ func show_report() -> void:
 		record_finished_run()
 		if trainer and not recorded_attempt.is_empty(): report_link(L.t("Score this run (process rubric)"),show_run_scoring)
 	report_link("Learner record and teaching notes",show_learner_record)
-	if trainer: report_link(L.t("Teaching notes by case"),show_teaching_notes)
+	if trainer:
+		report_link(L.t("Teaching notes by case"),show_teaching_notes)
+		SessionDebrief.add_link(main)
 	IndustryCampaign.append_report(main,lines)
 	if main.session_ended():
 		var changes: Array[Dictionary]=GhostPromiseReview.changed_promises(main.model,main.ghost)

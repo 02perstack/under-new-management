@@ -145,6 +145,7 @@
     "inspector_card_tests.gd",
     "inspector_history_tests.gd",
     "interface_audio_tests.gd",
+    "intro_session_tests.gd",
     "inventory_posting_tests.gd",
     "inventory_screen_tests.gd",
     "inventory_surface_tests.gd",
@@ -877,6 +878,10 @@
     },
     "investment_appraisal_tests.gd": {
       "pattern": "Investment appraisal: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "intro_session_tests.gd": {
+      "pattern": "PASS: session cases reset to the same opening",
       "count": 1
     },
     "item_inventory_tests.gd": {

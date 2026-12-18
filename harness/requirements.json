@@ -16568,7 +16568,7 @@
     "description": "Introductory 75-minute instructor session pack (#436): preparation, timed plan, fallback, debrief, prediction sheet, instructor record and independent pilot condition, labelled draft",
     "release": "v1",
     "owner": "Ghost and Workshops",
-    "acceptance": "harness/tests/test_intro_session.py: the plan sums to 75 minutes in the agreed parts, the draft and no-pilot statements are present, every named screen label exists in the game, the named cases exist and links resolve",
+    "acceptance": "harness/tests/test_intro_session.py: the plan sums to 75 minutes in the agreed parts, the draft and no-pilot statements are present, every named screen label exists in the game, the listed case versions and paper sheets match the case files and links resolve",
     "status": "implemented",
     "sources": [
       "docs/INTRO_SESSION.md",
@@ -16580,7 +16580,7 @@
     "dependencies": [
       "PX-100"
     ],
-    "next_action": "Document checks only. Still open (#436): an instructor who did not build the game runs it without the author and records timings; the purpose-built #434 shift cases and the Stage 39 method export gap are separate."
+    "next_action": "Document checks only. Still open (#436): an instructor who did not build the game runs it without the author and records timings; the Stage 39 method export gap is separate."
   },
   {
     "id": "ACC-2320",
@@ -18405,5 +18405,58 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3020",
+    "description": "#436: each of the four cases of the introductory session returns to the same opening state by Menu > Restart, by loading the case again and in a new start of the game",
+    "release": "v1",
+    "owner": "Ghost and Workshops",
+    "acceptance": "tests/intro_session_tests.gd: the model state identity after play and reset equals the first opening for all four cases.",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/session_debrief.gd"
+    ],
+    "tests": [
+      "tests/intro_session_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. No instructor has used it."
+  },
+  {
+    "id": "ACC-3021",
+    "description": "#436: the session's decision comparison runs from the start of shift 1: the ready-made extra machine costs cash and delivers no more on time, and a machine placed by the learner delivers more",
+    "release": "v1",
+    "owner": "Ghost and Workshops",
+    "acceptance": "tests/intro_session_tests.gd: hold and machine branches over the whole shift, then a second Assembly machine at (5,6) on the floor.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/decision_replay.gd",
+      "game/sim/strategy_ledger.gd",
+      "docs/INTRO_SESSION.md"
+    ],
+    "tests": [
+      "tests/intro_session_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. No instructor has used it."
+  },
+  {
+    "id": "ACC-3022",
+    "description": "#436: with Trainer controls on, the shift report exports a debrief timeline with game and case version, the opening, the expectation written at the decision mark, the shift log in order and the result; ordinary play does not show it",
+    "release": "v1",
+    "owner": "Ghost and Workshops",
+    "acceptance": "tests/intro_session_tests.gd: the link is absent without Trainer controls and present with them; the text holds each part.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/session_debrief.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/document_exchange.gd"
+    ],
+    "tests": [
+      "tests/intro_session_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. No instructor has used it."
   }
 ]

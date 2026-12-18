@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Introductory session materials (17 December)
+- The 75-minute introductory session now uses the three connected shifts and one decision comparison, lists game and case versions and has printed fallback sheets. With Trainer controls on, the shift report exports a debrief timeline. No instructor has run it (part of #436).
+
 ## Floor panels by keyboard (17 December)
 - The field guide, Products and Ghost experiment panels keep Tab inside too, and a decision dialog button pressed twice at once acts only once (part of #42).
 
