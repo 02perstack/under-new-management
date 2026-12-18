@@ -2,6 +2,8 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Hiring against stated skills (17 December)
+- Crew > Compare candidates and hire: mark each process required or desirable, compare unnamed candidates, hire one, and see who is now qualified and what training still has to close (#1287).
 ## Where you are in the programme (17 December)
 - Campaign progress shows five stages from one order to running the business, what shows readiness for each, what this shift's record is missing and the next step. A decision counts only on a shift that delivers. It locks nothing and is not a qualification (part of #441).
 ## Choose the chart an adjustment is judged against (17 December)

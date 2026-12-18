@@ -175,6 +175,7 @@ const TEMPLATES=[
 ## o = a name or label shown exactly as written, t = text translated in turn, l = a ", " list of such text, n = a number.
 ## A pack translates the English template like any other message.
 const MESSAGES={
+	"%s joined for $%d and earns $36/hr.":"on",
 	"%s p-chart: %d subgroups of %d, centre %s (baseline %d/%d).":"onnonn",
 	"Out of control (%s): every order is sampled at this gate until a corrective adjustment is made and the alarm is cleared.":"o",
 	"Adjustments: %d, of which %d made while the chart was in control (tampering).":"nn",

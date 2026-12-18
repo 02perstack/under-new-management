@@ -136,6 +136,7 @@
     "handover_tests.gd",
     "heijunka_tests.gd",
     "hire_between_shifts_tests.gd",
+    "hiring_page_tests.gd",
     "hoshin_tests.gd",
     "hud_review_tests.gd",
     "hud_strip_tests.gd",
@@ -828,6 +829,10 @@
     },
     "hire_between_shifts_tests.gd": {
       "pattern": "PASS: hire between shifts",
+      "count": 1
+    },
+    "hiring_page_tests.gd": {
+      "pattern": "PASS: hiring page",
       "count": 1
     },
     "hoshin_tests.gd": {

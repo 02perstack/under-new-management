@@ -18510,6 +18510,24 @@
     "next_action": "Automated checks and a scripted run of the real game; not played by a person or reviewed by a finance reviewer."
   },
   {
+    "id": "ACC-3058",
+    "description": "A workforce manager states the required and desirable skills, compares candidates against them, hires one and sees the resulting coverage and training gap (#1287)",
+    "release": "v1",
+    "owner": "Recruitment",
+    "acceptance": "tests/hiring_page_tests.gd: from a new campaign game the crew panel opens the hiring page; an unmet required skill, no candidate, no cash and no free floor tile are refused without change; a hire through People.hire_reviewed costs $480, shows qualified people before and after and names the desirable skill left to training, with Spanish text.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/people_surface.gd",
+      "game/ui/hud_panels.gd",
+      "game/sim/people.gd"
+    ],
+    "tests": [
+      "tests/hiring_page_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
     "id": "ACC-3057",
     "description": "#441 criteria 1-2: the campaign progress screen defines five programme stages and what shows readiness for each, marks the current stage from decisions recorded on shifts that delivered, says what is missing and links to the next step; it locks nothing and states it is not a qualification",
     "release": "v1",
