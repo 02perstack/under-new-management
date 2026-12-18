@@ -17153,6 +17153,78 @@
     "next_action": "Trade-offs are not yet shown on a screen."
   },
   {
+    "id": "ACC-2975",
+    "description": "#435: a finished shift whose opening is kept offers a replay toward a different question, with each question's targets stated before it is chosen",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/replay_question_tests.gd: an unfinished shift offers nothing; a finished first shift from a normal new game offers several questions, each with its gates in words.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/replay_question.gd",
+      "game/sim/replay_objectives.gd",
+      "game/sim/save_validation.gd"
+    ],
+    "tests": [
+      "tests/replay_question_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not yet tried by a person."
+  },
+  {
+    "id": "ACC-2976",
+    "description": "#435: the replay asks first, starts from the same opening and keeps the first result",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/replay_question_tests.gd: cancelling changes nothing; confirming restores the opening exactly and stores the first run's figures; Restart keeps the question and a later question is still set from the first run.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/replay_question.gd",
+      "game/sim/replay_objectives.gd",
+      "game/sim/save_validation.gd"
+    ],
+    "tests": [
+      "tests/replay_question_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not yet tried by a person."
+  },
+  {
+    "id": "ACC-2977",
+    "description": "#435: the chosen question is visible before the player acts, is validated in saves and ends with its shift",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/replay_question_tests.gd: the report opens paused with the question and targets; the run saves and loads, a question without a gate is refused and the next campaign shift does not inherit it.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/replay_question.gd",
+      "game/sim/replay_objectives.gd",
+      "game/sim/save_validation.gd"
+    ],
+    "tests": [
+      "tests/replay_question_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not yet tried by a person."
+  },
+  {
+    "id": "ACC-2978",
+    "description": "#435: the result shows each gate and each trade-off separately, never as one score",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/replay_question_tests.gd: a missed gate is named with figure and target; on time, late, open, qualifications, walking, finish minute, cash and first-check passes are separate lines against the first run; a training gate counts completed qualifications.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/replay_question.gd",
+      "game/sim/replay_objectives.gd",
+      "game/sim/save_validation.gd"
+    ],
+    "tests": [
+      "tests/replay_question_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not yet tried by a person."
+  },
+  {
     "id": "ACC-2148",
     "description": "The shift plan, regional transfer and SCORM launch panels take the model and the callbacks they use, not the main scene (#80)",
     "release": "v1",
