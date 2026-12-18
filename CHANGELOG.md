@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Introductory session materials (17 December)
+- The 75-minute introductory session now uses the three connected shifts and one decision comparison, lists game and case versions and has printed fallback sheets. With Trainer controls on, the shift report exports a debrief timeline. No instructor has run it (part of #436).
+
 ## Transfer score with hints and judgement (17 December)
 - The transfer exercise gives hints only when asked and counts them. Its score records the rubric version, hints used, a facilitator judgement and what was seen, says it is not proof of transfer, and a facilitator pack describes the session (part of #33).
 
