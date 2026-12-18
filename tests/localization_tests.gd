@@ -62,6 +62,16 @@ func sweep(game) -> Array[String]:
 		game.refuse(message)
 		var words: String=shown(game.status)
 		check.call(Localization.untranslated_parts(message).is_empty() and words!=message,"status line: "+words)
+	# #1219: every fixed message a floor action can return reads in Spanish.
+	var messages=RegEx.create_from_string('(?:return|"error":|"message":|refusal=)\\s*"((?:[^"\\\\]|\\\\.)*)"(?!\\s*[+%])')
+	var missing: PackedStringArray=[]
+	for file in ["simulation","maintenance","supervised_practice","development_choice"]:
+		for source in FileAccess.get_file_as_string("res://game/sim/%s.gd" % file).split("\n"):
+			if source.strip_edges().begins_with("#"): continue
+			for found in messages.search_all(source):
+				var message: String=found.get_string(1).c_unescape()
+				if message.length()>8 and " " in message and message.left(1)==message.left(1).to_upper() and not message.contains("%") and not Localization.untranslated_parts(message).is_empty(): missing.append(message)
+	check.call(missing.is_empty(),"%d floor messages still in English, first: %s" % [missing.size(),str(missing.slice(0,3))])
 	game.set_speed(4)
 	check.call(shown(game.status).begins_with("Velocidad"),"speed status: "+shown(game.status))
 	game.set_floor_drawer("orders",false)
