@@ -1169,12 +1169,12 @@
       "pattern": "Physical belts: 0 failures\\.",
       "count": 1
     },
-    "picking_strategy_tests.gd": {
-      "pattern": "PASS: picking strategy",
-      "count": 1
-    },
     "physical_freight_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "picking_strategy_tests.gd": {
+      "pattern": "PASS: picking strategy",
       "count": 1
     },
     "planner_catalogue_tests.gd": {
