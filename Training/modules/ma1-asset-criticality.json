@@ -2746,7 +2746,7 @@
 							"es": "Todavía no"
 						},
 						"descriptor": {
-							"en": "The plan does not fit the hours or leaves a fatal risk unserved.",
+							"en": "The plan does not fit the hours, leaves a fatal risk unserved or misjudges which failures can kill.",
 							"es": "El plan no cabe en las horas o deja un riesgo mortal sin servicio."
 						}
 					},
@@ -2757,14 +2757,18 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "The plan fits the hours and services every machine that can kill.",
-							"es": "El plan cabe en las horas y da servicio a toda máquina que puede matar."
+							"en": "The plan says rightly which failures can kill, fits the hours and services every such machine.",
+							"es": "El plan dice bien qué fallos pueden matar, cabe en las horas y da servicio a toda máquina afectada."
 						},
 						"when": {
 							"all": [
 								{
 									"metric": "c1:crit.hours",
 									"eq": true
+								},
+								{
+									"metric": "c1:cells_pct",
+									"gte": 100
 								},
 								{
 									"metric": "c1:crit.mandatory",
@@ -2788,6 +2792,10 @@
 								{
 									"metric": "c1:crit.hours",
 									"eq": true
+								},
+								{
+									"metric": "c1:cells_pct",
+									"gte": 100
 								},
 								{
 									"metric": "c1:crit.mandatory",
