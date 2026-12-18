@@ -7,6 +7,7 @@ extends RefCounted
 const TEMPLATES=[
 	"Task demands recorded: score %d of 12.",
 	"%s made. Demand score now %d of 12.",
+	"%s is in place.",
 	"%s from %s added. Not on site until signed in.",
 	"%s signed in.",
 	"%s signed out.",
