@@ -341,18 +341,26 @@ static func complete(ledger: Dictionary, work_order: int, key: String, quantity:
 	return {"lot":made}
 
 ## Stocks a finished route_model.gd work order under its frozen revision (ITEM@revision) at its good quantity.
-## A second call is refused by complete(): the order's WIP lots are already consumed.
+## A second call is refused by complete(): the order's WIP lots are already consumed. A later revision of an item
+## the ledger already stocks becomes a stocked item with its first output; a refusal takes it out again.
 static func complete_work_order(ledger: Dictionary, order_entry: Dictionary, minute: int, zone_id: String) -> Dictionary:
 	if order_entry.get("status","")!="complete": return {"error":"Work order %d has not finished its route." % (int(order_entry.id)+1)}
 	var revision: int=int(order_entry.revision)
-	return complete(ledger,int(order_entry.id),"%s@%d" % [order_entry.item,revision],int(order_entry.good),minute,"%s r%d" % [order_entry.definition.route.id,revision],zone_id)
+	var key: String="%s@%d" % [order_entry.item,revision]
+	var earlier: Array=ledger.items.keys().filter(func(other): return item_id(other)==str(order_entry.item))
+	var added: bool=not ledger.items.has(key) and not earlier.is_empty()
+	if added: ledger.items[key]=ledger.items[earlier.back()].duplicate(true)
+	var result: Dictionary=complete(ledger,int(order_entry.id),key,int(order_entry.good),minute,"%s r%d" % [order_entry.definition.route.id,revision],zone_id)
+	if added and result.has("error"): ledger.items.erase(key)
+	return result
 
-static func ship(ledger: Dictionary, lot_id: int, quantity: int, shipment: String, minute: int) -> Dictionary:
+## `order` is the customer order the shipment is for; only that order may invoice it (-1: not decided yet).
+static func ship(ledger: Dictionary, lot_id: int, quantity: int, shipment: String, minute: int, order: int=-1) -> Dictionary:
 	var source: Dictionary=lot(ledger,lot_id)
 	if source.is_empty() or source.state!="finished" or quantity<1 or quantity>int(source.quantity) or not Items.valid_id(shipment): return {"error":"Ship 1 or more units of a finished lot on a named shipment."}
 	if lots_full(ledger): return {"error":LOTS_FULL}
 	var from: String=source.zone
-	var shipped: Dictionary=split(ledger,source,quantity,"shipped","",{"shipment":shipment})
+	var shipped: Dictionary=split(ledger,source,quantity,"shipped","",{"shipment":shipment} if order<0 else {"shipment":shipment,"order":order})
 	log_move(ledger,"ship",int(shipped.id),quantity,from,shipment,minute)
 	return {"lot":shipped}
 
@@ -990,6 +998,7 @@ static func lot_issue(ledger: Dictionary, index: int, zone_ids: Array) -> String
 	if record.state in ["reserved"] or (transit and record.next_state=="reserved"):
 		if int(record.reservation)<0: return "%s is reserved without a reservation." % label
 	if record.state=="shipped" and not Items.valid_id(record.shipment): return "%s is shipped without a shipment." % label
+	if record.has("order") and not Units.whole(record.order,0,100000): return "%s order link is invalid." % label
 	if record.has("reason") and not record.reason is String: return "%s reason is invalid." % label
 	if record.has("waiting_hold") and (record.state!="blocked" or not record.get("reason") is String): return "%s waiting hold is invalid." % label
 	return ""
