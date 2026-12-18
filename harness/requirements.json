@@ -15827,7 +15827,24 @@
       "tests/safety_authority_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "No screen opens it yet. Draft, not reviewed: a qualified person must check the content and wording. The gate is not yet called by work dispatch."
+    "next_action": "Opened by the Safety management page (ACC-3050). Draft, not reviewed: a qualified person must check the content and wording. The gate is not yet called by work dispatch."
+  },
+  {
+    "id": "ACC-3050",
+    "description": "#445 Safety management page: opened from the Safety and quality desk, its Authorised work tab shows attendance, competence and authorisation separately for employees and contractors, adds a contractor, authorises and withdraws with a named signer, and refuses a start with the reason and the next step",
+    "release": "v1",
+    "owner": "Safety management",
+    "acceptance": "tests/safety_management_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/safety_management.gd",
+      "game/ui/safety_tabs/authorised_work.gd"
+    ],
+    "tests": [
+      "tests/safety_management_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: sources not yet recorded and no qualified person has checked the wording. The check is not yet called by work dispatch."
   },
   {
     "id": "ACC-2502",
