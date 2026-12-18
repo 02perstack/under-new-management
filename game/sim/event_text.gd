@@ -172,6 +172,7 @@ const TEMPLATES=[
 ## o = a name or label shown exactly as written, t = text translated in turn, l = a ", " list of such text, n = a number.
 ## A pack translates the English template like any other message.
 const MESSAGES={
+	"Shipment %s is for order %02d.":"on",
 	"Deliver %s by shift minute %d, with %d orders on time.":"tnn",
 	"Report %d escalated to the floor lead.":"n",
 	"Report %d escalated to the general manager.":"n",
