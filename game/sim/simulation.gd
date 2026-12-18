@@ -58,6 +58,7 @@ const DifficultConversation=preload("res://game/sim/difficult_conversation.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
 const Handover=preload("res://game/sim/handover.gd")
 const SafetyAuthority=preload("res://game/sim/safety_authority.gd")
+const SafetyErgonomics=preload("res://game/sim/safety_ergonomics.gd")
 const UtilityInterruption=preload("res://game/sim/utility_interruption.gd")
 const SiteMarket=preload("res://game/sim/site_market.gd")
 const Equipment=preload("res://game/sim/equipment_profiles.gd")
@@ -3189,6 +3190,7 @@ func dismantle_station(index: int) -> String:
 		if worker.station>index: worker.station-=1
 	UtilityInterruption.drop_station(s,index)
 	SafetyAuthority.drop_station(s,index)
+	SafetyErgonomics.drop_station(s,index)
 	record_layout(before,-credit,index)
 	layout_history.back().merge({"context_before":context,"context_after":layout_context()},true)
 	spend(-credit)
@@ -3263,9 +3265,15 @@ func apply_layout_history(edit: Dictionary, forward: bool) -> String:
 		restore_layout_context(previous_context)
 		return "The edit would block a worker, batch, or station access. Leave a clear path, or choose another tile."
 	if edit.removed<0:
-		for gone in range(previous.size()-1,s.stations.size()-1,-1): SafetyAuthority.drop_station(s,gone)
-	elif forward: SafetyAuthority.drop_station(s,edit.removed)
-	else: SafetyAuthority.insert_station(s,edit.removed)
+		for gone in range(previous.size()-1,s.stations.size()-1,-1):
+			SafetyAuthority.drop_station(s,gone)
+			SafetyErgonomics.drop_station(s,gone)
+	elif forward:
+		SafetyAuthority.drop_station(s,edit.removed)
+		SafetyErgonomics.drop_station(s,edit.removed)
+	else:
+		SafetyAuthority.insert_station(s,edit.removed)
+		SafetyErgonomics.insert_station(s,edit.removed)
 	if edit.removed>=0:
 		for worker in s.workers:
 			if forward and worker.station>edit.removed: worker.station-=1
