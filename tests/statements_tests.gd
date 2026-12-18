@@ -111,6 +111,8 @@ func depreciation() -> void:
 func migration() -> void:
 	var model=Model.new()
 	model.start_business(1)
+	model.s.supply.opening_cents=[0,0,0]
+	Ledger.open(model.s)
 	model.ensure_material_lots()
 	model.s.supply.lots[0].value_cents=800
 	var entries: int=model.s.ledger.entries.size()

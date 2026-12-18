@@ -32,6 +32,8 @@ static func week(state: Dictionary, week_index: int) -> Dictionary:
 	var flow: Dictionary={"operating":0,"investing":0,"financing":0}
 	var movement: Dictionary={}  ## income-statement accounts moved this week, debit positive
 	var purchases: Array=[]  ## [week, cents] of equipment bought after the opening
+	var opening_stock: int=0  ## declared cost of the stock the business opened with (#101)
+	var wip_labour: int=0  ## labour capitalised to work in progress to date, wherever that cost sits now
 	for account in Ledger.ACCOUNTS: upto[account]=0
 	var entries: Array=ledger.entries.duplicate()
 	entries.append({"kind":"pending","minute":int(state.get("minute",0)),"ref":"","lines":pending_lines(state) if week_index==current else []})
@@ -39,6 +41,9 @@ static func week(state: Dictionary, week_index: int) -> Dictionary:
 		var carried: bool=entry.kind=="opening" or entry.kind=="migration"
 		var at: int=-1 if carried else week_of(earned_minute(entry))
 		if at>week_index: continue
+		for line in entry.lines:
+			if line.account=="raw_inventory" and entry.ref in ["stock","opening-stock","item-stock"]: opening_stock+=int(line.debit_cents)
+			if line.account=="wip" and entry.kind in ["labor","pending"]: wip_labour+=int(line.debit_cents)-int(line.credit_cents)
 		var cash: int=0
 		var kind: String="operating"
 		for line in entry.lines:
@@ -73,7 +78,7 @@ static func week(state: Dictionary, week_index: int) -> Dictionary:
 	var net: int=int(flow.operating)+int(flow.investing)+int(flow.financing)
 	return {"available":true,"week":week_index,
 		"income":{"revenue":revenue,"cost_of_sales":cost,"gross_profit":revenue-cost,"expenses":expenses,"depreciation":dep_week,"profit":profit},
-		"balance":{"assets":assets,"total_assets":total_assets,"liabilities":liabilities,"equity":equity,"total_claims":total_claims,"accumulated_depreciation":dep_end},
+		"balance":{"assets":assets,"total_assets":total_assets,"liabilities":liabilities,"equity":equity,"total_claims":total_claims,"accumulated_depreciation":dep_end,"opening_stock":opening_stock,"wip_labour":wip_labour},
 		"cash_flow":{"opening":before_cash,"operating":flow.operating,"investing":flow.investing,"financing":flow.financing,"net":net,"closing":before_cash+net},
 		"agrees":total_assets==total_claims and before_cash+net==int(upto.cash)}
 
