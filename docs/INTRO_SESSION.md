@@ -6,7 +6,7 @@
 
 - **Audience:** new supervisors, operations students. No shop-floor experience needed.
 - **Bring:** one supported desktop per learner or pair, with keyboard and mouse; the prepared game version; a blank prediction sheet each (below); somewhere to keep exported files.
-- **Time:** 75 minutes for the whole sequence. One case on its own takes 30 to 45 minutes ([workshop pack](../Training/Workshop.md)).
+- **Time:** 75 minutes for the whole sequence, proposed and not timed. One case on its own is shorter ([workshop pack](../Training/Workshop.md)).
 - **Your job:** ask learners to explain choices with evidence, not to chase a score.
 - Safety content is for discussion only. The game and the workshop are free.
 - Words learners need, in plain language: a **promise** is the minute the customer was told; a **safe stop** is stopping work that is unsafe, even if an order is late; **resource minutes** are the minutes a machine or person can really work; **work in progress** is started work not yet finished.
@@ -29,8 +29,17 @@ Common misconceptions to listen for:
 
 **Prepared for (fill in before the session; do not guess):**
 
-- Game version and checksum: ______ (the same for every learner).
-- Scenario case versions used: ______ (to be confirmed by the maintainer for this edition).
+- Game version and checksum of the download: ______ (the same for every learner). The version is shown on the title screen.
+- Case versions: listed below. The debrief export and the learner record export carry the game version and the case version they were made with; if a case version differs from the table, these materials are out of date for that case.
+
+| Case | Where it starts | Case file | Version |
+|---|---|---|---|
+| Shift 1: The busy machine | **Train others → Workshop scenarios → Three shifts: find what limits the work → Start selected case** | [file](../Training/shifts/shift-1-busy-machine.json) | `2c60bede1d2c` |
+| Shift 2: The same late orders | **Continue to shift 2** on the shift 1 report | [file](../Training/shifts/shift-2-same-late-orders.json) | `d1bace715cf6` |
+| Shift 3: Everyone is qualified | **Continue to shift 3** on the shift 2 report | [file](../Training/shifts/shift-3-everyone-qualified.json) | `97c8d5e5464e` |
+| The short delivery | **Train others → Workshop scenarios → The short delivery → Start selected case** | [file](../Training/short-delivery.json) | `db95c45b3d33` |
+
+A case version is the first 12 characters of the SHA-256 of the case file with Unix line endings. It changes when the case changes; it does not cover changes to the game's rules, which the game version covers only as far as the build you were given.
 - Learner data kept: only pseudonyms and exported files kept on the instructor's machine. Check [privacy notes](PRIVACY.md) before exporting.
 - Licence: the game and workshop are described as free in this page; the licence texts are in the release notes or third-party notices to be confirmed for this edition.
 - Support route: see [support guide](SUPPORT_GUIDE.md). Name the contact for this session: ______.
@@ -41,28 +50,43 @@ Common misconceptions to listen for:
 
 1. Write down the game version and checksum you were given. Every learner uses the same one.
 2. Launch it on each machine you will use, with no network. Check sound, text size and any accessibility settings a learner has asked for.
-3. Take the real route once: title screen, **Train others → Workshop scenarios**, choose a case, **Start selected case**. **Train others → Run a workshop** shows one case with its objectives and a timer.
-4. Dry-run each case below to its end: reset it, export the learner record (**Learner record and teaching notes → Export learner record**) and open the saved file.
-4b. On the instructor's machine, turn on **Settings > Trainer controls**. Without it the shift results hide **Score this run**, **Teaching notes by case** and the reflection switch.
-4a. Reset check: after a reset, compare the opening minute, cash, orders and queues with the printed opening. If they differ, record the case as not reset-reliable and use the printed opening instead.
+3. Take the real route once: title screen, **Train others → Workshop scenarios → Three shifts: find what limits the work**, **Start selected case**.
+4. Dry-run all four cases to their end, including the shift 1 comparison below. Export one debrief timeline and open the saved file. Export one learner record (**Learner record and teaching notes → Export learner record**) and open it.
+4a. Reset: **Menu → Restart** returns a shift to its opening, and so does starting the case again. The automated test `tests/intro_session_tests.gd` checks this for all four cases on the current code. Still try it once on your machines; restarting shift 2 or 3 keeps the record of the earlier shifts.
+4b. **Settings > Trainer controls** shows **Export debrief timeline**, **Score this run** and **Teaching notes by case**. Keep it off on learners' machines while they play. Turn it on to export, then off.
 5. Keep answer keys and teaching notes away from learners.
-6. Print the opening of each case and the fallback sheet (below) in case a computer fails.
+6. Print the fallback sheets (below), one set per learner, in case a computer fails.
 7. Use the fictional cases only. Collect no real employee or customer names.
 
 ## The 75 minutes
+
+All minutes are proposed. Nobody has timed them. A shift is 220 minutes on the game clock; how long that takes a learner depends on the speed chosen and how often they pause.
 
 | Minutes | Part | What happens |
 |---|---|---|
 | 5 | Orientation | Ground rules, roles (operations, supply, quality, finance), the four words above. |
 | 8 | Worked example | Show one customer order from start to promise. Work one capacity sum aloud: minutes available ÷ minutes per unit. |
-| 12 | Shift 1, guided | **The wrong bottleneck.** Each learner writes a prediction, then acts. You may prompt. |
-| 10 | Replay | Replay the same shift with one changed decision. Compare the two at the same minute. |
-| 12 | Shift 2, independent | **The late kit.** Same symptom (late orders), different cause. Each learner diagnoses alone, then the group shares. |
-| 12 | Shift 3, reduced help | **Parts at the Bench.** No prompts unless a learner is stuck; record every prompt you give. |
+| 12 | Shift 1, guided | **The busy machine.** Each learner marks the opening (below), writes a prediction, then acts and runs the shift. You may prompt. |
+| 10 | Replay | Compare two decisions from the marked opening, then with what the learner did. |
+| 12 | Shift 2, independent | **The same late orders.** Same complaint, different cause. Each learner diagnoses alone, then the group shares. |
+| 12 | Shift 3, reduced help | **Everyone is qualified.** No prompts unless a learner is stuck; record every prompt you give. |
 | 10 | Debrief | The five questions below. Each learner writes the evidence and one next test. |
 | 6 | Unfamiliar case | **The short delivery**, started with no help. If time is short, set it as a separate session. |
 
-The three shift cases follow the owner's #434 plan (machine limit, then missing usable material, then shared labour). The purpose-built three-shift cases and the repair-depot transfer case in #434 and #33 are not built yet; the cases named here are the closest existing ones.
+### Before anyone acts on shift 1
+
+At minute 0, each learner: **Menu → Shift report → Try a different decision**, sets **Minutes to run each choice** to 220, presses **Mark this moment** (if a mark is already there, for example from your dry run, **Mark a new moment**, then **Replace the mark**), and closes the window. This does not change their factory. Do not skip it: the comparison in the replay part needs this mark. It replaces any earlier learner's mark on that computer.
+
+At the end of each shift, before the learner presses **Continue**, export the timeline (Trainer controls on, **Export debrief timeline** on the shift report, then off). The next shift replaces the floor, and with it that shift's log.
+
+### The replay part: one comparison
+
+1. **Menu → Shift report → Try a different decision.** The mark from minute 0 is there.
+2. The learner writes what they expect, chooses **Keep the current plan**, and presses **Make this choice and run it**.
+3. Then chooses **Buy another machine at the constraint** and presses **Return to the mark and run this choice**.
+4. Close without carrying on.
+
+Instructor key, do not hand out: the ready-made purchase puts the new Assembly machine on the first free tile, in a far corner. It costs money and delivers no more on time than changing nothing. A learner who bought a second Assembly machine near the assemblers delivers far more. Ask: *did you buy capacity, or a longer walk?* If the learner did not buy a machine on their own floor, let them **Menu → Restart**, buy one near the assemblers and run again, or leave that for homework.
 
 ## When things go differently
 
@@ -75,7 +99,7 @@ The three shift cases follow the owner's #434 plan (machine limit, then missing 
 
 ## Decision timeline for the debrief
 
-For each learner, list their significant decisions in minute order. Use the prediction sheet for the "knew then" and "expected" columns.
+The exported timeline (one file per shift) gives: game and case version; what was on the floor at the start; what the learner expected, if written at the decision mark; the shift log in minute order (routine handling lines left out), with their purchases, training and layout changes among the floor's own events; and the result. The shift report's **Save one-page debrief** adds printable charts. On shift 1 an expectation shown from the decision mark is typed during the replay, after the shift has been run; the prediction sheet is what the learner expected beforehand. It does not record why they decided, and some changes (such as a work-in-progress limit) may not appear in the log. Ask, and add to it by hand:
 
 | Case and minute | Decision | What they knew then | What they expected | What followed (from the record) | Evidence that changed their view |
 |---|---|---|---|---|---|
@@ -133,6 +157,26 @@ After the unfamiliar case, turn on **Settings > Trainer controls** if it is off 
 | Changes you made to this plan, and why | |
 | Material you needed that was missing | |
 | Learner comments (with consent) | |
+
+## Fallback sheets (print one set per learner)
+
+Use these if a computer fails. For the short delivery, tell learners at minute 8, after they have planned, that 7 electrical kits arrived, not 10. Work by hand, label it a paper exercise, and record predictions only. Times are game minutes. Everyone starts at minute 0. **Decision card for every sheet:** What is limiting the work? What is your evidence? What one change will you make, what might it make worse, and what result would change your mind?
+
+### Paper: Shift 1: The busy machine
+
+Cash $9,000. Work-in-progress limit 8. Stock: 40 sheet stock. Minutes per unit: Cutting 6, Assembly 19, Inspection 6. One machine each for Cutting, Assembly and Inspection. Crew: Mara (Cutting), Jules (Assembly), Ren (Assembly), Sam (Inspection). Eight bracket orders of 2 units at $900, due at 82, 101, 120, 139, 158, 177, 196 and 215.
+
+### Paper: Shift 2: The same late orders
+
+Cash $9,000. Work-in-progress limit 8. Stock: 8 electrical kits. Minutes per unit: Cutting 10, Assembly 14, Inspection 6. One machine each. Crew: Mara (Cutting), Jules (Assembly), Ren (Assembly), Sam (Inspection). Eight cabinet orders of 3 units at $1,400, due at 110, 125, 140, 155, 170, 185, 200 and 215.
+
+### Paper: Shift 3: Everyone is qualified
+
+Cash $9,000. Work-in-progress limit 8. Stock: 40 mechanical kits. Minutes per unit: Cutting 10, Assembly 10, Inspection 4. One machine each. Crew: Mara (Cutting and Assembly), Jules, Ren and Sam (Inspection). Eight pump frame orders of 1 unit at $1,300, due at 120, 134, 148, 162, 176, 190, 204 and 218.
+
+### Paper: The short delivery
+
+Cash $5,500. Work-in-progress limit 4. Stock: 4 sheet stock. A panel cutter, an assembly bench and a test desk. Crew: Mara (Cutting), Jules (Cutting and Assembly), Ren (Assembly and Inspection), Sam (Inspection). Orders: Priority harness, 4 units using electrical kits, due 110, $1,600; Replacement module, 4 units using electrical kits, due 145, $1,350 (both need Assembly and Inspection only); Guard plates, 6 units of sheet stock, due 142, $1,160. Deliveries: electrical kits from Harbour Controls expected at minute 8, 10 ordered, to be inspected on arrival; sheet stock from West Yard Metals at minute 10, 8 units. Unloading takes 6 minutes.
 
 ## Independent pilot: what counts for #436
 
