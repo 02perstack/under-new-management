@@ -170,6 +170,7 @@
     "localization_tests.gd",
     "logic_regression_tests.gd",
     "long_history_tests.gd",
+    "ma1_template_tests.gd",
     "machine_inspector_tests.gd",
     "maintenance_horizon_tests.gd",
     "maintenance_modules_tests.gd",
@@ -964,6 +965,10 @@
     },
     "machine_inspector_tests.gd": {
       "pattern": "PASS: a clicked machine shows its name",
+      "count": 1
+    },
+    "ma1_template_tests.gd": {
+      "pattern": "PASS: ma1 template \\d+ checks: ACC-3400 ACC-3401 ACC-3402",
       "count": 1
     },
     "maintenance_horizon_tests.gd": {
