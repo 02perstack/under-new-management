@@ -10,11 +10,15 @@ const Moment=preload("res://game/ui/decision_moment_ui.gd")
 const SESSION=["shifts/shift-1-busy-machine","shifts/shift-2-same-late-orders","shifts/shift-3-everyone-qualified","short-delivery"]
 
 ## Floor handling lines left out of the timeline, so the decisions and order results can be found.
-const ROUTINE=[" reserved "," picked up the batch"," began "," issued from inventory","Released to production"]
+const ROUTINE=[" reserved "," picked up the batch"," issued from inventory","Released to production"]
 
 ## A case file's version: the first 12 characters of the SHA-256 of its text, the same on every checkout.
 static func version_of(source: String) -> String:
 	return source.replace("\r\n","\n").sha256_text().left(12)
+
+static func routine(event: String, stages: Array) -> bool:
+	# "began <process>" is handling; supervised practice and disruptions also say "began".
+	return ROUTINE.any(func(part): return event.contains(part)) or stages.any(func(stage): return event.contains(" began %s." % stage))
 
 static func case_version(name: String) -> String:
 	for file in SESSION:
@@ -61,7 +65,7 @@ static func text(main) -> String:
 	# The game keeps a limited number of log lines.
 	if not events.is_empty() and int(events[0].id)>last+1: lines.append(L.t("Earlier lines are no longer kept."))
 	for event in events:
-		if ROUTINE.any(func(part): return str(event.text).contains(part)): continue
+		if routine(str(event.text),main.model.TYPES): continue
 		lines.append("- "+L.f("minute %d, %s",[int(event.minute),L.t(str(event.text))]))
 	lines.append_array(["","## "+L.t("What followed"),
 		L.f("Orders on time: %d of %d",[main.model.on_time(),state.jobs.size()]),L.f("Cash: %s",L.money(int(state.cash))),

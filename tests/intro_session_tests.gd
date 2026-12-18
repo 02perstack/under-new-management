@@ -88,6 +88,8 @@ func debrief() -> void:
 	for part in [str(ProjectSettings.get_setting("application/config/version")),version,"Assembly will keep up","## What was known at the start",
 		"## Shift log, in order","minute 0, Installed Assembly","Orders on time: %d of 8" % game.model.on_time(),"Bought a machine"]:
 		check(text.contains(part),"the timeline has: "+part)
+	check(not text.contains("began Assembly."),"process starts are left out")
+	check(not Debrief.routine("Ren began supervised Assembly practice with Mara.",game.model.TYPES),"a supervised practice decision stays in")
 	check(text.find("## What was expected")<text.find("Installed Assembly"),"the expectation comes before what was done")
 	check(not text.contains("picked up the batch") and text.contains("Order 01 delivered"),"routine handling is left out, order results stay")
 	game.shell.settings.set_value("gameplay","trainer_controls",false)

@@ -75,7 +75,7 @@ All minutes are proposed. Nobody has timed them. A shift is 220 minutes on the g
 
 ### Before anyone acts on shift 1
 
-At minute 0, each learner: **Menu → Shift report → Try a different decision**, sets **Minutes to run each choice** to 220, presses **Mark this moment**, and closes the window. This does not change their factory. Do not skip it: the comparison in the replay part needs this mark. It replaces any earlier learner's mark on that computer.
+At minute 0, each learner: **Menu → Shift report → Try a different decision**, sets **Minutes to run each choice** to 220, presses **Mark this moment** (if a mark is already there, for example from your dry run, **Mark a new moment**, then **Replace the mark**), and closes the window. This does not change their factory. Do not skip it: the comparison in the replay part needs this mark. It replaces any earlier learner's mark on that computer.
 
 At the end of each shift, before the learner presses **Continue**, export the timeline (Trainer controls on, **Export debrief timeline** on the shift report, then off). The next shift replaces the floor, and with it that shift's log.
 
@@ -99,7 +99,7 @@ Instructor key, do not hand out: the ready-made purchase puts the new Assembly m
 
 ## Decision timeline for the debrief
 
-The exported timeline (one file per shift) gives: game and case version; what was on the floor at the start; what the learner expected, if written at the decision mark; the shift log in minute order (routine handling lines left out), with their purchases, training and layout changes among the floor's own events; and the result. The shift report's **Save one-page debrief** adds printable charts. It does not record why they decided, and some changes (such as a work-in-progress limit) may not appear in the log. Ask, and add to it by hand:
+The exported timeline (one file per shift) gives: game and case version; what was on the floor at the start; what the learner expected, if written at the decision mark; the shift log in minute order (routine handling lines left out), with their purchases, training and layout changes among the floor's own events; and the result. The shift report's **Save one-page debrief** adds printable charts. On shift 1 an expectation shown from the decision mark is typed during the replay, after the shift has been run; the prediction sheet is what the learner expected beforehand. It does not record why they decided, and some changes (such as a work-in-progress limit) may not appear in the log. Ask, and add to it by hand:
 
 | Case and minute | Decision | What they knew then | What they expected | What followed (from the record) | Evidence that changed their view |
 |---|---|---|---|---|---|
