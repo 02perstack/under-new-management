@@ -82,7 +82,7 @@ godot --path under-new-management
 
 **Nathan Taylor**, an operations leader with experience across construction, manufacturing, Defence, trades and business management. [Connect on LinkedIn](https://www.linkedin.com/in/nathan-taylor02/)
 
-**History:** the project was first called Work in Motion. It is now a development preview with numbered source builds; none has been published as a release.
+**History:** the project was called Factory / Fork, then Work in Motion. It is now a development preview with numbered source builds; none has been published as a release.
 
 **How it is made:** the game is designed and directed by Nathan and built with AI assistance. Claude Code (Anthropic) wrote much of the code, tests and documentation, and an automated test harness checks every change. All artwork was made with AI image tools (ChatGPT and Claude). See [Art/PROVENANCE.md](Art/PROVENANCE.md) for details.
 
