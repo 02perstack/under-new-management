@@ -335,6 +335,7 @@
     "statements_tests.gd",
     "station_buffer_tests.gd",
     "stats_tests.gd",
+    "stock_labour_valuation_tests.gd",
     "stop_work_tests.gd",
     "strategy_policy_tests.gd",
     "supervised_practice_tests.gd",
@@ -1619,6 +1620,10 @@
     },
     "stats_tests.gd": {
       "pattern": "PASS: stats \\d+ checks: ACC-1700",
+      "count": 1
+    },
+    "stock_labour_valuation_tests.gd": {
+      "pattern": "PASS: opening stock at declared cost and routed labour",
       "count": 1
     },
     "stop_work_tests.gd": {

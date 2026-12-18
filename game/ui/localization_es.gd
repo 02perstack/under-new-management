@@ -5068,6 +5068,9 @@ const STATEMENTS={
 	"No statements: the journal does not cover this week.":"Sin estados: el diario no cubre esta semana.","That week has not happened yet.":"Esa semana aún no ha ocurrido.",
 	"Week %d · minutes %d to %d":"Semana %d · minutos %d a %d","The three statements agree: assets equal liabilities plus equity, and cash flow ends at the cash balance.":"Los tres estados concuerdan: activos igual a pasivos más patrimonio, y el flujo de caja termina en el saldo de caja.",
 	"The statements do not agree. Check the journal.":"Los estados no concuerdan. Revise el diario.",
+	# ACC-3056 (#101): declared opening stock and capitalised labour on the statements. Add-only.
+	"Opening stock at declared cost":"Existencias iniciales al coste declarado","Labour put into work in progress to date":"Mano de obra incorporada a la producción en curso hasta hoy",
+	"Opening stock is raw material at its declared cost, funded by the owner. Labour on orders and routed work is held in work in progress and moves on with the work.":"Las existencias iniciales son materia prima a su coste declarado, aportada por el propietario. La mano de obra de los pedidos y del trabajo con ruta se acumula en la producción en curso y avanza con el trabajo.",
 	"Straight-line depreciation: each machine loses 1/%d of its cost per full week after it is bought, with no salvage value.":"Amortización lineal: cada máquina pierde 1/%d de su coste por semana completa tras comprarla, sin valor residual.",
 	"Spending is counted in the week that earned it.":"El gasto se cuenta en la semana que lo generó.",
 }

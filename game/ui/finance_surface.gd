@@ -296,6 +296,9 @@ func show_statements() -> void:
 		lines.append(statement_row(L.t("Owner contributions"),balance.equity.contributed))
 		lines.append(statement_row(L.t("Retained profit"),balance.equity.retained))
 		lines.append(statement_row(L.t("Total liabilities and equity"),balance.total_claims))
+		if int(balance.opening_stock)>0: lines.append(statement_row(L.t("Opening stock at declared cost"),balance.opening_stock))
+		if int(balance.wip_labour)>0: lines.append(statement_row(L.t("Labour put into work in progress to date"),balance.wip_labour))
+		if int(balance.opening_stock)>0 or int(balance.wip_labour)>0: lines.append(L.t("Opening stock is raw material at its declared cost, funded by the owner. Labour on orders and routed work is held in work in progress and moves on with the work."))
 		var flow: Dictionary=report.cash_flow
 		lines.append(L.t("CASH FLOW"))
 		lines.append(statement_row(L.t("Opening cash"),flow.opening))
