@@ -20,6 +20,8 @@ extends "res://tests/keyboard_journey_tests.gd"
 ## ACC-2897  after Return to main menu, Continue resumes the saved minute and the marked moment replays with
 ##           both choices and their comparison.
 ## ACC-2898  Quit in the pause menu asks first; Escape declines and focus returns to Quit; confirming quits.
+## ACC-2899  the field guide (also after turning a page), Products and the Ghost experiment keep Tab and
+##           Shift+Tab inside the panel, including its number fields. The test opens each panel.
 ## The file dialog's folder is set by the test (a precondition); choosing it is the system dialog's job.
 ## Limitation: injected key events in a headless window, not a physical keyboard or a native file dialog.
 
@@ -141,6 +143,7 @@ func run() -> void:
 	focus_visible("after closing the report")
 	settings_hold(game,"after the journey")
 	proved.append("ACC-2164 Escape closes the report and focus returns, muted and reduced motion throughout")
+	await panels_hold_tab(game)
 	await spanish_journey(game)
 	# Only reached when Quit did not quit.
 	check(false,"the Spanish journey ends by quitting the game from the pause menu")
@@ -186,6 +189,34 @@ func choose_text(text: String, frames: int=6) -> bool:
 		await process_frame
 	check(false,"Tab reaches '%s' in %s; saw %s" % [text,str(active_window()),seen])
 	return false
+
+func panels_hold_tab(game) -> void:
+	for entry in [["field guide",game.help_panel,game.toggle_field_guide,[]],["field guide, next page",game.help_panel,game.toggle_field_guide,[]],
+			["Products",game.product_panel,game.product_panel.open,[game.product_panel.quantity_picker.get_line_edit()]],
+			["experiment",game.experiment_panel,game.experiment_ui.open_experiment,[game.experiment_minutes.get_line_edit()]]]:
+		var panel: PanelContainer=entry[1]
+		entry[2].call()
+		await settle(8)
+		check(panel.visible,entry[0]+" opens")
+		if entry[0].ends_with("next page"):
+			for button in panel.find_children("*","Button",true,false):
+				if button.text in ["Next",L.t("Next")]: button.pressed.emit()
+			await settle(8)
+		var outside: Array=[]
+		var seen: Dictionary={}
+		for shift in [false,true]:
+			for step in 60:
+				key_event(KEY_TAB,true,shift)
+				key_event(KEY_TAB,false,shift)
+				await process_frame
+				var owner: Control=root.gui_get_focus_owner()
+				if owner!=null and panel.is_ancestor_of(owner): seen[owner]=true
+				else: outside.append(str(owner))
+		check(outside.is_empty(),"%s: Tab and Shift+Tab stay in the panel; left it %d times: %s" % [entry[0],outside.size(),str(outside.slice(0,3))])
+		check(seen.size()>1 and entry[3].all(func(field): return seen.has(field)),entry[0]+": Tab reaches its controls and number fields")
+		panel.hide()
+		await settle(6)
+	proved.append("ACC-2899 field guide, Products and experiment panels keep Tab inside")
 
 func spanish_journey(game) -> void:
 	var shell=game.shell

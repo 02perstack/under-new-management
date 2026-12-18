@@ -3,7 +3,7 @@
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
 ## Saving by keyboard (17 December)
-- Tab stays inside the Save and Load panel, so the slot and the Save button stay reachable after using Export or tabbing past Back (part of #42).
+- Tab stays inside the Save and Load panel, so the slot and the Save button stay reachable after using Export or tabbing past Back. The field guide, Products and Ghost experiment panels keep Tab inside too (part of #42).
 
 ## First 30 minutes polish (17 December)
 - One marked Start your first shift button; the guide labels the machine it names; a move shows its $100 cost first; the build panel leaves the floor while you place; alert notifications stay off the speed buttons; the trainer switch, run scoring and teaching notes by case are under Settings > Trainer controls and the Debug menu needs `-- --debug-menu` (#1223).

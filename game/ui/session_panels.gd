@@ -879,6 +879,11 @@ func setup(game) -> void:
 	for panel in panels():
 		panel.custom_minimum_size=Vector2.ZERO
 		panel.visibility_changed.connect(visibility_changed.bind(panel))
+	# #42: the other floor panels need the same Tab loop; the floor's closed Tab chain never leads back into them.
+	for panel in [host.help_panel,host.save_panel,host.product_panel,host.experiment_panel]:
+		panel.visibility_changed.connect(loop_focus.bind(panel,true))
+	# A guide page replaces its term buttons, so its loop is rebuilt.
+	host.help_panel.find_child("Terms",true,false).child_order_changed.connect(loop_focus.bind(host.help_panel,false))
 	host.ui.resized.connect(layout_all)
 	host.get_window().size_changed.connect(layout_all)
 	host.report_links.child_order_changed.connect(report_links_changed)
@@ -1239,6 +1244,9 @@ func visibility_changed(panel: PanelContainer) -> void:
 	else:
 		restore_floor_focus.call_deferred()
 
+func loop_focus(panel: PanelContainer, enter: bool) -> void:
+	if panel.visible: focus_panel.call_deferred(panel,enter)
+
 func report_links_changed() -> void:
 	# #327: the links sit in the narrow list column, so long names wrap there instead of widening the panel.
 	for link in host.report_links.get_children():
@@ -1264,6 +1272,8 @@ func focusable(control) -> bool:
 func collect_focus(parent: Node, controls: Array[Control]) -> void:
 	for child in parent.get_children():
 		if focusable(child): controls.append(child)
+		# A SpinBox takes focus through its internal field, which get_children() leaves out.
+		if child is SpinBox and focusable(child.get_line_edit()): controls.append(child.get_line_edit())
 		collect_focus(child,controls)
 
 func focus_panel(panel: PanelContainer, enter: bool) -> void:
