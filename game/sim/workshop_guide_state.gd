@@ -47,6 +47,9 @@ static func valid(state: Dictionary, shift_length: int) -> bool:
 		return state.get("workplace",{}).get("name")=="The Rush Order" and state.get("jobs",[]).size()>4
 	if guide.kind==TRANSFER:
 		if state.get("workplace",{}).get("name")!="The revised ETA": return false
+		if guide.has("judgement"):
+			var judged=guide.judgement
+			if not judged is Dictionary or not Units.whole(judged.get("verdict"),0,3) or not judged.get("note") is String or judged.note.length()>NOTE_LIMIT: return false
 		var prior=guide.get("prior_rubric")
 		return prior is Array and prior.size()==4 and prior.all(func(score): return Units.whole(score,0,2))
 	if state.get("mode")!="workplace" or not state.has("business") or not state.has("supply"): return false
