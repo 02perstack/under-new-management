@@ -82,7 +82,22 @@ func run() -> void:
 	game.hud_panels.open_people(0)
 	for worker in game.model.s.workers: worker.skills=game.model.workplace_stages()
 	game.hud_panels.refresh_people()
-	assert(game.people_text.text.contains("Practice and cross-training: this person already has every skill this floor uses."),game.people_text.text)
+	var sheet: Label=game.session_panels.skills_line
+	assert(sheet.is_visible_in_tree() and sheet.text.contains("Practice and cross-training: this person already has every skill this floor uses."),"the reason is on the sheet, not folded away: "+sheet.text)
+	game.model.s.workers[0].departed=true
+	game.hud_panels.refresh_people()
+	assert(sheet.text.contains("this person has left") and not sheet.text.contains("Wait until"),"a departed worker never comes back: "+sheet.text)
+	game.model.s.workers[0].erase("departed")
+	var station: Dictionary=game.model.s.stations[0]
+	station.busy=0
+	game.focus_station(0)
+	game.refresh()
+	assert(hint.text.contains("Upgrade: the machine has a batch on it."),"reserved or interrupted work is not called working: "+hint.text)
+	station.busy=-1
+	station.fixture_ready=game.model.s.minute+12
+	game.refresh()
+	assert(hint.text.contains("Upgrade: new equipment is being commissioned until minute %d." % station.fixture_ready),"commissioning: "+hint.text)
+	station.erase("fixture_ready")
 	L.install()
 	L.select_locale("es")
 	game.focus_station(0)
