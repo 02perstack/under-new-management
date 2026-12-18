@@ -86,6 +86,7 @@
     "debrief_board_tests.gd",
     "decision_moment_ui_tests.gd",
     "delegation_tests.gd",
+    "delivery_request_tests.gd",
     "demand_tests.gd",
     "difficult_conversation_tests.gd",
     "dispatch_route_tests.gd",
@@ -263,6 +264,7 @@
     "returns_tests.gd",
     "revised_eta_tests.gd",
     "revision_editor_tests.gd",
+    "revision_reconcile_tests.gd",
     "risk_register_tests.gd",
     "role_cases_tests.gd",
     "role_day_tests.gd",
@@ -621,6 +623,10 @@
     },
     "delegation_tests.gd": {
       "pattern": "PASS: delegation \\d+ checks: ACC-250 .*ACC-251 ",
+      "count": 1
+    },
+    "delivery_request_tests.gd": {
+      "pattern": "PASS: delivery request tests \\(\\d+ checks\\)",
       "count": 1
     },
     "demand_tests.gd": {
@@ -1329,6 +1335,10 @@
     },
     "revision_editor_tests.gd": {
       "pattern": "PASS: revision editor",
+      "count": 1
+    },
+    "revision_reconcile_tests.gd": {
+      "pattern": "PASS: two revisions, split shipments",
       "count": 1
     },
     "risk_register_tests.gd": {
