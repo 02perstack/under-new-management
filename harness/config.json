@@ -1397,16 +1397,16 @@
       "pattern": "Safety drills: \\d+ checks, 0 failures\\.",
       "count": 1
     },
+    "safety_ergonomics_screen_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
     "safety_ergonomics_tests.gd": {
       "pattern": "Safety ergonomics: \\d+ checks, 0 failures\\.",
       "count": 1
     },
     "safety_evidence_exercises_tests.gd": {
       "pattern": "PASS: safety evidence exercises, \\d+ checks\\.",
-      "count": 1
-    },
-    "safety_ergonomics_screen_tests.gd": {
-      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "safety_management_tests.gd": {
