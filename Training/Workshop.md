@@ -8,6 +8,8 @@ Use these single-shift cases with managers, supervisors, and executives. Allow 3
 4. **Debrief (10 minutes).** Compare delivery, open orders, quality, stock, receivables and cash as relevant. Trace one result to an event. Ask which assumption matters most and which information was missing.
 5. **Transfer (5 minutes).** Choose one small real-world test, its owner, check-in date, and measures. Treat the scenarios as discussion exercises. To use them for operational planning, replace illustrative inputs with observations and check the model against actual outcomes.
 
+To check whether learning carries over to a new case, use the [transfer session facilitator pack](Transfer-Session.md).
+
 | Case | Decision | Debrief |
 | --- | --- | --- |
 | [Your First Shift Away](first-shift-away.json) | Buy kits directly or delegate purchasing and manage an Assembly outage. | Did authority improve delivery? Which delays still needed a different response? |
