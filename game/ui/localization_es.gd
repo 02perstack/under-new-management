@@ -2639,7 +2639,6 @@ const INVESTIGATION={
 	"After %d shifts, as it is:  %s %d":"Tras %d turnos, tal como está:  %s %d",
 	"After %d shifts, with the control:  %s %d":"Tras %d turnos, con el control:  %s %d",
 	"Every control here is in place. Ask the team whether the work is any different.":"Todos los controles de aquí están implantados. Pregunta al equipo si el trabajo es distinto.",
-	"Try: %s (change)":"Probar: %s (cambiar)",
 	"Projected pressure after %d shifts: %d before this control, %d after.":"Presión proyectada tras %d turnos: %d antes de este control, %d después.",
 	"That changed nothing: it works on a factor that was not a problem here. The highest factor is: %s. Find what is pressing on the work before you pick the fix.":"Eso no cambió nada: actúa sobre un factor que aquí no era un problema. El factor más alto es: %s. Averigua qué presiona el trabajo antes de elegir la solución.",
 	"It helps, but pressure still builds. The highest factor left is: %s. One control is rarely the whole answer.":"Ayuda, pero la presión sigue subiendo. El factor más alto que queda es: %s. Un solo control rara vez es toda la respuesta.",
