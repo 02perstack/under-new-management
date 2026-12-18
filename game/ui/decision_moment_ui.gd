@@ -225,7 +225,9 @@ static func button(body: VBoxContainer, caption: String, action: Callable) -> vo
 	var control=Button.new()
 	control.text=caption
 	# Deferred: these actions remove the dialog, which must first finish handling the Enter that pressed them (#42).
-	control.pressed.connect(action,CONNECT_DEFERRED)
+	# A second press queued in the same frame, or one followed by Escape, finds the dialog gone and does nothing.
+	control.pressed.connect(func():
+		if control.is_visible_in_tree(): action.call(),CONNECT_DEFERRED)
 	body.add_child(control)
 
 static func starting(moment: Dictionary) -> String:
