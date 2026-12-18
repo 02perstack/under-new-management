@@ -78,7 +78,12 @@ func run() -> void:
 	expect(shown().contains("Cannot be undone"),"ACC-2953: an irreversible choice is marked before it happens")
 	pick("hold")
 	screen().find_child("Expectation",true,false).text="Nothing will finish late"
-	await press(screen(),"Make this choice and run it")
+	# #42: the handler is deferred, so two presses in one frame queue two calls; only the first may act.
+	for node in screen().find_children("*","Button",true,false):
+		if node.text=="Make this choice and run it":
+			node.pressed.emit()
+			node.pressed.emit()
+	await settle()
 	expect(Moment.read().get("choices")==["hold"],"ACC-2951: the first choice is recorded")
 	expect(shown().contains("First choice: Keep the current plan") and shown().contains("Nothing will finish late"),"ACC-2951: the first result and the expectation are shown: "+shown())
 	expect(Replay.identity(game.model.s)==live,"ACC-2954: trying a choice leaves the floor unchanged")

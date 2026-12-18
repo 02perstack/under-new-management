@@ -5,6 +5,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Floor labels that stay readable (17 December)
 - A selected machine's name no longer covers the machine next to it, worker names move clear of the guidance card and other controls, and Alerts no longer covers the order book's buttons in a small window. Machine callouts stay off open desks, dock signs sit in front of the walls, and large text no longer hides the order book heading (#62).
 
+## Floor panels by keyboard (17 December)
+- The field guide, Products and Ghost experiment panels keep Tab inside too, and a decision dialog button pressed twice at once acts only once (part of #42).
+
 ## One delivery request, three levels (17 December)
 - The workshop library has a case where a customer asks for an earlier delivery and you answer it as supervisor, plant manager and chief executive, each with its own evidence, authority and horizon; the result shows which decision caused what. Its progress is not saved (#440).
 
