@@ -270,6 +270,7 @@
     "revision_reconcile_tests.gd",
     "risk_register_tests.gd",
     "role_cases_tests.gd",
+    "role_day_screen_tests.gd",
     "role_day_tests.gd",
     "room_abilities_tests.gd",
     "room_works_tests.gd",
@@ -1365,6 +1366,10 @@
     },
     "role_cases_tests.gd": {
       "pattern": "PASS: role cases \\d+ checks: seven role days ",
+      "count": 1
+    },
+    "role_day_screen_tests.gd": {
+      "pattern": "PASS: role day screen \\d+ checks",
       "count": 1
     },
     "role_day_tests.gd": {

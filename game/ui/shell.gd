@@ -19,6 +19,7 @@ const Exchange=preload("res://game/ui/document_exchange.gd")
 const ScreenArt=preload("res://game/render/screen_art.gd")
 const MarketPanel=preload("res://game/ui/market_panel.gd")
 const MethodCasesUi=preload("res://game/ui/method_cases_ui.gd")
+const RoleDayUi=preload("res://game/ui/role_day_ui.gd")
 const ModulePlayer=preload("res://game/ui/module_player.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const CAMPAIGN_PROGRESS_PATH="user://campaign_progress.cfg"
@@ -398,6 +399,7 @@ func open_door(id: String) -> void:
 			add_mode("Guided First Shift","Learn to change a layout and compare the result.",start_guide)
 			add_mode("Case files","A problem from the floor, four decisions, then the method behind them.",func(): open_learning(MethodCasesUi.show_list))
 			add_mode("Method modules (draft, not reviewed)","A scenario, the work itself, then feedback. No subject expert has reviewed these yet.",func(): open_learning(ModulePlayer.show_list))
+			add_mode("Role days (draft, not reviewed)","One working day in one job. You choose, and see what your choices caused.",func(): open_learning(RoleDayUi.show_list))
 		"Play":
 			add_mode("Casual Factory","Short challenges with a clear goal and stars to earn.",open_casual_start)
 			add_mode("Campaign","Grow a business across shifts.",open_campaign)
