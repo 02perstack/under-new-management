@@ -105,6 +105,17 @@ func verify() -> void:
 	game.model.s=scored
 	guide.start_transfer()
 	assert(guide.guide().prior_rubric==[2,2,2,2])
+	# #33 ACC-3010: the transfer case is unhinted until the learner asks, and every hint asked for is counted
+	await process_frame
+	assert(guide.visible and not guide.instruction.text.contains("Which orders use electrical kits") and guide.note_button.text=="Ask for a hint (3 left)")
+	assert(game.opening_shift.guidance.used==0)
+	guide.note_button.pressed.emit()
+	await process_frame
+	assert(guide.instruction.text.contains("Which orders use electrical kits") and guide.note_button.text=="Ask for a hint (2 left)")
+	guide.dismiss_button.pressed.emit()
+	await process_frame
+	assert(guide.visible and not guide.instruction.visible and guide.dismiss_button.text=="Show help","transfer help folds away and can be asked for again")
+	guide.dismiss_button.pressed.emit()
 	while not game.session_ended():
 		game.model.tick()
 		game.ghost.tick()
@@ -113,9 +124,19 @@ func verify() -> void:
 	dialog=find_dialog(game,"Score the exercise")
 	for input in dialog.get_child(0).get_children():
 		if input is SpinBox: input.value=1
+		if input is OptionButton:
+			assert(input.selected==0 and input.get_item_text(0)=="No facilitator watched")
+			input.select(2)
+		if input is LineEdit: input.text="Named the delay first, after one hint."
 	dialog.confirmed.emit()
 	await process_frame
 	assert(game.report_text.text.contains("transfer score 4/8"))
+	for line in ["Rubric version 1","Hints used in this attempt: 1","Facilitator judgement: Applied it with help","Named the delay first, after one hint.","not proof of transfer"]:
+		assert(game.report_text.text.contains(line),line)
+	var recorded=SaveValidation.normalize(JSON.parse_string(JSON.stringify(game.model.s)))
+	assert(SaveValidation.check_state(recorded) and recorded.workshop_guide.judgement.verdict==2 and recorded.guidance.used==1)
+	recorded.workshop_guide.judgement.verdict=9
+	assert(not SaveValidation.check_state(recorded),"a judgement outside the offered choices is rejected")
 	assert(game.read_slot(3).current.workshop_guide.rubric==[1,1,1,1])
 	if DisplayServer.get_name()=="headless":
 		find_button(game.report_links,"Export transfer assessment").pressed.emit()
@@ -125,10 +146,19 @@ func verify() -> void:
 		dialogs[0].file_selected.emit(export_path)
 		var exported=SaveValidation.normalize(JSON.parse_string(FileAccess.get_file_as_string(export_path)))
 		assert(exported.original_scores==[2,2,2,2] and exported.transfer_scores==[1,1,1,1])
-		# #33: the export names its rubric, leaves hints and facilitator judgement unrecorded, and never claims transfer
+		# #33: the export names its rubric, records the hints and the judgement given, and never claims transfer
 		var raw=JSON.parse_string(FileAccess.get_file_as_string(export_path))
-		assert(raw.rubric_version==1 and raw.hints_used==null and raw.facilitator_judgement==null)
+		assert(raw.rubric_version==1 and raw.hints_used==1 and raw.facilitator_judgement.verdict=="Applied it with help")
+		assert(raw.facilitator_judgement.note=="Named the delay first, after one hint.")
 		assert(String(raw.claim).contains("not proof of transfer"))
+		# a score saved before judgement was asked exports none, never "No facilitator watched"
+		await process_frame
+		guide.guide().erase("judgement")
+		guide.export_transfer_assessment()
+		dialogs=game.find_children("*","FileDialog",true,false)
+		assert(dialogs.size()==1)
+		dialogs[0].file_selected.emit(export_path)
+		assert(JSON.parse_string(FileAccess.get_file_as_string(export_path)).facilitator_judgement==null)
 	print("PASS: guided workshop prediction, decision, outage and recovery pauses, save validation, debrief, replay and transfer.")
 	quit()
 

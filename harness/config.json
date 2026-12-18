@@ -364,7 +364,9 @@
     "workshop_guide_tests.gd",
     "workshop_session_tests.gd",
     "workshop_template_tests.gd",
-    "yard_contention_tests.gd"
+    "yard_contention_tests.gd",
+    "intro_session_tests.gd",
+    "stock_labour_valuation_tests.gd"
   ],
   "completion": {
     "a3_method_tests.gd": {
@@ -1741,6 +1743,14 @@
     },
     "yard_contention_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "intro_session_tests.gd": {
+      "pattern": "PASS: session cases reset to the same opening",
+      "count": 1
+    },
+    "stock_labour_valuation_tests.gd": {
+      "pattern": "PASS: opening stock at declared cost and routed labour",
       "count": 1
     }
   }
