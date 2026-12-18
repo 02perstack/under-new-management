@@ -16356,6 +16356,73 @@
     "next_action": "The Run fallback is used when the invoker was inside a panel that also closed (Review in the business desk). Nested confirmations, alert jumps and browser focus leaving the canvas are still open."
   },
   {
+    "id": "ACC-2895",
+    "description": "#42: in Spanish at 1440x900, muted and with reduced motion, keys alone go from the title to Try a different decision, mark a moment, run two choices (the second picked from the list), show the comparison and carry on with that version after confirming",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/muted_keyboard_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/decision_moment_ui.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/muted_keyboard_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Injected key events headless; a physical keyboard pass, the native file dialog and the exact release artifact are not covered."
+  },
+  {
+    "id": "ACC-2896",
+    "description": "#42: keys alone save the carried-on floor to a slot and export it as a portable save that parses; Tab stays inside the Save panel so the slot and Save stay reachable after Export",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/muted_keyboard_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/muted_keyboard_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Injected key events headless; a physical keyboard pass, the native file dialog and the exact release artifact are not covered."
+  },
+  {
+    "id": "ACC-2897",
+    "description": "#42: keys alone return to the main menu, Continue the saved floor and reopen the marked moment with both choices",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/muted_keyboard_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/ui/decision_moment_ui.gd"
+    ],
+    "tests": [
+      "tests/muted_keyboard_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Injected key events headless; a physical keyboard pass, the native file dialog and the exact release artifact are not covered."
+  },
+  {
+    "id": "ACC-2898",
+    "description": "#42: Quit in the pause menu asks first, Escape declines and returns focus to Quit, and confirming by keyboard quits the game",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/muted_keyboard_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/muted_keyboard_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Injected key events headless; a physical keyboard pass, the native file dialog and the exact release artifact are not covered."
+  },
+  {
     "id": "ACC-1974",
     "description": "Plant hazard lesson screen (#497-#504): opened from the case files, lists every case in Training/plant-hazards, shows the situation, evidence trail and review status, plays any response to its benefit, cost, debrief, unfamiliar follow-up and labelled sources, in English and Spanish",
     "release": "v1",
@@ -17022,7 +17089,7 @@
       "tests/replay_objectives_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "No player screen yet: the save, load and replay are simulation calls only."
+    "next_action": "Player screen added in ACC-2950..2954."
   },
   {
     "id": "ACC-2131",
@@ -17120,6 +17187,78 @@
     "next_action": "Trade-offs are not yet shown on a screen."
   },
   {
+    "id": "ACC-2975",
+    "description": "#435: a finished shift whose opening is kept offers a replay toward a different question, with each question's targets stated before it is chosen",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/replay_question_tests.gd: an unfinished shift offers nothing; a finished first shift from a normal new game offers several questions, each with its gates in words.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/replay_question.gd",
+      "game/sim/replay_objectives.gd",
+      "game/sim/save_validation.gd"
+    ],
+    "tests": [
+      "tests/replay_question_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not yet tried by a person."
+  },
+  {
+    "id": "ACC-2976",
+    "description": "#435: the replay asks first, starts from the same opening and keeps the first result",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/replay_question_tests.gd: cancelling changes nothing; confirming restores the opening exactly and stores the first run's figures; Restart keeps the question and a later question is still set from the first run.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/replay_question.gd",
+      "game/sim/replay_objectives.gd",
+      "game/sim/save_validation.gd"
+    ],
+    "tests": [
+      "tests/replay_question_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not yet tried by a person."
+  },
+  {
+    "id": "ACC-2977",
+    "description": "#435: the chosen question is visible before the player acts, is validated in saves and ends with its shift",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/replay_question_tests.gd: the report opens paused with the question and targets; the run saves and loads, a question without a gate is refused and the next campaign shift does not inherit it.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/replay_question.gd",
+      "game/sim/replay_objectives.gd",
+      "game/sim/save_validation.gd"
+    ],
+    "tests": [
+      "tests/replay_question_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not yet tried by a person."
+  },
+  {
+    "id": "ACC-2978",
+    "description": "#435: the result shows each gate and each trade-off separately, never as one score",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/replay_question_tests.gd: a missed gate is named with figure and target; on time, late, open, qualifications, walking, finish minute, cash and first-check passes are separate lines against the first run; a training gate counts completed qualifications.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/replay_question.gd",
+      "game/sim/replay_objectives.gd",
+      "game/sim/save_validation.gd"
+    ],
+    "tests": [
+      "tests/replay_question_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not yet tried by a person."
+  },
+  {
     "id": "ACC-2148",
     "description": "The shift plan, regional transfer and SCORM launch panels take the model and the callbacks they use, not the main scene (#80)",
     "release": "v1",
@@ -17155,7 +17294,7 @@
       "tests/missed_order_recovery_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "#431 criteria 3-4 (a retry point at a decision point, and proof that retrying keeps what the screen says) remain open; #433 owns the decision-point bookmark. Not checked in a played build."
+    "next_action": "Criteria 3-4 are covered by ACC-2875. #433 owns a later decision-point bookmark."
   },
   {
     "id": "ACC-2105",
@@ -17568,26 +17707,6 @@
     "next_action": "Automated checks only. Not reviewed by a person."
   },
   {
-    "id": "ACC-2656",
-    "description": "Spanish shows floor status lines, order status, machine names on floor labels, YOU, crew tips, the hire refusal, guide steps and the audio and controls settings in Spanish; the title menu fits with a save and the on-time box is not truncated (#1219)",
-    "release": "v1",
-    "owner": "Operations",
-    "acceptance": "localization_tests.gd",
-    "status": "implemented",
-    "sources": [
-      "game/main.gd",
-      "game/render/floor_painter.gd",
-      "game/ui/shell.gd",
-      "game/ui/localization_es.gd",
-      "game/sim/event_text.gd"
-    ],
-    "tests": [
-      "tests/localization_tests.gd"
-    ],
-    "dependencies": [],
-    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
-  },
-  {
     "id": "ACC-2655",
     "description": "Floor captions and alert notifications leave floor controls clear, in small windows, with large text, beside the inspector card and in Build; a caption with no room waits its turn (#1214)",
     "release": "v1",
@@ -17662,6 +17781,121 @@
     "next_action": "Automated checks and a scripted run of the real game; not played by a person."
   },
   {
+    "id": "ACC-2960",
+    "description": "#434 three connected practice shifts in Training/shifts/: each names its capability, decision and expected evidence, is missed untouched and met by two different sound answers, and the earlier shifts' answers miss the later shifts' targets, all measured by running the simulation",
+    "release": "v1",
+    "owner": "Learning progression",
+    "acceptance": "tests/three_shifts_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/shifts/shift-1-busy-machine.json",
+      "Training/shifts/shift-2-same-late-orders.json",
+      "Training/shifts/shift-3-everyone-qualified.json"
+    ],
+    "tests": [
+      "tests/three_shifts_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft teaching content, not reviewed by a qualified person; no human playtest."
+  },
+  {
+    "id": "ACC-2961",
+    "description": "#434 the shifts run in order from the workshop library: the shift report continues to the next shift whether or not the target was met, earlier results and decisions carry in the save, the introduction can be skipped, and help folds away, reopens and offers counted hints on every shift without changing the simulation",
+    "release": "v1",
+    "owner": "Learning progression",
+    "acceptance": "tests/three_shifts_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/shift_track.gd",
+      "game/ui/workshop_guide.gd",
+      "game/sim/guidance_ladder.gd",
+      "game/ui/casual_mode.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/three_shifts_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person. #33 owns evidence of transfer."
+  },
+  {
+    "id": "ACC-2656",
+    "description": "Spanish shows floor status lines, order status, machine names on floor labels, YOU, crew tips, the hire refusal, guide steps and the audio and controls settings in Spanish; the title menu fits with a save and the on-time box is not truncated (#1219)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "localization_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/render/floor_painter.gd",
+      "game/ui/shell.gd",
+      "game/ui/localization_es.gd",
+      "game/sim/event_text.gd"
+    ],
+    "tests": [
+      "tests/localization_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-2850",
+    "description": "Case file answer options do not give themselves away by length, in English and Spanish (#1222)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "method_cases_tests.gd measures every option set in Training/cases/method-cases.json, Training/cases/name-after-cases.json and Training/plant-hazards/*.json in both languages: no right option is over 1.25 times the longest wrong one, and a right option is the longest only about as often as chance per file (and per method case). In the method cases the right option is also the shortest only about as often as chance.",
+    "status": "implemented",
+    "sources": [
+      "Training/cases/method-cases.json",
+      "Training/cases/name-after-cases.json",
+      "Training/plant-hazards/draft-cases-506-510.json",
+      "Training/plant-hazards/draft-cases-511-516.json",
+      "Training/plant-hazards/draft-cases-517-521.json",
+      "Training/plant-hazards/draft-cases-522-527.json",
+      "Training/plant-hazards/draft-cases-528-531.json",
+      "Training/plant-hazards/plant-hazard-cases.json",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/method_cases_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Measures length only. Rewritten options and their Spanish have not been read by a subject expert or a native speaker. Method module options are not measured."
+  },
+  {
+    "id": "ACC-2851",
+    "description": "A finished case file shows its score and pass or fail without scrolling (#1222)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "method_cases_tests.gd finishes a case with a pass and with a fail at 960x600 and 1440x900 and finds the score line on screen inside the report.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/method_cases_ui.gd"
+    ],
+    "tests": [
+      "tests/method_cases_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-2852",
+    "description": "Back from case files opened through the Learn door returns to Learn (#1222)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "method_cases_tests.gd opens a case from the Learn door, checks the button reads Back to Learn and that pressing it shows the Learn door with the report closed.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/method_cases_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
     "id": "ACC-2800",
     "description": "Advancing to the next scheduled order never skips a hazard or a missed deadline: a fault, safety incident, machine stop, quality hold or late delivery ends the advance whatever the pause settings say, and one in the arrival minute is named with the order; a machine stop or quality hold is a critical event for the pause settings (#429)",
     "release": "v1",
@@ -17692,6 +17926,358 @@
     "tests": [
       "tests/time_control_tests.gd",
       "tests/ghost_methods_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-2860",
+    "description": "The trainer's reflection switch, run scoring and teaching notes by case show only with Settings > Trainer controls on or a workshop session running, and the Debug menu only in a debug build started with -- --debug-menu (#1223)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "first_30_minutes_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_dialogs.gd",
+      "game/ui/shell.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/first_30_minutes_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-2861",
+    "description": "Once a machine or item is picked for placement, the build shelf and family buttons leave the floor, with Rotate and Cancel placement on screen (#1223)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "first_30_minutes_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/first_30_minutes_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-2862",
+    "description": "Alert notifications stay below the speed buttons, also after the window is resized (#1223)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "first_30_minutes_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/alert_inbox.gd"
+    ],
+    "tests": [
+      "tests/first_30_minutes_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-2863",
+    "description": "A new player's title has one first-shift start entry, Start your first shift, and it carries the Start here mark (#1223)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "first_30_minutes_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/first_30_minutes_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-2864",
+    "description": "The guided shift draws the name of the machine its step points at (#1223)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "first_30_minutes_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/foreman_guide.gd"
+    ],
+    "tests": [
+      "tests/first_30_minutes_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-2865",
+    "description": "Picking a machine up to move it shows the $100 cost before the move is made (#1223)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "first_30_minutes_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/placement_tool.gd"
+    ],
+    "tests": [
+      "tests/first_30_minutes_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-2805",
+    "description": "Settings has a saved choice, off by default, to stop the clock when an order passes its promised time without being delivered; while it is off the clock behaves as before (#429, owner decision C of 17 December 2026)",
+    "release": "v1",
+    "owner": "Time controls",
+    "acceptance": "tests/time_control_tests.gd: off by default with no stop in a first shift or a campaign; the Settings button saves it; on, the clock stops the minute after each promise, names the order and lets Run continue; delivered and unplaced orders do not stop it.",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/shell.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/time_control_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-2950",
+    "description": "#433: from the shift report a player marks a moment before a decision; the mark, its choices and the expectation are a user:// file that survives a restart, and a damaged file is refused",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/decision_moment_ui_tests.gd: Opens from the report in a new Casual Factory, marks, frees and reloads the main scene and reads the same first result back; an unreadable file is reported.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/decision_moment_ui.gd",
+      "game/sim/decision_replay.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/decision_moment_ui_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not tried with a learner and not reviewed. Choices are the five StrategyLedger decisions; no cause inference."
+  },
+  {
+    "id": "ACC-2951",
+    "description": "#433: after two choices from one mark the screen compares them over the same minutes: starting conditions, each run's figures, when the runs first differed, how chance is handled and what the comparison cannot show; a refused choice is shown and not compared",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/decision_moment_ui_tests.gd: Asserts each part of the comparison text for Keep the current plan against Limit work in progress to 2, and that a fixture refused for lack of cash is shown with no comparison.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/decision_moment_ui.gd",
+      "game/sim/decision_replay.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/decision_moment_ui_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not tried with a learner and not reviewed. Choices are the five StrategyLedger decisions; no cause inference."
+  },
+  {
+    "id": "ACC-2952",
+    "description": "#433: the learner chooses which tried version to carry on with; the floor, a second result and the mark are only replaced after a confirmation",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/decision_moment_ui_tests.gd: Asserts the floor digest is unchanged until Carry on is confirmed and equals the chosen run's digest after it; replacing the second result and re-marking ask first.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/decision_moment_ui.gd",
+      "game/sim/decision_replay.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/decision_moment_ui_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not tried with a learner and not reviewed. Choices are the five StrategyLedger decisions; no cause inference."
+  },
+  {
+    "id": "ACC-2953",
+    "description": "#433: an irreversible choice is marked before it is made, a reversible one says how to undo it, and carrying on with a version can be undone with its cost stated",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/decision_moment_ui_tests.gd: Asserts the note under the picker for a machine and a WIP limit, the cost in the undo question and that undo restores the earlier floor digest.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/decision_moment_ui.gd",
+      "game/sim/decision_replay.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/decision_moment_ui_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not tried with a learner and not reviewed. Choices are the five StrategyLedger decisions; no cause inference."
+  },
+  {
+    "id": "ACC-2954",
+    "description": "#433: trying either choice changes neither the floor, the mark nor the other run",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "tests/decision_moment_ui_tests.gd: Asserts the live floor digest is unchanged by a trial, and that the first run's digest and the mark's digest are unchanged after the second run.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/decision_moment_ui.gd",
+      "game/sim/decision_replay.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/decision_moment_ui_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not tried with a learner and not reviewed. Choices are the five StrategyLedger decisions; no cause inference."
+  },
+  {
+    "id": "ACC-2802",
+    "description": "An order's traveler opens with the promise in everyday words (customer, product, quantity, due time) and its stages from material to customer, with what each stage adds; a new guided game offers Follow my first order (#432)",
+    "release": "v1",
+    "owner": "Order view",
+    "acceptance": "tests/order_path_tests.gd: the text for a new, waiting, ready and delivered order in English and Spanish, and the guide button opening it.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/order_path.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/shell.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/order_path_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-2803",
+    "description": "The order view shows a delay once the order has waited and introduces the word queue only after a wait of ten minutes (#432)",
+    "release": "v1",
+    "owner": "Order view",
+    "acceptance": "tests/order_path_tests.gd: no delay or term at 0 minutes, the delay without the term at 4, both at 12.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/order_path.gd"
+    ],
+    "tests": [
+      "tests/order_path_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-2804",
+    "description": "The player can choose to send an order out themselves: the clock stops when it has passed inspection, their press delivers it, and the customer acknowledges it on time or says how late; an order nobody chose, and any Ghost or trial copy, still delivers by itself (#432)",
+    "release": "v1",
+    "owner": "Order view",
+    "acceptance": "tests/order_path_tests.gd: the model hold and send, the valid save, the copy, and the same journey through the real buttons from a new guided game.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/workshop_guide.gd",
+      "game/ui/job_ticket.gd",
+      "game/ui/order_path.gd"
+    ],
+    "tests": [
+      "tests/order_path_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-2985",
+    "description": "A supervisor's authority over a safety report is a stated fixed list, and a restart after a failed correction goes to the owner (#438)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "safety_work_tests.gd refuses the supervisor's restart after a failed correction, lets the owner approve or send back, and drops the approval when the fix changes; operations_desk_tests.gd does the same through the Safety reports page.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_incidents.gd",
+      "game/sim/safety_work.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/safety_work_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person. Tier 2 safety content, not reviewed by a qualified person."
+  },
+  {
+    "id": "ACC-2986",
+    "description": "Reporting trust is shown as a follow-through rate: checked fixes out of checked fixes, reports past their date and concerns nobody recorded (#438)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "safety_work_tests.gd checks no rate with nothing due, a late report, a fix awaiting its check, a checked fix and an unrecorded concern; operations_desk_tests.gd reads the rate on the Safety reports page.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_work.gd",
+      "game/sim/culture.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/culture_page.gd"
+    ],
+    "tests": [
+      "tests/safety_work_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person. Tier 2 safety content, not reviewed by a qualified person."
+  },
+  {
+    "id": "ACC-2987",
+    "description": "Raising more safety concerns never lowers a result (#438)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "safety_work_tests.gd adds one report of every hazard and kind at every machine on four floors and checks the follow-through rate does not fall and cash, people and deliveries do not change; it also checks the People desk measure and the improvement review's safety count.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_work.gd",
+      "game/sim/culture.gd",
+      "game/sim/standard_change.gd"
+    ],
+    "tests": [
+      "tests/safety_work_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person. Tier 2 safety content, not reviewed by a qualified person."
+  },
+  {
+    "id": "ACC-2885",
+    "description": "The first launch, title and settings show one miniature workshop scene: whole beside the menu, bright on landing and title, dimmed behind settings (#61)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "title_doors_tests.gd: the scene's bounds fit in the right 60% of the stage, and the backdrop is visible on landing, title and settings, dimmed only on settings.",
+    "status": "implemented",
+    "sources": [
+      "game/render/daybreak.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/title_doors_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Owner visual sign-off is outstanding."
+  },
+  {
+    "id": "ACC-2875",
+    "description": "#431 criteria 2-4: each response to a missed order cites the shift record, and the end-of-shift report states the retry point (the shift's opening minute and cash) with what a replay keeps and loses; the replay, run after a save and load, matches those statements",
+    "release": "v1",
+    "owner": "UI: reports",
+    "acceptance": "tests/missed_order_recovery_tests.gd finishes a campaign shift with a missed order, saves, loads and presses Replay this shift: the state equals the saved opening, the previous attempt, learner record and save file are unchanged.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/missed_order_recovery_tests.gd"
     ],
     "dependencies": [],
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."

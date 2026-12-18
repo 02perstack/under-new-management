@@ -34,7 +34,7 @@ static func observe(model) -> Dictionary:
 	return {"shift":int(model.s.business.shift) if model.s.has("business") else 1+int(model.s.minute)/model.SHIFT_LENGTH,
 		"delivered":int(model.s.completed),"due":int(card.delivery.due),"missed":int(card.delivery.missed),
 		"checks":int(quality.get("first_checks",0)),"passes":int(quality.get("first_passes",0)),
-		"safety":int(card.safety.open_incidents)+model.s.get("safety_reports",{}).get("reports",[]).size(),
+		"safety":int(card.safety.open_incidents), # worker reports are left out: more reporting is not a safety loss
 		"wip":model.s.jobs.filter(func(job): return OrderStatus.is_wip(job)).size(),
 		"changeover":float(setups[0])/setups[1] if setups[1]>0 else -1.0,"levers":levers}
 
@@ -103,7 +103,7 @@ static func outcome(p: Dictionary) -> int:
 static func measured_text(kind: String, m: Dictionary) -> String:
 	var value: float=local(kind,m)[0]
 	var shown: String="not observed" if value<0 else ("%d%%" % roundi(value*100) if kind=="dmaic" else "%.1f" % value)
-	return "shift %d · %s %s · promises missed %d of %d · first pass %d of %d · safety concerns %d" % [int(R.num(m,"shift")),
+	return "shift %d · %s %s · promises missed %d of %d · first pass %d of %d · open safety incidents %d" % [int(R.num(m,"shift")),
 		KINDS.get(kind,{}).get("local","local measure"),shown,int(R.num(m,"missed")),int(R.num(m,"due")),int(R.num(m,"passes")),int(R.num(m,"checks")),int(R.num(m,"safety"))]
 
 static func review_text(p: Dictionary) -> String:

@@ -58,14 +58,14 @@
         },
         {
           "id": "self-report-rest",
-          "label": "Keep the overtime and ask people to rest when they feel tired",
+          "label": "Keep the overtime until the backlog clears and ask people to rest when they feel tired",
           "defensible": false,
           "pattern": "rely_on_self_report",
           "benefit": "The order is kept with no change to the roster or the customer promise.",
           "cost": "People judge their own fatigue while tired, and the gap continues for the whole month.",
           "debrief": "Asking tired people to judge their own fatigue leaves the roster that caused it unchanged.",
           "es": {
-            "label": "Mantener las horas extra y pedir a la gente que descanse si nota cansancio",
+            "label": "Mantener las horas extra hasta acabar el atraso y pedir a la gente que descanse si nota cansancio",
             "benefit": "El pedido se cumple sin cambiar la plantilla ni la promesa al cliente.",
             "cost": "Las personas juzgan su propio cansancio estando cansadas, y el hueco sigue todo el mes.",
             "debrief": "Pedir a personas cansadas que juzguen su propio cansancio deja intacta la plantilla que lo causa."
@@ -161,14 +161,14 @@
         },
         {
           "id": "quiet-fix",
-          "label": "Ask the performer to stop quietly and keep the complaints out of the record",
+          "label": "Ask the top performer privately to tone it down, and keep the complaints out of the record so nobody is labelled",
           "defensible": false,
           "pattern": "quiet_fix",
           "benefit": "The matter is closed without a fuss and the output is not disturbed.",
           "cost": "The complainants are not protected, the conditions stay the same, and the record is incomplete.",
           "debrief": "A quiet fix leaves the complainants exposed and removes the evidence that the conditions need to change.",
           "es": {
-            "label": "Pedir a la persona que rinde que pare en silencio y no dejar las quejas en el registro",
+            "label": "Pedir en privado a la persona que más rinde que se modere, y no dejar las quejas en el registro para no etiquetar a nadie",
             "benefit": "El asunto se cierra sin ruido y la producción no se altera.",
             "cost": "Quienes denunciaron no quedan protegidos, las condiciones siguen igual y el registro queda incompleto.",
             "debrief": "Un arreglo en silencio deja expuestas a quienes denunciaron y quita la evidencia que hace falta para cambiar las condiciones."
@@ -264,14 +264,14 @@
         },
         {
           "id": "finish-as-usual",
-          "label": "Finish the clean with the usual gloves so the drain is clear for Monday",
+          "label": "Finish the clean today with the usual gloves and a face shield added, so the drain is clear and the line can run on Monday",
           "defensible": false,
           "pattern": "finish_as_usual",
           "benefit": "The drain is clear for Monday and the schedule holds.",
           "cost": "A substance nobody has identified is handled by people who may already be exposed.",
           "debrief": "Finishing as usual treats an unknown exposure as routine and ignores the person who may be affected.",
           "es": {
-            "label": "Terminar la limpieza como siempre con los guantes habituales para dejar el desagüe libre el lunes",
+            "label": "Terminar hoy la limpieza con los guantes habituales y añadiendo una pantalla facial, para que el desagüe esté libre y la línea funcione el lunes",
             "benefit": "El desagüe queda libre para el lunes y el calendario se cumple.",
             "cost": "Una sustancia que nadie ha identificado la manejan personas que quizá ya están expuestas.",
             "debrief": "Terminar como siempre trata una exposición desconocida como rutina e ignora a la persona que puede estar afectada."
@@ -367,14 +367,14 @@
         },
         {
           "id": "blame-and-close",
-          "label": "Log it as operator mis-stacking and close the card",
+          "label": "Log it as operator mis-stacking, retrain the operator on stacking and close the card",
           "defensible": false,
           "pattern": "blame_and_close",
           "benefit": "The card is closed quickly and the audit looks tidy.",
           "cost": "The rack is still unchecked, the reporter learns not to report, and the next pallet may not miss.",
           "debrief": "Blaming the operator closes the card and leaves the conditions that caused the near miss.",
           "es": {
-            "label": "Registrarlo como error de apilado del operario y cerrar la tarjeta",
+            "label": "Registrarlo como error de apilado, volver a formar al operario en cómo apilar y cerrar la tarjeta",
             "benefit": "La tarjeta se cierra rápido y la auditoría parece ordenada.",
             "cost": "La estantería sigue sin revisar, quien informó aprende a no informar, y la siguiente paleta quizá no falle.",
             "debrief": "Culpar al operario cierra la tarjeta y deja las condiciones que causaron el casi accidente."
@@ -470,14 +470,14 @@
         },
         {
           "id": "finish-and-log",
-          "label": "Ask the worker to finish the shift and log the injury at the end",
+          "label": "Give the worker first-aid supplies, ask them to finish the shift and log the injury at the end",
           "defensible": false,
           "pattern": "continue_and_log",
           "benefit": "The shift keeps its output, and the record is tidy at the end of the day.",
           "cost": "The worker is not checked, the wet floor is not dealt with, and the evidence dries up.",
           "debrief": "Delaying care and clearing the area loses evidence and leaves the hazard for the next person.",
           "es": {
-            "label": "Pedir a la persona que termine el turno y registrar la lesión al final",
+            "label": "Dar a la persona material de primeros auxilios, pedirle que termine el turno y registrar la lesión al final",
             "benefit": "El turno mantiene su producción y el registro queda ordenado al final del día.",
             "cost": "La persona no se revisa, la zona mojada no se atiende y la evidencia se seca.",
             "debrief": "Retrasar la atención y limpiar la zona pierde evidencia y deja el peligro para la siguiente persona."
