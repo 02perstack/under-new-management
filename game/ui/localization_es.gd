@@ -1308,6 +1308,7 @@ const PATTERNS=[
 
 ## #83/#999: Spanish for the composed messages in EventText.MESSAGES (moved from PATTERNS; keyed by English template).
 const EVENTS={
+	"Shipment %s is for order %02d.":"El envío %s es para el pedido %02d.",
 	"Deliver %s by shift minute %d, with %d orders on time.":"Entrega %s antes del minuto %d del turno, con %d pedidos a tiempo.",
 	"Report %d escalated to the floor lead.":"Informe %d escalado a la jefatura de planta.",
 	"Report %d escalated to the general manager.":"Informe %d escalado a la dirección general.",
@@ -2959,6 +2960,7 @@ const PRODUCTION={
 	"Feeds %s":"Abastece a %s",
 	"Flags: %s":"Avisos: %s",
 	"For order":"Para el pedido",
+	"Decide when invoicing":"Decidir al facturar",
 	"Revisions are set up. Release a work order, or create a new revision first.":"Las revisiones están preparadas. Lanza una orden de trabajo o crea antes una revisión nueva.",
 	"Saved %s rev %d. New work orders still use rev %d.":"Guardada %s rev. %d. Las órdenes nuevas siguen usando la rev. %d.",
 	"Saved %s rev %d. New work orders will be built to it.":"Guardada %s rev. %d. Las órdenes nuevas se fabricarán con ella.",

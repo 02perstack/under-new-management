@@ -263,6 +263,7 @@
     "returns_tests.gd",
     "revised_eta_tests.gd",
     "revision_editor_tests.gd",
+    "revision_reconcile_tests.gd",
     "risk_register_tests.gd",
     "role_cases_tests.gd",
     "role_day_tests.gd",
@@ -1327,6 +1328,10 @@
     },
     "revision_editor_tests.gd": {
       "pattern": "PASS: revision editor",
+      "count": 1
+    },
+    "revision_reconcile_tests.gd": {
+      "pattern": "PASS: two revisions, split shipments",
       "count": 1
     },
     "risk_register_tests.gd": {
