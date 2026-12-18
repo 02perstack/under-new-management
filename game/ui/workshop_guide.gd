@@ -2,6 +2,7 @@ extends PanelContainer
 
 const GuideState=preload("res://game/sim/workshop_guide_state.gd")
 const Ladder=preload("res://game/sim/guidance_ladder.gd")
+const Track=preload("res://game/sim/shift_track.gd")
 const L=preload("res://game/ui/localization.gd")
 const TRANSFER_PATH="res://Training/revised-eta.json"
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
@@ -14,6 +15,8 @@ var heading: Label
 var instruction: Label
 var note_button: Button
 var evidence_button: Button
+var dismiss_button: Button
+var collapsed_model
 var suppressed_model
 var note_key: String=""
 
@@ -54,16 +57,31 @@ func setup(host) -> void:
 	evidence_button=Button.new()
 	evidence_button.pressed.connect(open_evidence)
 	body.add_child(evidence_button)
-	var dismiss=Button.new()
-	dismiss.text="Close workshop guidance"
-	dismiss.pressed.connect(func(): suppressed_model=game.model; hide())
-	body.add_child(dismiss)
+	dismiss_button=Button.new()
+	dismiss_button.text="Close workshop guidance"
+	dismiss_button.pressed.connect(dismiss)
+	body.add_child(dismiss_button)
 	hide()
+
+## #434: on a practice shift the help folds away instead of closing, so it can be asked for again.
+func dismiss() -> void:
+	if game.model.s.has(Track.KEY):
+		collapsed_model=null if collapsed_model==game.model else game.model
+	else:
+		suppressed_model=game.model
+		hide()
+
+func start_next_shift(skipped: bool) -> void:
+	var error: String=game.start_workplace_case(Track.next_source(game.model,game.opening_shift,Ladder.hints_used(game.model.s),skipped))
+	if error.is_empty(): game.report_panel.hide()
+	else: game.set_status(error)
 
 func activate_case(source: String) -> void:
 	var authored=JSON.parse_string(source)
 	var ladder: Dictionary=Ladder.from_case(authored)
 	if not ladder.is_empty(): game.model.set_record(Ladder.KEY,ladder)
+	var track: Dictionary=Track.from_case(authored)
+	if not track.is_empty(): game.model.set_record(Track.KEY,track)
 	if game.is_rush_workshop():
 		activate_rush()
 	elif authored is Dictionary and authored.get("guided_case")==GuideState.FIRST_SHIFT_AWAY:
@@ -90,6 +108,13 @@ func has_debrief() -> bool:
 	return kind==GuideState.FIRST_SHIFT and game.shell.guide_step>=4
 
 func after_tick() -> bool:
+	var hand: int=int(game.model.s.get("hand_send",-1))
+	if hand>=0 and hand<game.model.s.jobs.size() and int(game.model.s.minute) not in guide().get("outage",[]) and game.model.s.jobs[hand].status=="Ready to dispatch" and int(game.model.s.jobs[hand].get("inspected_at",game.model.s.minute))==int(game.model.s.minute):
+		game.running=false
+		game.advance_until=-1
+		game.set_status(L.f("Order %02d is finished and checked. Open it and send it to the customer.",hand+1))
+		game.refresh()
+		return true
 	var exercise=guide()
 	if exercise.get("kind")!=GuideState.FIRST_SHIFT_AWAY or suppressed_model==game.model: return false
 	var minute: int=game.model.s.minute
@@ -126,6 +151,7 @@ func show_prompt(title: String, text: String, key: String) -> void:
 	note_key=key
 	var action="Edit" if guide().notes.has(key) else "Record"
 	note_button.text="%s %s" % [action,key]
+	instruction.show()
 	evidence_button.show()
 	note_button.show()
 	evidence_button.text="Inspect kit order"
@@ -138,19 +164,59 @@ func show_ladder() -> void:
 	var title: String=L.t(["Shift guidance · evidence shown","Shift guidance · optional question","Shift guidance · help on request"][level-1])
 	var lines: Array=[Ladder.prompt(state)] if level<Ladder.ON_REQUEST else [L.t("Find the evidence yourself. Ask for a hint if you are stuck; each hint is recorded.")]
 	lines.append_array(Ladder.shown_hints(state))
-	var text: String="\n".join(lines)
+	var track: Dictionary=state.get(Track.KEY,{})
+	if not track.is_empty():
+		title=L.f("Shift %d of 3 · practice",int(track.index))
+		lines.push_front(L.f("Target: at least %d of %d orders on time.",[int(track.target),state.jobs.size()]))
+		# The brief and history give way to hints: together they push Hide help off a 900px screen.
+		if int(state.minute)==0 and Ladder.hints_used(state)==0:
+			lines.push_front(L.t(str(state.workplace.get("brief",""))))
+			lines.append_array(history_lines(track))
+		lines.append(L.t("Help never changes the simulation. This is practice, not an assessment."))
+	var text: String="\n".join(lines.map(func(line): return L.t(line)))
+	var folded: bool=not track.is_empty() and collapsed_model==game.model
+	instruction.visible=not folded
+	dismiss_button.text="Close workshop guidance" if track.is_empty() else L.t("Show help" if folded else "Hide help")
 	if heading.text!=title: heading.text=title
 	if instruction.text!=text: instruction.text=text
 	note_key="hint"
-	evidence_button.hide()
-	note_button.visible=Ladder.hints_left(state)>0
+	evidence_button.visible=not folded and int(track.get("index",0))==1 and int(state.minute)==0
+	if evidence_button.visible: evidence_button.text=L.t("Skip the introduction")
+	note_button.visible=not folded and Ladder.hints_left(state)>0
 	note_button.text=L.t("Ask for a hint (%d left)") % Ladder.hints_left(state)
+
+static func history_lines(track: Dictionary) -> Array:
+	return track.history.map(func(past):
+		if past.skipped: return L.f("Shift %d: skipped.",int(past.index))
+		return L.f("Shift %d: %d of %d on time, target %d. You: %s.",[int(past.index),int(past.on_time),int(past.orders),int(past.target),
+			", ".join(past.did.map(func(d): return L.t(d)))]))
+
+func append_shift_debrief(lines: Array[String]) -> void:
+	var track: Dictionary=game.model.s[Track.KEY]
+	if not game.model.shift_ended(): return
+	var index: int=int(track.index)
+	var on_time: int=game.model.on_time()
+	lines.append(L.f("Shift %d of 3: %d of %d orders on time, target %d. %s",[index,on_time,game.model.s.jobs.size(),int(track.target),
+		L.t("Target met." if on_time>=int(track.target) else "Target missed. Try this shift again, or go on and come back.")]))
+	lines.append(L.f("This shift asked you to: %s",L.t(track.capability)))
+	lines.append(L.f("The decision: %s",L.t(track.decision)))
+	lines.append(L.f("Evidence that was there to find: %s",L.t(track.evidence)))
+	for line in history_lines(track): lines.append(line)
+	if index<Track.FILES.size(): game.report_link(L.f("Continue to shift %d",index+1),func(): start_next_shift(false))
+	else: lines.append(L.t("That was the last shift. Finishing the three shifts is not proof that you can do this at work."))
+	game.report_link(L.t("Try this shift again"),func():
+		var data: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(Track.path(index)))
+		data.shift_history=track.history
+		if game.start_workplace_case(JSON.stringify(data)).is_empty(): game.report_panel.hide())
 
 func take_hint() -> void:
 	if game.model.take_guidance_hint().is_empty(): return
 	game.set_status(L.t("Hint recorded: %d used this shift.") % Ladder.hints_used(game.model.s))
 
 func open_evidence() -> void:
+	if game.model.s.has(Track.KEY):
+		start_next_shift(true)
+		return
 	var exercise=guide()
 	if not exercise.is_empty(): game.inspect_order(exercise.orders[0])
 
@@ -228,6 +294,7 @@ func open_note(key: String) -> void:
 	note.grab_focus()
 
 func append_debrief(lines: Array[String]) -> void:
+	if game.model.s.has(Track.KEY): append_shift_debrief(lines)
 	if game.model.s.get("workplace",{}).get("name","")=="The wrong bottleneck":
 		game.report_link("Compare equipment upgrades",open_upgrade_comparison)
 	if game.model.s.get("workplace",{}).get("name","") in ["The late kit","The wrong bottleneck"]:
