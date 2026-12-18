@@ -1411,16 +1411,16 @@
       "pattern": "PASS: safety evidence exercises, \\d+ checks\\.",
       "count": 1
     },
-    "safety_psychosocial_screen_tests.gd": {
-      "pattern": "\\bPASS\\b",
-      "count": 1
-    },
     "safety_management_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
     },
     "safety_method_modules_tests.gd": {
       "pattern": "PASS: safety method modules \\d+ checks: ACC-1850",
+      "count": 1
+    },
+    "safety_psychosocial_screen_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "safety_psychosocial_tests.gd": {
