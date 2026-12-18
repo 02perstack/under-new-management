@@ -879,6 +879,12 @@ func setup(game) -> void:
 	for panel in panels():
 		panel.custom_minimum_size=Vector2.ZERO
 		panel.visibility_changed.connect(visibility_changed.bind(panel))
+	# #42: the other floor panels need the same Tab loop; the floor's closed Tab chain never leads back into them.
+	for panel in [host.help_panel,host.save_panel,host.product_panel,host.experiment_panel]:
+		panel.visibility_changed.connect(loop_focus.bind(panel,true))
+	# A guide page replaces its term buttons and enables or disables Previous and Next, so its loop is rebuilt.
+	for turn in host.help_panel.find_child("GuidePages",true,false).get_children():
+		turn.pressed.connect(loop_focus.bind(host.help_panel,false))
 	host.ui.resized.connect(layout_all)
 	host.get_window().size_changed.connect(layout_all)
 	host.report_links.child_order_changed.connect(report_links_changed)
@@ -1239,6 +1245,9 @@ func visibility_changed(panel: PanelContainer) -> void:
 	else:
 		restore_floor_focus.call_deferred()
 
+func loop_focus(panel: PanelContainer, enter: bool) -> void:
+	if panel.visible: focus_panel.call_deferred(panel,enter)
+
 func report_links_changed() -> void:
 	# #327: the links sit in the narrow list column, so long names wrap there instead of widening the panel.
 	for link in host.report_links.get_children():
@@ -1264,6 +1273,8 @@ func focusable(control) -> bool:
 func collect_focus(parent: Node, controls: Array[Control]) -> void:
 	for child in parent.get_children():
 		if focusable(child): controls.append(child)
+		# A SpinBox takes focus through its internal field, which get_children() leaves out.
+		if child is SpinBox and focusable(child.get_line_edit()): controls.append(child.get_line_edit())
 		collect_focus(child,controls)
 
 func focus_panel(panel: PanelContainer, enter: bool) -> void:
@@ -1280,7 +1291,7 @@ func focus_panel(panel: PanelContainer, enter: bool) -> void:
 		controls[index].focus_next=controls[index].get_path_to(controls[(index+1)%controls.size()])
 		controls[index].focus_previous=controls[index].get_path_to(controls[posmod(index-1,controls.size())])
 	var focused=get_viewport().gui_get_focus_owner()
-	if (enter or focused==null or is_panel_control(focused)) and not controls.is_empty() and focused not in controls:
+	if (enter or focused==null or is_panel_control(focused) or panel.is_ancestor_of(focused)) and not controls.is_empty() and focused not in controls:
 		controls[0].grab_focus()
 	# #323: a panel always opens at its top. Queued after the focus scroll that follow_focus defers.
 	if enter: scroll_to_top.call_deferred(panel)

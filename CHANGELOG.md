@@ -5,6 +5,11 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Safety management (17 December)
 - Safety management has a Work design tab: five team work factors, a design control you can try against a projected pressure index over ten shifts, and no rating of any person (#450).
 - The Safety and quality desk has a Safety management page. Its first tab, Authorised work, shows attendance, competence and authorisation separately for employees and contractors, and lets you add a contractor, authorise or withdraw with a named signer and try to start high-risk work (#445).
+- Safety management has an Ergonomics tab: describe a machine's task by reach, force, repetition and carry, try a design change against projected exposure over twenty shifts, then make it or pick another (#447).
+- The Safety and quality desk has a Safety management page. Its first tab, Authorised work, shows attendance, competence and authorisation separately for employees and contractors, and lets you add a contractor, authorise or withdraw with a named signer and try to start high-risk work (#445).
+## Floor panels by keyboard (17 December)
+- The field guide, Products and Ghost experiment panels keep Tab inside too, and a decision dialog button pressed twice at once acts only once (part of #42).
+
 ## One delivery request, three levels (17 December)
 - The workshop library has a case where a customer asks for an earlier delivery and you answer it as supervisor, plant manager and chief executive, each with its own evidence, authority and horizon; the result shows which decision caused what. Its progress is not saved (#440).
 

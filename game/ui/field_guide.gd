@@ -30,6 +30,7 @@ static func build() -> VBoxContainer:
 	var lookup=Glossary.lookup()
 	content.add_child(lookup)
 	var navigation=HBoxContainer.new()
+	navigation.name="GuidePages"
 	content.add_child(navigation)
 	var previous=Button.new()
 	previous.text="Previous"
