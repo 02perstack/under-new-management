@@ -4,6 +4,12 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 ## Safety management (17 December)
 - The Safety and quality desk has a Safety management page. Its first tab, Authorised work, shows attendance, competence and authorisation separately for employees and contractors, and lets you add a contractor, authorise or withdraw with a named signer and try to start high-risk work (#445).
+## One delivery request, three levels (17 December)
+- The workshop library has a case where a customer asks for an earlier delivery and you answer it as supervisor, plant manager and chief executive, each with its own evidence, authority and horizon; the result shows which decision caused what. Its progress is not saved (#440).
+
+## Revisioned orders (17 December)
+- A new revision's finished units can be stocked and sold, and a shipment can be marked as being for one customer order so no other order can invoice it (part of #21).
+
 ## Item revisions (17 December)
 - Production routing can create a new revision of an item and release work to it, and each work order shows the revision it is built to (part of #21).
 
