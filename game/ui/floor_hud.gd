@@ -1395,6 +1395,27 @@ func sync_machine_card() -> void:
 		proxy.tooltip_text=caption+("\n"+source.tooltip_text if not source.tooltip_text.is_empty() and source.tooltip_text!=caption else "")
 		UiTheme.set_accessible(proxy,caption,source.tooltip_text)
 	if not empty: fill_machine_readouts(host.selected_station,issue)
+	# #432: the guide hides these actions on purpose, so it is the only voice while it runs.
+	if not empty and not (host.shell!=null and host.shell.guiding()):
+		card_hint.text="\n".join(unavailable_reasons(host.selected_station))
+		card_hint.visible=not card_hint.text.is_empty()
+
+
+## #69: the card hides actions that cannot be used, so it says why and what to do next.
+func unavailable_reasons(index: int) -> PackedStringArray:
+	var model=host.model
+	var station: Dictionary=model.s.stations[index]
+	var out: PackedStringArray=[]
+	if model.station_level(station)<3:
+		var cost: int=model.equipment_upgrade_cost(station)
+		if model.shift_ended(): out.append(L.t("Upgrade: the shift has ended. Start the next shift first."))
+		elif station.get("broken",false): out.append(L.t("Upgrade: the machine is broken down. Repair it first."))
+		elif station.busy>=0: out.append(L.t("Upgrade: the machine has a batch on it. Wait until it is finished."))
+		elif int(station.get("fixture_ready",0))>model.s.minute: out.append(L.f("Upgrade: new equipment is being commissioned until minute %d.",[int(station.fixture_ready)]))
+		elif not model.station_available(station): out.append(L.t("Upgrade: the machine is not available yet. Wait for it, or clear what is stopping it."))
+		elif model.s.cash<cost: out.append(L.f("Upgrade: costs %s and you have %s. Wait for customer payments.",[L.money(cost),L.money(int(model.s.cash))]))
+	if not model.s.has("supply"): out.append(L.t("Maintain: this scenario has no maintenance. Start a campaign from the main menu to manage it."))
+	return out
 
 
 ## #299: a machine's health, the process it runs and how far through, and the measured cause, in the same
