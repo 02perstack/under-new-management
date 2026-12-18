@@ -40,6 +40,15 @@ const BRIDGES={
 }
 ## Delivered but the chapter's role was not exercised: say so plainly, without a competence claim.
 const UNEVIDENCED="Delivered as promised. This chapter's responsibility was not evidenced this shift."
+## #441: the programme, one workstation to the whole business. [step, title, what shows readiness]. A step is shown
+## by a decision made in a shift that also delivered its promise. It opens nothing and locks nothing.
+const PROGRAMME=[
+	["order","One order to its customer","Deliver a chapter's first order on time."],
+	["plan","Plan a workstation","Commit a commissioning project, then keep the chapter promise."],
+	["delegate","Lead a team","Delegate routine work within a limit at a daily meeting, then keep the chapter promise."],
+	["monitor","Follow up across the floor","Review a daily action against the floor, then keep the chapter promise."],
+	["approve","Run the business through a disruption","Record a GM decision in the district recovery, then keep its promise."],
+]
 const MAX_MILESTONES=64
 const MAX_MILESTONE_NAMES=64
 const MAX_NAME_LENGTH=80
@@ -199,6 +208,7 @@ static func record_close(model) -> void:
 	if not enabled(model) or not model.shift_ended(): return
 	record_unlocks(model)
 	var outcome=result(model)
+	record_readiness(model,outcome)
 	if not outcome.complete: return
 	var progress: Dictionary=model.s.business.chapters
 	progress.best[outcome.id]=maxi(progress.best.get(outcome.id,0),2 if outcome.mastered else 1)
@@ -256,6 +266,7 @@ static func valid_state(state: Dictionary) -> bool:
 		if current.get("replay")!=true or current.get("kind") not in SECTORS or not progress.best.has(current.kind): return false
 	elif current.get("kind") not in [SECTORS[sector],FINALE]: return false
 	if progress.has("replay_next") and (progress.replay_next not in SECTORS or not progress.best.has(progress.replay_next)): return false
+	if progress.has("readiness") and not valid_readiness(progress.readiness,int(business.shift)): return false
 	if progress.has("milestones") and not valid_milestones(progress.milestones,int(business.shift)): return false
 	if progress.has("unlocks") and not valid_unlocks(progress.unlocks,int(business.shift)): return false
 	if progress.has("finale_record") and not progress.finale_record.get("outage",{}) is Dictionary: return false
@@ -273,13 +284,17 @@ static func valid_state(state: Dictionary) -> bool:
 
 ## PX-052: the responsibility this chapter adds and the evidence that the player exercised it.
 static func responsibility(model) -> Dictionary:
+	var entry: Array=RESPONSIBILITIES[model.s.business.chapters.current.kind]
+	var found: Dictionary=decision(model,entry[0])
+	return {"verb":entry[0],"text":entry[1],"met":found.met,"evidence":found.evidence}
+
+## Whether the decision behind one responsibility is on record, and the line that says so.
+static func decision(model, verb: String) -> Dictionary:
 	var business: Dictionary=model.s.business
-	var current: Dictionary=business.chapters.current
-	var entry: Array=RESPONSIBILITIES[current.kind]
 	var actions: Array=business.get("daily_actions",[]).filter(func(action): return int(action.shift)==int(business.shift))
 	var met: bool=false
 	var evidence: String=""
-	match entry[0]:
+	match verb:
 		"plan":
 			var projects: Array=model.s.get("capital",{}).get("projects",[])
 			met=not projects.is_empty()
@@ -296,7 +311,42 @@ static func responsibility(model) -> Dictionary:
 			var decided: Array=actions.filter(func(action): return action.requires_gm)
 			met=not decided.is_empty()
 			evidence="%d GM decision(s) recorded this shift." % decided.size() if met else "No GM decision recorded this shift."
-	return {"verb":entry[0],"text":entry[1],"met":met,"evidence":evidence}
+	return {"met":met,"evidence":evidence}
+
+# ---------------------------------------------------------------- Programme path (#441)
+
+## One row per step: whether this shift holds the decision and the delivery, and the shift that first showed it.
+static func programme(model) -> Array:
+	if not enabled(model): return []
+	var progress: Dictionary=model.s.business.chapters
+	var outcome: Dictionary=result(model)
+	var shown: Dictionary=progress.get("readiness",{})
+	var rows: Array=[]
+	var current_found: bool=false
+	for step in PROGRAMME:
+		var id: String=step[0]
+		var found: Dictionary={"met":outcome.primary_on_time,"evidence":""} if id=="order" else decision(model,id)
+		if id=="approve" and progress.current.kind!=FINALE: found={"met":false,"evidence":"The district recovery has not opened yet."}
+		var at: int=int(shown.get(id,0))
+		# The finale is not replayable, so a stage it did not show can no longer be shown.
+		var closed: bool=id=="approve" and at==0 and progress.finished
+		if closed: found={"met":false,"evidence":"The district recovery has closed without a GM decision on record, so this stage cannot be shown in this business."}
+		rows.append({"id":id,"title":step[1],"goal":step[2],"shown":at,"current":at==0 and not current_found and not closed,"closed":closed,
+			"decided":found.met,"evidence":found.evidence,"kept":outcome.primary_on_time if id=="order" else outcome.complete})
+		if at==0: current_found=true
+	return rows
+
+static func record_readiness(model, outcome: Dictionary) -> void:
+	var progress: Dictionary=model.s.business.chapters
+	var shown: Dictionary=progress.get("readiness",{})
+	for row in programme(model):
+		if row.shown==0 and row.decided and row.kept:
+			shown[row.id]=int(model.s.business.shift)
+	if not shown.is_empty(): progress.readiness=shown
+
+static func valid_readiness(shown, shift: int) -> bool:
+	if not shown is Dictionary: return false
+	return shown.keys().all(func(id): return PROGRAMME.any(func(step): return step[0]==id) and Units.whole(shown[id],1,shift))
 
 ## PX-053: completed chapters are kept as milestones with the crew and customers of that shift.
 static func record_milestone(model, outcome: Dictionary) -> void:

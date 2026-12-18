@@ -4,6 +4,18 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 ## Find an action (17 December)
 - Press K (or Menu → Find an action) and type part of an action's name to see its cost, why it is unavailable, and open it (#1300).
+## Picking strategy (17 December)
+- The inventory ledger page offers a picking shift: compare oldest first, earliest expiry first and nearest first by travel minutes and units that will expire, pick the orders, and read what actually expired in the shift report (#1261).
+## Play a day as a production operator (18 December)
+- Learn now has Role days: decide what to do about a loose guard and see how long someone worked beside it, what stopping cost and who may restart the machine (part of #452; draft, not checked by anyone who does the job).
+
+## Hiring against stated skills (17 December)
+- Crew > Compare candidates and hire: mark each process required or desirable, compare unnamed candidates, hire one, and see who is now qualified and what training still has to close (#1287).
+## Where you are in the programme (17 December)
+- Campaign progress shows five stages from one order to running the business, what shows readiness for each, what this shift's record is missing and the next step. A decision counts only on a shift that delivers. It locks nothing and is not a qualification (part of #441).
+## Choose the chart an adjustment is judged against (17 December)
+- The quality desk sets each gate's baseline and subgroup size; review, adjustment, scoring and saves use that chart, and the adjustment names it (#1278).
+
 ## Introductory session materials (17 December)
 - The 75-minute introductory session now uses the three connected shifts and one decision comparison, lists game and case versions and has printed fallback sheets. With Trainer controls on, the shift report exports a debrief timeline. No instructor has run it (part of #436).
 
@@ -23,6 +35,8 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 - The machine card and the staff sheet say why Upgrade, Maintain, practice or cross-training cannot be used, and what to do next (part of #69).
 
 ## Safety management (17 December)
+- Safety management has a Resource recovery tab: the recorded scrap as four options with cost, value, labour, landfill and carbon side by side, a recorded choice, and what that choice gave up (#449).
+- The Safety and quality desk has a Safety management page. Its first tab, Authorised work, shows attendance, competence and authorisation separately for employees and contractors, and lets you add a contractor, authorise or withdraw with a named signer and try to start high-risk work (#445).
 - Safety management has a Work design tab: five team work factors, a design control you can try against a projected pressure index over ten shifts, and no rating of any person (#450).
 - The Safety and quality desk has a Safety management page. Its first tab, Authorised work, shows attendance, competence and authorisation separately for employees and contractors, and lets you add a contractor, authorise or withdraw with a named signer and try to start high-risk work (#445).
 - Safety management has an Ergonomics tab: describe a machine's task by reach, force, repetition and carry, try a design change against projected exposure over twenty shifts, then make it or pick another (#447).

@@ -14,7 +14,9 @@ extends RefCounted
 ##   "queue":         moves waiting for space in a full zone,
 ##   "moves":         movement log,
 ##   "sources":       {key: {opening, received, produced, customer_returned, count_gain, count_loss}},
-##   "minutes_per_tile": travel minutes per tile between zones }
+##   "minutes_per_tile": travel minutes per tile between zones,
+##   "pick_policy":   the player's picking strategy (PICK_POLICIES), used by every reservation,
+##   "wave":          {} or the shift's outbound picks {ends, picks [{ref, item, quantity}], done {minute, policy, travel}} }
 ##
 ## Lot: id, item, quantity, state, zone, received_at, expires_at (-1 none), supplier, supplier_lot,
 ## po (-1), parent (-1), origin, inputs [lot ids], work_order (-1), route, shipment, reservation (-1),
@@ -41,10 +43,11 @@ const PO_STATES=["open","closed"]
 const RESERVATION_STATES=["open","issued","short","released"]
 const MAX_LOTS=2000
 const MAX_COUNT=10000000
+const PICK_POLICIES={"fifo":"oldest first","fefo":"earliest expiry first","nearest":"nearest first"}
 const MAX_MINUTE=2147483647
 
 static func empty_ledger() -> Dictionary:
-	return {"items":{},"substitutions":[],"zones":[],"lots":[],"orders":[],"reservations":[],"queue":[],"moves":[],"sources":{},"minutes_per_tile":1}
+	return {"items":{},"substitutions":[],"zones":[],"lots":[],"orders":[],"reservations":[],"queue":[],"moves":[],"sources":{},"minutes_per_tile":1,"pick_policy":"fifo","wave":{}}
 
 static func valid_key(key) -> bool:
 	return key is String and key.length()<=60 and key.get_slice_count("@")==2 and Items.valid_id(key.get_slice("@",0)) \
@@ -250,25 +253,31 @@ static func advance(ledger: Dictionary, minute: int) -> Array:
 
 # ---------------------------------------------------------------- reservations, FIFO and expiry (MF-006)
 
-## Lots of a key that may be allocated now, in FIFO (oldest receipt) or FEFO (earliest expiry) order.
+## Lots of a key that may be allocated now: FIFO (oldest receipt), FEFO (earliest expiry) or nearest to outbound first.
 static func pick_order(ledger: Dictionary, key: String, minute: int, policy: String="fifo") -> Array:
 	var rows: Array=ledger.lots.filter(func(record): return record.item==key and record.state=="available" and int(record.quantity)>0 \
 		and (int(record.expires_at)<0 or int(record.expires_at)>minute))
 	if policy=="fefo":
 		rows.sort_custom(func(a,b): return (int(a.expires_at) if int(a.expires_at)>=0 else MAX_MINUTE)<(int(b.expires_at) if int(b.expires_at)>=0 else MAX_MINUTE) \
 			or (int(a.expires_at)==int(b.expires_at) and int(a.id)<int(b.id)))
+	elif policy=="nearest":
+		var to: String=first_zone(ledger,"outbound")
+		rows.sort_custom(func(a,b):
+			var x: int=travel_minutes(ledger,a.zone,to,"pick")
+			var y: int=travel_minutes(ledger,b.zone,to,"pick")
+			return x<y or (x==y and int(a.id)<int(b.id)))
 	else:
 		rows.sort_custom(func(a,b): return int(a.received_at)<int(b.received_at) or (int(a.received_at)==int(b.received_at) and int(a.id)<int(b.id)))
 	return rows
 
 ## Reserves a whole quantity for one order or kit, or nothing. Reserved stock is never offered again.
 ## `requirement` names what the order needs; the key used must be it or an approved substitute.
-static func reserve(ledger: Dictionary, ref: String, key: String, quantity: int, minute: int, policy: String="fifo", requirement: String="") -> Dictionary:
+static func reserve(ledger: Dictionary, ref: String, key: String, quantity: int, minute: int, policy: String="", requirement: String="") -> Dictionary:
 	var needed: String=key if requirement.is_empty() else requirement
 	var problem: String=fill_issue(ledger,needed,key)
 	if not problem.is_empty(): return {"error":problem}
 	if quantity<1: return {"error":"Reserve at least one unit."}
-	var rows: Array=pick_order(ledger,key,minute,policy)
+	var rows: Array=pick_order(ledger,key,minute,str(ledger.get("pick_policy","fifo")) if policy.is_empty() else policy)
 	var free: int=0
 	for record in rows: free+=int(record.quantity)
 	if free<quantity: return {"error":"Only %d of %d %s are free to reserve for %s." % [free,quantity,key,ref],"short":quantity-free}
@@ -283,6 +292,61 @@ static func reserve(ledger: Dictionary, ref: String, key: String, quantity: int,
 		if remaining==0: break
 	ledger.reservations.append(reservation)
 	return {"reservation":reservation}
+
+# ---------------------------------------------------------------- outbound picks (#1261)
+
+## Dated units that have expired, or will have, by the end of the picking shift without being picked.
+static func lost_units(ledger: Dictionary) -> int:
+	var total: int=0
+	for record in ledger.lots:
+		if record.state in ["available","reserved","in_transit","expired"] and int(record.expires_at)>=0 and int(record.expires_at)<=int(ledger.wave.ends): total+=int(record.quantity)
+	return total
+
+## Picks and dispatches every outbound line with the stored strategy, or nothing. Travel is one trip per lot taken.
+static func pick_wave(ledger: Dictionary, minute: int) -> Dictionary:
+	var wave: Dictionary=ledger.wave
+	if wave.is_empty(): return {"error":"This site has no outbound picks."}
+	if wave.has("done"): return {"error":"This shift's picks are already made."}
+	if minute>=int(wave.ends): return {"error":"The picking shift is over."}
+	var trial: Dictionary=ledger.duplicate(true)
+	var out: String=first_zone(trial,"outbound")
+	var travel: int=0
+	for index in trial.wave.picks.size():
+		var line: Dictionary=trial.wave.picks[index]
+		var result: Dictionary=reserve(trial,line.ref,line.item,int(line.quantity),minute)
+		if result.has("error"): return result
+		for id in result.reservation.lots:
+			var held: Dictionary=trial.lots[int(id)]
+			travel+=travel_minutes(trial,held.zone,out,"pick")
+			held.state="shipped"
+			held.shipment="PICK-%d" % (index+1)
+			log_move(trial,"ship",int(id),int(held.quantity),held.zone,out,minute,line.ref)
+		result.reservation.status="issued"
+	trial.wave.done={"minute":minute,"policy":trial.pick_policy,"travel":travel}
+	for key in trial: ledger[key]=trial[key]
+	return {"travel":travel,"lost":lost_units(ledger)}
+
+## What each strategy would do if the picks were made now, without changing the ledger.
+static func pick_preview(ledger: Dictionary, minute: int) -> Dictionary:
+	var rows: Dictionary={}
+	for policy in PICK_POLICIES:
+		var trial: Dictionary=ledger.duplicate(true)
+		trial.pick_policy=policy
+		rows[policy]=pick_wave(trial,minute)
+	return rows
+
+static func wave_issue(ledger: Dictionary) -> String:
+	if ledger.get("pick_policy","fifo") not in PICK_POLICIES: return "Unknown picking strategy."
+	var wave=ledger.get("wave",{})
+	if not wave is Dictionary: return "Outbound picks must be an object."
+	if wave.is_empty(): return ""
+	if not Units.whole(wave.get("ends"),1,MAX_MINUTE) or not wave.get("picks") is Array or wave.picks.is_empty() or wave.picks.size()>16 \
+		or not wave.picks.all(func(line): return line is Dictionary and Items.valid_name(line.get("ref")) and ledger.items.has(line.get("item","")) and Units.whole(line.get("quantity"),1,MAX_COUNT)):
+		return "Outbound picks need the shift end and lines of order, stocked item and quantity."
+	var done=wave.get("done",{})
+	if not done is Dictionary or (not done.is_empty() and (done.get("policy") not in PICK_POLICIES or not Units.whole(done.get("minute"),0,MAX_MINUTE) or not Units.whole(done.get("travel"),0,MAX_MINUTE))):
+		return "The picking result is invalid."
+	return ""
 
 static func reserved_quantity(ledger: Dictionary, reservation_id: int) -> int:
 	var total: int=0
@@ -976,6 +1040,8 @@ static func ledger_issue(ledger) -> String:
 			or entry.get("kind") not in MOVE_KINDS or not Units.whole(entry.get("since"),0,MAX_MINUTE): return "A queued move is invalid."
 	for entry in ledger.moves:
 		if not entry is Dictionary or not entry.get("kind") is String or not Units.whole(entry.get("lot"),0,ledger.lots.size()-1) or not Units.whole(entry.get("minute"),0,MAX_MINUTE): return "A movement record is invalid."
+	var wave_problem: String=wave_issue(ledger)
+	if not wave_problem.is_empty(): return wave_problem
 	var issues: Array=reconcile(ledger)
 	return "" if issues.is_empty() else "Inventory does not reconcile: "+issues[0]
 
@@ -1011,7 +1077,7 @@ static func valid_state(state) -> bool:
 static func configure(model, data) -> String:
 	if not data is Dictionary: return "Inventory ledger must be an object."
 	for key in data:
-		if key not in ["items","substitutions","zones","orders","opening","minutes_per_tile"]: return "Authored inventory contains items, substitutions, zones, orders, opening stock and minutes_per_tile."
+		if key not in ["items","substitutions","zones","orders","opening","minutes_per_tile","wave"]: return "Authored inventory contains items, substitutions, zones, orders, opening stock and minutes_per_tile."
 	var ledger: Dictionary=empty_ledger()
 	if data.has("items"):
 		if not data.items is Dictionary: return "Inventory items must be an object."
@@ -1021,6 +1087,7 @@ static func configure(model, data) -> String:
 			if not data[key] is Array: return "Inventory %s must be a list." % key
 			ledger[key]=data[key].duplicate(true)
 	ledger.minutes_per_tile=data.get("minutes_per_tile",1)
+	ledger.wave=data.wave.duplicate(true) if data.get("wave") is Dictionary else {}
 	var problem: String=ledger_issue(ledger)
 	if not problem.is_empty(): return "Inventory ledger: "+problem
 	for spec in data.get("orders",[]):
