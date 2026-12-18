@@ -22,6 +22,12 @@ static func configure(model, spec) -> String:
 		if record.get("lots",false):
 			records[key].lots=[]
 			if int(record.stock)>0: new_lot(records[key],int(record.stock),0,"store","Opening stock")
+	if model.s.has("finance"):
+		var declared: int=0
+		for key in records:
+			records[key].value_cents=int(records[key].stock)*int(records[key].price)*100
+			declared+=records[key].value_cents
+		Ledger.declare_stock(model.s,declared,"opening","item-stock")
 	model.s.item_inventory=records
 	return ""
 
@@ -60,7 +66,7 @@ static func owned_units(record: Dictionary) -> int:
 	for lot in record.lots: total+=int(lot.remaining)
 	return total
 
-## Carrying value of `units` leaving the record, from its pooled value_cents (cost paid; opening stock has none).
+## Carrying value of `units` leaving the record, from its pooled value_cents (cost paid, or the declared cost of opening stock).
 ## Remainder rule: each take is rounded up, so 10000 cents over 3 units issues 3334, 3333, 3333 and the last take
 ## empties the pool exactly. Call before the units are removed.
 static func take_value(record: Dictionary, units: int) -> int:

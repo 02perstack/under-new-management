@@ -25,6 +25,7 @@ func conserve() -> void:
 	model.s.supply.lots=[] # start from an empty store, not the sandbox opening stock
 	model.s.supply.stock=[0,0,0]
 	model.s.supply.received=[0,0,0]
+	Ledger.open(model.s)
 	model.append_material_lot(0,120,"Test stock",model.s.minute)
 	model.s.supply.lots[-1].value_cents=60000
 	model.s.supply.stock[0]=120
