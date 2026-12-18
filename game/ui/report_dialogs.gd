@@ -1472,6 +1472,9 @@ func append_campaign_results(lines: Array[String]) -> void:
 		if not result.mastery_evidence.is_empty(): lines.append(result.mastery_evidence)
 		if result.complete and not result.responsibility_met:
 			lines.append(L.t(Model.Chapters.UNEVIDENCED)+"\n"+L.dynamic(str(result.responsibility_evidence)))
+		for row in Model.Chapters.programme(main.model):
+			if row.shown==main.model.s.business.shift: lines.append(L.f("Programme: %s is now shown.",L.t(row.title)))
+			elif row.current: lines.append(L.f("Programme: %s is not shown yet. Review campaign progress for what is missing.",L.t(row.title)))
 		report_link("Review chapter order",func(): inspect_order(brief.primary_id))
 	var recovery: String=main.model.campaign_cash_blocker()
 	if not recovery.is_empty():
@@ -1554,6 +1557,8 @@ func show_report() -> void:
 	if main.model.s.get("workplace",{}).has("seeded_challenge") and main.model.shift_ended():
 		var result: Dictionary=SeededChallenge.record(main.model)
 		lines.append(result.get("error","Seed %d result recorded in local rankings." % main.model.s.workplace.seeded_challenge.seed))
+	main.inventory_surface.sync()
+	lines.append_array(main.inventory_surface.pick_result_lines())
 	if main.model.s.has("shipping"):
 		lines.append("Outbound staging: %d of %d slots" % [Model.Shipping.staging_used(main.model),main.model.s.shipping.staging_slots])
 		report_navigation_link("Inspect packing and shipping",show_report,show_shipping)

@@ -90,10 +90,10 @@ func make_people_panel() -> void:
 	var hire_label=func():
 		if not main.model.s.has("business"): return L.t("Recruiting is available in a business campaign")
 		if main.model.shift_ended(): return L.t("Recruiting opens when the next shift starts")
-		return L.f("Recruit next candidate · %s + %s/hr",[L.money(People.HIRE_COST),L.money(36)])
+		return L.f("Compare candidates and hire · %s + %s/hr",[L.money(People.HIRE_COST),L.money(36)])
 	hire_button.text=hire_label.call()
 	main.money_labels.append([hire_button,hire_label])
-	hire_button.pressed.connect(func(): main.report_action(People.hire.bind(main.model)); main.refresh())
+	hire_button.pressed.connect(func(): main.people_surface.show_hiring())
 	content.add_child(hire_button)
 	var desk=Button.new()
 	desk.name="PeopleDesk"
@@ -150,7 +150,7 @@ func refresh_people() -> void:
 	var payroll_basis: String=L.t("rostered hours, excluding unpaid breaks") if has_weekly_roster else L.t("all time is paid")
 	team_summary=L.f("%s / hour at current staffing · %s\n\n",[L.money(int(People.hourly_wages(main.model))),payroll_basis])+L.dynamic("\n\n".join(People.observations(main.model)))
 	update_practice_action(main.people_roster.selected)
-	# #1220: People.hire refuses outside a running business shift, so the button says so instead.
+	# #1220: People.hire_reviewed refuses outside a running business shift, so the button says so instead.
 	var hire: Button=main.people_panel.find_child("Recruit",true,false)
 	hire.disabled=not main.model.s.has("business") or main.model.shift_ended()
 
