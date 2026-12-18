@@ -1325,6 +1325,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "revision_reconcile_tests.gd": {
+      "pattern": "PASS: two revisions, split shipments",
+      "count": 1
+    },
     "risk_register_tests.gd": {
       "pattern": "Risk register: \\d+ checks, 0 failures\\.",
       "count": 1
@@ -1343,10 +1347,6 @@
     },
     "room_works_tests.gd": {
       "pattern": "PASS: room works",
-      "count": 1
-    },
-    "revision_reconcile_tests.gd": {
-      "pattern": "PASS: two revisions, split shipments",
       "count": 1
     },
     "route_model_tests.gd": {
