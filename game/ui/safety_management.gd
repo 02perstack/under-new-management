@@ -7,6 +7,8 @@ extends "res://game/ui/desk_page.gd"
 const TABS=[
 	preload("res://game/ui/safety_tabs/authorised_work.gd"),
 	preload("res://game/ui/safety_tabs/resource_recovery.gd"),
+	preload("res://game/ui/safety_tabs/psychosocial.gd"),
+	preload("res://game/ui/safety_tabs/ergonomics.gd"),
 ]
 
 var tabs: Array=TABS.map(func(script): return script.new())
