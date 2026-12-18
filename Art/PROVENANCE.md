@@ -10,6 +10,7 @@ Every picture in the repository has a row here. A test (`harness/tests/test_art_
 | `Art/Brand/splash.png` | Start-up splash: the wordmark on dark teal | `harness/art_source/brand.py` | Project licence |
 | `Art/Catalogue/spread.jpg`, `Art/Catalogue/slip.jpg`, `Art/Catalogue/desk.jpg`, `Art/Catalogue/leather.jpg`, `Art/Catalogue/stain.png`, `Art/Catalogue/curl.png`, `Art/Catalogue/paperclip.png` | Build catalogue: paper spread, order slip, desk, book cloth, coffee ring, page curl, paperclip | Drawn procedurally by `harness/art_source/catalogue.py` (Pillow and NumPy, fixed seed) | Project licence |
 | `Art/Menu/backdrop.webp` | Menu background: an isometric factory cutaway in the game's palette | `harness/art_source/brand.py` | Project licence |
+| (no file) Title, first-launch and settings backdrop | Miniature workshop scene, drawn at run time (#61). A pipeline-drawn redraw; the AI-generated image from the 13 December trial is not used or shipped | `game/render/daybreak.gd`, from the floor, machine and crew sprites listed below | Project licence |
 | `Art/Floor/` (also `Art/Floor/hd/`) | Floor finishes, vehicles, crew, docks and site items | `harness/art_source/render_floor.py` from `floor_models.py` and `people.py` | Project licence |
 | `Art/Machines/` (also `Art/Machines/hd/`) | Machine pictures | `harness/art_source/render_sprites.py` from `models.py` | Project licence |
 | `Art/Sprites/` | Pre-rendered workshop sprites | `Art/bake_workshop.gd` from the models in `Art/workshop_sprite_source.gd` | Project licence |

@@ -265,6 +265,7 @@ static func correct(model, id: int, action: String) -> String:
 	if record.has("restart"): return "This report has already been restarted."
 	if not note_ok(action): return "Describe the corrective action in 1–160 characters."
 	record.action={"text":action.strip_edges(),"minute":int(model.s.minute)}
+	record.erase("owner_ok")
 	model.log_f("Report %d corrective action: %s",[id,record.action.text])
 	return "Corrective action recorded for report %d." % id
 
@@ -294,6 +295,7 @@ static func authorise_restart(model, id: int, by: int) -> String:
 	var missing: Array=restart_blockers(record)
 	if not missing.is_empty(): return "The stop stays in place until it has %s." % ", ".join(missing)
 	if not has_authority(model,by): return "Restart needs the acting floor lead, general manager or business lead."
+	if not record.history.is_empty() and not record.has("owner_ok"): return "A correction on this report already failed, so a supervisor may not restart it alone. Escalate it to the owner, who approves the restart or sends it back."
 	var next_shift: int=maxi(int(model.s.minute)+1,model.shift_start()+model.SHIFT_LENGTH)
 	record.restart={"by":by,"minute":int(model.s.minute),"verify_from":next_shift}
 	var machine: Dictionary=model.s.stations[int(record.station)]
@@ -302,6 +304,21 @@ static func authorise_restart(model, id: int, by: int) -> String:
 	var text: String="%s authorised restart at %s after report %d. Verify the correction from minute %d." % [model.s.workers[by].name,model.station_name(machine),id,next_shift]
 	model.log_event(text)
 	return text
+
+## #438: the owner's answer to an escalated restart. Approval covers this action only; sending it back
+## clears the action and its evidence, and the stop stays.
+static func owner_decision(model, id: int, approve: bool) -> String:
+	var record: Dictionary=find_report(model,id)
+	if record.is_empty() or record.has("restart"): return "Choose a report that is waiting for restart."
+	if record.history.is_empty(): return "No correction has failed on this report. A supervisor may do alone what it needs."
+	if not restart_blockers(record).is_empty(): return "The owner cannot decide until there is a new corrective action and its evidence."
+	if approve:
+		record.owner_ok={"minute":int(model.s.minute)}
+		model.log_f("Report %d: the owner approved the restart.",[id])
+		return "The owner approved the restart for report %d." % id
+	for key in ["action","evidence","owner_ok"]: record.erase(key)
+	model.log_f("Report %d: the owner sent the fix back.",[id])
+	return "The owner sent report %d back for a stronger fix. The stop stays." % id
 
 ## MF-028: the next shift checks whether the correction held. A failed check stops the machine again.
 static func verify_report(model, id: int, by: int, held: bool, note: String) -> String:
@@ -316,9 +333,10 @@ static func verify_report(model, id: int, by: int, held: bool, note: String) -> 
 		record.verified={"by":by,"minute":int(model.s.minute),"note":note.strip_edges()}
 		model.log_f("Report %d correction verified by %s: %s",[id,model.s.workers[by].name,record.verified.note])
 		return "Correction held. Report %d closed and kept on record." % id
+	if record.history.size()>=8: record.history.pop_front() # a save holds 8; a ninth made it unloadable
 	record.history.append({"investigation":record.investigation,"action":record.action,"evidence":record.evidence,"restart":record.restart,
 		"failed":{"by":by,"minute":int(model.s.minute),"note":note.strip_edges()}})
-	for key in ["action","evidence","restart"]: record.erase(key)
+	for key in ["action","evidence","restart","owner_ok"]: record.erase(key)
 	refresh_hold(model,int(record.station))
 	if record.has("zone"): model.replan_travel()
 	model.log_f("Report %d correction did not hold: %s Work stopped again at %s.",[id,note.strip_edges(),model.station_name(machine)])
@@ -390,6 +408,7 @@ static func valid_reports(state: Dictionary, max_size: int) -> bool:
 		for pair in [["action","investigation"],["evidence","action"],["restart","evidence"],["verified","restart"]]:
 			if record.has(pair[0]) and not record.has(pair[1]): return false
 		if record.history.size()>8: return false
+		if record.has("owner_ok") and (not record.has("evidence") or record.history.is_empty() or not valid_step(record.owner_ok,{"minute":"minute"},workers,minute)): return false
 		for entry in record.history:
 			if not entry is Dictionary or entry.size()!=5: return false
 			for key in ["investigation","action","evidence","restart","failed"]:

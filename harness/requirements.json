@@ -16322,6 +16322,73 @@
     "next_action": "The Run fallback is used when the invoker was inside a panel that also closed (Review in the business desk). Nested confirmations, alert jumps and browser focus leaving the canvas are still open."
   },
   {
+    "id": "ACC-2895",
+    "description": "#42: in Spanish at 1440x900, muted and with reduced motion, keys alone go from the title to Try a different decision, mark a moment, run two choices (the second picked from the list), show the comparison and carry on with that version after confirming",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/muted_keyboard_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/decision_moment_ui.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/muted_keyboard_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Injected key events headless; a physical keyboard pass, the native file dialog and the exact release artifact are not covered."
+  },
+  {
+    "id": "ACC-2896",
+    "description": "#42: keys alone save the carried-on floor to a slot and export it as a portable save that parses; Tab stays inside the Save panel so the slot and Save stay reachable after Export",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/muted_keyboard_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/muted_keyboard_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Injected key events headless; a physical keyboard pass, the native file dialog and the exact release artifact are not covered."
+  },
+  {
+    "id": "ACC-2897",
+    "description": "#42: keys alone return to the main menu, Continue the saved floor and reopen the marked moment with both choices",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/muted_keyboard_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/ui/decision_moment_ui.gd"
+    ],
+    "tests": [
+      "tests/muted_keyboard_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Injected key events headless; a physical keyboard pass, the native file dialog and the exact release artifact are not covered."
+  },
+  {
+    "id": "ACC-2898",
+    "description": "#42: Quit in the pause menu asks first, Escape declines and returns focus to Quit, and confirming by keyboard quits the game",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/muted_keyboard_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/muted_keyboard_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Injected key events headless; a physical keyboard pass, the native file dialog and the exact release artifact are not covered."
+  },
+  {
     "id": "ACC-1974",
     "description": "Plant hazard lesson screen (#497-#504): opened from the case files, lists every case in Training/plant-hazards, shows the situation, evidence trail and review status, plays any response to its benefit, cost, debrief, unfamiliar follow-up and labelled sources, in English and Spanish",
     "release": "v1",
@@ -17121,7 +17188,7 @@
       "tests/missed_order_recovery_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "#431 criteria 3-4 (a retry point at a decision point, and proof that retrying keeps what the screen says) remain open; #433 owns the decision-point bookmark. Not checked in a played build."
+    "next_action": "Criteria 3-4 are covered by ACC-2875. #433 owns a later decision-point bookmark."
   },
   {
     "id": "ACC-2105",
@@ -18018,23 +18085,114 @@
     "dependencies": [],
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
   },
- {
-  "id": "ACC-3056",
-  "description": "Opening stock is valued at a declared cost and routed labour goes into work in progress (#101, audit A12, owner decision A)",
-  "release": "v1",
-  "owner": "Candidate acceptance",
-  "acceptance": "stock_labour_valuation_tests.gd: campaign and sandbox opening sheets post to raw_inventory at the standard material price and opening parts at their unit price, against owner equity; an older save is valued once on load, only for the units still on hand; on the changeover floor a routed task's paid minutes are carried on its work order as work in progress, move to finished goods on completion, and the sheet order ships with cost of sales equal to declared material plus direct labour, with custody agreeing every minute, wages reconciled, statements agreeing and the valuation surviving a reload. The statements screen shows the declared cost and the capitalised labour.",
-  "status": "implemented",
-  "sources": [
-   "game/sim/ledger.gd",
-   "game/sim/simulation.gd",
-   "game/sim/statements.gd",
-   "game/ui/finance_surface.gd"
-  ],
-  "tests": [
-   "tests/stock_labour_valuation_tests.gd"
-  ],
-  "dependencies": [],
-  "next_action": "Automated checks and a scripted run of the real game; not played by a person or reviewed by a finance reviewer."
- }
+  {
+    "id": "ACC-2985",
+    "description": "A supervisor's authority over a safety report is a stated fixed list, and a restart after a failed correction goes to the owner (#438)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "safety_work_tests.gd refuses the supervisor's restart after a failed correction, lets the owner approve or send back, and drops the approval when the fix changes; operations_desk_tests.gd does the same through the Safety reports page.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_incidents.gd",
+      "game/sim/safety_work.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/safety_work_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person. Tier 2 safety content, not reviewed by a qualified person."
+  },
+  {
+    "id": "ACC-2986",
+    "description": "Reporting trust is shown as a follow-through rate: checked fixes out of checked fixes, reports past their date and concerns nobody recorded (#438)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "safety_work_tests.gd checks no rate with nothing due, a late report, a fix awaiting its check, a checked fix and an unrecorded concern; operations_desk_tests.gd reads the rate on the Safety reports page.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_work.gd",
+      "game/sim/culture.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/culture_page.gd"
+    ],
+    "tests": [
+      "tests/safety_work_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person. Tier 2 safety content, not reviewed by a qualified person."
+  },
+  {
+    "id": "ACC-2987",
+    "description": "Raising more safety concerns never lowers a result (#438)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "safety_work_tests.gd adds one report of every hazard and kind at every machine on four floors and checks the follow-through rate does not fall and cash, people and deliveries do not change; it also checks the People desk measure and the improvement review's safety count.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_work.gd",
+      "game/sim/culture.gd",
+      "game/sim/standard_change.gd"
+    ],
+    "tests": [
+      "tests/safety_work_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person. Tier 2 safety content, not reviewed by a qualified person."
+  },
+  {
+    "id": "ACC-2885",
+    "description": "The first launch, title and settings show one miniature workshop scene: whole beside the menu, bright on landing and title, dimmed behind settings (#61)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "title_doors_tests.gd: the scene's bounds fit in the right 60% of the stage, and the backdrop is visible on landing, title and settings, dimmed only on settings.",
+    "status": "implemented",
+    "sources": [
+      "game/render/daybreak.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/title_doors_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Owner visual sign-off is outstanding."
+  },
+  {
+    "id": "ACC-2875",
+    "description": "#431 criteria 2-4: each response to a missed order cites the shift record, and the end-of-shift report states the retry point (the shift's opening minute and cash) with what a replay keeps and loses; the replay, run after a save and load, matches those statements",
+    "release": "v1",
+    "owner": "UI: reports",
+    "acceptance": "tests/missed_order_recovery_tests.gd finishes a campaign shift with a missed order, saves, loads and presses Replay this shift: the state equals the saved opening, the previous attempt, learner record and save file are unchanged.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/missed_order_recovery_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3056",
+    "description": "Opening stock is valued at a declared cost and routed labour goes into work in progress (#101, audit A12, owner decision A)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "stock_labour_valuation_tests.gd: campaign and sandbox opening sheets post to raw_inventory at the standard material price and opening parts at their unit price, against owner equity; an older save is valued once on load, only for the units still on hand; on the changeover floor a routed task's paid minutes are carried on its work order as work in progress, move to finished goods on completion, and the sheet order ships with cost of sales equal to declared material plus direct labour, with custody agreeing every minute, wages reconciled, statements agreeing and the valuation surviving a reload. The statements screen shows the declared cost and the capitalised labour.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/ledger.gd",
+      "game/sim/simulation.gd",
+      "game/sim/statements.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/stock_labour_valuation_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person or reviewed by a finance reviewer."
+  }
 ]

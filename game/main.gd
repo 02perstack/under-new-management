@@ -1594,7 +1594,8 @@ func confirm_restart() -> void:
 
 func restart() -> void:
 	if session_ended(): shell.keep_attempt(model) # PX-010
-	if model.s.has("business"):
+	# The First Shift lesson has no business but does have an opening to return to (#431).
+	if model.s.has("business") or not opening_shift.is_empty():
 		if opening_shift.is_empty():
 			refuse("This save has no shift opening snapshot. Load an earlier save or start a new session.")
 			return
@@ -1728,6 +1729,8 @@ func open_save_panel(for_save: bool) -> void:
 	update_save_name()
 	save_panel.show()
 	refresh()
+	# #42: Tab stays in the panel; outside it the floor's closed Tab chain never comes back to the slot and Save.
+	session_panels.focus_panel.call_deferred(save_panel,true)
 	# PX-081: keyboard focus moves into the save panel so Tab and Enter reach its controls.
 	save_selector.grab_focus.call_deferred()
 
