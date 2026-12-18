@@ -84,6 +84,7 @@
     "culture_tests.gd",
     "curriculum_catalogue_tests.gd",
     "debrief_board_tests.gd",
+    "decision_moment_ui_tests.gd",
     "delegation_tests.gd",
     "demand_tests.gd",
     "difficult_conversation_tests.gd",
@@ -106,6 +107,7 @@
     "finance_surface_tests.gd",
     "finance_tests.gd",
     "financing_tests.gd",
+    "first_30_minutes_tests.gd",
     "first_delivery_feedback_tests.gd",
     "five_s_tests.gd",
     "floor_art_tests.gd",
@@ -199,6 +201,7 @@
     "operations_desk_tests.gd",
     "operations_effects_tests.gd",
     "order_allocation_tests.gd",
+    "order_path_tests.gd",
     "organisation_tests.gd",
     "owner_observation_tests.gd",
     "packaging_tests.gd",
@@ -254,10 +257,12 @@
     "regional_relay_tests.gd",
     "register_builder_tests.gd",
     "replay_objectives_tests.gd",
+    "replay_question_tests.gd",
     "report_figures_tests.gd",
     "report_styles_tests.gd",
     "returns_tests.gd",
     "revised_eta_tests.gd",
+    "revision_editor_tests.gd",
     "risk_register_tests.gd",
     "role_cases_tests.gd",
     "role_day_tests.gd",
@@ -336,6 +341,7 @@
     "teaching_notes_ui_tests.gd",
     "teaching_tests.gd",
     "theme_contrast_tests.gd",
+    "three_shifts_tests.gd",
     "time_control_tests.gd",
     "title_doors_tests.gd",
     "tpm_practice_tests.gd",
@@ -608,6 +614,10 @@
       "pattern": "PASS: the debrief board shows",
       "count": 1
     },
+    "decision_moment_ui_tests.gd": {
+      "pattern": "PASS: \\d+ decision moment screen checks",
+      "count": 1
+    },
     "delegation_tests.gd": {
       "pattern": "PASS: delegation \\d+ checks: ACC-250 .*ACC-251 ",
       "count": 1
@@ -694,6 +704,10 @@
     },
     "financing_tests.gd": {
       "pattern": "PASS: [0-9]+ financing checks",
+      "count": 1
+    },
+    "first_30_minutes_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "first_delivery_feedback_tests.gd": {
@@ -1041,7 +1055,7 @@
       "count": 1
     },
     "muted_keyboard_tests.gd": {
-      "pattern": "PASS: muted keyboard \\d+ checks: ACC-2162 .*ACC-2163 .*ACC-2164 ",
+      "pattern": "PASS: muted keyboard \\d+ checks: ACC-2162 .*ACC-2163 .*ACC-2164 .*ACC-2895 .*ACC-2896 .*ACC-2897 .*ACC-2898 ",
       "count": 1
     },
     "name_after_cases_tests.gd": {
@@ -1066,6 +1080,10 @@
     },
     "order_allocation_tests.gd": {
       "pattern": "PASS: order allocation \\d+ checks: ACC-2200",
+      "count": 1
+    },
+    "order_path_tests.gd": {
+      "pattern": "PASS: order path",
       "count": 1
     },
     "organisation_tests.gd": {
@@ -1288,6 +1306,10 @@
       "pattern": "PASS: \\d+ replay objective checks",
       "count": 1
     },
+    "replay_question_tests.gd": {
+      "pattern": "PASS: \\d+ replay question checks",
+      "count": 1
+    },
     "report_figures_tests.gd": {
       "pattern": "PASS: report figures",
       "count": 1
@@ -1302,6 +1324,10 @@
     },
     "revised_eta_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "revision_editor_tests.gd": {
+      "pattern": "PASS: revision editor",
       "count": 1
     },
     "risk_register_tests.gd": {
@@ -1614,6 +1640,10 @@
     },
     "theme_contrast_tests.gd": {
       "pattern": "PASS: every UiTheme button variation keeps 4\\.5:1 text in every active state and the focus ring keeps 3:1 \\(\\d+ checks\\)\\.",
+      "count": 1
+    },
+    "three_shifts_tests.gd": {
+      "pattern": "PASS: three connected shifts",
       "count": 1
     },
     "time_control_tests.gd": {

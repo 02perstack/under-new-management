@@ -48,6 +48,7 @@ const SitePlacement=preload("res://game/sim/site_placement.gd")
 const RoomWorks=preload("res://game/sim/room_works.gd")
 const WorkshopGuideState=preload("res://game/sim/workshop_guide_state.gd")
 const GuidanceLadder=preload("res://game/sim/guidance_ladder.gd")
+const ShiftTrack=preload("res://game/sim/shift_track.gd")
 const Rooms=preload("res://game/sim/room_abilities.gd")
 const CrewLook=preload("res://game/sim/crew_profile.gd")
 ## Delegated roles and scripted site cases, equipment profiles and retained condition.
@@ -1670,6 +1671,7 @@ func next_business_shift() -> String:
 	business.defects=0
 	business.lead_spend=0
 	s.erase("quality")
+	s.erase("replay_objective") # #435: a question belongs to the shift it was asked about
 	if repayment>0: Ledger.move(self,repayment,"loans","cash","repay","shift:%d" % (business.shift-1))
 	# The reset of a negative workplace balance is new owner money.
 	if cash!=s.cash: Ledger.move(self,cash-s.cash,"cash","equity","reset","shift:%d" % (business.shift-1))
@@ -2203,14 +2205,15 @@ func finish_station_batch(index: int, job: Dictionary, operator_name: String="")
 			job.status="Component ready"
 			trace_order(job,"Component inspected and staged for assembly.")
 		elif job.has("outbound_order") and hand_to_outbound(job): pass
-		elif s.has("finance") or not held_material_lots(job).is_empty():
+		elif s.has("finance") or not held_material_lots(job).is_empty() or int(s.get("hand_send",-1))==int(job.id):
 			job.status="Ready to dispatch"
 			book_finished_goods(job)
 			job.inspected_at=s.minute
 			trace_order(job,"Passed inspection. Awaiting dispatch.")
 		else:
 			deliver_order(job)
-	if station.get("output_buffer",0)>0 and job.status in ["Waiting","Ready to dispatch"]:
+	# An order waiting for the player waits at dispatch, not in the machine's output space.
+	if station.get("output_buffer",0)>0 and job.status in ["Waiting","Ready to dispatch"] and int(s.get("hand_send",-1))!=int(job.id):
 		job.output_slot=job.cell.duplicate()
 	if s.has(QualityGates.KEY) and job.status=="Waiting": QualityGates.on_arrival(self,job)
 
@@ -2468,9 +2471,26 @@ func is_campaign() -> bool: return mode()=="campaign"
 ## Campaign or sandbox: a business with its own finance, products and shifts.
 func is_business() -> bool: return mode() in ["campaign","sandbox"]
 
+## #432: the player sends the order they chose to send themselves. After this long the dock sends it, so a forgotten order cannot keep a shift open.
+const HAND_SEND_MINUTES=60
+func choose_hand_send(id: int) -> void:
+	s.hand_send=id
+
+func send_order_myself(id: int) -> String:
+	if shift_ended(): return "The shift has ended. This order cannot be sent now."
+	if int(s.get("hand_send",-1))!=id or s.jobs[id].status!="Ready to dispatch" or not held_material_lots(s.jobs[id]).is_empty(): return "That order is not waiting for you to send it."
+	var job: Dictionary=s.jobs[id]
+	s.erase("hand_send")
+	job.erase("output_slot")
+	trace_order(job,"Sent to the customer by the owner.")
+	deliver_order(job)
+	return "Order sent to the customer."
+
 func copy_model():
 	var other = get_script().new()
 	other.s = s.duplicate(true)
+	# Nobody is there to press Send in a Ghost or a trial.
+	other.s.erase("hand_send")
 	return other
 
 ## E5: log an event from a declared EventText template, so it translates without a regex.
@@ -2785,7 +2805,7 @@ func record_tooling_trial(index: int, trial: Dictionary) -> void:
 	if index>=0 and index<s.stations.size(): s.stations[index].tooling_trial=trial
 
 func set_record(key: String, value) -> void:
-	assert(key in ["plan_adoption","workshop_guide","sandbox_goal","scheduling_rules","reflection","guidance"],"set_record only stores whole records the caller validated")
+	assert(key in ["plan_adoption","workshop_guide","sandbox_goal","scheduling_rules","reflection","guidance","shift_track","replay_objective"],"set_record only stores whole records the caller validated")
 	s[key]=value
 
 func set_crew_plan(preferences: Array) -> String:
@@ -3399,6 +3419,10 @@ func advance_supply_and_costs() -> void:
 	if s.has("finance"): advance_logistics()
 	else:
 		for job in live_jobs():
+			if int(s.get("hand_send",-1))==int(job.id) and job.status=="Ready to dispatch":
+				if s.minute<int(job.get("inspected_at",0))+HAND_SEND_MINUTES: continue
+				s.erase("hand_send")
+				trace_order(job,"Nobody sent it for an hour, so the dock sent it.")
 			if job.status=="Ready to dispatch" and held_material_lots(job).is_empty():
 				job.erase("output_slot")
 				deliver_order(job)
@@ -3828,7 +3852,7 @@ func reason(job: Dictionary) -> String:
 	if job.status=="Scheduled": return "The customer places this order at minute %d." % job.get("scenario_arrival",42)
 	if job.status=="Ready to dispatch":
 		if s.has("shipping"): return Shipping.order_status(self,job)
-		return "Passed inspection. Waiting for dispatch capacity."
+		return "Passed inspection. Waiting for you to send it." if int(s.get("hand_send",-1))==int(job.id) else "Passed inspection. Waiting for dispatch capacity."
 	if job.status=="In transit": return "Dispatched. Expected delivery at %dm." % job.delivery_due
 	if job.status=="Delivered":
 		var delivery="Delivered at %dm · due %dm" % [job.finished,job.due]
@@ -4009,6 +4033,7 @@ static func systems() -> Array[Dictionary]:
 		{name="receiving schedule",valid=func(st): return valid_schedule_impact(st)},
 		{name="workshop guide",valid=func(st): return WorkshopGuideState.valid(st,SHIFT_LENGTH)},
 		{name="guidance ladder",valid=func(st): return GuidanceLadder.valid_state(st)},
+		{name="shift track",valid=func(st): return ShiftTrack.valid_state(st)},
 		{name="board targets",valid=func(st): return BoardPack.valid_state(st)},
 		{name="investment appraisal",valid=func(st): return InvestmentAppraisal.valid_state(st)},
 		{name="risk register",valid=func(st): return RiskRegister.valid_state(st),advance=func(sim): if sim.s.has(RiskRegister.KEY): RiskRegister.advance(sim)},
