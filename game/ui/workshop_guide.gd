@@ -421,14 +421,14 @@ func save_assessment(filename: String, record: Dictionary) -> void:
 func export_transfer_assessment() -> void:
 	var exercise:=guide()
 	if exercise.get("kind")!=GuideState.TRANSFER or not exercise.has("rubric"): return
-	var judged: Dictionary=exercise.get("judgement",{"verdict":0,"note":""})
+	var judged: Dictionary=exercise.get("judgement",{})
 	var record={"format_version":1,"original_case":exercise.get("original_case","Your First Shift Away"),"transfer_case":game.model.s.workplace.name,
 		"criteria":["prediction","evidence","trade_off","follow_up"],"rubric_version":RUBRIC_VERSION,"original_scores":exercise.prior_rubric,
 		"transfer_scores":exercise.rubric,"simulated_minute":game.model.s.minute,
 		"on_time":game.model.on_time(),"closing_cash":game.model.s.cash,
 		# #33: a save from before hints were tracked here has no count, which is not the same as none.
 		"hints_used":Ladder.hints_used(game.model.s) if game.model.s.has(Ladder.KEY) else null,
-		"facilitator_judgement":{"verdict":JUDGEMENTS[int(judged.verdict)],"note":judged.note},
+		"facilitator_judgement":null if judged.is_empty() else {"verdict":JUDGEMENTS[int(judged.verdict)],"note":judged.note},
 		"claim":"Game scores are not proof of transfer. Transfer needs an independent facilitator to observe an unfamiliar run."}
 	if exercise.has("rush_evidence"):
 		record.original_evidence=exercise.rush_evidence

@@ -151,6 +151,14 @@ func verify() -> void:
 		assert(raw.rubric_version==1 and raw.hints_used==1 and raw.facilitator_judgement.verdict=="Applied it with help")
 		assert(raw.facilitator_judgement.note=="Named the delay first, after one hint.")
 		assert(String(raw.claim).contains("not proof of transfer"))
+		# a score saved before judgement was asked exports none, never "No facilitator watched"
+		await process_frame
+		guide.guide().erase("judgement")
+		guide.export_transfer_assessment()
+		dialogs=game.find_children("*","FileDialog",true,false)
+		assert(dialogs.size()==1)
+		dialogs[0].file_selected.emit(export_path)
+		assert(JSON.parse_string(FileAccess.get_file_as_string(export_path)).facilitator_judgement==null)
 	print("PASS: guided workshop prediction, decision, outage and recovery pauses, save validation, debrief, replay and transfer.")
 	quit()
 

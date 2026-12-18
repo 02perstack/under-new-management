@@ -7,6 +7,7 @@ The facilitator is not an author of the game. Use one copy of the observation sh
 ## Before you start
 
 - Say: "This is practice for the game's designers, not a test of you. You can stop at any time." Ask permission to take notes.
+- Say that the scores and what was seen may be posted on the project's public issue with no name, and ask whether that is all right. If not, post only that a session took place.
 - Use a learner code (P1, P2). Write no names, employers or client details.
 - Note the game version, and whether the learner has managed work or played this game before.
 - Give no hints and do not explain the answer. If the learner is stuck on a **button**, help with the button and write that down.
