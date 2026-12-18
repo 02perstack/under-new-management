@@ -46,6 +46,10 @@ func open_tab(title: String) -> void:
 func run() -> void:
 	L.install()
 	L.select_locale("en")
+	L.select_locale("es")
+	for line in ["Ola from Ola added. Not on site until signed in.", "Ola signed in.", "Ola signed out.", "Ola is authorised for Ola at Ola.", "Authorisation withdrawn by Ola."]:
+		check(L.dynamic(line)!=line,"an action result shows in Spanish: "+line)
+	L.select_locale("en")
 	game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
