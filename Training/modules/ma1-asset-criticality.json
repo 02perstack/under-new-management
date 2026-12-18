@@ -208,8 +208,8 @@
 					"es": "C5: 1/8, 1/4, 1/2, 1/8, 1"
 				},
 				{
-					"en": "Method: for each row, multiply its five numbers and take the fifth root (the geometric mean). A weight is that row's root divided by the sum of all five roots.",
-					"es": "Método: en cada fila, multiplica sus cinco números y saca la raíz quinta (media geométrica). El peso es la raíz de esa fila dividida por la suma de las cinco raíces."
+					"en": "Method: for each row, multiply its five numbers and take the fifth root (the geometric mean; use a calculator). A weight is that row's root divided by the sum of all five roots.",
+					"es": "Método: en cada fila, multiplica sus cinco números y saca la raíz quinta (media geométrica; usa una calculadora). El peso es la raíz de esa fila dividida por la suma de las cinco raíces."
 				},
 				{
 					"en": "A yaw motor on a wind turbine that averages 6,000 kW: repair and replacement 30,000 NOK, 12 hours down, power worth 0.5 NOK per kWh.",
@@ -2380,7 +2380,7 @@
 				{
 					"id": "reason",
 					"kind": "text",
-					"width": 360,
+					"width": 220,
 					"label": {
 						"en": "Your reason",
 						"es": "Tu motivo"

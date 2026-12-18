@@ -48,12 +48,13 @@ static func open(game, id: String) -> AcceptDialog:
 	dialog.ok_button_text=L.t("Close")
 	var scroll:=ScrollContainer.new()
 	scroll.custom_minimum_size=Vector2(820,520)
+	scroll.follow_focus=true # a wide register scrolls to the control the keyboard reaches
 	var body:=VBoxContainer.new()
 	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	scroll.add_child(body)
 	dialog.add_child(scroll)
 	dialog.confirmed.connect(dialog.queue_free)
-	Dialogs.present(game,dialog,Vector2i(900,640))
+	Dialogs.present(game,dialog,Vector2i(1220,700))
 	var ctx:={"game":game,"module":loaded.module,"body":body,"scenario":str(loaded.module.scenarios[0].id)}
 	render(ctx)
 	return dialog
@@ -197,7 +198,11 @@ static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictio
 		return
 	var right: int=result.items.filter(func(i): return i.ok).size()
 	label(L.f("%d of %d correct",[right,result.items.size()]),feedback)
-	if result.has("consequence"):
+	if result.has("criteria"): # a plan is judged by its criteria, not by money alone: cheaper is not acceptable when a rule is broken
+		var c: Dictionary=result.consequence
+		label(L.f("Expected loss over the period: $%s with your plan, $%s with one acceptable plan, $%s with no planned service.",[L.num(c.mine),L.num(c.reference),L.num(c.none)]),feedback)
+		if not result.criteria.all(func(x): return x.ok): label(L.t("Your plan does not pass yet, however cheap it looks. Fix what is not met."),feedback)
+	elif result.has("consequence"):
 		var c: Dictionary=result.consequence
 		label(L.f("What it costs: expected loss over the period is $%s with your work, $%s with the reference work and $%s with no planned service. %s",[L.num(c.mine),L.num(c.reference),L.num(c.none),L.t("Your work is within tolerance of the reference.") if c.ok else L.t("Your work leaves more loss than the reference.")]),feedback)
 	for c in result.get("criteria",[]):
@@ -238,6 +243,7 @@ static func show_pack(ctx: Dictionary) -> void:
 	view.name="PackText"
 	view.text=text
 	view.editable=false
+	view.add_theme_color_override("font_readonly_color",ctx.body.get_theme_color("font_color","Label"))
 	view.wrap_mode=TextEdit.LINE_WRAPPING_BOUNDARY
 	view.custom_minimum_size=Vector2(760,480)
 	view.accessibility_name=dialog.title
@@ -258,7 +264,10 @@ static func show_summary(ctx: Dictionary) -> void:
 	var score: Dictionary=Rubric.evaluate(m,saved,lang())
 	label(L.t("Your progress"),summary,false)
 	for o in score.outcomes:
-		label("%s: %s %d/%d. %s" % [o.id,o.name if o.name!="" else L.t("level"),o.level,o.max,o.descriptor],summary)
-	if score.pending: label(L.f("Scenarios still to do: %s",[", ".join(score.missing)]),summary)
+		var bloom: String=str(o.id)
+		for wanted in m.outcomes:
+			if str(wanted.id)==str(o.id): bloom=L.t(str(wanted.bloom).capitalize())
+		label("%s: %s %d/%d. %s" % [bloom,o.name if o.name!="" else L.t("level"),o.level,o.max,o.descriptor],summary)
+	if score.pending: label(L.f("Scenarios still to do: %s",[", ".join(score.missing.map(func(sid): return Text.pick(Module.scenario(m,sid).title,lang())))]),summary)
 	else: label("%s: %s" % [L.t("Result"),L.t("passed") if score.status=="passed" else (L.t("not passed yet") if score.status=="not_passed" else L.t("the unfamiliar case is still to do"))],summary)
 	for x in Rubric.misconceptions(m,saved,lang()): label("%s: %s" % [x.title,x.explain],summary)
