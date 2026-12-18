@@ -24,6 +24,7 @@ func run() -> void:
 	check(parts.state_problem()=="","opening parts agree with their records: "+parts.state_problem())
 	migration()
 	await fixture()
+	await week_boundary()
 	if failures.is_empty(): print("PASS: opening stock at declared cost and routed labour in work in progress reconcile through shipment.")
 	quit(0 if failures.is_empty() else 1)
 
@@ -112,3 +113,25 @@ func fixture() -> void:
 	var saved=JSON.parse_string(JSON.stringify(model.s))
 	var loaded: Dictionary=Model.migrate_state(saved)
 	check(Ledger.custody_problem(loaded)=="" and int(loaded.ledger.accounts.finished_goods)==Ledger.balance(model,"finished_goods"),"the valuation survives a save and reload: "+Ledger.custody_problem(loaded))
+
+func week_boundary() -> void:
+	var floor_game=load("res://main.tscn").instantiate()
+	root.add_child(floor_game)
+	await process_frame
+	check(floor_game.start_workplace_case(FileAccess.get_file_as_string("res://Training/floors/changeover-floor.json")).is_empty(),"the floor starts again")
+	floor_game.running=false
+	var model=floor_game.model
+	var surface=floor_game.production_surface
+	var order_id: int=int(surface.release("thick",10,200).id)
+	var task: Dictionary=surface.reserve(order_id,"cut").task
+	check(surface.act(int(task.id),"start").is_empty(),"a routed operation is left running over the week end")
+	for minute in 10: model.tick()
+	var work: Dictionary=surface.orders()[order_id]
+	var labour: int=Statements.week(model.s,0).balance.wip_labour
+	check(labour>0,"week 1 carries routed labour")
+	# A shift stops at its end, so jump to the week's last minute instead of ticking a week.
+	model.s.minute=Ledger.WEEK_MINUTES-1
+	model.advance_routed_tasks()
+	model.s.minute=Ledger.WEEK_MINUTES
+	check(Statements.week(model.s,0).balance.wip_labour==labour,"the closed week keeps the unfinished labour: %d vs %d" % [Statements.week(model.s,0).balance.wip_labour,labour])
+	check(int(work.get("fg_cents",0))==0 and Ledger.custody_problem(model.s)=="","the unfinished order stays in work in progress: "+Ledger.custody_problem(model.s))

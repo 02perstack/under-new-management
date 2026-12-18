@@ -1373,7 +1373,7 @@ func book_routed_labor(order: Dictionary, worker: Dictionary) -> void:
 	settle_work_order(order)
 
 func settle_work_order(order: Dictionary) -> void:
-	if order.status!="complete" or not s.has("finance"): return
+	if not s.has("finance") or (order.status!="complete" and int(s.minute)%Ledger.WEEK_MINUTES!=Ledger.WEEK_MINUTES-1): return # a closing week keeps unfinished labour
 	var cents: int=int(order.get("labor_micro",0))/Ledger.MICRO
 	if cents>0:
 		order.labor_posts=int(order.get("labor_posts",0))+1
@@ -1381,7 +1381,7 @@ func settle_work_order(order: Dictionary) -> void:
 			order.labor_micro=int(order.labor_micro)-cents*Ledger.MICRO
 			order.cost_cents=int(order.get("cost_cents",0))+cents
 	var delta: int=int(order.get("cost_cents",0))-int(order.get("fg_cents",0))
-	if delta!=0 and Ledger.move(self,delta/100.0,"finished_goods","wip","finish","work_order:%d:" % int(order.id)).is_empty(): order.fg_cents=int(order.get("fg_cents",0))+delta
+	if order.status=="complete" and delta!=0 and Ledger.move(self,delta/100.0,"finished_goods","wip","finish","work_order:%d:" % int(order.id)).is_empty(): order.fg_cents=int(order.get("fg_cents",0))+delta
 
 ## #169: a discarded batch's carried cost (wip, and finished goods if it had finished) is written off to materials expense.
 func write_off_order_cost(job: Dictionary) -> void:
@@ -2762,7 +2762,7 @@ func advance_preps() -> void:
 func advance_routed_tasks() -> void:
 	advance_preps()
 	for order in s.get(RouteModel.KEY,{}).get("work_orders",[]):
-		if order.status=="complete": settle_work_order(order)
+		settle_work_order(order)
 	for entry in routed_tasks():
 		if entry.status!="running": continue
 		var worked: bool=false
