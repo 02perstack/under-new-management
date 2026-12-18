@@ -3762,6 +3762,7 @@ const PRODUCTION={
 	"Delegate routine work within a limit at a daily meeting, then keep the chapter promise.":"Delega el trabajo rutinario dentro de un límite en la reunión diaria y cumple la promesa del capítulo.",
 	"Review a daily action against the floor, then keep the chapter promise.":"Revisa una acción diaria contra la planta y cumple la promesa del capítulo.",
 	"Record a GM decision in the district recovery, then keep its promise.":"Registra una decisión de dirección en la recuperación del distrito y cumple su promesa.",
+	"The district recovery has closed without a GM decision on record, so this stage cannot be shown in this business.":"La recuperación del distrito se ha cerrado sin ninguna decisión de gerencia registrada, así que esta etapa no se puede demostrar en este negocio.",
 	"The district recovery has not opened yet.":"La recuperación del distrito aún no se ha abierto.",
 	"PROGRAMME PATH · not a qualification. It locks nothing: every screen and free play stay open.":"RECORRIDO DEL PROGRAMA · no es una titulación. No bloquea nada: todas las pantallas y el juego libre siguen abiertos.",
 	"shown on shift %d":"demostrada en el turno %d",

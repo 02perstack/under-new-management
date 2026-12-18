@@ -1,6 +1,7 @@
 extends "res://tests/test_case.gd"
 ## #441 criteria 1-2 (ACC-3057): the programme stages, the recorded evidence of readiness and the next step.
 const Model=preload("res://game/sim/simulation.gd")
+const L=preload("res://game/ui/localization.gd")
 const Chapters=preload("res://game/sim/campaign_chapters.gd")
 const Save=preload("res://game/sim/save_validation.gd")
 const Capital=preload("res://game/sim/capital_plan.gd")
@@ -59,6 +60,18 @@ func run() -> void:
 		var damaged: Dictionary=missed.s.duplicate(true)
 		damaged.business.chapters.readiness=bad
 		check(not Chapters.valid_state(damaged),"rejects readiness %s" % str(bad))
+	# A finale closed without a GM decision: the stage is closed, not "not opened yet" with a next step.
+	var shut=Model.new()
+	shut.start_business(0,1,true)
+	shut.s.business.chapters.merge({"finished":true,"finale_ready":true},true)
+	row=stages(shut)[4]
+	check(row.closed and not row.current and row.evidence.begins_with("The district recovery has closed"),"a finale closed without the decision closes the stage")
+	for done in ["order","plan","delegate","monitor"]: shut.s.business.chapters.get_or_add("readiness",{})[done]=1
+	check(stages(shut).all(func(step): return not step.current),"a closed stage gets no next step, button or report nag")
+	shut.s.business.chapters.readiness.approve=1
+	check(not stages(shut)[4].closed,"a stage already shown stays shown")
+	for text in [row.evidence,"closed"]: check(L.spanish_entry(text)!="","no Spanish for "+text)
+
 	var sandbox=Model.new()
 	sandbox.start_sandbox(0)
 	check(stages(sandbox).is_empty(),"free play has no programme gate")

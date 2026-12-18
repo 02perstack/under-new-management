@@ -101,8 +101,9 @@ static func programme_text(game) -> String:
 	var lines: Array[String]=[L.t("PROGRAMME PATH · not a qualification. It locks nothing: every screen and free play stay open.")]
 	for index in rows.size():
 		var row: Dictionary=rows[index]
-		var state: String=L.f("shown on shift %d",row.shown) if row.shown>0 else L.t("you are here" if row.current else "not shown yet")
+		var state: String=L.f("shown on shift %d",row.shown) if row.shown>0 else L.t("closed" if row.closed else ("you are here" if row.current else "not shown yet"))
 		lines.append(L.f("%d. %s · %s · Shows readiness: %s",[index+1,L.t(row.title),state,L.t(row.goal)]))
+		if row.closed: lines.append("   "+L.dynamic(row.evidence))
 		if not row.current: continue
 		if row.id!="order":
 			lines.append(L.f("   Decision: %s · %s",[L.t("on record" if row.decided else "missing"),L.dynamic(row.evidence)]))

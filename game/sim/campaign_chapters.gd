@@ -328,7 +328,10 @@ static func programme(model) -> Array:
 		var found: Dictionary={"met":outcome.primary_on_time,"evidence":""} if id=="order" else decision(model,id)
 		if id=="approve" and progress.current.kind!=FINALE: found={"met":false,"evidence":"The district recovery has not opened yet."}
 		var at: int=int(shown.get(id,0))
-		rows.append({"id":id,"title":step[1],"goal":step[2],"shown":at,"current":at==0 and not current_found,
+		# The finale is not replayable, so a stage it did not show can no longer be shown.
+		var closed: bool=id=="approve" and at==0 and progress.finished
+		if closed: found={"met":false,"evidence":"The district recovery has closed without a GM decision on record, so this stage cannot be shown in this business."}
+		rows.append({"id":id,"title":step[1],"goal":step[2],"shown":at,"current":at==0 and not current_found and not closed,"closed":closed,
 			"decided":found.met,"evidence":found.evidence,"kept":outcome.primary_on_time if id=="order" else outcome.complete})
 		if at==0: current_found=true
 	return rows
