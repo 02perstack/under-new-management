@@ -450,7 +450,7 @@ func move_lot(lot_id: int, quantity: int, to: String, kind: String="putaway") ->
 
 ## inventory_surface.gd:reserve_kit
 func reserve_kit(ref: String, key: String, quantity: int, requirement: String="") -> String:
-	var result: Dictionary=Ledger.reserve(ledger(),ref,key,quantity,minute(),"fifo",requirement)
+	var result: Dictionary=Ledger.reserve(ledger(),ref,key,quantity,minute(),"",requirement)
 	if result.has("error"): return done(result.error)
 	return L.f("Reserved %s for %s (reservation %d).",[amount(key,quantity),ref,int(result.reservation.id)+1])
 
@@ -523,6 +523,68 @@ func open_invoice(shipment: String, item: String, units: int, reopen: Callable) 
 func take_return(shipment: String, key: String, quantity: int) -> String:
 	var result: Dictionary=Ledger.customer_return(ledger(),shipment,key,quantity,minute(),Ledger.first_zone(ledger(),"returns"))
 	return done(result.error) if result.has("error") else L.f("Customer return from %s booked as %s.",[shipment,lot_name(int(result.lot.id))])
+
+# ---------------------------------------------------------------- outbound picking strategy (#1261)
+
+const PICK_SITE="res://Training/picking-shift.json"
+
+func wave() -> Dictionary:
+	return ledger().get("wave",{})
+
+func choose_policy(policy: String) -> String:
+	if not Ledger.PICK_POLICIES.has(policy) or not wave().has("ends"): return done("This site has no outbound picks.")
+	if wave().has("done"): return done("This shift's picks are already made.")
+	ledger().pick_policy=policy
+	return logged("Picking strategy set to %s." % Ledger.PICK_POLICIES[policy])
+
+func pick_wave() -> String:
+	var result: Dictionary=Ledger.pick_wave(ledger(),minute())
+	if result.has("error"): return done(result.error)
+	return logged("Picked %s: %d travel minutes, %d units expire this shift." % [Ledger.PICK_POLICIES[ledger().pick_policy],int(result.travel),int(result.lost)])
+
+func logged(message: String) -> String:
+	main.model.log_event(message)
+	return L.dynamic(message)
+
+## The picks made and, once the shift is over, what actually expired. Shared by the ledger page and the shift report.
+func pick_result_lines() -> Array[String]:
+	var lines: Array[String]=[]
+	if wave().is_empty(): return lines
+	var made: Dictionary=wave().get("done",{})
+	var over: bool=minute()>=int(wave().ends)
+	var lost: int=Ledger.lost_units(ledger())
+	if not made.is_empty(): lines.append(L.f("Picked %s: %d travel minutes.",[L.t(Ledger.PICK_POLICIES[made.policy]),int(made.travel)]))
+	if not over: return lines
+	lines.append(L.f("Picking shift over: %d units expired on the shelf.",lost))
+	if made.is_empty(): lines.append(L.t("No picks were made, so nothing short-dated left in time."))
+	elif lost>0: lines.append(L.t("The oldest or nearest stock is not always the first to expire. Check the date codes before choosing."))
+	else: lines.append(L.t("Every short-dated unit left before its date. The extra walking paid for that."))
+	return lines
+
+func pick_block(lines: Array[String], reopen: Callable) -> void:
+	if wave().is_empty(): return
+	lines.append("")
+	lines.append(L.f("OUTBOUND PICKS · shift ends minute %d",int(wave().ends)))
+	for line in wave().picks: lines.append("  %s · %s" % [line.ref,amount(line.item,int(line.quantity))])
+	if not wave().has("done") and minute()<int(wave().ends):
+		var preview: Dictionary=Ledger.pick_preview(ledger(),minute())
+		for policy in preview:
+			var row: Dictionary=preview[policy]
+			var name: String=L.t(Ledger.PICK_POLICIES[policy])
+			lines.append("  "+(L.f("%s: %d travel minutes, %d units expire this shift",[name,int(row.travel),int(row.lost)]) if not row.has("error") else "%s: %s" % [name,L.dynamic(row.error)]))
+			var chosen: String=policy
+			if ledger().pick_policy!=policy: main.report_dialogs.report_link(L.f("Choose %s",name),func(): act(choose_policy(chosen),reopen))
+		var current: String=L.t(Ledger.PICK_POLICIES[ledger().pick_policy])
+		lines.append("  "+L.f("Chosen: %s",current))
+		main.report_dialogs.report_link(L.f("Pick the shift's orders: %s",current),func(): act(pick_wave(),reopen))
+	lines.append_array(pick_result_lines())
+
+## A site without picks offers the practice shift; it replaces the running game, so it asks first.
+func open_pick_site() -> void:
+	main.confirm_session_change("Leave this game and open the picking shift?",func():
+		var error: String=main.start_workplace_case(FileAccess.get_file_as_string(PICK_SITE))
+		if error.is_empty(): open_ledger()
+		else: main.set_status(L.dynamic(error)))
 
 # ---------------------------------------------------------------- shortages, reorder and decisions (MF-007, HF-26)
 
@@ -704,6 +766,7 @@ func show_ledger(focus_zone: String="") -> void:
 	page_start("STOCK TERMINAL")
 	if not has_ledger():
 		main.report_text.text=L.t("This site keeps no inventory ledger. Load a workplace scenario with an inventory_ledger block to track lots, purchase lines and zones.")
+		main.report_dialogs.report_link(L.t("Open the picking shift practice site…"),open_pick_site)
 		return
 	var book: Dictionary=ledger()
 	var reopen=func(): show_ledger(focus_zone)
@@ -721,6 +784,7 @@ func show_ledger(focus_zone: String="") -> void:
 			if (entry.zone==focus_zone or entry.get("to_zone","")==focus_zone) and int(entry.quantity)>0 and entry.state not in Ledger.OFF_FLOOR:
 				lines.append(lot_line(entry))
 				lot_actions(entry,reopen)
+	pick_block(lines,reopen)
 	lines.append("")
 	lines.append(L.t("ITEMS"))
 	for key in book.items:

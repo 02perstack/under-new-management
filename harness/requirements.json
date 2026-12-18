@@ -18405,5 +18405,24 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3060",
+    "description": "A warehouse manager can compare oldest first, earliest expiry first and nearest first for a shift's outbound picks, choose one for every reservation, and see travel minutes and expired units afterwards (#1261)",
+    "release": "v1",
+    "owner": "Warehouse picking",
+    "acceptance": "tests/picking_strategy_tests.gd: from a normal game the ledger page opens the picking shift; the preview and the shift report show travel and expiring units.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/ui/inventory_surface.gd",
+      "game/ui/report_dialogs.gd",
+      "Training/picking-shift.json"
+    ],
+    "tests": [
+      "tests/picking_strategy_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
   }
 ]

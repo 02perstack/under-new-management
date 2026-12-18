@@ -219,6 +219,7 @@
     "period_observations_tests.gd",
     "physical_belt_tests.gd",
     "physical_freight_tests.gd",
+    "picking_strategy_tests.gd",
     "planner_catalogue_tests.gd",
     "planner_preview_tests.gd",
     "planner_spanish_tests.gd",
@@ -1149,6 +1150,10 @@
     },
     "physical_belt_tests.gd": {
       "pattern": "Physical belts: 0 failures\\.",
+      "count": 1
+    },
+    "picking_strategy_tests.gd": {
+      "pattern": "PASS: picking strategy",
       "count": 1
     },
     "physical_freight_tests.gd": {
