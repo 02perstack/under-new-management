@@ -18391,6 +18391,22 @@
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
   },
   {
+    "id": "ACC-3251",
+    "description": "During the guided first shift the guide is the one prompt: delivery risks wait in the alert inbox and later controls stay hidden until their step.",
+    "release": "v1",
+    "owner": "#432",
+    "acceptance": "In the guided shift, Crew, Orders, the floor shortcuts and Business are hidden at step 1; at the compare step a delivery risk is kept in Alerts and raises no pop-up; stoppage notices still pop up; a held risk pops up when the tutorial is closed, on a paused floor too.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/alert_inbox.gd"
+    ],
+    "tests": [
+      "tests/guided_journey_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
     "id": "ACC-3250",
     "description": "An action the player cannot use says why beside it, with a next step: Upgrade and Maintain on the machine card, practice and cross-training on the staff sheet (#69)",
     "release": "v1",

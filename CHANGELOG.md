@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## One voice in the guided shift (18 December)
+- While the guided first shift runs, delivery-risk notices wait in Alerts instead of popping up over the guide, and return when it ends or is closed (part of #432).
+
 ## Why an action is unavailable (18 December)
 - The machine card and the staff sheet say why Upgrade, Maintain, practice or cross-training cannot be used, and what to do next (part of #69).
 
