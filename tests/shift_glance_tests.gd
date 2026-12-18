@@ -140,7 +140,7 @@ func run() -> void:
 	hud=game.hud
 	assert(hud.ask_button.visible and hud.ask_button.text=="What is this?")
 	hud.ask_button.pressed.emit()
-	assert(game.report_text.text.contains("A machine does one step"),game.report_text.text)
+	assert(game.report_text.text.split("\n")[0].contains("A machine does one step"),game.report_text.text)
 	for question in ["Why does it matter?","What can I do?"]:
 		link(game,question).pressed.emit()
 		assert(game.report_text.text.contains("Affected promise" if question.begins_with("Why") else "No "),game.report_text.text)
@@ -150,6 +150,14 @@ func run() -> void:
 	assert(not game.report_panel.visible and game.selected_station==1)
 	for case in [["person",0,"A person on your crew"],["order",0,"An order is what a customer asks for"]]:
 		assert(Explain.answer(game,case[0],case[1],"what").contains(case[2]))
+	game.report_panel.hide()
+	game.set_floor_drawer("",false)
+	game.selected_worker=1
+	game.refresh()
+	hud.ask_button.pressed.emit()
+	link(game,"More detail").pressed.emit()
+	while game.inspector_history.back(game): pass
+	assert(game.selected_worker==1 and hud.card_kind=="worker" and not game.report_panel.visible)
 	game.report_dialogs.inspect_order(0)
 	assert(link(game,"What is this?")!=null)
 
@@ -166,7 +174,7 @@ func run() -> void:
 	assert(Explain.warnings(game.model).is_empty())
 	game.model.s.minute=40
 	game.model.s.quality={"first_checks":3,"first_passes":1,"rework_minutes":0}
-	game.model.s.workers[0].path=range(12)
+	game.model.s.workers[0].path=range(16)
 	var soon: Dictionary=game.model.s.jobs[0]
 	soon.status="Backlog"
 	soon.due=100
@@ -175,10 +183,13 @@ func run() -> void:
 		job.stage=1
 	game.model.s.flow_observation={"shift_start":game.model.shift_start(),"first_minute":1,"last_minute":40,"count":40,"wip_total":0,"queue_total":0,"blocked_total":0,"series":[1,0,30,3]}
 	var signs: String="\n".join(Explain.warnings(game.model).map(func(found): return found.text))
+	assert(not signs.contains("Repeat rework"),signs)
+	game.model.s.jobs[1].reworked=true
+	signs="\n".join(Explain.warnings(game.model).map(func(found): return found.text))
 	for part in ["grew from 0 to 3 orders","Repeat rework: 2 of 3","Long walk","Estimate · "]:
 		assert(signs.contains(part),signs)
 	game.report_dialogs.show_happening()
-	assert(game.report_text.text.contains("EARLY SIGNS") and link(game,"Look into: Repeat")==null)
+	assert(game.report_text.text.contains("EARLY SIGNS") and link(game,"Look into: Repeat")!=null)
 	game.refresh()
 	assert(game.hud.happening_button.text.begins_with("What is happening? · "),game.hud.happening_button.text)
 	for job in game.model.s.jobs: job.status="Delivered"

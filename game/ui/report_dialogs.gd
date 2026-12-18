@@ -183,9 +183,9 @@ func ask_figure(figure: String, question: String) -> void:
 	main.session_panels.set_report_style(Explain.QUESTIONS[question].to_upper())
 	var reopen=func(): ask_figure(figure,question)
 	var orders: Array=Explain.figure_orders(main.model,figure)
-	var text: String=Insights.figures(main.model,main.ghost)[figure]
-	if question=="why": text=L.t(figure)+"\n"+L.t(Explain.FIGURES[figure][0])
-	if question=="do": text=L.t(figure)+"\n"+L.t(Explain.FIGURES[figure][1])
+	# The first line is the one compact layouts show without opening Details.
+	var text: String=Insights.figures(main.model,main.ghost)[figure].replace(L.t(figure)+"\n  ",L.t(figure)+": ")
+	if question!="what": text=L.t(figure)+": "+L.t(Explain.FIGURES[figure][0 if question=="why" else 1])
 	text+="\n\n"+L.t("Orders and events behind it:")+"\n"
 	text+="\n".join(orders.slice(0,8).map(Explain.source_event)) if not orders.is_empty() else L.t("No order is behind it yet.")
 	if orders.size()>8: text+="\n"+L.f("%d more orders are not listed.",orders.size()-8)

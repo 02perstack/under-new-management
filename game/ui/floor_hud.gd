@@ -858,7 +858,11 @@ func ask_about_card() -> void:
 		index=host.inspected_order
 		entity=host.report_dialogs.Investigation.entity_for_job(host.model.s.jobs[index])
 	host.inspector_history.clear()
-	host.inspector_history.push(host,Callable(),ask_button)
+	# Opening a panel drops the selected person, so Back has to select them again.
+	var worker: int=host.selected_worker
+	host.inspector_history.push(host,func():
+		host.selected_worker=worker
+		return ask_button,ask_button)
 	host.report_dialogs.ask(entity,index,"what")
 
 
