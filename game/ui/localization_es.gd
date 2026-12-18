@@ -1225,7 +1225,6 @@ const PATTERNS=[
 	["^Shipment (\\S+) is not loading\\.$","El envío {1} no se está cargando."],
 	["^Shipment (\\S+) finishes loading at minute (\\d+)\\.$","El envío {1} termina de cargarse en el minuto {2}."],
 	["^Shipment (\\S+) is not loaded\\.$","El envío {1} no está cargado."],
-	["^Shipment (\\S+) is for order (\\d+)\\.$","El envío {1} es para el pedido {2}."],
 	["^Shipment (\\S+) missed its pickup at minute (\\d+)\\.$","El envío {1} perdió su recogida del minuto {2}."],
 	["^Load (\\S+) is on hold \\((.+)\\); it cannot leave\\.$","La carga {1} está retenida ({2}); no puede salir."],
 	["^Shipment (\\S+) has no (\\S+) option\\.$","El envío {1} no tiene la opción {2}."],
@@ -1309,6 +1308,7 @@ const PATTERNS=[
 
 ## #83/#999: Spanish for the composed messages in EventText.MESSAGES (moved from PATTERNS; keyed by English template).
 const EVENTS={
+	"Shipment %s is for order %02d.":"El envío %s es para el pedido %02d.",
 	"Deliver %s by shift minute %d, with %d orders on time.":"Entrega %s antes del minuto %d del turno, con %d pedidos a tiempo.",
 	"Report %d escalated to the floor lead.":"Informe %d escalado a la jefatura de planta.",
 	"Report %d escalated to the general manager.":"Informe %d escalado a la dirección general.",
