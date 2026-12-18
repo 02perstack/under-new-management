@@ -84,6 +84,15 @@ func run() -> void:
 	check(not Module.check_task(m,"c1",{"state":plan(m,"c1",none)},"en").metrics["crit.value"],"doing nothing does not meet the value criterion")
 	check(r.consequence==Module.check_task(m,"c1",{"state":plan(m,"c1",good)},"en").consequence,"the same plan gives the same result every time")
 
+	var blind: Dictionary=plan(m,"c1",good)
+	for row in good: blind.cells[row+".kills"]="no"
+	for pair in [[plan(m,"c1",good),2],[blind,0]]:
+		var seen=Model.new()
+		seen.start_business(1)
+		Modules.attempt(seen,m,"c1",{"state":pair[0]},"en")
+		var line: Array=Rubric.evaluate(m,Modules.book(seen,ID),"en").outcomes.filter(func(x): return x.id=="create")
+		check(line[0].level==pair[1],"create level %d: a plan that says nothing can kill does not count, whatever it serves" % pair[1])
+
 	var model=Model.new()
 	model.start_business(1)
 	var saved: Dictionary=Modules.attempt(model,m,"c1",{"state":plan(m,"c1",good)},"en")

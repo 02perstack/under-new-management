@@ -5,6 +5,13 @@ const Ladder=preload("res://game/sim/guidance_ladder.gd")
 const Track=preload("res://game/sim/shift_track.gd")
 const L=preload("res://game/ui/localization.gd")
 const TRANSFER_PATH="res://Training/revised-eta.json"
+## #33: the transfer attempt starts unhinted; hints are given only on request and counted.
+const TRANSFER_HELP={"guidance":{"level":3,"hints":[
+	"Which orders use electrical kits, and when is each one due? Open Orders and Inventory.",
+	"A delay only moves kits still on the way. Compare each supplier's quoted lead time with minute 18.",
+	"One sound answer: buy from a supplier whose kits arrive before minute 18, and record what the higher price cost you."]}}
+const RUBRIC_VERSION=1
+const JUDGEMENTS=["No facilitator watched","Applied it on their own","Applied it with help","Did not apply it yet"]
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
 const DocumentExchange=preload("res://game/ui/document_exchange.gd")
 const WorkshopUpgradeTrial=preload("res://game/sim/workshop_upgrade_trial.gd")
@@ -65,11 +72,14 @@ func setup(host) -> void:
 
 ## #434: on a practice shift the help folds away instead of closing, so it can be asked for again.
 func dismiss() -> void:
-	if game.model.s.has(Track.KEY):
+	if folds():
 		collapsed_model=null if collapsed_model==game.model else game.model
 	else:
 		suppressed_model=game.model
 		hide()
+
+func folds() -> bool:
+	return game.model.s.has(Track.KEY) or guide().get("kind")==GuideState.TRANSFER
 
 func start_next_shift(skipped: bool) -> void:
 	var error: String=game.start_workplace_case(Track.next_source(game.model,game.opening_shift,Ladder.hints_used(game.model.s),skipped))
@@ -174,9 +184,9 @@ func show_ladder() -> void:
 			lines.append_array(history_lines(track))
 		lines.append(L.t("Help never changes the simulation. This is practice, not an assessment."))
 	var text: String="\n".join(lines.map(func(line): return L.t(line)))
-	var folded: bool=not track.is_empty() and collapsed_model==game.model
+	var folded: bool=folds() and collapsed_model==game.model
 	instruction.visible=not folded
-	dismiss_button.text="Close workshop guidance" if track.is_empty() else L.t("Show help" if folded else "Hide help")
+	dismiss_button.text=L.t("Show help" if folded else "Hide help") if folds() else "Close workshop guidance"
 	if heading.text!=title: heading.text=title
 	if instruction.text!=text: instruction.text=text
 	note_key="hint"
@@ -309,11 +319,20 @@ func append_debrief(lines: Array[String]) -> void:
 	if exercise.get("kind")==GuideState.TRANSFER:
 		if not game.model.shift_ended(): return
 		var original: int=exercise.prior_rubric.reduce(func(total,score): return total+int(score),0)
-		lines.append("Transfer assessment · %s score %d/8." % [exercise.get("original_case","Your First Shift Away"),original])
+		var scored: Array[String]=[]
+		scored.append("Transfer assessment · %s score %d/8." % [exercise.get("original_case","Your First Shift Away"),original])
 		if exercise.has("rubric"):
 			var transfer: int=exercise.rubric.reduce(func(total,score): return total+int(score),0)
-			lines.append("The revised ETA transfer score %d/8. Compare the evidence and trade-offs across the two cases." % transfer)
+			scored.append("The revised ETA transfer score %d/8. Compare the evidence and trade-offs across the two cases." % transfer)
+			scored.append(L.f("Rubric version %d · prediction %d, evidence %d, trade-off %d, follow-up %d (0-2 each).",[RUBRIC_VERSION]+exercise.rubric.map(func(score): return int(score))))
+			if game.model.s.has(Ladder.KEY): scored.append(L.f("Hints used in this attempt: %d",Ladder.hints_used(game.model.s)))
+			var judged: Dictionary=exercise.get("judgement",{})
+			if not judged.is_empty():
+				scored.append(L.f("Facilitator judgement: %s",L.t(JUDGEMENTS[int(judged.verdict)])))
+				if not judged.note.is_empty(): scored.append(L.f("Evidence noted: %s",judged.note))
+			scored.append(L.t("This score is not proof of transfer. Transfer needs an independent facilitator to watch an unfamiliar run."))
 			game.report_link("Export transfer assessment",export_transfer_assessment)
+		lines.push_front("\n".join(scored))
 		if exercise.has("rush_evidence"):
 			game.report_link("Record transfer rationale",func(): open_note("decision"))
 			game.report_link("Record transfer follow-up",func(): open_note("debrief"))
@@ -402,12 +421,14 @@ func save_assessment(filename: String, record: Dictionary) -> void:
 func export_transfer_assessment() -> void:
 	var exercise:=guide()
 	if exercise.get("kind")!=GuideState.TRANSFER or not exercise.has("rubric"): return
+	var judged: Dictionary=exercise.get("judgement",{})
 	var record={"format_version":1,"original_case":exercise.get("original_case","Your First Shift Away"),"transfer_case":game.model.s.workplace.name,
-		"criteria":["prediction","evidence","trade_off","follow_up"],"rubric_version":1,"original_scores":exercise.prior_rubric,
+		"criteria":["prediction","evidence","trade_off","follow_up"],"rubric_version":RUBRIC_VERSION,"original_scores":exercise.prior_rubric,
 		"transfer_scores":exercise.rubric,"simulated_minute":game.model.s.minute,
 		"on_time":game.model.on_time(),"closing_cash":game.model.s.cash,
-		# #33: the game does not track hints here, so hints_used stays null rather than 0; a facilitator fills judgement.
-		"hints_used":null,"facilitator_judgement":null,
+		# #33: a save from before hints were tracked here has no count, which is not the same as none.
+		"hints_used":Ladder.hints_used(game.model.s) if game.model.s.has(Ladder.KEY) else null,
+		"facilitator_judgement":null if judged.is_empty() else {"verdict":JUDGEMENTS[int(judged.verdict)],"note":judged.note},
 		"claim":"Game scores are not proof of transfer. Transfer needs an independent facilitator to observe an unfamiliar run."}
 	if exercise.has("rush_evidence"):
 		record.original_evidence=exercise.rush_evidence
@@ -437,9 +458,26 @@ func open_rubric() -> void:
 		input.get_line_edit().accessibility_name=criterion
 		fields.add_child(input)
 		inputs.append(input)
+	var verdict: OptionButton=null
+	var seen: LineEdit=null
+	if exercise.get("kind")==GuideState.TRANSFER:
+		var judged: Dictionary=exercise.get("judgement",{"verdict":0,"note":""})
+		verdict=OptionButton.new()
+		for choice in JUDGEMENTS: verdict.add_item(L.t(choice))
+		verdict.select(int(judged.verdict))
+		seen=LineEdit.new()
+		seen.max_length=GuideState.NOTE_LIMIT
+		seen.text=judged.note
+		for field in [["Facilitator judgement",verdict],["What was seen",seen]]:
+			var label=Label.new()
+			label.text=L.t(field[0])
+			fields.add_child(label)
+			field[1].accessibility_name=label.text
+			fields.add_child(field[1])
 	dialog.confirmed.connect(func():
 		if game.model==model:
 			exercise.rubric=inputs.map(func(input): return int(input.value))
+			if verdict!=null: exercise.judgement={"verdict":verdict.selected,"note":seen.text.strip_edges()}
 			game.save_game(3)
 			game.show_report()
 		dialog.queue_free()
@@ -479,6 +517,7 @@ func start_transfer() -> void:
 			record.original_case=rush.case
 			record.rush_evidence=rush
 		game.model.set_record("workshop_guide",record)
+		game.model.set_record(Ladder.KEY,Ladder.from_case(TRANSFER_HELP))
 		game.opening_shift=game.model.s.duplicate(true)
 		game.save_game(3)
 
