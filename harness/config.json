@@ -146,6 +146,7 @@
     "inspector_card_tests.gd",
     "inspector_history_tests.gd",
     "interface_audio_tests.gd",
+    "intro_session_tests.gd",
     "inventory_posting_tests.gd",
     "inventory_screen_tests.gd",
     "inventory_surface_tests.gd",
@@ -235,6 +236,7 @@
     "production_parts_tests.gd",
     "production_surface_tests.gd",
     "profile_report_tests.gd",
+    "programme_path_tests.gd",
     "project_methods_tests.gd",
     "project_panel_tests.gd",
     "project_record_tests.gd",
@@ -285,7 +287,9 @@
     "safety_evidence_exercises_tests.gd",
     "safety_management_tests.gd",
     "safety_method_modules_tests.gd",
+    "safety_psychosocial_screen_tests.gd",
     "safety_psychosocial_tests.gd",
+    "safety_recovery_screen_tests.gd",
     "safety_recovery_tests.gd",
     "safety_walk_tests.gd",
     "safety_work_tests.gd",
@@ -867,6 +871,10 @@
       "pattern": "PASS: interface sounds and score journey",
       "count": 1
     },
+    "intro_session_tests.gd": {
+      "pattern": "PASS: session cases reset to the same opening",
+      "count": 1
+    },
     "inventory_posting_tests.gd": {
       "pattern": "PASS: bought material flows",
       "count": 1
@@ -1223,6 +1231,10 @@
       "pattern": "PASS: profile selection, training comparison",
       "count": 1
     },
+    "programme_path_tests.gd": {
+      "pattern": "PASS: programme path",
+      "count": 1
+    },
     "project_methods_tests.gd": {
       "pattern": "PASS: improvement project methods and screen",
       "count": 1
@@ -1423,8 +1435,16 @@
       "pattern": "PASS: safety method modules \\d+ checks: ACC-1850",
       "count": 1
     },
+    "safety_psychosocial_screen_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
     "safety_psychosocial_tests.gd": {
       "pattern": "Safety psychosocial: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "safety_recovery_screen_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "safety_recovery_tests.gd": {
