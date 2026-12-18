@@ -743,6 +743,7 @@ func change_block(lines: Array, reopen: Callable) -> void:
 	var changes: Array=definition().get("changes",[])
 	if changes.is_empty(): return
 	lines.append(L.t("ENGINEERING CHANGES"))
+	if main.model.is_business(): add_placed_machines(definition().machines)
 	for index in changes.size():
 		var change: Dictionary=changes[index]
 		var item: Dictionary=Items.find(definition().items,change.item)
@@ -779,13 +780,23 @@ func setup_revisions() -> String:
 	if has_definition() or not main.model.is_business(): return ""
 	var plan: Dictionary=main.model.s.business.product_plan
 	var made: Dictionary=Model.Catalog.item_definition(int(plan.sector),int(plan.module),maxi(1,int(plan.revision)),Model.TYPES,Model.DURATIONS)
-	for index in main.model.s.stations.size():
-		var record: Dictionary=derived_machine(index)
-		record.erase("derived")
-		if not made.machines.any(func(other): return other.name==record.name): made.machines.append(record)
+	add_placed_machines(made.machines)
 	var issue: String=Routes.configure(main.model,{"items":made.items,"routes":made.routes,"machines":made.machines})
 	if not issue.is_empty(): return L.dynamic(issue)
 	return L.t("Revisions are set up. Release a work order, or create a new revision first.")
+
+## Campaign readiness reads only the recorded machines, so every placed machine without a record (matched by
+## name, as station_for does) is recorded: at setup and again before readiness is shown or a release is made.
+func add_placed_machines(list: Array) -> void:
+	for index in main.model.s.stations.size():
+		var record: Dictionary=derived_machine(index)
+		record.erase("derived")
+		if list.size()>=Routes.MAX_MACHINES or list.any(func(other): return other.name==record.name): continue
+		var number: int=index+1
+		while list.any(func(other): return other.id==record.id):
+			number+=1
+			record.id="station-%d" % number
+		list.append(record)
 
 ## A new revision copied from the default one with `fields` changed. Made the default through change_default,
 ## so its first release is readiness-checked like any other engineering change.
@@ -858,6 +869,7 @@ func open_revision(item_id: String, focus_station: int) -> void:
 
 ## production_surface.gd:release
 func release(item_id: String, quantity: int, due: int=-1) -> Dictionary:
+	if main.model.is_business() and has_definition(): add_placed_machines(definition().machines)
 	var order: Dictionary=Routes.release_work_order(definition(),item_id,quantity,-1,operators(),minute(),bill_stock())
 	if order.has("error"): return {"error":L.dynamic(order.error)}
 	order.due=due if due>=0 else minute()+DEFAULT_LEAD

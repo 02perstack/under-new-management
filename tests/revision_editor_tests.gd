@@ -84,6 +84,21 @@ func run() -> void:
 	surface.show_page()
 	check(press(game,"Nueva revisión de "),"the action is in Spanish")
 	L.select_locale("en")
+	# Set up before any machine is bought: machines added afterwards must count.
+	game.model.start_business(1)
+	var floor_machines: Array=game.model.s.stations.duplicate(true)
+	game.model.s.stations.clear()
+	game.model.s.erase("production_definition")
+	surface.setup_revisions()
+	check(surface.has_definition() and surface.definition().machines.is_empty() and not floor_machines.is_empty(),"revisions are set up on an empty floor")
+	game.model.s.stations.assign(floor_machines)
+	item=surface.definition().items.filter(func(entry): return entry.kind=="manufactured")[0]
+	surface.new_revision(item.id,{"mass_kg":50},true)
+	surface.show_page()
+	check(not game.report_text.text.contains("no machine is tooled"),"the change readiness counts machines bought after setup")
+	var later: Dictionary=surface.release(item.id,2)
+	check(not later.has("error"),"a changed revision releases on machines bought after setup: "+str(later.get("error","")))
+	check(Save.check_state(JSON.parse_string(JSON.stringify(game.model.s))),"the game saves with the added machines")
 	finish()
 
 func finish() -> void:
