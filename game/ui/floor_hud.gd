@@ -1708,6 +1708,10 @@ func layout_floor_shortcuts() -> void:
 	if ghost_button==null or camera_box==null: return
 	var buttons=[host.alerts_button,happening_button,ghost_button]
 	var start: float=goals_box.position.x+goals_box.size.x+10.0
+	# #62: an open drawer stands over the ticket's place; the shortcuts start clear of its actions.
+	if not host.active_drawer.is_empty():
+		for node in host.orders_drawer+host.station_drawer:
+			if node is Control and node.visible: start=maxf(start,node.get_global_rect().end.x+10.0)
 	var available: float=camera_box.position.x-start-24.0
 	var heights: float=ghost_button.size.y
 	var required:=0.0

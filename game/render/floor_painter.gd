@@ -28,6 +28,7 @@ const Signals=preload("res://game/ui/floor_signals.gd")
 const DockTruckArt=preload("res://game/render/dock_truck_art.gd")
 const VehicleArt=preload("res://game/render/vehicle_art.gd")
 const PlannerZones=preload("res://game/sim/planner_zones.gd")
+const StatusVocabulary=preload("res://game/ui/status_vocabulary.gd")
 ## Crew floor markers (ACC-020). Every marker that applies is stacked above the worker, NOTICE nearest
 ## the head so it is never hidden by another state. Each line has a word and a distinct shape, the
 ## 30–59% fatigue band included, and the text grows with the large-floor-text setting. The same lines
@@ -58,6 +59,7 @@ var caption_rects: Array[Rect2]=[]
 var bar_rects: Array[Rect2]=[]
 var name_rects: Array[Rect2]=[]
 var dock_labels: Array[Rect2]=[]
+var station_name_rect: Rect2
 ## #59: the Ghost baseline's people and work drawn over the floor. Reads main.ghost, never writes it.
 var show_ghost: bool=false
 
@@ -393,6 +395,7 @@ func paused_key(now_ms: int=Time.get_ticks_msec()) -> int:
 
 func _draw() -> void:
 	caption_rects.clear()
+	station_name_rect=Rect2()
 	bar_rects.clear()
 	name_rects.clear()
 	var walls: Array=wall_segments()
@@ -859,6 +862,23 @@ func draw_workshop_sprite(texture: Texture2D, p: Vector2, size: float) -> void:
 func station_title(station: Dictionary) -> String:
 	return L.t(main.model.station_name(station)).to_upper()
 
+## Everything on screen that a floor label must stay off: the HUD and the placed machine callouts.
+func label_obstacles() -> Array:
+	var rects: Array=main.floor_callouts.control_rects()
+	for spot in main.floor_callouts.last.placed: rects.append(spot.rect)
+	return rects
+
+## #62: a name that would cover a neighbouring machine takes a free spot by the callout placement rule.
+## With no free spot it stays above its own machine rather than disappear.
+func clear_of_machines(plate: Rect2, point: Vector2) -> Rect2:
+	var own: int=main.selected_station
+	var stations: Array=[]
+	for index in main.model.s.stations.size(): stations.append(StatusVocabulary.station_rect(main.floor_callouts.station_point(index),main.zoom))
+	if not range(stations.size()).any(func(index): return index!=own and plate.intersects(stations[index])): return plate
+	var request: Dictionary={"station":own,"kind":"name","text":"","anchor":StatusVocabulary.station_rect(point,main.zoom),"size":plate.size}
+	var placed: Array=StatusVocabulary.place_callouts([request],main.get_viewport_rect(),label_obstacles(),stations).placed
+	return plate if placed.is_empty() else placed[0].rect
+
 func draw_station_name(point: Vector2, station: Dictionary, level: int) -> void:
 	var title: String=station_title(station)
 	var font_size: int=station_name_font_size()
@@ -870,11 +890,13 @@ func draw_station_name(point: Vector2, station: Dictionary, level: int) -> void:
 	var step: float=font_size+2.0
 	var height: float=step*lines.size()+14*main.zoom+2.0
 	var plate=Rect2(point+Vector2(-width/2.0-3.0,-54*main.zoom-height),Vector2(width+6.0,height))
+	plate=clear_of_machines(plate,point)
+	station_name_rect=plate
 	caption_rects.append(plate)
 	main.draw_rect(plate,Color(1,0.98,0.94,0.82))
 	for index in lines.size():
 		main.draw_string(main.font,plate.position+Vector2(3,step*index+font_size),lines[index],HORIZONTAL_ALIGNMENT_CENTER,width,font_size,LABEL_INK)
-	var badge_at=Vector2(point.x-14.5*main.zoom,plate.end.y-13*main.zoom)
+	var badge_at=Vector2(plate.get_center().x-14.5*main.zoom,plate.end.y-13*main.zoom)
 	main.draw_rect(Rect2(badge_at,Vector2(29,12)*main.zoom),Color("354b44"))
 	main.draw_string(main.font,badge_at+Vector2(3,9)*main.zoom,"MK %d" % level,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(8,int(8*main.zoom))+floor_text_extra(),Color("f3e2b0"))
 
@@ -1161,11 +1183,9 @@ static func crosses_wall(rect: Rect2, edges: Array) -> bool:
 
 func draw_worker_names(walls: Array,wall_focus) -> void:
 	var size: int=maxi(int(11*main.zoom),main.hud.figure_body)+floor_text_extra()
-	var taken: Array=caption_rects+bar_rects+dock_labels
+	var taken: Array=caption_rects+bar_rects+dock_labels+label_obstacles()
 	var edges: Array=[]
 	var bounds=Rect2(Vector2.ZERO,main.size)
-	for control in [main.hud.worker_card,main.hud.goals_box,main.hud.ghost_button,main.hud.happening_button,main.alerts_button]:
-		if control.is_visible_in_tree(): taken.append(control.get_global_rect())
 	for worker in main.model.s.workers:
 		if worker.has("departed"): continue
 		var feet: Vector2=main.floor_camera.worker_screen_position(worker)

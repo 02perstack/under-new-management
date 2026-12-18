@@ -30,6 +30,7 @@ func run() -> void:
 	root.add_child(game)
 	await settle()
 	await label_checks()
+	await case_overlap_checks()
 	await mark_checks()
 	await emergency_checks()
 	await foreman_checks()
@@ -119,6 +120,50 @@ func label_checks() -> void:
 	signals.update_reader()
 	var spoken: String=str(signals.reader.get("accessibility_description")) if signals.reader!=null else ""
 	check(spoken.contains(str(worker.name)),"the screen-reader node lists every worker: "+spoken)
+
+## ACC-2905..2907 #62: in "Your First Shift Away" the selected machine's name stays off the other machines, worker
+## names stay off the HUD, and the open order book never shares space with the promise strip.
+func case_overlap_checks() -> void:
+	const Status=preload("res://game/ui/status_vocabulary.gd")
+	fresh()
+	check(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/first-shift-away.json")).is_empty(),"the case loads")
+	game.shell.close_menu()
+	await settle()
+	var painter=game.floor_painter
+	for floor_text in [false,true]:
+		game.shell.settings.set_value("accessibility","floor_text",floor_text)
+		for index in game.model.s.stations.size():
+			game.selected_station=index
+			game.refresh()
+			game.queue_redraw()
+			await settle()
+			var plate: Rect2=painter.station_name_rect
+			check(plate.has_area(),"station %d shows its name" % index)
+			for other in game.model.s.stations.size():
+				if other!=index:
+					check(not plate.intersects(Status.station_rect(game.floor_callouts.station_point(other),game.zoom)),"station %d name %s clears station %d" % [index,plate,other])
+		game.selected_station=-1
+		game.floor_signals.seen.clear()
+		game.refresh()
+		game.queue_redraw()
+		await settle()
+		for name_rect in painter.name_rects:
+			for control_rect in game.floor_callouts.control_rects():
+				check(not name_rect.intersects(control_rect),"worker name %s clears the HUD at %s" % [name_rect,control_rect])
+	game.shell.settings.set_value("accessibility","floor_text",false)
+	for window in [Vector2i(1440,900),Vector2i(960,600)]:
+		root.size=window
+		fresh()
+		game.open_floor_drawer("orders")
+		game.refresh()
+		await settle(4)
+		check(not game.rush_promise_button.visible,"#62: the promise strip gives way to the open order book")
+		for node in game.orders_drawer:
+			if node is Control and node.is_visible_in_tree():
+				check(not node.get_global_rect().intersects(game.alerts_button.get_global_rect()),"%s: Alerts stays off the order book (%s)" % [window,node.get_global_rect()])
+		game.open_floor_drawer("orders")
+	root.size=Vector2i(1440,900)
+	await settle(4)
 
 func mark_checks() -> void:
 	fresh()
