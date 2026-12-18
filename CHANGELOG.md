@@ -5,6 +5,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Floor labels that stay readable (17 December)
 - A selected machine's name no longer covers the machine next to it, worker names move clear of the guidance card and other controls, and Alerts no longer covers the order book's buttons in a small window. Machine callouts stay off open desks, dock signs sit in front of the walls, and large text no longer hides the order book heading (#62).
 
+## Replay with a different question (17 December)
+- A finished shift can be played again from the same opening toward a declared question (more cash kept, recover a late order, protect training time). The report shows each target and each trade-off against the first run separately, with no combined score (part of #435).
+
 ## Saving by keyboard (17 December)
 - Tab stays inside the Save and Load panel, so the slot and the Save button stay reachable after using Export or tabbing past Back (part of #42).
 
