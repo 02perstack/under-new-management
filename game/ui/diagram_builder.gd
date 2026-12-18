@@ -80,7 +80,8 @@ func refresh() -> void:
 			refresh()
 			from_pick.grab_focus.call_deferred())
 		listed.add_child(b)
-	drawing.custom_minimum_size=Vector2(760,boxes().values().map(func(r): return r.end.y).max()+8)
+	var ends: Array=boxes().values().map(func(r): return r.end)
+	drawing.custom_minimum_size=Vector2(ends.map(func(e): return e.x).max(),ends.map(func(e): return e.y).max())+Vector2(8,8) # a long chain widens the drawing so it scrolls
 	drawing.queue_redraw()
 
 ## {id: Rect2}: a column per step along the longest chain of links into the box, stacked within the column.

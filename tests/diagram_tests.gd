@@ -60,6 +60,8 @@ func run() -> void:
 	builder.find_child("remove_a_c",true,false).pressed.emit()
 	await process_frame
 	check(builder.links.is_empty(),"a link is removed")
+	for pair in [["a","b"],["b","c"],["c","d"],["d","end"]]: builder.link(pair[0],pair[1])
+	check(builder.drawing.custom_minimum_size.x>=builder.boxes()["end"].end.x,"a long chain stays inside the scrollable drawing")
 	if failures.is_empty():
 		print("PASS: diagram %d checks: ACC-3410" % checks)
 		quit(0)
