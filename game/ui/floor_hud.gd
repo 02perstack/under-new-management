@@ -1395,7 +1395,8 @@ func sync_machine_card() -> void:
 		proxy.tooltip_text=caption+("\n"+source.tooltip_text if not source.tooltip_text.is_empty() and source.tooltip_text!=caption else "")
 		UiTheme.set_accessible(proxy,caption,source.tooltip_text)
 	if not empty: fill_machine_readouts(host.selected_station,issue)
-	if not empty:
+	# #432: the guide hides these actions on purpose, so it is the only voice while it runs.
+	if not empty and not (host.shell!=null and host.shell.guiding()):
 		card_hint.text="\n".join(unavailable_reasons(host.selected_station))
 		card_hint.visible=not card_hint.text.is_empty()
 

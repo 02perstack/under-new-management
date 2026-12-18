@@ -78,6 +78,7 @@ func run() -> void:
 	await click(machine("Cutting"))
 	check(shell.guide_step==1,"clicking Cutting completes step 1 (step %d)" % shell.guide_step)
 	ticket_agrees("after clicking Cutting")
+	check(not game.hud.card_hint.is_visible_in_tree(),"#69/#432: the guide hides those actions, so the card does not explain them: "+game.hud.card_hint.text)
 	# This step by keyboard: focus the button, then Enter.
 	shell.guide_baseline.grab_focus()
 	await key(KEY_ENTER)
