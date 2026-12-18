@@ -5,6 +5,10 @@ const Ergo=preload("res://game/sim/safety_ergonomics.gd")
 func run() -> void:
 	L.install()
 	L.select_locale("en")
+	L.select_locale("es")
+	for line in ["Task demands recorded: score 7 of 12.", "Ola made. Demand score now 7 of 12."]:
+		check(L.dynamic(line)!=line,"an action result shows in Spanish: "+line)
+	L.select_locale("en")
 	game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
