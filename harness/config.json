@@ -145,6 +145,7 @@
     "inspector_card_tests.gd",
     "inspector_history_tests.gd",
     "interface_audio_tests.gd",
+    "intro_session_tests.gd",
     "inventory_posting_tests.gd",
     "inventory_screen_tests.gd",
     "inventory_surface_tests.gd",
@@ -337,6 +338,7 @@
     "statements_tests.gd",
     "station_buffer_tests.gd",
     "stats_tests.gd",
+    "stock_labour_valuation_tests.gd",
     "stop_work_tests.gd",
     "strategy_policy_tests.gd",
     "supervised_practice_tests.gd",
@@ -364,9 +366,7 @@
     "workshop_guide_tests.gd",
     "workshop_session_tests.gd",
     "workshop_template_tests.gd",
-    "yard_contention_tests.gd",
-    "intro_session_tests.gd",
-    "stock_labour_valuation_tests.gd"
+    "yard_contention_tests.gd"
   ],
   "completion": {
     "a3_method_tests.gd": {
@@ -863,6 +863,10 @@
     },
     "interface_audio_tests.gd": {
       "pattern": "PASS: interface sounds and score journey",
+      "count": 1
+    },
+    "intro_session_tests.gd": {
+      "pattern": "PASS: session cases reset to the same opening",
       "count": 1
     },
     "inventory_posting_tests.gd": {
@@ -1413,14 +1417,6 @@
       "pattern": "PASS: safety evidence exercises, \\d+ checks\\.",
       "count": 1
     },
-    "safety_psychosocial_screen_tests.gd": {
-      "pattern": "\\bPASS\\b",
-      "count": 1
-    },
-    "safety_recovery_screen_tests.gd": {
-      "pattern": "\\bPASS\\b",
-      "count": 1
-    },
     "safety_management_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -1429,8 +1425,16 @@
       "pattern": "PASS: safety method modules \\d+ checks: ACC-1850",
       "count": 1
     },
+    "safety_psychosocial_screen_tests.gd": {
+      "pattern": "\\bPASS\\b",
+      "count": 1
+    },
     "safety_psychosocial_tests.gd": {
       "pattern": "Safety psychosocial: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "safety_recovery_screen_tests.gd": {
+      "pattern": "\\bPASS\\b",
       "count": 1
     },
     "safety_recovery_tests.gd": {
@@ -1633,6 +1637,10 @@
       "pattern": "PASS: stats \\d+ checks: ACC-1700",
       "count": 1
     },
+    "stock_labour_valuation_tests.gd": {
+      "pattern": "PASS: opening stock at declared cost and routed labour",
+      "count": 1
+    },
     "stop_work_tests.gd": {
       "pattern": "PASS: stop work \\d+ checks: ACC-300 ",
       "count": 1
@@ -1743,14 +1751,6 @@
     },
     "yard_contention_tests.gd": {
       "pattern": "\\bPASS\\b",
-      "count": 1
-    },
-    "intro_session_tests.gd": {
-      "pattern": "PASS: session cases reset to the same opening",
-      "count": 1
-    },
-    "stock_labour_valuation_tests.gd": {
-      "pattern": "PASS: opening stock at declared cost and routed labour",
       "count": 1
     }
   }
