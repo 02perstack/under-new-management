@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Ask what is happening (17 December)
+- A machine, person or order answers What is this?, Why does it matter? and What can I do?, and so do five report figures. What is happening? now counts early signs of trouble and links to each (#71).
+
 ## Floor panels by keyboard (17 December)
 - The field guide, Products and Ghost experiment panels keep Tab inside too, and a decision dialog button pressed twice at once acts only once (part of #42).
 

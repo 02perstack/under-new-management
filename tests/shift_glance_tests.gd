@@ -2,6 +2,7 @@ extends "res://tests/test_case.gd"
 ## ACC-1140 to ACC-1144: guided-shift gating (#57), report headline (#58), concept labels (#64),
 ## report arithmetic (#70) and the floor summary (#71).
 
+const Explain=preload("res://game/ui/explain.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
 const ConceptIndex=preload("res://game/ui/concept_index.gd")
 const L=preload("res://game/ui/localization.gd")
@@ -123,12 +124,70 @@ func run() -> void:
 	assert(reading.text.begins_with("The clock has not started. Most waiting orders need Assembly next: 3 of 3."),reading.text)
 	assert(reading.station>=0 and game.model.s.stations[reading.station].kind==1 and reading.job==0)
 	game.report_dialogs.show_happening()
-	assert(game.selected_station==reading.station and game.report_text.text==reading.text)
+	assert(game.selected_station==reading.station and game.report_text.text.begins_with(reading.text))
 	# #71: the summary differs once time has run and once the shift is over.
 	game.model.s.minute=5
 	assert(Insights.happening(game.model).text.begins_with("Nothing is being worked on."))
 	for job in game.model.s.jobs: job.status="Delivered"
 	game.model.s.completed=game.model.s.jobs.size()
 	assert(Insights.happening(game.model).text.begins_with("The shift is over."))
-	print("PASS: shift glance, gating, concepts, arithmetic and floor summary.")
+	# ACC-2920: a machine, person and order each answer three questions, one step deeper, and Back returns.
+	game.report_panel.hide()
+	game.reset_shift(false)
+	game.selected_station=1
+	game.set_floor_drawer("machine",false)
+	game.refresh()
+	hud=game.hud
+	assert(hud.ask_button.visible and hud.ask_button.text=="What is this?")
+	hud.ask_button.pressed.emit()
+	assert(game.report_text.text.contains("A machine does one step"),game.report_text.text)
+	for question in ["Why does it matter?","What can I do?"]:
+		link(game,question).pressed.emit()
+		assert(game.report_text.text.contains("Affected promise" if question.begins_with("Why") else "No "),game.report_text.text)
+	link(game,"More detail").pressed.emit()
+	assert(game.report_text.text.begins_with("MACHINE"))
+	while game.inspector_history.back(game): pass
+	assert(not game.report_panel.visible and game.selected_station==1)
+	for case in [["person",0,"A person on your crew"],["order",0,"An order is what a customer asks for"]]:
+		assert(Explain.answer(game,case[0],case[1],"what").contains(case[2]))
+	game.report_dialogs.inspect_order(0)
+	assert(link(game,"What is this?")!=null)
+
+	# ACC-2921: a key figure gives period, unit, source events and the orders it affects.
+	game.model.s.minute=300
+	game.report_dialogs.show_arithmetic()
+	link(game,"Ask about: On time").pressed.emit()
+	assert(game.report_text.text.contains("Units: orders") and game.report_text.text.contains("Period: ") and game.report_text.text.contains("#01 "),game.report_text.text)
+	link(game,"Why does it matter?").pressed.emit()
+	assert(game.report_text.text.contains("A customer judges you"))
+
+	# ACC-2922: early signs come from live state, say whether they are seen or estimated, and vanish after the shift.
+	game.reset_shift(false)
+	assert(Explain.warnings(game.model).is_empty())
+	game.model.s.minute=40
+	game.model.s.quality={"first_checks":3,"first_passes":1,"rework_minutes":0}
+	game.model.s.workers[0].path=range(12)
+	var soon: Dictionary=game.model.s.jobs[0]
+	soon.status="Backlog"
+	soon.due=100
+	for job in game.model.s.jobs.slice(1,4):
+		job.status="Waiting"
+		job.stage=1
+	game.model.s.flow_observation={"shift_start":game.model.shift_start(),"first_minute":1,"last_minute":40,"count":40,"wip_total":0,"queue_total":0,"blocked_total":0,"series":[1,0,30,3]}
+	var signs: String="\n".join(Explain.warnings(game.model).map(func(found): return found.text))
+	for part in ["grew from 0 to 3 orders","Repeat rework: 2 of 3","Long walk","Estimate · "]:
+		assert(signs.contains(part),signs)
+	game.report_dialogs.show_happening()
+	assert(game.report_text.text.contains("EARLY SIGNS") and link(game,"Look into: Repeat")==null)
+	game.refresh()
+	assert(game.hud.happening_button.text.begins_with("What is happening? · "),game.hud.happening_button.text)
+	for job in game.model.s.jobs: job.status="Delivered"
+	game.model.s.completed=game.model.s.jobs.size()
+	assert(game.model.shift_ended() and Explain.warnings(game.model).is_empty())
+	print("PASS: shift glance, gating, concepts, arithmetic, floor summary, ACC-2920, ACC-2921 and ACC-2922.")
 	quit()
+
+func link(game, prefix: String) -> Button:
+	for button in game.report_links.get_children():
+		if not button.is_queued_for_deletion() and button.text.begins_with(prefix): return button
+	return null

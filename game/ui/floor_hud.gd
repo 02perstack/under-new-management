@@ -10,6 +10,7 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
+const Explain=preload("res://game/ui/explain.gd")
 const ConceptIndex=preload("res://game/ui/concept_index.gd")
 const L=preload("res://game/ui/localization.gd")
 const Status=preload("res://game/ui/status_vocabulary.gd")
@@ -259,6 +260,7 @@ var worker_section: Array[Control]=[]
 var machine_actions: HFlowContainer
 var machine_proxies: Array[Button]=[]
 var card_hint: Label
+var ask_button: Button  ## #71
 var drawer_store: Control
 var minimap: MiniMap
 var status_box: Panel
@@ -790,6 +792,10 @@ func make_worker_card() -> void:
 	machine_actions.add_theme_constant_override("h_separation",6)
 	machine_actions.add_theme_constant_override("v_separation",6)
 	stack.add_child(machine_actions)
+	ask_button=Button.new()
+	ask_button.name="InspectAsk"
+	ask_button.pressed.connect(ask_about_card)
+	stack.add_child(ask_button)
 	card_hint=Label.new()
 	card_hint.name="InspectorHint"
 	card_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -842,6 +848,18 @@ func build_inspector() -> void:
 
 func machine_source(member: String) -> Button:
 	return host.get(member)
+
+
+## #71: Back returns to the floor as it was, with the same person, machine or order selected.
+func ask_about_card() -> void:
+	var entity: String={"worker":"person","machine":"machine"}.get(card_kind,"")
+	var index: int=host.selected_worker if card_kind=="worker" else host.selected_station
+	if card_kind=="order":
+		index=host.inspected_order
+		entity=host.report_dialogs.Investigation.entity_for_job(host.model.s.jobs[index])
+	host.inspector_history.clear()
+	host.inspector_history.push(host,Callable(),ask_button)
+	host.report_dialogs.ask(entity,index,"what")
 
 
 func close_inspector() -> void:
@@ -1299,6 +1317,8 @@ func sync_worker_card() -> void:
 	# #299: the card's own readouts replace the drawer readout, which stays on hover over the cause line.
 	host.inspector.visible=false
 	card_hint.visible=card_kind=="empty"
+	ask_button.visible=card_kind in ["worker","machine","order"]
+	ask_button.text=L.t("What is this?")
 	worker_role.visible=card_kind!="empty"
 	if card_kind=="machine" or card_kind=="empty":
 		sync_machine_card()
@@ -1551,7 +1571,8 @@ func sync() -> void:
 	sync_worker_card()
 	minimap.refresh()
 	if happening_button!=null:
-		happening_button.text=L.t("What is happening?")
+		var signs: int=Explain.warnings(host.model).size()
+		happening_button.text=L.t("What is happening?")+(" · %d" % signs if signs>0 else "")
 		happening_button.visible=floor_cards
 	gate_guide()
 	update_focus_chain()
