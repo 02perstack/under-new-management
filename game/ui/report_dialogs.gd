@@ -1021,7 +1021,10 @@ func record_finished_run() -> void:
 	var record=LearnerRecord.new()
 	record.load_record()
 	recorded_attempt=record.record_run(scenario,outcome,main.run_started,GuidanceLadder.hints_used(main.model.s))
-	if not recorded_attempt.is_empty(): main.model.mark_learner_attempt(shift,recorded_attempt)
+	if not recorded_attempt.is_empty():
+		# #436: the exported learner record says which game and case files the attempt ran.
+		record.update_attempt(recorded_attempt,{"game_version":str(ProjectSettings.get_setting("application/config/version")),"case_version":SessionDebrief.case_version(scenario)})
+		main.model.mark_learner_attempt(shift,recorded_attempt)
 	rubric_levels={}
 
 ## #142: the assessor rates the nine criteria (tap to cycle not assessed, 0, 1, 2) and saves; process and outcome stay apart.

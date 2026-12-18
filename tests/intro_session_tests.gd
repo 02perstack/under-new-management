@@ -6,6 +6,7 @@ const Replay=preload("res://game/sim/decision_replay.gd")
 const Debrief=preload("res://game/ui/session_debrief.gd")
 const Moment=preload("res://game/ui/decision_moment_ui.gd")
 const L=preload("res://game/ui/localization.gd")
+const Record=preload("res://game/sim/learner_record.gd")
 
 func source(file: String) -> String:
 	return FileAccess.get_file_as_string("res://Training/%s.json" % file)
@@ -72,10 +73,16 @@ func debrief() -> void:
 	game.shell.settings.set_value("gameplay","trainer_controls",true)
 	Moment.write({"moment":Replay.bookmark(game.model,"hold",220),"choices":[],"expectation":"Assembly will keep up","ghost":null,"opening_shift":{}})
 	check(game.model.place(1,Vector2i(5,6)).begins_with("Layout updated"),"a decision is made")
+	# The report counts a shift as ended only when its Ghost has ended too.
 	while not game.model.shift_ended(): game.model.tick()
+	while not game.ghost.shift_ended(): game.ghost.tick()
 	game.show_report()
 	await process_frame
 	check(link(game,caption)!=null,"trainer controls offer the export")
+	var record=Record.new()
+	record.load_record()
+	var attempt: Dictionary=record.data.attempts.back() if not record.data.attempts.is_empty() else {}
+	check(attempt.get("case_version")==Debrief.version_of(source(Debrief.SESSION[0])) and attempt.get("game_version")==str(ProjectSettings.get_setting("application/config/version")),"the learner record carries game and case versions")
 	var text: String=Debrief.text(game)
 	var version: String=Debrief.version_of(source(Debrief.SESSION[0]))
 	for part in [str(ProjectSettings.get_setting("application/config/version")),version,"Assembly will keep up","## What was known at the start",

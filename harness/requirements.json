@@ -18443,7 +18443,7 @@
   },
   {
     "id": "ACC-3022",
-    "description": "#436: with Trainer controls on, the shift report exports a debrief timeline with game and case version, the opening, the expectation written at the decision mark, the shift log in order and the result; ordinary play does not show it",
+    "description": "#436: with Trainer controls on, the shift report exports a debrief timeline with game and case version, the opening, the expectation written at the decision mark, the shift log in order and the result; ordinary play does not show it; the learner record's attempts carry game and case versions",
     "release": "v1",
     "owner": "Ghost and Workshops",
     "acceptance": "tests/intro_session_tests.gd: the link is absent without Trainer controls and present with them; the text holds each part.",

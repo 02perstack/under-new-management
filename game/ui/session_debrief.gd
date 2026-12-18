@@ -21,7 +21,7 @@ static func case_version(name: String) -> String:
 		var source: String=FileAccess.get_file_as_string("res://Training/%s.json" % file)
 		var data=JSON.parse_string(source)
 		if data is Dictionary and data.get("name")==name: return version_of(source)
-	return L.t("not a case of the introductory session")
+	return ""
 
 static func add_link(main) -> void:
 	if not main.model.is_workplace() or main.opening_shift.is_empty(): return
@@ -35,7 +35,7 @@ static func text(main) -> String:
 	var name: String=str(state.workplace.name)
 	var lines: Array[String]=["# "+L.t("Session debrief timeline"),"",
 		L.f("Game version: %s",str(ProjectSettings.get_setting("application/config/version"))),
-		L.f("Case: %s",L.t(name)),L.f("Case version: %s",case_version(name)),L.f("Exported at minute %d.",int(state.minute)),
+		L.f("Case: %s",L.t(name)),L.f("Case version: %s",case_version(name) if not case_version(name).is_empty() else L.t("not a case of the introductory session")),L.f("Exported at minute %d.",int(state.minute)),
 		"","## "+L.t("What was known at the start"),L.t(str(opening.workplace.get("brief",""))),L.f("Cash: %s",L.money(int(opening.cash)))]
 	for worker in opening.workers:
 		lines.append("- %s: %s" % [worker.name,", ".join(worker.skills.map(func(kind): return L.t(main.model.TYPES[int(kind)])))])

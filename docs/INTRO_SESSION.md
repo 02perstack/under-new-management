@@ -30,7 +30,7 @@ Common misconceptions to listen for:
 **Prepared for (fill in before the session; do not guess):**
 
 - Game version and checksum of the download: ______ (the same for every learner). The version is shown on the title screen.
-- Case versions: listed below. The debrief export writes the game version and the case version it was made with; if a case version differs from the table, these materials are out of date for that case.
+- Case versions: listed below. The debrief export and the learner record export carry the game version and the case version they were made with; if a case version differs from the table, these materials are out of date for that case.
 
 | Case | Where it starts | Case file | Version |
 |---|---|---|---|
