@@ -59,6 +59,7 @@ var caption_rects: Array[Rect2]=[]
 var bar_rects: Array[Rect2]=[]
 var name_rects: Array[Rect2]=[]
 var dock_labels: Array[Rect2]=[]
+var dock_signs: Array=[]
 var station_name_rect: Rect2
 ## #59: the Ghost baseline's people and work drawn over the floor. Reads main.ghost, never writes it.
 var show_ghost: bool=false
@@ -404,19 +405,26 @@ func _draw() -> void:
 	draw_links_and_batches()
 	draw_floor_objects()
 	draw_overlays(walls,wall_focus)
+	draw_dock_signs()
 
 func dock_label(at: Vector2,caption: String,size: int,ink: Color) -> void:
 	var extent=main.font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,size)
 	var top=at-Vector2(0,main.font.get_ascent(size))
 	var sign=Rect2(top,extent).grow(3)
 	dock_labels.append(sign)
-	main.draw_rect(sign,UiTheme.CREAM)
-	Batched.rect(main,sign,UiTheme.TEAL_DARK,false,1.0)
-	main.draw_string(main.font,at,caption,HORIZONTAL_ALIGNMENT_LEFT,-1,size,ink)
+	dock_signs.append([sign,at,caption,size,ink])
+
+## #62: drawn after the walls, so the front wall never crosses out a dock sign.
+func draw_dock_signs() -> void:
+	for entry in dock_signs:
+		main.draw_rect(entry[0],UiTheme.CREAM)
+		Batched.rect(main,entry[0],UiTheme.TEAL_DARK,false,1.0)
+		main.draw_string(main.font,entry[1],entry[2],HORIZONTAL_ALIGNMENT_LEFT,-1,entry[3],entry[4])
 
 ## Receiving, the dock and inbound truck, dispatch and the outbound truck, fixtures and the fleet.
 func draw_receiving_and_docks() -> void:
 	dock_labels.clear()
+	dock_signs.clear()
 	var receiving=main.floor_camera.iso(Vector2(main.model.receiving_cell()))
 	diamond(receiving,Color("737853"),FLOOR_GOLD)
 	draw_workshop_sprite(main.workshop_art.pallet,receiving,122.0)
@@ -869,7 +877,8 @@ func label_obstacles() -> Array:
 	return rects
 
 ## #62: a name that would cover a neighbouring machine takes a free spot by the callout placement rule.
-## With no free spot it stays above its own machine rather than disappear.
+## With no free spot the plate gives way to the machine's callout, which already names it; with no callout
+## either it stays above its own machine rather than disappear. An empty rect means "do not draw".
 func clear_of_machines(plate: Rect2, point: Vector2) -> Rect2:
 	var own: int=main.selected_station
 	var stations: Array=[]
@@ -877,7 +886,9 @@ func clear_of_machines(plate: Rect2, point: Vector2) -> Rect2:
 	if not range(stations.size()).any(func(index): return index!=own and plate.intersects(stations[index])): return plate
 	var request: Dictionary={"station":own,"kind":"name","text":"","anchor":StatusVocabulary.station_rect(point,main.zoom),"size":plate.size}
 	var placed: Array=StatusVocabulary.place_callouts([request],main.get_viewport_rect(),label_obstacles(),stations).placed
-	return plate if placed.is_empty() else placed[0].rect
+	if not placed.is_empty(): return placed[0].rect
+	var named: bool=main.floor_callouts.last.placed.any(func(spot): return spot.station==own and spot.kind=="selected")
+	return Rect2() if named else plate
 
 func draw_station_name(point: Vector2, station: Dictionary, level: int) -> void:
 	var title: String=station_title(station)
@@ -891,6 +902,7 @@ func draw_station_name(point: Vector2, station: Dictionary, level: int) -> void:
 	var height: float=step*lines.size()+14*main.zoom+2.0
 	var plate=Rect2(point+Vector2(-width/2.0-3.0,-54*main.zoom-height),Vector2(width+6.0,height))
 	plate=clear_of_machines(plate,point)
+	if not plate.has_area(): return
 	station_name_rect=plate
 	caption_rects.append(plate)
 	main.draw_rect(plate,Color(1,0.98,0.94,0.82))

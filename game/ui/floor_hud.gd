@@ -407,7 +407,7 @@ func rehome_second_row() -> void:
 	# #327: the order book opens with its key figures above the list.
 	var order_figures=HBoxContainer.new()
 	order_figures.name="KeyFigures"
-	order_figures.add_theme_constant_override("separation",6)
+	order_figures.add_theme_constant_override("separation",2)
 	order_figures.position=host.order_scroll.position
 	order_figures.size=Vector2(host.order_scroll.size.x,64)
 	root.add_child(order_figures)
@@ -2129,7 +2129,7 @@ func set_figures(row: Container, pairs: Array, compact: bool=false) -> void:
 		tile.theme_type_variation="NoteTint"
 		if compact:
 			var face=UiTheme.panel_style(UiTheme.PAPER,10,UiTheme.INK,2,0)
-			face.set_content_margin_all(3)
+			face.set_content_margin_all(2)
 			tile.add_theme_stylebox_override("panel",face)
 		tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		var stack=VBoxContainer.new()

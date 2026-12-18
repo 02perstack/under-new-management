@@ -130,7 +130,10 @@ func case_overlap_checks() -> void:
 	game.shell.close_menu()
 	await settle()
 	var painter=game.floor_painter
-	for floor_text in [false,true]:
+	for view in [[Vector2i(1440,900),false],[Vector2i(1440,900),true],[Vector2i(960,600),false],[Vector2i(960,600),true]]:
+		root.size=view[0]
+		var floor_text: bool=view[1]
+		await settle(4)
 		game.shell.settings.set_value("accessibility","floor_text",floor_text)
 		for index in game.model.s.stations.size():
 			game.selected_station=index
@@ -138,7 +141,8 @@ func case_overlap_checks() -> void:
 			game.queue_redraw()
 			await settle()
 			var plate: Rect2=painter.station_name_rect
-			check(plate.has_area(),"station %d shows its name" % index)
+			var named: bool=game.floor_callouts.last.placed.any(func(spot): return spot.station==index and spot.kind=="selected")
+			check(plate.has_area() or named,"station %d keeps its name on the floor or in its callout" % index)
 			for other in game.model.s.stations.size():
 				if other!=index:
 					check(not plate.intersects(Status.station_rect(game.floor_callouts.station_point(other),game.zoom)),"station %d name %s clears station %d" % [index,plate,other])
@@ -151,6 +155,7 @@ func case_overlap_checks() -> void:
 			for control_rect in game.floor_callouts.control_rects():
 				check(not name_rect.intersects(control_rect),"worker name %s clears the HUD at %s" % [name_rect,control_rect])
 	game.shell.settings.set_value("accessibility","floor_text",false)
+	root.size=Vector2i(1440,900)
 	for window in [Vector2i(1440,900),Vector2i(960,600)]:
 		root.size=window
 		fresh()
@@ -162,6 +167,37 @@ func case_overlap_checks() -> void:
 			if node is Control and node.is_visible_in_tree():
 				check(not node.get_global_rect().intersects(game.alerts_button.get_global_rect()),"%s: Alerts stays off the order book (%s)" % [window,node.get_global_rect()])
 		game.open_floor_drawer("orders")
+	await desk_text_checks()
+
+## ACC-2908, ACC-2909 #62: in a small Spanish window with large text the order book keeps its heading and figures
+## inside itself, and no machine callout is drawn over an open desk.
+func desk_text_checks() -> void:
+	root.size=Vector2i(960,600)
+	fresh()
+	L.select_locale("es")
+	game.shell.settings.set_value("accessibility","floor_text",true)
+	game.apply_floor_text(2)
+	game.open_floor_drawer("orders")
+	game.refresh()
+	await settle(4)
+	var heading: Array=game.orders_drawer.filter(func(node): return node is Label and node.text=="THE ORDER BOOK")
+	check(not heading.is_empty() and heading[0].size.y>=heading[0].get_theme_font("font").get_height(heading[0].get_theme_font_size("font_size")),"large text leaves the order book heading a whole line")
+	var figures: Control=game.hud.figure_rows.orders
+	check(figures.get_global_rect().end.x<=game.order_scroll.get_global_rect().end.x+1.0,"the order figures stay inside the order book: %s within %s" % [figures.get_global_rect(),game.order_scroll.get_global_rect()])
+	game.open_floor_drawer("orders")
+	game.model.s.stations[0].broken=true
+	game.refresh()
+	await settle(4)
+	check(not game.floor_callouts.last.placed.is_empty(),"a broken machine has a callout on the floor")
+	game.business_panel.show()
+	game.refresh()
+	await settle(4)
+	check(game.floor_callouts.last.placed.is_empty(),"no callout is drawn over the Business desk")
+	game.business_panel.hide()
+	game.model.s.stations[0].erase("broken")
+	game.shell.settings.set_value("accessibility","floor_text",false)
+	game.apply_floor_text(0)
+	L.select_locale("en")
 	root.size=Vector2i(1440,900)
 	await settle(4)
 

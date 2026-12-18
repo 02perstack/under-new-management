@@ -119,7 +119,8 @@ func update() -> void:
 	if main.ui==null: return
 	ensure_labels()
 	var view: Rect2=main.get_viewport_rect()
-	var show: bool=not main.build_mode and not main.report_panel.visible and (main.shell==null or not main.shell.is_open())
+	# #62: an open desk owns the screen; a callout would draw over its figures.
+	var show: bool=not main.build_mode and not (main.hud!=null and main.hud.desk_open()) and not main.report_panel.visible and (main.shell==null or not main.shell.is_open())
 	for label in labels+[overflow_label]:
 		label.hide()
 		fit_label(label)

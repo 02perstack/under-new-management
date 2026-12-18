@@ -482,6 +482,8 @@ func apply_floor_text(extra: int) -> void:
 				control.set_meta("original_font",control.get_theme_font_size("font_size"))
 			control.add_theme_font_size_override("font_size",int(control.get_meta("original_font"))+extra)
 			control.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+			# #62: a box shorter than one line of the larger text would draw nothing at all.
+			control.size.y=maxf(control.size.y,ceilf(control.get_theme_font("font").get_height(control.get_theme_font_size("font_size"))))
 
 	if session_panels!=null: session_panels.layout_all()
 	if floor_tools!=null: layout_floor_toolbar()
