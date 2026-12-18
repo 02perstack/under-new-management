@@ -15827,7 +15827,7 @@
       "tests/safety_authority_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "No screen opens it yet. Draft, not reviewed: a qualified person must check the content and wording. The gate is not yet called by work dispatch."
+    "next_action": "Opened by the Safety management page (ACC-3050). Draft, not reviewed: a qualified person must check the content and wording. The gate is not yet called by work dispatch."
   },
   {
     "id": "ACC-2502",
@@ -18407,5 +18407,74 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3050",
+    "description": "#445 Safety management page: opened from the Safety and quality desk, its Authorised work tab shows attendance, competence and authorisation separately for employees and contractors, adds a contractor, authorises and withdraws with a named signer, and refuses a start with the reason and the next step",
+    "release": "v1",
+    "owner": "Safety management",
+    "acceptance": "tests/safety_management_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/safety_management.gd",
+      "game/ui/safety_tabs/authorised_work.gd"
+    ],
+    "tests": [
+      "tests/safety_management_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: sources not yet recorded and no qualified person has checked the wording. The check is not yet called by work dispatch."
+  },
+  {
+    "id": "ACC-3051",
+    "description": "#447 Ergonomics tab of Safety management: records a machine's task demands, shows each band and projected exposure over twenty shifts with and without a tried design change, records the change and names the worst demand when a change misses",
+    "release": "v1",
+    "owner": "Safety management",
+    "acceptance": "tests/safety_ergonomics_screen_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/safety_tabs/ergonomics.gd",
+      "game/sim/safety_ergonomics.gd"
+    ],
+    "tests": [
+      "tests/safety_ergonomics_screen_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: sources not yet recorded and no qualified person has checked the wording. Exposure is a projection; it is not tied to work actually done."
+  },
+  {
+    "id": "ACC-2899",
+    "description": "#42: the field guide, Products and Ghost experiment panels keep Tab and Shift+Tab inside the panel while open, including their number fields",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "tests/muted_keyboard_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/muted_keyboard_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Injected key events headless, sandbox floor in English; a physical keyboard pass is not covered."
+  },
+  {
+    "id": "ACC-3056",
+    "description": "Opening stock is valued at a declared cost and routed labour goes into work in progress (#101, audit A12, owner decision A)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "stock_labour_valuation_tests.gd: campaign and sandbox opening sheets post to raw_inventory at the standard material price and opening parts at their unit price, against owner equity; an older save is valued once on load, only for the units still on hand; on the changeover floor a routed task's paid minutes are carried on its work order as work in progress, move to finished goods on completion, and the sheet order ships with cost of sales equal to declared material plus direct labour, with custody agreeing every minute, wages reconciled, statements agreeing and the valuation surviving a reload. The statements screen shows the declared cost and the capitalised labour.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/ledger.gd",
+      "game/sim/simulation.gd",
+      "game/sim/statements.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/stock_labour_valuation_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person or reviewed by a finance reviewer."
   }
 ]
