@@ -98,6 +98,23 @@ static func apply(model, station: int, change: String) -> String:
 	row.changes.append(change)
 	return "%s made. Demand score now %d of 12." % [CHANGES[change].title,score(with_changes(row,row.changes))]
 
+## Tasks are keyed by machine position: a removed machine takes its task with it and later ones move down.
+static func drop_station(state: Dictionary, index: int) -> void:
+	shift_tasks(state,index,-1)
+
+## A machine put back at `index` moves it and the later ones up.
+static func insert_station(state: Dictionary, index: int) -> void:
+	shift_tasks(state,index,1)
+
+static func shift_tasks(state: Dictionary, index: int, by: int) -> void:
+	if not state.has(KEY): return
+	var moved: Dictionary={}
+	for key in state[KEY].tasks:
+		var at: int=int(key)
+		if by<0 and at==index: continue
+		moved[str(at+by if at>=index else at)]=state[KEY].tasks[key]
+	state[KEY].tasks=moved
+
 static func valid_state(state: Dictionary) -> bool:
 	if not state.has(KEY): return true
 	var d=state[KEY]

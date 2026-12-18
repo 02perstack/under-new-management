@@ -5,6 +5,18 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Choose the chart an adjustment is judged against (17 December)
 - The quality desk sets each gate's baseline and subgroup size; review, adjustment, scoring and saves use that chart, and the adjustment names it (#1278).
 
+## Floor action messages in Spanish (18 December)
+- About 200 messages from shift actions, maintenance, practice and training choices now read in Spanish (part of #1219).
+
+## One voice in the guided shift (18 December)
+- While the guided first shift runs, delivery-risk notices wait in Alerts instead of popping up over the guide, and return when it ends or is closed (part of #432).
+
+## Why an action is unavailable (18 December)
+- The machine card and the staff sheet say why Upgrade, Maintain, practice or cross-training cannot be used, and what to do next (part of #69).
+
+## Safety management (17 December)
+- Safety management has an Ergonomics tab: describe a machine's task by reach, force, repetition and carry, try a design change against projected exposure over twenty shifts, then make it or pick another (#447).
+- The Safety and quality desk has a Safety management page. Its first tab, Authorised work, shows attendance, competence and authorisation separately for employees and contractors, and lets you add a contractor, authorise or withdraw with a named signer and try to start high-risk work (#445).
 ## Floor panels by keyboard (17 December)
 - The field guide, Products and Ghost experiment panels keep Tab inside too, and a decision dialog button pressed twice at once acts only once (part of #42).
 
@@ -16,6 +28,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 ## Item revisions (17 December)
 - Production routing can create a new revision of an item and release work to it, and each work order shows the revision it is built to (part of #21).
+
+## Stock and labour in the accounts (17 December)
+- A business opens with its stock valued at a declared cost, funded by the owner, and the wages of routed work go into work in progress and on to finished goods. The statements show both figures, and older saves are valued once when they load (part of #101).
 
 ## Replay with a different question (17 December)
 - A finished shift can be played again from the same opening toward a declared question (more cash kept, recover a late order, protect training time). The report shows each target and each trade-off against the first run separately, with no combined score (part of #435).

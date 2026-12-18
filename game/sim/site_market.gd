@@ -52,7 +52,7 @@ const BLOCKING_EFFECTS=["dock","wall","leveller"]
 ## is not checked by switch(); add its key here (and to the test) when a system binds to stations or workers.
 const FLOOR_KEYS=["stations","workers","site","site_items","site_item_next","site_base","links","shipping",
 	"equipment","five_s","hazards","maintenance","continuity","quality_gates","poka_yoke","outbound","utility_interruption",
-	"safety_incidents","safety_reports","room_works","packaging","item_store_cell","crew_plan","roles"]
+	"safety_incidents","safety_reports","safety_authority","safety_ergonomics","room_works","packaging","item_store_cell","crew_plan","roles"]
 ## Business fields that are crew numbers on one floor; they travel with it as its "roles".
 const ROLES=["lead","purchasing_backup"]
 const MARKET=[
@@ -388,6 +388,7 @@ static func open_site(model, offer_id: String) -> String:
 	var section: Dictionary=ensure(model)
 	var entry: Dictionary=offer(offer_id)
 	var worker: Dictionary=model.s.workers.pop_back()
+	preload("res://game/sim/safety_authority.gd").drop_worker(model.s,model.s.workers.size())
 	for role in ROLES:
 		if int(model.s.get("business",{}).get(role,-1))==model.s.workers.size(): model.s.business[role]=-1
 	var receiving: Array=[0,int(entry.height)/2]
