@@ -258,6 +258,10 @@ static func set_due(model, id: int, due: int) -> String:
 	var record: Dictionary=Safety.find_report(model,id)
 	if record.is_empty() or not record.has("investigation"): return "Assign an investigation owner first."
 	if due<=int(model.s.minute) or due>int(model.s.minute)+2880: return "Choose a date later than now and within two days."
+	# Follow-through counts against the first date, so moving the date cannot clear a late report.
+	if not record.has("first_due"):
+		var shift_end: int=int(record.minute)+model.SHIFT_LENGTH
+		record.first_due=int(record.get("due",due if int(model.s.minute)<=shift_end else shift_end))
 	record.due=due
 	return "Report %d is due by minute %d." % [id,due]
 
@@ -276,6 +280,29 @@ static func consult(model, id: int, worker: int, note: String) -> String:
 
 static func overdue(model, record: Dictionary) -> bool:
 	return record.has("due") and not record.has("verified") and int(model.s.minute)>int(record.due)
+
+## Owner decision on #438: a fixed list of what a supervisor may do alone. Company policy in this game, not law.
+const ALONE=["Stop work at one machine for a safety concern.","Hear a concern and record it.","Ask the people who do the work what they see.",
+	"Name who investigates and set a date for the fix.","Record the corrective action and the evidence from the floor.",
+	"Restart the machine once the action and its evidence are recorded, if no correction on this report has failed."]
+const OWNER_ONLY=["Restart a machine after a correction on the report did not hold. The owner approves each new attempt or sends it back.",
+	"Spend money on a guard or another control."]
+
+## Reporting trust: of the concerns that are due an answer, how many got a checked fix. A report counts only once it
+## is verified or past its date, and a concern nobody has recorded counts too, so raising one never lowers the rate
+## against leaving it unsaid, and keeping reports low earns nothing. Display only: no result reads it.
+static func follow_through(model) -> Dictionary:
+	var kept: int=0
+	var late: int=0
+	var waiting: int=0
+	for record in Safety.reports(model.s):
+		var deadline: int=int(record.restart.verify_from)+model.SHIFT_LENGTH if record.has("restart") else int(record.get("first_due",record.get("due",int(record.minute)+model.SHIFT_LENGTH)))
+		if record.has("verified"): kept+=1
+		elif int(model.s.minute)>deadline: late+=1
+		else: waiting+=1
+	var unheard: int=candidate_concerns(model).size()
+	var counted: int=kept+late+unheard
+	return {"kept":kept,"late":late,"waiting":waiting,"unheard":unheard,"counted":counted,"percent":-1 if counted==0 else kept*100/counted}
 
 # Evidence reconstruction and team discussion live in safety_evidence_exercises.gd.
 
@@ -377,6 +404,7 @@ static func valid_state(state: Dictionary) -> bool:
 	for record in Safety.reports(state):
 		if not valid_worker_improvement(record,workers,minute): return false
 		if record.has("due") and not Units.whole(record.due,1,2147483647): return false
+		if record.has("first_due") and not Units.whole(record.first_due,1,2147483647): return false
 		var asked=record.get("consulted",[])
 		if not asked is Array or asked.size()>8: return false
 		for entry in asked:
