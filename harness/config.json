@@ -358,7 +358,8 @@
     "workshop_guide_tests.gd",
     "workshop_session_tests.gd",
     "workshop_template_tests.gd",
-    "yard_contention_tests.gd"
+    "yard_contention_tests.gd",
+    "revision_editor_tests.gd"
   ],
   "completion": {
     "a3_method_tests.gd": {
@@ -1711,6 +1712,10 @@
     },
     "yard_contention_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "revision_editor_tests.gd": {
+      "pattern": "PASS: revision editor",
       "count": 1
     }
   }
