@@ -93,7 +93,7 @@ func target() -> Dictionary:
 		if index>=0:
 			var st: Dictionary=main.model.s.stations[index]
 			var point: Vector2=main.floor_camera.iso(Vector2(int(st.cell[0]),int(st.cell[1])))
-			var found: Dictionary={"kind":"station","index":index,"rect":Rect2(point-Vector2(34,52)*main.zoom,Vector2(68,64)*main.zoom)}
+			var found: Dictionary={"kind":"station","index":index,"name":L.t(main.model.station_name(st)),"rect":Rect2(point-Vector2(34,52)*main.zoom,Vector2(68,64)*main.zoom)}
 			if main.shell.guide_step==2: found.tile=move_tile()
 			return found
 	return {"kind":"none"}
@@ -131,6 +131,7 @@ func draw() -> void:
 	if aim.kind!="none":
 		draw_outline(aim.rect)
 		draw_arrow(aim.rect,bob)
+		if aim.has("name"): draw_name(aim.rect,aim.name)
 		if aim.has("tile") and aim.tile.x>=0: draw_tile(aim.tile)
 	draw_bubble(aim)
 	update_reader()
@@ -149,6 +150,16 @@ func draw_arrow(rect: Rect2, bob: float) -> void:
 	outline.append(points[0])
 	Batched.polygon(main,points,YELLOW)
 	Batched.polyline(main,outline,TAPE_INK,2.0,true)
+
+## #1223: the instruction names a machine, so the marked machine carries that name.
+func draw_name(rect: Rect2, text: String) -> void:
+	var font: Font=main.font
+	var size: int=15+main.floor_text_extra()
+	var extent: Vector2=font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size)
+	var box: Rect2=Rect2(Vector2(rect.get_center().x-extent.x*0.5-8.0,rect.end.y+10.0),extent+Vector2(16,8))
+	main.draw_rect(box.grow(2.0),TAPE_INK)
+	main.draw_rect(box,YELLOW)
+	main.draw_string(font,box.position+Vector2(8,4+font.get_ascent(size)),text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,UiTheme.INK)
 
 ## Taped diamond on the floor tile where the machine should go.
 func draw_tile(tile: Vector2i) -> void:

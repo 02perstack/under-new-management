@@ -51,6 +51,8 @@ const TEMPLATES=[
 	"Carrier reached the yard gate for the minute %d collection.",
 	"Leading indicator: concern raised at %s (%s).",
 	"Report %d corrective action: %s",
+	"Report %d: the owner approved the restart.",
+	"Report %d: the owner sent the fix back.",
 	"Report %d evidence: %s",
 	"Investigation of the %s at %s: action recorded, check from minute %d.",
 	"Investigation closed: the action held. %s",

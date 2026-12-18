@@ -18,6 +18,7 @@ func run() -> void:
 	var game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
+	game.shell.settings.set_value("gameplay","trainer_controls",true)
 	check(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/first-shift-away.json")).is_empty(),"a workshop shift starts")
 	game.show_report()
 	check(link(game,"Score this run")==null and Record.new().load_record()=="" and Record.new().data.attempts.is_empty(),"nothing is recorded while the run is open")

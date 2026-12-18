@@ -2,6 +2,7 @@ extends RefCounted
 ## #125 (ACC-1275): culture measures counted from recorded crew events, never an invented overall score. crew_wellbeing.gd
 ## records each event as it happens; safety concerns are read from the report book. Optional state.culture section.
 ## A measure with nothing to count is unavailable, not perfect, and raising a safety concern never lowers one.
+const SafetyWork=preload("res://game/sim/safety_work.gd")
 const Units=preload("res://game/sim/units.gd")
 const KEY="culture"
 ## Limit: only the newest events are kept, so a measure covers that window; compact into totals if a run needs more.
@@ -36,11 +37,10 @@ static func open_commitments(model) -> Array:
 		var notice: Dictionary=worker.get("wellbeing",{}).get("notice",{})
 		return notice.has("commitment") and not notice.has("commitment_kept") and not worker.has("departed")).map(func(worker): return str(worker.name))
 
-## Safety concerns closed (restarted or verified) out of those raised; none raised means unavailable.
+## Safety concerns followed through: the same rate as the safety reports page (#438). Closed out of raised would fall with every new report.
 static func concerns(model) -> Dictionary:
-	var reports: Array=model.s.get("safety_reports",{}).get("reports",[])
-	var closed: int=reports.filter(func(r): return r.has("restart") or r.has("verified")).size()
-	return {"count":reports.size(),"success":closed,"percent":-1 if reports.is_empty() else closed*100/reports.size(),"reports":reports}
+	var rate: Dictionary=SafetyWork.follow_through(model)
+	return {"count":rate.counted,"success":rate.kept,"percent":rate.percent,"reports":model.s.get("safety_reports",{}).get("reports",[])}
 
 static func valid_state(state) -> bool:
 	if not state is Dictionary or not state.has(KEY): return true

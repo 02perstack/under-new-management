@@ -314,13 +314,13 @@ func open_title() -> void:
 		first.name="FirstShift"
 		first.theme_type_variation="AccentButton"
 		first.custom_minimum_size.y=theme.default_font_size+34
+		add_start_here(first)
 	for door in DOORS:
 		var id: String=door[0]
 		var card=add_action(L.t(id)+"
 "+L.t(door[1]),func(): open_door(id))
 		card.set_meta("door",id)
 		style_title_button(card,id)
-		if id=="Learn" and slot<0: add_start_here(card)
 	var utility=HBoxContainer.new()
 	utility.name="UtilityRow"
 	utility.add_theme_constant_override("separation",8)
@@ -369,7 +369,7 @@ func continue_card(data: Dictionary) -> Control:
 	return card
 
 const DOORS=[
-	["Learn","First shift guide","Guided first shift, one step at a time."],
+	["Learn","Case files and lessons","Guided first shift, case files and method modules."],
 	["Play","Casual to campaign","Casual Factory, the campaign, Industry Circuit and today's challenge."],
 	["Train others","Workshop cases","Workshop cases for a facilitated session."],
 	["Create","Sites and packs","Site designer and scenario packs. Advanced."]]
@@ -380,14 +380,14 @@ func add_start_here(card: Button) -> void:
 	mark.name="StartHere"
 	mark.text=L.t("Start here")
 	mark.add_theme_color_override("font_color",UiTheme.INK)
-	mark.add_theme_font_size_override("font_size",maxi(12,theme.default_font_size-6))
+	mark.add_theme_font_size_override("font_size",12)
 	mark.add_theme_stylebox_override("normal",UiTheme.button_style(UiTheme.BUTTER,"normal",8))
 	mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	mark.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	mark.grow_horizontal=Control.GROW_DIRECTION_BEGIN
-	mark.offset_left=-72
-	mark.offset_right=-72
-	mark.offset_top=6
+	mark.offset_left=-8
+	mark.offset_right=-8
+	mark.offset_top=-14
 	card.add_child(mark)
 
 ## Each door opens its own short list (#318).
@@ -1153,6 +1153,11 @@ func open_settings() -> void:
 	add_action(L.f("Interface: %s",L.t("Simple guided mode") if SimpleMode.enabled(game) else L.t("Full interface")),func():
 		SimpleMode.toggle(game)
 		open_settings())
+	var trainer: bool=settings.get_value("gameplay","trainer_controls",false)
+	add_action(L.f("Trainer controls: %s",L.t("On" if trainer else "Off")),func():
+		settings.set_value("gameplay","trainer_controls",not trainer)
+		store_settings()
+		open_settings())
 	var languages: Array=L.languages()
 	var at: int=maxi(0,languages.map(func(row): return row[0]).find(TranslationServer.get_locale()))
 	add_action(L.f("Language: %s",languages[at][1]),func():
@@ -1217,7 +1222,7 @@ func open_display_settings() -> void:
 		change_setting("accessibility","floor_text",not settings.get_value("accessibility","floor_text",false))
 	)
 	add_settings_section("Pause the clock when")
-	for choice in [["commitments","A new order arrives: %s"],["deadlines","A delivery is late: %s"],["critical","A fault or incident happens: %s"]]:
+	for choice in [["commitments","A new order arrives: %s"],["deadlines","A delivery is late: %s"],["overdue","An order is overdue and not delivered: %s"],["critical","A fault or incident happens: %s"]]:
 		add_action(L.f(choice[1],L.t("On" if settings.get_value("time",choice[0],false) else "Off")),func():
 			change_setting("time",choice[0],not settings.get_value("time",choice[0],false))
 		)
