@@ -743,6 +743,7 @@ func change_block(lines: Array, reopen: Callable) -> void:
 	var changes: Array=definition().get("changes",[])
 	if changes.is_empty(): return
 	lines.append(L.t("ENGINEERING CHANGES"))
+	if main.model.is_business(): add_placed_machines(definition().machines)
 	for index in changes.size():
 		var change: Dictionary=changes[index]
 		var item: Dictionary=Items.find(definition().items,change.item)
@@ -773,8 +774,102 @@ func bill_stock():
 func ready_text(missing: Array) -> String:
 	return L.t("ready") if missing.is_empty() else "; ".join(missing.map(func(text): return L.dynamic(text)))
 
+## A campaign has no authored production block: its planned product becomes the first item revision, with the
+## placed machines as the machines a changed revision is readiness-checked against (#21).
+func setup_revisions() -> String:
+	if has_definition() or not main.model.is_business(): return ""
+	var plan: Dictionary=main.model.s.business.product_plan
+	var made: Dictionary=Model.Catalog.item_definition(int(plan.sector),int(plan.module),maxi(1,int(plan.revision)),Model.TYPES,Model.DURATIONS)
+	add_placed_machines(made.machines)
+	var issue: String=Routes.configure(main.model,{"items":made.items,"routes":made.routes,"machines":made.machines})
+	if not issue.is_empty(): return L.dynamic(issue)
+	return L.t("Revisions are set up. Release a work order, or create a new revision first.")
+
+## Campaign readiness reads only the recorded machines, so every placed machine without a record (matched by
+## name, as station_for does) is recorded: at setup and again before readiness is shown or a release is made.
+func add_placed_machines(list: Array) -> void:
+	for index in main.model.s.stations.size():
+		var record: Dictionary=derived_machine(index)
+		record.erase("derived")
+		if list.size()>=Routes.MAX_MACHINES or list.any(func(other): return other.name==record.name): continue
+		var number: int=index+1
+		while list.any(func(other): return other.id==record.id):
+			number+=1
+			record.id="station-%d" % number
+		list.append(record)
+
+## A new revision copied from the default one with `fields` changed. Made the default through change_default,
+## so its first release is readiness-checked like any other engineering change.
+## shortcut: routes are chosen from the existing ones; add an operation editor when a revision needs new steps.
+func new_revision(item_id: String, fields: Dictionary, make_default: bool) -> String:
+	var item: Dictionary=Items.find(definition().get("items",[]),item_id)
+	if item.is_empty(): return L.t("Unknown item.")
+	var record: Dictionary=Items.revision(item,int(item.default_revision)).duplicate(true)
+	record.merge(fields,true)
+	var issue: String=Items.add_revision(item,record,false)
+	if not issue.is_empty(): return L.dynamic(issue)
+	var number: int=int(item.revisions.back().revision)
+	if not make_default: return L.f("Saved %s rev %d. New work orders still use rev %d.",[item.name,number,int(item.default_revision)])
+	issue=Routes.change_default(definition(),item_id,number,minute())
+	return L.dynamic(issue) if not issue.is_empty() else L.f("Saved %s rev %d. New work orders will be built to it.",[item.name,number])
+
+func open_revision(item_id: String, focus_station: int) -> void:
+	var item: Dictionary=Items.find(definition().items,item_id)
+	var record: Dictionary=Items.revision(item,int(item.default_revision))
+	var dialog=ConfirmationDialog.new()
+	dialog.title=L.f("New revision of %s",item.name)
+	dialog.ok_button_text=L.t("Save revision")
+	var grid=GridContainer.new()
+	grid.columns=2
+	dialog.add_child(grid)
+	var spin=func(id: String, text: String, value: int, low: int, high: int) -> SpinBox:
+		var caption=Label.new()
+		caption.text=text
+		grid.add_child(caption)
+		var box=SpinBox.new()
+		box.name=id
+		box.min_value=low
+		box.max_value=high
+		box.value=value
+		box.accessibility_name=text
+		grid.add_child(box)
+		return box
+	var yield_box: SpinBox=spin.call("yield_percent",L.t("Expected yield %"),int(record.yield_percent),1,100)
+	var sizes: Array=[]
+	for axis in 3: sizes.append(spin.call("dim_%d" % axis,L.t(["Length cm","Width cm","Height cm"][axis]),int(record.dims_cm[axis]),1,Items.MAX_CM))
+	var mass: SpinBox=spin.call("mass_kg",L.t("Mass kg"),int(record.mass_kg),1,Items.MAX_KG)
+	var lines: Array=[]
+	for index in record.bom.size(): lines.append(spin.call("bom_%d" % index,L.f("%s per piece",item_name(record.bom[index].item)),int(record.bom[index].qty),1,1000))
+	var caption=Label.new()
+	caption.text=L.t("Route")
+	grid.add_child(caption)
+	var routes: Array=definition().routes.map(func(route): return route.id)
+	var route=OptionButton.new()
+	route.name="route"
+	route.accessibility_name=caption.text
+	for id in routes: route.add_item(id)
+	route.select(maxi(0,routes.find(record.route)))
+	grid.add_child(route)
+	grid.add_child(Control.new())
+	var default_box=CheckBox.new()
+	default_box.name="make_default"
+	default_box.text=L.t("Build new work orders to it")
+	default_box.button_pressed=true
+	grid.add_child(default_box)
+	dialog.confirmed.connect(func():
+		var bom: Array=record.bom.duplicate(true)
+		for index in bom.size(): bom[index].qty=int(lines[index].value)
+		var fields: Dictionary={"yield_percent":int(yield_box.value),"dims_cm":sizes.map(func(box): return int(box.value)),"mass_kg":int(mass.value),"bom":bom}
+		if route.selected>=0: fields.route=routes[route.selected]
+		main.set_status(new_revision(item_id,fields,default_box.button_pressed))
+		dialog.queue_free()
+		show_page(focus_station)
+	)
+	Dialogs.present(main,dialog,Vector2i(420,360))
+
 ## production_surface.gd:release
 func release(item_id: String, quantity: int, due: int=-1) -> Dictionary:
+	if main.model.is_business() and has_definition(): add_placed_machines(definition().machines)
 	var order: Dictionary=Routes.release_work_order(definition(),item_id,quantity,-1,operators(),minute(),bill_stock())
 	if order.has("error"): return {"error":L.dynamic(order.error)}
 	order.due=due if due>=0 else minute()+DEFAULT_LEAD
@@ -796,6 +891,10 @@ func show_page(focus_station: int=-1) -> void:
 	var lines: Array[String]=[]
 	if not has_definition():
 		main.report_text.text=L.t("This site has no production definition. Load a workplace scenario with a production block to plan item revisions, routes and machine capabilities.")
+		if main.model.is_business():
+			var plan: Dictionary=main.model.s.business.product_plan
+			main.report_text.text=L.t("Set up revisions to change how your product is built: each work order keeps the revision it was released at.")
+			main.report_dialogs.report_link(L.f("Set up revisions for %s",L.t(Model.Catalog.NAMES[int(plan.sector)][0])),func(): main.set_status(setup_revisions()); show_page(focus_station))
 		return
 	var reopen=func(): show_page(focus_station)
 	if focus_station>=0 and focus_station<main.model.s.stations.size():
@@ -818,6 +917,7 @@ func show_page(focus_station: int=-1) -> void:
 				if number!=int(item.default_revision):
 					main.report_dialogs.report_link(L.f("Make %s rev %d the default for future orders",[item.name,number]),func(): main.set_status(set_default(id,number)); show_page(focus_station))
 			main.report_dialogs.report_link(L.f("Release a work order for %s (rev %d)",[item.name,int(item.default_revision)]),func(): open_release(id,focus_station))
+			main.report_dialogs.report_link(L.f("New revision of %s…",item.name),func(): open_revision(id,focus_station))
 			if item.revisions.size()>1: main.report_dialogs.report_navigation_link(L.f("Compare waste and resources for %s",item.name),reopen,func(): show_resources(id))
 	lines.append("")
 	lines.append(L.t("MACHINES"))
