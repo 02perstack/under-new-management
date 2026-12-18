@@ -976,12 +976,12 @@
       "pattern": "PASS: long history \\d+ checks: ACC-2105 ACC-2106 ACC-2107 ACC-2108 ACC-2109",
       "count": 1
     },
-    "machine_inspector_tests.gd": {
-      "pattern": "PASS: a clicked machine shows its name",
-      "count": 1
-    },
     "ma1_template_tests.gd": {
       "pattern": "PASS: ma1 template \\d+ checks: ACC-3400 ACC-3401 ACC-3402",
+      "count": 1
+    },
+    "machine_inspector_tests.gd": {
+      "pattern": "PASS: a clicked machine shows its name",
       "count": 1
     },
     "maintenance_horizon_tests.gd": {
