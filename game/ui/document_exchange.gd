@@ -47,9 +47,9 @@ func open_desktop(save: bool, filename: String="", text: String="") -> void:
 	if save and filename.ends_with(".html"):
 		dialog.title="Save printable page"
 		dialog.filters=PackedStringArray(["*.html ; Web pages"])
-	if save and filename.ends_with(".md"):
-		dialog.title=Localization.t("Save text")
-		dialog.filters=PackedStringArray(["*.md ; Text"])
+	elif save and filename.ends_with(".md"):
+		dialog.title=Localization.t("Save text file")
+		dialog.filters=PackedStringArray(["*.md ; Text files"])
 	add_child(dialog)
 	if save:
 		dialog.current_file=filename

@@ -6,6 +6,7 @@ extends RefCounted
 ## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
 
 const OrderPath=preload("res://game/ui/order_path.gd")
+const SessionDebrief=preload("res://game/ui/session_debrief.gd")
 const Model = preload("res://game/sim/simulation.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
 const ShiftSummary=preload("res://game/ui/shift_summary.gd")
@@ -1020,7 +1021,10 @@ func record_finished_run() -> void:
 	var record=LearnerRecord.new()
 	record.load_record()
 	recorded_attempt=record.record_run(scenario,outcome,main.run_started,GuidanceLadder.hints_used(main.model.s))
-	if not recorded_attempt.is_empty(): main.model.mark_learner_attempt(shift,recorded_attempt)
+	if not recorded_attempt.is_empty():
+		# #436: the exported learner record says which game and case files the attempt ran.
+		record.update_attempt(recorded_attempt,{"game_version":str(ProjectSettings.get_setting("application/config/version")),"case_version":SessionDebrief.case_version(scenario)})
+		main.model.mark_learner_attempt(shift,recorded_attempt)
 	rubric_levels={}
 
 ## #142: the assessor rates the nine criteria (tap to cycle not assessed, 0, 1, 2) and saves; process and outcome stay apart.
@@ -1605,7 +1609,9 @@ func show_report() -> void:
 		record_finished_run()
 		if trainer and not recorded_attempt.is_empty(): report_link(L.t("Score this run (process rubric)"),show_run_scoring)
 	report_link("Learner record and teaching notes",show_learner_record)
-	if trainer: report_link(L.t("Teaching notes by case"),show_teaching_notes)
+	if trainer:
+		report_link(L.t("Teaching notes by case"),show_teaching_notes)
+		SessionDebrief.add_link(main)
 	IndustryCampaign.append_report(main,lines)
 	if main.session_ended():
 		var changes: Array[Dictionary]=GhostPromiseReview.changed_promises(main.model,main.ghost)
