@@ -30,7 +30,7 @@ const Strategy=preload("res://game/sim/strategy_ledger.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
 const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
-const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms"]
+const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix"]
 const MAX_TICKS=60
 
 static func data() -> Dictionary:
@@ -110,6 +110,14 @@ static func problems(id: String, role: Dictionary) -> Array:
 	for goal in role.goals: if not _both(goal.get("text")): bad.append(id+" goal lacks a Spanish string")
 	for key in role.labels: if not _both(role.labels[key]): bad.append(id+" label lacks Spanish: "+key)
 	for hidden in role.hidden: if not _both(hidden.get("why")): bad.append(id+" hidden reason lacks Spanish")
+	for moment in role.get("moments",[]):
+		if not _both(moment.get("prompt")) or moment.get("options",[]).size()<2: bad.append(id+" moment needs a bilingual prompt and at least two options")
+		for option in moment.get("options",[]):
+			for key in ["text","after"]: if not _both(option.get(key)): bad.append(id+" option lacks "+key)
+			for decision in option.get("do",[]): if str(decision["do"]) not in DECISIONS: bad.append("%s uses unknown decision %s" % [id,decision["do"]])
+	if role.has("moments"):
+		if not role.has("play") or not _both(role.get("play_debrief")): bad.append(id+" playable day lacks its setup or debrief")
+		for goal in role.get("play_goals",[]): if not _both(goal.get("text")): bad.append(id+" play goal lacks Spanish")
 	return bad
 
 static func _both(entry) -> bool:
@@ -273,6 +281,27 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 		"train":
 			var trained: String=model.train(int(d.worker))
 			return {"ok":not trained.is_empty(),"text":trained}
+		"make_safe":
+			# Stop the machine and say so, unless it is already stopped on the record.
+			if Safety.reports(model.s).any(func(r): return int(r.station)==int(d.station) and r.stopped and not r.has("restart")): return {"ok":true,"text":""}
+			var safe: String=Safety.report(model,int(d.worker),int(d.station),str(d.hazard),str(d.note),"concern",true)
+			return {"ok":safe.contains("reported"),"text":safe}
+		"authorise_restart":
+			if not Safety.has_authority(model,int(d.worker)): return {"ok":false,"text":"Restart needs the acting floor lead, general manager or business lead."}
+			var restarted: String=""
+			for r in Safety.reports(model.s): restarted=Safety.authorise_restart(model,int(r.id),int(d.worker))
+			return {"ok":restarted.contains("authorised"),"text":restarted}
+		"lead_fix":
+			# The lead owns each open report at the machine: check, correction, evidence, then an authorised restart.
+			var lead: int=int(d.worker)
+			var last: String=""
+			for r in Safety.reports(model.s):
+				if int(r.station)!=int(d.station) or r.has("restart"): continue
+				Safety.investigate(model,int(r.id),lead,"Look at the guard and its fixings")
+				Safety.correct(model,int(r.id),"Guard refitted and fixed in place")
+				Safety.record_evidence(model,int(r.id),lead,"Guard checked closed and secure")
+				last=Safety.authorise_restart(model,int(r.id),lead)
+			return {"ok":last.contains("authorised"),"text":last}
 		"huddle": return Huddle.hold(model,d.participants.map(func(p): return int(p)),Huddle.keys(Huddle.board(model)),int(d.minutes),bool(d.listen))
 	return {"ok":false,"text":"Unknown decision."}
 
@@ -399,3 +428,45 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 	return {"id":id,"view":view(model,id,spanish),"counts":counts,"goals":goals,"debrief":debrief,"valid":model.validate_state(),
 		"tradeoffs":role.tradeoffs.map(func(t): return {"choice":text(t.choice,spanish),"gain":text(t.gain,spanish),"cost":text(t.cost,spanish)}),
 		"review":role.review.status,"comparisons":comparisons,"quote_evidence":quote_evidence,"account_evidence":account_evidence,"environment_evidence":environment_evidence,"labour_evidence":labour_evidence,"executive_evidence":executive_evidence}
+
+## The playable day (#452, shared by any role whose data lists `moments`). Replays the day from the start with the
+## player's picks and stops at the first moment not yet answered, so the screen keeps no state of its own.
+## A role names one `station` whose hazard the day follows; the measures are read off the running floor.
+static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
+	var role: Dictionary=roles().get(id,{})
+	if not role.has("moments"): return {}
+	var model=Model.new()
+	_setup(model,role.play.setup)
+	var station: int=int(role.play.station)
+	var log: Array[String]=[]
+	var next: int=0
+	var exposed: int=0
+	var held: int=0
+	var told_at_once: int=0
+	for minute in range(int(role.play.length)+1):
+		while next<role.moments.size() and int(role.moments[next].at)==minute:
+			if next>=picks.size():
+				return {"done":false,"moment":next,"prompt":text(role.moments[next].prompt,spanish),"minute":minute,
+					"options":role.moments[next].options.map(func(o): return text(o.text,spanish)),"log":log,"view":view(model,id,spanish),"valid":model.validate_state()}
+			var option: Dictionary=role.moments[next].options[int(picks[next])]
+			log.append(text(option.after,spanish))
+			for d in option.get("do",[]):
+				var result: Dictionary=_apply(model,d)
+				if not result.ok and not str(result.text).is_empty(): log.append(str(result.text))
+			if next==0 and not Safety.reports(model.s).is_empty(): told_at_once=1
+			next+=1
+		if minute<int(role.play.length):
+			var open: Array=Safety.reports(model.s).filter(func(r): return int(r.station)==station)
+			if not open.any(func(r): return r.has("restart")):
+				var worker: int=int(model.s.stations[station].busy)
+				if open.any(func(r): return r.stopped): held+=1
+				elif worker>=0 and model.s.workers[worker].task=="Processing": exposed+=1
+			model.tick()
+	var restarts: int=Safety.reports(model.s).filter(func(r): return r.has("restart")).size()
+	var counts: Dictionary={"exposed_minutes":exposed,"held_minutes":held,"on_time":model.on_time(),"restarts":restarts,
+		"told_at_once":told_at_once,"unexposed":int(exposed==0),"fixed":int(restarts>0)}
+	var debrief: String=text(role.play_debrief,spanish)
+	for key in counts: debrief=debrief.replace("{%s}" % key,str(counts[key]))
+	return {"done":true,"counts":counts,"log":log,"debrief":debrief,"view":view(model,id,spanish),"valid":model.validate_state(),
+		"goals":role.play_goals.map(func(g): return {"text":text(g.text,spanish),"met":int(counts.get(g.fact,0))>=int(g.at_least)}),
+		"tradeoffs":role.tradeoffs.map(func(t): return {"choice":text(t.choice,spanish),"gain":text(t.gain,spanish),"cost":text(t.cost,spanish)})}

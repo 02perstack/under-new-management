@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Play a day as a production operator (18 December)
+- Learn now has Role days: decide what to do about a loose guard and see how long someone worked beside it, what stopping cost and who may restart the machine (part of #452; draft, not checked by anyone who does the job).
+
 ## Revisioned orders (17 December)
 - A new revision's finished units can be stocked and sold, and a shipment can be marked as being for one customer order so no other order can invoice it (part of #21).
 
