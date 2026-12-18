@@ -75,23 +75,54 @@ static func authorise(model, person: Dictionary, station: int, kind: String, by:
 	data(model).permits.append({"type":person.type,"index":int(person.index),"station":station,"kind":kind,"by":by,"minute":int(model.s.minute)})
 	return "%s is authorised for %s at %s." % [person_name(model,person),Hazards.KINDS[kind].title,model.station_name(model.s.stations[station])]
 
-static func revoke(model, person: Dictionary, station: int, kind: String) -> String:
+## `by` is the employee named as withdrawing it; -1 withdraws without a name.
+static func revoke(model, person: Dictionary, station: int, kind: String, by: int=-1) -> String:
 	var index: int=permit_index(model,person,station,kind)
 	if index<0: return "No authorisation to withdraw."
+	if by>=0 and not Safety.present(model,by): return "An employee at work must sign the withdrawal."
 	data(model).permits.remove_at(index)
-	return "Authorisation withdrawn."
+	if by<0: return "Authorisation withdrawn."
+	var message: String="Authorisation withdrawn by %s." % str(model.s.workers[by].name)
+	model.log_event(message)
+	return message
 
-## The three answers kept apart, plus the first missing one as the reason.
+## A worker who leaves this floor's list takes their authorisations, and the ones they signed, with them.
+static func drop_worker(state: Dictionary, index: int) -> void:
+	if not state.has(KEY): return
+	state[KEY].permits=state[KEY].permits.filter(func(p): return int(p.by)!=index and not (p.type=="worker" and int(p.index)==index))
+
+## Permits name machines by position: a removed machine takes its permits with it and later ones move down.
+static func drop_station(state: Dictionary, index: int) -> void:
+	if not state.has(KEY): return
+	state[KEY].permits=state[KEY].permits.filter(func(p): return int(p.station)!=index)
+	for p in state[KEY].permits:
+		if int(p.station)>index: p.station=int(p.station)-1
+
+## A machine put back at `index` moves it and the later ones up.
+static func insert_station(state: Dictionary, index: int) -> void:
+	if not state.has(KEY): return
+	for p in state[KEY].permits:
+		if int(p.station)>=index: p.station=int(p.station)+1
+
+## The three answers kept apart, plus the first thing in the way as the reason (`why` is its template, for translation).
 static func check(model, person: Dictionary, station: int, kind: String) -> Dictionary:
 	if not person_ok(model,person) or station<0 or station>=model.s.stations.size() or kind not in WORK_KINDS:
 		return {"attending":false,"competent":false,"authorised":false,"allowed":false,"reason":"Choose a person, a machine and a high-risk work kind."}
 	var row: Dictionary={"attending":attending(model,person),"competent":competent(model,person,station),"authorised":permit_index(model,person,station,kind)>=0}
-	var reason: String=""
-	if not row.attending: reason="%s is not signed in or not on shift." % person_name(model,person)
-	elif not row.competent: reason="%s has no recorded competence for this machine." % person_name(model,person)
-	elif not row.authorised: reason="%s is competent but not authorised for this work." % person_name(model,person)
-	row.allowed=reason.is_empty()
-	row.reason=reason
+	var holds: Dictionary=model.s.stations[station].get("holds",{})
+	row.stopped=holds.has("report") or holds.has("obstruction")
+	var why: String=""
+	var subject: String=person_name(model,person)
+	if row.stopped:
+		why="%s is stopped for a danger. No work may start on it until the stop is cleared."
+		subject=model.station_name(model.s.stations[station])
+	elif not row.attending: why="%s is not signed in or not on shift."
+	elif not row.competent: why="%s has no recorded competence for this machine."
+	elif not row.authorised: why="%s is competent but not authorised for this work."
+	row.allowed=why.is_empty()
+	row.why=why
+	row.subject=subject
+	row.reason="" if row.allowed else why % subject
 	return row
 
 ## Start high-risk work: refused, with the reason, unless all three answers are yes. Changes nothing either way.
