@@ -18175,5 +18175,23 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3250",
+    "description": "An action the player cannot use says why beside it, with a next step: Upgrade and Maintain on the machine card, practice and cross-training on the staff sheet (#69)",
+    "release": "v1",
+    "owner": "Action feedback",
+    "acceptance": "tests/action_feedback_tests.gd: short of cash, a broken machine, a scenario without maintenance and a worker with every skill each name their reason, in English and Spanish; an upgrade on offer shows none.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd",
+      "game/ui/hud_panels.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/action_feedback_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
   }
 ]

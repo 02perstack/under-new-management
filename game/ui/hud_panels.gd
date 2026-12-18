@@ -167,6 +167,8 @@ func update_practice_action(index: int) -> void:
 				colleagues.append(str(main.model.s.workers[j].name))
 		if not colleagues.is_empty(): facts.append(L.t("Working rapport")+"   "+", ".join(colleagues))
 		if not str(worker.get("note","")).is_empty(): facts.append(L.dynamic(worker.note))
+		var blocked: String=practice_blocked(worker)
+		if not blocked.is_empty(): facts.append(blocked)
 		main.people_text.text=str(worker.name)+"\n"+"\n".join(facts)+"\n\n"+L.t("Team overview")+"\n"+team_summary
 		var fatigue: int=int(health.get("fatigue",0))
 		var energy=100-roundi(100.0*fatigue/Wellbeing.FATIGUE_MAX)
@@ -183,6 +185,14 @@ func update_practice_action(index: int) -> void:
 	var cross_train: Button=main.people_panel.find_child("CrossTrain",true,false)
 	cross_train.disabled=main.model.shift_ended() or Practice.ready(worker) or not available or main.model.workplace_stages().all(func(kind): return kind in worker.skills)
 	if main.people_panel.visible and main.session_panels!=null: main.session_panels.focus_panel(main.people_panel,false)
+
+
+## #69: why practice and cross-training cannot start; "" when they can, or when the button already says why.
+func practice_blocked(worker: Dictionary) -> String:
+	if main.model.shift_ended(): return L.t("Practice and cross-training: the shift has ended. Start the next shift first.")
+	if main.model.workplace_stages().all(func(kind): return kind in worker.skills): return L.t("Practice and cross-training: this person already has every skill this floor uses.")
+	if Practice.is_active(worker) or Practice.ready(worker) or Practice.available(main.model,worker): return ""
+	return L.t("Practice and cross-training: not while this person is busy or away. Wait until they are free.")
 
 
 ## Sweep (PX-045): before choosing, the three ways to close a skill gap side by side. Each branch runs on

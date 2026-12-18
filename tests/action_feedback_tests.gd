@@ -63,6 +63,32 @@ func run() -> void:
 	assert(game.save_game(0))
 	assert(game.status.text.contains("Slot 1") and game.status.text.contains("First Shift"),"a save names its slot and scenario: "+game.status.text)
 
+	# ACC-3250: an action the player cannot use says why, beside it, with a next step.
+	game.reset_shift(false)
+	game.model.s.cash=0
+	game.focus_station(0)
+	await process_frame
+	game.refresh()
+	var hint: Label=game.hud.card_hint
+	assert(hint.visible and hint.text.contains("Upgrade: costs") and hint.text.contains("Wait for customer payments"),"short of cash: "+hint.text)
+	assert(hint.text.contains("Maintain: this scenario has no maintenance.") and hint.text.contains("campaign"),"unsupported workspace: "+hint.text)
+	game.model.s.cash=100000
+	game.model.s.stations[0].broken=true
+	game.refresh()
+	assert(hint.text.contains("Upgrade: the machine is broken down. Repair it first."),"broken: "+hint.text)
+	game.model.s.stations[0].broken=false
+	game.refresh()
+	assert(not hint.text.contains("Upgrade:"),"an upgrade on offer needs no reason: "+hint.text)
+	game.hud_panels.open_people(0)
+	for worker in game.model.s.workers: worker.skills=game.model.workplace_stages()
+	game.hud_panels.refresh_people()
+	assert(game.people_text.text.contains("Practice and cross-training: this person already has every skill this floor uses."),game.people_text.text)
+	L.install()
+	L.select_locale("es")
+	game.focus_station(0)
+	game.refresh()
+	assert(hint.text.contains("Mantenimiento:") and not hint.text.contains("Maintain:"),"Spanish reason: "+hint.text)
+	L.select_locale("en")
 	var inbox=game.alert_inbox
 	inbox.inbox.clear()
 	for row in [["Delivery",1],["Stock",2],["Safety",3],["Delivery",4],["Equipment",5]]:
