@@ -29,6 +29,11 @@ func model_state(m: Dictionary, sid: String, edit: Callable=Callable()) -> Dicti
 		var value=item if not item is Dictionary else item.min
 		if value is float: value=int(value) # JSON numbers load as floats; score cells take whole numbers
 		Reg.set_cell(spec,state,parts[0],parts[1],value)
+	var task: Dictionary=Module.scenario(m,sid).task
+	if task.has("criteria"): # a Create task: the reference plan with a reason for every row
+		for row in task.consequence.reference_choices:
+			Reg.set_cell(spec,state,row,"task",task.consequence.reference_choices[row])
+			Reg.set_cell(spec,state,row,"reason","A reason a person can check.")
 	if edit.is_valid(): edit.call(spec,state)
 	state.order=Reg.sorted_order(spec,state)
 	return state
@@ -38,12 +43,14 @@ func run() -> void:
 	for id in IDS:
 		mods[id]=load_module(id)
 		var m: Dictionary=mods[id]
-		check(Module.review_label(m,"en")=="Draft, not reviewed by a qualified person; sources not yet recorded" and not Module.is_reviewed(m),id+": labelled draft, not reviewed")
+		var sourced: bool=id=="ma1-asset-criticality" # three university sources recorded (ACC-3401)
+		var english: String="Research-based, not reviewed by a qualified person" if sourced else "Draft, not reviewed by a qualified person; sources not yet recorded"
+		check(Module.review_label(m,"en")==english and not Module.is_reviewed(m),id+": labelled, never reviewed")
 		check(Module.spanish_gaps(m).is_empty(),id+": every text has Spanish: "+str(Module.spanish_gaps(m).slice(0,3)))
-		check(m.sources.all(func(s): return s.status=="to be confirmed"),id+": no source claims to be confirmed")
+		if not sourced: check(m.sources.all(func(s): return s.status=="to be confirmed"),id+": no source claims to be confirmed")
 		var md: String=Module.export_markdown(m,"en")
-		check(md.contains("## Session plan") and md.contains("## Misconceptions") and md.contains("Draft, not reviewed by a qualified person; sources not yet recorded"),id+": instructor pack exports")
-		check(Module.export_markdown(m,"es").contains("Borrador, no revisado por una persona cualificada; fuentes aún sin registrar"),id+": Spanish instructor pack")
+		check(md.contains("## Session plan") and md.contains("## Misconceptions") and md.contains(english),id+": instructor pack exports")
+		check(Module.export_markdown(m,"es").contains("Basado en investigación, no revisado" if sourced else "Borrador, no revisado por una persona cualificada; fuentes aún sin registrar"),id+": Spanish instructor pack")
 
 	# --- MA12: worked examples against the statistics engine.
 	var a: Dictionary=mods["ma12-mtbf-mttr"]
@@ -69,6 +76,7 @@ func run() -> void:
 	for id in ["ma1-asset-criticality","ma3-fmeca"]:
 		var m: Dictionary=mods[id]
 		for s in m.scenarios+[m.follow_up_case]:
+			if str(s.task.type)!="register": continue
 			var state: Dictionary=model_state(m,str(s.id))
 			var r: Dictionary=Module.check_task(m,str(s.id),{"state":state},"en")
 			check(r.metrics.cells_pct==100.0 and r.metrics.complete and r.metrics.rank_consistent and r.metrics.rank_ok,"%s %s: the model register is all right and in an accepted order" % [id,s.id])
@@ -116,11 +124,7 @@ func run() -> void:
 			var task: Dictionary=s.task
 			var response: Dictionary={"values":model_values(task)} if str(task.type)=="calculation" else {"state":model_state(m,str(s.id))}
 			var result: Dictionary=Module.check_task(m,str(s.id),response,"en")
-			var metrics: Dictionary=result.metrics.duplicate()
-			if task.get("consequence",null)!=null:
-				var choices: Dictionary={}
-				for k in response.state.cells: if str(k).ends_with(".task"): choices[str(k).split(".")[0]]=response.state.cells[k]
-				metrics["service_loss_ok"]=Cons.run(task.consequence,response.state.order,choices).ok
+			var metrics: Dictionary=result.metrics
 			if str(s.id)!="f1": check(Rubric.record(book,str(s.id),metrics)=="" ,id+" "+str(s.id)+": evidence recorded")
 			else:
 				var pending: Dictionary=Rubric.evaluate(m,book,"en")

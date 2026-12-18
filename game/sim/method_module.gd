@@ -9,6 +9,8 @@ const Text=preload("res://game/sim/module_text.gd")
 const Reg=preload("res://game/sim/register_builder.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
 const Stats=preload("res://game/sim/stats.gd")
+const Consequence=preload("res://game/sim/module_consequence.gd")
+const CRITERIA=["within_hours","mandatory","loss_within","filled"]
 const DIR="res://Training/modules/"
 const KINDS=["method_module","framework_example"]
 const TIERS={"A":3,"B":2,"C":1} # fewest scenarios (the follow-up case is extra)
@@ -89,7 +91,9 @@ static func check_task(module: Dictionary, scenario_id: String, response: Dictio
 		"register":
 			var result: Dictionary=Reg.check(register_spec(module,scenario_id),response.get("state",{"cells":{},"order":[]}),lang)
 			var items: Array=result.cells.map(func(c): return {"id":c.row+"."+c.col,"ok":c.ok,"explain":c.explain})
-			return {"metrics":result.metrics,"items":items,"register":result}
+			var out: Dictionary={"metrics":result.metrics,"items":items,"register":result}
+			_consequence(task,register_spec(module,scenario_id),response,out,lang)
+			return out
 		"calculation","chart":
 			return _check_numbers(task,response.get("values",{}),lang)
 		"decision":
@@ -100,6 +104,25 @@ static func check_task(module: Dictionary, scenario_id: String, response: Dictio
 					return {"metrics":{"decision_level":int(o.level),"ok.choice":int(o.level)==top,"complete":true},"items":[{"id":"choice","ok":int(o.level)==top,"explain":Text.pick(o.get("why",""),lang)}]}
 			return {"metrics":{"complete":false,"ok.choice":false},"items":[{"id":"choice","ok":false,"explain":Text.pick({"en":"Not answered.","es":"Sin responder."},lang)}]}
 	return {"metrics":{},"items":[]}
+
+## The work meets the numbers: expected loss from the player's order and tasks, then any stated criteria.
+static func _consequence(task: Dictionary, register: Dictionary, response: Dictionary, out: Dictionary, lang: String) -> void:
+	var spec: Dictionary=task.get("consequence",{})
+	if spec.is_empty() or not response.has("state"): return
+	var cells: Dictionary=response.state.get("cells",{})
+	var choices: Dictionary={}
+	for k in cells:
+		if str(k).ends_with(".task"): choices[str(k).split(".")[0]]=cells[k]
+	out["consequence"]=Consequence.run(spec,response.state.get("order",[]),choices)
+	out.metrics["service_loss_ok"]=out.consequence.ok
+	out.metrics["service_loss"]=out.consequence.mine
+	var list: Array=task.get("criteria",[])
+	if list.is_empty(): return
+	var met: Array=Consequence.criteria(spec,list,cells,Reg.rows(register).map(func(r): return str(r.id)),out.consequence)
+	out["criteria"]=[]
+	for i in list.size():
+		out.metrics["crit."+str(list[i].id)]=met[i].ok
+		out.criteria.append({"id":met[i].id,"ok":met[i].ok,"text":Text.pick(list[i].text,lang),"explain":"" if met[i].ok else Text.pick(list[i].why,lang)})
 
 static func expected_value(item: Dictionary):
 	var expect: Dictionary=item.get("expect",{})
@@ -207,6 +230,9 @@ static func _task_issue(m: Dictionary, s: Dictionary, where: String) -> String:
 	match type:
 		"register":
 			if not m.get("registers",{}).has(str(task.get("register",""))): return "%s: task names a register the module does not define" % where
+			for c in task.get("criteria",[]):
+				if not str(c.get("kind","")) in CRITERIA or not str(c.get("id","")).is_valid_identifier() or not Text.has_english(c.get("text","")) or not Text.has_english(c.get("why","")): return "%s: each criterion needs an id, a known kind, text and why" % where
+				if task.get("consequence",{}).is_empty(): return "%s: criteria need a consequence to check against" % where
 		"calculation","chart":
 			if task.get("items",[]).is_empty(): return "%s: a %s task needs items" % [where,type]
 			for item in task.items:
@@ -245,7 +271,10 @@ static func export_markdown(m: Dictionary, lang: String="en") -> String:
 	out.append("\n## %s" % t.call({"en":"Learning outcomes","es":"Resultados de aprendizaje"}))
 	for o in m.outcomes: out.append("- **%s** (%s): %s" % [o.id,o.bloom,t.call(o.text)])
 	out.append("\n## %s" % t.call({"en":"Sources","es":"Fuentes"}))
-	for s in m.sources: out.append("- %s (%s)" % [s.cite,s.status])
+	for s in m.sources: out.append("- %s (%s)%s" % [s.cite,s.status,(" "+str(s.url)) if s.has("url") else ""])
+	if m.has("disagreements"):
+		out.append("\n## %s" % t.call({"en":"Where sources disagree","es":"Dónde discrepan las fuentes"}))
+		for line in m.disagreements: out.append("- %s" % t.call(line))
 	out.append("\n## %s" % t.call({"en":"Scope","es":"Alcance"}))
 	for key in ["covers","not_covered","simplifications"]:
 		for line in m.scope.get(key,[]): out.append("- %s: %s" % [key.replace("_"," "),t.call(line)])
@@ -256,6 +285,7 @@ static func export_markdown(m: Dictionary, lang: String="en") -> String:
 	for s in m.scenarios+[m.follow_up_case]:
 		out.append("\n### %s %s%s" % [s.id,t.call(s.title),(" — "+t.call({"en":"unfamiliar follow-up case","es":"caso nuevo de seguimiento"})) if s.get("follow_up",false) else " (%s %d)" % [t.call({"en":"difficulty","es":"dificultad"}),int(s.difficulty)]])
 		out.append(t.call(s.brief))
+		for line in s.get("sheet",[]): out.append("- %s" % t.call(line))
 		out.append("_%s: %s_" % [t.call({"en":"Imperfect data","es":"Datos imperfectos"}),t.call(s.imperfect)])
 		out.append("%s: %s" % [t.call({"en":"Task","es":"Tarea"}),s.task.type])
 		match str(s.task.type):
@@ -268,6 +298,9 @@ static func export_markdown(m: Dictionary, lang: String="en") -> String:
 				for k in spec.get("answer",{}).get("cells",{}):
 					var rule: Dictionary=spec.answer.cells[k]
 					out.append("- %s accepts %s. %s" % [k,JSON.stringify(rule.accept),t.call(rule.get("why",""))])
+				if s.task.has("criteria"):
+					out.append(t.call({"en":"How the plan is scored:","es":"Cómo se puntúa el plan:"}))
+					for c in s.task.criteria: out.append("- %s %s" % [t.call(c.text),t.call(c.why)])
 				for order in spec.get("answer",{}).get("rank",{}).get("accept",[]): out.append("- %s: %s" % [t.call({"en":"accepted ranking","es":"orden aceptado"})," > ".join(order)])
 	out.append("\n## %s" % t.call({"en":"Rubric","es":"Rúbrica"}))
 	for o in m.rubric.outcomes:

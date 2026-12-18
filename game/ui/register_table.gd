@@ -127,7 +127,7 @@ func cell_control(row: String, col: Dictionary, row_text: String) -> Control:
 			box.text_changed.connect(func(text: String): enter(row,col_id,text))
 			control=box
 	control.name=name_text
-	control.custom_minimum_size=Vector2(96,TARGET)
+	control.custom_minimum_size=Vector2(int(col.get("width",96)),TARGET)
 	control.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	control.tooltip_text="%s: %s" % [row_text,tx(col.label)]
 	control.accessibility_name=control.tooltip_text
