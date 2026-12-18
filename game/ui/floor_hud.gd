@@ -407,7 +407,7 @@ func rehome_second_row() -> void:
 	# #327: the order book opens with its key figures above the list.
 	var order_figures=HBoxContainer.new()
 	order_figures.name="KeyFigures"
-	order_figures.add_theme_constant_override("separation",6)
+	order_figures.add_theme_constant_override("separation",2)
 	order_figures.position=host.order_scroll.position
 	order_figures.size=Vector2(host.order_scroll.size.x,64)
 	root.add_child(order_figures)
@@ -1395,6 +1395,27 @@ func sync_machine_card() -> void:
 		proxy.tooltip_text=caption+("\n"+source.tooltip_text if not source.tooltip_text.is_empty() and source.tooltip_text!=caption else "")
 		UiTheme.set_accessible(proxy,caption,source.tooltip_text)
 	if not empty: fill_machine_readouts(host.selected_station,issue)
+	# #432: the guide hides these actions on purpose, so it is the only voice while it runs.
+	if not empty and not (host.shell!=null and host.shell.guiding()):
+		card_hint.text="\n".join(unavailable_reasons(host.selected_station))
+		card_hint.visible=not card_hint.text.is_empty()
+
+
+## #69: the card hides actions that cannot be used, so it says why and what to do next.
+func unavailable_reasons(index: int) -> PackedStringArray:
+	var model=host.model
+	var station: Dictionary=model.s.stations[index]
+	var out: PackedStringArray=[]
+	if model.station_level(station)<3:
+		var cost: int=model.equipment_upgrade_cost(station)
+		if model.shift_ended(): out.append(L.t("Upgrade: the shift has ended. Start the next shift first."))
+		elif station.get("broken",false): out.append(L.t("Upgrade: the machine is broken down. Repair it first."))
+		elif station.busy>=0: out.append(L.t("Upgrade: the machine has a batch on it. Wait until it is finished."))
+		elif int(station.get("fixture_ready",0))>model.s.minute: out.append(L.f("Upgrade: new equipment is being commissioned until minute %d.",[int(station.fixture_ready)]))
+		elif not model.station_available(station): out.append(L.t("Upgrade: the machine is not available yet. Wait for it, or clear what is stopping it."))
+		elif model.s.cash<cost: out.append(L.f("Upgrade: costs %s and you have %s. Wait for customer payments.",[L.money(cost),L.money(int(model.s.cash))]))
+	if not model.s.has("supply"): out.append(L.t("Maintain: this scenario has no maintenance. Start a campaign from the main menu to manage it."))
+	return out
 
 
 ## #299: a machine's health, the process it runs and how far through, and the measured cause, in the same
@@ -1708,6 +1729,10 @@ func layout_floor_shortcuts() -> void:
 	if ghost_button==null or camera_box==null: return
 	var buttons=[host.alerts_button,happening_button,ghost_button]
 	var start: float=goals_box.position.x+goals_box.size.x+10.0
+	# #62: an open drawer stands over the ticket's place; the shortcuts start clear of its actions.
+	if not host.active_drawer.is_empty():
+		for node in host.orders_drawer+host.station_drawer:
+			if node is Control and node.visible: start=maxf(start,node.get_global_rect().end.x+10.0)
 	var available: float=camera_box.position.x-start-24.0
 	var heights: float=ghost_button.size.y
 	var required:=0.0
@@ -2125,7 +2150,7 @@ func set_figures(row: Container, pairs: Array, compact: bool=false) -> void:
 		tile.theme_type_variation="NoteTint"
 		if compact:
 			var face=UiTheme.panel_style(UiTheme.PAPER,10,UiTheme.INK,2,0)
-			face.set_content_margin_all(3)
+			face.set_content_margin_all(2)
 			tile.add_theme_stylebox_override("panel",face)
 		tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		var stack=VBoxContainer.new()
