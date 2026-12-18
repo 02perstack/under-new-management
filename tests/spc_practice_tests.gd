@@ -46,6 +46,7 @@ func run() -> void:
 	series_and_rules()
 	guards()
 	tampering_and_assessment()
+	chosen_chart()
 	await desk()
 	if failures.is_empty(): print("PASS: SPC practice %d checks: ACC-298 subgroup p-chart limits, beyond-3-sigma and run-of-8 rules, baseline guard, tampering count, decision-versus-outcome assessment, quality desk chart." % checks)
 	quit(1 if not failures.is_empty() else 0)
@@ -110,6 +111,54 @@ func tampering_and_assessment() -> void:
 	bad.quality_gates.spc.G1.rule="vibes"
 	check(not Gates.valid_state(bad),"a crafted alarm rule is rejected")
 
+## ACC-3059 (#1278): the manager's baseline and subgroup are kept per gate and the adjustment is judged
+## against that chart. 40 observations from the epic: the default 20/10 chart signals, the 30/5 chart does not.
+func chosen_chart() -> void:
+	var observed: Array=[]
+	for group in [[20,1],[10,2],[5,1],[5,2]]:
+		for i in group[0]: observed.append({"passed":i>=group[1]})
+	var usual=model_with(observed)
+	var first: Dictionary=Gates.series(Gates.gate_tests(usual,"G1"),20,10)
+	check(is_equal_approx(first.center,0.05) and absf(first.points[-1].upper-0.25676073128135335)<1e-12 and first.points[-1].rules==["beyond_3_sigma"],"20/10 signals on the latest subgroup")
+	var model=model_with(observed)
+	check(Gates.set_chart(model,"G1",30,5,0).contains("authority") and not model.s.quality_gates.has("charts"),"changing the chart needs quality authority")
+	Gates.set_chart(model,"G1",30,5,3)
+	var chosen: Dictionary=Gates.series(Gates.gate_tests(model,"G1"),30,5)
+	check(is_equal_approx(chosen.center,0.1) and absf(chosen.points[-1].upper-0.5024922359499622)<1e-12 and chosen.points[-1].rules.is_empty(),"30/5 is within limits")
+	check(Gates.process_state(usual,"G1")=="signal" and Gates.process_state(model,"G1")=="in_control","the same record is judged on the chosen chart")
+	var said: String=Gates.adjust_process(model,"G1",3,"Changed the clamp")
+	check(said.contains("baseline 30, subgroups of 5"),"the adjustment names its chart: "+said)
+	var entry: Dictionary=model.s.quality_gates.adjustments[0]
+	check(entry.basis=="in_control" and entry.baseline==30 and entry.size==5,"judged and recorded on that chart")
+	var verdict: Dictionary=Gates.assess(model,"G1")
+	check(not verdict.decision_pass and verdict.tampering==1 and not verdict.ignored_signal,"scored as tampering on the chosen chart")
+	var lines: String="\n".join(Gates.chart_lines(model,"G1"))
+	check(lines.contains("centre 0.100 from the first 30 tests · subgroups of 5") and lines.contains("Last adjustment: in control on baseline 30, subgroups of 5"),lines)
+	var loaded: Dictionary=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	check(Save.check_state(loaded),"the chart survives save and load")
+	model.s=loaded
+	check(Gates.process_state(model,"G1")=="in_control" and Gates.chart_settings(model,"G1")=={"baseline":30,"size":5},"and still judges after it")
+	for bad in [{"G9":{"baseline":30,"size":5}},{"G1":{"baseline":19,"size":5}},{"G1":{"baseline":30,"size":4}},{"G1":{"baseline":30}},[]]:
+		var damaged: Dictionary=model.s.duplicate(true)
+		damaged.quality_gates.charts=bad
+		check(not Gates.valid_state(damaged),"rejects chart settings %s" % str(bad))
+	var forged: Dictionary=model.s.duplicate(true)
+	forged.quality_gates.adjustments[0].size=1
+	check(not Gates.valid_state(forged),"rejects a forged adjustment chart")
+	# An open alarm stays open whatever chart is chosen afterwards.
+	Gates.review_chart(usual,"G1",20,3)
+	Gates.set_chart(usual,"G1",30,5,3)
+	check(Gates.process_state(usual,"G1")=="signal","changing the chart does not clear an alarm")
+	Gates.set_chart(usual,"G1",40,5,3)
+	usual.s.quality_gates.spc.clear()
+	check(Gates.process_state(usual,"G1")=="uncharted" and Gates.chart_lines(usual,"G1")[0].begins_with("No p-chart yet"),"an impossible chart is not called in control")
+	L.install()
+	L.select_locale("es")
+	for message in [said,Gates.set_chart(model,"G1",30,5,3),Gates.review_chart(model,"G1",30,3,5),Gates.review_chart(usual,"G1",40,3,5),Gates.set_chart(model,"G1",30,5,0)]+Gates.chart_lines(model,"G1").filter(func(line): return not line.contains("p=") and not line.begins_with("Decisions")):
+		check(L.untranslated_parts(message).filter(func(part): return part!="Changed the clamp").is_empty(),"no Spanish for: %s %s" % [message,str(L.untranslated_parts(message))])
+	check(L.dynamic("Chart for G1 set: baseline 30, subgroups of 5.").begins_with("Gráfico de G1"),L.dynamic("Chart for G1 set: baseline 30, subgroups of 5."))
+	L.select_locale("en")
+
 func desk() -> void:
 	L.install()
 	L.select_locale("en")
@@ -130,5 +179,13 @@ func desk() -> void:
 	var adjust: Array=buttons.filter(func(node): return node.text.begins_with("Adjust the process at"))
 	check(not adjust.is_empty(),"the desk offers an adjustment")
 	if adjust.is_empty(): return
+	var pick: Array=buttons.filter(func(node): return node.text.begins_with("Subgroup size for"))
+	check(not pick.is_empty(),"the desk offers the chart settings")
+	if pick.is_empty(): return
+	pick[0].pressed.emit()
+	check(Gates.chart_settings(game.model,"G1").size==20 and game.report_text.text.contains("subgroups of 20"),"choosing a subgroup redraws the chart")
+	game.report_links.get_children().filter(func(node): return node is Button and not node.is_queued_for_deletion() and node.text.begins_with("Subgroup size for"))[0].pressed.emit()
+	game.report_links.get_children().filter(func(node): return node is Button and not node.is_queued_for_deletion() and node.text.begins_with("Subgroup size for"))[0].pressed.emit()
+	adjust=game.report_links.get_children().filter(func(node): return node is Button and not node.is_queued_for_deletion() and node.text.begins_with("Adjust the process at"))
 	adjust[0].pressed.emit()
 	check(game.report_text.text.contains("Adjustments: 1, of which 0 made while the chart was in control") and game.model.s.quality_gates.adjustments.size()==1,"pressing it records the adjustment and the desk shows the count")

@@ -36,6 +36,8 @@ static func show_board(game) -> void:
 	if not brief.is_empty():
 		lines.append(brief.commitment)
 		game.report_navigation_link("Review chapter order",func(): show_board(game),func(): game.inspect_order(brief.primary_id))
+	var path: String=programme_text(game)
+	if not path.is_empty(): lines.append(path)
 	var record: Dictionary=business.get("expansion_record",{})
 	var just_commissioned: bool=record.get("accepted_shift",-1)==business.shift-1 and business.shift>1
 	var panels=game.session_panels
@@ -91,6 +93,39 @@ static func show_board(game) -> void:
 	if not review.is_empty() and business.project==0: lines.append(review)
 	game.report_text.text=L.show("\n\n".join(lines))
 	game.open_detail_report()
+
+## #441: the whole path, where the player stands on it, what this shift's record shows and the next step.
+static func programme_text(game) -> String:
+	var rows: Array=Model.Chapters.programme(game.model)
+	if rows.is_empty(): return ""
+	var lines: Array[String]=[L.t("PROGRAMME PATH · not a qualification. It locks nothing: every screen and free play stay open.")]
+	for index in rows.size():
+		var row: Dictionary=rows[index]
+		var state: String=L.f("shown on shift %d",row.shown) if row.shown>0 else L.t("closed" if row.closed else ("you are here" if row.current else "not shown yet"))
+		lines.append(L.f("%d. %s · %s · Shows readiness: %s",[index+1,L.t(row.title),state,L.t(row.goal)]))
+		if row.closed: lines.append("   "+L.dynamic(row.evidence))
+		if not row.current: continue
+		if row.id!="order":
+			lines.append(L.f("   Decision: %s · %s",[L.t("on record" if row.decided else "missing"),L.dynamic(row.evidence)]))
+		lines.append(L.t("   Chapter promise: kept. A stage is marked when the shift closes." if row.kept else ("   Chapter promise: missed this shift. A decision counts only on a shift that delivers; try again next shift." if game.model.shift_ended() else "   Chapter promise: not delivered yet this shift.")))
+		lines.append(L.f("   Next step: %s",L.t(NEXT_STEPS[row.id][0])))
+		next_link(game,row.id)
+	if rows.all(func(row): return row.shown>0): lines.append(L.t("Every stage has been shown. Keep running the business as you like."))
+	return "\n".join(lines)
+
+const NEXT_STEPS={
+	"order":["Follow the chapter order to its customer before it is due.","Follow the chapter order"],
+	"plan":["In the Capital plan, commit a project for the constraint, then deliver the chapter order.","Open the Capital plan"],
+	"delegate":["At Daily management, set a delegation limit and hold the meeting, then deliver the chapter order.","Open Daily management"],
+	"monitor":["Hold a daily meeting, review its actions against the floor, then deliver the chapter order.","Open Daily management"],
+	"approve":["In the district recovery, hold the daily meeting and judge its GM decisions, then deliver the emergency order.","Open Daily management"],
+}
+
+static func next_link(game, id: String) -> void:
+	var target: Callable=game.finance_surface.show_daily
+	if id=="order": target=func(): game.inspect_order(Model.Chapters.brief(game.model).primary_id)
+	elif id=="plan": target=game.finance_surface.show_capital
+	navigation_button(game,L.t(NEXT_STEPS[id][1]),target)
 
 ## PX-052..PX-055: the chapter's responsibility and its evidence, the campaign map's milestones
 ## (kept in the save), replay of completed chapters with earned results kept, the finale conditions shaped by
