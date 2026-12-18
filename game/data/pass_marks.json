@@ -35,6 +35,11 @@
     "orders": 3,
     "passive_on_time": 3
    },
+   "picking-shift": {
+    "mark": 83,
+    "orders": 6,
+    "passive_on_time": 1
+   },
    "first-shift-away": {
     "mark": 83,
     "orders": 6,

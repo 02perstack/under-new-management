@@ -4,6 +4,14 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 ## Picking strategy (17 December)
 - The inventory ledger page offers a picking shift: compare oldest first, earliest expiry first and nearest first by travel minutes and units that will expire, pick the orders, and read what actually expired in the shift report (#1261).
+## Floor action messages in Spanish (18 December)
+- About 200 messages from shift actions, maintenance, practice and training choices now read in Spanish (part of #1219).
+
+## One voice in the guided shift (18 December)
+- While the guided first shift runs, delivery-risk notices wait in Alerts instead of popping up over the guide, and return when it ends or is closed (part of #432).
+
+## Why an action is unavailable (18 December)
+- The machine card and the staff sheet say why Upgrade, Maintain, practice or cross-training cannot be used, and what to do next (part of #69).
 
 ## Safety management (17 December)
 - Safety management has an Ergonomics tab: describe a machine's task by reach, force, repetition and carry, try a design change against projected exposure over twenty shifts, then make it or pick another (#447).
