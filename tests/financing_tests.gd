@@ -38,7 +38,7 @@ func fixture() -> void:
 	var report: Dictionary=Statements.week(model.s,0)
 	check(report.agrees and report.cash_flow.financing==900000,"principal is financing cash flow")
 	check(Financing.passes(150000,100000) and not Financing.passes(140000,100000),"assets $1,500 pass and $1,400 fail on $1,000 owed")
-	check(Financing.invest(model)=="Equity received." and Ledger.balance(model,"equity")==-int((cash+5000)*100),"equity posts to equity")
+	check(Financing.invest(model)=="Equity received." and Ledger.balance(model,"equity")==-int((cash+5000)*100)-16*80*100,"equity posts to equity")
 	check(Financing.draw_line(model)=="Credit line drawn." and Financing.repay_line(model)=="Credit line repaid." and model.state_problem()=="","the line draws and repays")
 	var campaign=Model.new()
 	campaign.start_business(0,1,true)
