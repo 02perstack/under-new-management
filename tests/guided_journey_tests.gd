@@ -108,7 +108,7 @@ func run() -> void:
 	check(shell.guide_step==4 and not game.running and not game.session_ended(),"the run stops for the compare step (step %d at minute %d)" % [shell.guide_step,game.model.s.minute])
 	var late: Array=game.alert_inbox.inbox.filter(func(entry): return entry.open and entry.category=="Delivery")
 	check(not late.is_empty(),"an order is at risk at the compare step")
-	check(game.alert_inbox.toasts().all(func(entry): return entry.category in ["Safety","Equipment"]) and (game.alert_inbox.stack==null or not game.alert_inbox.stack.is_visible_in_tree()),"#432: only the guide speaks; the risk waits in Alerts: "+str(game.alert_inbox.toasts()))
+	check(game.alert_inbox.toasts().all(func(entry): return entry.category!="Delivery") and (game.alert_inbox.stack==null or not game.alert_inbox.stack.is_visible_in_tree()),"#432: only the guide speaks; the risk waits in Alerts: "+str(game.alert_inbox.toasts()))
 	game.speed_picker.select(game.speed_picker.get_item_index(60))
 	game.speed_picker.item_selected.emit(game.speed_picker.selected)
 	await press(game.play_button,"Run again")
@@ -132,7 +132,6 @@ func run() -> void:
 	game.report_panel.hide()
 	await settle()
 	ticket_agrees("after Review")
-	check(game.alert_inbox.toasts().size()==game.alert_inbox.inbox.filter(func(entry): return entry.open and entry.toast).size(),"#432: every held notice is back once the guide is over")
 	# #1218: retry, then Continue on a shift that ended before the guide did.
 	shell.start_guide()
 	await settle()
@@ -153,6 +152,21 @@ func run() -> void:
 	ticket_agrees("after Continue")
 	check(shell.guide_text.text.begins_with("Shift over") and shell.guide_replay.visible,"a finished shift is not asked for step 1: "+shell.guide_text.text)
 	check(not game.foreman.active(),"the foreman stops asking on a finished shift")
+	# #432: closing the tutorial on a paused floor brings the held risk straight back.
+	shell.start_guide()
+	await settle()
+	Engine.time_scale=20.0
+	started=Time.get_ticks_msec()
+	while not game.alert_inbox.inbox.any(func(entry): return entry.open and entry.category=="Delivery") and Time.get_ticks_msec()-started<60000:
+		game.running=true
+		await process_frame
+	Engine.time_scale=1.0
+	game.running=false
+	await settle()
+	var held: Callable=func(): return game.alert_inbox.stack!=null and game.alert_inbox.stack.is_visible_in_tree() and game.alert_inbox.stack.find_children("*","Button",true,false).any(func(found): return found.text.contains("Delivery"))
+	check(not held.call(),"#432: the risk is held while the guide runs")
+	await press(button(shell.guide_card,"Close tutorial"),"Close tutorial")
+	check(held.call(),"#432: the held risk pops up when the tutorial is closed")
 	game.queue_free()
 	await settle()
 	if failures.is_empty():

@@ -64,10 +64,10 @@ func update() -> void:
 func toasts() -> Array[Dictionary]:
 	var shown: Array[Dictionary]=[]
 	# Most urgent first, newest first within a category, so only MAX_TOASTS rows never hide a safety stop (#69).
-	# #432: during the guided shift one voice leads; only stoppage risks interrupt it, the rest wait in Alerts.
+	# #432: during the guided shift one voice leads, so a promise at risk waits in Alerts. Stoppages still interrupt.
 	var guiding: bool=main.shell!=null and main.shell.guiding()
 	for category in Investigation.CATEGORIES:
-		if guiding and not category in ["Safety","Equipment"]: continue
+		if guiding and category=="Delivery": continue
 		for entry in inbox:
 			if entry.open and entry.toast and entry.category==category: shown.append(entry)
 	return shown

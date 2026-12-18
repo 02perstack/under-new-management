@@ -3,7 +3,7 @@
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
 ## One voice in the guided shift (18 December)
-- While the guided first shift runs, delivery, stock, staffing and quality notices wait in Alerts instead of popping up over the guide (part of #432).
+- While the guided first shift runs, delivery-risk notices wait in Alerts instead of popping up over the guide, and return when it ends or is closed (part of #432).
 
 ## Replay with a different question (17 December)
 - A finished shift can be played again from the same opening toward a declared question (more cash kept, recover a late order, protect training time). The report shows each target and each trade-off against the first run separately, with no combined score (part of #435).
