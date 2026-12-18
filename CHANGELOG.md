@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Floor labels that stay readable (17 December)
+- A selected machine's name no longer covers the machine next to it, worker names move clear of the guidance card and other controls, and Alerts no longer covers the order book's buttons in a small window. Machine callouts stay off open desks, dock signs sit in front of the walls, and large text no longer hides the order book heading (#62).
+
 ## Floor action messages in Spanish (18 December)
 - About 200 messages from shift actions, maintenance, practice and training choices now read in Spanish (part of #1219).
 

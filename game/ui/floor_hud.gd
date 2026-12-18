@@ -407,7 +407,7 @@ func rehome_second_row() -> void:
 	# #327: the order book opens with its key figures above the list.
 	var order_figures=HBoxContainer.new()
 	order_figures.name="KeyFigures"
-	order_figures.add_theme_constant_override("separation",6)
+	order_figures.add_theme_constant_override("separation",2)
 	order_figures.position=host.order_scroll.position
 	order_figures.size=Vector2(host.order_scroll.size.x,64)
 	root.add_child(order_figures)
@@ -1729,6 +1729,10 @@ func layout_floor_shortcuts() -> void:
 	if ghost_button==null or camera_box==null: return
 	var buttons=[host.alerts_button,happening_button,ghost_button]
 	var start: float=goals_box.position.x+goals_box.size.x+10.0
+	# #62: an open drawer stands over the ticket's place; the shortcuts start clear of its actions.
+	if not host.active_drawer.is_empty():
+		for node in host.orders_drawer+host.station_drawer:
+			if node is Control and node.visible: start=maxf(start,node.get_global_rect().end.x+10.0)
 	var available: float=camera_box.position.x-start-24.0
 	var heights: float=ghost_button.size.y
 	var required:=0.0
@@ -2146,7 +2150,7 @@ func set_figures(row: Container, pairs: Array, compact: bool=false) -> void:
 		tile.theme_type_variation="NoteTint"
 		if compact:
 			var face=UiTheme.panel_style(UiTheme.PAPER,10,UiTheme.INK,2,0)
-			face.set_content_margin_all(3)
+			face.set_content_margin_all(2)
 			tile.add_theme_stylebox_override("panel",face)
 		tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		var stack=VBoxContainer.new()

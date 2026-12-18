@@ -18424,6 +18424,91 @@
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
   },
   {
+    "id": "ACC-2905",
+    "description": "The selected machine's floor name stays off neighbouring machines by the callout placement rule, at both floor text sizes in Your First Shift Away (#62)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_readability_tests.gd: at 1440x900 and 960x600 each station of the case selected in turn; its name plate intersects no other station rectangle, or yields to the callout that names it.",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd",
+      "game/ui/status_vocabulary.gd"
+    ],
+    "tests": [
+      "tests/floor_readability_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and scripted screenshots of the real game; not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-2906",
+    "description": "Floor worker names stay off the HUD controls the machine callouts avoid, including the workshop guidance card (#62)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_readability_tests.gd: in Your First Shift Away no drawn name intersects floor_callouts.gd:control_rects.",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd",
+      "game/ui/floor_callouts.gd"
+    ],
+    "tests": [
+      "tests/floor_readability_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and scripted screenshots of the real game; not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-2907",
+    "description": "With the order book open, neither the promise strip nor the Alerts shortcut covers its actions, in the full and compact layouts (#62)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_readability_tests.gd: at 1440x900 and 960x600 the promise strip is hidden and Alerts intersects no drawer control.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/floor_readability_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and scripted screenshots of the real game; not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-2908",
+    "description": "The order book keeps its heading and key figures readable and inside the drawer in a small Spanish window with large text (#62)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_readability_tests.gd: at 960x600 the heading box holds a whole line and the figure row ends inside the order list.",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/floor_readability_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and scripted screenshots of the real game; not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-2909",
+    "description": "Machine callouts are not drawn over an open desk (#62)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_readability_tests.gd: a broken machine's callout shows on the floor and none is placed with the Business desk open.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_callouts.gd"
+    ],
+    "tests": [
+      "tests/floor_readability_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and scripted screenshots of the real game; not played or reviewed by a person."
+    },
+    {
     "id": "ACC-3054",
     "description": "A revisioned customer order reconciles end to end: a later revision's finished output can be stocked, a split shipment made for one order invoices only that order, and two revisions invoice and collect $1,120 once across a save and reload (#21)",
     "release": "v1",
