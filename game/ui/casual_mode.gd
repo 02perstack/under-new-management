@@ -16,6 +16,7 @@ const NameAfter=preload("res://game/sim/name_after_cases.gd")
 const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const ScreenArt=preload("res://game/render/screen_art.gd")
 const SiteEditor=preload("res://game/planner/site_editor.gd")
+const DeliveryRequestUi=preload("res://game/ui/delivery_request_ui.gd")
 
 var main
 
@@ -161,6 +162,11 @@ func open_workshop_library():
 	preparation.text=L.t("Changeover preparation practice…")
 	preparation.pressed.connect(func(): main.workshop_guide.open_changeover_practice(dialog))
 	body.add_child(preparation)
+	var request=Button.new()
+	request.name="DeliveryRequestOpen"
+	request.text=L.t("One delivery request, three levels…")
+	request.pressed.connect(func(): DeliveryRequestUi.open(dialog))
+	body.add_child(request)
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.close_requested.connect(dialog.queue_free)
 	dialog.confirmed.connect(func():
