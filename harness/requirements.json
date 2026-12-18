@@ -17188,7 +17188,7 @@
       "tests/missed_order_recovery_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "#431 criteria 3-4 (a retry point at a decision point, and proof that retrying keeps what the screen says) remain open; #433 owns the decision-point bookmark. Not checked in a played build."
+    "next_action": "Criteria 3-4 are covered by ACC-2875. #433 owns a later decision-point bookmark."
   },
   {
     "id": "ACC-2105",
@@ -17601,26 +17601,6 @@
     "next_action": "Automated checks only. Not reviewed by a person."
   },
   {
-    "id": "ACC-2656",
-    "description": "Spanish shows floor status lines, order status, machine names on floor labels, YOU, crew tips, the hire refusal, guide steps and the audio and controls settings in Spanish; the title menu fits with a save and the on-time box is not truncated (#1219)",
-    "release": "v1",
-    "owner": "Operations",
-    "acceptance": "localization_tests.gd",
-    "status": "implemented",
-    "sources": [
-      "game/main.gd",
-      "game/render/floor_painter.gd",
-      "game/ui/shell.gd",
-      "game/ui/localization_es.gd",
-      "game/sim/event_text.gd"
-    ],
-    "tests": [
-      "tests/localization_tests.gd"
-    ],
-    "dependencies": [],
-    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
-  },
-  {
     "id": "ACC-2655",
     "description": "Floor captions and alert notifications leave floor controls clear, in small windows, with large text, beside the inspector card and in Build; a caption with no room waits its turn (#1214)",
     "release": "v1",
@@ -17690,6 +17670,64 @@
     ],
     "tests": [
       "tests/action_feedback_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person."
+  },
+  {
+    "id": "ACC-2960",
+    "description": "#434 three connected practice shifts in Training/shifts/: each names its capability, decision and expected evidence, is missed untouched and met by two different sound answers, and the earlier shifts' answers miss the later shifts' targets, all measured by running the simulation",
+    "release": "v1",
+    "owner": "Learning progression",
+    "acceptance": "tests/three_shifts_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/shifts/shift-1-busy-machine.json",
+      "Training/shifts/shift-2-same-late-orders.json",
+      "Training/shifts/shift-3-everyone-qualified.json"
+    ],
+    "tests": [
+      "tests/three_shifts_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft teaching content, not reviewed by a qualified person; no human playtest."
+  },
+  {
+    "id": "ACC-2961",
+    "description": "#434 the shifts run in order from the workshop library: the shift report continues to the next shift whether or not the target was met, earlier results and decisions carry in the save, the introduction can be skipped, and help folds away, reopens and offers counted hints on every shift without changing the simulation",
+    "release": "v1",
+    "owner": "Learning progression",
+    "acceptance": "tests/three_shifts_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/shift_track.gd",
+      "game/ui/workshop_guide.gd",
+      "game/sim/guidance_ladder.gd",
+      "game/ui/casual_mode.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/three_shifts_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person. #33 owns evidence of transfer."
+  },
+  {
+    "id": "ACC-2656",
+    "description": "Spanish shows floor status lines, order status, machine names on floor labels, YOU, crew tips, the hire refusal, guide steps and the audio and controls settings in Spanish; the title menu fits with a save and the on-time box is not truncated (#1219)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "localization_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/render/floor_painter.gd",
+      "game/ui/shell.gd",
+      "game/ui/localization_es.gd",
+      "game/sim/event_text.gd"
+    ],
+    "tests": [
+      "tests/localization_tests.gd"
     ],
     "dependencies": [],
     "next_action": "Automated checks and a scripted run of the real game; not played by a person."
@@ -18043,6 +18081,97 @@
     ],
     "tests": [
       "tests/order_path_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-2985",
+    "description": "A supervisor's authority over a safety report is a stated fixed list, and a restart after a failed correction goes to the owner (#438)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "safety_work_tests.gd refuses the supervisor's restart after a failed correction, lets the owner approve or send back, and drops the approval when the fix changes; operations_desk_tests.gd does the same through the Safety reports page.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_incidents.gd",
+      "game/sim/safety_work.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/safety_work_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person. Tier 2 safety content, not reviewed by a qualified person."
+  },
+  {
+    "id": "ACC-2986",
+    "description": "Reporting trust is shown as a follow-through rate: checked fixes out of checked fixes, reports past their date and concerns nobody recorded (#438)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "safety_work_tests.gd checks no rate with nothing due, a late report, a fix awaiting its check, a checked fix and an unrecorded concern; operations_desk_tests.gd reads the rate on the Safety reports page.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_work.gd",
+      "game/sim/culture.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/culture_page.gd"
+    ],
+    "tests": [
+      "tests/safety_work_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person. Tier 2 safety content, not reviewed by a qualified person."
+  },
+  {
+    "id": "ACC-2987",
+    "description": "Raising more safety concerns never lowers a result (#438)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "safety_work_tests.gd adds one report of every hazard and kind at every machine on four floors and checks the follow-through rate does not fall and cash, people and deliveries do not change; it also checks the People desk measure and the improvement review's safety count.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_work.gd",
+      "game/sim/culture.gd",
+      "game/sim/standard_change.gd"
+    ],
+    "tests": [
+      "tests/safety_work_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person. Tier 2 safety content, not reviewed by a qualified person."
+  },
+  {
+    "id": "ACC-2885",
+    "description": "The first launch, title and settings show one miniature workshop scene: whole beside the menu, bright on landing and title, dimmed behind settings (#61)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "title_doors_tests.gd: the scene's bounds fit in the right 60% of the stage, and the backdrop is visible on landing, title and settings, dimmed only on settings.",
+    "status": "implemented",
+    "sources": [
+      "game/render/daybreak.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/title_doors_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Owner visual sign-off is outstanding."
+  },
+  {
+    "id": "ACC-2875",
+    "description": "#431 criteria 2-4: each response to a missed order cites the shift record, and the end-of-shift report states the retry point (the shift's opening minute and cash) with what a replay keeps and loses; the replay, run after a save and load, matches those statements",
+    "release": "v1",
+    "owner": "UI: reports",
+    "acceptance": "tests/missed_order_recovery_tests.gd finishes a campaign shift with a missed order, saves, loads and presses Replay this shift: the state equals the saved opening, the previous attempt, learner record and save file are unchanged.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/missed_order_recovery_tests.gd"
     ],
     "dependencies": [],
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."

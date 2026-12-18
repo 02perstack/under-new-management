@@ -1,0 +1,149 @@
+{
+ "version": 1,
+ "name": "Shift 3: Everyone is qualified",
+ "cash": 9000,
+ "wip_cap": 8,
+ "stock": [
+  0,
+  0,
+  40
+ ],
+ "brief": "Practice shift 3 of 3. Pump frames for a customer you have not served before. Four people, all qualified, stock on the shelf and three working machines. Decide what, if anything, to change. Be ready to explain why.",
+ "shift": {
+  "index": 3,
+  "target": 5,
+  "capability": "Diagnose an unfamiliar floor with less help and explain the choice.",
+  "decision": "How to cover work that only one person can do.",
+  "evidence": "Cutting and Assembly are both waiting on Mara, the only person qualified for either. Three people can inspect."
+ },
+ "guidance": {
+  "level": 3,
+  "always": true,
+  "evidence": "",
+  "question": "",
+  "hints": [
+   "Qualified for what? Open Crew and compare each person's processes.",
+   "Watch Cutting and Assembly over ten minutes. How often do they run at the same time?",
+   "One sound answer: give a second person the work only Mara can do, by training someone in Crew or recruiting. An extra machine has nobody to run it."
+  ]
+ },
+ "process_minutes": [
+  10,
+  10,
+  4
+ ],
+ "workers": [
+  {
+   "name": "Mara",
+   "skills": [
+    0,
+    1
+   ],
+   "x": 1,
+   "y": 8,
+   "hourly_wage": 30
+  },
+  {
+   "name": "Jules",
+   "skills": [
+    2
+   ],
+   "x": 2,
+   "y": 8,
+   "hourly_wage": 30
+  },
+  {
+   "name": "Ren",
+   "skills": [
+    2
+   ],
+   "x": 3,
+   "y": 8,
+   "hourly_wage": 30
+  },
+  {
+   "name": "Sam",
+   "skills": [
+    2
+   ],
+   "x": 4,
+   "y": 8,
+   "hourly_wage": 30
+  }
+ ],
+ "stations": [
+  {
+   "kind": 0,
+   "x": 2,
+   "y": 2
+  },
+  {
+   "kind": 1,
+   "x": 5,
+   "y": 3
+  },
+  {
+   "kind": 2,
+   "x": 8,
+   "y": 5
+  }
+ ],
+ "orders": [
+  {
+   "name": "Pump frame order 1",
+   "material": 2,
+   "units": 1,
+   "due": 120,
+   "price": 1300
+  },
+  {
+   "name": "Pump frame order 2",
+   "material": 2,
+   "units": 1,
+   "due": 134,
+   "price": 1300
+  },
+  {
+   "name": "Pump frame order 3",
+   "material": 2,
+   "units": 1,
+   "due": 148,
+   "price": 1300
+  },
+  {
+   "name": "Pump frame order 4",
+   "material": 2,
+   "units": 1,
+   "due": 162,
+   "price": 1300
+  },
+  {
+   "name": "Pump frame order 5",
+   "material": 2,
+   "units": 1,
+   "due": 176,
+   "price": 1300
+  },
+  {
+   "name": "Pump frame order 6",
+   "material": 2,
+   "units": 1,
+   "due": 190,
+   "price": 1300
+  },
+  {
+   "name": "Pump frame order 7",
+   "material": 2,
+   "units": 1,
+   "due": 204,
+   "price": 1300
+  },
+  {
+   "name": "Pump frame order 8",
+   "material": 2,
+   "units": 1,
+   "due": 218,
+   "price": 1300
+  }
+ ]
+}
