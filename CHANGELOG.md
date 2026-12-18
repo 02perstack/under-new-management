@@ -7,6 +7,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 ## Safety management (17 December)
 - The Safety and quality desk has a Safety management page. Its first tab, Authorised work, shows attendance, competence and authorisation separately for employees and contractors, and lets you add a contractor, authorise or withdraw with a named signer and try to start high-risk work (#445).
+
 ## Floor panels by keyboard (17 December)
 - The field guide, Products and Ghost experiment panels keep Tab inside too, and a decision dialog button pressed twice at once acts only once (part of #42).
 
