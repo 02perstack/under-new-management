@@ -166,6 +166,21 @@ const TEMPLATES=[
 ## o = a name or label shown exactly as written, t = text translated in turn, l = a ", " list of such text, n = a number.
 ## A pack translates the English template like any other message.
 const MESSAGES={
+	"%s p-chart: %d subgroups of %d, centre %s (baseline %d/%d).":"onnonn",
+	"Out of control (%s): every order is sampled at this gate until a corrective adjustment is made and the alarm is cleared.":"o",
+	"Adjustments: %d, of which %d made while the chart was in control (tampering).":"nn",
+	"Chart for %s set: baseline %d, subgroups of %d.":"onn",
+	"%s process adjusted by %s (%s): %s":"oott",
+	"Judged %s on the chart with baseline %d, subgroups of %d.":"tnn",
+	"Last adjustment: %s on baseline %d, subgroups of %d.":"tnn",
+	"p-chart · centre %s from the first %d tests · subgroups of %d":"onn",
+	"%s has no chart yet: %s.":"ot",
+	"No p-chart yet: %s.":"t",
+	"the baseline needs at least %d measured tests":"n",
+	"a subgroup is %d to %d tests":"nn",
+	"it needs %d measured tests (baseline plus one subgroup); %d so far":"nn",
+	"the baseline has %d/%d failures, so there is no spread to set limits from; keep measuring":"nn",
+	"  %d more test(s) until the next subgroup":"n",
 	"Shipment %s is for order %02d.":"on",
 	"Deliver %s by shift minute %d, with %d orders on time.":"tnn",
 	"Report %d escalated to the floor lead.":"n",
