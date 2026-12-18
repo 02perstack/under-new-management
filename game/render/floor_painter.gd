@@ -872,7 +872,7 @@ func station_title(station: Dictionary) -> String:
 
 ## Everything on screen that a floor label must stay off: the HUD and the placed machine callouts.
 func label_obstacles() -> Array:
-	var rects: Array=main.floor_callouts.control_rects()
+	var rects: Array=main.floor_callouts.avoid.duplicate()
 	for spot in main.floor_callouts.last.placed: rects.append(spot.rect)
 	return rects
 

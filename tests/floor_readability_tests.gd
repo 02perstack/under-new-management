@@ -167,7 +167,36 @@ func case_overlap_checks() -> void:
 			if node is Control and node.is_visible_in_tree():
 				check(not node.get_global_rect().intersects(game.alerts_button.get_global_rect()),"%s: Alerts stays off the order book (%s)" % [window,node.get_global_rect()])
 		game.open_floor_drawer("orders")
+	await desk_close_checks()
 	await desk_text_checks()
+
+## #62: names keep off the rectangles of the last callout update, so a closed desk must bring a second paused
+## redraw, and a settled paused floor must then stop redrawing.
+func desk_close_checks() -> void:
+	root.size=Vector2i(1440,900)
+	fresh()
+	game.refresh()
+	game.floor_signals.now_ms=100000
+	game.selected_worker=0
+	await settle(10)
+	var shown: int=game.floor_painter.name_rects.size()
+	check(shown>0,"a selected worker is named on the floor")
+	var draws: Array=[0]
+	var count: Callable=func(): draws[0]+=1
+	game.draw.connect(count)
+	await settle(10)
+	check(draws[0]==0,"#62: a settled paused floor is not redrawn (%d draws)" % draws[0])
+	game.draw.disconnect(count)
+	game.business_panel.show()
+	game.selected_worker=0
+	game.queue_redraw()
+	await settle(10)
+	game.business_panel.hide()
+	game.selected_worker=0
+	game.queue_redraw()
+	await settle(10)
+	check(game.floor_painter.name_rects.size()==shown,"#62: closing a desk brings the names back (%d of %d)" % [game.floor_painter.name_rects.size(),shown])
+	game.selected_worker=-1
 
 ## ACC-2908, ACC-2909 #62: in a small Spanish window with large text the order book keeps its heading and figures
 ## inside itself, and no machine callout is drawn over an open desk.

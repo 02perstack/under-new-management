@@ -14,6 +14,9 @@ var labels: Array=[]
 var overflow_label: Label
 ## Last placement: {"placed": [...], "overflow": [...]} (tests read it).
 var last: Dictionary={"placed":[],"overflow":[]}
+## HUD rectangles of the last update; the floor painter keeps its names off them without walking the tree again.
+var avoid: Array=[]
+var drawn_around: int=0
 
 func _init(host) -> void:
 	main=host
@@ -52,6 +55,14 @@ func ensure_labels() -> void:
 
 func is_callout(control: Control) -> bool:
 	return control in labels or control==overflow_label
+
+## The floor is drawn before this update, so its names used the previous rectangles. Draw once more when they
+## moved; a paused floor would otherwise keep a covered name until its next periodic redraw.
+func redraw_if_moved() -> void:
+	var around: int=hash([avoid,last.placed])
+	if around==drawn_around: return
+	drawn_around=around
+	main.queue_redraw()
 
 ## Rectangles of visible HUD controls the callouts must not cover.
 ## floor_callouts.gd:control_rects
@@ -124,10 +135,11 @@ func update() -> void:
 	for label in labels+[overflow_label]:
 		label.hide()
 		fit_label(label)
+	avoid=control_rects()
 	if not show:
 		last={"placed":[],"overflow":[]}
+		redraw_if_moved()
 		return
-	var avoid: Array=control_rects()
 	var stations: Array=[]
 	for index in main.model.s.stations.size(): stations.append(Status.station_rect(station_point(index),main.zoom))
 	var wanted: Array=requests(view)
@@ -143,6 +155,7 @@ func update() -> void:
 		label.position=spot.rect.position
 		label.size=spot.rect.size
 		label.show()
+	redraw_if_moved()
 	var hidden_alerts: int=last.overflow.filter(func(r): return r.kind=="alert").size()
 	if hidden_alerts>0 and main.alerts_button!=null and main.alerts_button.is_visible_in_tree():
 		var text: String=L.f("+%d more machine alerts · open Alerts",hidden_alerts)
