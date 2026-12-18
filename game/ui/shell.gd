@@ -825,6 +825,7 @@ func stop_guide() -> void:
 	guided_model=null
 	if guide_card!=null: guide_card.hide()
 	if game!=null and game.hud!=null: game.hud.gate_guide()
+	if game!=null and game.alert_inbox!=null: game.alert_inbox.rebuild() # #432: held notices return at once
 
 func _process(_delta: float) -> void:
 	if not game.report_panel.visible: guide_report_auto=false

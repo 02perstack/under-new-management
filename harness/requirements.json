@@ -18441,5 +18441,108 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3051",
+    "description": "#447 Ergonomics tab of Safety management: records a machine's task demands, shows each band and projected exposure over twenty shifts with and without a tried design change, records the change and names the worst demand when a change misses",
+    "release": "v1",
+    "owner": "Safety management",
+    "acceptance": "tests/safety_ergonomics_screen_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/safety_tabs/ergonomics.gd",
+      "game/sim/safety_ergonomics.gd"
+    ],
+    "tests": [
+      "tests/safety_ergonomics_screen_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: sources not yet recorded and no qualified person has checked the wording. Exposure is a projection; it is not tied to work actually done."
+  },
+  {
+    "id": "ACC-3052",
+    "description": "#450 Work design tab of Safety management: shows the five team work factors with demands read from the floor, projects a team pressure index over ten shifts with and without a tried design control, records the control and says when it missed; rates and names no person",
+    "release": "v1",
+    "owner": "Safety management",
+    "acceptance": "tests/safety_psychosocial_screen_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/safety_tabs/psychosocial.gd",
+      "game/sim/safety_psychosocial.gd"
+    ],
+    "tests": [
+      "tests/safety_psychosocial_screen_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed: sources not yet recorded and no qualified person has checked the wording. The index is a projection; controls do not change the floor."
+  },
+  {
+    "id": "ACC-3252",
+    "description": "Fixed messages returned by floor actions read in Spanish.",
+    "release": "v1",
+    "owner": "#1219",
+    "acceptance": "Every fixed message string returned by the simulation, maintenance, supervised practice and development choice code has a Spanish translation; templated messages are not covered by this row.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/localization_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3251",
+    "description": "During the guided first shift the guide is the one prompt: delivery risks wait in the alert inbox and later controls stay hidden until their step.",
+    "release": "v1",
+    "owner": "#432",
+    "acceptance": "In the guided shift, Crew, Orders, the floor shortcuts and Business are hidden at step 1; at the compare step a delivery risk is kept in Alerts and raises no pop-up; stoppage notices still pop up; a held risk pops up when the tutorial is closed, on a paused floor too.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/alert_inbox.gd"
+    ],
+    "tests": [
+      "tests/guided_journey_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3250",
+    "description": "An action the player cannot use says why beside it, with a next step: Upgrade and Maintain on the machine card, practice and cross-training on the staff sheet (#69)",
+    "release": "v1",
+    "owner": "Action feedback",
+    "acceptance": "tests/action_feedback_tests.gd: short of cash, a broken machine, a scenario without maintenance and a worker with every skill each name their reason, in English and Spanish; an upgrade on offer shows none.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd",
+      "game/ui/hud_panels.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/action_feedback_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and an agent play check only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3056",
+    "description": "Opening stock is valued at a declared cost and routed labour goes into work in progress (#101, audit A12, owner decision A)",
+    "release": "v1",
+    "owner": "Candidate acceptance",
+    "acceptance": "stock_labour_valuation_tests.gd: campaign and sandbox opening sheets post to raw_inventory at the standard material price and opening parts at their unit price, against owner equity; an older save is valued once on load, only for the units still on hand; on the changeover floor a routed task's paid minutes are carried on its work order as work in progress, move to finished goods on completion, and the sheet order ships with cost of sales equal to declared material plus direct labour, with custody agreeing every minute, wages reconciled, statements agreeing and the valuation surviving a reload. The statements screen shows the declared cost and the capitalised labour.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/ledger.gd",
+      "game/sim/simulation.gd",
+      "game/sim/statements.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/stock_labour_valuation_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and a scripted run of the real game; not played by a person or reviewed by a finance reviewer."
   }
 ]
