@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## #318: the title offers four doors, each with its own short list; Start here marks Learn for a new player;
+## #318: the title offers four doors, each with its own short list; Start here marks the first-shift button for a new player;
 ## Continue only with a save; Load, Settings and Credits stay on the first screen; keyboard order follows the doors.
 const L=preload("res://game/ui/localization.gd")
 
@@ -35,7 +35,7 @@ func run() -> void:
 	check(not title.has("Continue"),"no Continue without a save")
 	check(shell.menu_box.find_children("StartHere","Label",true,false).size()==1,"a new player sees one Start here mark")
 	var learn: Button=shell.menu_box.get_children().filter(func(c): return c is Button and c.text.begins_with("Learn"))[0]
-	check(learn.find_children("StartHere","Label",true,false).size()==1,"Start here sits on Learn")
+	check(shell.menu_box.get_node("FirstShift").find_children("StartHere","Label",true,false).size()==1,"Start here sits on Start your first shift")
 	check(learn.get_children().any(func(c): return c is Control and c.get_script()!=null),"Learn carries its drawn door art")
 	# Everything the title promises is on screen without scrolling.
 	for window in [Vector2i(1440,900),Vector2i(1280,800)]:
@@ -83,6 +83,21 @@ func run() -> void:
 	check(title[0]=="Continue" and title.slice(1,5)==["Learn","Play","Train others","Create"],"Continue sits above the doors once a save exists: "+str(title))
 	check(shell.menu_box.find_children("StartHere","Label",true,false).is_empty(),"no Start here for a returning player")
 	clear_saves(game)
+	# #61: the backdrop is one whole miniature workshop in the space the menu leaves free.
+	var daybreak: Script=load("res://game/render/daybreak.gd")
+	var methods: Array=daybreak.get_script_method_list().map(func(m): return m.name)
+	check("diorama_bounds" in methods,"ACC-2885 the title backdrop is a measured miniature workshop")
+	if "diorama_bounds" in methods:
+		var bounds: Rect2=daybreak.call("diorama_bounds")
+		check(Rect2(1440*0.40,0,1440*0.60,900).encloses(bounds),"ACC-2885 the whole diorama fits right of the menu: "+str(bounds))
+		check(bounds.size.x>=700 and bounds.size.y>=600,"ACC-2885 the diorama fills its space: "+str(bounds))
+	check(shell.menu_art.texture is ViewportTexture,"ACC-2885 the backdrop is drawn in the engine from the game's own sprites")
+	for page in [shell.open_landing,shell.open_title,shell.open_settings]:
+		page.call()
+		await settle()
+		check(shell.menu_art.visible,"ACC-2885 the workshop backdrop shows on "+shell.screen)
+		var dimmed: bool=shell.screen=="settings"
+		check(shell.background.color.a>=0.6 if dimmed else shell.background.color.a<=0.1,"ACC-2885 the backdrop is %s on %s" % ["dimmed" if dimmed else "bright",shell.screen])
 	if failures.is_empty():
 		print("PASS: four title doors, Start here, Continue above, Load/Settings/Credits visible, keyboard order and door contents.")
 		quit()

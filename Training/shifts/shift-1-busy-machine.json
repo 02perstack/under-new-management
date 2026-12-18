@@ -1,0 +1,148 @@
+{
+ "version": 1,
+ "name": "Shift 1: The busy machine",
+ "cash": 9000,
+ "wip_cap": 8,
+ "stock": [
+  40,
+  0,
+  0
+ ],
+ "brief": "Practice shift 1 of 3. Last week's bracket orders were late. You have eight promises today and $9,000. Find what is limiting the work before you spend anything, then make one change and see what it does.",
+ "shift": {
+  "index": 1,
+  "target": 6,
+  "capability": "Find the resource that limits output from what the floor shows.",
+  "decision": "Where to add capacity, if anywhere.",
+  "evidence": "Batches wait in front of Assembly while two qualified assemblers share one machine."
+ },
+ "guidance": {
+  "level": 1,
+  "always": true,
+  "evidence": "Run 40 minutes, then pause. Look at where batches wait, and open Crew: who can assemble, and how many Assembly machines are there?",
+  "question": "Which change lets more than one batch be assembled at once?",
+  "hints": [
+   "A faster Cutting machine only fills the queue sooner.",
+   "Jules and Ren can both assemble, but there is one Assembly machine.",
+   "One sound answer: buy a second Assembly machine before you run the shift. A faster catalogue Assembly machine also works."
+  ]
+ },
+ "process_minutes": [
+  6,
+  19,
+  6
+ ],
+ "workers": [
+  {
+   "name": "Mara",
+   "skills": [
+    0
+   ],
+   "x": 1,
+   "y": 8,
+   "hourly_wage": 30
+  },
+  {
+   "name": "Jules",
+   "skills": [
+    1
+   ],
+   "x": 2,
+   "y": 8,
+   "hourly_wage": 30
+  },
+  {
+   "name": "Ren",
+   "skills": [
+    1
+   ],
+   "x": 3,
+   "y": 8,
+   "hourly_wage": 30
+  },
+  {
+   "name": "Sam",
+   "skills": [
+    2
+   ],
+   "x": 4,
+   "y": 8,
+   "hourly_wage": 30
+  }
+ ],
+ "stations": [
+  {
+   "kind": 0,
+   "x": 2,
+   "y": 2
+  },
+  {
+   "kind": 1,
+   "x": 5,
+   "y": 3
+  },
+  {
+   "kind": 2,
+   "x": 8,
+   "y": 5
+  }
+ ],
+ "orders": [
+  {
+   "name": "Bracket order 1",
+   "material": 0,
+   "units": 2,
+   "due": 82,
+   "price": 900
+  },
+  {
+   "name": "Bracket order 2",
+   "material": 0,
+   "units": 2,
+   "due": 101,
+   "price": 900
+  },
+  {
+   "name": "Bracket order 3",
+   "material": 0,
+   "units": 2,
+   "due": 120,
+   "price": 900
+  },
+  {
+   "name": "Bracket order 4",
+   "material": 0,
+   "units": 2,
+   "due": 139,
+   "price": 900
+  },
+  {
+   "name": "Bracket order 5",
+   "material": 0,
+   "units": 2,
+   "due": 158,
+   "price": 900
+  },
+  {
+   "name": "Bracket order 6",
+   "material": 0,
+   "units": 2,
+   "due": 177,
+   "price": 900
+  },
+  {
+   "name": "Bracket order 7",
+   "material": 0,
+   "units": 2,
+   "due": 196,
+   "price": 900
+  },
+  {
+   "name": "Bracket order 8",
+   "material": 0,
+   "units": 2,
+   "due": 215,
+   "price": 900
+  }
+ ]
+}

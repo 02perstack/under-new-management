@@ -1534,8 +1534,14 @@ func sync() -> void:
 	rooms_button.text=L.f("Build · %s",L.money(host.placement_tool.paint_price())) if painting else L.t("Draw room")
 	# The floor stays clear while a room is being painted.
 	shelf.sync(-1 if painting else (shelf.ROOMS if drawing else (host.build_kind if host.build_mode else -1)))
-	rotate_button.position=Vector2(1260,camera_box.position.y-rotate_slot.size.y-8) if card_move else rotate_slot.position
-	cancel_move_button.visible=card_move
+	# #1223: once a machine or item is picked, the shelf and family buttons leave the floor until it is placed or cancelled.
+	var placing: bool=host.build_mode and (not host.pending_template.is_empty() or (host.placement_tool.site_tool_active() and not drawing))
+	if placing: shelf.hide()
+	for tool in host.build_tools: tool.visible=host.build_mode and not placing
+	if placing: rooms_button.hide()
+	rotate_button.position=Vector2(1260,camera_box.position.y-rotate_slot.size.y-8) if card_move or placing else rotate_slot.position
+	cancel_move_button.text=L.t("Cancel placement" if placing else "Cancel move")
+	cancel_move_button.visible=card_move or placing
 	cancel_move_button.position=rotate_button.position-Vector2(rotate_slot.size.x+20,0)
 	cancel_move_button.size=Vector2(rotate_slot.size.x+12,rotate_slot.size.y)
 	ghost_button.visible=floor_cards and host.ghost!=null
