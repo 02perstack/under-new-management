@@ -4,8 +4,9 @@ extends "res://tests/test_case.gd"
 ## must give back the same orders, with each order written to the log once.
 
 const FIXTURES=["baseline-2026-11-18-campaign-save.json","build4-crew-r2-campaign-save.json","format2-sandbox-save.json","format2-training-save.json","format2-workplace-save.json"]
-## sha256 of JSON.stringify(read_candidate(fixture)) on the loader before the order log (origin/main 7a66167).
-const PINNED={"baseline-2026-11-18-campaign-save.json":"2998362114831fab791e06ef193c41f73818e3ec9ddd1b93bf73d38683c646a0","build4-crew-r2-campaign-save.json":"693e4ae9ea0259c10fe78bdd72d3784ff30c245f96b7ccf39c697db9981d2ccc","format2-sandbox-save.json":"16b6ca2602f3cdc27355bb173179e49c64a0c0cf0e0db46ed770706a097801d2","format2-training-save.json":"c712c9ae0b5c9bb068e9952c665459039226511dcaf0ab5d47251a6a26a6130f","format2-workplace-save.json":"f9a0f6cc2a382bf39e03cc49adec090cb06d2be8c212febb6b559df66b4d2d54"}
+## sha256 of JSON.stringify(read_candidate(fixture)) on the loader before the order log (origin/main 7a66167),
+## re-pinned for ACC-3056, whose opening-stock migration is the only change to the four saves that keep books.
+const PINNED={"baseline-2026-11-18-campaign-save.json":"dc905f2c758cf914920085f42d48572e52b6ff6af486e0af2f1b547d6c85080d","build4-crew-r2-campaign-save.json":"bca93a2ccb8a069ef4f8b11601b230d4a83806385c923e9f111bc6559c29f415","format2-sandbox-save.json":"d1fa2be3ae3cfbea6631952aa1bba818d66aac733e1aaa96b100b8677a3d1352","format2-training-save.json":"c712c9ae0b5c9bb068e9952c665459039226511dcaf0ab5d47251a6a26a6130f","format2-workplace-save.json":"10dddec0ef54f1fdf469eff6cac8ea1dfae79f6c81797801bad6afec3402cb44"}
 const SLOT=7
 
 var game
