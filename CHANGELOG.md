@@ -5,6 +5,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Play a day as a production operator (18 December)
 - Learn now has Role days: decide what to do about a loose guard and see how long someone worked beside it, what stopping cost and who may restart the machine (part of #452; draft, not checked by anyone who does the job).
 
+## One delivery request, three levels (17 December)
+- The workshop library has a case where a customer asks for an earlier delivery and you answer it as supervisor, plant manager and chief executive, each with its own evidence, authority and horizon; the result shows which decision caused what. Its progress is not saved (#440).
+
 ## Revisioned orders (17 December)
 - A new revision's finished units can be stocked and sold, and a shipment can be marked as being for one customer order so no other order can invoice it (part of #21).
 
