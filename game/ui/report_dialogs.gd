@@ -9,6 +9,7 @@ const OrderPath=preload("res://game/ui/order_path.gd")
 const Model = preload("res://game/sim/simulation.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
 const ShiftSummary=preload("res://game/ui/shift_summary.gd")
+const ReplayQuestion=preload("res://game/ui/replay_question.gd")
 const ConceptIndex=preload("res://game/ui/concept_index.gd")
 const L = preload("res://game/ui/localization.gd")
 const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
@@ -1635,6 +1636,8 @@ func show_report() -> void:
 	var traded: String=Insights.trade_off(main.model,main.ghost,main.shell.previous_attempt(main.model))
 	if not traded.is_empty(): head.append(traded)
 	if not main.session_ended(): head.append(Insights.suggestion(main.model))
+	ReplayQuestion.add_link(main)
+	head=ReplayQuestion.report_lines(main)+head
 	head.append(L.t("DETAILS"))
 	# A special lead (cash shortfall, workshop debrief) stays first; the figures follow it.
 	var lead: int=0 if lines[0]==opening else 1

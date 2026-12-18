@@ -7,7 +7,7 @@ extends RefCounted
 
 const Units=preload("res://game/sim/units.gd")
 const MAX_VARIANTS=3
-const GATES=["on_time_min","cash_min"]
+const GATES=["on_time_min","cash_min","training_min"]
 
 ## "" when the scenario's objective_variants list is valid: 1–3 variants with a unique id, a name and at least one gate.
 static func problem(value) -> String:
@@ -22,6 +22,7 @@ static func problem(value) -> String:
 		if not GATES.any(func(gate): return variant.has(gate)): return "Objective variant %s needs at least one gate." % variant.id
 		if variant.has("on_time_min") and not Units.whole(variant.on_time_min,0,10000): return "On-time gates are 0–10,000 orders."
 		if variant.has("cash_min") and not Units.whole(variant.cash_min,0,1000000): return "Cash gates are $0–$1,000,000."
+		if variant.has("training_min") and not Units.whole(variant.training_min,0,100): return "Training gates are 0–100 qualifications."
 	return ""
 
 static func variants(model) -> Array:
@@ -37,6 +38,7 @@ static func gates(model, item: Dictionary) -> Array:
 	var rows: Array=[]
 	if item.has("on_time_min"): rows.append({"gate":"on_time_min","value":model.on_time(),"target":int(item.on_time_min),"met":model.on_time()>=int(item.on_time_min)})
 	if item.has("cash_min"): rows.append({"gate":"cash_min","value":int(model.s.cash),"target":int(item.cash_min),"met":int(model.s.cash)>=int(item.cash_min)})
+	if item.has("training_min"): rows.append({"gate":"training_min","value":int(model.s.training),"target":int(item.training_min),"met":int(model.s.training)>=int(item.training_min)})
 	return rows
 
 static func met(model, item: Dictionary) -> bool:
