@@ -1300,12 +1300,12 @@
       "pattern": "PASS: register builder \\d+ checks: ACC-1701",
       "count": 1
     },
-    "replay_question_tests.gd": {
-      "pattern": "PASS: \\d+ replay question checks",
-      "count": 1
-    },
     "replay_objectives_tests.gd": {
       "pattern": "PASS: \\d+ replay objective checks",
+      "count": 1
+    },
+    "replay_question_tests.gd": {
+      "pattern": "PASS: \\d+ replay question checks",
       "count": 1
     },
     "report_figures_tests.gd": {
