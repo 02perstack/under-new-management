@@ -257,10 +257,12 @@
     "regional_relay_tests.gd",
     "register_builder_tests.gd",
     "replay_objectives_tests.gd",
+    "replay_question_tests.gd",
     "report_figures_tests.gd",
     "report_styles_tests.gd",
     "returns_tests.gd",
     "revised_eta_tests.gd",
+    "revision_editor_tests.gd",
     "risk_register_tests.gd",
     "role_cases_tests.gd",
     "role_day_tests.gd",
@@ -1303,6 +1305,10 @@
       "pattern": "PASS: \\d+ replay objective checks",
       "count": 1
     },
+    "replay_question_tests.gd": {
+      "pattern": "PASS: \\d+ replay question checks",
+      "count": 1
+    },
     "report_figures_tests.gd": {
       "pattern": "PASS: report figures",
       "count": 1
@@ -1317,6 +1323,10 @@
     },
     "revised_eta_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "revision_editor_tests.gd": {
+      "pattern": "PASS: revision editor",
       "count": 1
     },
     "risk_register_tests.gd": {

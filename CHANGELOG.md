@@ -3,7 +3,16 @@
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
 ## Floor panels by keyboard (17 December)
-- Tab stays inside the Save and Load panel, so the slot and the Save button stay reachable after using Export or tabbing past Back. The field guide, Products and Ghost experiment panels keep Tab inside too. A decision dialog button pressed twice at once acts only once (part of #42).
+- The field guide, Products and Ghost experiment panels keep Tab inside too, and a decision dialog button pressed twice at once acts only once (part of #42).
+
+## Item revisions (17 December)
+- Production routing can create a new revision of an item and release work to it, and each work order shows the revision it is built to (part of #21).
+
+## Replay with a different question (17 December)
+- A finished shift can be played again from the same opening toward a declared question (more cash kept, recover a late order, protect training time). The report shows each target and each trade-off against the first run separately, with no combined score (part of #435).
+
+## Saving by keyboard (17 December)
+- Tab stays inside the Save and Load panel, so the slot and the Save button stay reachable after using Export or tabbing past Back (part of #42).
 
 ## Safety concerns followed through (17 December)
 - Safety reports show a follow-through rate for reporting trust and a page listing what a supervisor may do alone. A restart after a correction that did not hold goes to the owner, who approves it or sends it back. Raising more concerns no longer lowers the People desk measure or an improvement review (#438).
