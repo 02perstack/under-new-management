@@ -1424,6 +1424,9 @@ func append_campaign_results(lines: Array[String]) -> void:
 		if not result.mastery_evidence.is_empty(): lines.append(result.mastery_evidence)
 		if result.complete and not result.responsibility_met:
 			lines.append(L.t(Model.Chapters.UNEVIDENCED)+"\n"+L.dynamic(str(result.responsibility_evidence)))
+		for row in Model.Chapters.programme(main.model):
+			if row.shown==main.model.s.business.shift: lines.append(L.f("Programme: %s is now shown.",L.t(row.title)))
+			elif row.current: lines.append(L.f("Programme: %s is not shown yet. Review campaign progress for what is missing.",L.t(row.title)))
 		report_link("Review chapter order",func(): inspect_order(brief.primary_id))
 	var recovery: String=main.model.campaign_cash_blocker()
 	if not recovery.is_empty():

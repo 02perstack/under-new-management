@@ -233,6 +233,7 @@
     "production_parts_tests.gd",
     "production_surface_tests.gd",
     "profile_report_tests.gd",
+    "programme_path_tests.gd",
     "project_methods_tests.gd",
     "project_panel_tests.gd",
     "project_record_tests.gd",
@@ -1630,6 +1631,10 @@
     },
     "theme_contrast_tests.gd": {
       "pattern": "PASS: every UiTheme button variation keeps 4\\.5:1 text in every active state and the focus ring keeps 3:1 \\(\\d+ checks\\)\\.",
+      "count": 1
+    },
+    "programme_path_tests.gd": {
+      "pattern": "PASS: programme path",
       "count": 1
     },
     "three_shifts_tests.gd": {

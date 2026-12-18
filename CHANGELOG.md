@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Where you are in the programme (17 December)
+- Campaign progress shows five stages from one order to running the business, what shows readiness for each, what this shift's record is missing and the next step. A decision counts only on a shift that delivers. It locks nothing and is not a qualification (part of #441).
+
 ## Replay with a different question (17 December)
 - A finished shift can be played again from the same opening toward a declared question (more cash kept, recover a late order, protect training time). The report shows each target and each trade-off against the first run separately, with no combined score (part of #435).
 
