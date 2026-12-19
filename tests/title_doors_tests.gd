@@ -98,6 +98,18 @@ func run() -> void:
 		check(shell.menu_art.visible,"ACC-2885 the workshop backdrop shows on "+shell.screen)
 		var dimmed: bool=shell.screen=="settings"
 		check(shell.background.color.a>=0.6 if dimmed else shell.background.color.a<=0.1,"ACC-2885 the backdrop is %s on %s" % ["dimmed" if dimmed else "bright",shell.screen])
+	# At the largest menu text size (a 640x360 window crowds the title the same way), no utility label may break mid-word.
+	shell.settings.set_value("accessibility","menu_text_size",shell.MENU_TEXT_SIZES.max())
+	shell.open_title()
+	await settle(4)
+	for small in shell.menu_box.get_node("UtilityRow").get_children():
+		var font: Font=small.get_theme_font("font")
+		var font_size: int=small.get_theme_font_size("font_size")
+		var widest: float=0.0
+		for word in small.text.split(" "): widest=maxf(widest,font.get_string_size(word,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x)
+		var needed: float=widest+small.get_theme_stylebox("normal").get_minimum_size().x
+		check(needed<=small.size.x,"utility label '%s' keeps whole words at a short window (%d of %d px)" % [small.text,needed,small.size.x])
+	shell.settings.set_value("accessibility","menu_text_size",16)
 	if failures.is_empty():
 		print("PASS: four title doors, Start here, Continue above, Load/Settings/Credits visible, keyboard order and door contents.")
 		quit()

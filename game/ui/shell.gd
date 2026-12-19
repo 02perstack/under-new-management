@@ -332,7 +332,7 @@ func open_title() -> void:
 		utility.add_child(small)
 		small.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		small.clip_text=true
-		small.add_theme_font_size_override("font_size",maxi(13,theme.default_font_size-3))
+		small.add_theme_font_size_override("font_size",maxi(13,theme.default_font_size-6))
 
 ## save_description in the player's language, part by part ("Shift 1" fills Spanish "Turno %d").
 func describe_save(data: Dictionary) -> String:
