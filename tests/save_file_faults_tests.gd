@@ -112,9 +112,8 @@ func restarted_damaged_log_keeps_backup(game) -> void:
 		check(not good.is_empty(),"a good backup exists before the restart")
 		var data: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(paths[0]))
 		var log: String=OrderLog.new_name()
-		var bytes: PackedByteArray=PackedByteArray()
-		bytes.resize(100)
-		bytes.fill(120) # "x": not an order row
+		# Valid JSON that is not an order row: the log decoder refuses it without Godot logging a parse error.
+		var bytes: PackedByteArray=("1\n".repeat(50)).to_utf8_buffer()
 		var file
 		data.history={"log":log,"bytes":100,"current":1,"ghost":0}
 		file=FileAccess.open("user://"+log,FileAccess.WRITE)
