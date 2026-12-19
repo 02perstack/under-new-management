@@ -792,7 +792,7 @@ func draw_batch(point: Vector2, size: float, job: Dictionary) -> void:
 
 ## #73: a three-lamp stack light on every machine. Lamp 0 is the bottom (green), 2 the top (red); each of the
 ## five states lights its own lamps, so position alone tells them apart, paused or without colour.
-const STACK_LAMPS={"working":[0],"starved":[1],"material":[1],"blocked":[1,2],"failed":[2],"serviced":[0,1]}
+const STACK_LAMPS={"working":[0],"starved":[1],"material":[0,1,2],"blocked":[1,2],"failed":[2],"serviced":[0,1]}
 const LAMP_COLOURS=[Color("4cb050"),Color("ffc23d"),Color("e0533c")]
 
 ## A reservation holds capacity but does not process a part. The hollow diamond distinguishes it from idle.
