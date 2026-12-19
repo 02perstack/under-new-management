@@ -18969,5 +18969,23 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks only. Not played or reviewed by a person. Recovery of standing after late deliveries waits on the owner question on #196."
+  },
+  {
+    "id": "ACC-3501",
+    "description": "A commercial manager offers a recurring customer a lead time and payment term for a price; the customer accepts, counters or declines with a reason; accepted terms set the due time and cash date of new offers and a late order costs one stated credit (#1271)",
+    "release": "v1",
+    "owner": "Commercial",
+    "acceptance": "tests/service_agreement_tests.gd: deterministic counter, decline and accept; booked orders unchanged; released order carries the agreed due time and payment term; one breach credit across repeated passes; the ledger reconciles and survives a save; the negotiation dialog opens and proposes.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/service_agreement.gd",
+      "game/sim/simulation.gd",
+      "game/ui/hud_panels.gd"
+    ],
+    "tests": [
+      "tests/service_agreement_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person. The acceptance rule, counter band and 10% breach credit are draft balance values. An agreement lasts until replaced."
   }
 ]

@@ -321,6 +321,7 @@
     "sector_floor_tests.gd",
     "sector_look_tests.gd",
     "seeded_challenge_tests.gd",
+    "service_agreement_tests.gd",
     "session_panels_tests.gd",
     "shared_tool_tests.gd",
     "shell_navigation_tests.gd",
@@ -1575,6 +1576,10 @@
     },
     "seeded_challenge_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "service_agreement_tests.gd": {
+      "pattern": "PASS: service agreement",
       "count": 1
     },
     "session_panels_tests.gd": {

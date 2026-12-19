@@ -2,6 +2,7 @@ extends RefCounted
 const Vehicles=preload("res://game/sim/vehicles.gd")
 const RoomAbilities=preload("res://game/sim/room_abilities.gd")
 const People=preload("res://game/sim/people.gd")
+const ServiceAgreement=preload("res://game/sim/service_agreement.gd")
 const Units=preload("res://game/sim/units.gd")
 const Culture=preload("res://game/sim/culture.gd")
 const Teaching=preload("res://game/sim/teaching.gd")
@@ -464,7 +465,7 @@ static func valid_customer_delivery(state: Dictionary) -> bool:
 
 static func valid(state: Dictionary) -> bool:
 	var count: int=state.workers.size()
-	if not valid_customer_delivery(state): return false
+	if not valid_customer_delivery(state) or not ServiceAgreement.valid(state): return false
 	for worker in state.workers:
 		if worker.has("wellbeing"):
 			var record=worker.wellbeing

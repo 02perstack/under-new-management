@@ -5,6 +5,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## One customer's record (19 December)
 - Customer bids show that customer's revenue, direct cost, returns and how many due orders were on time, counting orders still open and overdue (#1270).
 
+## Service agreements with customers (19 December)
+- Customer bids can negotiate a service agreement: lead time, payment term and price, accepted, countered or declined with a reason; a late order under it costs one stated credit (#1271).
+
 ## Ask what is happening (17 December)
 - A machine, person or order answers What is this?, Why does it matter? and What can I do?, and so do five report figures. What is happening? now counts early signs of trouble and links to each (#71).
 
