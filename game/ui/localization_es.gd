@@ -6631,4 +6631,12 @@ const CLASSROOM={
 	"Pick the shift's orders: %s":"Surtir los pedidos del turno: %s",
 	"Open the picking shift practice site…":"Abrir la planta de práctica del turno de surtido…",
 	"Leave this game and open the picking shift?":"¿Salir de esta partida y abrir el turno de surtido?",
+	"Company name (optional)":"Nombre de la empresa (opcional)",
+	"Sign colour · %s":"Color del letrero · %s",
+	"Teal":"Verde azulado",
+	"Navy":"Azul marino",
+	"Brick":"Ladrillo",
+	"Forest":"Verde bosque",
+	"Plum":"Ciruela",
+	"Charcoal":"Carbón",
 }

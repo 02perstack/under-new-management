@@ -756,6 +756,7 @@ func show_board(drill: bool=false) -> void:
 	var p: Dictionary=BoardPack.pack(model(),quarter)
 	var lines: Array=[L.f("Quarter %d (minutes %d-%d%s) from the ledger: revenue %s, expenses %s, result %s, cash change %s",[quarter+1,int(p.from),int(p.to),"" if p.complete else L.t(", in progress"),
 		L.money(int(p.revenue_cents)/100),L.money(int(p.expense_cents)/100),L.money(int(p.result_cents)/100),L.money(int(p.cash_change_cents)/100)])]
+	if p.has("company"): lines.push_front(str(p.company))
 	lines.append(L.t("On-time share (orders delivered this quarter): ")+(L.f("%.0f%% of %d",[float(p.on_time_percent),int(p.delivered)]) if float(p.on_time_percent)>=0.0 else L.t("no completed orders")))
 	if p.target.is_empty():
 		link(L.t("Commit targets: revenue $2,000, 90% on time"),func(): act(BoardPack.commit(model(),quarter,2000,90),show_board))

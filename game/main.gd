@@ -1,4 +1,5 @@
 extends Control
+const Company=preload("res://game/sim/company.gd")
 const BusinessDesk=preload("res://game/ui/business_desk.gd")
 const Scorm=preload("res://game/ui/scorm.gd")
 const RefusalAdvice=preload("res://game/ui/refusal_advice.gd")
@@ -229,6 +230,8 @@ var business_panel: PanelContainer
 var business_scroll: ScrollContainer
 var business_text: Label
 var next_difficulty: int=1
+var next_company: String=""
+var next_sign: int=0
 var difficulty_button: Button
 ## Buttons whose text carries locale money or a changing value: [button, Callable returning the text, optional tooltip Callable].
 var money_labels: Array=[]
@@ -1043,7 +1046,9 @@ func open_business() -> void: hud_panels.open_business()
 func launch_business(origin_cell: int, sandbox: bool=false) -> void:
 	reset_shift(false)
 	if sandbox: model.start_sandbox(origin_cell)
-	else: model.start_business(origin_cell,next_difficulty,true)
+	else:
+		model.start_business(origin_cell,next_difficulty,true)
+		Company.set_company(model.s,next_company,next_sign)
 	ghost=model.copy_model()
 	opening_shift=model.s.duplicate(true)
 	business_panel.hide()
@@ -1731,6 +1736,7 @@ func open_save_panel(for_save: bool) -> void:
 	for slot in range(3 if for_save else 4):
 		var data=read_slot(slot)
 		var label=slot_label(slot,data.get("name",""))
+		if not Company.name_of(data.get("current",{})).is_empty(): label+=" · "+Company.name_of(data.current)
 		label+=" · Empty" if data.is_empty() else " · %dm" % int(data.current.minute)
 		save_selector.add_item(label)
 	save_selector.select(0)

@@ -68,6 +68,7 @@
     "cohort_view_tests.gd",
     "commercial_tests.gd",
     "compact_layout_tests.gd",
+    "company_name_tests.gd",
     "concept_index_tests.gd",
     "configured_experiment_tests.gd",
     "constraint_release_tests.gd",
@@ -562,6 +563,10 @@
     },
     "compact_layout_tests.gd": {
       "pattern": "PASS: a small window keeps 44-pixel targets",
+      "count": 1
+    },
+    "company_name_tests.gd": {
+      "pattern": "PASS: company name \\d+ checks: ACC-3470",
       "count": 1
     },
     "concept_index_tests.gd": {
