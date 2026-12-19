@@ -22,6 +22,13 @@ class ArtifactTests(unittest.TestCase):
                 with self.subTest(probe=probe.name):
                     self.assertRegex(source,r'func _initialize\(\)[^\n]*\n\s+if [^\n]+\.isolated_profile\(self\): call_deferred\("run"\)')
 
+    def test_standalone_suites_guard_direct_profile_access(self):
+        for suite in (ROOT/'tests').glob('*_tests.gd'):
+            source=suite.read_text(encoding='utf-8')
+            if 'extends SceneTree' in source and ('user://' in source or 'FileAccess.WRITE' in source):
+                with self.subTest(suite=suite.name):
+                    self.assertIn('.isolated_profile(self)',source)
+
     def test_package_extracts_and_hashes_all_members(self):
         report=package_directory(self.payload,self.root/'game.zip')
         self.assertTrue(report['extraction_verified'])

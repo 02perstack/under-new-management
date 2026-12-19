@@ -5,6 +5,7 @@ const Save=preload("res://game/sim/save_validation.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
 
 func _initialize() -> void:
+	if not preload("res://tests/test_case.gd").isolated_profile(self): return
 	var path=Challenge.STORE
 	var existed=FileAccess.file_exists(path)
 	var prior=FileAccess.get_file_as_string(path) if existed else ""

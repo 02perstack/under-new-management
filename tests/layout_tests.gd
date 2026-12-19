@@ -4,6 +4,7 @@ const Model=preload("res://game/sim/simulation.gd")
 const LayoutTools=preload("res://game/planner/layout_tools.gd")
 
 func _initialize() -> void:
+	if not preload("res://tests/test_case.gd").isolated_profile(self): return
 	var original=Model.new()
 	var blueprint=LayoutTools.from_model(original,"First factory")
 	# The real blueprint file round trip converts integer fields to JSON numbers.

@@ -21,15 +21,11 @@ class CrashQuit extends Logger:
 ## Suites can write saves, so they refuse to run against the real player profile: only under the
 ## harness/runtime profile the harness gives each suite. Quits non-zero and returns false otherwise.
 static func isolated_profile(tree: SceneTree) -> bool:
-	var user_dir: String=OS.get_user_data_dir().replace("\\","/").to_lower()
-	if user_dir.contains("/harness/runtime/"):
-		var crash:=CrashQuit.new()
-		crash.tree=tree
-		OS.add_logger(crash)
-		return true
-	printerr("FAIL: refusing to run outside an isolated profile (user dir "+user_dir+"). Run suites through the harness; see CONTRIBUTING.md.")
-	tree.quit(1)
-	return false
+	if not preload("res://game/automation_profile.gd").check(tree): return false
+	var crash:=CrashQuit.new()
+	crash.tree=tree
+	OS.add_logger(crash)
+	return true
 
 ## Sets cash the way a fixture means it: as if the business had opened with that much more or less, so the
 ## per-minute cash rule (#53) still holds.

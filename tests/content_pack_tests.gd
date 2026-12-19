@@ -8,6 +8,7 @@ func fixture(id: String="workshop-pack") -> Dictionary:
 		{"id":"first-case","name":"First case","scenario":JSON.parse_string(Scenario.template())}]}
 
 func _initialize() -> void:
+	if not preload("res://tests/test_case.gd").isolated_profile(self): return
 	var saved: PackedByteArray=[]
 	var existed: bool=FileAccess.file_exists(Packs.STORAGE_PATH)
 	if existed: saved=FileAccess.get_file_as_bytes(Packs.STORAGE_PATH)
