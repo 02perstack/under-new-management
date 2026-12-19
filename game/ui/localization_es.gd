@@ -832,7 +832,7 @@ const UI={
 	# Menus (PX-010, PX-016, PX-018, PX-019).
 	"The previous result is kept for this session only. Could not save it.":"El resultado anterior solo se conserva en esta sesión. No se pudo guardar.",
 	"Promises kept: %s. Missed: %s.":"Promesas cumplidas: %s. Incumplidas: %s.",
-	"Trade-off against %s: %+d on time, %+d missed, %s cash.":"Balance frente a %s: %+d a tiempo, %+d incumplidas, %s en caja.",
+	"Trade-off against %s: %+d on time, %+d missed, %s cash. A plus means this plan has more; for missed orders, more is worse.":"Balance frente a %s: %+d a tiempo, %+d incumplidas, %s en caja. Un signo + significa que este plan tiene más; en pedidos incumplidos, más es peor.",
 	"your previous attempt":"tu intento anterior",
 	"PREVIOUS ATTEMPT (minute %d): %d on time, %d missed, %s cash.":"INTENTO ANTERIOR (minuto %d): %d a tiempo, %d incumplidas, %s en caja.",
 	"BUYING":"COMPRAS",
