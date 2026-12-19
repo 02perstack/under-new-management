@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Capital projects held to their baseline (19 December)
+- Launch freezes cost, finish and expected gain; the capital page shows actual against them with continue, re-approve or stop, one mid-trial variation (accept, descope or stop), a booked installer who is away from production, and a review that credits only the machine the project installed (#1274, #1275, #1276, #1277).
+
 ## Ask what is happening (17 December)
 - A machine, person or order answers What is this?, Why does it matter? and What can I do?, and so do five report figures. What is happening? now counts early signs of trouble and links to each (#71).
 

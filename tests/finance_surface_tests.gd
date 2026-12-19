@@ -359,6 +359,9 @@ func capital(game) -> void:
 	await settle()
 	check(await click_link(game,"Review CP-001"),"the benefit is reviewed by mouse after a later shift")
 	check(project.state=="reviewed" and page(game).contains("Review: ") and page(game).contains("after"),"the review compares before and after launch")
+	check(page(game).contains("Benefit proven: ") or page(game).contains("Benefit not proven: "),"the review says whether the benefit is proven and why")
+	for row in model.s.capital.projects:
+		if row.has("review"): dynamic.append(row.review.reason)
 	proved.append("ACC-263 five responses under a budget compared; project planned, held, launched, proven and reviewed from the desk")
 
 # ---------------------------------------------------------------- ACC-264 daily management and balanced review

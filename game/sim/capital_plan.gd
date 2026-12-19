@@ -271,6 +271,7 @@ static func launch(model, id: String) -> String:
 	project.forecast=project.approved.duplicate()
 	var installed_station: Dictionary=asset(model,project)
 	project.spent=0 if installed_station.is_empty() else model.station_invested(installed_station)
+	project.asset_worked=int(installed_station.get("worked",0))
 	return "%s launched: %s proves itself after %d minutes of production." % [project.id,project.capability,TRIAL_MINUTES]
 
 ## The machine this project installed; {} when none is on the floor.
@@ -359,7 +360,22 @@ static func advance(model) -> void:
 			project.proven_shift=int(model.s.get("business",{}).get("shift",1))
 			model.log_event("%s proven in operation: %s ran %d trial minutes." % [project.id,project.capability,int(project.acceptance.trial_minutes)])
 
-## After a later shift: worked minutes per elapsed minute on the stage before and after launch.
+## What the project's own machine contributed. Old machines' work and another project's machine prove nothing.
+static func benefit(model, project: Dictionary, before: float, after: float) -> Dictionary:
+	var station: Dictionary=asset(model,project)
+	if station.is_empty():
+		for other in model.s[KEY].projects:
+			if other.id!=project.id and int(other.kind)==int(project.kind) and not asset(model,other).is_empty():
+				return {"proven":false,"own":0,"reason":"%s already claims the new machine." % other.id}
+		return {"proven":false,"own":0,"reason":"No machine installed by this project is on the floor."}
+	var own: int=int(station.worked)-int(project.get("asset_worked",0))
+	var needed: int=int(project.acceptance.trial_minutes)
+	if own<needed: return {"proven":false,"own":own,"reason":"The installed machine worked %d of the %d minutes needed; other machines did the work." % [own,needed]}
+	if project.option!="replace" and after<=before: return {"proven":false,"own":own,"reason":"The stage did no more work than before launch."}
+	return {"proven":true,"own":own,"reason":"The installed machine worked %d minutes since launch." % own}
+
+## After a later shift: worked minutes per elapsed minute on the stage before and after launch, and the
+## part the installed machine did itself.
 static func review(model, id: String) -> Dictionary:
 	var project: Dictionary=find(model,id)
 	if project.is_empty() or project.state not in ["proven","reviewed"]: return {"error":"Prove the capability in operation before reviewing it."}
@@ -369,9 +385,11 @@ static func review(model, id: String) -> Dictionary:
 	var before: float=float(int(project.launch_worked)-int(project.baseline.worked))/before_minutes
 	var after: float=float(stage_worked(model,kind)-int(project.launch_worked))/maxi(1,int(model.s.minute)-int(project.launched_at))
 	project.state="reviewed"
+	var verdict: Dictionary=benefit(model,project,before,after)
 	project.review={"before":snappedf(before,0.01),"after":snappedf(after,0.01),"shift":int(model.s.get("business",{}).get("shift",1))}
-	return {"id":project.id,"capability":project.capability,"before":before,"after":after,"benefit":after-before,
-		"text":"%s: %s worked %.2f minutes per minute before launch and %.2f after." % [project.id,model.TYPES[kind],before,after]}
+	project.review.merge(verdict)
+	return {"id":project.id,"capability":project.capability,"before":before,"after":after,"benefit":after-before,"proven":verdict.proven,"reason":verdict.reason,
+		"text":"%s: %s worked %.2f minutes per minute before launch and %.2f after.\nBenefit %s: %s" % [project.id,model.TYPES[kind],before,after,"proven" if verdict.proven else "not proven",verdict.reason]}
 
 static func valid_state(state) -> bool:
 	if not state is Dictionary or not state.has(KEY): return true
@@ -388,6 +406,9 @@ static func valid_state(state) -> bool:
 		if project.state=="stopped" and not project.has("approved"): return false
 		# Projects launched before baselines were frozen carry none of the three.
 		if project.has("approved") and not (valid_figures(project.approved) and valid_figures(project.get("forecast")) and Units.whole(project.get("spent"),0,2147483647)): return false
+		var checked=project.get("review",{})
+		if not checked is Dictionary or (checked.has("proven") and not (checked.proven is bool and checked.get("reason") is String)): return false
+		if project.has("asset_worked") and not Units.whole(project.asset_worked,0,2147483647): return false
 		if project.has("install"):
 			var job=project.install
 			if not job is Dictionary or not Units.whole(job.get("worker"),0,state.workers.size()-1) or not Units.whole(job.get("start"),0,2147483647) or not Units.whole(job.get("done"),0,INSTALL_MINUTES) or not job.get("after") is String: return false

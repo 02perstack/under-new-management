@@ -20,6 +20,7 @@ func _initialize() -> void:
 	baseline_and_stop()
 	variation()
 	shared_installer()
+	realised_benefit()
 	integrated_plan()
 	daily_meeting()
 	economics_and_review()
@@ -326,6 +327,53 @@ func shared_installer() -> void:
 		while Capital.install_open(second) and not model.shift_ended(): model.tick()
 		check(not Capital.install_open(second),"the second installs after the first")
 		check(not Capital.installing(model,model.s.workers[who]),"the installer returns to production")
+
+# ---------------------------------------------------------------- ACC-3523 (#1277)
+
+## Ends the shift, then runs an hour of the next one so launched projects can be reviewed.
+func next_shift(model) -> void:
+	while not model.shift_ended():
+		model.tick()
+		for project in model.s.capital.projects:
+			if project.get("variation",{}).get("state","")=="open": Capital.answer_variation(model,project.id,"accept",project.owner,"Guard is required")
+	if model.s.cash<0: model.request_bridge_funding()
+	model.next_business_shift()
+	for minute in 60: model.tick()
+
+## quote_actual_tests.gd:realised_benefit
+func realised_benefit() -> void:
+	# idle: the new machine is held, so the old one does the trial. busy: the old one is held instead.
+	for held in ["new","old"]:
+		var model=Model.new()
+		model.start_business(1)
+		var project: Dictionary=project_with_machine(model)
+		var kind: int=int(project.kind)
+		var new_machine: Dictionary=Capital.asset(model,project)
+		var old_machine: Dictionary=model.s.stations.filter(func(st): return st.kind==kind and not is_same(st,new_machine))[0]
+		(new_machine if held=="new" else old_machine).stop_work=true
+		Capital.launch(model,project.id)
+		next_shift(model)
+		var review: Dictionary=Capital.review(model,project.id)
+		check(not review.has("error"),"reviewed: "+str(review))
+		if review.has("error"): continue
+		if held=="new": check(not review.proven and project.review.own==0 and review.reason.contains("other machines did the work") and review.text.contains("not proven"),"an idle new machine proves nothing: "+review.text)
+		else: check(project.review.own>=Capital.TRIAL_MINUTES,"the busy new machine's own minutes are counted: "+str(project.review))
+		check(saved_ok(model),"the verdict saves")
+	var model=Model.new()
+	model.start_business(1)
+	var kind: int=Capital.constraint(model).kind
+	var owner: String=model.s.workers.filter(func(w): return kind in w.skills)[0].name
+	var first: Dictionary=Capital.plan_project(model,"buy",owner)
+	var second: Dictionary=Capital.plan_project(model,"buy",owner)
+	place_machine(model,kind)
+	install(model,first)
+	install(model,second)
+	Capital.launch(model,first.id)
+	Capital.launch(model,second.id)
+	next_shift(model)
+	Capital.review(model,first.id)
+	var claim: Dictionary=Capital.review(model,second.id)
+	check(not claim.get("proven",true) and claim.get("reason","")=="%s already claims the new machine." % first.id,"one claim per machine: "+str(claim))
 
 # ---------------------------------------------------------------- ACC-224 (MF-030)
 
