@@ -95,6 +95,20 @@ func run() -> void:
 	await press(KEY_ENTER)
 	check(market.step==1,"Enter on Run advances the market.")
 
+	for page in ["market","market_standings"]:
+		for escape in [false,true]:
+			await start()
+			if page=="market_standings":
+				button("League table").pressed.emit()
+				await settle()
+			check(shell.screen==page and shell.back_button.is_visible_in_tree(),"Back is available on "+page)
+			if escape:
+				await press(KEY_ESCAPE)
+			else:
+				shell.back_button.pressed.emit()
+				await settle()
+			check(shell.screen==shell.TITLE,("Escape" if escape else "Back")+" exits "+page)
+
 	L.select_locale("es")
 	MarketPanel.open(shell)
 	await settle()
