@@ -65,6 +65,7 @@ const Equipment=preload("res://game/sim/equipment_profiles.gd")
 # Hazards and obstructions, quality gates, maintenance work orders and continuity.
 const Hazards=preload("res://game/sim/hazards.gd")
 const QualityGates=preload("res://game/sim/quality_gates.gd")
+const QualityCosts=preload("res://game/sim/quality_costs.gd")
 const ProjectRecord=preload("res://game/sim/project_record.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
 const FiveS=preload("res://game/sim/five_s.gd")
@@ -3648,6 +3649,7 @@ func advance_crew() -> Dictionary:
 			if job.get("reworked",false):
 				if not s.has("quality"): s.quality=quality_metrics()
 				s.quality.rework_minutes+=1
+				s.quality.rework_cents=int(s.quality.get("rework_cents",0))+roundi(worker_wage(w)*100.0)
 			w.worked+=1
 			w.direct_paid=s.minute
 			w.direct_job=w.job
@@ -4114,6 +4116,7 @@ static func systems() -> Array[Dictionary]:
 		{name="crew walk",valid=func(st): return Crew.valid_walks(st)},
 		{name="safety report",valid=func(st): return SafetyIncidents.valid_reports(st,MAX_SITE_SIZE) and SafetyWork.valid_state(st)},
 		{name="quality gate",valid=func(st): return QualityGates.valid_state(st)},
+		{name="quality costs",valid=func(st): return QualityCosts.valid_state(st)},
 		{name="improvement project",valid=func(st): return ProjectRecord.valid_state(st)},
 		{name="maintenance",valid=func(st): return Maintenance.valid_state(st)},
 		{name="workplace organisation",valid=func(st): return FiveS.valid_state(st)},

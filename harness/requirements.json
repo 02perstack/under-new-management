@@ -18970,5 +18970,24 @@
     ],
     "dependencies": [],
     "next_action": "Defect rates and check minutes are game assumptions. Not driven or reviewed by a person."
+  },
+  {
+    "id": "ACC-3541",
+    "description": "A quality manager sees the period's cost of quality as prevention, appraisal, internal and external failure with each amount traced to a record (#1280)",
+    "release": "v1",
+    "owner": "Quality manager",
+    "acceptance": "tests/quality_costs_tests.gd: inspection minutes and calibration postings are appraisal, scrap write-offs and floor rework internal failure, customer returns external; rows add up to the classes, no record appears twice, disposition estimates are not added again; closing a period keeps the last split and starts the next at nothing.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/quality_costs.gd",
+      "game/sim/quality_gates.gd",
+      "game/sim/simulation.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/quality_costs_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Sorting losses, return credits and mistake-proofing devices are classified but not exercised by the test. Not driven or reviewed by a person."
   }
 ]

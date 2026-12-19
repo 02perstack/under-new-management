@@ -106,7 +106,8 @@ static func calibrate(model, name: String, by: int) -> String:
 	if entry.is_empty(): return "Choose a listed gauge."
 	if not can_test(model,by): return "A present quality or inspection worker calibrates gauges."
 	if float(model.s.cash)<CALIBRATION_COST: return "Calibration needs %s." % model.dollars(CALIBRATION_COST)
-	model.spend(CALIBRATION_COST,"upkeep")
+	model.spend_to(CALIBRATION_COST,"upkeep","calibration:") # its own posting, so cost of quality can trace it
+	if model.s.has("finance") and model.s.finance.has("shift"): model.s.finance.shift.upkeep+=CALIBRATION_COST
 	entry.calibrated_at=int(model.s.minute)
 	var text: String="%s calibrated by %s. Next due at %dm." % [name,model.s.workers[by].name,int(entry.calibrated_at)+int(entry.interval)]
 	model.log_event(text)

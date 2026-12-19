@@ -253,6 +253,7 @@
     "proof_people_tests.gd",
     "proof_planner_tests.gd",
     "proof_save_tests.gd",
+    "quality_costs_tests.gd",
     "quality_gates_tests.gd",
     "quality_tests.gd",
     "quote_actual_tests.gd",
@@ -1303,6 +1304,10 @@
     },
     "control_plan_tests.gd": {
       "pattern": "PASS: control plan \\d+ checks: ACC-3540\\.",
+      "count": 1
+    },
+    "quality_costs_tests.gd": {
+      "pattern": "PASS: quality costs \\d+ checks: ACC-3541\\.",
       "count": 1
     },
     "quality_gates_tests.gd": {

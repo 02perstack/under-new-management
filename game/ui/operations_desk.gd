@@ -27,6 +27,7 @@ const Traffic=preload("res://game/sim/planner_traffic.gd")
 const QualityGates=preload("res://game/sim/quality_gates.gd")
 const SectorFloor=preload("res://game/sim/environment_pack.gd")
 const ControlPlan=preload("res://game/sim/control_plan.gd")
+const QualityCosts=preload("res://game/sim/quality_costs.gd")
 const PokaYoke=preload("res://game/sim/poka_yoke.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
 const Outage=preload("res://game/sim/utility_interruption.gd")
@@ -181,6 +182,7 @@ func open_desk() -> void:
 	link(L.t("Hazards and egress"),show_hazards)
 	link(L.t("Vehicle and pedestrian traffic"),show_traffic)
 	link(L.t("Quality gates"),show_quality)
+	link(L.t("Cost of quality"),show_quality_costs)
 	link(L.t("Maintenance work orders"),show_maintenance)
 	link(L.t("Business continuity"),show_continuity)
 	link(L.t("Power outage and safe restart"),show_power)
@@ -658,6 +660,38 @@ func ncr_lines(ncr: Dictionary, lines: Array, lead: int, gm: int) -> void:
 		link(L.f("NCR %d: release the held lots",id),func(): act(QualityGates.release_lots(model(),id,lead),show_quality))
 	if ncr.has("prevention") and not ncr.get("verification",{}).get("held",false):
 		link(L.f("NCR %d: verify prevention",id),func(): act(QualityGates.verify_prevention(model(),id,lead),show_quality))
+
+# ---------------------------------------------------------------- cost of quality (#1280)
+
+var cost_class: String=""
+
+func show_quality_costs() -> void:
+	begin("COST OF QUALITY","quality_costs")
+	var number: int=QualityCosts.closed(model()).size()
+	var now: Dictionary=QualityCosts.period(model())
+	var lines: Array=[L.t("COST OF QUALITY · each amount comes from a recorded event"),
+		L.f("Period %d, still open. Inspection and rework are minutes already paid as wages, priced here, not a second payment.",number+1)]
+	var before: Dictionary=QualityCosts.period(model(),1) if number>0 else {}
+	for kind in QualityCosts.CLASSES:
+		var shown: String=L.money(roundi(now[kind]/100.0))
+		lines.append("  "+L.f("%s: %s",[L.t(QualityCosts.NAMES[kind]),shown])+(" · "+L.f("period before: %s",L.money(roundi(before[kind]/100.0))) if number>0 else ""))
+		link(L.f("Show the records: %s",L.t(QualityCosts.NAMES[kind])),func():
+			cost_class=kind
+			show_quality_costs())
+	if not cost_class.is_empty():
+		lines.append("")
+		lines.append(L.f("%s · every record since the start",L.t(QualityCosts.NAMES[cost_class])))
+		var found: Array=QualityCosts.rows(model()).filter(func(row): return row.class==cost_class)
+		if found.is_empty(): lines.append("  "+L.t("No record yet."))
+		for row in found:
+			var what: String=L.t(row.text) if row.values.is_empty() else L.f(row.text,row.values)
+			lines.append("  %s · %s" % [what,L.money(roundi(row.cents/100.0))])
+	lines.append("")
+	lines.append(L.t("To move spending: set a gate's control plan, calibrate gauges or fit mistake-proofing on the quality gates page, then close the period and compare."))
+	link(L.t("Change what is spent: quality gates"),show_quality)
+	link(L.t("Close this cost period"),func(): act(QualityCosts.close_period(model()),show_quality_costs))
+	back_links()
+	finish(lines)
 
 # ---------------------------------------------------------------- maintenance (MF-016)
 
