@@ -990,6 +990,10 @@ func show_clearance() -> void:
 			main.report_link(L.f("Fit a guard on the belt to %s · %s",[where,L.money(main.model.BELT_GUARD_COST)]),handling_action.bind(main.model.fit_belt_guard.bind(index)))
 		if link.has("stop"): main.report_link(L.f("Check and restart the belt to %s",where),handling_action.bind(main.model.restart_belt.bind(index)))
 		else: main.report_link(L.f("Emergency stop the belt to %s",where),handling_action.bind(main.model.stop_belt.bind(index)))
+	main.report_link(L.t("Transfer links: buy and review"),func():
+		var page=load("res://game/ui/transfer_links_page.gd").new(main)
+		page.back=show_clearance
+		page.open())
 	show_vehicle_feed()
 	main.report_scroll.scroll_vertical=0
 	main.report_panel.show()

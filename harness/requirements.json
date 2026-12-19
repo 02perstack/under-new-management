@@ -19017,5 +19017,28 @@
    "ACC-275"
   ],
   "next_action": "Cost, interval, minutes and the 8% false-reject rate are game figures for the owner's play-through. Outside sector floors no real defect exists for the check to catch. Quality desk block not driven by a person, a controller or a screen reader."
+ },
+ {
+  "id": "ACC-3583",
+  "description": "Automated transfer link adoption (#1298): a link between two machines is bought against a stated output or queue expectation, measured over its first 60 minutes with the link diagnosis count (queue, output, blocked and outage minutes), then kept, retrained or removed with no work lost or duplicated",
+  "release": "v1",
+  "owner": "Planner and floor",
+  "acceptance": "tests/modernisation_tests.gd",
+  "status": "implemented",
+  "sources": [
+   "game/sim/transfer_adoption.gd",
+   "game/sim/planner_traffic.gd",
+   "game/ui/transfer_links_page.gd",
+   "game/ui/hud_panels.gd",
+   "game/ui/session_panels.gd",
+   "game/ui/localization_es.gd",
+   "game/sim/simulation.gd"
+  ],
+  "tests": [
+   "tests/modernisation_tests.gd",
+   "tests/layout_routes_tests.gd"
+  ],
+  "dependencies": [],
+  "next_action": "This is the first way a player can buy a link; price, speed, learning minutes and window are game figures for the owner's play-through. Links join consecutive-stage machines only. Page not driven by a person, a controller or a screen reader."
  }
 ]

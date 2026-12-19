@@ -19,6 +19,7 @@ const RouteModel=preload("res://game/sim/route_model.gd")
 const InventoryPolicy=preload("res://game/sim/inventory_policy.gd")
 const StockTracking=preload("res://game/sim/stock_tracking.gd")
 const OperatingRules=preload("res://game/sim/operating_rules.gd")
+const TransferAdoption=preload("res://game/sim/transfer_adoption.gd")
 const Ledger=preload("res://game/sim/ledger.gd")
 const Scheduling=preload("res://game/sim/scheduling.gd")
 const Packaging=preload("res://game/sim/packaging.gd")
@@ -2327,7 +2328,7 @@ func window_active(windows: Array, at_minute: int=-1) -> bool:
 	return false
 
 func belt_buffer_full(link: Dictionary) -> bool:
-	if not link.has("route"): return false
+	if not link.has("route") and not link.has("adoption"): return false # a bought link lands on a one-batch buffer
 	var queued: int=0
 	for job in floor_jobs():
 		if job.status=="Waiting" and job.cell==link.to:
@@ -3711,6 +3712,7 @@ func release_work() -> void:
 			available_slots-=1
 		if job.status in ["Waiting","Blocked output"]: job.wait+=1
 	advance_automated_transfers()
+	TransferAdoption.advance(self)
 
 ## Assigns waiting batches to available qualified workers and free machines, shortest walk first.
 func assign_work(restrictions: Dictionary, room_tiles: Dictionary, routes: Dictionary) -> void:
@@ -4112,6 +4114,7 @@ static func systems() -> Array[Dictionary]:
 		{name="activity pools",valid=func(st): return ActivityCosting.valid_state(st)},
 		{name="quote",valid=func(st): return st.jobs.all(func(job): return QuoteModel.valid_job(job))},
 		{name="delegation",valid=func(st): return Delegation.valid_state(st)},
+		{name="transfer adoption",valid=func(st): return TransferAdoption.valid_state(st)},
 		{name="operating rules",valid=func(st): return OperatingRules.valid_state(st)},
 		{name="leadership",valid=func(st): return Teaching.valid_state(st) and DifficultConversation.valid_state(st)},
 		{name="huddle",valid=func(st): return Huddle.valid_state(st)},

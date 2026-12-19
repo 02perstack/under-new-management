@@ -231,6 +231,26 @@ const HANDOFF_DONE="Automated handoff completed"
 static func trace_minute(line: String) -> int:
 	return int(line.get_slice("m",0))
 
+## One minute of one link's counters, added to `result`; returns the orders on it now. `on_link` held them a minute ago.
+static func count_minute(sample, link_index: int, link: Dictionary, on_link: Dictionary, result: Dictionary, moved: Dictionary) -> Dictionary:
+	var ends: Array=[sample.cell_vec(link.route.front()),sample.cell_vec(link.route.back())] if not link.get("route",[]).is_empty() else [sample.cell_vec(link.from),sample.cell_vec(link.to)]
+	var now: Dictionary={}
+	var queue: int=0
+	for job in sample.s.jobs:
+		if job.status=="Automated transfer" and int(job.transfer_link)==link_index:
+			now[int(job.id)]=true
+			moved[int(job.id)]=true
+			if int(job.transfer_remaining)<=0 and sample.belt_buffer_full(link): result.blocked_minutes=int(result.blocked_minutes)+1
+		elif job.status=="Waiting" and job.cell==link.from: queue+=1
+		if on_link.has(int(job.id)) and not (job.status=="Automated transfer" and int(job.get("transfer_link",-1))==link_index):
+			result.throughput=int(result.throughput)+1
+	result.peak_in_transit=maxi(int(result.peak_in_transit),now.size())
+	result.queue_minutes=int(result.queue_minutes)+queue
+	result.peak_queue=maxi(int(result.peak_queue),queue)
+	for worker in sample.s.workers:
+		if sample.cell_vec(worker.cell) in ends: result.terminal_people_minutes=int(result.terminal_people_minutes)+1
+	return now
+
 ## PX-037: one belt or automated link watched for `minutes` on a clone: queue (batches waiting at its
 ## start while it is full), throughput (handoffs completed), peak in transit, contention (minutes a
 ## finished batch could not leave because the destination buffer was full, and people standing on its
@@ -246,7 +266,6 @@ static func link_diagnosis(model, link_index: int, minutes: int) -> Dictionary:
 	result.from=link.from.duplicate()
 	result.to=link.to.duplicate()
 	var start_minute: int=int(sample.s.minute)
-	var ends: Array=[sample.cell_vec(link.route.front()),sample.cell_vec(link.route.back())] if not link.get("route",[]).is_empty() else [sample.cell_vec(link.from),sample.cell_vec(link.to)]
 	var moved: Dictionary={}
 	while result.minutes<minutes and not sample.shift_ended():
 		var on_link: Dictionary={}
@@ -254,21 +273,7 @@ static func link_diagnosis(model, link_index: int, minutes: int) -> Dictionary:
 			if job.status=="Automated transfer" and int(job.transfer_link)==link_index: on_link[int(job.id)]=true
 		sample.tick()
 		result.minutes+=1
-		var in_transit: int=0
-		var queue: int=0
-		for job in sample.s.jobs:
-			if job.status=="Automated transfer" and int(job.transfer_link)==link_index:
-				in_transit+=1
-				moved[int(job.id)]=true
-				if int(job.transfer_remaining)<=0 and sample.belt_buffer_full(link): result.blocked_minutes+=1
-			elif job.status=="Waiting" and job.cell==link.from: queue+=1
-			if on_link.has(int(job.id)) and not (job.status=="Automated transfer" and int(job.get("transfer_link",-1))==link_index):
-				result.throughput+=1
-		result.peak_in_transit=maxi(result.peak_in_transit,in_transit)
-		result.queue_minutes+=queue
-		result.peak_queue=maxi(result.peak_queue,queue)
-		for worker in sample.s.workers:
-			if sample.cell_vec(worker.cell) in ends: result.terminal_people_minutes+=1
+		count_minute(sample,link_index,link,on_link,result,moved)
 	for job in sample.s.jobs:
 		if not moved.has(int(job.id)): continue
 		result.orders.append(int(job.id))
