@@ -1018,6 +1018,29 @@ func add_shipment_invoice(job: Dictionary, shipment: String, units: int, ordered
 	if before+units==ordered and job.status!="Delivered": deliver_order(job)
 	return ""
 
+## Credits the invoice of a ledger shipment for returned units at its unit price (ACC-3452); returns the dollars.
+## An unpaid invoice shrinks; a paid one is refunded. A shipment not yet invoiced has nothing to credit.
+func credit_shipment_return(shipment_id: String, item: String, units: int) -> int:
+	for job in s.jobs:
+		if job.get("ledger_item","")!=item: continue
+		for shipment in job.get("shipments",[]):
+			if shipment.id!=shipment_id: continue
+			var done: int=int(shipment.get("credited_units",0))
+			var more: int=mini(units,int(shipment.units)-done)
+			var value: int=int(shipment.get("value",shipment.amount))
+			var credit: int=value*(done+more)/int(shipment.units)-value*done/int(shipment.units)
+			if credit<=0: return 0
+			shipment.value=value
+			shipment.credited_units=done+more
+			if shipment.has("paid_at"): spend(credit,"refund")
+			else:
+				shipment.amount=int(shipment.amount)-credit
+				s.finance.receivables-=credit
+				Ledger.move(self,credit,"revenue","receivables","return","order:%d:%s:%d" % [job.id,shipment.id,done+more])
+			trace_order(job,"Return credit %s on shipment %s for %d units." % [dollars(credit),shipment.id,more])
+			return credit
+	return 0
+
 func accept_customer_return(id: int) -> String:
 	if not s.has("finance") or id<0 or id>=s.jobs.size(): return "Select a delivered order with an invoice."
 	var job: Dictionary=s.jobs[id]

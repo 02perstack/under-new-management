@@ -18951,5 +18951,58 @@
     ],
     "dependencies": [],
     "next_action": "No shipped module uses it yet, so a player cannot reach it from a new game. Not driven by a person, a controller or a screen reader."
+  },
+  {
+    "id": "ACC-3450",
+    "description": "An authorised person sends a returned customer lot to inspection; it cannot be reserved or sold until graded (#1262)",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "warehouse_tests.gd refuses reservation, shipping, grading and an unlisted authoriser before inspection, and supplier inspection cannot release a customer return.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/warehouse_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3451",
+    "description": "A returned lot is split into saleable, repairable and rejected units, keeping its shipment and lot identity (#1262)",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "warehouse_tests.gd grades ten returned units as 6/3/1: six become finished stock, the rest stay blocked with the grade as the reason; inventory_surface_tests.gd drives the inspect and grade dialogs.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/ui/inventory_surface.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/warehouse_tests.gd",
+      "tests/inventory_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3452",
+    "description": "Grading a return credits the shipment invoice for saleable and repairable units at its unit price, not rejected ones (#1262)",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "warehouse_tests.gd credits 9 of 10 units on an unpaid invoice (receivable falls) and a paid one (cash refunded), never past the invoiced units; the unpaid case also validates after save and reload.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/warehouse_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Which grades earn credit is an agent assumption for the owner to confirm. A return booked before its shipment is invoiced gets no credit."
   }
 ]

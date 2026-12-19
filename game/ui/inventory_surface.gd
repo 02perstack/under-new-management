@@ -524,6 +524,37 @@ func take_return(shipment: String, key: String, quantity: int) -> String:
 	var result: Dictionary=Ledger.customer_return(ledger(),shipment,key,quantity,minute(),Ledger.first_zone(ledger(),"returns"))
 	return done(result.error) if result.has("error") else L.f("Customer return from %s booked as %s.",[shipment,lot_name(int(result.lot.id))])
 
+# ---------------------------------------------------------------- returned product disposition (#1262)
+
+func inspect_return(lot_id: int, by: String) -> String:
+	var result: Dictionary=Ledger.inspect_return(ledger(),lot_id,by,minute())
+	return done(result.error) if result.has("error") else L.f("%s is in inspection at %s.",[lot_name(lot_id),result.lot.zone])
+
+## The split chooses the stock states and the credit: saleable and repairable units are credited, rejected ones are not.
+func grade_return(lot_id: int, saleable: int, repairable: int, rejected: int, by: String) -> String:
+	var entry: Dictionary=Ledger.lot(ledger(),lot_id)
+	var result: Dictionary=Ledger.grade_return(ledger(),lot_id,saleable,repairable,rejected,by,minute())
+	if result.has("error"): return done(result.error)
+	var credit: int=main.model.credit_shipment_return(str(entry.shipment),str(entry.item),saleable+repairable) if main.model.s.has("finance") else 0
+	return L.f("Graded: %d saleable, %d repairable, %d rejected. Credit %s.",[saleable,repairable,rejected,L.money(credit)])
+
+func authoriser_field() -> Dictionary:
+	return {"name":L.t("Authorised by"),"options":Ledger.RETURN_AUTHORISERS.map(func(name): return L.t(name))}
+
+func authoriser(shown: String) -> String:
+	for name in Ledger.RETURN_AUTHORISERS:
+		if L.t(name)==shown: return name
+	return shown
+
+func open_inspect_return(lot_id: int, reopen: Callable) -> ConfirmationDialog:
+	return ask(L.f("Inspect %s",lot_name(lot_id)),[authoriser_field()],func(values): act(inspect_return(lot_id,authoriser(values[0])),reopen))
+
+func open_grade_return(lot_id: int, reopen: Callable) -> ConfirmationDialog:
+	var units: int=int(Ledger.lot(ledger(),lot_id).quantity)
+	return ask(L.f("Grade %s",lot_name(lot_id)),[{"name":L.t("Saleable"),"min":0,"max":units,"value":units},{"name":L.t("Repairable"),"min":0,"max":units,"value":0},
+		{"name":L.t("Rejected"),"min":0,"max":units,"value":0},authoriser_field()],
+		func(values): act(grade_return(lot_id,int(values[0]),int(values[1]),int(values[2]),authoriser(values[3])),reopen))
+
 # ---------------------------------------------------------------- outbound picking strategy (#1261)
 
 const PICK_SITE="res://Training/picking-shift.json"
@@ -898,7 +929,11 @@ func start_recall(supplier: String, supplier_lot: String, trigger: String) -> St
 func lot_actions(entry: Dictionary, reopen: Callable) -> void:
 	var id: int=int(entry.id)
 	match entry.state:
-		"quarantined": main.report_dialogs.report_link(L.f("Inspect %s…",lot_name(id)),func(): open_inspect(id,reopen))
+		"quarantined":
+			if entry.origin=="customer_return": main.report_dialogs.report_link(L.f("Grade %s…",lot_name(id)),func(): open_grade_return(id,reopen))
+			else: main.report_dialogs.report_link(L.f("Inspect %s…",lot_name(id)),func(): open_inspect(id,reopen))
+		"returned":
+			if entry.origin=="customer_return": main.report_dialogs.report_link(L.f("Send %s to inspection…",lot_name(id)),func(): open_inspect_return(id,reopen))
 		"available","reserved","finished":
 			main.report_dialogs.report_link(L.f("Move %s…",lot_name(id)),func(): open_move(id,reopen))
 			if entry.state=="available": main.report_dialogs.report_link(L.f("Hold %s…",lot_name(id)),func(): open_hold(id,reopen))

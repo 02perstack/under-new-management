@@ -432,7 +432,7 @@ static func ship(ledger: Dictionary, lot_id: int, quantity: int, shipment: Strin
 static func returned_from(ledger: Dictionary, shipped_id: int) -> int:
 	var total: int=0
 	for record in ledger.lots:
-		if record.get("origin","")=="customer_return" and int(record.get("parent",-1))==shipped_id: total+=int(record.quantity)
+		if record.get("origin","")=="customer_return" and int(record.get("parent",-1))==shipped_id: total+=family_units(ledger,int(record.id)) # grading splits the returned lot
 	return total
 
 ## A customer return comes back as its own lot whose parent is the shipped lot.
@@ -450,6 +450,41 @@ static func customer_return(ledger: Dictionary, shipment: String, key: String, q
 			log_move(ledger,"customer return",int(back.id),quantity,shipment,zone_id,minute)
 			return {"lot":back}
 	return {"error":"No shipment %s carried %d of %s." % [shipment,quantity,key]}
+
+## Who may send a returned product to inspection and grade it (ACC-3450, ACC-3451).
+const RETURN_AUTHORISERS=["Warehouse manager","Quality lead"]
+
+## Returned lot to quarantine for inspection; it keeps its shipment and cannot be reserved until graded.
+static func inspect_return(ledger: Dictionary, lot_id: int, by: String, minute: int) -> Dictionary:
+	var source: Dictionary=lot(ledger,lot_id)
+	if by not in RETURN_AUTHORISERS: return {"error":"%s is not authorised to disposition returns." % by}
+	if source.is_empty() or source.state!="returned" or source.origin!="customer_return": return {"error":"Only a returned customer lot can be sent to inspection."}
+	var to: String=first_zone(ledger,"quarantine",source.item)
+	if to.is_empty() or int(source.quantity)>free_space(ledger,to): return {"error":"Inspection needs a quarantine zone with space for the returned lot."}
+	log_move(ledger,"inspect return",lot_id,int(source.quantity),source.zone,to,minute,by)
+	source.state="quarantined"
+	source.zone=to
+	return {"lot":source}
+
+## Splits an inspected return: saleable units become finished stock, repairable and rejected units stay
+## blocked with the grade as the reason. All stay children of the returned lot on the same shipment.
+static func grade_return(ledger: Dictionary, lot_id: int, saleable: int, repairable: int, rejected: int, by: String, minute: int) -> Dictionary:
+	var source: Dictionary=lot(ledger,lot_id)
+	if by not in RETURN_AUTHORISERS: return {"error":"%s is not authorised to disposition returns." % by}
+	if source.is_empty() or source.state!="quarantined" or source.origin!="customer_return": return {"error":"Only a returned lot under inspection can be graded."}
+	if mini(saleable,mini(repairable,rejected))<0 or saleable+repairable+rejected!=int(source.quantity): return {"error":"Saleable, repairable and rejected units must add up to the %d inspected." % int(source.quantity)}
+	var to: String=first_zone(ledger,"finished",source.item)
+	if saleable>0 and (to.is_empty() or saleable>free_space(ledger,to)): return {"error":"Saleable stock needs a finished-goods zone with space."}
+	if lots_full(ledger,2): return {"error":LOTS_FULL}
+	var from: String=source.zone
+	var result: Dictionary={}
+	# Saleable last: split() turns the source itself into the final grade.
+	for part in [["rejected",rejected,"blocked",from,"Rejected at inspection."],["repairable",repairable,"blocked",from,"Repairable: held for repair."],["saleable",saleable,"finished",to,""]]:
+		if part[1]<1: continue
+		var graded: Dictionary=split(ledger,source,part[1],part[2],part[3],{"reason":part[4],"graded_by":by})
+		log_move(ledger,"grade "+part[0],int(graded.id),part[1],from,part[3],minute,by)
+		result[part[0]]=graded
+	return result
 
 # ---------------------------------------------------------------- purchase orders and receiving (MF-002, MF-004)
 
@@ -552,6 +587,7 @@ static func hold(ledger: Dictionary, lot_id: int, quantity: int, reason: String,
 static func disposition(ledger: Dictionary, lot_id: int, accepted: int, rejected: int, minute: int, accept_zone: String="") -> Dictionary:
 	var source: Dictionary=lot(ledger,lot_id)
 	if source.is_empty() or source.state!="quarantined": return {"error":"Only a quarantined lot can be dispositioned."}
+	if source.origin=="customer_return": return {"error":"Grade a customer return as saleable, repairable or rejected."}
 	if accepted<0 or rejected<0 or accepted+rejected!=int(source.quantity): return {"error":"Accepted and rejected units must add up to the %d held." % int(source.quantity)}
 	var to: String=accept_zone if not accept_zone.is_empty() else first_zone(ledger,"receiving",source.item)
 	if accepted>0 and (zone(ledger,to).is_empty() or not zone_accepts(zone(ledger,to),"available")): return {"error":"Accepted stock needs a receiving or storage zone."}
