@@ -2,6 +2,7 @@ from pathlib import Path
 import tempfile
 import unittest
 import zipfile
+from harness.core import ROOT, PROFILE_KEYS
 from harness.artifacts import files,inspect_build,package_directory,packaged_session,verify_zip
 
 
@@ -43,6 +44,10 @@ class ArtifactTests(unittest.TestCase):
         package_directory(self.payload,self.root/'game.zip')
         runs=[]
         def fake(command,cwd,env,timeout,log,completion):
+            runtime=(ROOT/'harness/runtime').resolve()
+            self.assertTrue(cwd.resolve().is_relative_to(runtime))
+            for key in PROFILE_KEYS:
+                self.assertTrue(Path(env[key]).resolve().is_relative_to(runtime),key)
             runs.append((cwd,env['APPDATA'],command[command.index('--')+1:]))
             if '--smoke-recovery' in command: (Path(env['APPDATA'])/'smoke.json').write_bytes(b'{')
             return dict(passed=True)
