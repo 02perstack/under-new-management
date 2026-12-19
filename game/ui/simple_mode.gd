@@ -27,8 +27,6 @@ static func apply(game) -> void:
 	for tool in HIDDEN_TOOLS:
 		var button: Button=game.hud.rail_button(tool)
 		if button!=null: button.visible=not simple
-	for index in game.hud.speed_buttons.size():
-		if index>=2: game.hud.speed_buttons[index].visible=not simple
 	game.simple_prompt.visible=simple
 	update_prompt(game)
 

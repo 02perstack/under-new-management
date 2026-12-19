@@ -27,7 +27,7 @@ func check_window(window: Vector2i, compact: bool) -> void:
 	await settle(4)
 	var hud=game.hud
 	check(hud.compact==compact,"%s uses the %s layout" % [window,"compact" if compact else "full"])
-	var targets: Array=[game.play_button,game.alerts_button,game.rush_promise_button]+hud.top_buttons+hud.speed_buttons+hud.rail
+	var targets: Array=[game.play_button,game.alerts_button,game.rush_promise_button]+hud.top_buttons+[hud.speed_chip]+hud.rail
 	for button in targets:
 		if not button.is_visible_in_tree(): continue
 		check(screen(button.size.y)>=43.5 and screen(button.size.x)>=43.5,"%s: %s is at least 44 pixels on screen (%.1f × %.1f)" % [window,button.name,screen(button.size.x),screen(button.size.y)])
