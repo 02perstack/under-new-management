@@ -4121,7 +4121,7 @@ static func systems() -> Array[Dictionary]:
 		{name="demand plan",valid=func(st): return CapacityPlan.valid_state(st)},
 		{name="crew walk",valid=func(st): return Crew.valid_walks(st)},
 		{name="safety report",valid=func(st): return SafetyIncidents.valid_reports(st,MAX_SITE_SIZE) and SafetyWork.valid_state(st)},
-		{name="quality gate",valid=func(st): return QualityGates.valid_state(st)},
+		{name="quality gate",valid=func(st): return QualityGates.valid_state(st),advance=func(sim): if sim.s.has(QualityGates.KEY): QualityGates.advance(sim)},
 		{name="improvement project",valid=func(st): return ProjectRecord.valid_state(st)},
 		{name="maintenance",valid=func(st): return Maintenance.valid_state(st)},
 		{name="workplace organisation",valid=func(st): return FiveS.valid_state(st)},

@@ -18995,5 +18995,27 @@
    "ACC-250"
   ],
   "next_action": "One condition type and one action (material purchase from the default supplier). Rule page not driven by a person, a controller or a screen reader."
+ },
+ {
+  "id": "ACC-3582",
+  "description": "Automatic inspection at one quality gate (#1297): bought for capital cost, measures a waiting batch after its own minutes, sometimes holds a good batch on a keyed draw, needs its own calibration and passes nothing when overdue; nonconformance, containment and disposition are unchanged; minutes and holds are compared with a person's",
+  "release": "v1",
+  "owner": "Quality",
+  "acceptance": "tests/modernisation_tests.gd",
+  "status": "implemented",
+  "sources": [
+   "game/sim/quality_gates.gd",
+   "game/ui/operations_desk.gd",
+   "game/ui/localization_es.gd",
+   "game/sim/simulation.gd"
+  ],
+  "tests": [
+   "tests/modernisation_tests.gd",
+   "tests/quality_gates_tests.gd"
+  ],
+  "dependencies": [
+   "ACC-275"
+  ],
+  "next_action": "Cost, interval, minutes and the 8% false-reject rate are game figures for the owner's play-through. Outside sector floors no real defect exists for the check to catch. Quality desk block not driven by a person, a controller or a screen reader."
  }
 ]

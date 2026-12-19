@@ -4846,6 +4846,13 @@ const PRODUCTION={
 	"Set up an inspection gate (every 3rd order, caliper set)":"Crear un control de inspección (uno de cada 3 pedidos, juego de calibres)",
 	"Inspection gate set up: every 3rd order is tested before Inspection.":"Control de inspección creado: uno de cada 3 pedidos se prueba antes de Inspección.",
 	"GATES":"CONTROLES",
+	# #1297
+	"By a person":"Con una persona",
+	"%s: %d batches, %.1f min each, %d held":"%s: %d lotes, %.1f min cada uno, %d retenidos",
+	"Install an automatic check at %s (%s; %d min a batch, holds about %d%% of good batches, calibrate every %d min)":"Instalar un control automático en %s (%s; %d min por lote, retiene cerca del %d%% de lotes buenos, calibrar cada %d min)",
+	"Automatic check calibrated until %dm":"Control automático calibrado hasta %dm",
+	"Automatic check OUT OF CALIBRATION: it passes nothing":"Control automático SIN CALIBRAR: no aprueba nada",
+	"Calibrate the automatic check at %s (%s, %s)":"Calibrar el control automático de %s (%s, %s)",
 	"%s · before %s · every %d order(s) · gauge %s":"%s · antes de %s · cada %d pedido(s) · instrumento %s",
 	"GAUGES":"INSTRUMENTOS",
 	"Calibrate %s (%s, %s)":"Calibrar %s (%s, %s)",

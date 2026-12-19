@@ -1,5 +1,6 @@
 extends "res://tests/test_case.gd"
-## ACC-3580 (#1295) stock tracking by zone; ACC-3581 (#1296) conditional operating rule.
+## ACC-3580 (#1295) stock tracking by zone; ACC-3581 (#1296) conditional operating rule;
+## ACC-3582 (#1297) automatic inspection at a gate.
 
 const Model=preload("res://game/sim/simulation.gd")
 const Ledger=preload("res://game/sim/inventory_policy.gd")
@@ -7,6 +8,7 @@ const Tracking=preload("res://game/sim/stock_tracking.gd")
 const Save=preload("res://game/sim/save_validation.gd")
 const Rules=preload("res://game/sim/operating_rules.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
+const Gates=preload("res://game/sim/quality_gates.gd")
 
 func check(condition: bool, message: String) -> void:
 	checks+=1
@@ -17,8 +19,9 @@ func check(condition: bool, message: String) -> void:
 func run() -> void:
 	stock_tracking()
 	operating_rule()
+	automatic_inspection()
 	print("Modernisation: %d checks, %d failures." % [checks,failures.size()])
-	if failures.is_empty(): print("PASS: modernisation %d checks: ACC-3580 zone stock tracking; ACC-3581 operating rule." % checks)
+	if failures.is_empty(): print("PASS: modernisation %d checks: ACC-3580 zone stock tracking; ACC-3581 operating rule; ACC-3582 automatic inspection." % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func round_trip(model, label: String) -> void:
@@ -94,3 +97,59 @@ func operating_rule() -> void:
 	Rules.advance(model)
 	check(Rules.rule(model,0).firings.size()==fired and model.s.supply.incoming.is_empty(),"a switched off rule does nothing")
 	round_trip(model,"operating rule")
+
+func gated() -> Variant:
+	var model=Model.new()
+	model.start_business(1)
+	model.s.release_paused=true
+	model.s.workers[3].skills.append(2)
+	check(Gates.configure(model,{"gauges":[{"name":"Caliper","interval":100000}],"gates":[{"id":"G1","name":"Gate","stage":2,"every":1,"gauge":"Caliper"}]}).is_empty(),"gate fixture loads")
+	model.s.workers[3].role="quality"
+	return model
+
+## One batch reaches the gate with material behind it.
+func arrive(model) -> Dictionary:
+	var job: Dictionary=model.s.jobs[0].duplicate(true)
+	job.id=model.s.jobs.size()
+	for field in ["gate_due","ncr","auto_checked"]: job.erase(field)
+	model.s.jobs.append(job)
+	job.stage=2
+	job.status="Waiting"
+	model.ensure_material_lots()
+	job.material_lots=[{"id":0,"units":1}]
+	Gates.on_arrival(model,job)
+	return job
+
+func automatic_inspection() -> void:
+	var model=gated()
+	var manual: Dictionary=arrive(model)
+	model.s.minute+=8
+	Gates.record_test(model,int(manual.id),3,true,"Measured by hand.")
+	var cash: float=model.s.cash
+	check(Gates.install_auto(model,"G1",3).contains("installed") and model.s.cash==cash-Gates.AUTO_COST,"the automatic check costs capital: %s" % Gates.install_auto(model,"G1",3))
+	var jobs: Array=[]
+	for index in 40:
+		var job: Dictionary=arrive(model)
+		model.s.minute+=Gates.AUTO_MINUTES
+		Gates.advance(model)
+		Gates.advance(model)
+		jobs.append(job)
+	var stats: Dictionary=Gates.gate(model,"G1").stats
+	check(stats.auto.batches==40 and stats.auto.minutes<stats.manual.minutes*40 and stats.manual.minutes==8,"automatic batches wait less: %s" % stats)
+	check(stats.auto.holds>0 and stats.auto.holds<20,"some good batches are held: %s" % stats)
+	var held: Array=jobs.filter(func(job): return job.has("ncr"))
+	check(held.size()==stats.auto.holds and held.all(func(job): return job.has("gate_due")),"each hold opens a nonconformance and keeps the batch at the gate")
+	var id: int=int(held[0].ncr)
+	check(Gates.contain(model,id,"order",3).contains("contained"),"containment is unchanged")
+	check(Gates.dispose(model,id,int(held[0].id),"use_as_is",3,"Good part.").contains("general manager"),"the concession still needs its authority")
+	Gates.gate(model,"G1").auto.calibrated_at=0
+	model.s.minute=maxi(int(model.s.minute),Gates.AUTO_INTERVAL+1)
+	var late: Dictionary=arrive(model)
+	model.s.minute+=20
+	Gates.advance(model)
+	check(late.has("gate_due") and not late.has("ncr") and not late.has("auto_checked"),"an overdue check passes nothing")
+	check(Gates.record_test(model,int(late.id),-1,true,"x",true).contains("out of calibration"),"it refuses with the calibration reason")
+	check(Gates.calibrate_auto(model,"G1",3).contains("calibrated"),"a tester calibrates it")
+	Gates.advance(model)
+	check(late.has("auto_checked"),"the waiting batch is then checked")
+	round_trip(model,"automatic inspection")
