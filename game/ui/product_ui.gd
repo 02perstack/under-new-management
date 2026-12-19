@@ -2,14 +2,17 @@ extends PanelContainer
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 
 const Catalog=preload("res://game/sim/product_catalog.gd")
+const L=preload("res://game/ui/localization.gd")
 var game
 var module_picker: OptionButton
 var quantity_picker: SpinBox
 var detail: Label
+var simplify_box: CheckBox
+var comparison: Label
 
 func setup(owner_game) -> void:
 	game=owner_game
-	position=Vector2(411,298)
+	position=Vector2(411,150)
 	custom_minimum_size=Vector2(615,230)
 	add_theme_stylebox_override("panel",game.box_style(UiTheme.PANEL_DARK,Color("68c8bb")))
 	var body=VBoxContainer.new()
@@ -28,6 +31,13 @@ func setup(owner_game) -> void:
 	quantity_picker.allow_lesser=false
 	quantity_picker.value_changed.connect(func(_value): refresh_preview())
 	body.add_child(quantity_picker)
+	simplify_box=CheckBox.new()
+	simplify_box.name="SimplifyProduct"
+	body.add_child(simplify_box)
+	comparison=Label.new()
+	comparison.name="SimplifyComparison"
+	comparison.add_theme_font_size_override("font_size",15)
+	body.add_child(comparison)
 	var save=Button.new()
 	save.text="Save configuration for next shift"
 	save.pressed.connect(save_plan)
@@ -60,6 +70,7 @@ func open() -> void:
 	var index: int=module_picker.get_item_index(plan.get("module",0)) if plan.get("sector",-1)==sector else 0
 	module_picker.select(maxi(0,index))
 	quantity_picker.value=plan.get("quantity",1) if plan.get("sector",-1)==sector else 1
+	simplify_box.button_pressed=plan.get("sector",-1)==sector and plan.get("simplified",false)
 	refresh_preview()
 	game.refresh()
 	show()
@@ -83,9 +94,28 @@ func refresh_preview() -> void:
 		model.SECTORS[sector]," → ".join(operations)," + ".join(material_names),material_note]
 	if Catalog.MODULES[module].has("components"):
 		detail.text+="\nBuild the frame and controls separately, then join them before inspection."
+	refresh_comparison(module,quantity)
+
+func refresh_comparison(module: int, quantity: int) -> void:
+	var preview: Dictionary=Catalog.simplification_preview(game.model,module,quantity)
+	simplify_box.visible=not preview.is_empty()
+	comparison.visible=simplify_box.visible
+	if preview.is_empty():
+		simplify_box.set_pressed_no_signal(false)
+		comparison.text=""
+		return
+	var option: Dictionary=Catalog.SIMPLIFICATIONS[module]
+	simplify_box.text=L.f("Simplify: %s · engineering %s once · price %s less per unit",[L.t(option.name),L.money(option.cost),L.money(option.penalty)])
+	var lines: Array[String]=[L.f("Per repeat order · load on %s, %d orders a shift",[L.t(preview.stage),Catalog.ORDERS_PER_SHIFT])]
+	for row in [["Current design","current"],["Simplified","simplified"],["Current + one more machine","machine"]]:
+		var values: Dictionary=preview[row[1]]
+		lines.append(L.f("%s: %d min · load %d%% · contribution %s · cash now %s · %d-shift cost %s",[L.t(row[0]),values.minutes,values.load,
+			L.money(values.contribution),L.money(values.cash_now),Catalog.HORIZON,L.money(values.horizon_cost)]))
+	lines.append(L.t("Saving applies to orders released from the next shift. Released orders keep their revision."))
+	comparison.text="\n".join(lines)
 
 func save_plan() -> void:
-	game.set_status(game.model.set_product_plan(module_picker.get_selected_id(),int(quantity_picker.value)))
+	game.set_status(game.model.set_product_plan(module_picker.get_selected_id(),int(quantity_picker.value),simplify_box.button_pressed))
 	hide()
 	game.refresh()
 

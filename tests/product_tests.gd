@@ -52,7 +52,44 @@ func _initialize():
 	check(frame.trace.any(func(line): return line.contains("joined for final inspection")),"Joining precedes inspection.")
 	industrial.start_rework(frame)
 	check(frame.route_index==4,"Rework of a joined batch returns to the joining operation.")
+	simplification()
 	print("Product configuration: %d failures." % failures)
 	if failures==0: print("PASS: product configuration — invalid controls and quantities rejected, valid changes create revisions while committed orders keep their design, routes skip or repeat operations correctly, mixed bills scale and block on any missing input, configured production reconciles inventory and finance, subassemblies and rework return to the right operation.")
 	quit(1 if failures else 0)
 
+
+## #1257 (ACC-3440, ACC-3441)
+func simplification() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	var catalog=Model.Catalog
+	check(model.set_product_plan(3,1,true).contains("no simpler design"),"Only authored products can be simplified")
+	model.set_product_plan(1,1)
+	model.configure_contract(0)
+	var released: Dictionary=model.s.jobs[0].duplicate(true)
+	var before: String=JSON.stringify(model.s)
+	var preview: Dictionary=catalog.simplification_preview(model,1,1)
+	check(JSON.stringify(model.s)==before,"The preview changes nothing")
+	check(preview.stage=="Cutting","The twice-used stage is the constraint")
+	check(preview.simplified.minutes<preview.current.minutes and preview.machine.minutes==preview.current.minutes,"Only simplifying removes minutes")
+	check(preview.simplified.load<preview.current.load and preview.simplified.load<=preview.machine.load,"Simplifying relieves the constraint at least as much as a machine")
+	check(preview.simplified.contribution<preview.current.contribution,"The simpler design gives up contribution")
+	check(preview.simplified.horizon_cost<preview.machine.horizon_cost,"Simplifying can beat adding capacity")
+	var cash: float=model.s.cash
+	model.s.cash=10
+	check(model.set_product_plan(1,1,true).contains("Insufficient cash"),"Engineering needs cash")
+	model.s.cash=cash
+	check(model.set_product_plan(1,1,true).contains("revision"),"The simpler design is a new revision")
+	check(model.s.cash==cash-catalog.SIMPLIFICATIONS[1].cost,"Engineering cost is charged")
+	check(model.s.jobs[0]==released,"Released orders keep their frozen revision and route")
+	check(model.validate_state(),"A simplified plan is a valid save")
+	model.configure_contract(1,1)
+	var next: Dictionary=model.s.jobs[1]
+	check(next.route==[0,1,2] and next.product.simplified and next.product.revision>released.product.revision,"New releases run the shorter route")
+	check(released.route==[0,1,0,2],"The earlier release had the longer route")
+	model.set_product_plan(1,1)
+	cash=model.s.cash
+	model.set_product_plan(1,1,true)
+	check(model.s.cash==cash,"Engineering is paid once per design")
+	var made: Dictionary=catalog.item_definition(0,1,2,Model.TYPES,Model.DURATIONS,true)
+	check(made.routes[0].ops.size()==3,"The item revision carries the shorter route")

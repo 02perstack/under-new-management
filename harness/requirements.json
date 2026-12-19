@@ -18951,5 +18951,41 @@
     ],
     "dependencies": [],
     "next_action": "No shipped module uses it yet, so a player cannot reach it from a new game. Not driven by a person, a controller or a screen reader."
+  },
+  {
+    "id": "ACC-3440",
+    "description": "The product page offers an authored simplification of Reinforcement (one Cutting pass instead of two) at a stated engineering cost and price penalty, and previews minutes, constraint load, contribution and multi-shift cost beside buying another machine at the constraint",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "tests/product_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/product_catalog.gd",
+      "game/sim/simulation.gd",
+      "game/ui/product_ui.gd"
+    ],
+    "tests": [
+      "tests/product_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Cost and price penalty are assumed teaching values. Not played by a person. Issue 1257."
+  },
+  {
+    "id": "ACC-3441",
+    "description": "A saved simplification is a new product revision: engineering is charged once, later releases run the shorter route and released orders keep their frozen revision and route",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "tests/product_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/product_catalog.gd",
+      "game/sim/simulation.gd",
+      "game/ui/product_ui.gd"
+    ],
+    "tests": [
+      "tests/product_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Cost and price penalty are assumed teaching values. Not played by a person. Issue 1257."
   }
 ]

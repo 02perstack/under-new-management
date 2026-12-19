@@ -6,6 +6,16 @@ extends RefCounted
 ## {n} inserts capture n unchanged, {tn} translates it, {ln} translates a ", " separated list.
 
 const UI={
+	# #1257: simplify a product.
+	"One-piece reinforcement":"Refuerzo de una pieza",
+	"Simplify: %s · engineering %s once · price %s less per unit":"Simplificar: %s · ingeniería %s una vez · precio %s menor por unidad",
+	"Per repeat order · load on %s, %d orders a shift":"Por pedido repetido · carga en %s, %d pedidos por turno",
+	"Current design":"Diseño actual",
+	"Simplified":"Simplificado",
+	"Current + one more machine":"Actual + una máquina más",
+	"%s: %d min · load %d%% · contribution %s · cash now %s · %d-shift cost %s":"%s: %d min · carga %d%% · contribución %s · pago ahora %s · coste a %d turnos %s",
+	"Saving applies to orders released from the next shift. Released orders keep their revision.":"Al guardar se aplica a los pedidos liberados desde el próximo turno. Los ya liberados conservan su revisión.",
+	"This product has no simpler design.":"Este producto no tiene un diseño más simple.",
 	# #440: one delivery request, three levels.
 	"One delivery request, three levels":"Una solicitud de entrega, tres niveles",
 	"One delivery request, three levels…":"Una solicitud de entrega, tres niveles…",

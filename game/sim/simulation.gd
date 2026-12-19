@@ -427,16 +427,27 @@ func release_booked_bid() -> void:
 	s.business.erase("booked_bid")
 	log_event("Released the "+str(offer.name)+" commitment to the order book.")
 
-func set_product_plan(module: int, quantity: int) -> String:
+func set_product_plan(module: int, quantity: int, simplified: bool=false) -> String:
 	if not is_business(): return "Open a campaign business to configure products."
 	var sector: int=s.business.sector
 	if not Catalog.compatible(sector,module): return "This module is incompatible with the current sector."
 	if quantity<1 or quantity>3: return "Choose 1–3 units per order."
 	var previous: Dictionary=s.business.get("product_plan",{})
 	var revision: int=previous.get("revision",0)
-	if previous.get("module",-1)==module and previous.get("quantity",0)==quantity and previous.get("sector",-1)==sector:
+	if previous.get("module",-1)==module and previous.get("quantity",0)==quantity and previous.get("sector",-1)==sector and previous.get("simplified",false)==simplified:
 		return "This product plan is already selected."
+	if simplified:
+		if not Catalog.SIMPLIFICATIONS.has(module): return "This product has no simpler design."
+		# Engineering is paid once per design; string keys survive a JSON save round trip.
+		var engineered: Dictionary=s.business.get("engineered",{})
+		if not engineered.has(str(module)):
+			var cost: int=Catalog.SIMPLIFICATIONS[module].cost
+			if s.cash<cost: return "Insufficient cash for this change. Wait for customer payments or choose a cheaper option."
+			spend(cost,"upkeep")
+			engineered[str(module)]=true
+			s.business.engineered=engineered
 	s.business.product_plan={"sector":sector,"module":module,"quantity":quantity,"revision":revision+1}
+	if simplified: s.business.product_plan.simplified=true
 	var message: String="%s revision %d saved for the next shift." % [Catalog.MODULES[module].name,revision+1]
 	var missing: Array[String]=product_plan_blockers()
 	if not missing.is_empty(): message+=" Before it runs: "+" ".join(missing)
@@ -461,12 +472,15 @@ func configure_product(job: Dictionary) -> void:
 	var quantity: int=plan.quantity if use_plan else 1
 	job.product={"catalog_version":Catalog.VERSION,"module":module,"quantity":quantity,"revision":plan.revision}
 	job.bom=Catalog.bill(job.sector,module,quantity,job.units)
-	job.route=Catalog.route_for(job.sector,module)
+	var simplified: bool=use_plan and plan.get("simplified",false)
+	if simplified: job.product.simplified=true
+	job.route=Catalog.route_for(job.sector,module,simplified)
 	job.route_index=0
 	job.stage=job.route[0]
 	if module>0:
 		job.name+=" · "+Catalog.MODULES[module].name
 		job.price+=Catalog.MODULES[module].premium
+		if simplified: job.price-=Catalog.SIMPLIFICATIONS[module].penalty
 	job.price*=quantity
 	if quantity>1: job.name+=" ×%d" % quantity
 
