@@ -363,6 +363,7 @@
     "tpm_practice_tests.gd",
     "training_tests.gd",
     "translation_pack_tests.gd",
+    "turnaround_plan_tests.gd",
     "ui_restyle_tests.gd",
     "ui_tests.gd",
     "utility_interruption_tests.gd",
@@ -704,6 +705,10 @@
     },
     "investment_portfolio_tests.gd": {
       "pattern": "PASS: investment portfolio \\d+ checks",
+      "count": 1
+    },
+    "turnaround_plan_tests.gd": {
+      "pattern": "PASS: turnaround plan \\d+ checks",
       "count": 1
     },
     "executive_desk_tests.gd": {

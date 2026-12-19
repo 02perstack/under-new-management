@@ -19005,5 +19005,24 @@
     ],
     "dependencies": [],
     "next_action": "No human playtest. Proposals are replace, buy and lease on the three most loaded stages; per-shift charges are shown but the budget check covers only cash due now."
+  },
+  {
+    "id": "ACC-3563",
+    "description": "A turnaround plan lists the cash outlook's dated payments and receipts, takes bounded recovery actions through existing commands, recalculates the low point, refuses wage and safety cuts and shows at period review whether the low point held (#1294)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "turnaround_plan_tests.gd and executive_desk_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/turnaround_plan.gd",
+      "game/sim/cash_outlook.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/turnaround_plan_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No command declines an already accepted order, and new terms apply to next shift's orders only, so neither moves this shift's low point. The plan covers one shift. No human playtest."
   }
 ]

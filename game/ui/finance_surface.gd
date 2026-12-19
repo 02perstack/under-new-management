@@ -41,6 +41,7 @@ const StandardCost=preload("res://game/sim/standard_cost.gd")
 const Activity=preload("res://game/sim/activity_costing.gd")
 const Observations=preload("res://game/sim/period_observations.gd")
 const BoardPack=preload("res://game/sim/board_pack.gd")
+const Turnaround=preload("res://game/sim/turnaround_plan.gd")
 const DocumentExchange=preload("res://game/ui/document_exchange.gd")
 const Statements=preload("res://game/sim/statements.gd")
 const Ledger=preload("res://game/sim/ledger.gd")
@@ -98,6 +99,7 @@ func open_desk() -> void:
 	if not limit.is_empty(): lines.append(L.f("Constraint: %s · %dm committed on %d machine(s)",[L.t(limit.stage),int(limit.committed),int(limit.machines)]))
 	link(L.t("Quotes and bids"),func(): show_quotes())
 	link(L.t("Cash forecast"),show_cash)
+	link(L.t("Turnaround plan"),show_turnaround)
 	link(L.t("Statements"),show_statements)
 	link(L.t("Loans and covenants"),show_financing)
 	link(L.t("Sites and stock"),func():
@@ -255,6 +257,40 @@ func show_cash() -> void:
 		link(L.t("Agree a recovery plan"),func():
 			main.business_action("agree_recovery_plan")
 			show_cash())
+	if not forecast.is_empty(): link(L.t("Turnaround plan"),show_turnaround)
+	back_links()
+	finish(lines)
+
+# ---------------------------------------------------------------- turnaround plan (#1294)
+
+func action_label(id: String) -> String:
+	match id.get_slice(":",0):
+		"defer_service": return L.f("Defer planned service on %s",[L.dynamic(model().station_name(model().s.stations[int(id.get_slice(":",1))]))])
+		"stop_purchasing": return L.t("Stop the lead's purchasing")
+		"early_terms": return L.t("Ask customers for early payment on new orders")
+		"bridge": return L.t("Request emergency bridge")
+	return L.t("Agree a recovery plan")
+
+func turnaround_review_lines(lines: Array) -> void:
+	var review: Dictionary=Turnaround.review(model())
+	if review.is_empty(): return
+	lines.append(L.f("Turnaround plan from minute %d to %d: low point %s before, %s planned, %s reached so far.",[int(review.start),int(review.until),L.money_cents(int(review.before_low)/100.0),L.money_cents(int(review.planned_low)/100.0),L.money_cents(int(review.actual_low)/100.0)]))
+	if review.done: lines.append(L.t("The planned low point held.") if review.held else L.t("The planned low point did not hold."))
+
+func show_turnaround() -> void:
+	begin("TURNAROUND PLAN","turnaround")
+	var forecast: Dictionary=CashOutlook.forecast(model())
+	var lines: Array=[]
+	if forecast.is_empty(): lines.append(L.t("A cash forecast needs a business with finance."))
+	else:
+		lines.append(L.f("Lowest forecast balance this shift: %s · close %s",[L.money_cents(float(forecast.low)),L.money_cents(float(forecast.close))]))
+		lines.append(L.t("DATED PAYMENTS AND RECEIPTS"))
+		for row in Turnaround.obligations(model()): lines.append(L.f("  minute %d · %s · %s",[int(row.minute),L.t(row.kind),L.money_cents(float(row.amount))]))
+		lines.append(L.t("Wages and safety spending cannot be cut. New payment terms and stopped purchasing do not move this shift's dated receipts."))
+		turnaround_review_lines(lines)
+		for id in Turnaround.actions(model()):
+			var chosen: String=id
+			link(action_label(chosen),func(): act(Turnaround.choose(model(),chosen),show_turnaround))
 	back_links()
 	finish(lines)
 
@@ -720,6 +756,7 @@ func show_review() -> void:
 	link(L.t("Set the baseline to now"),func():
 		baseline={"shift":int(model().s.business.shift),"model":model().get_instance_id(),"card":now}
 		show_review())
+	turnaround_review_lines(lines)
 	hoshin_block(lines)
 	back_links()
 	finish(lines)

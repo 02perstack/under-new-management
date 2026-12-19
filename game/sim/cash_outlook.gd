@@ -96,6 +96,7 @@ static func forecast(model) -> Dictionary:
 	var carrying: int=0
 	var service_cost: int=0
 	var shortage: Dictionary={}
+	var low: float=cash
 	for minute in range(start+1,end+1):
 		var wage: float=model.wage_per_minute(minute-1)
 		var carry: int=model.carrying_charge(minute-1)
@@ -106,6 +107,7 @@ static func forecast(model) -> Dictionary:
 			var cost: int=model.SERVICE_COST*services[minute].size()
 			service_cost+=cost
 			cash-=cost
+		low=minf(low,cash)
 		if cash<0.0 and shortage.is_empty():
 			shortage={"minute":minute,"balance":cash,"payroll":payroll,"carrying":carrying,"service":service_cost}
 		cash+=collections.get(minute,0)
@@ -115,7 +117,7 @@ static func forecast(model) -> Dictionary:
 	if bridge_payment>0.0: payments.append({"kind":"bridge","minute":end,"amount":bridge_payment})
 	var result: Dictionary={"start":start,"end":end,"opening":base.opening,"earned":earned,"invoices":invoices,
 		"received":received,"scheduled_receipts":base.events.duplicate(true),"receivable":int(state.finance.receivables),
-		"payments":payments,"close":cash,"after_bridge":cash-bridge_payment,"shortage":{}}
+		"payments":payments,"close":cash,"low":low,"after_bridge":cash-bridge_payment,"shortage":{}}
 	if shortage.is_empty(): return result
 	# #34: what the journal says is tied up elsewhere while the cash runs short.
 	if state.has(Ledger.KEY):
