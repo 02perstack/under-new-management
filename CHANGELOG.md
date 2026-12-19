@@ -8,6 +8,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Service agreements with customers (19 December)
 - Customer bids can negotiate a service agreement: lead time, payment term and price, accepted, countered or declined with a reason; a late order under it costs one stated credit (#1271).
 
+## Sales pipeline (19 December)
+- Business desk > Sales pipeline: split each shift's sales time between following up enquiries and finding new ones, see the load they put on the constraint, and accept offers; neglected enquiries are lost (#1272).
+
 ## Ask what is happening (17 December)
 - A machine, person or order answers What is this?, Why does it matter? and What can I do?, and so do five report figures. What is happening? now counts early signs of trouble and links to each (#71).
 

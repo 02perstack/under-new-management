@@ -299,6 +299,7 @@
     "safety_recovery_tests.gd",
     "safety_walk_tests.gd",
     "safety_work_tests.gd",
+    "sales_pipeline_tests.gd",
     "save_file_faults_tests.gd",
     "save_format_tests.gd",
     "save_history_log_tests.gd",
@@ -1488,6 +1489,10 @@
     },
     "safety_work_tests.gd": {
       "pattern": "Safety work: \\d+ checks, 0 failures\\.",
+      "count": 1
+    },
+    "sales_pipeline_tests.gd": {
+      "pattern": "PASS: sales pipeline",
       "count": 1
     },
     "save_file_faults_tests.gd": {

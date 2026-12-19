@@ -18987,5 +18987,25 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks only. Not played or reviewed by a person. The acceptance rule, counter band and 10% breach credit are draft balance values. An agreement lasts until replaced."
+  },
+  {
+    "id": "ACC-3502",
+    "description": "A commercial manager splits limited sales time between following up enquiries and finding new ones; enquiries show stage, size and capacity load, followed-up ones become offers, neglected ones are lost (#1272)",
+    "release": "v1",
+    "owner": "Commercial",
+    "acceptance": "tests/sales_pipeline_tests.gd: keyed draws repeat; 60 sales minutes limit follow-ups and searches; a won offer becomes one order and loads the constraint; two unattended shifts lose an enquiry and post no revenue; the pipeline survives save and load; the page opens and spends time.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/sales_pipeline.gd",
+      "game/ui/pipeline_page.gd",
+      "game/sim/simulation.gd",
+      "game/main.gd",
+      "game/ui/business_desk.gd"
+    ],
+    "tests": [
+      "tests/sales_pipeline_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person. Time costs, conversion chances and enquiry prices are draft balance values."
   }
 ]
