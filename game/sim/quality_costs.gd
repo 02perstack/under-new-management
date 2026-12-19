@@ -9,6 +9,7 @@ const KEY="quality_costs"
 const CLASSES=["prevention","appraisal","internal","external"]
 const NAMES={"prevention":"Prevention","appraisal":"Appraisal","internal":"Internal failure","external":"External failure"}
 const MAX_PERIODS=100
+# shortcut: the audit log drops its oldest closed audit past 100, taking its minutes with it, as with NCRs below.
 
 ## Every costed record since the start: {class, text, values, cents}.
 static func rows(model) -> Array:
@@ -21,6 +22,8 @@ static func rows(model) -> Array:
 	for gate_id in gates.get("inspection",{}):
 		var row: Dictionary=gates.inspection[gate_id]
 		add.call("appraisal","Inspection at gate %s: %d check(s), %d min",[gate_id,int(row.checks),int(row.minutes)],int(row.cents))
+	for record in s.get("process_audit",{}).get("audits",[]):
+		add.call("appraisal","Process audit %d at minute %d",[int(record.id),int(record.minute)],int(record.cents))
 	for entry in s.get(Ledger.KEY,{}).get("entries",[]):
 		var cents: int=int(entry.lines[0].debit_cents)
 		if entry.kind=="buy" and str(entry.ref).begins_with("calibration:"):

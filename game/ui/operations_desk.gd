@@ -28,6 +28,7 @@ const QualityGates=preload("res://game/sim/quality_gates.gd")
 const SectorFloor=preload("res://game/sim/environment_pack.gd")
 const ControlPlan=preload("res://game/sim/control_plan.gd")
 const QualityCosts=preload("res://game/sim/quality_costs.gd")
+const ProcessAudit=preload("res://game/sim/process_audit.gd")
 const PokaYoke=preload("res://game/sim/poka_yoke.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
 const Outage=preload("res://game/sim/utility_interruption.gd")
@@ -60,6 +61,8 @@ const NOTES={
 	"use_as_is":"Accepted as is by concession with the customer.",
 	"sort":"Every piece inspected against its record.",
 	"correct":"Fixture reset and first-off checked.",
+	"audit_correct":"The skipped step is put back and shown to the crew.",
+	"audit_prevent":"The step is added to the station's start-of-shift check.",
 	"prevent":"Fixture check added to the setup sheet.",
 	"adjust":"Fixture offset corrected after the signal.",
 	"alarm_clear":"Offset corrected and the next parts measured in tolerance.",
@@ -183,6 +186,7 @@ func open_desk() -> void:
 	link(L.t("Vehicle and pedestrian traffic"),show_traffic)
 	link(L.t("Quality gates"),show_quality)
 	link(L.t("Cost of quality"),show_quality_costs)
+	link(L.t("Process audit"),show_process_audit)
 	link(L.t("Maintenance work orders"),show_maintenance)
 	link(L.t("Business continuity"),show_continuity)
 	link(L.t("Power outage and safe restart"),show_power)
@@ -690,6 +694,49 @@ func show_quality_costs() -> void:
 	lines.append(L.t("To move spending: set a gate's control plan, calibrate gauges or fit mistake-proofing on the quality gates page, then close the period and compare."))
 	link(L.t("Change what is spent: quality gates"),show_quality)
 	link(L.t("Close this cost period"),func(): act(QualityCosts.close_period(model()),show_quality_costs))
+	back_links()
+	finish(lines)
+
+# ---------------------------------------------------------------- process audit (#1281)
+
+var audit_station: int=-1
+
+func show_process_audit() -> void:
+	begin("PROCESS AUDIT","process_audit")
+	var lines: Array=[L.t("PROCESS AUDIT · what is done against the approved work instruction")]
+	var count: int=s().stations.size()
+	var at: int=audit_station if audit_station>=0 and audit_station<count else machine()
+	if at<0:
+		lines.append(L.t("There is no station to audit."))
+		back_links()
+		finish(lines)
+		return
+	var held: Dictionary=s().stations[at].get("instruction",{})
+	var lead: int=person(func(index): return QualityGates.has_authority(model(),index))
+	var auditor: int=person(func(index): return QualityGates.can_test(model(),index) and not ProcessAudit.busy(model(),index))
+	lines.append(L.f("Station: %s",power_name(at)))
+	lines.append(L.t("No approved work instruction.") if held.is_empty() else L.f("Approved instruction: revision %d",int(held.rev)))
+	lines.append(L.f("An audit takes %d qualified minutes.",ProcessAudit.AUDIT_MINUTES))
+	if lead<0: lines.append(L.t("Nobody holds quality authority, so no instruction can be approved and no finding raised. Appoint a Quality lead at People desk > Delegation."))
+	if auditor<0: lines.append(L.t("No qualified auditor is free."))
+	link(L.t("Next station"),func():
+		audit_station=(at+1)%count
+		show_process_audit())
+	if lead>=0: link(L.f("Approve a new instruction revision (%s)",worker_name(lead)),func(): act(ProcessAudit.approve(model(),at,lead),show_process_audit))
+	if auditor>=0 and not held.is_empty(): link(L.f("Audit this station (%s)",worker_name(auditor)),func(): act(ProcessAudit.audit(model(),at,auditor),show_process_audit))
+	lines.append("")
+	lines.append(L.t("AUDITS"))
+	if ProcessAudit.audits(model()).is_empty(): lines.append("  "+L.t("No audit recorded."))
+	for record in ProcessAudit.audits(model()):
+		var id: int=int(record.id)
+		var finding=record.get("finding")
+		lines.append("  "+L.dynamic(ProcessAudit.report_text(record)))
+		if finding==null:
+			if lead>=0: link(L.f("Audit %d: raise a finding",id),func(): act(ProcessAudit.raise_finding(model(),id,lead),show_process_audit))
+			continue
+		lines.append("    "+(L.t("Finding closed") if finding.has("prevention") else L.t("Finding open")))
+		if not finding.has("correction"): link(L.f("Audit %d: record the correction",id),func(): act(ProcessAudit.correct(model(),id,note("audit_correct")),show_process_audit))
+		elif not finding.has("prevention"): link(L.f("Audit %d: record prevention",id),func(): act(ProcessAudit.prevent(model(),id,note("audit_prevent")),show_process_audit))
 	back_links()
 	finish(lines)
 

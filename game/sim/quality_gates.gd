@@ -18,6 +18,7 @@ const Delegation=preload("res://game/sim/delegation.gd")
 const Units=preload("res://game/sim/units.gd")
 const SectorFloor=preload("res://game/sim/environment_pack.gd")
 const ControlPlan=preload("res://game/sim/control_plan.gd")
+const ProcessAudit=preload("res://game/sim/process_audit.gd")
 const KEY="quality_gates"
 const MAX_GATES=6
 const MAX_GAUGES=6
@@ -165,6 +166,7 @@ static func record_test(model, order: int, by: int, passed: bool, evidence: Stri
 	var meter: Dictionary=gauge(model,entry.gauge)
 	if not in_calibration(model,meter): return "%s is out of calibration. Calibrate it before testing; results from it are not valid." % meter.name
 	if not can_test(model,by): return "A present quality or inspection worker records gate tests."
+	if ProcessAudit.busy(model,by): return "That auditor is still on the last audit."
 	if not Safety.note_ok(evidence): return "Record what was measured in 1–160 characters."
 	if book.has("environment"):
 		if book.environment.batch_record and not SectorFloor.signed(model,order): return "Complete the batch record before the check."
@@ -317,20 +319,28 @@ static func release_lots(model, id: int, by: int) -> String:
 static func correct(model, id: int, text: String) -> String:
 	var ncr: Dictionary=find_ncr(model,id)
 	if ncr.is_empty() or not ncr.has("containment"): return "Record containment before the correction."
-	if ncr.has("correction"): return "The correction is already recorded."
+	return record_correction(model,ncr,"NCR %d" % id,text)
+
+## The corrective-action steps, shared by nonconformances and audit findings (#1281).
+static func record_correction(model, record: Dictionary, label: String, text: String) -> String:
+	if record.has("correction"): return "The correction is already recorded."
 	if not Safety.note_ok(text): return "Describe the correction in 1–160 characters."
-	ncr.correction={"text":text.strip_edges(),"minute":int(model.s.minute)}
-	model.log_event("NCR %d correction: %s" % [id,ncr.correction.text])
+	record.correction={"text":text.strip_edges(),"minute":int(model.s.minute)}
+	model.log_event("%s correction: %s" % [label,record.correction.text])
 	return "Correction recorded."
 
 static func prevent(model, id: int, text: String) -> String:
 	var ncr: Dictionary=find_ncr(model,id)
-	if ncr.is_empty() or not ncr.has("correction"): return "Record the correction before prevention."
-	if ncr.has("prevention"): return "Prevention is already recorded."
+	if ncr.is_empty(): return "Record the correction before prevention."
+	return record_prevention(model,ncr,"NCR %d" % id,text)
+
+static func record_prevention(model, record: Dictionary, label: String, text: String) -> String:
+	if not record.has("correction"): return "Record the correction before prevention."
+	if record.has("prevention"): return "Prevention is already recorded."
 	if not Safety.note_ok(text): return "Describe the prevention in 1–160 characters."
 	var next_shift: int=maxi(int(model.s.minute)+1,model.shift_start()+model.SHIFT_LENGTH)
-	ncr.prevention={"text":text.strip_edges(),"minute":int(model.s.minute),"review_from":next_shift}
-	model.log_event("NCR %d prevention: %s. Check from %dm that it holds." % [id,ncr.prevention.text,next_shift])
+	record.prevention={"text":text.strip_edges(),"minute":int(model.s.minute),"review_from":next_shift}
+	model.log_event("%s prevention: %s. Check from %dm that it holds." % [label,record.prevention.text,next_shift])
 	return "Prevention recorded. Verify it from minute %d." % next_shift
 
 ## HF-27: on a later shift, the gate's own tests since the change decide whether prevention held.

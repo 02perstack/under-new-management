@@ -18989,5 +18989,24 @@
     ],
     "dependencies": [],
     "next_action": "Sorting losses, return credits and mistake-proofing devices are classified but not exercised by the test. Not driven or reviewed by a person."
+  },
+  {
+    "id": "ACC-3542",
+    "description": "A quality manager audits a station against its approved work-instruction revision and closes a finding through correction and prevention (#1281)",
+    "release": "v1",
+    "owner": "Quality manager",
+    "acceptance": "tests/process_audit_tests.gd: a revision is attached to a station; an audit costs a qualified worker's minutes and reports followed or skipped; unaddressed drift causes rework later; a new revision alone fixes nothing; closing the finding restores the standard; drift and no drift both covered.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/process_audit.gd",
+      "game/sim/quality_gates.gd",
+      "game/sim/simulation.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/process_audit_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Drift and defect rates are game assumptions; Its desk page is driven by operations_desk_tests.gd. Not driven or reviewed by a person."
   }
 ]

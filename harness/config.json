@@ -237,6 +237,7 @@
     "polish_ui_tests.gd",
     "portable_save_tests.gd",
     "problem_report_tests.gd",
+    "process_audit_tests.gd",
     "product_tests.gd",
     "production_parts_tests.gd",
     "production_surface_tests.gd",
@@ -1308,6 +1309,10 @@
     },
     "quality_costs_tests.gd": {
       "pattern": "PASS: quality costs \\d+ checks: ACC-3541\\.",
+      "count": 1
+    },
+    "process_audit_tests.gd": {
+      "pattern": "PASS: process audit \\d+ checks: ACC-3542\\.",
       "count": 1
     },
     "quality_gates_tests.gd": {
