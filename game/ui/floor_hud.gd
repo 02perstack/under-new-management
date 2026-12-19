@@ -1788,6 +1788,10 @@ func shift_complete_message() -> String:
 ## A new message shows for NOTICE_MS, sized to its text, then fades. Reduced motion holds it, then hides it.
 func sync_notice(now_ms: int) -> void:
 	if status_box==null: return
+	# Restore the decision after a temporary message. A repeated stop can have exactly the same text.
+	var reason: String="" if host.running else host.pause_notice
+	if not reason.is_empty() and notice_text!=reason and host.status.text==notice_text and now_ms>=notice_until:
+		host.status.text=reason
 	if host.status.text!=notice_text:
 		notice_text=host.status.text
 		notice_until=now_ms+NOTICE_MS
@@ -1799,6 +1803,7 @@ func sync_notice(now_ms: int) -> void:
 	var alpha: float=0.0
 	if not notice_text.is_empty() and left_ms>0:
 		alpha=1.0 if host.reduced_motion else clampf(float(left_ms)/NOTICE_FADE_MS,0.0,1.0)
+	if not reason.is_empty() and notice_text==reason: alpha=1.0
 	if host.report_panel.visible or host.people_panel.visible: alpha=0.0
 	status_box.modulate.a=alpha
 	host.status.modulate.a=alpha
