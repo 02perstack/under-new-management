@@ -18990,5 +18990,26 @@
       "ACC-3520"
     ],
     "next_action": "Automated checks only. Not played by a person. The approver is the shift lead; price and delay figures are authored teaching numbers."
+  },
+  {
+    "id": "ACC-3522",
+    "description": "Project installation reserves a qualified worker, one installation can wait for another with the reason shown, and the installer is away from production while installing (#1276)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "quote_actual_tests.gd: two projects and one installer in both priority orders; the booking is a People.reserve_work window; the second waits with its reason; the installer takes no new production work. finance_surface_tests.gd: the capital page books and shows the installer.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/capital_plan.gd",
+      "game/sim/simulation.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/quote_actual_tests.gd",
+      "tests/finance_surface_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3520"
+    ],
+    "next_action": "Automated checks only. Not played by a person. Priority is booking order; the page offers now or 30 minutes later and no rebooking unless the installer has left."
   }
 ]

@@ -524,6 +524,19 @@ func show_capital() -> void:
 		if project.has("approved"): project_figures(project,lines)
 		if project.has("review"): lines.append(L.f("  Review: %.2f worked minutes per minute before launch, %.2f after",[float(project.review.before),float(project.review.after)]))
 		var id: String=project.id
+		if project.has("install"):
+			var job: Dictionary=project.install
+			var waiting: String=Capital.wait_reason(model(),project)
+			lines.append(L.f("  Installer %s from minute %d · %s",[model().s.workers[int(job.worker)].name,int(job.start),
+				L.dynamic(waiting) if not waiting.is_empty() else L.t("installed") if not Capital.install_open(project) else L.t("installing")]))
+		elif project.state=="planned":
+			for index in model().s.workers.size():
+				var worker: Dictionary=model().s.workers[index]
+				if worker.has("departed") or int(project.kind) not in worker.skills: continue
+				var person: int=index
+				for delay in [0,30]:
+					var start: int=int(model().s.minute)+delay
+					link(L.f("%s: %s installs from minute %d",[id,str(worker.name),start]),func(): act(Capital.book_installer(model(),id,person,start),show_capital))
 		if project.state=="planned": link(L.f("Launch %s",id),func(): act(Capital.launch(model(),id),show_capital))
 		elif project.state=="proving" and project.has("approved"):
 			for row in [["continue","Continue %s"],["reapprove","Re-approve %s"],["stop","Stop %s"]]:

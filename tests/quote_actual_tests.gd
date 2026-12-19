@@ -19,6 +19,7 @@ func _initialize() -> void:
 	commissioning()
 	baseline_and_stop()
 	variation()
+	shared_installer()
 	integrated_plan()
 	daily_meeting()
 	economics_and_review()
@@ -186,7 +187,7 @@ func commissioning() -> void:
 	var project: Dictionary=Capital.plan_project(model,"buy",owner)
 	check(project.get("state","")=="planned" and project.owner==owner and project.acceptance.trial_minutes==Capital.TRIAL_MINUTES,"a planned capability project with an owner and acceptance criteria")
 	var ready: Array=Capital.readiness(model,project)
-	check(ready.map(func(row): return row.check)==["owner","funds","equipment","operator","downtime"],"readiness: owner, funds, equipment, operator and downtime")
+	check(ready.map(func(row): return row.check)==["owner","funds","equipment","operator","installation","downtime"],"readiness: owner, funds, equipment, operator, installation and downtime")
 	check(not ready[2].ready and Capital.launch(model,project.id).contains("machines working"),"launch waits for the new machine")
 	var placed: bool=false
 	for y in range(model.site_height()):
@@ -196,6 +197,7 @@ func commissioning() -> void:
 			model.place(kind,Vector2i(x,y))
 			placed=model.s.stations.size()>count
 	check(placed,"a second machine is placed")
+	install(model,project)
 	check(Capital.readiness(model,project).all(func(row): return row.ready),"every readiness check is met")
 	check(Capital.launch(model,project.id).contains("launched") and project.state=="proving","the project launches and starts proving")
 	prove(model,project,"accept")
@@ -220,7 +222,16 @@ func project_with_machine(model) -> Dictionary:
 	var kind: int=Capital.constraint(model).kind
 	var project: Dictionary=Capital.plan_project(model,"buy",model.s.workers.filter(func(w): return kind in w.skills)[0].name)
 	place_machine(model,kind)
+	install(model,project)
 	return project
+
+## The first qualified worker installs, through the ticks it takes.
+func install(model, project: Dictionary) -> void:
+	for index in model.s.workers.size():
+		if int(project.kind) in model.s.workers[index].skills:
+			Capital.book_installer(model,project.id,index,int(model.s.minute))
+			break
+	while Capital.install_open(project) and not model.shift_ended(): model.tick()
 
 func place_machine(model, kind: int) -> void:
 	for y in range(model.site_height()):
@@ -288,6 +299,33 @@ func variation() -> void:
 			check(project.forecast.cost==approved.cost+option.extra and project.forecast.finish==approved.finish+option.delay,choice+": new authorised cost and finish")
 			prove(model,project,choice)
 			check(project.state=="proven",choice+": the project still proves")
+
+# ---------------------------------------------------------------- ACC-3522 (#1276)
+
+## quote_actual_tests.gd:shared_installer
+func shared_installer() -> void:
+	for order in [[0,1],[1,0]]:
+		var model=Model.new()
+		model.start_business(1)
+		var kind: int=Capital.constraint(model).kind
+		var who: int=model.s.workers.find(model.s.workers.filter(func(w): return kind in w.skills)[0])
+		var owner: String=model.s.workers[who].name
+		var projects: Array=[Capital.plan_project(model,"buy",owner),Capital.plan_project(model,"buy",owner)]
+		var first: Dictionary=projects[order[0]]
+		var second: Dictionary=projects[order[1]]
+		var start: int=int(model.s.minute)
+		check(Capital.book_installer(model,first.id,who,start).contains(" reserved "),"the first project books the installer")
+		check(model.s.workers[who].reserved_work.size()==1,"the booking is a People reservation")
+		Capital.book_installer(model,second.id,who,start)
+		check(second.install.after==first.id and Capital.wait_reason(model,second)=="Waits for the installation of %s." % first.id,"the second waits for the first and says why: "+str(order))
+		check(Capital.book_installer(model,second.id,who,start).contains("already has"),"one installer per project")
+		check(Capital.installing(model,model.s.workers[who]) and not model.available_for_assignment(model.s.workers[who],kind) or model.s.workers[who].job>=0,"the installer takes no new production work")
+		while Capital.install_open(first) and not model.shift_ended(): model.tick()
+		check(not Capital.install_open(first) and Capital.install_open(second) and int(second.install.done)==0,"first installed, second not started")
+		check(saved_ok(model),"installations save")
+		while Capital.install_open(second) and not model.shift_ended(): model.tick()
+		check(not Capital.install_open(second),"the second installs after the first")
+		check(not Capital.installing(model,model.s.workers[who]),"the installer returns to production")
 
 # ---------------------------------------------------------------- ACC-224 (MF-030)
 

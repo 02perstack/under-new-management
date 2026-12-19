@@ -18,6 +18,7 @@ extends RefCounted
 const Quote=preload("res://game/sim/quote_model.gd")
 const Units=preload("res://game/sim/units.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
+const People=preload("res://game/sim/people.gd")
 const KEY="capital"
 const KINDS=["repair","replace","buy","lease","second_shift"]
 const LEASE_PERCENT=12
@@ -208,8 +209,54 @@ static func readiness(model, project: Dictionary) -> Array:
 		{"check":"funds","ready":project.state!="planned" or float(model.s.cash)>=float(project.cash_needed),"evidence":"Cash $%d of $%d needed" % [int(model.s.cash),int(project.cash_needed)]},
 		{"check":"equipment","ready":working>=int(project.machines_needed),"evidence":"%s machines working: %d of %d" % [model.TYPES[kind],working,int(project.machines_needed)]},
 		{"check":"operator","ready":not qualified.is_empty(),"evidence":"%s operators qualified: %d" % [model.TYPES[kind],qualified.size()]},
+		{"check":"installation","ready":project.state!="planned" or (project.has("install") and not install_open(project)),"evidence":"Installer minutes done: %d of %d" % [int(project.get("install",{}).get("done",0)),INSTALL_MINUTES]},
 		{"check":"downtime","ready":int(project.downtime)<=maxi(0,model.shift_limit()-int(model.s.minute)),"evidence":"Downtime %dm fits the %dm left in the shift" % [int(project.downtime),maxi(0,model.shift_limit()-int(model.s.minute))]},
 	]
+
+# ---------------------------------------------------------------- installation activity (#1276)
+
+static func install_open(project: Dictionary) -> bool:
+	return project.state=="planned" and project.has("install") and int(project.install.done)<INSTALL_MINUTES
+
+## Books a qualified worker for a project's installation from `start`. It waits for `after`, another
+## project's installation; by default the one this worker is already booked on.
+static func book_installer(model, id: String, worker: int, start: int, after: String="") -> String:
+	var project: Dictionary=find(model,id)
+	if project.is_empty() or project.state!="planned": return "Only a planned project takes an installer."
+	if worker<0 or worker>=model.s.workers.size() or model.s.workers[worker].has("departed") or int(project.kind) not in model.s.workers[worker].skills: return "Choose a qualified worker."
+	if project.has("install") and not model.s.workers[int(project.install.worker)].has("departed"): return "%s already has an installer." % id
+	if after.is_empty():
+		for other in model.s[KEY].projects:
+			if other.id!=id and install_open(other) and int(other.install.worker)==worker: after=other.id
+	elif after==id or not find(model,after).has("install"): return "Choose another project with a booked installation."
+	# A rebooked activity must not end up waiting on itself.
+	var link: String=after
+	while not link.is_empty():
+		if link==id: return "Choose another project with a booked installation."
+		link=str(find(model,link).get("install",{}).get("after",""))
+	var message: String=People.reserve_work(model,worker,start,start+INSTALL_MINUTES,"Installing %s" % id)
+	if not message.contains(" reserved "): return message
+	project.install={"worker":worker,"start":start,"done":0,"after":after}
+	return message
+
+## Why an open installation is not progressing this minute; "" when it is.
+static func wait_reason(model, project: Dictionary) -> String:
+	if not install_open(project): return ""
+	var before: Dictionary=find(model,str(project.install.after))
+	if not before.is_empty() and install_open(before): return "Waits for the installation of %s." % before.id
+	if int(model.s.minute)<int(project.install.start): return "Booked from minute %d." % int(project.install.start)
+	var worker: Dictionary=model.s.workers[int(project.install.worker)]
+	if not model.within_worker_calendar(worker) or worker.training>0: return "%s is not on the floor." % worker.name
+	if worker.job>=0: return "%s is finishing a production batch." % worker.name
+	return ""
+
+## While an installation is due, its installer takes no production work (simulation.gd available_for_assignment).
+static func installing(model, worker: Dictionary) -> bool:
+	for project in model.s.get(KEY,{}).get("projects",[]):
+		if not install_open(project) or not is_same(model.s.workers[int(project.install.worker)],worker): continue
+		var before: Dictionary=find(model,str(project.install.after))
+		if (before.is_empty() or not install_open(before)) and int(model.s.minute)>=int(project.install.start): return true
+	return false
 
 static func launch(model, id: String) -> String:
 	var project: Dictionary=find(model,id)
@@ -293,7 +340,12 @@ static func answer_variation(model, id: String, choice: String, approver: String
 ## Live tick (simulation.gd): a launched project is proven once the stage has run its trial minutes
 ## with the accepted number of machines.
 static func advance(model) -> void:
+	var busy: Array=[] # one installation a minute per person
 	for project in model.s.get(KEY,{}).get("projects",[]):
+		if install_open(project) and int(project.install.worker) not in busy and wait_reason(model,project).is_empty():
+			busy.append(int(project.install.worker))
+			project.install.done=int(project.install.done)+1
+			if not install_open(project): model.log_event("%s installed by %s." % [project.id,model.s.workers[int(project.install.worker)].name])
 		if project.state!="proving": continue
 		var kind: int=int(project.kind)
 		var working: int=model.s.stations.filter(func(station): return int(station.kind)==kind and not station.get("broken",false)).size()
@@ -336,6 +388,9 @@ static func valid_state(state) -> bool:
 		if project.state=="stopped" and not project.has("approved"): return false
 		# Projects launched before baselines were frozen carry none of the three.
 		if project.has("approved") and not (valid_figures(project.approved) and valid_figures(project.get("forecast")) and Units.whole(project.get("spent"),0,2147483647)): return false
+		if project.has("install"):
+			var job=project.install
+			if not job is Dictionary or not Units.whole(job.get("worker"),0,state.workers.size()-1) or not Units.whole(job.get("start"),0,2147483647) or not Units.whole(job.get("done"),0,INSTALL_MINUTES) or not job.get("after") is String: return false
 		if project.has("variation"):
 			var row=project.variation
 			if not project.has("approved") or not row is Dictionary or row.get("state") not in VARIATION_CHOICES+["open"] or not Units.whole(row.get("extra"),0,2147483647) or not Units.whole(row.get("minute"),0,2147483647) or not row.get("approver") is String or not row.get("reason") is String: return false
