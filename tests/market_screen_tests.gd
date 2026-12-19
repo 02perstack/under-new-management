@@ -97,6 +97,8 @@ func run() -> void:
 
 	for page in ["market","market_standings"]:
 		for escape in [false,true]:
+			# A previous visit to Settings from pause can leave a stale return target.
+			shell.return_screen=shell.PAUSE if escape else shell.TITLE
 			await start()
 			if page=="market_standings":
 				button("League table").pressed.emit()
