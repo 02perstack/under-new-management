@@ -2247,6 +2247,7 @@ func finish_station_batch(index: int, job: Dictionary, operator_name: String="")
 	job.status="Waiting"
 	var cause: String=fit_failure_cause(job) if job.stage==DONE_STAGE else ""
 	if cause.is_empty() and job.stage==DONE_STAGE: cause=PokaYoke.on_complete(self,job) # poka_yoke.gd hook: "" without s.poka_yoke
+	if cause.is_empty() and job.stage==DONE_STAGE and job.has("gate_defect"): cause=QualityGates.ControlPlan.found(self,job)
 	var failed: bool=not cause.is_empty()
 	if job.stage==DONE_STAGE: record_inspection(job,failed)
 	if failed:

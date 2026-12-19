@@ -26,6 +26,7 @@ const SafetyBasis=preload("res://game/sim/safety_basis.gd")
 const Traffic=preload("res://game/sim/planner_traffic.gd")
 const QualityGates=preload("res://game/sim/quality_gates.gd")
 const SectorFloor=preload("res://game/sim/environment_pack.gd")
+const ControlPlan=preload("res://game/sim/control_plan.gd")
 const PokaYoke=preload("res://game/sim/poka_yoke.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
 const Outage=preload("res://game/sim/utility_interruption.gd")
@@ -576,6 +577,7 @@ func show_quality() -> void:
 		else: lines.append("    "+L.f("Setup approved by %s at %dm against %s · %s",[worker_name(int(approval.by)),int(approval.minute),L.dynamic(approval.gauge),L.dynamic(approval.evidence)]))
 		var gate_id: String=entry.id
 		if lead>=0: link(L.f("Approve the setup at %s (%s)",[L.dynamic(entry.name),worker_name(lead)]),func(): act(QualityGates.approve_setup(model(),gate_id,lead,note("setup")),show_quality))
+		control_plan_block(entry,lead,lines)
 		for line in QualityGates.chart_lines(model(),gate_id): lines.append("    "+L.dynamic(line))
 		if lead>=0:
 			var chosen: Dictionary=QualityGates.chart_settings(model(),gate_id)
@@ -610,6 +612,21 @@ func show_quality() -> void:
 	for ncr in book.ncrs: ncr_lines(ncr,lines,lead,gm)
 	back_links()
 	finish(lines)
+
+## #1279: how much this gate checks, what each level costs and what has slipped past.
+func control_plan_block(entry: Dictionary, lead: int, lines: Array) -> void:
+	var gate_id: String=entry.id
+	var plan: Dictionary=ControlPlan.plan(model(),gate_id)
+	var preview: Dictionary=ControlPlan.preview(model(),entry)
+	lines.append("    "+L.f("Control plan: %s · for the %d order(s) still to arrive: every order %dm, sample %dm, first piece only %dm of inspection",
+		[L.t(ControlPlan.LEVEL_NAMES[plan.level]) if not plan.is_empty() else L.t("none set"),preview.orders,preview.every,preview.sample,preview.first]))
+	var spent: Dictionary=s()[QualityGates.KEY].get("inspection",{}).get(gate_id,{})
+	if not plan.is_empty(): lines.append("    "+L.f("So far: %dm inspecting · %d defect(s) caught · %d escaped to final inspection · %d order(s) in their lots · %dm rework on the floor",
+		[int(spent.get("minutes",0)),int(plan.caught),int(plan.escaped),int(plan.contained_orders),int(model().quality_metrics().rework_minutes)]))
+	if lead<0: return
+	for level in ControlPlan.LEVELS:
+		if level==plan.get("level",""): continue
+		link(L.f("Control plan at %s: %s",[L.dynamic(entry.name),L.t(ControlPlan.LEVEL_NAMES[level])]),func(): act(ControlPlan.set_level(model(),gate_id,level,lead),show_quality))
 
 func ncr_lines(ncr: Dictionary, lines: Array, lead: int, gm: int) -> void:
 	var id: int=int(ncr.id)

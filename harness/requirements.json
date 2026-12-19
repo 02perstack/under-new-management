@@ -18951,5 +18951,24 @@
     ],
     "dependencies": [],
     "next_action": "No shipped module uses it yet, so a player cannot reach it from a new game. Not driven by a person, a controller or a screen reader."
+  },
+  {
+    "id": "ACC-3540",
+    "description": "A quality manager sets a control plan per gate (every order, sample or first piece only) that changes inspection minutes and what escapes (#1279)",
+    "release": "v1",
+    "owner": "Quality manager",
+    "acceptance": "tests/control_plan_tests.gd: each level is priced in minutes; on the same orders checking every order costs more minutes and lets nothing through, first piece only lets defects through to final inspection with their lot already spread and costs floor rework; inspecting never changes the defect rate, recorded prevention does; the plan saves and validates.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/control_plan.gd",
+      "game/sim/quality_gates.gd",
+      "game/sim/simulation.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/control_plan_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Defect rates and check minutes are game assumptions. Not driven or reviewed by a person."
   }
 ]

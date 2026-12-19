@@ -17,6 +17,7 @@ const Safety=preload("res://game/sim/safety_incidents.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
 const Units=preload("res://game/sim/units.gd")
 const SectorFloor=preload("res://game/sim/environment_pack.gd")
+const ControlPlan=preload("res://game/sim/control_plan.gd")
 const KEY="quality_gates"
 const MAX_GATES=6
 const MAX_GAUGES=6
@@ -81,7 +82,8 @@ static func on_arrival(model, job: Dictionary) -> void:
 		if int(entry.stage)!=int(job.stage): continue
 		var count: int=int(book.counts[entry.id])
 		book.counts[entry.id]=count+1
-		if count%int(entry.every)!=0 and not book.get("spc",{}).has(entry.id): continue
+		var due: bool=ControlPlan.arrival(model,job,entry,count) if book.get("plans",{}).has(entry.id) else count%int(entry.every)==0
+		if not due and not book.get("spc",{}).has(entry.id): continue
 		job.gate_due=entry.id
 		model.trace_order(job,"Sampled at %s. Waits for a test before %s." % [entry.name,model.TYPES[int(entry.stage)]])
 		return
@@ -177,6 +179,14 @@ static func record_test(model, order: int, by: int, passed: bool, evidence: Stri
 			var counts: String="%d of %d pieces passed." % [int(batch.qty)-int(batch.failed),int(batch.qty)]
 			if batch.suspect: counts+=" Monitor alarm during this batch: all held."
 			evidence=(counts if missed.is_empty() else evidence+". "+counts).left(160)
+	if book.get("plans",{}).has(entry.id):
+		# A planned gate measures what was made; the button pressed cannot change the part.
+		passed=job.get("gate_defect","")!=entry.id
+		if not passed: evidence="Measured outside tolerance at the gate."
+	var row: Dictionary=book.get_or_add("inspection",{}).get_or_add(entry.id,{"checks":0,"minutes":0,"cents":0})
+	row.checks=int(row.checks)+1
+	row.minutes=int(row.minutes)+ControlPlan.CHECK_MINUTES
+	row.cents=int(row.cents)+roundi(model.worker_wage(model.s.workers[by])*100.0*ControlPlan.CHECK_MINUTES)
 	if book.tests.size()>=MAX_TESTS: book.tests.pop_front()
 	var test: Dictionary={"id":int(book.next_test),"order":order,"gate":entry.id,"gauge":meter.name,"minute":int(model.s.minute),"by":by,"passed":passed,"evidence":evidence.strip_edges()}
 	book.next_test=int(book.next_test)+1
@@ -198,6 +208,9 @@ static func record_test(model, order: int, by: int, passed: bool, evidence: Stri
 	if book.ncrs.size()>=MAX_NCRS: book.ncrs.remove_at(closed)
 	book.ncrs.append(ncr)
 	job.ncr=int(ncr.id)
+	if book.get("plans",{}).has(entry.id):
+		book.plans[entry.id].caught=int(book.plans[entry.id].caught)+1
+		book.plans[entry.id].contained_orders=int(book.plans[entry.id].contained_orders)+trace.orders.size()
 	var linked: String="NCR %d: lots %s reach %d orders and %d unissued units." % [ncr.id,", ".join(trace.lots.map(func(lot): return str(int(lot)+1))),trace.orders.size(),trace.stock_units]
 	model.trace_order(job,linked)
 	model.log_event(linked)
@@ -278,6 +291,7 @@ static func dispose(model, id: int, order: int, kind: String, by: int, note: Str
 			note=note.left(160)
 			job.erase("gate_due")
 	job.erase("ncr")
+	if int(ncr.order)==order or kind=="scrap": job.erase("gate_defect")
 	SectorFloor.clear_order(model,order,int(ncr.order)==order)
 	ncr.dispositions.append({"order":order,"kind":kind,"by":by,"minute":int(model.s.minute),"cost":cost,"capacity_minutes":capacity,
 		"note":note.strip_edges(),"allocations":allocations})
@@ -529,10 +543,11 @@ static func clear_alarm(model, gate_id: String, by: int, evidence: String) -> St
 static func valid_state(state: Dictionary) -> bool:
 	var book=state.get(KEY,null)
 	for job in state.jobs:
+		if job.has("gate_defect") and (book==null or not book.get("plans",{}).has(job.gate_defect)): return false
 		if job.has("gate_due") and (book==null or not job.gate_due is String or not book.gates.any(func(entry): return entry.id==job.gate_due)): return false
 		if job.has("ncr") and (book==null or not Units.whole(job.ncr,1,100000) or not job.has("gate_due")): return false
 	if book==null: return true
-	if not book is Dictionary or book.size()!=7+int(book.has("approvals"))+int(book.has("spc"))+int(book.has("adjustments"))+int(book.has("environment"))+int(book.has("charts")): return false
+	if not book is Dictionary or book.size()!=7+int(book.has("approvals"))+int(book.has("spc"))+int(book.has("adjustments"))+int(book.has("environment"))+int(book.has("charts"))+int(book.has("plans"))+int(book.has("inspection")): return false
 	if book.has("environment") and not SectorFloor.valid(book.environment,Catalogue.STAGES.size(),state.jobs.size()): return false
 	for key in ["gates","gauges","tests","ncrs"]:
 		if not book.get(key) is Array: return false
@@ -553,6 +568,7 @@ static func valid_state(state: Dictionary) -> bool:
 		if not Units.whole(book.counts.get(entry.id),0,2147483647): return false
 		gates.append(entry.id)
 	if book.counts.size()!=gates.size(): return false
+	if not ControlPlan.valid(book,gates): return false
 	var approvals=book.get("approvals",[])
 	if not approvals is Array or approvals.size()>MAX_TESTS: return false
 	for record in approvals:
