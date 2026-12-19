@@ -18951,5 +18951,23 @@
     ],
     "dependencies": [],
     "next_action": "No shipped module uses it yet, so a player cannot reach it from a new game. Not driven by a person, a controller or a screen reader."
+  },
+  {
+    "id": "ACC-3560",
+    "description": "The board challenges a committed quarterly plan with two questions from the pack's cash low point and overdue orders; the executive revises the target once, funds a risk control or stands by it, and the next pack shows each answer against the outcome (#1291)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "board_pack_tests.gd and executive_desk_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/board_pack.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/board_pack_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No human playtest. Questions are answered for the current quarter only; an unanswered quarter is not chased."
   }
 ]

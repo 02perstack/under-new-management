@@ -762,6 +762,10 @@ func show_board(drill: bool=false) -> void:
 	else:
 		lines.append(L.f("Frozen targets: revenue %s, on time %d%% · revenue gap %s",[L.money(int(p.target.revenue)),int(p.target.on_time_percent),L.money(int(p.revenue_gap_cents)/100)]))
 		if p.has("on_time_gap_points"): lines.append(L.f("On-time gap: %.1f points",float(p.on_time_gap_points)))
+		board_questions(lines,quarter,p)
+	for a in p.board_follow_up:
+		lines.append(L.f("Last quarter you answered the %s question (%s). Then %s; by quarter end %s.",[L.t(TOPICS[a.question]),L.t(CHOICE_LABELS[a.choice]),
+			pressure_text(a.question,int(a.figure)),pressure_text(a.question,int(a.outcome))]))
 	lines.append(L.f("Environment (electricity of machines and working equipment only, assumed %d g CO2e per kWh): energy %.1f kWh, carbon %.1f kg, scrap written off %s",[int(p.carbon_factor_g_per_kwh),float(p.energy_kwh),float(p.carbon_kg),L.money(int(p.scrap_cents)/100)]))
 	if p.has("carbon_kg_per_order"): lines.append(L.f("Trade-off per delivered order: %.2f kg CO2e, %s scrap. Expenses of %s per kg CO2e this quarter.",[float(p.carbon_kg_per_order),L.money(int(p.scrap_cents_per_order)/100),L.money(roundi(float(p.get("expense_cents_per_kg_carbon",0.0))/100.0))]))
 	else: lines.append(L.t("Trade-off per delivered order: no completed orders, so no intensity is shown."))
@@ -774,6 +778,37 @@ func show_board(drill: bool=false) -> void:
 	link(L.t("Export board pack (JSON)"),func(): export_board(quarter))
 	back_links()
 	finish(lines)
+
+const TOPICS={"cash":"cash","overdue":"late orders"}
+const CHOICE_LABELS={"revise":"revised the target","control":"funded a control","stand":"stood by the plan"}
+
+func pressure_text(question: String, figure: int) -> String:
+	return L.f("cash low point %s",[L.money_cents(figure/100.0)]) if question=="cash" else L.f("%d overdue order(s)",[figure])
+
+## The board's two challenges to the committed plan (#1291). It asks; it does not run the work (R-19).
+func board_questions(lines: Array, quarter: int, p: Dictionary) -> void:
+	lines.append(L.t("BOARD QUESTIONS"))
+	lines.append(L.f("1. Cash fell to %s at its lowest this quarter. Is the plan still affordable?",[L.money_cents(int(p.low_cash_cents)/100.0)]))
+	lines.append(L.f("2. %d order(s) are past due. Why should the board believe the on-time target?",[int(p.overdue)]))
+	var given: Array=BoardPack.answers(model(),quarter)
+	for a in given: lines.append(L.f("  Answered on %s: you %s.",[L.t(TOPICS[a.question]),L.t(CHOICE_LABELS[a.choice])]))
+	var open: Array=BoardPack.QUESTIONS.filter(func(q): return not given.any(func(a): return a.question==q))
+	if open.is_empty(): return
+	var revenue: SpinBox=null
+	var on_time: SpinBox=null
+	if not p.target.has("first"):
+		revenue=pool_field(L.t("Revised revenue $"),int(p.target.revenue))
+		on_time=pool_field(L.t("Revised on-time %"),int(p.target.on_time_percent))
+		on_time.max_value=100
+	var controls: Array=model().s.get(Risks.KEY,{}).get("entries",[]).filter(func(e): return Risks.is_quantified(e) and not e.controls.is_empty() and int(e.active_from)<0)
+	for question in open:
+		var asked: String=question
+		var topic: String=L.t(TOPICS[asked])
+		link(L.f("Stand by the plan on %s",[topic]),func(): act(BoardPack.answer(model(),quarter,asked,"stand"),show_board))
+		if revenue!=null: link(L.f("Revise the target over %s",[topic]),func(): act(BoardPack.answer(model(),quarter,asked,"revise",int(revenue.value),int(on_time.value)),show_board))
+		if not controls.is_empty():
+			var id: int=int(controls[0].id)
+			link(L.f("Fund the control on R-%02d for %s",[id,topic]),func(): act(BoardPack.answer(model(),quarter,asked,"control",0,0,id),show_board))
 
 ## BUDGET AGAINST ACTUAL: this month's ledger spending against the budget frozen before it began, line by line.
 func show_budget(drill: bool=false) -> void:

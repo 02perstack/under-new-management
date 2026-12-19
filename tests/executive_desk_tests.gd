@@ -46,6 +46,8 @@ func run() -> void:
 	check(page(game).contains("Quarter 1") and page(game).contains("On-time share (orders delivered this quarter)"),"the board pack opens with a windowed on-time line")
 	await press(game,"Commit targets")
 	check(page(game).contains("Frozen targets"),"committing freezes the targets on the page")
+	await press(game,"Stand by the plan on cash")
+	check(page(game).contains("BOARD QUESTIONS") and page(game).contains("Answered on cash: you stood by the plan"),"a board question is answered on the page")
 	await press(game,"Show evidence")
 	check(page(game).contains("EVIDENCE"),"drill-down shows the ledger evidence")
 	check(page(game).contains("Environment (electricity of machines and working equipment only") and page(game).contains("Trade-off per delivered order"),"energy, carbon and scrap sit next to cost and delivery, with the partial scope stated")
