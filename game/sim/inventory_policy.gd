@@ -707,17 +707,74 @@ static func shortage_options(ledger: Dictionary, key: String, short: int, due: i
 	options.append({"kind":"later_promise","minute":promise,"text":"Accept a later promise: minute %d." % promise})
 	return options
 
-## Reorder suggestion when stock on hand plus open receipts falls to the reorder point.
+## Units nobody has claimed: available, unexpired, including putaway still under way. Reserved kits are not free.
+static func free_stock(ledger: Dictionary, key: String, minute: int) -> int:
+	var total: int=0
+	for record in ledger.lots:
+		var state: String=record.next_state if record.state=="in_transit" else record.state
+		if record.item==key and state=="available" and (int(record.expires_at)<0 or int(record.expires_at)>minute): total+=int(record.quantity)
+	return total
+
+## Free stock plus purchase lines still inside their delivery window; an overdue line is not confirmed supply.
+static func net_position(ledger: Dictionary, key: String, minute: int) -> int:
+	var position: int=free_stock(ledger,key,minute)
+	for receipt in expected_receipts(ledger,key):
+		if int(receipt.minute)>=minute: position+=int(receipt.quantity)
+	return position
+
+## Saves the manager's rule for one item. Returns "" or why nothing was saved.
+static func set_reorder_rule(ledger: Dictionary, key: String, point, quantity) -> String:
+	if not ledger.get("items",{}).has(key): return "Choose a stocked item."
+	if not Units.whole(point,0,MAX_COUNT) or not Units.whole(quantity,1,MAX_COUNT): return "%s reorder needs a point and a quantity." % key
+	var rule: Dictionary=ledger.items[key].get("reorder",{})
+	rule.point=int(point)
+	rule.quantity=int(quantity)
+	ledger.items[key].reorder=rule
+	return ""
+
+## One model tick of every saved rule: returns a proposal line once per breach, and keeps this shift's
+## stock-out minutes (no free stock) and stock value held for the shift report.
+static func watch(ledger: Dictionary, minute: int, shift: int) -> Array[String]:
+	var raised: Array[String]=[]
+	for key in ledger.items:
+		var rule: Dictionary=ledger.items[key].get("reorder",{})
+		if rule.is_empty(): continue
+		var stats: Dictionary=rule.get("stats",{})
+		if stats.is_empty() or int(stats.shift)!=shift: stats={"shift":shift,"last":minute,"minutes":0,"stockout":0,"value_minutes":0}
+		var passed: int=maxi(0,minute-int(stats.last))
+		stats.last=minute
+		stats.minutes=int(stats.minutes)+passed
+		if free_stock(ledger,key,minute)==0: stats.stockout=int(stats.stockout)+passed
+		stats.value_minutes=int(stats.value_minutes)+stock_value(ledger,key)*passed
+		rule.stats=stats
+		var due: Dictionary=reorder_due(ledger,key,minute)
+		if not due.is_empty() and not rule.get("breached",false): raised.append(due.text)
+		rule.breached=not due.is_empty()
+	return raised
+
+## Cash tied up in the units still on site, at the price on their purchase line, else the first approved supplier's.
+static func stock_value(ledger: Dictionary, key: String) -> int:
+	var usual: int=0
+	for supplier in ledger.items[key].get("suppliers",[]):
+		if supplier.get("approved",false):
+			usual=int(supplier.unit_cost)
+			break
+	var total: int=0
+	for record in ledger.lots:
+		if record.item==key and record.state in ["available","reserved","in_transit","blocked","quarantined","expired"]:
+			total+=int(record.quantity)*(int(ledger.orders[int(record.po)].unit_cost) if int(record.po)>=0 else usual)
+	return total
+
+## Reorder proposal when the net position falls below the reorder point.
 static func reorder_due(ledger: Dictionary, key: String, minute: int) -> Dictionary:
 	var item: Dictionary=ledger.items.get(key,{})
 	var settings: Dictionary=item.get("reorder",{})
 	if settings.is_empty(): return {}
-	var position: int=on_hand(ledger,key,minute)
-	for receipt in expected_receipts(ledger,key): position+=int(receipt.quantity)
-	if position>int(settings.point): return {}
+	var position: int=net_position(ledger,key,minute)
+	if position>=int(settings.point): return {}
 	var primary: Array=item.get("suppliers",[]).filter(func(s): return s.get("approved",false))
 	return {"item":key,"position":position,"point":int(settings.point),"quantity":int(settings.quantity),"supplier":primary[0].id if not primary.is_empty() else "",
-		"text":"Reorder %d of %s: %d on hand and on order against a reorder point of %d." % [int(settings.quantity),key,position,int(settings.point)]}
+		"text":"Reorder %d of %s: %d free and on order against a reorder point of %d." % [int(settings.quantity),key,position,int(settings.point)]}
 
 ## Counts one key in one zone. A shortfall removes units from free stock first, then reservations,
 ## which marks the affected order short; a gain becomes a new counted lot.
@@ -968,6 +1025,10 @@ static func item_issue(key, record) -> String:
 	if not record.get("inspect",false) is bool or not Units.whole(record.get("expiry_minutes",0),0,MAX_MINUTE): return "%s inspection is true/false and expiry is whole minutes." % key
 	var reorder=record.get("reorder",{})
 	if not reorder is Dictionary or (not reorder.is_empty() and (not Units.whole(reorder.get("point"),0,MAX_COUNT) or not Units.whole(reorder.get("quantity"),1,MAX_COUNT))): return "%s reorder needs a point and a quantity." % key
+	if not reorder.get("breached",false) is bool: return "%s reorder breach mark is true or false." % key
+	var stats=reorder.get("stats",{})
+	if not stats is Dictionary or (not stats.is_empty() and not ["shift","last","minutes","stockout","value_minutes"].all(func(field): return Units.whole(stats.get(field),0,9007199254740991))):
+		return "%s reorder shift totals are invalid." % key
 	var suppliers=record.get("suppliers",[])
 	if not suppliers is Array or suppliers.size()>8: return "%s lists at most 8 suppliers." % key
 	for supplier in suppliers:

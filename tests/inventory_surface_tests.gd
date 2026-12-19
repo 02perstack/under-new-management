@@ -66,6 +66,7 @@ func run() -> void:
 	await timed_flow(game)
 	constraint(game)
 	rules(game)
+	await replenishment(game)
 	spanish(game)
 	game.queue_free()
 	await settle()
@@ -395,6 +396,30 @@ func shortages(game, surface) -> void:
 	check(advice.text.contains("no order at risk before it arrives") and text.contains(advice.text),"an order with no demand states no service risk, on the ledger")
 	check(press(game,"Reorder TAPE@1") and book(game).orders.back().item=="TAPE@1" and int(book(game).orders.back().ordered)==int(advice.quantity),"the reorder action raises the capped line: "+status(game))
 	proved.append("ACC-205 late supply and count shortages with four choices; all states; reorder within holding space")
+
+# ---------------------------------------------------------------- ACC-3462 the player's rule (#1267)
+
+func replenishment(game) -> void:
+	# Point 0 first, so an earlier breach is closed before the new rule.
+	Ledger.set_reorder_rule(book(game),"TAPE@1",0,7)
+	game.model.tick()
+	game.inventory_surface.open_ledger()
+	check(press(game,"Set reorder rule for TAPE@1"),"the ledger offers the rule")
+	var dialog: ConfirmationDialog=game.find_children("*","ConfirmationDialog",true,false).back()
+	var spins: Array=dialog.find_children("*","SpinBox",true,false)
+	spins[0].value=100000
+	spins[1].value=7
+	dialog.confirmed.emit()
+	await settle()
+	var rule: Dictionary=book(game).items["TAPE@1"].reorder
+	check(int(rule.point)==100000 and int(rule.quantity)==7,"the form saves the rule: "+str(rule))
+	var line: String="Reorder 7 of TAPE@1"
+	var before: int=str(game.model.s.events).count(line)
+	for minute in 3: game.model.tick()
+	check(str(game.model.s.events).count(line)==before+1,"the model tick raises the proposal once")
+	game.show_report()
+	check(page(game).contains("Replenishment TAPE@1: "),"the shift report shows the rule's totals:\n"+page(game))
+	proved.append("ACC-3462 rule form, one proposal, shift report")
 
 # ---------------------------------------------------------------- ACC-206 trace, save, reload and Ghost (MF-008, HC-17, HC-22)
 

@@ -3781,7 +3781,9 @@ func advance_site_systems() -> void:
 ## advance in the model tick, so headless runs, Ghost replays and the live game move the same
 ## ledger. inventory_surface.gd:after_tick only samples for display.
 func advance_inventory_ledger() -> void:
-	if s.get(InventoryPolicy.KEY) is Dictionary: InventoryPolicy.advance(s[InventoryPolicy.KEY],int(s.minute))
+	if not s.get(InventoryPolicy.KEY) is Dictionary: return
+	InventoryPolicy.advance(s[InventoryPolicy.KEY],int(s.minute))
+	for line in InventoryPolicy.watch(s[InventoryPolicy.KEY],int(s.minute),int(s.get("business",{}).get("shift",0))): log_event(line)
 
 func collect_warehouse_stock(job: Dictionary, worker: Dictionary) -> bool:
 	var index: int=job.warehouse_next

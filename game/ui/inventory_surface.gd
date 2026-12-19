@@ -790,6 +790,7 @@ func show_ledger(focus_zone: String="") -> void:
 	for key in book.items:
 		lines.append_array(item_lines(key))
 		var item_key: String=key
+		main.report_dialogs.report_link(L.f("Set reorder rule for %s",key),func(): open_rule(item_key,reopen))
 		if not reorder_advice(key).is_empty(): main.report_dialogs.report_link(L.f("Reorder %s",key),func(): act(place_reorder(item_key),reopen))
 		for shortage in shortages(key):
 			var order: String=shortage.order
@@ -1014,6 +1015,25 @@ func open_reserve(reopen: Callable) -> ConfirmationDialog:
 	return ask(L.t("Reserve a kit"),[{"name":L.t("For order"),"options":refs},{"name":L.t("Needs item"),"options":keys},{"name":L.t("Uses stock of"),"options":keys},
 		{"name":L.t("Quantity"),"min":1,"max":100000,"value":1}],
 		func(values): act(reserve_kit(values[0],values[2],int(values[3]),values[1]),reopen))
+
+func open_rule(key: String, reopen: Callable) -> ConfirmationDialog:
+	var rule: Dictionary=ledger().items[key].get("reorder",{})
+	return ask(L.f("Replenishment rule for %s",key),[{"name":L.t("Reorder point (propose an order below this)"),"min":0,"max":100000,"value":int(rule.get("point",0))},
+		{"name":L.t("Order quantity"),"min":1,"max":100000,"value":int(rule.get("quantity",1))}],
+		func(values): act(set_rule_for(key,int(values[0]),int(values[1])),reopen))
+
+func set_rule_for(key: String, point: int, quantity: int) -> String:
+	var error: String=Ledger.set_reorder_rule(ledger(),key,point,quantity)
+	return L.dynamic(error) if not error.is_empty() else L.f("Rule saved: order %d of %s when free and incoming stock falls below %d.",[quantity,key,point])
+
+## The shift report's line per item with a rule: stock-out minutes and average cash tied up.
+func reorder_result_lines() -> Array[String]:
+	var lines: Array[String]=[]
+	for key in ledger().get("items",{}):
+		var stats: Dictionary=ledger().items[key].get("reorder",{}).get("stats",{})
+		if int(stats.get("minutes",0))<1: continue
+		lines.append(L.f("Replenishment %s: %d stock-out minutes · %s average cash tied up in stock",[key,int(stats.stockout),L.money(roundi(float(stats.value_minutes)/int(stats.minutes)))]))
+	return lines
 
 func open_count(zone_id: String, reopen: Callable) -> ConfirmationDialog:
 	return ask(L.f("Count stock in %s",zone_id),[{"name":L.t("Item"),"options":ledger().items.keys()},{"name":L.t("Counted"),"min":0,"max":100000,"value":0}],

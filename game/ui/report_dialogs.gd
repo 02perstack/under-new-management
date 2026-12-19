@@ -1559,6 +1559,7 @@ func show_report() -> void:
 		lines.append(result.get("error","Seed %d result recorded in local rankings." % main.model.s.workplace.seeded_challenge.seed))
 	main.inventory_surface.sync()
 	lines.append_array(main.inventory_surface.pick_result_lines())
+	lines.append_array(main.inventory_surface.reorder_result_lines())
 	if main.model.s.has("shipping"):
 		lines.append("Outbound staging: %d of %d slots" % [Model.Shipping.staging_used(main.model),main.model.s.shipping.staging_slots])
 		report_navigation_link("Inspect packing and shipping",show_report,show_shipping)
