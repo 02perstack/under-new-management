@@ -49,8 +49,8 @@ PATCHES = (
     ('tests/performance_tests.gd', 'extends "res://tests/test_case.gd"',
      'class_name PerfRunner\nextends "res://tests/test_case.gd"'),
     # A browser context starts with empty storage, so it is already the isolated profile the suite asks for.
-    ('tests/test_case.gd', 'if user_dir.contains("/harness/runtime/")',
-     'if user_dir.contains("/harness/runtime/") or OS.has_feature("web")'),
+    ('game/automation_profile.gd', 'static func check(tree: SceneTree) -> bool:',
+     'static func check(tree: SceneTree) -> bool:\n\tif OS.has_feature("web"): return true'),
 )
 
 

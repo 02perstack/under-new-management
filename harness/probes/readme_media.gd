@@ -1,6 +1,6 @@
 extends SceneTree
 ## Probe (not part of verify): saves PNG frames of a running workshop case for README clips and screenshots.
-## Needs a real renderer and an isolated profile (set APPDATA), because the game autosaves. Run with
+## Needs a real renderer and an isolated profile (set all five roots per CONTRIBUTING.md), because the game autosaves. Run with
 ## --fixed-fps 30 so every saved frame advances the game by exactly 1/30 s, whatever the disk speed:
 ## godot --path . --fixed-fps 30 --resolution 1920x1200 --script res://harness/probes/readme_media.gd -- <out dir> <shot json>
 ## The shot file holds: case (Training file, or @business:N / @sandbox:N), warmup (minutes, run off camera), speed, frames,
@@ -17,7 +17,7 @@ var audit_counts: Dictionary={}
 var audit_samples: Array=[]
 
 func _initialize() -> void:
-	call_deferred("run")
+	if preload("res://tests/test_case.gd").isolated_profile(self): call_deferred("run")
 
 func run() -> void:
 	var args: PackedStringArray=OS.get_cmdline_user_args()

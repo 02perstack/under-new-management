@@ -11,6 +11,7 @@ const PlannerEquipmentTemplates=preload("res://game/sim/planner_equipment_templa
 const Save=preload("res://game/sim/save_validation.gd")
 
 func _initialize() -> void:
+	if not preload("res://tests/test_case.gd").isolated_profile(self): return
 	call_deferred("verify")
 
 func verify() -> void:

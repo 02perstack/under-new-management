@@ -1,7 +1,8 @@
 extends SceneTree
 ## Probe (not part of verify): #61 redraws the title backdrop from the game's own floor renderer, so the title
 ## and the floor share one art style. Needs a real renderer and an isolated profile under harness/runtime:
-## APPDATA="$PWD/harness/runtime/shots" godot --path . --script harness/probes/title_art.gd
+## Set all five profile roots per CONTRIBUTING.md, then run:
+## godot --path . --script harness/probes/title_art.gd
 ## Writes harness/runtime/title_capture.webp (a capture only; the shipped backdrop is Art/Menu/backdrop.webp from harness/art_source/brand.py).
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const TestCase=preload("res://tests/test_case.gd")
