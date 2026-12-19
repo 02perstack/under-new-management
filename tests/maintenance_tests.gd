@@ -36,6 +36,8 @@ func run() -> void:
 	continuity_recovery()
 	overlapping_shutdown()
 	event_log_recycles()
+	criticality()
+	backlog_priority()
 	scenario_and_validation()
 	if failures.is_empty():
 		print("PASS: maintenance %d checks: ACC-277 work orders, technician and spare availability, verified restart, planned service against breakdown on the same orders; ACC-278 continuity fallback, shifted work and controlled shutdown recovered with quantities, authorisations and commitments intact." % checks)
@@ -92,6 +94,64 @@ func planned_against_breakdown() -> void:
 	check(planned.downtime!=breakdown.downtime and planned.maintenance_cost!=breakdown.maintenance_cost,"downtime and cost differ between the policies")
 	check(planned.completed>=breakdown.completed,"planned service completes at least as many orders: %d vs %d" % [planned.completed,breakdown.completed])
 	print("MAINTENANCE COMPARE planned=%s breakdown=%s" % [str(planned),str(breakdown)])
+
+## #1282: the mark is saved, shows what stops and moves the planned service threshold.
+func criticality() -> void:
+	var model=maintained("planned")
+	var down: Dictionary=Maintenance.consequence(model,0)
+	check(down.orders>0 and down.stopped==down.orders and down.due>=0,"the only Cutting machine stops every open order that needs it: %s" % str(down))
+	var spare_machine=model.copy_model()
+	spare_machine.s.stations.append(spare_machine.s.stations[0].duplicate(true))
+	check(Maintenance.consequence(spare_machine,0).stopped==0 and Maintenance.consequence(spare_machine,0).orders==down.orders,"a second Cutting machine covers them")
+	check(Maintenance.service_threshold(model,0)==100 and not model.s.stations[0].has("criticality"),"standard keeps the threshold")
+	# Same machines at 80 wear, one marked each way.
+	var runs: Dictionary={}
+	for mark in Maintenance.CRITICALITY:
+		var sample=model.copy_model()
+		if mark!="standard": check(Maintenance.set_criticality(sample,0,mark).contains("marked"),"marked "+mark)
+		sample.s.stations[0].wear=80
+		sample.tick()
+		runs[mark]=sample.s.maintenance.orders.any(func(order): return int(order.station)==0)
+		check(round_trip(sample),mark+" saves and validates")
+	check(runs.critical and not runs.standard and not runs.run_to_failure,"only the critical machine is serviced at 80 wear: %s" % str(runs))
+	Maintenance.set_criticality(model,0,"run_to_failure")
+	model.s.stations[0].wear=120
+	model.tick()
+	check(not model.s.maintenance.orders.any(func(order): return int(order.station)==0),"run to failure opens no planned service")
+	model.s.stations[0].criticality="vital"
+	check(not Maintenance.valid_state(model.s),"a crafted criticality is rejected")
+
+## #1283: two machines, one technician, one spare; the manager's choice decides which returns.
+func backlog_priority() -> void:
+	var model=maintained()
+	model.s.supply.spares=0
+	model.s.stations[0].broken=true
+	model.s.stations[1].broken=true
+	model.tick()
+	check(model.s.maintenance.orders.size()==2 and Maintenance.backlog(model)[0].station==0,"both wait, oldest first")
+	model.s.supply.spares=1
+	var finished: Dictionary={}
+	for first in [0,1]:
+		var sample=model.copy_model()
+		var order: Dictionary=sample.s.maintenance.orders[first]
+		var other: Dictionary=sample.s.maintenance.orders[1-first]
+		if first==1: check(Maintenance.prioritise(sample,int(order.id)).contains("now first"),"the manager puts the second order first")
+		check(Maintenance.backlog(sample)[0].id==order.id,"the backlog shows the choice on top")
+		sample.tick()
+		check(order.state=="repair" and other.state=="waiting" and other.waiting_for=="a maintenance technician","the chosen machine is repaired, the other waits with a reason")
+		check(Maintenance.prioritise(sample,int(order.id)).contains("not started"),"a repair under way cannot be reordered")
+		check(run_until(sample,40,func(): return order.state=="restart"),"the chosen repair finishes")
+		check(sample.s.stations[int(order.station)].holds.maintenance==order.id,"the restart hold stays until the checks pass")
+		check(round_trip(sample),"a prioritised backlog saves and validates")
+		for minute in 120:
+			sample.tick()
+			Maintenance.crew_restart(sample)
+		check(order.state=="closed" and other.waiting_for=="a spare part","the chosen machine returns, the other waits for a spare")
+		finished[first]=sample.s.jobs.map(func(job): return [job.stage,job.status])
+	check(finished[0]!=finished[1],"the orders progress differently with the choice: %s" % str(finished))
+	var crafted=model.copy_model()
+	crafted.s.maintenance.orders[0].priority=0
+	check(not Maintenance.valid_state(crafted.s),"a crafted priority is rejected")
 
 func business(roles: bool=false):
 	var model=Model.new()

@@ -9,6 +9,7 @@ extends RefCounted
 ## unavailable until every restart check named by the scenario is recorded and a qualified person
 ## restarts it. Policy "planned" opens a service order when wear reaches the threshold; policy
 ## "breakdown" waits for the failure. compare_policies runs both on the same orders.
+## The manager may mark a machine (station.criticality) and put one work order first (order.priority).
 ##
 ## Continuity: a systems outage stops order release, a utilities loss stops the named machines, a
 ## transport disruption stops dispatch and a supplier loss holds that supplier's deliveries. The
@@ -22,6 +23,7 @@ const Safety=preload("res://game/sim/safety_incidents.gd")
 const Rooms=preload("res://game/sim/room_abilities.gd")
 const Units=preload("res://game/sim/units.gd")
 const Draws=preload("res://game/sim/draws.gd")
+const Parts=preload("res://game/sim/production_parts.gd")
 const Outage=preload("res://game/sim/utility_interruption.gd")
 const KEY="maintenance"
 const CONTINUITY="continuity"
@@ -50,6 +52,8 @@ const MAX_CHECKS=4
 const DISRUPTIONS=["systems","utilities","transport","supplier"]
 const RESPONSES=["manual_fallback","shift_work","controlled_shutdown"]
 const FALLBACK_COST=6
+const CRITICALITY=["critical","standard","run_to_failure"]
+const CRITICAL_THRESHOLD_PERCENT=75   ## a critical machine is serviced earlier; an adjustable teaching value
 const MAX_EVENTS=8
 
 static func configure(model, spec) -> String:
@@ -69,6 +73,65 @@ static func configure(model, spec) -> String:
 		if not Units.whole(spec.seed,0,2147483647): return "The run seed is a whole number from 0."
 		model.s[KEY].hazard=fresh_hazard(model,int(spec.seed))
 	return ""
+
+# --- Criticality and backlog priority ------------------------------------------------------------
+
+static func criticality(station: Dictionary) -> String:
+	return station.get("criticality","standard")
+
+static func set_criticality(model, station: int, mark: String) -> String:
+	if station<0 or station>=model.s.stations.size(): return "Select a station first."
+	if mark not in CRITICALITY: return "A machine is critical, standard or run to failure."
+	var machine: Dictionary=model.s.stations[station]
+	if criticality(machine)==mark: return "The machine already has that criticality."
+	if mark=="standard": machine.erase("criticality")
+	else: machine.criticality=mark
+	var text: String="%s is marked %s." % [model.station_name(machine),mark.replace("_"," ")]
+	model.log_event(text)
+	return text
+
+## Wear minutes at which the planned policy opens a service order; -1 means run to failure.
+static func service_threshold(model, station: int) -> int:
+	var threshold: int=int(model.s[KEY].threshold)
+	match criticality(model.s.stations[station]):
+		"critical": return maxi(1,threshold*CRITICAL_THRESHOLD_PERCENT/100)
+		"run_to_failure": return -1
+	return threshold
+
+## What stops if this machine does: open orders that still need it, and those no other machine can take now.
+static func consequence(model, station: int) -> Dictionary:
+	var kind: int=int(model.s.stations[station].kind)
+	var result: Dictionary={"orders":0,"stopped":0,"due":-1}
+	for job in model.s.jobs:
+		if kind not in model.remaining_operations(job): continue
+		result.orders+=1
+		var covered: bool=range(model.s.stations.size()).any(func(other): return other!=station and int(model.s.stations[other].kind)==kind \
+			and Parts.compatible(model.s.stations[other],job) and model.station_available(model.s.stations[other]))
+		if covered: continue
+		result.stopped+=1
+		if result.due<0 or int(job.due)<result.due: result.due=int(job.due)
+	return result
+
+## Open work orders, the manager's first choice on top, then oldest first.
+static func backlog(model) -> Array:
+	var open: Array=model.s.get(KEY,{}).get("orders",[]).filter(func(order): return order.state!="closed")
+	open.sort_custom(ahead)
+	return open
+
+static func ahead(a: Dictionary, b: Dictionary) -> bool:
+	var first: int=int(a.get("priority",0))
+	var second: int=int(b.get("priority",0))
+	return first>second if first!=second else int(a.id)<int(b.id)
+
+static func prioritise(model, id: int) -> String:
+	var order: Dictionary=find(model,id)
+	if order.is_empty() or order.state not in ["planned","waiting"]: return "Only a work order that has not started can be put first."
+	var queued: Array=backlog(model).filter(func(entry): return entry.state in ["planned","waiting"])
+	if int(queued[0].id)==id: return "That work order is already first."
+	order.priority=int(queued[0].get("priority",0))+1
+	var text: String="Work order %d is now first in the backlog." % id
+	model.log_event(text)
+	return text
 
 # --- Failure hazard and operator care --------------------------------------------------------------
 
@@ -209,9 +272,12 @@ static func advance(model) -> void:
 				existing[0].kind="breakdown"
 				existing[0].state="waiting"
 				Safety.hold(machine,"maintenance",int(existing[0].id))
-		elif book.policy=="planned" and int(machine.get("wear",0))>=int(book.threshold) and not machine.get("broken",false):
+		elif book.policy=="planned" and service_threshold(model,index)>=0 and int(machine.get("wear",0))>=service_threshold(model,index) and not machine.get("broken",false):
 			if not book.orders.any(func(order): return int(order.station)==index and order.state!="closed"): open_order(model,index,"planned",minute)
-	for order in book.orders:
+	# Finishing repairs go first so the freed technician goes to the top of the backlog, not the oldest order.
+	var queue: Array=book.orders.duplicate()
+	queue.sort_custom(func(a,b): return a.state=="repair" if (a.state=="repair")!=(b.state=="repair") else ahead(a,b))
+	for order in queue:
 		var machine: Dictionary=model.s.stations[int(order.station)]
 		match order.state:
 			"planned":
@@ -283,7 +349,8 @@ static func restart(model, id: int, by: int) -> String:
 	return text
 
 static func order_lines(model) -> Array:
-	return model.s.get(KEY,{}).get("orders",[]).map(func(order): return "WO %d · %s · %s · %s · %dm down%s" % [order.id,order.kind,
+	var closed: Array=model.s.get(KEY,{}).get("orders",[]).filter(func(order): return order.state=="closed")
+	return (backlog(model)+closed).map(func(order): return "WO %d · %s · %s · %s · %dm down%s" % [order.id,order.kind,
 		model.station_name(model.s.stations[int(order.station)]),order.state,int(order.downtime),(" · waits for "+order.waiting_for) if not order.waiting_for.is_empty() else ""])
 
 ## In a comparison run the technician who did the work records each restart check and restarts.
@@ -561,6 +628,7 @@ static func valid_state(state: Dictionary) -> bool:
 	return valid_maintenance(state) and valid_continuity(state)
 
 static func valid_maintenance(state: Dictionary) -> bool:
+	if not state.stations.all(func(station): return not station.has("criticality") or station.criticality in CRITICALITY): return false
 	if not state.has(KEY): return state.stations.all(func(station): return not station.get("holds",{}).has("maintenance"))
 	var book=state[KEY]
 	if not book is Dictionary or book.size()!=6+int(book.has("hazard")) or not book.get("orders") is Array or book.orders.size()>MAX_ORDERS: return false
@@ -584,7 +652,8 @@ static func valid_maintenance(state: Dictionary) -> bool:
 		if order.state=="repair" and (int(order.technician)<0 or int(order.until)<0): return false
 		if order.state!="restart" and order.state!="closed" and not order.checks.is_empty(): return false
 		if order.has("restarted") != (order.state=="closed"): return false
-		if order.size()!=(13 if order.has("restarted") else 12): return false
+		if order.has("priority") and not Units.whole(order.priority,1,1000000): return false
+		if order.size()!=12+int(order.has("restarted"))+int(order.has("priority")): return false
 		if order.has("restarted") and (not order.restarted is Dictionary or order.restarted.size()!=2 or not Units.whole(order.restarted.get("by"),0,workers-1) or not Units.whole(order.restarted.get("minute"),0,minute)): return false
 		if order.state!="closed":
 			if open.has(int(order.station)): return false

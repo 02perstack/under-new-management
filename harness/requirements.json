@@ -18951,5 +18951,47 @@
     ],
     "dependencies": [],
     "next_action": "No shipped module uses it yet, so a player cannot reach it from a new game. Not driven by a person, a controller or a screen reader."
+  },
+  {
+    "id": "ACC-3420",
+    "description": "A maintenance manager marks a machine critical, standard or run to failure, sees what stops if it fails, and the planned service threshold follows the mark (#1282)",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "acceptance": "tests/maintenance_tests.gd: from the same floor at 80 wear only a critical machine gets a planned order, run to failure gets none at 120 wear, the mark saves and a crafted value is rejected; orders that stop without the machine are counted against a second machine of the same process. tests/operations_desk_tests.gd: the desk marks the selected machine and shows the consequence.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/maintenance.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/maintenance_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-277"
+    ],
+    "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3421",
+    "description": "A maintenance manager puts one work order first in the backlog, which shows age and wait reason, and the technician and spare go to it (#1283)",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "acceptance": "tests/maintenance_tests.gd: from identical opening state each priority order repairs the chosen machine first while the other waits with a reason, the restart hold stays, the orders progress differently and the priority saves; a started order cannot be reordered.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/maintenance.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/maintenance_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-277"
+    ],
+    "next_action": "Automated checks only. Not reviewed by a person."
   }
 ]

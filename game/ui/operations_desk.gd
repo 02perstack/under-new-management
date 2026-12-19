@@ -62,6 +62,7 @@ const NOTES={
 	"adjust":"Fixture offset corrected after the signal.",
 	"alarm_clear":"Offset corrected and the next parts measured in tolerance.",
 }
+const CRITICALITY_NAMES={"critical":"critical","standard":"standard","run_to_failure":"run to failure"}
 const RESPONSE_NAMES={"manual_fallback":"Manual fallback","shift_work":"Shift the work","controlled_shutdown":"Controlled shutdown"}
 const DISRUPTION_NAMES={"systems":"Systems outage","utilities":"Utilities loss","transport":"Transport disruption","supplier":"Key supplier loss"}
 
@@ -676,8 +677,31 @@ func show_maintenance() -> void:
 	for index in s().stations.size():
 		if not s().stations[index].get("broken",false): lines.append("  "+L.f("%s: about %d%% chance of failing in the next %d minutes of work",[station_name(index),roundi(Maintenance.risk(model(),index)*100.0),Maintenance.CHECK_HORIZON]))
 	lines.append("")
+	lines.append(L.t("MACHINE CRITICALITY · what stops if it fails"))
+	for index in s().stations.size():
+		var down: Dictionary=Maintenance.consequence(model(),index)
+		var line: String=L.f("%s: %s · %d open order(s) need this process, %d with no other machine",[power_name(index),L.t(CRITICALITY_NAMES[Maintenance.criticality(s().stations[index])]),int(down.orders),int(down.stopped)])
+		if down.due>=0: line+=" · "+L.f("earliest due minute %d",[int(down.due)])
+		var threshold: int=Maintenance.service_threshold(model(),index)
+		line+=" · "+(L.t("no planned service") if threshold<0 else L.f("planned service at %d wear",[threshold]))
+		if Maintenance.criticality(s().stations[index])=="critical" and int(s().get("supply",{}).get("spares",0))<=0: line+=" · "+L.t("no spare in stock")
+		lines.append("  "+line)
+	if at>=0:
+		for mark in Maintenance.CRITICALITY:
+			if mark==Maintenance.criticality(s().stations[at]): continue
+			link(L.f("Mark %s %s (%d order(s) stop if it fails)",[power_name(at),L.t(CRITICALITY_NAMES[mark]),int(Maintenance.consequence(model(),at).stopped)]),func(): act(Maintenance.set_criticality(model(),at,mark),show_maintenance))
+	lines.append("")
 	if book.orders.is_empty(): lines.append(L.t("No work orders yet."))
-	for line in Maintenance.order_lines(model()): lines.append("  "+L.dynamic(line))
+	var queue: Array=Maintenance.backlog(model())
+	for order in queue:
+		var line: String=L.f("WO %d · %s · %s · %s · opened %dm ago · %dm down",[int(order.id),L.t(order.kind),power_name(int(order.station)),L.t(order.state),int(s().minute)-int(order.opened),int(order.downtime)])
+		if not order.waiting_for.is_empty(): line+=" · "+L.f("waits for %s",[L.t(order.waiting_for)])
+		lines.append("  "+line)
+	var queued: Array=queue.filter(func(order): return order.state in ["planned","waiting"])
+	for order in queued.slice(1):
+		var id: int=int(order.id)
+		link(L.f("WO %d: put first (%s)",[id,power_name(int(order.station))]),func(): act(Maintenance.prioritise(model(),id),show_maintenance))
+	for line in Maintenance.order_lines(model()).slice(queue.size()): lines.append("  "+L.dynamic(line))
 	for order in book.orders:
 		if order.state!="restart": continue
 		var id: int=int(order.id)

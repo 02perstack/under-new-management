@@ -211,6 +211,10 @@ func maintenance() -> void:
 	game.model.s.workers[0].role="maintenance"
 	press("Compare reactive, planned and operator care over 60m")
 	check(page().contains("COMPARISON") and page().contains("planned:") and page().contains("breakdown:"),"planned and breakdown compared on the same orders")
+	game.selected_station=0
+	game.operations_desk.show_maintenance()
+	press("Mark Cutting critical")
+	check(game.model.s.stations[0].criticality=="critical" and page().contains("Cutting: critical"),"the desk marks a machine and shows what stops")
 	press("Plan service at Cutting now")
 	var orders: Array=game.model.s[Maintenance.KEY].orders
 	check(orders.size()==1,"a work order is planned")
