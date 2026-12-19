@@ -247,6 +247,8 @@ const MESSAGES={
 	"%s: %d/%d on time":"onn",
 	"due %dm into next shift":"n",
 	"paid %dm after delivery":"n",
+	"Account: revenue %s · direct cost %s · %d returned":"oon",
+	"Due so far: %d of %d on time · %d open and overdue":"nnn",
 	"%s finishes at minute %d on time.":"on",
 	"%s finishes at minute %d, %d min late; material constraint: %s, %d min.":"onnon",
 	"%s finishes at minute %d, %d min late; resource constraint: %s, %d min.":"onnon",

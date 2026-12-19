@@ -543,6 +543,7 @@ func open_customer_bids() -> void:
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Customer bids"
 	dialog.ok_button_text="Book commitment"
+	dialog.cancel_button_text="Do not bid"
 	main.add_child(dialog)
 	var content=VBoxContainer.new()
 	dialog.add_child(content)

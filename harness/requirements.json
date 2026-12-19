@@ -18951,5 +18951,23 @@
     ],
     "dependencies": [],
     "next_action": "No shipped module uses it yet, so a player cannot reach it from a new game. Not driven by a person, a controller or a screen reader."
+  },
+  {
+    "id": "ACC-3500",
+    "description": "A commercial manager sees one customer's revenue, direct cost, returns, late and open overdue orders and standing where the next offer is decided, and can book, book with a longer promise or not bid (#1270)",
+    "release": "v1",
+    "owner": "Commercial",
+    "acceptance": "tests/customer_account_tests.gd: delivered-only service reads 1 of 1 while the due cohort with an open overdue order reads 1 of 2; a return removes revenue and keeps direct cost; the bid summary shows the lines, with Spanish text.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/customer_account.gd",
+      "game/sim/simulation.gd",
+      "game/ui/hud_panels.gd"
+    ],
+    "tests": [
+      "tests/customer_account_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person. Recovery of standing after late deliveries waits on the owner question on #196."
   }
 ]

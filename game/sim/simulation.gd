@@ -24,6 +24,7 @@ const LoadPlan=preload("res://game/sim/load_plan.gd")
 const ShiftEvents=preload("res://game/sim/shift_events.gd")
 const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 const QuoteModel=preload("res://game/sim/quote_model.gd")
+const CustomerAccount=preload("res://game/sim/customer_account.gd")
 const CapacityPlan=preload("res://game/sim/capacity_plan.gd")
 const CapitalPlan=preload("res://game/sim/capital_plan.gd")
 const BudgetVariance=preload("res://game/sim/budget_variance.gd")
@@ -327,7 +328,7 @@ func quoted_bid(index: int, relaxed: bool) -> Dictionary:
 func bid_summary(index: int, relaxed: bool=false) -> String:
 	var offer: Dictionary=quoted_bid(index,relaxed)
 	var heading="%s · %s · due %dm into next shift · paid %dm after delivery" % [offer.name,dollars(offer.price),offer.due,offer.term]
-	heading+="\n"+customer_relationship_line(offer.name)
+	heading+="\n"+customer_relationship_line(offer.name)+"\n"+CustomerAccount.lines(self,offer.name)
 	if Wellbeing.customer_standing(self,offer.name).relaxed_only and not relaxed:
 		return heading+"\nThis customer will only book relaxed terms after repeated late deliveries."
 	var estimate=bid_projection(index,relaxed)

@@ -84,6 +84,7 @@
     "crew_wellbeing_tests.gd",
     "culture_tests.gd",
     "curriculum_catalogue_tests.gd",
+    "customer_account_tests.gd",
     "debrief_board_tests.gd",
     "decision_moment_ui_tests.gd",
     "delegation_tests.gd",
@@ -626,6 +627,10 @@
     },
     "curriculum_catalogue_tests.gd": {
       "pattern": "PASS: curriculum catalogue tags",
+      "count": 1
+    },
+    "customer_account_tests.gd": {
+      "pattern": "PASS: customer account",
       "count": 1
     },
     "debrief_board_tests.gd": {
