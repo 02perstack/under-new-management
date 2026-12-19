@@ -4126,6 +4126,7 @@ static func systems() -> Array[Dictionary]:
 		{name="workshop guide",valid=func(st): return WorkshopGuideState.valid(st,SHIFT_LENGTH)},
 		{name="guidance ladder",valid=func(st): return GuidanceLadder.valid_state(st)},
 		{name="shift track",valid=func(st): return ShiftTrack.valid_state(st)},
+		{name="department measure",valid=func(st): return st.get("department_measure","releases") in ["releases","on_time"]},
 		{name="board targets",valid=func(st): return BoardPack.valid_state(st)},
 		{name="investment appraisal",valid=func(st): return InvestmentAppraisal.valid_state(st)},
 		{name="risk register",valid=func(st): return RiskRegister.valid_state(st),advance=func(sim): if sim.s.has(RiskRegister.KEY): RiskRegister.advance(sim)},

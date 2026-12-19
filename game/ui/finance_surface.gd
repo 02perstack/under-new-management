@@ -105,6 +105,7 @@ func open_desk() -> void:
 		sites_page.open())
 	link(L.t("Capital plan"),show_capital)
 	link(L.t("Compare two strategies"),show_strategies)
+	link(L.t("Department measure"),show_measures)
 	link(L.t("Daily management"),show_daily)
 	link(L.t("Balanced review"),show_review)
 	link(L.t("Investment appraisal"),show_appraisal)
@@ -556,6 +557,24 @@ func show_strategies() -> void:
 	link(L.f("Compare %s and %s",[L.t(Strategies.NAMES[next[0]]),L.t(Strategies.NAMES[next[1]])]),func():
 		strategy_pair+=1
 		show_strategies())
+	back_links()
+	finish(lines)
+
+## DEPARTMENT MEASURE (#1292): the paired preview comes first; adoption is offered only beside it.
+func show_measures() -> void:
+	begin("DEPARTMENT MEASURE","measures")
+	var current: String=str(model().s.get(Strategies.MEASURE_KEY,""))
+	var lines: Array=[L.f("Production planning is measured on: %s · release limit %d",[L.t(Strategies.MEASURES[current].label) if current!="" else L.t("nothing chosen"),int(model().s.cap)])]
+	var result: Dictionary=Strategies.preview(model())
+	if result.has("error"): lines.append(L.dynamic(result.error))
+	else:
+		lines.append(L.f("Preview of the next %d minute(s) with the same orders, people and machines. The live floor does not change.",[int(result.minutes)]))
+		for row in result.rows:
+			lines.append(L.f("%s (release limit %d): %d released · average work in progress %.1f · %d of %d due orders on time",[L.t(Strategies.MEASURES[row.id].label),Strategies.MEASURES[row.id].cap,row.released,row.wip,row.on_time,row.due]))
+		for claim in Strategies.claims(result.rows): lines.append(L.f(claim[0],claim[1]))
+		for id in Strategies.MEASURES:
+			var chosen: String=id
+			link(L.f("Adopt: %s",[L.t(Strategies.MEASURES[id].label)]),func(): act(Strategies.adopt(model(),chosen),show_measures))
 	back_links()
 	finish(lines)
 

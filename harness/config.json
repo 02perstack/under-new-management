@@ -89,6 +89,7 @@
     "delegation_tests.gd",
     "delivery_request_tests.gd",
     "demand_tests.gd",
+    "department_measure_tests.gd",
     "diagram_tests.gd",
     "difficult_conversation_tests.gd",
     "dispatch_route_tests.gd",
@@ -694,6 +695,10 @@
     },
     "equipment_dispatch_tests.gd": {
       "pattern": "PASS:\\ equipment\\ bindings,\\ dispatch\\ downtime,\\ actual\\ movement,\\ persisted\\ operating\\ costs\\ and\\ UI\\ controls\\.",
+      "count": 1
+    },
+    "department_measure_tests.gd": {
+      "pattern": "PASS:\\ department\\ measure\\ \\d+\\ checks",
       "count": 1
     },
     "executive_desk_tests.gd": {

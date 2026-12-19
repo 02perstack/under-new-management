@@ -18969,5 +18969,23 @@
     ],
     "dependencies": [],
     "next_action": "No human playtest. Questions are answered for the current quarter only; an unanswered quarter is not chased."
+  },
+  {
+    "id": "ACC-3561",
+    "description": "A departmental measure (orders released or orders delivered on time) is mapped to a release limit; a paired equal-capacity preview shows releases, work in progress and on-time service before adoption, with only the claims the run supports (#1292)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "department_measure_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/strategy_ledger.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/department_measure_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No human playtest. One department (production planning) and a preview to the end of the current shift only."
   }
 ]
