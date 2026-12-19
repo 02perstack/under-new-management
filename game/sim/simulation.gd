@@ -18,6 +18,7 @@ const Parts=preload("res://game/sim/production_parts.gd")
 const RouteModel=preload("res://game/sim/route_model.gd")
 const InventoryPolicy=preload("res://game/sim/inventory_policy.gd")
 const StockTracking=preload("res://game/sim/stock_tracking.gd")
+const OperatingRules=preload("res://game/sim/operating_rules.gd")
 const Ledger=preload("res://game/sim/ledger.gd")
 const Scheduling=preload("res://game/sim/scheduling.gd")
 const Packaging=preload("res://game/sim/packaging.gd")
@@ -3433,6 +3434,7 @@ func tick() -> void:
 		log_event("Shift %d started. Orders and crew assignments carried over." % s.business.shift)
 	ScenarioTimeline.advance(self)
 	Delegation.advance(self)
+	OperatingRules.advance(self)
 	if s.has(Handover.KEY): Handover.advance(self)
 	if s.has(SafetyIncidents.REPORTS): SafetyIncidents.advance_reports(self)
 	if s.has(Maintenance.CONTINUITY): Maintenance.advance_continuity(self)
@@ -4110,6 +4112,7 @@ static func systems() -> Array[Dictionary]:
 		{name="activity pools",valid=func(st): return ActivityCosting.valid_state(st)},
 		{name="quote",valid=func(st): return st.jobs.all(func(job): return QuoteModel.valid_job(job))},
 		{name="delegation",valid=func(st): return Delegation.valid_state(st)},
+		{name="operating rules",valid=func(st): return OperatingRules.valid_state(st)},
 		{name="leadership",valid=func(st): return Teaching.valid_state(st) and DifficultConversation.valid_state(st)},
 		{name="huddle",valid=func(st): return Huddle.valid_state(st)},
 		{name="handover",valid=func(st): return Handover.valid_state(st)},

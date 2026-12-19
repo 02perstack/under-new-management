@@ -1,10 +1,12 @@
 extends "res://tests/test_case.gd"
-## ACC-3580 (#1295) stock tracking by zone.
+## ACC-3580 (#1295) stock tracking by zone; ACC-3581 (#1296) conditional operating rule.
 
 const Model=preload("res://game/sim/simulation.gd")
 const Ledger=preload("res://game/sim/inventory_policy.gd")
 const Tracking=preload("res://game/sim/stock_tracking.gd")
 const Save=preload("res://game/sim/save_validation.gd")
+const Rules=preload("res://game/sim/operating_rules.gd")
+const Delegation=preload("res://game/sim/delegation.gd")
 
 func check(condition: bool, message: String) -> void:
 	checks+=1
@@ -14,8 +16,9 @@ func check(condition: bool, message: String) -> void:
 
 func run() -> void:
 	stock_tracking()
+	operating_rule()
 	print("Modernisation: %d checks, %d failures." % [checks,failures.size()])
-	if failures.is_empty(): print("PASS: modernisation %d checks: ACC-3580 zone stock tracking." % checks)
+	if failures.is_empty(): print("PASS: modernisation %d checks: ACC-3580 zone stock tracking; ACC-3581 operating rule." % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func round_trip(model, label: String) -> void:
@@ -57,3 +60,37 @@ func stock_tracking() -> void:
 	for lot in ledger.lots: held+=int(lot.quantity)
 	check(held==Ledger.on_hand(ledger,"BOLT@1",int(model.s.minute)) and not model.s.has("tracking") and ledger.tracking.A.keys()==["scanning","total","counts"],"tracking holds no quantity of its own")
 	round_trip(model,"stock tracking")
+
+func operating_rule() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	model.s.release_paused=true
+	check(Rules.set_rule(model,0,4,1500).is_empty(),"a rule is written from fixed choices")
+	set_stock(model,0,10)
+	Rules.advance(model)
+	check(Rules.rule(model,0).firings.is_empty(),"it stays quiet while stock is above the level")
+	set_stock(model,0,1)
+	Rules.advance(model)
+	check(Rules.rule(model,0).firings[0].result=="escalated" and model.s.supply.incoming.is_empty(),"with nobody holding the role it escalates and buys nothing")
+	Rules.advance(model)
+	check(Rules.rule(model,0).firings.size()==1,"one refusal is logged once")
+	Delegation.appoint(model,"dock",0,1,1500)
+	check(Rules.set_rule(model,0,4,0).is_empty(),"the limit can be rewritten")
+	Rules.advance(model)
+	check(Rules.rule(model,0).firings.back().result=="escalated" and Rules.rule(model,0).firings.back().note.contains("limit") and model.s.supply.incoming.is_empty(),"over its own limit it escalates")
+	Delegation.appoint(model,"dock",0,1,0)
+	Rules.set_rule(model,0,4,1500)
+	Rules.advance(model)
+	check(Rules.rule(model,0).firings.back().result=="escalated" and Delegation.audit_lines(model).any(func(line): return line.contains("refused")),"the role limit refuses it and the refusal is audited")
+	Delegation.appoint(model,"dock",0,1,1500)
+	Rules.set_rule(model,0,4,1500)
+	var cash: float=model.s.cash
+	Rules.advance(model)
+	Rules.advance(model)
+	check(model.s.supply.incoming.size()==1 and model.s.cash==cash-model.material_quote(0,0) and Delegation.remaining(model,"dock")==1500-model.material_quote(0,0),"within both limits it orders once, through the role's budget")
+	check(Rules.switch_off(model,0).is_empty(),"it can be switched off")
+	model.s.supply.incoming.clear()
+	var fired: int=Rules.rule(model,0).firings.size()
+	Rules.advance(model)
+	check(Rules.rule(model,0).firings.size()==fired and model.s.supply.incoming.is_empty(),"a switched off rule does nothing")
+	round_trip(model,"operating rule")

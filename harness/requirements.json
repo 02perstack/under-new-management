@@ -18971,5 +18971,29 @@
   ],
   "dependencies": [],
   "next_action": "Scanner price, training minutes, count times and error rates are game figures awaiting the owner's play-through. Not driven by a person, a controller or a screen reader."
+ },
+ {
+  "id": "ACC-3581",
+  "description": "Conditional operating rule (#1296): when free stock of a material is below a chosen level, order up to a chosen amount. It buys only through Delegation.act on the Dock lead, records each firing, escalates over either limit and can be switched off",
+  "release": "v1",
+  "owner": "People and delegation",
+  "acceptance": "tests/modernisation_tests.gd",
+  "status": "implemented",
+  "sources": [
+   "game/sim/operating_rules.gd",
+   "game/ui/operating_rules_page.gd",
+   "game/ui/people_surface.gd",
+   "game/ui/session_panels.gd",
+   "game/ui/localization_es.gd",
+   "game/sim/simulation.gd"
+  ],
+  "tests": [
+   "tests/modernisation_tests.gd",
+   "tests/delegation_tests.gd"
+  ],
+  "dependencies": [
+   "ACC-250"
+  ],
+  "next_action": "One condition type and one action (material purchase from the default supplier). Rule page not driven by a person, a controller or a screen reader."
  }
 ]
