@@ -1032,6 +1032,10 @@ func accept_customer_return(id: int) -> String:
 	var job: Dictionary=s.jobs[id]
 	if job.status!="Delivered" or not job.has("payment_due") or job.has("returned_at"):
 		return "A return requires a delivered order with an invoice and can be accepted once."
+	if job.has("outbound_order") and s.has(LoadPlan.KEY):
+		var issue: String=LoadPlan.Returns.floor_return_issue(s[LoadPlan.KEY],job.outbound_order)
+		if not issue.is_empty(): return issue
+		LoadPlan.Returns.mark_floor_return(s[LoadPlan.KEY],job.outbound_order)
 	job.returned_at=s.minute
 	if job.has("paid_at"):
 		spend(job.price,"refund")

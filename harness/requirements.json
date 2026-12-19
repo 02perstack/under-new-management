@@ -19007,5 +19007,24 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks only. Not played or reviewed by a person. Time costs, conversion chances and enquiry prices are draft balance values."
+  },
+  {
+    "id": "ACC-3503",
+    "description": "A delivered outbound order carries a stated support obligation; a fault called in is met by repair, replacement or credit on the return case with cost and labour shown, tied to the original shipment and paid once (#1273)",
+    "release": "v1",
+    "owner": "Commercial",
+    "acceptance": "tests/after_sales_tests.gd: the obligation is recorded at proof of delivery; repair needs it and a rework disposition; options show minutes and cost; a resolved case cannot pay again; a floor order handed to the desk is never both refunded on the floor and credited at the desk, in either order; the desk links offer the steps and repair is paid for.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/returns.gd",
+      "game/sim/load_plan.gd",
+      "game/sim/simulation.gd",
+      "game/ui/freight_surface.gd"
+    ],
+    "tests": [
+      "tests/after_sales_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person. Applies to outbound desk orders (sites with packaging and outbound blocks), not campaign orders that never reach the desk. Labour minutes set the return date but do not occupy floor machines; the relationship effect is the kept or late support record; desk credits post no ledger entry, as before. Windows and rates are draft values."
   }
 ]

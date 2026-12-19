@@ -11,6 +11,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Sales pipeline (19 December)
 - Business desk > Sales pipeline: split each shift's sales time between following up enquiries and finding new ones, see the load they put on the constraint, and accept offers; neglected enquiries are lost (#1272).
 
+## After-sales obligations (19 December)
+- Outbound desk: delivered orders carry a support promise; a reported fault can be worked from receipt to repair, replacement or credit with cost and labour shown, and goods refunded on the floor cannot also be credited at the desk (#1273).
+
 ## Ask what is happening (17 December)
 - A machine, person or order answers What is this?, Why does it matter? and What can I do?, and so do five report figures. What is happening? now counts early signs of trouble and links to each (#71).
 

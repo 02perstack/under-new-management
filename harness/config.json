@@ -27,6 +27,7 @@
     "action_feedback_tests.gd",
     "action_search_tests.gd",
     "activity_costing_tests.gd",
+    "after_sales_tests.gd",
     "aisle_rule_ui_tests.gd",
     "art_vocabulary_tests.gd",
     "audio_event_tests.gd",
@@ -401,6 +402,10 @@
     },
     "activity_costing_tests.gd": {
       "pattern": "Activity costing: [0-9]+ checks, 0 failures.",
+      "count": 1
+    },
+    "after_sales_tests.gd": {
+      "pattern": "PASS: after sales",
       "count": 1
     },
     "aisle_rule_ui_tests.gd": {
