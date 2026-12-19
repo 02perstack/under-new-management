@@ -18951,5 +18951,24 @@
     ],
     "dependencies": [],
     "next_action": "No shipped module uses it yet, so a player cannot reach it from a new game. Not driven by a person, a controller or a screen reader."
+  },
+  {
+    "id": "ACC-3411",
+    "description": "A warehouse manager investigates an inventory count difference before anything is adjusted (#1263)",
+    "release": "v1",
+    "owner": "Warehouse stock accuracy",
+    "acceptance": "tests/inventory_surface_tests.gd and tests/receiving_tests.gd: a count difference opens a discrepancy and adjusts nothing; the page shows the item and zone movements with recount, locate and write-off (or book the surplus); found stock closes with no loss, a matching recount posts nothing, a write-off posts the difference with its reason; each reconciles and an open discrepancy survives save and reload. The loss is posted to the stock records, not the money books.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/ui/inventory_surface.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/inventory_surface_tests.gd",
+      "tests/receiving_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not reviewed by a person."
   }
 ]
