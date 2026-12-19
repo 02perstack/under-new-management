@@ -982,7 +982,8 @@ func deliver_order(job: Dictionary) -> void:
 		job.payment_due=s.minute+int(job.get("payment_term",PAYMENT_TERM))
 		Ledger.move(self,job.price,"receivables","revenue","invoice","order:%d" % job.id)
 		s.finance.receivables+=job.price
-		trace_order(job,"Delivered %s. Invoiced %s%s, payable at %dm." % ["late" if late else "on time",dollars(job.price),_percent_note(pct),job.payment_due])
+		if pct<100: trace_order(job,"Delivered late. Invoiced %s at %s of its price, payable at %dm." % [dollars(job.price),"%d%%" % pct,job.payment_due])
+		else: trace_order(job,"Delivered %s. Invoiced %s, payable at %dm." % ["late" if late else "on time",dollars(job.price),job.payment_due])
 		log_event("Order %02d delivered %s." % [job.id+1,"late" if late else "on time"])
 	else:
 		var cash_pct: int=payment_percent(job,s.minute)
@@ -991,9 +992,6 @@ func deliver_order(job: Dictionary) -> void:
 		Ledger.move(self,job.price,"cash","revenue","sale","order:%d" % job.id)
 		trace_order(job,"Shipped %s." % ("late" if late else "on time"))
 		log_event("Order %02d shipped%s." % [job.id+1," late" if late else " on time"])
-
-static func _percent_note(pct: int) -> String:
-	return "" if pct>=100 else " at %d%% of its price" % pct
 
 static func shipped_units(job: Dictionary) -> int:
 	var total: int=0
@@ -1035,7 +1033,8 @@ func add_shipment_invoice(job: Dictionary, shipment: String, units: int, ordered
 	job.shipments=job.get("shipments",[])+[{"id":shipment,"units":units,"amount":amount,"invoiced_at":s.minute,"payment_due":s.minute+int(job.get("payment_term",PAYMENT_TERM))}]
 	Ledger.move(self,amount,"receivables","revenue","invoice","order:%d:%s" % [job.id,shipment])
 	s.finance.receivables+=amount
-	trace_order(job,"Shipment %s delivered: %d of %d units. Invoiced %s%s." % [shipment,units,ordered,dollars(amount),_percent_note(pct)])
+	if pct<100: trace_order(job,"Shipment %s delivered: %d of %d units. Invoiced %s at %s of its price." % [shipment,units,ordered,dollars(amount),"%d%%" % pct])
+	else: trace_order(job,"Shipment %s delivered: %d of %d units. Invoiced %s." % [shipment,units,ordered,dollars(amount)])
 	# deliver_order sets Delivered first, so a remainder billed from inside it does not deliver twice.
 	if before+units==ordered and job.status!="Delivered": deliver_order(job)
 	return ""

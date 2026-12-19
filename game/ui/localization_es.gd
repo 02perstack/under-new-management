@@ -1516,8 +1516,6 @@ const PATTERNS=[
 	["^Returned (\\d+) units from lot (\\d+) to (.+)\\. Supplier credit: (\\$[\\d,]+)\\.$","Devueltas {1} unidades del lote {2} a {t3}. Abono del proveedor: {t4}."],
 	["^Delivered on time\\. Invoiced (\\$[\\d,]+), payable at (\\d+)m\\.$","Entregado a tiempo. Facturado {t1}, cobro en el minuto {2}."],
 	["^Delivered late\\. Invoiced (\\$[\\d,]+), payable at (\\d+)m\\.$","Entregado con retraso. Facturado {t1}, cobro en el minuto {2}."],
-	["^Delivered late\\. Invoiced (\\$[\\d,]+) at (\\d+)% of its price, payable at (\\d+)m\\.$","Entregado con retraso. Facturado {t1} al {2} % del precio, cobro en el minuto {3}."],
-	["^Shipment (\\S+) delivered: (\\d+) of (\\d+) units\\. Invoiced (\\$[\\d,]+) at (\\d+)% of its price\\.$","Envío {1} entregado: {2} de {3} unidades. Facturado {t4} al {5} % del precio."],
 	["^Customer return accepted\\. Refunded (\\$[\\d,]+)\\. Returned goods are written off\\.$","Devolución del cliente aceptada. Reembolso de {t1}. La mercancía devuelta se da de baja."],
 	["^Customer return accepted\\. Cancelled (\\$[\\d,]+) receivable\\. Returned goods are written off\\.$","Devolución del cliente aceptada. Se anula el cobro pendiente de {t1}. La mercancía devuelta se da de baja."],
 	["^Customer paid (\\$[\\d,]+)\\.$","El cliente pagó {t1}."],
@@ -1664,6 +1662,8 @@ const PATTERNS=[
 ## #83/#999: Spanish for the composed messages in EventText.MESSAGES (moved from PATTERNS; keyed by English template).
 const EVENTS={
 	"Shipment %s is for order %02d.":"El envío %s es para el pedido %02d.",
+	"Delivered late. Invoiced %s at %s of its price, payable at %dm.":"Entregado con retraso. Facturado %s al %s del precio, cobro en el minuto %d.",
+	"Shipment %s delivered: %d of %d units. Invoiced %s at %s of its price.":"Envío %s entregado: %d de %d unidades. Facturado %s al %s del precio.",
 	"Deliver %s by shift minute %d, with %d orders on time.":"Entrega %s antes del minuto %d del turno, con %d pedidos a tiempo.",
 	"Report %d escalated to the floor lead.":"Informe %d escalado a la jefatura de planta.",
 	"Report %d escalated to the general manager.":"Informe %d escalado a la dirección general.",
