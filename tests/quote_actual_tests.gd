@@ -18,6 +18,7 @@ func _initialize() -> void:
 	investments()
 	commissioning()
 	baseline_and_stop()
+	variation()
 	integrated_plan()
 	daily_meeting()
 	economics_and_review()
@@ -197,7 +198,7 @@ func commissioning() -> void:
 	check(placed,"a second machine is placed")
 	check(Capital.readiness(model,project).all(func(row): return row.ready),"every readiness check is met")
 	check(Capital.launch(model,project.id).contains("launched") and project.state=="proving","the project launches and starts proving")
-	while project.state=="proving" and not model.shift_ended(): model.tick()
+	prove(model,project,"accept")
 	check(project.state=="proven" and project.proven_at>=project.launched_at,"the capability is proven in operation")
 	check(Capital.review(model,project.id).has("error"),"the benefit is reviewed after a later shift")
 	check(saved_ok(model),"a proven project saves")
@@ -239,7 +240,7 @@ func baseline_and_stop() -> void:
 	var approved: Dictionary=project.approved.duplicate()
 	check(approved.cost==project.cash_needed and approved.finish==int(model.s.minute)+Capital.TRIAL_MINUTES and approved.gain==Model.SHIFT_LENGTH,"launch freezes cost, finish and gain: "+str(approved))
 	check(project.spent==Model.PRICES[project.kind],"spent is what was paid for the machine")
-	for minute in 5: model.tick()
+	model.tick()
 	check(Capital.decide(model,project.id,"continue").contains("continues"),"continue is recorded")
 	Capital.decide(model,project.id,"reapprove")
 	check(project.approved==approved and project.forecast.finish>=approved.finish,"re-approval leaves the baseline unchanged")
@@ -252,6 +253,41 @@ func baseline_and_stop() -> void:
 	var damaged: Dictionary=model.s.duplicate(true)
 	damaged.capital.projects[0].erase("approved")
 	check(not Save.check_state(damaged),"a stopped project without its baseline is rejected")
+
+# ---------------------------------------------------------------- ACC-3521 (#1275)
+
+## Runs a launched project to proven, answering its variation.
+func prove(model, project: Dictionary, choice: String) -> void:
+	while project.state=="proving" and not model.shift_ended():
+		model.tick()
+		if project.get("variation",{}).get("state","")=="open": Capital.answer_variation(model,project.id,choice,project.owner,"Guard is required")
+
+## quote_actual_tests.gd:variation
+func variation() -> void:
+	for choice in Capital.VARIATION_CHOICES:
+		var model=Model.new()
+		model.start_business(1)
+		var project: Dictionary=project_with_machine(model)
+		Capital.launch(model,project.id)
+		var approved: Dictionary=project.approved.duplicate()
+		check(Capital.answer_variation(model,project.id,choice,project.owner,"x").begins_with("There is no open"),"nothing to answer before the trigger")
+		while not project.has("variation") and not model.shift_ended(): model.tick()
+		check(project.has("variation") and project.state=="proving","the variation arrives midway")
+		if not project.has("variation"): continue
+		for minute in 40: model.tick()
+		check(project.state=="proving","the trial waits for an answer")
+		var option: Dictionary=Capital.variation_options(model,project)[Capital.VARIATION_CHOICES.find(choice)]
+		check(Capital.answer_variation(model,project.id,choice,project.owner," ").begins_with("Give a reason"),"a reason is required")
+		var spent: int=project.spent
+		Capital.answer_variation(model,project.id,choice,project.owner,"Guard is required")
+		check(project.approved==approved,choice+": the original baseline is unchanged")
+		check(project.variation.approver==project.owner and project.variation.reason=="Guard is required" and project.variation.cost==option.cost and project.variation.finish==option.finish,choice+": approver, reason, cost and finish are recorded")
+		check(project.spent==spent+option.extra and saved_ok(model),choice+": paid and saved")
+		if choice=="stop": check(project.state=="stopped","stop ends the project")
+		else:
+			check(project.forecast.cost==approved.cost+option.extra and project.forecast.finish==approved.finish+option.delay,choice+": new authorised cost and finish")
+			prove(model,project,choice)
+			check(project.state=="proven",choice+": the project still proves")
 
 # ---------------------------------------------------------------- ACC-224 (MF-030)
 

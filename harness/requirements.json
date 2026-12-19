@@ -18970,5 +18970,25 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks only. Not played by a person. A lease project is approved at the lease fee but spent shows the machine price, because placing has no lease purchase."
+  },
+  {
+    "id": "ACC-3521",
+    "description": "One authored project variation halfway through the trial: accept, descope or stop with recalculated cost and finish, approver and reason (#1275)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "quote_actual_tests.gd: the trial waits for an answer; each choice records approver, reason, cost and finish and leaves the approved baseline unchanged. finance_surface_tests.gd: the capital page offers the three choices and asks for a reason.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/capital_plan.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/quote_actual_tests.gd",
+      "tests/finance_surface_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3520"
+    ],
+    "next_action": "Automated checks only. Not played by a person. The approver is the shift lead; price and delay figures are authored teaching numbers."
   }
 ]

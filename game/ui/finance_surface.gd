@@ -529,6 +529,12 @@ func show_capital() -> void:
 			for row in [["continue","Continue %s"],["reapprove","Re-approve %s"],["stop","Stop %s"]]:
 				var choice: String=row[0]
 				link(L.f(row[1],id),func(): act(Capital.decide(model(),id,choice),show_capital))
+			if project.get("variation",{}).get("state","")=="open":
+				var why: LineEdit=ProjectPanel.add_input(main,"variation_"+id,L.f("%s: reason for your answer to the variation",id))
+				why.max_length=120
+				for row in Capital.variation_options(model(),project):
+					var choice: String=row.choice
+					link(L.f("%s %s: cost %s · finish minute %d",[L.t(choice.capitalize()),id,L.money(int(row.cost)),int(row.finish)]),func(): act(Capital.answer_variation(model(),id,choice,owner,why.text),show_capital))
 		elif project.state=="proven": link(L.f("Review %s",id),func():
 			var review: Dictionary=Capital.review(model(),id)
 			act(review.error if review.has("error") else review.text,show_capital))
@@ -543,6 +549,11 @@ func project_figures(project: Dictionary, lines: Array) -> void:
 	var finish: String=L.f("finished minute %d",int(project.proven_at)) if done else L.f("not finished at minute %d",int(model().s.minute))
 	lines.append(L.f("  Actual: spent %s · %s · %+dm a shift on the stage",[L.money(int(project.spent)),finish,Capital.actual_gain(model(),project)]))
 	lines.append(L.f("  Installation: %s · benefit: %s",[L.t("complete") if done else L.t("not complete"),L.t("reviewed") if project.state=="reviewed" else L.t("not reviewed")]))
+	if project.has("variation"):
+		var variation: Dictionary=project.variation
+		lines.append(L.f("  Variation at minute %d: %s",[int(variation.minute),L.t(Capital.VARIATION_CAUSE)]))
+		if variation.state=="open": lines.append(L.t("  The trial waits for your answer."))
+		else: lines.append(L.f("  %s approved by %s: %s · cost %s · finish minute %d",[L.t(variation.state.capitalize()),variation.approver,variation.reason,L.money(int(variation.cost)),int(variation.finish)]))
 	for row in project.get("decisions",[]): lines.append(L.f("  Decision at minute %d: %s",[int(row.minute),L.t(row.choice)]))
 
 # ---------------------------------------------------------------- two strategies, one shift ledger (AUD-09)

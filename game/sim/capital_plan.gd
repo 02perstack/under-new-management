@@ -28,6 +28,12 @@ const HORIZON=4
 const STATES=["planned","proving","proven","reviewed","stopped"]
 const CHOICES=["continue","reapprove","stop"]
 const MAX_DECISIONS=32
+## The one authored variation: raised halfway through the trial; the trial waits for an answer.
+const VARIATION_CHOICES=["accept","descope","stop"]
+const VARIATION_CAUSE="The supplier raised the price of fittings and added a guard to the scope."
+const VARIATION_PERCENT=15
+const VARIATION_DELAY=20
+const DESCOPE_DELAY=5
 
 ## The stage with the most committed work for its machines (ties: earliest stage).
 static func constraint(model) -> Dictionary:
@@ -256,6 +262,34 @@ static func decide(model, id: String, choice: String) -> String:
 	project.forecast.finish=maxi(int(project.forecast.finish),int(model.s.minute)+left)
 	return "%s re-approved: $%d, finish minute %d." % [id,int(project.forecast.cost),int(project.forecast.finish)]
 
+## The new cost, finish and gain each answer to an open variation would authorise.
+static func variation_options(model, project: Dictionary) -> Array:
+	var extra: int=int(project.variation.extra)
+	var now: Dictionary=project.forecast
+	return [
+		{"choice":"accept","extra":extra,"cost":int(now.cost)+extra,"finish":int(now.finish)+VARIATION_DELAY,"delay":VARIATION_DELAY,"gain":int(now.gain)},
+		{"choice":"descope","extra":extra/3,"cost":int(now.cost)+extra/3,"finish":int(now.finish)+DESCOPE_DELAY,"delay":DESCOPE_DELAY,"gain":int(now.gain)*3/4},
+		{"choice":"stop","extra":0,"cost":int(project.spent),"finish":int(model.s.minute),"delay":0,"gain":0},
+	]
+
+static func answer_variation(model, id: String, choice: String, approver: String, reason: String) -> String:
+	var project: Dictionary=find(model,id)
+	if project.is_empty() or project.state!="proving" or project.get("variation",{}).get("state","")!="open" or choice not in VARIATION_CHOICES: return "There is no open variation to answer."
+	if not Quote.crew(model).any(func(worker): return str(worker.name)==approver): return "%s is not on the crew." % approver
+	var why: String=reason.strip_edges()
+	if why.is_empty() or why.length()>120: return "Give a reason of up to 120 characters."
+	var option: Dictionary=variation_options(model,project)[VARIATION_CHOICES.find(choice)]
+	if float(model.s.cash)<float(option.extra): return "Cash does not cover the $%d this adds." % int(option.extra)
+	if int(option.extra)>0: model.spend_to(int(option.extra),"equipment")
+	project.spent=int(project.spent)+int(option.extra)
+	project.variation.merge({"state":choice,"approver":approver,"reason":why,"cost":int(option.cost),"finish":int(option.finish)},true)
+	if choice=="stop":
+		project.state="stopped"
+		return "%s stopped: $%d already spent stays on the record." % [id,int(project.spent)]
+	project.forecast={"cost":int(option.cost),"finish":int(option.finish),"gain":int(option.gain)}
+	project.acceptance.trial_minutes=int(project.acceptance.trial_minutes)+int(option.delay)
+	return "%s variation answered: $%d, finish minute %d." % [id,int(option.cost),int(option.finish)]
+
 ## Live tick (simulation.gd): a launched project is proven once the stage has run its trial minutes
 ## with the accepted number of machines.
 static func advance(model) -> void:
@@ -263,6 +297,10 @@ static func advance(model) -> void:
 		if project.state!="proving": continue
 		var kind: int=int(project.kind)
 		var working: int=model.s.stations.filter(func(station): return int(station.kind)==kind and not station.get("broken",false)).size()
+		if project.has("approved") and not project.has("variation") and (stage_worked(model,kind)-int(project.launch_worked))*2>=int(project.acceptance.trial_minutes):
+			project.variation={"minute":int(model.s.minute),"state":"open","extra":maxi(3,int(project.cash_needed)*VARIATION_PERCENT/100),"approver":"","reason":""}
+			model.log_event("%s variation: %s" % [project.id,VARIATION_CAUSE])
+		if project.get("variation",{}).get("state","")=="open": continue
 		if stage_worked(model,kind)-int(project.launch_worked)>=int(project.acceptance.trial_minutes) and working>=int(project.acceptance.machines):
 			project.state="proven"
 			project.proven_at=int(model.s.minute)
@@ -298,6 +336,10 @@ static func valid_state(state) -> bool:
 		if project.state=="stopped" and not project.has("approved"): return false
 		# Projects launched before baselines were frozen carry none of the three.
 		if project.has("approved") and not (valid_figures(project.approved) and valid_figures(project.get("forecast")) and Units.whole(project.get("spent"),0,2147483647)): return false
+		if project.has("variation"):
+			var row=project.variation
+			if not project.has("approved") or not row is Dictionary or row.get("state") not in VARIATION_CHOICES+["open"] or not Units.whole(row.get("extra"),0,2147483647) or not Units.whole(row.get("minute"),0,2147483647) or not row.get("approver") is String or not row.get("reason") is String: return false
+			if row.state!="open" and not (Units.whole(row.get("cost"),0,2147483647) and Units.whole(row.get("finish"),0,2147483647)): return false
 		var decisions=project.get("decisions",[])
 		if not decisions is Array or decisions.size()>MAX_DECISIONS or not decisions.all(func(row): return row is Dictionary and row.get("choice") in CHOICES and Units.whole(row.get("minute"),0,2147483647)): return false
 	return true
