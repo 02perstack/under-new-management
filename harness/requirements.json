@@ -18951,5 +18951,25 @@
     ],
     "dependencies": [],
     "next_action": "No shipped module uses it yet, so a player cannot reach it from a new game. Not driven by a person, a controller or a screen reader."
-  }
+  },
+ {
+  "id": "ACC-3580",
+  "description": "Digital stock tracking per zone (#1295): paper counts are timed, a scanner is bought for one zone and a person trained; count minutes and unexplained differences are shown before and after, and a shift with nobody trained on site counts on paper",
+  "release": "v1",
+  "owner": "Receiving and inventory",
+  "acceptance": "tests/modernisation_tests.gd",
+  "status": "implemented",
+  "sources": [
+   "game/sim/stock_tracking.gd",
+   "game/sim/inventory_policy.gd",
+   "game/ui/inventory_surface.gd",
+   "game/ui/localization_es.gd",
+   "game/sim/simulation.gd"
+  ],
+  "tests": [
+   "tests/modernisation_tests.gd"
+  ],
+  "dependencies": [],
+  "next_action": "Scanner price, training minutes, count times and error rates are game figures awaiting the owner's play-through. Not driven by a person, a controller or a screen reader."
+ }
 ]

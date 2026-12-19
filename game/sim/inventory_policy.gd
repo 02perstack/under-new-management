@@ -989,7 +989,7 @@ static func zone_issue(record) -> String:
 static func ledger_issue(ledger) -> String:
 	if not ledger is Dictionary: return "The inventory ledger must be an object."
 	for key in ledger:
-		if key not in empty_ledger() and key!="recalls": return "Unknown inventory ledger field %s." % key
+		if key not in empty_ledger() and key not in ["recalls","tracking"]: return "Unknown inventory ledger field %s." % key
 	var recall_problem: String=recall_issue(ledger.get("recalls",[]))
 	if not recall_problem.is_empty(): return recall_problem
 	for key in ["substitutions","zones","lots","orders","reservations","queue","moves"]:

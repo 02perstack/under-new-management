@@ -17,6 +17,7 @@ const SafetyWork=preload("res://game/sim/safety_work.gd")
 const Parts=preload("res://game/sim/production_parts.gd")
 const RouteModel=preload("res://game/sim/route_model.gd")
 const InventoryPolicy=preload("res://game/sim/inventory_policy.gd")
+const StockTracking=preload("res://game/sim/stock_tracking.gd")
 const Ledger=preload("res://game/sim/ledger.gd")
 const Scheduling=preload("res://game/sim/scheduling.gd")
 const Packaging=preload("res://game/sim/packaging.gd")
@@ -3568,6 +3569,10 @@ func advance_crew() -> Dictionary:
 			w.training-=Rooms.training_step(self,w.training) if w.train_kind>=0 else 1
 			if w.training==0:
 				w.erase("mentoring_partner")
+				if w.train_kind==StockTracking.TRAIN_KIND:
+					w.scan_trained=true
+					w.task="Available"
+					continue
 				if w.train_kind<0:
 					w.task="Available"
 					log_event("%s completed the mentoring assignment." % w.name if w.train_kind==-2 else "%s: the revised assembly setup is ready." % w.name)
@@ -4086,6 +4091,7 @@ static func systems() -> Array[Dictionary]:
 		{name="spare parts",valid=func(st): return Parts.valid_state(st)},
 		{name="route",valid=func(st): return routed_state_valid(st),migrate=func(st): RouteModel.migrate(st)},
 		{name="inventory policy",valid=func(st): return InventoryPolicy.valid_state(st),migrate=func(st): InventoryPolicy.migrate(st)},
+		{name="stock tracking",valid=func(st): return StockTracking.valid_state(st)},
 		# Ledger validity runs in state_problem after the finance rules; this entry only migrates.
 		{name="ledger",valid=func(_st): return true,migrate=func(st):
 			Ledger.migrate(st)

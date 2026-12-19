@@ -39,6 +39,7 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 
 const Model=preload("res://game/sim/simulation.gd")
 const Ledger=preload("res://game/sim/inventory_policy.gd")
+const Tracking=preload("res://game/sim/stock_tracking.gd")
 const Rules=preload("res://game/sim/scheduling.gd")
 const Policy=preload("res://game/sim/release_policy.gd")
 const Receiving=preload("res://game/sim/receiving.gd")
@@ -463,10 +464,11 @@ func approve(requirement: String, candidate: String) -> String:
 	return done(issue) if not issue.is_empty() else L.f("%s approved as a substitute for %s.",[candidate,requirement])
 
 func count(zone_id: String, key: String, counted: int) -> String:
-	var result: Dictionary=Ledger.cycle_count(ledger(),zone_id,key,counted,minute())
+	var result: Dictionary=Tracking.count(main.model,zone_id,key,counted)
 	if result.has("error"): return done(result.error)
 	var text: String=L.dynamic(result.text)
 	if not result.affected.is_empty(): text+=" "+L.f("Affected: %s.",", ".join(result.affected))
+	if result.has("method"): text+=" "+L.f("%s count, %d min.",[L.t("Scanned" if result.method=="scan" else "Paper"),result.minutes])
 	return text
 
 func complete_order(work_order: int, key: String, quantity: int, route: String) -> String:
@@ -760,6 +762,32 @@ func act(message: String, reopen: Callable) -> void:
 	reopen.call()
 	main.queue_redraw()
 
+## #1295: one zone's paper counts against scanning, with the price and training it takes.
+func tracking_block(lines: Array, id: String, reopen: Callable) -> void:
+	var entry: Dictionary=Tracking.record(main.model,id)
+	if entry.is_empty():
+		main.report_dialogs.report_link(L.f("Compare scanning with paper in %s",id),func(): act(tracked(Tracking.compare(main.model,id),L.f("Paper counts in %s are now timed.",id)),reopen))
+		return
+	var rows: Dictionary=Tracking.summary(main.model,id)
+	for method in ["paper","scan"]:
+		var row: Dictionary=rows[method]
+		var name: String=L.t("Before (paper)" if method=="paper" else "After (scanning)")
+		lines.append("    "+(L.f("%s: %d counts, %.1f min each, %d units unexplained",[name,row.counts,row.minutes,row.difference]) if row.counts>0 else L.f("%s: no counts yet",name)))
+	if not entry.scanning:
+		main.report_dialogs.report_link(L.f("Buy a scanner for %s (%s, %d min training a person)",[id,L.money(Tracking.COST),Tracking.TRAIN_MINUTES]),
+			func(): act(tracked(Tracking.adopt(main.model,id),L.f("%s now has a scanner.",id)),reopen))
+		return
+	var who: int=Tracking.scanner(main.model)
+	lines.append("    "+(L.f("Scanning: %s is trained and on site.",main.model.s.workers[who].name) if who>=0 else L.t("Nobody trained to scan is on site, so counts stay on paper.")))
+	for index in main.model.s.workers.size():
+		var worker: Dictionary=main.model.s.workers[index]
+		if worker.get("scan_trained",false) or worker.has("departed") or worker.training>0: continue
+		main.report_dialogs.report_link(L.f("Train %s to scan (%d min)",[worker.name,Tracking.TRAIN_MINUTES]),
+			func(): act(tracked(Tracking.train(main.model,index),L.f("%s started scanner training.",worker.name)),reopen))
+
+func tracked(issue: String, success: String) -> String:
+	return success if issue.is_empty() else done(issue)
+
 ## The INVENTORY LEDGER clipboard; with a zone, that zone's inspector (its lots and actions) first.
 ## inventory_surface.gd:show_ledger
 func show_ledger(focus_zone: String="") -> void:
@@ -814,6 +842,7 @@ func show_ledger(focus_zone: String="") -> void:
 		lines.append("  %s · %s%s" % [row.text,L.t(row.kind)," · "+L.t("FULL") if row.full else ""])
 		var id: String=row.id
 		main.report_dialogs.report_link(L.f("Count stock in %s…",id),func(): open_count(id,reopen))
+		tracking_block(lines,id,reopen)
 		var rule: Dictionary=Ledger.zone(book,id)
 		if rule.has("items") or rule.has("parent"):
 			lines.append("    "+L.f("Takes %s%s",[", ".join(rule.get("items",[])) if rule.has("items") else L.t("any item")," · "+L.f("inside %s",rule.parent) if rule.has("parent") else ""]))
