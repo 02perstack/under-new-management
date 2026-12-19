@@ -54,6 +54,14 @@ func _initialize() -> void:
 	check(Skills.staffing_options(model,0).any(func(option): return option.worker==restricted),"restriction ending this shift does not bar the target shift")
 	People.set_restricted(model,restricted,["operators"],2,"test")
 	check(not Skills.staffing_options(model,0).any(func(option): return option.worker==restricted and option.action=="overtime"),"restriction running into the target shift bars overtime")
+	# #1288: successors come from practice evidence only; qualified and departed people are not listed.
+	var pool: Array=[{"name":"Q","skills":[2]},{"name":"P","skills":[0],"practice":{"kind":2,"remaining":0}},{"name":"R","skills":[0],"practice":{"kind":2,"remaining":15}},{"name":"S","skills":[0],"practice":{"kind":1,"remaining":5}},{"name":"T","skills":[0]},{"name":"L","skills":[0],"departed":true}]
+	var succession: Array=Skills.successors(pool,[2])[0].successors
+	var readiness: Dictionary={}
+	for row in succession: readiness[row.worker]=row.readiness
+	check(readiness=={"P":"awaiting_sign_off","R":"in_practice","S":"untrained","T":"untrained"},"successors read practice evidence per process: %s" % str(readiness))
+	check(succession[0].worker=="P" and succession[1].worker=="R","awaiting sign-off ranks before in practice")
+	check(Skills.from_model(model).has("successors"),"model adapter includes successors")
 	print("Skills matrix: %d checks, %d failures." % [checks,failures.size()])
 	for failure in failures: print("FAIL: "+failure)
 	quit(0 if failures.is_empty() else 1)
