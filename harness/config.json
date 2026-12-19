@@ -155,6 +155,7 @@
     "inventory_surface_tests.gd",
     "investigation_path_tests.gd",
     "investment_appraisal_tests.gd",
+    "investment_portfolio_tests.gd",
     "item_inventory_tests.gd",
     "kaizen_gemba_tests.gd",
     "kanban_tests.gd",
@@ -699,6 +700,10 @@
     },
     "department_measure_tests.gd": {
       "pattern": "PASS:\\ department\\ measure\\ \\d+\\ checks",
+      "count": 1
+    },
+    "investment_portfolio_tests.gd": {
+      "pattern": "PASS: investment portfolio \\d+ checks",
       "count": 1
     },
     "executive_desk_tests.gd": {

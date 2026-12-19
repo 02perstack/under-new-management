@@ -18,6 +18,7 @@ extends RefCounted
 const Quote=preload("res://game/sim/quote_model.gd")
 const Units=preload("res://game/sim/units.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
+const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 const KEY="capital"
 const KINDS=["repair","replace","buy","lease","second_shift"]
 const LEASE_PERCENT=12
@@ -172,8 +173,8 @@ static func find(model, id: String) -> Dictionary:
 		if project.id==id: return project
 	return {}
 
-static func plan_project(model, option_id: String, owner: String) -> Dictionary:
-	var rows: Array=options(model)
+static func plan_project(model, option_id: String, owner: String, at_kind: int=-1) -> Dictionary:
+	var rows: Array=options(model,at_kind)
 	var chosen: Dictionary=option(rows,option_id)
 	if chosen.is_empty() or option_id not in ["replace","buy","lease"]: return {"error":"A commissioning project installs equipment: replace, buy or lease."}
 	if not Quote.crew(model).any(func(worker): return str(worker.name)==owner): return {"error":"%s is not on the crew." % owner}
@@ -189,6 +190,67 @@ static func plan_project(model, option_id: String, owner: String) -> Dictionary:
 	capital.next=int(capital.next)+1
 	capital.projects.append(project)
 	return project
+
+# ---------------------------------------------------------------- portfolio (#1293)
+
+## The equipment proposals on the three most loaded stages, keyed "option:stage".
+static func proposals(model) -> Array:
+	var load_by: Dictionary=Quote.committed_load(model)
+	var kinds: Array=model.workplace_stages()
+	kinds.sort_custom(func(a,b): return int(load_by.get(int(a),0))>int(load_by.get(int(b),0)) or (int(load_by.get(int(a),0))==int(load_by.get(int(b),0)) and int(a)<int(b)))
+	var rows: Array=[]
+	for kind in kinds.slice(0,3):
+		for row in options(model,int(kind)):
+			if row.id not in ["replace","buy","lease"]: continue
+			row.key="%s:%d" % [row.id,int(kind)]
+			row.committed=int(load_by.get(int(kind),0))
+			rows.append(row)
+	return rows
+
+## A chosen set, in install order, against one budget: cash left after commitments is the lower of this shift's
+## cash low point and its close after the bridge. One installer works the list in order; two proposals on one
+## stage need its machines and operators for both trials at once. `useful` is added minutes that open orders can use.
+static func portfolio(model, keys: Array) -> Dictionary:
+	var by_key: Dictionary={}
+	for row in proposals(model): by_key[row.key]=row
+	var outlook: Dictionary=CashOutlook.project(model)
+	var available: int=maxi(0,floori(minf(float(outlook.get("low",0.0)),float(outlook.get("after_bridge",0.0)))))
+	var rows: Array=[]
+	var conflicts: Array=[]
+	var added: Dictionary={}
+	var taken: Dictionary={}
+	var clock: int=int(model.s.minute)
+	var cost: int=0
+	var per_shift: int=0
+	for key in keys:
+		if not by_key.has(key): continue
+		var row: Dictionary=by_key[key]
+		row.start=clock
+		clock+=INSTALL_MINUTES
+		row.finish=clock
+		cost+=int(row.cash_now)
+		per_shift+=int(row.per_shift)
+		added[row.kind]=mini(int(row.committed),int(added.get(row.kind,0))+int(row.capacity_minutes))
+		if taken.has(row.kind): conflicts.append(["%s and %s need the %s machines and operators at once.",[taken[row.kind],row.label,row.stage]])
+		else: taken[row.kind]=row.label
+		rows.append(row)
+	if not rows.is_empty() and clock>model.shift_limit(): conflicts.append(["The installer cannot finish %d installations this shift: the last ends at minute %d, after close at %d.",[rows.size(),clock,model.shift_limit()]])
+	var useful: int=0
+	for kind in added: useful+=int(added[kind])
+	return {"rows":rows,"cost":cost,"per_shift":per_shift,"available":available,"affordable":cost<=available,"useful":useful,"conflicts":conflicts}
+
+## The approved set becomes commissioning projects in the chosen order; nothing is planned if any part fails.
+static func approve_portfolio(model, keys: Array, owner: String) -> String:
+	var check: Dictionary=portfolio(model,keys)
+	if check.rows.is_empty(): return "Select at least one proposal."
+	if not check.affordable: return "The set costs $%d and $%d is available after commitments." % [check.cost,check.available]
+	if not check.conflicts.is_empty(): return "Remove the resource conflict before approving."
+	if not Quote.crew(model).any(func(worker): return str(worker.name)==owner): return "%s is not on the crew." % owner
+	var ids: Array=[]
+	for row in check.rows:
+		var project: Dictionary=plan_project(model,row.id,owner,int(row.kind))
+		ids.append(project.id)
+	return "Portfolio approved: %s planned, owner %s." % [", ".join(ids),owner]
 
 static func readiness(model, project: Dictionary) -> Array:
 	var kind: int=int(project.kind)

@@ -120,6 +120,14 @@ func run() -> void:
 	if find_link(game,"Adopt: Orders delivered on time")!=null:
 		await press(game,"Adopt: Orders delivered on time")
 		check(game.model.s.department_measure=="on_time","the adopted measure is recorded")
+	# Investment portfolio (#1293): select, see the set, remove.
+	game.finance_surface.show_portfolio()
+	await settle()
+	check(page(game).contains("One budget, one installer"),"the portfolio page states the shared limits")
+	await press(game,"Add: ")
+	check(page(game).contains("1. ") and find_link(game,"Approve the selected set")!=null,"a chosen proposal is listed in order")
+	await press(game,"Remove: ")
+	check(game.finance_surface.portfolio.is_empty(),"a proposal can be removed")
 	# Risk trial.
 	game.finance_surface.show_risks()
 	await settle()

@@ -18987,5 +18987,23 @@
     ],
     "dependencies": [],
     "next_action": "No human playtest. One department (production planning) and a preview to the end of the current shift only."
+  },
+  {
+    "id": "ACC-3562",
+    "description": "A chosen set of capital proposals in install order is evaluated against the cash left after this shift's commitments and one installer; stage conflicts are named and the approved set becomes commissioning projects (#1293)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "investment_portfolio_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/capital_plan.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/investment_portfolio_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No human playtest. Proposals are replace, buy and lease on the three most loaded stages; per-shift charges are shown but the budget check covers only cash due now."
   }
 ]

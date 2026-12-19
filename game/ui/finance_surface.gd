@@ -54,6 +54,7 @@ var bid: int=0
 var statement_week: int=-1  ## -1 follows the current week
 var relaxed: bool=false
 var pair: int=0
+var portfolio: Array=[]  ## chosen proposal keys in install order; nothing is saved until approval
 var baseline: Dictionary={}  ## balanced review baseline: {"shift","card"}
 
 func available() -> bool:
@@ -104,6 +105,7 @@ func open_desk() -> void:
 		sites_page.back=open_desk
 		sites_page.open())
 	link(L.t("Capital plan"),show_capital)
+	link(L.t("Investment portfolio"),show_portfolio)
 	link(L.t("Compare two strategies"),show_strategies)
 	link(L.t("Department measure"),show_measures)
 	link(L.t("Daily management"),show_daily)
@@ -528,6 +530,35 @@ func show_capital() -> void:
 		elif project.state=="proven": link(L.f("Review %s",id),func():
 			var review: Dictionary=Capital.review(model(),id)
 			act(review.error if review.has("error") else review.text,show_capital))
+	back_links()
+	finish(lines)
+
+# ---------------------------------------------------------------- investment portfolio (#1293)
+
+func show_portfolio() -> void:
+	begin("INVESTMENT PORTFOLIO","portfolio")
+	var rows: Array=Capital.proposals(model())
+	portfolio=portfolio.filter(func(key): return rows.any(func(row): return row.key==key))
+	var set_now: Dictionary=Capital.portfolio(model(),portfolio)
+	var lines: Array=[L.f("Cash available after this shift's commitments: %s. One budget, one installer.",[L.money(set_now.available)])]
+	lines.append(L.f("Selected: %s now, %s a shift, +%dm that open orders can use · %s",[L.money(set_now.cost),L.money(set_now.per_shift),set_now.useful,L.t("within budget") if set_now.affordable else L.t("over budget")]))
+	for i in set_now.rows.size():
+		var row: Dictionary=set_now.rows[i]
+		lines.append(L.f("%d. %s · %s now · installer minutes %d-%d",[i+1,L.dynamic(row.label),L.money(int(row.cash_now)),row.start,row.finish]))
+	for conflict in set_now.conflicts: lines.append("! "+L.f(conflict[0],conflict[1].map(func(v): return L.dynamic(v) if v is String else v)))
+	for row in rows:
+		var key: String=row.key
+		var chosen: bool=key in portfolio
+		link(L.f("Remove: %s" if chosen else "Add: %s",[L.dynamic(row.label)]),func():
+			if chosen: portfolio.erase(key)
+			else: portfolio.append(key)
+			show_portfolio())
+	if not portfolio.is_empty():
+		var owner: String=owner_name()
+		link(L.t("Approve the selected set"),func():
+			var said: String=Capital.approve_portfolio(model(),portfolio,owner)
+			if said.begins_with("Portfolio approved"): portfolio.clear()
+			act(said,show_portfolio))
 	back_links()
 	finish(lines)
 
