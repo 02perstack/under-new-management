@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Choose a supplier from what arrived (19 December)
+- Compare suppliers shows cost per good unit for one material from checked-in deliveries, with committed spend and units pending inspection apart, and sets which supplier takes that material's next order (#1266).
+
 ## Ask what is happening (17 December)
 - A machine, person or order answers What is this?, Why does it matter? and What can I do?, and so do five report figures. What is happening? now counts early signs of trouble and links to each (#71).
 

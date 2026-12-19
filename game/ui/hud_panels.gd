@@ -496,7 +496,8 @@ func refresh_inventory() -> void:
 		if usable<supply.stock[kind]:
 			unavailable=L.f(" · %d not issuable",supply.stock[kind]-usable) if supply.has("warehouse") else L.f(" · %d held",supply.stock[kind]-usable)
 		lines.append(L.f("%s   %d available%s   •   %d incoming%s",[L.t(Model.MATERIALS[kind]),usable,unavailable,inbound,eta]))
-		main.material_buttons[kind].text=L.f("Order %d %s  ·  %s",[Model.SUPPLY_LOT,L.t(Model.MATERIALS[kind]),L.money(int(main.model.material_quote(kind,main.supplier_picker.selected)))])
+		main.material_buttons[kind].text=L.f("Order %d %s  ·  %s",[Model.SUPPLY_LOT,L.t(Model.MATERIALS[kind]),L.money(int(main.model.material_quote(kind,order_supplier(kind))))])
+		if supply.get("chosen",{}).has(str(kind)): main.material_buttons[kind].text+="  ·  "+L.t(Model.SUPPLIERS[order_supplier(kind)].name)
 	lines.append(L.f("%s spent on purchase orders",L.money(int(supply.spend))))
 	var spare_eta: int=maxi(0,supply.get("spare_due",0)-main.model.s.minute)
 	lines.append(L.f("Spare parts: %d on hand%s",[supply.get("spares",0),L.f(" · arriving in %s",L.duration(int(spare_eta))) if spare_eta>0 else ""]))
@@ -1090,3 +1091,7 @@ func rehearse_case(index: int, id: String) -> void:
 %s
 %s" % [L.f("%s: %d simulated minutes planned, decisions %s.",[L.t(Leadership.short_cases().cases[id].title),result.total_minutes,L.t("complete" if result.complete else "incomplete")]),
 		L.t("Process: ")+d.get("process",""),L.t("Outcome: ")+d.get("outcome",""),d.get("achievement",""),d.get("competency","")]
+
+## The supplier set for this material on the comparison, else the panel's picker.
+func order_supplier(kind: int) -> int:
+	return main.model.supplier_for(kind) if main.model.s.get("supply",{}).get("chosen",{}).has(str(kind)) else main.supplier_picker.selected

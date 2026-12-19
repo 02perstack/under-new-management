@@ -529,7 +529,7 @@ func open_casual_orders() -> void:
 			details.text+="\n"+receipt(delivered.back())
 		var stock_needed: bool=main.model.s.supply.stock[offer.material]<offer.units
 		var incoming: bool=main.model.s.supply.incoming.any(func(delivery): return delivery.kind==offer.material)
-		var restock_cost: int=main.model.material_quote(offer.material,0)
+		var restock_cost: int=main.model.material_quote(offer.material,main.model.supplier_for(offer.material))
 		if stock_needed:
 			details.text+=L.t("\nStock already on order.") if incoming else L.f("\nRestock on acceptance: %s.",L.money(int(restock_cost)))
 		dialog.get_ok_button().disabled=stock_needed and not incoming and main.model.s.cash<restock_cost

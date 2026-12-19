@@ -6631,4 +6631,8 @@ const CLASSROOM={
 	"Pick the shift's orders: %s":"Surtir los pedidos del turno: %s",
 	"Open the picking shift practice site…":"Abrir la planta de práctica del turno de surtido…",
 	"Leave this game and open the picking shift?":"¿Salir de esta partida y abrir el turno de surtido?",
+	"no usable units":"sin unidades utilizables",
+	"   Committed: %s on %d order(s) not checked in · Pending inspection: %d units":"   Comprometido: %s en %d pedido(s) sin registrar · Pendiente de inspección: %d unidades",
+	"Next %s order goes to %s.":"El próximo pedido de %s va a %s.",
+	"Use %s for %s":"Usar %s para %s",
 }

@@ -105,7 +105,7 @@ static func preview(model, index: int, relaxed: bool=false) -> Dictionary:
 		var free: int=maxi(0,on_hand-int(reserved[kind]))
 		var short: int=maxi(0,units-free)
 		var lots: int=ceili(short/float(model.SUPPLY_LOT))
-		var buy: int=lots*model.material_quote(kind,0)
+		var buy: int=lots*model.material_quote(kind,model.supplier_for(kind))
 		material_cost+=units*int(model.MATERIAL_PRICES[kind])
 		purchase+=buy
 		materials.append({"kind":kind,"material":model.MATERIALS[kind],"units":units,"free":free,"short":short,"lots":lots,"purchase":buy})
