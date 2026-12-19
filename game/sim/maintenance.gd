@@ -25,6 +25,8 @@ const Units=preload("res://game/sim/units.gd")
 const Draws=preload("res://game/sim/draws.gd")
 const Parts=preload("res://game/sim/production_parts.gd")
 const Outage=preload("res://game/sim/utility_interruption.gd")
+const Quote=preload("res://game/sim/quote_model.gd")
+const Capital=preload("res://game/sim/capital_plan.gd")
 const KEY="maintenance"
 const CONTINUITY="continuity"
 const POLICIES=["breakdown","planned","operator_care"]
@@ -132,6 +134,52 @@ static func prioritise(model, id: int) -> String:
 	var text: String="Work order %d is now first in the backlog." % id
 	model.log_event(text)
 	return text
+
+# --- Keep or replace (#1284) -----------------------------------------------------------------------
+
+## Expected breakdowns and planned services over `minutes` of processing: a machine renewed every `cycle` wear minutes
+## or when it fails (renewal-reward, age replacement). Without planned service the cycle ends only in failure.
+## shortcut: operator care's slower wear is left out; add it when a comparison must price care.
+static func expected_cycles(minutes: int, cycle: int, planned: bool, factor: float=1.0) -> Dictionary:
+	var mean: float=0.0
+	for wear in cycle: mean+=exp(-cumulative(wear*factor))
+	var failing: float=1.0-exp(-cumulative(cycle*factor)) if planned else 1.0
+	return {"breakdowns":minutes/mean*failing,"services":minutes/mean*(1.0-failing)}
+
+## Another repair cycle against a new machine over CapitalPlan.HORIZON shifts, each bringing the work now booked
+## for this process. A work order restores zero wear, so the two differ in cash, downtime and carrying only.
+static func keep_or_replace(model, station: int) -> Dictionary:
+	if not model.s.has(KEY) or station<0 or station>=model.s.stations.size(): return {"error":"Enable maintenance work orders and select a machine."}
+	var machine: Dictionary=model.s.stations[station]
+	var kind: int=int(machine.kind)
+	var twins: int=model.s.stations.filter(func(other): return int(other.kind)==kind).size()
+	var work: int=mini(model.SHIFT_LENGTH,ceili(float(Quote.committed_load(model).get(kind,0))/twins))
+	var threshold: int=service_threshold(model,station)
+	var planned: bool=model.s[KEY].policy=="planned" and threshold>=0
+	var cycle: int=threshold if planned else model.FAILURE_WEAR
+	var repair_time: int=Rooms.repair_minutes(model,model.REPAIR_TIME,model.TYPES[kind])
+	var broken: bool=machine.get("broken",false)
+	var swap: Dictionary=Capital.option(Capital.options(model,kind,station),"replace")
+	var result: Dictionary={"shifts":Capital.HORIZON,"work_per_shift":work,"risk_now":risk(model,station),
+		"keep":{"cash_now":model.SPARE_COST if broken else model.SERVICE_COST,"downtime_now":repair_time if broken else model.SERVICE_TIME,"carry":0},
+		"replace":{"cash_now":int(swap.cash_now),"downtime_now":int(swap.downtime),"carry":int(swap.per_shift)}}
+	for key in ["keep","replace"]:
+		var row: Dictionary=result[key]
+		var expected: Dictionary=expected_cycles(work*Capital.HORIZON,cycle,planned)
+		row.breakdowns=expected.breakdowns
+		row.service_cost=roundi(expected.services*model.SERVICE_COST+expected.breakdowns*model.SPARE_COST)
+		row.downtime=int(row.downtime_now)+roundi(expected.services*model.SERVICE_TIME+expected.breakdowns*repair_time)
+		row.total=int(row.cash_now)+int(row.carry)*Capital.HORIZON+int(row.service_cost)
+		row.risk_after=risk_after(0.0,CHECK_HORIZON)
+	return result
+
+static func choose_replace(model, station: int, owner: String) -> String:
+	if station<0 or station>=model.s.stations.size(): return "Select a station first."
+	var kind: int=int(model.s.stations[station].kind)
+	if model.s.get(Capital.KEY,{}).get("projects",[]).any(func(project): return project.option=="replace" and int(project.kind)==kind and project.state in ["planned","proving"]):
+		return "A replacement project for this process is already open."
+	var project: Dictionary=Capital.plan_project(model,"replace",owner,station)
+	return project.error if project.has("error") else "%s planned on the capital plan." % project.id
 
 # --- Failure hazard and operator care --------------------------------------------------------------
 

@@ -38,6 +38,7 @@ func run() -> void:
 	event_log_recycles()
 	criticality()
 	backlog_priority()
+	keep_or_replace()
 	scenario_and_validation()
 	if failures.is_empty():
 		print("PASS: maintenance %d checks: ACC-277 work orders, technician and spare availability, verified restart, planned service against breakdown on the same orders; ACC-278 continuity fallback, shifted work and controlled shutdown recovered with quantities, authorisations and commitments intact." % checks)
@@ -152,6 +153,27 @@ func backlog_priority() -> void:
 	var crafted=model.copy_model()
 	crafted.s.maintenance.orders[0].priority=0
 	check(not Maintenance.valid_state(crafted.s),"a crafted priority is rejected")
+
+## #1284: one horizon, two rows from the existing cost and risk models, each routed to an existing action.
+func keep_or_replace() -> void:
+	var model=maintained("planned")
+	model.s.stations[0].wear=130
+	var result: Dictionary=Maintenance.keep_or_replace(model,0)
+	check(result.shifts==4 and result.work_per_shift>0 and result.risk_now>0.0,"one horizon over the booked work: %s" % str(result))
+	check(result.keep.cash_now==Model.SERVICE_COST and result.replace.cash_now>result.keep.cash_now,"replacing costs more now")
+	check(result.keep.service_cost==result.replace.service_cost and result.keep.risk_after==result.replace.risk_after,"both start from zero wear")
+	check(result.keep.total==result.keep.cash_now+result.keep.service_cost and result.keep.downtime>result.keep.downtime_now,"totals add up")
+	var often: Dictionary=Maintenance.expected_cycles(880,100,true)
+	var never: Dictionary=Maintenance.expected_cycles(880,Model.FAILURE_WEAR,false)
+	check(often.breakdowns<never.breakdowns and never.services==0.0,"planned service lowers expected breakdowns")
+	var keep=model.copy_model()
+	check(Maintenance.plan(keep,0,int(keep.s.minute)).contains("Work order") and keep.s.maintenance.orders.size()==1,"keep opens a work order")
+	var swap=model.copy_model()
+	var owner: String=swap.s.workers[0].name
+	check(Maintenance.choose_replace(swap,0,owner).contains("CP-") and swap.s.capital.projects[0].option=="replace","replace plans a capital project")
+	check(swap.s.capital.projects[0].cash_needed==result.replace.cash_now,"the project carries the compared cash")
+	check(Maintenance.choose_replace(swap,0,owner).contains("already open"),"a second project is refused")
+	check(round_trip(swap) and round_trip(keep),"both choices save and validate")
 
 func business(roles: bool=false):
 	var model=Model.new()

@@ -674,6 +674,7 @@ func show_maintenance() -> void:
 		show_maintenance())
 	var at: int=machine()
 	if at>=0: link(L.f("Plan service at %s now",station_name(at)),func(): act(Maintenance.plan(model(),at,int(s().minute)),show_maintenance))
+	if at>=0: link(L.f("Keep or replace %s",station_name(at)),func(): show_replacement(at))
 	for index in s().stations.size():
 		if not s().stations[index].get("broken",false): lines.append("  "+L.f("%s: about %d%% chance of failing in the next %d minutes of work",[station_name(index),roundi(Maintenance.risk(model(),index)*100.0),Maintenance.CHECK_HORIZON]))
 	lines.append("")
@@ -711,6 +712,27 @@ func show_maintenance() -> void:
 			if order.checks.has(check): continue
 			link(L.f("WO %d: confirm %s (%s)",[id,L.dynamic(check),worker_name(by)]),func(): act(Maintenance.record_check(model(),id,check,by),show_maintenance))
 		link(L.f("WO %d: restart %s (%s)",[id,station_name(station),worker_name(by)]),func(): act(Maintenance.restart(model(),id,by),show_maintenance))
+	back_links()
+	finish(lines)
+
+func show_replacement(at: int) -> void:
+	begin("MAINTENANCE WORK ORDERS","maintenance")
+	var result: Dictionary=Maintenance.keep_or_replace(model(),at)
+	var lines: Array=[]
+	if result.has("error"): lines.append(L.t(result.error))
+	else:
+		lines.append(L.f("KEEP OR REPLACE · %s · %d shifts, each with %d minutes of the work now booked",[power_name(at),int(result.shifts),int(result.work_per_shift)]))
+		lines.append(L.f("Left alone: about %d%% chance of failing in the next %d minutes of work",[roundi(result.risk_now*100.0),Maintenance.CHECK_HORIZON]))
+		for key in ["keep","replace"]:
+			var row: Dictionary=result[key]
+			lines.append("  "+L.f("%s: cash now %s · %dm out now · carrying %s a shift · expected service %s and %.1f breakdown(s) · %dm down in all · total %s",[
+				L.t("Keep and repair") if key=="keep" else L.t("Replace"),L.money(int(row.cash_now)),int(row.downtime_now),L.signed_money(int(row.carry)),
+				L.money(int(row.service_cost)),row.breakdowns,int(row.downtime),L.money(int(row.total))]))
+		lines.append(L.t("A work order restores the machine to zero wear, so both carry the same breakdown risk afterwards."))
+		link(L.f("Keep: plan a work order for %s",station_name(at)),func(): act(Maintenance.plan(model(),at,int(s().minute)),show_maintenance))
+		var owner: int=person(anyone)
+		if owner>=0: link(L.f("Replace: plan a capital project owned by %s",worker_name(owner)),func(): act(Maintenance.choose_replace(model(),at,str(s().workers[owner].name)),show_maintenance))
+	link(L.t("Maintenance work orders"),show_maintenance)
 	back_links()
 	finish(lines)
 

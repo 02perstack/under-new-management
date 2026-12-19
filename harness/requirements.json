@@ -18993,5 +18993,27 @@
       "ACC-277"
     ],
     "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3480",
+    "description": "A maintenance manager compares another repair with replacing one machine over the same horizon and starts the work order or capital project (#1284)",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "acceptance": "tests/maintenance_tests.gd: keep and replace are computed over one four-shift horizon from the hazard and cost models, replacement costs more now, and the choices open a work order or a replacement capital project (a second project is refused). tests/operations_desk_tests.gd: the desk shows the comparison from the selected machine.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/maintenance.gd",
+      "game/sim/capital_plan.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/maintenance_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-277"
+    ],
+    "next_action": "Automated checks only. Not reviewed by a person."
   }
 ]
