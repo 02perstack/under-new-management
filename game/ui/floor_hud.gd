@@ -833,6 +833,7 @@ func build_inspector() -> void:
 		proxy.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		proxy.custom_minimum_size=Vector2(42,42)
 		proxy.set_meta("source",source)
+		if source==host.station_service_button: proxy.icon_alignment=HORIZONTAL_ALIGNMENT_LEFT
 		proxy.pressed.connect(func(): source.pressed.emit())
 		machine_actions.add_child(proxy)
 		machine_proxies.append(proxy)
@@ -1416,6 +1417,8 @@ func sync_machine_card() -> void:
 		var source: Button=proxy.get_meta("source")
 		proxy.visible=not empty and source.visible and not source.disabled
 		var caption: String=source.text.strip_edges()
+		# #1352: the repair and service path is named on the card, not left to a wrench icon.
+		if source==host.station_service_button: proxy.text=L.t(caption)
 		proxy.tooltip_text=caption+("\n"+source.tooltip_text if not source.tooltip_text.is_empty() and source.tooltip_text!=caption else "")
 		UiTheme.set_accessible(proxy,caption,source.tooltip_text)
 	if not empty: fill_machine_readouts(host.selected_station,issue)

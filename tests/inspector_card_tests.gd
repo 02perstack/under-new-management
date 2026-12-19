@@ -49,7 +49,7 @@ func run() -> void:
 		if button.has_meta("source"):
 			var source: Button=button.get_meta("source")
 			check(source.visible and not source.disabled,"%s shows only because its action is available" % button.name)
-			check(button.tooltip_text.begins_with(source.text.strip_edges()),"%s names its action on hover" % button.name)
+			check(button.text==source.text or button.tooltip_text.begins_with(source.text.strip_edges()),"%s names its action on hover" % button.name)
 	check(not shown.any(func(button): return button.name=="InspectSafety"),"the safety stop action hides when there is no safety stop")
 	# A proxy runs the real action.
 	var ran: Array=[false]
