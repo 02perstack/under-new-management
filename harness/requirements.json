@@ -19036,5 +19036,26 @@
       "ACC-277"
     ],
     "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3482",
+    "description": "A maintenance manager previews a major overhaul for two shifts, books it as a work order, restarts only after the handback checks and sees planned against actual downtime (#1286)",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "acceptance": "tests/maintenance_tests.gd: this shift and next show held orders, technician and spares; a booked next-shift overhaul waits for its window; it needs two spares, refuses restart until the checks are recorded and reports planned against actual downtime; saves validate. tests/operations_desk_tests.gd: the desk previews and books it.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/maintenance.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/maintenance_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-277"
+    ],
+    "next_action": "Automated checks only. Not reviewed by a person."
   }
 ]

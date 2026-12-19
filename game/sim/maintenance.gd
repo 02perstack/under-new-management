@@ -46,7 +46,12 @@ const CARE_COST=5
 const CARE_GROWTH=0.5
 const CARE_GROWTH_RANGE=[0.2,1.0]
 const CHECK_HORIZON=20
-const KINDS=["breakdown","planned"]
+const KINDS=["breakdown","planned","overhaul"]
+## A scheduled overhaul (#1286) strips the machine down: longer and dearer than a service, needs spares, and puts
+## right every underlying cause of recurring failure. Adjustable teaching values.
+const OVERHAUL_TIME=90
+const OVERHAUL_COST=400
+const OVERHAUL_SPARES=2
 const STATES=["planned","waiting","repair","restart","closed"]
 const MAX_ORDERS=64
 const MAX_HORIZON=8
@@ -117,12 +122,16 @@ static func consequence(model, station: int) -> Dictionary:
 	for job in model.s.jobs:
 		if kind not in model.remaining_operations(job): continue
 		result.orders+=1
-		var covered: bool=range(model.s.stations.size()).any(func(other): return other!=station and int(model.s.stations[other].kind)==kind \
-			and Parts.compatible(model.s.stations[other],job) and model.station_available(model.s.stations[other]))
-		if covered: continue
+		if covered(model,station,job): continue
 		result.stopped+=1
 		if result.due<0 or int(job.due)<result.due: result.due=int(job.due)
 	return result
+
+## Whether another available machine of the same process can take the job.
+static func covered(model, station: int, job: Dictionary) -> bool:
+	var kind: int=int(model.s.stations[station].kind)
+	return range(model.s.stations.size()).any(func(other): return other!=station and int(model.s.stations[other].kind)==kind \
+		and Parts.compatible(model.s.stations[other],job) and model.station_available(model.s.stations[other]))
 
 ## Open work orders, the manager's first choice on top, then oldest first.
 static func backlog(model) -> Array:
@@ -191,6 +200,26 @@ static func choose_replace(model, station: int, owner: String) -> String:
 		return "A replacement project for this process is already open."
 	var project: Dictionary=Capital.plan_project(model,"replace",owner,station)
 	return project.error if project.has("error") else "%s planned on the capital plan." % project.id
+
+# --- Scheduled overhaul (#1286) --------------------------------------------------------------------
+
+## This shift (from now) and, in a business campaign, the next: booked orders the machine would hold while out, who
+## could do the work, and the spares. Read only; orders not yet booked are not counted.
+static func overhaul_preview(model, station: int) -> Array:
+	if not model.s.has(KEY) or station<0 or station>=model.s.stations.size(): return []
+	var kind: int=int(model.s.stations[station].kind)
+	var starts: Array=[int(model.s.minute)]
+	if model.s.has("business") and not model.is_workplace(): starts.append(maxi(int(model.s.minute),model.shift_limit()))
+	var rows: Array=[]
+	for index in starts.size():
+		var start: int=starts[index]
+		var later: bool=index==1
+		var held: Array=model.s.jobs.filter(func(job): return kind in model.remaining_operations(job) and not covered(model,station,job) and (not later or int(job.due)>=start))
+		rows.append({"next":later,"start":start,"fits":later or start+OVERHAUL_TIME<=model.shift_limit(),
+			"held":held.size(),"due_inside":held.filter(func(job): return int(job.due)<=start+OVERHAUL_TIME).size(),
+			"technicians":range(model.s.workers.size()).filter(func(worker): return model.s.workers[worker].get("role","")=="maintenance" and model.within_worker_calendar(model.s.workers[worker],start)),
+			"spares":int(model.s.get("supply",{}).get("spares",0))})
+	return rows
 
 # --- Recurring failure (#1285) ---------------------------------------------------------------------
 
@@ -314,20 +343,21 @@ static func open_order(model, station: int, kind: String, due: int=-1) -> Dictio
 		if index<0: return {}
 		book.orders.remove_at(index)
 	var order_entry: Dictionary={"id":int(book.next),"station":station,"kind":kind,"opened":int(model.s.minute),"due":maxi(due,int(model.s.minute)),
-		"state":"planned" if kind=="planned" else "waiting","technician":-1,"until":-1,"spare":false,"checks":{},"downtime":0,"waiting_for":""}
+		"state":"waiting" if kind=="breakdown" else "planned","technician":-1,"until":-1,"spare":false,"checks":{},"downtime":0,"waiting_for":""}
+	if kind=="overhaul": order_entry.estimate=OVERHAUL_TIME
 	book.next=int(book.next)+1
 	book.orders.append(order_entry)
 	var machine: Dictionary=model.s.stations[station]
 	if order_entry.state=="waiting": Safety.hold(machine,"maintenance",int(order_entry.id))
-	model.log_event("Work order %d: %s %s at %s." % [order_entry.id,kind,"service planned from %dm" % order_entry.due if kind=="planned" else "repair needed",model.station_name(machine)])
+	model.log_event("Work order %d: %s %s at %s." % [order_entry.id,kind,"repair needed" if kind=="breakdown" else "%s %dm" % ["planned from" if kind=="overhaul" else "service planned from",order_entry.due],model.station_name(machine)])
 	return order_entry
 
 ## Planned service request (also what the Service button does when work orders are enabled).
-static func plan(model, station: int, minute: int) -> String:
+static func plan(model, station: int, minute: int, kind: String="planned") -> String:
 	if not model.s.has(KEY): return "Enable maintenance work orders first."
 	if station<0 or station>=model.s.stations.size(): return "Select a station first."
 	if minute<int(model.s.minute): return "Plan service from the current minute onward."
-	var order: Dictionary=open_order(model,station,"planned",minute)
+	var order: Dictionary=open_order(model,station,kind,minute)
 	if order.is_empty(): return "This machine already has an open work order."
 	return "Work order %d planned for %s from minute %d." % [order.id,model.station_name(model.s.stations[station]),minute]
 
@@ -358,6 +388,7 @@ static func advance(model) -> void:
 			if existing.is_empty(): open_order(model,index,"breakdown")
 			else:
 				existing[0].kind="breakdown"
+				existing[0].erase("estimate")
 				existing[0].state="waiting"
 				Safety.hold(machine,"maintenance",int(existing[0].id))
 		elif book.policy=="planned" and service_threshold(model,index)>=0 and int(machine.get("wear",0))>=service_threshold(model,index) and not machine.get("broken",false):
@@ -380,15 +411,19 @@ static func advance(model) -> void:
 						break
 				if technician<0:
 					note_wait(model,order,"a maintenance technician")
-				elif order.kind=="breakdown" and int(model.s.supply.get("spares",0))<=0:
+				elif int(model.s.get("supply",{}).get("spares",0))<spares_needed(order.kind):
 					note_wait(model,order,"a spare part")
 				else:
 					note_wait(model,order,"")
 					var minutes: int=model.SERVICE_TIME
 					var cost: int=model.SERVICE_COST
-					if order.kind=="breakdown":
-						model.s.supply.spares=int(model.s.supply.spares)-1
+					if spares_needed(order.kind)>0:
+						model.s.supply.spares=int(model.s.supply.spares)-spares_needed(order.kind)
 						order.spare=true
+					if order.kind=="overhaul":
+						minutes=OVERHAUL_TIME
+						cost=OVERHAUL_COST
+					if order.kind=="breakdown":
 						minutes=Rooms.repair_minutes(model,model.REPAIR_TIME,model.TYPES[int(machine.kind)])
 						cost=model.SPARE_COST
 					if order.kind=="breakdown":
@@ -398,14 +433,18 @@ static func advance(model) -> void:
 					order.technician=technician
 					order.until=minute+minutes
 					order.state="repair"
-					model.log_event("Work order %d: %s started %s at %s, %dm." % [order.id,model.s.workers[technician].name,"repair" if order.kind=="breakdown" else "service",model.station_name(machine),minutes])
+					model.log_event("Work order %d: %s started %s at %s, %dm." % [order.id,model.s.workers[technician].name,{"breakdown":"repair","planned":"service","overhaul":"overhaul"}[order.kind],model.station_name(machine),minutes])
 			"repair":
 				if minute>=int(order.until):
 					machine.wear=0
 					machine.broken=false
 					order.state="restart"
+					if order.kind=="overhaul": machine.cause_fixes=CAUSES.keys()
 					model.log_event("Work order %d: work finished at %s. Restart checks: %s." % [order.id,model.station_name(machine),", ".join(book.checks)])
 		if order.state in ["waiting","repair","restart"]: order.downtime=int(order.downtime)+1
+
+static func spares_needed(kind: String) -> int:
+	return {"breakdown":1,"planned":0,"overhaul":OVERHAUL_SPARES}[kind]
 
 static func qualified(model, worker: int, station: int) -> bool:
 	if not Safety.present(model,worker): return false
@@ -433,13 +472,14 @@ static func restart(model, id: int, by: int) -> String:
 	order.restarted={"by":by,"minute":int(model.s.minute)}
 	Safety.release(machine,"maintenance")
 	var text: String="%s restarted %s after work order %d (%dm down)." % [model.s.workers[by].name,model.station_name(machine),order.id,int(order.downtime)]
+	if order.has("estimate"): text+=" Planned %dm down, actual %dm." % [int(order.estimate),int(order.downtime)]
 	model.log_event(text)
 	return text
 
 static func order_lines(model) -> Array:
 	var closed: Array=model.s.get(KEY,{}).get("orders",[]).filter(func(order): return order.state=="closed")
-	return (backlog(model)+closed).map(func(order): return "WO %d · %s · %s · %s · %dm down%s" % [order.id,order.kind,
-		model.station_name(model.s.stations[int(order.station)]),order.state,int(order.downtime),(" · waits for "+order.waiting_for) if not order.waiting_for.is_empty() else ""])
+	return (backlog(model)+closed).map(func(order): return "WO %d · %s · %s · %s · %dm down%s%s" % [order.id,order.kind,
+		model.station_name(model.s.stations[int(order.station)]),order.state,int(order.downtime),(" · planned %dm down" % int(order.estimate)) if order.has("estimate") else "",(" · waits for "+order.waiting_for) if not order.waiting_for.is_empty() else ""])
 
 ## In a comparison run the technician who did the work records each restart check and restarts.
 static func crew_restart(model) -> void:
@@ -742,7 +782,8 @@ static func valid_maintenance(state: Dictionary) -> bool:
 		if order.state!="restart" and order.state!="closed" and not order.checks.is_empty(): return false
 		if order.has("restarted") != (order.state=="closed"): return false
 		if order.has("priority") and not Units.whole(order.priority,1,1000000): return false
-		if order.size()!=12+int(order.has("restarted"))+int(order.has("priority")): return false
+		if order.has("estimate") and not Units.whole(order.estimate,1,1440): return false
+		if order.size()!=12+int(order.has("restarted"))+int(order.has("priority"))+int(order.has("estimate")): return false
 		if order.has("restarted") and (not order.restarted is Dictionary or order.restarted.size()!=2 or not Units.whole(order.restarted.get("by"),0,workers-1) or not Units.whole(order.restarted.get("minute"),0,minute)): return false
 		if order.state!="closed":
 			if open.has(int(order.station)): return false

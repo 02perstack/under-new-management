@@ -240,6 +240,10 @@ func maintenance() -> void:
 	check(page().contains("REPEAT FAILURE") and page().contains("Evidence:"),"the desk shows the history and evidence")
 	press("Align the drive")
 	check(game.model.s.stations[0].cause_fixes==["alignment"],"the chosen fix is fitted")
+	press("Schedule an overhaul of Cutting")
+	check(page().contains("OVERHAUL") and page().contains("This shift:"),"the desk previews the overhaul shifts")
+	press("Overhaul Cutting: This shift")
+	check(orders.back().kind=="overhaul","the overhaul is booked as a work order")
 
 func power() -> void:
 	fresh()

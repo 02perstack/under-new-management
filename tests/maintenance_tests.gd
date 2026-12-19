@@ -40,6 +40,7 @@ func run() -> void:
 	backlog_priority()
 	keep_or_replace()
 	recurring_failure()
+	scheduled_overhaul()
 	scenario_and_validation()
 	if failures.is_empty():
 		print("PASS: maintenance %d checks: ACC-277 work orders, technician and spare availability, verified restart, planned service against breakdown on the same orders; ACC-278 continuity fallback, shifted work and controlled shutdown recovered with quantities, authorisations and commitments intact." % checks)
@@ -215,6 +216,33 @@ func recurring_failure() -> void:
 	check(Maintenance.risk(fixed,0,60)<Maintenance.risk(model,0,60),"the shown risk follows the fix")
 	fixed.s.stations[0].cause_fixes=["gremlins"]
 	check(not Maintenance.valid_state(fixed.s),"a crafted cause is rejected")
+
+## #1286: preview two shifts, run the overhaul, and refuse restart until the checks are recorded.
+func scheduled_overhaul() -> void:
+	var model=maintained()
+	model.s.supply.spares=1
+	var rows: Array=Maintenance.overhaul_preview(model,0)
+	check(rows.size()==2 and not rows[0].next and rows[1].next and rows[1].start==model.shift_limit(),"this shift and the next are previewed: %s" % str(rows))
+	check(rows[0].held>0 and rows[0].technicians==[3] and rows[0].spares==1 and rows[1].held<=rows[0].held,"held orders, technician and spares are shown")
+	var later=model.copy_model()
+	check(Maintenance.plan(later,0,int(rows[1].start),"overhaul").contains("Work order"),"next shift can be booked")
+	for minute in 20: later.tick()
+	check(later.s.maintenance.orders[0].state=="planned" and not later.s.stations[0].has("holds"),"the machine runs until its window")
+	Maintenance.plan(model,0,int(model.s.minute),"overhaul")
+	var order: Dictionary=model.s.maintenance.orders[0]
+	for minute in 40: model.tick()
+	check(order.state=="waiting" and order.waiting_for=="a spare part","one spare is not enough")
+	model.s.supply.spares=2
+	model.tick()
+	check(order.state=="repair" and int(model.s.supply.spares)==0,"the overhaul takes two spares")
+	check(round_trip(model),"an overhaul saves and validates")
+	check(run_until(model,120,func(): return order.state=="restart"),"the overhaul finishes")
+	check(model.s.stations[0].cause_fixes.size()==Maintenance.CAUSES.size(),"the overhaul puts every cause right")
+	check(Maintenance.restart(model,order.id,3).contains("Guards refitted") and order.state=="restart","restart is refused until the checks are recorded")
+	for item in model.s.maintenance.checks: Maintenance.record_check(model,order.id,item,3)
+	var report: String=Maintenance.restart(model,order.id,3)
+	check(report.contains("Planned %dm down, actual %dm" % [Maintenance.OVERHAUL_TIME,order.downtime]) and order.downtime>Maintenance.OVERHAUL_TIME,"planned against actual downtime: "+report)
+	check(round_trip(model),"a closed overhaul saves and validates")
 
 func business(roles: bool=false):
 	var model=Model.new()

@@ -675,6 +675,7 @@ func show_maintenance() -> void:
 	var at: int=machine()
 	if at>=0: link(L.f("Plan service at %s now",station_name(at)),func(): act(Maintenance.plan(model(),at,int(s().minute)),show_maintenance))
 	if at>=0: link(L.f("Keep or replace %s",station_name(at)),func(): show_replacement(at))
+	if at>=0: link(L.f("Schedule an overhaul of %s",station_name(at)),func(): show_overhaul(at))
 	for index in s().stations.size():
 		var repeat: int=index
 		if Maintenance.recurring(model(),repeat): link(L.f("Investigate the repeat failure at %s",power_name(repeat)),func(): show_recurring(repeat))
@@ -699,6 +700,7 @@ func show_maintenance() -> void:
 	var queue: Array=Maintenance.backlog(model())
 	for order in queue:
 		var line: String=L.f("WO %d · %s · %s · %s · opened %dm ago · %dm down",[int(order.id),L.t(order.kind),power_name(int(order.station)),L.t(order.state),int(s().minute)-int(order.opened),int(order.downtime)])
+		if order.has("estimate"): line+=" · "+L.f("planned %dm down",[int(order.estimate)])
 		if not order.waiting_for.is_empty(): line+=" · "+L.f("waits for %s",[L.t(order.waiting_for)])
 		lines.append("  "+line)
 	var queued: Array=queue.filter(func(order): return order.state in ["planned","waiting"])
@@ -753,6 +755,22 @@ func show_recurring(at: int) -> void:
 			continue
 		link(L.f("%s: suspected %s (%s)",[L.t(spec.fix),L.t(spec.label),L.money(Maintenance.CAUSE_COST)]),func(): act(Maintenance.fix_cause(model(),at,cause),show_maintenance))
 	lines.append(L.t("A repair restores wear only. The failure keeps coming back until the fix matches the cause."))
+	link(L.t("Maintenance work orders"),show_maintenance)
+	back_links()
+	finish(lines)
+
+func show_overhaul(at: int) -> void:
+	begin("MAINTENANCE WORK ORDERS","maintenance")
+	var lines: Array=[L.f("OVERHAUL · %s · %dm out · %d spares · %s · booked orders only",[power_name(at),Maintenance.OVERHAUL_TIME,Maintenance.OVERHAUL_SPARES,L.money(Maintenance.OVERHAUL_COST)])]
+	for row in Maintenance.overhaul_preview(model(),at):
+		var names: Array=row.technicians.map(func(index): return worker_name(index))
+		var start: int=int(row.start)
+		var when: String=L.t("Next shift") if row.next else L.t("This shift")
+		lines.append("  "+L.f("%s: %d order(s) held, %d due before it returns · technician %s for %dm · %d of %d spares in stock",[when,int(row.held),int(row.due_inside),
+			", ".join(names) if not names.is_empty() else L.t("none available"),Maintenance.OVERHAUL_TIME,int(row.spares),Maintenance.OVERHAUL_SPARES]))
+		if not row.fits: lines.append("    "+L.t("It will not finish before this shift ends."))
+		link(L.f("Overhaul %s: %s",[station_name(at),when]),func(): act(Maintenance.plan(model(),at,maxi(start,int(s().minute)),"overhaul"),show_maintenance))
+	lines.append(L.t("An overhaul also puts right any underlying cause of repeat failures. Restart needs the usual checks."))
 	link(L.t("Maintenance work orders"),show_maintenance)
 	back_links()
 	finish(lines)
