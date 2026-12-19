@@ -57,6 +57,16 @@ const FALLBACK_COST=6
 const CRITICALITY=["critical","standard","run_to_failure"]
 const CRITICAL_THRESHOLD_PERCENT=75   ## a critical machine is serviced earlier; an adjustable teaching value
 const MAX_EVENTS=8
+## Recurring failure (#1285): each machine has one underlying cause, keyed to the run seed. Correcting that cause makes
+## later wear count for less; any other fix costs money and changes nothing. Adjustable teaching values.
+const CAUSES={
+	"lubrication":{"label":"starved lubrication","evidence":"The bearing is blued and the grease line is dry.","fix":"Reroute and meter the grease line"},
+	"alignment":{"label":"drive misalignment","evidence":"The coupling is worn on one side only.","fix":"Align the drive and shim the mount"},
+	"contamination":{"label":"swarf contamination","evidence":"Fine swarf is packed behind a torn seal.","fix":"Replace the seal and fit a chip guard"},
+}
+const CAUSE_COST=150
+const FIXED_GROWTH=0.5
+const REPEAT_FAILURES=2
 
 static func configure(model, spec) -> String:
 	if not spec is Dictionary: return "Maintenance needs restart checks and a policy."
@@ -165,12 +175,13 @@ static func keep_or_replace(model, station: int) -> Dictionary:
 		"replace":{"cash_now":int(swap.cash_now),"downtime_now":int(swap.downtime),"carry":int(swap.per_shift)}}
 	for key in ["keep","replace"]:
 		var row: Dictionary=result[key]
-		var expected: Dictionary=expected_cycles(work*Capital.HORIZON,cycle,planned)
+		var factor: float=cause_factor(model,station) if key=="keep" else 1.0
+		var expected: Dictionary=expected_cycles(work*Capital.HORIZON,cycle,planned,factor)
 		row.breakdowns=expected.breakdowns
 		row.service_cost=roundi(expected.services*model.SERVICE_COST+expected.breakdowns*model.SPARE_COST)
 		row.downtime=int(row.downtime_now)+roundi(expected.services*model.SERVICE_TIME+expected.breakdowns*repair_time)
 		row.total=int(row.cash_now)+int(row.carry)*Capital.HORIZON+int(row.service_cost)
-		row.risk_after=risk_after(0.0,CHECK_HORIZON)
+		row.risk_after=risk_after(0.0,CHECK_HORIZON*factor)
 	return result
 
 static func choose_replace(model, station: int, owner: String) -> String:
@@ -180,6 +191,35 @@ static func choose_replace(model, station: int, owner: String) -> String:
 		return "A replacement project for this process is already open."
 	var project: Dictionary=Capital.plan_project(model,"replace",owner,station)
 	return project.error if project.has("error") else "%s planned on the capital plan." % project.id
+
+# --- Recurring failure (#1285) ---------------------------------------------------------------------
+
+## Breakdown work orders retained for one machine, oldest first.
+static func failures(model, station: int) -> Array:
+	return model.s.get(KEY,{}).get("orders",[]).filter(func(order): return int(order.station)==station and order.kind=="breakdown")
+
+static func recurring(model, station: int) -> bool:
+	return failures(model,station).size()>=REPEAT_FAILURES
+
+static func true_cause(model, station: int) -> String:
+	var run_seed: int=int(model.s.get(KEY,{}).get("hazard",{}).get("seed",0))
+	return CAUSES.keys()[int(Draws.unit(run_seed,"failure_cause","station_%d" % station,0)*CAUSES.size())]
+
+static func cause_factor(model, station: int) -> float:
+	return FIXED_GROWTH if true_cause(model,station) in model.s.stations[station].get("cause_fixes",[]) else 1.0
+
+static func fix_cause(model, station: int, cause: String) -> String:
+	if not model.s.has(KEY) or station<0 or station>=model.s.stations.size(): return "Select a station first."
+	if not CAUSES.has(cause): return "Choose one of the suspected causes."
+	if not recurring(model,station): return "Investigate after the machine has failed more than once."
+	var machine: Dictionary=model.s.stations[station]
+	if cause in machine.get("cause_fixes",[]): return "That fix is already in place."
+	machine.cause_fixes=machine.get("cause_fixes",[])+[cause]
+	model.spend(CAUSE_COST,"upkeep")
+	model.s[KEY].spent=int(model.s[KEY].spent)+CAUSE_COST
+	var text: String="%s: fix for %s fitted. Later failures will show whether it was the cause." % [model.station_name(machine),CAUSES[cause].label]
+	model.log_event(text)
+	return text
 
 # --- Failure hazard and operator care --------------------------------------------------------------
 
@@ -218,7 +258,7 @@ static func risk(model, station: int, minutes: int=CHECK_HORIZON) -> float:
 	var entry: Array=entries[station] if station<entries.size() else [0,0,0.0,0]
 	var effective: float=float(entry[2])+wear-int(entry[1]) if wear>=int(entry[1]) else float(wear)
 	if wear+minutes>=model.FAILURE_WEAR: return 1.0
-	return risk_after(effective,minutes*growth_factor(book,entry,int(model.s.minute)))
+	return risk_after(effective,minutes*growth_factor(book,entry,int(model.s.minute))*cause_factor(model,station))
 
 ## Called when a batch finishes on a station of a maintained floor: draws this machine's next event.
 static func fails(model, station: int) -> bool:
@@ -230,7 +270,7 @@ static func fails(model, station: int) -> bool:
 		entry[1]=0
 		entry[2]=0.0
 	var before: float=float(entry[2])
-	var after: float=before+float(wear-int(entry[1]))*growth_factor(book,entry,int(model.s.minute))
+	var after: float=before+float(wear-int(entry[1]))*growth_factor(book,entry,int(model.s.minute))*cause_factor(model,station)
 	var draw: float=failure_draw(int(state.seed),station,int(entry[0]))
 	entry[0]=int(entry[0])+1
 	entry[1]=wear
@@ -677,6 +717,7 @@ static func valid_state(state: Dictionary) -> bool:
 
 static func valid_maintenance(state: Dictionary) -> bool:
 	if not state.stations.all(func(station): return not station.has("criticality") or station.criticality in CRITICALITY): return false
+	if not state.stations.all(func(station): return not station.has("cause_fixes") or valid_fixes(station.cause_fixes)): return false
 	if not state.has(KEY): return state.stations.all(func(station): return not station.get("holds",{}).has("maintenance"))
 	var book=state[KEY]
 	if not book is Dictionary or book.size()!=6+int(book.has("hazard")) or not book.get("orders") is Array or book.orders.size()>MAX_ORDERS: return false
@@ -712,6 +753,14 @@ static func valid_maintenance(state: Dictionary) -> bool:
 			if int(open.get(index,-1))!=int(holds.maintenance): return false
 			if find_state(book,int(holds.maintenance))=="planned": return false
 		elif open.has(index) and find_state(book,int(open[index])) in ["waiting","repair","restart"]: return false
+	return true
+
+static func valid_fixes(fixes) -> bool:
+	if not fixes is Array or fixes.is_empty(): return false
+	var seen: Dictionary={}
+	for cause in fixes:
+		if not cause is String or not CAUSES.has(cause) or seen.has(cause): return false
+		seen[cause]=true
 	return true
 
 static func valid_hazard(state, stations: int) -> bool:

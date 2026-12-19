@@ -231,6 +231,15 @@ func maintenance() -> void:
 	for item in game.model.s[Maintenance.KEY].checks: press("WO 1: confirm %s" % item)
 	press("WO 1: restart")
 	check(orders[0].state=="closed" and not game.model.s.stations[0].get("holds",{}).has("maintenance"),"the machine restarts after the checks")
+	orders[0].kind="breakdown"
+	orders.append(orders[0].duplicate(true))
+	orders[1].id=2
+	game.model.s[Maintenance.KEY].next=3
+	game.operations_desk.show_maintenance()
+	press("Investigate the repeat failure at Cutting")
+	check(page().contains("REPEAT FAILURE") and page().contains("Evidence:"),"the desk shows the history and evidence")
+	press("Align the drive")
+	check(game.model.s.stations[0].cause_fixes==["alignment"],"the chosen fix is fitted")
 
 func power() -> void:
 	fresh()

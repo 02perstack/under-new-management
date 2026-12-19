@@ -39,6 +39,7 @@ func run() -> void:
 	criticality()
 	backlog_priority()
 	keep_or_replace()
+	recurring_failure()
 	scenario_and_validation()
 	if failures.is_empty():
 		print("PASS: maintenance %d checks: ACC-277 work orders, technician and spare availability, verified restart, planned service against breakdown on the same orders; ACC-278 continuity fallback, shifted work and controlled shutdown recovered with quantities, authorisations and commitments intact." % checks)
@@ -174,6 +175,46 @@ func keep_or_replace() -> void:
 	check(swap.s.capital.projects[0].cash_needed==result.replace.cash_now,"the project carries the compared cash")
 	check(Maintenance.choose_replace(swap,0,owner).contains("already open"),"a second project is refused")
 	check(round_trip(swap) and round_trip(keep),"both choices save and validate")
+
+## #1285: the same keyed draws with no fix, the matching fix and a wrong one.
+func recurring_failure() -> void:
+	var model=maintained()
+	model.s.supply.spares=4
+	check(Maintenance.fix_cause(model,0,"alignment").contains("more than once"),"one machine history is needed before a fix")
+	for n in 2:
+		model.s.stations[0].broken=true
+		model.tick()
+		for minute in 60:
+			Maintenance.crew_restart(model)
+			model.tick()
+	check(Maintenance.failures(model,0).size()==2 and Maintenance.recurring(model,0) and not Maintenance.recurring(model,1),"a repeat failure is read from the retained work orders")
+	var cause: String=Maintenance.true_cause(model,0)
+	var wrong: String=Maintenance.CAUSES.keys().filter(func(key): return key!=cause)[0]
+	var counts: Dictionary={}
+	for fix in ["",cause,wrong]:
+		var sample=model.copy_model()
+		if not fix.is_empty(): check(Maintenance.fix_cause(sample,0,fix).contains("fitted"),"fix fitted: "+fix)
+		var failed: Array=[]
+		var wear: int=0
+		var state: Dictionary=Maintenance.hazard(sample)
+		state.stations[0]=[0,0,0.0,0]
+		for event in 200:
+			wear+=20
+			sample.s.stations[0].wear=wear
+			if Maintenance.fails(sample,0):
+				failed.append(event)
+				wear=0
+				state.stations[0]=[int(state.stations[0][0]),0,0.0,0]
+		counts[fix]=failed
+		check(round_trip(sample),"fitted fixes save and validate")
+	check(counts[cause].size()<counts[""].size(),"the matching fix lowers later failures: %d vs %d" % [counts[cause].size(),counts[""].size()])
+	check(counts[wrong]==counts[""],"a wrong fix brings the same failures back")
+	var fixed=model.copy_model()
+	Maintenance.fix_cause(fixed,0,cause)
+	check(Maintenance.fix_cause(fixed,0,cause).contains("already"),"a fix is fitted once")
+	check(Maintenance.risk(fixed,0,60)<Maintenance.risk(model,0,60),"the shown risk follows the fix")
+	fixed.s.stations[0].cause_fixes=["gremlins"]
+	check(not Maintenance.valid_state(fixed.s),"a crafted cause is rejected")
 
 func business(roles: bool=false):
 	var model=Model.new()

@@ -19015,5 +19015,26 @@
       "ACC-277"
     ],
     "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3481",
+    "description": "A maintenance manager investigates a repeat failure from the retained work orders and fits a cause-specific fix that lowers later failure only when it matches (#1285)",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "acceptance": "tests/maintenance_tests.gd: two breakdowns make a repeat failure; over the same keyed draws the matching fix gives fewer failures and a wrong fix gives exactly the unfixed ones; fixes save and a crafted cause is rejected. tests/operations_desk_tests.gd: the desk shows the history and evidence and fits a fix.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/maintenance.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/maintenance_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-277"
+    ],
+    "next_action": "Automated checks only. Not reviewed by a person."
   }
 ]

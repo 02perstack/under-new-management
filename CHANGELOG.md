@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Repeat failures (19 December)
+- A machine that has broken down twice can be investigated: read the evidence and fit a fix. The right one lowers later failures; a repair alone does not (#1285).
+
 ## Keep or replace a machine (19 December)
 - From the maintenance work orders page, compare another repair with a new machine over four shifts and start the work order or the capital project (#1284).
 

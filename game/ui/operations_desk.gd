@@ -676,6 +676,9 @@ func show_maintenance() -> void:
 	if at>=0: link(L.f("Plan service at %s now",station_name(at)),func(): act(Maintenance.plan(model(),at,int(s().minute)),show_maintenance))
 	if at>=0: link(L.f("Keep or replace %s",station_name(at)),func(): show_replacement(at))
 	for index in s().stations.size():
+		var repeat: int=index
+		if Maintenance.recurring(model(),repeat): link(L.f("Investigate the repeat failure at %s",power_name(repeat)),func(): show_recurring(repeat))
+	for index in s().stations.size():
 		if not s().stations[index].get("broken",false): lines.append("  "+L.f("%s: about %d%% chance of failing in the next %d minutes of work",[station_name(index),roundi(Maintenance.risk(model(),index)*100.0),Maintenance.CHECK_HORIZON]))
 	lines.append("")
 	lines.append(L.t("MACHINE CRITICALITY · what stops if it fails"))
@@ -728,10 +731,28 @@ func show_replacement(at: int) -> void:
 			lines.append("  "+L.f("%s: cash now %s · %dm out now · carrying %s a shift · expected service %s and %.1f breakdown(s) · %dm down in all · total %s",[
 				L.t("Keep and repair") if key=="keep" else L.t("Replace"),L.money(int(row.cash_now)),int(row.downtime_now),L.signed_money(int(row.carry)),
 				L.money(int(row.service_cost)),row.breakdowns,int(row.downtime),L.money(int(row.total))]))
-		lines.append(L.t("A work order restores the machine to zero wear, so both carry the same breakdown risk afterwards."))
+		if result.keep.risk_after==result.replace.risk_after: lines.append(L.t("A work order restores the machine to zero wear, so both carry the same breakdown risk afterwards."))
 		link(L.f("Keep: plan a work order for %s",station_name(at)),func(): act(Maintenance.plan(model(),at,int(s().minute)),show_maintenance))
 		var owner: int=person(anyone)
 		if owner>=0: link(L.f("Replace: plan a capital project owned by %s",worker_name(owner)),func(): act(Maintenance.choose_replace(model(),at,str(s().workers[owner].name)),show_maintenance))
+	link(L.t("Maintenance work orders"),show_maintenance)
+	back_links()
+	finish(lines)
+
+func show_recurring(at: int) -> void:
+	begin("MAINTENANCE WORK ORDERS","maintenance")
+	var history: Array=Maintenance.failures(model(),at)
+	var lines: Array=[L.f("REPEAT FAILURE · %s · %d breakdowns on record",[power_name(at),history.size()])]
+	for order in history: lines.append("  "+L.f("WO %d · opened %dm ago · %dm down · %s",[int(order.id),int(s().minute)-int(order.opened),int(order.downtime),L.t(order.state)]))
+	lines.append(L.f("Evidence: %s",[L.t(Maintenance.CAUSES[Maintenance.true_cause(model(),at)].evidence)]))
+	var fitted: Array=s().stations[at].get("cause_fixes",[])
+	for cause in Maintenance.CAUSES:
+		var spec: Dictionary=Maintenance.CAUSES[cause]
+		if cause in fitted:
+			lines.append("  "+L.f("Fitted: %s (for %s)",[L.t(spec.fix),L.t(spec.label)]))
+			continue
+		link(L.f("%s: suspected %s (%s)",[L.t(spec.fix),L.t(spec.label),L.money(Maintenance.CAUSE_COST)]),func(): act(Maintenance.fix_cause(model(),at,cause),show_maintenance))
+	lines.append(L.t("A repair restores wear only. The failure keeps coming back until the fix matches the cause."))
 	link(L.t("Maintenance work orders"),show_maintenance)
 	back_links()
 	finish(lines)
