@@ -598,6 +598,7 @@ const UI={
 	"Cool workshop":"Taller fresco",
 	"Stone workshop":"Taller de piedra",
 	"Being serviced":"En mantenimiento",
+	"Waiting for material":"Esperando material",
 	"Starved":"Sin suministro",
 	"Failed":"Averiado",
 	"NIGHT":"NOCHE",
