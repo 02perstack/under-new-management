@@ -1516,6 +1516,8 @@ const PATTERNS=[
 	["^Returned (\\d+) units from lot (\\d+) to (.+)\\. Supplier credit: (\\$[\\d,]+)\\.$","Devueltas {1} unidades del lote {2} a {t3}. Abono del proveedor: {t4}."],
 	["^Delivered on time\\. Invoiced (\\$[\\d,]+), payable at (\\d+)m\\.$","Entregado a tiempo. Facturado {t1}, cobro en el minuto {2}."],
 	["^Delivered late\\. Invoiced (\\$[\\d,]+), payable at (\\d+)m\\.$","Entregado con retraso. Facturado {t1}, cobro en el minuto {2}."],
+	["^Delivered late\\. Invoiced (\\$[\\d,]+) at (\\d+)% of its price, payable at (\\d+)m\\.$","Entregado con retraso. Facturado {t1} al {2} % del precio, cobro en el minuto {3}."],
+	["^Shipment (\\S+) delivered: (\\d+) of (\\d+) units\\. Invoiced (\\$[\\d,]+) at (\\d+)% of its price\\.$","Envío {1} entregado: {2} de {3} unidades. Facturado {t4} al {5} % del precio."],
 	["^Customer return accepted\\. Refunded (\\$[\\d,]+)\\. Returned goods are written off\\.$","Devolución del cliente aceptada. Reembolso de {t1}. La mercancía devuelta se da de baja."],
 	["^Customer return accepted\\. Cancelled (\\$[\\d,]+) receivable\\. Returned goods are written off\\.$","Devolución del cliente aceptada. Se anula el cobro pendiente de {t1}. La mercancía devuelta se da de baja."],
 	["^Customer paid (\\$[\\d,]+)\\.$","El cliente pagó {t1}."],
