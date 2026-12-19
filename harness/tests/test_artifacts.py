@@ -13,6 +13,15 @@ class ArtifactTests(unittest.TestCase):
         self.payload=self.root/'payload'; self.payload.mkdir()
         (self.payload/'game.pck').write_bytes(b'actual fixture bytes')
 
+    def test_all_capture_probes_check_the_profile_before_running(self):
+        probes=list((ROOT/'harness/probes').glob('*.gd'))
+        self.assertTrue(probes)
+        for probe in probes:
+            source=probe.read_text(encoding='utf-8')
+            if 'extends SceneTree' in source:
+                with self.subTest(probe=probe.name):
+                    self.assertRegex(source,r'func _initialize\(\)[^\n]*\n\s+if [^\n]+\.isolated_profile\(self\): call_deferred\("run"\)')
+
     def test_package_extracts_and_hashes_all_members(self):
         report=package_directory(self.payload,self.root/'game.zip')
         self.assertTrue(report['extraction_verified'])
