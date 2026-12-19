@@ -337,6 +337,7 @@ func capital(game) -> void:
 	await settle()
 	check(await click_link(game,"Launch CP-001"),"launch by mouse once ready")
 	check(project.state=="proving","the project is proving: "+game.status.text)
+	check(page(game).contains("Approved at launch: ") and page(game).contains("Installation: not complete") and find_link(game,"Stop CP-001")!=null and find_link(game,"Re-approve CP-001")!=null,"actual against baseline, with continue, re-approve and stop")
 	while project.state=="proving" and not model.shift_ended(): model.tick()
 	check(project.state=="proven","the capability is proven in operation")
 	await end_shift(game)

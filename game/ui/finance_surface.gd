@@ -521,14 +521,29 @@ func show_capital() -> void:
 		if project.state=="planned":
 			for check in Capital.readiness(model(),project):
 				lines.append(L.f("  %s %s: %s",[L.t("Ready") if check.ready else L.t("Open"),L.t(check.check),L.dynamic(check.evidence)]))
+		if project.has("approved"): project_figures(project,lines)
 		if project.has("review"): lines.append(L.f("  Review: %.2f worked minutes per minute before launch, %.2f after",[float(project.review.before),float(project.review.after)]))
 		var id: String=project.id
 		if project.state=="planned": link(L.f("Launch %s",id),func(): act(Capital.launch(model(),id),show_capital))
+		elif project.state=="proving" and project.has("approved"):
+			for row in [["continue","Continue %s"],["reapprove","Re-approve %s"],["stop","Stop %s"]]:
+				var choice: String=row[0]
+				link(L.f(row[1],id),func(): act(Capital.decide(model(),id,choice),show_capital))
 		elif project.state=="proven": link(L.f("Review %s",id),func():
 			var review: Dictionary=Capital.review(model(),id)
 			act(review.error if review.has("error") else review.text,show_capital))
 	back_links()
 	finish(lines)
+
+## Actual against the baseline frozen at launch. Installation is reported apart from the benefit.
+func project_figures(project: Dictionary, lines: Array) -> void:
+	var done: bool=project.has("proven_at")
+	lines.append(L.f("  Approved at launch: cost %s · finish minute %d · +%dm a shift",[L.money(int(project.approved.cost)),int(project.approved.finish),int(project.approved.gain)]))
+	if project.forecast!=project.approved: lines.append(L.f("  Authorised now: cost %s · finish minute %d",[L.money(int(project.forecast.cost)),int(project.forecast.finish)]))
+	var finish: String=L.f("finished minute %d",int(project.proven_at)) if done else L.f("not finished at minute %d",int(model().s.minute))
+	lines.append(L.f("  Actual: spent %s · %s · %+dm a shift on the stage",[L.money(int(project.spent)),finish,Capital.actual_gain(model(),project)]))
+	lines.append(L.f("  Installation: %s · benefit: %s",[L.t("complete") if done else L.t("not complete"),L.t("reviewed") if project.state=="reviewed" else L.t("not reviewed")]))
+	for row in project.get("decisions",[]): lines.append(L.f("  Decision at minute %d: %s",[int(row.minute),L.t(row.choice)]))
 
 # ---------------------------------------------------------------- two strategies, one shift ledger (AUD-09)
 

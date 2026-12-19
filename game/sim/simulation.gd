@@ -3210,6 +3210,7 @@ func place(kind: int, cell: Vector2i, move_index: int = -1, rotation: int = 0, p
 	if preview:
 		s.stations=before
 		return ""
+	if move_index<0: CapitalPlan.installed(self,s.stations.back())
 	record_layout(before,cost)
 	replan_travel()
 	spend(cost)

@@ -17,6 +17,7 @@ func _initialize() -> void:
 	cash_forecast()
 	investments()
 	commissioning()
+	baseline_and_stop()
 	integrated_plan()
 	daily_meeting()
 	economics_and_review()
@@ -210,6 +211,47 @@ func commissioning() -> void:
 	var damaged: Dictionary=model.s.duplicate(true)
 	damaged.capital.projects[0].state="finished"
 	check(not Save.check_state(damaged),"an unknown project state is rejected")
+
+# ---------------------------------------------------------------- ACC-3520 (#1274)
+
+## A planned "buy" project of the constraint stage with its machine placed.
+func project_with_machine(model) -> Dictionary:
+	var kind: int=Capital.constraint(model).kind
+	var project: Dictionary=Capital.plan_project(model,"buy",model.s.workers.filter(func(w): return kind in w.skills)[0].name)
+	place_machine(model,kind)
+	return project
+
+func place_machine(model, kind: int) -> void:
+	for y in range(model.site_height()):
+		for x in range(model.site_width()):
+			var count: int=model.s.stations.size()
+			model.place(kind,Vector2i(x,y))
+			if model.s.stations.size()>count: return
+
+## quote_actual_tests.gd:baseline_and_stop
+func baseline_and_stop() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	var project: Dictionary=project_with_machine(model)
+	check(Capital.asset(model,project).get("project","")==project.id,"the placed machine belongs to the project")
+	check(Capital.decide(model,project.id,"stop").begins_with("Only a running"),"a planned project has nothing to stop")
+	Capital.launch(model,project.id)
+	var approved: Dictionary=project.approved.duplicate()
+	check(approved.cost==project.cash_needed and approved.finish==int(model.s.minute)+Capital.TRIAL_MINUTES and approved.gain==Model.SHIFT_LENGTH,"launch freezes cost, finish and gain: "+str(approved))
+	check(project.spent==Model.PRICES[project.kind],"spent is what was paid for the machine")
+	for minute in 5: model.tick()
+	check(Capital.decide(model,project.id,"continue").contains("continues"),"continue is recorded")
+	Capital.decide(model,project.id,"reapprove")
+	check(project.approved==approved and project.forecast.finish>=approved.finish,"re-approval leaves the baseline unchanged")
+	check(Capital.decide(model,project.id,"stop").contains("stopped") and project.state=="stopped","stopped")
+	for minute in 60: model.tick()
+	check(project.state=="stopped" and project.spent==Model.PRICES[project.kind],"a stopped project never proves and keeps its spent cost")
+	check(saved_ok(model),"a stopped project saves")
+	var loaded: Dictionary=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	check(int(loaded.capital.projects[0].spent)==project.spent and int(loaded.capital.projects[0].approved.finish)==approved.finish and loaded.capital.projects[0].decisions.size()==3,"baseline, spent cost and decisions survive the load")
+	var damaged: Dictionary=model.s.duplicate(true)
+	damaged.capital.projects[0].erase("approved")
+	check(not Save.check_state(damaged),"a stopped project without its baseline is rejected")
 
 # ---------------------------------------------------------------- ACC-224 (MF-030)
 

@@ -25,7 +25,9 @@ const SHIFT_PREMIUM_PERCENT=125
 const INSTALL_MINUTES=20
 const TRIAL_MINUTES=30
 const HORIZON=4
-const STATES=["planned","proving","proven","reviewed"]
+const STATES=["planned","proving","proven","reviewed","stopped"]
+const CHOICES=["continue","reapprove","stop"]
+const MAX_DECISIONS=32
 
 ## The stage with the most committed work for its machines (ties: earliest stage).
 static func constraint(model) -> Dictionary:
@@ -184,6 +186,7 @@ static func plan_project(model, option_id: String, owner: String) -> Dictionary:
 	var project: Dictionary={"id":"CP-%03d" % int(capital.next),"option":option_id,"kind":kind,"capability":"%s capacity" % chosen.stage,"owner":owner,
 		"cash_needed":int(chosen.cash_now),"downtime":int(chosen.downtime),"machines_needed":count+(1 if option_id!="replace" else 0),
 		"acceptance":{"trial_minutes":TRIAL_MINUTES,"machines":count+(1 if option_id!="replace" else 0)},
+		"gain":int(chosen.capacity_minutes),
 		"state":"planned","planned_at":int(model.s.minute),"planned_shift":int(model.s.get("business",{}).get("shift",1)),
 		"baseline":{"worked":stage_worked(model,kind),"minute":int(model.s.minute),"on_time":model.on_time()}}
 	capital.next=int(capital.next)+1
@@ -210,7 +213,48 @@ static func launch(model, id: String) -> String:
 	project.state="proving"
 	project.launched_at=int(model.s.minute)
 	project.launch_worked=stage_worked(model,int(project.kind))
+	# The baseline the manager approved: never rewritten. `forecast` is what is authorised now.
+	project.approved={"cost":int(project.cash_needed),"finish":int(model.s.minute)+int(project.downtime)+int(project.acceptance.trial_minutes),"gain":int(project.get("gain",0))}
+	project.forecast=project.approved.duplicate()
+	var installed_station: Dictionary=asset(model,project)
+	project.spent=0 if installed_station.is_empty() else model.station_invested(installed_station)
 	return "%s launched: %s proves itself after %d minutes of production." % [project.id,project.capability,TRIAL_MINUTES]
+
+## The machine this project installed; {} when none is on the floor.
+static func asset(model, project: Dictionary) -> Dictionary:
+	for station in model.s.stations:
+		if station.get("project","")==project.id: return station
+	return {}
+
+## Called by simulation.gd place(): the new machine belongs to the oldest planned project still waiting for one.
+static func installed(model, station: Dictionary) -> void:
+	for project in model.s.get(KEY,{}).get("projects",[]):
+		if project.state=="planned" and int(project.kind)==int(station.kind) and asset(model,project).is_empty():
+			station.project=project.id
+			return
+
+## Capacity the stage has actually added since launch, in minutes a shift.
+static func actual_gain(model, project: Dictionary) -> int:
+	var before: float=float(int(project.launch_worked)-int(project.baseline.worked))/maxi(1,int(project.launched_at)-int(project.baseline.minute))
+	var after: float=float(stage_worked(model,int(project.kind))-int(project.launch_worked))/maxi(1,int(model.s.minute)-int(project.launched_at))
+	return roundi((after-before)*model.SHIFT_LENGTH)
+
+## A running project is continued, re-approved on a new forecast or stopped. Spent cost stays on the record.
+static func decide(model, id: String, choice: String) -> String:
+	var project: Dictionary=find(model,id)
+	if project.is_empty() or project.state!="proving" or not project.has("approved") or choice not in CHOICES: return "Only a running project can be continued, re-approved or stopped."
+	var decisions: Array=project.get("decisions",[])
+	if decisions.size()>=MAX_DECISIONS: return "%s already has %d recorded decisions." % [id,MAX_DECISIONS]
+	decisions.append({"minute":int(model.s.minute),"choice":choice})
+	project.decisions=decisions
+	if choice=="stop":
+		project.state="stopped"
+		return "%s stopped: $%d already spent stays on the record." % [id,int(project.spent)]
+	if choice=="continue": return "%s continues." % id
+	var left: int=maxi(0,int(project.acceptance.trial_minutes)-(stage_worked(model,int(project.kind))-int(project.launch_worked)))
+	project.forecast.cost=maxi(int(project.forecast.cost),int(project.spent))
+	project.forecast.finish=maxi(int(project.forecast.finish),int(model.s.minute)+left)
+	return "%s re-approved: $%d, finish minute %d." % [id,int(project.forecast.cost),int(project.forecast.finish)]
 
 ## Live tick (simulation.gd): a launched project is proven once the stage has run its trial minutes
 ## with the accepted number of machines.
@@ -251,4 +295,12 @@ static func valid_state(state) -> bool:
 		if not project.get("acceptance") is Dictionary or not Units.whole(project.acceptance.get("trial_minutes"),1,100000) or not project.get("baseline") is Dictionary: return false
 		if project.state!="planned" and (not Units.whole(project.get("launched_at"),0,2147483647) or not Units.whole(project.get("launch_worked"),0,2147483647)): return false
 		if project.state in ["proven","reviewed"] and not Units.whole(project.get("proven_at"),int(project.launched_at),2147483647): return false
+		if project.state=="stopped" and not project.has("approved"): return false
+		# Projects launched before baselines were frozen carry none of the three.
+		if project.has("approved") and not (valid_figures(project.approved) and valid_figures(project.get("forecast")) and Units.whole(project.get("spent"),0,2147483647)): return false
+		var decisions=project.get("decisions",[])
+		if not decisions is Array or decisions.size()>MAX_DECISIONS or not decisions.all(func(row): return row is Dictionary and row.get("choice") in CHOICES and Units.whole(row.get("minute"),0,2147483647)): return false
 	return true
+
+static func valid_figures(row) -> bool:
+	return row is Dictionary and Units.whole(row.get("cost"),0,2147483647) and Units.whole(row.get("finish"),0,2147483647) and Units.whole(row.get("gain"),0,2147483647)
