@@ -350,6 +350,7 @@ func open_casual_orders() -> void:
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Casual Factory"
 	dialog.ok_button_text=L.t("Accept order")
+	dialog.cancel_button_text=L.t("Not now")
 	dialog.get_ok_button().theme_type_variation="AccentButton"
 	main.add_child(dialog)
 	var book=dialog.add_button(L.t("My workshop"),true)
@@ -386,6 +387,40 @@ func open_casual_orders() -> void:
 	balance.add_theme_font_override("font",DeskTheme.heading_font())
 	balance.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	body.add_child(balance)
+	# The order first: its name and price, then three facts. The picker, details, route and upgrades sit behind "More details".
+	var headline=Label.new()
+	headline.name="OrderHeadline"
+	headline.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	headline.add_theme_font_size_override("font_size",24)
+	body.add_child(headline)
+	var facts=HBoxContainer.new()
+	facts.name="OrderFacts"
+	facts.add_theme_constant_override("separation",10)
+	body.add_child(facts)
+	var fact_values: Array=[]
+	for caption_text in ["Reward","Due in","Needs"]:
+		var fact=VBoxContainer.new()
+		fact.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		var caption_label=Label.new()
+		caption_label.text=L.t(caption_text)
+		caption_label.theme_type_variation="CaptionLabel"
+		fact.add_child(caption_label)
+		var value_label=Label.new()
+		value_label.add_theme_font_size_override("font_size",22)
+		fact.add_child(value_label)
+		facts.add_child(fact)
+		fact_values.append(value_label)
+	var more_button=Button.new()
+	more_button.name="MoreDetails"
+	more_button.text=L.t("More details")
+	more_button.toggle_mode=true
+	more_button.custom_minimum_size.y=target_height
+	body.add_child(more_button)
+	var more=VBoxContainer.new()
+	more.name="MoreDetailsBody"
+	more.hide()
+	body.add_child(more)
+	more_button.toggled.connect(func(on): more.visible=on)
 	var name: String=main.model.s.workplace.name
 	var challenge: String="First Workshop" if name=="Casual Factory" else name.trim_prefix("Casual Factory / ")
 	var offers: Array=opportunity_board(challenge)
@@ -468,6 +503,7 @@ func open_casual_orders() -> void:
 	body.move_child(route,body.get_children().find(details)+1)
 	outcome_row.move_child(replay,-1)
 	body.add_child(upgrade_row)
+	for control in [picker,details,route,upgrade_row]: control.reparent(more)
 	feedback.hide()
 
 	if challenge=="Packaging Changeover":
@@ -502,6 +538,9 @@ func open_casual_orders() -> void:
 		var delivered: Array=main.model.s.jobs.filter(func(job): return job.finished>=0)
 		stamp.visible=not delivered.is_empty() and delivered.back().finished<=delivered.back().due
 		var offer: Dictionary=offers[picker.selected]
+		headline.text=L.f("Accept %s for %s?",[L.t(offer.name),L.money(int(offer.price))])
+		fact_values[0].text=L.money(int(offer.price))
+		fact_values[1].text=L.f("%dm",[casual_contract_minutes(offer)])
 		for child in route.get_children():
 			route.remove_child(child)
 			child.queue_free()
@@ -518,7 +557,8 @@ func open_casual_orders() -> void:
 			time.text=str(int(offer.operation_minutes[i]))+"m   "+(">" if i<offer.route.size()-1 else "")
 			route.add_child(time)
 		var minutes: int=offer.operation_minutes.reduce(func(total, time): return total+int(time),0)
-		details.text=L.f("%s contract · promise in %dm\n%d min processing · %d stock units",[L.money(int(offer.price)),casual_contract_minutes(offer),minutes,offer.units])
+		fact_values[2].text=L.f("%dm",[minutes])
+		details.text=L.f("%d min processing · %d stock units",[minutes,offer.units])
 		if main.model.s.completed==0: details.text+="\n"+L.t("Machine time excludes waiting and delivery.")
 		else:
 			var latest: Dictionary=main.model.s.jobs.back()
@@ -568,7 +608,6 @@ func open_casual_orders() -> void:
 		main.save_game(3)
 		main.refresh()
 	)
-	dialog.get_cancel_button().text="Back to floor"
 	main.refresh()
 	update.call()
 	dialog.canceled.connect(dialog.queue_free)

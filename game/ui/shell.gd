@@ -549,7 +549,7 @@ func close_menu() -> void:
 		"credits","door_Learn","door_Play","door_Train others","door_Create": open_title()
 		"seeded_challenge": open_casual_start()
 		"controls","display","audio": open_settings()
-		"settings","load": open_previous()
+		"settings","load","market","market_standings": open_previous()
 		PAUSE:
 			hide()
 			screen=""

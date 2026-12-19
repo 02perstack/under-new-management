@@ -161,10 +161,10 @@ func at_risk_alert_checks(game) -> void:
 func tooltip_checks(game) -> void:
 	check(not game.floor_cursor_button.is_visible_in_tree(),"the legacy floor cursor button stays hidden (its key still toggles the cursor)")
 	check(game.hud.rail.map(func(button): return button.get_meta("tool"))==["Select","Machines","Lenses","Undo","Redo"],"the rail holds the five floor tools")
-	var buttons: Array=game.hud.rail+game.hud.camera_buttons+game.hud.overlay_chips+game.hud.wall_buttons+game.hud.speed_buttons+[game.hud.minimap,game.play_button,game.mode_button,game.crew_toggle,
+	var buttons: Array=game.hud.rail+game.hud.camera_buttons+game.hud.overlay_chips+game.hud.wall_buttons+[game.hud.speed_chip]+[game.hud.minimap,game.play_button,game.mode_button,game.crew_toggle,
 		game.orders_toggle,game.floor_tools,game.game_menu,game.station_toggle,game.release_rule_button,game.clearance_button,game.priorities_button]+game.optional_toolbar
 	var visible: Array=buttons.filter(func(button): return button.is_visible_in_tree())
-	check(visible.size()>=20,"most HUD buttons are visible for the tooltip proof (%d)" % visible.size())
+	check(visible.size()>=17,"most HUD buttons are visible for the tooltip proof (%d; the speed control is one chip)" % visible.size())
 	for button in visible:
 		var tip: String=button.get_tooltip(button.size*0.5)
 		check(not tip.strip_edges().is_empty(),"%s has a tooltip" % button.name)

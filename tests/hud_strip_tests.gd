@@ -12,7 +12,7 @@ func settle(frames: int=2) -> void:
 func strip_checks(window: Vector2i) -> void:
 	var hud=game.hud
 	var strip: Array[Control]=[game.play_button]
-	strip.append_array(hud.speed_buttons)
+	strip.append(hud.speed_chip)
 	strip.append_array(hud.chips.slice(1))
 	strip.append_array(hud.top_buttons)
 	for control in strip:
@@ -97,11 +97,13 @@ func run() -> void:
 	check(not game.floor_tools.visible and not hud.overlay_box.visible and not hud.walls_box.visible,"Manage, the lens tabs and the walls row are gone")
 	for pair in [["Build","(B)"],["Crew","(P)"],["Orders","(O)"],["Business","(U)"],["Menu","(Esc)"]]:
 		check(hud.top_buttons[names.find(pair[0])].tooltip_text.contains(pair[1]),"%s shows its key %s on hover" % pair)
-	check(not game.speed_picker.visible and hud.speed_buttons.size()==4,"speed shows as four buttons")
-	hud.speed_buttons[2].pressed.emit()
+	check(not game.speed_picker.visible and hud.speed_chip.text=="1×","speed shows as one chip at 1×")
+	hud.speed_chip.pressed.emit()
 	await settle()
-	check(game.speed_picker.selected==2 and hud.speed_buttons[2].button_pressed,"a speed button sets the speed and stays lit")
-	hud.speed_buttons[0].pressed.emit()
+	check(game.speed_picker.get_selected_id()==4 and hud.speed_chip.text=="4×","the speed chip cycles to 4×")
+	for expected in [12,60,1]:
+		hud.speed_chip.pressed.emit()
+		check(game.speed_picker.get_selected_id()==expected and hud.speed_chip.text=="%d×" % expected,"the speed chip cycles to %d×" % expected)
 	check(hud.rail_button("Machines")!=null and hud.rail_button("Build")==null,"the rail has Machines in place of Build")
 	await strip_checks(Vector2i(1440,900))
 	# The second row lives in the business desk and the order book.
