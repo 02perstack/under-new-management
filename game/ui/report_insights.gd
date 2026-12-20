@@ -102,7 +102,8 @@ static func trade_off(model, ghost, previous: Dictionary={}) -> String:
 	if other.is_empty() and ghost!=null and ghost.s.minute==model.s.minute and not ghost.s.stations.is_empty(): other=attempt(ghost)
 	if other.is_empty(): return ""
 	var now: Dictionary=attempt(model)
-	var line: String=L.f("Trade-off against %s: %+d on time, %+d missed, %s cash.",[
+	# shortcut: the sign reading is English-only until the Spanish entry is added (reported in the PR).
+	var line: String=L.f("Trade-off against %s: %+d on time, %+d missed, %s cash. A plus means this plan has more; for missed orders, more is worse.",[
 		L.t("your previous attempt") if not previous.is_empty() else L.t("Ghost"),
 		now.on_time-int(other.on_time),now.late-int(other.late),L.signed_money(now.cash-int(other.cash))])
 	if previous.is_empty(): return line
