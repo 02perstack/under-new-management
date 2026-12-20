@@ -1,4 +1,5 @@
 extends RefCounted
+const Company=preload("res://game/sim/company.gd")
 const LotCorrectiveAction=preload("res://game/sim/lot_corrective_action.gd")
 const SupplierPerformance=preload("res://game/sim/supplier_performance.gd")
 const Items=preload("res://game/sim/item_master.gd")
@@ -17,6 +18,9 @@ const SafetyWork=preload("res://game/sim/safety_work.gd")
 const Parts=preload("res://game/sim/production_parts.gd")
 const RouteModel=preload("res://game/sim/route_model.gd")
 const InventoryPolicy=preload("res://game/sim/inventory_policy.gd")
+const StockTracking=preload("res://game/sim/stock_tracking.gd")
+const OperatingRules=preload("res://game/sim/operating_rules.gd")
+const TransferAdoption=preload("res://game/sim/transfer_adoption.gd")
 const Ledger=preload("res://game/sim/ledger.gd")
 const Scheduling=preload("res://game/sim/scheduling.gd")
 const Packaging=preload("res://game/sim/packaging.gd")
@@ -24,12 +28,16 @@ const LoadPlan=preload("res://game/sim/load_plan.gd")
 const ShiftEvents=preload("res://game/sim/shift_events.gd")
 const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 const QuoteModel=preload("res://game/sim/quote_model.gd")
+const CustomerAccount=preload("res://game/sim/customer_account.gd")
+const ServiceAgreement=preload("res://game/sim/service_agreement.gd")
+const SalesPipeline=preload("res://game/sim/sales_pipeline.gd")
 const CapacityPlan=preload("res://game/sim/capacity_plan.gd")
 const CapitalPlan=preload("res://game/sim/capital_plan.gd")
 const BudgetVariance=preload("res://game/sim/budget_variance.gd")
 const StandardCost=preload("res://game/sim/standard_cost.gd")
 const ActivityCosting=preload("res://game/sim/activity_costing.gd")
 const BoardPack=preload("res://game/sim/board_pack.gd")
+const TurnaroundPlan=preload("res://game/sim/turnaround_plan.gd")
 const InvestmentAppraisal=preload("res://game/sim/investment_appraisal.gd")
 const RiskRegister=preload("res://game/sim/risk_register.gd")
 const Financing=preload("res://game/sim/financing.gd")
@@ -65,6 +73,8 @@ const Equipment=preload("res://game/sim/equipment_profiles.gd")
 # Hazards and obstructions, quality gates, maintenance work orders and continuity.
 const Hazards=preload("res://game/sim/hazards.gd")
 const QualityGates=preload("res://game/sim/quality_gates.gd")
+const QualityCosts=preload("res://game/sim/quality_costs.gd")
+const ProcessAudit=preload("res://game/sim/process_audit.gd")
 const ProjectRecord=preload("res://game/sim/project_record.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
 const FiveS=preload("res://game/sim/five_s.gd")
@@ -308,6 +318,10 @@ func campaign_bids_available() -> bool:
 func quoted_bid(index: int, relaxed: bool) -> Dictionary:
 	var offer: Dictionary=BID_CUSTOMERS[index]
 	offer=offer.duplicate()
+	var agreed: Dictionary=ServiceAgreement.terms(self,offer.name)
+	if not agreed.is_empty():
+		offer.merge({"due":int(agreed.lead),"term":int(agreed.term),"price":int(agreed.price),"credit":int(agreed.credit)},true)
+		return offer
 	var standing: Dictionary=Wellbeing.customer_standing(self,offer.name)
 	var demand_percent: int=int(DEMAND_LEVELS[str(s.get("business",{}).get("demand_level","steady"))].bid_percent)
 	if demand_percent!=0: offer.price=roundi(offer.price*(100+demand_percent)/100.0)
@@ -327,8 +341,9 @@ func quoted_bid(index: int, relaxed: bool) -> Dictionary:
 func bid_summary(index: int, relaxed: bool=false) -> String:
 	var offer: Dictionary=quoted_bid(index,relaxed)
 	var heading="%s · %s · due %dm into next shift · paid %dm after delivery" % [offer.name,dollars(offer.price),offer.due,offer.term]
-	heading+="\n"+customer_relationship_line(offer.name)
-	if Wellbeing.customer_standing(self,offer.name).relaxed_only and not relaxed:
+	heading+="\n"+customer_relationship_line(offer.name)+"\n"+CustomerAccount.lines(self,offer.name)
+	if offer.has("credit"): heading+="\nService agreement: these terms are fixed · %s credit if late." % dollars(offer.credit)
+	if Wellbeing.customer_standing(self,offer.name).relaxed_only and not relaxed and not offer.has("credit"):
 		return heading+"\nThis customer will only book relaxed terms after repeated late deliveries."
 	var estimate=bid_projection(index,relaxed)
 	if estimate.has("error"): return heading+"\n"+estimate.error
@@ -380,7 +395,7 @@ func bid_projection(index: int, relaxed: bool=false) -> Dictionary:
 func book_bid(index: int, relaxed: bool=false) -> String:
 	if not campaign_bids_available() or index<0 or index>=BID_CUSTOMERS.size(): return "Choose a valid campaign bid."
 	if s.business.has("booked_bid"): return "One bid is already booked for next shift."
-	if Wellbeing.customer_standing(self,BID_CUSTOMERS[index].name).relaxed_only and not relaxed:
+	if Wellbeing.customer_standing(self,BID_CUSTOMERS[index].name).relaxed_only and not relaxed and ServiceAgreement.terms(self,BID_CUSTOMERS[index].name).is_empty():
 		return "%s will only book relaxed terms after repeated late deliveries." % BID_CUSTOMERS[index].name
 	s.business.booked_bid=quoted_bid(index,relaxed)
 	log_event("Booked "+str(s.business.booked_bid.name)+" for next shift.")
@@ -422,21 +437,33 @@ func release_booked_bid() -> void:
 	job.merge({"name":str(offer.name)+" service batch","customer":offer.name,"sector":sector,"units":2,
 		"due":shift_start()+int(offer.due),"price":offer.price,"payment_term":offer.term},true)
 	if offer.get("revised",false): job.renegotiated=true
+	if offer.has("credit"): job.breach_credit=int(offer.credit)
 	QuoteModel.on_release(self,offer,job)
 	s.jobs.append(job)
 	s.business.erase("booked_bid")
 	log_event("Released the "+str(offer.name)+" commitment to the order book.")
 
-func set_product_plan(module: int, quantity: int) -> String:
+func set_product_plan(module: int, quantity: int, simplified: bool=false) -> String:
 	if not is_business(): return "Open a campaign business to configure products."
 	var sector: int=s.business.sector
 	if not Catalog.compatible(sector,module): return "This module is incompatible with the current sector."
 	if quantity<1 or quantity>3: return "Choose 1–3 units per order."
 	var previous: Dictionary=s.business.get("product_plan",{})
 	var revision: int=previous.get("revision",0)
-	if previous.get("module",-1)==module and previous.get("quantity",0)==quantity and previous.get("sector",-1)==sector:
+	if previous.get("module",-1)==module and previous.get("quantity",0)==quantity and previous.get("sector",-1)==sector and previous.get("simplified",false)==simplified:
 		return "This product plan is already selected."
+	if simplified:
+		if not Catalog.SIMPLIFICATIONS.has(module): return "This product has no simpler design."
+		# Engineering is paid once per design; string keys survive a JSON save round trip.
+		var engineered: Dictionary=s.business.get("engineered",{})
+		if not engineered.has(str(module)):
+			var cost: int=Catalog.SIMPLIFICATIONS[module].cost
+			if s.cash<cost: return "Insufficient cash for this change. Wait for customer payments or choose a cheaper option."
+			spend(cost,"upkeep")
+			engineered[str(module)]=true
+			s.business.engineered=engineered
 	s.business.product_plan={"sector":sector,"module":module,"quantity":quantity,"revision":revision+1}
+	if simplified: s.business.product_plan.simplified=true
 	var message: String="%s revision %d saved for the next shift." % [Catalog.MODULES[module].name,revision+1]
 	var missing: Array[String]=product_plan_blockers()
 	if not missing.is_empty(): message+=" Before it runs: "+" ".join(missing)
@@ -461,12 +488,15 @@ func configure_product(job: Dictionary) -> void:
 	var quantity: int=plan.quantity if use_plan else 1
 	job.product={"catalog_version":Catalog.VERSION,"module":module,"quantity":quantity,"revision":plan.revision}
 	job.bom=Catalog.bill(job.sector,module,quantity,job.units)
-	job.route=Catalog.route_for(job.sector,module)
+	var simplified: bool=use_plan and plan.get("simplified",false)
+	if simplified: job.product.simplified=true
+	job.route=Catalog.route_for(job.sector,module,simplified)
 	job.route_index=0
 	job.stage=job.route[0]
 	if module>0:
 		job.name+=" · "+Catalog.MODULES[module].name
 		job.price+=Catalog.MODULES[module].premium
+		if simplified: job.price-=Catalog.SIMPLIFICATIONS[module].penalty
 	job.price*=quantity
 	if quantity>1: job.name+=" ×%d" % quantity
 
@@ -521,7 +551,7 @@ func remake_held_batch(id: int) -> String:
 	job.discarded_batches=scrapped
 	for station in s.stations:
 		if station.get("blocked_job",-1)==id: station.erase("blocked_job")
-	for key in ["material_lots","warehouse_pickups","warehouse_next","packing_ready_at","packed_at","carrier_loading","outbound_cart_progress","outbound_cart_empty","outbound_unit","output_slot","automated_this_step","inspected_at","outbound_handed","setup_checked","worn_tooling","reworked","fit_failure_cause"]:
+	for key in ["material_lots","warehouse_pickups","warehouse_next","packing_ready_at","packed_at","carrier_loading","outbound_cart_progress","outbound_cart_empty","outbound_unit","output_slot","automated_this_step","inspected_at","outbound_handed","setup_checked","worn_tooling","reworked","fit_failure_cause","gate_defect","drift_defect"]:
 		job.erase(key)
 	var entry=receiving_cell()
 	job.cell=[entry.x,entry.y]
@@ -926,17 +956,22 @@ func spend_to(amount: int, account: String, ref: String="") -> void:
 	if s.has("finance"): s.finance.expenses+=amount
 	Ledger.move(self,amount,account,"cash","buy",ref)
 
-## A market customer pays this share of the price for an order that arrives after its due time (Market.RULES 2).
+## Late payment: an invoice raised after the order's due minute bills this share of its price. Market orders
+## (Market.RULES 2) and campaign orders (owner rule) use it; other modes bill in full. Invoices keep the percent they were raised at.
 const MARKET_LATE_PERCENT=70
 
+func payment_percent(job: Dictionary, minute: int) -> int:
+	if minute<=int(job.due) or not (job.has("market") or is_campaign()): return 100
+	return MARKET_LATE_PERCENT
+
 func deliver_order(job: Dictionary) -> void:
-	if job.has("market") and s.minute>job.due: job.price=roundi(job.price*MARKET_LATE_PERCENT/100.0)
+	# A delivered order is never delivered again, so a repeated call cannot invoice or count it twice.
+	if job.status=="Delivered": return
 	# Cost of sales is recognised once, at the delivery boundary, from whatever the order carries.
 	recognise_sale(job)
 	job.status="Delivered"
 	job.finished=s.minute
 	s.completed+=1
-	s.earned+=job.price
 	var late: bool=s.minute>job.due
 	if job.has("customer") and s.has("business"):
 		var records: Dictionary=s.business.get("customer_delivery",{})
@@ -964,14 +999,26 @@ func deliver_order(job: Dictionary) -> void:
 			var final_id: String="final-%d" % n
 			# The whole-order delivery is the remainder's evidence; it has no ledger shipment of its own.
 			if left>0: add_shipment_invoice(job,final_id,left,int(job.ordered_units),job.ledger_item)
+			# job.price was the contract price until now; the order's price is what its shipments billed.
+			var billed: int=0
+			for shipment in job.shipments: billed+=int(shipment.amount)
+			job.price=billed
+			s.earned+=job.price
 			log_event("Order %02d delivered %s." % [job.id+1,"late" if late else "on time"])
 			return
+		var pct: int=payment_percent(job,s.minute)
+		if pct<100: job.price=roundi(float(job.price)*pct/100.0)
+		s.earned+=job.price
 		job.payment_due=s.minute+int(job.get("payment_term",PAYMENT_TERM))
 		Ledger.move(self,job.price,"receivables","revenue","invoice","order:%d" % job.id)
 		s.finance.receivables+=job.price
-		trace_order(job,"Delivered %s. Invoiced %s, payable at %dm." % ["late" if late else "on time",dollars(job.price),job.payment_due])
+		if pct<100: trace_order(job,"Delivered late. Invoiced %s at %s of its price, payable at %dm." % [dollars(job.price),"%d%%" % pct,job.payment_due])
+		else: trace_order(job,"Delivered %s. Invoiced %s, payable at %dm." % ["late" if late else "on time",dollars(job.price),job.payment_due])
 		log_event("Order %02d delivered %s." % [job.id+1,"late" if late else "on time"])
 	else:
+		var cash_pct: int=payment_percent(job,s.minute)
+		if cash_pct<100: job.price=roundi(float(job.price)*cash_pct/100.0)
+		s.earned+=job.price
 		Ledger.move(self,job.price,"cash","revenue","sale","order:%d" % job.id)
 		trace_order(job,"Shipped %s." % ("late" if late else "on time"))
 		log_event("Order %02d shipped%s." % [job.id+1," late" if late else " on time"])
@@ -1007,22 +1054,53 @@ func add_shipment_invoice(job: Dictionary, shipment: String, units: int, ordered
 	var before: int=shipped_units(job)
 	if ordered<1 or ordered!=int(job.get("ordered_units",ordered)) or units<1 or before+units>ordered or job.get("shipments",[]).any(func(x): return x.id==shipment):
 		return "A shipment invoices 1 to the order's unshipped units once."
+	# job.price is still the contract price here: each shipment bills its share at the percent its own invoice date earns.
 	var amount: int=int(job.price)*(before+units)/ordered-int(job.price)*before/ordered
+	var pct: int=payment_percent(job,s.minute)
+	if pct<100: amount=roundi(float(amount)*pct/100.0)
 	job.ordered_units=ordered
 	job.ledger_item=item
 	job.shipments=job.get("shipments",[])+[{"id":shipment,"units":units,"amount":amount,"invoiced_at":s.minute,"payment_due":s.minute+int(job.get("payment_term",PAYMENT_TERM))}]
 	Ledger.move(self,amount,"receivables","revenue","invoice","order:%d:%s" % [job.id,shipment])
 	s.finance.receivables+=amount
-	trace_order(job,"Shipment %s delivered: %d of %d units. Invoiced %s." % [shipment,units,ordered,dollars(amount)])
+	if pct<100: trace_order(job,"Shipment %s delivered: %d of %d units. Invoiced %s at %s of its price." % [shipment,units,ordered,dollars(amount),"%d%%" % pct])
+	else: trace_order(job,"Shipment %s delivered: %d of %d units. Invoiced %s." % [shipment,units,ordered,dollars(amount)])
 	# deliver_order sets Delivered first, so a remainder billed from inside it does not deliver twice.
 	if before+units==ordered and job.status!="Delivered": deliver_order(job)
 	return ""
+
+## Credits the invoice of a ledger shipment for returned units at its unit price (ACC-3452); returns the dollars.
+## An unpaid invoice shrinks; a paid one is refunded. A shipment not yet invoiced has nothing to credit.
+func credit_shipment_return(shipment_id: String, item: String, units: int) -> int:
+	for job in s.jobs:
+		if job.get("ledger_item","")!=item: continue
+		for shipment in job.get("shipments",[]):
+			if shipment.id!=shipment_id: continue
+			var done: int=int(shipment.get("credited_units",0))
+			var more: int=mini(units,int(shipment.units)-done)
+			var value: int=int(shipment.get("value",shipment.amount))
+			var credit: int=value*(done+more)/int(shipment.units)-value*done/int(shipment.units)
+			if credit<=0: return 0
+			shipment.value=value
+			shipment.credited_units=done+more
+			if shipment.has("paid_at"): spend(credit,"refund")
+			else:
+				shipment.amount=int(shipment.amount)-credit
+				s.finance.receivables-=credit
+				Ledger.move(self,credit,"revenue","receivables","return","order:%d:%s:%d" % [job.id,shipment.id,done+more])
+			trace_order(job,"Return credit %s on shipment %s for %d units." % [dollars(credit),shipment.id,more])
+			return credit
+	return 0
 
 func accept_customer_return(id: int) -> String:
 	if not s.has("finance") or id<0 or id>=s.jobs.size(): return "Select a delivered order with an invoice."
 	var job: Dictionary=s.jobs[id]
 	if job.status!="Delivered" or not job.has("payment_due") or job.has("returned_at"):
 		return "A return requires a delivered order with an invoice and can be accepted once."
+	if job.has("outbound_order") and s.has(LoadPlan.KEY):
+		var issue: String=LoadPlan.Returns.floor_return_issue(s[LoadPlan.KEY],job.outbound_order)
+		if not issue.is_empty(): return issue
+		LoadPlan.Returns.mark_floor_return(s[LoadPlan.KEY],job.outbound_order)
 	job.returned_at=s.minute
 	if job.has("paid_at"):
 		spend(job.price,"refund")
@@ -1035,6 +1113,7 @@ func accept_customer_return(id: int) -> String:
 	return "Return accepted. The delivery record and material trace are retained."
 
 func advance_logistics() -> void:
+	ServiceAgreement.pay_breaches(self)
 	var next_job: Dictionary={}
 	for job in live_jobs():
 		if job.status=="In transit" and job.delivery_due<=s.minute:
@@ -1088,7 +1167,22 @@ func material_kind(job: Dictionary) -> int:
 func material_quote(kind: int, supplier: int) -> int:
 	return int(MATERIAL_PRICES[kind]*SUPPLY_LOT*SUPPLIERS[supplier].percent/100)
 
-func buy_material(kind: int, supplier: int=0) -> String:
+## The supplier the player set for this material from the comparison; Standard until then.
+func supplier_for(kind: int) -> int:
+	return int(s.get("supply",{}).get("chosen",{}).get(str(kind),0))
+
+func choose_supplier(kind: int, supplier: int) -> String:
+	if not s.has("supply") or kind<0 or kind>=MATERIALS.size() or supplier<0 or supplier>=SUPPLIERS.size():
+		return "Choose a valid material and supplier."
+	var chosen: Dictionary=s.supply.get("chosen",{})
+	chosen[str(kind)]=supplier
+	s.supply.chosen=chosen
+	var message: String="%s now supplies %s." % [SUPPLIERS[supplier].name,MATERIALS[kind]]
+	log_event(message)
+	return message
+
+func buy_material(kind: int, supplier: int=-1) -> String:
+	if supplier==-1: supplier=supplier_for(kind)
 	if not s.has("supply") or kind<0 or kind>=MATERIALS.size() or supplier<0 or supplier>=SUPPLIERS.size():
 		return "Choose a valid material and supplier."
 	var terms: Dictionary=SUPPLIERS[supplier]
@@ -1132,6 +1226,7 @@ func receive_stock(delivery: Dictionary, units: int, held: bool) -> int:
 	ensure_material_lots()
 	append_material_lot(delivery.kind,units,str(delivery.get("supplier","Unrecorded supplier")),s.minute)
 	var lot: Dictionary=s.supply.lots[-1]
+	if delivery.has("po"): lot.po=int(delivery.po)
 	var return_credit: int=delivery.get("return_credit",0)
 	if return_credit>0:
 		lot.return_credit=int(float(return_credit)*units/delivery.units)
@@ -1161,13 +1256,13 @@ func check_in_delivery(held: int, rejected: int) -> String:
 	if held<0 or rejected<0 or held+rejected>delivery.units: return "Held and rejected quantities must fit the unloaded quantity."
 	var available: int=delivery.units-held-rejected
 	if available>0 and delivery.get("requires_inspection",false): return "Hold or reject all units on a load that requires incoming inspection."
-	SupplierPerformance.record(self,delivery,s.minute,available,held,rejected)
 	if delivery.has("sku"):
 		var sku_result: String=ItemInventory.check_in(self,delivery,held,rejected)
 		if receiving.dock.is_empty(): Receiving.begin_yard_departure(receiving)
 		return sku_result
 	if s.supply.has("warehouse") and available+held>warehouse_free_space(-1):
 		return "Receiving staging is full. Move a lot to a rack before checking in this load."
+	SupplierPerformance.record(self,delivery,s.minute,available,held,rejected)
 	var receipt: Dictionary=delivery.duplicate()
 	receipt.checked_at=s.minute
 	receipt.rejected=rejected
@@ -1260,7 +1355,7 @@ func lead_replenish() -> void:
 		var bill: Array=order_bill(job)
 		for kind in bill.size():
 			if bill[kind]<=0: continue
-			var cost: int=material_quote(kind,0)
+			var cost: int=material_quote(kind,supplier_for(kind))
 			if available[kind]<bill[kind] and cost<=remaining and cost<=s.cash:
 				var rooms=PlannerRooms
 				if lead.job>=0 and rooms.has_office(s): return
@@ -1750,6 +1845,7 @@ func next_business_shift() -> String:
 	configure_contract(first,orders)
 	Chapters.open_shift(self,first)
 	release_booked_bid()
+	SalesPipeline.next_shift(self)
 	log_event("Shift %d starts in %s. Customer trust %d/6." % [business.shift,SECTORS[business.sector],business.trust])
 	return "New shift started. Open orders, worker assignments and training carry over."
 
@@ -2245,8 +2341,11 @@ func finish_station_batch(index: int, job: Dictionary, operator_name: String="")
 	advance_operation(job)
 	job.erase("automated_this_step")
 	job.status="Waiting"
+	if station.has("instruction"): ProcessAudit.batch(self,station,job)
 	var cause: String=fit_failure_cause(job) if job.stage==DONE_STAGE else ""
 	if cause.is_empty() and job.stage==DONE_STAGE: cause=PokaYoke.on_complete(self,job) # poka_yoke.gd hook: "" without s.poka_yoke
+	if cause.is_empty() and job.stage==DONE_STAGE and job.has("gate_defect"): cause=QualityGates.ControlPlan.found(self,job)
+	if cause.is_empty() and job.stage==DONE_STAGE and job.has("drift_defect"): cause=ProcessAudit.found(job)
 	var failed: bool=not cause.is_empty()
 	if job.stage==DONE_STAGE: record_inspection(job,failed)
 	if failed:
@@ -2333,7 +2432,7 @@ func window_active(windows: Array, at_minute: int=-1) -> bool:
 	return false
 
 func belt_buffer_full(link: Dictionary) -> bool:
-	if not link.has("route"): return false
+	if not link.has("route") and not link.has("adoption"): return false # a bought link lands on a one-batch buffer
 	var queued: int=0
 	for job in floor_jobs():
 		if job.status=="Waiting" and job.cell==link.to:
@@ -2789,7 +2888,7 @@ func advance_routed_tasks() -> void:
 			worker.direct_work_order=int(entry.work_order)
 
 func available_for_assignment(worker: Dictionary, kind: int) -> bool:
-	return not routed_worker_reserved(worker) and worker.job<0 and worker.get("role","") not in SUPPORT_ROLES and worker.task not in ["Dock duty","Inbound dock duty","Equipment duty","To purchasing office",Vehicles.DUTY] and worker.training==0 and worker.get("break_until",0)<=s.minute \
+	return not routed_worker_reserved(worker) and not CapitalPlan.installing(self,worker) and worker.job<0 and worker.get("role","") not in SUPPORT_ROLES and worker.task not in ["Dock duty","Inbound dock duty","Equipment duty","To purchasing office",Vehicles.DUTY] and worker.training==0 and worker.get("break_until",0)<=s.minute \
 		and worker.get("trial_absence_until",0)<=s.minute and kind in worker.skills and within_worker_calendar(worker)
 
 func handover_incident(station_index: int) -> String:
@@ -3218,6 +3317,7 @@ func place(kind: int, cell: Vector2i, move_index: int = -1, rotation: int = 0, p
 	if preview:
 		s.stations=before
 		return ""
+	if move_index<0: CapitalPlan.installed(self,s.stations.back())
 	record_layout(before,cost)
 	replan_travel()
 	spend(cost)
@@ -3440,6 +3540,7 @@ func tick() -> void:
 		log_event("Shift %d started. Orders and crew assignments carried over." % s.business.shift)
 	ScenarioTimeline.advance(self)
 	Delegation.advance(self)
+	OperatingRules.advance(self)
 	if s.has(Handover.KEY): Handover.advance(self)
 	if s.has(SafetyIncidents.REPORTS): SafetyIncidents.advance_reports(self)
 	if s.has(Maintenance.CONTINUITY): Maintenance.advance_continuity(self)
@@ -3576,6 +3677,10 @@ func advance_crew() -> Dictionary:
 			w.training-=Rooms.training_step(self,w.training) if w.train_kind>=0 else 1
 			if w.training==0:
 				w.erase("mentoring_partner")
+				if w.train_kind==StockTracking.TRAIN_KIND:
+					w.scan_trained=true
+					w.task="Available"
+					continue
 				if w.train_kind<0:
 					w.task="Available"
 					log_event("%s completed the mentoring assignment." % w.name if w.train_kind==-2 else "%s: the revised assembly setup is ready." % w.name)
@@ -3655,6 +3760,7 @@ func advance_crew() -> Dictionary:
 			if job.get("reworked",false):
 				if not s.has("quality"): s.quality=quality_metrics()
 				s.quality.rework_minutes+=1
+				s.quality.rework_cents=int(s.quality.get("rework_cents",0))+roundi(worker_wage(w)*100.0)
 			w.worked+=1
 			w.direct_paid=s.minute
 			w.direct_job=w.job
@@ -3712,6 +3818,7 @@ func release_work() -> void:
 			available_slots-=1
 		if job.status in ["Waiting","Blocked output"]: job.wait+=1
 	advance_automated_transfers()
+	TransferAdoption.advance(self)
 
 ## Assigns waiting batches to available qualified workers and free machines, shortest walk first.
 func assign_work(restrictions: Dictionary, room_tiles: Dictionary, routes: Dictionary) -> void:
@@ -3789,7 +3896,9 @@ func advance_site_systems() -> void:
 ## advance in the model tick, so headless runs, Ghost replays and the live game move the same
 ## ledger. inventory_surface.gd:after_tick only samples for display.
 func advance_inventory_ledger() -> void:
-	if s.get(InventoryPolicy.KEY) is Dictionary: InventoryPolicy.advance(s[InventoryPolicy.KEY],int(s.minute))
+	if not s.get(InventoryPolicy.KEY) is Dictionary: return
+	InventoryPolicy.advance(s[InventoryPolicy.KEY],int(s.minute))
+	for line in InventoryPolicy.watch(s[InventoryPolicy.KEY],int(s.minute),int(s.get("business",{}).get("shift",0))): log_event(line)
 
 func collect_warehouse_stock(job: Dictionary, worker: Dictionary) -> bool:
 	var index: int=job.warehouse_next
@@ -4094,6 +4203,7 @@ static func systems() -> Array[Dictionary]:
 		{name="spare parts",valid=func(st): return Parts.valid_state(st)},
 		{name="route",valid=func(st): return routed_state_valid(st),migrate=func(st): RouteModel.migrate(st)},
 		{name="inventory policy",valid=func(st): return InventoryPolicy.valid_state(st),migrate=func(st): InventoryPolicy.migrate(st)},
+		{name="stock tracking",valid=func(st): return StockTracking.valid_state(st)},
 		# Ledger validity runs in state_problem after the finance rules; this entry only migrates.
 		{name="ledger",valid=func(_st): return true,migrate=func(st):
 			Ledger.migrate(st)
@@ -4112,6 +4222,8 @@ static func systems() -> Array[Dictionary]:
 		{name="activity pools",valid=func(st): return ActivityCosting.valid_state(st)},
 		{name="quote",valid=func(st): return st.jobs.all(func(job): return QuoteModel.valid_job(job))},
 		{name="delegation",valid=func(st): return Delegation.valid_state(st)},
+		{name="transfer adoption",valid=func(st): return TransferAdoption.valid_state(st)},
+		{name="operating rules",valid=func(st): return OperatingRules.valid_state(st)},
 		{name="leadership",valid=func(st): return Teaching.valid_state(st) and DifficultConversation.valid_state(st)},
 		{name="huddle",valid=func(st): return Huddle.valid_state(st)},
 		{name="handover",valid=func(st): return Handover.valid_state(st)},
@@ -4120,7 +4232,9 @@ static func systems() -> Array[Dictionary]:
 		{name="demand plan",valid=func(st): return CapacityPlan.valid_state(st)},
 		{name="crew walk",valid=func(st): return Crew.valid_walks(st)},
 		{name="safety report",valid=func(st): return SafetyIncidents.valid_reports(st,MAX_SITE_SIZE) and SafetyWork.valid_state(st)},
-		{name="quality gate",valid=func(st): return QualityGates.valid_state(st)},
+		{name="quality gate",valid=func(st): return QualityGates.valid_state(st),advance=func(sim): if sim.s.has(QualityGates.KEY): QualityGates.advance(sim)},
+		{name="process audit",valid=func(st): return ProcessAudit.valid_state(st)},
+		{name="quality costs",valid=func(st): return QualityCosts.valid_state(st)},
 		{name="improvement project",valid=func(st): return ProjectRecord.valid_state(st)},
 		{name="maintenance",valid=func(st): return Maintenance.valid_state(st)},
 		{name="workplace organisation",valid=func(st): return FiveS.valid_state(st)},
@@ -4134,6 +4248,9 @@ static func systems() -> Array[Dictionary]:
 		{name="workshop guide",valid=func(st): return WorkshopGuideState.valid(st,SHIFT_LENGTH)},
 		{name="guidance ladder",valid=func(st): return GuidanceLadder.valid_state(st)},
 		{name="shift track",valid=func(st): return ShiftTrack.valid_state(st)},
+		{name="company",valid=func(st): return Company.valid_state(st)},
+		{name="department measure",valid=func(st): return st.get("department_measure","releases") in ["releases","on_time"]},
+		{name="turnaround plan",valid=func(st): return TurnaroundPlan.valid_state(st),advance=func(sim): if sim.s.has(TurnaroundPlan.KEY): TurnaroundPlan.advance(sim)},
 		{name="board targets",valid=func(st): return BoardPack.valid_state(st)},
 		{name="investment appraisal",valid=func(st): return InvestmentAppraisal.valid_state(st)},
 		{name="risk register",valid=func(st): return RiskRegister.valid_state(st),advance=func(sim): if sim.s.has(RiskRegister.KEY): RiskRegister.advance(sim)},

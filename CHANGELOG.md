@@ -5,6 +5,42 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Buying a machine at the constraint (19 December)
 - The "Buy another machine at the constraint" choice puts the machine beside the existing one instead of in the far corner, and the decision outcome names the tile (#1360).
 
+## Choose a supplier from what arrived (19 December)
+- Compare suppliers shows cost per good unit for one material from checked-in deliveries, with committed spend and units pending inspection apart, and sets which supplier takes that material's next order (#1266).
+
+## Simplify a product (19 December)
+- The product page offers one simpler design of Reinforcement, with its engineering cost and price penalty, next to buying another machine at the constraint. New releases run the shorter route; released orders keep theirs (#1257).
+
+## Replenishment rules (19 December)
+- The inventory ledger page saves a reorder point and order quantity per item, counts only free stock and orders still inside their window, raises one proposal per breach and reports stock-out minutes and average cash tied up in the shift report (#1267).
+
+## Scheduled overhaul (19 December)
+- Preview a machine overhaul for this shift or the next (orders held, technician, spares), book it, and read planned against actual downtime after the restart checks (#1286).
+
+## Repeat failures (19 December)
+- A machine that has broken down twice can be investigated: read the evidence and fit a fix. The right one lowers later failures; a repair alone does not (#1285).
+
+## Keep or replace a machine (19 December)
+- From the maintenance work orders page, compare another repair with a new machine over four shifts and start the work order or the capital project (#1284).
+
+## Maintenance criticality and backlog (19 December)
+- On the maintenance work orders page, mark a machine critical, standard or run to failure after seeing which orders stop with it, and put one waiting work order first (#1282, #1283).
+
+## Capital projects held to their baseline (19 December)
+- Launch freezes cost, finish and expected gain; the capital page shows actual against them with continue, re-approve or stop, one mid-trial variation (accept, descope or stop), a booked installer who is away from production, and a review that credits only the machine the project installed (#1274, #1275, #1276, #1277).
+
+## One customer's record (19 December)
+- Customer bids show that customer's revenue, direct cost, returns and how many due orders were on time, counting orders still open and overdue (#1270).
+
+## Service agreements with customers (19 December)
+- Customer bids can negotiate a service agreement: lead time, payment term and price, accepted, countered or declined with a reason; a late order under it costs one stated credit (#1271).
+
+## Sales pipeline (19 December)
+- Business desk > Sales pipeline: split each shift's sales time between following up enquiries and finding new ones, see the load they put on the constraint, and accept offers; neglected enquiries are lost (#1272).
+
+## After-sales obligations (19 December)
+- Outbound desk: delivered orders carry a support promise; a reported fault can be worked from receipt to repair, replacement or credit with cost and labour shown, and goods refunded on the floor cannot also be credited at the desk (#1273).
+
 ## Ask what is happening (17 December)
 - A machine, person or order answers What is this?, Why does it matter? and What can I do?, and so do five report figures. What is happening? now counts early signs of trouble and links to each (#71).
 

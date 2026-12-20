@@ -66,6 +66,7 @@ func run() -> void:
 	await timed_flow(game)
 	constraint(game)
 	rules(game)
+	await replenishment(game)
 	spanish(game)
 	game.queue_free()
 	await settle()
@@ -374,7 +375,28 @@ func shortages(game, surface) -> void:
 		fields[1].value=5
 		form.confirmed.emit()
 		await settle(1)
-	check(status(game).begins_with("Counted 5 of BRKT@2 in Rack A against 100 recorded (-95).") and status(game).contains("Affected: Job 2, Job 1."),"the count names the affected orders: "+status(game))
+	# #1263: the difference stays open until the manager has seen the movements and closed it.
+	check(status(game).begins_with("Counted 5 of BRKT@2 in Rack A against 100 recorded (-95).") and status(game).contains("Nothing is adjusted"),"the count opens a discrepancy: "+status(game))
+	check(int(Ledger.balances(book(game),"BRKT@2").reserved)>0 and Ledger.discrepancy(book(game),"Rack A","BRKT@2").counted==5,"no stock is adjusted by the count")
+	check(page(game).contains("RECENT MOVEMENTS · BRKT@2 in Rack A") and ["Recount…","Look in another zone…","Write off the difference…"].all(func(text): return link_texts(game).has(text)),"the evidence and the three actions: "+page(game))
+	check(press(game,"Look in another zone…"),"locate action")
+	await settle(1)
+	form=dialog(game,"Look for BRKT@2")
+	check(form!=null,"the locate dialog opens")
+	if form!=null:
+		pick(inputs(form)[0],"Dock")
+		form.confirmed.emit()
+		await settle(1)
+	check(status(game)=="Nothing found in Dock." and page(game).contains("searched · 0"),"an empty search is in the history: "+page(game))
+	check(press(game,"Write off the difference…"),"write-off action")
+	await settle(1)
+	form=dialog(game,"Close BRKT@2 in Rack A")
+	check(form!=null,"the write-off dialog opens")
+	if form!=null:
+		form.confirmed.emit()
+		await settle(1)
+	check(status(game)=="Posted -95 of BRKT@2 in Rack A. Reason: Damaged. Affected: Job 2, Job 1.","the write-off posts the loss with its reason and names the affected orders: "+status(game))
+	check(book(game).discrepancies.is_empty() and book(game).moves.back().ref=="Damaged" and Ledger.reconcile(book(game)).is_empty(),"the write-off closes and reconciles")
 	check(book(game).reservations[0].status=="short" and book(game).reservations.back().status=="short","both kits are marked short")
 	var counted: Array=surface.shortages("BRKT@1").map(func(row): return row.order)
 	check(counted.has("Job 1") and page(game).contains("Job 1 is short"),"the count discrepancy makes Job 1 visible as short again: "+str(counted))
@@ -395,6 +417,30 @@ func shortages(game, surface) -> void:
 	check(advice.text.contains("no order at risk before it arrives") and text.contains(advice.text),"an order with no demand states no service risk, on the ledger")
 	check(press(game,"Reorder TAPE@1") and book(game).orders.back().item=="TAPE@1" and int(book(game).orders.back().ordered)==int(advice.quantity),"the reorder action raises the capped line: "+status(game))
 	proved.append("ACC-205 late supply and count shortages with four choices; all states; reorder within holding space")
+
+# ---------------------------------------------------------------- ACC-3462 the player's rule (#1267)
+
+func replenishment(game) -> void:
+	# Point 0 first, so an earlier breach is closed before the new rule.
+	Ledger.set_reorder_rule(book(game),"TAPE@1",0,7)
+	game.model.tick()
+	game.inventory_surface.open_ledger()
+	check(press(game,"Set reorder rule for TAPE@1"),"the ledger offers the rule")
+	var dialog: ConfirmationDialog=game.find_children("*","ConfirmationDialog",true,false).back()
+	var spins: Array=dialog.find_children("*","SpinBox",true,false)
+	spins[0].value=100000
+	spins[1].value=7
+	dialog.confirmed.emit()
+	await settle()
+	var rule: Dictionary=book(game).items["TAPE@1"].reorder
+	check(int(rule.point)==100000 and int(rule.quantity)==7,"the form saves the rule: "+str(rule))
+	var line: String="Reorder 7 of TAPE@1"
+	var before: int=str(game.model.s.events).count(line)
+	for minute in 3: game.model.tick()
+	check(str(game.model.s.events).count(line)==before+1,"the model tick raises the proposal once")
+	game.show_report()
+	check(page(game).contains("Replenishment TAPE@1: "),"the shift report shows the rule's totals:\n"+page(game))
+	proved.append("ACC-3462 rule form, one proposal, shift report")
 
 # ---------------------------------------------------------------- ACC-206 trace, save, reload and Ghost (MF-008, HC-17, HC-22)
 
@@ -429,8 +475,24 @@ func trace_and_save(game) -> void:
 	var return_form: ConfirmationDialog=dialog(game,"Customer return from SHIP-1")
 	check(return_form!=null,"the customer return dialog opens")
 	if return_form!=null: return_form.confirmed.emit()
+	await settle(1)
 	check(status(game).begins_with("Customer return from SHIP-1 booked as"),"the dialog books the return: "+status(game))
 	var returned: int=lot_of(game,"PANEL@1","returned","Returns")
+	surface.open_ledger()
+	check(press(game,"Send %s to inspection…" % surface.lot_name(returned)),"a returned lot offers inspection: "+str(link_texts(game)))
+	var send_form: ConfirmationDialog=dialog(game,"Inspect %s" % surface.lot_name(returned))
+	if send_form!=null: send_form.confirmed.emit()
+	await settle(1)
+	check(Ledger.lot(book(game),returned).state=="quarantined","the return is in inspection: "+status(game))
+	surface.open_ledger()
+	check(press(game,"Grade %s…" % surface.lot_name(returned)),"a lot in inspection offers the three-way split: "+str(link_texts(game)))
+	var grade_form: ConfirmationDialog=dialog(game,"Grade %s" % surface.lot_name(returned))
+	check(grade_form!=null and inputs(grade_form).size()==4,"the grade dialog has saleable, repairable, rejected and authoriser")
+	if grade_form!=null:
+		inputs(grade_form)[0].value=0
+		inputs(grade_form)[1].value=1
+		grade_form.confirmed.emit()
+	check(status(game).begins_with("Graded: 0 saleable, 1 repairable, 0 rejected.") and Ledger.lot(book(game),returned).state=="blocked","the dialog grades the return: "+status(game))
 	surface.show_trace(receipt_lot)
 	var forward: String=page(game)
 	check(forward.contains("Customer shipments: SHIP-1") and forward.contains("Work orders: WO 2") and forward.contains("quarantined 10") and forward.contains("Stock lots: "),"forward trace reaches stock, WIP/work orders and shipments:\n"+forward)
@@ -444,11 +506,17 @@ func trace_and_save(game) -> void:
 	var before_trace: Dictionary=Ledger.trace_backward(book(game),returned)
 	var before_zones: String=zone_map(book(game))
 	check(Ledger.reconcile(book(game)).is_empty(),"custody reconciles before saving: "+str(Ledger.reconcile(book(game))))
+	surface.count("Rack A","TAPE@1",0)
+	var open_before: Array=book(game).discrepancies.duplicate(true)
+	check(open_before.size()==1,"a discrepancy is open at save: "+str(open_before))
 	game.fork_baseline()
 	game.save_game(1)
 	game.load_game(1)
 	await settle(1)
 	var loaded: Dictionary=book(game)
+	check(JSON.stringify(loaded.discrepancies)==JSON.stringify(open_before) or loaded.discrepancies.size()==1 and int(loaded.discrepancies[0].counted)==0 and int(loaded.discrepancies[0].system)==int(open_before[0].system),"the open discrepancy survives save and reload: "+str(loaded.discrepancies))
+	surface.count("Rack A","TAPE@1",int(open_before[0].system))
+	check(loaded.discrepancies.is_empty() and custody(loaded)==before_custody,"a matching recount closes it with no adjustment")
 	check(Ledger.reconcile(loaded).is_empty() and custody(loaded)==before_custody and purchasing(loaded)==before_orders,"custody and purchasing reconcile after save and reload")
 	check(JSON.stringify(Ledger.trace_backward(loaded,returned))==JSON.stringify(before_trace),"the trace is unchanged after reload")
 	check(zone_map(loaded)==before_zones and zone_map(game.ghost.s[Ledger.KEY])==before_zones,"zones are unchanged after reload and in the Ghost copy")

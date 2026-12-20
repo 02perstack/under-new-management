@@ -173,7 +173,7 @@ func refusal(world: Dictionary):
 	Returns.receive(plan,case.id,500,700,"carrier")
 	Returns.inspect(plan,case.id,"good","Ana",510)
 	Returns.disposition(plan,case.id,"restock","Quality lead",520)
-	check(Returns.resolve(plan,case.id,"refund",530)=="Resolve a return with credit, replacement.","resolutions are credit or replacement")
+	check(Returns.resolve(plan,case.id,"refund",530)=="Resolve a return with credit, replacement, repair.","resolutions are credit, replacement or repair")
 	check(Returns.reconcile(plan,pk,case.id).freight_cost_to_us==0,"carrier-paid return freight is not ours")
 
 func schema(world: Dictionary) -> void:

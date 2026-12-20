@@ -11,8 +11,15 @@ const STATES=["open","received","inspected","dispositioned","resolved"]
 const RESULTS=["good","damaged","wrong_item"]
 const ACTIONS=["restock","rework","scrap"]
 const PAYERS=["us","customer","carrier"]
-const RESOLUTIONS=["credit","replacement"]
+const RESOLUTIONS=["credit","replacement","repair"]
 const MAX_CASES=256
+## #1273 after-sales obligation recorded at delivery: repair is offered for faults called in within this window,
+## and a case answered within RESPONSE_MINUTES of the call keeps the promise.
+const SUPPORT_MINUTES=2400
+const RESPONSE_MINUTES=480
+const REPAIR_MINUTES=12
+const REPLACE_MINUTES=30
+const MATERIAL_SHARE=0.35
 
 static func find(records: Array, id: String) -> Dictionary:
 	for record in records:
@@ -28,6 +35,48 @@ static func returned_qty(plan: Dictionary, order_id: String, shipment_id: String
 static func note(case: Dictionary, minute: int, text: String) -> void:
 	case.history.append({"minute":minute,"event":text})
 
+## Record the obligation on every paid order a proof of delivery accepted units for.
+static func record_support(plan: Dictionary, accepted: Dictionary, minute: int) -> void:
+	for order_id in accepted:
+		var order: Dictionary=find(plan.orders,order_id)
+		if not order.is_empty() and int(accepted[order_id])>0 and int(order.price)>0: order.support={"until":minute+SUPPORT_MINUTES}
+
+static func covered(plan: Dictionary, case: Dictionary) -> bool:
+	return int(case.opened_at)<=int(find(plan.orders,case.order).get("support",{}).get("until",-1))
+
+## Repair, replace or credit for one case, each with the labour minutes, the cost to us and why it is refused.
+static func options(plan: Dictionary, case_id: String, wage: float) -> Array:
+	var case: Dictionary=find(plan.returns,case_id)
+	if case.is_empty(): return []
+	var value: int=int(case.qty)*int(find(plan.orders,case.order).price)
+	var repair_reason: String=""
+	if not covered(plan,case): repair_reason="No support obligation covers this case."
+	elif case.disposition.get("action","")!="rework": repair_reason="Only goods dispositioned for rework can be repaired."
+	var repair: int=REPAIR_MINUTES*int(case.qty)
+	var replace: int=REPLACE_MINUTES*int(case.qty)
+	return [{"kind":"repair","minutes":repair,"cost":roundi(repair*wage),"reason":repair_reason},
+		{"kind":"replacement","minutes":replace,"cost":roundi(replace*wage+value*MATERIAL_SHARE),"reason":""},
+		{"kind":"credit","minutes":0,"cost":value,"reason":""}]
+
+## How this customer's resolved, covered cases were answered.
+static func support_record(plan: Dictionary, customer: String) -> Dictionary:
+	var record: Dictionary={"met":0,"late":0}
+	for case in plan.returns:
+		if case.customer!=customer or case.state!="resolved" or not covered(plan,case): continue
+		record["met" if int(case.resolution.minute)-int(case.opened_at)<=RESPONSE_MINUTES else "late"]+=1
+	return record
+
+## The floor's whole-order refund and the desk's cases must not both pay for the same goods.
+## shortcut: blocks by whole order, not by quantity; split it if orders are ever refunded in part on the floor.
+static func floor_return_issue(plan: Dictionary, order_id: String) -> String:
+	if plan.get("returns",[]).any(func(case): return case.order==order_id):
+		return "Order %s has a return case on the outbound desk; settle it there." % order_id
+	return ""
+
+static func mark_floor_return(plan: Dictionary, order_id: String) -> void:
+	var order: Dictionary=find(plan.get("orders",[]),order_id)
+	if not order.is_empty(): order.refunded_on_floor=true
+
 ## Open a case tied to the customer and the shipped load. {"case"} or {"error"}.
 static func open_case(plan: Dictionary, pk: Dictionary, kind: String, shipment_id: String, order_id: String, qty: int, minute: int) -> Dictionary:
 	if kind not in KINDS: return {"error":"Return kind must be %s." % ", ".join(KINDS)}
@@ -36,6 +85,7 @@ static func open_case(plan: Dictionary, pk: Dictionary, kind: String, shipment_i
 	if kind=="refusal" and shipment.state!="refused": return {"error":"Shipment %s was not refused." % shipment.id}
 	var order: Dictionary=find(plan.orders,order_id)
 	if order.is_empty(): return {"error":"Unknown order %s." % order_id}
+	if order.get("refunded_on_floor",false): return {"error":"Order %s was already refunded on the floor." % order.id}
 	var load_id: String=""
 	var shipped: int=0
 	for id in shipment.loads:
@@ -99,12 +149,15 @@ static func disposition(plan: Dictionary, case_id: String, action: String, autho
 	note(case,minute,"dispositioned: %s" % action)
 	return ""
 
-## Credit the order at its unit price, or raise a no-charge replacement order due `lead` minutes later.
+## Credit the order at its unit price, or raise a no-charge repair or replacement order due `lead` minutes later.
 static func resolve(plan: Dictionary, case_id: String, kind: String, minute: int, lead: int=480) -> String:
 	var case: Dictionary=step(plan,case_id,"dispositioned")
 	if case.has("error"): return case.error
 	if kind not in RESOLUTIONS: return "Resolve a return with %s." % ", ".join(RESOLUTIONS)
 	var order: Dictionary=find(plan.orders,case.order)
+	if kind=="repair":
+		var reason: String=options(plan,case_id,0.0)[0].reason
+		if not reason.is_empty(): return reason
 	if kind=="credit":
 		case.resolution={"kind":"credit","amount":int(case.qty)*int(order.price),"order":"","minute":minute}
 	else:
@@ -112,7 +165,7 @@ static func resolve(plan: Dictionary, case_id: String, kind: String, minute: int
 		var replacement: Dictionary={"id":"%s-%s" % [order.id,case.id],"customer":order.customer,"item":order.item,"qty":int(case.qty),
 			"ready":0,"due":minute+lead,"price":0,"replaces":case.id}
 		plan.orders.append(replacement)
-		case.resolution={"kind":"replacement","amount":0,"order":replacement.id,"minute":minute}
+		case.resolution={"kind":kind,"amount":0,"order":replacement.id,"minute":minute}
 	case.state="resolved"
 	note(case,minute,"resolved: %s" % kind)
 	return ""

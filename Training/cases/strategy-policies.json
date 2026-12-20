@@ -8,21 +8,33 @@
   },
   {
    "id": "median",
-   "describes": "Catalogue line: builds the median catalogue machine for each stage at its catalogue price, with the same maintenance and purchasing rules."
+   "describes": "Catalogue line: builds the median catalogue machine for each stage at its catalogue price, with the same maintenance and purchasing rules. At the distressed turnaround, it defers a purchase that would leave less than $1,800 for payroll, carrying and service; every planned machine is still bought when funds permit."
   }
  ],
  "investigations": {
   "0/0": {
    "dominant": "sensible",
    "why": "Origin 0 starts with an empty workshop, so both plans buy all three stage machines. The catalogue median machines cost more than the stage prices and add no throughput in the model, so the catalogue line starts with less cash, never recovers it and keeps about two points fewer of the promises it takes on.",
-   "verdict": "Real but narrow: it holds only at difficulty 0 of origin 0, service is within two points, and the catalogue line wins service in origin 1 and origin 2 where it fixes a constraint the stage line leaves open.",
+   "verdict": "Real but narrow: it holds only at difficulty 0 of origin 0, service is within two points, and the catalogue line still wins service in origin 1 and on Standard in origin 2. After late campaign invoices fell to 70%, Supported and Hard turnaround also have their own distinct dominance records.",
    "action": "No balance change in build 17C. Candidate acceptance records it; an owner decision is needed on whether catalogue machines should give a measurable benefit at an empty-workshop start."
   },
   "0/2": {
    "dominant": "sensible",
    "why": "Origin 0 starts with an empty workshop, so both plans buy all three stage machines. The catalogue median machines cost more than the stage prices and add no throughput in the model, so the catalogue line starts with less cash, never recovers it and keeps about the same share of the promises it takes on.",
-   "verdict": "Real but narrow: it holds only at difficulty 2 of origin 0, service is within two points, and the catalogue line wins service in origin 1 and origin 2 where it fixes a constraint the stage line leaves open.",
+   "verdict": "Real but narrow: it holds only at difficulty 2 of origin 0, service is within two points, and the catalogue line still wins service in origin 1 and on Standard in origin 2. After late campaign invoices fell to 70%, Supported and Hard turnaround also have their own distinct dominance records.",
    "action": "No balance change in build 17C. Candidate acceptance records it; an owner decision is needed on whether catalogue machines should give a measurable benefit at an empty-workshop start."
+  },
+  "2/0": {
+   "dominant": "sensible",
+   "why": "After campaign late deliveries began invoicing at 70%, catalogue purchases consume more working cash. Keeping $1,800 available for operations means deferring the median machines. In the deterministic Supported run, the stage-price plan kept 51/64 promises in eight shifts; median kept 50/68 in ten. Closing cash was $25,759 versus $13,175 and lowest cash $3,606 versus $813. Neither needed a bridge.",
+   "verdict": "Stage price dominates this particular turnaround strategy on all measured dimensions. The median plan remains viable, purchases every planned machine, and does not need extra owner capital. The catalogue line offers a service trade-off on Standard, so this is not universal dominance.",
+   "action": "Retain the 70% late-delivery consequence and opening cash; teach deferring capital until operating cash is available. Retest both plans on the frozen candidate and have the owner play the turnaround."
+  },
+  "2/2": {
+   "dominant": "sensible",
+   "why": "Hard turnaround has no bridge and 70% invoices for late deliveries. Reserving $1,800 for operations prevents the median line from exhausting cash, but delays planned equipment. Stage price kept 60/70 promises in nine shifts; median kept 72/86 in twelve. Closing cash was $27,389 versus $21,310 and lowest cash $1,976 versus $796. Neither needed a bridge.",
+   "verdict": "Stage price dominates this scripted Hard plan on measured service share, time and cash. The median line fulfils the contract within twelve shifts and remains solvent without reducing the late penalty or introducing a subsidy.",
+   "action": "Keep the commercial penalty and the existing equipment prices and difficulty rules. Revisit with the owner during the turnaround play-through; do not treat the more expensive catalogue as automatically advantageous."
   }
  }
 }

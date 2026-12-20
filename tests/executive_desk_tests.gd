@@ -46,6 +46,8 @@ func run() -> void:
 	check(page(game).contains("Quarter 1") and page(game).contains("On-time share (orders delivered this quarter)"),"the board pack opens with a windowed on-time line")
 	await press(game,"Commit targets")
 	check(page(game).contains("Frozen targets"),"committing freezes the targets on the page")
+	await press(game,"Stand by the plan on cash")
+	check(page(game).contains("BOARD QUESTIONS") and page(game).contains("Answered on cash: you stood by the plan"),"a board question is answered on the page")
 	await press(game,"Show evidence")
 	check(page(game).contains("EVIDENCE"),"drill-down shows the ledger evidence")
 	check(page(game).contains("Environment (electricity of machines and working equipment only") and page(game).contains("Trade-off per delivered order"),"energy, carbon and scrap sit next to cost and delivery, with the partial scope stated")
@@ -96,6 +98,19 @@ func run() -> void:
 	await press(game,"Trace a figure")
 	await press(game,"Cash")
 	check(page(game).contains("Cash, week 1:") and find_link(game,"Export these entries")!=null,"a statement figure opens its journal entries")
+	# Department measure (#1292): preview first, adoption beside it.
+	game.finance_surface.show_measures()
+	await settle()
+	check(page(game).contains("Preview of the next") and not game.model.s.has("department_measure"),"the paired preview shows before adoption")
+	await press(game,"Adopt: Orders delivered on time")
+	check(game.model.s.department_measure=="on_time","the adopted measure is recorded")
+	# Turnaround plan (#1294): dated items, a bounded action, the recalculated low point.
+	game.model.schedule_station_service(0,int(game.model.s.minute)+30)
+	game.finance_surface.show_turnaround()
+	await settle()
+	check(page(game).contains("DATED PAYMENTS AND RECEIPTS") and page(game).contains("Wages and safety spending cannot be cut"),"the page lists dated items and the protected spending")
+	await press(game,"Defer planned service")
+	check(page(game).contains("Turnaround plan from minute"),"the chosen plan is shown with its low points")
 	# Appraisal: approve, let time pass, review realised return from the ledger.
 	game.finance_surface.show_appraisal()
 	await settle()
@@ -111,6 +126,14 @@ func run() -> void:
 	await press(game,"Review realised return")
 	check(page(game).contains("Review at minute"),"a dated review snapshot is shown")
 	check(page(game).contains("this project's own epoch"),"the return is shown for the project's own epoch")
+	# Investment portfolio (#1293): select, see the set, remove.
+	game.finance_surface.show_portfolio()
+	await settle()
+	check(page(game).contains("One budget, one installer"),"the portfolio page states the shared limits")
+	await press(game,"Add: ")
+	check(page(game).contains("1. ") and find_link(game,"Approve the selected set")!=null,"a chosen proposal is listed in order")
+	await press(game,"Remove: ")
+	check(game.finance_surface.portfolio.is_empty(),"a proposal can be removed")
 	# Risk trial.
 	game.finance_surface.show_risks()
 	await settle()

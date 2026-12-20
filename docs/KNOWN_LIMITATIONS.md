@@ -2,7 +2,7 @@
 
 Position on 2026-12-16 (build20-dev, `main` at `f724ca1`). This is not a release. Native GitHub issues are the backlog; the [V1 checklist](V1_RELEASE_CHECKLIST.md) holds the person checks and gates. Earlier findings and sweep history are in this file's git history.
 
-Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 941 rows, 902 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
+Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 979 rows, 940 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
 
 ## Speed on a large site
 Measured on one developer machine only; figures and method in [PERFORMANCE.md](PERFORMANCE.md). No worker count is claimed as supported, and no minimum hardware is established.
@@ -26,7 +26,7 @@ These exist in the source and pass their tests, but a player cannot open them fr
 Bots and scripts played these on 2026-12-14 ([proposals, section 11](planning/player-fun-and-safety-proposals.md)). A human playtest may differ.
 - Difficulty (Supported, Standard, Hard) changes starting cash, crew morale thresholds and the cash bridge, but not breakdowns, order volume, due dates or supplier delay.
 - Shift events become rare after the third or fourth shift for a competent player.
-- In the campaign a late delivery is still paid in full. In the market a late order now pays 70% ([#1105](https://github.com/02perstack/under-new-management/pull/1105)).
+- Campaign and Market orders delivered after their promise now pay 70% ([#1359](https://github.com/02perstack/under-new-management/pull/1359)); other modes retain full payment.
 - Today's challenge and two of the three Industry Circuit districts pass with no input. Whether the First Shift does is disputed and needs a re-check.
 
 ## Not verified (needs a person)

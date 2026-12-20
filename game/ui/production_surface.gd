@@ -779,7 +779,7 @@ func ready_text(missing: Array) -> String:
 func setup_revisions() -> String:
 	if has_definition() or not main.model.is_business(): return ""
 	var plan: Dictionary=main.model.s.business.product_plan
-	var made: Dictionary=Model.Catalog.item_definition(int(plan.sector),int(plan.module),maxi(1,int(plan.revision)),Model.TYPES,Model.DURATIONS)
+	var made: Dictionary=Model.Catalog.item_definition(int(plan.sector),int(plan.module),maxi(1,int(plan.revision)),Model.TYPES,Model.DURATIONS,plan.get("simplified",false))
 	add_placed_machines(made.machines)
 	var issue: String=Routes.configure(main.model,{"items":made.items,"routes":made.routes,"machines":made.machines})
 	if not issue.is_empty(): return L.dynamic(issue)

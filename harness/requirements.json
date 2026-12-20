@@ -6070,7 +6070,7 @@
     "description": "Economy balance with catalogue machines bought at their own prices",
     "release": "v1",
     "owner": "Simulation and saves",
-    "acceptance": "economy_balance runs a median catalogue line and the premium (lavish) line for every origin and difficulty, buying each new production machine from the catalogue at its own price and deferring unaffordable machines and hires to a later shift. The median line fulfils the contract within 12 shifts everywhere, commits at least 40% of starting cash and is never faster than the stage-price plan; the premium line buys a premium machine, wins on Supported, is never faster than the stage-price plan, wins fewer campaigns than the median line and leaves the Standard and Hard empty site short of cash.",
+    "acceptance": "economy_balance runs a median catalogue line and the premium (lavish) line for every origin and difficulty, buying each new production machine from the catalogue at its own price and deferring unaffordable machines and hires to a later shift. The turnaround catalogue policy keeps a $1,800 operating-cash allowance when purchasing equipment. The median line fulfils the contract within 12 shifts everywhere, commits at least 40% of starting cash and is never faster than the stage-price plan; the premium line buys a premium machine, wins on Supported, is never faster than the stage-price plan, wins fewer campaigns than the median line and leaves the Standard and Hard empty site short of cash.",
     "status": "implemented",
     "sources": [
       "economy_balance.gd"
@@ -10521,7 +10521,7 @@
     "description": "Two authored strategies per origin compared on service, cash and risk, with dominant play investigated",
     "release": "v1",
     "owner": "Candidate acceptance",
-    "acceptance": "strategy_policy_tests.gd plays the stage-price and catalogue-median plans for every origin at every difficulty under identical conditions, requires both to win, reports service (promises kept), shifts, closing cash, lowest cash and bridge funding, flags a plan that is at least as good on every measure and better on one, and requires a written investigation (cause, verdict, action) for exactly the flagged cells. Result: the stage-price plan dominates origin 0 at difficulties 0 and 2; the investigation is recorded in Training/cases/strategy-policies.json and no balance change is made.",
+    "acceptance": "strategy_policy_tests.gd plays the stage-price and catalogue-median plans for every origin at every difficulty under identical conditions, requires both to win, reports service (promises kept), shifts, closing cash, lowest cash and bridge funding, flags a plan that is at least as good on every measure and better on one, and requires a written investigation (cause, verdict, action) for exactly the flagged cells. After #1355, the stage-price plan dominates origins 0 and 2 at difficulties 0 and 2; the investigations are recorded in Training/cases/strategy-policies.json. The turnaround catalogue plan reserves operating cash without changing equipment prices, starting capital or the 70% late-payment rule.",
     "status": "implemented",
     "sources": [
       "Training/cases/strategy-policies.json",
@@ -18951,5 +18951,741 @@
     ],
     "dependencies": [],
     "next_action": "No shipped module uses it yet, so a player cannot reach it from a new game. Not driven by a person, a controller or a screen reader."
+  },
+  {
+    "id": "ACC-3411",
+    "description": "A warehouse manager investigates an inventory count difference before anything is adjusted (#1263)",
+    "release": "v1",
+    "owner": "Warehouse stock accuracy",
+    "acceptance": "tests/inventory_surface_tests.gd and tests/receiving_tests.gd: a count difference opens a discrepancy and adjusts nothing; the page shows the item and zone movements with recount, locate and write-off (or book the surplus); found stock closes with no loss, a matching recount posts nothing, a write-off posts the difference with its reason; each reconciles and an open discrepancy survives save and reload. The loss is posted to the stock records, not the money books.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/ui/inventory_surface.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/inventory_surface_tests.gd",
+      "tests/receiving_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3430",
+    "description": "A supply-chain manager chooses a supplier from comparable evidence: cost per good unit for one material from checked-in receipts, committed spend and pending inspection shown apart, and the chosen supplier takes the material's next order (#1266)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "tests/sweep_proof_tests.gd, tests/operations_desk_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/supplier_performance.gd",
+      "game/sim/simulation.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/hud_panels.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/sweep_proof_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3440",
+    "description": "The product page offers an authored simplification of Reinforcement (one Cutting pass instead of two) at a stated engineering cost and price penalty, and previews minutes, constraint load, contribution and multi-shift cost beside buying another machine at the constraint",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "tests/product_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/product_catalog.gd",
+      "game/sim/simulation.gd",
+      "game/ui/product_ui.gd"
+    ],
+    "tests": [
+      "tests/product_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Cost and price penalty are assumed teaching values. Not played by a person. Issue 1257."
+  },
+  {
+    "id": "ACC-3441",
+    "description": "A saved simplification is a new product revision: engineering is charged once, later releases run the shorter route and released orders keep their frozen revision and route",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "tests/product_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/product_catalog.gd",
+      "game/sim/simulation.gd",
+      "game/ui/product_ui.gd"
+    ],
+    "tests": [
+      "tests/product_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Cost and price penalty are assumed teaching values. Not played by a person. Issue 1257."
+  },
+  {
+    "id": "ACC-3450",
+    "description": "An authorised person sends a returned customer lot to inspection; it cannot be reserved or sold until graded (#1262)",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "warehouse_tests.gd refuses reservation, shipping, grading and an unlisted authoriser before inspection, and supplier inspection cannot release a customer return.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/warehouse_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3451",
+    "description": "A returned lot is split into saleable, repairable and rejected units, keeping its shipment and lot identity (#1262)",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "warehouse_tests.gd grades ten returned units as 6/3/1: six become finished stock, the rest stay blocked with the grade as the reason; inventory_surface_tests.gd drives the inspect and grade dialogs.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/ui/inventory_surface.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/warehouse_tests.gd",
+      "tests/inventory_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3452",
+    "description": "Grading a return credits the shipment invoice for saleable and repairable units at its unit price, not rejected ones (#1262)",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "warehouse_tests.gd credits 9 of 10 units on an unpaid invoice (receivable falls) and a paid one (cash refunded), never past the invoiced units; the unpaid case also validates after save and reload.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/warehouse_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Which grades earn credit is an agent assumption for the owner to confirm. A return booked before its shipment is invoiced gets no credit."
+  },
+  {
+    "id": "ACC-3460",
+    "description": "A supply-chain manager saves a reorder point and order quantity for one material; anything but a whole point of 0 or more and quantity of 1 or more is refused, and the rule survives a save (#1267)",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "tests/receiving_tests.gd, tests/inventory_surface_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/receiving_tests.gd",
+      "tests/inventory_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3461",
+    "description": "The net position is free stock plus purchase lines still inside their delivery window: reserved units are not counted and an overdue line is not confirmed supply (#1267)",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "tests/receiving_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd"
+    ],
+    "tests": [
+      "tests/receiving_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3462",
+    "description": "A rule raises one order proposal per breach, and the shift report shows stock-out minutes and average cash tied up in stock for each rule (#1267)",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "tests/receiving_tests.gd, tests/inventory_surface_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/sim/simulation.gd",
+      "game/ui/inventory_surface.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/receiving_tests.gd",
+      "tests/inventory_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3470",
+    "description": "A business carries an optional company name (24 printable characters) and sign colour from a fixed set, with save validation; saves without them load unchanged (#1303)",
+    "release": "v1",
+    "owner": "Company identity",
+    "acceptance": "tests/company_name_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/company.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/company_name_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3471",
+    "description": "Every company sign colour keeps its text at 4.5:1 contrast or better (#1303)",
+    "release": "v1",
+    "owner": "Company identity",
+    "acceptance": "tests/company_name_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/company.gd"
+    ],
+    "tests": [
+      "tests/company_name_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3472",
+    "description": "A new campaign asks for the company name and sign colour; both are optional and keyboard reachable (#1303)",
+    "release": "v1",
+    "owner": "Company identity",
+    "acceptance": "tests/company_name_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/company_fields.gd",
+      "game/ui/shell.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/company_name_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3473",
+    "description": "The company name shows on the factory floor, the save slot, the board pack and the end-of-shift summary, and survives save and load (#1303)",
+    "release": "v1",
+    "owner": "Company identity",
+    "acceptance": "tests/company_name_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd",
+      "game/ui/shell.gd",
+      "game/main.gd",
+      "game/sim/board_pack.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/shift_summary.gd"
+    ],
+    "tests": [
+      "tests/company_name_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3420",
+    "description": "A maintenance manager marks a machine critical, standard or run to failure, sees what stops if it fails, and the planned service threshold follows the mark (#1282)",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "acceptance": "tests/maintenance_tests.gd: from the same floor at 80 wear only a critical machine gets a planned order, run to failure gets none at 120 wear, the mark saves and a crafted value is rejected; orders that stop without the machine are counted against a second machine of the same process. tests/operations_desk_tests.gd: the desk marks the selected machine and shows the consequence.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/maintenance.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/maintenance_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-277"
+    ],
+    "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3421",
+    "description": "A maintenance manager puts one work order first in the backlog, which shows age and wait reason, and the technician and spare go to it (#1283)",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "acceptance": "tests/maintenance_tests.gd: from identical opening state each priority order repairs the chosen machine first while the other waits with a reason, the restart hold stays, the orders progress differently and the priority saves; a started order cannot be reordered.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/maintenance.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/maintenance_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-277"
+    ],
+    "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3480",
+    "description": "A maintenance manager compares another repair with replacing one machine over the same horizon and starts the work order or capital project (#1284)",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "acceptance": "tests/maintenance_tests.gd: keep and replace are computed over one four-shift horizon from the hazard and cost models, replacement costs more now, and the choices open a work order or a replacement capital project (a second project is refused). tests/operations_desk_tests.gd: the desk shows the comparison from the selected machine.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/maintenance.gd",
+      "game/sim/capital_plan.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/maintenance_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-277"
+    ],
+    "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3481",
+    "description": "A maintenance manager investigates a repeat failure from the retained work orders and fits a cause-specific fix that lowers later failure only when it matches (#1285)",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "acceptance": "tests/maintenance_tests.gd: two breakdowns make a repeat failure; over the same keyed draws the matching fix gives fewer failures and a wrong fix gives exactly the unfixed ones; fixes save and a crafted cause is rejected. tests/operations_desk_tests.gd: the desk shows the history and evidence and fits a fix.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/maintenance.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/maintenance_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-277"
+    ],
+    "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3482",
+    "description": "A maintenance manager previews a major overhaul for two shifts, books it as a work order, restarts only after the handback checks and sees planned against actual downtime (#1286)",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "acceptance": "tests/maintenance_tests.gd: this shift and next show held orders, technician and spares; a booked next-shift overhaul waits for its window; it needs two spares, refuses restart until the checks are recorded and reports planned against actual downtime; saves validate. tests/operations_desk_tests.gd: the desk previews and books it.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/maintenance.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/maintenance_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-277"
+    ],
+    "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3560",
+    "description": "The board challenges a committed quarterly plan with two questions from the pack's cash low point and overdue orders; the executive revises the target once, funds a risk control or stands by it, and the next pack shows each answer against the outcome (#1291)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "board_pack_tests.gd and executive_desk_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/board_pack.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/board_pack_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No human playtest. Questions are answered for the current quarter only; an unanswered quarter is not chased."
+  },
+  {
+    "id": "ACC-3561",
+    "description": "A departmental measure (orders released or orders delivered on time) is mapped to a release limit; a paired equal-capacity preview shows releases, work in progress and on-time service before adoption, with only the claims the run supports (#1292)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "department_measure_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/strategy_ledger.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/department_measure_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No human playtest. One department (production planning) and a preview to the end of the current shift only."
+  },
+  {
+    "id": "ACC-3562",
+    "description": "A chosen set of capital proposals in install order is evaluated against the cash left after this shift's commitments and one installer; stage conflicts are named and the approved set becomes commissioning projects (#1293)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "investment_portfolio_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/capital_plan.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/investment_portfolio_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No human playtest. Proposals are replace, buy and lease on the three most loaded stages; per-shift charges are shown but the budget check covers only cash due now."
+  },
+  {
+    "id": "ACC-3563",
+    "description": "A turnaround plan lists the cash outlook's dated payments and receipts, takes bounded recovery actions through existing commands, recalculates the low point, refuses wage and safety cuts and shows at period review whether the low point held (#1294)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "turnaround_plan_tests.gd and executive_desk_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/turnaround_plan.gd",
+      "game/sim/cash_outlook.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/turnaround_plan_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No command declines an already accepted order, and new terms apply to next shift's orders only, so neither moves this shift's low point. The plan covers one shift. No human playtest."
+  },
+  {
+    "id": "ACC-3540",
+    "description": "A quality manager sets a control plan per gate (every order, sample or first piece only) that changes inspection minutes and what escapes (#1279)",
+    "release": "v1",
+    "owner": "Quality manager",
+    "acceptance": "tests/control_plan_tests.gd: each level is priced in minutes; on the same orders checking every order costs more minutes and lets nothing through, first piece only lets defects through to final inspection with their lot already spread and costs floor rework; inspecting never changes the defect rate, recorded prevention does; the plan saves and validates.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/control_plan.gd",
+      "game/sim/quality_gates.gd",
+      "game/sim/simulation.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/control_plan_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Defect rates and check minutes are game assumptions. Not driven or reviewed by a person."
+  },
+  {
+    "id": "ACC-3541",
+    "description": "A quality manager sees the period's cost of quality as prevention, appraisal, internal and external failure with each amount traced to a record (#1280)",
+    "release": "v1",
+    "owner": "Quality manager",
+    "acceptance": "tests/quality_costs_tests.gd: inspection minutes and calibration postings are appraisal, scrap write-offs and floor rework internal failure, customer returns external; rows add up to the classes, no record appears twice, disposition estimates are not added again; closing a period keeps the last split and starts the next at nothing.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/quality_costs.gd",
+      "game/sim/quality_gates.gd",
+      "game/sim/simulation.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/quality_costs_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Sorting losses, return credits and mistake-proofing devices are classified but not exercised by the test. Not driven or reviewed by a person."
+  },
+  {
+    "id": "ACC-3542",
+    "description": "A quality manager audits a station against its approved work-instruction revision and closes a finding through correction and prevention (#1281)",
+    "release": "v1",
+    "owner": "Quality manager",
+    "acceptance": "tests/process_audit_tests.gd: a revision is attached to a station; an audit costs a qualified worker's minutes and reports followed or skipped; unaddressed drift causes rework later; a new revision alone fixes nothing; closing the finding restores the standard; drift and no drift both covered.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/process_audit.gd",
+      "game/sim/quality_gates.gd",
+      "game/sim/simulation.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/process_audit_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Drift and defect rates are game assumptions; Its desk page is driven by operations_desk_tests.gd. Not driven or reviewed by a person."
+  },
+  {
+    "id": "ACC-3520",
+    "description": "Project baseline frozen at launch and actual against baseline with continue, re-approve or stop (#1274)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "quote_actual_tests.gd: launch freezes cost, finish and gain; re-approval leaves them unchanged; a stopped project keeps spent cost through save and load. finance_surface_tests.gd: the capital page shows actual against baseline, installation apart from benefit, and the three choices.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/capital_plan.gd",
+      "game/ui/finance_surface.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/quote_actual_tests.gd",
+      "tests/finance_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played by a person. A lease project is approved at the lease fee but spent shows the machine price, because placing has no lease purchase."
+  },
+  {
+    "id": "ACC-3521",
+    "description": "One authored project variation halfway through the trial: accept, descope or stop with recalculated cost and finish, approver and reason (#1275)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "quote_actual_tests.gd: the trial waits for an answer; each choice records approver, reason, cost and finish and leaves the approved baseline unchanged. finance_surface_tests.gd: the capital page offers the three choices and asks for a reason.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/capital_plan.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/quote_actual_tests.gd",
+      "tests/finance_surface_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3520"
+    ],
+    "next_action": "Automated checks only. Not played by a person. The approver is the shift lead; price and delay figures are authored teaching numbers."
+  },
+  {
+    "id": "ACC-3522",
+    "description": "Project installation reserves a qualified worker, one installation can wait for another with the reason shown, and the installer is away from production while installing (#1276)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "quote_actual_tests.gd: two projects and one installer in both priority orders; the booking is a People.reserve_work window; the second waits with its reason; the installer takes no new production work. finance_surface_tests.gd: the capital page books and shows the installer.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/capital_plan.gd",
+      "game/sim/simulation.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/quote_actual_tests.gd",
+      "tests/finance_surface_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3520"
+    ],
+    "next_action": "Automated checks only. Not played by a person. Priority is booking order; the page offers now or 30 minutes later and no rebooking unless the installer has left."
+  },
+  {
+    "id": "ACC-3523",
+    "description": "Benefit review attributes worked minutes to the machine the project installed, one claim per machine, and says proven or not proven with the reason (#1277)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "quote_actual_tests.gd: an idle new machine and two projects claiming one machine are not proven with the reason; a busy new machine has its own minutes counted; the verdict saves. finance_surface_tests.gd: the capital page shows the verdict and reason.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/capital_plan.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/quote_actual_tests.gd",
+      "tests/finance_surface_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3520",
+      "ACC-3522"
+    ],
+    "next_action": "Automated checks only. Not played by a person. Projects planned before this change have no machine tag and review as not proven."
+  },
+  {
+    "id": "ACC-3500",
+    "description": "A commercial manager sees one customer's revenue, direct cost, returns, late and open overdue orders and standing where the next offer is decided, and can book, book with a longer promise or not bid (#1270)",
+    "release": "v1",
+    "owner": "Commercial",
+    "acceptance": "tests/customer_account_tests.gd: delivered-only service reads 1 of 1 while the due cohort with an open overdue order reads 1 of 2; a return removes revenue and keeps direct cost; the bid summary shows the lines, with Spanish text.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/customer_account.gd",
+      "game/sim/simulation.gd",
+      "game/ui/hud_panels.gd"
+    ],
+    "tests": [
+      "tests/customer_account_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person. Recovery of standing after late deliveries waits on the owner question on #196."
+  },
+  {
+    "id": "ACC-3501",
+    "description": "A commercial manager offers a recurring customer a lead time and payment term for a price; the customer accepts, counters or declines with a reason; accepted terms set the due time and cash date of new offers and a late order costs one stated credit (#1271)",
+    "release": "v1",
+    "owner": "Commercial",
+    "acceptance": "tests/service_agreement_tests.gd: deterministic counter, decline and accept; booked orders unchanged; released order carries the agreed due time and payment term; one breach credit across repeated passes; the ledger reconciles and survives a save; the negotiation dialog opens and proposes.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/service_agreement.gd",
+      "game/sim/simulation.gd",
+      "game/ui/hud_panels.gd"
+    ],
+    "tests": [
+      "tests/service_agreement_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person. The acceptance rule, counter band and 10% breach credit are draft balance values. An agreement lasts until replaced."
+  },
+  {
+    "id": "ACC-3502",
+    "description": "A commercial manager splits limited sales time between following up enquiries and finding new ones; enquiries show stage, size and capacity load, followed-up ones become offers, neglected ones are lost (#1272)",
+    "release": "v1",
+    "owner": "Commercial",
+    "acceptance": "tests/sales_pipeline_tests.gd: keyed draws repeat; 60 sales minutes limit follow-ups and searches; a won offer becomes one order and loads the constraint; two unattended shifts lose an enquiry and post no revenue; the pipeline survives save and load; the page opens and spends time.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/sales_pipeline.gd",
+      "game/ui/pipeline_page.gd",
+      "game/sim/simulation.gd",
+      "game/main.gd",
+      "game/ui/business_desk.gd"
+    ],
+    "tests": [
+      "tests/sales_pipeline_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person. Time costs, conversion chances and enquiry prices are draft balance values."
+  },
+  {
+    "id": "ACC-3503",
+    "description": "A delivered outbound order carries a stated support obligation; a fault called in is met by repair, replacement or credit on the return case with cost and labour shown, tied to the original shipment and paid once (#1273)",
+    "release": "v1",
+    "owner": "Commercial",
+    "acceptance": "tests/after_sales_tests.gd: the obligation is recorded at proof of delivery; repair needs it and a rework disposition; options show minutes and cost; a resolved case cannot pay again; a floor order handed to the desk is never both refunded on the floor and credited at the desk, in either order; the desk links offer the steps and repair is paid for.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/returns.gd",
+      "game/sim/load_plan.gd",
+      "game/sim/simulation.gd",
+      "game/ui/freight_surface.gd"
+    ],
+    "tests": [
+      "tests/after_sales_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person. Applies to outbound desk orders (sites with packaging and outbound blocks), not campaign orders that never reach the desk. Labour minutes set the return date but do not occupy floor machines; the relationship effect is the kept or late support record; desk credits post no ledger entry, as before. Windows and rates are draft values."
+  },
+  {
+    "id": "ACC-3580",
+    "description": "Digital stock tracking per zone (#1295): paper counts are timed, a scanner is bought for one zone and a person trained; count minutes and unexplained differences are shown before and after, and a shift with nobody trained on site counts on paper",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "tests/modernisation_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/stock_tracking.gd",
+      "game/sim/inventory_policy.gd",
+      "game/ui/inventory_surface.gd",
+      "game/ui/localization_es.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/modernisation_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Scanner price, training minutes, count times and error rates are game figures awaiting the owner's play-through. Not driven by a person, a controller or a screen reader."
+  },
+  {
+    "id": "ACC-3581",
+    "description": "Conditional operating rule (#1296): when free stock of a material is below a chosen level, order up to a chosen amount. It buys only through Delegation.act on the Dock lead, records each firing, escalates over either limit and can be switched off",
+    "release": "v1",
+    "owner": "People and delegation",
+    "acceptance": "tests/modernisation_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/operating_rules.gd",
+      "game/ui/operating_rules_page.gd",
+      "game/ui/people_surface.gd",
+      "game/ui/session_panels.gd",
+      "game/ui/localization_es.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/modernisation_tests.gd",
+      "tests/delegation_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-250"
+    ],
+    "next_action": "One condition type and one action (material purchase from the default supplier). Rule page not driven by a person, a controller or a screen reader."
+  },
+  {
+    "id": "ACC-3582",
+    "description": "Automatic inspection at one quality gate (#1297): bought for capital cost, measures a waiting batch after its own minutes, sometimes holds a good batch on a keyed draw, needs its own calibration and passes nothing when overdue; nonconformance, containment and disposition are unchanged; minutes and holds are compared with a person's",
+    "release": "v1",
+    "owner": "Quality",
+    "acceptance": "tests/modernisation_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/quality_gates.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/localization_es.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/modernisation_tests.gd",
+      "tests/quality_gates_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-275"
+    ],
+    "next_action": "Cost, interval, minutes and the 8% false-reject rate are game figures for the owner's play-through. Outside sector floors no real defect exists for the check to catch. Quality desk block not driven by a person, a controller or a screen reader."
+  },
+  {
+    "id": "ACC-3583",
+    "description": "Automated transfer link adoption (#1298): a link between two machines is bought against a stated output or queue expectation, measured over its first 60 minutes with the link diagnosis count (queue, output, blocked and outage minutes), then kept, retrained or removed with no work lost or duplicated",
+    "release": "v1",
+    "owner": "Planner and floor",
+    "acceptance": "tests/modernisation_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/transfer_adoption.gd",
+      "game/sim/planner_traffic.gd",
+      "game/ui/transfer_links_page.gd",
+      "game/ui/hud_panels.gd",
+      "game/ui/session_panels.gd",
+      "game/ui/localization_es.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/modernisation_tests.gd",
+      "tests/layout_routes_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "This is the first way a player can buy a link; price, speed, learning minutes and window are game figures for the owner's play-through. Links join consecutive-stage machines only. Page not driven by a person, a controller or a screen reader."
   }
 ]

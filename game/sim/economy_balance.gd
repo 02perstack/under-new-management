@@ -46,6 +46,12 @@ static func order_to_target(model, kind: int, target: int) -> void:
 ## catalogue machine, "lavish" the stage's dearest machine whenever cash allows (otherwise the median
 ## one, otherwise none). Opening machines a functioning shop or turnaround already owns are kept.
 const CATALOGUE_POLICIES={"median":"mid","lavish":"high"}
+## A distressed shop cannot spend its entire balance on equipment before collecting the next
+## invoices. Preserve a working-cash allowance for roughly one shift's six-person payroll ($704),
+## carrying charges (about $600 as the line grows), and several $120 maintenance services.
+## Materials are ordered separately before deferred equipment is retried. This is an authored
+## player policy, not a new purchase restriction or difficulty subsidy (#1355, ACC-042).
+const TURNAROUND_CATALOGUE_RESERVE=1800
 
 ## The catalogue machine at a stage's price band ("low", "mid" or "high").
 static func band_machine(kind: int, band: String) -> Dictionary:
@@ -60,9 +66,10 @@ static func build(model, kind: int, cell: Vector2i, rotation: int, policy: Strin
 	if not CATALOGUE_POLICIES.has(policy):
 		return model.place(kind,cell,-1,rotation).begins_with("Layout updated")
 	var bands: Array=["high","mid"] if policy=="lavish" else ["mid"]
+	var reserve: int=TURNAROUND_CATALOGUE_RESERVE if int(model.s.business.get("origin",-1))==2 else 0
 	for band in bands:
 		var machine: Dictionary=band_machine(kind,band)
-		if machine.is_empty() or model.s.cash<Catalogue.game_price(machine): continue
+		if machine.is_empty() or model.s.cash<Catalogue.game_price(machine)+reserve: continue
 		var placed: bool=model.place_catalogue_machine(machine,cell,rotation).begins_with("Layout updated")
 		# A large premium machine that does not fit its planned cell goes wherever the floor has room
 		# (the first free tile). A median line machine goes on the free tile nearest its planned cell:

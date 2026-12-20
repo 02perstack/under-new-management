@@ -1,4 +1,5 @@
 extends Control
+const CompanyFields=preload("res://game/ui/company_fields.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
 const SaveThumbnail=preload("res://game/ui/save_thumbnail.gd")
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
@@ -341,7 +342,8 @@ func describe_save(data: Dictionary) -> String:
 		var parts: Array[String]=[]
 		for part in line.split(" · "):
 			var number=RegEx.create_from_string("^(.*?)(\\d+)$").search(part)
-			if number!=null and not part.contains(":") and not part.contains("-"): parts.append(L.f(number.get_string(1)+"%d",int(number.get_string(2))))
+			if part==str(data.get("current",{}).get("business",{}).get("company","")): parts.append(part)
+			elif number!=null and not part.contains(":") and not part.contains("-"): parts.append(L.f(number.get_string(1)+"%d",int(number.get_string(2))))
 			else: parts.append(L.dynamic(part))
 		lines.append(" · ".join(parts))
 	return "\n".join(lines)
@@ -363,6 +365,12 @@ func continue_card(data: Dictionary) -> Control:
 	var note=Label.new()
 	note.text=describe_save(data)
 	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	# #1351: a long save name must not grow the card past the title's fold; hover shows the rest.
+	# A set max_lines_visible reserves that many lines, so cap only when the wrapped text is longer.
+	note.resized.connect(func(): note.max_lines_visible=4 if note.get_line_count()>4 else -1)
+	note.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	note.tooltip_text=note.text
+	note.mouse_filter=Control.MOUSE_FILTER_PASS
 	note.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	note.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	note.add_theme_color_override("font_color",UiTheme.CREAM)
@@ -968,6 +976,7 @@ func open_campaign() -> void:
 	difficulty.select(game.next_difficulty)
 	difficulty.item_selected.connect(func(index): game.next_difficulty=index)
 	menu_box.add_child(difficulty)
+	CompanyFields.attach(menu_box,game)
 	var start=add_action("Start campaign",launch_campaign_selection)
 	start.name="Launch"
 	start.theme_type_variation="AccentButton"
@@ -988,6 +997,7 @@ func select_campaign_site(index: int) -> void:
 	else:
 		menu_box.get_node("Brief").text+="\n"+campaign_origin_progress(index)
 	menu_box.get_node("Difficulty").visible=index<3
+	menu_box.get_node("CompanyFields").visible=index<3
 	menu_box.get_node("Launch").text="Start "+choices[index][0]+(" campaign" if index<3 else "")
 	message.text=""
 	update_tab_order()
@@ -1079,6 +1089,7 @@ func save_description(data: Dictionary) -> String:
 	var mode: String={"campaign":"Campaign","sandbox":"Sandbox","workplace":"Workshop"}.get(state.get("mode",""),"Friday Rush" if state.get("friday",false) else "First Shift")
 	var parts: Array[String]=[]
 	if not str(data.get("name","")).is_empty(): parts.append(data.name)
+	if business.has("company"): parts.append(str(business.company))
 	parts.append(mode)
 	if mode=="Workshop": parts.append(str(state.get("workplace",{}).get("name","")))
 	elif mode=="Campaign": parts.append(Model.SECTORS[clampi(int(business.get("sector",0)),0,Model.SECTORS.size()-1)])
