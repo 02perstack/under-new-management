@@ -84,6 +84,7 @@ func _initialize():
 	check_planned_service()
 	check_split_shipments()
 	check_split_forecast()
+	check_late_campaign_payment()
 	print("Finance and fulfilment: %d failures." % failures)
 	if failures==0: print("PASS: finance and fulfilment — inspection before dispatch, delivery on the scheduled minute, invoicing without early cash, collection on the due date, cross-shift delivery and payment, unpaid and paid customer returns without double refunds, in-house dispatch routes in saves, cash outlook forecasts and planned machine service; ledger reconciles throughout.")
 	quit(1 if failures else 0)
@@ -229,3 +230,36 @@ func check_split_forecast() -> void:
 	var forecast: Dictionary=CashOutlook.forecast(model)
 	expect(model.shift_finances().invoiced-earned_open==1000,"finance_summary counts the order's $1000.")
 	expect(forecast.earned==1000 and forecast.invoices.size()==2,"The forecast counts both shipment invoices: %s" % str(forecast.get("invoices",[])))
+
+## PF-130 (owner rule): a campaign invoice raised after its due minute bills 70% of its price. Each invoice keeps the
+## percent it was raised at, a repeated delivery bills nothing, and the late amounts reconcile and survive a save.
+func check_late_campaign_payment() -> void:
+	var whole=Model.new()
+	whole.start_business(1)
+	var order: Dictionary=whole.s.jobs[0]
+	order.price=1000
+	whole.s.minute=order.due+1
+	whole.deliver_order(order)
+	whole.deliver_order(order)
+	expect(order.price==700 and whole.s.finance.receivables==700 and whole.s.earned==700 and whole.s.completed==1,"A late campaign order invoices 70%% once: %s" % str([order.price,whole.s.finance.receivables]))
+	expect(whole.validate_state(),"The late invoice reconciles: %s" % whole.state_problem())
+	var saved: Dictionary=Model.migrate_state(JSON.parse_string(JSON.stringify(whole.s)))
+	expect(SaveValidation.check_state(saved) and saved.jobs[0].price==700 and saved.finance.receivables==700,"The late invoice survives a save.")
+	var cash: float=whole.s.cash
+	whole.s.minute=order.payment_due
+	whole.advance_logistics()
+	expect(order.has("paid_at") and whole.s.finance.collected==700 and whole.s.cash==cash+700 and whole.validate_state(),"Collection of a late invoice is 70%.")
+
+	var split=Model.new()
+	split.start_business(1)
+	split.toggle_release_pause()
+	ship_through_ledger(split,{"P1":["guard@1",1],"P2":["guard@1",1]})
+	var part: Dictionary=split.s.jobs[0]
+	part.price=1000
+	split.s.minute=part.due
+	expect(split.invoice_shipment(0,"P1",1,2,"guard@1").is_empty(),"An on-time part shipment invoices.")
+	split.s.minute=part.due+1
+	expect(split.invoice_shipment(0,"P2",1,2,"guard@1").is_empty() and part.status=="Delivered","A late part shipment invoices and delivers.")
+	expect(part.shipments.map(func(x): return x.amount)==[500,350] and part.price==850 and split.s.earned==850 and split.s.finance.receivables==850 and split.validate_state(),"Each shipment bills at its own invoice date and the order totals what was billed.")
+	split.deliver_order(part)
+	expect(part.price==850 and split.s.finance.receivables==850 and split.s.completed==1,"A duplicate delivery bills nothing more.")

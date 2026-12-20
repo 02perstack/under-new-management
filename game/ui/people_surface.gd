@@ -281,6 +281,10 @@ func show_delegation() -> void:
 		var chart=load("res://game/ui/organisation_page.gd").new(main)
 		chart.back=show_delegation
 		chart.open())
+	link(L.t("Operating rules"),func():
+		var rules=load("res://game/ui/operating_rules_page.gd").new(main)
+		rules.back=show_delegation
+		rules.open())
 	for role in Delegation.ROLE_ORDER:
 		var entry: Dictionary=roles.get(role,{})
 		var scope: String=", ".join(Delegation.ROLES[role].scope.map(func(action): return L.t(action)))

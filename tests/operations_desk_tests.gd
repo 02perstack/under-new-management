@@ -71,6 +71,7 @@ func run() -> void:
 	await sandbox_trade_off()
 	await fleet_traffic()
 	quality()
+	quality_manager_pages()
 	maintenance()
 	performance_trend()
 	order_amplification()
@@ -157,6 +158,30 @@ func traffic() -> void:
 	check(page().contains("60m studied") and page().contains("exposure minute"),"the study reports the next hour")
 	check(JSON.stringify(game.model.s)==before,"the study runs on a copy")
 
+## #1279-#1281: the control plan, cost of quality and process audit by their links.
+func quality_manager_pages() -> void:
+	fresh()
+	game.model.s.workers[1].role="quality"
+	game.operations_desk.show_quality()
+	press("Set up an inspection gate")
+	game.operations_desk.show_quality()
+	press("Control plan at Inspection gate: First piece only")
+	check(page().contains("Control plan: First piece only") and page().contains("escaped to final inspection"),"the desk shows minutes against escapes")
+	press("Calibrate Caliper set")
+	game.operations_desk.show_quality_costs()
+	press("Show the records: Appraisal")
+	check(page().contains("Gauge calibration at minute"),"a cost class opens to its records")
+	press("Close this cost period")
+	check(page().contains("period before"),"the next period shows beside the last")
+	game.operations_desk.show_process_audit()
+	press("Approve a new instruction revision")
+	press("Audit this station")
+	check(page().contains("Audit 1 at"),"the audit reports observed against approved")
+	press("Audit 1: raise a finding")
+	press("Audit 1: record the correction")
+	press("Audit 1: record prevention")
+	check(page().contains("Finding closed"),"the finding closes through both steps")
+
 func quality() -> void:
 	fresh()
 	game.operations_desk.show_quality()
@@ -211,6 +236,13 @@ func maintenance() -> void:
 	game.model.s.workers[0].role="maintenance"
 	press("Compare reactive, planned and operator care over 60m")
 	check(page().contains("COMPARISON") and page().contains("planned:") and page().contains("breakdown:"),"planned and breakdown compared on the same orders")
+	game.selected_station=0
+	game.operations_desk.show_maintenance()
+	press("Mark Cutting critical")
+	check(game.model.s.stations[0].criticality=="critical" and page().contains("Cutting: critical"),"the desk marks a machine and shows what stops")
+	press("Keep or replace Cutting")
+	check(page().contains("KEEP OR REPLACE") and page().contains("Replace:"),"the desk compares keeping with replacing")
+	game.operations_desk.show_maintenance()
 	press("Plan service at Cutting now")
 	var orders: Array=game.model.s[Maintenance.KEY].orders
 	check(orders.size()==1,"a work order is planned")
@@ -224,6 +256,19 @@ func maintenance() -> void:
 	for item in game.model.s[Maintenance.KEY].checks: press("WO 1: confirm %s" % item)
 	press("WO 1: restart")
 	check(orders[0].state=="closed" and not game.model.s.stations[0].get("holds",{}).has("maintenance"),"the machine restarts after the checks")
+	orders[0].kind="breakdown"
+	orders.append(orders[0].duplicate(true))
+	orders[1].id=2
+	game.model.s[Maintenance.KEY].next=3
+	game.operations_desk.show_maintenance()
+	press("Investigate the repeat failure at Cutting")
+	check(page().contains("REPEAT FAILURE") and page().contains("Evidence:"),"the desk shows the history and evidence")
+	press("Align the drive")
+	check(game.model.s.stations[0].cause_fixes==["alignment"],"the chosen fix is fitted")
+	press("Schedule an overhaul of Cutting")
+	check(page().contains("OVERHAUL") and page().contains("This shift:"),"the desk previews the overhaul shifts")
+	press("Overhaul Cutting: This shift")
+	check(orders.back().kind=="overhaul","the overhaul is booked as a work order")
 
 func power() -> void:
 	fresh()
@@ -355,6 +400,11 @@ func supplier_page() -> void:
 	check(page().contains("SUPPLIERS · quoted price against what was delivered") and page().contains("Economy: quoted") and page().contains("quoted terms, no deliveries yet"),"the page compares each supplier with Standard")
 	press("Compare for Electrical kits")
 	check(page().contains("Electrical kits · 24 units per shift"),"another material can be compared")
+	check(page().contains("Committed: $0") and page().contains("Pending inspection: 0 units"),"committed spend and pending inspection are separate figures")
+	press("Use Economy for Electrical kits")
+	check(page().contains("order goes to Economy"),"the page states the choice")
+	game.material_buttons[1].pressed.emit()
+	check(game.model.s.supply.incoming.back().supplier=="Economy","the panel's next order uses the chosen supplier")
 
 ## MF-023: on a fleet site the page lists exactly the planner's crossing warnings, and the Ghost layout is
 ## compared with this one from the same start.

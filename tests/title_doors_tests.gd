@@ -15,6 +15,15 @@ func names(shell) -> Array[String]:
 			for small in child.get_children(): found.append(small.text)
 	return found
 
+## Every title button, including the utility row (Load, Settings, Credits, Quit), sits inside the menu's visible area.
+func rows_in_view(shell) -> bool:
+	var visible_area: Rect2=shell.menu_scroll.get_global_rect()
+	var rows: Array=[]
+	for child in shell.menu_box.get_children():
+		if child is Button: rows.append(child)
+		elif child.name=="UtilityRow": rows.append_array(child.get_children().filter(func(c): return c is Button))
+	return rows.all(func(row): return visible_area.encloses(row.get_global_rect().grow(-1)))
+
 func clear_saves(game) -> void:
 	for slot in range(4):
 		for path in game.slot_paths(slot): DirAccess.remove_absolute(path)
@@ -42,11 +51,7 @@ func run() -> void:
 		root.size=window
 		shell.open_title()
 		await settle()
-		var visible_area: Rect2=shell.menu_scroll.get_global_rect()
-		var all_in: bool=true
-		for child in shell.menu_box.get_children():
-			if child is Button and not visible_area.encloses(child.get_global_rect().grow(-1)): all_in=false
-		check(all_in,"every title button is visible without scrolling at %s" % str(window))
+		check(rows_in_view(shell),"every title button is visible without scrolling at %s" % str(window))
 	root.size=Vector2i(1440,900)
 	# Keyboard order: Tab follows the visual order.
 	shell.open_title()
@@ -82,6 +87,16 @@ func run() -> void:
 	title=names(shell)
 	check(title[0]=="Continue" and title.slice(1,5)==["Learn","Play","Train others","Create"],"Continue sits above the doors once a save exists: "+str(title))
 	check(shell.menu_box.find_children("StartHere","Label",true,false).is_empty(),"no Start here for a returning player")
+	# #1351: a long saved-shift name wraps into the Continue card; Settings, Credits and Quit must stay in view at the smallest tested size.
+	game.save_game(1,"Overnight packaging line for the north sector pilot with every extra station and a long customer name")
+	for long_window in [Vector2i(1152,720),Vector2i(1440,900)]:
+		root.size=long_window
+		shell.open_title()
+		await settle()
+		var note: Label=shell.menu_box.get_node("ContinueCard").find_children("*","Label",true,false).back()
+		check(note.max_lines_visible==4 and note.text_overrun_behavior==TextServer.OVERRUN_TRIM_ELLIPSIS,"#1351 the Continue summary is capped at four lines with an ellipsis at %s" % str(long_window))
+		check(rows_in_view(shell),"#1351 Continue, Settings, Credits and Quit stay in view with a long save at %s" % str(long_window))
+	root.size=Vector2i(1440,900)
 	clear_saves(game)
 	# #61: the backdrop is one whole miniature workshop in the space the menu leaves free.
 	var daybreak: Script=load("res://game/render/daybreak.gd")

@@ -12,6 +12,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	ledger_receiving_acceptance()
+	replenishment_rule()
 	zone_capacity_is_hard()
 	var source=FileAccess.get_file_as_string("res://Training/short-delivery.json")
 	var parsed=Scenario.parse(source)
@@ -141,6 +142,35 @@ static func new_ledger() -> Dictionary:
 	assert(Ledger.configure(model,ledger_fixture()).is_empty(),"the ledger fixture configures")
 	return model.s[Ledger.KEY]
 
+# ACC-3460 to ACC-3462: a saved rule, its net position, one proposal per breach and the shift totals.
+func replenishment_rule() -> void:
+	var ledger: Dictionary=new_ledger()
+	for bad in [[-1,10],[10,0],[1.5,10],["10",10]]:
+		assert(not Ledger.set_reorder_rule(ledger,"BRKT@1",bad[0],bad[1]).is_empty(),str(bad))
+	assert(not Ledger.set_reorder_rule(ledger,"NOPE@1",1,1).is_empty())
+	assert(ledger.items["BRKT@1"].reorder=={"point":40,"quantity":100},"a refused rule changes nothing")
+	assert(Ledger.set_reorder_rule(ledger,"BRKT@1",80,50).is_empty())
+	# Stock-out: nothing is free for ten minutes while the order is still on the way.
+	assert(Ledger.watch(ledger,100,1).is_empty() and Ledger.watch(ledger,110,1).is_empty())
+	assert(ledger.items["BRKT@1"].reorder.stats.stockout==10)
+	Ledger.receive(ledger,0,30,120)
+	Ledger.reserve(ledger,"Job 7","BRKT@1",25,120)
+	assert(Ledger.net_position(ledger,"BRKT@1",160)==75,"5 free and 70 on order; the 25 reserved are not counted")
+	assert(Ledger.net_position(ledger,"BRKT@1",161)==5,"an overdue order is not confirmed supply")
+	assert(Ledger.watch(ledger,160,1).size()==1,"the breach raises a proposal")
+	assert(Ledger.watch(ledger,170,1).is_empty(),"and only one while it lasts")
+	Ledger.set_reorder_rule(ledger,"BRKT@1",5,50)
+	assert(Ledger.watch(ledger,171,1).is_empty() and Ledger.reorder_due(ledger,"BRKT@1",171).is_empty(),"at the point is not below it")
+	Ledger.set_reorder_rule(ledger,"BRKT@1",6,50)
+	assert(Ledger.watch(ledger,172,1).size()==1,"a new breach raises again")
+	var stats: Dictionary=ledger.items["BRKT@1"].reorder.stats
+	assert(stats.minutes==72 and stats.value_minutes==120*(160-110+12),str(stats))
+	assert(Ledger.ledger_issue(JSON.parse_string(JSON.stringify(ledger))).is_empty(),"the rule and its totals survive a save")
+	Ledger.watch(ledger,200,2)
+	assert(ledger.items["BRKT@1"].reorder.stats.minutes==0,"a new shift starts new totals")
+	ledger.items["BRKT@1"].reorder.stats.minutes=-1
+	assert(not Ledger.ledger_issue(ledger).is_empty())
+
 # ACC-980: no path overfills a zone; held units that do not fit wait unusable.
 func zone_capacity_is_hard() -> void:
 	var ledger: Dictionary=Ledger.empty_ledger()
@@ -232,15 +262,30 @@ func ledger_receiving_acceptance():
 	var with_sub: Array=Ledger.forecast(fresh,"BRKT@1",demand,120).shortages[0].options.map(func(o): return o.kind)
 	assert("substitute" in with_sub,"an approved substitute with stock is offered: "+str(with_sub))
 	var reserved: Dictionary=Ledger.reserve(fresh,"Job 7","BRKT@1",25,120)
-	var count: Dictionary=Ledger.cycle_count(fresh,"Dock","BRKT@1",20,125)
-	assert(count.system==30 and count.discrepancy==-10 and count.affected==["Job 7"] and fresh.reservations[0].status=="short","an inaccurate count makes the affected order visible: "+str(count))
-	assert(count.text=="Counted 20 of BRKT@1 in Dock against 30 recorded (-10).",count.text)
+	var counted: Dictionary=Ledger.cycle_count(fresh,"Dock","BRKT@1",20,125)
+	assert(counted.discrepancy==-10 and fresh.reservations[0].status!="short","a count difference opens a discrepancy and adjusts nothing")
+	var count: Dictionary=Ledger.write_off(fresh,"Dock","BRKT@1","Cause unknown",125)
+	assert(counted.system==30 and count.discrepancy==-10 and count.affected==["Job 7"] and fresh.reservations[0].status=="short","an inaccurate count makes the affected order visible: "+str(count))
+	assert(counted.text=="Counted 20 of BRKT@1 in Dock against 30 recorded (-10).",counted.text)
 	assert(Ledger.issue(fresh,int(reserved.reservation.id),1,130).contains("short"),"a short reservation cannot be issued")
 	assert(Ledger.reconcile(fresh).is_empty(),str(Ledger.reconcile(fresh)))
+	# #1263: found stock closes with no loss; a matching recount closes with nothing posted.
+	var before: int=int(Ledger.balances(fresh,"BRKT@2").available)
+	var loss: int=int(fresh.sources["BRKT@2"].count_loss)
+	Ledger.cycle_count(fresh,"Rack A","BRKT@2",before-10,126)
+	assert(Ledger.locate(fresh,"Rack A","BRKT@2","Rack A",4,126).has("error") and Ledger.locate(fresh,"Rack A","BRKT@2","Dock",11,126).has("error"))
+	assert(Ledger.locate(fresh,"Rack A","BRKT@2","Dock",4,126).missing==6 and int(Ledger.discrepancy(fresh,"Rack A","BRKT@2").counted)==before-6)
+	assert(Ledger.locate(fresh,"Rack A","BRKT@2","Dock",6,127).missing==0 and fresh.discrepancies.is_empty())
+	assert(int(Ledger.balances(fresh,"BRKT@2").available)==before and int(fresh.sources["BRKT@2"].count_loss)==loss and Ledger.reconcile(fresh).is_empty())
+	assert(Ledger.zone_history(fresh,"Rack A","BRKT@2").back().kind=="found")
+	Ledger.cycle_count(fresh,"Rack A","BRKT@2",before-1,128)
+	assert(Ledger.write_off(fresh,"Rack A","BRKT@2","",128).has("error"),"a write-off needs a reason")
+	assert(Ledger.cycle_count(fresh,"Rack A","BRKT@2",before,128).discrepancy==0 and fresh.discrepancies.is_empty())
+	assert(int(Ledger.balances(fresh,"BRKT@2").available)==before and Ledger.ledger_issue(fresh).is_empty())
 	Ledger.close_short(fresh,0)
-	assert(Ledger.reorder_due(fresh,"BRKT@1",130).text=="Reorder 100 of BRKT@1: 20 on hand and on order against a reorder point of 40.")
+	assert(Ledger.reorder_due(fresh,"BRKT@1",130).text=="Reorder 100 of BRKT@1: 0 free and on order against a reorder point of 40.")
 	var gain: Dictionary=Ledger.cycle_count(fresh,"Rack A","BRKT@2",33,131)
-	assert(gain.discrepancy==3 and Ledger.reconcile(fresh).is_empty())
+	assert(gain.discrepancy==3 and not Ledger.write_off(fresh,"Rack A","BRKT@2","Cause unknown",131).has("error") and Ledger.reconcile(fresh).is_empty())
 
 	# ACC-162 MF-003: two trucks arrive together while the dock is busy.
 	var trucks: Array=[{"id":"Truck 1","arrival":100,"units":60,"unload_minutes":30,"check_minutes":15},{"id":"Truck 2","arrival":100,"units":40,"unload_minutes":20,"check_minutes":10}]

@@ -166,7 +166,7 @@ static func meeting(model) -> Dictionary:
 		if shortage.is_empty(): continue
 		var kind: int=model.material_kind(job)
 		add.call("material","job:%d" % int(job.id),"Order %02d waits: %s" % [int(job.id)+1,shortage],owner_for(model,"logistics"),int(job.due),
-			"Buy one lot of %s" % model.MATERIALS[kind],model.material_quote(kind,0),true)
+			"Buy one lot of %s" % model.MATERIALS[kind],model.material_quote(kind,model.supplier_for(kind)),true)
 		break
 	if model.s.get("quality_hold",false):
 		add.call("quality_hold","floor:quality","Assembly is held for quality containment","GM",int(model.s.minute),"Review the hold evidence and lift or keep it",0,false)

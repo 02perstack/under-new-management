@@ -1,4 +1,5 @@
 extends RefCounted
+const Company=preload("res://game/sim/company.gd")
 const Batched=preload("res://game/render/batched.gd")
 
 ## Floor drawing pipeline: the isometric floor, machines, crew markers, routes, queue badges,
@@ -64,6 +65,8 @@ var station_name_rect: Rect2
 ## #59: the Ghost baseline's people and work drawn over the floor. Reads main.ghost, never writes it.
 var show_ghost: bool=false
 
+
+var company_sign: Rect2=Rect2()
 
 func _init(host) -> void:
 	main=host
@@ -406,6 +409,7 @@ func _draw() -> void:
 	draw_floor_objects()
 	draw_overlays(walls,wall_focus)
 	draw_dock_signs()
+	draw_company_sign()
 
 func dock_label(at: Vector2,caption: String,size: int,ink: Color) -> void:
 	var extent=main.font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,size)
@@ -420,6 +424,19 @@ func draw_dock_signs() -> void:
 		main.draw_rect(entry[0],UiTheme.CREAM)
 		Batched.rect(main,entry[0],UiTheme.TEAL_DARK,false,1.0)
 		main.draw_string(main.font,entry[1],entry[2],HORIZONTAL_ALIGNMENT_LEFT,-1,entry[3],entry[4])
+
+## #1303: the company's sign stands above the back corner of the floor, clear of the machines.
+func draw_company_sign() -> void:
+	company_sign=Rect2()
+	var named: String=Company.name_of(main.model.s)
+	if named.is_empty(): return
+	var size: int=16+floor_text_extra()
+	var extent: Vector2=main.font.get_string_size(named,HORIZONTAL_ALIGNMENT_LEFT,-1,size)
+	var at: Vector2=main.floor_camera.iso(Vector2(-0.5,-0.5))+Vector2(-extent.x*0.5,-48*main.zoom)
+	company_sign=Rect2(at-Vector2(0,main.font.get_ascent(size)),extent).grow(6)
+	main.draw_rect(company_sign,Company.colour_of(main.model.s))
+	Batched.rect(main,company_sign,Company.SIGN_TEXT,false,2.0)
+	main.draw_string(main.font,at,named,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Company.SIGN_TEXT)
 
 ## Receiving, the dock and inbound truck, dispatch and the outbound truck, fixtures and the fleet.
 func draw_receiving_and_docks() -> void:

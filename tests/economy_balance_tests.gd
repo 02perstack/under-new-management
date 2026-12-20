@@ -18,6 +18,7 @@ var demand_seen: Array=[]
 
 func run() -> void:
 	constants_follow_the_catalogue()
+	turnaround_catalogue_preserves_working_cash()
 	campaign_is_winnable_and_not_trivial()
 	check(demand_seen.has("strong"),"a sensible business earns strong demand (a ninth order and better prices) in real play")
 	catalogue_campaigns_are_winnable_but_not_trivial()
@@ -46,6 +47,21 @@ func constants_follow_the_catalogue() -> void:
 	model.place(0,Vector2i(1,4))
 	check(model.s.cash==cash_before-Model.PRICES[0] and model.s.stations.size()==station_count_before+1 and int(model.s.stations.back().get("cost",Model.PRICES[0]))==Model.PRICES[0],"plain placement is charged and carried at the stage price")
 	check(model.machine_carrying_cost()==roundi(Model.PRICES[0]*Model.CARRY_PERCENT/100.0),"carrying cost is a share of the purchase price")
+
+## A planned machine that is individually affordable must still be deferred when the purchase
+## would consume the turnaround's working cash. The original campaign matrix checks that all
+## deferred median machines are eventually bought and every contract is still won.
+func turnaround_catalogue_preserves_working_cash() -> void:
+	var model=Model.new()
+	model.start_business(2,2,true)
+	var result: Dictionary={"catalogue_bought":[],"catalogue_spend":0,"premium_bought":0,"catalogue_skipped":0,"catalogue_deferred":[]}
+	check(Balance.build(model,1,Vector2i(4,4),0,"median",result),"turnaround can buy its first median Assembly machine")
+	var cash: float=model.s.cash
+	var machines: int=model.s.stations.size()
+	var price: int=Balance.price_band(0).mid
+	check(cash>=price and cash-price<Balance.TURNAROUND_CATALOGUE_RESERVE,"second purchase is affordable but consumes working cash")
+	check(not Balance.build(model,0,Vector2i(2,3),0,"median",result),"turnaround defers an equipment purchase that would consume operating cash")
+	check(model.s.cash==cash and model.s.stations.size()==machines and result.catalogue_deferred.size()==1 and model.validate_state(),"deferral leaves the journal and layout unchanged and queues the planned machine")
 
 func campaign_is_winnable_and_not_trivial() -> void:
 	for origin in Model.START_CASH.size():

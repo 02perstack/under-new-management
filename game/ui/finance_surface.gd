@@ -41,6 +41,7 @@ const StandardCost=preload("res://game/sim/standard_cost.gd")
 const Activity=preload("res://game/sim/activity_costing.gd")
 const Observations=preload("res://game/sim/period_observations.gd")
 const BoardPack=preload("res://game/sim/board_pack.gd")
+const Turnaround=preload("res://game/sim/turnaround_plan.gd")
 const DocumentExchange=preload("res://game/ui/document_exchange.gd")
 const Statements=preload("res://game/sim/statements.gd")
 const Ledger=preload("res://game/sim/ledger.gd")
@@ -54,6 +55,7 @@ var bid: int=0
 var statement_week: int=-1  ## -1 follows the current week
 var relaxed: bool=false
 var pair: int=0
+var portfolio: Array=[]  ## chosen proposal keys in install order; nothing is saved until approval
 var baseline: Dictionary={}  ## balanced review baseline: {"shift","card"}
 
 func available() -> bool:
@@ -97,6 +99,7 @@ func open_desk() -> void:
 	if not limit.is_empty(): lines.append(L.f("Constraint: %s · %dm committed on %d machine(s)",[L.t(limit.stage),int(limit.committed),int(limit.machines)]))
 	link(L.t("Quotes and bids"),func(): show_quotes())
 	link(L.t("Cash forecast"),show_cash)
+	link(L.t("Turnaround plan"),show_turnaround)
 	link(L.t("Statements"),show_statements)
 	link(L.t("Loans and covenants"),show_financing)
 	link(L.t("Sites and stock"),func():
@@ -104,7 +107,9 @@ func open_desk() -> void:
 		sites_page.back=open_desk
 		sites_page.open())
 	link(L.t("Capital plan"),show_capital)
+	link(L.t("Investment portfolio"),show_portfolio)
 	link(L.t("Compare two strategies"),show_strategies)
+	link(L.t("Department measure"),show_measures)
 	link(L.t("Daily management"),show_daily)
 	link(L.t("Balanced review"),show_review)
 	link(L.t("Investment appraisal"),show_appraisal)
@@ -252,6 +257,40 @@ func show_cash() -> void:
 		link(L.t("Agree a recovery plan"),func():
 			main.business_action("agree_recovery_plan")
 			show_cash())
+	if not forecast.is_empty(): link(L.t("Turnaround plan"),show_turnaround)
+	back_links()
+	finish(lines)
+
+# ---------------------------------------------------------------- turnaround plan (#1294)
+
+func action_label(id: String) -> String:
+	match id.get_slice(":",0):
+		"defer_service": return L.f("Defer planned service on %s",[L.dynamic(model().station_name(model().s.stations[int(id.get_slice(":",1))]))])
+		"stop_purchasing": return L.t("Stop the lead's purchasing")
+		"early_terms": return L.t("Ask customers for early payment on new orders")
+		"bridge": return L.t("Request emergency bridge")
+	return L.t("Agree a recovery plan")
+
+func turnaround_review_lines(lines: Array) -> void:
+	var review: Dictionary=Turnaround.review(model())
+	if review.is_empty(): return
+	lines.append(L.f("Turnaround plan from minute %d to %d: low point %s before, %s planned, %s reached so far.",[int(review.start),int(review.until),L.money_cents(int(review.before_low)/100.0),L.money_cents(int(review.planned_low)/100.0),L.money_cents(int(review.actual_low)/100.0)]))
+	if review.done: lines.append(L.t("The planned low point held.") if review.held else L.t("The planned low point did not hold."))
+
+func show_turnaround() -> void:
+	begin("TURNAROUND PLAN","turnaround")
+	var forecast: Dictionary=CashOutlook.forecast(model())
+	var lines: Array=[]
+	if forecast.is_empty(): lines.append(L.t("A cash forecast needs a business with finance."))
+	else:
+		lines.append(L.f("Lowest forecast balance this shift: %s · close %s",[L.money_cents(float(forecast.low)),L.money_cents(float(forecast.close))]))
+		lines.append(L.t("DATED PAYMENTS AND RECEIPTS"))
+		for row in Turnaround.obligations(model()): lines.append(L.f("  minute %d · %s · %s",[int(row.minute),L.t(row.kind),L.money_cents(float(row.amount))]))
+		lines.append(L.t("Wages and safety spending cannot be cut. New payment terms and stopped purchasing do not move this shift's dated receipts."))
+		turnaround_review_lines(lines)
+		for id in Turnaround.actions(model()):
+			var chosen: String=id
+			link(action_label(chosen),func(): act(Turnaround.choose(model(),chosen),show_turnaround))
 	back_links()
 	finish(lines)
 
@@ -521,14 +560,83 @@ func show_capital() -> void:
 		if project.state=="planned":
 			for check in Capital.readiness(model(),project):
 				lines.append(L.f("  %s %s: %s",[L.t("Ready") if check.ready else L.t("Open"),L.t(check.check),L.dynamic(check.evidence)]))
+		if project.has("approved"): project_figures(project,lines)
 		if project.has("review"): lines.append(L.f("  Review: %.2f worked minutes per minute before launch, %.2f after",[float(project.review.before),float(project.review.after)]))
+		if project.get("review",{}).has("proven"): lines.append(L.f("  Benefit %s: %s",[L.t("proven") if project.review.proven else L.t("not proven"),L.dynamic(str(project.review.reason))]))
 		var id: String=project.id
+		if project.has("install"):
+			var job: Dictionary=project.install
+			var waiting: String=Capital.wait_reason(model(),project)
+			lines.append(L.f("  Installer %s from minute %d · %s",[model().s.workers[int(job.worker)].name,int(job.start),
+				L.dynamic(waiting) if not waiting.is_empty() else L.t("installed") if not Capital.install_open(project) else L.t("installing")]))
+		elif project.state=="planned":
+			for index in model().s.workers.size():
+				var worker: Dictionary=model().s.workers[index]
+				if worker.has("departed") or int(project.kind) not in worker.skills: continue
+				var person: int=index
+				for delay in [0,30]:
+					var start: int=int(model().s.minute)+delay
+					link(L.f("%s: %s installs from minute %d",[id,str(worker.name),start]),func(): act(Capital.book_installer(model(),id,person,start),show_capital))
 		if project.state=="planned": link(L.f("Launch %s",id),func(): act(Capital.launch(model(),id),show_capital))
+		elif project.state=="proving" and project.has("approved"):
+			for row in [["continue","Continue %s"],["reapprove","Re-approve %s"],["stop","Stop %s"]]:
+				var choice: String=row[0]
+				link(L.f(row[1],id),func(): act(Capital.decide(model(),id,choice),show_capital))
+			if project.get("variation",{}).get("state","")=="open":
+				var why: LineEdit=ProjectPanel.add_input(main,"variation_"+id,L.f("%s: reason for your answer to the variation",id))
+				why.max_length=120
+				for row in Capital.variation_options(model(),project):
+					var choice: String=row.choice
+					link(L.f("%s %s: cost %s · finish minute %d",[L.t(choice.capitalize()),id,L.money(int(row.cost)),int(row.finish)]),func(): act(Capital.answer_variation(model(),id,choice,owner,why.text),show_capital))
 		elif project.state=="proven": link(L.f("Review %s",id),func():
 			var review: Dictionary=Capital.review(model(),id)
 			act(review.error if review.has("error") else review.text,show_capital))
 	back_links()
 	finish(lines)
+
+# ---------------------------------------------------------------- investment portfolio (#1293)
+
+func show_portfolio() -> void:
+	begin("INVESTMENT PORTFOLIO","portfolio")
+	var rows: Array=Capital.proposals(model())
+	portfolio=portfolio.filter(func(key): return rows.any(func(row): return row.key==key))
+	var set_now: Dictionary=Capital.portfolio(model(),portfolio)
+	var lines: Array=[L.f("Cash available after this shift's commitments: %s. One budget, one installer.",[L.money(set_now.available)])]
+	lines.append(L.f("Selected: %s now, %s a shift, +%dm that open orders can use · %s",[L.money(set_now.cost),L.money(set_now.per_shift),set_now.useful,L.t("within budget") if set_now.affordable else L.t("over budget")]))
+	for i in set_now.rows.size():
+		var row: Dictionary=set_now.rows[i]
+		lines.append(L.f("%d. %s · %s now · installer minutes %d-%d",[i+1,L.dynamic(row.label),L.money(int(row.cash_now)),row.start,row.finish]))
+	for conflict in set_now.conflicts: lines.append("! "+L.f(conflict[0],conflict[1].map(func(v): return L.dynamic(v) if v is String else v)))
+	for row in rows:
+		var key: String=row.key
+		var chosen: bool=key in portfolio
+		link(L.f("Remove: %s" if chosen else "Add: %s",[L.dynamic(row.label)]),func():
+			if chosen: portfolio.erase(key)
+			else: portfolio.append(key)
+			show_portfolio())
+	if not portfolio.is_empty():
+		var owner: String=owner_name()
+		link(L.t("Approve the selected set"),func():
+			var said: String=Capital.approve_portfolio(model(),portfolio,owner)
+			if said.begins_with("Portfolio approved"): portfolio.clear()
+			act(said,show_portfolio))
+	back_links()
+	finish(lines)
+
+## Actual against the baseline frozen at launch. Installation is reported apart from the benefit.
+func project_figures(project: Dictionary, lines: Array) -> void:
+	var done: bool=project.has("proven_at")
+	lines.append(L.f("  Approved at launch: cost %s · finish minute %d · +%dm a shift",[L.money(int(project.approved.cost)),int(project.approved.finish),int(project.approved.gain)]))
+	if project.forecast!=project.approved: lines.append(L.f("  Authorised now: cost %s · finish minute %d",[L.money(int(project.forecast.cost)),int(project.forecast.finish)]))
+	var finish: String=L.f("finished minute %d",int(project.proven_at)) if done else L.f("not finished at minute %d",int(model().s.minute))
+	lines.append(L.f("  Actual: spent %s · %s · %+dm a shift on the stage",[L.money(int(project.spent)),finish,Capital.actual_gain(model(),project)]))
+	lines.append(L.f("  Installation: %s · benefit: %s",[L.t("complete") if done else L.t("not complete"),L.t("not reviewed") if project.state!="reviewed" else L.t("proven") if project.get("review",{}).get("proven",false) else L.t("not proven")]))
+	if project.has("variation"):
+		var variation: Dictionary=project.variation
+		lines.append(L.f("  Variation at minute %d: %s",[int(variation.minute),L.t(Capital.VARIATION_CAUSE)]))
+		if variation.state=="open": lines.append(L.t("  The trial waits for your answer."))
+		else: lines.append(L.f("  %s approved by %s: %s · cost %s · finish minute %d",[L.t(variation.state.capitalize()),variation.approver,variation.reason,L.money(int(variation.cost)),int(variation.finish)]))
+	for row in project.get("decisions",[]): lines.append(L.f("  Decision at minute %d: %s",[int(row.minute),L.t(row.choice)]))
 
 # ---------------------------------------------------------------- two strategies, one shift ledger (AUD-09)
 
@@ -556,6 +664,24 @@ func show_strategies() -> void:
 	link(L.f("Compare %s and %s",[L.t(Strategies.NAMES[next[0]]),L.t(Strategies.NAMES[next[1]])]),func():
 		strategy_pair+=1
 		show_strategies())
+	back_links()
+	finish(lines)
+
+## DEPARTMENT MEASURE (#1292): the paired preview comes first; adoption is offered only beside it.
+func show_measures() -> void:
+	begin("DEPARTMENT MEASURE","measures")
+	var current: String=str(model().s.get(Strategies.MEASURE_KEY,""))
+	var lines: Array=[L.f("Production planning is measured on: %s · release limit %d",[L.t(Strategies.MEASURES[current].label) if current!="" else L.t("nothing chosen"),int(model().s.cap)])]
+	var result: Dictionary=Strategies.preview(model())
+	if result.has("error"): lines.append(L.dynamic(result.error))
+	else:
+		lines.append(L.f("Preview of the next %d minute(s) with the same orders, people and machines. The live floor does not change.",[int(result.minutes)]))
+		for row in result.rows:
+			lines.append(L.f("%s (release limit %d): %d released · average work in progress %.1f · %d of %d due orders on time",[L.t(Strategies.MEASURES[row.id].label),Strategies.MEASURES[row.id].cap,row.released,row.wip,row.on_time,row.due]))
+		for claim in Strategies.claims(result.rows): lines.append(L.f(claim[0],claim[1]))
+		for id in Strategies.MEASURES:
+			var chosen: String=id
+			link(L.f("Adopt: %s",[L.t(Strategies.MEASURES[id].label)]),func(): act(Strategies.adopt(model(),chosen),show_measures))
 	back_links()
 	finish(lines)
 
@@ -670,6 +796,7 @@ func show_review() -> void:
 	link(L.t("Set the baseline to now"),func():
 		baseline={"shift":int(model().s.business.shift),"model":model().get_instance_id(),"card":now}
 		show_review())
+	turnaround_review_lines(lines)
 	hoshin_block(lines)
 	back_links()
 	finish(lines)
@@ -756,12 +883,17 @@ func show_board(drill: bool=false) -> void:
 	var p: Dictionary=BoardPack.pack(model(),quarter)
 	var lines: Array=[L.f("Quarter %d (minutes %d-%d%s) from the ledger: revenue %s, expenses %s, result %s, cash change %s",[quarter+1,int(p.from),int(p.to),"" if p.complete else L.t(", in progress"),
 		L.money(int(p.revenue_cents)/100),L.money(int(p.expense_cents)/100),L.money(int(p.result_cents)/100),L.money(int(p.cash_change_cents)/100)])]
+	if p.has("company"): lines.push_front(str(p.company))
 	lines.append(L.t("On-time share (orders delivered this quarter): ")+(L.f("%.0f%% of %d",[float(p.on_time_percent),int(p.delivered)]) if float(p.on_time_percent)>=0.0 else L.t("no completed orders")))
 	if p.target.is_empty():
 		link(L.t("Commit targets: revenue $2,000, 90% on time"),func(): act(BoardPack.commit(model(),quarter,2000,90),show_board))
 	else:
 		lines.append(L.f("Frozen targets: revenue %s, on time %d%% · revenue gap %s",[L.money(int(p.target.revenue)),int(p.target.on_time_percent),L.money(int(p.revenue_gap_cents)/100)]))
 		if p.has("on_time_gap_points"): lines.append(L.f("On-time gap: %.1f points",float(p.on_time_gap_points)))
+		board_questions(lines,quarter,p)
+	for a in p.board_follow_up:
+		lines.append(L.f("Last quarter you answered the %s question (%s). Then %s; by quarter end %s.",[L.t(TOPICS[a.question]),L.t(CHOICE_LABELS[a.choice]),
+			pressure_text(a.question,int(a.figure)),pressure_text(a.question,int(a.outcome))]))
 	lines.append(L.f("Environment (electricity of machines and working equipment only, assumed %d g CO2e per kWh): energy %.1f kWh, carbon %.1f kg, scrap written off %s",[int(p.carbon_factor_g_per_kwh),float(p.energy_kwh),float(p.carbon_kg),L.money(int(p.scrap_cents)/100)]))
 	if p.has("carbon_kg_per_order"): lines.append(L.f("Trade-off per delivered order: %.2f kg CO2e, %s scrap. Expenses of %s per kg CO2e this quarter.",[float(p.carbon_kg_per_order),L.money(int(p.scrap_cents_per_order)/100),L.money(roundi(float(p.get("expense_cents_per_kg_carbon",0.0))/100.0))]))
 	else: lines.append(L.t("Trade-off per delivered order: no completed orders, so no intensity is shown."))
@@ -774,6 +906,37 @@ func show_board(drill: bool=false) -> void:
 	link(L.t("Export board pack (JSON)"),func(): export_board(quarter))
 	back_links()
 	finish(lines)
+
+const TOPICS={"cash":"cash","overdue":"late orders"}
+const CHOICE_LABELS={"revise":"revised the target","control":"funded a control","stand":"stood by the plan"}
+
+func pressure_text(question: String, figure: int) -> String:
+	return L.f("cash low point %s",[L.money_cents(figure/100.0)]) if question=="cash" else L.f("%d overdue order(s)",[figure])
+
+## The board's two challenges to the committed plan (#1291). It asks; it does not run the work (R-19).
+func board_questions(lines: Array, quarter: int, p: Dictionary) -> void:
+	lines.append(L.t("BOARD QUESTIONS"))
+	lines.append(L.f("1. Cash fell to %s at its lowest this quarter. Is the plan still affordable?",[L.money_cents(int(p.low_cash_cents)/100.0)]))
+	lines.append(L.f("2. %d order(s) are past due. Why should the board believe the on-time target?",[int(p.overdue)]))
+	var given: Array=BoardPack.answers(model(),quarter)
+	for a in given: lines.append(L.f("  Answered on %s: you %s.",[L.t(TOPICS[a.question]),L.t(CHOICE_LABELS[a.choice])]))
+	var open: Array=BoardPack.QUESTIONS.filter(func(q): return not given.any(func(a): return a.question==q))
+	if open.is_empty(): return
+	var revenue: SpinBox=null
+	var on_time: SpinBox=null
+	if not p.target.has("first"):
+		revenue=pool_field(L.t("Revised revenue $"),int(p.target.revenue))
+		on_time=pool_field(L.t("Revised on-time %"),int(p.target.on_time_percent))
+		on_time.max_value=100
+	var controls: Array=model().s.get(Risks.KEY,{}).get("entries",[]).filter(func(e): return Risks.is_quantified(e) and not e.controls.is_empty() and int(e.active_from)<0)
+	for question in open:
+		var asked: String=question
+		var topic: String=L.t(TOPICS[asked])
+		link(L.f("Stand by the plan on %s",[topic]),func(): act(BoardPack.answer(model(),quarter,asked,"stand"),show_board))
+		if revenue!=null: link(L.f("Revise the target over %s",[topic]),func(): act(BoardPack.answer(model(),quarter,asked,"revise",int(revenue.value),int(on_time.value)),show_board))
+		if not controls.is_empty():
+			var id: int=int(controls[0].id)
+			link(L.f("Fund the control on R-%02d for %s",[id,topic]),func(): act(BoardPack.answer(model(),quarter,asked,"control",0,0,id),show_board))
 
 ## BUDGET AGAINST ACTUAL: this month's ledger spending against the budget frozen before it began, line by line.
 func show_budget(drill: bool=false) -> void:

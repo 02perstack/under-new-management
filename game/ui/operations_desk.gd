@@ -26,6 +26,9 @@ const SafetyBasis=preload("res://game/sim/safety_basis.gd")
 const Traffic=preload("res://game/sim/planner_traffic.gd")
 const QualityGates=preload("res://game/sim/quality_gates.gd")
 const SectorFloor=preload("res://game/sim/environment_pack.gd")
+const ControlPlan=preload("res://game/sim/control_plan.gd")
+const QualityCosts=preload("res://game/sim/quality_costs.gd")
+const ProcessAudit=preload("res://game/sim/process_audit.gd")
 const PokaYoke=preload("res://game/sim/poka_yoke.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
 const Outage=preload("res://game/sim/utility_interruption.gd")
@@ -58,10 +61,13 @@ const NOTES={
 	"use_as_is":"Accepted as is by concession with the customer.",
 	"sort":"Every piece inspected against its record.",
 	"correct":"Fixture reset and first-off checked.",
+	"audit_correct":"The skipped step is put back and shown to the crew.",
+	"audit_prevent":"The step is added to the station's start-of-shift check.",
 	"prevent":"Fixture check added to the setup sheet.",
 	"adjust":"Fixture offset corrected after the signal.",
 	"alarm_clear":"Offset corrected and the next parts measured in tolerance.",
 }
+const CRITICALITY_NAMES={"critical":"critical","standard":"standard","run_to_failure":"run to failure"}
 const RESPONSE_NAMES={"manual_fallback":"Manual fallback","shift_work":"Shift the work","controlled_shutdown":"Controlled shutdown"}
 const DISRUPTION_NAMES={"systems":"Systems outage","utilities":"Utilities loss","transport":"Transport disruption","supplier":"Key supplier loss"}
 
@@ -180,6 +186,8 @@ func open_desk() -> void:
 	link(L.t("Hazards and egress"),show_hazards)
 	link(L.t("Vehicle and pedestrian traffic"),show_traffic)
 	link(L.t("Quality gates"),show_quality)
+	link(L.t("Cost of quality"),show_quality_costs)
+	link(L.t("Process audit"),show_process_audit)
 	link(L.t("Maintenance work orders"),show_maintenance)
 	link(L.t("Business continuity"),show_continuity)
 	link(L.t("Power outage and safe restart"),show_power)
@@ -576,6 +584,8 @@ func show_quality() -> void:
 		else: lines.append("    "+L.f("Setup approved by %s at %dm against %s · %s",[worker_name(int(approval.by)),int(approval.minute),L.dynamic(approval.gauge),L.dynamic(approval.evidence)]))
 		var gate_id: String=entry.id
 		if lead>=0: link(L.f("Approve the setup at %s (%s)",[L.dynamic(entry.name),worker_name(lead)]),func(): act(QualityGates.approve_setup(model(),gate_id,lead,note("setup")),show_quality))
+		control_plan_block(entry,lead,lines)
+		auto_block(lines,entry,tester,lead)
 		for line in QualityGates.chart_lines(model(),gate_id): lines.append("    "+L.dynamic(line))
 		if lead>=0:
 			var chosen: Dictionary=QualityGates.chart_settings(model(),gate_id)
@@ -611,6 +621,36 @@ func show_quality() -> void:
 	back_links()
 	finish(lines)
 
+## #1279: how much this gate checks, what each level costs and what has slipped past.
+func control_plan_block(entry: Dictionary, lead: int, lines: Array) -> void:
+	var gate_id: String=entry.id
+	var plan: Dictionary=ControlPlan.plan(model(),gate_id)
+	var preview: Dictionary=ControlPlan.preview(model(),entry)
+	lines.append("    "+L.f("Control plan: %s · for the %d order(s) still to arrive: every order %dm, sample %dm, first piece only %dm of inspection",
+		[L.t(ControlPlan.LEVEL_NAMES[plan.level]) if not plan.is_empty() else L.t("none set"),preview.orders,preview.every,preview.sample,preview.first]))
+	var spent: Dictionary=s()[QualityGates.KEY].get("inspection",{}).get(gate_id,{})
+	if not plan.is_empty(): lines.append("    "+L.f("So far: %dm inspecting · %d defect(s) caught · %d escaped to final inspection · %d order(s) in their lots · %dm rework on the floor",
+		[int(spent.get("minutes",0)),int(plan.caught),int(plan.escaped),int(plan.contained_orders),int(model().quality_metrics().rework_minutes)]))
+	if lead<0: return
+	for level in ControlPlan.LEVELS:
+		if level==plan.get("level",""): continue
+		link(L.f("Control plan at %s: %s",[L.dynamic(entry.name),L.t(ControlPlan.LEVEL_NAMES[level])]),func(): act(ControlPlan.set_level(model(),gate_id,level,lead),show_quality))
+
+## #1297: the automatic check against a person, on the gate's own batches.
+func auto_block(lines: Array, entry: Dictionary, tester: int, lead: int) -> void:
+	var gate_id: String=entry.id
+	for method in ["manual","auto"]:
+		var row: Dictionary=entry.get("stats",{}).get(method,{})
+		if not row.is_empty(): lines.append("    "+L.f("%s: %d batches, %.1f min each, %d held",[L.t("By a person" if method=="manual" else "Automatic"),int(row.batches),float(row.minutes)/maxi(1,int(row.batches)),int(row.holds)]))
+	if not entry.has("auto"):
+		if lead>=0: link(L.f("Install an automatic check at %s (%s; %d min a batch, holds about %d%% of good batches, calibrate every %d min)",
+			[L.dynamic(entry.name),L.money(QualityGates.AUTO_COST),QualityGates.AUTO_MINUTES,roundi(QualityGates.AUTO_FALSE_REJECT*100),QualityGates.AUTO_INTERVAL]),
+			func(): act(QualityGates.install_auto(model(),gate_id,lead),show_quality))
+		return
+	var due: int=int(entry.auto.calibrated_at)+int(entry.auto.interval)
+	lines.append("    "+(L.f("Automatic check calibrated until %dm",due) if QualityGates.in_calibration(model(),entry.auto) else L.t("Automatic check OUT OF CALIBRATION: it passes nothing")))
+	if tester>=0: link(L.f("Calibrate the automatic check at %s (%s, %s)",[L.dynamic(entry.name),worker_name(tester),L.money(QualityGates.CALIBRATION_COST)]),func(): act(QualityGates.calibrate_auto(model(),gate_id,tester),show_quality))
+
 func ncr_lines(ncr: Dictionary, lines: Array, lead: int, gm: int) -> void:
 	var id: int=int(ncr.id)
 	lines.append("  "+L.f("NCR %d · order %02d · opened %dm · lots %s · %d linked order(s) · %d unissued unit(s)",[id,int(ncr.order)+1,int(ncr.opened),
@@ -641,6 +681,81 @@ func ncr_lines(ncr: Dictionary, lines: Array, lead: int, gm: int) -> void:
 		link(L.f("NCR %d: release the held lots",id),func(): act(QualityGates.release_lots(model(),id,lead),show_quality))
 	if ncr.has("prevention") and not ncr.get("verification",{}).get("held",false):
 		link(L.f("NCR %d: verify prevention",id),func(): act(QualityGates.verify_prevention(model(),id,lead),show_quality))
+
+# ---------------------------------------------------------------- cost of quality (#1280)
+
+var cost_class: String=""
+
+func show_quality_costs() -> void:
+	begin("COST OF QUALITY","quality_costs")
+	var number: int=QualityCosts.closed(model()).size()
+	var now: Dictionary=QualityCosts.period(model())
+	var lines: Array=[L.t("COST OF QUALITY · each amount comes from a recorded event"),
+		L.f("Period %d, still open. Inspection and rework are minutes already paid as wages, priced here, not a second payment.",number+1)]
+	var before: Dictionary=QualityCosts.period(model(),1) if number>0 else {}
+	for kind in QualityCosts.CLASSES:
+		var shown: String=L.money(roundi(now[kind]/100.0))
+		lines.append("  "+L.f("%s: %s",[L.t(QualityCosts.NAMES[kind]),shown])+(" · "+L.f("period before: %s",L.money(roundi(before[kind]/100.0))) if number>0 else ""))
+		link(L.f("Show the records: %s",L.t(QualityCosts.NAMES[kind])),func():
+			cost_class=kind
+			show_quality_costs())
+	if not cost_class.is_empty():
+		lines.append("")
+		lines.append(L.f("%s · every record since the start",L.t(QualityCosts.NAMES[cost_class])))
+		var found: Array=QualityCosts.rows(model()).filter(func(row): return row.class==cost_class)
+		if found.is_empty(): lines.append("  "+L.t("No record yet."))
+		for row in found:
+			var what: String=L.t(row.text) if row.values.is_empty() else L.f(row.text,row.values)
+			lines.append("  %s · %s" % [what,L.money(roundi(row.cents/100.0))])
+	lines.append("")
+	lines.append(L.t("To move spending: set a gate's control plan, calibrate gauges or fit mistake-proofing on the quality gates page, then close the period and compare."))
+	link(L.t("Change what is spent: quality gates"),show_quality)
+	link(L.t("Close this cost period"),func(): act(QualityCosts.close_period(model()),show_quality_costs))
+	back_links()
+	finish(lines)
+
+# ---------------------------------------------------------------- process audit (#1281)
+
+var audit_station: int=-1
+
+func show_process_audit() -> void:
+	begin("PROCESS AUDIT","process_audit")
+	var lines: Array=[L.t("PROCESS AUDIT · what is done against the approved work instruction")]
+	var count: int=s().stations.size()
+	var at: int=audit_station if audit_station>=0 and audit_station<count else machine()
+	if at<0:
+		lines.append(L.t("There is no station to audit."))
+		back_links()
+		finish(lines)
+		return
+	var held: Dictionary=s().stations[at].get("instruction",{})
+	var lead: int=person(func(index): return QualityGates.has_authority(model(),index))
+	var auditor: int=person(func(index): return QualityGates.can_test(model(),index) and not ProcessAudit.busy(model(),index))
+	lines.append(L.f("Station: %s",power_name(at)))
+	lines.append(L.t("No approved work instruction.") if held.is_empty() else L.f("Approved instruction: revision %d",int(held.rev)))
+	lines.append(L.f("An audit takes %d qualified minutes.",ProcessAudit.AUDIT_MINUTES))
+	if lead<0: lines.append(L.t("Nobody holds quality authority, so no instruction can be approved and no finding raised. Appoint a Quality lead at People desk > Delegation."))
+	if auditor<0: lines.append(L.t("No qualified auditor is free."))
+	link(L.t("Next station"),func():
+		audit_station=(at+1)%count
+		show_process_audit())
+	if lead>=0: link(L.f("Approve a new instruction revision (%s)",worker_name(lead)),func(): act(ProcessAudit.approve(model(),at,lead),show_process_audit))
+	if auditor>=0 and not held.is_empty(): link(L.f("Audit this station (%s)",worker_name(auditor)),func(): act(ProcessAudit.audit(model(),at,auditor),show_process_audit))
+	lines.append("")
+	lines.append(L.t("AUDITS"))
+	if ProcessAudit.audits(model()).is_empty(): lines.append("  "+L.t("No audit recorded."))
+	for record in ProcessAudit.audits(model()):
+		var id: int=int(record.id)
+		var finding=record.get("finding")
+		lines.append("  "+L.dynamic(ProcessAudit.report_text(record)))
+		if finding==null:
+			if lead>=0: link(L.f("Audit %d: raise a finding",id),func(): act(ProcessAudit.raise_finding(model(),id,lead),show_process_audit))
+			continue
+		lines.append("    "+(L.t("Finding closed") if finding.has("prevention") else L.t("Finding open")))
+		if not finding.has("correction"): link(L.f("Audit %d: record the correction",id),func(): act(ProcessAudit.correct(model(),id,note("audit_correct")),show_process_audit))
+		elif not finding.has("prevention"): link(L.f("Audit %d: record prevention",id),func(): act(ProcessAudit.prevent(model(),id,note("audit_prevent")),show_process_audit))
+	back_links()
+	finish(lines)
 
 # ---------------------------------------------------------------- maintenance (MF-016)
 
@@ -673,11 +788,40 @@ func show_maintenance() -> void:
 		show_maintenance())
 	var at: int=machine()
 	if at>=0: link(L.f("Plan service at %s now",station_name(at)),func(): act(Maintenance.plan(model(),at,int(s().minute)),show_maintenance))
+	if at>=0: link(L.f("Keep or replace %s",station_name(at)),func(): show_replacement(at))
+	if at>=0: link(L.f("Schedule an overhaul of %s",station_name(at)),func(): show_overhaul(at))
+	for index in s().stations.size():
+		var repeat: int=index
+		if Maintenance.recurring(model(),repeat): link(L.f("Investigate the repeat failure at %s",power_name(repeat)),func(): show_recurring(repeat))
 	for index in s().stations.size():
 		if not s().stations[index].get("broken",false): lines.append("  "+L.f("%s: about %d%% chance of failing in the next %d minutes of work",[station_name(index),roundi(Maintenance.risk(model(),index)*100.0),Maintenance.CHECK_HORIZON]))
 	lines.append("")
+	lines.append(L.t("MACHINE CRITICALITY · what stops if it fails"))
+	for index in s().stations.size():
+		var down: Dictionary=Maintenance.consequence(model(),index)
+		var line: String=L.f("%s: %s · %d open order(s) need this process, %d with no other machine",[power_name(index),L.t(CRITICALITY_NAMES[Maintenance.criticality(s().stations[index])]),int(down.orders),int(down.stopped)])
+		if down.due>=0: line+=" · "+L.f("earliest due minute %d",[int(down.due)])
+		var threshold: int=Maintenance.service_threshold(model(),index)
+		line+=" · "+(L.t("no planned service") if threshold<0 else L.f("planned service at %d wear",[threshold]))
+		if Maintenance.criticality(s().stations[index])=="critical" and int(s().get("supply",{}).get("spares",0))<=0: line+=" · "+L.t("no spare in stock")
+		lines.append("  "+line)
+	if at>=0:
+		for mark in Maintenance.CRITICALITY:
+			if mark==Maintenance.criticality(s().stations[at]): continue
+			link(L.f("Mark %s %s (%d order(s) stop if it fails)",[power_name(at),L.t(CRITICALITY_NAMES[mark]),int(Maintenance.consequence(model(),at).stopped)]),func(): act(Maintenance.set_criticality(model(),at,mark),show_maintenance))
+	lines.append("")
 	if book.orders.is_empty(): lines.append(L.t("No work orders yet."))
-	for line in Maintenance.order_lines(model()): lines.append("  "+L.dynamic(line))
+	var queue: Array=Maintenance.backlog(model())
+	for order in queue:
+		var line: String=L.f("WO %d · %s · %s · %s · opened %dm ago · %dm down",[int(order.id),L.t(order.kind),power_name(int(order.station)),L.t(order.state),int(s().minute)-int(order.opened),int(order.downtime)])
+		if order.has("estimate"): line+=" · "+L.f("planned %dm down",[int(order.estimate)])
+		if not order.waiting_for.is_empty(): line+=" · "+L.f("waits for %s",[L.t(order.waiting_for)])
+		lines.append("  "+line)
+	var queued: Array=queue.filter(func(order): return order.state in ["planned","waiting"])
+	for order in queued.slice(1):
+		var id: int=int(order.id)
+		link(L.f("WO %d: put first (%s)",[id,power_name(int(order.station))]),func(): act(Maintenance.prioritise(model(),id),show_maintenance))
+	for line in Maintenance.order_lines(model()).slice(queue.size()): lines.append("  "+L.dynamic(line))
 	for order in book.orders:
 		if order.state!="restart": continue
 		var id: int=int(order.id)
@@ -687,6 +831,61 @@ func show_maintenance() -> void:
 			if order.checks.has(check): continue
 			link(L.f("WO %d: confirm %s (%s)",[id,L.dynamic(check),worker_name(by)]),func(): act(Maintenance.record_check(model(),id,check,by),show_maintenance))
 		link(L.f("WO %d: restart %s (%s)",[id,station_name(station),worker_name(by)]),func(): act(Maintenance.restart(model(),id,by),show_maintenance))
+	back_links()
+	finish(lines)
+
+func show_replacement(at: int) -> void:
+	begin("MAINTENANCE WORK ORDERS","maintenance")
+	var result: Dictionary=Maintenance.keep_or_replace(model(),at)
+	var lines: Array=[]
+	if result.has("error"): lines.append(L.t(result.error))
+	else:
+		lines.append(L.f("KEEP OR REPLACE · %s · %d shifts, each with %d minutes of the work now booked",[power_name(at),int(result.shifts),int(result.work_per_shift)]))
+		lines.append(L.f("Left alone: about %d%% chance of failing in the next %d minutes of work",[roundi(result.risk_now*100.0),Maintenance.CHECK_HORIZON]))
+		for key in ["keep","replace"]:
+			var row: Dictionary=result[key]
+			lines.append("  "+L.f("%s: cash now %s · %dm out now · carrying %s a shift · expected service %s and %.1f breakdown(s) · %dm down in all · total %s",[
+				L.t("Keep and repair") if key=="keep" else L.t("Replace"),L.money(int(row.cash_now)),int(row.downtime_now),L.signed_money(int(row.carry)),
+				L.money(int(row.service_cost)),row.breakdowns,int(row.downtime),L.money(int(row.total))]))
+		if result.keep.risk_after==result.replace.risk_after: lines.append(L.t("A work order restores the machine to zero wear, so both carry the same breakdown risk afterwards."))
+		link(L.f("Keep: plan a work order for %s",station_name(at)),func(): act(Maintenance.plan(model(),at,int(s().minute)),show_maintenance))
+		var owner: int=person(anyone)
+		if owner>=0: link(L.f("Replace: plan a capital project owned by %s",worker_name(owner)),func(): act(Maintenance.choose_replace(model(),at,str(s().workers[owner].name)),show_maintenance))
+	link(L.t("Maintenance work orders"),show_maintenance)
+	back_links()
+	finish(lines)
+
+func show_recurring(at: int) -> void:
+	begin("MAINTENANCE WORK ORDERS","maintenance")
+	var history: Array=Maintenance.failures(model(),at)
+	var lines: Array=[L.f("REPEAT FAILURE · %s · %d breakdowns on record",[power_name(at),history.size()])]
+	for order in history: lines.append("  "+L.f("WO %d · opened %dm ago · %dm down · %s",[int(order.id),int(s().minute)-int(order.opened),int(order.downtime),L.t(order.state)]))
+	lines.append(L.f("Evidence: %s",[L.t(Maintenance.CAUSES[Maintenance.true_cause(model(),at)].evidence)]))
+	var fitted: Array=s().stations[at].get("cause_fixes",[])
+	for cause in Maintenance.CAUSES:
+		var spec: Dictionary=Maintenance.CAUSES[cause]
+		if cause in fitted:
+			lines.append("  "+L.f("Fitted: %s (for %s)",[L.t(spec.fix),L.t(spec.label)]))
+			continue
+		link(L.f("%s: suspected %s (%s)",[L.t(spec.fix),L.t(spec.label),L.money(Maintenance.CAUSE_COST)]),func(): act(Maintenance.fix_cause(model(),at,cause),show_maintenance))
+	lines.append(L.t("A repair restores wear only. The failure keeps coming back until the fix matches the cause."))
+	link(L.t("Maintenance work orders"),show_maintenance)
+	back_links()
+	finish(lines)
+
+func show_overhaul(at: int) -> void:
+	begin("MAINTENANCE WORK ORDERS","maintenance")
+	var lines: Array=[L.f("OVERHAUL · %s · %dm out · %d spares · %s · booked orders only",[power_name(at),Maintenance.OVERHAUL_TIME,Maintenance.OVERHAUL_SPARES,L.money(Maintenance.OVERHAUL_COST)])]
+	for row in Maintenance.overhaul_preview(model(),at):
+		var names: Array=row.technicians.map(func(index): return worker_name(index))
+		var start: int=int(row.start)
+		var when: String=L.t("Next shift") if row.next else L.t("This shift")
+		lines.append("  "+L.f("%s: %d order(s) held, %d due before it returns · technician %s for %dm · %d of %d spares in stock",[when,int(row.held),int(row.due_inside),
+			", ".join(names) if not names.is_empty() else L.t("none available"),Maintenance.OVERHAUL_TIME,int(row.spares),Maintenance.OVERHAUL_SPARES]))
+		if not row.fits: lines.append("    "+L.t("It will not finish before this shift ends."))
+		link(L.f("Overhaul %s: %s",[station_name(at),when]),func(): act(Maintenance.plan(model(),at,maxi(start,int(s().minute)),"overhaul"),show_maintenance))
+	lines.append(L.t("An overhaul also puts right any underlying cause of repeat failures. Restart needs the usual checks."))
+	link(L.t("Maintenance work orders"),show_maintenance)
 	back_links()
 	finish(lines)
 

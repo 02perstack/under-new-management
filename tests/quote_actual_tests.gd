@@ -17,6 +17,10 @@ func _initialize() -> void:
 	cash_forecast()
 	investments()
 	commissioning()
+	baseline_and_stop()
+	variation()
+	shared_installer()
+	realised_benefit()
 	integrated_plan()
 	daily_meeting()
 	economics_and_review()
@@ -184,7 +188,7 @@ func commissioning() -> void:
 	var project: Dictionary=Capital.plan_project(model,"buy",owner)
 	check(project.get("state","")=="planned" and project.owner==owner and project.acceptance.trial_minutes==Capital.TRIAL_MINUTES,"a planned capability project with an owner and acceptance criteria")
 	var ready: Array=Capital.readiness(model,project)
-	check(ready.map(func(row): return row.check)==["owner","funds","equipment","operator","downtime"],"readiness: owner, funds, equipment, operator and downtime")
+	check(ready.map(func(row): return row.check)==["owner","funds","equipment","operator","installation","downtime"],"readiness: owner, funds, equipment, operator, installation and downtime")
 	check(not ready[2].ready and Capital.launch(model,project.id).contains("machines working"),"launch waits for the new machine")
 	var placed: bool=false
 	for y in range(model.site_height()):
@@ -194,9 +198,10 @@ func commissioning() -> void:
 			model.place(kind,Vector2i(x,y))
 			placed=model.s.stations.size()>count
 	check(placed,"a second machine is placed")
+	install(model,project)
 	check(Capital.readiness(model,project).all(func(row): return row.ready),"every readiness check is met")
 	check(Capital.launch(model,project.id).contains("launched") and project.state=="proving","the project launches and starts proving")
-	while project.state=="proving" and not model.shift_ended(): model.tick()
+	prove(model,project,"accept")
 	check(project.state=="proven" and project.proven_at>=project.launched_at,"the capability is proven in operation")
 	check(Capital.review(model,project.id).has("error"),"the benefit is reviewed after a later shift")
 	check(saved_ok(model),"a proven project saves")
@@ -210,6 +215,165 @@ func commissioning() -> void:
 	var damaged: Dictionary=model.s.duplicate(true)
 	damaged.capital.projects[0].state="finished"
 	check(not Save.check_state(damaged),"an unknown project state is rejected")
+
+# ---------------------------------------------------------------- ACC-3520 (#1274)
+
+## A planned "buy" project of the constraint stage with its machine placed.
+func project_with_machine(model) -> Dictionary:
+	var kind: int=Capital.constraint(model).kind
+	var project: Dictionary=Capital.plan_project(model,"buy",model.s.workers.filter(func(w): return kind in w.skills)[0].name)
+	place_machine(model,kind)
+	install(model,project)
+	return project
+
+## The first qualified worker installs, through the ticks it takes.
+func install(model, project: Dictionary) -> void:
+	for index in model.s.workers.size():
+		if int(project.kind) in model.s.workers[index].skills:
+			Capital.book_installer(model,project.id,index,int(model.s.minute))
+			break
+	while Capital.install_open(project) and not model.shift_ended(): model.tick()
+
+func place_machine(model, kind: int) -> void:
+	for y in range(model.site_height()):
+		for x in range(model.site_width()):
+			var count: int=model.s.stations.size()
+			model.place(kind,Vector2i(x,y))
+			if model.s.stations.size()>count: return
+
+## quote_actual_tests.gd:baseline_and_stop
+func baseline_and_stop() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	var project: Dictionary=project_with_machine(model)
+	check(Capital.asset(model,project).get("project","")==project.id,"the placed machine belongs to the project")
+	check(Capital.decide(model,project.id,"stop").begins_with("Only a running"),"a planned project has nothing to stop")
+	Capital.launch(model,project.id)
+	var approved: Dictionary=project.approved.duplicate()
+	check(approved.cost==project.cash_needed and approved.finish==int(model.s.minute)+Capital.TRIAL_MINUTES and approved.gain==Model.SHIFT_LENGTH,"launch freezes cost, finish and gain: "+str(approved))
+	check(project.spent==Model.PRICES[project.kind],"spent is what was paid for the machine")
+	model.tick()
+	check(Capital.decide(model,project.id,"continue").contains("continues"),"continue is recorded")
+	Capital.decide(model,project.id,"reapprove")
+	check(project.approved==approved and project.forecast.finish>=approved.finish,"re-approval leaves the baseline unchanged")
+	check(Capital.decide(model,project.id,"stop").contains("stopped") and project.state=="stopped","stopped")
+	for minute in 60: model.tick()
+	check(project.state=="stopped" and project.spent==Model.PRICES[project.kind],"a stopped project never proves and keeps its spent cost")
+	check(saved_ok(model),"a stopped project saves")
+	var loaded: Dictionary=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	check(int(loaded.capital.projects[0].spent)==project.spent and int(loaded.capital.projects[0].approved.finish)==approved.finish and loaded.capital.projects[0].decisions.size()==3,"baseline, spent cost and decisions survive the load")
+	var damaged: Dictionary=model.s.duplicate(true)
+	damaged.capital.projects[0].erase("approved")
+	check(not Save.check_state(damaged),"a stopped project without its baseline is rejected")
+
+# ---------------------------------------------------------------- ACC-3521 (#1275)
+
+## Runs a launched project to proven, answering its variation.
+func prove(model, project: Dictionary, choice: String) -> void:
+	while project.state=="proving" and not model.shift_ended():
+		model.tick()
+		if project.get("variation",{}).get("state","")=="open": Capital.answer_variation(model,project.id,choice,project.owner,"Guard is required")
+
+## quote_actual_tests.gd:variation
+func variation() -> void:
+	for choice in Capital.VARIATION_CHOICES:
+		var model=Model.new()
+		model.start_business(1)
+		var project: Dictionary=project_with_machine(model)
+		Capital.launch(model,project.id)
+		var approved: Dictionary=project.approved.duplicate()
+		check(Capital.answer_variation(model,project.id,choice,project.owner,"x").begins_with("There is no open"),"nothing to answer before the trigger")
+		while not project.has("variation") and not model.shift_ended(): model.tick()
+		check(project.has("variation") and project.state=="proving","the variation arrives midway")
+		if not project.has("variation"): continue
+		for minute in 40: model.tick()
+		check(project.state=="proving","the trial waits for an answer")
+		var option: Dictionary=Capital.variation_options(model,project)[Capital.VARIATION_CHOICES.find(choice)]
+		check(Capital.answer_variation(model,project.id,choice,project.owner," ").begins_with("Give a reason"),"a reason is required")
+		var spent: int=project.spent
+		Capital.answer_variation(model,project.id,choice,project.owner,"Guard is required")
+		check(project.approved==approved,choice+": the original baseline is unchanged")
+		check(project.variation.approver==project.owner and project.variation.reason=="Guard is required" and project.variation.cost==option.cost and project.variation.finish==option.finish,choice+": approver, reason, cost and finish are recorded")
+		check(project.spent==spent+option.extra and saved_ok(model),choice+": paid and saved")
+		if choice=="stop": check(project.state=="stopped","stop ends the project")
+		else:
+			check(project.forecast.cost==approved.cost+option.extra and project.forecast.finish==approved.finish+option.delay,choice+": new authorised cost and finish")
+			prove(model,project,choice)
+			check(project.state=="proven",choice+": the project still proves")
+
+# ---------------------------------------------------------------- ACC-3522 (#1276)
+
+## quote_actual_tests.gd:shared_installer
+func shared_installer() -> void:
+	for order in [[0,1],[1,0]]:
+		var model=Model.new()
+		model.start_business(1)
+		var kind: int=Capital.constraint(model).kind
+		var who: int=model.s.workers.find(model.s.workers.filter(func(w): return kind in w.skills)[0])
+		var owner: String=model.s.workers[who].name
+		var projects: Array=[Capital.plan_project(model,"buy",owner),Capital.plan_project(model,"buy",owner)]
+		var first: Dictionary=projects[order[0]]
+		var second: Dictionary=projects[order[1]]
+		var start: int=int(model.s.minute)
+		check(Capital.book_installer(model,first.id,who,start).contains(" reserved "),"the first project books the installer")
+		check(model.s.workers[who].reserved_work.size()==1,"the booking is a People reservation")
+		Capital.book_installer(model,second.id,who,start)
+		check(second.install.after==first.id and Capital.wait_reason(model,second)=="Waits for the installation of %s." % first.id,"the second waits for the first and says why: "+str(order))
+		check(Capital.book_installer(model,second.id,who,start).contains("already has"),"one installer per project")
+		check(Capital.installing(model,model.s.workers[who]) and not model.available_for_assignment(model.s.workers[who],kind) or model.s.workers[who].job>=0,"the installer takes no new production work")
+		while Capital.install_open(first) and not model.shift_ended(): model.tick()
+		check(not Capital.install_open(first) and Capital.install_open(second) and int(second.install.done)==0,"first installed, second not started")
+		check(saved_ok(model),"installations save")
+		while Capital.install_open(second) and not model.shift_ended(): model.tick()
+		check(not Capital.install_open(second),"the second installs after the first")
+		check(not Capital.installing(model,model.s.workers[who]),"the installer returns to production")
+
+# ---------------------------------------------------------------- ACC-3523 (#1277)
+
+## Ends the shift, then runs an hour of the next one so launched projects can be reviewed.
+func next_shift(model) -> void:
+	while not model.shift_ended():
+		model.tick()
+		for project in model.s.capital.projects:
+			if project.get("variation",{}).get("state","")=="open": Capital.answer_variation(model,project.id,"accept",project.owner,"Guard is required")
+	if model.s.cash<0: model.request_bridge_funding()
+	model.next_business_shift()
+	for minute in 60: model.tick()
+
+## quote_actual_tests.gd:realised_benefit
+func realised_benefit() -> void:
+	# idle: the new machine is held, so the old one does the trial. busy: the old one is held instead.
+	for held in ["new","old"]:
+		var model=Model.new()
+		model.start_business(1)
+		var project: Dictionary=project_with_machine(model)
+		var kind: int=int(project.kind)
+		var new_machine: Dictionary=Capital.asset(model,project)
+		var old_machine: Dictionary=model.s.stations.filter(func(st): return st.kind==kind and not is_same(st,new_machine))[0]
+		(new_machine if held=="new" else old_machine).stop_work=true
+		Capital.launch(model,project.id)
+		next_shift(model)
+		var review: Dictionary=Capital.review(model,project.id)
+		check(not review.has("error"),"reviewed: "+str(review))
+		if review.has("error"): continue
+		if held=="new": check(not review.proven and project.review.own==0 and review.reason.contains("other machines did the work") and review.text.contains("not proven"),"an idle new machine proves nothing: "+review.text)
+		else: check(project.review.own>=Capital.TRIAL_MINUTES,"the busy new machine's own minutes are counted: "+str(project.review))
+		check(saved_ok(model),"the verdict saves")
+	var model=Model.new()
+	model.start_business(1)
+	var kind: int=Capital.constraint(model).kind
+	var owner: String=model.s.workers.filter(func(w): return kind in w.skills)[0].name
+	var first: Dictionary=Capital.plan_project(model,"buy",owner)
+	var second: Dictionary=Capital.plan_project(model,"buy",owner)
+	place_machine(model,kind)
+	install(model,first)
+	install(model,second)
+	Capital.launch(model,first.id)
+	Capital.launch(model,second.id)
+	next_shift(model)
+	Capital.review(model,first.id)
+	var claim: Dictionary=Capital.review(model,second.id)
+	check(not claim.get("proven",true) and claim.get("reason","")=="%s already claims the new machine." % first.id,"one claim per machine: "+str(claim))
 
 # ---------------------------------------------------------------- ACC-224 (MF-030)
 

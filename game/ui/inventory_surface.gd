@@ -38,7 +38,9 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 ## only; they restart after a load. The ledger and the rules are saved with the game.
 
 const Model=preload("res://game/sim/simulation.gd")
+const WRITE_OFF_REASONS=["Damaged","Unrecorded use","Lost or stolen","Cause unknown"]
 const Ledger=preload("res://game/sim/inventory_policy.gd")
+const Tracking=preload("res://game/sim/stock_tracking.gd")
 const Rules=preload("res://game/sim/scheduling.gd")
 const Policy=preload("res://game/sim/release_policy.gd")
 const Receiving=preload("res://game/sim/receiving.gd")
@@ -463,11 +465,25 @@ func approve(requirement: String, candidate: String) -> String:
 	return done(issue) if not issue.is_empty() else L.f("%s approved as a substitute for %s.",[candidate,requirement])
 
 func count(zone_id: String, key: String, counted: int) -> String:
-	var result: Dictionary=Ledger.cycle_count(ledger(),zone_id,key,counted,minute())
+	var result: Dictionary=Tracking.count(main.model,zone_id,key,counted)
 	if result.has("error"): return done(result.error)
 	var text: String=L.dynamic(result.text)
-	if not result.affected.is_empty(): text+=" "+L.f("Affected: %s.",", ".join(result.affected))
+	if result.discrepancy!=0: text+=" "+L.t("Nothing is adjusted until the discrepancy is closed.")
+	if result.has("method"): text+=" "+L.f("%s count, %d min.",[L.t("Scanned" if result.method=="scan" else "Paper"),result.minutes])
 	return text
+
+func locate(zone_id: String, key: String, searched: String, found: int) -> String:
+	var result: Dictionary=Ledger.locate(ledger(),zone_id,key,searched,found,minute())
+	if result.has("error"): return done(result.error)
+	if result.found==0: return L.f("Nothing found in %s.",searched)
+	return logged(L.f("Found %d of %s in %s and returned them to %s; %d still missing.",[result.found,key,searched,zone_id,result.missing]))
+
+func write_off(zone_id: String, key: String, reason: String) -> String:
+	var result: Dictionary=Ledger.write_off(ledger(),zone_id,key,reason,minute())
+	if result.has("error"): return done(result.error)
+	var text: String=L.f("Posted %+d of %s in %s. Reason: %s.",[result.discrepancy,key,zone_id,L.t(reason)])
+	if not result.affected.is_empty(): text+=" "+L.f("Affected: %s.",", ".join(result.affected))
+	return logged(text)
 
 func complete_order(work_order: int, key: String, quantity: int, route: String) -> String:
 	var place: String=Ledger.first_zone(ledger(),"finished")
@@ -523,6 +539,37 @@ func open_invoice(shipment: String, item: String, units: int, reopen: Callable) 
 func take_return(shipment: String, key: String, quantity: int) -> String:
 	var result: Dictionary=Ledger.customer_return(ledger(),shipment,key,quantity,minute(),Ledger.first_zone(ledger(),"returns"))
 	return done(result.error) if result.has("error") else L.f("Customer return from %s booked as %s.",[shipment,lot_name(int(result.lot.id))])
+
+# ---------------------------------------------------------------- returned product disposition (#1262)
+
+func inspect_return(lot_id: int, by: String) -> String:
+	var result: Dictionary=Ledger.inspect_return(ledger(),lot_id,by,minute())
+	return done(result.error) if result.has("error") else L.f("%s is in inspection at %s.",[lot_name(lot_id),result.lot.zone])
+
+## The split chooses the stock states and the credit: saleable and repairable units are credited, rejected ones are not.
+func grade_return(lot_id: int, saleable: int, repairable: int, rejected: int, by: String) -> String:
+	var entry: Dictionary=Ledger.lot(ledger(),lot_id)
+	var result: Dictionary=Ledger.grade_return(ledger(),lot_id,saleable,repairable,rejected,by,minute())
+	if result.has("error"): return done(result.error)
+	var credit: int=main.model.credit_shipment_return(str(entry.shipment),str(entry.item),saleable+repairable) if main.model.s.has("finance") else 0
+	return L.f("Graded: %d saleable, %d repairable, %d rejected. Credit %s.",[saleable,repairable,rejected,L.money(credit)])
+
+func authoriser_field() -> Dictionary:
+	return {"name":L.t("Authorised by"),"options":Ledger.RETURN_AUTHORISERS.map(func(name): return L.t(name))}
+
+func authoriser(shown: String) -> String:
+	for name in Ledger.RETURN_AUTHORISERS:
+		if L.t(name)==shown: return name
+	return shown
+
+func open_inspect_return(lot_id: int, reopen: Callable) -> ConfirmationDialog:
+	return ask(L.f("Inspect %s",lot_name(lot_id)),[authoriser_field()],func(values): act(inspect_return(lot_id,authoriser(values[0])),reopen))
+
+func open_grade_return(lot_id: int, reopen: Callable) -> ConfirmationDialog:
+	var units: int=int(Ledger.lot(ledger(),lot_id).quantity)
+	return ask(L.f("Grade %s",lot_name(lot_id)),[{"name":L.t("Saleable"),"min":0,"max":units,"value":units},{"name":L.t("Repairable"),"min":0,"max":units,"value":0},
+		{"name":L.t("Rejected"),"min":0,"max":units,"value":0},authoriser_field()],
+		func(values): act(grade_return(lot_id,int(values[0]),int(values[1]),int(values[2]),authoriser(values[3])),reopen))
 
 # ---------------------------------------------------------------- outbound picking strategy (#1261)
 
@@ -760,6 +807,32 @@ func act(message: String, reopen: Callable) -> void:
 	reopen.call()
 	main.queue_redraw()
 
+## #1295: one zone's paper counts against scanning, with the price and training it takes.
+func tracking_block(lines: Array, id: String, reopen: Callable) -> void:
+	var entry: Dictionary=Tracking.record(main.model,id)
+	if entry.is_empty():
+		main.report_dialogs.report_link(L.f("Compare scanning with paper in %s",id),func(): act(tracked(Tracking.compare(main.model,id),L.f("Paper counts in %s are now timed.",id)),reopen))
+		return
+	var rows: Dictionary=Tracking.summary(main.model,id)
+	for method in ["paper","scan"]:
+		var row: Dictionary=rows[method]
+		var name: String=L.t("Before (paper)" if method=="paper" else "After (scanning)")
+		lines.append("    "+(L.f("%s: %d counts, %.1f min each, %d units unexplained",[name,row.counts,row.minutes,row.difference]) if row.counts>0 else L.f("%s: no counts yet",name)))
+	if not entry.scanning:
+		main.report_dialogs.report_link(L.f("Buy a scanner for %s (%s, %d min training a person)",[id,L.money(Tracking.COST),Tracking.TRAIN_MINUTES]),
+			func(): act(tracked(Tracking.adopt(main.model,id),L.f("%s now has a scanner.",id)),reopen))
+		return
+	var who: int=Tracking.scanner(main.model)
+	lines.append("    "+(L.f("Scanning: %s is trained and on site.",main.model.s.workers[who].name) if who>=0 else L.t("Nobody trained to scan is on site, so counts stay on paper.")))
+	for index in main.model.s.workers.size():
+		var worker: Dictionary=main.model.s.workers[index]
+		if worker.get("scan_trained",false) or worker.has("departed") or worker.training>0: continue
+		main.report_dialogs.report_link(L.f("Train %s to scan (%d min)",[worker.name,Tracking.TRAIN_MINUTES]),
+			func(): act(tracked(Tracking.train(main.model,index),L.f("%s started scanner training.",worker.name)),reopen))
+
+func tracked(issue: String, success: String) -> String:
+	return success if issue.is_empty() else done(issue)
+
 ## The INVENTORY LEDGER clipboard; with a zone, that zone's inspector (its lots and actions) first.
 ## inventory_surface.gd:show_ledger
 func show_ledger(focus_zone: String="") -> void:
@@ -784,12 +857,21 @@ func show_ledger(focus_zone: String="") -> void:
 			if (entry.zone==focus_zone or entry.get("to_zone","")==focus_zone) and int(entry.quantity)>0 and entry.state not in Ledger.OFF_FLOOR:
 				lines.append(lot_line(entry))
 				lot_actions(entry,reopen)
+	if not book.discrepancies.is_empty():
+		lines.append("")
+		lines.append(L.t("OPEN DISCREPANCIES"))
+		for entry in book.discrepancies:
+			var zone_id: String=entry.zone
+			var key: String=entry.item
+			lines.append("  "+discrepancy_line(entry))
+			main.report_dialogs.report_link(L.f("Investigate %s in %s…",[key,zone_id]),func(): show_discrepancy(zone_id,key))
 	pick_block(lines,reopen)
 	lines.append("")
 	lines.append(L.t("ITEMS"))
 	for key in book.items:
 		lines.append_array(item_lines(key))
 		var item_key: String=key
+		main.report_dialogs.report_link(L.f("Set reorder rule for %s",key),func(): open_rule(item_key,reopen))
 		if not reorder_advice(key).is_empty(): main.report_dialogs.report_link(L.f("Reorder %s",key),func(): act(place_reorder(item_key),reopen))
 		for shortage in shortages(key):
 			var order: String=shortage.order
@@ -814,6 +896,7 @@ func show_ledger(focus_zone: String="") -> void:
 		lines.append("  %s · %s%s" % [row.text,L.t(row.kind)," · "+L.t("FULL") if row.full else ""])
 		var id: String=row.id
 		main.report_dialogs.report_link(L.f("Count stock in %s…",id),func(): open_count(id,reopen))
+		tracking_block(lines,id,reopen)
 		var rule: Dictionary=Ledger.zone(book,id)
 		if rule.has("items") or rule.has("parent"):
 			lines.append("    "+L.f("Takes %s%s",[", ".join(rule.get("items",[])) if rule.has("items") else L.t("any item")," · "+L.f("inside %s",rule.parent) if rule.has("parent") else ""]))
@@ -898,7 +981,11 @@ func start_recall(supplier: String, supplier_lot: String, trigger: String) -> St
 func lot_actions(entry: Dictionary, reopen: Callable) -> void:
 	var id: int=int(entry.id)
 	match entry.state:
-		"quarantined": main.report_dialogs.report_link(L.f("Inspect %s…",lot_name(id)),func(): open_inspect(id,reopen))
+		"quarantined":
+			if entry.origin=="customer_return": main.report_dialogs.report_link(L.f("Grade %s…",lot_name(id)),func(): open_grade_return(id,reopen))
+			else: main.report_dialogs.report_link(L.f("Inspect %s…",lot_name(id)),func(): open_inspect(id,reopen))
+		"returned":
+			if entry.origin=="customer_return": main.report_dialogs.report_link(L.f("Send %s to inspection…",lot_name(id)),func(): open_inspect_return(id,reopen))
 		"available","reserved","finished":
 			main.report_dialogs.report_link(L.f("Move %s…",lot_name(id)),func(): open_move(id,reopen))
 			if entry.state=="available": main.report_dialogs.report_link(L.f("Hold %s…",lot_name(id)),func(): open_hold(id,reopen))
@@ -913,6 +1000,29 @@ func lot_actions(entry: Dictionary, reopen: Callable) -> void:
 	if entry.state in ["blocked","quarantined"] and int(entry.po)>=0:
 		main.report_dialogs.report_link(L.f("Return %s to the supplier",lot_name(id)),func(): act(return_lot(id),reopen))
 	main.report_dialogs.report_navigation_link(L.f("Trace %s",lot_name(id)),reopen,func(): show_trace(id,reopen))
+
+func discrepancy_line(entry: Dictionary) -> String:
+	return L.f("%s in %s: counted %d against %d recorded (%+d) at minute %d.",[entry.item,entry.zone,int(entry.counted),int(entry.system),int(entry.counted)-int(entry.system),int(entry.minute)])
+
+## The evidence and closing actions for one open count difference; the ledger once it is closed.
+func show_discrepancy(zone_id: String, key: String) -> void:
+	var entry: Dictionary=Ledger.discrepancy(ledger(),zone_id,key)
+	if entry.is_empty():
+		show_ledger()
+		return
+	page_start("STOCK TERMINAL")
+	var reopen=func(): show_discrepancy(zone_id,key)
+	var lines: Array[String]=[L.t("DISCREPANCY"),discrepancy_line(entry),"",L.f("RECENT MOVEMENTS · %s in %s",[key,zone_id])]
+	var history: Array=Ledger.zone_history(ledger(),zone_id,key)
+	if history.is_empty(): lines.append("  "+L.t("No recorded movements."))
+	for move in history:
+		lines.append("  "+L.f("Minute %d · %s · %d · %s · %s → %s%s",[int(move.minute),L.t(move.kind),int(move.quantity),lot_name(int(move.lot)),move.from,move.to," · "+L.t(move.ref) if not str(move.ref).is_empty() else ""]))
+	main.report_dialogs.report_link(L.t("Recount…"),func(): open_recount(zone_id,key,reopen))
+	var short: bool=int(entry.counted)<int(entry.system)
+	if short: main.report_dialogs.report_link(L.t("Look in another zone…"),func(): open_locate(zone_id,key,reopen))
+	main.report_dialogs.report_link(L.t("Write off the difference…") if short else L.t("Book the surplus…"),func(): open_write_off(zone_id,key,reopen))
+	main.report_dialogs.report_link(L.t("Back to the inventory ledger"),show_ledger)
+	main.report_text.text="\n".join(lines)
 
 ## Forward and backward trace for one lot (MF-008).
 ## inventory_surface.gd:trace_lines
@@ -1015,9 +1125,45 @@ func open_reserve(reopen: Callable) -> ConfirmationDialog:
 		{"name":L.t("Quantity"),"min":1,"max":100000,"value":1}],
 		func(values): act(reserve_kit(values[0],values[2],int(values[3]),values[1]),reopen))
 
+func open_rule(key: String, reopen: Callable) -> ConfirmationDialog:
+	var rule: Dictionary=ledger().items[key].get("reorder",{})
+	return ask(L.f("Replenishment rule for %s",key),[{"name":L.t("Reorder point (propose an order below this)"),"min":0,"max":100000,"value":int(rule.get("point",0))},
+		{"name":L.t("Order quantity"),"min":1,"max":100000,"value":int(rule.get("quantity",1))}],
+		func(values): act(set_rule_for(key,int(values[0]),int(values[1])),reopen))
+
+func set_rule_for(key: String, point: int, quantity: int) -> String:
+	var error: String=Ledger.set_reorder_rule(ledger(),key,point,quantity)
+	return L.dynamic(error) if not error.is_empty() else L.f("Rule saved: order %d of %s when free and incoming stock falls below %d.",[quantity,key,point])
+
+## The shift report's line per item with a rule: stock-out minutes and average cash tied up.
+func reorder_result_lines() -> Array[String]:
+	var lines: Array[String]=[]
+	for key in ledger().get("items",{}):
+		var stats: Dictionary=ledger().items[key].get("reorder",{}).get("stats",{})
+		if int(stats.get("minutes",0))<1: continue
+		lines.append(L.f("Replenishment %s: %d stock-out minutes · %s average cash tied up in stock",[key,int(stats.stockout),L.money(roundi(float(stats.value_minutes)/int(stats.minutes)))]))
+	return lines
+
 func open_count(zone_id: String, reopen: Callable) -> ConfirmationDialog:
 	return ask(L.f("Count stock in %s",zone_id),[{"name":L.t("Item"),"options":ledger().items.keys()},{"name":L.t("Counted"),"min":0,"max":100000,"value":0}],
-		func(values): act(count(zone_id,values[0],int(values[1])),reopen))
+		func(values): act(count(zone_id,values[0],int(values[1])),func():
+			if Ledger.discrepancy(ledger(),zone_id,values[0]).is_empty(): reopen.call()
+			else: show_discrepancy(zone_id,values[0])))
+
+func open_recount(zone_id: String, key: String, reopen: Callable) -> ConfirmationDialog:
+	return ask(L.f("Recount %s in %s",[key,zone_id]),[{"name":L.t("Counted"),"min":0,"max":100000,"value":int(Ledger.discrepancy(ledger(),zone_id,key).counted)}],
+		func(values): act(count(zone_id,key,int(values[0])),reopen))
+
+func open_locate(zone_id: String, key: String, reopen: Callable) -> ConfirmationDialog:
+	var entry: Dictionary=Ledger.discrepancy(ledger(),zone_id,key)
+	var others: Array=ledger().zones.map(func(row): return row.id).filter(func(id): return id!=zone_id)
+	return ask(L.f("Look for %s",key),[{"name":L.t("Zone to look in"),"options":others},{"name":L.t("Units found there"),"min":0,"max":int(entry.system)-int(entry.counted),"value":0}],
+		func(values): act(locate(zone_id,key,values[0],int(values[1])),reopen))
+
+func open_write_off(zone_id: String, key: String, reopen: Callable) -> ConfirmationDialog:
+	var shown: Array=WRITE_OFF_REASONS.map(func(reason): return L.t(reason))
+	return ask(L.f("Close %s in %s",[key,zone_id]),[{"name":L.t("Reason"),"options":shown}],
+		func(values): act(write_off(zone_id,key,WRITE_OFF_REASONS[shown.find(values[0])]),reopen))
 
 # ---------------------------------------------------------------- dock appointments (MF-003)
 

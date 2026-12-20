@@ -170,8 +170,10 @@ static func valid_history_and_product(business: Dictionary) -> bool:
 	if not history is Array: return false
 	for shift in history:
 		if not valid_counter_record(shift,["shift","sector","on_time","shipped"]) or shift.sector>=Model.SECTORS.size() or not numbers(shift,["cash"]): return false
+	if not business.get("engineered",{}) is Dictionary: return false
 	if not business.has("product_plan"): return true
 	var plan=business.product_plan
+	if plan is Dictionary and not plan.get("simplified",false) is bool: return false
 	return valid_counter_record(plan,["sector","module","quantity","revision"]) and plan.sector<Model.SECTORS.size() \
 		and plan.module<Model.Catalog.MODULES.size() and plan.quantity>=1 and plan.quantity<=3
 

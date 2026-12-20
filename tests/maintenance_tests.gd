@@ -36,6 +36,11 @@ func run() -> void:
 	continuity_recovery()
 	overlapping_shutdown()
 	event_log_recycles()
+	criticality()
+	backlog_priority()
+	keep_or_replace()
+	recurring_failure()
+	scheduled_overhaul()
 	scenario_and_validation()
 	if failures.is_empty():
 		print("PASS: maintenance %d checks: ACC-277 work orders, technician and spare availability, verified restart, planned service against breakdown on the same orders; ACC-278 continuity fallback, shifted work and controlled shutdown recovered with quantities, authorisations and commitments intact." % checks)
@@ -92,6 +97,152 @@ func planned_against_breakdown() -> void:
 	check(planned.downtime!=breakdown.downtime and planned.maintenance_cost!=breakdown.maintenance_cost,"downtime and cost differ between the policies")
 	check(planned.completed>=breakdown.completed,"planned service completes at least as many orders: %d vs %d" % [planned.completed,breakdown.completed])
 	print("MAINTENANCE COMPARE planned=%s breakdown=%s" % [str(planned),str(breakdown)])
+
+## #1282: the mark is saved, shows what stops and moves the planned service threshold.
+func criticality() -> void:
+	var model=maintained("planned")
+	var down: Dictionary=Maintenance.consequence(model,0)
+	check(down.orders>0 and down.stopped==down.orders and down.due>=0,"the only Cutting machine stops every open order that needs it: %s" % str(down))
+	var spare_machine=model.copy_model()
+	spare_machine.s.stations.append(spare_machine.s.stations[0].duplicate(true))
+	check(Maintenance.consequence(spare_machine,0).stopped==0 and Maintenance.consequence(spare_machine,0).orders==down.orders,"a second Cutting machine covers them")
+	check(Maintenance.service_threshold(model,0)==100 and not model.s.stations[0].has("criticality"),"standard keeps the threshold")
+	# Same machines at 80 wear, one marked each way.
+	var runs: Dictionary={}
+	for mark in Maintenance.CRITICALITY:
+		var sample=model.copy_model()
+		if mark!="standard": check(Maintenance.set_criticality(sample,0,mark).contains("marked"),"marked "+mark)
+		sample.s.stations[0].wear=80
+		sample.tick()
+		runs[mark]=sample.s.maintenance.orders.any(func(order): return int(order.station)==0)
+		check(round_trip(sample),mark+" saves and validates")
+	check(runs.critical and not runs.standard and not runs.run_to_failure,"only the critical machine is serviced at 80 wear: %s" % str(runs))
+	Maintenance.set_criticality(model,0,"run_to_failure")
+	model.s.stations[0].wear=120
+	model.tick()
+	check(not model.s.maintenance.orders.any(func(order): return int(order.station)==0),"run to failure opens no planned service")
+	model.s.stations[0].criticality="vital"
+	check(not Maintenance.valid_state(model.s),"a crafted criticality is rejected")
+
+## #1283: two machines, one technician, one spare; the manager's choice decides which returns.
+func backlog_priority() -> void:
+	var model=maintained()
+	model.s.supply.spares=0
+	model.s.stations[0].broken=true
+	model.s.stations[1].broken=true
+	model.tick()
+	check(model.s.maintenance.orders.size()==2 and Maintenance.backlog(model)[0].station==0,"both wait, oldest first")
+	model.s.supply.spares=1
+	var finished: Dictionary={}
+	for first in [0,1]:
+		var sample=model.copy_model()
+		var order: Dictionary=sample.s.maintenance.orders[first]
+		var other: Dictionary=sample.s.maintenance.orders[1-first]
+		if first==1: check(Maintenance.prioritise(sample,int(order.id)).contains("now first"),"the manager puts the second order first")
+		check(Maintenance.backlog(sample)[0].id==order.id,"the backlog shows the choice on top")
+		sample.tick()
+		check(order.state=="repair" and other.state=="waiting" and other.waiting_for=="a maintenance technician","the chosen machine is repaired, the other waits with a reason")
+		check(Maintenance.prioritise(sample,int(order.id)).contains("not started"),"a repair under way cannot be reordered")
+		check(run_until(sample,40,func(): return order.state=="restart"),"the chosen repair finishes")
+		check(sample.s.stations[int(order.station)].holds.maintenance==order.id,"the restart hold stays until the checks pass")
+		check(round_trip(sample),"a prioritised backlog saves and validates")
+		for minute in 120:
+			sample.tick()
+			Maintenance.crew_restart(sample)
+		check(order.state=="closed" and other.waiting_for=="a spare part","the chosen machine returns, the other waits for a spare")
+		finished[first]=sample.s.jobs.map(func(job): return [job.stage,job.status])
+	check(finished[0]!=finished[1],"the orders progress differently with the choice: %s" % str(finished))
+	var crafted=model.copy_model()
+	crafted.s.maintenance.orders[0].priority=0
+	check(not Maintenance.valid_state(crafted.s),"a crafted priority is rejected")
+
+## #1284: one horizon, two rows from the existing cost and risk models, each routed to an existing action.
+func keep_or_replace() -> void:
+	var model=maintained("planned")
+	model.s.stations[0].wear=130
+	var result: Dictionary=Maintenance.keep_or_replace(model,0)
+	check(result.shifts==4 and result.work_per_shift>0 and result.risk_now>0.0,"one horizon over the booked work: %s" % str(result))
+	check(result.keep.cash_now==Model.SERVICE_COST and result.replace.cash_now>result.keep.cash_now,"replacing costs more now")
+	check(result.keep.service_cost==result.replace.service_cost and result.keep.risk_after==result.replace.risk_after,"both start from zero wear")
+	check(result.keep.total==result.keep.cash_now+result.keep.service_cost and result.keep.downtime>result.keep.downtime_now,"totals add up")
+	var often: Dictionary=Maintenance.expected_cycles(880,100,true)
+	var never: Dictionary=Maintenance.expected_cycles(880,Model.FAILURE_WEAR,false)
+	check(often.breakdowns<never.breakdowns and never.services==0.0,"planned service lowers expected breakdowns")
+	var keep=model.copy_model()
+	check(Maintenance.plan(keep,0,int(keep.s.minute)).contains("Work order") and keep.s.maintenance.orders.size()==1,"keep opens a work order")
+	var swap=model.copy_model()
+	var owner: String=swap.s.workers[0].name
+	check(Maintenance.choose_replace(swap,0,owner).contains("CP-") and swap.s.capital.projects[0].option=="replace","replace plans a capital project")
+	check(swap.s.capital.projects[0].cash_needed==result.replace.cash_now,"the project carries the compared cash")
+	check(Maintenance.choose_replace(swap,0,owner).contains("already open"),"a second project is refused")
+	check(round_trip(swap) and round_trip(keep),"both choices save and validate")
+
+## #1285: the same keyed draws with no fix, the matching fix and a wrong one.
+func recurring_failure() -> void:
+	var model=maintained()
+	model.s.supply.spares=4
+	check(Maintenance.fix_cause(model,0,"alignment").contains("more than once"),"one machine history is needed before a fix")
+	for n in 2:
+		model.s.stations[0].broken=true
+		model.tick()
+		for minute in 60:
+			Maintenance.crew_restart(model)
+			model.tick()
+	check(Maintenance.failures(model,0).size()==2 and Maintenance.recurring(model,0) and not Maintenance.recurring(model,1),"a repeat failure is read from the retained work orders")
+	var cause: String=Maintenance.true_cause(model,0)
+	var wrong: String=Maintenance.CAUSES.keys().filter(func(key): return key!=cause)[0]
+	var counts: Dictionary={}
+	for fix in ["",cause,wrong]:
+		var sample=model.copy_model()
+		if not fix.is_empty(): check(Maintenance.fix_cause(sample,0,fix).contains("fitted"),"fix fitted: "+fix)
+		var failed: Array=[]
+		var wear: int=0
+		var state: Dictionary=Maintenance.hazard(sample)
+		state.stations[0]=[0,0,0.0,0]
+		for event in 200:
+			wear+=20
+			sample.s.stations[0].wear=wear
+			if Maintenance.fails(sample,0):
+				failed.append(event)
+				wear=0
+				state.stations[0]=[int(state.stations[0][0]),0,0.0,0]
+		counts[fix]=failed
+		check(round_trip(sample),"fitted fixes save and validate")
+	check(counts[cause].size()<counts[""].size(),"the matching fix lowers later failures: %d vs %d" % [counts[cause].size(),counts[""].size()])
+	check(counts[wrong]==counts[""],"a wrong fix brings the same failures back")
+	var fixed=model.copy_model()
+	Maintenance.fix_cause(fixed,0,cause)
+	check(Maintenance.fix_cause(fixed,0,cause).contains("already"),"a fix is fitted once")
+	check(Maintenance.risk(fixed,0,60)<Maintenance.risk(model,0,60),"the shown risk follows the fix")
+	fixed.s.stations[0].cause_fixes=["gremlins"]
+	check(not Maintenance.valid_state(fixed.s),"a crafted cause is rejected")
+
+## #1286: preview two shifts, run the overhaul, and refuse restart until the checks are recorded.
+func scheduled_overhaul() -> void:
+	var model=maintained()
+	model.s.supply.spares=1
+	var rows: Array=Maintenance.overhaul_preview(model,0)
+	check(rows.size()==2 and not rows[0].next and rows[1].next and rows[1].start==model.shift_limit(),"this shift and the next are previewed: %s" % str(rows))
+	check(rows[0].held>0 and rows[0].technicians==[3] and rows[0].spares==1 and rows[1].held<=rows[0].held,"held orders, technician and spares are shown")
+	var later=model.copy_model()
+	check(Maintenance.plan(later,0,int(rows[1].start),"overhaul").contains("Work order"),"next shift can be booked")
+	for minute in 20: later.tick()
+	check(later.s.maintenance.orders[0].state=="planned" and not later.s.stations[0].has("holds"),"the machine runs until its window")
+	Maintenance.plan(model,0,int(model.s.minute),"overhaul")
+	var order: Dictionary=model.s.maintenance.orders[0]
+	for minute in 40: model.tick()
+	check(order.state=="waiting" and order.waiting_for=="a spare part","one spare is not enough")
+	model.s.supply.spares=2
+	model.tick()
+	check(order.state=="repair" and int(model.s.supply.spares)==0,"the overhaul takes two spares")
+	check(round_trip(model),"an overhaul saves and validates")
+	check(run_until(model,120,func(): return order.state=="restart"),"the overhaul finishes")
+	check(model.s.stations[0].cause_fixes.size()==Maintenance.CAUSES.size(),"the overhaul puts every cause right")
+	check(Maintenance.restart(model,order.id,3).contains("Guards refitted") and order.state=="restart","restart is refused until the checks are recorded")
+	for item in model.s.maintenance.checks: Maintenance.record_check(model,order.id,item,3)
+	var report: String=Maintenance.restart(model,order.id,3)
+	check(report.contains("Planned %dm down, actual %dm" % [Maintenance.OVERHAUL_TIME,order.downtime]) and order.downtime>Maintenance.OVERHAUL_TIME,"planned against actual downtime: "+report)
+	check(round_trip(model),"a closed overhaul saves and validates")
 
 func business(roles: bool=false):
 	var model=Model.new()
