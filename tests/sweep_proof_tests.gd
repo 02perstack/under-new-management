@@ -26,6 +26,7 @@ func run() -> void:
 	corrective_action_owner_and_reopen()
 	length_entry()
 	supplier_comparison()
+	supplier_cohort()
 	scripted_incident()
 	if failures.is_empty():
 		print("PASS: authored commitment, training comparison, adoption disclosure, corrective-action reopen, length entry, supplier comparison and scripted incident replay.")
@@ -143,6 +144,48 @@ func supplier_comparison() -> void:
 	check(Suppliers.compare(model,0,0,0,24).has("error") and Suppliers.compare(model,0,2,0,0).has("error"),"a supplier against itself or zero demand is refused")
 	var saved: Dictionary=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))
 	check(Save.check_state(saved) and saved.supply.purchases.size()==6,"the purchase log survives a save")
+
+## #1266 (A02): cost per good unit uses one material and checked-in receipts only; committed spend and
+## pending inspection are their own figures; the chosen supplier takes the next order.
+func supplier_cohort() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	set_cash(model,100000)
+	var name: String=Model.SUPPLIERS[0].name
+	var bought: Callable=func(kind: int, units: int, cost: int, received: int, held: int, rejected: int) -> void:
+		var delivery: Dictionary=Suppliers.place(model,{"kind":kind,"units":units,"arrival":model.s.minute,"supplier":name,"cost":cost},60)
+		if received+held+rejected==0: return
+		Suppliers.record(model,delivery,model.s.minute,received,held,rejected)
+		if held>0: model.receive_stock(delivery,held,true)
+	bought.call(0,10,100,8,0,2)
+	check(Suppliers.observed(model,0)[name].cost_per_good==12.5,"ten units for $100, eight accepted: $12.50")
+	bought.call(0,10,100,0,0,0)
+	bought.call(1,10,1000,10,0,0)
+	var row: Dictionary=Suppliers.observed(model,0)[name]
+	check(row.cost_per_good==12.5 and row.committed==100 and row.open_orders==1,"an open order and another material change only committed spend: "+str(row))
+	bought.call(0,10,60,6,4,0)
+	row=Suppliers.observed(model,0)[name]
+	check(row.cost_per_good==12.5 and row.pending_units==4 and row.short==0,"held units are pending, neither good nor short: "+str(row))
+	var lot: Dictionary=model.s.supply.lots[-1]
+	lot.erase("held")
+	row=Suppliers.observed(model,0)[name]
+	check(row.pending_units==0 and row.good_units==18 and row.cost==160,"released units join the cohort: "+str(row))
+	lot.scrapped=4
+	check(Suppliers.observed(model,0)[name].good_units==14,"scrapped held units are not good units")
+	bought.call(2,10,100,0,0,10)
+	var view: Dictionary=Suppliers.compare(model,0,2,2,24)
+	check(view.rows[0].observed and view.rows[0].cost_per_good<0 and view.rows[0].mean_lead==0.0 and view.cheaper_per_good==Model.SUPPLIERS[2].name,"all rejected has no unit cost, keeps lead time and ranks last: "+str(view))
+	check("\n".join(Suppliers.lines(model,view)).contains("no usable units"),"the page says so")
+	# The retention cap drops finished history before an order still on the way.
+	for i in Suppliers.MAX_PURCHASES: bought.call(0,10,100,10,0,0)
+	row=Suppliers.observed(model,0)[name]
+	check(row.committed==100 and model.s.supply.purchases.size()==Suppliers.MAX_PURCHASES,"the open order survives the cap: "+str(row))
+	check(model.choose_supplier(0,2).contains(Model.SUPPLIERS[2].name) and model.buy_material(0).begins_with(Model.SUPPLIERS[2].name),"the next order goes to the chosen supplier")
+	check(model.buy_material(1).begins_with(name),"other materials keep Standard")
+	var saved: Dictionary=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	check(Save.check_state(saved),"the choice and lot links survive a save")
+	model.s=saved
+	check(model.supplier_for(0)==2 and Suppliers.observed(model,0)[name].committed==100,"and are read back")
 
 func sign_off(model) -> String:
 	return model.close_safety_incident(0,"Spill cleared, floor dry, guard checked.")

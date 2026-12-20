@@ -355,6 +355,11 @@ func supplier_page() -> void:
 	check(page().contains("SUPPLIERS · quoted price against what was delivered") and page().contains("Economy: quoted") and page().contains("quoted terms, no deliveries yet"),"the page compares each supplier with Standard")
 	press("Compare for Electrical kits")
 	check(page().contains("Electrical kits · 24 units per shift"),"another material can be compared")
+	check(page().contains("Committed: $0") and page().contains("Pending inspection: 0 units"),"committed spend and pending inspection are separate figures")
+	press("Use Economy for Electrical kits")
+	check(page().contains("order goes to Economy"),"the page states the choice")
+	game.material_buttons[1].pressed.emit()
+	check(game.model.s.supply.incoming.back().supplier=="Economy","the panel's next order uses the chosen supplier")
 
 ## MF-023: on a fleet site the page lists exactly the planner's crossing warnings, and the Ghost layout is
 ## compared with this one from the same start.

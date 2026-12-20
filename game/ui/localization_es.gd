@@ -6703,4 +6703,8 @@ const CLASSROOM={
 	"OEE %d%% = availability %d%% × performance %d%% × quality %d%% · operator care %dm":"OEE %d%% = disponibilidad %d%% × rendimiento %d%% × calidad %d%% · cuidado del operario %d min",
 	"Enter a tile from 25 to 500 cm (0.82 to 16.41 ft).":"Introduce un tamaño de casilla de 25 a 500 cm (de 0,82 a 16,41 ft).",
 	"Tile size %s. Apply the site size to keep it.":"Tamaño de casilla %s. Aplica el tamaño del emplazamiento para conservarlo.",
+	"no usable units":"sin unidades utilizables",
+	"   Committed: %s on %d order(s) not checked in · Pending inspection: %d units":"   Comprometido: %s en %d pedido(s) sin registrar · Pendiente de inspección: %d unidades",
+	"Next %s order goes to %s.":"El próximo pedido de %s va a %s.",
+	"Use %s for %s":"Usar %s para %s",
 }

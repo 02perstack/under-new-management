@@ -5,6 +5,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Buying a machine at the constraint (19 December)
 - The "Buy another machine at the constraint" choice puts the machine beside the existing one instead of in the far corner, and the decision outcome names the tile (#1360).
 
+## Choose a supplier from what arrived (19 December)
+- Compare suppliers shows cost per good unit for one material from checked-in deliveries, with committed spend and units pending inspection apart, and sets which supplier takes that material's next order (#1266).
+
 ## Ask what is happening (17 December)
 - A machine, person or order answers What is this?, Why does it matter? and What can I do?, and so do five report figures. What is happening? now counts early signs of trouble and links to each (#71).
 

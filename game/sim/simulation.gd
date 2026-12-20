@@ -1109,7 +1109,22 @@ func material_kind(job: Dictionary) -> int:
 func material_quote(kind: int, supplier: int) -> int:
 	return int(MATERIAL_PRICES[kind]*SUPPLY_LOT*SUPPLIERS[supplier].percent/100)
 
-func buy_material(kind: int, supplier: int=0) -> String:
+## The supplier the player set for this material from the comparison; Standard until then.
+func supplier_for(kind: int) -> int:
+	return int(s.get("supply",{}).get("chosen",{}).get(str(kind),0))
+
+func choose_supplier(kind: int, supplier: int) -> String:
+	if not s.has("supply") or kind<0 or kind>=MATERIALS.size() or supplier<0 or supplier>=SUPPLIERS.size():
+		return "Choose a valid material and supplier."
+	var chosen: Dictionary=s.supply.get("chosen",{})
+	chosen[str(kind)]=supplier
+	s.supply.chosen=chosen
+	var message: String="%s now supplies %s." % [SUPPLIERS[supplier].name,MATERIALS[kind]]
+	log_event(message)
+	return message
+
+func buy_material(kind: int, supplier: int=-1) -> String:
+	if supplier==-1: supplier=supplier_for(kind)
 	if not s.has("supply") or kind<0 or kind>=MATERIALS.size() or supplier<0 or supplier>=SUPPLIERS.size():
 		return "Choose a valid material and supplier."
 	var terms: Dictionary=SUPPLIERS[supplier]
@@ -1153,6 +1168,7 @@ func receive_stock(delivery: Dictionary, units: int, held: bool) -> int:
 	ensure_material_lots()
 	append_material_lot(delivery.kind,units,str(delivery.get("supplier","Unrecorded supplier")),s.minute)
 	var lot: Dictionary=s.supply.lots[-1]
+	if delivery.has("po"): lot.po=int(delivery.po)
 	var return_credit: int=delivery.get("return_credit",0)
 	if return_credit>0:
 		lot.return_credit=int(float(return_credit)*units/delivery.units)
@@ -1182,13 +1198,13 @@ func check_in_delivery(held: int, rejected: int) -> String:
 	if held<0 or rejected<0 or held+rejected>delivery.units: return "Held and rejected quantities must fit the unloaded quantity."
 	var available: int=delivery.units-held-rejected
 	if available>0 and delivery.get("requires_inspection",false): return "Hold or reject all units on a load that requires incoming inspection."
-	SupplierPerformance.record(self,delivery,s.minute,available,held,rejected)
 	if delivery.has("sku"):
 		var sku_result: String=ItemInventory.check_in(self,delivery,held,rejected)
 		if receiving.dock.is_empty(): Receiving.begin_yard_departure(receiving)
 		return sku_result
 	if s.supply.has("warehouse") and available+held>warehouse_free_space(-1):
 		return "Receiving staging is full. Move a lot to a rack before checking in this load."
+	SupplierPerformance.record(self,delivery,s.minute,available,held,rejected)
 	var receipt: Dictionary=delivery.duplicate()
 	receipt.checked_at=s.minute
 	receipt.rejected=rejected
@@ -1281,7 +1297,7 @@ func lead_replenish() -> void:
 		var bill: Array=order_bill(job)
 		for kind in bill.size():
 			if bill[kind]<=0: continue
-			var cost: int=material_quote(kind,0)
+			var cost: int=material_quote(kind,supplier_for(kind))
 			if available[kind]<bill[kind] and cost<=remaining and cost<=s.cash:
 				var rooms=PlannerRooms
 				if lead.job>=0 and rooms.has_office(s): return

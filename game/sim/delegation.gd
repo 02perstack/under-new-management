@@ -117,7 +117,7 @@ static func remaining(model, role: String) -> int:
 static func action_cost(model, action: String, target: int, minutes: int) -> int:
 	match action:
 		"purchase":
-			return model.material_quote(target,0) if model.s.has("supply") and target>=0 and target<model.MATERIALS.size() else -1
+			return model.material_quote(target,model.supplier_for(target)) if model.s.has("supply") and target>=0 and target<model.MATERIALS.size() else -1
 		"service":
 			if target<0 or target>=model.s.stations.size(): return -1
 			return 0 if model.s.stations[target].get("broken",false) else model.SERVICE_COST

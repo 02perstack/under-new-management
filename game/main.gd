@@ -974,13 +974,16 @@ func make_inventory_panel() -> void:
 	supplier_picker=OptionButton.new()
 	for supplier in Model.SUPPLIERS:
 		supplier_picker.add_item(supplier_label(supplier))
-	supplier_picker.item_selected.connect(func(_index): hud_panels.refresh_inventory())
+	# The latest choice wins: picking here replaces the per-material choices made on the comparison.
+	supplier_picker.item_selected.connect(func(_index):
+		if model.s.has("supply"): model.s.supply.erase("chosen")
+		hud_panels.refresh_inventory())
 	inventory_content.add_child(supplier_picker)
 	for kind in Model.MATERIALS.size():
 		var purchase=Button.new()
 		purchase.focus_mode=Control.FOCUS_ALL
 		purchase.text=L.f("Order %d %s  ·  %s",[Model.SUPPLY_LOT,L.t(Model.MATERIALS[kind]),L.money(Model.SUPPLY_LOT*Model.MATERIAL_PRICES[kind])])
-		purchase.pressed.connect(func(): report_action(model.buy_material.bind(kind,supplier_picker.selected)); hud_panels.refresh_inventory())
+		purchase.pressed.connect(func(): report_action(model.buy_material.bind(kind,hud_panels.order_supplier(kind))); hud_panels.refresh_inventory())
 		inventory_content.add_child(purchase)
 		material_buttons.append(purchase)
 	var compare_suppliers=Button.new()
