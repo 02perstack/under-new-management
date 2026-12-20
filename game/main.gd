@@ -32,6 +32,7 @@ var accumulator = 0.0
 var advance_until: int=-1
 ## #429: the first important moment of a session always pauses; later ones only where the player chose it.
 var decision_seen:=false
+var pause_notice: String="" # Only a decision stop pins its explanation, never an ordinary notice.
 const PAUSE_MESSAGES={"critical":"Paused: a fault or safety incident needs attention.",
 	"holds":"Paused: a machine stop or quality hold needs attention.",
 	"deadlines":"Paused: a delivery missed its time.","commitments":"Paused: a new order arrived. Review the commitment."}
@@ -1499,6 +1500,7 @@ func toggle_run() -> void:
 		report_dialogs.show_report()
 		return
 	running=not running
+	if running: clear_pause_notice()
 	if not running: save_game(3)
 	if running and warehouse_report_open:
 		report_panel.hide()
@@ -1508,12 +1510,21 @@ func toggle_run() -> void:
 
 ## #429: a new or loaded session never inherits the last one's speed.
 func reset_time_controls() -> void:
+	clear_pause_notice()
 	reset_speed()
 	decision_seen=model.s.get("minute",0)>0
 
 func reset_speed() -> void:
 	speed=1
 	speed_picker.select(speed_picker.get_item_index(1))
+
+func show_pause_notice(message: String) -> void:
+	set_status(message)
+	pause_notice=status.text
+
+func clear_pause_notice() -> void:
+	if not pause_notice.is_empty() and status.text==pause_notice: status.text=""
+	pause_notice=""
 
 ## Why the clock should stop after this tick, or "". Cheap reads only: it runs every tick.
 func pause_reason(before: Dictionary) -> String:
@@ -2163,7 +2174,7 @@ func _process(delta) -> void:
 				advance_until=-1
 				accumulator=0.0
 				running=false
-				set_status("Scheduled order received. Review the new commitment." if also.is_empty() else L.t("Scheduled order received. Review the new commitment.")+" "+L.t(also))
+				show_pause_notice("Scheduled order received. Review the new commitment." if also.is_empty() else L.t("Scheduled order received. Review the new commitment.")+" "+L.t(also))
 				save_game(3)
 				autosave_due=false
 				refresh()
@@ -2193,7 +2204,7 @@ func _process(delta) -> void:
 				accumulator=0.0
 				running=false
 				refresh() # first: it announces a changed shift goal, which must not replace the reason
-				set_status(pause)
+				show_pause_notice(pause)
 				break
 			if model.s.get("casual_factory",false) and model.s.completed>deliveries_before:
 				save_game(3)
