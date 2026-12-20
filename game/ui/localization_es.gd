@@ -2792,6 +2792,7 @@ const INVESTIGATION={
 	"%d processing minutes":"%d minutos de proceso","%d waiting in queue":"%d en cola",
 	"Wear %dm · slows at %dm":"Desgaste %dm · se ralentiza a los %dm",
 	"Inspect affected %s #%02d":"Inspeccionar %s afectado n.º %02d","Open work queue · %d waiting":"Abrir cola de trabajo · %d en espera",
+	"New %s machine on tile %d, %d.":"Nueva máquina de %s en la casilla %d, %d.",
 	"Location · tile %d, %d · %s":"Ubicación · casilla %d, %d · %s",
 	"%s waiting before assignment":"%s de espera antes de la asignación",
 	"%s can buy within the purchase limit; you approve anything above it.":"%s puede comprar dentro del límite de compra; tú apruebas lo que lo supere.",

@@ -25,10 +25,18 @@ static func apply(fork, id: String) -> String:
 			var kind: int=int(Capital.constraint(fork).get("kind",0))
 			var site: Dictionary=fork.s.get("site",{})
 			var said: String="No free floor tile for another machine."
+			# #1342: beside the machine it duplicates, so the trial measures capacity and not a long walk.
+			var peers: Array=fork.s.stations.filter(func(station): return int(station.kind)==kind).map(func(station): return fork.cell_vec(station.cell))
+			var ranked: Array=[]
 			for y in int(site.get("height",10)):
 				for x in int(site.get("width",14)):
-					said=fork.place(kind,Vector2i(x,y))
-					if said.begins_with("Layout updated"): return ""
+					var near: int=1<<30
+					for peer in peers: near=mini(near,absi(x-peer.x)+absi(y-peer.y))
+					ranked.append(Vector3i(near,y,x))
+			ranked.sort()
+			for tile in ranked:
+				said=fork.place(kind,Vector2i(tile.z,tile.y))
+				if said.begins_with("Layout updated"): return ""
 			return said
 	return ""
 
