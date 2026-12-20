@@ -501,7 +501,9 @@ func refresh_inventory() -> void:
 	var spare_eta: int=maxi(0,supply.get("spare_due",0)-main.model.s.minute)
 	lines.append(L.f("Spare parts: %d on hand%s",[supply.get("spares",0),L.f(" · arriving in %s",L.duration(int(spare_eta))) if spare_eta>0 else ""]))
 	var spare_button: Button=main.warehouse_inventory_button.get_parent().get_node_or_null("SparePartButton")
-	if spare_button!=null: spare_button.text=L.f("Order spare part · %s",L.money(Model.SPARE_COST))
+	if spare_button!=null:
+		spare_button.disabled=supply.get("spare_due",0)>0
+		spare_button.text=L.t("Spare part on order") if spare_button.disabled else L.f("Order spare part · %s",L.money(Model.SPARE_COST))
 	main.inventory_text.text="\n".join(lines)
 
 
@@ -823,9 +825,9 @@ func refresh_station_details() -> void:
 		main.handover_button.visible=in_drawer and safety_hold.is_empty() and st.busy>=0 and not main.model.within_worker_calendar(main.model.s.workers[st.busy])
 		main.station_service_button.disabled=not main.model.s.has("supply")
 		var service_start: int=st.get("planned_service",-1)
-		main.station_service_button.text="Maintenance · %dm" % service_start if service_start>=0 else "Maintenance…"
+		main.station_service_button.text=L.f("Maintenance · %dm",[service_start]) if service_start>=0 else ("Repair…" if st.get("broken",false) else "Maintenance…")
 		main.station_service_button.tooltip_text="Service and repair this machine or schedule a preventive service."
-		if service_start>=0 and service_start<=main.model.s.minute: main.station_service_button.text="Maintenance · waiting"
+		if service_start>=0 and service_start<=main.model.s.minute: main.station_service_button.text=L.t("Maintenance · waiting")
 		main.upgrade_button.text=main.model.equipment_upgrade_quote(main.selected_station)
 		var commissioning_left: int=st.get("fixture_ready",0)-main.model.s.minute
 		main.upgrade_button.disabled=main.model.shift_ended() or main.model.station_level(st)>=3 or not main.model.station_available(st) or main.model.s.cash<main.model.equipment_upgrade_cost(st)

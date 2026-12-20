@@ -964,6 +964,13 @@ func make_inventory_panel() -> void:
 	inventory_text=Label.new()
 	inventory_text.add_theme_font_size_override("font_size",17)
 	inventory_content.add_child(inventory_text)
+	var spare=Button.new()
+	spare.name="SparePartButton"
+	var spare_label=func(): return L.f("Order spare part · %s",L.money(Model.SPARE_COST))
+	spare.text=spare_label.call()
+	money_labels.append([spare,spare_label])
+	spare.pressed.connect(func(): report_action(model.buy_spare); hud_panels.refresh_inventory())
+	inventory_content.add_child(spare)
 	supplier_picker=OptionButton.new()
 	for supplier in Model.SUPPLIERS:
 		supplier_picker.add_item(supplier_label(supplier))
@@ -990,13 +997,6 @@ func make_inventory_panel() -> void:
 	warehouse_inventory_button.pressed.connect(func(): report_dialogs.show_warehouse(-1,hud_panels.open_inventory))
 	inventory_content.add_child(warehouse_inventory_button)
 	ItemInventoryUI.add_controls(func(): return model,set_status,self,inventory_content)
-	var spare=Button.new()
-	spare.name="SparePartButton"
-	var spare_label=func(): return L.f("Order spare part · %s",L.money(Model.SPARE_COST))
-	spare.text=spare_label.call()
-	money_labels.append([spare,spare_label])
-	spare.pressed.connect(func(): report_action(model.buy_spare); hud_panels.refresh_inventory())
-	inventory_content.add_child(spare)
 	var back=Button.new()
 	back.name="InventoryBack"
 	back.text="Back to business"
