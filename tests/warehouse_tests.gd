@@ -396,15 +396,18 @@ func ledger_warehouse_acceptance():
 func ledger_limits(full) -> void:
 	var l: Dictionary=full.s[InventoryLedger.KEY]
 	var minute: int=300
+	var count=func(counted: int):
+		InventoryLedger.cycle_count(l,"Near rack","TUBE@2",counted,minute)
+		InventoryLedger.write_off(l,"Near rack","TUBE@2","Cause unknown",minute)
 	while l.lots.size()<InventoryLedger.MAX_LOTS:
-		InventoryLedger.cycle_count(l,"Near rack","TUBE@2",41,minute)
-		InventoryLedger.cycle_count(l,"Near rack","TUBE@2",40,minute)
+		count.call(41)
+		count.call(40)
 	var before: Dictionary=l.duplicate(true)
 	var refused: Dictionary=InventoryLedger.cycle_count(l,"Near rack","TUBE@2",41,minute)
 	assert(refused.get("error","")=="The inventory lot ledger is full." and l==before,"a new lot past the limit is refused without change: "+str(refused))
 	assert(full.validate_state() and Validation.check_state(full.s),"a full lot ledger still validates and saves")
 	while l.moves.size()<InventoryLedger.MAX_LOTS*4: l.moves.append(l.moves[0].duplicate())
 	var newest: Dictionary=l.moves.back()
-	InventoryLedger.cycle_count(l,"Near rack","TUBE@2",39,minute)
+	count.call(39)
 	assert(l.moves.size()==InventoryLedger.MAX_LOTS*4 and l.moves[-2]==newest and int(l.moves.back().quantity)==-1,"a full movement log drops its oldest record")
 	assert(full.validate_state() and Validation.check_state(full.s),"a full movement log still validates and saves")

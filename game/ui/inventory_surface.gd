@@ -38,6 +38,7 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 ## only; they restart after a load. The ledger and the rules are saved with the game.
 
 const Model=preload("res://game/sim/simulation.gd")
+const WRITE_OFF_REASONS=["Damaged","Unrecorded use","Lost or stolen","Cause unknown"]
 const Ledger=preload("res://game/sim/inventory_policy.gd")
 const Rules=preload("res://game/sim/scheduling.gd")
 const Policy=preload("res://game/sim/release_policy.gd")
@@ -466,8 +467,21 @@ func count(zone_id: String, key: String, counted: int) -> String:
 	var result: Dictionary=Ledger.cycle_count(ledger(),zone_id,key,counted,minute())
 	if result.has("error"): return done(result.error)
 	var text: String=L.dynamic(result.text)
-	if not result.affected.is_empty(): text+=" "+L.f("Affected: %s.",", ".join(result.affected))
+	if result.discrepancy!=0: text+=" "+L.t("Nothing is adjusted until the discrepancy is closed.")
 	return text
+
+func locate(zone_id: String, key: String, searched: String, found: int) -> String:
+	var result: Dictionary=Ledger.locate(ledger(),zone_id,key,searched,found,minute())
+	if result.has("error"): return done(result.error)
+	if result.found==0: return L.f("Nothing found in %s.",searched)
+	return logged(L.f("Found %d of %s in %s and returned them to %s; %d still missing.",[result.found,key,searched,zone_id,result.missing]))
+
+func write_off(zone_id: String, key: String, reason: String) -> String:
+	var result: Dictionary=Ledger.write_off(ledger(),zone_id,key,reason,minute())
+	if result.has("error"): return done(result.error)
+	var text: String=L.f("Posted %+d of %s in %s. Reason: %s.",[result.discrepancy,key,zone_id,L.t(reason)])
+	if not result.affected.is_empty(): text+=" "+L.f("Affected: %s.",", ".join(result.affected))
+	return logged(text)
 
 func complete_order(work_order: int, key: String, quantity: int, route: String) -> String:
 	var place: String=Ledger.first_zone(ledger(),"finished")
@@ -784,6 +798,14 @@ func show_ledger(focus_zone: String="") -> void:
 			if (entry.zone==focus_zone or entry.get("to_zone","")==focus_zone) and int(entry.quantity)>0 and entry.state not in Ledger.OFF_FLOOR:
 				lines.append(lot_line(entry))
 				lot_actions(entry,reopen)
+	if not book.discrepancies.is_empty():
+		lines.append("")
+		lines.append(L.t("OPEN DISCREPANCIES"))
+		for entry in book.discrepancies:
+			var zone_id: String=entry.zone
+			var key: String=entry.item
+			lines.append("  "+discrepancy_line(entry))
+			main.report_dialogs.report_link(L.f("Investigate %s in %s…",[key,zone_id]),func(): show_discrepancy(zone_id,key))
 	pick_block(lines,reopen)
 	lines.append("")
 	lines.append(L.t("ITEMS"))
@@ -914,6 +936,29 @@ func lot_actions(entry: Dictionary, reopen: Callable) -> void:
 		main.report_dialogs.report_link(L.f("Return %s to the supplier",lot_name(id)),func(): act(return_lot(id),reopen))
 	main.report_dialogs.report_navigation_link(L.f("Trace %s",lot_name(id)),reopen,func(): show_trace(id,reopen))
 
+func discrepancy_line(entry: Dictionary) -> String:
+	return L.f("%s in %s: counted %d against %d recorded (%+d) at minute %d.",[entry.item,entry.zone,int(entry.counted),int(entry.system),int(entry.counted)-int(entry.system),int(entry.minute)])
+
+## The evidence and closing actions for one open count difference; the ledger once it is closed.
+func show_discrepancy(zone_id: String, key: String) -> void:
+	var entry: Dictionary=Ledger.discrepancy(ledger(),zone_id,key)
+	if entry.is_empty():
+		show_ledger()
+		return
+	page_start("STOCK TERMINAL")
+	var reopen=func(): show_discrepancy(zone_id,key)
+	var lines: Array[String]=[L.t("DISCREPANCY"),discrepancy_line(entry),"",L.f("RECENT MOVEMENTS · %s in %s",[key,zone_id])]
+	var history: Array=Ledger.zone_history(ledger(),zone_id,key)
+	if history.is_empty(): lines.append("  "+L.t("No recorded movements."))
+	for move in history:
+		lines.append("  "+L.f("Minute %d · %s · %d · %s · %s → %s%s",[int(move.minute),L.t(move.kind),int(move.quantity),lot_name(int(move.lot)),move.from,move.to," · "+L.t(move.ref) if not str(move.ref).is_empty() else ""]))
+	main.report_dialogs.report_link(L.t("Recount…"),func(): open_recount(zone_id,key,reopen))
+	var short: bool=int(entry.counted)<int(entry.system)
+	if short: main.report_dialogs.report_link(L.t("Look in another zone…"),func(): open_locate(zone_id,key,reopen))
+	main.report_dialogs.report_link(L.t("Write off the difference…") if short else L.t("Book the surplus…"),func(): open_write_off(zone_id,key,reopen))
+	main.report_dialogs.report_link(L.t("Back to the inventory ledger"),show_ledger)
+	main.report_text.text="\n".join(lines)
+
 ## Forward and backward trace for one lot (MF-008).
 ## inventory_surface.gd:trace_lines
 func trace_lines(lot_id: int) -> Array[String]:
@@ -1017,7 +1062,24 @@ func open_reserve(reopen: Callable) -> ConfirmationDialog:
 
 func open_count(zone_id: String, reopen: Callable) -> ConfirmationDialog:
 	return ask(L.f("Count stock in %s",zone_id),[{"name":L.t("Item"),"options":ledger().items.keys()},{"name":L.t("Counted"),"min":0,"max":100000,"value":0}],
-		func(values): act(count(zone_id,values[0],int(values[1])),reopen))
+		func(values): act(count(zone_id,values[0],int(values[1])),func():
+			if Ledger.discrepancy(ledger(),zone_id,values[0]).is_empty(): reopen.call()
+			else: show_discrepancy(zone_id,values[0])))
+
+func open_recount(zone_id: String, key: String, reopen: Callable) -> ConfirmationDialog:
+	return ask(L.f("Recount %s in %s",[key,zone_id]),[{"name":L.t("Counted"),"min":0,"max":100000,"value":int(Ledger.discrepancy(ledger(),zone_id,key).counted)}],
+		func(values): act(count(zone_id,key,int(values[0])),reopen))
+
+func open_locate(zone_id: String, key: String, reopen: Callable) -> ConfirmationDialog:
+	var entry: Dictionary=Ledger.discrepancy(ledger(),zone_id,key)
+	var others: Array=ledger().zones.map(func(row): return row.id).filter(func(id): return id!=zone_id)
+	return ask(L.f("Look for %s",key),[{"name":L.t("Zone to look in"),"options":others},{"name":L.t("Units found there"),"min":0,"max":int(entry.system)-int(entry.counted),"value":0}],
+		func(values): act(locate(zone_id,key,values[0],int(values[1])),reopen))
+
+func open_write_off(zone_id: String, key: String, reopen: Callable) -> ConfirmationDialog:
+	var shown: Array=WRITE_OFF_REASONS.map(func(reason): return L.t(reason))
+	return ask(L.f("Close %s in %s",[key,zone_id]),[{"name":L.t("Reason"),"options":shown}],
+		func(values): act(write_off(zone_id,key,WRITE_OFF_REASONS[shown.find(values[0])]),reopen))
 
 # ---------------------------------------------------------------- dock appointments (MF-003)
 
