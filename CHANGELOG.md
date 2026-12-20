@@ -26,6 +26,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Maintenance criticality and backlog (19 December)
 - On the maintenance work orders page, mark a machine critical, standard or run to failure after seeing which orders stop with it, and put one waiting work order first (#1282, #1283).
 
+## Capital projects held to their baseline (19 December)
+- Launch freezes cost, finish and expected gain; the capital page shows actual against them with continue, re-approve or stop, one mid-trial variation (accept, descope or stop), a booked installer who is away from production, and a review that credits only the machine the project installed (#1274, #1275, #1276, #1277).
+
 ## Ask what is happening (17 December)
 - A machine, person or order answers What is this?, Why does it matter? and What can I do?, and so do five report figures. What is happening? now counts early signs of trouble and links to each (#71).
 

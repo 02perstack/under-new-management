@@ -19442,5 +19442,86 @@
     ],
     "dependencies": [],
     "next_action": "Drift and defect rates are game assumptions; Its desk page is driven by operations_desk_tests.gd. Not driven or reviewed by a person."
+  },
+  {
+    "id": "ACC-3520",
+    "description": "Project baseline frozen at launch and actual against baseline with continue, re-approve or stop (#1274)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "quote_actual_tests.gd: launch freezes cost, finish and gain; re-approval leaves them unchanged; a stopped project keeps spent cost through save and load. finance_surface_tests.gd: the capital page shows actual against baseline, installation apart from benefit, and the three choices.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/capital_plan.gd",
+      "game/ui/finance_surface.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/quote_actual_tests.gd",
+      "tests/finance_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played by a person. A lease project is approved at the lease fee but spent shows the machine price, because placing has no lease purchase."
+  },
+  {
+    "id": "ACC-3521",
+    "description": "One authored project variation halfway through the trial: accept, descope or stop with recalculated cost and finish, approver and reason (#1275)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "quote_actual_tests.gd: the trial waits for an answer; each choice records approver, reason, cost and finish and leaves the approved baseline unchanged. finance_surface_tests.gd: the capital page offers the three choices and asks for a reason.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/capital_plan.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/quote_actual_tests.gd",
+      "tests/finance_surface_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3520"
+    ],
+    "next_action": "Automated checks only. Not played by a person. The approver is the shift lead; price and delay figures are authored teaching numbers."
+  },
+  {
+    "id": "ACC-3522",
+    "description": "Project installation reserves a qualified worker, one installation can wait for another with the reason shown, and the installer is away from production while installing (#1276)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "quote_actual_tests.gd: two projects and one installer in both priority orders; the booking is a People.reserve_work window; the second waits with its reason; the installer takes no new production work. finance_surface_tests.gd: the capital page books and shows the installer.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/capital_plan.gd",
+      "game/sim/simulation.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/quote_actual_tests.gd",
+      "tests/finance_surface_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3520"
+    ],
+    "next_action": "Automated checks only. Not played by a person. Priority is booking order; the page offers now or 30 minutes later and no rebooking unless the installer has left."
+  },
+  {
+    "id": "ACC-3523",
+    "description": "Benefit review attributes worked minutes to the machine the project installed, one claim per machine, and says proven or not proven with the reason (#1277)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "quote_actual_tests.gd: an idle new machine and two projects claiming one machine are not proven with the reason; a busy new machine has its own minutes counted; the verdict saves. finance_surface_tests.gd: the capital page shows the verdict and reason.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/capital_plan.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/quote_actual_tests.gd",
+      "tests/finance_surface_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3520",
+      "ACC-3522"
+    ],
+    "next_action": "Automated checks only. Not played by a person. Projects planned before this change have no machine tag and review as not proven."
   }
 ]

@@ -560,9 +560,34 @@ func show_capital() -> void:
 		if project.state=="planned":
 			for check in Capital.readiness(model(),project):
 				lines.append(L.f("  %s %s: %s",[L.t("Ready") if check.ready else L.t("Open"),L.t(check.check),L.dynamic(check.evidence)]))
+		if project.has("approved"): project_figures(project,lines)
 		if project.has("review"): lines.append(L.f("  Review: %.2f worked minutes per minute before launch, %.2f after",[float(project.review.before),float(project.review.after)]))
+		if project.get("review",{}).has("proven"): lines.append(L.f("  Benefit %s: %s",[L.t("proven") if project.review.proven else L.t("not proven"),L.dynamic(str(project.review.reason))]))
 		var id: String=project.id
+		if project.has("install"):
+			var job: Dictionary=project.install
+			var waiting: String=Capital.wait_reason(model(),project)
+			lines.append(L.f("  Installer %s from minute %d · %s",[model().s.workers[int(job.worker)].name,int(job.start),
+				L.dynamic(waiting) if not waiting.is_empty() else L.t("installed") if not Capital.install_open(project) else L.t("installing")]))
+		elif project.state=="planned":
+			for index in model().s.workers.size():
+				var worker: Dictionary=model().s.workers[index]
+				if worker.has("departed") or int(project.kind) not in worker.skills: continue
+				var person: int=index
+				for delay in [0,30]:
+					var start: int=int(model().s.minute)+delay
+					link(L.f("%s: %s installs from minute %d",[id,str(worker.name),start]),func(): act(Capital.book_installer(model(),id,person,start),show_capital))
 		if project.state=="planned": link(L.f("Launch %s",id),func(): act(Capital.launch(model(),id),show_capital))
+		elif project.state=="proving" and project.has("approved"):
+			for row in [["continue","Continue %s"],["reapprove","Re-approve %s"],["stop","Stop %s"]]:
+				var choice: String=row[0]
+				link(L.f(row[1],id),func(): act(Capital.decide(model(),id,choice),show_capital))
+			if project.get("variation",{}).get("state","")=="open":
+				var why: LineEdit=ProjectPanel.add_input(main,"variation_"+id,L.f("%s: reason for your answer to the variation",id))
+				why.max_length=120
+				for row in Capital.variation_options(model(),project):
+					var choice: String=row.choice
+					link(L.f("%s %s: cost %s · finish minute %d",[L.t(choice.capitalize()),id,L.money(int(row.cost)),int(row.finish)]),func(): act(Capital.answer_variation(model(),id,choice,owner,why.text),show_capital))
 		elif project.state=="proven": link(L.f("Review %s",id),func():
 			var review: Dictionary=Capital.review(model(),id)
 			act(review.error if review.has("error") else review.text,show_capital))
@@ -597,6 +622,21 @@ func show_portfolio() -> void:
 			act(said,show_portfolio))
 	back_links()
 	finish(lines)
+
+## Actual against the baseline frozen at launch. Installation is reported apart from the benefit.
+func project_figures(project: Dictionary, lines: Array) -> void:
+	var done: bool=project.has("proven_at")
+	lines.append(L.f("  Approved at launch: cost %s · finish minute %d · +%dm a shift",[L.money(int(project.approved.cost)),int(project.approved.finish),int(project.approved.gain)]))
+	if project.forecast!=project.approved: lines.append(L.f("  Authorised now: cost %s · finish minute %d",[L.money(int(project.forecast.cost)),int(project.forecast.finish)]))
+	var finish: String=L.f("finished minute %d",int(project.proven_at)) if done else L.f("not finished at minute %d",int(model().s.minute))
+	lines.append(L.f("  Actual: spent %s · %s · %+dm a shift on the stage",[L.money(int(project.spent)),finish,Capital.actual_gain(model(),project)]))
+	lines.append(L.f("  Installation: %s · benefit: %s",[L.t("complete") if done else L.t("not complete"),L.t("not reviewed") if project.state!="reviewed" else L.t("proven") if project.get("review",{}).get("proven",false) else L.t("not proven")]))
+	if project.has("variation"):
+		var variation: Dictionary=project.variation
+		lines.append(L.f("  Variation at minute %d: %s",[int(variation.minute),L.t(Capital.VARIATION_CAUSE)]))
+		if variation.state=="open": lines.append(L.t("  The trial waits for your answer."))
+		else: lines.append(L.f("  %s approved by %s: %s · cost %s · finish minute %d",[L.t(variation.state.capitalize()),variation.approver,variation.reason,L.money(int(variation.cost)),int(variation.finish)]))
+	for row in project.get("decisions",[]): lines.append(L.f("  Decision at minute %d: %s",[int(row.minute),L.t(row.choice)]))
 
 # ---------------------------------------------------------------- two strategies, one shift ledger (AUD-09)
 

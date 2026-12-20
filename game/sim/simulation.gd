@@ -2870,7 +2870,7 @@ func advance_routed_tasks() -> void:
 			worker.direct_work_order=int(entry.work_order)
 
 func available_for_assignment(worker: Dictionary, kind: int) -> bool:
-	return not routed_worker_reserved(worker) and worker.job<0 and worker.get("role","") not in SUPPORT_ROLES and worker.task not in ["Dock duty","Inbound dock duty","Equipment duty","To purchasing office",Vehicles.DUTY] and worker.training==0 and worker.get("break_until",0)<=s.minute \
+	return not routed_worker_reserved(worker) and not CapitalPlan.installing(self,worker) and worker.job<0 and worker.get("role","") not in SUPPORT_ROLES and worker.task not in ["Dock duty","Inbound dock duty","Equipment duty","To purchasing office",Vehicles.DUTY] and worker.training==0 and worker.get("break_until",0)<=s.minute \
 		and worker.get("trial_absence_until",0)<=s.minute and kind in worker.skills and within_worker_calendar(worker)
 
 func handover_incident(station_index: int) -> String:
@@ -3299,6 +3299,7 @@ func place(kind: int, cell: Vector2i, move_index: int = -1, rotation: int = 0, p
 	if preview:
 		s.stations=before
 		return ""
+	if move_index<0: CapitalPlan.installed(self,s.stations.back())
 	record_layout(before,cost)
 	replan_travel()
 	spend(cost)
