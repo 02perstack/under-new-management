@@ -2318,6 +2318,14 @@ func station_activity(index: int) -> String:
 	if not station_available(station): return "Offline"
 	return "Available" if shared_tool_available(station) else "Waiting for shared tool"
 
+## Read-only: an idle machine of a kind an unreleased order needs next, where that order is short of material.
+func material_waiting(index: int) -> bool:
+	if not s.has("supply") or station_activity(index)!="Available": return false
+	var kind: int=int(s.stations[index].kind)
+	for job in live_jobs():
+		if job.status=="Backlog" and kind in remaining_operations(job) and not material_shortage(job).is_empty(): return true
+	return false
+
 func window_active(windows: Array, at_minute: int=-1) -> bool:
 	var minute: int=s.minute if at_minute<0 else at_minute
 	for interval in windows:
