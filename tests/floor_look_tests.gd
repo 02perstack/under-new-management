@@ -25,14 +25,15 @@ class Canvas:
 
 func run() -> void:
 	machines_have_their_own_sprites()
-	five_machine_states_draw_five_glyphs()
+	six_machine_states_draw_six_glyphs()
 	machine_state_follows_the_model()
+	material_wait_is_read_from_the_model()
 	finish_is_saved_and_validated()
 	finish_changes_nothing_but_the_floor()
 	status_cues_keep_contrast_on_every_finish()
 	vehicle_captions_follow_large_text()
 	if failures.is_empty():
-		print("PASS: own sprite per machine, five machine-state glyphs, cosmetic factory finish saved with unchanged results and contrast, vehicle captions follow large text (%d checks)." % checks)
+		print("PASS: own sprite per machine, six machine-state glyphs and the material wait read from the model, cosmetic factory finish saved with unchanged results and contrast, vehicle captions follow large text (%d checks)." % checks)
 	quit(1 if not failures.is_empty() else 0)
 
 func machines_have_their_own_sprites() -> void:
@@ -52,17 +53,17 @@ func glyph(state: String, activity: String) -> Array:
 	painter.draw_station_status(Vector2.ZERO,activity,state)
 	return canvas.calls
 
-func five_machine_states_draw_five_glyphs() -> void:
+func six_machine_states_draw_six_glyphs() -> void:
 	var drawn: Dictionary={
-		"working":glyph("working","Working"),"starved":glyph("starved","Available"),"blocked":glyph("blocked","Blocked output"),
-		"failed":glyph("failed","Offline"),"serviced":glyph("serviced","Offline")}
-	check(drawn.keys()==Painter.MACHINE_STATES.keys(),"the five named states are the ones drawn")
+		"working":glyph("working","Working"),"starved":glyph("starved","Available"),"material":glyph("material","Available"),
+		"blocked":glyph("blocked","Blocked output"),"failed":glyph("failed","Offline"),"serviced":glyph("serviced","Offline")}
+	check(drawn.keys()==Painter.MACHINE_STATES.keys(),"the six named states are the ones drawn")
 	var shapes: Dictionary={}
 	for state in drawn:
 		check(drawn[state].size()>1,"%s draws a glyph inside its ring" % state)
 		check(not shapes.has(str(drawn[state])),"%s's glyph differs from %s's" % [state,shapes.get(str(drawn[state]),"")])
 		shapes[str(drawn[state])]=state
-	check(Painter.MACHINE_STATES.values().size()==5 and Array(Painter.MACHINE_STATES.values()).all(func(label): return Painter.MACHINE_STATES.values().count(label)==1),"each state has its own label")
+	check(Painter.MACHINE_STATES.values().size()==6 and Array(Painter.MACHINE_STATES.values()).all(func(label): return Painter.MACHINE_STATES.values().count(label)==1),"each state has its own label")
 
 ## #40: the state shown is read from the model; one station is walked through every state.
 class StateHost:
@@ -83,6 +84,27 @@ func machine_state_follows_the_model() -> void:
 		station.merge(entry[1],true)
 		if int(station.busy)>=0: host.model.s.workers[0].task="Processing"
 		check(painter.machine_state(0)==entry[0],"%s shows %s, got %s (%s)" % [entry[1],entry[0],painter.machine_state(0),host.model.station_activity(0)])
+
+## Waiting for material is read from the simulation: an idle machine whose order lacks material shows it,
+## and the same machine shows Starved once the material is on hand.
+func material_wait_is_read_from_the_model() -> void:
+	var host:=StateHost.new()
+	host.model=Model.new()
+	host.model.start_business(1)
+	var painter=Painter.new(host)
+	var model=host.model
+	var station: Dictionary=model.s.stations[0]
+	var kind: int=int(station.kind)
+	var job: Dictionary=model.s.jobs[0]
+	job.status="Backlog"
+	job.stage=0
+	job.erase("route")
+	station.erase("service_left")
+	model.s.supply.stock=[0,0,0]
+	check(kind<Model.CORE_STAGES and model.material_waiting(0),"an idle %s machine waits for material for its unreleased order" % Model.TYPES[kind])
+	check(painter.machine_state(0)=="material","the machine shows Waiting for material, got %s" % painter.machine_state(0))
+	model.s.supply.stock=[999,999,999]
+	check(not model.material_waiting(0) and painter.machine_state(0)=="starved","with material on hand the idle machine shows Starved, got %s" % painter.machine_state(0))
 
 func finish_is_saved_and_validated() -> void:
 	var model=Model.new()

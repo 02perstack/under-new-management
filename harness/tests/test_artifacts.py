@@ -2,6 +2,7 @@ from pathlib import Path
 import tempfile
 import unittest
 import zipfile
+from harness.core import ROOT, PROFILE_KEYS
 from harness.artifacts import files,inspect_build,package_directory,packaged_session,verify_zip
 
 
@@ -11,6 +12,22 @@ class ArtifactTests(unittest.TestCase):
         self.root=Path(self.temp.name)
         self.payload=self.root/'payload'; self.payload.mkdir()
         (self.payload/'game.pck').write_bytes(b'actual fixture bytes')
+
+    def test_all_capture_probes_check_the_profile_before_running(self):
+        probes=list((ROOT/'harness/probes').glob('*.gd'))
+        self.assertTrue(probes)
+        for probe in probes:
+            source=probe.read_text(encoding='utf-8')
+            if 'extends SceneTree' in source:
+                with self.subTest(probe=probe.name):
+                    self.assertRegex(source,r'func _initialize\(\)[^\n]*\n\s+if [^\n]+\.isolated_profile\(self\): call_deferred\("run"\)')
+
+    def test_standalone_suites_guard_direct_profile_access(self):
+        for suite in (ROOT/'tests').glob('*_tests.gd'):
+            source=suite.read_text(encoding='utf-8')
+            if 'extends SceneTree' in source and ('user://' in source or 'FileAccess.WRITE' in source):
+                with self.subTest(suite=suite.name):
+                    self.assertIn('.isolated_profile(self)',source)
 
     def test_package_extracts_and_hashes_all_members(self):
         report=package_directory(self.payload,self.root/'game.zip')
@@ -43,6 +60,10 @@ class ArtifactTests(unittest.TestCase):
         package_directory(self.payload,self.root/'game.zip')
         runs=[]
         def fake(command,cwd,env,timeout,log,completion):
+            runtime=(ROOT/'harness/runtime').resolve()
+            self.assertTrue(cwd.resolve().is_relative_to(runtime))
+            for key in PROFILE_KEYS:
+                self.assertTrue(Path(env[key]).resolve().is_relative_to(runtime),key)
             runs.append((cwd,env['APPDATA'],command[command.index('--')+1:]))
             if '--smoke-recovery' in command: (Path(env['APPDATA'])/'smoke.json').write_bytes(b'{')
             return dict(passed=True)

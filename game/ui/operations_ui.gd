@@ -56,7 +56,7 @@ static func maintenance_report(game, index: int) -> void:
 		lines.append("This shift has ended. Service can be scheduled in an open shift.")
 	else:
 		if work_left==0 and not broken and model.s.minute<last_start:
-			var plan=game.report_link("Change planned start…" if planned>=0 else "Schedule preventive service…",func():
+			var plan=game.report_link(L.t("Change planned start…" if planned>=0 else "Schedule preventive service…"),func():
 				schedule_dialog(game,index,last_start)
 			)
 			game.session_panels.pin_report_action(plan)
@@ -72,7 +72,7 @@ static func maintenance_report(game, index: int) -> void:
 			if broken and not has_spare:
 				game.report_navigation_link("Order a spare part",func(): maintenance_report(game,index),game.open_inventory)
 			elif broken or (model.station_available(station) and model.s.cash>=model.SERVICE_COST):
-				game.report_link("Start repair · 1 spare part" if broken else "Service now · %s" % money(model.SERVICE_COST),func():
+				game.report_link(L.t("Start repair · 1 spare part") if broken else L.f("Service now · %s",[money(model.SERVICE_COST)]),func():
 					game.set_status(model.service_station(index))
 					maintenance_report(game,index)
 				)

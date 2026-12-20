@@ -28,7 +28,7 @@ func run() -> void:
 	check(game.ghost!=null and not SimpleMode.enabled(game),"the full interface starts with a Ghost")
 	for caption in ["Products","Shift plan","Fork baseline","Business","Review"]: check(optional(game,caption).visible,"full interface shows "+caption)
 	for tool in SimpleMode.HIDDEN_TOOLS: check(game.hud.rail_button(tool).visible,"full interface shows "+tool)
-	check(game.hud.speed_buttons.all(func(b): return b.visible) and not game.simple_prompt.visible,"full interface shows every speed and no prompt")
+	check(game.hud.speed_chip.visible and not game.simple_prompt.visible,"full interface shows the speed chip and no prompt")
 	var model_before: String=JSON.stringify(game.model.s)
 	var ghost_before: String=JSON.stringify(game.ghost.s)
 	var step_before: int=shell.guide_step
@@ -38,7 +38,10 @@ func run() -> void:
 	for caption in ["Business","Review"]: check(optional(game,caption).visible,"simple mode keeps "+caption)
 	for tool in SimpleMode.HIDDEN_TOOLS: check(not game.hud.rail_button(tool).visible,"simple mode hides "+tool)
 	check(game.hud.rail_button("Machines").visible and game.hud.rail_button("Select").visible,"simple mode keeps Select and Machines")
-	check(game.hud.speed_buttons[0].visible and game.hud.speed_buttons[1].visible and not game.hud.speed_buttons[3].visible and game.simple_prompt.visible,"simple mode keeps the two slowest speeds and shows the prompt")
+	game.hud.speed_chip.pressed.emit()
+	var simple_first: bool=game.speed_picker.get_selected_id()==4
+	game.hud.speed_chip.pressed.emit()
+	check(game.hud.speed_chip.visible and game.simple_prompt.visible and simple_first and game.speed_picker.get_selected_id()==1,"simple mode cycles only the two slowest speeds and shows the prompt")
 	check(game.simple_prompt.text==L.t("Press Run to start the shift clock."),"the prompt names the next step: "+game.simple_prompt.text)
 	check(JSON.stringify(game.model.s)==model_before and JSON.stringify(game.ghost.s)==ghost_before and shell.guide_step==step_before,"switching on leaves the model, Ghost and guide step unchanged")
 	check(game.crew_toggle.is_visible_in_tree() and game.orders_toggle.get_parent()!=null,"Crew and Orders stay")

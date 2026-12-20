@@ -251,6 +251,10 @@ static func outcome(body: VBoxContainer, label: String, run: Dictionary, moment:
 	text(body,L.f("%s: %s\nRan %s. Orders delivered %d (on time %d, late %d). Orders open at the end %d. Cash %s, ending at %s. Walking %d tiles.",
 		[label,name,L.duration(int(run.elapsed)),delivered,int(now.on_time)-int(was.on_time),int(now.late)-int(was.late),int(now.open),
 		("+" if int(now.cash)>=int(was.cash) else "-")+L.money(absi(int(now.cash)-int(was.cash))),L.money(int(now.cash)),int(now.travel)-int(was.travel)]))
+	# #1342: where the bought machine went, so the walking figure can be read against it.
+	if run.decision=="machine":
+		var bought: Dictionary=run.model.s.stations.back()
+		text(body,L.f("New %s machine on tile %d, %d.",[L.t(run.model.TYPES[bought.kind]),int(bought.cell[0]),int(bought.cell[1])]))
 
 static func comparison(body: VBoxContainer, result: Dictionary, moment: Dictionary) -> void:
 	outcome(body,L.t("First choice"),result.recorded,moment)

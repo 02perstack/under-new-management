@@ -86,7 +86,7 @@ At the end of each shift, before the learner presses **Continue**, export the ti
 3. Then chooses **Buy another machine at the constraint** and presses **Return to the mark and run this choice**.
 4. Close without carrying on.
 
-Instructor key, do not hand out: the ready-made purchase puts the new Assembly machine on the first free tile, in a far corner. It costs money and delivers no more on time than changing nothing. A learner who bought a second Assembly machine near the assemblers delivers far more. Ask: *did you buy capacity, or a longer walk?* If the learner did not buy a machine on their own floor, let them **Menu → Restart**, buy one near the assemblers and run again, or leave that for homework.
+Instructor key, do not hand out: the ready-made purchase puts the new Assembly machine beside the existing one, and the outcome names its tile. It costs money and delivers far more on time than changing nothing. The same machine in a far corner of the floor delivers no more than changing nothing. Ask: *where did the machine go, and what would a longer walk have cost?* If the learner did not buy a machine on their own floor, let them **Menu → Restart**, buy one near the assemblers and run again, or leave that for homework.
 
 ## When things go differently
 

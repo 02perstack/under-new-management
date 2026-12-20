@@ -1,6 +1,7 @@
 extends SceneTree
 ## Probe (not part of verify): writes PNG contact sheets of the motion, crew, sector and screen art for
-## owner review. Needs a real renderer: godot --path . --script res://harness/probes/art_contact_sheet.gd -- <out dir>
+## owner review. Set all five profile roots per CONTRIBUTING.md. Needs a real renderer:
+## godot --path . --script res://harness/probes/art_contact_sheet.gd -- <out dir>
 const MachineArt=preload("res://game/render/machine_art.gd")
 const SpriteArt=preload("res://game/render/sprite_art.gd")
 const MotionArt=preload("res://game/render/motion_art.gd")
@@ -49,7 +50,7 @@ class Sheet extends Control:
 				draw_string(font,area.position+Vector2(0,-8),S.KINDS[i],HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("2b2622"))
 
 func _initialize():
-	call_deferred("run")
+	if preload("res://tests/test_case.gd").isolated_profile(self): call_deferred("run")
 
 func shot(name: String):
 	await RenderingServer.frame_post_draw

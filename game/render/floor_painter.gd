@@ -792,7 +792,7 @@ func draw_batch(point: Vector2, size: float, job: Dictionary) -> void:
 
 ## #73: a three-lamp stack light on every machine. Lamp 0 is the bottom (green), 2 the top (red); each of the
 ## five states lights its own lamps, so position alone tells them apart, paused or without colour.
-const STACK_LAMPS={"working":[0],"starved":[1],"blocked":[1,2],"failed":[2],"serviced":[0,1]}
+const STACK_LAMPS={"working":[0],"starved":[1],"material":[0,1,2],"blocked":[1,2],"failed":[2],"serviced":[0,1]}
 const LAMP_COLOURS=[Color("4cb050"),Color("ffc23d"),Color("e0533c")]
 
 ## A reservation holds capacity but does not process a part. The hollow diamond distinguishes it from idle.
@@ -956,7 +956,7 @@ func draw_station_maintenance(point: Vector2, station: Dictionary) -> void:
 ## Sweep (PX-027): the five machine states a player reads on the floor. Failed and serviced machines
 ## used to share the "Offline" cross; each state now has its own glyph and colour.
 ## floor_painter.gd:machine_state
-const MACHINE_STATES={"working":"Working","starved":"Starved","blocked":"Blocked","failed":"Failed","serviced":"Being serviced"}
+const MACHINE_STATES={"working":"Working","starved":"Starved","material":"Waiting for material","blocked":"Blocked","failed":"Failed","serviced":"Being serviced"}
 
 func machine_state(index: int) -> String:
 	var station: Dictionary=main.model.s.stations[index]
@@ -965,6 +965,7 @@ func machine_state(index: int) -> String:
 	var activity: String=main.model.station_activity(index)
 	if activity=="Working" or activity=="Reserved": return "working"
 	if activity in ["Blocked output","Interrupted","Offline"]: return "blocked"
+	if activity=="Available" and main.model.material_waiting(index): return "material"
 	return "starved"
 
 
@@ -976,6 +977,13 @@ func draw_station_status(point: Vector2, activity: String, state: String="") -> 
 		Batched.circle(main,point,radius+0.6*main.zoom,NOTICE_RED)
 		Batched.line(main,point-diagonal,point+diagonal,FLOOR_INK,1.9*main.zoom,true)
 		Batched.line(main,point+Vector2(-diagonal.x,diagonal.y),point+Vector2(diagonal.x,-diagonal.y),FLOOR_INK,1.9*main.zoom,true)
+		return
+	if state=="material":
+		# A small open box: the order's material is not here yet.
+		var a=point-diagonal
+		var b=point+diagonal
+		for edge in [[a,Vector2(b.x,a.y)],[Vector2(b.x,a.y),b],[b,Vector2(a.x,b.y)],[Vector2(a.x,b.y),a]]:
+			Batched.line(main,edge[0],edge[1],FLOOR_INK,1.6*main.zoom,true)
 		return
 	if state=="serviced":
 		Batched.circle(main,point,radius+0.6*main.zoom,Color("2f7f73"))
