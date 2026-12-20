@@ -366,7 +366,8 @@ func continue_card(data: Dictionary) -> Control:
 	note.text=describe_save(data)
 	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	# #1351: a long save name must not grow the card past the title's fold; hover shows the rest.
-	note.max_lines_visible=4
+	# A set max_lines_visible reserves that many lines, so cap only when the wrapped text is longer.
+	note.resized.connect(func(): note.max_lines_visible=4 if note.get_line_count()>4 else -1)
 	note.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	note.tooltip_text=note.text
 	note.mouse_filter=Control.MOUSE_FILTER_PASS
