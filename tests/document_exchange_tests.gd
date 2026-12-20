@@ -7,6 +7,7 @@ const GhostVariants=preload("res://game/sim/ghost_variants.gd")
 var paths: Array[String]=[]
 
 func _initialize() -> void:
+	if not preload("res://tests/test_case.gd").isolated_profile(self): return
 	call_deferred("verify")
 
 func verify() -> void:

@@ -7,7 +7,9 @@ var failures: Array=[]
 var editor
 var source: TextEdit
 
-func _initialize() -> void: call_deferred("run")
+func _initialize() -> void:
+	if not preload("res://tests/test_case.gd").isolated_profile(self): return
+	call_deferred("run")
 func check(ok: bool, message: String) -> void:
 	if not ok:
 		failures.append(message)
