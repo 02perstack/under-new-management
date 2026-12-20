@@ -88,6 +88,7 @@ static func pack(model, quarter: int) -> Dictionary:
 	if out.cash_change_cents<0 and out.raw_inventory_change_cents>0: conflicts.append("Procurement vs cash: raw stock rose while cash fell this quarter.")
 	out.conflicts=conflicts
 	out.merge(environment(model,quarter,sums,orders.size()))
+	if model.s.get("business",{}).has("company"): out.company=model.s.business.company
 	return out
 
 ## #127: energy, scrap and carbon next to cost and delivery. Scrap is the materials value the ledger booked as kind

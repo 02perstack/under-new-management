@@ -1,4 +1,5 @@
 extends RefCounted
+const Company=preload("res://game/sim/company.gd")
 const LotCorrectiveAction=preload("res://game/sim/lot_corrective_action.gd")
 const SupplierPerformance=preload("res://game/sim/supplier_performance.gd")
 const Items=preload("res://game/sim/item_master.gd")
@@ -4210,6 +4211,7 @@ static func systems() -> Array[Dictionary]:
 		{name="workshop guide",valid=func(st): return WorkshopGuideState.valid(st,SHIFT_LENGTH)},
 		{name="guidance ladder",valid=func(st): return GuidanceLadder.valid_state(st)},
 		{name="shift track",valid=func(st): return ShiftTrack.valid_state(st)},
+		{name="company",valid=func(st): return Company.valid_state(st)},
 		{name="board targets",valid=func(st): return BoardPack.valid_state(st)},
 		{name="investment appraisal",valid=func(st): return InvestmentAppraisal.valid_state(st)},
 		{name="risk register",valid=func(st): return RiskRegister.valid_state(st),advance=func(sim): if sim.s.has(RiskRegister.KEY): RiskRegister.advance(sim)},

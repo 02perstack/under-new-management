@@ -19134,5 +19134,77 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3470",
+    "description": "A business carries an optional company name (24 printable characters) and sign colour from a fixed set, with save validation; saves without them load unchanged (#1303)",
+    "release": "v1",
+    "owner": "Company identity",
+    "acceptance": "tests/company_name_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/company.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/company_name_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3471",
+    "description": "Every company sign colour keeps its text at 4.5:1 contrast or better (#1303)",
+    "release": "v1",
+    "owner": "Company identity",
+    "acceptance": "tests/company_name_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/company.gd"
+    ],
+    "tests": [
+      "tests/company_name_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3472",
+    "description": "A new campaign asks for the company name and sign colour; both are optional and keyboard reachable (#1303)",
+    "release": "v1",
+    "owner": "Company identity",
+    "acceptance": "tests/company_name_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/ui/company_fields.gd",
+      "game/ui/shell.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/company_name_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3473",
+    "description": "The company name shows on the factory floor, the save slot, the board pack and the end-of-shift summary, and survives save and load (#1303)",
+    "release": "v1",
+    "owner": "Company identity",
+    "acceptance": "tests/company_name_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd",
+      "game/ui/shell.gd",
+      "game/main.gd",
+      "game/sim/board_pack.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/shift_summary.gd"
+    ],
+    "tests": [
+      "tests/company_name_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not reviewed by a person."
   }
 ]

@@ -6745,4 +6745,12 @@ const CLASSROOM={
 	"   Committed: %s on %d order(s) not checked in · Pending inspection: %d units":"   Comprometido: %s en %d pedido(s) sin registrar · Pendiente de inspección: %d unidades",
 	"Next %s order goes to %s.":"El próximo pedido de %s va a %s.",
 	"Use %s for %s":"Usar %s para %s",
+	"Company name (optional)":"Nombre de la empresa (opcional)",
+	"Sign colour · %s":"Color del letrero · %s",
+	"Teal":"Verde azulado",
+	"Navy":"Azul marino",
+	"Brick":"Ladrillo",
+	"Forest":"Verde bosque",
+	"Plum":"Ciruela",
+	"Charcoal":"Carbón",
 }

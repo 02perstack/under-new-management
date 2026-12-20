@@ -34,6 +34,7 @@ static func money_line(model) -> String:
 
 static func build(model, ghost, taken_at: int=0) -> Array[String]:
 	var lines: Array[String]=[L.t("WHAT YOUR CHANGE ACHIEVED"),baseline_line(model,ghost,taken_at),money_line(model)]
+	if model.s.get("business",{}).has("company"): lines.insert(0,str(model.s.business.company))
 	if baseline_kind(model,ghost,taken_at) in ["none","empty","unmatched"]:
 		lines.append(Insights.suggestion(model))
 		return lines
