@@ -18,7 +18,7 @@ Each item below is in the source; none has been accepted by a person on a releas
 - In the source with no screen yet: 40 role days and the safety manager systems (see [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md)).
 
 ## Saves from earlier versions
-Current behaviour, tested in source; the owner has not yet approved it as a promise (#1023):
+Promise approved by the owner on 19 December 2026 (#1023): every save ever made keeps loading in later versions. Current behaviour, tested in source:
 - A save from an earlier format (the original 18 November 2026 campaign save, format 2 and format 3) is migrated to the current format 4 when it loads. Tests: `tests/save_format_tests.gd` with `fixtures/baseline-2026-11-18-campaign-save.json` and the three `fixtures/format2-*-save.json` saves, loaded through an empty slot.
 - A save from a newer format is refused, not downgraded. Saves are not promised to open in older versions.
 - Not checked on a release package: opening a save made by an earlier published build, because none has been published.
