@@ -203,7 +203,7 @@ Checked against all issues and pull requests and against `main` at `f724ca1` by 
 | PF-03 | none | Not built |
 | PF-04 | none | Daily seeded challenge exists; no twist |
 | PF-05 | none | A cash bridge exists (`cash_outlook.gd`); no alarm or rescue plan |
-| PF-06 | none | Market only: a late order pays 70% (#1105). Campaign unchanged |
+| PF-06 | none | Market and campaign: an invoice raised after the due minute pays 70% (market #1105; campaign by owner direction, PF-130 test updated). Each invoice keeps the percent it was raised at |
 | PF-07 | none | Not built |
 | PF-08 | none | Fix in open PR #1103 |
 | PF-09 | none | Not built |

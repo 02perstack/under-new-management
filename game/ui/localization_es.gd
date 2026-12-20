@@ -1662,6 +1662,8 @@ const PATTERNS=[
 ## #83/#999: Spanish for the composed messages in EventText.MESSAGES (moved from PATTERNS; keyed by English template).
 const EVENTS={
 	"Shipment %s is for order %02d.":"El envío %s es para el pedido %02d.",
+	"Delivered late. Invoiced %s at %s of its price, payable at %dm.":"Entregado con retraso. Facturado %s al %s del precio, cobro en el minuto %d.",
+	"Shipment %s delivered: %d of %d units. Invoiced %s at %s of its price.":"Envío %s entregado: %d de %d unidades. Facturado %s al %s del precio.",
 	"Deliver %s by shift minute %d, with %d orders on time.":"Entrega %s antes del minuto %d del turno, con %d pedidos a tiempo.",
 	"Report %d escalated to the floor lead.":"Informe %d escalado a la jefatura de planta.",
 	"Report %d escalated to the general manager.":"Informe %d escalado a la dirección general.",

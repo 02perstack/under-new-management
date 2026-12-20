@@ -197,6 +197,8 @@ const MESSAGES={
 	"the baseline has %d/%d failures, so there is no spread to set limits from; keep measuring":"nn",
 	"  %d more test(s) until the next subgroup":"n",
 	"Shipment %s is for order %02d.":"on",
+	"Delivered late. Invoiced %s at %s of its price, payable at %dm.":"oon",
+	"Shipment %s delivered: %d of %d units. Invoiced %s at %s of its price.":"onnoo",
 	"Deliver %s by shift minute %d, with %d orders on time.":"tnn",
 	"Report %d escalated to the floor lead.":"n",
 	"Report %d escalated to the general manager.":"n",

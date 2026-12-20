@@ -926,17 +926,22 @@ func spend_to(amount: int, account: String, ref: String="") -> void:
 	if s.has("finance"): s.finance.expenses+=amount
 	Ledger.move(self,amount,account,"cash","buy",ref)
 
-## A market customer pays this share of the price for an order that arrives after its due time (Market.RULES 2).
+## Late payment: an invoice raised after the order's due minute bills this share of its price. Market orders
+## (Market.RULES 2) and campaign orders (owner rule) use it; other modes bill in full. Invoices keep the percent they were raised at.
 const MARKET_LATE_PERCENT=70
 
+func payment_percent(job: Dictionary, minute: int) -> int:
+	if minute<=int(job.due) or not (job.has("market") or is_campaign()): return 100
+	return MARKET_LATE_PERCENT
+
 func deliver_order(job: Dictionary) -> void:
-	if job.has("market") and s.minute>job.due: job.price=roundi(job.price*MARKET_LATE_PERCENT/100.0)
+	# A delivered order is never delivered again, so a repeated call cannot invoice or count it twice.
+	if job.status=="Delivered": return
 	# Cost of sales is recognised once, at the delivery boundary, from whatever the order carries.
 	recognise_sale(job)
 	job.status="Delivered"
 	job.finished=s.minute
 	s.completed+=1
-	s.earned+=job.price
 	var late: bool=s.minute>job.due
 	if job.has("customer") and s.has("business"):
 		var records: Dictionary=s.business.get("customer_delivery",{})
@@ -964,14 +969,26 @@ func deliver_order(job: Dictionary) -> void:
 			var final_id: String="final-%d" % n
 			# The whole-order delivery is the remainder's evidence; it has no ledger shipment of its own.
 			if left>0: add_shipment_invoice(job,final_id,left,int(job.ordered_units),job.ledger_item)
+			# job.price was the contract price until now; the order's price is what its shipments billed.
+			var billed: int=0
+			for shipment in job.shipments: billed+=int(shipment.amount)
+			job.price=billed
+			s.earned+=job.price
 			log_event("Order %02d delivered %s." % [job.id+1,"late" if late else "on time"])
 			return
+		var pct: int=payment_percent(job,s.minute)
+		if pct<100: job.price=roundi(float(job.price)*pct/100.0)
+		s.earned+=job.price
 		job.payment_due=s.minute+int(job.get("payment_term",PAYMENT_TERM))
 		Ledger.move(self,job.price,"receivables","revenue","invoice","order:%d" % job.id)
 		s.finance.receivables+=job.price
-		trace_order(job,"Delivered %s. Invoiced %s, payable at %dm." % ["late" if late else "on time",dollars(job.price),job.payment_due])
+		if pct<100: trace_order(job,"Delivered late. Invoiced %s at %s of its price, payable at %dm." % [dollars(job.price),"%d%%" % pct,job.payment_due])
+		else: trace_order(job,"Delivered %s. Invoiced %s, payable at %dm." % ["late" if late else "on time",dollars(job.price),job.payment_due])
 		log_event("Order %02d delivered %s." % [job.id+1,"late" if late else "on time"])
 	else:
+		var cash_pct: int=payment_percent(job,s.minute)
+		if cash_pct<100: job.price=roundi(float(job.price)*cash_pct/100.0)
+		s.earned+=job.price
 		Ledger.move(self,job.price,"cash","revenue","sale","order:%d" % job.id)
 		trace_order(job,"Shipped %s." % ("late" if late else "on time"))
 		log_event("Order %02d shipped%s." % [job.id+1," late" if late else " on time"])
@@ -1007,13 +1024,17 @@ func add_shipment_invoice(job: Dictionary, shipment: String, units: int, ordered
 	var before: int=shipped_units(job)
 	if ordered<1 or ordered!=int(job.get("ordered_units",ordered)) or units<1 or before+units>ordered or job.get("shipments",[]).any(func(x): return x.id==shipment):
 		return "A shipment invoices 1 to the order's unshipped units once."
+	# job.price is still the contract price here: each shipment bills its share at the percent its own invoice date earns.
 	var amount: int=int(job.price)*(before+units)/ordered-int(job.price)*before/ordered
+	var pct: int=payment_percent(job,s.minute)
+	if pct<100: amount=roundi(float(amount)*pct/100.0)
 	job.ordered_units=ordered
 	job.ledger_item=item
 	job.shipments=job.get("shipments",[])+[{"id":shipment,"units":units,"amount":amount,"invoiced_at":s.minute,"payment_due":s.minute+int(job.get("payment_term",PAYMENT_TERM))}]
 	Ledger.move(self,amount,"receivables","revenue","invoice","order:%d:%s" % [job.id,shipment])
 	s.finance.receivables+=amount
-	trace_order(job,"Shipment %s delivered: %d of %d units. Invoiced %s." % [shipment,units,ordered,dollars(amount)])
+	if pct<100: trace_order(job,"Shipment %s delivered: %d of %d units. Invoiced %s at %s of its price." % [shipment,units,ordered,dollars(amount),"%d%%" % pct])
+	else: trace_order(job,"Shipment %s delivered: %d of %d units. Invoiced %s." % [shipment,units,ordered,dollars(amount)])
 	# deliver_order sets Delivered first, so a remainder billed from inside it does not deliver twice.
 	if before+units==ordered and job.status!="Delivered": deliver_order(job)
 	return ""
