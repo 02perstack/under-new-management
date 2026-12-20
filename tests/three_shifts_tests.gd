@@ -7,6 +7,7 @@ const Track=preload("res://game/sim/shift_track.gd")
 const Ladder=preload("res://game/sim/guidance_ladder.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const People=preload("res://game/sim/people.gd")
+const Strategies=preload("res://game/sim/strategy_ledger.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
 const L=preload("res://game/ui/localization.gd")
@@ -15,6 +16,7 @@ const Spanish=preload("res://game/ui/localization_es.gd")
 func act(m, move: String) -> void:
 	match move:
 		"none": pass
+		"machine choice": check(Strategies.apply(m,"machine")=="","the machine choice buys a machine")
 		"second assembly": check(m.place(1,Vector2i(5,6)).begins_with("Layout updated"),"second Assembly machine is placed")
 		"press-fit":
 			var machine: Array=Catalogue.machines(1).filter(func(c): return c.name=="Press-fit station")
@@ -61,6 +63,8 @@ func outcomes() -> void:
 		for earlier in range(1,index):
 			for move in answers[earlier]:
 				check(on_time(index,move)<target,"shift %d is not solved by shift %d's answer, %s" % [index,earlier,move])
+	# #1342: the game's own "buy another machine" choice has to place it where it helps.
+	check(on_time(1,"machine choice")>=int(JSON.parse_string(FileAccess.get_file_as_string(Track.path(1))).shift.target),"shift 1 is met by the machine choice")
 	check(on_time(3,"none",3)==on_time(3,"none"),"taking every hint does not change the simulation")
 
 func link(game, text: String) -> Button:
