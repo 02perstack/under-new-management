@@ -1,4 +1,5 @@
 extends Control
+const Company=preload("res://game/sim/company.gd")
 const BusinessDesk=preload("res://game/ui/business_desk.gd")
 const Scorm=preload("res://game/ui/scorm.gd")
 const RefusalAdvice=preload("res://game/ui/refusal_advice.gd")
@@ -32,6 +33,7 @@ var accumulator = 0.0
 var advance_until: int=-1
 ## #429: the first important moment of a session always pauses; later ones only where the player chose it.
 var decision_seen:=false
+var pause_notice: String="" # Only a decision stop pins its explanation, never an ordinary notice.
 const PAUSE_MESSAGES={"critical":"Paused: a fault or safety incident needs attention.",
 	"holds":"Paused: a machine stop or quality hold needs attention.",
 	"deadlines":"Paused: a delivery missed its time.","commitments":"Paused: a new order arrived. Review the commitment."}
@@ -166,6 +168,7 @@ const InventorySurface=preload("res://game/ui/inventory_surface.gd")
 const LayoutRoutesUi=preload("res://game/ui/layout_routes_ui.gd")
 const DebriefBoardUi=preload("res://game/ui/debrief_board.gd")
 const FinanceSurface=preload("res://game/ui/finance_surface.gd")
+const PipelinePage=preload("res://game/ui/pipeline_page.gd")
 const DialogFit=preload("res://game/ui/dialog_fit.gd")
 const FloorBackdrop=preload("res://game/render/floor_backdrop.gd")
 const ShiftPlanUi=preload("res://game/ui/shift_plan_ui.gd")
@@ -229,6 +232,8 @@ var business_panel: PanelContainer
 var business_scroll: ScrollContainer
 var business_text: Label
 var next_difficulty: int=1
+var next_company: String=""
+var next_sign: int=0
 var difficulty_button: Button
 ## Buttons whose text carries locale money or a changing value: [button, Callable returning the text, optional tooltip Callable].
 var money_labels: Array=[]
@@ -328,6 +333,11 @@ var production_button: Button
 
 func _ready() -> void:
 	var launch_args=OS.get_cmdline_user_args()
+	# Standalone SceneTree probes can skip the shared suite base. Check before UI or autosaves.
+	if get_tree().get_script()!=null or "--qa" in launch_args or "--smoke-session" in launch_args:
+		if not preload("res://game/automation_profile.gd").check(get_tree()):
+			process_mode=Node.PROCESS_MODE_DISABLED
+			return
 	if "--market-host" in launch_args: # #132: only when the instructor asks for it
 		load("res://game/market_host.gd").take_over(self)
 		return
@@ -913,6 +923,7 @@ func make_business_panel() -> void:
 		["Choose repeat or custom work for next shift",hud_panels.choose_contract],
 		["Negotiate payment terms for next shift",func(): business_action("rotate_customer_terms")],
 		["Review customer bids for next shift",hud_panels.open_customer_bids],
+		["Sales pipeline",func(): PipelinePage.open(self)],
 		["Extend booked bid by 15m · 8% discount",func(): business_action("revise_booked_bid")],
 		["Rotate dispatch lead",hud_panels.choose_lead],
 		["Set purchasing backup",hud_panels.choose_purchasing_backup],
@@ -958,16 +969,26 @@ func make_inventory_panel() -> void:
 	inventory_text=Label.new()
 	inventory_text.add_theme_font_size_override("font_size",17)
 	inventory_content.add_child(inventory_text)
+	var spare=Button.new()
+	spare.name="SparePartButton"
+	var spare_label=func(): return L.f("Order spare part · %s",L.money(Model.SPARE_COST))
+	spare.text=spare_label.call()
+	money_labels.append([spare,spare_label])
+	spare.pressed.connect(func(): report_action(model.buy_spare); hud_panels.refresh_inventory())
+	inventory_content.add_child(spare)
 	supplier_picker=OptionButton.new()
 	for supplier in Model.SUPPLIERS:
 		supplier_picker.add_item(supplier_label(supplier))
-	supplier_picker.item_selected.connect(func(_index): hud_panels.refresh_inventory())
+	# The latest choice wins: picking here replaces the per-material choices made on the comparison.
+	supplier_picker.item_selected.connect(func(_index):
+		if model.s.has("supply"): model.s.supply.erase("chosen")
+		hud_panels.refresh_inventory())
 	inventory_content.add_child(supplier_picker)
 	for kind in Model.MATERIALS.size():
 		var purchase=Button.new()
 		purchase.focus_mode=Control.FOCUS_ALL
 		purchase.text=L.f("Order %d %s  ·  %s",[Model.SUPPLY_LOT,L.t(Model.MATERIALS[kind]),L.money(Model.SUPPLY_LOT*Model.MATERIAL_PRICES[kind])])
-		purchase.pressed.connect(func(): report_action(model.buy_material.bind(kind,supplier_picker.selected)); hud_panels.refresh_inventory())
+		purchase.pressed.connect(func(): report_action(model.buy_material.bind(kind,hud_panels.order_supplier(kind))); hud_panels.refresh_inventory())
 		inventory_content.add_child(purchase)
 		material_buttons.append(purchase)
 	var compare_suppliers=Button.new()
@@ -984,13 +1005,6 @@ func make_inventory_panel() -> void:
 	warehouse_inventory_button.pressed.connect(func(): report_dialogs.show_warehouse(-1,hud_panels.open_inventory))
 	inventory_content.add_child(warehouse_inventory_button)
 	ItemInventoryUI.add_controls(func(): return model,set_status,self,inventory_content)
-	var spare=Button.new()
-	spare.name="SparePartButton"
-	var spare_label=func(): return L.f("Order spare part · %s",L.money(Model.SPARE_COST))
-	spare.text=spare_label.call()
-	money_labels.append([spare,spare_label])
-	spare.pressed.connect(func(): report_action(model.buy_spare); hud_panels.refresh_inventory())
-	inventory_content.add_child(spare)
 	var back=Button.new()
 	back.name="InventoryBack"
 	back.text="Back to business"
@@ -1043,7 +1057,9 @@ func open_business() -> void: hud_panels.open_business()
 func launch_business(origin_cell: int, sandbox: bool=false) -> void:
 	reset_shift(false)
 	if sandbox: model.start_sandbox(origin_cell)
-	else: model.start_business(origin_cell,next_difficulty,true)
+	else:
+		model.start_business(origin_cell,next_difficulty,true)
+		Company.set_company(model.s,next_company,next_sign)
 	ghost=model.copy_model()
 	opening_shift=model.s.duplicate(true)
 	business_panel.hide()
@@ -1494,6 +1510,7 @@ func toggle_run() -> void:
 		report_dialogs.show_report()
 		return
 	running=not running
+	if running: clear_pause_notice()
 	if not running: save_game(3)
 	if running and warehouse_report_open:
 		report_panel.hide()
@@ -1503,12 +1520,21 @@ func toggle_run() -> void:
 
 ## #429: a new or loaded session never inherits the last one's speed.
 func reset_time_controls() -> void:
+	clear_pause_notice()
 	reset_speed()
 	decision_seen=model.s.get("minute",0)>0
 
 func reset_speed() -> void:
 	speed=1
 	speed_picker.select(speed_picker.get_item_index(1))
+
+func show_pause_notice(message: String) -> void:
+	set_status(message)
+	pause_notice=status.text
+
+func clear_pause_notice() -> void:
+	if not pause_notice.is_empty() and status.text==pause_notice: status.text=""
+	pause_notice=""
 
 ## Why the clock should stop after this tick, or "". Cheap reads only: it runs every tick.
 func pause_reason(before: Dictionary) -> String:
@@ -1731,6 +1757,7 @@ func open_save_panel(for_save: bool) -> void:
 	for slot in range(3 if for_save else 4):
 		var data=read_slot(slot)
 		var label=slot_label(slot,data.get("name",""))
+		if not Company.name_of(data.get("current",{})).is_empty(): label+=" · "+Company.name_of(data.current)
 		label+=" · Empty" if data.is_empty() else " · %dm" % int(data.current.minute)
 		save_selector.add_item(label)
 	save_selector.select(0)
@@ -1809,7 +1836,8 @@ func save_game(slot: int=0, item_name: String="") -> bool:
 		return false
 	var checked: String=FileAccess.get_md5(paths[2])
 	# Re-reading a long game's previous save doubled the cost of saving; skip it while those bytes are the ones checked.
-	if save_checked.get(paths[0],"-")==FileAccess.get_md5(paths[0]) or save_file_readable(paths[0]):
+	# An unchecked previous save (after a restart) is read in full: a log-length check alone would back up a save that cannot load.
+	if save_checked.get(paths[0],"-")==FileAccess.get_md5(paths[0]) or not read_candidate(paths[0]).is_empty():
 		var backup_error=DirAccess.copy_absolute(ProjectSettings.globalize_path(paths[0]),ProjectSettings.globalize_path(paths[1]))
 		if backup_error!=OK:
 			refuse("Could not back up the previous save. Previous save retained. Choose another slot.")
@@ -2158,7 +2186,7 @@ func _process(delta) -> void:
 				advance_until=-1
 				accumulator=0.0
 				running=false
-				set_status("Scheduled order received. Review the new commitment." if also.is_empty() else L.t("Scheduled order received. Review the new commitment.")+" "+L.t(also))
+				show_pause_notice("Scheduled order received. Review the new commitment." if also.is_empty() else L.t("Scheduled order received. Review the new commitment.")+" "+L.t(also))
 				save_game(3)
 				autosave_due=false
 				refresh()
@@ -2188,7 +2216,7 @@ func _process(delta) -> void:
 				accumulator=0.0
 				running=false
 				refresh() # first: it announces a changed shift goal, which must not replace the reason
-				set_status(pause)
+				show_pause_notice(pause)
 				break
 			if model.s.get("casual_factory",false) and model.s.completed>deliveries_before:
 				save_game(3)

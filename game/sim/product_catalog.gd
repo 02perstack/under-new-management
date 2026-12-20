@@ -1,5 +1,6 @@
 extends RefCounted
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
+const Quote=preload("res://game/sim/quote_model.gd")
 
 const VERSION=1
 const DEFAULT_ROUTES=[[0,1,2],[0,1,2],[0,1,0,2]]
@@ -39,8 +40,14 @@ static func bill(sector: int, module: int, quantity: int, base_units: int) -> Ar
 		units[kind]*=quantity
 	return units
 
-static func route_for(sector: int, module: int) -> Array:
-	var route: Array=MODULES[module].route
+## #1257: authored design-for-manufacture revisions, keyed by module. "cost" is the one-off engineering
+## charge; "penalty" comes off each unit's price because customers value the simpler design less.
+const SIMPLIFICATIONS={1:{"name":"One-piece reinforcement","route":[0,1,2],"cost":400,"penalty":30}}
+const ORDERS_PER_SHIFT=8
+const HORIZON=4
+
+static func route_for(sector: int, module: int, simplified: bool=false) -> Array:
+	var route: Array=SIMPLIFICATIONS[module].route if simplified and SIMPLIFICATIONS.has(module) else MODULES[module].route
 	return (DEFAULT_ROUTES[sector] if route.is_empty() else route).duplicate()
 
 
@@ -50,11 +57,11 @@ static func route_for(sector: int, module: int) -> Array:
 ## Assembly (or repeats the check when the route has none). Times are the assumed stage defaults.
 const MATERIAL_ITEMS=[["sheet-stock","Sheet stock"],["electrical-kit","Electrical kits"],["mechanical-kit","Mechanical kits"]]
 
-static func item_definition(sector: int, module: int, revision: int, stage_names: Array, stage_minutes: Array) -> Dictionary:
+static func item_definition(sector: int, module: int, revision: int, stage_names: Array, stage_minutes: Array, simplified: bool=false) -> Dictionary:
 	var product_id: String="%s-%d-%d" % [MODULES[module].name.to_lower().replace(" ","-"),sector,module]
 	var ops: Array=[]
 	var last_assembly: String=""
-	var steps: Array=route_for(sector,module)
+	var steps: Array=route_for(sector,module,simplified)
 	for index in steps.size():
 		var kind: int=int(steps[index])
 		var name: String=stage_names[kind]
@@ -76,3 +83,50 @@ static func item_definition(sector: int, module: int, revision: int, stage_names
 	items.append({"id":product_id,"name":NAMES[sector][0],"kind":"manufactured","default_revision":revision,"revisions":[{"revision":revision,"unit":"ea",
 		"lot_policy":"lot","yield_percent":100,"dims_cm":[120,80,60],"mass_kg":45,"bom":bom,"stages":[],"substitutes":{},"route":product_id+"-route"}]})
 	return {"items":items,"routes":[{"id":product_id+"-route","revision":revision,"ops":ops}],"machines":[],"work_orders":[],"staging":{},"tasks":[]}
+
+## Per-order minutes, constraint load and contribution of the current design, the simplified revision and
+## the current design with one more machine at the constraint. A repeat order at list terms; side-effect free.
+## The constraint is the busiest stage of the current design. "horizon_cost" is the cash given up over
+## HORIZON shifts: the one-off spend plus lost price or machine carrying.
+static func simplification_preview(model, module: int, quantity: int) -> Dictionary:
+	if not SIMPLIFICATIONS.has(module): return {}
+	var option: Dictionary=SIMPLIFICATIONS[module]
+	var sector: int=model.s.business.sector
+	var current: Dictionary=_design(model,sector,module,quantity,false)
+	var simple: Dictionary=_design(model,sector,module,quantity,true)
+	var kind: int=-1
+	var worst: float=-1.0
+	for stage in current.stage_minutes:
+		var per_machine: float=float(current.stage_minutes[stage])/_machines(model,stage)
+		if per_machine>worst:
+			worst=per_machine
+			kind=stage
+	var price: int=model.PRICES[kind]
+	var carry: int=roundi(price*model.CARRY_PERCENT/100.0)
+	var rows: Array=[current,simple,current.duplicate()]
+	for index in 3:
+		var row: Dictionary=rows[index]
+		var machines: int=_machines(model,kind)+int(index==2)
+		row.load=roundi(100.0*ORDERS_PER_SHIFT*int(row.stage_minutes.get(kind,0))/(machines*model.SHIFT_LENGTH))
+	rows[2].contribution-=roundi(carry/float(ORDERS_PER_SHIFT))
+	current.merge({"cash_now":0,"horizon_cost":0})
+	simple.merge({"cash_now":option.cost,"horizon_cost":option.cost+HORIZON*ORDERS_PER_SHIFT*quantity*option.penalty},true)
+	rows[2].merge({"cash_now":price,"horizon_cost":price+HORIZON*carry},true)
+	return {"stage":model.TYPES[kind],"current":rows[0],"simplified":rows[1],"machine":rows[2]}
+
+static func _machines(model, kind: int) -> int:
+	return maxi(1,model.s.stations.filter(func(station): return int(station.kind)==kind).size())
+
+static func _design(model, sector: int, module: int, quantity: int, simplified: bool) -> Dictionary:
+	var job: Dictionary=model.new_order(0,0)
+	job.merge({"sector":sector,"units":2,"spec":0,"product":{"module":module,"quantity":quantity},
+		"route":route_for(sector,module,simplified),"route_index":0,"bom":bill(sector,module,quantity,2)},true)
+	job.stage=job.route[0]
+	var stage_minutes: Dictionary={}
+	var minutes: int=0
+	for row in Quote.operation_minutes(model,job):
+		var spent: int=int(row.minutes)+model.CHANGEOVER_TIME
+		stage_minutes[row.kind]=int(stage_minutes.get(row.kind,0))+spent
+		minutes+=spent
+	var price: int=(820+sector*180+MODULES[module].premium-(SIMPLIFICATIONS[module].penalty if simplified else 0))*quantity
+	return {"minutes":minutes,"stage_minutes":stage_minutes,"contribution":price-Quote.bill_cost(model,job)-roundi(minutes*Quote.average_wage(model))}

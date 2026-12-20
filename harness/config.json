@@ -27,6 +27,7 @@
     "action_feedback_tests.gd",
     "action_search_tests.gd",
     "activity_costing_tests.gd",
+    "after_sales_tests.gd",
     "aisle_rule_ui_tests.gd",
     "art_vocabulary_tests.gd",
     "audio_event_tests.gd",
@@ -68,11 +69,13 @@
     "cohort_view_tests.gd",
     "commercial_tests.gd",
     "compact_layout_tests.gd",
+    "company_name_tests.gd",
     "concept_index_tests.gd",
     "configured_experiment_tests.gd",
     "constraint_release_tests.gd",
     "constraint_tests.gd",
     "content_pack_tests.gd",
+    "control_plan_tests.gd",
     "controller_tests.gd",
     "controls_wave3_tests.gd",
     "core_build10_tests.gd",
@@ -84,11 +87,13 @@
     "crew_wellbeing_tests.gd",
     "culture_tests.gd",
     "curriculum_catalogue_tests.gd",
+    "customer_account_tests.gd",
     "debrief_board_tests.gd",
     "decision_moment_ui_tests.gd",
     "delegation_tests.gd",
     "delivery_request_tests.gd",
     "demand_tests.gd",
+    "department_measure_tests.gd",
     "diagram_tests.gd",
     "difficult_conversation_tests.gd",
     "dispatch_route_tests.gd",
@@ -154,6 +159,7 @@
     "inventory_surface_tests.gd",
     "investigation_path_tests.gd",
     "investment_appraisal_tests.gd",
+    "investment_portfolio_tests.gd",
     "item_inventory_tests.gd",
     "kaizen_gemba_tests.gd",
     "kanban_tests.gd",
@@ -199,6 +205,7 @@
     "method_floor_library_tests.gd",
     "method_module_tests.gd",
     "missed_order_recovery_tests.gd",
+    "modernisation_tests.gd",
     "module_player_tests.gd",
     "muted_keyboard_tests.gd",
     "name_after_cases_tests.gd",
@@ -236,6 +243,7 @@
     "polish_ui_tests.gd",
     "portable_save_tests.gd",
     "problem_report_tests.gd",
+    "process_audit_tests.gd",
     "product_tests.gd",
     "production_parts_tests.gd",
     "production_surface_tests.gd",
@@ -252,6 +260,7 @@
     "proof_people_tests.gd",
     "proof_planner_tests.gd",
     "proof_save_tests.gd",
+    "quality_costs_tests.gd",
     "quality_gates_tests.gd",
     "quality_tests.gd",
     "quote_actual_tests.gd",
@@ -298,6 +307,7 @@
     "safety_recovery_tests.gd",
     "safety_walk_tests.gd",
     "safety_work_tests.gd",
+    "sales_pipeline_tests.gd",
     "save_file_faults_tests.gd",
     "save_format_tests.gd",
     "save_history_log_tests.gd",
@@ -320,6 +330,7 @@
     "sector_floor_tests.gd",
     "sector_look_tests.gd",
     "seeded_challenge_tests.gd",
+    "service_agreement_tests.gd",
     "session_panels_tests.gd",
     "shared_tool_tests.gd",
     "shell_navigation_tests.gd",
@@ -361,6 +372,7 @@
     "tpm_practice_tests.gd",
     "training_tests.gd",
     "translation_pack_tests.gd",
+    "turnaround_plan_tests.gd",
     "ui_restyle_tests.gd",
     "ui_tests.gd",
     "utility_interruption_tests.gd",
@@ -398,6 +410,10 @@
     },
     "activity_costing_tests.gd": {
       "pattern": "Activity costing: [0-9]+ checks, 0 failures.",
+      "count": 1
+    },
+    "after_sales_tests.gd": {
+      "pattern": "PASS: after sales",
       "count": 1
     },
     "aisle_rule_ui_tests.gd": {
@@ -564,6 +580,10 @@
       "pattern": "PASS: a small window keeps 44-pixel targets",
       "count": 1
     },
+    "company_name_tests.gd": {
+      "pattern": "PASS: company name \\d+ checks: ACC-3470",
+      "count": 1
+    },
     "concept_index_tests.gd": {
       "pattern": "PASS: concept index \\d+ checks",
       "count": 1
@@ -628,12 +648,20 @@
       "pattern": "PASS: curriculum catalogue tags",
       "count": 1
     },
+    "customer_account_tests.gd": {
+      "pattern": "PASS: customer account",
+      "count": 1
+    },
     "debrief_board_tests.gd": {
       "pattern": "PASS: the debrief board shows",
       "count": 1
     },
     "decision_moment_ui_tests.gd": {
       "pattern": "PASS: \\d+ decision moment screen checks",
+      "count": 1
+    },
+    "modernisation_tests.gd": {
+      "pattern": "PASS: modernisation \\d+ checks:",
       "count": 1
     },
     "delegation_tests.gd": {
@@ -694,6 +722,18 @@
     },
     "equipment_dispatch_tests.gd": {
       "pattern": "PASS:\\ equipment\\ bindings,\\ dispatch\\ downtime,\\ actual\\ movement,\\ persisted\\ operating\\ costs\\ and\\ UI\\ controls\\.",
+      "count": 1
+    },
+    "department_measure_tests.gd": {
+      "pattern": "PASS:\\ department\\ measure\\ \\d+\\ checks",
+      "count": 1
+    },
+    "investment_portfolio_tests.gd": {
+      "pattern": "PASS: investment portfolio \\d+ checks",
+      "count": 1
+    },
+    "turnaround_plan_tests.gd": {
+      "pattern": "PASS: turnaround plan \\d+ checks",
       "count": 1
     },
     "executive_desk_tests.gd": {
@@ -1300,6 +1340,18 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "control_plan_tests.gd": {
+      "pattern": "PASS: control plan \\d+ checks: ACC-3540\\.",
+      "count": 1
+    },
+    "quality_costs_tests.gd": {
+      "pattern": "PASS: quality costs \\d+ checks: ACC-3541\\.",
+      "count": 1
+    },
+    "process_audit_tests.gd": {
+      "pattern": "PASS: process audit \\d+ checks: ACC-3542\\.",
+      "count": 1
+    },
     "quality_gates_tests.gd": {
       "pattern": "PASS: quality gates \\d+ checks: ACC-275 .*ACC-276 ",
       "count": 1
@@ -1484,6 +1536,10 @@
       "pattern": "Safety work: \\d+ checks, 0 failures\\.",
       "count": 1
     },
+    "sales_pipeline_tests.gd": {
+      "pattern": "PASS: sales pipeline",
+      "count": 1
+    },
     "save_file_faults_tests.gd": {
       "pattern": "PASS: save and file faults",
       "count": 1
@@ -1570,6 +1626,10 @@
     },
     "seeded_challenge_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "service_agreement_tests.gd": {
+      "pattern": "PASS: service agreement",
       "count": 1
     },
     "session_panels_tests.gd": {

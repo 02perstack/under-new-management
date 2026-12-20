@@ -16,6 +16,56 @@ func select_machine(index: int) -> void:
 	game.refresh()
 	await settle()
 
+func maintain() -> Button:
+	return game.hud.machine_actions.get_node("InspectMaintain")
+
+## The visible report button with this caption, or null.
+func link(caption: String) -> Button:
+	for node in game.report_panel.find_children("*","Button",true,false):
+		if node.text==caption and node.is_visible_in_tree() and not node.is_queued_for_deletion(): return node
+	return null
+
+func press(button: Button, what: String) -> bool:
+	check(button!=null and button.visible and not button.disabled,"the player can press "+what)
+	if button==null: return false
+	button.pressed.emit()
+	await settle(6)
+	return true
+
+## #1352: the Functioning shop's player path from a breakdown, through the spare part, to a preventive service.
+func repair_and_service() -> void:
+	var model=game.model
+	await select_machine(0)
+	check(maintain().text=="Repair…","a broken machine's card names the repair action: "+maintain().text)
+	if not await press(maintain(),"Repair on the card"): return
+	if not await press(link("Order a spare part"),"Order a spare part on the board"): return
+	var spare: Button=game.warehouse_inventory_button.get_parent().get_node("SparePartButton")
+	check(spare.text==L.f("Order spare part · %s",L.money(model.SPARE_COST)) and game.hud_panels.main.inventory_panel.get_global_rect().encloses(spare.get_global_rect()),"the first view of the Stock Terminal shows the spare part and its cost")
+	var cash: int=model.s.cash
+	if not await press(spare,"the spare-part purchase"): return
+	check(spare.disabled and model.s.cash==cash-model.SPARE_COST,"one order is charged and a second cannot be placed")
+	for minute in model.SUPPLY_LEAD+1: model.tick()
+	if not await press(game.inventory_panel.find_child("InventoryBack",true,false),"Back"): return
+	if not await press(link("Start repair · 1 spare part"),"Start repair"): return
+	for minute in 120:
+		if not model.s.stations[0].broken: break
+		model.tick()
+	check(not model.s.stations[0].broken,"the delivered part repairs the machine")
+	var idle: int=-1
+	for index in range(1,model.s.stations.size()):
+		if model.station_available(model.s.stations[index]): idle=index
+	check(idle>=0,"a machine is idle for service")
+	if idle<0: return
+	game.report_panel.hide()
+	game.inspector_history.clear()
+	await select_machine(idle)
+	check(maintain().text=="Maintenance…","a working machine's card names the maintenance action: "+maintain().text)
+	if not await press(maintain(),"Maintenance on the card"): return
+	if not await press(link(L.f("Service now · %s",[L.money(model.SERVICE_COST)])),"Service now"): return
+	check(model.s.stations[idle].get("service_left",0)==model.SERVICE_TIME,"the preventive service starts at once")
+	game.report_panel.hide()
+	game.inspector_history.clear()
+
 func run() -> void:
 	L.install()
 	L.select_locale("en")
@@ -95,11 +145,15 @@ func run() -> void:
 		await settle()
 		check(not hud.worker_card.visible and game.selected_station<0 and game.active_drawer.is_empty(),"a click on empty floor closes the machine inspector")
 	await select_machine(0)
+	await repair_and_service()
+	await select_machine(0)
+	model.s.stations[0].broken=true
 	# Spanish.
 	L.select_locale("es")
 	game.refresh()
 	await settle()
 	check(hud.worker_role.text.begins_with("Máquina · ") and hud.worker_energy.text==L.t("Broken · a spare part is needed") and hud.worker_energy.text!="Broken · a spare part is needed","the machine details read in Spanish: %s / %s" % [hud.worker_role.text,hud.worker_energy.text])
+	check(maintain().text=="Reparar…","the repair action is captioned in Spanish: "+maintain().text)
 	L.select_locale("en")
 	if failures.is_empty():
 		print("PASS: a clicked machine shows its name, state, health, process and progress, and any issue in the shared inspector, with bar readings for screen readers and in Spanish.")

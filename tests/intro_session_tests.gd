@@ -47,7 +47,7 @@ func resets() -> void:
 		await process_frame
 
 ## The comparison the session asks for: mark shift 1 before acting, keep the plan, then buy a machine. The ready-made
-## choice puts it on the first free tile; the session contrasts that with a machine the learner places.
+## choice puts it beside the existing one (#1342); the session contrasts that with a machine placed in a far corner.
 func comparison() -> void:
 	var game=await opened(Debrief.SESSION[0])
 	var moment: Dictionary=Replay.bookmark(game.model,"hold",game.model.SHIFT_LENGTH)
@@ -55,11 +55,11 @@ func comparison() -> void:
 	check(result.comparable and not result.identical,"both choices run the same minutes and differ")
 	var held=result.recorded.model
 	var bought=result.alternative.model
-	check(bought.on_time()==held.on_time() and bought.s.cash<held.s.cash,"the ready-made machine costs money and delivers no more on time")
-	check(game.model.place(1,Vector2i(5,6)).begins_with("Layout updated"),"the learner places a machine by the assemblers")
+	check(bought.on_time()>held.on_time(),"the ready-made machine delivers more on time")
+	check(game.model.place(1,Vector2i(0,0)).begins_with("Layout updated"),"the learner places a machine in the far corner")
 	while not game.model.shift_ended(): game.model.tick()
-	check(game.model.on_time()>bought.on_time(),"a machine on a chosen tile delivers more on time")
-	print("  shift 1: keep the plan %d on time, ready-made machine %d, machine at (5,6) %d" % [held.on_time(),bought.on_time(),game.model.on_time()])
+	check(game.model.on_time()==held.on_time() and game.model.s.cash<held.s.cash,"a machine in the far corner costs money and delivers no more on time")
+	print("  shift 1: keep the plan %d on time, ready-made machine %d, machine at (0,0) %d" % [held.on_time(),bought.on_time(),game.model.on_time()])
 	game.queue_free()
 	await process_frame
 

@@ -7,6 +7,7 @@ extends RefCounted
 ## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
 
 const Model = preload("res://game/sim/simulation.gd")
+const ServiceAgreement = preload("res://game/sim/service_agreement.gd")
 const UiTheme = preload("res://game/ui/ui_theme.gd")
 const TEAL = UiTheme.TEAL_DARK
 const People = preload("res://game/sim/people.gd")
@@ -496,12 +497,15 @@ func refresh_inventory() -> void:
 		if usable<supply.stock[kind]:
 			unavailable=L.f(" · %d not issuable",supply.stock[kind]-usable) if supply.has("warehouse") else L.f(" · %d held",supply.stock[kind]-usable)
 		lines.append(L.f("%s   %d available%s   •   %d incoming%s",[L.t(Model.MATERIALS[kind]),usable,unavailable,inbound,eta]))
-		main.material_buttons[kind].text=L.f("Order %d %s  ·  %s",[Model.SUPPLY_LOT,L.t(Model.MATERIALS[kind]),L.money(int(main.model.material_quote(kind,main.supplier_picker.selected)))])
+		main.material_buttons[kind].text=L.f("Order %d %s  ·  %s",[Model.SUPPLY_LOT,L.t(Model.MATERIALS[kind]),L.money(int(main.model.material_quote(kind,order_supplier(kind))))])
+		if supply.get("chosen",{}).has(str(kind)): main.material_buttons[kind].text+="  ·  "+L.t(Model.SUPPLIERS[order_supplier(kind)].name)
 	lines.append(L.f("%s spent on purchase orders",L.money(int(supply.spend))))
 	var spare_eta: int=maxi(0,supply.get("spare_due",0)-main.model.s.minute)
 	lines.append(L.f("Spare parts: %d on hand%s",[supply.get("spares",0),L.f(" · arriving in %s",L.duration(int(spare_eta))) if spare_eta>0 else ""]))
 	var spare_button: Button=main.warehouse_inventory_button.get_parent().get_node_or_null("SparePartButton")
-	if spare_button!=null: spare_button.text=L.f("Order spare part · %s",L.money(Model.SPARE_COST))
+	if spare_button!=null:
+		spare_button.disabled=supply.get("spare_due",0)>0
+		spare_button.text=L.t("Spare part on order") if spare_button.disabled else L.f("Order spare part · %s",L.money(Model.SPARE_COST))
 	main.inventory_text.text="\n".join(lines)
 
 
@@ -543,6 +547,7 @@ func open_customer_bids() -> void:
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Customer bids"
 	dialog.ok_button_text="Book commitment"
+	dialog.cancel_button_text="Do not bid"
 	main.add_child(dialog)
 	var content=VBoxContainer.new()
 	dialog.add_child(content)
@@ -558,10 +563,44 @@ func open_customer_bids() -> void:
 	content.add_child(details)
 	var update=func(index: int):
 		details.text=L.dynamic(main.model.bid_summary(index,flexible.button_pressed))
+	var agree=Button.new()
+	agree.text="Negotiate service agreement"
+	agree.pressed.connect(func(): dialog.queue_free(); open_agreement(picker.selected))
+	content.add_child(agree)
 	picker.item_selected.connect(update)
 	flexible.toggled.connect(func(_enabled): update.call(picker.selected))
 	update.call(0)
 	dialog.confirmed.connect(func(): main.set_status(main.model.book_bid(picker.selected,flexible.button_pressed)); dialog.queue_free(); main.refresh())
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
+	dialog.popup_centered()
+
+
+func open_agreement(index: int) -> void:
+	var offer: Dictionary=Model.BID_CUSTOMERS[index]
+	var dialog=ConfirmationDialog.new()
+	dialog.title=L.f("Service agreement with %s",offer.name)
+	dialog.ok_button_text="Propose"
+	main.add_child(dialog)
+	var content=VBoxContainer.new()
+	dialog.add_child(content)
+	var boxes: Array=[]
+	for field in [["Lead time (minutes into the shift)",ServiceAgreement.LEAD,offer.due],["Payment term (minutes after delivery)",ServiceAgreement.TERM,offer.term],["Price change (%)",ServiceAgreement.PRICE,0]]:
+		var label=Label.new()
+		label.text=field[0]
+		content.add_child(label)
+		var box=SpinBox.new()
+		box.min_value=field[1][0]
+		box.max_value=field[1][1]
+		box.value=field[2]
+		box.accessibility_name=L.t(field[0])
+		content.add_child(box)
+		boxes.append(box)
+	dialog.confirmed.connect(func():
+		for box in boxes: box.apply()
+		main.set_status(ServiceAgreement.propose(main.model,index,int(boxes[0].value),int(boxes[1].value),int(boxes[2].value)))
+		dialog.queue_free()
+		main.refresh())
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.close_requested.connect(dialog.queue_free)
 	dialog.popup_centered()
@@ -823,9 +862,9 @@ func refresh_station_details() -> void:
 		main.handover_button.visible=in_drawer and safety_hold.is_empty() and st.busy>=0 and not main.model.within_worker_calendar(main.model.s.workers[st.busy])
 		main.station_service_button.disabled=not main.model.s.has("supply")
 		var service_start: int=st.get("planned_service",-1)
-		main.station_service_button.text="Maintenance · %dm" % service_start if service_start>=0 else "Maintenance…"
+		main.station_service_button.text=L.f("Maintenance · %dm",[service_start]) if service_start>=0 else ("Repair…" if st.get("broken",false) else "Maintenance…")
 		main.station_service_button.tooltip_text="Service and repair this machine or schedule a preventive service."
-		if service_start>=0 and service_start<=main.model.s.minute: main.station_service_button.text="Maintenance · waiting"
+		if service_start>=0 and service_start<=main.model.s.minute: main.station_service_button.text=L.t("Maintenance · waiting")
 		main.upgrade_button.text=main.model.equipment_upgrade_quote(main.selected_station)
 		var commissioning_left: int=st.get("fixture_ready",0)-main.model.s.minute
 		main.upgrade_button.disabled=main.model.shift_ended() or main.model.station_level(st)>=3 or not main.model.station_available(st) or main.model.s.cash<main.model.equipment_upgrade_cost(st)
@@ -990,6 +1029,10 @@ func show_clearance() -> void:
 			main.report_link(L.f("Fit a guard on the belt to %s · %s",[where,L.money(main.model.BELT_GUARD_COST)]),handling_action.bind(main.model.fit_belt_guard.bind(index)))
 		if link.has("stop"): main.report_link(L.f("Check and restart the belt to %s",where),handling_action.bind(main.model.restart_belt.bind(index)))
 		else: main.report_link(L.f("Emergency stop the belt to %s",where),handling_action.bind(main.model.stop_belt.bind(index)))
+	main.report_link(L.t("Transfer links: buy and review"),func():
+		var page=load("res://game/ui/transfer_links_page.gd").new(main)
+		page.back=show_clearance
+		page.open())
 	show_vehicle_feed()
 	main.report_scroll.scroll_vertical=0
 	main.report_panel.show()
@@ -1090,3 +1133,7 @@ func rehearse_case(index: int, id: String) -> void:
 %s
 %s" % [L.f("%s: %d simulated minutes planned, decisions %s.",[L.t(Leadership.short_cases().cases[id].title),result.total_minutes,L.t("complete" if result.complete else "incomplete")]),
 		L.t("Process: ")+d.get("process",""),L.t("Outcome: ")+d.get("outcome",""),d.get("achievement",""),d.get("competency","")]
+
+## The supplier set for this material on the comparison, else the panel's picker.
+func order_supplier(kind: int) -> int:
+	return main.model.supplier_for(kind) if main.model.s.get("supply",{}).get("chosen",{}).has(str(kind)) else main.supplier_picker.selected

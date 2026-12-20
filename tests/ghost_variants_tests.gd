@@ -7,6 +7,7 @@ const Experiment=preload("res://game/sim/experiment.gd")
 const PlanCompare=preload("res://game/ui/ghost_plan_compare.gd")
 
 func _initialize() -> void:
+	if not preload("res://tests/test_case.gd").isolated_profile(self): return
 	var name="Test variant %s" % Time.get_ticks_usec()
 	var plan=Model.new()
 	plan.start_business(1)

@@ -33,10 +33,20 @@ LABELS = {
 LINK = re.compile(r"(?i)\b(?:part of|closes|fixes|resolves)\s+(#\d+(?:(?:\s*,\s*|\s+and\s+)#\d+)*)")
 
 
-def classify(labels, children):
+def catalogued_methods(body):
+    """Count unstarted methods in the owner-approved, detached method catalogue."""
+    return len(re.findall(r"^\|\s*#\d+\s*\|.*\|\s*Catalogued, not started\s*\|\s*$",
+                          body or "", re.MULTILINE))
+
+
+def classify(labels, children, rows=(), catalogued=0):
     for status, triggers in STICKY:
         if triggers & set(labels):
             return status
+    # The native sub-issue graph excludes intentionally detached, unstarted methods.
+    # Open direct requirements also contradict a ready-to-close status.
+    if catalogued or any(r["status"] != "implemented" for r in rows):
+        return "status:to-build"
     if children and all(c["state"] == "CLOSED" for c in children):
         return "status:ready-to-close"
     return "status:to-build"
@@ -56,12 +66,14 @@ def rows_for(number, rows):
     return [r for r in rows if ref.search(f"{r.get('owner', '')} {r.get('description', '')}")]
 
 
-def comment(status, children, prs, rows):
+def comment(status, children, prs, rows, catalogued=0):
     lines = [MARKER, f"**Status: {LABELS[status][0].lower()}** (`{status}`)", ""]
     if children:
         left = [f"#{c['number']}" for c in children if c["state"] != "CLOSED"]
         lines.append(f"- Sub-issues closed: {len(children) - len(left)} of {len(children)}."
                      + (f" Open: {', '.join(left)}." if left else ""))
+    if catalogued:
+        lines.append(f"- Catalogued methods not started (outside the linked sub-issue count): {catalogued}.")
     lines.append("- Merged PRs naming this issue: "
                  + (", ".join(f"#{n}" for n in sorted(prs)) if prs else "none found") + ".")
     if rows:
@@ -81,7 +93,7 @@ def gh(*args, stdin=None):
 def fetch():
     query = ("query($endCursor:String){repository(owner:\"02perstack\",name:\"under-new-management\"){"
              "issues(states:OPEN,first:100,after:$endCursor){pageInfo{hasNextPage endCursor}"
-             "nodes{number labels(first:30){nodes{name}} subIssues(first:100){nodes{number state}}}}}}")
+             "nodes{number body labels(first:30){nodes{name}} subIssues(first:100){nodes{number state}}}}}}")
     issues = [json.loads(line) for line in gh("api", "graphql", "--paginate", "-f", f"query={query}",
                                               "--jq", ".data.repository.issues.nodes[]").splitlines()]
     prs = json.loads(gh("pr", "list", "--repo", REPO, "--state", "merged", "--limit", "5000",
@@ -111,9 +123,11 @@ def main(write):
             continue
         labels = [n["name"] for n in issue["labels"]["nodes"]]
         children = issue["subIssues"]["nodes"]
-        status = classify(labels, children)
+        direct_rows = rows_for(number, rows)
+        catalogued = catalogued_methods(issue.get("body"))
+        status = classify(labels, children, direct_rows, catalogued)
         totals[status] += 1
-        body = comment(status, children, links.get(number), rows_for(number, rows))
+        body = comment(status, children, links.get(number), direct_rows, catalogued)
         stale = [n for n in labels if n in LABELS and n != status]
         old = mine.get(number)
         if status in labels and not stale and old and old["body"] == body:

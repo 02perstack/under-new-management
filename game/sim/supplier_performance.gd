@@ -1,12 +1,13 @@
 extends RefCounted
+const L=preload("res://game/ui/localization.gd")
 const Units=preload("res://game/sim/units.gd")
 
 ## MF-034: supplier performance from observed deliveries.
 ## Every purchase is logged in s.supply.purchases with its promised and actual arrival, units
 ## ordered and received, held and rejected units and cost. Optional supplier_profiles (scenario
 ## field) make a supplier unreliable in a reproducible way: a seeded share of orders arrive late or
-## short. observed() summarises each supplier's lead time, lateness, short and rejected units, lot
-## sample failures and cost per good unit; compare() puts two suppliers side by side under the same
+## short. observed() summarises each supplier's lead time, lateness, short, rejected and pending
+## units, committed spend and cost per good unit; compare() puts two suppliers side by side under the same
 ## demand, including the safety stock the observed lead-time spread needs.
 
 const MAX_PURCHASES := 128
@@ -53,7 +54,14 @@ static func place(model, delivery: Dictionary, promised: int) -> Dictionary:
 	purchases.append({"po":index,"supplier":name,"kind":int(delivery.kind),"ordered":int(model.s.minute),"promised":promised,
 		"expected_arrival":int(delivery.arrival),"ordered_units":int(delivery.get("expected_units",delivery.units)),"cost":int(delivery.get("cost",0)),
 		"arrived":-1,"received":0,"held":0,"rejected":0})
-	while purchases.size()>MAX_PURCHASES: purchases.pop_front()
+	# A02: an order still on the way is committed spend, so finished history is dropped first.
+	while purchases.size()>MAX_PURCHASES:
+		var oldest: int=0
+		for i in purchases.size():
+			if int(purchases[i].arrived)>=0:
+				oldest=i
+				break
+		purchases.remove_at(oldest)
 	supply.purchases=purchases
 	supply.purchase_count=index+1
 	return delivery
@@ -68,56 +76,90 @@ static func record(model, delivery: Dictionary, minute: int, received: int, held
 			purchase.rejected=int(purchase.rejected)+rejected
 			return
 
-## What each supplier actually delivered: orders, arrivals, mean and worst lead, late orders, units
-## short and rejected, and cost per good unit. Only arrived purchases count towards lead and quality.
-static func observed(model) -> Dictionary:
+## Units of each purchase still on inspection hold, and units later scrapped or sent back (with their
+## credit). Read from the material lots, so releasing, scrapping or returning a lot needs no extra record.
+static func dispositions(supply: Dictionary) -> Dictionary:
+	var by_po: Dictionary={}
+	var lots: Array=supply.get("lots",[])
+	for lot in lots:
+		var root: Dictionary=lot
+		while root.has("split_from"): root=lots[int(root.split_from)]
+		if not root.has("po"): continue
+		var row: Dictionary=by_po.get(int(root.po),{"pending":0,"lost":0,"credit":0})
+		if lot.get("held",false):
+			row.pending+=int(lot.remaining)
+		row.lost+=int(lot.get("scrapped",0))+int(lot.get("returned",0))
+		row.credit+=int(lot.get("credited",0))
+		by_po[int(root.po)]=row
+	return by_po
+
+## What each supplier actually delivered of one material (all materials when kind is -1). Cost and
+## quality come from one cohort: purchases checked in with nothing left on hold. Orders not yet checked
+## in are committed spend; held units are pending inspection. Lead time counts every arrival.
+static func observed(model, kind: int=-1) -> Dictionary:
 	var by_supplier: Dictionary={}
-	for purchase in model.s.get("supply",{}).get("purchases",[]):
-		var row: Dictionary=by_supplier.get(purchase.supplier,{"orders":0,"arrived":0,"lead_total":0,"worst_lead":0,"late":0,
-			"ordered_units":0,"received":0,"short":0,"rejected":0,"cost":0})
+	var supply: Dictionary=model.s.get("supply",{})
+	var states: Dictionary=dispositions(supply)
+	for purchase in supply.get("purchases",[]):
+		if kind>=0 and int(purchase.kind)!=kind: continue
+		var row: Dictionary=by_supplier.get(purchase.supplier,{"orders":0,"arrived":0,"lead_total":0,"worst_lead":0,"late":0,"checked":0,
+			"ordered_units":0,"good_units":0,"short":0,"rejected":0,"cost":0,"open_orders":0,"committed":0,"pending_units":0})
 		row.orders+=1
-		row.cost+=int(purchase.cost)
-		row.ordered_units+=int(purchase.ordered_units)
+		var physical: int=int(purchase.received)+int(purchase.held)+int(purchase.rejected)
 		if int(purchase.arrived)>=0:
 			var lead: int=int(purchase.arrived)-int(purchase.ordered)
 			row.arrived+=1
 			row.lead_total+=lead
 			row.worst_lead=maxi(int(row.worst_lead),lead)
 			if lead>int(purchase.promised): row.late+=1
-			row.received+=int(purchase.received)
-			row.rejected+=int(purchase.rejected)
-			# A docked delivery counts as short only once it has been checked in.
-			if int(purchase.received)>0: row.short+=maxi(0,int(purchase.ordered_units)-int(purchase.received))
+		if physical==0:
+			row.open_orders+=1
+			row.committed+=int(purchase.cost)
+		else:
+			row.short+=maxi(0,int(purchase.ordered_units)-physical)
+			# Held units with no linked lot (an older save) are unknown, so they stay pending.
+			var state: Dictionary=states.get(int(purchase.po),{})
+			var pending: int=int(state.get("pending",purchase.held))
+			if pending>0: row.pending_units+=pending
+			else:
+				var lost: int=int(state.get("lost",0))
+				row.checked+=1
+				row.ordered_units+=int(purchase.ordered_units)
+				row.good_units+=maxi(0,int(purchase.received)+int(purchase.held)-lost)
+				row.rejected+=int(purchase.rejected)+lost
+				row.cost+=int(purchase.cost)-int(state.get("credit",0))
 		by_supplier[purchase.supplier]=row
 	for name in by_supplier:
 		var row: Dictionary=by_supplier[name]
 		row.mean_lead=float(row.lead_total)/row.arrived if row.arrived>0 else -1.0
-		var good: int=int(row.received)-int(row.rejected)
-		row.good_units=good
-		row.cost_per_good=float(row.cost)/good if good>0 else -1.0
+		row.cost_per_good=float(row.cost)/row.good_units if row.good_units>0 else -1.0
 	return by_supplier
 
 ## Two suppliers side by side under the same demand (units per shift of one material): the quoted
-## price, then what was observed. Observed figures replace quoted terms once a supplier has deliveries.
+## price, then what was observed. Observed figures replace quoted terms once a supplier has deliveries;
+## deliveries with no usable unit leave no cost per good unit (-1), never the quoted price.
 static func compare(model, first: int, second: int, kind: int, demand: int) -> Dictionary:
 	if first<0 or second<0 or first>=model.SUPPLIERS.size() or second>=model.SUPPLIERS.size() or first==second: return {"error":"Choose two different suppliers."}
 	if kind<0 or kind>=model.MATERIALS.size() or demand<1 or demand>10000: return {"error":"Choose a material and a demand of 1 to 10,000 units per shift."}
-	var seen: Dictionary=observed(model)
+	var seen: Dictionary=observed(model,kind)
 	var rows: Array=[]
 	for index in [first,second]:
 		var terms: Dictionary=model.SUPPLIERS[index]
 		var quoted: float=float(model.material_quote(kind,index))/model.SUPPLY_LOT
 		var row: Dictionary=seen.get(terms.name,{})
-		var measured: bool=int(row.get("arrived",0))>0 and float(row.get("cost_per_good",-1.0))>0.0
+		var measured: bool=int(row.get("checked",0))>0
+		var arrived: bool=int(row.get("arrived",0))>0
 		var per_good: float=float(row.cost_per_good) if measured else quoted
-		var lead: float=float(row.mean_lead) if measured else float(terms.lead)
-		var spread: int=maxi(0,int(row.worst_lead)-int(terms.lead)) if measured else 0
+		var lead: float=float(row.mean_lead) if arrived else float(terms.lead)
+		var spread: int=maxi(0,int(row.worst_lead)-int(terms.lead)) if arrived else 0
 		rows.append({"supplier":terms.name,"quoted_unit":quoted,"cost_per_good":per_good,"observed":measured,"mean_lead":lead,
-			"late":int(row.get("late",0)),"orders":int(row.get("orders",0)),"short":int(row.get("short",0)),"rejected":int(row.get("rejected",0)),
-			"shift_cost":roundi(per_good*demand),"safety_stock":ceili(float(demand)*spread/model.SHIFT_LENGTH)})
+			"late":int(row.get("late",0)),"orders":int(row.get("orders",0)),"checked":int(row.get("checked",0)),"short":int(row.get("short",0)),"rejected":int(row.get("rejected",0)),
+			"committed":int(row.get("committed",0)),"open_orders":int(row.get("open_orders",0)),"pending_units":int(row.get("pending_units",0)),
+			"shift_cost":roundi(per_good*demand) if per_good>=0 else -1,"safety_stock":ceili(float(demand)*spread/model.SHIFT_LENGTH)})
+	var better: int=0 if rows[1].cost_per_good<0 or (rows[0].cost_per_good>=0 and rows[0].cost_per_good<=rows[1].cost_per_good) else 1
 	return {"rows":rows,"kind":kind,"demand":demand,
 		"cheaper_quote":rows[0].supplier if rows[0].quoted_unit<=rows[1].quoted_unit else rows[1].supplier,
-		"cheaper_per_good":rows[0].supplier if rows[0].cost_per_good<=rows[1].cost_per_good else rows[1].supplier}
+		"cheaper_per_good":rows[better].supplier if rows[better].cost_per_good>=0 else "neither"}
 
 static func lines(model, comparison: Dictionary) -> Array[String]:
 	var out: Array[String]=[]
@@ -126,10 +168,12 @@ static func lines(model, comparison: Dictionary) -> Array[String]:
 		return out
 	out.append("%s · %d units per shift" % [model.MATERIALS[int(comparison.kind)],int(comparison.demand)])
 	for row in comparison.rows:
-		var basis: String="observed over %d order(s)" % row.orders if row.observed else "quoted terms, no deliveries yet"
+		var basis: String="observed over %d order(s)" % row.checked if row.observed else "quoted terms, no deliveries yet"
+		var usable: bool=row.cost_per_good>=0
 		out.append("%s: quoted %s a unit · %s per good unit · lead %.0fm · %d late · %d short · %d rejected · %s a shift · safety stock %d · %s" % [
-			row.supplier,model.dollars(roundi(row.quoted_unit)),model.dollars(roundi(row.cost_per_good)),row.mean_lead,row.late,row.short,row.rejected,
-			model.dollars(row.shift_cost),row.safety_stock,basis])
+			row.supplier,model.dollars(roundi(row.quoted_unit)),model.dollars(roundi(row.cost_per_good)) if usable else L.t("no usable units"),row.mean_lead,row.late,row.short,row.rejected,
+			model.dollars(row.shift_cost) if usable else "—",row.safety_stock,basis]
+			+"\n"+L.f("   Committed: %s on %d order(s) not checked in · Pending inspection: %d units",[model.dollars(row.committed),row.open_orders,row.pending_units]))
 	out.append("Cheaper quote: %s · cheaper per good unit: %s" % [comparison.cheaper_quote,comparison.cheaper_per_good])
 	return out
 
@@ -143,6 +187,10 @@ static func valid_supply(supply: Dictionary, minute: int) -> bool:
 			for key in PROFILE_KEYS:
 				if not Units.whole(row.get(key),0,100 if key.ends_with("percent") else 10080): return false
 	if supply.has("purchase_count") and not Units.whole(supply.purchase_count,0,2147483647): return false
+	var chosen=supply.get("chosen",{})
+	if not chosen is Dictionary or chosen.size()>64: return false
+	for kind in chosen:
+		if not Units.whole(chosen[kind],0,2): return false # index into the simulation's three SUPPLIERS
 	if not supply.has("purchases"): return true
 	var purchases=supply.purchases
 	if not purchases is Array or purchases.size()>MAX_PURCHASES: return false

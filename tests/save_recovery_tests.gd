@@ -3,7 +3,27 @@ extends SceneTree
 func _initialize() -> void:
 	if preload("res://tests/test_case.gd").isolated_profile(self): call_deferred("run_test")
 
+## Synthetic paths only. Never point the engine at a player profile, even for the refusal case.
+func check_profile_boundaries() -> void:
+	const Profile=preload("res://game/automation_profile.gd")
+	var runtime: String=ProjectSettings.globalize_path("res://harness/runtime")
+	var profile: String=runtime.path_join("probe")
+	var user_dir: String=profile.path_join("Godot/app_userdata/fixture")
+	var env: Dictionary={}
+	for key in Profile.KEYS: env[key]=profile
+	assert(Profile.permits(runtime,env,user_dir),"Isolated suite accepted")
+	for path in [runtime+"-old/probe",profile+"/../../outside",runtime.get_base_dir()+"/other/harness/runtime/fake"]:
+		assert(not Profile.permits(runtime,env,path),"Reject unrelated or escaping user directory")
+	assert(not Profile.permits(runtime,env,runtime.path_join("other_suite/user")),"Reject a different suite")
+	for key in Profile.KEYS:
+		env[key]=""
+		assert(not Profile.permits(runtime,env,user_dir),"Reject missing "+key)
+		env[key]=runtime.get_base_dir().path_join("outside")
+		assert(not Profile.permits(runtime,env,user_dir),"Reject external "+key)
+		env[key]=profile
+
 func run_test() -> void:
+	check_profile_boundaries()
 	var game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame

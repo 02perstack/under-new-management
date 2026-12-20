@@ -1,7 +1,8 @@
 extends SceneTree
 ## Probe (not part of verify): the 50-worker floor at fixed moments and cameras, to compare two revisions pixel by
 ## pixel. Needs a real renderer and an isolated profile:
-## APPDATA="$PWD/harness/runtime/shots" godot --path . --script harness/probes/floor_shots.gd -- <out dir>
+## Set all five profile roots per CONTRIBUTING.md, then run:
+## godot --path . --script harness/probes/floor_shots.gd -- <out dir>
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const TestCase=preload("res://tests/test_case.gd")
 var game: Node

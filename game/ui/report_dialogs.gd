@@ -903,6 +903,12 @@ func show_supplier_comparison(kind: int) -> void:
 		lines.append_array(Model.SupplierPerformance.lines(main.model,Model.SupplierPerformance.compare(main.model,0,other,kind,SUPPLIER_DEMAND)))
 		lines.append("")
 	lines.append("Safety stock covers the observed lead-time spread at this demand. Cost per good unit counts short and rejected units.")
+	lines.append(L.f("Next %s order goes to %s.",[L.t(Model.MATERIALS[kind]),L.t(Model.SUPPLIERS[main.hud_panels.order_supplier(kind)].name)]))
+	for index in Model.SUPPLIERS.size():
+		report_link(L.f("Use %s for %s",[L.t(Model.SUPPLIERS[index].name),L.t(Model.MATERIALS[kind])]),func():
+			main.report_action(main.model.choose_supplier.bind(kind,index))
+			main.hud_panels.refresh_inventory()
+			show_supplier_comparison(kind))
 	for index in Model.MATERIALS.size():
 		if index!=kind: report_link("Compare for %s" % Model.MATERIALS[index],func(): show_supplier_comparison(index))
 	main.report_text.text="\n".join(lines)
@@ -1559,6 +1565,7 @@ func show_report() -> void:
 		lines.append(result.get("error","Seed %d result recorded in local rankings." % main.model.s.workplace.seeded_challenge.seed))
 	main.inventory_surface.sync()
 	lines.append_array(main.inventory_surface.pick_result_lines())
+	lines.append_array(main.inventory_surface.reorder_result_lines())
 	if main.model.s.has("shipping"):
 		lines.append("Outbound staging: %d of %d slots" % [Model.Shipping.staging_used(main.model),main.model.s.shipping.staging_slots])
 		report_navigation_link("Inspect packing and shipping",show_report,show_shipping)

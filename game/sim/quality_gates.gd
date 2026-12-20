@@ -16,7 +16,10 @@ const Receipt=preload("res://game/sim/receiving.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
 const Units=preload("res://game/sim/units.gd")
+const Draws=preload("res://game/sim/draws.gd")
 const SectorFloor=preload("res://game/sim/environment_pack.gd")
+const ControlPlan=preload("res://game/sim/control_plan.gd")
+const ProcessAudit=preload("res://game/sim/process_audit.gd")
 const KEY="quality_gates"
 const MAX_GATES=6
 const MAX_GAUGES=6
@@ -25,6 +28,12 @@ const MAX_NCRS=32
 const CALIBRATION_COST=80
 const DISPOSITIONS=["rework","scrap","use_as_is","sort"]
 const SCOPES=["order","lots"]
+## #1297 (ACC-3582): an automatic check on a gate. It needs its own calibration and sometimes holds a good batch.
+const AUTO_COST=600
+const AUTO_INTERVAL=480
+const AUTO_MINUTES=1
+const AUTO_FALSE_REJECT=0.08
+const AUTO_GAUGE="Automatic check"
 
 static func configure(model, spec) -> String:
 	if not spec is Dictionary: return "Quality gates need gates and gauges."
@@ -81,8 +90,11 @@ static func on_arrival(model, job: Dictionary) -> void:
 		if int(entry.stage)!=int(job.stage): continue
 		var count: int=int(book.counts[entry.id])
 		book.counts[entry.id]=count+1
-		if count%int(entry.every)!=0 and not book.get("spc",{}).has(entry.id): continue
+		var due: bool=ControlPlan.arrival(model,job,entry,count) if book.get("plans",{}).has(entry.id) else count%int(entry.every)==0
+		if not due and not book.get("spc",{}).has(entry.id): continue
 		job.gate_due=entry.id
+		job.gate_at=int(model.s.minute)
+		job.erase("auto_checked")
 		model.trace_order(job,"Sampled at %s. Waits for a test before %s." % [entry.name,model.TYPES[int(entry.stage)]])
 		return
 
@@ -104,11 +116,50 @@ static func calibrate(model, name: String, by: int) -> String:
 	if entry.is_empty(): return "Choose a listed gauge."
 	if not can_test(model,by): return "A present quality or inspection worker calibrates gauges."
 	if float(model.s.cash)<CALIBRATION_COST: return "Calibration needs %s." % model.dollars(CALIBRATION_COST)
-	model.spend(CALIBRATION_COST,"upkeep")
+	model.spend_to(CALIBRATION_COST,"upkeep","calibration:") # its own posting, so cost of quality can trace it
+	if model.s.has("finance") and model.s.finance.has("shift"): model.s.finance.shift.upkeep+=CALIBRATION_COST
 	entry.calibrated_at=int(model.s.minute)
 	var text: String="%s calibrated by %s. Next due at %dm." % [name,model.s.workers[by].name,int(entry.calibrated_at)+int(entry.interval)]
 	model.log_event(text)
 	return text
+
+## The manager buys the automatic method for one gate; it starts calibrated.
+static func install_auto(model, gate_id: String, by: int) -> String:
+	var entry: Dictionary=gate(model,gate_id)
+	if entry.is_empty(): return "Choose a listed gate."
+	if entry.has("auto"): return "This gate already has an automatic check."
+	if not has_authority(model,by): return "Installing an automatic check needs quality authority."
+	if float(model.s.cash)<AUTO_COST: return "The automatic check costs %s." % model.dollars(AUTO_COST)
+	model.spend(AUTO_COST,"site_items")
+	entry.auto={"calibrated_at":int(model.s.minute),"interval":AUTO_INTERVAL}
+	var text: String="Automatic check installed at %s." % entry.name
+	model.log_event(text)
+	return text
+
+static func calibrate_auto(model, gate_id: String, by: int) -> String:
+	var entry: Dictionary=gate(model,gate_id)
+	if not entry.has("auto"): return "This gate has no automatic check."
+	if not can_test(model,by): return "A present quality or inspection worker calibrates gauges."
+	if float(model.s.cash)<CALIBRATION_COST: return "Calibration needs %s." % model.dollars(CALIBRATION_COST)
+	model.spend(CALIBRATION_COST,"upkeep")
+	entry.auto.calibrated_at=int(model.s.minute)
+	var text: String="Automatic check at %s calibrated by %s. Next due at %dm." % [entry.name,model.s.workers[by].name,int(model.s.minute)+int(entry.auto.interval)]
+	model.log_event(text)
+	return text
+
+## Live tick: a calibrated automatic check measures each batch waiting at its gate once. An overdue one leaves it waiting.
+static func advance(model) -> void:
+	for job in model.s.jobs:
+		if not job.has("gate_due") or job.has("ncr") or job.get("auto_checked",false): continue
+		var entry: Dictionary=gate(model,job.gate_due)
+		if not entry.has("auto") or not in_calibration(model,entry.auto) or int(model.s.minute)<int(job.get("gate_at",0))+AUTO_MINUTES: continue
+		var order: int=int(job.id)
+		var earlier: int=model.s[KEY].tests.filter(func(test): return int(test.order)==order and test.gate==entry.id).size()
+		var held: bool=Draws.chance(AUTO_FALSE_REJECT,int(model.s.get("class_seed",1)),"false reject",entry.id,order*100+earlier)
+		var count: int=model.s[KEY].tests.size()
+		var next_test: int=int(model.s[KEY].next_test)
+		record_test(model,order,-1,not held,"Automatic measurement: %s." % ("outside limits" if held else "within limits"),true)
+		if int(model.s[KEY].next_test)!=next_test: job.auto_checked=true
 
 ## HF-27: a setup approval is its own record: who approved the gate's setup, against which calibrated
 ## gauge, when and on what evidence. A gate can be approved again after a new setup.
@@ -153,15 +204,16 @@ static func genealogy(model, job: Dictionary) -> Dictionary:
 	orders.sort()
 	return {"lots":lots,"orders":orders,"stock_units":stock}
 
-static func record_test(model, order: int, by: int, passed: bool, evidence: String) -> String:
+static func record_test(model, order: int, by: int, passed: bool, evidence: String, automatic: bool=false) -> String:
 	if order<0 or order>=model.s.jobs.size() or not model.s.jobs[order].has("gate_due"): return "Choose an order waiting at a gate."
 	var job: Dictionary=model.s.jobs[order]
 	var book: Dictionary=model.s[KEY]
 	if job.has("ncr"): return "This order already has an open nonconformance."
 	var entry: Dictionary=gate(model,job.gate_due)
-	var meter: Dictionary=gauge(model,entry.gauge)
-	if not in_calibration(model,meter): return "%s is out of calibration. Calibrate it before testing; results from it are not valid." % meter.name
-	if not can_test(model,by): return "A present quality or inspection worker records gate tests."
+	var meter: Dictionary=entry.get("auto",{}).merged({"name":AUTO_GAUGE}) if automatic else gauge(model,entry.gauge)
+	if not meter.has("calibrated_at") or not in_calibration(model,meter): return "%s is out of calibration. Calibrate it before testing; results from it are not valid." % meter.name
+	if not automatic and not can_test(model,by): return "A present quality or inspection worker records gate tests."
+	if not automatic and ProcessAudit.busy(model,by): return "That auditor is still on the last audit."
 	if not Safety.note_ok(evidence): return "Record what was measured in 1–160 characters."
 	if book.has("environment"):
 		if book.environment.batch_record and not SectorFloor.signed(model,order): return "Complete the batch record before the check."
@@ -177,11 +229,26 @@ static func record_test(model, order: int, by: int, passed: bool, evidence: Stri
 			var counts: String="%d of %d pieces passed." % [int(batch.qty)-int(batch.failed),int(batch.qty)]
 			if batch.suspect: counts+=" Monitor alarm during this batch: all held."
 			evidence=(counts if missed.is_empty() else evidence+". "+counts).left(160)
+	if book.get("plans",{}).has(entry.id):
+		# A planned gate measures what was made; the button pressed cannot change the part.
+		passed=job.get("gate_defect","")!=entry.id
+		if not passed: evidence="Measured outside tolerance at the gate."
+	var row: Dictionary=book.get_or_add("inspection",{}).get_or_add(entry.id,{"checks":0,"minutes":0,"cents":0})
+	row.checks=int(row.checks)+1
+	row.minutes=int(row.minutes)+(AUTO_MINUTES if automatic else ControlPlan.CHECK_MINUTES)
+	# An automatic check has no tester (by is -1), so no wage is charged for it.
+	if not automatic: row.cents=int(row.cents)+roundi(model.worker_wage(model.s.workers[by])*100.0*ControlPlan.CHECK_MINUTES)
 	if book.tests.size()>=MAX_TESTS: book.tests.pop_front()
 	var test: Dictionary={"id":int(book.next_test),"order":order,"gate":entry.id,"gauge":meter.name,"minute":int(model.s.minute),"by":by,"passed":passed,"evidence":evidence.strip_edges()}
 	book.next_test=int(book.next_test)+1
 	book.tests.append(test)
-	var text: String="%s %s at %s with %s: %s" % [model.s.workers[by].name,"passed" if passed else "FAILED",entry.name,meter.name,test.evidence]
+	if job.has("gate_at"):
+		var method: String="auto" if automatic else "manual"
+		var stat: Dictionary=entry.get_or_add("stats",{}).get_or_add(method,{"batches":0,"minutes":0,"holds":0})
+		stat.batches=int(stat.batches)+1
+		stat.minutes=int(stat.minutes)+maxi(0,int(model.s.minute)-int(job.gate_at))
+		stat.holds=int(stat.holds)+int(not passed)
+	var text: String="%s %s at %s with %s: %s" % [AUTO_GAUGE if automatic else model.s.workers[by].name,"passed" if passed else "FAILED",entry.name,meter.name,test.evidence]
 	model.trace_order(job,text)
 	model.log_event("Order %02d %s" % [order+1,text])
 	if passed:
@@ -198,6 +265,9 @@ static func record_test(model, order: int, by: int, passed: bool, evidence: Stri
 	if book.ncrs.size()>=MAX_NCRS: book.ncrs.remove_at(closed)
 	book.ncrs.append(ncr)
 	job.ncr=int(ncr.id)
+	if book.get("plans",{}).has(entry.id):
+		book.plans[entry.id].caught=int(book.plans[entry.id].caught)+1
+		book.plans[entry.id].contained_orders=int(book.plans[entry.id].contained_orders)+trace.orders.size()
 	var linked: String="NCR %d: lots %s reach %d orders and %d unissued units." % [ncr.id,", ".join(trace.lots.map(func(lot): return str(int(lot)+1))),trace.orders.size(),trace.stock_units]
 	model.trace_order(job,linked)
 	model.log_event(linked)
@@ -278,6 +348,7 @@ static func dispose(model, id: int, order: int, kind: String, by: int, note: Str
 			note=note.left(160)
 			job.erase("gate_due")
 	job.erase("ncr")
+	if int(ncr.order)==order or kind=="scrap": job.erase("gate_defect")
 	SectorFloor.clear_order(model,order,int(ncr.order)==order)
 	ncr.dispositions.append({"order":order,"kind":kind,"by":by,"minute":int(model.s.minute),"cost":cost,"capacity_minutes":capacity,
 		"note":note.strip_edges(),"allocations":allocations})
@@ -302,20 +373,28 @@ static func release_lots(model, id: int, by: int) -> String:
 static func correct(model, id: int, text: String) -> String:
 	var ncr: Dictionary=find_ncr(model,id)
 	if ncr.is_empty() or not ncr.has("containment"): return "Record containment before the correction."
-	if ncr.has("correction"): return "The correction is already recorded."
+	return record_correction(model,ncr,"NCR %d" % id,text)
+
+## The corrective-action steps, shared by nonconformances and audit findings (#1281).
+static func record_correction(model, record: Dictionary, label: String, text: String) -> String:
+	if record.has("correction"): return "The correction is already recorded."
 	if not Safety.note_ok(text): return "Describe the correction in 1–160 characters."
-	ncr.correction={"text":text.strip_edges(),"minute":int(model.s.minute)}
-	model.log_event("NCR %d correction: %s" % [id,ncr.correction.text])
+	record.correction={"text":text.strip_edges(),"minute":int(model.s.minute)}
+	model.log_event("%s correction: %s" % [label,record.correction.text])
 	return "Correction recorded."
 
 static func prevent(model, id: int, text: String) -> String:
 	var ncr: Dictionary=find_ncr(model,id)
-	if ncr.is_empty() or not ncr.has("correction"): return "Record the correction before prevention."
-	if ncr.has("prevention"): return "Prevention is already recorded."
+	if ncr.is_empty(): return "Record the correction before prevention."
+	return record_prevention(model,ncr,"NCR %d" % id,text)
+
+static func record_prevention(model, record: Dictionary, label: String, text: String) -> String:
+	if not record.has("correction"): return "Record the correction before prevention."
+	if record.has("prevention"): return "Prevention is already recorded."
 	if not Safety.note_ok(text): return "Describe the prevention in 1–160 characters."
 	var next_shift: int=maxi(int(model.s.minute)+1,model.shift_start()+model.SHIFT_LENGTH)
-	ncr.prevention={"text":text.strip_edges(),"minute":int(model.s.minute),"review_from":next_shift}
-	model.log_event("NCR %d prevention: %s. Check from %dm that it holds." % [id,ncr.prevention.text,next_shift])
+	record.prevention={"text":text.strip_edges(),"minute":int(model.s.minute),"review_from":next_shift}
+	model.log_event("%s prevention: %s. Check from %dm that it holds." % [label,record.prevention.text,next_shift])
 	return "Prevention recorded. Verify it from minute %d." % next_shift
 
 ## HF-27: on a later shift, the gate's own tests since the change decide whether prevention held.
@@ -529,10 +608,11 @@ static func clear_alarm(model, gate_id: String, by: int, evidence: String) -> St
 static func valid_state(state: Dictionary) -> bool:
 	var book=state.get(KEY,null)
 	for job in state.jobs:
+		if job.has("gate_defect") and (book==null or not book.get("plans",{}).has(job.gate_defect)): return false
 		if job.has("gate_due") and (book==null or not job.gate_due is String or not book.gates.any(func(entry): return entry.id==job.gate_due)): return false
 		if job.has("ncr") and (book==null or not Units.whole(job.ncr,1,100000) or not job.has("gate_due")): return false
 	if book==null: return true
-	if not book is Dictionary or book.size()!=7+int(book.has("approvals"))+int(book.has("spc"))+int(book.has("adjustments"))+int(book.has("environment"))+int(book.has("charts")): return false
+	if not book is Dictionary or book.size()!=7+int(book.has("approvals"))+int(book.has("spc"))+int(book.has("adjustments"))+int(book.has("environment"))+int(book.has("charts"))+int(book.has("plans"))+int(book.has("inspection")): return false
 	if book.has("environment") and not SectorFloor.valid(book.environment,Catalogue.STAGES.size(),state.jobs.size()): return false
 	for key in ["gates","gauges","tests","ncrs"]:
 		if not book.get(key) is Array: return false
@@ -548,11 +628,18 @@ static func valid_state(state: Dictionary) -> bool:
 		gauges.append(entry.name)
 	var gates: Array=[]
 	for entry in book.gates:
-		if not entry is Dictionary or entry.size()!=5 or not Safety.note_ok(entry.get("id")) or entry.id in gates or not Safety.note_ok(entry.get("name")): return false
+		if not entry is Dictionary or entry.size()!=5+int(entry.has("auto"))+int(entry.has("stats")) or not Safety.note_ok(entry.get("id")) or entry.id in gates or not Safety.note_ok(entry.get("name")): return false
+		if entry.has("auto") and (not entry.auto is Dictionary or entry.auto.size()!=2 or not Units.whole(entry.auto.get("calibrated_at"),0,minute) or not Units.whole(entry.auto.get("interval"),1,100000)): return false
+		if entry.has("stats"):
+			if not entry.stats is Dictionary: return false
+			for method in entry.stats:
+				var row=entry.stats[method]
+				if method not in ["manual","auto"] or not row is Dictionary or row.size()!=3 or not ["batches","minutes","holds"].all(func(field): return Units.whole(row.get(field),0,2147483647)): return false
 		if not Units.whole(entry.get("stage"),1,Catalogue.STAGES.size()-1) or not Units.whole(entry.get("every"),1,50) or entry.get("gauge") not in gauges: return false
 		if not Units.whole(book.counts.get(entry.id),0,2147483647): return false
 		gates.append(entry.id)
 	if book.counts.size()!=gates.size(): return false
+	if not ControlPlan.valid(book,gates): return false
 	var approvals=book.get("approvals",[])
 	if not approvals is Array or approvals.size()>MAX_TESTS: return false
 	for record in approvals:
@@ -582,8 +669,9 @@ static func valid_state(state: Dictionary) -> bool:
 	var tests: Dictionary={}
 	for test in book.tests:
 		if not test is Dictionary or test.size()!=8 or not Units.whole(test.get("id"),1,int(book.next_test)-1) or tests.has(test.id): return false
-		if not Units.whole(test.get("order"),0,state.jobs.size()-1) or test.get("gate") not in gates or test.get("gauge") not in gauges: return false
-		if not Units.whole(test.get("minute"),0,minute) or not Units.whole(test.get("by"),0,workers-1) or not test.get("passed") is bool or not Safety.note_ok(test.get("evidence")): return false
+		var automatic: bool=test.get("gauge")==AUTO_GAUGE
+		if not Units.whole(test.get("order"),0,state.jobs.size()-1) or test.get("gate") not in gates or (not automatic and test.get("gauge") not in gauges): return false
+		if not Units.whole(test.get("minute"),0,minute) or not Units.whole(test.get("by"),-1 if automatic else 0,-1 if automatic else workers-1) or not test.get("passed") is bool or not Safety.note_ok(test.get("evidence")): return false
 		tests[test.id]=test
 	var ids: Dictionary={}
 	for ncr in book.ncrs:

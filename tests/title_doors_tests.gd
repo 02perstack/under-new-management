@@ -15,6 +15,15 @@ func names(shell) -> Array[String]:
 			for small in child.get_children(): found.append(small.text)
 	return found
 
+## Every title button, including the utility row (Load, Settings, Credits, Quit), sits inside the menu's visible area.
+func rows_in_view(shell) -> bool:
+	var visible_area: Rect2=shell.menu_scroll.get_global_rect()
+	var rows: Array=[]
+	for child in shell.menu_box.get_children():
+		if child is Button: rows.append(child)
+		elif child.name=="UtilityRow": rows.append_array(child.get_children().filter(func(c): return c is Button))
+	return rows.all(func(row): return visible_area.encloses(row.get_global_rect().grow(-1)))
+
 func clear_saves(game) -> void:
 	for slot in range(4):
 		for path in game.slot_paths(slot): DirAccess.remove_absolute(path)
@@ -42,11 +51,7 @@ func run() -> void:
 		root.size=window
 		shell.open_title()
 		await settle()
-		var visible_area: Rect2=shell.menu_scroll.get_global_rect()
-		var all_in: bool=true
-		for child in shell.menu_box.get_children():
-			if child is Button and not visible_area.encloses(child.get_global_rect().grow(-1)): all_in=false
-		check(all_in,"every title button is visible without scrolling at %s" % str(window))
+		check(rows_in_view(shell),"every title button is visible without scrolling at %s" % str(window))
 	root.size=Vector2i(1440,900)
 	# Keyboard order: Tab follows the visual order.
 	shell.open_title()
@@ -82,6 +87,16 @@ func run() -> void:
 	title=names(shell)
 	check(title[0]=="Continue" and title.slice(1,5)==["Learn","Play","Train others","Create"],"Continue sits above the doors once a save exists: "+str(title))
 	check(shell.menu_box.find_children("StartHere","Label",true,false).is_empty(),"no Start here for a returning player")
+	# #1351: a long saved-shift name wraps into the Continue card; Settings, Credits and Quit must stay in view at the smallest tested size.
+	game.save_game(1,"Overnight packaging line for the north sector pilot with every extra station and a long customer name")
+	for long_window in [Vector2i(1152,720),Vector2i(1440,900)]:
+		root.size=long_window
+		shell.open_title()
+		await settle()
+		var note: Label=shell.menu_box.get_node("ContinueCard").find_children("*","Label",true,false).back()
+		check(note.max_lines_visible==4 and note.text_overrun_behavior==TextServer.OVERRUN_TRIM_ELLIPSIS,"#1351 the Continue summary is capped at four lines with an ellipsis at %s" % str(long_window))
+		check(rows_in_view(shell),"#1351 Continue, Settings, Credits and Quit stay in view with a long save at %s" % str(long_window))
+	root.size=Vector2i(1440,900)
 	# #1351: a returning player can read their shift and still reach the bottom row.
 	for window in [Vector2i(1440,900),Vector2i(1152,720)]:
 		root.size=window
@@ -98,6 +113,8 @@ func run() -> void:
 			await settle(6)
 			var note: Label=card.find_child("SaveSummary",true,false)
 			var shift: Label=card.find_child("SaveShift",true,false)
+			var thumbnail: TextureRect=card.find_child("SaveThumbnail",true,false)
+			check(thumbnail!=null and thumbnail.texture!=null and thumbnail.is_visible_in_tree(),"An empty saved floor still has its actual thumbnail")
 			check(note!=null and note.max_lines_visible==4 and note.text_overrun_behavior==TextServer.OVERRUN_TRIM_ELLIPSIS and note.tooltip_text==note.text,"Continue caps long text and preserves full details")
 			check(shift!=null and shift.text==L.f("Shift %d",17) and shift.is_visible_in_tree(),"An empty floor still identifies its saved shift")
 			var area: Rect2=shell.menu_scroll.get_global_rect()
@@ -128,6 +145,18 @@ func run() -> void:
 		check(shell.menu_art.visible,"ACC-2885 the workshop backdrop shows on "+shell.screen)
 		var dimmed: bool=shell.screen=="settings"
 		check(shell.background.color.a>=0.6 if dimmed else shell.background.color.a<=0.1,"ACC-2885 the backdrop is %s on %s" % ["dimmed" if dimmed else "bright",shell.screen])
+	# At the largest menu text size (a 640x360 window crowds the title the same way), no utility label may break mid-word.
+	shell.settings.set_value("accessibility","menu_text_size",shell.MENU_TEXT_SIZES.max())
+	shell.open_title()
+	await settle(4)
+	for small in shell.menu_box.get_node("UtilityRow").get_children():
+		var font: Font=small.get_theme_font("font")
+		var font_size: int=small.get_theme_font_size("font_size")
+		var widest: float=0.0
+		for word in small.text.split(" "): widest=maxf(widest,font.get_string_size(word,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x)
+		var needed: float=widest+small.get_theme_stylebox("normal").get_minimum_size().x
+		check(needed<=small.size.x,"utility label '%s' keeps whole words at a short window (%d of %d px)" % [small.text,needed,small.size.x])
+	shell.settings.set_value("accessibility","menu_text_size",16)
 	if failures.is_empty():
 		print("PASS: four title doors, Start here, Continue above, Load/Settings/Credits visible, keyboard order and door contents.")
 		quit()

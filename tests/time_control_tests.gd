@@ -78,6 +78,27 @@ func first_shift_waits_for_minute_71(game) -> void:
 	check(game.model.s.minute==71 and not game.running and int(game.model.s.late)==1,"the untouched First Shift first stops at minute 71, when its first promise goes late (minute %d)" % game.model.s.minute)
 	check(game.status.text==game.PAUSE_MESSAGES["deadlines"],"the stop says why: "+game.status.text)
 
+	var hud=game.hud
+	hud.sync_notice(0)
+	hud.sync_notice(hud.NOTICE_MS+1)
+	check(game.status.modulate.a==1.0 and hud.status_box.modulate.a==1.0,"the pause explanation lasts beyond an ordinary notice")
+	game.people_panel.show()
+	hud.sync_notice(10000)
+	check(game.status.modulate.a==0.0,"the notice stays clear of the crew panel")
+	game.people_panel.hide()
+	game.reduced_motion=true
+	hud.sync_notice(20000)
+	check(game.status.modulate.a==1.0,"the reason returns after closing a panel, even with reduced motion")
+	game.set_speed(12)
+	hud.sync_notice(21000)
+	check("12" in game.status.text and game.status.modulate.a==1.0,"a temporary notice still shows during a pause: "+game.status.text)
+	hud.sync_notice(30000)
+	check(game.status.text==game.PAUSE_MESSAGES["deadlines"] and game.status.modulate.a==1.0,"the reason returns after the temporary notice")
+	game.toggle_run()
+	hud.sync_notice(30001)
+	check(game.running and game.status.text!=game.PAUSE_MESSAGES["deadlines"],"resuming clears the pause explanation")
+	game.reduced_motion=false
+
 ## ACC-2800: a skip is for waiting that holds no decision, so a hold or a late delivery ends it whatever the settings say.
 func advance_with_outage_at(game, minute: int) -> void:
 	check(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/revised-eta.json")).is_empty(),"the case with a rush order at minute 32 opens")

@@ -8,7 +8,9 @@ recorded, never performed) and calls existing actions: `Delegation.act`, `Safety
 `Teaching`, `Huddle`, `train`. The simulation's own authority rules still apply to anything performed. There is no
 second simulation. `tests/role_day_tests.gd` checks the data of every role and runs the three pilot days; `tests/role_cases_tests.gd` runs the seven later roles.
 
-Original ten roles, data only: pilots #452 production operator, #461 team leader, #488 plant manager; then (#1120) #466 warehouse manager, #467 maintenance manager, #468 quality manager, #483 finance controller, #489 operations director, #490 chief financial officer, #495 board director.
+Original ten roles: pilots #452 production operator, #461 team leader, #488 plant manager; then (#1120) #466 warehouse manager, #467 maintenance manager, #468 quality manager, #483 finance controller, #489 operations director, #490 chief financial officer, #495 board director.
+
+As of 20 December 2026, the production-operator day has interactive moments and is playable from **Learn → Role days (draft, not reviewed)**; the other 39 role records are not yet interactive player days. The shared screen and English/Spanish production-operator choices passed `tests/role_day_screen_tests.gd` in the #1383 full verification; this is technical evidence, not practitioner review.
 
 ## Not claimed
 
