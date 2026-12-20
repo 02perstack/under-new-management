@@ -62,6 +62,7 @@ const NOTES={
 	"adjust":"Fixture offset corrected after the signal.",
 	"alarm_clear":"Offset corrected and the next parts measured in tolerance.",
 }
+const CRITICALITY_NAMES={"critical":"critical","standard":"standard","run_to_failure":"run to failure"}
 const RESPONSE_NAMES={"manual_fallback":"Manual fallback","shift_work":"Shift the work","controlled_shutdown":"Controlled shutdown"}
 const DISRUPTION_NAMES={"systems":"Systems outage","utilities":"Utilities loss","transport":"Transport disruption","supplier":"Key supplier loss"}
 
@@ -673,11 +674,40 @@ func show_maintenance() -> void:
 		show_maintenance())
 	var at: int=machine()
 	if at>=0: link(L.f("Plan service at %s now",station_name(at)),func(): act(Maintenance.plan(model(),at,int(s().minute)),show_maintenance))
+	if at>=0: link(L.f("Keep or replace %s",station_name(at)),func(): show_replacement(at))
+	if at>=0: link(L.f("Schedule an overhaul of %s",station_name(at)),func(): show_overhaul(at))
+	for index in s().stations.size():
+		var repeat: int=index
+		if Maintenance.recurring(model(),repeat): link(L.f("Investigate the repeat failure at %s",power_name(repeat)),func(): show_recurring(repeat))
 	for index in s().stations.size():
 		if not s().stations[index].get("broken",false): lines.append("  "+L.f("%s: about %d%% chance of failing in the next %d minutes of work",[station_name(index),roundi(Maintenance.risk(model(),index)*100.0),Maintenance.CHECK_HORIZON]))
 	lines.append("")
+	lines.append(L.t("MACHINE CRITICALITY · what stops if it fails"))
+	for index in s().stations.size():
+		var down: Dictionary=Maintenance.consequence(model(),index)
+		var line: String=L.f("%s: %s · %d open order(s) need this process, %d with no other machine",[power_name(index),L.t(CRITICALITY_NAMES[Maintenance.criticality(s().stations[index])]),int(down.orders),int(down.stopped)])
+		if down.due>=0: line+=" · "+L.f("earliest due minute %d",[int(down.due)])
+		var threshold: int=Maintenance.service_threshold(model(),index)
+		line+=" · "+(L.t("no planned service") if threshold<0 else L.f("planned service at %d wear",[threshold]))
+		if Maintenance.criticality(s().stations[index])=="critical" and int(s().get("supply",{}).get("spares",0))<=0: line+=" · "+L.t("no spare in stock")
+		lines.append("  "+line)
+	if at>=0:
+		for mark in Maintenance.CRITICALITY:
+			if mark==Maintenance.criticality(s().stations[at]): continue
+			link(L.f("Mark %s %s (%d order(s) stop if it fails)",[power_name(at),L.t(CRITICALITY_NAMES[mark]),int(Maintenance.consequence(model(),at).stopped)]),func(): act(Maintenance.set_criticality(model(),at,mark),show_maintenance))
+	lines.append("")
 	if book.orders.is_empty(): lines.append(L.t("No work orders yet."))
-	for line in Maintenance.order_lines(model()): lines.append("  "+L.dynamic(line))
+	var queue: Array=Maintenance.backlog(model())
+	for order in queue:
+		var line: String=L.f("WO %d · %s · %s · %s · opened %dm ago · %dm down",[int(order.id),L.t(order.kind),power_name(int(order.station)),L.t(order.state),int(s().minute)-int(order.opened),int(order.downtime)])
+		if order.has("estimate"): line+=" · "+L.f("planned %dm down",[int(order.estimate)])
+		if not order.waiting_for.is_empty(): line+=" · "+L.f("waits for %s",[L.t(order.waiting_for)])
+		lines.append("  "+line)
+	var queued: Array=queue.filter(func(order): return order.state in ["planned","waiting"])
+	for order in queued.slice(1):
+		var id: int=int(order.id)
+		link(L.f("WO %d: put first (%s)",[id,power_name(int(order.station))]),func(): act(Maintenance.prioritise(model(),id),show_maintenance))
+	for line in Maintenance.order_lines(model()).slice(queue.size()): lines.append("  "+L.dynamic(line))
 	for order in book.orders:
 		if order.state!="restart": continue
 		var id: int=int(order.id)
@@ -687,6 +717,61 @@ func show_maintenance() -> void:
 			if order.checks.has(check): continue
 			link(L.f("WO %d: confirm %s (%s)",[id,L.dynamic(check),worker_name(by)]),func(): act(Maintenance.record_check(model(),id,check,by),show_maintenance))
 		link(L.f("WO %d: restart %s (%s)",[id,station_name(station),worker_name(by)]),func(): act(Maintenance.restart(model(),id,by),show_maintenance))
+	back_links()
+	finish(lines)
+
+func show_replacement(at: int) -> void:
+	begin("MAINTENANCE WORK ORDERS","maintenance")
+	var result: Dictionary=Maintenance.keep_or_replace(model(),at)
+	var lines: Array=[]
+	if result.has("error"): lines.append(L.t(result.error))
+	else:
+		lines.append(L.f("KEEP OR REPLACE · %s · %d shifts, each with %d minutes of the work now booked",[power_name(at),int(result.shifts),int(result.work_per_shift)]))
+		lines.append(L.f("Left alone: about %d%% chance of failing in the next %d minutes of work",[roundi(result.risk_now*100.0),Maintenance.CHECK_HORIZON]))
+		for key in ["keep","replace"]:
+			var row: Dictionary=result[key]
+			lines.append("  "+L.f("%s: cash now %s · %dm out now · carrying %s a shift · expected service %s and %.1f breakdown(s) · %dm down in all · total %s",[
+				L.t("Keep and repair") if key=="keep" else L.t("Replace"),L.money(int(row.cash_now)),int(row.downtime_now),L.signed_money(int(row.carry)),
+				L.money(int(row.service_cost)),row.breakdowns,int(row.downtime),L.money(int(row.total))]))
+		if result.keep.risk_after==result.replace.risk_after: lines.append(L.t("A work order restores the machine to zero wear, so both carry the same breakdown risk afterwards."))
+		link(L.f("Keep: plan a work order for %s",station_name(at)),func(): act(Maintenance.plan(model(),at,int(s().minute)),show_maintenance))
+		var owner: int=person(anyone)
+		if owner>=0: link(L.f("Replace: plan a capital project owned by %s",worker_name(owner)),func(): act(Maintenance.choose_replace(model(),at,str(s().workers[owner].name)),show_maintenance))
+	link(L.t("Maintenance work orders"),show_maintenance)
+	back_links()
+	finish(lines)
+
+func show_recurring(at: int) -> void:
+	begin("MAINTENANCE WORK ORDERS","maintenance")
+	var history: Array=Maintenance.failures(model(),at)
+	var lines: Array=[L.f("REPEAT FAILURE · %s · %d breakdowns on record",[power_name(at),history.size()])]
+	for order in history: lines.append("  "+L.f("WO %d · opened %dm ago · %dm down · %s",[int(order.id),int(s().minute)-int(order.opened),int(order.downtime),L.t(order.state)]))
+	lines.append(L.f("Evidence: %s",[L.t(Maintenance.CAUSES[Maintenance.true_cause(model(),at)].evidence)]))
+	var fitted: Array=s().stations[at].get("cause_fixes",[])
+	for cause in Maintenance.CAUSES:
+		var spec: Dictionary=Maintenance.CAUSES[cause]
+		if cause in fitted:
+			lines.append("  "+L.f("Fitted: %s (for %s)",[L.t(spec.fix),L.t(spec.label)]))
+			continue
+		link(L.f("%s: suspected %s (%s)",[L.t(spec.fix),L.t(spec.label),L.money(Maintenance.CAUSE_COST)]),func(): act(Maintenance.fix_cause(model(),at,cause),show_maintenance))
+	lines.append(L.t("A repair restores wear only. The failure keeps coming back until the fix matches the cause."))
+	link(L.t("Maintenance work orders"),show_maintenance)
+	back_links()
+	finish(lines)
+
+func show_overhaul(at: int) -> void:
+	begin("MAINTENANCE WORK ORDERS","maintenance")
+	var lines: Array=[L.f("OVERHAUL · %s · %dm out · %d spares · %s · booked orders only",[power_name(at),Maintenance.OVERHAUL_TIME,Maintenance.OVERHAUL_SPARES,L.money(Maintenance.OVERHAUL_COST)])]
+	for row in Maintenance.overhaul_preview(model(),at):
+		var names: Array=row.technicians.map(func(index): return worker_name(index))
+		var start: int=int(row.start)
+		var when: String=L.t("Next shift") if row.next else L.t("This shift")
+		lines.append("  "+L.f("%s: %d order(s) held, %d due before it returns · technician %s for %dm · %d of %d spares in stock",[when,int(row.held),int(row.due_inside),
+			", ".join(names) if not names.is_empty() else L.t("none available"),Maintenance.OVERHAUL_TIME,int(row.spares),Maintenance.OVERHAUL_SPARES]))
+		if not row.fits: lines.append("    "+L.t("It will not finish before this shift ends."))
+		link(L.f("Overhaul %s: %s",[station_name(at),when]),func(): act(Maintenance.plan(model(),at,maxi(start,int(s().minute)),"overhaul"),show_maintenance))
+	lines.append(L.t("An overhaul also puts right any underlying cause of repeat failures. Restart needs the usual checks."))
+	link(L.t("Maintenance work orders"),show_maintenance)
 	back_links()
 	finish(lines)
 

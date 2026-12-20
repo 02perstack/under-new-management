@@ -211,6 +211,13 @@ func maintenance() -> void:
 	game.model.s.workers[0].role="maintenance"
 	press("Compare reactive, planned and operator care over 60m")
 	check(page().contains("COMPARISON") and page().contains("planned:") and page().contains("breakdown:"),"planned and breakdown compared on the same orders")
+	game.selected_station=0
+	game.operations_desk.show_maintenance()
+	press("Mark Cutting critical")
+	check(game.model.s.stations[0].criticality=="critical" and page().contains("Cutting: critical"),"the desk marks a machine and shows what stops")
+	press("Keep or replace Cutting")
+	check(page().contains("KEEP OR REPLACE") and page().contains("Replace:"),"the desk compares keeping with replacing")
+	game.operations_desk.show_maintenance()
 	press("Plan service at Cutting now")
 	var orders: Array=game.model.s[Maintenance.KEY].orders
 	check(orders.size()==1,"a work order is planned")
@@ -224,6 +231,19 @@ func maintenance() -> void:
 	for item in game.model.s[Maintenance.KEY].checks: press("WO 1: confirm %s" % item)
 	press("WO 1: restart")
 	check(orders[0].state=="closed" and not game.model.s.stations[0].get("holds",{}).has("maintenance"),"the machine restarts after the checks")
+	orders[0].kind="breakdown"
+	orders.append(orders[0].duplicate(true))
+	orders[1].id=2
+	game.model.s[Maintenance.KEY].next=3
+	game.operations_desk.show_maintenance()
+	press("Investigate the repeat failure at Cutting")
+	check(page().contains("REPEAT FAILURE") and page().contains("Evidence:"),"the desk shows the history and evidence")
+	press("Align the drive")
+	check(game.model.s.stations[0].cause_fixes==["alignment"],"the chosen fix is fitted")
+	press("Schedule an overhaul of Cutting")
+	check(page().contains("OVERHAUL") and page().contains("This shift:"),"the desk previews the overhaul shifts")
+	press("Overhaul Cutting: This shift")
+	check(orders.back().kind=="overhaul","the overhaul is booked as a work order")
 
 func power() -> void:
 	fresh()

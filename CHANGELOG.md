@@ -14,6 +14,18 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Replenishment rules (19 December)
 - The inventory ledger page saves a reorder point and order quantity per item, counts only free stock and orders still inside their window, raises one proposal per breach and reports stock-out minutes and average cash tied up in the shift report (#1267).
 
+## Scheduled overhaul (19 December)
+- Preview a machine overhaul for this shift or the next (orders held, technician, spares), book it, and read planned against actual downtime after the restart checks (#1286).
+
+## Repeat failures (19 December)
+- A machine that has broken down twice can be investigated: read the evidence and fit a fix. The right one lowers later failures; a repair alone does not (#1285).
+
+## Keep or replace a machine (19 December)
+- From the maintenance work orders page, compare another repair with a new machine over four shifts and start the work order or the capital project (#1284).
+
+## Maintenance criticality and backlog (19 December)
+- On the maintenance work orders page, mark a machine critical, standard or run to failure after seeing which orders stop with it, and put one waiting work order first (#1282, #1283).
+
 ## Ask what is happening (17 December)
 - A machine, person or order answers What is this?, Why does it matter? and What can I do?, and so do five report figures. What is happening? now counts early signs of trouble and links to each (#71).
 

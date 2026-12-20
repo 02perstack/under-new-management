@@ -47,13 +47,15 @@ static func protected_promise(model, kind: int) -> String:
 	if chosen.is_empty(): return "%s capacity for future orders" % model.TYPES[kind]
 	return "Order %02d %s due at minute %d" % [int(chosen.id)+1,chosen.name,int(chosen.due)]
 
-static func options(model, kind: int=-1) -> Array:
+## `target` names one installed machine; otherwise the most worn one of the stage is meant.
+static func options(model, kind: int=-1, target: int=-1) -> Array:
 	var limit: Dictionary=constraint(model)
 	if kind<0: kind=int(limit.get("kind",0))
 	var machines: Array=model.s.stations.filter(func(station): return int(station.kind)==kind)
 	var worst: Dictionary={}
 	for station in machines:
 		if worst.is_empty() or int(station.get("wear",0))>int(worst.get("wear",0)): worst=station
+	if target>=0: worst=model.s.stations[target]
 	var price: int=model.PRICES[kind]
 	var carry: int=roundi(price*model.CARRY_PERCENT/100.0)
 	var wear: int=int(worst.get("wear",0))
@@ -172,8 +174,8 @@ static func find(model, id: String) -> Dictionary:
 		if project.id==id: return project
 	return {}
 
-static func plan_project(model, option_id: String, owner: String) -> Dictionary:
-	var rows: Array=options(model)
+static func plan_project(model, option_id: String, owner: String, target: int=-1) -> Dictionary:
+	var rows: Array=options(model,int(model.s.stations[target].kind) if target>=0 else -1,target)
 	var chosen: Dictionary=option(rows,option_id)
 	if chosen.is_empty() or option_id not in ["replace","buy","lease"]: return {"error":"A commissioning project installs equipment: replace, buy or lease."}
 	if not Quote.crew(model).any(func(worker): return str(worker.name)==owner): return {"error":"%s is not on the crew." % owner}

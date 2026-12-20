@@ -19206,5 +19206,111 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3420",
+    "description": "A maintenance manager marks a machine critical, standard or run to failure, sees what stops if it fails, and the planned service threshold follows the mark (#1282)",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "acceptance": "tests/maintenance_tests.gd: from the same floor at 80 wear only a critical machine gets a planned order, run to failure gets none at 120 wear, the mark saves and a crafted value is rejected; orders that stop without the machine are counted against a second machine of the same process. tests/operations_desk_tests.gd: the desk marks the selected machine and shows the consequence.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/maintenance.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/maintenance_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-277"
+    ],
+    "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3421",
+    "description": "A maintenance manager puts one work order first in the backlog, which shows age and wait reason, and the technician and spare go to it (#1283)",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "acceptance": "tests/maintenance_tests.gd: from identical opening state each priority order repairs the chosen machine first while the other waits with a reason, the restart hold stays, the orders progress differently and the priority saves; a started order cannot be reordered.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/maintenance.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/maintenance_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-277"
+    ],
+    "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3480",
+    "description": "A maintenance manager compares another repair with replacing one machine over the same horizon and starts the work order or capital project (#1284)",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "acceptance": "tests/maintenance_tests.gd: keep and replace are computed over one four-shift horizon from the hazard and cost models, replacement costs more now, and the choices open a work order or a replacement capital project (a second project is refused). tests/operations_desk_tests.gd: the desk shows the comparison from the selected machine.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/maintenance.gd",
+      "game/sim/capital_plan.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/maintenance_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-277"
+    ],
+    "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3481",
+    "description": "A maintenance manager investigates a repeat failure from the retained work orders and fits a cause-specific fix that lowers later failure only when it matches (#1285)",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "acceptance": "tests/maintenance_tests.gd: two breakdowns make a repeat failure; over the same keyed draws the matching fix gives fewer failures and a wrong fix gives exactly the unfixed ones; fixes save and a crafted cause is rejected. tests/operations_desk_tests.gd: the desk shows the history and evidence and fits a fix.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/maintenance.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/maintenance_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-277"
+    ],
+    "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3482",
+    "description": "A maintenance manager previews a major overhaul for two shifts, books it as a work order, restarts only after the handback checks and sees planned against actual downtime (#1286)",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "acceptance": "tests/maintenance_tests.gd: this shift and next show held orders, technician and spares; a booked next-shift overhaul waits for its window; it needs two spares, refuses restart until the checks are recorded and reports planned against actual downtime; saves validate. tests/operations_desk_tests.gd: the desk previews and books it.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/maintenance.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/maintenance_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-277"
+    ],
+    "next_action": "Automated checks only. Not reviewed by a person."
   }
 ]
