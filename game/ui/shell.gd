@@ -363,6 +363,11 @@ func continue_card(data: Dictionary) -> Control:
 	var note=Label.new()
 	note.text=describe_save(data)
 	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	# #1351: a long save name must not grow the card past the title's fold; hover shows the rest.
+	note.max_lines_visible=4
+	note.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	note.tooltip_text=note.text
+	note.mouse_filter=Control.MOUSE_FILTER_PASS
 	note.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	note.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	note.add_theme_color_override("font_color",UiTheme.CREAM)
