@@ -31,6 +31,7 @@ const BudgetVariance=preload("res://game/sim/budget_variance.gd")
 const StandardCost=preload("res://game/sim/standard_cost.gd")
 const ActivityCosting=preload("res://game/sim/activity_costing.gd")
 const BoardPack=preload("res://game/sim/board_pack.gd")
+const TurnaroundPlan=preload("res://game/sim/turnaround_plan.gd")
 const InvestmentAppraisal=preload("res://game/sim/investment_appraisal.gd")
 const RiskRegister=preload("res://game/sim/risk_register.gd")
 const Financing=preload("res://game/sim/financing.gd")
@@ -4212,6 +4213,8 @@ static func systems() -> Array[Dictionary]:
 		{name="guidance ladder",valid=func(st): return GuidanceLadder.valid_state(st)},
 		{name="shift track",valid=func(st): return ShiftTrack.valid_state(st)},
 		{name="company",valid=func(st): return Company.valid_state(st)},
+		{name="department measure",valid=func(st): return st.get("department_measure","releases") in ["releases","on_time"]},
+		{name="turnaround plan",valid=func(st): return TurnaroundPlan.valid_state(st),advance=func(sim): if sim.s.has(TurnaroundPlan.KEY): TurnaroundPlan.advance(sim)},
 		{name="board targets",valid=func(st): return BoardPack.valid_state(st)},
 		{name="investment appraisal",valid=func(st): return InvestmentAppraisal.valid_state(st)},
 		{name="risk register",valid=func(st): return RiskRegister.valid_state(st),advance=func(sim): if sim.s.has(RiskRegister.KEY): RiskRegister.advance(sim)},

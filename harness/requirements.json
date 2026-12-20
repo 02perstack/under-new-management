@@ -19312,5 +19312,78 @@
       "ACC-277"
     ],
     "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3560",
+    "description": "The board challenges a committed quarterly plan with two questions from the pack's cash low point and overdue orders; the executive revises the target once, funds a risk control or stands by it, and the next pack shows each answer against the outcome (#1291)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "board_pack_tests.gd and executive_desk_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/board_pack.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/board_pack_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No human playtest. Questions are answered for the current quarter only; an unanswered quarter is not chased."
+  },
+  {
+    "id": "ACC-3561",
+    "description": "A departmental measure (orders released or orders delivered on time) is mapped to a release limit; a paired equal-capacity preview shows releases, work in progress and on-time service before adoption, with only the claims the run supports (#1292)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "department_measure_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/strategy_ledger.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/department_measure_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No human playtest. One department (production planning) and a preview to the end of the current shift only."
+  },
+  {
+    "id": "ACC-3562",
+    "description": "A chosen set of capital proposals in install order is evaluated against the cash left after this shift's commitments and one installer; stage conflicts are named and the approved set becomes commissioning projects (#1293)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "investment_portfolio_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/capital_plan.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/investment_portfolio_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No human playtest. Proposals are replace, buy and lease on the three most loaded stages; per-shift charges are shown but the budget check covers only cash due now."
+  },
+  {
+    "id": "ACC-3563",
+    "description": "A turnaround plan lists the cash outlook's dated payments and receipts, takes bounded recovery actions through existing commands, recalculates the low point, refuses wage and safety cuts and shows at period review whether the low point held (#1294)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "turnaround_plan_tests.gd and executive_desk_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/turnaround_plan.gd",
+      "game/sim/cash_outlook.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/turnaround_plan_tests.gd",
+      "tests/executive_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No command declines an already accepted order, and new terms apply to next shift's orders only, so neither moves this shift's low point. The plan covers one shift. No human playtest."
   }
 ]
