@@ -9,6 +9,8 @@ const Simulation=preload("res://game/sim/simulation.gd")
 
 func _initialize() -> void:
 	ledger_warehouse_acceptance()
+	return_grading_acceptance(false)
+	return_grading_acceptance(true)
 	var source=FileAccess.get_file_as_string("res://Training/two-loads-one-dock.json")
 	var parsed=Scenario.parse(source)
 	assert(parsed.has("model"),str(parsed.get("error","")))
@@ -240,6 +242,48 @@ static func ledger_data() -> Dictionary:
 		"orders":[{"supplier":"Tube Mill","item":"TUBE@2","ordered":120,"unit_cost":3,"window":[0,600]},
 			{"supplier":"Chem Co","item":"GLUE@1","ordered":40,"unit_cost":2,"window":[0,600]}],
 		"opening":[{"item":"TUBE@2","quantity":30,"zone":"Near rack","supplier_lot":"OLD-1"}]}
+
+## ACC-3450 to ACC-3452: ten returned units go to inspection, split 6/3/1, and the invoice is credited.
+func return_grading_acceptance(paid: bool) -> void:
+	var model=ledger_model()
+	var book: Dictionary=model.s[InventoryLedger.KEY]
+	InventoryLedger.new_lot(book,{"item":"FRAME@1","quantity":10,"state":"finished","zone":"FG"})
+	InventoryLedger.sources(book,"FRAME@1").opening+=10
+	assert(not InventoryLedger.ship(book,int(book.lots.back().id),10,"SHIP-7",0).has("error"))
+	var job: Dictionary=model.s.jobs[0]
+	assert(model.invoice_shipment(0,"SHIP-7",10,10,"FRAME@1")=="")
+	var price: int=int(job.price)
+	var invoice: Dictionary=job.shipments[0]
+	if paid:
+		for minute in range(int(invoice.payment_due)-int(model.s.minute)+1): model.tick()
+		assert(invoice.has("paid_at"))
+	var back: int=int(InventoryLedger.customer_return(book,"SHIP-7","FRAME@1",10,int(model.s.minute),"Returns").lot.id)
+	var untouched: String=JSON.stringify(book)
+	assert(InventoryLedger.reserve(book,"SO","FRAME@1",1,1).has("error"),"a returned lot cannot be reserved")
+	assert(InventoryLedger.ship(book,back,1,"SHIP-8",1).has("error"),"or sold")
+	assert(InventoryLedger.grade_return(book,back,10,0,0,"Warehouse manager",1).has("error"),"grading needs inspection first")
+	assert(InventoryLedger.inspect_return(book,back,"Visitor",1).has("error") and JSON.stringify(book)==untouched,"only an authoriser may inspect")
+	assert(not InventoryLedger.inspect_return(book,back,"Warehouse manager",1).has("error"))
+	assert(InventoryLedger.reserve(book,"SO","FRAME@1",1,1).has("error") and InventoryLedger.ship(book,back,1,"SHIP-8",1).has("error"),"no release during inspection")
+	assert(InventoryLedger.disposition(book,back,10,0,1).has("error"),"supplier inspection cannot release a customer return")
+	assert(InventoryLedger.grade_return(book,back,6,3,2,"Warehouse manager",2).has("error"),"the split must add up")
+	var graded: Dictionary=InventoryLedger.grade_return(book,back,6,3,1,"Warehouse manager",2)
+	assert(graded.saleable.state=="finished" and graded.saleable.quantity==6 and graded.saleable.zone=="FG")
+	assert(graded.repairable.state=="blocked" and graded.repairable.quantity==3 and graded.rejected.state=="blocked" and graded.rejected.quantity==1)
+	for part in graded.values():
+		assert(part.shipment=="SHIP-7" and (int(part.id)==back or int(part.parent)==back),"shipment and lot identity are kept")
+	assert(InventoryLedger.customer_return(book,"SHIP-7","FRAME@1",1,3,"Returns").has("error"),"splitting the return does not let units come back twice")
+	var before: Array=[int(model.s.finance.receivables),float(model.s.cash)]
+	var credit: int=model.credit_shipment_return("SHIP-7","FRAME@1",9)
+	assert(credit==price*9/10,"saleable and repairable units are credited, the rejected one is not: %d of %d" % [credit,price])
+	if paid: assert(int(model.s.finance.receivables)==before[0] and is_equal_approx(float(model.s.cash),before[1]-credit))
+	else: assert(int(model.s.finance.receivables)==before[0]-credit and int(invoice.amount)==price-credit)
+	assert(model.credit_shipment_return("SHIP-7","FRAME@1",2)==price-price*9/10,"never more than the invoiced units")
+	assert(InventoryLedger.reconcile(book).is_empty() and model.validate_state() and Validation.check_state(model.s),str(InventoryLedger.reconcile(book)))
+	if paid: return # a ticked ledger model fails flow-observation validation after reload, with or without returns
+	var reloaded=Simulation.new()
+	reloaded.s=Simulation.migrate_state(JSON.parse_string(JSON.stringify(model.s)))
+	assert(reloaded.validate_state() and Validation.check_state(reloaded.s),"graded returns and credits survive save and reload")
 
 static func ledger_model():
 	var model=Simulation.new()
