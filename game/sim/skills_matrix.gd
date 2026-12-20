@@ -57,6 +57,26 @@ static func suggest_training(workers: Array, kinds: Array, minimum: int=MIN_QUAL
 			out.append({"kind":row.kind,"worker":str(worker.name),"reason":"only %d qualified (minimum %d)" % [row.qualified.size(),minimum]})
 	return out
 
+## #1288 (read only): who could succeed on each process, from practice evidence already recorded.
+## Not yet qualified people only; readiness is "awaiting_sign_off" (practice complete), "in_practice"
+## (practice running for this process) or "untrained". Departed workers are excluded.
+const READINESS_ORDER=["awaiting_sign_off","in_practice","untrained"]
+
+static func successors(workers: Array, kinds: Array) -> Array:
+	var out: Array=[]
+	for kind in kinds:
+		var rows: Array=[]
+		for worker in active(workers):
+			if int(kind) in worker.skills: continue
+			var practice=worker.get("practice",{})
+			var readiness: String="untrained"
+			if practice is Dictionary and int(practice.get("kind",-1))==int(kind):
+				readiness="awaiting_sign_off" if int(practice.get("remaining",0))==0 else "in_practice"
+			rows.append({"worker":str(worker.name),"readiness":readiness})
+		rows.sort_custom(func(a,b): return READINESS_ORDER.find(a.readiness)<READINESS_ORDER.find(b.readiness))
+		out.append({"kind":int(kind),"successors":rows})
+	return out
+
 ## Workers away at the current minute, from the existing calendar (leave, incidents, roster).
 ## Assumption: overtime is paid at time and a half.
 const OVERTIME_PAY=1.5
@@ -109,4 +129,4 @@ static func from_model(model) -> Dictionary:
 	var kinds: Array=model.workplace_stages()
 	var workers: Array=model.s.workers
 	return {"matrix":matrix(workers,kinds),"coverage":coverage(workers,kinds,absent_now(model)),"scenarios":absence_scenarios(workers,kinds),
-		"suggestions":suggest_training(workers,kinds),"minimum":MIN_QUALIFIED}
+		"suggestions":suggest_training(workers,kinds),"successors":successors(workers,kinds),"minimum":MIN_QUALIFIED}
