@@ -71,6 +71,7 @@ func run() -> void:
 	await sandbox_trade_off()
 	await fleet_traffic()
 	quality()
+	quality_manager_pages()
 	maintenance()
 	performance_trend()
 	order_amplification()
@@ -156,6 +157,30 @@ func traffic() -> void:
 	press("Run the study for the next 60m")
 	check(page().contains("60m studied") and page().contains("exposure minute"),"the study reports the next hour")
 	check(JSON.stringify(game.model.s)==before,"the study runs on a copy")
+
+## #1279-#1281: the control plan, cost of quality and process audit by their links.
+func quality_manager_pages() -> void:
+	fresh()
+	game.model.s.workers[1].role="quality"
+	game.operations_desk.show_quality()
+	press("Set up an inspection gate")
+	game.operations_desk.show_quality()
+	press("Control plan at Inspection gate: First piece only")
+	check(page().contains("Control plan: First piece only") and page().contains("escaped to final inspection"),"the desk shows minutes against escapes")
+	press("Calibrate Caliper set")
+	game.operations_desk.show_quality_costs()
+	press("Show the records: Appraisal")
+	check(page().contains("Gauge calibration at minute"),"a cost class opens to its records")
+	press("Close this cost period")
+	check(page().contains("period before"),"the next period shows beside the last")
+	game.operations_desk.show_process_audit()
+	press("Approve a new instruction revision")
+	press("Audit this station")
+	check(page().contains("Audit 1 at"),"the audit reports observed against approved")
+	press("Audit 1: raise a finding")
+	press("Audit 1: record the correction")
+	press("Audit 1: record prevention")
+	check(page().contains("Finding closed"),"the finding closes through both steps")
 
 func quality() -> void:
 	fresh()

@@ -67,6 +67,8 @@ const Equipment=preload("res://game/sim/equipment_profiles.gd")
 # Hazards and obstructions, quality gates, maintenance work orders and continuity.
 const Hazards=preload("res://game/sim/hazards.gd")
 const QualityGates=preload("res://game/sim/quality_gates.gd")
+const QualityCosts=preload("res://game/sim/quality_costs.gd")
+const ProcessAudit=preload("res://game/sim/process_audit.gd")
 const ProjectRecord=preload("res://game/sim/project_record.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
 const FiveS=preload("res://game/sim/five_s.gd")
@@ -537,7 +539,7 @@ func remake_held_batch(id: int) -> String:
 	job.discarded_batches=scrapped
 	for station in s.stations:
 		if station.get("blocked_job",-1)==id: station.erase("blocked_job")
-	for key in ["material_lots","warehouse_pickups","warehouse_next","packing_ready_at","packed_at","carrier_loading","outbound_cart_progress","outbound_cart_empty","outbound_unit","output_slot","automated_this_step","inspected_at","outbound_handed","setup_checked","worn_tooling","reworked","fit_failure_cause"]:
+	for key in ["material_lots","warehouse_pickups","warehouse_next","packing_ready_at","packed_at","carrier_loading","outbound_cart_progress","outbound_cart_empty","outbound_unit","output_slot","automated_this_step","inspected_at","outbound_handed","setup_checked","worn_tooling","reworked","fit_failure_cause","gate_defect","drift_defect"]:
 		job.erase(key)
 	var entry=receiving_cell()
 	job.cell=[entry.x,entry.y]
@@ -2321,8 +2323,11 @@ func finish_station_batch(index: int, job: Dictionary, operator_name: String="")
 	advance_operation(job)
 	job.erase("automated_this_step")
 	job.status="Waiting"
+	if station.has("instruction"): ProcessAudit.batch(self,station,job)
 	var cause: String=fit_failure_cause(job) if job.stage==DONE_STAGE else ""
 	if cause.is_empty() and job.stage==DONE_STAGE: cause=PokaYoke.on_complete(self,job) # poka_yoke.gd hook: "" without s.poka_yoke
+	if cause.is_empty() and job.stage==DONE_STAGE and job.has("gate_defect"): cause=QualityGates.ControlPlan.found(self,job)
+	if cause.is_empty() and job.stage==DONE_STAGE and job.has("drift_defect"): cause=ProcessAudit.found(job)
 	var failed: bool=not cause.is_empty()
 	if job.stage==DONE_STAGE: record_inspection(job,failed)
 	if failed:
@@ -3731,6 +3736,7 @@ func advance_crew() -> Dictionary:
 			if job.get("reworked",false):
 				if not s.has("quality"): s.quality=quality_metrics()
 				s.quality.rework_minutes+=1
+				s.quality.rework_cents=int(s.quality.get("rework_cents",0))+roundi(worker_wage(w)*100.0)
 			w.worked+=1
 			w.direct_paid=s.minute
 			w.direct_job=w.job
@@ -4199,6 +4205,8 @@ static func systems() -> Array[Dictionary]:
 		{name="crew walk",valid=func(st): return Crew.valid_walks(st)},
 		{name="safety report",valid=func(st): return SafetyIncidents.valid_reports(st,MAX_SITE_SIZE) and SafetyWork.valid_state(st)},
 		{name="quality gate",valid=func(st): return QualityGates.valid_state(st)},
+		{name="process audit",valid=func(st): return ProcessAudit.valid_state(st)},
+		{name="quality costs",valid=func(st): return QualityCosts.valid_state(st)},
 		{name="improvement project",valid=func(st): return ProjectRecord.valid_state(st)},
 		{name="maintenance",valid=func(st): return Maintenance.valid_state(st)},
 		{name="workplace organisation",valid=func(st): return FiveS.valid_state(st)},

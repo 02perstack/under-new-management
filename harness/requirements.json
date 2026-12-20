@@ -19385,5 +19385,62 @@
     ],
     "dependencies": [],
     "next_action": "No command declines an already accepted order, and new terms apply to next shift's orders only, so neither moves this shift's low point. The plan covers one shift. No human playtest."
+  },
+  {
+    "id": "ACC-3540",
+    "description": "A quality manager sets a control plan per gate (every order, sample or first piece only) that changes inspection minutes and what escapes (#1279)",
+    "release": "v1",
+    "owner": "Quality manager",
+    "acceptance": "tests/control_plan_tests.gd: each level is priced in minutes; on the same orders checking every order costs more minutes and lets nothing through, first piece only lets defects through to final inspection with their lot already spread and costs floor rework; inspecting never changes the defect rate, recorded prevention does; the plan saves and validates.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/control_plan.gd",
+      "game/sim/quality_gates.gd",
+      "game/sim/simulation.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/control_plan_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Defect rates and check minutes are game assumptions. Not driven or reviewed by a person."
+  },
+  {
+    "id": "ACC-3541",
+    "description": "A quality manager sees the period's cost of quality as prevention, appraisal, internal and external failure with each amount traced to a record (#1280)",
+    "release": "v1",
+    "owner": "Quality manager",
+    "acceptance": "tests/quality_costs_tests.gd: inspection minutes and calibration postings are appraisal, scrap write-offs and floor rework internal failure, customer returns external; rows add up to the classes, no record appears twice, disposition estimates are not added again; closing a period keeps the last split and starts the next at nothing.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/quality_costs.gd",
+      "game/sim/quality_gates.gd",
+      "game/sim/simulation.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/quality_costs_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Sorting losses, return credits and mistake-proofing devices are classified but not exercised by the test. Not driven or reviewed by a person."
+  },
+  {
+    "id": "ACC-3542",
+    "description": "A quality manager audits a station against its approved work-instruction revision and closes a finding through correction and prevention (#1281)",
+    "release": "v1",
+    "owner": "Quality manager",
+    "acceptance": "tests/process_audit_tests.gd: a revision is attached to a station; an audit costs a qualified worker's minutes and reports followed or skipped; unaddressed drift causes rework later; a new revision alone fixes nothing; closing the finding restores the standard; drift and no drift both covered.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/process_audit.gd",
+      "game/sim/quality_gates.gd",
+      "game/sim/simulation.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/process_audit_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Drift and defect rates are game assumptions; Its desk page is driven by operations_desk_tests.gd. Not driven or reviewed by a person."
   }
 ]
