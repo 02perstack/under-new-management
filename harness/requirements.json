@@ -6070,7 +6070,7 @@
     "description": "Economy balance with catalogue machines bought at their own prices",
     "release": "v1",
     "owner": "Simulation and saves",
-    "acceptance": "economy_balance runs a median catalogue line and the premium (lavish) line for every origin and difficulty, buying each new production machine from the catalogue at its own price and deferring unaffordable machines and hires to a later shift. The median line fulfils the contract within 12 shifts everywhere, commits at least 40% of starting cash and is never faster than the stage-price plan; the premium line buys a premium machine, wins on Supported, is never faster than the stage-price plan, wins fewer campaigns than the median line and leaves the Standard and Hard empty site short of cash.",
+    "acceptance": "economy_balance runs a median catalogue line and the premium (lavish) line for every origin and difficulty, buying each new production machine from the catalogue at its own price and deferring unaffordable machines and hires to a later shift. The turnaround catalogue policy keeps a $1,800 operating-cash allowance when purchasing equipment. The median line fulfils the contract within 12 shifts everywhere, commits at least 40% of starting cash and is never faster than the stage-price plan; the premium line buys a premium machine, wins on Supported, is never faster than the stage-price plan, wins fewer campaigns than the median line and leaves the Standard and Hard empty site short of cash.",
     "status": "implemented",
     "sources": [
       "economy_balance.gd"
@@ -10521,7 +10521,7 @@
     "description": "Two authored strategies per origin compared on service, cash and risk, with dominant play investigated",
     "release": "v1",
     "owner": "Candidate acceptance",
-    "acceptance": "strategy_policy_tests.gd plays the stage-price and catalogue-median plans for every origin at every difficulty under identical conditions, requires both to win, reports service (promises kept), shifts, closing cash, lowest cash and bridge funding, flags a plan that is at least as good on every measure and better on one, and requires a written investigation (cause, verdict, action) for exactly the flagged cells. Result: the stage-price plan dominates origin 0 at difficulties 0 and 2; the investigation is recorded in Training/cases/strategy-policies.json and no balance change is made.",
+    "acceptance": "strategy_policy_tests.gd plays the stage-price and catalogue-median plans for every origin at every difficulty under identical conditions, requires both to win, reports service (promises kept), shifts, closing cash, lowest cash and bridge funding, flags a plan that is at least as good on every measure and better on one, and requires a written investigation (cause, verdict, action) for exactly the flagged cells. After #1355, the stage-price plan dominates origins 0 and 2 at difficulties 0 and 2; the investigations are recorded in Training/cases/strategy-policies.json. The turnaround catalogue plan reserves operating cash without changing equipment prices, starting capital or the 70% late-payment rule.",
     "status": "implemented",
     "sources": [
       "Training/cases/strategy-policies.json",
