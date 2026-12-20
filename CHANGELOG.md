@@ -11,6 +11,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Simplify a product (19 December)
 - The product page offers one simpler design of Reinforcement, with its engineering cost and price penalty, next to buying another machine at the constraint. New releases run the shorter route; released orders keep theirs (#1257).
 
+## Replenishment rules (19 December)
+- The inventory ledger page saves a reorder point and order quantity per item, counts only free stock and orders still inside their window, raises one proposal per breach and reports stock-out minutes and average cash tied up in the shift report (#1267).
+
 ## Ask what is happening (17 December)
 - A machine, person or order answers What is this?, Why does it matter? and What can I do?, and so do five report figures. What is happening? now counts early signs of trouble and links to each (#71).
 

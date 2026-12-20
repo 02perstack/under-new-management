@@ -284,7 +284,7 @@ const MESSAGES={
 	"Substitute approved %s (%d on hand).":"on",
 	"Adjust the plan: start after minute %d when supply arrives.":"n",
 	"Accept a later promise: minute %d.":"n",
-	"Reorder %d of %s: %d on hand and on order against a reorder point of %d.":"nonn",
+	"Reorder %d of %s: %d free and on order against a reorder point of %d.":"nonn",
 	"Flow at minute %d: %d open and %d finished batches; processing %d, queue %d, handling %d, other %d of %d min.":"nnnnnnnn",
 	"%s is unavailable (%s).":"ot",
 	"%s does not provide %s.":"oo",
