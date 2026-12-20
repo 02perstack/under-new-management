@@ -7,6 +7,7 @@ const Scenario=preload("res://game/sim/scenario_io.gd")
 const AWAY="res://Training/first-shift-away.json"
 
 func _initialize() -> void:
+	if not preload("res://tests/test_case.gd").isolated_profile(self): return
 	call_deferred("verify")
 
 func verify() -> void:

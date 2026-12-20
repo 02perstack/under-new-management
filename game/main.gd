@@ -328,6 +328,11 @@ var production_button: Button
 
 func _ready() -> void:
 	var launch_args=OS.get_cmdline_user_args()
+	# Standalone SceneTree probes can skip the shared suite base. Check before UI or autosaves.
+	if get_tree().get_script()!=null or "--qa" in launch_args or "--smoke-session" in launch_args:
+		if not preload("res://game/automation_profile.gd").check(get_tree()):
+			process_mode=Node.PROCESS_MODE_DISABLED
+			return
 	if "--market-host" in launch_args: # #132: only when the instructor asks for it
 		load("res://game/market_host.gd").take_over(self)
 		return

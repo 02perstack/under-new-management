@@ -1,7 +1,8 @@
 extends SceneTree
 ## Probe (not part of verify): real-window screenshots for #62 (labels, drawers), #43 (dense Build) and #40 (the five
 ## machine states at one camera and zoom). Needs a real renderer and an isolated profile under harness/runtime:
-## APPDATA="$PWD/harness/runtime/shots" godot --path . --script harness/probes/ui_evidence.gd -- <out dir>
+## Set all five profile roots per CONTRIBUTING.md, then run:
+## godot --path . --script harness/probes/ui_evidence.gd -- <out dir>
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const TestCase=preload("res://tests/test_case.gd")
 const WINDOWS=[Vector2i(640,360),Vector2i(800,600),Vector2i(960,600),Vector2i(1440,900)]

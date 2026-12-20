@@ -50,7 +50,11 @@ SESSION_RUNS=(('save',[],'Packaged play and save'),('resume',['--smoke-resume'],
 def packaged_session(archive,evidence,run=execute):
     """Unzip the Windows package as a player would, then save, restart and resume, damage the save and recover."""
     gates=[]
-    with tempfile.TemporaryDirectory() as temp:
+    runtime=ROOT/'harness/runtime'
+    if runtime.resolve()!=runtime:
+        raise ValueError('Packaged smoke profile must not use a redirected runtime directory')
+    runtime.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=runtime) as temp:
         folder=Path(temp)/SESSION_FOLDER
         with zipfile.ZipFile(archive) as z: z.extractall(folder)
         env=os.environ.copy()

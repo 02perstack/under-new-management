@@ -6,6 +6,7 @@ const Report=preload("res://game/sim/experiment_report.gd")
 const ScenarioIo=preload("res://game/sim/scenario_io.gd")
 
 func _initialize() -> void:
+	if not preload("res://tests/test_case.gd").isolated_profile(self): return
 	var plan=Model.new()
 	plan.start_business(1)
 	var baseline=plan.copy_model()

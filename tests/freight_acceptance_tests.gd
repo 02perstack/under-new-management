@@ -8,6 +8,7 @@ const RESULTS_DIR="user://freight-acceptance"
 var records: Array=[]
 
 func _initialize() -> void:
+	if not preload("res://tests/test_case.gd").isolated_profile(self): return
 	var legacy: String="res://harness/evidence/freight-acceptance/model-results.json"
 	var legacy_stamp: int=FileAccess.get_modified_time(legacy) if FileAccess.file_exists(legacy) else -1
 	for suffix in CASES:
