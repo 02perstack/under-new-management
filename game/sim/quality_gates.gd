@@ -235,18 +235,19 @@ static func record_test(model, order: int, by: int, passed: bool, evidence: Stri
 		if not passed: evidence="Measured outside tolerance at the gate."
 	var row: Dictionary=book.get_or_add("inspection",{}).get_or_add(entry.id,{"checks":0,"minutes":0,"cents":0})
 	row.checks=int(row.checks)+1
-	row.minutes=int(row.minutes)+ControlPlan.CHECK_MINUTES
-	row.cents=int(row.cents)+roundi(model.worker_wage(model.s.workers[by])*100.0*ControlPlan.CHECK_MINUTES)
+	row.minutes=int(row.minutes)+(AUTO_MINUTES if automatic else ControlPlan.CHECK_MINUTES)
+	# An automatic check has no tester (by is -1), so no wage is charged for it.
+	if not automatic: row.cents=int(row.cents)+roundi(model.worker_wage(model.s.workers[by])*100.0*ControlPlan.CHECK_MINUTES)
 	if book.tests.size()>=MAX_TESTS: book.tests.pop_front()
 	var test: Dictionary={"id":int(book.next_test),"order":order,"gate":entry.id,"gauge":meter.name,"minute":int(model.s.minute),"by":by,"passed":passed,"evidence":evidence.strip_edges()}
 	book.next_test=int(book.next_test)+1
 	book.tests.append(test)
 	if job.has("gate_at"):
 		var method: String="auto" if automatic else "manual"
-		var row: Dictionary=entry.get_or_add("stats",{}).get_or_add(method,{"batches":0,"minutes":0,"holds":0})
-		row.batches=int(row.batches)+1
-		row.minutes=int(row.minutes)+maxi(0,int(model.s.minute)-int(job.gate_at))
-		row.holds=int(row.holds)+int(not passed)
+		var stat: Dictionary=entry.get_or_add("stats",{}).get_or_add(method,{"batches":0,"minutes":0,"holds":0})
+		stat.batches=int(stat.batches)+1
+		stat.minutes=int(stat.minutes)+maxi(0,int(model.s.minute)-int(job.gate_at))
+		stat.holds=int(stat.holds)+int(not passed)
 	var text: String="%s %s at %s with %s: %s" % [AUTO_GAUGE if automatic else model.s.workers[by].name,"passed" if passed else "FAILED",entry.name,meter.name,test.evidence]
 	model.trace_order(job,text)
 	model.log_event("Order %02d %s" % [order+1,text])
