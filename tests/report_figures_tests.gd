@@ -53,6 +53,15 @@ func run() -> void:
 	assert(Summary.baseline_kind(model,ghost)=="empty")
 	assert(Insights.comparison(model,ghost).contains("has no machines") and not Insights.comparison(model,ghost).contains("0 on time"))
 	assert(Insights.trade_off(model,ghost)=="")
+
+	# The trade-off line reads this plan's changes from the same figures as the report: one fewer missed order here is "-1 missed".
+	var before: Dictionary=Insights.attempt(model)
+	before.on_time=int(before.on_time)-1
+	before.late=int(before.late)+2
+	before.cash=int(before.cash)-300
+	var traded: String=Insights.trade_off(model,null,before)
+	assert(traded.contains("Trade-off against your previous attempt: +1 on time, -2 missed, "+L.signed_money(300)+" cash."),traded)
+	assert(traded.contains("A plus means this plan has more"),traded)
 	assert(not "\n".join(Summary.build(model,ghost)).contains("against Ghost"))
 
 	# The promise pill gives time left or time over, not a bare minute.
