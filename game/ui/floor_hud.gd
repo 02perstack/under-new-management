@@ -16,6 +16,7 @@ const L=preload("res://game/ui/localization.gd")
 const Status=preload("res://game/ui/status_vocabulary.gd")
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
 const ShiftGoals=preload("res://game/sim/shift_goals.gd")
+const SimpleMode=preload("res://game/ui/simple_mode.gd")
 const CashTiming=preload("res://game/sim/cash_timing.gd")
 const JobTicket=preload("res://game/ui/job_ticket.gd")
 const IdleDuties=preload("res://game/sim/idle_duties.gd")
@@ -303,8 +304,8 @@ var focus_signature: String=""
 var top_buttons: Array[Button]=[]  ## #68: the icon buttons on the right of the top strip
 var lens_menu: PopupMenu  ## #68: the Lenses rail button's floor views and clearance
 var floor_reports: HFlowContainer  ## #68: the old second row, now at the top of the business desk
-var speed_box: HBoxContainer  ## #68: visible speed buttons in place of the speed dropdown
-var speed_buttons: Array[Button]=[]
+var speed_box: HBoxContainer  ## #68: the speed control in place of the speed dropdown
+var speed_chip: Button  ## One chip shows the current rate and cycles it on each press
 
 
 func setup(game) -> void:
@@ -364,27 +365,30 @@ func build_top_strip() -> void:
 	host.play_button.icon=hud_icon("Play",22,UiTheme.CREAM,UiTheme.CREAM)
 	host.floor_tools.hide()
 	brand_chip.hide()
-	# Speed: one click per rate instead of a dropdown.
+	# Speed: one chip shows the rate and cycles it, instead of four buttons or a dropdown.
 	speed_box=HBoxContainer.new()
 	speed_box.name="SpeedButtons"
 	speed_box.add_theme_constant_override("separation",2)
 	root.add_child(speed_box)
-	var group=ButtonGroup.new()
-	for rate in SPEEDS:
-		var button=Button.new()
-		button.name="Speed%d" % rate
-		button.text="%d×" % rate
-		button.toggle_mode=true
-		button.button_group=group
-		button.focus_mode=Control.FOCUS_ALL
-		button.theme_type_variation="ChipButton"
-		button.pressed.connect(func():
-			host.speed_picker.select(host.speed_picker.get_item_index(rate))
-			host.speed_picker.item_selected.emit(host.speed_picker.selected)
-			sync())
-		speed_box.add_child(button)
-		speed_buttons.append(button)
+	speed_chip=Button.new()
+	speed_chip.name="SpeedChip"
+	speed_chip.focus_mode=Control.FOCUS_ALL
+	speed_chip.theme_type_variation="ChipButton"
+	speed_chip.pressed.connect(cycle_speed)
+	speed_box.add_child(speed_chip)
 	host.speed_picker.hide()
+
+## The rates the chip cycles: simple mode offers only the two slowest, as its buttons did before.
+func speed_rates() -> Array:
+	return [1,4] if SimpleMode.enabled(host) else SPEEDS
+
+func cycle_speed() -> void:
+	var rates: Array=speed_rates()
+	var current: int=host.speed_picker.get_selected_id()
+	var next: int=rates[(rates.find(current)+1)%rates.size()] if rates.has(current) else rates[0]
+	host.speed_picker.select(host.speed_picker.get_item_index(next))
+	host.speed_picker.item_selected.emit(host.speed_picker.selected)
+	sync()
 
 func top_button(member: String) -> Button:
 	return host.optional_toolbar[0] if member=="business_button" else host.get(member)
@@ -1005,9 +1009,9 @@ func layout(is_compact: bool, extra: int) -> void:
 	for caption_text in captions:
 		run_width=maxf(run_width,host.play_button.get_theme_font("font").get_string_size(caption_text,HORIZONTAL_ALIGNMENT_LEFT,-1,body).x+56.0)
 	var speed_width: float=maxf(56.0,target) if compact else 44.0
-	for button in speed_buttons:
-		button.custom_minimum_size=Vector2(speed_width,row_height)
-		button.add_theme_font_size_override("font_size",body-1)
+	if speed_chip!=null:
+		speed_chip.custom_minimum_size=Vector2(speed_width,row_height)
+		speed_chip.add_theme_font_size_override("font_size",body-1)
 	speed_box.reset_size()
 	var speed_size: float=speed_box.get_combined_minimum_size().x
 	var centre_left: float=720.0-(run_width+6.0+speed_size)*0.5
@@ -1032,7 +1036,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	var strip_height: float=row_height
 	for button in top_buttons: strip_height=maxf(strip_height,button.size.y)
 	for control in chips.slice(1)+top_buttons+[host.play_button,speed_box,host.speed_picker]: control.size.y=strip_height
-	for button in speed_buttons: button.custom_minimum_size.y=strip_height
+	if speed_chip!=null: speed_chip.custom_minimum_size.y=strip_height
 	# #43: Run and speed shift left of the icon buttons; a window too narrow for that gives them a second row.
 	var group: float=run_width+6.0+speed_size
 	var fitted: float=minf(centre_left,top_buttons[0].position.x-6.0-group)
@@ -1554,7 +1558,7 @@ func sync() -> void:
 	for button in rail:
 		button.theme_type_variation="RailButtonOn" if rail_on.get(button.get_meta("tool"),false) else "RailButton"
 	var drawer_open: bool=host.active_drawer=="orders"
-	for index in speed_buttons.size(): speed_buttons[index].set_pressed_no_signal(host.speed_picker.get_selected_id()==SPEEDS[index])
+	if speed_chip!=null: speed_chip.text="%d×" % host.speed_picker.get_selected_id()
 	# #327: the Ghost comparison lives in the shift report's figures, not on the floor.
 	host.compare.visible=false
 	sync_figures()
@@ -2152,7 +2156,7 @@ func iconize() -> void:
 			button.tooltip_text=keyed+"\n"+help
 			if "accessibility_name" in button: button.set("accessibility_name",name)
 	host.play_button.icon=hud_icon("Pause" if host.running else "Play",22,UiTheme.CREAM,UiTheme.CREAM)
-	for index in speed_buttons.size(): UiTheme.set_accessible(speed_buttons[index],L.f("Speed %d×",SPEEDS[index]))
+	if speed_chip!=null: UiTheme.set_accessible(speed_chip,L.f("Speed %d×",host.speed_picker.get_selected_id()))
 
 var figure_body: int=14
 
