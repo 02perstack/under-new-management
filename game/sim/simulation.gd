@@ -18,6 +18,9 @@ const SafetyWork=preload("res://game/sim/safety_work.gd")
 const Parts=preload("res://game/sim/production_parts.gd")
 const RouteModel=preload("res://game/sim/route_model.gd")
 const InventoryPolicy=preload("res://game/sim/inventory_policy.gd")
+const StockTracking=preload("res://game/sim/stock_tracking.gd")
+const OperatingRules=preload("res://game/sim/operating_rules.gd")
+const TransferAdoption=preload("res://game/sim/transfer_adoption.gd")
 const Ledger=preload("res://game/sim/ledger.gd")
 const Scheduling=preload("res://game/sim/scheduling.gd")
 const Packaging=preload("res://game/sim/packaging.gd")
@@ -2429,7 +2432,7 @@ func window_active(windows: Array, at_minute: int=-1) -> bool:
 	return false
 
 func belt_buffer_full(link: Dictionary) -> bool:
-	if not link.has("route"): return false
+	if not link.has("route") and not link.has("adoption"): return false # a bought link lands on a one-batch buffer
 	var queued: int=0
 	for job in floor_jobs():
 		if job.status=="Waiting" and job.cell==link.to:
@@ -3537,6 +3540,7 @@ func tick() -> void:
 		log_event("Shift %d started. Orders and crew assignments carried over." % s.business.shift)
 	ScenarioTimeline.advance(self)
 	Delegation.advance(self)
+	OperatingRules.advance(self)
 	if s.has(Handover.KEY): Handover.advance(self)
 	if s.has(SafetyIncidents.REPORTS): SafetyIncidents.advance_reports(self)
 	if s.has(Maintenance.CONTINUITY): Maintenance.advance_continuity(self)
@@ -3673,6 +3677,10 @@ func advance_crew() -> Dictionary:
 			w.training-=Rooms.training_step(self,w.training) if w.train_kind>=0 else 1
 			if w.training==0:
 				w.erase("mentoring_partner")
+				if w.train_kind==StockTracking.TRAIN_KIND:
+					w.scan_trained=true
+					w.task="Available"
+					continue
 				if w.train_kind<0:
 					w.task="Available"
 					log_event("%s completed the mentoring assignment." % w.name if w.train_kind==-2 else "%s: the revised assembly setup is ready." % w.name)
@@ -3810,6 +3818,7 @@ func release_work() -> void:
 			available_slots-=1
 		if job.status in ["Waiting","Blocked output"]: job.wait+=1
 	advance_automated_transfers()
+	TransferAdoption.advance(self)
 
 ## Assigns waiting batches to available qualified workers and free machines, shortest walk first.
 func assign_work(restrictions: Dictionary, room_tiles: Dictionary, routes: Dictionary) -> void:
@@ -4194,6 +4203,7 @@ static func systems() -> Array[Dictionary]:
 		{name="spare parts",valid=func(st): return Parts.valid_state(st)},
 		{name="route",valid=func(st): return routed_state_valid(st),migrate=func(st): RouteModel.migrate(st)},
 		{name="inventory policy",valid=func(st): return InventoryPolicy.valid_state(st),migrate=func(st): InventoryPolicy.migrate(st)},
+		{name="stock tracking",valid=func(st): return StockTracking.valid_state(st)},
 		# Ledger validity runs in state_problem after the finance rules; this entry only migrates.
 		{name="ledger",valid=func(_st): return true,migrate=func(st):
 			Ledger.migrate(st)
@@ -4212,6 +4222,8 @@ static func systems() -> Array[Dictionary]:
 		{name="activity pools",valid=func(st): return ActivityCosting.valid_state(st)},
 		{name="quote",valid=func(st): return st.jobs.all(func(job): return QuoteModel.valid_job(job))},
 		{name="delegation",valid=func(st): return Delegation.valid_state(st)},
+		{name="transfer adoption",valid=func(st): return TransferAdoption.valid_state(st)},
+		{name="operating rules",valid=func(st): return OperatingRules.valid_state(st)},
 		{name="leadership",valid=func(st): return Teaching.valid_state(st) and DifficultConversation.valid_state(st)},
 		{name="huddle",valid=func(st): return Huddle.valid_state(st)},
 		{name="handover",valid=func(st): return Handover.valid_state(st)},
@@ -4220,7 +4232,7 @@ static func systems() -> Array[Dictionary]:
 		{name="demand plan",valid=func(st): return CapacityPlan.valid_state(st)},
 		{name="crew walk",valid=func(st): return Crew.valid_walks(st)},
 		{name="safety report",valid=func(st): return SafetyIncidents.valid_reports(st,MAX_SITE_SIZE) and SafetyWork.valid_state(st)},
-		{name="quality gate",valid=func(st): return QualityGates.valid_state(st)},
+		{name="quality gate",valid=func(st): return QualityGates.valid_state(st),advance=func(sim): if sim.s.has(QualityGates.KEY): QualityGates.advance(sim)},
 		{name="process audit",valid=func(st): return ProcessAudit.valid_state(st)},
 		{name="quality costs",valid=func(st): return QualityCosts.valid_state(st)},
 		{name="improvement project",valid=func(st): return ProjectRecord.valid_state(st)},

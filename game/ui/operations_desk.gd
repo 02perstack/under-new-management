@@ -585,6 +585,7 @@ func show_quality() -> void:
 		var gate_id: String=entry.id
 		if lead>=0: link(L.f("Approve the setup at %s (%s)",[L.dynamic(entry.name),worker_name(lead)]),func(): act(QualityGates.approve_setup(model(),gate_id,lead,note("setup")),show_quality))
 		control_plan_block(entry,lead,lines)
+		auto_block(lines,entry,tester,lead)
 		for line in QualityGates.chart_lines(model(),gate_id): lines.append("    "+L.dynamic(line))
 		if lead>=0:
 			var chosen: Dictionary=QualityGates.chart_settings(model(),gate_id)
@@ -634,6 +635,21 @@ func control_plan_block(entry: Dictionary, lead: int, lines: Array) -> void:
 	for level in ControlPlan.LEVELS:
 		if level==plan.get("level",""): continue
 		link(L.f("Control plan at %s: %s",[L.dynamic(entry.name),L.t(ControlPlan.LEVEL_NAMES[level])]),func(): act(ControlPlan.set_level(model(),gate_id,level,lead),show_quality))
+
+## #1297: the automatic check against a person, on the gate's own batches.
+func auto_block(lines: Array, entry: Dictionary, tester: int, lead: int) -> void:
+	var gate_id: String=entry.id
+	for method in ["manual","auto"]:
+		var row: Dictionary=entry.get("stats",{}).get(method,{})
+		if not row.is_empty(): lines.append("    "+L.f("%s: %d batches, %.1f min each, %d held",[L.t("By a person" if method=="manual" else "Automatic"),int(row.batches),float(row.minutes)/maxi(1,int(row.batches)),int(row.holds)]))
+	if not entry.has("auto"):
+		if lead>=0: link(L.f("Install an automatic check at %s (%s; %d min a batch, holds about %d%% of good batches, calibrate every %d min)",
+			[L.dynamic(entry.name),L.money(QualityGates.AUTO_COST),QualityGates.AUTO_MINUTES,roundi(QualityGates.AUTO_FALSE_REJECT*100),QualityGates.AUTO_INTERVAL]),
+			func(): act(QualityGates.install_auto(model(),gate_id,lead),show_quality))
+		return
+	var due: int=int(entry.auto.calibrated_at)+int(entry.auto.interval)
+	lines.append("    "+(L.f("Automatic check calibrated until %dm",due) if QualityGates.in_calibration(model(),entry.auto) else L.t("Automatic check OUT OF CALIBRATION: it passes nothing")))
+	if tester>=0: link(L.f("Calibrate the automatic check at %s (%s, %s)",[L.dynamic(entry.name),worker_name(tester),L.money(QualityGates.CALIBRATION_COST)]),func(): act(QualityGates.calibrate_auto(model(),gate_id,tester),show_quality))
 
 func ncr_lines(ncr: Dictionary, lines: Array, lead: int, gm: int) -> void:
 	var id: int=int(ncr.id)

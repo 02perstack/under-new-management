@@ -205,6 +205,7 @@
     "method_floor_library_tests.gd",
     "method_module_tests.gd",
     "missed_order_recovery_tests.gd",
+    "modernisation_tests.gd",
     "module_player_tests.gd",
     "muted_keyboard_tests.gd",
     "name_after_cases_tests.gd",
@@ -657,6 +658,10 @@
     },
     "decision_moment_ui_tests.gd": {
       "pattern": "PASS: \\d+ decision moment screen checks",
+      "count": 1
+    },
+    "modernisation_tests.gd": {
+      "pattern": "PASS: modernisation \\d+ checks:",
       "count": 1
     },
     "delegation_tests.gd": {
