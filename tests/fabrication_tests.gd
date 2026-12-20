@@ -33,6 +33,15 @@ func run() -> void:
 	assert(dialog!=null)
 	assert(game.read_slot(3).current.jobs.is_empty(),"A fresh shop can resume before its first order.")
 	assert(dialog.find_child("ContractPicker",true,false).is_item_disabled(2),"Pump frame unlocks after a delivery.")
+	var headline: Label=dialog.find_child("OrderHeadline",true,false)
+	assert(headline.text.begins_with("Accept ") and headline.text.ends_with("?"),"The order dialog opens on its headline: "+headline.text)
+	assert(dialog.find_child("OrderFacts",true,false).get_child_count()==3,"Three facts sit under the headline.")
+	var more_body: Control=dialog.find_child("MoreDetailsBody",true,false)
+	assert(not more_body.visible,"Picker and details stay behind More details until asked for.")
+	dialog.find_child("MoreDetails",true,false).button_pressed=true
+	assert(more_body.visible,"More details shows the picker and details.")
+	dialog.find_child("MoreDetails",true,false).button_pressed=false
+	assert(dialog.get_cancel_button().text=="Not now","The cancel button says Not now, not: "+dialog.get_cancel_button().text)
 	dialog.confirmed.emit()
 	await process_frame
 	assert(game.running and game.model.s.jobs.size()==1)
