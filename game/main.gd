@@ -168,6 +168,7 @@ const InventorySurface=preload("res://game/ui/inventory_surface.gd")
 const LayoutRoutesUi=preload("res://game/ui/layout_routes_ui.gd")
 const DebriefBoardUi=preload("res://game/ui/debrief_board.gd")
 const FinanceSurface=preload("res://game/ui/finance_surface.gd")
+const PipelinePage=preload("res://game/ui/pipeline_page.gd")
 const DialogFit=preload("res://game/ui/dialog_fit.gd")
 const FloorBackdrop=preload("res://game/render/floor_backdrop.gd")
 const ShiftPlanUi=preload("res://game/ui/shift_plan_ui.gd")
@@ -922,6 +923,7 @@ func make_business_panel() -> void:
 		["Choose repeat or custom work for next shift",hud_panels.choose_contract],
 		["Negotiate payment terms for next shift",func(): business_action("rotate_customer_terms")],
 		["Review customer bids for next shift",hud_panels.open_customer_bids],
+		["Sales pipeline",func(): PipelinePage.open(self)],
 		["Extend booked bid by 15m · 8% discount",func(): business_action("revise_booked_bid")],
 		["Rotate dispatch lead",hud_panels.choose_lead],
 		["Set purchasing backup",hud_panels.choose_purchasing_backup],

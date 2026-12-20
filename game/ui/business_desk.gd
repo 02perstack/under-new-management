@@ -16,6 +16,7 @@ const GROUPS=[
 	["BIDS AND CONTRACTS",["Choose repeat or custom work for next shift","Free · changes next shift's orders."],
 		["Negotiate payment terms for next shift","Free · changes when next shift's orders pay."],
 		["Review customer bids for next shift","Free to book · adds a priced commitment to next shift."],
+		["Sales pipeline","Free to look · follow-ups and searches use this shift's sales time."],
 		["Extend booked bid by 15m · 8% discount","8% of the bid · the due time moves 15m later."]],
 	["PROJECTS AND SITES",["CampaignProgress","Free · shows what the next expansion still needs."],
 		["Plan quick-change tooling for selected machine…","Trial first, free · fitting it later costs cash and downtime."],
@@ -36,6 +37,8 @@ static func blocked(main, key: String) -> String:
 			if lead<0: return "Appoint a dispatch lead first."
 		"Negotiate payment terms for next shift":
 			if model.customer_terms_label().is_empty(): return "Campaign businesses only."
+		"Sales pipeline":
+			if not model.campaign_bids_available(): return "Campaign businesses only."
 		"Review customer bids for next shift":
 			if not model.campaign_bids_available(): return "Campaign businesses only."
 			if business.has("booked_bid"): return "One bid is already booked for next shift."

@@ -29,6 +29,18 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Capital projects held to their baseline (19 December)
 - Launch freezes cost, finish and expected gain; the capital page shows actual against them with continue, re-approve or stop, one mid-trial variation (accept, descope or stop), a booked installer who is away from production, and a review that credits only the machine the project installed (#1274, #1275, #1276, #1277).
 
+## One customer's record (19 December)
+- Customer bids show that customer's revenue, direct cost, returns and how many due orders were on time, counting orders still open and overdue (#1270).
+
+## Service agreements with customers (19 December)
+- Customer bids can negotiate a service agreement: lead time, payment term and price, accepted, countered or declined with a reason; a late order under it costs one stated credit (#1271).
+
+## Sales pipeline (19 December)
+- Business desk > Sales pipeline: split each shift's sales time between following up enquiries and finding new ones, see the load they put on the constraint, and accept offers; neglected enquiries are lost (#1272).
+
+## After-sales obligations (19 December)
+- Outbound desk: delivered orders carry a support promise; a reported fault can be worked from receipt to repair, replacement or credit with cost and labour shown, and goods refunded on the floor cannot also be credited at the desk (#1273).
+
 ## Ask what is happening (17 December)
 - A machine, person or order answers What is this?, Why does it matter? and What can I do?, and so do five report figures. What is happening? now counts early signs of trouble and links to each (#71).
 

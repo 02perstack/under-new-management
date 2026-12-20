@@ -25,6 +25,9 @@ const LoadPlan=preload("res://game/sim/load_plan.gd")
 const ShiftEvents=preload("res://game/sim/shift_events.gd")
 const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 const QuoteModel=preload("res://game/sim/quote_model.gd")
+const CustomerAccount=preload("res://game/sim/customer_account.gd")
+const ServiceAgreement=preload("res://game/sim/service_agreement.gd")
+const SalesPipeline=preload("res://game/sim/sales_pipeline.gd")
 const CapacityPlan=preload("res://game/sim/capacity_plan.gd")
 const CapitalPlan=preload("res://game/sim/capital_plan.gd")
 const BudgetVariance=preload("res://game/sim/budget_variance.gd")
@@ -312,6 +315,10 @@ func campaign_bids_available() -> bool:
 func quoted_bid(index: int, relaxed: bool) -> Dictionary:
 	var offer: Dictionary=BID_CUSTOMERS[index]
 	offer=offer.duplicate()
+	var agreed: Dictionary=ServiceAgreement.terms(self,offer.name)
+	if not agreed.is_empty():
+		offer.merge({"due":int(agreed.lead),"term":int(agreed.term),"price":int(agreed.price),"credit":int(agreed.credit)},true)
+		return offer
 	var standing: Dictionary=Wellbeing.customer_standing(self,offer.name)
 	var demand_percent: int=int(DEMAND_LEVELS[str(s.get("business",{}).get("demand_level","steady"))].bid_percent)
 	if demand_percent!=0: offer.price=roundi(offer.price*(100+demand_percent)/100.0)
@@ -331,8 +338,9 @@ func quoted_bid(index: int, relaxed: bool) -> Dictionary:
 func bid_summary(index: int, relaxed: bool=false) -> String:
 	var offer: Dictionary=quoted_bid(index,relaxed)
 	var heading="%s · %s · due %dm into next shift · paid %dm after delivery" % [offer.name,dollars(offer.price),offer.due,offer.term]
-	heading+="\n"+customer_relationship_line(offer.name)
-	if Wellbeing.customer_standing(self,offer.name).relaxed_only and not relaxed:
+	heading+="\n"+customer_relationship_line(offer.name)+"\n"+CustomerAccount.lines(self,offer.name)
+	if offer.has("credit"): heading+="\nService agreement: these terms are fixed · %s credit if late." % dollars(offer.credit)
+	if Wellbeing.customer_standing(self,offer.name).relaxed_only and not relaxed and not offer.has("credit"):
 		return heading+"\nThis customer will only book relaxed terms after repeated late deliveries."
 	var estimate=bid_projection(index,relaxed)
 	if estimate.has("error"): return heading+"\n"+estimate.error
@@ -384,7 +392,7 @@ func bid_projection(index: int, relaxed: bool=false) -> Dictionary:
 func book_bid(index: int, relaxed: bool=false) -> String:
 	if not campaign_bids_available() or index<0 or index>=BID_CUSTOMERS.size(): return "Choose a valid campaign bid."
 	if s.business.has("booked_bid"): return "One bid is already booked for next shift."
-	if Wellbeing.customer_standing(self,BID_CUSTOMERS[index].name).relaxed_only and not relaxed:
+	if Wellbeing.customer_standing(self,BID_CUSTOMERS[index].name).relaxed_only and not relaxed and ServiceAgreement.terms(self,BID_CUSTOMERS[index].name).is_empty():
 		return "%s will only book relaxed terms after repeated late deliveries." % BID_CUSTOMERS[index].name
 	s.business.booked_bid=quoted_bid(index,relaxed)
 	log_event("Booked "+str(s.business.booked_bid.name)+" for next shift.")
@@ -426,6 +434,7 @@ func release_booked_bid() -> void:
 	job.merge({"name":str(offer.name)+" service batch","customer":offer.name,"sector":sector,"units":2,
 		"due":shift_start()+int(offer.due),"price":offer.price,"payment_term":offer.term},true)
 	if offer.get("revised",false): job.renegotiated=true
+	if offer.has("credit"): job.breach_credit=int(offer.credit)
 	QuoteModel.on_release(self,offer,job)
 	s.jobs.append(job)
 	s.business.erase("booked_bid")
@@ -1085,6 +1094,10 @@ func accept_customer_return(id: int) -> String:
 	var job: Dictionary=s.jobs[id]
 	if job.status!="Delivered" or not job.has("payment_due") or job.has("returned_at"):
 		return "A return requires a delivered order with an invoice and can be accepted once."
+	if job.has("outbound_order") and s.has(LoadPlan.KEY):
+		var issue: String=LoadPlan.Returns.floor_return_issue(s[LoadPlan.KEY],job.outbound_order)
+		if not issue.is_empty(): return issue
+		LoadPlan.Returns.mark_floor_return(s[LoadPlan.KEY],job.outbound_order)
 	job.returned_at=s.minute
 	if job.has("paid_at"):
 		spend(job.price,"refund")
@@ -1097,6 +1110,7 @@ func accept_customer_return(id: int) -> String:
 	return "Return accepted. The delivery record and material trace are retained."
 
 func advance_logistics() -> void:
+	ServiceAgreement.pay_breaches(self)
 	var next_job: Dictionary={}
 	for job in live_jobs():
 		if job.status=="In transit" and job.delivery_due<=s.minute:
@@ -1828,6 +1842,7 @@ func next_business_shift() -> String:
 	configure_contract(first,orders)
 	Chapters.open_shift(self,first)
 	release_booked_bid()
+	SalesPipeline.next_shift(self)
 	log_event("Shift %d starts in %s. Customer trust %d/6." % [business.shift,SECTORS[business.sector],business.trust])
 	return "New shift started. Open orders, worker assignments and training carry over."
 

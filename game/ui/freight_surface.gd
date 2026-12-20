@@ -28,6 +28,7 @@ extends RefCounted
 const Packaging=preload("res://game/sim/packaging.gd")
 const LoadPlan=preload("res://game/sim/load_plan.gd")
 const Returns=preload("res://game/sim/returns.gd")
+const QuoteModel=preload("res://game/sim/quote_model.gd")
 const L=preload("res://game/ui/localization.gd")
 const ITEMS_KEY="production_definition"
 
@@ -175,7 +176,49 @@ func disposition(case_id: String, action: String, by: String) -> String:
 	return done(Returns.disposition(plan(),case_id,action,by,minute()),L.f("Return %s disposition: %s, authorised by %s.",[case_id,L.t(action),by]))
 
 func resolve(case_id: String, kind: String, lead: int=480) -> String:
-	return done(Returns.resolve(plan(),case_id,kind,minute(),lead),L.f("Return %s resolved by %s.",[case_id,L.t(kind)]))
+	var cost: int=0
+	var case: Dictionary=Returns.find(plan().returns,case_id)
+	if kind!="credit" and not case.is_empty() and Returns.covered(plan(),case):
+		for option in support_options(case_id):
+			if option.kind==kind: cost=option.cost
+	var refusal: String=Returns.resolve(plan(),case_id,kind,minute(),lead)
+	if refusal.is_empty() and cost>0: main.model.spend(cost)
+	return done(refusal,L.f("Return %s resolved by %s.",[case_id,L.t(kind)]))
+
+func support_options(case_id: String) -> Array:
+	return Returns.options(plan(),case_id,QuoteModel.average_wage(main.model))
+
+func option_text(option: Dictionary) -> String:
+	if option.kind=="credit": return L.f("Credit %s · no work · the customer keeps no goods",L.money(int(option.cost)))
+	var caption: String="Repair · %d min of labour · cost %s · repaired goods go back" if option.kind=="repair" else "Replace · %d min of labour · cost %s · new goods go out"
+	return L.f(caption,[int(option.minutes),L.money(int(option.cost))])
+
+## The next step for one case, as links; the last step shows each way to meet it.
+func case_links(case: Dictionary, lines: Array, reopen: Callable) -> void:
+	var id: String=case.id
+	var authoriser: String=str(plan().authorisers[0]) if not plan().authorisers.is_empty() else ""
+	match str(case.state):
+		"open":
+			var freight: int=int(Packaging.find(plan().shipments,case.shipment).get("freight_cost",0))
+			main.report_dialogs.report_link(L.f("Receive %s back (freight %s, paid by us)",[id,L.money(freight)]),func(): act(receive_return(id,freight,"us"),reopen))
+		"received":
+			for result in Returns.RESULTS:
+				main.report_dialogs.report_link(L.f("Inspect %s: %s",[id,L.t(result.replace("_"," "))]),func(): act(inspect_return(id,result,authoriser),reopen))
+		"inspected":
+			for action in Returns.ACTIONS:
+				main.report_dialogs.report_link(L.f("Disposition %s: %s",[id,L.t(action)]),func(): act(disposition(id,action,authoriser),reopen))
+		"dispositioned":
+			for option in support_options(id):
+				var kind: String=option.kind
+				if not option.reason.is_empty(): lines.append("  "+L.dynamic(option.reason))
+				else:
+					lines.append("  "+option_text(option))
+					main.report_dialogs.report_link(L.f("%s: %s",[id,L.t(kind)]),func(): act(resolve(id,kind,maxi(60,int(option.minutes))),reopen))
+
+func support_line(case: Dictionary) -> String:
+	var record: Dictionary=Returns.support_record(plan(),case.customer)
+	if not Returns.covered(plan(),case): return L.t("No support obligation covers this case.")
+	return L.f("Support promise: answer by minute %d · %s so far: %d kept, %d late",[int(case.opened_at)+Returns.RESPONSE_MINUTES,customer_name(case.customer),int(record.met),int(record.late)])
 
 # ---------------------------------------------------------------- what the desk shows
 
@@ -322,7 +365,7 @@ func return_line(case: Dictionary) -> String:
 func reconcile_line(case_id: String) -> String:
 	var r: Dictionary=Returns.reconcile(plan(),pk(),case_id)
 	if r.is_empty(): return ""
-	var outcome: String=L.f("credit %s",L.money(int(r.credit))) if int(r.credit)>0 else (L.f("replacement order %s",r.replacement_order) if not str(r.replacement_order).is_empty() else L.t("open"))
+	var outcome: String=L.f("credit %s",L.money(int(r.credit))) if int(r.credit)>0 else (L.f("repair order %s" if Returns.find(plan().returns,case_id).resolution.get("kind","")=="repair" else "replacement order %s",r.replacement_order) if not str(r.replacement_order).is_empty() else L.t("open"))
 	return L.f("%s reconciled · disposition %s · %s · outbound freight %s · return freight %s paid by %s · freight cost to us %s",
 		[r.case,L.t(str(r.disposition)) if not str(r.disposition).is_empty() else "-",outcome,L.money(int(r.outbound_freight)),L.money(int(r.return_freight)),L.t(str(r.freight_payer)) if not str(r.freight_payer).is_empty() else "-",L.money(int(r.freight_cost_to_us))])
 
@@ -368,6 +411,11 @@ func show_desk() -> void:
 	for shipment in plan().shipments:
 		lines.append_array(shipment_lines(shipment))
 		var ship_id: String=shipment.id
+		if shipment.state=="delivered":
+			for order_id in shipment.pod.received:
+				var called: String=order_id
+				if Packaging.find(plan().orders,called).has("support") and Returns.returned_qty(plan(),called,ship_id)<int(shipment.pod.received[called]):
+					main.report_dialogs.report_link(L.f("Customer reports a fault: 1 unit of %s from %s",[called,ship_id]),func(): act(open_return("damage",ship_id,called,1),reopen))
 		match str(shipment.state):
 			"built": main.report_dialogs.report_link(L.f("Start loading %s",ship_id),func(): act(start_loading(ship_id),reopen))
 			"loading": main.report_dialogs.report_link(L.f("Finish loading %s",ship_id),func(): act(finish_loading(ship_id),reopen))
@@ -384,6 +432,8 @@ func show_desk() -> void:
 		for case in plan().returns:
 			lines.append(return_line(case))
 			lines.append("  "+reconcile_line(case.id))
+			lines.append("  "+support_line(case))
+			case_links(case,lines,reopen)
 	if used>=int(plan().staging_capacity) and pk().loads.any(func(unit_load): return unit_load.state=="packed"):
 		main.report_dialogs.report_link(L.t("Add staging space"),func(): act(add_staging(1),reopen))
 	main.report_text.text="\n".join(lines)

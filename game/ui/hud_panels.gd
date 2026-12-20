@@ -7,6 +7,7 @@ extends RefCounted
 ## main.gd member is reached through it. Callers outside keep using main.gd, which forwards.
 
 const Model = preload("res://game/sim/simulation.gd")
+const ServiceAgreement = preload("res://game/sim/service_agreement.gd")
 const UiTheme = preload("res://game/ui/ui_theme.gd")
 const TEAL = UiTheme.TEAL_DARK
 const People = preload("res://game/sim/people.gd")
@@ -546,6 +547,7 @@ func open_customer_bids() -> void:
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Customer bids"
 	dialog.ok_button_text="Book commitment"
+	dialog.cancel_button_text="Do not bid"
 	main.add_child(dialog)
 	var content=VBoxContainer.new()
 	dialog.add_child(content)
@@ -561,10 +563,44 @@ func open_customer_bids() -> void:
 	content.add_child(details)
 	var update=func(index: int):
 		details.text=L.dynamic(main.model.bid_summary(index,flexible.button_pressed))
+	var agree=Button.new()
+	agree.text="Negotiate service agreement"
+	agree.pressed.connect(func(): dialog.queue_free(); open_agreement(picker.selected))
+	content.add_child(agree)
 	picker.item_selected.connect(update)
 	flexible.toggled.connect(func(_enabled): update.call(picker.selected))
 	update.call(0)
 	dialog.confirmed.connect(func(): main.set_status(main.model.book_bid(picker.selected,flexible.button_pressed)); dialog.queue_free(); main.refresh())
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
+	dialog.popup_centered()
+
+
+func open_agreement(index: int) -> void:
+	var offer: Dictionary=Model.BID_CUSTOMERS[index]
+	var dialog=ConfirmationDialog.new()
+	dialog.title=L.f("Service agreement with %s",offer.name)
+	dialog.ok_button_text="Propose"
+	main.add_child(dialog)
+	var content=VBoxContainer.new()
+	dialog.add_child(content)
+	var boxes: Array=[]
+	for field in [["Lead time (minutes into the shift)",ServiceAgreement.LEAD,offer.due],["Payment term (minutes after delivery)",ServiceAgreement.TERM,offer.term],["Price change (%)",ServiceAgreement.PRICE,0]]:
+		var label=Label.new()
+		label.text=field[0]
+		content.add_child(label)
+		var box=SpinBox.new()
+		box.min_value=field[1][0]
+		box.max_value=field[1][1]
+		box.value=field[2]
+		box.accessibility_name=L.t(field[0])
+		content.add_child(box)
+		boxes.append(box)
+	dialog.confirmed.connect(func():
+		for box in boxes: box.apply()
+		main.set_status(ServiceAgreement.propose(main.model,index,int(boxes[0].value),int(boxes[1].value),int(boxes[2].value)))
+		dialog.queue_free()
+		main.refresh())
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.close_requested.connect(dialog.queue_free)
 	dialog.popup_centered()

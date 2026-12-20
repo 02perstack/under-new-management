@@ -27,6 +27,7 @@
     "action_feedback_tests.gd",
     "action_search_tests.gd",
     "activity_costing_tests.gd",
+    "after_sales_tests.gd",
     "aisle_rule_ui_tests.gd",
     "art_vocabulary_tests.gd",
     "audio_event_tests.gd",
@@ -86,6 +87,7 @@
     "crew_wellbeing_tests.gd",
     "culture_tests.gd",
     "curriculum_catalogue_tests.gd",
+    "customer_account_tests.gd",
     "debrief_board_tests.gd",
     "decision_moment_ui_tests.gd",
     "delegation_tests.gd",
@@ -304,6 +306,7 @@
     "safety_recovery_tests.gd",
     "safety_walk_tests.gd",
     "safety_work_tests.gd",
+    "sales_pipeline_tests.gd",
     "save_file_faults_tests.gd",
     "save_format_tests.gd",
     "save_history_log_tests.gd",
@@ -326,6 +329,7 @@
     "sector_floor_tests.gd",
     "sector_look_tests.gd",
     "seeded_challenge_tests.gd",
+    "service_agreement_tests.gd",
     "session_panels_tests.gd",
     "shared_tool_tests.gd",
     "shell_navigation_tests.gd",
@@ -405,6 +409,10 @@
     },
     "activity_costing_tests.gd": {
       "pattern": "Activity costing: [0-9]+ checks, 0 failures.",
+      "count": 1
+    },
+    "after_sales_tests.gd": {
+      "pattern": "PASS: after sales",
       "count": 1
     },
     "aisle_rule_ui_tests.gd": {
@@ -637,6 +645,10 @@
     },
     "curriculum_catalogue_tests.gd": {
       "pattern": "PASS: curriculum catalogue tags",
+      "count": 1
+    },
+    "customer_account_tests.gd": {
+      "pattern": "PASS: customer account",
       "count": 1
     },
     "debrief_board_tests.gd": {
@@ -1519,6 +1531,10 @@
       "pattern": "Safety work: \\d+ checks, 0 failures\\.",
       "count": 1
     },
+    "sales_pipeline_tests.gd": {
+      "pattern": "PASS: sales pipeline",
+      "count": 1
+    },
     "save_file_faults_tests.gd": {
       "pattern": "PASS: save and file faults",
       "count": 1
@@ -1605,6 +1621,10 @@
     },
     "seeded_challenge_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "service_agreement_tests.gd": {
+      "pattern": "PASS: service agreement",
       "count": 1
     },
     "session_panels_tests.gd": {

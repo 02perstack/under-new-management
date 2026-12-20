@@ -458,6 +458,7 @@ static func deliver(plan: Dictionary, pk: Dictionary, shipment_id: String, minut
 			if not on_board.has(order_id) or not Units.whole(received[order_id],0,int(on_board[order_id])):
 				return "Shipment %s carried no %s units for order %s." % [shipment.id,str(received[order_id]),order_id]
 	shipment.pod={"minute":minute,"signed_by":signed_by,"received":accepted}
+	Returns.record_support(plan,accepted,minute)
 	shipment.state="refused" if refused else "delivered"
 	log_event(plan,minute,shipment.id,shipment.state)
 	for unit_load in shipment_loads(pk,shipment): mark_load(pk,plan,unit_load,shipment.state,minute)
@@ -583,6 +584,8 @@ static func order_issue(order, customers: Array) -> String:
 	if not Units.whole(order.get("qty"),1,100000) or not Units.whole(order.get("ready"),0,int(order.qty)): return "Order %s needs a quantity and a ready count." % order.id
 	if not Units.whole(order.get("due"),0,MAX_MINUTE) or not Units.whole(order.get("price"),0,10000000): return "Order %s needs a due minute and a unit price." % order.id
 	if not order.get("replaces","") is String: return "Order %s replaces must be a return id." % order.id
+	if order.has("support") and not (order.support is Dictionary and Units.whole(order.support.get("until"),0,MAX_MINUTE+Returns.SUPPORT_MINUTES)): return "Order %s support needs an end minute." % order.id
+	if not order.get("refunded_on_floor",false) is bool: return "Order %s floor refund must be true or false." % order.id
 	return ""
 
 static func shipment_issue(shipment, plan: Dictionary, pk: Dictionary, used: Dictionary) -> String:
