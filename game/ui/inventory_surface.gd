@@ -469,7 +469,6 @@ func count(zone_id: String, key: String, counted: int) -> String:
 	if result.has("error"): return done(result.error)
 	var text: String=L.dynamic(result.text)
 	if result.discrepancy!=0: text+=" "+L.t("Nothing is adjusted until the discrepancy is closed.")
-	if not result.affected.is_empty(): text+=" "+L.f("Affected: %s.",", ".join(result.affected))
 	if result.has("method"): text+=" "+L.f("%s count, %d min.",[L.t("Scanned" if result.method=="scan" else "Paper"),result.minutes])
 	return text
 

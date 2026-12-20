@@ -2222,6 +2222,11 @@ const EVENTS={
 	"%s · OUT OF CALIBRATION · due at %dm":"%s · SIN CALIBRAR · vencía en el minuto %d",
 	"Order %d · due %dm · %s · at risk of missing its promise":"Pedido %d · vence en el minuto %d · %s · en riesgo de incumplir la promesa",
 	"%s qualified for %s.":"%s ya está cualificado para %s.",
+	## Log events added by #1275, #1276 and #1281 that no table covered (integration, 19 December).
+	"%s correction: %s":"Corrección de %s: %s",
+	"%s prevention: %s. Check from %dm that it holds.":"Prevención de %s: %s. Comprueba desde el minuto %d que se mantiene.",
+	"%s variation: %s":"Variación de %s: %s",
+	"%s installed by %s.":"%s instalado por %s.",
 }
 
 const CATALOGUE={
