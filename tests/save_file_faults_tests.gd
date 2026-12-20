@@ -7,6 +7,7 @@ const Market=preload("res://game/sim/market.gd")
 const Cohort=preload("res://game/sim/cohort_view.gd")
 const Variants=preload("res://game/sim/ghost_variants.gd")
 const Packs=preload("res://game/ui/translation_pack.gd")
+const OrderLog=preload("res://game/sim/order_log.gd")
 
 class Counting extends "res://game/sim/simulation.gd":
 	var copies: Array=[0]
@@ -21,6 +22,7 @@ func run() -> void:
 	checkpoint_saves(game)
 	damaged_saves(game)
 	checked_backups(game)
+	restarted_damaged_log_keeps_backup(game)
 	large_comparisons()
 	translation_pack_write()
 	market_copies()
@@ -97,6 +99,37 @@ func checked_backups(game) -> void:
 	damaged.close()
 	game.save_game(1,"third")
 	check(FileAccess.get_file_as_string(paths[1])==first,"a save changed on disk is checked again and does not replace the backup")
+
+## ACC-102, PX-098: a restart has no record of which files were checked. A live save whose order log is
+## damaged or cut short cannot be loaded, so the save must not replace the last good backup.
+func restarted_damaged_log_keeps_backup(game) -> void:
+	for log_length in [100, 50]: # 100: the log is garbage of the referenced length; 50: the log was cut short
+		game.reset_shift(false)
+		var paths: Array=game.slot_paths(2)
+		game.save_game(2,"good")
+		game.save_game(2,"newer")
+		var good: String=FileAccess.get_file_as_string(paths[1])
+		check(not good.is_empty(),"a good backup exists before the restart")
+		var data: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(paths[0]))
+		var log: String=OrderLog.new_name()
+		# Valid JSON that is not an order row: the log decoder refuses it without Godot logging a parse error.
+		var bytes: PackedByteArray=("1\n".repeat(50)).to_utf8_buffer()
+		var file
+		data.history={"log":log,"bytes":100,"current":1,"ghost":0}
+		file=FileAccess.open("user://"+log,FileAccess.WRITE)
+		file.store_buffer(bytes.slice(0,log_length))
+		file.close()
+		file=FileAccess.open(paths[0],FileAccess.WRITE)
+		file.store_string(JSON.stringify(data))
+		file.close()
+		check(game.read_candidate(paths[0]).is_empty(),"the damaged live save cannot be loaded")
+		game.save_checked={} # what a restart forgets
+		game.history_log={}
+		game.save_game(2,"after restart")
+		check(FileAccess.get_file_as_string(paths[1])==good,"restart with an order log of %d of 100 bytes keeps the last good backup" % log_length)
+		check(game.read_slot(2).get("name","")=="after restart" and game.read_slot(2).backup=="kept","the save after restart is the usable one, with the backup kept")
+		for path in paths+["user://"+log]:
+			if FileAccess.file_exists(path): DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 func large_comparisons() -> void:
 	var model=Model.new()

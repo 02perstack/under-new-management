@@ -1825,7 +1825,8 @@ func save_game(slot: int=0, item_name: String="") -> bool:
 		return false
 	var checked: String=FileAccess.get_md5(paths[2])
 	# Re-reading a long game's previous save doubled the cost of saving; skip it while those bytes are the ones checked.
-	if save_checked.get(paths[0],"-")==FileAccess.get_md5(paths[0]) or save_file_readable(paths[0]):
+	# An unchecked previous save (after a restart) is read in full: a log-length check alone would back up a save that cannot load.
+	if save_checked.get(paths[0],"-")==FileAccess.get_md5(paths[0]) or not read_candidate(paths[0]).is_empty():
 		var backup_error=DirAccess.copy_absolute(ProjectSettings.globalize_path(paths[0]),ProjectSettings.globalize_path(paths[1]))
 		if backup_error!=OK:
 			refuse("Could not back up the previous save. Previous save retained. Choose another slot.")
