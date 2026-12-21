@@ -79,8 +79,13 @@ func run() -> void:
 	Walk.grade(self,"le13-takt-line-balancing.json",p13)
 
 	# LE4: standard work, checked against standard_work.gd
-	var p4: Dictionary=Walk.walk(self,"le4-standard-work.json",3)
+	var p4: Dictionary=Walk.walk(self,"le4-standard-work.json",4)
 	var m4: Dictionary=p4.module
+	# Printed figure: MIT ESD.60 module 8.1 (Ducharme and Ruddick), 8 hours / 4 units = takt of 2 hours.
+	check(near(want(m4,"s1","mit_takt"),2.0),"LE4: the MIT takt example gives 2 hours")
+	var keep: Dictionary={"load":"before","deburr":"during","gauge":"after","walk":"after","unload":"after"}
+	var move: Dictionary={"load":"before","deburr":"next","gauge":"during","walk":"during","unload":"after"}
+	create(m4,"s4","when",[keep,move],[["safe",move.merged({"gauge":"next"},true)],["safe",move.merged({"load":"during"},true)],["during",keep.merged({"walk":"during"},true)],["outside",move.merged({"deburr":"after","gauge":"after","walk":"after"},true)]],"drop_the_check",p4)
 	var d1: Dictionary=scenario_of(m4,"s1").data
 	var takt1: float=Standard.takt(450,300).takt*60.0
 	var c1: Dictionary=Standard.check_sequence(seq_of(m4,"s1"))
