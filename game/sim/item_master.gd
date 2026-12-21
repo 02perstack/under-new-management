@@ -89,6 +89,7 @@ static func packaging_issue(value) -> String:
 static func item_issue(item) -> String:
 	if not item is Dictionary or not valid_id(item.get("id")) or not valid_name(item.get("name")): return "Each item needs an id (1–40 characters) and a name."
 	if item.get("kind") not in KINDS: return "%s kind must be %s." % [item.id,", ".join(KINDS)]
+	if item.has("family") and not valid_id(item.family): return "%s family is a short name of 1–40 characters." % item.id
 	var revisions=item.get("revisions")
 	if not revisions is Array or revisions.is_empty() or revisions.size()>MAX_REVISIONS: return "%s needs 1–%d revisions." % [item.id,MAX_REVISIONS]
 	var seen: Dictionary={}
