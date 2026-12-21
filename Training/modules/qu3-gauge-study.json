@@ -53,12 +53,36 @@
 	],
 	"sources": [
 		{
-			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 2.4.4.1, repeatability example, https://www.itl.nist.gov/div898/handbook/mpc/section4/mpc441.htm (web page read 2026-12-15; edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Koretsky, M. D. (Oregon State University), Introducing ChE Sophomores to Measurement System Analysis and Analysis of Variance through Experiential Learning, Proceedings of the 2005 ASEE Annual Conference, section Gauge R&R Case Study",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://peer.asee.org/introducing-che-sophomores-to-measurement-system-analysis-and-analysis-of-variance-through-experiential-learning.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		},
 		{
-			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 2.4, gauge R&R studies, https://www.itl.nist.gov/div898/handbook/mpc/section4/mpc4.htm (web page read 2026-12-15; edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Zhan, W. (Texas A&M University), Gauge R&R and Troubleshooting, ASEE Annual Conference 2016, paper 14565",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://peer.asee.org/gauge-r-r-and-troubleshooting.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Browne, R., MacKay, J. and Steiner, S. (University of Waterloo), Leveraged Measurement System Assessment, research report RR-07-01, not shown as peer reviewed, sections 1 and 2",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://uwaterloo.ca/business-and-industrial-statistics-research-group/sites/default/files/uploads/documents/rr-07-01_0.pdf",
+			"jurisdiction": "Canada",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 2.4.4.1, Analysis of repeatability",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.itl.nist.gov/div898/handbook/mpc/section4/mpc441.htm",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
@@ -134,7 +158,23 @@
 							"es": "Desviación combinada (ohm.cm, 5 decimales)"
 						},
 						"expect": {
-							"value": 0.07871
+							"stat": "pooled_sd",
+							"args": [
+								[
+									0.1024,
+									0.0943,
+									0.0622,
+									0.0702,
+									0.0627,
+									0.0622,
+									0.0996,
+									0.0533,
+									0.0364,
+									0.0768,
+									0.1042,
+									0.0868
+								]
+							]
 						},
 						"tolerance": 2e-05,
 						"why": {
@@ -324,6 +364,470 @@
 			"task": {
 				"type": "register",
 				"register": "study"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "A crossed study from the sums of squares",
+				"es": "Un estudio cruzado desde las sumas de cuadrados"
+			},
+			"brief": {
+				"en": "Four operators each measured the same three circuit-board lines three times. The software gives the sums of squares. Split the gauge spread into repeatability and reproducibility.",
+				"es": "Cuatro operarios midieron tres veces cada una de las mismas tres líneas de una placa. El programa da las sumas de cuadrados. Separa la dispersión del instrumento en repetibilidad y reproducibilidad."
+			},
+			"sheet": [
+				{
+					"en": "Sums of squares (mil²): operators 0.234, operator-by-part interaction 0.166, repeats 0.200.",
+					"es": "Sumas de cuadrados (mil²): operarios 0,234; interacción operario por pieza 0,166; repeticiones 0,200."
+				},
+				{
+					"en": "Degrees of freedom: operators 3, interaction 6, repeats 24. Mean square = sum of squares / degrees of freedom.",
+					"es": "Grados de libertad: operarios 3, interacción 6, repeticiones 24. Cuadrado medio = suma de cuadrados / grados de libertad."
+				},
+				{
+					"en": "Variance of repeats = MS repeats. Interaction variance = (MS interaction - MS repeats) / 3. Operator variance = (MS operators - MS interaction) / 9.",
+					"es": "Varianza de repetición = CM de repeticiones. Varianza de interacción = (CM interacción - CM repeticiones) / 3. Varianza de operarios = (CM operarios - CM interacción) / 9."
+				},
+				{
+					"en": "Repeatability = root of the repeat variance. Reproducibility = root of operator plus interaction variance. R&R = root of the sum of all three.",
+					"es": "Repetibilidad = raíz de la varianza de repetición. Reproducibilidad = raíz de la varianza de operarios más la de interacción. R&R = raíz de la suma de las tres."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Only three parts: the part spread is poorly known.",
+				"es": "Solo tres piezas: la dispersión entre piezas se conoce mal."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "repeatability",
+						"label": {
+							"en": "Repeatability (mil)",
+							"es": "Repetibilidad (mil)"
+						},
+						"expect": {
+							"stat": "gauge_rr",
+							"args": [
+								0.234,
+								0.166,
+								0.2,
+								3,
+								4,
+								3,
+								"repeatability"
+							]
+						},
+						"tolerance": 0.0005,
+						"why": {
+							"en": "Root of 0.200 / 24 = 0.091.",
+							"es": "Raíz de 0,200 / 24 = 0,091."
+						}
+					},
+					{
+						"id": "reproducibility",
+						"label": {
+							"en": "Reproducibility (mil)",
+							"es": "Reproducibilidad (mil)"
+						},
+						"expect": {
+							"stat": "gauge_rr",
+							"args": [
+								0.234,
+								0.166,
+								0.2,
+								3,
+								4,
+								3,
+								"reproducibility"
+							]
+						},
+						"tolerance": 0.001,
+						"why": {
+							"en": "Operator plus interaction variance, then the root: 0.110.",
+							"es": "Varianza de operarios más interacción y después la raíz: 0,110."
+						}
+					},
+					{
+						"id": "rr",
+						"label": {
+							"en": "Gauge R&R (mil)",
+							"es": "R&R del instrumento (mil)"
+						},
+						"expect": {
+							"stat": "gauge_rr",
+							"args": [
+								0.234,
+								0.166,
+								0.2,
+								3,
+								4,
+								3,
+								"rr"
+							]
+						},
+						"tolerance": 0.001,
+						"why": {
+							"en": "Add the variances, not the standard deviations: 0.143.",
+							"es": "Suma varianzas, no desviaciones: 0,143."
+						},
+						"errors": [
+							{
+								"near": 0.2013,
+								"tolerance": 0.001,
+								"misconception": "add_sds",
+								"why": {
+									"en": "That adds the two standard deviations. Add the variances, then take the root.",
+									"es": "Eso suma las dos desviaciones. Suma las varianzas y después saca la raíz."
+								}
+							}
+						]
+					},
+					{
+						"id": "repeat_share",
+						"label": {
+							"en": "Repeatability share of the gauge variance (%)",
+							"es": "Parte de la repetibilidad en la varianza del instrumento (%)"
+						},
+						"expect": {
+							"stat": "gauge_rr",
+							"args": [
+								0.234,
+								0.166,
+								0.2,
+								3,
+								4,
+								3,
+								"repeat_share"
+							]
+						},
+						"tolerance": 1.0,
+						"why": {
+							"en": "About 41 %; the rest is between operators, so training and method come before a new gauge.",
+							"es": "Un 41 %; el resto es entre operarios, así que la formación y el método van antes que un instrumento nuevo."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 5,
+			"follow_up": false,
+			"title": {
+				"en": "Choose the parts",
+				"es": "Elige las piezas"
+			},
+			"brief": {
+				"en": "Choose which of nine production parts go into the crossed study of s3, and write why for every part. A poor choice passes a gauge that cannot see the differences the customer pays for, and good parts get scrapped.",
+				"es": "Elige cuáles de nueve piezas de producción entran en el estudio cruzado de s3 y escribe el motivo para cada una. Una mala elección da por bueno un instrumento que no ve las diferencias que paga el cliente, y se desechan piezas buenas."
+			},
+			"sheet": [
+				{
+					"en": "Tolerance 9.80 to 10.20 mm. First readings are shown on each part.",
+					"es": "Tolerancia de 9,80 a 10,20 mm. La primera lectura figura en cada pieza."
+				},
+				{
+					"en": "Low region: below 9.90 mm. High region: above 10.10 mm.",
+					"es": "Zona baja: menos de 9,90 mm. Zona alta: más de 10,10 mm."
+				},
+				{
+					"en": "Each part takes 6 minutes (3 operators, 2 repeats). 40 minutes are available. Use at least 5 parts.",
+					"es": "Cada pieza lleva 6 minutos (3 operarios, 2 repeticiones). Hay 40 minutos. Usa al menos 5 piezas."
+				},
+				{
+					"en": "Include at least two parts from the low region and two from the high region, and only parts whose measured face is sound.",
+					"es": "Incluye al menos dos piezas de la zona baja y dos de la alta, y solo piezas con la cara medida sana."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The first readings come from the gauge under study, so they are not the truth.",
+				"es": "Las primeras lecturas vienen del instrumento que se estudia: no son la verdad."
+			},
+			"task": {
+				"type": "register",
+				"register": "parts",
+				"criteria": [
+					{
+						"id": "low",
+						"kind": "total",
+						"column": "role",
+						"amounts": {
+							"p1": {
+								"use": 1,
+								"leave": 0
+							},
+							"p2": {
+								"use": 1,
+								"leave": 0
+							},
+							"p3": {
+								"use": 0,
+								"leave": 0
+							},
+							"p4": {
+								"use": 0,
+								"leave": 0
+							},
+							"p5": {
+								"use": 0,
+								"leave": 0
+							},
+							"p6": {
+								"use": 0,
+								"leave": 0
+							},
+							"p7": {
+								"use": 0,
+								"leave": 0
+							},
+							"p8": {
+								"use": 0,
+								"leave": 0
+							},
+							"p9": {
+								"use": 0,
+								"leave": 0
+							}
+						},
+						"text": {
+							"en": "Two parts from the low region.",
+							"es": "Dos piezas de la zona baja."
+						},
+						"why": {
+							"en": "Parts bunched in the middle make the gauge look worse or better than it is across the range.",
+							"es": "Piezas amontonadas en el centro dan una imagen falsa del instrumento en todo el intervalo."
+						},
+						"min": 2
+					},
+					{
+						"id": "high",
+						"kind": "total",
+						"column": "role",
+						"amounts": {
+							"p1": {
+								"use": 0,
+								"leave": 0
+							},
+							"p2": {
+								"use": 0,
+								"leave": 0
+							},
+							"p3": {
+								"use": 0,
+								"leave": 0
+							},
+							"p4": {
+								"use": 0,
+								"leave": 0
+							},
+							"p5": {
+								"use": 0,
+								"leave": 0
+							},
+							"p6": {
+								"use": 0,
+								"leave": 0
+							},
+							"p7": {
+								"use": 1,
+								"leave": 0
+							},
+							"p8": {
+								"use": 1,
+								"leave": 0
+							},
+							"p9": {
+								"use": 1,
+								"leave": 0
+							}
+						},
+						"text": {
+							"en": "Two parts from the high region.",
+							"es": "Dos piezas de la zona alta."
+						},
+						"why": {
+							"en": "The upper limit is where a wrong reading ships bad parts.",
+							"es": "En el límite superior una lectura errónea deja salir piezas malas."
+						},
+						"min": 2
+					},
+					{
+						"id": "count",
+						"kind": "total",
+						"column": "role",
+						"amounts": {
+							"p1": {
+								"use": 1,
+								"leave": 0
+							},
+							"p2": {
+								"use": 1,
+								"leave": 0
+							},
+							"p3": {
+								"use": 1,
+								"leave": 0
+							},
+							"p4": {
+								"use": 1,
+								"leave": 0
+							},
+							"p5": {
+								"use": 1,
+								"leave": 0
+							},
+							"p6": {
+								"use": 1,
+								"leave": 0
+							},
+							"p7": {
+								"use": 1,
+								"leave": 0
+							},
+							"p8": {
+								"use": 1,
+								"leave": 0
+							},
+							"p9": {
+								"use": 1,
+								"leave": 0
+							}
+						},
+						"text": {
+							"en": "At least five parts.",
+							"es": "Al menos cinco piezas."
+						},
+						"why": {
+							"en": "Fewer parts cannot tell part spread from gauge spread.",
+							"es": "Con menos piezas no se separa la dispersión de las piezas de la del instrumento."
+						},
+						"min": 5
+					},
+					{
+						"id": "time",
+						"kind": "total",
+						"column": "role",
+						"amounts": {
+							"p1": {
+								"use": 1,
+								"leave": 0
+							},
+							"p2": {
+								"use": 1,
+								"leave": 0
+							},
+							"p3": {
+								"use": 1,
+								"leave": 0
+							},
+							"p4": {
+								"use": 1,
+								"leave": 0
+							},
+							"p5": {
+								"use": 1,
+								"leave": 0
+							},
+							"p6": {
+								"use": 1,
+								"leave": 0
+							},
+							"p7": {
+								"use": 1,
+								"leave": 0
+							},
+							"p8": {
+								"use": 1,
+								"leave": 0
+							},
+							"p9": {
+								"use": 1,
+								"leave": 0
+							}
+						},
+						"text": {
+							"en": "The study fits 40 minutes.",
+							"es": "El estudio cabe en 40 minutos."
+						},
+						"why": {
+							"en": "Six parts is the most that fit: 36 minutes.",
+							"es": "Caben seis piezas como mucho: 36 minutos."
+						},
+						"max": 6
+					},
+					{
+						"id": "sound",
+						"kind": "total",
+						"column": "role",
+						"amounts": {
+							"p1": {
+								"use": 0,
+								"leave": 0
+							},
+							"p2": {
+								"use": 0,
+								"leave": 0
+							},
+							"p3": {
+								"use": 0,
+								"leave": 0
+							},
+							"p4": {
+								"use": 0,
+								"leave": 0
+							},
+							"p5": {
+								"use": 0,
+								"leave": 0
+							},
+							"p6": {
+								"use": 0,
+								"leave": 0
+							},
+							"p7": {
+								"use": 0,
+								"leave": 0
+							},
+							"p8": {
+								"use": 0,
+								"leave": 0
+							},
+							"p9": {
+								"use": 1,
+								"leave": 0
+							}
+						},
+						"text": {
+							"en": "No part with a damaged face.",
+							"es": "Ninguna pieza con la cara dañada."
+						},
+						"why": {
+							"en": "A burr makes repeat readings differ for a reason that is not the gauge.",
+							"es": "Una rebaba hace variar las lecturas por una causa que no es el instrumento."
+						},
+						"max": 0
+					},
+					{
+						"id": "reasons",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 12,
+						"text": {
+							"en": "Every row has a written reason.",
+							"es": "Cada fila tiene un motivo escrito."
+						},
+						"why": {
+							"en": "A choice with no written reason cannot be checked or defended by anyone else.",
+							"es": "Una elección sin motivo escrito no la puede comprobar ni defender nadie más."
+						}
+					}
+				]
 			}
 		}
 	],
@@ -632,6 +1136,112 @@
 					}
 				}
 			}
+		},
+		"parts": {
+			"id": "parts",
+			"title": {
+				"en": "Your parts",
+				"es": "Tus piezas"
+			},
+			"rows": [
+				{
+					"id": "p1",
+					"label": {
+						"en": "Part 1: 9.82 mm",
+						"es": "Pieza 1: 9,82 mm"
+					}
+				},
+				{
+					"id": "p2",
+					"label": {
+						"en": "Part 2: 9.86 mm",
+						"es": "Pieza 2: 9,86 mm"
+					}
+				},
+				{
+					"id": "p3",
+					"label": {
+						"en": "Part 3: 9.95 mm",
+						"es": "Pieza 3: 9,95 mm"
+					}
+				},
+				{
+					"id": "p4",
+					"label": {
+						"en": "Part 4: 10.00 mm",
+						"es": "Pieza 4: 10,00 mm"
+					}
+				},
+				{
+					"id": "p5",
+					"label": {
+						"en": "Part 5: 10.01 mm",
+						"es": "Pieza 5: 10,01 mm"
+					}
+				},
+				{
+					"id": "p6",
+					"label": {
+						"en": "Part 6: 10.04 mm",
+						"es": "Pieza 6: 10,04 mm"
+					}
+				},
+				{
+					"id": "p7",
+					"label": {
+						"en": "Part 7: 10.14 mm",
+						"es": "Pieza 7: 10,14 mm"
+					}
+				},
+				{
+					"id": "p8",
+					"label": {
+						"en": "Part 8: 10.18 mm",
+						"es": "Pieza 8: 10,18 mm"
+					}
+				},
+				{
+					"id": "p9",
+					"label": {
+						"en": "Part 9: 10.17 mm, burr on the measured face",
+						"es": "Pieza 9: 10,17 mm, rebaba en la cara medida"
+					}
+				}
+			],
+			"columns": [
+				{
+					"id": "role",
+					"kind": "choice",
+					"label": {
+						"en": "Use it?",
+						"es": "¿Se usa?"
+					},
+					"choices": [
+						{
+							"id": "use",
+							"label": {
+								"en": "In the study",
+								"es": "Entra en el estudio"
+							}
+						},
+						{
+							"id": "leave",
+							"label": {
+								"en": "Leave out",
+								"es": "Fuera"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			]
 		}
 	},
 	"rubric": {
@@ -780,6 +1390,14 @@
 								{
 									"metric": "s2:ok.sp",
 									"eq": true
+								},
+								{
+									"metric": "s4:ok.rr",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.reproducibility",
+									"eq": true
 								}
 							]
 						}
@@ -856,8 +1474,8 @@
 							"es": "Aún no"
 						},
 						"descriptor": {
-							"en": "Study could not separate anything.",
-							"es": "El estudio no separaría nada."
+							"en": "No usable study.",
+							"es": "Sin estudio utilizable."
 						}
 					},
 					{
@@ -867,21 +1485,25 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Parts, operators and repeats right.",
-							"es": "Piezas, operarios y repeticiones correctos."
+							"en": "Parts that cover the range, enough of them and none damaged.",
+							"es": "Piezas que cubren el intervalo, suficientes y ninguna dañada."
 						},
 						"when": {
 							"all": [
 								{
-									"metric": "s3:ok.study.parts",
+									"metric": "s5:crit.low",
 									"eq": true
 								},
 								{
-									"metric": "s3:ok.study.operators",
+									"metric": "s5:crit.high",
 									"eq": true
 								},
 								{
-									"metric": "s3:ok.study.repeats",
+									"metric": "s5:crit.count",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.sound",
 									"eq": true
 								}
 							]
@@ -894,11 +1516,35 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Also blind order and full records.",
-							"es": "También orden ciego y registros completos."
+							"en": "Also fits the time, records why, and the crossed design is sound.",
+							"es": "Además cabe en el tiempo, deja escrito el motivo y el diseño cruzado es correcto."
 						},
 						"when": {
 							"all": [
+								{
+									"metric": "s5:crit.low",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.high",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.count",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.sound",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.time",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.reasons",
+									"eq": true
+								},
 								{
 									"metric": "s3:ok.study.parts",
 									"eq": true
@@ -993,10 +1639,32 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "add_sds",
+			"title": {
+				"en": "Standard deviations add",
+				"es": "Las desviaciones se suman"
+			},
+			"explain": {
+				"en": "Variances of independent sources add; standard deviations do not.",
+				"es": "Se suman las varianzas de fuentes independientes; las desviaciones no."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.add_sds",
+						"eq": true
+					}
+				]
+			}
 		}
 	],
 	"instructor": {
-		"session_minutes": 60,
+		"session_minutes": 90,
 		"plan": [
 			{
 				"minutes": 10,
@@ -1027,6 +1695,20 @@
 				}
 			},
 			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 4: variance components from a published study.",
+					"es": "Escenario 4: componentes de varianza de un estudio publicado."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 5: choose the parts and defend the choice.",
+					"es": "Escenario 5: elegir las piezas y defender la elección."
+				}
+			},
+			{
 				"minutes": 10,
 				"activity": {
 					"en": "Unfamiliar follow-up and debrief.",
@@ -1042,8 +1724,20 @@
 		],
 		"reading": [
 			{
-				"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 2.4.5.1, resolution, https://www.itl.nist.gov/div898/handbook/mpc/section4/mpc451.htm (web page read 2026-12-15; edition to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Koretsky, M. D. (Oregon State University), Introducing ChE Sophomores to Measurement System Analysis and Analysis of Variance through Experiential Learning, Proceedings of the 2005 ASEE Annual Conference, section Gauge R&R Case Study",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Zhan, W. (Texas A&M University), Gauge R&R and Troubleshooting, ASEE Annual Conference 2016, paper 14565",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Browne, R., MacKay, J. and Steiner, S. (University of Waterloo), Leveraged Measurement System Assessment, research report RR-07-01, not shown as peer reviewed, sections 1 and 2",
+				"status": "confirmed"
+			},
+			{
+				"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 2.4.4.1, Analysis of repeatability",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -1052,5 +1746,15 @@
 				"es": "Gestión de la calidad; metrología; análisis de sistemas de medida"
 			}
 		]
-	}
+	},
+	"disagreements": [
+		{
+			"en": "What is good enough, and against what. Waterloo quotes cut-offs of under 10 % good and over 30 % not acceptable for gauge spread against total spread. Koretsky compares six gauge standard deviations with the tolerance: under 0.3 acceptable, under 0.1 good. Zhan's course uses the share of variance and rejects above 9 %. State which ratio you mean before judging a gauge.",
+			"es": "Qué basta, y frente a qué. Waterloo cita límites de menos del 10 % (bueno) y más del 30 % (inaceptable) para la dispersión del instrumento frente a la total. Koretsky compara seis desviaciones del instrumento con la tolerancia: menos de 0,3 aceptable, menos de 0,1 bueno. El curso de Zhan usa la parte de la varianza y rechaza por encima del 9 %. Di de qué razón hablas antes de juzgar un instrumento."
+		},
+		{
+			"en": "Which parts to measure. Koretsky's study takes samples at random from production. Browne, MacKay and Steiner propose choosing parts with extreme first readings from baseline data, which tells more for the same number of measurements but assumes the process spread is already known.",
+			"es": "Qué piezas medir. El estudio de Koretsky toma muestras al azar de la producción. Browne, MacKay y Steiner proponen elegir piezas con primeras lecturas extremas a partir de datos de referencia, lo que informa más con las mismas medidas pero supone que la dispersión del proceso ya se conoce."
+		}
+	]
 }

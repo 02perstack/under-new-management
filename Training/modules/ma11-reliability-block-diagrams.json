@@ -22,8 +22,8 @@
       "id": "design",
       "bloom": "create",
       "text": {
-        "en": "Draw a line as series blocks and parallel groups.",
-        "es": "Dibujar una línea como bloques en serie y grupos en paralelo."
+        "en": "Draw a line as series blocks and parallel groups, and write a standby plan within a budget.",
+        "es": "Dibujar una línea como bloques en serie y grupos en paralelo, y escribir un plan de reservas dentro de un presupuesto."
       }
     },
     {
@@ -53,27 +53,73 @@
   ],
   "sources": [
     {
-      "cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 8.1.8.3 parallel model, https://itl.nist.gov/div898/handbook/apr/section1/apr183.htm (edition to be confirmed)",
-      "status": "to be confirmed"
+      "cite": "Norwegian University of Science and Technology, J. Vatn course pages, PK6032, Appendix F 'Reliability Block Diagram', sections F.1 to F.4 and the example of Figure F.4, no year printed",
+      "status": "confirmed",
+      "type": "university",
+      "url": "https://jvatn.folk.ntnu.no/eLearning/PK6032/pdf/AppF-RBD.pdf",
+      "jurisdiction": "Norway",
+      "checked": "2026-12-21"
+    },
+    {
+      "cite": "University College Cork, CS6423 Scalable Systems, lecture 19 'System Reliability Analysis' (2020 course folder), slides on series and parallel block diagrams and the numerical comparisons",
+      "status": "confirmed",
+      "type": "university",
+      "url": "https://www.cs.ucc.ie/~gprovan/CS6423/2020/Lectures/L19-Reliability-Block-Diagram.pdf",
+      "jurisdiction": "Ireland",
+      "checked": "2026-12-21"
+    },
+    {
+      "cite": "Malaiya, Y. K. (Colorado State University), CS 530 Fault Tolerant Computing, 'Reliability Analysis', 12 February 2020, series and parallel configurations",
+      "status": "confirmed",
+      "type": "university",
+      "url": "https://www.cs.colostate.edu/~cs530dl/s20/7reliability_a.pdf",
+      "jurisdiction": "United States",
+      "checked": "2026-12-21"
+    },
+    {
+      "cite": "Apostolakis, G. E. (Massachusetts Institute of Technology), ESD.72 Engineering Risk Benefit Analysis, 'RPRA 6. Probabilistic Risk Assessment', Spring 2007, the beta-factor model",
+      "status": "confirmed",
+      "type": "university",
+      "url": "https://ocw.mit.edu/courses/esd-72-engineering-risk-benefit-analysis-spring-2007/3bcc761c9e6a6f8d857a6623c76f6213_rpra6.pdf",
+      "jurisdiction": "United States",
+      "checked": "2026-12-21"
+    },
+    {
+      "cite": "Rausand, M. (Norwegian University of Science and Technology), Risk Assessment, chapter 15 'Common Cause Failures' (slides, version 0.1), definitions and the beta-factor model",
+      "status": "confirmed",
+      "type": "university",
+      "url": "https://www.ntnu.edu/documents/624876/1277591044/ccf.pdf",
+      "jurisdiction": "Norway",
+      "checked": "2026-12-21"
+    }
+  ],
+  "disagreements": [
+    {
+      "en": "Common-cause failure. The NTNU slides set side by side several definitions from nuclear, space and process-industry documents, and they do not say the same thing. Say which one you use before counting such failures.",
+      "es": "Fallo de causa común. Las diapositivas de la NTNU ponen juntas varias definiciones de documentos nucleares, espaciales y de la industria de procesos, y no dicen lo mismo. Di cuál usas antes de contar esos fallos."
+    },
+    {
+      "en": "Independence. The block-diagram formulas in the Cork and Colorado State notes assume that units fail independently. The MIT and NTNU risk notes add a common-cause part to redundant units, which lowers the parallel result. This module shows both.",
+      "es": "Independencia. Las fórmulas de bloques de los apuntes de Cork y de Colorado State suponen que las unidades fallan de forma independiente. Los apuntes de riesgo del MIT y de la NTNU añaden una parte de causa común a las unidades redundantes, que baja el resultado en paralelo. Este módulo muestra ambas."
     }
   ],
   "scope": {
     "covers": [
       {
-        "en": "Series and active parallel blocks, mission reliability, steady-state availability and the yearly value of a standby unit.",
-        "es": "Bloques en serie y paralelo activo, fiabilidad de misión, disponibilidad estacionaria y valor anual de una unidad de reserva."
+        "en": "Drawing series and active parallel blocks, mission reliability, a simple beta-factor common-cause share, steady-state availability, the yearly value of a standby unit and a budgeted standby plan.",
+        "es": "Dibujo de bloques en serie y en paralelo activo, fiabilidad de misión, una parte de causa común sencilla (factor beta), disponibilidad estacionaria, el valor anual de una unidad de reserva y un plan de reservas con presupuesto."
       }
     ],
     "not_covered": [
       {
-        "en": "Common-cause failures in numbers, switching failures, cold standby, k-out-of-n groups, shared repair crews and safety system design.",
-        "es": "Fallos de causa común cuantificados, fallos de conmutación, reserva en frío, grupos k de n, equipos de reparación compartidos y diseño de sistemas de seguridad."
+        "en": "Estimating the beta factor, switching failures, cold standby, k-out-of-n groups, shared repair crews and safety system design.",
+        "es": "Estimación del factor beta, fallos de conmutación, reserva fría, grupos k de n, equipos de reparación compartidos y diseño de sistemas de seguridad."
       }
     ],
     "simplifications": [
       {
-        "en": "Units are independent, a standby switches perfectly and repairs do not wait for a crew. Mission reliability and availability are different quantities and are not mixed. The diagram is entered as a table of places, not drawn.",
-        "es": "Las unidades son independientes, la reserva conmuta sin fallo y las reparaciones no esperan equipo. Fiabilidad de misión y disponibilidad son magnitudes distintas y no se mezclan. El diagrama se introduce como tabla de posiciones, no se dibuja."
+        "en": "Units are independent unless a common cause is named, a standby switches perfectly and repairs do not wait for a crew. The beta factor splits each pump's chance of failure into an independent part and a part that stops both. Mission reliability and availability are different quantities and are not mixed. In the standby plan the gains of separate standbys are added, which slightly understates two together.",
+        "es": "Las unidades son independientes salvo que se indique una causa común, la reserva conmuta perfectamente y las reparaciones no esperan a un equipo. El factor beta divide la probabilidad de fallo de cada bomba en una parte independiente y otra que detiene las dos. La fiabilidad de misión y la disponibilidad son magnitudes distintas y no se mezclan. En el plan de reservas se suman las ganancias de cada reserva, lo que se queda algo corto cuando hay dos."
       }
     ]
   },
@@ -87,8 +133,8 @@
         "es": "Dibuja la línea de llenado"
       },
       "brief": {
-        "en": "The planner needs a block diagram of the filling line. Say for each unit whether it is a series block or a branch of a parallel group.",
-        "es": "El planificador necesita un diagrama de bloques de la línea de llenado. Indica para cada unidad si es un bloque en serie o una rama de un grupo en paralelo."
+        "en": "The planner needs a block diagram of the filling line. Link the boxes from Start to End. A block the line cannot do without sits on the single path. Units that can cover for each other sit side by side. The air compressor may sit anywhere on the single path.",
+        "es": "El planificador necesita un diagrama de bloques de la línea de llenado. Une las cajas desde Inicio hasta Fin. Un bloque sin el que la línea no funciona va en el camino único. Las unidades que pueden cubrirse entre sí van una al lado de otra. El compresor de aire puede ir en cualquier punto del camino único."
       },
       "sheet": [
         {
@@ -110,8 +156,315 @@
       },
       "data": {},
       "task": {
-        "type": "register",
-        "register": "rbd"
+        "type": "diagram",
+        "nodes": [
+          {
+            "id": "in",
+            "label": {
+              "en": "Start",
+              "es": "Inicio"
+            }
+          },
+          {
+            "id": "conveyor",
+            "label": {
+              "en": "Infeed conveyor",
+              "es": "Transportador de entrada"
+            }
+          },
+          {
+            "id": "pump1",
+            "label": {
+              "en": "Filler pump 1",
+              "es": "Bomba 1 de la llenadora"
+            }
+          },
+          {
+            "id": "pump2",
+            "label": {
+              "en": "Filler pump 2",
+              "es": "Bomba 2 de la llenadora"
+            }
+          },
+          {
+            "id": "capper",
+            "label": {
+              "en": "Capper",
+              "es": "Taponadora"
+            }
+          },
+          {
+            "id": "air",
+            "label": {
+              "en": "Air compressor",
+              "es": "Compresor de aire"
+            }
+          },
+          {
+            "id": "out",
+            "label": {
+              "en": "End",
+              "es": "Fin"
+            }
+          }
+        ],
+        "accept": [
+          [
+            [
+              "in",
+              "air"
+            ],
+            [
+              "air",
+              "conveyor"
+            ],
+            [
+              "conveyor",
+              "pump1"
+            ],
+            [
+              "conveyor",
+              "pump2"
+            ],
+            [
+              "pump1",
+              "capper"
+            ],
+            [
+              "pump2",
+              "capper"
+            ],
+            [
+              "capper",
+              "out"
+            ]
+          ],
+          [
+            [
+              "in",
+              "conveyor"
+            ],
+            [
+              "conveyor",
+              "air"
+            ],
+            [
+              "air",
+              "pump1"
+            ],
+            [
+              "air",
+              "pump2"
+            ],
+            [
+              "pump1",
+              "capper"
+            ],
+            [
+              "pump2",
+              "capper"
+            ],
+            [
+              "capper",
+              "out"
+            ]
+          ],
+          [
+            [
+              "in",
+              "conveyor"
+            ],
+            [
+              "conveyor",
+              "pump1"
+            ],
+            [
+              "conveyor",
+              "pump2"
+            ],
+            [
+              "pump1",
+              "air"
+            ],
+            [
+              "pump2",
+              "air"
+            ],
+            [
+              "air",
+              "capper"
+            ],
+            [
+              "capper",
+              "out"
+            ]
+          ],
+          [
+            [
+              "in",
+              "conveyor"
+            ],
+            [
+              "conveyor",
+              "pump1"
+            ],
+            [
+              "conveyor",
+              "pump2"
+            ],
+            [
+              "pump1",
+              "capper"
+            ],
+            [
+              "pump2",
+              "capper"
+            ],
+            [
+              "capper",
+              "air"
+            ],
+            [
+              "air",
+              "out"
+            ]
+          ]
+        ],
+        "why": {
+          "en": "The conveyor, the air compressor and the capper are in series: if one fails the line stops. Either pump alone keeps full rate, so the two pumps are branches from the same point to the same point.",
+          "es": "El transportador, el compresor y la taponadora van en serie: si uno falla, la línea se para. Cualquiera de las dos bombas mantiene el ritmo, así que son ramas que salen del mismo punto y llegan al mismo punto."
+        }
+      }
+    },
+    {
+      "id": "w1",
+      "difficulty": 2,
+      "follow_up": false,
+      "title": {
+        "en": "Check the method on published examples",
+        "es": "Comprueba el método con ejemplos publicados"
+      },
+      "brief": {
+        "en": "Before you use the method on the plant, reproduce two published examples. In the second one a computer is a monitor, a processor and a keyboard in series, and there are two ways to add spares.",
+        "es": "Antes de usar el método en la planta, reproduce dos ejemplos publicados. En el segundo, un ordenador es un monitor, un procesador y un teclado en serie, y hay dos formas de añadir repuestos."
+      },
+      "sheet": [
+        {
+          "en": "Example 1 (NTNU): component 1 (reliability 0.99) is in series with the parallel pair of components 2 and 3 (0.9 each).",
+          "es": "Ejemplo 1 (NTNU): el componente 1 (fiabilidad 0,99) va en serie con el par en paralelo de los componentes 2 y 3 (0,9 cada uno)."
+        },
+        {
+          "en": "Example 2 (University College Cork): monitor 0.99, keyboard 0.9, processor 0.999.",
+          "es": "Ejemplo 2 (University College Cork): monitor 0,99, teclado 0,9, procesador 0,999."
+        },
+        {
+          "en": "Way A: two whole computers in parallel. Way B: two of each part, each pair in parallel, the three pairs in series.",
+          "es": "Forma A: dos ordenadores completos en paralelo. Forma B: dos de cada pieza, cada par en paralelo y los tres pares en serie."
+        }
+      ],
+      "imperfect": {
+        "en": "These are teaching figures. Real parts also share a power supply and a room.",
+        "es": "Son cifras docentes. Las piezas reales además comparten alimentación y sala."
+      },
+      "data": {},
+      "task": {
+        "type": "calculation",
+        "items": [
+          {
+            "id": "ntnu",
+            "label": {
+              "en": "Example 1: system reliability (0 to 1)",
+              "es": "Ejemplo 1: fiabilidad del sistema (0 a 1)"
+            },
+            "expect": {
+              "value": 0.9801
+            },
+            "tolerance": 5e-05,
+            "why": {
+              "en": "0.99 x (1 - 0.1 x 0.1) = 0.9801.",
+              "es": "0,99 x (1 - 0,1 x 0,1) = 0,9801."
+            },
+            "errors": [
+              {
+                "near": 0.8019,
+                "tolerance": 5e-05,
+                "why": {
+                  "en": "That multiplies all three, which is the series rule. Components 2 and 3 are in parallel.",
+                  "es": "Eso multiplica los tres, que es la regla de serie. Los componentes 2 y 3 están en paralelo."
+                },
+                "misconception": "parallel_as_series"
+              }
+            ]
+          },
+          {
+            "id": "one",
+            "label": {
+              "en": "One computer, no spares (0 to 1)",
+              "es": "Un ordenador, sin repuestos (0 a 1)"
+            },
+            "expect": {
+              "value": 0.890109
+            },
+            "tolerance": 5e-05,
+            "why": {
+              "en": "0.99 x 0.9 x 0.999 = 0.890109.",
+              "es": "0,99 x 0,9 x 0,999 = 0,890109."
+            },
+            "errors": []
+          },
+          {
+            "id": "way_a",
+            "label": {
+              "en": "Way A: two whole computers (0 to 1)",
+              "es": "Forma A: dos ordenadores completos (0 a 1)"
+            },
+            "expect": {
+              "value": 0.987923968
+            },
+            "tolerance": 5e-05,
+            "why": {
+              "en": "1 - (1 - 0.890109) squared = 0.987924.",
+              "es": "1 - (1 - 0,890109) al cuadrado = 0,987924."
+            },
+            "errors": [
+              {
+                "near": 0.98990001,
+                "tolerance": 5e-05,
+                "why": {
+                  "en": "That is way B. In way A a whole computer is one branch.",
+                  "es": "Esa es la forma B. En la forma A, un ordenador completo es una rama."
+                },
+                "misconception": "pair_each_stage"
+              }
+            ]
+          },
+          {
+            "id": "way_b",
+            "label": {
+              "en": "Way B: a spare for every part (0 to 1)",
+              "es": "Forma B: un repuesto para cada pieza (0 a 1)"
+            },
+            "expect": {
+              "value": 0.98990001
+            },
+            "tolerance": 5e-05,
+            "why": {
+              "en": "0.9999 x 0.99 x 0.999999 = 0.989900. Spares at each part do better than a spare computer, but only if the parts can be swapped across.",
+              "es": "0,9999 x 0,99 x 0,999999 = 0,989900. Un repuesto por pieza rinde más que un ordenador de repuesto, pero solo si las piezas pueden cruzarse."
+            },
+            "errors": [
+              {
+                "near": 0.987923968,
+                "tolerance": 5e-05,
+                "why": {
+                  "en": "That is way A. In way B each pair is worked out first, then the pairs are in series.",
+                  "es": "Esa es la forma A. En la forma B primero se calcula cada par y luego los pares van en serie."
+                },
+                "misconception": "pair_each_stage"
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -130,6 +483,10 @@
         {
           "en": "Chance of no failure in one 8-hour shift: conveyor 0.98, each pump 0.9, capper 0.95, air compressor 0.99.",
           "es": "Probabilidad de no fallar en un turno de 8 horas: transportador 0.98, cada bomba 0.9, tapadora 0.95, compresor 0.99."
+        },
+        {
+          "en": "Common cause: one tenth of each pump's chance of failing (beta = 0.1) is a cause that stops both pumps at once, such as dirty supply liquid.",
+          "es": "Causa común: una décima parte de la probabilidad de fallo de cada bomba (beta = 0,1) es una causa que detiene las dos a la vez, como líquido de alimentación sucio."
         }
       ],
       "imperfect": {
@@ -240,6 +597,32 @@
                   "es": "El filtro es compartido: ambas ramas dependen de él."
                 },
                 "misconception": "redundancy_covers_all"
+              }
+            ]
+          },
+          {
+            "id": "beta",
+            "label": {
+              "en": "Reliability of the pump pair with the common cause, strainer left out (0 to 1)",
+              "es": "Fiabilidad del par de bombas con la causa común, sin contar el filtro (0 a 1)"
+            },
+            "expect": {
+              "value": 0.981981
+            },
+            "tolerance": 0.0005,
+            "why": {
+              "en": "Independent part 0.09 each, shared part 0.01: (1 - 0.09 x 0.09) x (1 - 0.01) = 0.9820.",
+              "es": "Parte independiente 0,09 cada una, parte compartida 0,01: (1 - 0,09 x 0,09) x (1 - 0,01) = 0,9820."
+            },
+            "errors": [
+              {
+                "near": 0.99,
+                "tolerance": 0.0005,
+                "why": {
+                  "en": "That treats the two pumps as independent. The shared cause stops both.",
+                  "es": "Eso trata las dos bombas como independientes. La causa compartida detiene las dos."
+                },
+                "misconception": "ignore_common_cause"
               }
             ]
           }
@@ -366,11 +749,159 @@
           }
         ]
       }
+    },
+    {
+      "id": "c1",
+      "difficulty": 4,
+      "follow_up": false,
+      "title": {
+        "en": "Write the standby plan",
+        "es": "Escribe el plan de reservas"
+      },
+      "brief": {
+        "en": "Sales needs more running hours from the filling line and finance caps what standbys may cost each year. Decide for every unit whether to buy a standby and write why. Lost hours mean late orders for customers and overtime for the crew; money spent on a standby that earns little is not there for one that earns more.",
+        "es": "Ventas necesita más horas de marcha de la línea de llenado y finanzas limita lo que pueden costar las reservas al año. Decide para cada unidad si compras reserva y escribe por qué. Las horas perdidas son pedidos con retraso para los clientes y horas extra para el equipo; el dinero en una reserva que rinde poco no está para otra que rinde más."
+      },
+      "sheet": [
+        {
+          "en": "Yearly budget for standbys: $90,000.",
+          "es": "Presupuesto anual para reservas: 90.000 $."
+        },
+        {
+          "en": "The plan must win at least 300 running hours a year and be worth at least $25,000 net a year.",
+          "es": "El plan debe ganar al menos 300 horas de marcha al año y valer al menos 25.000 $ netos al año."
+        },
+        {
+          "en": "6000 planned hours a year, $300 lost per hour. Figures per standby are in the table; add them for more than one.",
+          "es": "6000 horas planificadas al año, 300 $ perdidos por hora. Las cifras de cada reserva están en la tabla; súmalas si compras más de una."
+        }
+      ],
+      "imperfect": {
+        "en": "The gains assume the standby switches over perfectly and never shares a cause of failure with the unit it backs up. Neither has been tested.",
+        "es": "Las ganancias suponen que la reserva conmuta perfectamente y no comparte causa de fallo con la unidad que respalda. Ninguna de las dos cosas se ha probado."
+      },
+      "data": {},
+      "task": {
+        "type": "register",
+        "register": "standbys",
+        "criteria": [
+          {
+            "id": "cost",
+            "kind": "total",
+            "column": "buy",
+            "amounts": {
+              "pump": {
+                "none": 0,
+                "standby": 30000
+              },
+              "capper": {
+                "none": 0,
+                "standby": 80000
+              },
+              "air": {
+                "none": 0,
+                "standby": 12000
+              },
+              "conveyor": {
+                "none": 0,
+                "standby": 40000
+              }
+            },
+            "text": {
+              "en": "The standbys cost at most $90,000 a year.",
+              "es": "Las reservas cuestan como mucho 90.000 $ al año."
+            },
+            "why": {
+              "en": "Finance will not pay more than $90,000 a year.",
+              "es": "Finanzas no paga más de 90.000 $ al año."
+            },
+            "max": 90000
+          },
+          {
+            "id": "hours",
+            "kind": "total",
+            "column": "buy",
+            "amounts": {
+              "pump": {
+                "none": 0,
+                "standby": 265
+              },
+              "capper": {
+                "none": 0,
+                "standby": 265
+              },
+              "air": {
+                "none": 0,
+                "standby": 53
+              },
+              "conveyor": {
+                "none": 0,
+                "standby": 53
+              }
+            },
+            "text": {
+              "en": "The plan wins at least 300 running hours a year.",
+              "es": "El plan gana al menos 300 horas de marcha al año."
+            },
+            "why": {
+              "en": "With fewer than 300 hours the orders are still late.",
+              "es": "Con menos de 300 horas los pedidos siguen con retraso."
+            },
+            "min": 300
+          },
+          {
+            "id": "value",
+            "kind": "total",
+            "column": "buy",
+            "amounts": {
+              "pump": {
+                "none": 0,
+                "standby": 49609
+              },
+              "capper": {
+                "none": 0,
+                "standby": -391
+              },
+              "air": {
+                "none": 0,
+                "standby": 3922
+              },
+              "conveyor": {
+                "none": 0,
+                "standby": -24078
+              }
+            },
+            "text": {
+              "en": "The plan is worth at least $25,000 net a year.",
+              "es": "El plan vale al menos 25.000 $ netos al año."
+            },
+            "why": {
+              "en": "Hours bought at more than they are worth use cash another part of the plant needs.",
+              "es": "Comprar horas por más de lo que valen gasta dinero que otra parte de la planta necesita."
+            },
+            "min": 25000
+          },
+          {
+            "id": "reasons",
+            "kind": "filled",
+            "column": "reason",
+            "min_length": 12,
+            "text": {
+              "en": "Every row has a written reason.",
+              "es": "Cada fila tiene un motivo escrito."
+            },
+            "why": {
+              "en": "A choice with no written reason cannot be checked or defended by anyone else.",
+              "es": "Una elección sin motivo escrito no la puede comprobar ni defender nadie más."
+            }
+          }
+        ]
+      }
     }
   ],
   "follow_up_case": {
     "id": "f1",
-    "difficulty": 4,
+    "difficulty": 5,
     "follow_up": true,
     "title": {
       "en": "Unfamiliar case: two packing lanes",
@@ -484,124 +1015,76 @@
     }
   },
   "registers": {
-    "rbd": {
-      "id": "rbd",
+    "standbys": {
+      "id": "standbys",
       "title": {
-        "en": "Block diagram of the filling line",
-        "es": "Diagrama de bloques de la línea de llenado"
+        "en": "Your standby plan",
+        "es": "Tu plan de reservas"
       },
       "columns": [
         {
-          "id": "place",
+          "id": "buy",
           "kind": "choice",
           "label": {
-            "en": "Place in the diagram",
-            "es": "Posición en el diagrama"
+            "en": "Decision",
+            "es": "Decisión"
           },
           "choices": [
             {
-              "id": "series",
+              "id": "none",
               "label": {
-                "en": "Series block on the main path",
-                "es": "Bloque en serie en el camino principal"
+                "en": "No standby",
+                "es": "Sin reserva"
               }
             },
             {
-              "id": "parallel",
+              "id": "standby",
               "label": {
-                "en": "Branch of a parallel group",
-                "es": "Rama de un grupo en paralelo"
+                "en": "Buy a standby",
+                "es": "Comprar reserva"
               }
             }
           ]
+        },
+        {
+          "id": "reason",
+          "kind": "text",
+          "label": {
+            "en": "Your reason",
+            "es": "Tu motivo"
+          }
         }
       ],
       "rows": [
         {
-          "id": "conveyor",
+          "id": "pump",
           "label": {
-            "en": "Infeed conveyor",
-            "es": "Transportador de entrada"
-          }
-        },
-        {
-          "id": "pump1",
-          "label": {
-            "en": "Filler pump 1",
-            "es": "Bomba de llenado 1"
-          }
-        },
-        {
-          "id": "pump2",
-          "label": {
-            "en": "Filler pump 2",
-            "es": "Bomba de llenado 2"
+            "en": "Second pump: $30,000 a year, about 265 more running hours, net value $49,609",
+            "es": "Segunda bomba: 30.000 $ al año, unas 265 horas más de marcha, valor neto 49.609 $"
           }
         },
         {
           "id": "capper",
           "label": {
-            "en": "Capper",
-            "es": "Tapadora"
+            "en": "Second capper: $80,000 a year, about 265 more running hours, net value -$391",
+            "es": "Segunda taponadora: 80.000 $ al año, unas 265 horas más de marcha, valor neto -391 $"
           }
         },
         {
           "id": "air",
           "label": {
-            "en": "Air compressor",
-            "es": "Compresor de aire"
+            "en": "Second air compressor: $12,000 a year, about 53 more running hours, net value $3,922",
+            "es": "Segundo compresor de aire: 12.000 $ al año, unas 53 horas más de marcha, valor neto 3.922 $"
+          }
+        },
+        {
+          "id": "conveyor",
+          "label": {
+            "en": "Second conveyor: $40,000 a year, about 53 more running hours, net value -$24,078",
+            "es": "Segundo transportador: 40.000 $ al año, unas 53 horas más de marcha, valor neto -24.078 $"
           }
         }
-      ],
-      "answer": {
-        "cells": {
-          "conveyor.place": {
-            "accept": [
-              "series"
-            ],
-            "why": {
-              "en": "The line stops if this unit fails: series.",
-              "es": "La línea para si esta unidad falla: serie."
-            }
-          },
-          "pump1.place": {
-            "accept": [
-              "parallel"
-            ],
-            "why": {
-              "en": "Either pump alone keeps full rate: the two are in parallel.",
-              "es": "Una sola bomba mantiene el ritmo completo: las dos están en paralelo."
-            }
-          },
-          "pump2.place": {
-            "accept": [
-              "parallel"
-            ],
-            "why": {
-              "en": "Either pump alone keeps full rate: the two are in parallel.",
-              "es": "Una sola bomba mantiene el ritmo completo: las dos están en paralelo."
-            }
-          },
-          "capper.place": {
-            "accept": [
-              "series"
-            ],
-            "why": {
-              "en": "The line stops if this unit fails: series.",
-              "es": "La línea para si esta unidad falla: serie."
-            }
-          },
-          "air.place": {
-            "accept": [
-              "series"
-            ],
-            "why": {
-              "en": "The line stops if this unit fails: series.",
-              "es": "La línea para si esta unidad falla: serie."
-            }
-          }
-        }
-      }
+      ]
     }
   },
   "rubric": {
@@ -664,17 +1147,13 @@
               "es": "Parcial"
             },
             "descriptor": {
-              "en": "Pumps drawn in parallel.",
-              "es": "Bombas en paralelo."
+              "en": "Filling line drawn correctly.",
+              "es": "Línea de llenado bien dibujada."
             },
             "when": {
               "all": [
                 {
-                  "metric": "s1:ok.pump1.place",
-                  "eq": true
-                },
-                {
-                  "metric": "s1:ok.pump2.place",
+                  "metric": "s1:ok.diagram",
                   "eq": true
                 }
               ]
@@ -687,29 +1166,29 @@
               "es": "Seguro"
             },
             "descriptor": {
-              "en": "Every unit placed correctly, air supply included.",
-              "es": "Todas las unidades bien colocadas, incluido el aire."
+              "en": "Diagram right and a standby plan that meets every criterion.",
+              "es": "Diagrama correcto y un plan de reservas que cumple todos los criterios."
             },
             "when": {
               "all": [
                 {
-                  "metric": "s1:ok.pump1.place",
+                  "metric": "s1:ok.diagram",
                   "eq": true
                 },
                 {
-                  "metric": "s1:ok.pump2.place",
+                  "metric": "c1:crit.cost",
                   "eq": true
                 },
                 {
-                  "metric": "s1:ok.conveyor.place",
+                  "metric": "c1:crit.hours",
                   "eq": true
                 },
                 {
-                  "metric": "s1:ok.capper.place",
+                  "metric": "c1:crit.value",
                   "eq": true
                 },
                 {
-                  "metric": "s1:ok.air.place",
+                  "metric": "c1:crit.reasons",
                   "eq": true
                 }
               ]
@@ -920,6 +1399,7 @@
         "es": "La serie exige que todo funcione. El paralelo falla solo si fallan todas las ramas: 1 menos el producto de los fallos."
       },
       "exposed_by": [
+        "w1",
         "s2",
         "f1"
       ],
@@ -966,6 +1446,7 @@
         "es": "Sin cruce, cada carril completo es una rama."
       },
       "exposed_by": [
+        "w1",
         "f1"
       ],
       "detect": {
@@ -998,10 +1479,32 @@
           }
         ]
       }
+    },
+    {
+      "id": "ignore_common_cause",
+      "title": {
+        "en": "Two units never fail for the same reason",
+        "es": "Dos unidades nunca fallan por el mismo motivo"
+      },
+      "explain": {
+        "en": "A common cause stops both, so it counts like a block in series with the pair.",
+        "es": "Una causa común detiene las dos, así que cuenta como un bloque en serie con el par."
+      },
+      "exposed_by": [
+        "s2"
+      ],
+      "detect": {
+        "any": [
+          {
+            "metric": "misconception.ignore_common_cause",
+            "eq": true
+          }
+        ]
+      }
     }
   ],
   "instructor": {
-    "session_minutes": 60,
+    "session_minutes": 75,
     "plan": [
       {
         "minutes": 10,
@@ -1013,29 +1516,43 @@
       {
         "minutes": 10,
         "activity": {
-          "en": "Scenario 1: draw the line on paper, then enter it.",
-          "es": "Escenario 1: dibujar la línea en papel e introducirla."
+          "en": "Scenario 1: draw the line on paper, then in the game.",
+          "es": "Escenario 1: dibujar la línea en papel y después en el juego."
+        }
+      },
+      {
+        "minutes": 10,
+        "activity": {
+          "en": "Published examples: reproduce them and compare the two kinds of spare.",
+          "es": "Ejemplos publicados: reproducirlos y comparar los dos tipos de repuesto."
         }
       },
       {
         "minutes": 15,
         "activity": {
-          "en": "Scenario 2: series, parallel and the shared strainer.",
-          "es": "Escenario 2: serie, paralelo y el filtro compartido."
+          "en": "Scenario 2: parallel, the shared strainer and the common cause.",
+          "es": "Escenario 2: paralelo, el filtro compartido y la causa común."
         }
       },
       {
-        "minutes": 15,
+        "minutes": 10,
         "activity": {
-          "en": "Scenario 3: value both standby options and defend a choice.",
-          "es": "Escenario 3: valorar ambas reservas y defender una elección."
+          "en": "Scenario 3: value both standby options.",
+          "es": "Escenario 3: valorar las dos opciones de reserva."
+        }
+      },
+      {
+        "minutes": 10,
+        "activity": {
+          "en": "Write the standby plan and defend it to a partner.",
+          "es": "Escribir el plan de reservas y defenderlo ante un compañero."
         }
       },
       {
         "minutes": 10,
         "activity": {
           "en": "Unfamiliar two-lane case alone, then debrief.",
-          "es": "Caso nuevo de los dos carriles en solitario y puesta en común."
+          "es": "Caso nuevo de dos líneas a solas y puesta en común."
         }
       }
     ],
@@ -1047,8 +1564,24 @@
     ],
     "reading": [
       {
-        "cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 8.1.8.3 parallel model, https://itl.nist.gov/div898/handbook/apr/section1/apr183.htm (edition to be confirmed)",
-        "status": "to be confirmed"
+        "cite": "Norwegian University of Science and Technology, J. Vatn course pages, PK6032, Appendix F 'Reliability Block Diagram', sections F.1 to F.4 and the example of Figure F.4, no year printed",
+        "status": "confirmed"
+      },
+      {
+        "cite": "University College Cork, CS6423 Scalable Systems, lecture 19 'System Reliability Analysis' (2020 course folder), slides on series and parallel block diagrams and the numerical comparisons",
+        "status": "confirmed"
+      },
+      {
+        "cite": "Malaiya, Y. K. (Colorado State University), CS 530 Fault Tolerant Computing, 'Reliability Analysis', 12 February 2020, series and parallel configurations",
+        "status": "confirmed"
+      },
+      {
+        "cite": "Apostolakis, G. E. (Massachusetts Institute of Technology), ESD.72 Engineering Risk Benefit Analysis, 'RPRA 6. Probabilistic Risk Assessment', Spring 2007, the beta-factor model",
+        "status": "confirmed"
+      },
+      {
+        "cite": "Rausand, M. (Norwegian University of Science and Technology), Risk Assessment, chapter 15 'Common Cause Failures' (slides, version 0.1), definitions and the beta-factor model",
+        "status": "confirmed"
       }
     ],
     "course_topics": [

@@ -44,6 +44,7 @@ func run() -> void:
 	await panel_walk()
 	L.select_locale("en")
 	if failures.is_empty():
+		print("Scanned %d literals in %d game files." % [counts.get("scanned",0),counts.get("files",0)])
 		print("PASS: Spanish keys for %d catalogue strings (80 machines, storage, handling, packing, rooms, site, stages, departments, fields and codes), %d routed UI literals in the catalogue, wall and crew UI, %d planner strings, %d crew-event and customer-memory messages from the simulation, a Spanish catalogue screen with no English source text left, and English fallback; a live walk compared %d visible HUD, crew card, Development goal dialog and menu texts, tooltips and accessible names in English and Spanish with none left in English outside the allowlist." % [counts.get("catalogue",0),counts.get("literals",0),counts.get("planner",0),counts.get("crew",0),counts.get("walked",0)])
 		quit(0)
 	else:
@@ -106,7 +107,108 @@ func source_routing() -> void:
 		check(L.has_spanish(marker),"floor marker without Spanish: %s" % marker)
 		total+=1
 	counts.literals=total
+	all_sources_scan()
 
+
+## #1219, #1004: every game script, not a listed few. A literal handed to L.t / L.f needs Spanish. A literal assigned
+## to a property the player sees needs Spanish too, and must be the whole value: Godot translates a whole key on
+## its own, but never a piece glued to other text or filled with %, which therefore has to go through L.t / L.f.
+## In game/sim the "text" variables are log lines translated on display, so a piece there is covered when it is
+## part of a Spanish key, EventText template or pattern.
+const PROPERTIES=["text","tooltip_text","placeholder_text","title","dialog_text","ok_button_text","cancel_button_text","accessibility_name","accessibility_description"]
+## Literals that are not looked up as written.
+const COMPOSED=[
+	# Logged by the simulation; EventText holds one template for each filled-in form.
+	"#%02d %s waits for %s arriving at %dm%s.",
+	"%s completed %s sign-off with %s %s.",
+]
+
+var tokens: Array=[]
+
+func all_sources_scan() -> void:
+	var lexer=RegEx.create_from_string("(?<str>\"\"\"[\\s\\S]*?\"\"\"|\"(?:[^\"\\\\]|\\\\[\\s\\S])*\"|'(?:[^'\\\\\\n]|\\\\.)*')|(?<com>#[^\\n]*)|(?<id>[A-Za-z_]\\w*)|(?<nl>\\n)|(?<ws>[ \\t\\r]+|\\\\\\r?\\n)|(?<op>\\+=|==|!=|<=|>=|.)")
+	var fields=RegEx.create_from_string("%[-+0-9.]*[sdf%]|\\\\[nt]")
+	var words=RegEx.create_from_string("[A-Za-z]{2}")
+	var keys: PackedStringArray=[]
+	for table in L.TABLES:
+		for key in table: keys.append(str(key))
+	for pattern in L.Es.PATTERNS: keys.append(str(pattern[0]))
+	var spanish_keys: String="\n".join(keys)
+	var files: Array[String]=[]
+	scripts("res://game",files)
+	for path in files:
+		tokens=[]
+		for found in lexer.search_all(FileAccess.get_file_as_string(path)):
+			for kind in ["str","id","nl","op"]:
+				if found.get_start(kind)>=0: tokens.append([kind,found.get_string()])
+		for i in tokens.size():
+			var word: String=tokens[i][1]
+			var routed: bool=word=="L" and token(i+1)=="." and token(i+2) in ["t","f"] and token(i+3)=="("
+			var literals: Array=[]
+			if routed: literals=operands(i+4,true)
+			elif word in PROPERTIES and token(i+1) in ["=","+="] and not token(i-1) in ["var","const"]: literals=operands(i+2,false)
+			elif word in ["add_item","report_link","report_navigation_link","begin"] and token(i+1)=="(" and token(i-1)!="func": literals=operands(i+2,true)
+			elif word=="set_accessible" and token(i+1)=="(" and token(i-1)!="func":
+				var at: int=i+2
+				var depth: int=0
+				while at<tokens.size() and not (token(at)=="," and depth==0):
+					depth+=int(token(at) in ["(","[","{"])-int(token(at) in [")","]","}"])
+					at+=1
+				literals=operands(at+1,false)
+			for literal in literals:
+				var quote: int=3 if literal[0].begins_with("\"\"\"") else 1
+				var body: String=literal[0].substr(quote,literal[0].length()-quote*2)
+				if words.search(fields.sub(body,"  ",true))==null: continue
+				var text: String=body.c_unescape()
+				counts.scanned=counts.get("scanned",0)+1
+				if text in COMPOSED: continue
+				if routed: check(L.has_spanish(text),"%s: no Spanish for \"%s\"" % [path,body])
+				elif path.begins_with("res://game/sim/"):
+					check(spanish_keys.contains(text.lstrip(" ·.")),"%s: simulation text with no Spanish template: \"%s\"" % [path,body])
+				else:
+					check(literal[1] and L.has_spanish(text),"%s: \"%s\" bypasses L.t / L.f or has no Spanish" % [path,body])
+	counts.files=files.size()
+	check(files.size()>300 and counts.get("scanned",0)>3000,"the whole-game scan finds its files and strings (%d, %d)" % [files.size(),counts.get("scanned",0)])
+
+func scripts(folder: String, into: Array[String]) -> void:
+	for file in DirAccess.get_files_at(folder):
+		if file.ends_with(".gd") and not file.ends_with("_es.gd"): into.append(folder+"/"+file)
+	for child in DirAccess.get_directories_at(folder): scripts(folder+"/"+child,into)
+
+func token(at: int) -> String:
+	return tokens[at][1] if at>=0 and at<tokens.size() else ""
+
+## [literal, whole] for each string that is a direct operand of the expression starting at `at`: not an argument of
+## a call, a subscript, a comparison or a dictionary key. Whole means nothing is added to it or formats it.
+func operands(at: int, one_argument: bool) -> Array:
+	var found: Array=[]
+	var open: Array=[]  # [is a call or subscript, is glued to other text]
+	const GLUE=["+","%","+="]
+	while at<tokens.size():
+		var value: String=tokens[at][1]
+		if open.is_empty() and (tokens[at][0]=="nl" or value==";" or (one_argument and value in [",",":"])): break
+		if value in ["(","[","{"]:
+			var before: String=token(at-1)
+			var call: bool=before in [")","]"] or (at>0 and tokens[at-1][0]=="id" and not before in ["if","else","and","or","not","in"])
+			var depth: int=0
+			var end: int=at
+			while end<tokens.size():
+				depth+=int(token(end) in ["(","[","{"])-int(token(end) in [")","]","}"])
+				end+=1
+				if depth==0: break
+			var method: bool=token(end)=="." and token(end+1) in ["join","format"]
+			open.append([call,before in GLUE or token(end) in GLUE or method])
+		elif value in [")","]","}"]:
+			if open.is_empty(): break
+			open.pop_back()
+		elif tokens[at][0]=="str" and not open.any(func(level): return level[0]):
+			var before: String=token(at-1)
+			var after: String=token(at+1)
+			var key: bool=after==":" and not open.is_empty()
+			if not key and not before in ["==","!="] and not after in ["==","!=","in"]:
+				found.append([value,not before in GLUE and not after in GLUE and after!="." and not open.any(func(level): return level[1])])
+		at+=1
+	return found
 
 ## #238: cover all literal translation keys of the new practice (legacy workshop guide
 ## strings retain their existing coverage) and the authored case's displayed data.

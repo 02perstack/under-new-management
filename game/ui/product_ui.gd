@@ -90,10 +90,10 @@ func refresh_preview() -> void:
 	for kind in Catalog.route_for(sector,module):
 		operations.append(model.TYPES[kind])
 	var material_note: String="Complex custom orders use an extra base material per unit." if model.s.business.contract=="Custom" else "Repeat orders share one setup until the design changes."
-	detail.text="%s product configuration\n%s\nBill per order: %s\n%s" % [
-		model.SECTORS[sector]," → ".join(operations)," + ".join(material_names),material_note]
+	detail.text=L.f("%s product configuration\n%s\nBill per order: %s\n%s",[
+		model.SECTORS[sector]," → ".join(operations)," + ".join(material_names),material_note])
 	if Catalog.MODULES[module].has("components"):
-		detail.text+="\nBuild the frame and controls separately, then join them before inspection."
+		detail.text+=L.t("\nBuild the frame and controls separately, then join them before inspection.")
 	refresh_comparison(module,quantity)
 
 func refresh_comparison(module: int, quantity: int) -> void:

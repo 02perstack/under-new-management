@@ -41,12 +41,40 @@
 				"en": "Judge a policy when lead time also varies: say what the buffer buys and what it cannot.",
 				"es": "Juzgar una política cuando el plazo de entrega también varía: decir qué compra el colchón y qué no puede."
 			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Write a buffer policy for several parts that meets a cash limit, a stock-out limit and a safety rule, with a reason for each part.",
+				"es": "Redactar una política de colchón para varias piezas que cumpla un límite de dinero, un límite de faltantes y una regla de seguridad, con un motivo para cada pieza."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "Operations or inventory management textbook, inventory chapter (title and edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Caplice, C. (Massachusetts Institute of Technology), ESD.260J Logistics Systems, Fall 2006, Lecture 11 'Inventory management: probabilistic demand' (MIT OpenCourseWare), slides 9-24",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ocw.mit.edu/courses/esd-260j-logistics-systems-fall-2006/8b53c45fd26ffff706d815131e8d177e_lect11.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "King, P. L., 'Crack the code: understanding safety stock and mastering its equations', APICS magazine, July/August 2011, pp. 33-36",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://web.mit.edu/2.810/www/files/readings/King_SafetyStock.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Chopra, S. (Northwestern University), Reinhardt, G. (DePaul) and Dada, M. (Purdue), 'The effect of lead time uncertainty on safety stocks', Decision Sciences 35(1), 2004, pp. 1-24; text read: the authors' manuscript of 2003, sections 1-2 and 4",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.kellogg.northwestern.edu/faculty/chopra/htm/research/lead-timejuly31-2003.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
@@ -66,6 +94,10 @@
 			{
 				"en": "Constant yearly demand for EOQ; normal demand per day for safety stock; lost sales, not back-orders, in the replay. The replay is a teaching sketch, not the warehouse ledger.",
 				"es": "Demanda anual constante para el EOQ; demanda diaria normal para el stock de seguridad; ventas perdidas, no pedidos pendientes, en la repetición. La repetición es un esquema didáctico, no el libro de almacén."
+			},
+			{
+				"en": "The 95 percent is a cycle service level, the chance of getting through one cycle without running out. It is not the share of units supplied. Reorder points are shown with decimals; a real trigger is the next whole unit up.",
+				"es": "El 95 % es un nivel de servicio por ciclo, la probabilidad de superar un ciclo sin quedarse sin existencias. No es la parte de unidades servidas. Los puntos de reorden se muestran con decimales; el disparador real es la unidad entera siguiente."
 			}
 		]
 	},
@@ -297,8 +329,8 @@
 							"value": 229.4
 						},
 						"why": {
-							"en": "Demand during the lead time (40 x 5 = 200) plus safety stock 29.4 = 229.4.",
-							"es": "Demanda durante el plazo (40 x 5 = 200) más existencia de seguridad 29.4 = 229.4."
+							"en": "Demand during the lead time (40 x 5 = 200) plus safety stock 29.4 = 229.4. In whole units, order when stock falls to 230: round a planning figure up, not down.",
+							"es": "Demanda durante el plazo (40 x 5 = 200) más existencia de seguridad 29.4 = 229.4. En unidades enteras, pide al bajar a 230: redondea hacia arriba, no hacia abajo."
 						},
 						"tolerance": 0.5,
 						"errors": [
@@ -312,6 +344,111 @@
 								}
 							}
 						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "A published case: how much service to buy",
+				"es": "Un caso publicado: cuánto servicio comprar"
+			},
+			"brief": {
+				"en": "From an MIT lecture. Forecast demand is 13,000 units a year, the lead time 2 weeks and the forecast error (root mean square) 1,316 units a year. An order costs $50, a unit costs $250 and holding costs 10% a year. Work out the order size, then safety stock and reorder point for a 95% cycle service level, and the safety stock for 99%. Use 52 weeks a year.",
+				"es": "De una clase del MIT. La demanda prevista es de 13,000 unidades al año, el plazo de 2 semanas y el error del pronóstico (raíz cuadrática media) de 1,316 unidades al año. Un pedido cuesta $50, una unidad $250 y mantener cuesta 10 % al año. Calcula el tamaño de pedido, luego la existencia de seguridad y el punto de reorden para un nivel por ciclo de 95 %, y la existencia de seguridad para 99 %. Usa 52 semanas por año."
+			},
+			"data": {
+				"annual_demand": 13000,
+				"order_cost": 50,
+				"unit_cost": 250,
+				"holding_rate": 0.1,
+				"lead_weeks": 2,
+				"forecast_rmse_year": 1316
+			},
+			"imperfect": {
+				"en": "The forecast error is one past year's figure, and demand is assumed normal and independent from week to week. The lecture prints the order size and the 95% and 99% safety stocks; this module computes the reorder point and the middle steps.",
+				"es": "El error del pronóstico es la cifra de un año pasado, y se supone demanda normal e independiente de una semana a otra. La clase imprime el tamaño de pedido y las existencias de seguridad para 95 % y 99 %; este módulo calcula el punto de reorden y los pasos intermedios."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "eoq",
+						"label": "EOQ (units)",
+						"expect": {
+							"stat": "eoq",
+							"args": [
+								13000,
+								50,
+								25
+							]
+						},
+						"why": {
+							"en": "sqrt(2 x 13,000 x 50 / 25) = 228, holding cost per unit being 10% of $250.",
+							"es": "raíz(2 x 13,000 x 50 / 25) = 228, con un costo de mantener de 10 % de $250."
+						},
+						"tolerance": 1
+					},
+					{
+						"id": "safety95",
+						"label": "Safety stock at 95% (units)",
+						"expect": {
+							"value": 423
+						},
+						"why": {
+							"en": "Error over 2 weeks = 1,316 x sqrt(2/52) = 258; times z 1.64 = 423.",
+							"es": "Error en 2 semanas = 1,316 x raíz(2/52) = 258; por z 1.64 = 423."
+						},
+						"tolerance": 3,
+						"errors": [
+							{
+								"near": 298,
+								"tolerance": 3,
+								"misconception": "sd_not_scaled",
+								"why": {
+									"en": "298 scales the yearly error to one week only. The lead time is 2 weeks: 1,316 x sqrt(2/52).",
+									"es": "298 lleva el error anual a una sola semana. El plazo es de 2 semanas: 1,316 x raíz(2/52)."
+								}
+							}
+						]
+					},
+					{
+						"id": "rop95",
+						"label": "Reorder point at 95% (units)",
+						"expect": {
+							"value": 923
+						},
+						"why": {
+							"en": "Demand over 2 weeks is 500; plus 423 safety stock = 923.",
+							"es": "La demanda en 2 semanas es 500; más 423 de seguridad = 923."
+						},
+						"tolerance": 3,
+						"errors": [
+							{
+								"near": 500,
+								"tolerance": 1,
+								"misconception": "rop_no_buffer",
+								"why": {
+									"en": "500 is the forecast demand over the lead time with no buffer at all.",
+									"es": "500 es la demanda prevista del plazo sin colchón alguno."
+								}
+							}
+						]
+					},
+					{
+						"id": "safety99",
+						"label": "Safety stock at 99% (units)",
+						"expect": {
+							"value": 601
+						},
+						"why": {
+							"en": "z 2.33 x 258 = 601: four more points of service cost 178 more units on the shelf.",
+							"es": "z 2.33 x 258 = 601: cuatro puntos más de servicio cuestan 178 unidades más en el estante."
+						},
+						"tolerance": 3
 					}
 				]
 			}
@@ -491,6 +628,127 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Write the buffer policy",
+				"es": "Redacta la política de colchón"
+			},
+			"brief": {
+				"en": "Choose a cycle service level for each of three parts and give your reason. The buffers together may cost at most $1,450 a year to hold, you accept at most 1.6 cycles a year with a stock-out across the three parts, and the site requires 99% for the safety part.",
+				"es": "Elige un nivel de servicio por ciclo para cada una de tres piezas y da tu motivo. Mantener los colchones puede costar como máximo $1,450 al año en total, se aceptan como máximo 1.6 ciclos con faltante al año entre las tres piezas, y la planta exige 99 % para la pieza de seguridad."
+			},
+			"data": {
+				"holding_budget": 1450,
+				"stockout_cycles_limit": 1.6
+			},
+			"sheet": [
+				{
+					"en": "Safety stock = z x standard deviation of demand over the lead time. Holding cost a year = safety stock x holding cost per unit. Expected cycles with a stock-out a year = orders a year x (1 - service level).",
+					"es": "Existencia de seguridad = z x desviación de la demanda en el plazo. Costo anual de mantener = existencia de seguridad x costo de mantener por unidad. Ciclos con faltante esperados al año = pedidos al año x (1 - nivel de servicio)."
+				},
+				{
+					"en": "Retort door seal: standard deviation over the lead time 30; holding $6 a unit a year; 12 orders a year.",
+					"es": "Junta del autoclave: desviación en el plazo 30; mantener $6 por unidad al año; 12 pedidos al año."
+				},
+				{
+					"en": "Conveyor bearing: standard deviation 82; holding $4; 10 orders a year.",
+					"es": "Rodamiento: desviación 82; mantener $4; 10 pedidos al año."
+				},
+				{
+					"en": "Packaging film: standard deviation 50; holding $3; 16 orders a year.",
+					"es": "Película: desviación 50; mantener $3; 16 pedidos al año."
+				}
+			],
+			"imperfect": {
+				"en": "The orders a year and the deviations come from last year. A stock-out count says nothing about how many units were short.",
+				"es": "Los pedidos al año y las desviaciones son del año pasado. Contar ciclos con faltante no dice cuántas unidades faltaron."
+			},
+			"task": {
+				"type": "register",
+				"register": "policy",
+				"criteria": [
+					{
+						"id": "budget",
+						"kind": "total",
+						"column": "service",
+						"amounts": {
+							"seal": {
+								"s90": 230,
+								"s95": 296,
+								"s99": 419
+							},
+							"bearing": {
+								"s90": 420,
+								"s95": 540,
+								"s99": 764
+							},
+							"film": {
+								"s90": 192,
+								"s95": 247,
+								"s99": 350
+							}
+						},
+						"max": 1450,
+						"text": {
+							"en": "Holding the buffers costs no more than $1,450 a year",
+							"es": "Mantener los colchones cuesta como máximo $1,450 al año"
+						},
+						"why": {
+							"en": "The money for stock is not there, and cash tied up on shelves cannot pay wages or repairs.",
+							"es": "No hay ese dinero para existencias, y el efectivo inmovilizado en estantes no paga sueldos ni reparaciones."
+						}
+					},
+					{
+						"id": "stockouts",
+						"kind": "total",
+						"column": "service",
+						"amounts": {
+							"seal": {
+								"s90": 1.2,
+								"s95": 0.6,
+								"s99": 0.12
+							},
+							"bearing": {
+								"s90": 1.0,
+								"s95": 0.5,
+								"s99": 0.1
+							},
+							"film": {
+								"s90": 1.6,
+								"s95": 0.8,
+								"s99": 0.16
+							}
+						},
+						"max": 1.6,
+						"text": {
+							"en": "No more than 1.6 expected stock-out cycles a year",
+							"es": "Como máximo 1.6 ciclos con faltante esperados al año"
+						},
+						"why": {
+							"en": "Each stock-out stops maintenance or a packing line, and the plant and customers pay for it.",
+							"es": "Cada faltante detiene el mantenimiento o una línea de envasado, y lo pagan la planta y los clientes."
+						}
+					},
+					{
+						"id": "why",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 15,
+						"text": {
+							"en": "Every row has a written reason",
+							"es": "Cada fila tiene un motivo escrito"
+						},
+						"why": {
+							"en": "A level nobody can explain will be changed the first time money is short.",
+							"es": "Un nivel que nadie puede explicar se cambiará la primera vez que falte dinero."
+						}
+					}
+				]
+			}
 		}
 	],
 	"follow_up_case": {
@@ -502,14 +760,17 @@
 			"es": "Caso nuevo: película de embalaje"
 		},
 		"brief": {
-			"en": "Film is used at 5,000 rolls a year. An order costs $30. A roll costs $12 and holding costs 25% of its cost a year. Work out the yearly holding cost per roll ($), the EOQ and the number of orders a year at the EOQ.",
-			"es": "La película se usa a 5,000 rollos al año. Un pedido cuesta $30. Un rollo cuesta $12 y mantenerlo cuesta 25% de su costo al año. Calcula el costo anual de mantener por rollo ($), el EOQ y el número de pedidos al año en el EOQ."
+			"en": "Film is used at 5,000 rolls a year. An order costs $30. A roll costs $12 and holding costs 25% of its cost a year. Weekly demand varies with a standard deviation of 20 rolls, the supplier always takes 2 weeks, and the wanted cycle service level is 95% (z = 1.645). Use 52 weeks. Work out the yearly holding cost per roll, the EOQ, the orders a year and the reorder point.",
+			"es": "La película se usa a 5,000 rollos al año. Un pedido cuesta $30. Un rollo cuesta $12 y mantenerlo cuesta 25 % de su costo al año. La demanda semanal varía con una desviación de 20 rollos, el proveedor siempre tarda 2 semanas y se busca un nivel por ciclo de 95 % (z = 1.645). Usa 52 semanas. Calcula el costo anual de mantener por rollo, el EOQ, los pedidos al año y el punto de reorden."
 		},
 		"data": {
 			"annual_demand": 5000,
 			"order_cost": 30,
 			"unit_cost": 12,
-			"holding_rate": 0.25
+			"holding_rate": 0.25,
+			"weekly_demand_sd": 20,
+			"lead_weeks": 2,
+			"service": 0.95
 		},
 		"imperfect": {
 			"en": "Holding cost is given as a rate, not a dollar amount.",
@@ -564,6 +825,29 @@
 						"es": "5,000 / 316.2 = 15.8."
 					},
 					"tolerance": 0.1
+				},
+				{
+					"id": "rop",
+					"label": "Reorder point (rolls)",
+					"expect": {
+						"value": 238.8
+					},
+					"why": {
+						"en": "5,000/52 x 2 = 192.3 expected, plus 1.645 x 20 x sqrt(2) = 46.5: 238.8.",
+						"es": "5,000/52 x 2 = 192.3 esperados, más 1.645 x 20 x raíz(2) = 46.5: 238.8."
+					},
+					"tolerance": 1,
+					"errors": [
+						{
+							"near": 192.3,
+							"tolerance": 1,
+							"misconception": "rop_no_buffer",
+							"why": {
+								"en": "192 covers only average demand over the 2 weeks. Add the safety stock.",
+								"es": "192 cubre solo la demanda media de las 2 semanas. Suma la existencia de seguridad."
+							}
+						}
+					]
 				}
 			]
 		}
@@ -690,6 +974,14 @@
 								{
 									"metric": "s2:ok.rop",
 									"eq": true
+								},
+								{
+									"metric": "s4:ok.safety95",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.rop95",
+									"eq": true
 								}
 							]
 						}
@@ -758,6 +1050,81 @@
 						}
 					}
 				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No policy that works.",
+							"es": "Sin una política que funcione."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The safety part is at 99% and the budget and stock-out limits are met.",
+							"es": "La pieza de seguridad está en 99 % y se cumplen el presupuesto y el límite de faltantes."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:ok.seal.service",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.budget",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.stockouts",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The same, with a written reason for every part.",
+							"es": "Lo mismo, con un motivo escrito para cada pieza."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:ok.seal.service",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.budget",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.stockouts",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.why",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
 			}
 		],
 		"follow_up": {
@@ -778,6 +1145,17 @@
 							},
 							{
 								"metric": "ok.orders",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "buffer",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.rop",
 								"eq": true
 							}
 						]
@@ -842,7 +1220,8 @@
 				"es": "La protección debe cubrir todo el plazo y la variación se suma como raíz: sd x raíz(L)."
 			},
 			"exposed_by": [
-				"s2"
+				"s2",
+				"s4"
 			],
 			"detect": {
 				"any": [
@@ -864,7 +1243,9 @@
 				"es": "Eso solo vale en un día medio. Sin colchón cerca de la mitad de los ciclos se queda corta."
 			},
 			"exposed_by": [
-				"s2"
+				"s2",
+				"s4",
+				"f1"
 			],
 			"detect": {
 				"any": [
@@ -921,7 +1302,7 @@
 		}
 	],
 	"instructor": {
-		"session_minutes": 150,
+		"session_minutes": 175,
 		"plan": [
 			{
 				"minutes": 15,
@@ -945,10 +1326,24 @@
 				}
 			},
 			{
+				"minutes": 10,
+				"activity": {
+					"en": "The published MIT case: compare 95% and 99% service.",
+					"es": "El caso publicado del MIT: comparar 95 % y 99 % de servicio."
+				}
+			},
+			{
 				"minutes": 30,
 				"activity": {
 					"en": "Scenario 3: late deliveries; discuss what a bigger buffer costs in cash and space.",
 					"es": "Escenario 3: entregas tardías; discutir lo que cuesta un colchón mayor en dinero y espacio."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Write the buffer policy in pairs and defend it.",
+					"es": "Redactar en parejas la política de colchón y defenderla."
 				}
 			},
 			{
@@ -982,8 +1377,16 @@
 		],
 		"reading": [
 			{
-				"cite": "Inventory chapter of an operations management textbook (edition to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Caplice, C. (Massachusetts Institute of Technology), ESD.260J Logistics Systems, Fall 2006, Lecture 11 'Inventory management: probabilistic demand' (MIT OpenCourseWare), slides 9-24",
+				"status": "confirmed"
+			},
+			{
+				"cite": "King, P. L., 'Crack the code: understanding safety stock and mastering its equations', APICS magazine, July/August 2011, pp. 33-36",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Chopra, S. (Northwestern University), Reinhardt, G. (DePaul) and Dada, M. (Purdue), 'The effect of lead time uncertainty on safety stocks', Decision Sciences 35(1), 2004, pp. 1-24; text read: the authors' manuscript of 2003, sections 1-2 and 4",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -992,5 +1395,108 @@
 				"es": "Gestión de operaciones y cadena de suministro; control de inventarios; estadística aplicada"
 			}
 		]
+	},
+	"disagreements": [
+		{
+			"en": "Which variation goes into the buffer. Caplice uses the error of the forecast (root mean square error) over the lead time; King starts from the standard deviation of demand. With a good forecast of a trending or seasonal item the two can differ a lot. This module uses the standard deviation of demand, except in the published case, which follows Caplice.",
+			"es": "Qué variación entra en el colchón. Caplice usa el error del pronóstico (raíz del error cuadrático medio) en el plazo; King parte de la desviación estándar de la demanda. Con un buen pronóstico de un artículo con tendencia o temporada pueden diferir mucho. Este módulo usa la desviación de la demanda, salvo en el caso publicado, que sigue a Caplice."
+		},
+		{
+			"en": "Which service level to target. All three separate the chance of getting through a cycle (cycle service level) from the share of units supplied (fill rate). Chopra and others report that many firms aim at fill rates that imply cycle service levels of only 50 to 70 percent, well below the 90 to 98 percent that King calls typical.",
+			"es": "Qué nivel de servicio fijar. Los tres distinguen la probabilidad de superar un ciclo (nivel de servicio por ciclo) de la parte de unidades servidas (tasa de surtido). Chopra y otros señalan que muchas empresas buscan tasas de surtido que implican niveles por ciclo de solo 50 a 70 %, muy por debajo del 90 a 98 % que King considera habitual."
+		},
+		{
+			"en": "Whether the usual formula for a late supplier can be trusted. King gives it for independent, normally distributed demand and lead time. Chopra and others show that for cycle service levels between 50 percent and a threshold, the normal approximation can even point the wrong way: less lead-time variation then needs more stock.",
+			"es": "Si se puede confiar en la fórmula habitual para un proveedor que se retrasa. King la da para demanda y plazo independientes y normales. Chopra y otros muestran que, para niveles por ciclo entre 50 % y cierto umbral, la aproximación normal puede señalar al revés: menos variación del plazo exige entonces más existencias."
+		}
+	],
+	"registers": {
+		"policy": {
+			"id": "policy",
+			"title": {
+				"en": "Buffer policy",
+				"es": "Política de colchón"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "service",
+					"kind": "choice",
+					"label": {
+						"en": "Cycle service level",
+						"es": "Nivel de servicio por ciclo"
+					},
+					"choices": [
+						{
+							"id": "s90",
+							"label": {
+								"en": "90% (z 1.28)",
+								"es": "90 % (z 1.28)"
+							}
+						},
+						{
+							"id": "s95",
+							"label": {
+								"en": "95% (z 1.645)",
+								"es": "95 % (z 1.645)"
+							}
+						},
+						{
+							"id": "s99",
+							"label": {
+								"en": "99% (z 2.33)",
+								"es": "99 % (z 2.33)"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 220,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "seal",
+					"label": {
+						"en": "Retort door seal (safety part)",
+						"es": "Junta de la puerta del autoclave (pieza de seguridad)"
+					}
+				},
+				{
+					"id": "bearing",
+					"label": {
+						"en": "Conveyor bearing",
+						"es": "Rodamiento del transportador"
+					}
+				},
+				{
+					"id": "film",
+					"label": {
+						"en": "Packaging film",
+						"es": "Película de embalaje"
+					}
+				}
+			],
+			"rank": {},
+			"answer": {
+				"cells": {
+					"seal.service": {
+						"accept": [
+							"s99"
+						],
+						"why": {
+							"en": "The site rule requires 99% for this part: without the seal the retort cannot run safely, and pressure to improvise is highest then.",
+							"es": "La regla de la planta exige 99 % para esta pieza: sin la junta el autoclave no puede funcionar con seguridad, y es cuando más presión hay para improvisar."
+						}
+					}
+				}
+			}
+		}
 	}
 }

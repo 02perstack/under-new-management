@@ -5,6 +5,9 @@ const Ui=preload("res://game/ui/plant_hazard_ui.gd")
 const CasesUi=preload("res://game/ui/method_cases_ui.gd")
 const L=preload("res://game/ui/localization.gd")
 
+## Modules with three university or institute sources recorded. Pinned by name, so losing a source shows up here.
+const SOURCED=["cm5-service-level","crm1-crew-resource-management","fi4-break-even","fi5-capital-budgeting","hop27-human-performance","hp11-safety-quality-cost-tradeoff","hp12-target-gaming","hp27-problem-analysis","hp27-safety-ii-resilience","hp3-precursor-severity","hp4-critical-control-verification","hp5-demand-driven-buffers","hp8-bad-news-up","hp9-operator-early-fault-finding","le13-takt-line-balancing","le16-oee","le2-eight-wastes","le4-standard-work","lr35-union-organizing-decision","ma1-asset-criticality","ma10-run-to-failure","ma11-reliability-block-diagrams","ma12-mtbf-mttr","ma2-rcm","ma3-fmeca","ma4-risk-based-inspection","ma5-tpm-six-losses","ma6-autonomous-maintenance","ma7-condition-based","ma8-monitoring-technique","ma9-pm-optimisation","qu1-control-charts","qu2-process-capability","qu3-gauge-study","sa1-hierarchy-of-controls","sa2-risk-matrix","sa24-machine-guarding","sa25-electrical-safety","sa26-work-at-height","sa27-confined-space","sa28-lifting-operations","sa3-job-safety-analysis","sa4-human-performance-learning","sa7-energy-isolation","sa8-permit-to-work","su1-reorder-eoq","su2-abc-xyz","su3-demand-forecasting","su4-forecast-accuracy","us10-tariff-cost","us11-workers-comp-two-states","us9-overtime-pay","wa11-mobile-plant-and-people"]
+
 func link(game, text: String) -> Button:
 	for button in game.report_links.get_children():
 		if button.text==text: return button
@@ -73,7 +76,7 @@ func run() -> void:
 		var loaded: Dictionary=Module.load_file(Module.DIR+id+".json")
 		if loaded.has("error") or Module.is_reviewed(loaded.module): continue
 		labelled+=1
-		var sourced: bool=id=="ma1-asset-criticality" # three university sources recorded (ACC-3401)
+		var sourced: bool=id in SOURCED
 		var en: String="Research-based, not reviewed by a qualified person" if sourced else "Draft, not reviewed by a qualified person; sources not yet recorded"
 		var es: String="Basado en investigación, no revisado por una persona cualificada" if sourced else "Borrador, no revisado por una persona cualificada; fuentes aún sin registrar"
 		check(Module.review_label(loaded.module,"en")==en and Module.review_label(loaded.module,"es")==es,id+" shows the draft label its sources earn, in both languages")

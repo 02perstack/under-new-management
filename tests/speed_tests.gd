@@ -43,6 +43,7 @@ func run() -> void:
 	painter.next_state_hash_ms=0
 	routes(game)
 	await drawing(game)
+	await fast_drawing(game)
 	await minimap(game)
 	busy_minutes(game)
 	if failures.is_empty():
@@ -121,6 +122,24 @@ func drawing(game) -> void:
 	game.model.tick()
 	check(backdrop.key==game.floor_painter.backdrop_key(),"a running minute alone does not redraw the still layer")
 	game.running=false
+
+## #1354: at 12x with frame pacing on, the running floor keeps asking to be drawn as the minutes pass.
+func fast_drawing(game) -> void:
+	load_case(game,"mature-workshop")
+	game.shell.enter_session()
+	var drawn: Array=[0]
+	var count=func(): drawn[0]+=1
+	game.draw.connect(count)
+	game.paced=true
+	game.speed=12
+	game.running=true
+	var minute: int=game.model.s.minute
+	var began: int=Time.get_ticks_msec()
+	while Time.get_ticks_msec()-began<game.FAST_REDRAW_MS*12: await process_frame
+	check(game.running and game.model.s.minute>minute and drawn[0]>=3,"12x: %d minutes passed and the floor was drawn %d times in %d ms" % [game.model.s.minute-minute,drawn[0],Time.get_ticks_msec()-began])
+	game.running=false
+	game.paced=false
+	game.draw.disconnect(count)
 
 func minimap(game) -> void:
 	var map=game.hud.minimap

@@ -86,7 +86,7 @@ func setup(host, button: Control, data: Dictionary) -> void:
 		grid.add_child(label)
 		var picker=OptionButton.new()
 		picker.name="Source_"+key
-		picker.accessibility_name="Source of "+key.replace("_"," ")
+		picker.accessibility_name=L.f("Source of %s",[L.t(key.replace("_"," "))])
 		for source in SOURCES: picker.add_item(source)
 		picker.select(maxi(0,SOURCES.find(sources.get(key,""))) if sources is Dictionary else 0)
 		grid.add_child(picker)

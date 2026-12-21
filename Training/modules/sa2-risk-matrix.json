@@ -53,8 +53,46 @@
 	],
 	"sources": [
 		{
-			"cite": "Source to be confirmed: a standards-body or regulator statement of the hierarchy of controls (candidates: NIOSH hierarchy of controls; ISO 45001, clause on eliminating hazards and reducing risks). Edition not chosen.",
-			"status": "to be confirmed"
+			"cite": "Duijm, N. J. (Technical University of Denmark), 'Recommendations on the use and design of risk matrices', Safety Science 76, 2015, pp. 21-31, accepted author version, sections 4 and 7",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://backend.orbit.dtu.dk/ws/files/107807316/Recommendations_on_the_use_and_design_of_risk_matrices_Accepted_Corrected.pdf",
+			"jurisdiction": "Denmark",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Krisper, M. (Graz University of Technology), 'Problems with Risk Matrices Using Ordinal Scales', preprint arXiv:2103.05440v1, 2021, sections II and III (not peer reviewed; source of the published leak example)",
+			"status": "confirmed",
+			"type": "preprint",
+			"url": "https://arxiv.org/pdf/2103.05440",
+			"jurisdiction": "Austria",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Goerlandt, F. and Reniers, G. (Aalto University and KU Leuven), 'On the assessment of uncertainty in risk diagrams', Safety Science 84, 2016, pp. 67-77, repository author version",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://repository.uantwerpen.be/docman/irua/5de90d/129721_2018_12_19.pdf",
+			"jurisdiction": "Finland and Belgium",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Nicholls, C. and Carroll, J. (Risk and Hazard Management Consultants, RAS Ltd), 'Is there value in a one size fits all approach to risk matrices?', IChemE Symposium Series 162, Hazards 27, 2017",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.icheme.org/media/15553/poster-14.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-21"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Whether to use a matrix at all. Krisper's preprint argues for dropping risk matrices and quantifying with ranges. Duijm prefers a quantified assessment where people agree on one, but says trying to stop matrix use is futile. The IChemE paper finds them useful if the matrix is built for its purpose. Goerlandt and Reniers keep the diagram but want the strength of the evidence shown beside each rating.",
+			"es": "Si usar una matriz. El prepublicado de Krisper defiende abandonar las matrices y cuantificar con intervalos. Duijm prefiere una evaluación cuantificada cuando hay acuerdo sobre ella, pero dice que intentar frenar el uso de matrices es inútil. El artículo de IChemE las considera útiles si se diseñan para su fin. Goerlandt y Reniers mantienen el diagrama pero quieren que se muestre la solidez de la evidencia junto a cada puntuación."
+		},
+		{
+			"en": "Multiplying scores. Krisper says ordinal scores have no defined product. Duijm says multiplying the category numbers suits categories that are roughly evenly spaced, and adding suits categories that each grow by a constant factor. The IChemE paper says risk is often presented as severity multiplied by frequency, and offers an index of summed component scores only as one way to separate ties.",
+			"es": "Multiplicar puntuaciones. Krisper dice que las puntuaciones ordinales no tienen producto definido. Duijm dice que multiplicar los números de categoría sirve cuando las categorías tienen un espaciado más o menos uniforme, y sumar cuando cada una crece por un factor constante. El artículo de IChemE dice que el riesgo suele presentarse como gravedad multiplicada por frecuencia, y ofrece un índice de puntuaciones de componentes sumadas solo como una forma de deshacer empates."
 		}
 	],
 	"scope": {
@@ -82,6 +120,10 @@
 			{
 				"en": "The method stops working when ratings are treated as measurements, when scales differ between raters, or when one number is used to compare unlike hazards.",
 				"es": "El método deja de servir cuando las puntuaciones se tratan como mediciones, las escalas difieren entre evaluadores o un número compara peligros distintos."
+			},
+			{
+				"en": "The two oil leaks are Krisper's published example of a ranking turned upside down, from a preprint that has not been peer reviewed. The paper prints about 100 litres a year for the car, which does not follow from its own half litre a week; the module uses 26. The plan task uses an invented site.",
+				"es": "Las dos fugas son el ejemplo publicado por Krisper de un orden invertido, de un prepublicado sin revisión por pares. El artículo imprime unos 100 litros al año para el coche, lo que no sale de su propio medio litro semanal; el módulo usa 26. La tarea del plan usa una planta inventada."
 			}
 		]
 	},
@@ -161,6 +203,125 @@
 								"why": {
 									"en": "Equal scores do not mean equal risk. A single multiplied number hides whether the risk is rare-and-severe or frequent-and-minor.",
 									"es": "Puntuaciones iguales no son riesgos iguales. Un único número multiplicado oculta si el riesgo es raro y grave o frecuente y leve."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "k1",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "A published case: two leaks",
+				"es": "Un caso publicado: dos fugas"
+			},
+			"brief": {
+				"en": "A car leaks half a litre of oil every week. A plane leaks 100 litres every half year. Score both on the paper's scales, work out what each leaks in a year, and say how much the one to deal with first leaks.",
+				"es": "Un coche pierde medio litro de aceite cada semana. Un avión pierde 100 litros cada medio año. Puntúa ambos con las escalas del artículo, calcula lo que pierde cada uno al año y di cuánto pierde el que hay que tratar primero."
+			},
+			"sheet": [
+				{
+					"en": "Impact: up to 0.1 litre = 1; 0.1 to 1 = 2; 1 to 10 = 3; over 10 = 4.",
+					"es": "Impacto: hasta 0,1 litros = 1; de 0,1 a 1 = 2; de 1 a 10 = 3; más de 10 = 4."
+				},
+				{
+					"en": "Frequency: yearly = 1, monthly = 2, weekly = 3, daily = 4. The paper scores a half-yearly leak as yearly (1). Score = impact x frequency.",
+					"es": "Frecuencia: anual = 1, mensual = 2, semanal = 3, diaria = 4. El artículo puntúa la fuga semestral como anual (1). Puntuación = impacto x frecuencia."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "A half-yearly leak falls between two frequency words, and the scale has to force it into one.",
+				"es": "Una fuga semestral cae entre dos palabras de frecuencia y la escala obliga a meterla en una."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "car_score",
+						"label": {
+							"en": "Matrix score of the car",
+							"es": "Puntuación de matriz del coche"
+						},
+						"expect": {
+							"value": 6
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "Medium impact 2 x weekly 3 = 6.",
+							"es": "Impacto medio 2 x semanal 3 = 6."
+						}
+					},
+					{
+						"id": "plane_score",
+						"label": {
+							"en": "Matrix score of the plane",
+							"es": "Puntuación de matriz del avión"
+						},
+						"expect": {
+							"value": 4
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "Very high impact 4 x yearly 1 = 4.",
+							"es": "Impacto muy alto 4 x anual 1 = 4."
+						}
+					},
+					{
+						"id": "car_litres",
+						"label": {
+							"en": "Litres a year from the car",
+							"es": "Litros al año del coche"
+						},
+						"expect": {
+							"value": 26
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "0.5 litre x 52 weeks = 26.",
+							"es": "0,5 litros x 52 semanas = 26."
+						}
+					},
+					{
+						"id": "plane_litres",
+						"label": {
+							"en": "Litres a year from the plane",
+							"es": "Litros al año del avión"
+						},
+						"expect": {
+							"value": 200
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "100 litres twice a year = 200.",
+							"es": "100 litros dos veces al año = 200."
+						}
+					},
+					{
+						"id": "first_leak",
+						"label": {
+							"en": "Litres a year of the leak to deal with first",
+							"es": "Litros al año de la fuga a tratar primero"
+						},
+						"expect": {
+							"value": 200
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "Both are oil on the ground, so compare the quantity: 200 against 26, although the matrix scores them 4 against 6.",
+							"es": "Ambas son aceite en el suelo: compara la cantidad, 200 frente a 26, aunque la matriz las puntúa 4 frente a 6."
+						},
+						"errors": [
+							{
+								"near": 26,
+								"tolerance": 0.5,
+								"misconception": "trusts_score",
+								"why": {
+									"en": "The car has the higher score but leaks far less. The score inverted the order.",
+									"es": "El coche tiene más puntuación pero pierde mucho menos. La puntuación invirtió el orden."
 								}
 							}
 						]
@@ -323,6 +484,142 @@
 							"en": "H2 (range 16) and H4 (range 15). H1 is 3, H3 is 2, H5 is 0.",
 							"es": "H2 (rango 16) y H4 (rango 15). H1 es 3, H3 es 2, H5 es 0."
 						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Build the register for a new area",
+				"es": "Construye el registro de una zona nueva"
+			},
+			"brief": {
+				"en": "Rate four hazards, choose one main control for each and write the evidence. You have $6,500. Production, finance and the fitters will act on your ratings.",
+				"es": "Puntúa cuatro peligros, elige un control principal para cada uno y escribe la evidencia. Tienes $6.500. Producción, finanzas y los mecánicos actuarán según tus puntuaciones."
+			},
+			"sheet": [
+				{
+					"en": "Mixer: eliminate, clean-in-place so nobody enters $4,000; engineering, interlocked access with isolation $2,000; administrative, a sign-off rule $0; PPE, harness $200. No entry has been recorded.",
+					"es": "Mezcladora: eliminar, limpieza sin entrar $4.000; ingeniería, acceso enclavado con aislamiento $2.000; administrativo, una norma de firma $0; EPI, arnés $200. No hay entradas registradas."
+				},
+				{
+					"en": "Dock edge: eliminate, ground-level loading $6,000; engineering, fixed guard rail with gate $1,500; administrative, painted line $100; PPE, safety boots $300. One near miss this year.",
+					"es": "Borde del muelle: eliminar, carga a nivel del suelo $6.000; ingeniería, barandilla fija con puerta $1.500; administrativo, línea pintada $100; EPI, botas $300. Un casi accidente este año."
+				},
+				{
+					"en": "Fumes: eliminate, water-based cleaner $1,500; engineering, extraction $2,200; administrative, shorter turns $0; PPE, respirators $250. Never measured.",
+					"es": "Vapores: eliminar, limpiador al agua $1.500; ingeniería, extracción $2.200; administrativo, turnos más cortos $0; EPI, mascarillas $250. Nunca se han medido."
+				},
+				{
+					"en": "Cuts: eliminate, buy parts already trimmed $2,500; engineering, deburring machine $900; administrative, rest breaks $0; PPE, cut-resistant gloves $150. Nine first-aid cuts this year.",
+					"es": "Cortes: eliminar, comprar piezas ya rebabadas $2.500; ingeniería, máquina de desbarbar $900; administrativo, pausas $0; EPI, guantes anticorte $150. Nueve curas este año."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "No entries recorded at the mixer does not show how often people go in. Prices are estimates and the fumes are unmeasured.",
+				"es": "Que no haya entradas registradas en la mezcladora no dice cuántas veces se entra. Los precios son estimaciones y los vapores no se han medido."
+			},
+			"task": {
+				"type": "register",
+				"register": "newsite",
+				"criteria": [
+					{
+						"id": "fatal",
+						"kind": "total",
+						"text": {
+							"en": "No hazard that can kill is left to rules or protective equipment",
+							"es": "Ningún peligro que pueda matar se deja en normas o equipo de protección"
+						},
+						"why": {
+							"en": "Guards, interlocks or removal are offered for both. A rating, high or low, does not make a sign-off rule enough.",
+							"es": "Para ambos hay eliminación o protección física. Una puntuación, alta o baja, no hace suficiente una norma de firma."
+						},
+						"column": "control",
+						"amounts": {
+							"mixer": {
+								"eliminate": 0,
+								"engineer": 0,
+								"admin": 1,
+								"ppe": 1
+							},
+							"dock": {
+								"eliminate": 0,
+								"engineer": 0,
+								"admin": 1,
+								"ppe": 1
+							},
+							"fumes": {
+								"eliminate": 0,
+								"engineer": 0,
+								"admin": 0,
+								"ppe": 0
+							},
+							"cuts": {
+								"eliminate": 0,
+								"engineer": 0,
+								"admin": 0,
+								"ppe": 0
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "budget",
+						"kind": "total",
+						"text": {
+							"en": "The plan costs $6,500 or less",
+							"es": "El plan cuesta $6.500 o menos"
+						},
+						"why": {
+							"en": "A plan that cannot be bought protects nobody.",
+							"es": "Un plan que no se puede pagar no protege a nadie."
+						},
+						"column": "control",
+						"amounts": {
+							"mixer": {
+								"eliminate": 4000,
+								"engineer": 2000,
+								"admin": 0,
+								"ppe": 200
+							},
+							"dock": {
+								"eliminate": 6000,
+								"engineer": 1500,
+								"admin": 100,
+								"ppe": 300
+							},
+							"fumes": {
+								"eliminate": 1500,
+								"engineer": 2200,
+								"admin": 0,
+								"ppe": 250
+							},
+							"cuts": {
+								"eliminate": 2500,
+								"engineer": 900,
+								"admin": 0,
+								"ppe": 150
+							}
+						},
+						"max": 6500
+					},
+					{
+						"id": "evidence",
+						"kind": "filled",
+						"text": {
+							"en": "Every rating states its evidence and what you would check",
+							"es": "Cada puntuación indica su evidencia y qué comprobarías"
+						},
+						"why": {
+							"en": "A number without its evidence cannot be challenged or updated.",
+							"es": "Un número sin su evidencia no se puede discutir ni actualizar."
+						},
+						"column": "evidence",
+						"min_length": 30
 					}
 				]
 			}
@@ -634,6 +931,164 @@
 					}
 				}
 			}
+		},
+		"newsite": {
+			"id": "newsite",
+			"title": {
+				"en": "Risk register for the new finishing area",
+				"es": "Registro de riesgos de la nueva zona de acabado"
+			},
+			"scales": {
+				"s5": {
+					"min": 1,
+					"max": 5,
+					"labels": {
+						"1": {
+							"en": "Very low",
+							"es": "Muy bajo"
+						},
+						"3": {
+							"en": "Moderate",
+							"es": "Moderado"
+						},
+						"5": {
+							"en": "Very high",
+							"es": "Muy alto"
+						}
+					}
+				}
+			},
+			"columns": [
+				{
+					"id": "sev",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Severity",
+						"es": "Gravedad"
+					}
+				},
+				{
+					"id": "lik",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Likelihood",
+						"es": "Probabilidad"
+					}
+				},
+				{
+					"id": "risk",
+					"kind": "computed",
+					"op": "product",
+					"of": [
+						"sev",
+						"lik"
+					],
+					"label": {
+						"en": "Risk",
+						"es": "Riesgo"
+					}
+				},
+				{
+					"id": "control",
+					"kind": "choice",
+					"label": {
+						"en": "Control you choose",
+						"es": "Control que eliges"
+					},
+					"choices": [
+						{
+							"id": "eliminate",
+							"label": {
+								"en": "Eliminate",
+								"es": "Eliminar"
+							}
+						},
+						{
+							"id": "engineer",
+							"label": {
+								"en": "Engineering",
+								"es": "Ingeniería"
+							}
+						},
+						{
+							"id": "admin",
+							"label": {
+								"en": "Administrative",
+								"es": "Administrativo"
+							}
+						},
+						{
+							"id": "ppe",
+							"label": {
+								"en": "PPE",
+								"es": "EPI"
+							}
+						}
+					]
+				},
+				{
+					"id": "evidence",
+					"kind": "text",
+					"label": {
+						"en": "Evidence for the rating and what you would check",
+						"es": "Evidencia de la puntuación y qué comprobarías"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "mixer",
+					"label": {
+						"en": "A person can be inside the mixer while it is cleaned (can kill)",
+						"es": "Una persona puede estar dentro de la mezcladora al limpiarla (puede matar)"
+					}
+				},
+				{
+					"id": "dock",
+					"label": {
+						"en": "An open loading-dock edge people walk past (can kill)",
+						"es": "Un borde abierto del muelle junto al que se pasa (puede matar)"
+					}
+				},
+				{
+					"id": "fumes",
+					"label": {
+						"en": "Solvent fumes at the wipe-down bench",
+						"es": "Vapores de disolvente en el banco de limpieza"
+					}
+				},
+				{
+					"id": "cuts",
+					"label": {
+						"en": "Hand cuts when trimming parts",
+						"es": "Cortes en las manos al rebabar piezas"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"mixer.sev": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "The sheet says it can kill: severity 5, however rare.",
+							"es": "La ficha dice que puede matar: gravedad 5, por rara que sea."
+						}
+					},
+					"dock.sev": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "A fall from the dock can kill: severity 5.",
+							"es": "Una caída desde el muelle puede matar: gravedad 5."
+						}
+					}
+				}
+			}
 		}
 	},
 	"rubric": {
@@ -798,8 +1253,8 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Does not treat equal scores as equal risks.",
-							"es": "No trata puntuaciones iguales como riesgos iguales."
+							"en": "Puts the higher consequence first on a tied score.",
+							"es": "Antepone la consecuencia más grave ante un empate."
 						},
 						"when": {
 							"all": [
@@ -817,13 +1272,17 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Also ranks in an accepted order.",
-							"es": "También ordena en un orden aceptado."
+							"en": "Also sees that a score can invert the real order.",
+							"es": "Además ve que una puntuación puede invertir el orden real."
 						},
 						"when": {
 							"all": [
 								{
 									"metric": "s1:ok.first_severity",
+									"eq": true
+								},
+								{
+									"metric": "k1:ok.first_leak",
 									"eq": true
 								},
 								{
@@ -837,7 +1296,7 @@
 			},
 			{
 				"id": "create",
-				"weight": 1,
+				"weight": 2,
 				"levels": [
 					{
 						"level": 0,
@@ -857,13 +1316,25 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "A complete register with reasoning written for each hazard (the instructor reads the notes).",
-							"es": "Registro completo con razonamiento por peligro (el instructor lee las notas)."
+							"en": "A register that rates the fatal hazards as severe and leaves none of them to rules or protective equipment.",
+							"es": "Un registro que puntúa como graves los peligros mortales y no deja ninguno en normas o equipo."
 						},
 						"when": {
 							"all": [
 								{
-									"metric": "s2:complete",
+									"metric": "s4:complete",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.mixer.sev",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.dock.sev",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.fatal",
 									"eq": true
 								}
 							]
@@ -876,21 +1347,33 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Complete, consistent and the order accepted.",
-							"es": "Completo, coherente y con orden aceptado."
+							"en": "Also within budget, with the evidence behind every rating.",
+							"es": "Además dentro del presupuesto, con la evidencia de cada puntuación."
 						},
 						"when": {
 							"all": [
 								{
-									"metric": "s2:complete",
+									"metric": "s4:complete",
 									"eq": true
 								},
 								{
-									"metric": "s2:rank_consistent",
+									"metric": "s4:ok.mixer.sev",
 									"eq": true
 								},
 								{
-									"metric": "s2:rank_ok",
+									"metric": "s4:ok.dock.sev",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.fatal",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.budget",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.evidence",
 									"eq": true
 								}
 							]
@@ -988,37 +1471,73 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "trusts_score",
+			"title": {
+				"en": "The higher score is always the bigger risk",
+				"es": "La puntuación más alta es siempre el riesgo mayor"
+			},
+			"explain": {
+				"en": "Categories squeeze very different quantities together, so a matrix can rank a small loss above a large one. Where a quantity is known, compare it.",
+				"es": "Las categorías aprietan cantidades muy distintas, así que una matriz puede poner una pérdida pequeña por delante de una grande. Si conoces la cantidad, compárala."
+			},
+			"exposed_by": [
+				"k1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.trusts_score",
+						"eq": true
+					}
+				]
+			}
 		}
 	],
 	"instructor": {
-		"session_minutes": 90,
+		"session_minutes": 115,
 		"plan": [
 			{
-				"minutes": 15,
+				"minutes": 10,
 				"activity": {
-					"en": "Warm-up: two hazards with the same score. Which first, and why?",
-					"es": "Calentamiento: dos peligros con la misma puntuación. ¿Cuál primero y por qué?"
+					"en": "Warm-up: two hazards with one score.",
+					"es": "Calentamiento: dos peligros con la misma puntuación."
 				}
 			},
 			{
 				"minutes": 20,
 				"activity": {
-					"en": "Scenario 1 and the tie rule: agree one for the class.",
-					"es": "Escenario 1 y la regla de desempate: acordar una para la clase."
+					"en": "Scenario 1 and the two published leaks.",
+					"es": "Escenario 1 y las dos fugas publicadas."
 				}
 			},
 			{
-				"minutes": 30,
+				"minutes": 20,
 				"activity": {
-					"en": "Scenario 2: rate and rank the five hazards alone, then compare orders.",
-					"es": "Escenario 2: puntuar y ordenar los cinco peligros en solitario y comparar órdenes."
+					"en": "Scenario 2: rate and rank alone, then compare scores.",
+					"es": "Escenario 2: puntuar y ordenar en solitario y comparar."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenario 3: where raters disagree.",
+					"es": "Escenario 3: dónde discrepan los evaluadores."
 				}
 			},
 			{
 				"minutes": 25,
 				"activity": {
-					"en": "Scenario 3 and the unfamiliar case: spread, discussion, debrief.",
-					"es": "Escenario 3 y caso nuevo: dispersión, debate y puesta en común."
+					"en": "Scenario 4: build the register, then challenge another team's evidence.",
+					"es": "Escenario 4: construir el registro y cuestionar la evidencia de otro equipo."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Unfamiliar case alone, then debrief.",
+					"es": "Caso nuevo en solitario y puesta en común."
 				}
 			}
 		],
@@ -1034,8 +1553,20 @@
 		],
 		"reading": [
 			{
-				"cite": "Source to be confirmed: an occupational health and safety management textbook chapter on risk control. Edition not chosen.",
-				"status": "to be confirmed"
+				"cite": "Duijm, N. J. (Technical University of Denmark), 'Recommendations on the use and design of risk matrices', Safety Science 76, 2015, pp. 21-31, accepted author version, sections 4 and 7",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Krisper, M. (Graz University of Technology), 'Problems with Risk Matrices Using Ordinal Scales', preprint arXiv:2103.05440v1, 2021, sections II and III (not peer reviewed; source of the published leak example)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Goerlandt, F. and Reniers, G. (Aalto University and KU Leuven), 'On the assessment of uncertainty in risk diagrams', Safety Science 84, 2016, pp. 67-77, repository author version",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Nicholls, C. and Carroll, J. (Risk and Hazard Management Consultants, RAS Ltd), 'Is there value in a one size fits all approach to risk matrices?', IChemE Symposium Series 162, Hazards 27, 2017",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [

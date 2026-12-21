@@ -283,7 +283,7 @@ func load_current() -> void:
 	price.set_value_no_signal(integer(record,"price",0,100000,0))
 	if is_customer:
 		detail_note.text=L.f("%d of %d components. They are produced and staged before this customer order starts.",[current_components().size(),MAX_COMPONENTS])
-		if draft.has("shipping"): detail_note.text+=" Edit its outbound package in Shipping."
+		if draft.has("shipping"): detail_note.text+=L.t(" Edit its outbound package in Shipping.")
 	else:
 		detail_note.text=L.f("This component is due with its customer order at minute %d.",int(due.value))
 	var workpiece=record.get("workpiece")
@@ -474,7 +474,7 @@ func refresh_fit() -> void:
 		var supported=stations.any(func(machine):
 			return machine is Dictionary and machine.get("kind")==kind and fits(machine,workpiece))
 		if not supported: missing.append(Scenario.Model.TYPES[kind])
-	fit_note.text="A machine can fit each operation." if missing.is_empty() else "No machine fits this workpiece for %s." % ", ".join(missing)
+	fit_note.text="A machine can fit each operation." if missing.is_empty() else L.f("No machine fits this workpiece for %s.",[", ".join(missing)])
 
 func fits(machine: Dictionary, workpiece: Dictionary) -> bool:
 	if machine.has("max_workpiece") and not Scenario.Model.Parts.valid_size(machine.max_workpiece): return false

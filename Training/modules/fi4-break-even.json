@@ -41,12 +41,40 @@
 				"en": "Judge two cost structures: find the volume where the better choice flips and defend the choice for an uncertain forecast.",
 				"es": "Juzgar dos estructuras de costos: hallar el volumen en que cambia la mejor opción y defender la elección con un pronóstico incierto."
 			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Write a line plan for several products that stays within the fixed costs the firm can carry and earns enough at the low forecast, with a reason for each.",
+				"es": "Redactar un plan de líneas para varios productos que quepa en los costos fijos que la empresa puede asumir y gane lo suficiente con el pronóstico bajo, con un motivo para cada uno."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "Managerial or cost accounting textbook, cost-volume-profit chapter (title and edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "OpenStax (Rice University), Principles of Accounting, Volume 2: Managerial Accounting, 2019, section 3.2 'Calculate a break-even point in units and dollars'",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://openstax.org/books/principles-managerial-accounting/pages/3-2-calculate-a-break-even-point-in-units-and-dollars",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "ACCA (Association of Chartered Certified Accountants), 'Cost-volume-profit analysis', Performance Management technical article by a member of the examining team",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.accaglobal.com/gb/en/student/exam-support-resources/fundamentals-exams-study-resources/f5/technical-articles/CVP-analysis.html",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Massachusetts Institute of Technology, 15.521 Management Accounting and Control, Spring 2003, class 2 slides: cost terms, cost drivers and breakeven analysis (MIT OpenCourseWare)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ocw.mit.edu/courses/15-521-management-accounting-and-control-spring-2003/8dcf7c74cf93d4acf585fb96b690045a_web_class2.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
@@ -240,6 +268,104 @@
 			}
 		},
 		{
+			"id": "s4",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "A published example: the birdbath",
+				"es": "Un ejemplo publicado: el bebedero"
+			},
+			"brief": {
+				"en": "A textbook case. A birdbath sells for $100 and has variable costs of $20; fixed costs are $18,000 a month. Work out the contribution per unit, break-even in units and dollars, and the units needed for $16,000 profit before tax.",
+				"es": "Un caso de libro. Un bebedero para pájaros se vende a $100 y tiene costos variables de $20; los costos fijos son $18,000 al mes. Calcula la contribución por unidad, el punto de equilibrio en unidades y en dinero, y las unidades para ganar $16,000 antes de impuestos."
+			},
+			"data": {
+				"price": 100,
+				"variable_cost": 20,
+				"fixed_cost": 18000,
+				"target_profit": 16000
+			},
+			"imperfect": {
+				"en": "The textbook figures divide evenly; real ones rarely do, and then the unit count rounds up.",
+				"es": "Las cifras del libro dan divisiones exactas; las reales casi nunca, y entonces las unidades se redondean hacia arriba."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "cm",
+						"label": "Contribution per unit ($)",
+						"expect": {
+							"value": 80
+						},
+						"why": {
+							"en": "$100 - $20 = $80.",
+							"es": "$100 - $20 = $80."
+						},
+						"tolerance": 0.01
+					},
+					{
+						"id": "be_units",
+						"label": "Break-even (units)",
+						"expect": {
+							"value": 225
+						},
+						"why": {
+							"en": "18,000 / 80 = 225.",
+							"es": "18,000 / 80 = 225."
+						},
+						"tolerance": 0.5,
+						"errors": [
+							{
+								"near": 180,
+								"tolerance": 0.5,
+								"misconception": "forget_variable",
+								"why": {
+									"en": "180 divides fixed costs by the price and forgets the $20 each unit costs.",
+									"es": "180 divide los costos fijos entre el precio y olvida los $20 de cada unidad."
+								}
+							}
+						]
+					},
+					{
+						"id": "be_rev",
+						"label": "Break-even revenue ($)",
+						"expect": {
+							"value": 22500
+						},
+						"why": {
+							"en": "225 units x $100 = $22,500.",
+							"es": "225 unidades x $100 = $22,500."
+						},
+						"tolerance": 1
+					},
+					{
+						"id": "target",
+						"label": "Units for $16,000 profit",
+						"expect": {
+							"value": 425
+						},
+						"why": {
+							"en": "(18,000 + 16,000) / 80 = 425.",
+							"es": "(18,000 + 16,000) / 80 = 425."
+						},
+						"tolerance": 0.5,
+						"errors": [
+							{
+								"near": 200,
+								"tolerance": 0.5,
+								"misconception": "target_ignores_fixed",
+								"why": {
+									"en": "200 covers the profit only. The fixed costs must be paid first.",
+									"es": "200 cubre solo la ganancia. Antes hay que pagar los costos fijos."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
 			"id": "s3",
 			"difficulty": 3,
 			"follow_up": false,
@@ -319,6 +445,113 @@
 							"es": "B: 16 x 3,500 - 38,000 = 18,000. A: 10 x 3,500 - 20,000 = 15,000. B es mejor por 3,000. La mejor línea cambia en 3,000 unidades."
 						},
 						"tolerance": 5
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Write the line plan",
+				"es": "Redacta el plan de líneas"
+			},
+			"brief": {
+				"en": "Choose line A or B for three products and say why, including what happens to the people whose work moves. Monthly fixed costs may total at most $96,000, and the three products together must earn at least $30,000 a month even at the low forecast.",
+				"es": "Elige la línea A o B para tres productos y di por qué, incluido qué pasa con las personas cuyo trabajo cambia. Los costos fijos mensuales pueden sumar como máximo $96,000, y los tres productos juntos deben ganar al menos $30,000 al mes incluso con el pronóstico bajo."
+			},
+			"data": {
+				"fixed_limit": 96000,
+				"profit_floor": 30000
+			},
+			"sheet": [
+				{
+					"en": "Price $25 each. Line A: variable cost $15, fixed $20,000 a month. Line B: variable cost $9, fixed $38,000 a month, and two jobs move to other work.",
+					"es": "Precio $25. Línea A: costo variable $15, fijos $20,000 al mes. Línea B: costo variable $9, fijos $38,000 al mes, y dos puestos pasan a otra tarea."
+				},
+				{
+					"en": "Monthly demand forecasts, low to high: bracket 2,210 to 2,990; housing 3,500 to 4,500; clip 3,100 to 3,400.",
+					"es": "Pronósticos mensuales, de bajo a alto: soporte 2,210 a 2,990; carcasa 3,500 a 4,500; grapa 3,100 a 3,400."
+				}
+			],
+			"imperfect": {
+				"en": "The forecasts are sales estimates, and the plan assumes the two people can in fact be redeployed.",
+				"es": "Los pronósticos son estimaciones de ventas, y el plan supone que de verdad se puede reubicar a las dos personas."
+			},
+			"task": {
+				"type": "register",
+				"register": "lines",
+				"criteria": [
+					{
+						"id": "fixed",
+						"kind": "total",
+						"column": "line",
+						"amounts": {
+							"bracket": {
+								"a": 20000,
+								"b": 38000
+							},
+							"housing": {
+								"a": 20000,
+								"b": 38000
+							},
+							"clip": {
+								"a": 20000,
+								"b": 38000
+							}
+						},
+						"max": 96000,
+						"text": {
+							"en": "Fixed costs are no more than $96,000 a month",
+							"es": "Los costos fijos no pasan de $96,000 al mes"
+						},
+						"why": {
+							"en": "Fixed costs are owed in a bad month too; more than this and payroll is at risk.",
+							"es": "Los costos fijos se deben también en un mal mes; más que esto pone en riesgo la nómina."
+						}
+					},
+					{
+						"id": "floor",
+						"kind": "total",
+						"column": "line",
+						"amounts": {
+							"bracket": {
+								"a": 2100,
+								"b": -2640
+							},
+							"housing": {
+								"a": 15000,
+								"b": 18000
+							},
+							"clip": {
+								"a": 11000,
+								"b": 11600
+							}
+						},
+						"min": 30000,
+						"text": {
+							"en": "At the low forecast the three earn at least $30,000 a month",
+							"es": "Con el pronóstico bajo los tres ganan al menos $30,000 al mes"
+						},
+						"why": {
+							"en": "A plan that only works if sales come in high is a bet with other people's jobs.",
+							"es": "Un plan que solo funciona si las ventas salen altas es una apuesta con los empleos de otros."
+						}
+					},
+					{
+						"id": "why",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 15,
+						"text": {
+							"en": "Every row has a written reason",
+							"es": "Cada fila tiene un motivo escrito"
+						},
+						"why": {
+							"en": "A line change moves people and money; the reason must be on record.",
+							"es": "Cambiar de línea mueve personas y dinero; el motivo debe quedar escrito."
+						}
 					}
 				]
 			}
@@ -468,6 +701,10 @@
 								{
 									"metric": "s1:ok.be_revenue",
 									"eq": true
+								},
+								{
+									"metric": "s4:ok.be_units",
+									"eq": true
 								}
 							]
 						}
@@ -595,6 +832,81 @@
 						}
 					}
 				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No workable plan.",
+							"es": "Sin un plan viable."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Within the fixed-cost limit and earning enough at the low forecast.",
+							"es": "Dentro del límite de costos fijos y con ganancia suficiente en el pronóstico bajo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:ok.bracket.line",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.fixed",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.floor",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The same, with a reason for every product.",
+							"es": "Lo mismo, con un motivo para cada producto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:ok.bracket.line",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.fixed",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.floor",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.why",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
 			}
 		],
 		"follow_up": {
@@ -632,7 +944,8 @@
 			},
 			"exposed_by": [
 				"s1",
-				"f1"
+				"f1",
+				"s4"
 			],
 			"detect": {
 				"any": [
@@ -677,7 +990,8 @@
 				"es": "Primero van los costos fijos. Volumen objetivo = (costos fijos + objetivo) / contribución por unidad."
 			},
 			"exposed_by": [
-				"s2"
+				"s2",
+				"s4"
 			],
 			"detect": {
 				"any": [
@@ -734,7 +1048,7 @@
 		}
 	],
 	"instructor": {
-		"session_minutes": 120,
+		"session_minutes": 150,
 		"plan": [
 			{
 				"minutes": 15,
@@ -765,6 +1079,20 @@
 				}
 			},
 			{
+				"minutes": 10,
+				"activity": {
+					"en": "The published birdbath example.",
+					"es": "El ejemplo publicado del bebedero."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Write the line plan and defend it, including the people affected.",
+					"es": "Redactar el plan de líneas y defenderlo, incluidas las personas afectadas."
+				}
+			},
+			{
 				"minutes": 25,
 				"activity": {
 					"en": "Unfamiliar clinic case alone, then debrief on the common mistakes.",
@@ -788,8 +1116,16 @@
 		],
 		"reading": [
 			{
-				"cite": "Cost-volume-profit chapter of a managerial accounting textbook (edition to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "OpenStax (Rice University), Principles of Accounting, Volume 2: Managerial Accounting, 2019, section 3.2 'Calculate a break-even point in units and dollars'",
+				"status": "confirmed"
+			},
+			{
+				"cite": "ACCA (Association of Chartered Certified Accountants), 'Cost-volume-profit analysis', Performance Management technical article by a member of the examining team",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Massachusetts Institute of Technology, 15.521 Management Accounting and Control, Spring 2003, class 2 slides: cost terms, cost drivers and breakeven analysis (MIT OpenCourseWare)",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -798,5 +1134,97 @@
 				"es": "Contabilidad gerencial; análisis costo-volumen-utilidad; gestión de operaciones"
 			}
 		]
+	},
+	"disagreements": [
+		{
+			"en": "Whether splitting costs by sales volume is enough. OpenStax and ACCA treat each cost as fixed or variable with volume inside a relevant range. The MIT class shows costs driven by other things, such as set-ups for each kiln batch, so a cost that looks fixed can jump.",
+			"es": "Si basta con separar los costos según el volumen de ventas. OpenStax y ACCA tratan cada costo como fijo o variable con el volumen dentro de un intervalo relevante. La clase del MIT muestra costos que dependen de otras cosas, como las preparaciones de cada lote de horno, así que un costo que parece fijo puede saltar."
+		},
+		{
+			"en": "What the analysis can decide. ACCA and OpenStax work from total fixed and variable costs. The MIT class also separates avoidable, opportunity and sunk costs.",
+			"es": "Qué puede decidir el análisis. ACCA y OpenStax parten de los costos fijos y variables totales. La clase del MIT separa además costos evitables, de oportunidad y hundidos."
+		}
+	],
+	"registers": {
+		"lines": {
+			"id": "lines",
+			"title": {
+				"en": "Line plan",
+				"es": "Plan de líneas"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "line",
+					"kind": "choice",
+					"label": {
+						"en": "Line",
+						"es": "Línea"
+					},
+					"choices": [
+						{
+							"id": "a",
+							"label": {
+								"en": "Line A (manual)",
+								"es": "Línea A (manual)"
+							}
+						},
+						{
+							"id": "b",
+							"label": {
+								"en": "Line B (automated)",
+								"es": "Línea B (automática)"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 220,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "bracket",
+					"label": {
+						"en": "Bracket",
+						"es": "Soporte"
+					}
+				},
+				{
+					"id": "housing",
+					"label": {
+						"en": "Housing",
+						"es": "Carcasa"
+					}
+				},
+				{
+					"id": "clip",
+					"label": {
+						"en": "Clip",
+						"es": "Grapa"
+					}
+				}
+			],
+			"rank": {},
+			"answer": {
+				"cells": {
+					"bracket.line": {
+						"accept": [
+							"a"
+						],
+						"why": {
+							"en": "At the low forecast of 2,210 line B loses $2,640 on the bracket, and even the high forecast of 2,990 is below the 3,000 where B catches up.",
+							"es": "Con el pronóstico bajo de 2,210 la línea B pierde $2,640 en el soporte, y ni el alto de 2,990 llega a las 3,000 en que B alcanza a A."
+						}
+					}
+				}
+			}
+		}
 	}
 }

@@ -11,7 +11,8 @@ const Rubric=preload("res://game/sim/rubric_engine.gd")
 const Stats=preload("res://game/sim/stats.gd")
 const Consequence=preload("res://game/sim/module_consequence.gd")
 const Diagram=preload("res://game/sim/diagram.gd")
-const CRITERIA=["within_hours","mandatory","loss_within","filled"]
+const CRITERIA=["within_hours","mandatory","loss_within","filled","total","group_total"]
+const FREE_CRITERIA=["filled","total","group_total"] # judged from the register alone, with no consequence model
 const DIR="res://Training/modules/"
 const KINDS=["method_module","framework_example"]
 const TIERS={"A":3,"B":2,"C":1} # fewest scenarios (the follow-up case is extra)
@@ -116,21 +117,55 @@ static func check_task(module: Dictionary, scenario_id: String, response: Dictio
 ## The work meets the numbers: expected loss from the player's order and tasks, then any stated criteria.
 static func _consequence(task: Dictionary, register: Dictionary, response: Dictionary, out: Dictionary, lang: String) -> void:
 	var spec: Dictionary=task.get("consequence",{})
-	if spec.is_empty() or not response.has("state"): return
-	var cells: Dictionary=response.state.get("cells",{})
-	var choices: Dictionary={}
-	for k in cells:
-		if str(k).ends_with(".task"): choices[str(k).split(".")[0]]=cells[k]
-	out["consequence"]=Consequence.run(spec,response.state.get("order",[]),choices)
-	out.metrics["service_loss_ok"]=out.consequence.ok
-	out.metrics["service_loss"]=out.consequence.mine
 	var list: Array=task.get("criteria",[])
+	if not response.has("state") or (spec.is_empty() and list.is_empty()): return
+	var cells: Dictionary=response.state.get("cells",{})
+	if not spec.is_empty():
+		var choices: Dictionary={}
+		for k in cells:
+			if str(k).ends_with(".task"): choices[str(k).split(".")[0]]=cells[k]
+		out["consequence"]=Consequence.run(spec,response.state.get("order",[]),choices)
+		out.metrics["service_loss_ok"]=out.consequence.ok
+		out.metrics["service_loss"]=out.consequence.mine
 	if list.is_empty(): return
-	var met: Array=Consequence.criteria(spec,list,cells,Reg.rows(register).map(func(r): return str(r.id)),out.consequence)
+	var met: Array=Consequence.criteria(spec,list,cells,Reg.rows(register).map(func(r): return str(r.id)),out.get("consequence",{}))
 	out["criteria"]=[]
 	for i in list.size():
-		out.metrics["crit."+str(list[i].id)]=met[i].ok
-		out.criteria.append({"id":met[i].id,"ok":met[i].ok,"text":Text.pick(list[i].text,lang),"explain":"" if met[i].ok else Text.pick(list[i].why,lang)})
+		var ok: bool=_totals_ok(list[i],register,response.state) if str(list[i].kind) in ["total","group_total"] else met[i].ok
+		out.metrics["crit."+str(list[i].id)]=ok
+		out.criteria.append({"id":met[i].id,"ok":ok,"text":Text.pick(list[i].text,lang),"explain":"" if ok else Text.pick(list[i].why,lang)})
+
+## total: the sum over every row of `column` (a number or computed column, or `amounts` {row: {choice: n}} for a choice
+## column) lies between `min` and `max`. group_total: rows given the same choice in `column` add up to no more than `max`
+## (`amounts` {row: n}: a station's work, a person's hours), and each `before` pair [a, b] puts a no later than b in the
+## column's own order of choices. A row left empty never passes.
+static func _totals_ok(c: Dictionary, register: Dictionary, state: Dictionary) -> bool:
+	var col: String=str(c.column)
+	var amounts: Dictionary=c.get("amounts",{})
+	var sums: Dictionary={}
+	for r in Reg.rows(register):
+		var given=Reg.value_of(register,state,str(r.id),col)
+		if given==null: return false
+		if str(c.kind)=="group_total": sums[str(given)]=float(sums.get(str(given),0.0))+float(amounts[str(r.id)])
+		else: sums["all"]=float(sums.get("all",0.0))+float(amounts[str(r.id)].get(str(given),INF) if not amounts.is_empty() else given)
+	for total in sums.values():
+		if total>float(c.get("max",INF))+0.000001 or total<float(c.get("min",-INF))-0.000001: return false
+	if not c.has("before"): return true
+	var steps: Array=Reg.column(register,col).choices.map(func(x): return str(x.id))
+	return c.before.all(func(p): return steps.find(str(Reg.value_of(register,state,str(p[0]),col)))<=steps.find(str(Reg.value_of(register,state,str(p[1]),col))))
+
+## "" when a total or group_total criterion names a real column and an amount for every row (and choice).
+static func _totals_issue(c: Dictionary, register: Dictionary) -> String:
+	var col: Dictionary=Reg.column(register,str(c.get("column","")))
+	var kind: String=str(col.get("kind",""))
+	var rows: Array=Reg.rows(register).map(func(r): return str(r.id))
+	var amounts: Dictionary=c.get("amounts",{})
+	if not c.has("max") and not c.has("min"): return "needs a min or a max"
+	if str(c.kind)=="group_total":
+		if kind!="choice" or not c.has("max") or not rows.all(func(id): return amounts.has(id)): return "needs a choice column, a max and an amount for every row"
+		return "" if c.get("before",[]).all(func(p): return p.size()==2 and str(p[0]) in rows and str(p[1]) in rows) else "before must name pairs of rows"
+	if kind=="choice": return "" if rows.all(func(id): return amounts.get(id) is Dictionary and col.choices.all(func(x): return amounts[id].has(str(x.id)))) else "needs an amount for every row and choice"
+	return "" if kind in ["number","score","computed"] and amounts.is_empty() else "needs a number, score, computed or choice column"
 
 static func _links(task: Dictionary, links: Array, lang: String) -> String:
 	var names: Dictionary={}
@@ -245,7 +280,10 @@ static func _task_issue(m: Dictionary, s: Dictionary, where: String) -> String:
 			if not m.get("registers",{}).has(str(task.get("register",""))): return "%s: task names a register the module does not define" % where
 			for c in task.get("criteria",[]):
 				if not str(c.get("kind","")) in CRITERIA or not str(c.get("id","")).is_valid_identifier() or not Text.has_english(c.get("text","")) or not Text.has_english(c.get("why","")): return "%s: each criterion needs an id, a known kind, text and why" % where
-				if task.get("consequence",{}).is_empty(): return "%s: criteria need a consequence to check against" % where
+				if task.get("consequence",{}).is_empty() and not str(c.kind) in FREE_CRITERIA: return "%s: a %s criterion needs a consequence to check against" % [where,c.kind]
+				if str(c.kind) in ["total","group_total"]:
+					var bad_total: String=_totals_issue(c,m.registers[task.register])
+					if bad_total!="": return "%s: criterion %s %s" % [where,c.id,bad_total]
 		"calculation","chart":
 			if task.get("items",[]).is_empty(): return "%s: a %s task needs items" % [where,type]
 			for item in task.items:

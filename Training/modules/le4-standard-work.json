@@ -41,12 +41,56 @@
 				"en": "Judge a redesign that meets a lower takt and say what it moves onto the next station.",
 				"es": "Juzgar un rediseño que cumple un takt menor y decir qué traslada a la siguiente estación."
 			}
+		},
+		{
+			"id": "design",
+			"bloom": "create",
+			"text": {
+				"en": "Build a work sequence that fits takt, keeps the checks and can be followed.",
+				"es": "Construir una secuencia de trabajo que quepa en el takt, conserve los controles y se pueda seguir."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "Lean production textbook on standard work (title and edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Dolak, J. and Lathrop, B. (MIT students, class of 2006), student team slides, Standardized Work, ESD.60 Lean/Six Sigma Systems, module 6.1, Summer 2004, MIT OpenCourseWare",
+			"status": "confirmed",
+			"type": "student work",
+			"url": "https://ocw.mit.edu/courses/esd-60-lean-six-sigma-processes-summer-2004/4168688e690d7438800d06b6b87f9015_6_1standard_work.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Lean Enterprise Institute, Lean Lexicon online, entry 'Standardized Work', undated, read December 2026",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.lean.org/lexicon-terms/standardized-work/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Nambiar, A. (University of Puerto Rico-Mayagüez) and Masel, D. (Ohio University), Teaching Concepts of Lean Manufacturing through a Hands-on Laboratory Course, ASEE Annual Conference 2008, AC 2008-2680",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://peer.asee.org/teaching-concepts-of-lean-manufacturing-through-a-hands-on-laboratory-course.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Ducharme, C. and Ruddick, T. (MIT students, class of 2006), student team slides, Takt Time, ESD.60 Lean/Six Sigma Systems, module 8.1, Summer 2004, MIT OpenCourseWare",
+			"status": "confirmed",
+			"type": "student work",
+			"url": "https://ocw.mit.edu/courses/esd-60-lean-six-sigma-processes-summer-2004/2bbe680419d50f9eecc5a1d45a463399_8_1assembly_op.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Santos, D. M. C. dos, Santos, B. K. dos and Santos, C. G. dos (Universidade Federal de Santa Maria), 'Implementation of a standard work routine using Lean Manufacturing tools: A case study', Gestão & Produção 28(1), 2021, e4823, sections on takt time and standardized work",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.scielo.br/j/gp/a/gLtv5zDQkq6m65GxD5D97mh/?lang=en",
+			"jurisdiction": "Brazil",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
@@ -227,6 +271,25 @@
 							"es": "72 / 90 = 80%. El resto es margen para la variación normal."
 						},
 						"tolerance": 0.05
+					},
+					{
+						"id": "mit_takt",
+						"label": {
+							"en": "Check on the MIT student-team example: 8 operating hours, 4 units of daily demand. Takt (hours)",
+							"es": "Comprobación con el ejemplo de un equipo de estudiantes del MIT: 8 horas de operación, 4 unidades de demanda diaria. Takt (horas)"
+						},
+						"expect": {
+							"stat": "takt",
+							"args": [
+								8,
+								4
+							]
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "8 / 4 = 2 hours a unit.",
+							"es": "8 / 4 = 2 horas por unidad."
+						}
 					}
 				]
 			}
@@ -473,6 +536,210 @@
 						"tolerance": 0.05
 					}
 				]
+			},
+			"sheet": [
+				{
+					"en": "Takt is now 60 s; the sequence takes 72 s.",
+					"es": "El takt es ahora de 60 s; la secuencia tarda 72 s."
+				},
+				{
+					"en": "The next station has 30 s of its own work; deburring takes 25 s.",
+					"es": "La siguiente estación tiene 30 s de trabajo propio; desbarbar lleva 25 s."
+				},
+				{
+					"en": "Load 0-15, gauge check 15-30, walk 30-37, machine 15-45, unload from 45 for 10 s.",
+					"es": "Carga 0-15, control 15-30, desplazamiento 30-37, máquina 15-45, descarga desde 45 durante 10 s."
+				}
+			]
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Build the work sequence",
+				"es": "Construye la secuencia de trabajo"
+			},
+			"brief": {
+				"en": "Takt is 80 s (400 net minutes, 300 units). Say when in the cycle each element is done, keep the cycle within takt without dropping a check, and write why. A skipped check ships a bad part to the customer; a sequence that does not fit means overtime or hurried, unsafe work.",
+				"es": "El takt es de 80 s (400 minutos netos, 300 unidades). Indica en qué momento del ciclo se hace cada elemento, mantén el ciclo dentro del takt sin suprimir ningún control y escribe el motivo. Un control omitido envía una pieza mala al cliente; una secuencia que no cabe significa horas extra o trabajo apresurado e inseguro."
+			},
+			"sheet": [
+				{
+					"en": "The machine runs 30 s by itself once the part is loaded; unloading needs it stopped.",
+					"es": "La máquina trabaja sola 30 s una vez cargada la pieza; para descargar tiene que estar parada."
+				},
+				{
+					"en": "Cycle = work before + the longer of 30 s and the work done while it runs + work after.",
+					"es": "Ciclo = trabajo antes + lo mayor entre 30 s y el trabajo hecho mientras funciona + trabajo después."
+				},
+				{
+					"en": "The gauge check is of the part made at this station and stays here; deburring may move to the next station, which has 30 s of its own work.",
+					"es": "El control es de la pieza hecha en esta estación y se queda aquí; el desbarbado puede pasar a la siguiente, que tiene 30 s de trabajo propio."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Element times are from one observer on one day, and the redesign has not been tried with the operators.",
+				"es": "Los tiempos son de un solo observador en un día y el rediseño no se ha probado con los operarios."
+			},
+			"task": {
+				"type": "register",
+				"register": "sequence",
+				"criteria": [
+					{
+						"id": "outside",
+						"kind": "total",
+						"column": "when",
+						"max": 50,
+						"amounts": {
+							"load": {
+								"before": 15,
+								"during": 0,
+								"after": 15,
+								"next": 0
+							},
+							"deburr": {
+								"before": 25,
+								"during": 0,
+								"after": 25,
+								"next": 0
+							},
+							"gauge": {
+								"before": 15,
+								"during": 0,
+								"after": 15,
+								"next": 0
+							},
+							"walk": {
+								"before": 7,
+								"during": 0,
+								"after": 7,
+								"next": 0
+							},
+							"unload": {
+								"before": 10,
+								"during": 0,
+								"after": 10,
+								"next": 0
+							}
+						},
+						"text": {
+							"en": "Work before and after the machine run is at most 50 s.",
+							"es": "El trabajo antes y después de la máquina suma como mucho 50 s."
+						},
+						"why": {
+							"en": "The 30 s machine run plus more than 50 s of other work passes the 80 s takt.",
+							"es": "Los 30 s de máquina más de 50 s de otro trabajo superan el takt de 80 s."
+						}
+					},
+					{
+						"id": "during",
+						"kind": "total",
+						"column": "when",
+						"max": 30,
+						"amounts": {
+							"load": {
+								"before": 0,
+								"during": 15,
+								"after": 0,
+								"next": 0
+							},
+							"deburr": {
+								"before": 0,
+								"during": 25,
+								"after": 0,
+								"next": 0
+							},
+							"gauge": {
+								"before": 0,
+								"during": 15,
+								"after": 0,
+								"next": 0
+							},
+							"walk": {
+								"before": 0,
+								"during": 7,
+								"after": 0,
+								"next": 0
+							},
+							"unload": {
+								"before": 0,
+								"during": 10,
+								"after": 0,
+								"next": 0
+							}
+						},
+						"text": {
+							"en": "Work during the machine run is at most 30 s.",
+							"es": "El trabajo mientras funciona la máquina es como mucho de 30 s."
+						},
+						"why": {
+							"en": "Beyond 30 s the machine waits for the operator and the cycle grows.",
+							"es": "Pasados 30 s la máquina espera al operario y el ciclo se alarga."
+						}
+					},
+					{
+						"id": "safe",
+						"kind": "total",
+						"column": "when",
+						"max": 0,
+						"amounts": {
+							"load": {
+								"before": 0,
+								"during": 1,
+								"after": 1,
+								"next": 1
+							},
+							"deburr": {
+								"before": 0,
+								"during": 0,
+								"after": 0,
+								"next": 0
+							},
+							"gauge": {
+								"before": 1,
+								"during": 0,
+								"after": 0,
+								"next": 1
+							},
+							"walk": {
+								"before": 1,
+								"during": 0,
+								"after": 0,
+								"next": 1
+							},
+							"unload": {
+								"before": 1,
+								"during": 1,
+								"after": 0,
+								"next": 1
+							}
+						},
+						"text": {
+							"en": "Load first, unload after the machine stops, and the check stays at this station after loading.",
+							"es": "Cargar primero, descargar con la máquina parada y el control en esta estación después de cargar."
+						},
+						"why": {
+							"en": "The part cannot be checked before it exists, unloaded from a running machine or left unchecked here.",
+							"es": "No se puede controlar una pieza antes de que exista, descargar con la máquina en marcha ni dejarla sin controlar aquí."
+						}
+					},
+					{
+						"id": "reasons",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 12,
+						"text": {
+							"en": "Every row has a written reason.",
+							"es": "Cada fila tiene un motivo escrito."
+						},
+						"why": {
+							"en": "A choice with no written reason cannot be checked or defended by anyone else.",
+							"es": "Una elección sin motivo escrito no la puede comprobar ni defender nadie más."
+						}
+					}
+				]
 			}
 		}
 	],
@@ -594,7 +861,17 @@
 					"tolerance": 0.05
 				}
 			]
-		}
+		},
+		"sheet": [
+			{
+				"en": "420 net minutes, 210 units a shift.",
+				"es": "420 minutos netos, 210 unidades por turno."
+			},
+			{
+				"en": "Scan 0-10; printer alone 10-40; pick 10-50; walk 50-60; pack 60-95; check 95-105 s.",
+				"es": "Leer etiqueta 0-10; impresora sola 10-40; recoger 10-50; andar 50-60; empaquetar 60-95; revisar 95-105 s."
+			}
+		]
 	},
 	"rubric": {
 		"pass": {
@@ -822,6 +1099,81 @@
 						}
 					}
 				]
+			},
+			{
+				"id": "design",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "No safe sequence within takt.",
+							"es": "Sin secuencia segura dentro del takt."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Workable",
+							"es": "Viable"
+						},
+						"descriptor": {
+							"en": "A safe sequence that fits takt.",
+							"es": "Una secuencia segura que cabe en el takt."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.safe",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.outside",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.during",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Defensible",
+							"es": "Defendible"
+						},
+						"descriptor": {
+							"en": "Also records why each element goes where it does.",
+							"es": "Además deja escrito por qué cada elemento va donde va."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.safe",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.outside",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.during",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.reasons",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
 			}
 		],
 		"follow_up": {
@@ -913,10 +1265,32 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "drop_the_check",
+			"title": {
+				"en": "A check can give way to the clock",
+				"es": "Un control puede ceder ante el reloj"
+			},
+			"explain": {
+				"en": "A sequence meets takt by moving or removing waste, not by moving a check away from the part it protects.",
+				"es": "Una secuencia cumple el takt moviendo o quitando desperdicio, no alejando un control de la pieza que protege."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "crit.safe",
+						"eq": false
+					}
+				]
+			}
 		}
 	],
 	"instructor": {
-		"session_minutes": 100,
+		"session_minutes": 120,
 		"plan": [
 			{
 				"minutes": 10,
@@ -949,6 +1323,13 @@
 			{
 				"minutes": 20,
 				"activity": {
+					"en": "Scenario 4: each pair builds a sequence and walks another pair through it.",
+					"es": "Escenario 4: cada pareja construye una secuencia y la recorre con otra pareja."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
 					"en": "Unfamiliar packing case and debrief.",
 					"es": "Caso nuevo de empaque y revisión."
 				}
@@ -966,8 +1347,24 @@
 		],
 		"reading": [
 			{
-				"cite": "Lean production textbook on standard work and the combination chart (title and edition to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Dolak, J. and Lathrop, B. (MIT students, class of 2006), student team slides, Standardized Work, ESD.60 Lean/Six Sigma Systems, module 6.1, Summer 2004, MIT OpenCourseWare",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Lean Enterprise Institute, Lean Lexicon online, entry 'Standardized Work', undated, read December 2026",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Nambiar, A. (University of Puerto Rico-Mayagüez) and Masel, D. (Ohio University), Teaching Concepts of Lean Manufacturing through a Hands-on Laboratory Course, ASEE Annual Conference 2008, AC 2008-2680",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Ducharme, C. and Ruddick, T. (MIT students, class of 2006), student team slides, Takt Time, ESD.60 Lean/Six Sigma Systems, module 8.1, Summer 2004, MIT OpenCourseWare",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Santos, D. M. C. dos, Santos, B. K. dos and Santos, C. G. dos (Universidade Federal de Santa Maria), 'Implementation of a standard work routine using Lean Manufacturing tools: A case study', Gestão & Produção 28(1), 2021, e4823, sections on takt time and standardized work",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -976,5 +1373,109 @@
 				"es": "Gestión de operaciones; producción esbelta; estudio del trabajo"
 			}
 		]
+	},
+	"disagreements": [
+		{
+			"en": "What paces the line. The Lean Enterprise Institute defines takt from customer demand alone. Slides by an MIT student team also allow an operational takt set from forecast demand, which is shorter or longer than the customer's. Write down which demand you used.",
+			"es": "Qué marca el ritmo de la línea. El Lean Enterprise Institute define el takt solo a partir de la demanda del cliente. Las diapositivas de un equipo de estudiantes del MIT admiten además un takt operativo calculado con la demanda prevista, más corto o más largo que el del cliente. Deja escrito qué demanda usaste."
+		},
+		{
+			"en": "What the standard contains. The Lean Enterprise Institute names three elements: takt time, work sequence and standard inventory. The student slides on standardized work put takt time and measured cycle time together as the first element, so the standard also records how long the work really takes.",
+			"es": "Qué contiene el estándar. El Lean Enterprise Institute nombra tres elementos: takt, secuencia de trabajo e inventario estándar. Las diapositivas de estudiantes sobre trabajo estandarizado unen el takt y el tiempo de ciclo medido como primer elemento, de modo que el estándar anota también cuánto tarda de verdad el trabajo."
+		}
+	],
+	"registers": {
+		"sequence": {
+			"id": "sequence",
+			"title": {
+				"en": "Your work sequence",
+				"es": "Tu secuencia de trabajo"
+			},
+			"rows": [
+				{
+					"id": "load",
+					"label": {
+						"en": "Load the part (15 s)",
+						"es": "Cargar la pieza (15 s)"
+					}
+				},
+				{
+					"id": "deburr",
+					"label": {
+						"en": "Deburr the previous part (25 s)",
+						"es": "Desbarbar la pieza anterior (25 s)"
+					}
+				},
+				{
+					"id": "gauge",
+					"label": {
+						"en": "Gauge check (15 s)",
+						"es": "Control con calibre (15 s)"
+					}
+				},
+				{
+					"id": "walk",
+					"label": {
+						"en": "Walk to the rack (7 s)",
+						"es": "Ir a la estantería (7 s)"
+					}
+				},
+				{
+					"id": "unload",
+					"label": {
+						"en": "Unload and pack (10 s)",
+						"es": "Descargar y empaquetar (10 s)"
+					}
+				}
+			],
+			"columns": [
+				{
+					"id": "when",
+					"kind": "choice",
+					"label": {
+						"en": "When",
+						"es": "Cuándo"
+					},
+					"choices": [
+						{
+							"id": "before",
+							"label": {
+								"en": "Before the machine starts",
+								"es": "Antes de arrancar la máquina"
+							}
+						},
+						{
+							"id": "during",
+							"label": {
+								"en": "While the machine runs",
+								"es": "Mientras trabaja la máquina"
+							}
+						},
+						{
+							"id": "after",
+							"label": {
+								"en": "After the machine stops",
+								"es": "Después de parar la máquina"
+							}
+						},
+						{
+							"id": "next",
+							"label": {
+								"en": "Move to the next station",
+								"es": "Pasar a la estación siguiente"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			]
+		}
 	}
 }

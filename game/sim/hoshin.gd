@@ -16,6 +16,7 @@ extends RefCounted
 ## Assessment scores process (owned, measured, caught-ball, reviewed on time) apart from outcome (met, missed, unbalanced).
 const Daily=preload("res://game/sim/daily_management.gd")
 const Units=preload("res://game/sim/units.gd")
+const Culture=preload("res://game/sim/culture.gd")
 const KEY="hoshin"
 const MAX_ACTIVE=3 ## GAME ASSUMPTION: focus means few objectives
 const MAX_OBJECTIVES=12
@@ -195,7 +196,62 @@ static func page_lines(state: Dictionary) -> Array[String]:
 	for flag in audit(state): lines.append("! "+flag)
 	return lines
 
+## #1306: a company ambition, optional in business state: {id, since, changes}. Three authored choices. It reorders which bids
+## lead and picks the measures shown at period review; it adds no stat bonus and touches no price, cost or cash.
+## Each carries its drawback. Changing it restarts the count of shifts held, which the page shows beside the choice.
+const AMBITIONS={
+	"volume":{"title":"Dependable volume","measures":["throughput","schedule_attainment"],"drawback":"Premium offers that take longer to deliver are listed last."},
+	"craft":{"title":"Specialist craft","measures":["first_pass_yield","open_incidents"],"drawback":"Quick, lower-priced offers are listed last."},
+	"people":{"title":"People-first employer","measures":["culture:commitments","culture:absences"],"drawback":"Offers with the shortest lead time are listed last."},
+}
+
+static func ambition(model) -> String:
+	return str(model.s.get("business",{}).get("ambition",{}).get("id",""))
+
+static func choose_ambition(model, id: String) -> String:
+	if not model.s.has("business") or not AMBITIONS.has(id): return "Choose one of the three ambitions."
+	var current: Dictionary=model.s.business.get("ambition",{})
+	if current.get("id","")==id: return "That is already the company ambition."
+	model.s.business.ambition={"id":id,"since":int(model.s.business.shift),"changes":int(current.get("changes",-1))+1}
+	if current.is_empty(): return "Ambition set: %s." % AMBITIONS[id].title
+	return "Ambition changed to %s. The count of shifts held restarts at 0." % AMBITIONS[id].title
+
+static func shifts_held(model) -> int:
+	return int(model.s.business.shift)-int(model.s.business.ambition.since) if ambition(model)!="" else 0
+
+static func offer_fits(id: String, offer: Dictionary) -> bool:
+	match id:
+		"volume": return int(offer.due)<=150
+		"craft": return int(offer.price)>=1700
+		"people": return int(offer.due)>=150
+	return true
+
+## Bid indexes with the ones that fit the ambition first; every offer stays listed and priced as before.
+static func offer_order(model) -> Array:
+	var id: String=ambition(model)
+	var fits: Array=[]
+	var rest: Array=[]
+	for index in model.BID_CUSTOMERS.size():
+		(fits if offer_fits(id,model.BID_CUSTOMERS[index]) else rest).append(index)
+	return fits+rest
+
+## The measures the ambition puts on the period review: {measure, value, data, percent}. No data is never shown as success.
+static func ambition_review(model) -> Array:
+	var rows: Array=[]
+	var id: String=ambition(model)
+	if id=="": return rows
+	for measure in AMBITIONS[id].measures:
+		if measure.begins_with("culture:"):
+			var found: Dictionary=Culture.value(model,measure.trim_prefix("culture:"))
+			rows.append({"measure":measure,"value":int(found.percent) if int(found.percent)>=0 else int(found.count),"data":int(found.count)>0,"percent":int(found.percent)>=0})
+		else:
+			var read: Dictionary=read_now(model,measure)
+			rows.append({"measure":measure,"value":int(read.value),"data":bool(read.data),"percent":MEASURES[measure]=="higher" and measure!="throughput"})
+	return rows
+
 static func valid_state(state: Dictionary) -> bool:
+	var held=state.get("business",{}).get("ambition",{})
+	if not held is Dictionary or (not held.is_empty() and (held.get("id") not in AMBITIONS or not Units.whole(held.get("since"),1,int(state.business.shift)) or not Units.whole(held.get("changes"),0,1000))): return false
 	if not state.has(KEY): return true
 	var book=state[KEY]
 	if not book is Dictionary or book.size()!=4 or not Units.whole(book.get("max_active"),1,5) or not Units.whole(book.get("next"),1,100000): return false

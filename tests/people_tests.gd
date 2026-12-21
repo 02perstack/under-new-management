@@ -3,6 +3,7 @@ extends SceneTree
 const Model=preload("res://game/sim/simulation.gd")
 const People=preload("res://game/sim/people.gd")
 const Save=preload("res://game/sim/save_validation.gd")
+const CrewWellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Vehicles=preload("res://game/sim/vehicles.gd")
 
 func _initialize() -> void:
@@ -49,6 +50,7 @@ func _initialize() -> void:
 	next_shift_coverage_gaps()
 	labour_plan_across_roles()
 	stale_labour_plan()
+	peak_labour_options()
 	optimal_labour_allocation()
 	inclusive_recruitment()
 	consulted_adjustment()
@@ -141,6 +143,46 @@ func stale_labour_plan() -> void:
 	var message: String=People.apply_labour_plan(model,plan)
 	check(People.overtime_minutes(model.s.workers[0],int(plan.shift))==first_before and People.overtime_minutes(model.s.workers[1],int(plan.shift))==second_before,"Labour: stale plan refuses without partial booking")
 	check(not message.contains(" applied:"),"Labour: refusal is not reported as an applied plan")
+
+## #1289: a peak compared as overtime, a temporary worker for the shift and declined work.
+func peak_labour_options() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	model.s.release_paused=true
+	var demand: Dictionary={"operators":700,"handlers":150,"quality":200}
+	Vehicles.grant_licence(model,1,"forklift")
+	var peak: Dictionary=People.peak_options(model,demand)
+	check(not peak.has("error") and peak.options.map(func(option): return option.kind)==["overtime","temporary","decline"],"Peak: three options are compared: "+str(peak.keys()))
+	if peak.has("error"): return
+	var overtime: Dictionary=peak.options[0]
+	var temporary: Dictionary=peak.options[1]
+	var decline: Dictionary=peak.options[2]
+	check(overtime.overtime_minutes>0 and overtime.cost_cents>0,"Peak: overtime has minutes and a wage cost")
+	check(temporary.cost_cents>=roundi(People.TEMP_WAGE*100.0*model.SHIFT_LENGTH) and temporary.overtime_minutes<overtime.overtime_minutes and temporary.short_minutes<=overtime.short_minutes,"Peak: a temporary worker costs a premium wage and takes overtime and shortfall away: "+str(temporary.cost_cents))
+	check(decline.overtime_minutes==0 and decline.short_minutes==0 and decline.declined_minutes>0 and decline.cost_cents==0 and model.s.workers.size()==4,"Peak: declining costs no wages, leaves nothing short and the comparison changes nothing")
+	var window: Array=People.next_shift_window(model)
+	var wages_now: float=model.wage_per_minute()
+	var wages_next: float=model.wage_per_minute(int(window[0]))
+	var cash: float=model.s.cash
+	var message: String=People.choose_peak(model,demand,"temporary")
+	var temp: Dictionary=model.s.workers.back()
+	check(message.begins_with("Labour plan") and model.s.workers.size()==5 and temp.has("temporary") and People.covers(model,4,peak.role),"Peak: the temporary worker joins the roster and the plan is applied: "+message)
+	check(is_equal_approx(model.wage_per_minute(),wages_now) and is_equal_approx(model.wage_per_minute(int(window[0]))-wages_next,People.TEMP_WAGE),"Peak: the premium wage is paid for the shift it covers, not before")
+	check(model.s.cash<=cash,"Peak: any overtime left after the temporary worker is charged")
+	model.s.business.shift=int(temp.temporary.until_shift)
+	People.end_temporary(model)
+	check(not temp.has("departed"),"Peak: the temporary worker stays through the shift it covers")
+	model.s.business.shift=int(temp.temporary.until_shift)+1
+	People.end_temporary(model)
+	check(temp.has("departed") and not People.covers(model,4,peak.role) and CrewWellbeing.active_count(model.s.workers)==4,"Peak: the temporary worker leaves when the shift closes")
+	var other=Model.new()
+	other.start_business(1)
+	other.s.release_paused=true
+	Vehicles.grant_licence(other,1,"forklift")
+	var before: float=other.s.cash
+	var chosen: String=People.choose_peak(other,demand,"overtime")
+	check(chosen.begins_with("Labour plan") and other.s.cash<before,"Peak: choosing overtime books it and charges its cost")
+	check(Save.check_state(Save.normalize(JSON.parse_string(JSON.stringify(model.s)))),"Peak: a save with a departed temporary worker is valid")
 
 func labour_plan_across_roles() -> void:
 	var model=Model.new()

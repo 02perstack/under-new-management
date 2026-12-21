@@ -1,10 +1,10 @@
 # Management methods catalogue
 
-Everything a trainee in a supervisor, manager or executive role in this kind of workplace could be expected to know, grouped by function. 391 methods in 22 groups.
+Everything a trainee in a supervisor, manager or executive role in this kind of workplace could be expected to know, grouped by function. 395 methods in 22 groups (four safety methods were added on 21 December 2026).
 
 **How to read the last column.** It is a name search of the repository, not a check of depth. "In the game or case data" means the name appears in `game/` or `Training/`; it could be one line or a full practice floor. Short or common words can match by accident, so treat a hit on a broad word as a lead, not proof. "Only in docs or tests" means it is mentioned but not built. "Not named anywhere" means no mention found.
 
-Totals: 140 in the game or case data, 52 only in docs or tests, 199 not named.
+Totals: 144 in the game or case data, 52 only in docs or tests, 199 not named.
 
 A method is worth building only where the player makes a decision and sees the consequence. The catalogue lists what exists in the field; it is not a plan to build all of it.
 
@@ -42,7 +42,7 @@ A method is worth building only where the player makes a decision and sees the c
 | Maintenance KPIs and PM compliance | Measure the maintenance function without gaming it | Not named anywhere |
 | Operator care and equipment history (bad actors) | Find the few assets causing most of the lost time | Not named anywhere |
 
-## Safety and risk management (24)
+## Safety and risk management (28)
 
 | Method | What the player learns | In the repo |
 |---|---|---|
@@ -70,6 +70,10 @@ A method is worth building only where the player makes a decision and sees the c
 | Workers' compensation and return to work | Manage injury, recovery and cost fairly | Only in docs or tests |
 | Safety committees and worker representation | Make consultation real | Not named anywhere |
 | Machinery guarding and functional safety | Guard, interlock and stop machines reliably | In the game or case data (5 files) |
+| Electrical safety at work | Know what is live and who may work on it | In the game or case data (plant hazard cases) |
+| Work at height | Avoid it, or make a fall impossible | In the game or case data (plant hazard cases) |
+| Confined space entry | Keep people out unless every condition holds | In the game or case data (plant hazard cases) |
+| Lifting operations and lift planning | Plan the load, the crane and the people under it | In the game or case data (plant hazard cases) |
 
 ## Quality management (24)
 

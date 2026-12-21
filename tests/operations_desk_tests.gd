@@ -405,6 +405,13 @@ func supplier_page() -> void:
 	check(page().contains("order goes to Economy"),"the page states the choice")
 	game.material_buttons[1].pressed.emit()
 	check(game.model.s.supply.incoming.back().supplier=="Economy","the panel's next order uses the chosen supplier")
+	# #1269: propose terms from the purchasing desk; agreed terms show against the request.
+	press("Propose 25 points off to Standard")
+	check(page().contains("Requested: 75% of list price") and page().contains("Declined: The price is more than 20% below the list price.") and not game.model.s.supply.has("agreements"),"a deep discount is declined with its reason")
+	press("Propose 10 points off to Standard")
+	check(page().contains("Countered: 92% of list price · lead 28m · minimum 4 lots a week") and not game.model.s.supply.has("agreements"),"a large discount is countered")
+	press("Accept the counter from Standard")
+	check(page().contains("Accepted: 92% of list price") and page().contains("Agreement with Standard: 92% of list price") and game.model.material_quote(0,0)==588,"the accepted counter shows agreed against requested terms and applies to new quotes")
 
 ## MF-023: on a fleet site the page lists exactly the planner's crossing warnings, and the Ghost layout is
 ## compared with this one from the same start.

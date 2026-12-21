@@ -2,6 +2,14 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Lessons with real sources and plans you write (21 December)
+- All 53 method modules now name recorded sources and say where they disagree. The ones rebuilt in this batch work a published example and ask you to write your own plan. None has been reviewed by a qualified person.
+- The eight fixed-choice plant hazard cases are now full lessons, among them machine guarding, stored energy, electrical safety, lifting, work at height, confined space and hot work (#497-#504).
+
+## Clearer first shift and more Spanish (21 December)
+- Choose order has its own button beside Run (#1346), and the shift pauses with a message when the window is minimised (#1354).
+- Report links, page titles and text built from pieces now read in Spanish (part of #1004 and #1219).
+
 ## Buying a machine at the constraint (19 December)
 - The "Buy another machine at the constraint" choice puts the machine beside the existing one instead of in the far corner, and the decision outcome names the tile (#1360).
 

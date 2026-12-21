@@ -15,7 +15,7 @@ static func open(shell) -> void:
 	var body=VBoxContainer.new()
 	dialog.add_child(body)
 	var limit=Label.new()
-	limit.text="Install up to %d language packs." % Packs.MAX_PACKS
+	limit.text=L.f("Install up to %d language packs.",[Packs.MAX_PACKS])
 	body.add_child(limit)
 	var picker=OptionButton.new()
 	picker.name="InstalledPacks"

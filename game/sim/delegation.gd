@@ -46,6 +46,34 @@ const PREVENTION={
 	"quality_hold":"Confirm the setup standard at the first-off check.",
 }
 
+## #1299: a responsibility is a way of looking at the desk, kept in state.responsibility. It reorders what the desk shows and names a
+## horizon; `act`, `qualified` and every role limit never read it, so switching grants nothing and refuses nothing.
+## desk: the order of the desk's three exception groups; role: the delegation role whose authority the view is measured against.
+const RESPONSIBILITIES={
+	"supervisor":{"title":"Supervisor","role":"floor","desk":["safety","maintenance","quality"],"horizon":"This shift"},
+	"maintenance":{"title":"Maintenance","role":"floor","desk":["maintenance","safety","quality"],"horizon":"The next three shifts"},
+	"gm":{"title":"General manager","role":"gm","desk":["quality","safety","maintenance"],"horizon":"This month"},
+}
+
+static func responsibility(model) -> String:
+	return str(model.s.get("responsibility",""))
+
+static func choose_responsibility(model, id: String) -> String:
+	if not RESPONSIBILITIES.has(id): return "Choose supervisor, maintenance or general manager."
+	model.s.responsibility=id
+	return "Viewing as %s. This changes what the desk shows, not what anyone may do." % RESPONSIBILITIES[id].title
+
+## Who to escalate an action to when the viewed responsibility may not take it: the lowest role whose scope has it, and who is acting there.
+## "" when the viewed responsibility may take it or nobody in the company's roles can.
+static func escalation(model, action: String) -> String:
+	var id: String=responsibility(model)
+	if id=="" or action in ROLES[RESPONSIBILITIES[id].role].scope: return ""
+	for role in ROLE_ORDER:
+		if action not in ROLES[role].scope: continue
+		var cover: Dictionary=acting(model,role)
+		return "%s %s" % [ROLES[role].title,worker_name(model,int(cover.index))] if not cover.is_empty() else "%s (nobody acting)" % ROLES[role].title
+	return ""
+
 static func empty() -> Dictionary:
 	return {"roles":{},"audit":[],"cases":[],"next_audit":1,"next_case":1}
 
@@ -130,6 +158,20 @@ static func action_cost(model, action: String, target: int, minutes: int) -> int
 		"quality_hold":
 			return 0
 	return -1
+
+## #1301: who owns the next step at a stopped machine and the one delegated action they may take. Read-only; {} when the stop is not a floor matter.
+## {role, title, who, authority, action, allowed, cost, left}. `who` is "" when nobody holds the role now; then the stop goes to the owner.
+static func next_step(model, index: int, issue: String) -> Dictionary:
+	var actions: Dictionary={"Repair needed":"service","Stopped by lead":"stop_work","Output blocked":"","Assignment interrupted":""}
+	if not actions.has(issue) or index<0 or index>=model.s.stations.size(): return {}
+	var action: String=actions[issue]
+	var cover: Dictionary=acting(model,"floor")
+	var result: Dictionary={"role":"floor","title":ROLES.floor.title,"who":worker_name(model,int(cover.index)) if not cover.is_empty() else "","authority":str(cover.get("authority","")),"action":action,"allowed":false,"cost":0,"left":0}
+	if cover.is_empty() or action.is_empty() or action not in ROLES.floor.scope: return result
+	result.cost=action_cost(model,action,index,0)
+	result.left=remaining(model,"floor")
+	result.allowed=int(result.cost)>=0 and int(result.cost)<=int(result.left)
+	return result
 
 ## One delegated action. Returns {ok, text, record}; the record is in the audit trail either way.
 static func act(model, role: String, action: String, target: int=-1, minutes: int=0) -> Dictionary:
@@ -436,6 +478,7 @@ static func compare(first: Dictionary, second: Dictionary) -> Dictionary:
 # ---------------------------------------------------------------- save validation
 
 static func valid_state(state) -> bool:
+	if state is Dictionary and state.has("responsibility") and state.responsibility not in RESPONSIBILITIES: return false
 	if not state is Dictionary or not state.has(KEY): return true
 	var data=state[KEY]
 	if not data is Dictionary or not data.get("roles") is Dictionary or not data.get("audit") is Array or not data.get("cases") is Array: return false

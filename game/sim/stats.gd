@@ -2,11 +2,12 @@ extends RefCounted
 ## STAT: shared, pure statistics for method modules. No state, no random numbers, no save data. Every function is
 ## checked against a hand-checkable textbook-style worked example in tests/stats_tests.gd.
 ## Invalid input returns NAN (a scalar) or {"error": text} (a record). Check with ok(). Never save a NAN.
-## Money formulas are not repeated here: npv, irr and payback call investment_appraisal.gd, oee calls maintenance.gd,
+## Money formulas are not repeated here: npv, irr, payback and life-cycle cost call investment_appraisal.gd, oee calls maintenance.gd,
 ## so one definition serves the game and the lessons. (investment_appraisal.gd takes whole-dollar flows; irr reads the
 ## sign of int(flow), so a flow under $1 counts as zero. Use whole dollars or scale to cents.)
 const Appraisal=preload("res://game/sim/investment_appraisal.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
+const StandardWork=preload("res://game/sim/standard_work.gd")
 
 static func ok(value) -> bool:
 	return not (value is float and is_nan(value))
@@ -178,10 +179,74 @@ static func irr(flows: Array) -> Dictionary:
 static func payback(flows: Array) -> Dictionary:
 	return Appraisal.payback(flows)
 
+## Present cost over one service horizon, salvage as a credit. See investment_appraisal.gd.
+static func life_cycle_cost(costs: Array, rate: float, salvage: float=0.0) -> float:
+	return Appraisal.life_cycle_cost(costs,rate,salvage)
+
+## Cheapest age-replacement interval for a Weibull life (Vatn, NTNU PK6029, equation 4.10): MTTF / G(1+1/alpha) x
+## (c_pm / (c_u (alpha - 1)))^(1/alpha). NAN when alpha <= 1: with no ageing no calendar replacement pays.
+static func age_interval(mttf: float, alpha: float, c_pm: float, c_u: float) -> float:
+	if mttf<=0.0 or alpha<=1.0 or c_pm<=0.0 or c_u<=0.0: return NAN
+	var x: float=1.0/alpha # Lanczos (g=5) for G(1+x)
+	var sum: float=1.000000000190015
+	var coef: Array=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.001208650973866179,-0.000005395239384953]
+	for i in coef.size(): sum+=float(coef[i])/(x+i+1.0)
+	var gamma: float=sqrt(TAU)*pow(x+5.5,x+0.5)*exp(-(x+5.5))*sum
+	return mttf/gamma*pow(c_pm/(c_u*(alpha-1.0)),x)
+
+# ---- control charts (QU1) --------------------------------------------------------------------------------------------
+
+## Individuals chart: mean +/- 3 x average moving range / 1.128 (d2 for n=2), values in time order.
+static func imr_limits(values: Array) -> Dictionary:
+	if values.size()<2: return {"error":"Give at least two readings in time order."}
+	var ranges: Array=[]
+	for i in range(1,values.size()): ranges.append(absf(float(values[i])-float(values[i-1])))
+	var m: float=mean(values)
+	var mr: float=mean(ranges)
+	return {"mean":m,"mrbar":mr,"ucl":m+3.0*mr/1.128,"lcl":m-3.0*mr/1.128}
+
+## Mean and range charts for equal subgroups. The caller gives the table constants A2, D3, D4 for the subgroup size.
+static func xbar_r_limits(groups: Array, a2: float, d3: float, d4: float) -> Dictionary:
+	if groups.is_empty() or groups.any(func(g): return not g is Array or g.size()<2 or g.size()!=groups[0].size()): return {"error":"Give equal subgroups of two or more."}
+	var means: Array=groups.map(func(g): return mean(g))
+	var ranges: Array=groups.map(func(g): return float(g.max())-float(g.min()))
+	var x: float=mean(means)
+	var r: float=mean(ranges)
+	return {"grand_mean":x,"rbar":r,"ucl_x":x+a2*r,"lcl_x":x-a2*r,"ucl_r":d4*r,"lcl_r":d3*r}
+
+# ---- process capability (QU2) ----------------------------------------------------------------------------------------
+
+## Cp, Cpu, Cpl and Cpk from a mean, a standard deviation and two specification limits. With the within-subgroup sd
+## these are Cp/Cpk; with the overall sd the same formulas give Pp/Ppk.
+static func capability(mean_value: float, sd: float, lsl: float, usl: float) -> Dictionary:
+	if sd<=0.0 or usl<=lsl: return {"error":"Use a standard deviation above zero and an upper limit above the lower one."}
+	var cpu: float=(usl-mean_value)/(3.0*sd)
+	var cpl: float=(mean_value-lsl)/(3.0*sd)
+	return {"cp":(usl-lsl)/(6.0*sd),"cpu":cpu,"cpl":cpl,"cpk":minf(cpu,cpl)}
+
+# ---- gauge study (QU3) -----------------------------------------------------------------------------------------------
+
+## Pooled standard deviation of groups of equal size: variances weighted by degrees of freedom.
+static func pooled_sd(sds: Array) -> float:
+	if sds.is_empty() or sds.any(func(s): return float(s)<0.0): return NAN
+	return sqrt(mean(sds.map(func(s): return float(s)*float(s))))
+
+## Crossed parts x operators study with repeats, from the ANOVA sums of squares. Negative variance components are
+## set to zero. repeat_share is repeatability's share of the gauge variance.
+static func gauge_rr(ss_operator: float, ss_interaction: float, ss_repeat: float, parts: int, operators: int, repeats: int) -> Dictionary:
+	if parts<2 or operators<2 or repeats<2 or minf(ss_operator,minf(ss_interaction,ss_repeat))<0.0: return {"error":"Use two or more parts, operators and repeats."}
+	var ms_o: float=ss_operator/(operators-1)
+	var ms_i: float=ss_interaction/((operators-1)*(parts-1))
+	var ms_e: float=ss_repeat/(operators*parts*(repeats-1))
+	var var_i: float=maxf(0.0,(ms_i-ms_e)/repeats)
+	var var_o: float=maxf(0.0,(ms_o-ms_i)/(repeats*parts))
+	var rr2: float=ms_e+var_o+var_i
+	return {"repeatability":sqrt(ms_e),"reproducibility":sqrt(var_o+var_i),"rr":sqrt(rr2),"repeat_share":100.0*ms_e/rr2 if rr2>0.0 else NAN}
+
 # ---- by name, so module data can name its reference answer -----------------------------------------------------------
 
 ## Functions a module's data may call by name. Each takes one array of arguments.
-const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","z_for_service","normal_cdf","ahp_weight","failure_cost"]
+const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","life_cycle_cost","z_for_service","normal_cdf","ahp_weight","failure_cost","imr","age_interval","xbar_r","capability","pooled_sd","gauge_rr","takt","percent","safety_distance","sling_leg"]
 
 ## {"value": float} or {"error": text}. Only scalar functions are reachable by name; use the typed functions for records.
 ## Analytic Hierarchy Process weights from a pairwise comparison matrix (geometric mean of each row, normalised), with
@@ -208,6 +273,19 @@ static func ahp(matrix: Array) -> Dictionary:
 	var ci: float=(lambda_max-n)/(n-1)
 	return {"weights":weights,"lambda_max":lambda_max,"ci":ci,"cr":ci/ri[n] if ri[n]>0 else 0.0}
 
+## Tension in one of two sling legs (or wires) holding a load, angles in degrees from horizontal; in the load's own unit.
+static func sling_leg(load_value: float, angle: float, other: float) -> float:
+	if load_value<0.0 or angle<=0.0 or other<=0.0 or angle>90.0 or other>90.0 or angle+other>=180.0: return NAN
+	return load_value*cos(deg_to_rad(other))/sin(deg_to_rad(angle+other))
+
+## A part as a percentage of a whole.
+static func percent(part: float, whole: float) -> float:
+	return 100.0*part/whole if whole>0.0 else NAN
+
+## Minimum distance to a sensing safeguard: approach speed x stopping time (29 CFR 1910.217: Ds = 63 in/s x Ts).
+static func safety_distance(speed: float, stop_time: float) -> float:
+	return speed*stop_time if speed>0.0 and stop_time>0.0 else NAN
+
 static func call_named(name: String, args: Array) -> Dictionary:
 	if not name in NAMED: return {"error":"Unknown statistic: %s" % name}
 	var value=null
@@ -220,11 +298,22 @@ static func call_named(name: String, args: Array) -> Dictionary:
 		"availability": value=availability(float(args[0]),float(args[1])) if args.size()==2 else NAN
 		"eoq": value=eoq(float(args[0]),float(args[1]),float(args[2])) if args.size()==3 else NAN
 		"npv": value=npv(args[0],float(args[1])) if args.size()==2 and args[0] is Array else NAN
+		"life_cycle_cost": value=life_cycle_cost(args[0],float(args[1]),float(args[2]) if args.size()==3 else 0.0) if args.size() in [2,3] and args[0] is Array else NAN
 		"z_for_service": value=z_for_service(float(args[0])) if args.size()==1 else NAN
 		"normal_cdf": value=normal_cdf(float(args[0])) if args.size()==1 else NAN
 		"ahp_weight": # [matrix, criterion index from 0]
 			var h: Dictionary=ahp(args[0]) if args.size()==2 and args[0] is Array else {}
 			value=h.weights[int(args[1])] if h.has("weights") and int(args[1])>=0 and int(args[1])<h.weights.size() else NAN
 		"failure_cost": value=float(args[0])+float(args[1])*float(args[2]) if args.size()==3 else NAN # repair + hours x lost output per hour
+		"age_interval": value=age_interval(float(args[0]),float(args[1]),float(args[2]),float(args[3])) if args.size()==4 else NAN # [MTTF, Weibull alpha, planned cost, failure cost]
+		"imr": value=imr_limits(args[0]).get(str(args[1]),NAN) if args.size()==2 and args[0] is Array else NAN # [readings, key]
+		"xbar_r": value=xbar_r_limits(args[0],float(args[1]),float(args[2]),float(args[3])).get(str(args[4]),NAN) if args.size()==5 and args[0] is Array else NAN # [groups, A2, D3, D4, key]
+		"capability": value=capability(float(args[0]),float(args[1]),float(args[2]),float(args[3])).get(str(args[4]),NAN) if args.size()==5 else NAN # [mean, sd, LSL, USL, key]
+		"pooled_sd": value=pooled_sd(args[0]) if args.size()==1 and args[0] is Array else NAN
+		"gauge_rr": value=gauge_rr(float(args[0]),float(args[1]),float(args[2]),int(args[3]),int(args[4]),int(args[5])).get(str(args[6]),NAN) if args.size()==7 else NAN # [SS operator, SS interaction, SS repeat, parts, operators, repeats, key]
+		"percent": value=percent(float(args[0]),float(args[1])) if args.size()==2 else NAN
+		"safety_distance": value=safety_distance(float(args[0]),float(args[1])) if args.size()==2 else NAN
+		"sling_leg": value=sling_leg(float(args[0]),float(args[1]),float(args[2])) if args.size()==3 else NAN # [load, this leg's angle, other leg's angle], degrees from horizontal
+		"takt": value=StandardWork.takt(float(args[0]),float(args[1])).get("takt",NAN) if args.size()==2 else NAN # [available time, units], in the time's unit
 	if not ok(value): return {"error":"Those inputs do not fit %s." % name}
 	return {"value":float(value)}

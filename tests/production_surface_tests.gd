@@ -24,6 +24,7 @@ extends "res://tests/test_case.gd"
 ##                       cover HUD controls, neighbouring machines or each other.
 
 const Model=preload("res://game/sim/simulation.gd")
+const Ledger=preload("res://game/sim/ledger.gd")
 const Save=preload("res://game/sim/save_validation.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Routes=preload("res://game/sim/route_model.gd")
@@ -60,6 +61,7 @@ func run() -> void:
 	await revisions(game,surface)
 	await capability(game,surface)
 	routes_and_checks(game,surface)
+	lot_preview(surface)
 	await batches_and_outside(game,surface)
 	await merge_and_timeline(game,surface)
 	packing(surface)
@@ -110,7 +112,7 @@ func production() -> Dictionary:
 		{"id":"frame-r1","revision":1,"ops":frame_ops},
 		{"id":"frame-r2","revision":2,"ops":frame_r2},
 		{"id":"bracket-r1","revision":1,"ops":[op("cut","Cut","saw",[],2),op("bend","Bend","bend",["cut"],3,{"machine":"brake-1","alternates":["brake-2"],"family":"thin","time":{"setup":10,"cycle":3,"source":"assumed"}})]},
-		{"id":"controls-r1","revision":1,"ops":[op("wire","Wire panel","wire",[],9),{"id":"coat","name":"Zinc coat","capability":"plating","predecessors":["wire"],"outside":{"supplier":"Zinc Works","lead_minutes":480}}]},
+		{"id":"controls-r1","revision":1,"ops":[op("wire","Wire panel","wire",[],9),{"id":"coat","name":"Zinc coat","capability":"plating","predecessors":["wire"],"outside":{"supplier":"Zinc Works","lead_minutes":480,"fee_cents":2500,"inspection_minutes":30,"in_house_cycle":20}}]},
 		{"id":"unit-r1","revision":1,"ops":[op("join","Join frame and controls","assemble",[],10,{"consumes":[{"item":"frame","qty":1},{"item":"controls","qty":1}]}),
 			op("final","Final check","inspect",["join"],5,{"check":true,"rework_to":"join"})]},
 	]
@@ -458,18 +460,39 @@ func batches_and_outside(game, surface):
 	# Outside processing: wire the controls, then send the zinc coat out and receive it after its lead time.
 	surface.release("controls",2,500)
 	check(run_op(surface,4,"wire").is_empty(),"the controls are wired")
+	# #1268: the comparison before sending, from the same route times.
+	var compared: Dictionary=Routes.compare_outsourcing(surface.op_record(surface.orders()[4],"coat").outside,2,game.model.s.minute,surface.orders()[4].due)
+	check(compared.in_house.minutes==40 and compared.outside.minutes==510 and compared.outside.fee==2500 and compared.outside.freed_minutes==40 and compared.outside.finish==game.model.s.minute+510,"the comparison shows in-house minutes, outside return plus inspection, the fee and the machine minutes freed: "+str(compared))
+	check(Routes.compare_outsourcing({"lead_minutes":480},1,100,200).outside.late and not Routes.compare_outsourcing({"lead_minutes":480,"in_house_cycle":10},1,100,200).in_house.late,"an outside return past the due time is late and a short in-house run is not")
+	surface.show_timeline(4,-1)
+	await settle(1)
+	check(page(game).contains("IN HOUSE OR OUTSIDE · Zinc coat") and page(game).contains("Outside at Zinc Works: fee $25.00"),"the timeline shows in house against outside before sending")
 	var coat: Dictionary=surface.reserve(4,"coat")
 	check(coat.has("task") and coat.task.outside.status=="not sent","the zinc coat is reserved as outside work")
 	var task_id: int=int(coat.task.id)
 	surface.show_timeline(4,-1)
 	await settle(1)
+	var cash_before: float=game.model.s.cash
 	check(press(game,"Send Zinc coat outside") and surface.task(task_id).outside.status=="sent","the timeline sends it outside")
+	check(is_equal_approx(game.model.s.cash,cash_before-25.0) and Ledger.balance(game.model,"materials")>=2500 and game.model.s.ledger.refs.has("outside_fee|outside:%d" % task_id),"the fee posts once through the ledger at dispatch")
+	check(surface.act(task_id,"send")!="" and is_equal_approx(game.model.s.cash,cash_before-25.0),"sending again does not charge a second time")
+	var saved: Dictionary=Save.normalize(JSON.parse_string(JSON.stringify(game.model.s)))
+	check(Save.check_state(saved) and saved.production_definition.tasks[task_id].outside.status=="sent" and int(saved.production_definition.tasks[task_id].outside.fee_cents)==2500,"save and load keep the work out with its fee")
 	var due_back: int=int(surface.task(task_id).outside.return_due)
 	check(due_back==game.model.s.minute+480 and page(game).contains("sent outside · due back at %dm" % due_back),"its send status and 480m lead time are shown")
 	check(surface.act(task_id,"receive").contains(str(due_back)),"it cannot return before its lead time")
 	game.model.s.minute=due_back
 	check(surface.act(task_id,"receive").is_empty() and surface.orders()[4].status=="complete" and int(surface.definition().staging.controls)==2,"it returns, completes the controls and stages them")
-	proved.append("ACC-174 split vs long batch, grouping vs due dates, machine/labour/elapsed, chosen plan, Zinc Works send/return over 480m")
+	var returned_text: String=surface.outside_text(surface.task(task_id))
+	check(returned_text.contains("returned late at %dm, due 500m" % due_back)==(due_back>500) and (due_back<=500 or not returned_text.contains("returned from")),"a return after the due time says so: "+returned_text)
+	proved.append("ACC-1268 outside fee at dispatch, comparison and late return; ACC-174 split vs long batch, grouping vs due dates, machine/labour/elapsed, chosen plan, Zinc Works send/return over 480m")
+
+# #1258: the release preview names setup, first delivery, finish and scrap for one lot against a split.
+func lot_preview(surface) -> void:
+	var lines: Array[String]=surface.lot_lines("bracket",8,4)
+	check(lines.size()==3 and lines[0].contains("1 lot(s) of up to 8") and lines[1].contains("2 lot(s) of up to 4") and lines[2].contains("The split gives up: setup +10m"),"the release preview compares one lot with lots of 4 and names what the split gives up: "+str(lines))
+	check(surface.lot_lines("bracket",8,0).size()==2 and surface.lot_lines("tube",8,4).size()==1,"one lot shows no split line; a purchased item shows its error")
+	proved.append("#1258 lot size preview")
 
 # ---------------------------------------------------------------- ACC-175/177 merge and timeline (HF-06, MF-011, PX-066)
 

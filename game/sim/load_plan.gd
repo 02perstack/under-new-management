@@ -341,6 +341,60 @@ static func arrivals_of(loads: Array, eta: int, into: Dictionary) -> Dictionary:
 			into[line.order].append(eta)
 	return into
 
+## Combined against separate shipping for two groups of load ids, from `minute` (#1265). Each option has
+## possible, reason, shipments, freight, loading_minutes, arrivals {order: ETA} and promise {order: outcome}.
+static func compare_shipping(plan: Dictionary, pk: Dictionary, carrier_id: String, group_a: Array, group_b: Array, minute: int) -> Dictionary:
+	var carrier: Dictionary=find(plan.carriers,carrier_id)
+	if carrier.is_empty(): return {"error":"Unknown carrier %s." % carrier_id}
+	var loads_a: Array=_group_loads(pk,group_a)
+	var loads_b: Array=_group_loads(pk,group_b)
+	if loads_a.is_empty() or loads_b.is_empty() or loads_a.has(null) or loads_b.has(null): return {"error":"Choose two groups of known loads."}
+	var both: Array=loads_a+loads_b
+	var free: int=maxi(minute,int(plan.loader_free_at))
+	var combined: Dictionary=_option(plan,pk,carrier,[both],minute,[free])
+	var issue: String=consolidation_issue(plan,pk,both)
+	if not issue.is_empty(): combined=_blocked(issue)
+	var separate: Dictionary=_option(plan,pk,carrier,[loads_a,loads_b],minute,[free,free])
+	return {"combined":combined,"separate":separate}
+
+static func _group_loads(pk: Dictionary, ids: Array) -> Array:
+	var loads: Array=[]
+	for id in ids:
+		var unit_load: Dictionary=Packaging.load_record(pk,str(id))
+		loads.append(unit_load if not unit_load.is_empty() else null)
+	return loads
+
+static func _blocked(reason: String) -> Dictionary:
+	return {"possible":false,"reason":reason,"shipments":0,"freight":0,"loading_minutes":0,"arrivals":{},"promise":{},"slots":[]}
+
+## One shipment per group of loads, loaded in order on the shared forklift from the given start minutes.
+static func _option(plan: Dictionary, pk: Dictionary, carrier: Dictionary, groups: Array, minute: int, starts: Array) -> Dictionary:
+	var arrivals: Dictionary={}
+	var slots: Array=[]
+	var total_load: int=0
+	var finish: int=int(starts[0])
+	for index in groups.size():
+		var reserved: Dictionary=reserve(carrier,groups[index])
+		if reserved.has("error"): return _blocked(reserved.error)
+		var used: int=0
+		for id in reserved.positions: used+=int(reserved.positions[id][1])
+		var minutes: int=used*int(plan.loader_minutes_per_position)
+		var start: int=maxi(int(starts[index]),finish)
+		finish=start+minutes
+		total_load+=minutes
+		var slot: int=first_slot(carrier,minute,finish)
+		if slot<0: return _blocked("No pickup on %s leaves enough time to load by minute %d." % [carrier.name,finish])
+		slots.append(slot)
+		arrivals_of(groups[index],slot+int(carrier.transit_minutes),arrivals)
+	return {"possible":true,"reason":"","shipments":groups.size(),"freight":groups.size()*int(carrier.cost),"loading_minutes":total_load,"arrivals":arrivals,"promise":promise_for(plan,arrivals),"slots":slots}
+
+## The first pickup that is still bookable at `minute` and leaves after loading ends at `ready`; -1 when none.
+static func first_slot(carrier: Dictionary, minute: int, ready: int) -> int:
+	if carrier.service=="dedicated": return maxi(minute+int(carrier.lead_minutes),ready)
+	for slot in carrier.slots:
+		if int(slot)-int(carrier.cutoff_minutes)>=minute and ready<=int(slot): return int(slot)
+	return -1
+
 ## Compare holding for the next slot, shipping part on another service, and booking the dedicated option.
 static func missed_options(plan: Dictionary, pk: Dictionary, shipment_id: String, minute: int) -> Array:
 	var shipment: Dictionary=find(plan.shipments,shipment_id)

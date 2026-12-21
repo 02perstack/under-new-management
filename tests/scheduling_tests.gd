@@ -19,6 +19,9 @@ func _initialize() -> void:
 	capacity_schedule()
 	floor_constraint()
 	rules_schema()
+	malformed_inputs()
+	availability()
+	published_sequencing()
 	spanish_messages()
 	print("Scheduling: %d checks, %d failures." % [checks,failures.size()])
 	if failures.is_empty():
@@ -178,6 +181,60 @@ func rules_schema() -> void:
 	check(parsed.has("model") and parsed.model.s[Scheduling.KEY].dispatch=="shortest" and parsed.model.s[Scheduling.KEY].release.kind=="all","a scenario authors scheduling rules: "+str(parsed.get("error","")))
 	scenario.scheduling={"dispatch":"loudest"}
 	check(str(Scenario.parse(JSON.stringify(scenario)).get("error","")).begins_with("Scheduling:"),"an invalid authored rule is rejected with a reason")
+
+func malformed_inputs() -> void:
+	var inputs: Dictionary=plan_inputs()
+	var job: Dictionary={"id":"X","due":50,"release":0,"ops":[{"id":"a","minutes":10,"uses":[],"qualification":"weld"}]}
+	var run: Callable=func(jobs,people,shifts): return str(Scheduling.schedule(jobs,inputs.resources,people,shifts).get("error",""))
+	for minutes in [0,-5]:
+		var bad: Dictionary=job.duplicate(true)
+		bad.ops[0].minutes=minutes
+		check(run.call([bad],inputs.people,inputs.shifts)=="X/a needs a duration of at least 1 minute.","a duration of %d is refused" % minutes)
+	check(run.call([job,job],inputs.people,inputs.shifts)=="Two orders share the id X.","a repeated job id is refused")
+	check(run.call([job],inputs.people+[{"id":"Ana","qualifications":["bend"]}],inputs.shifts)=="Two people share the id Ana.","a repeated person is refused")
+	for shifts in [[[0,240],[200,400]],[[480,720],[0,240]],[[240,0]]]:
+		check(run.call([job],inputs.people,shifts).contains("time order"),"overlapping or unsorted shifts are refused: "+str(shifts))
+	check(run.call([job],[{"id":"Ana","qualifications":["weld"],"available":[[60,90],[0,30]]}],inputs.shifts).contains("Ana: available windows"),"unsorted availability is refused")
+
+## Leave and a person's own shift hold work back; nobody available leaves the job unplaced, not the whole plan failed.
+func availability() -> void:
+	var inputs: Dictionary=plan_inputs()
+	var jobs: Array=[{"id":"X","due":50,"release":0,"ops":[{"id":"a","minutes":30,"uses":["cell"],"qualification":"weld"}]},
+		{"id":"Y","due":500,"release":0,"ops":[{"id":"a","minutes":30,"uses":["brake"],"qualification":"bend"}]}]
+	var ana: Dictionary={"id":"Ana","qualifications":["weld"],"available":[[0,20],[60,240]]}
+	var dee: Dictionary={"id":"Dee","qualifications":["bend"]}
+	var row: Dictionary=Scheduling.schedule(jobs,inputs.resources,[ana,dee],inputs.shifts).jobs[0]
+	check(row.ops[0].start==60 and row.late==40 and row.constraint.name=="people weld" and row.constraint.minutes==60,"leave from 20 to 60 delays the weld: "+row.text)
+	var cover: Dictionary=Scheduling.schedule(jobs,inputs.resources,[ana,dee,{"id":"Ben","qualifications":["weld"]}],inputs.shifts).jobs[0]
+	check(cover.ops[0].person=="Ben" and cover.ops[0].start==0,"the person who can start first takes it: "+str(cover.ops))
+	ana.available=[[480,720]]
+	check(Scheduling.schedule(jobs,inputs.resources,[ana,dee],inputs.shifts).jobs[0].ops[0].start==480,"their own shift is the later one")
+	ana.available=[]
+	var plan: Dictionary=Scheduling.schedule(jobs,inputs.resources,[ana,dee],inputs.shifts)
+	check(plan.unplaced==["X"] and plan.jobs.size()==1 and plan.jobs[0].id=="Y","no one available: that job is named, the rest is still planned: "+str(plan))
+
+## Published: University of Kentucky course page "Scheduling" (uky.edu/~dsianita/300/schedule.html), five jobs on one
+## machine. SPT runs C D E A B: mean completion 47.6, mean tardiness 15.6. EDD runs C A B E D: 54.4 and 8.4.
+func published_sequencing() -> void:
+	var work: Dictionary={"A":[20,30],"B":[30,50],"C":[10,25],"D":[16,80],"E":[18,60]}
+	for case in [["shortest","CDEAB",47.6,15.6],["due","CABED",54.4,8.4]]:
+		var queue: Array=[]
+		for id in work: queue.append({"id":id,"arrival":0,"work":work[id][0],"due":work[id][1],"status":"queued"})
+		var jobs: Array=[]
+		var order: String=""
+		while not Scheduling.dispatch(queue,case[0]).is_empty():
+			var next: String=Scheduling.dispatch(queue,case[0])
+			order+=next
+			for row in queue:
+				if row.id==next: row.status="done"
+			jobs.append({"id":next,"due":work[next][1],"release":0,"ops":[{"id":"run","minutes":work[next][0],"uses":["m"]}]})
+		var plan: Dictionary=Scheduling.schedule(jobs,{"m":{"kind":"machine"}},[],[[0,1000]])
+		var finish: float=0.0
+		var late: float=0.0
+		for row in plan.jobs:
+			finish+=row.finish
+			late+=row.late
+		check(order==case[1] and is_equal_approx(finish/5,case[2]) and is_equal_approx(late/5,case[3]),"%s sequence %s, mean completion %.1f, mean tardiness %.1f" % [case[0],order,finish/5,late/5])
 
 func spanish_messages() -> void:
 	L.install()

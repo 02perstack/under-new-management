@@ -211,8 +211,9 @@ static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictio
 	var right: int=result.items.filter(func(i): return i.ok).size()
 	label(L.f("%d of %d correct",[right,result.items.size()]),feedback)
 	if result.has("criteria"): # a plan is judged by its criteria, not by money alone: cheaper is not acceptable when a rule is broken
-		var c: Dictionary=result.consequence
-		label(L.f("Expected loss over the period: $%s with your plan, $%s with one acceptable plan, $%s with no planned service.",[L.num(c.mine),L.num(c.reference),L.num(c.none)]),feedback)
+		if result.has("consequence"):
+			var c: Dictionary=result.consequence
+			label(L.f("Expected loss over the period: $%s with your plan, $%s with one acceptable plan, $%s with no planned service.",[L.num(c.mine),L.num(c.reference),L.num(c.none)]),feedback)
 		if not result.criteria.all(func(x): return x.ok): label(L.t("Your plan does not pass yet, however cheap it looks. Fix what is not met."),feedback)
 	elif result.has("consequence"):
 		var c: Dictionary=result.consequence

@@ -41,16 +41,40 @@
 				"en": "Choose the technique with the lowest expected annual cost, counting the monitoring bill and the cost of misses.",
 				"es": "Elegir la técnica con el menor coste anual esperado, contando el coste de la vigilancia y el coste de los fallos no detectados."
 			}
+		},
+		{
+			"id": "create",
+			"bloom": "create",
+			"text": {
+				"en": "Write a monitoring plan for a machine: a technique or run to failure for each failure mode, within a budget, with a reason for each.",
+				"es": "Redactar un plan de vigilancia para una máquina: una técnica o dejar fallar en cada modo de fallo, dentro de un presupuesto y con un motivo para cada uno."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "ISO 17359, Condition monitoring and diagnostics of machines: general guidelines (edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Vatn, J. (Norwegian University of Science and Technology), Digital solutions for planning and optimization of maintenance, course compendium PK6029, 29 April 2024 edition, chapter 5 (the P-F model and Example 5.1) and chapter 13 (on-condition tasks)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://jvatn.folk.ntnu.no/eLearning/PK6029/KurskompendiumPK6029.pdf",
+			"jurisdiction": "Norway",
+			"checked": "2026-12-21"
 		},
 		{
-			"cite": "ISO 13379-1, Condition monitoring and diagnostics of machines: data interpretation (edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Tiboni, M., Remino, C., Bussola, R. and Amici, C. (University of Brescia), 'A review on vibration-based condition monitoring of rotating machinery', Applied Sciences 12(3), 2022, article 972, doi:10.3390/app12030972",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.mdpi.com/2076-3417/12/3/972",
+			"jurisdiction": "Italy",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Wang, R., Zhan, X., Bai, H., Dong, E., Cheng, Z. and Jia, X. (Army Engineering University of PLA), 'A review of fault diagnosis methods for rotating machinery using infrared thermography', Micromachines 13(10), 2022, article 1644, doi:10.3390/mi13101644",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.mdpi.com/2072-666X/13/10/1644",
+			"jurisdiction": "China",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
@@ -58,12 +82,16 @@
 			{
 				"en": "The usable warning a technique gives after the repair lead time, the share of failures it misses, and the expected annual cost of each technique against its misses.",
 				"es": "El aviso útil que da una técnica tras el tiempo de anticipación de la reparación, la fracción de fallos que no detecta y el coste anual esperado de cada técnica frente a sus fallos no detectados."
+			},
+			{
+				"en": "The delay between checks, a published cost of one failure, and a written monitoring plan.",
+				"es": "El retraso entre revisiones, un coste publicado de un fallo y un plan de vigilancia escrito."
 			}
 		],
 		"not_covered": [
 			{
-				"en": "Choosing the sensor and reading spectra (see module MA7), detection rates from a validated trial, combining two techniques on one failure mode, and P-F curve intervals.",
-				"es": "Elegir el sensor y leer espectros (ver módulo MA7), tasas de detección de un ensayo validado, combinar dos técnicas en un mismo modo de fallo e intervalos según la curva P-F."
+				"en": "Choosing the sensor and reading spectra (see module MA7), detection rates from a validated trial, combining two techniques on one failure mode, working out the best inspection interval, and the ISO condition monitoring standards, which were not read for this module.",
+				"es": "La elección del sensor y la lectura de espectros (véase el módulo MA7), las tasas de detección de un ensayo validado, combinar dos técnicas en un mismo modo de fallo, calcular el mejor intervalo de inspección y las normas ISO de vigilancia de condición, que no se han leído para este módulo."
 			}
 		],
 		"simplifications": [
@@ -83,8 +111,8 @@
 				"es": "Aviso útil en un cojinete de bomba"
 			},
 			"brief": {
-				"en": "A pump bearing wears out. The repair needs 4 weeks of warning to plan parts and the shutdown. Work out the usable warning for each technique: its warning time less the 4 weeks, or 0 if that is negative. Then count the techniques that give usable warning.",
-				"es": "Un cojinete de bomba se desgasta. La reparación necesita 4 semanas de aviso para planear piezas y la parada. Calcula el aviso útil de cada técnica: su tiempo de aviso menos las 4 semanas, o 0 si sale negativo. Luego cuenta las técnicas que dan aviso útil."
+				"en": "A pump bearing wears out. The repair needs 4 weeks of warning to plan parts and the shutdown. Work out the usable warning for each technique: its warning time less the 4 weeks, or 0 if that is negative. Then count the techniques that give usable warning. Here the readings come so often that the delay between them does not matter; the last scenario drops that shortcut.",
+				"es": "Un cojinete de bomba se desgasta. La reparación necesita 4 semanas de aviso para planear piezas y la parada. Calcula el aviso útil de cada técnica: su tiempo de aviso menos las 4 semanas, o 0 si sale negativo. Luego cuenta las técnicas que dan aviso útil. Aquí las lecturas son tan frecuentes que el retraso entre ellas no importa; el último escenario quita ese atajo."
 			},
 			"sheet": [
 				{
@@ -136,14 +164,78 @@
 						"label": {"en": "Usable warning, oil analysis (weeks)", "es": "Aviso útil, análisis de aceite (semanas)"},
 						"expect": {"value": 5},
 						"tolerance": 0,
-						"why": {"en": "9 weeks of warning less the 4 the repair needs: 5 weeks.", "es": "9 semanas de aviso menos las 4 que necesita la reparación: 5 semanas."}
+						"why": {"en": "9 weeks of warning less the 4 the repair needs: 5 weeks.", "es": "9 semanas de aviso menos las 4 que necesita la reparación: 5 semanas."},
+						"errors": [
+							{"near": 9, "tolerance": 0, "misconception": "raw_warning_not_usable", "why": {"en": "That is the raw warning time. Subtract the 4 weeks the repair needs.", "es": "Eso es el aviso bruto. Resta las 4 semanas que necesita la reparación."}}
+						]
 					},
 					{
 						"id": "count_ok",
 						"label": {"en": "Techniques that give usable warning", "es": "Técnicas que dan aviso útil"},
 						"expect": {"value": 2},
 						"tolerance": 0,
-						"why": {"en": "Vibration (2 weeks) and oil analysis (5 weeks). Thermography gives none.", "es": "Vibración (2 semanas) y análisis de aceite (5 semanas). La termografía no da ninguno."}
+						"why": {"en": "Vibration (2 weeks) and oil analysis (5 weeks). Thermography gives none.", "es": "Vibración (2 semanas) y análisis de aceite (5 semanas). La termografía no da ninguno."},
+						"errors": [
+							{"near": 3, "tolerance": 0, "misconception": "raw_warning_not_usable", "why": {"en": "All three warn, but thermography warns too late to act: only two give usable warning.", "es": "Las tres avisan, pero la termografía avisa demasiado tarde para actuar: solo dos dan aviso útil."}}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "w1",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "A published case: ultrasonic checks of rails",
+				"es": "Un caso publicado: revisión de carriles por ultrasonidos"
+			},
+			"brief": {
+				"en": "A university compendium prices a rail break and finds how often to run the ultrasonic inspection car. Work out what one break costs, compare it with fixing the crack in time, and see how many runs fit in the warning period.",
+				"es": "Un compendio universitario calcula lo que cuesta una rotura de carril y cada cuánto pasar el coche de inspección por ultrasonidos. Calcula lo que cuesta una rotura, compáralo con reparar la grieta a tiempo y mira cuántas pasadas caben en el periodo de aviso."
+			},
+			"sheet": [
+				{"en": "Vatn, Example 5.1. Repair after a rail break: NOK 40,000. Fixing a crack found in time: NOK 20,000. 5% of breaks cause a derailment, which costs NOK 15 million on average.", "es": "Vatn, ejemplo 5.1. Reparar tras una rotura de carril: 40.000 NOK. Arreglar una grieta detectada a tiempo: 20.000 NOK. El 5 % de las roturas provoca un descarrilamiento, que cuesta de media 15 millones de NOK."},
+				{"en": "Expected time from a detectable crack to a break: 5 years (standard deviation 3). Each inspection run misses a crack 20% of the time. The compendium finds the best interval between runs is 1.2 years.", "es": "Tiempo esperado desde una grieta detectable hasta la rotura: 5 años (desviación típica 3). Cada pasada de inspección no ve una grieta el 20 % de las veces. El compendio halla que el mejor intervalo entre pasadas es 1,2 años."}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The derailment share and cost are assumptions of the example, and the warning period varies widely around 5 years.",
+				"es": "La proporción y el coste del descarrilamiento son supuestos del ejemplo, y el periodo de aviso varía mucho alrededor de 5 años."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "safety",
+						"label": {"en": "Expected derailment cost of one break (NOK)", "es": "Coste esperado de descarrilamiento de una rotura (NOK)"},
+						"expect": {"value": 750000},
+						"tolerance": 1,
+						"why": {"en": "0.05 x 15,000,000 = 750,000.", "es": "0,05 x 15.000.000 = 750.000."},
+						"errors": [
+							{"near": 15000000, "tolerance": 1, "why": {"en": "That is the cost of a derailment. Only 5% of breaks cause one.", "es": "Ese es el coste de un descarrilamiento. Solo el 5 % de las roturas lo provoca."}}
+						]
+					},
+					{
+						"id": "failure",
+						"label": {"en": "Total cost of one rail break (NOK)", "es": "Coste total de una rotura de carril (NOK)"},
+						"expect": {"value": 790000},
+						"tolerance": 1,
+						"why": {"en": "40,000 repair + 750,000 expected derailment = 790,000.", "es": "40.000 de reparación + 750.000 de descarrilamiento esperado = 790.000."},
+						"errors": [
+							{"near": 40000, "tolerance": 1, "why": {"en": "That is the repair bill only. The expected derailment cost is far larger.", "es": "Eso es solo la reparación. El coste esperado de descarrilamiento es mucho mayor."}}
+						]
+					},
+					{"id": "times", "label": {"en": "How many times dearer a break is than a fix in time", "es": "Cuántas veces más cara es una rotura que un arreglo a tiempo"}, "expect": {"value": 39.5}, "tolerance": 0.1, "why": {"en": "790,000 / 20,000 = 39.5.", "es": "790.000 / 20.000 = 39,5."}},
+					{
+						"id": "per_interval",
+						"label": {"en": "Inspection runs that fit in the 5 year warning period", "es": "Pasadas de inspección que caben en el periodo de aviso de 5 años"},
+						"expect": {"value": 4.17},
+						"tolerance": 0.05,
+						"why": {"en": "5 / 1.2 = 4.2. The interval is far shorter than the warning period, because a run can miss a crack and the period varies.", "es": "5 / 1,2 = 4,2. El intervalo es mucho más corto que el periodo de aviso, porque una pasada puede no ver una grieta y el periodo varía."},
+						"errors": [
+							{"near": 1, "tolerance": 0.05, "misconception": "interval_ignored", "why": {"en": "One check per warning period is not enough: a run can miss the crack and some cracks grow faster.", "es": "Una revisión por periodo de aviso no basta: una pasada puede no ver la grieta y algunas crecen más deprisa."}}
+						]
 					}
 				]
 			}
@@ -189,14 +281,20 @@
 						"label": {"en": "Share of failures missed by vibration", "es": "Fracción de fallos no detectados por vibración"},
 						"expect": {"value": 0.25},
 						"tolerance": 0.005,
-						"why": {"en": "Vibration caught 9 of 12, so it missed 3: 3/12 = 0.25.", "es": "La vibración detectó 9 de 12, así que se le escaparon 3: 3/12 = 0,25."}
+						"why": {"en": "Vibration caught 9 of 12, so it missed 3: 3/12 = 0.25.", "es": "La vibración detectó 9 de 12, así que se le escaparon 3: 3/12 = 0,25."},
+						"errors": [
+							{"near": 0.75, "tolerance": 0.005, "why": {"en": "That is the share caught. The share missed is the rest.", "es": "Eso es la fracción detectada. La no detectada es el resto."}}
+						]
 					},
 					{
 						"id": "annual_vib",
 						"label": {"en": "Expected annual cost, vibration ($)", "es": "Coste anual esperado, vibración ($)"},
 						"expect": {"value": 21200},
 						"tolerance": 1,
-						"why": {"en": "Monitoring 1,200 plus 4 failures x 0.25 missed x 20,000 = 20,000: total 21,200.", "es": "Vigilancia 1.200 más 4 fallos x 0,25 no detectados x 20.000 = 20.000: total 21.200."}
+						"why": {"en": "Monitoring 1,200 plus 4 failures x 0.25 missed x 20,000 = 20,000: total 21,200.", "es": "Vigilancia 1.200 más 4 fallos x 0,25 no detectados x 20.000 = 20.000: total 21.200."},
+						"errors": [
+							{"near": 20000, "tolerance": 1, "misconception": "ignore_monitoring_cost", "why": {"en": "That is only the expected cost of misses. Add the 1,200 $ monitoring bill.", "es": "Eso es solo el coste esperado de los fallos no detectados. Suma la factura de vigilancia de 1.200 $."}}
+						]
 					},
 					{
 						"id": "annual_oil",
@@ -213,8 +311,72 @@
 						"label": {"en": "Expected annual cost, thermography ($)", "es": "Coste anual esperado, termografía ($)"},
 						"expect": {"value": 53933.33},
 						"tolerance": 1,
-						"why": {"en": "Thermography misses 8 of 12: 4 x 8/12 x 20,000 = 53,333.33, plus 600: 53,933.33.", "es": "La termografía no detecta 8 de 12: 4 x 8/12 x 20.000 = 53.333,33, más 600: 53.933,33."}
+						"why": {"en": "Thermography misses 8 of 12: 4 x 8/12 x 20,000 = 53,333.33, plus 600: 53,933.33.", "es": "La termografía no detecta 8 de 12: 4 x 8/12 x 20.000 = 53.333,33, más 600: 53.933,33."},
+						"errors": [
+							{"near": 53333.33, "tolerance": 1, "misconception": "ignore_monitoring_cost", "why": {"en": "That is only the expected cost of misses. Add the 600 $ monitoring bill.", "es": "Eso es solo el coste esperado de los fallos no detectados. Suma la factura de vigilancia de 600 $."}}
+						]
 					}
+				]
+			}
+		},
+		{
+			"id": "c1",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Write the plan: a hot water pump set",
+				"es": "Redacta el plan: un grupo de bombeo de agua caliente"
+			},
+			"brief": {
+				"en": "Choose a technique, or run to failure, for each failure mode of a pump set, within $3,800 a year, and give your reason. This time the gap between checks counts.",
+				"es": "Elige una técnica, o dejar fallar, para cada modo de fallo de un grupo de bombeo, sin pasar de $3.800 al año, y da tu motivo. Esta vez el hueco entre revisiones cuenta."
+			},
+			"sheet": [
+				{"en": "Pump bearing wear: repair lead time 4 weeks. Weeks of warning: online vibration sensor 6, vibration round 8, oil sample 10, thermography 3, ultrasound round 5. Others give none.", "es": "Desgaste del rodamiento de la bomba: tiempo de reparación 4 semanas. Semanas de aviso: sensor de vibración en continuo 6, ronda de vibración 8, muestra de aceite 10, termografía 3, ronda de ultrasonidos 5. Las demás no avisan."},
+				{"en": "Gearbox tooth wear: repair lead time 3 weeks. Weeks of warning: online vibration sensor 5, vibration round 5, oil sample 8, thermography 1, ultrasound round 4. Others give none.", "es": "Desgaste de dientes del reductor: tiempo de reparación 3 semanas. Semanas de aviso: sensor de vibración en continuo 5, ronda de vibración 5, muestra de aceite 8, termografía 1, ronda de ultrasonidos 4. Las demás no avisan."},
+				{"en": "Loose power terminal overheating (fire): repair lead time 1 week. Weeks of warning: thermography 4, ultrasound round 2. Others give none.", "es": "Borne de potencia flojo que se calienta (incendio): tiempo de reparación 1 semana. Semanas de aviso: termografía 4, ronda de ultrasonidos 2. Las demás no avisan."},
+				{"en": "Hot water seal starting to leak (scald): repair lead time 1 week. Weeks of warning: thermography 1.5, ultrasound round 4. Others give none.", "es": "Junta de agua caliente que empieza a fugar (quemadura): tiempo de reparación 1 semana. Semanas de aviso: termografía 1,5, ronda de ultrasonidos 4. Las demás no avisan."},
+				{"en": "Small cooling fan, spare on the shelf: repair lead time 0 weeks. Weeks of warning: vibration round 6. Others give none.", "es": "Ventilador pequeño, con repuesto en almacén: tiempo de reparación 0 semanas. Semanas de aviso: ronda de vibración 6. Las demás no avisan."},
+				{"en": "Yearly cost for each failure mode watched: online sensor $3,000; vibration round $1,200; oil sample $900; thermography $600; ultrasound $700; run to failure $0.", "es": "Coste anual por cada modo vigilado: sensor en continuo $3.000; ronda de vibración $1.200; muestra de aceite $900; termografía $600; ultrasonidos $700; dejar fallar $0."},
+				{"en": "A potential failure can start just after a check, so the warning left is the warning less the time between checks. Monitoring never replaces a guard, a trip or a relief valve.", "es": "Un fallo potencial puede empezar justo después de una revisión, así que el aviso que queda es el aviso menos el tiempo entre revisiones. La vigilancia nunca sustituye un resguardo, un disparo ni una válvula de alivio."}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The warning times are estimates from a few past failures and vendor figures, and vary from one failure to the next.",
+				"es": "Los tiempos de aviso son estimaciones de unos pocos fallos anteriores y cifras de proveedor, y varían de un fallo a otro."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan_c1",
+				"criteria": [
+					{
+						"id": "safety",
+						"kind": "total",
+						"column": "method",
+						"text": {"en": "Both failures that can hurt someone are found in time.", "es": "Los dos fallos que pueden hacer daño se detectan a tiempo."},
+						"why": {"en": "Warning less the gap between checks must still cover the repair lead time, for the terminal and for the seal. Run to failure never does.", "es": "El aviso menos el hueco entre revisiones debe cubrir aún el tiempo de reparación, para el borne y para la junta. Dejar fallar nunca lo hace."},
+						"min": 2,
+						"amounts": {"bearing": {"online": 0, "vib": 0, "oil": 0, "thermo": 0, "ultra": 0, "rtf": 0}, "gear": {"online": 0, "vib": 0, "oil": 0, "thermo": 0, "ultra": 0, "rtf": 0}, "terminal": {"online": 0, "vib": 0, "oil": 0, "thermo": 1, "ultra": 0, "rtf": 0}, "gland": {"online": 0, "vib": 0, "oil": 0, "thermo": 0, "ultra": 1, "rtf": 0}, "fan": {"online": 0, "vib": 0, "oil": 0, "thermo": 0, "ultra": 0, "rtf": 0}}
+					},
+					{
+						"id": "output",
+						"kind": "total",
+						"column": "method",
+						"text": {"en": "The pump bearing and the gearbox are found in time.", "es": "El rodamiento de la bomba y el reductor se detectan a tiempo."},
+						"why": {"en": "These stop the plant for weeks if the parts are not on order. Check warning less the gap between checks against the lead time.", "es": "Paran la planta semanas si las piezas no están pedidas. Compara el aviso menos el hueco entre revisiones con el tiempo de reparación."},
+						"min": 2,
+						"amounts": {"bearing": {"online": 1, "vib": 1, "oil": 1, "thermo": 0, "ultra": 0, "rtf": 0}, "gear": {"online": 1, "vib": 1, "oil": 1, "thermo": 0, "ultra": 0, "rtf": 0}, "terminal": {"online": 0, "vib": 0, "oil": 0, "thermo": 0, "ultra": 0, "rtf": 0}, "gland": {"online": 0, "vib": 0, "oil": 0, "thermo": 0, "ultra": 0, "rtf": 0}, "fan": {"online": 0, "vib": 0, "oil": 0, "thermo": 0, "ultra": 0, "rtf": 0}}
+					},
+					{
+						"id": "budget",
+						"kind": "total",
+						"column": "method",
+						"text": {"en": "The plan costs no more than $3,800 a year.", "es": "El plan no cuesta más de $3.800 al año."},
+						"why": {"en": "Finance has $3,800. A plan that needs more is not a plan.", "es": "Finanzas tiene $3.800. Un plan que pide más no es un plan."},
+						"max": 3800,
+						"amounts": {"bearing": {"online": 3000, "vib": 1200, "oil": 900, "thermo": 600, "ultra": 700, "rtf": 0}, "gear": {"online": 3000, "vib": 1200, "oil": 900, "thermo": 600, "ultra": 700, "rtf": 0}, "terminal": {"online": 3000, "vib": 1200, "oil": 900, "thermo": 600, "ultra": 700, "rtf": 0}, "gland": {"online": 3000, "vib": 1200, "oil": 900, "thermo": 600, "ultra": 700, "rtf": 0}, "fan": {"online": 3000, "vib": 1200, "oil": 900, "thermo": 600, "ultra": 700, "rtf": 0}}
+					},
+					{"id": "reasons", "kind": "filled", "column": "reason", "min_length": 15, "text": {"en": "Every row has a written reason.", "es": "Cada fila tiene un motivo escrito."}, "why": {"en": "Safety, finance and operations will each ask why. The game checks that a reason is there, not that it is good.", "es": "Seguridad, finanzas y operaciones preguntarán por qué. El juego comprueba que haya motivo, no que sea bueno."}}
 				]
 			}
 		}
@@ -311,7 +473,50 @@
 				"levels": [
 					{"level": 0, "name": {"en": "Not yet", "es": "Aún no"}, "descriptor": {"en": "Expected annual cost not worked out.", "es": "Coste anual esperado no calculado."}},
 					{"level": 1, "name": {"en": "Partly", "es": "Parcial"}, "descriptor": {"en": "Expected annual cost right for vibration.", "es": "Coste anual esperado correcto para vibración."}, "when": {"all": [{"metric": "s2:ok.annual_vib", "eq": true}]}},
-					{"level": 2, "name": {"en": "Secure", "es": "Seguro"}, "descriptor": {"en": "All three annual costs right, so the cheapest choice is justified by the numbers.", "es": "Los tres costes anuales correctos, así que la elección más barata se justifica con los números."}, "when": {"all": [{"metric": "s2:ok.annual_vib", "eq": true}, {"metric": "s2:ok.annual_oil", "eq": true}, {"metric": "s2:ok.annual_thermo", "eq": true}]}}
+					{
+						"level": 2,
+						"name": {"en": "Secure", "es": "Seguro"},
+						"descriptor": {"en": "All three annual costs and the published cost of a rail break right, so the choice is justified by the numbers.", "es": "Los tres costes anuales y el coste publicado de una rotura de carril correctos, así que la elección se justifica con los números."},
+						"when": {
+							"all": [
+								{"metric": "s2:ok.annual_vib", "eq": true},
+								{"metric": "s2:ok.annual_oil", "eq": true},
+								{"metric": "s2:ok.annual_thermo", "eq": true},
+								{"metric": "w1:ok.failure", "eq": true}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "create",
+				"weight": 2,
+				"levels": [
+					{"level": 0, "name": {"en": "Not yet", "es": "Aún no"}, "descriptor": {"en": "No workable plan.", "es": "Sin un plan viable."}},
+					{
+						"level": 1,
+						"name": {"en": "Partly", "es": "Parcial"},
+						"descriptor": {"en": "The plan finds both dangerous failures in time and fits the budget.", "es": "El plan detecta a tiempo los dos fallos peligrosos y cabe en el presupuesto."},
+						"when": {
+							"all": [
+								{"metric": "c1:crit.safety", "eq": true},
+								{"metric": "c1:crit.budget", "eq": true}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {"en": "Secure", "es": "Seguro"},
+						"descriptor": {"en": "It also covers the bearing and gearbox and gives reasons.", "es": "Además cubre el rodamiento y el reductor y da motivos."},
+						"when": {
+							"all": [
+								{"metric": "c1:crit.safety", "eq": true},
+								{"metric": "c1:crit.budget", "eq": true},
+								{"metric": "c1:crit.output", "eq": true},
+								{"metric": "c1:crit.reasons", "eq": true}
+							]
+						}
+					}
 				]
 			}
 		]
@@ -330,27 +535,114 @@
 			"explain": {"en": "A total that leaves out the yearly monitoring cost makes the costliest technique look cheap. Add the bill, then compare.", "es": "Un total que deja fuera el coste anual de vigilancia hace parecer barata la técnica más cara. Suma la factura y luego compara."},
 			"exposed_by": ["s2"],
 			"detect": {"any": [{"metric": "misconception.ignore_monitoring_cost", "eq": true}]}
+		},
+		{
+			"id": "interval_ignored",
+			"title": {
+				"en": "The gap between checks does not matter",
+				"es": "El hueco entre revisiones no importa"
+			},
+			"explain": {
+				"en": "A failure can start to show just after a check. The warning you can use is the warning less the gap between checks, and it must still cover the repair lead time.",
+				"es": "Un fallo puede empezar a notarse justo después de una revisión. El aviso que puedes usar es el aviso menos el hueco entre revisiones, y aún debe cubrir el tiempo de reparación."
+			},
+			"exposed_by": [
+				"w1",
+				"c1"
+			],
+			"detect": {
+				"any": [
+					{"metric": "misconception.interval_ignored", "eq": true},
+					{"metric": "crit.safety", "eq": false},
+					{"metric": "crit.output", "eq": false}
+				]
+			}
 		}
 	],
 	"instructor": {
-		"session_minutes": 110,
+		"session_minutes": 150,
 		"plan": [
 			{"minutes": 15, "activity": {"en": "Warm-up: a smoke alarm. How early is early enough to act?", "es": "Calentamiento: una alarma de humo. ¿Cuánto antes es lo bastante pronto para actuar?"}},
 			{"minutes": 30, "activity": {"en": "Scenario 1: usable warning for three techniques on one pump bearing.", "es": "Escenario 1: aviso útil de tres técnicas en un cojinete de bomba."}},
+			{
+				"minutes": 15,
+				"activity": {"en": "The published rail case: the cost of one break and how often to look.", "es": "El caso publicado de los carriles: el coste de una rotura y cada cuánto mirar."}
+			},
 			{"minutes": 30, "activity": {"en": "Scenario 2: count the misses and price each technique for a year.", "es": "Escenario 2: contar los fallos no detectados y poner precio a cada técnica para un año."}},
+			{
+				"minutes": 25,
+				"activity": {"en": "Each pair writes the pump set plan; another pair challenges its reasons.", "es": "Cada pareja redacta el plan del grupo de bombeo; otra cuestiona sus motivos."}
+			},
 			{"minutes": 20, "activity": {"en": "Unfamiliar valve case alone.", "es": "Caso nuevo de la válvula, en solitario."}},
 			{"minutes": 15, "activity": {"en": "Debrief: a cheap technique that warns too late.", "es": "Puesta en común: una técnica barata que avisa demasiado tarde."}}
 		],
 		"discussion": [
 			{"en": "Vibration gives 2 usable weeks and the fewest misses per dollar. What would you do for a failure that warns only one week ahead?", "es": "La vibración da 2 semanas útiles y menos fallos no detectados por dólar. ¿Qué harías con un fallo que avisa solo una semana antes?"},
-			{"en": "Twelve failures set the miss shares. How many would you want before you trusted the cheapest choice?", "es": "Doce fallos fijan las fracciones no detectadas. ¿Cuántos querrías antes de fiarte de la opción más barata?"}
+			{"en": "Twelve failures set the miss shares. How many would you want before you trusted the cheapest choice?", "es": "Doce fallos fijan las fracciones no detectadas. ¿Cuántos querrías antes de fiarte de la opción más barata?"},
+			{
+				"en": "The online sensor costs more than the whole saving on a cheap failure. When would you still fit one?",
+				"es": "El sensor en continuo cuesta más que todo lo que ahorra en un fallo barato. ¿Cuándo lo instalarías igualmente?"
+			}
 		],
 		"reading": [
-			{"cite": "ISO 17359 (edition to be confirmed)", "status": "to be confirmed"},
-			{"cite": "ISO 13379-1 (edition to be confirmed)", "status": "to be confirmed"}
+			{
+				"cite": "Vatn, J. (Norwegian University of Science and Technology), Digital solutions for planning and optimization of maintenance, course compendium PK6029, 29 April 2024 edition, chapter 5 (the P-F model and Example 5.1) and chapter 13 (on-condition tasks)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Tiboni, M., Remino, C., Bussola, R. and Amici, C. (University of Brescia), 'A review on vibration-based condition monitoring of rotating machinery', Applied Sciences 12(3), 2022, article 972, doi:10.3390/app12030972",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Wang, R., Zhan, X., Bai, H., Dong, E., Cheng, Z. and Jia, X. (Army Engineering University of PLA), 'A review of fault diagnosis methods for rotating machinery using infrared thermography', Micromachines 13(10), 2022, article 1644, doi:10.3390/mi13101644",
+				"status": "confirmed"
+			}
 		],
 		"course_topics": [
 			{"en": "Maintenance management; reliability engineering; condition monitoring", "es": "Gestión del mantenimiento; ingeniería de fiabilidad; vigilancia de condición"}
 		]
+	},
+	"disagreements": [
+		{
+			"en": "Fit a sensor or walk round. Vatn notes that the man-hours of scheduled inspection often cost more than installing a sensor, and that fixed visits can miss fast damage. Wang and others point out that mounted vibration sensors can be hard to install and can damage the machine, and put forward non-contact thermography.",
+			"es": "Instalar un sensor o pasar a mirar. Vatn señala que las horas de inspección programada suelen costar más que instalar un sensor, y que las visitas fijas pueden no ver un daño rápido. Wang y otros indican que los sensores de vibración montados pueden ser difíciles de instalar y dañar la máquina, y proponen la termografía sin contacto."
+		},
+		{
+			"en": "Acoustic emission against vibration. Tiboni and others report a study in which acoustic emission beat vibration for early diagnosis, at the price of faster sampling. Wang and others say acoustic emission has no agreed way to describe its signals, which hurts its accuracy.",
+			"es": "Emisión acústica frente a vibración. Tiboni y otros recogen un estudio en el que la emisión acústica superó a la vibración en el diagnóstico temprano, a cambio de un muestreo más rápido. Wang y otros dicen que la emisión acústica no tiene una forma acordada de describir sus señales, lo que perjudica su precisión."
+		}
+	],
+	"registers": {
+		"plan_c1": {
+			"id": "plan_c1",
+			"title": {
+				"en": "Monitoring plan: a hot water pump set",
+				"es": "Plan de vigilancia: un grupo de bombeo de agua caliente"
+			},
+			"columns": [
+				{
+					"id": "method",
+					"kind": "choice",
+					"label": {"en": "Technique", "es": "Técnica"},
+					"width": 220,
+					"choices": [
+						{"id": "online", "label": {"en": "Online vibration sensor", "es": "Sensor de vibración en continuo"}},
+						{"id": "vib", "label": {"en": "Vibration round every 2 weeks", "es": "Ronda de vibración cada 2 semanas"}},
+						{"id": "oil", "label": {"en": "Oil sample every 4 weeks", "es": "Muestra de aceite cada 4 semanas"}},
+						{"id": "thermo", "label": {"en": "Thermography every week", "es": "Termografía cada semana"}},
+						{"id": "ultra", "label": {"en": "Ultrasound round every 2 weeks", "es": "Ronda de ultrasonidos cada 2 semanas"}},
+						{"id": "rtf", "label": {"en": "Run to failure", "es": "Dejar fallar"}}
+					]
+				},
+				{"id": "reason", "kind": "text", "label": {"en": "Your reason", "es": "Tu motivo"}, "width": 220}
+			],
+			"rows": [
+				{"id": "bearing", "label": {"en": "Pump bearing wear", "es": "Desgaste del rodamiento de la bomba"}},
+				{"id": "gear", "label": {"en": "Gearbox tooth wear", "es": "Desgaste de dientes del reductor"}},
+				{"id": "terminal", "label": {"en": "Loose power terminal overheating (fire)", "es": "Borne de potencia flojo que se calienta (incendio)"}},
+				{"id": "gland", "label": {"en": "Hot water seal starting to leak (scald)", "es": "Junta de agua caliente que empieza a fugar (quemadura)"}},
+				{"id": "fan", "label": {"en": "Small cooling fan, spare on the shelf", "es": "Ventilador pequeño, con repuesto en almacén"}}
+			]
+		}
 	}
 }

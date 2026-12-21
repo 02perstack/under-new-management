@@ -170,7 +170,7 @@ func edited_record() -> Dictionary:
 	return record
 
 func refresh_zone_button() -> void:
-	zone_button.text="Select tiles" if zone.is_empty() else "Edit %d restricted tiles" % zone.size()
+	zone_button.text="Select tiles" if zone.is_empty() else L.f("Edit %d restricted tiles",[zone.size()])
 
 func open_zone() -> void:
 	var selected=zone.duplicate(true)

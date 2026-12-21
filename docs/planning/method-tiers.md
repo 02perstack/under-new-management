@@ -4,7 +4,7 @@
 
 Planning only. No game code changed. Date: 2026-12-11. Draft for owner approval.
 
-This turns the 391 methods in `methods-catalogue.md` into tiers and a build order, using the bar in `college-level-standard.md`. Every method is taught at college level; the tier only sets how much material (A = full module, B = focused module, C = short lesson). Nothing here is reviewed by a subject expert. Every module stays "draft, not reviewed" until outside people check it.
+This turns the 395 methods in `methods-catalogue.md` into tiers and a build order, using the bar in `college-level-standard.md`. Every method is taught at college level; the tier only sets how much material (A = full module, B = focused module, C = short lesson). Nothing here is reviewed by a subject expert. Every module stays "draft, not reviewed" until outside people check it.
 
 ## How the columns were chosen
 
@@ -21,11 +21,11 @@ This turns the 391 methods in `methods-catalogue.md` into tiers and a build orde
 |---|---|---|---|---|
 | 1 | 13 | 7 | 3 | 23 |
 | 2 | 20 | 78 | 8 | 106 |
-| 3 | 2 | 82 | 64 | 148 |
+| 3 | 2 | 86 | 64 | 152 |
 | 4 | 0 | 27 | 87 | 114 |
-| All | 35 | 194 | 162 | 391 |
+| All | 35 | 198 | 162 | 395 |
 
-Tier A 35, tier B 194, tier C 162. Wave 1 23, wave 2 106, wave 3 148, wave 4 114. Counts are produced by a script from the rows below and add up to 391.
+Tier A 35, tier B 198, tier C 162. Wave 1 23, wave 2 106, wave 3 152, wave 4 114. Counts are produced by a script from the rows below and add up to 395 (391 in the first draft; SA25 to SA28 were added on 21 December 2026 for the plant hazard rebuild).
 
 ## Wave 1 build order
 
@@ -131,6 +131,10 @@ I name no textbook per row. The standard requires named sources with edition; I 
 | SA22 | Workers' compensation and return to work | C | 4 | HR / team leader, safety manager, finance manager | Manage an injury claim and return to work and see cost and recovery | SA13 Safety culture and just culture | Mentioned in docs or tests only; nothing built. |
 | SA23 | Safety committees and worker representation | C | 4 | safety manager, HR / team leader | Run consultation and see which concerns reach action | SA13 Safety culture and just culture | Nothing built. |
 | SA24 | Machinery guarding and functional safety | B | 3 | safety manager, engineer | Choose a guard, interlock or safe-stop design for a machine and test it with a bypass attempt | SA1 Hierarchy of controls, SA6 Layers of protection analysis | hazards.gd covers hazards and enforcement; name appears in 5 files. Not graded as guarding or functional safety. |
+| SA25 | Electrical safety at work | B | 3 | safety manager, production supervisor | Find what is live, decide who may work on it and plan the dead, tested state before anyone touches it | SA1 Hierarchy of controls, SA7 Lock-out tag-out and isolation | Added 21 December 2026 for the plant hazard rebuild (#499); the module replaces a fixed-choice case. |
+| SA26 | Work at height | B | 3 | safety manager, production supervisor | Plan a job at height from avoiding it down to fall arrest and rescue, and see what each choice leaves exposed | SA1 Hierarchy of controls, SA3 Job safety analysis | Added 21 December 2026 for the plant hazard rebuild (#501); the module replaces a fixed-choice case. |
+| SA27 | Confined space entry | B | 3 | safety manager, production supervisor | Decide whether anyone needs to enter, then set the tests, isolation, attendant and rescue that must hold first | SA7 Lock-out tag-out and isolation, SA8 Permit to work | Added 21 December 2026 for the plant hazard rebuild (#502); the module replaces a fixed-choice case. |
+| SA28 | Lifting operations and lift planning | B | 3 | safety manager, production supervisor | Work out the load on each sling and the crane margin, and write the lift plan with its stop conditions | SA1 Hierarchy of controls, SA2 Risk matrix and risk assessment | Added 21 December 2026 for the plant hazard rebuild (#504); the module replaces a fixed-choice case. |
 
 ## Quality management (24)
 
@@ -584,7 +588,7 @@ I name no textbook per row. The standard requires named sources with edition; I 
 4. **Scheduling and roster (SCHED).** Work planning, backlog, rostering, dispatching, dock slots, shutdowns and S&OP all sit on scheduling.gd, which is "model and schema". Changes there touch many saves and replays.
 5. **Finance model (FIN).** Payback, NPV, life-cycle cost, repair-or-replace, make-or-buy, cost of poor quality and the capital cases need one finance model. investment_appraisal.gd has no tax or salvage and capital_plan.gd has its own option list; two models would conflict. The owner's depreciation choice (straight-line) is not yet posted to GitHub.
 6. **Expert review cannot come from us.** Tier 2 modules ship before review, labelled "research-based, not reviewed by a qualified person"; tier 1 and 3 follow docs/REVIEW_POLICY.md. The word "reviewed" needs a named reviewer from outside the project; reviewers are not yet named, so this may be the real limit on the schedule.
-7. **Volume.** 391 methods, even with 162 short lessons, is a multi-year content effort. Wave 1 is 23 methods; I would not plan beyond wave 2 until wave 1 has been played and marked.
+7. **Volume.** 395 methods, even with 162 short lessons, is a multi-year content effort. Wave 1 is 23 methods; I would not plan beyond wave 2 until wave 1 has been played and marked.
 8. **Regional packs.** The regional methods need a pack switch that changes laws, units, currency and spelling together, plus qualified legal review per jurisdiction. Without it they cannot be taught honestly. Wrong or stale law is worse than none, so they come last.
 9. **Soft-skill methods** (negotiation, conflict, coaching, ethics) are hard to mark without luck or opinion affecting the score, which the standard forbids. They are placed late for that reason.
 

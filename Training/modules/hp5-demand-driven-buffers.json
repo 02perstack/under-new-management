@@ -41,35 +41,63 @@
 				"en": "Judge a buffer against conventional MRP under the same seeded demand, stating what each one reacts to and what it cannot see.",
 				"es": "Juzgar un colchón frente a MRP convencional con la misma demanda, diciendo a qué reacciona cada uno y qué no puede ver."
 			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Write this period's order plan for several buffered parts within the cash available, with a reason for each.",
+				"es": "Redactar el plan de pedidos del periodo para varias piezas con colchón dentro del efectivo disponible, con un motivo para cada una."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "Demand Driven Institute, DDMRP conceptual overview, https://www.demanddriveninstitute.com/ddmrp (conceptual overview verified; detailed method edition, rights and parameter validation pending)",
-			"status": "to be confirmed"
+			"cite": "Kortabarria, A., Apaolaza, U., Lizarralde, A. and Amorrortu, I. (Mondragon Unibertsitatea), 'Material management without forecasting: From MRP to demand driven MRP', Journal of Industrial Engineering and Management 11(4), 2018, pp. 632-650",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://jiem.org/index.php/jiem/article/download/2654/876",
+			"jurisdiction": "Spain",
+			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Operations planning textbook, chapter on material requirements planning and buffer or safety stock (title and edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Azzamouri, A., Baptiste, P., Dessevre, G. and Pellerin, R. (Polytechnique Montreal), 'Demand Driven Material Requirements Planning (DDMRP): A systematic review and classification', Journal of Industrial Engineering and Management 14(3), 2021, pp. 439-456",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://jiem.org/index.php/jiem/article/download/3331/973",
+			"jurisdiction": "Canada",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Paredes Rodríguez, A. M., Ciro Jaramillo, K. and Jaramillo, J. D. (Corporación Universitaria Minuto de Dios), 'Simulación de una política de inventario basada en la metodología Demand Driven MRP desde un enfoque de redes de Petri', Ingeniería 27(1), 2022, e18002, Figure 2 and Table II",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.redalyc.org/journal/4988/498872408002/498872408002.pdf",
+			"jurisdiction": "Colombia",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
 		"covers": [
 			{
-				"en": "Net flow from on hand, open supply and qualified demand; buffer zones (top of red, top of yellow, top of green) as given; the order that restores top of green when the net flow is at or below top of yellow; a demand swing compared with MRP on the same seeded demand.",
-				"es": "Flujo neto a partir de disponible, suministro abierto y demanda calificada; zonas de colchón (tope de rojo, tope de amarillo, tope de verde) tal como se dan; el pedido que restituye el tope de verde cuando el flujo neto está en o por debajo del tope de amarillo; un cambio de demanda comparado con MRP con la misma demanda."
+				"en": "Net flow from on hand, open supply and qualified demand; buffer zones (top of red, top of yellow, top of green) as given; the order that restores top of green when the net flow is at or below top of yellow; a demand swing compared with MRP on the same seeded demand. One published example of zone sizes.",
+				"es": "Flujo neto a partir de disponible, suministro abierto y demanda calificada; zonas de colchón (tope de rojo, tope de amarillo, tope de verde) tal como se dan; el pedido que restituye el tope de verde cuando el flujo neto está en o por debajo del tope de amarillo; un cambio de demanda comparado con MRP con la misma demanda. Un ejemplo publicado de tamaños de zona."
 			}
 		],
 		"not_covered": [
 			{
-				"en": "Buffer sizing formulas and their adjustment factors, lead-time and variability calculations, multi-level buffers, pack-size rounding, capacity limits, proprietary algorithms and parameter validation, MRP lot sizing and pegging.",
-				"es": "Fórmulas de dimensionamiento de colchones y sus factores de ajuste, cálculos de plazo y variabilidad, colchones multinivel, redondeo a tamaño de empaque, límites de capacidad, algoritmos propietarios y validación de parámetros, dimensionamiento de lotes de MRP y pegging."
+				"en": "Choosing the sizing factors and adjustments (one published sizing example is worked, no more), lead-time and variability calculations, multi-level buffers, pack-size rounding, capacity limits, proprietary algorithms and parameter validation, MRP lot sizing and pegging.",
+				"es": "Elegir los factores de dimensionamiento y los ajustes (se trabaja un solo ejemplo publicado), cálculos de plazo y variabilidad, colchones multinivel, redondeo a tamaño de empaque, límites de capacidad, algoritmos propietarios y validación de parámetros, dimensionamiento de lotes de MRP y pegging."
 			}
 		],
 		"simplifications": [
 			{
-				"en": "Buffer zones are fictional workshop values given in the data, not validated parameters. Net flow is one period at a time. Qualified demand is an estimate. Sources disagree or are unconfirmed on buffer sizing, so the module uses only the given numbers. The replay is a teaching sketch, not the planning system.",
-				"es": "Las zonas de colchón son valores ficticios de taller dados en los datos, no parámetros validados. El flujo neto es de un periodo a la vez. La demanda calificada es una estimación. Las fuentes no coinciden o no están confirmadas sobre el dimensionamiento de colchones, así que el módulo usa solo los números dados. La repetición es un esquema didáctico, no el sistema de planificación."
+				"en": "Apart from the published sizing example, buffer zones are fictional workshop values, not validated parameters. Net flow is one period at a time. Qualified demand is an estimate. The review finds the sizing parameters are set by rule of thumb, so do not copy them to a real part. The replay is a teaching sketch, not the planning system.",
+				"es": "Salvo el ejemplo publicado de dimensionamiento, las zonas de colchón son valores ficticios de taller, no parámetros validados. El flujo neto es de un periodo a la vez. La demanda calificada es una estimación. La revisión señala que los parámetros de dimensionamiento se fijan de forma empírica, así que no los copies a una pieza real. La repetición es un esquema didáctico, no el sistema de planificación."
+			},
+			{
+				"en": "The order plan's rule that allows a smaller order when cash is short is invented by this game. It is not part of demand-driven MRP, which orders up to top of green.",
+				"es": "La regla del plan de pedidos que permite un pedido menor cuando falta efectivo la inventó este juego. No forma parte del MRP impulsado por la demanda, que pide hasta el tope de verde."
 			}
 		]
 	},
@@ -151,6 +179,133 @@
 								}
 							}
 						]
+					}
+				]
+			}
+		},
+		{
+			"id": "p1",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "A published buffer",
+				"es": "Un colchón publicado"
+			},
+			"brief": {
+				"en": "A published study of a small hardware shop in Colombia sizes a buffer for its item 3. Use the sheet. Work out the three zones, rounding red up to a whole unit, then stack them: top of yellow is red plus yellow, and top of green adds the green zone.",
+				"es": "Un estudio publicado sobre una pequeña ferretería de Colombia dimensiona un colchón para su artículo 3. Usa la hoja. Calcula las tres zonas, redondeando la roja hacia arriba a una unidad entera, y apílalas: el tope de amarillo es rojo más amarillo, y el tope de verde suma la zona verde."
+			},
+			"data": {
+				"weekly_use": 36,
+				"lead_time_weeks": 3,
+				"order_cycle_weeks": 2,
+				"lead_time_factor": 0.3,
+				"variability_factor": 0.75,
+				"minimum_order": 12
+			},
+			"sheet": [
+				{
+					"en": "Average weekly use 36; lead time 3 weeks; order cycle 2 weeks; minimum order 12.",
+					"es": "Consumo semanal medio 36; plazo de entrega 3 semanas; ciclo de pedido 2 semanas; pedido mínimo 12."
+				},
+				{
+					"en": "Lead-time factor 0.3; variability factor 0.75.",
+					"es": "Factor de plazo 0.3; factor de variabilidad 0.75."
+				},
+				{
+					"en": "Yellow zone = lead time x weekly use.",
+					"es": "Zona amarilla = plazo x consumo semanal."
+				},
+				{
+					"en": "Red zone = lead time x weekly use x lead-time factor x (1 + variability factor).",
+					"es": "Zona roja = plazo x consumo semanal x factor de plazo x (1 + factor de variabilidad)."
+				},
+				{
+					"en": "Green zone = the largest of: order cycle x weekly use; lead time x weekly use x lead-time factor; minimum order.",
+					"es": "Zona verde = el mayor de: ciclo de pedido x consumo semanal; plazo x consumo semanal x factor de plazo; pedido mínimo."
+				}
+			],
+			"imperfect": {
+				"en": "The study does not show the weekly figures behind the average of 36. The factors are rules of thumb that the study takes from the method's owner.",
+				"es": "El estudio no muestra los datos semanales detrás del promedio de 36. Los factores son reglas empíricas que el estudio toma del dueño del método."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "yellow",
+						"label": {
+							"en": "Yellow zone (units)",
+							"es": "Zona amarilla (unidades)"
+						},
+						"expect": {
+							"value": 108
+						},
+						"why": {
+							"en": "3 weeks x 36 = 108, as the study prints.",
+							"es": "3 semanas x 36 = 108, como imprime el estudio."
+						},
+						"tolerance": 0.5
+					},
+					{
+						"id": "green",
+						"label": {
+							"en": "Green zone (units)",
+							"es": "Zona verde (unidades)"
+						},
+						"expect": {
+							"value": 72
+						},
+						"why": {
+							"en": "The largest of 2 x 36 = 72, 3 x 36 x 0.3 = 32.4 and 12 is 72, as the study prints.",
+							"es": "El mayor entre 2 x 36 = 72, 3 x 36 x 0.3 = 32.4 y 12 es 72, como imprime el estudio."
+						},
+						"tolerance": 0.5
+					},
+					{
+						"id": "red",
+						"label": {
+							"en": "Red zone (units, rounded up)",
+							"es": "Zona roja (unidades, redondeo hacia arriba)"
+						},
+						"expect": {
+							"value": 57
+						},
+						"why": {
+							"en": "3 x 36 x 0.3 x 1.75 = 56.7; the study prints 57.",
+							"es": "3 x 36 x 0.3 x 1.75 = 56.7; el estudio imprime 57."
+						},
+						"tolerance": 0.5
+					},
+					{
+						"id": "top_yellow",
+						"label": {
+							"en": "Top of yellow (units)",
+							"es": "Tope de amarillo (unidades)"
+						},
+						"expect": {
+							"value": 165
+						},
+						"why": {
+							"en": "Red 57 + yellow 108 = 165. This sum is the module's, not printed in the study.",
+							"es": "Rojo 57 + amarillo 108 = 165. Esta suma es del módulo, el estudio no la imprime."
+						},
+						"tolerance": 0.5
+					},
+					{
+						"id": "top_green",
+						"label": {
+							"en": "Top of green (units)",
+							"es": "Tope de verde (unidades)"
+						},
+						"expect": {
+							"value": 237
+						},
+						"why": {
+							"en": "165 + green 72 = 237. This sum is the module's, not printed in the study.",
+							"es": "165 + verde 72 = 237. Esta suma es del módulo, el estudio no la imprime."
+						},
+						"tolerance": 0.5
 					}
 				]
 			}
@@ -295,9 +450,198 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Write the order plan",
+				"es": "Redacta el plan de pedidos"
+			},
+			"brief": {
+				"en": "Choose an order for each of three parts and say why. Only $1,400 is available this period. This game adds a rule of its own, not part of demand-driven MRP: when cash is short you may place a smaller order that lifts net flow just above top of yellow (26 seals for $520, 26 filters for $260); note what you will check next period.",
+				"es": "Elige un pedido para cada una de tres piezas y di por qué. Este periodo solo hay $1,400. Este juego añade una regla propia, que no es parte del MRP impulsado por la demanda: cuando falta efectivo, puedes hacer un pedido menor que suba el flujo neto justo sobre el tope de amarillo (26 sellos por $520, 26 filtros por $260); anota qué revisarás el periodo siguiente."
+			},
+			"data": {
+				"cash": 1400
+			},
+			"sheet": [
+				{
+					"en": "Demand-driven MRP rule: when net flow is at or below top of yellow, order up to top of green.",
+					"es": "Regla del MRP impulsado por la demanda: cuando el flujo neto está en o por debajo del tope de amarillo, pide hasta el tope de verde."
+				},
+				{
+					"en": "Invented by this game, not part of demand-driven MRP: when cash is short, you may place a smaller order that lifts net flow just above top of yellow.",
+					"es": "Inventado por este juego, no es parte del MRP impulsado por la demanda: cuando falta efectivo, puedes hacer un pedido menor que suba el flujo neto justo sobre el tope de amarillo."
+				}
+			],
+			"imperfect": {
+				"en": "Qualified demand is an estimate, and a smaller order will trigger again sooner.",
+				"es": "La demanda calificada es una estimación, y un pedido menor volverá a dispararse antes."
+			},
+			"task": {
+				"type": "register",
+				"register": "orders",
+				"criteria": [
+					{
+						"id": "cash",
+						"kind": "total",
+						"column": "order",
+						"amounts": {
+							"seal": {
+								"none": 0,
+								"part": 520,
+								"full": 1100
+							},
+							"filter": {
+								"none": 0,
+								"part": 260,
+								"full": 650
+							},
+							"belt": {
+								"none": 0,
+								"part": 300,
+								"full": 600
+							}
+						},
+						"max": 1400,
+						"text": {
+							"en": "Orders cost no more than $1,400",
+							"es": "Los pedidos no cuestan más de $1,400"
+						},
+						"why": {
+							"en": "An order the business cannot pay for is not a plan.",
+							"es": "Un pedido que el negocio no puede pagar no es un plan."
+						}
+					},
+					{
+						"id": "why",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 15,
+						"text": {
+							"en": "Every row has a written reason",
+							"es": "Cada fila tiene un motivo escrito"
+						},
+						"why": {
+							"en": "The buyer next period needs to know why each part was ordered or left.",
+							"es": "El comprador del periodo siguiente necesita saber por qué se pidió o no cada pieza."
+						}
+					}
+				]
+			}
 		}
 	],
-	"registers": {},
+	"registers": {
+		"orders": {
+			"id": "orders",
+			"title": {
+				"en": "Order plan",
+				"es": "Plan de pedidos"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "order",
+					"kind": "choice",
+					"label": {
+						"en": "Order",
+						"es": "Pedido"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "No order",
+								"es": "Sin pedido"
+							}
+						},
+						{
+							"id": "part",
+							"label": {
+								"en": "Smaller order that lifts net flow just above top of yellow",
+								"es": "Pedido menor que sube el flujo neto justo sobre el tope de amarillo"
+							}
+						},
+						{
+							"id": "full",
+							"label": {
+								"en": "Order up to top of green",
+								"es": "Pedir hasta el tope de verde"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 220,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "seal",
+					"label": {
+						"en": "Pump seal ($20 each): net flow 15, top of yellow 40, top of green 70",
+						"es": "Sello de bomba ($20 c/u): flujo neto 15, tope de amarillo 40, tope de verde 70"
+					}
+				},
+				{
+					"id": "filter",
+					"label": {
+						"en": "Filter ($10 each): net flow 25, top of yellow 50, top of green 90",
+						"es": "Filtro ($10 c/u): flujo neto 25, tope de amarillo 50, tope de verde 90"
+					}
+				},
+				{
+					"id": "belt",
+					"label": {
+						"en": "Belt ($30 each): net flow 80, top of yellow 40, top of green 70",
+						"es": "Banda ($30 c/u): flujo neto 80, tope de amarillo 40, tope de verde 70"
+					}
+				}
+			],
+			"rank": {},
+			"answer": {
+				"cells": {
+					"seal.order": {
+						"accept": [
+							"part",
+							"full"
+						],
+						"why": {
+							"en": "Its net flow is at or below top of yellow, so an order is due now.",
+							"es": "Su flujo neto está en o por debajo del tope de amarillo, así que toca pedir ahora."
+						}
+					},
+					"filter.order": {
+						"accept": [
+							"part",
+							"full"
+						],
+						"why": {
+							"en": "Its net flow is at or below top of yellow, so an order is due now.",
+							"es": "Su flujo neto está en o por debajo del tope de amarillo, así que toca pedir ahora."
+						}
+					},
+					"belt.order": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Its net flow is above top of yellow, so the buffer does not trigger.",
+							"es": "Su flujo neto está sobre el tope de amarillo, así que el colchón no se dispara."
+						}
+					}
+				}
+			}
+		}
+	},
 	"rubric": {
 		"outcomes": [
 			{
@@ -480,6 +824,89 @@
 						}
 					}
 				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "A due part is left out or the cash is exceeded.",
+							"es": "Deja fuera una pieza pendiente o excede el efectivo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Orders both due parts, leaves the third and stays within the cash.",
+							"es": "Pide las dos piezas pendientes, deja la tercera y no excede el efectivo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.seal.order",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.filter.order",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.belt.order",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.cash",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The same, with a reason for every part.",
+							"es": "Lo mismo, con un motivo para cada pieza."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.seal.order",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.filter.order",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.belt.order",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.cash",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.why",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
 			}
 		],
 		"pass": {
@@ -577,7 +1004,7 @@
 		}
 	],
 	"instructor": {
-		"session_minutes": 60,
+		"session_minutes": 85,
 		"plan": [
 			{
 				"minutes": 10,
@@ -594,6 +1021,13 @@
 				}
 			},
 			{
+				"minutes": 10,
+				"activity": {
+					"en": "The published buffer: size the three zones and stack them; discuss where the factors come from.",
+					"es": "El colchón publicado: dimensionar las tres zonas y apilarlas; debatir de dónde salen los factores."
+				}
+			},
+			{
 				"minutes": 15,
 				"activity": {
 					"en": "Scenario 2: the spike inside the zone; discuss whether a one-off call-off should change the rule.",
@@ -605,6 +1039,13 @@
 				"activity": {
 					"en": "Scenario 3: buffer or MRP under the same swing, then the reasons.",
 					"es": "Escenario 3: colchón o MRP ante el mismo cambio, luego las razones."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Write the order plan within the cash and defend it.",
+					"es": "Redactar el plan de pedidos dentro del efectivo y defenderlo."
 				}
 			},
 			{
@@ -627,8 +1068,16 @@
 		],
 		"reading": [
 			{
-				"cite": "Demand Driven Institute, DDMRP conceptual overview (edition and rights to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Kortabarria, A., Apaolaza, U., Lizarralde, A. and Amorrortu, I. (Mondragon Unibertsitatea), 'Material management without forecasting: From MRP to demand driven MRP', Journal of Industrial Engineering and Management 11(4), 2018, pp. 632-650",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Azzamouri, A., Baptiste, P., Dessevre, G. and Pellerin, R. (Polytechnique Montreal), 'Demand Driven Material Requirements Planning (DDMRP): A systematic review and classification', Journal of Industrial Engineering and Management 14(3), 2021, pp. 439-456",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Paredes Rodríguez, A. M., Ciro Jaramillo, K. and Jaramillo, J. D. (Corporación Universitaria Minuto de Dios), 'Simulación de una política de inventario basada en la metodología Demand Driven MRP desde un enfoque de redes de Petri', Ingeniería 27(1), 2022, e18002, Figure 2 and Table II",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -707,5 +1156,15 @@
 				}
 			]
 		}
-	}
+	},
+	"disagreements": [
+		{
+			"en": "How far the method is proven. Kortabarria and others report one company that moved from MRP: average stock on hand of 579 items fell by 52.53% while consumption rose 8.7% and service stayed high. The Montreal review finds the method not yet mature: much of the research uses teaching cases and the main parameters are set by rule of thumb.",
+			"es": "Cuánto está probado el método. Kortabarria y otros describen una empresa que dejó MRP: las existencias medias de 579 artículos bajaron un 52.53% mientras el consumo subió un 8.7% y el servicio se mantuvo alto. La revisión de Montreal concluye que el método aún no es maduro: mucha investigación usa casos didácticos y los parámetros principales se fijan de forma empírica."
+		},
+		{
+			"en": "Whether buffers cut stock. The Spanish company's stock fell. The Colombian simulation of a hardware shop raised average stock for most products, while the service level rose by about 25%.",
+			"es": "Si los colchones reducen las existencias. Las de la empresa española bajaron. La simulación colombiana de una ferretería subió las existencias medias en la mayoría de los productos, mientras el nivel de servicio subió alrededor de un 25%."
+		}
+	]
 }

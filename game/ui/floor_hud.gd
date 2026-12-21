@@ -1015,7 +1015,12 @@ func layout(is_compact: bool, extra: int) -> void:
 		speed_chip.add_theme_font_size_override("font_size",body-1)
 	speed_box.reset_size()
 	var speed_size: float=speed_box.get_combined_minimum_size().x
-	var centre_left: float=720.0-(run_width+6.0+speed_size)*0.5
+	# #1346: Choose order stands left of Run in the casual factory. Its width comes from its one fixed caption.
+	var order_width: float=0.0
+	if host.order_button.visible: order_width=host.order_button.get_theme_font("font").get_string_size(L.t("Choose order"),HORIZONTAL_ALIGNMENT_LEFT,-1,body).x+34.0
+	var order_space: float=order_width+6.0 if order_width>0.0 else 0.0
+	var centre_left: float=720.0-(order_space+run_width+6.0+speed_size)*0.5
+	place(host.order_button,Rect2(centre_left,top,order_width,row_height),body)
 	place(host.play_button,Rect2(centre_left,top,run_width,row_height),body)
 	speed_box.position=Vector2(centre_left+run_width+6.0,top)
 	speed_box.size=Vector2(speed_size,row_height)
@@ -1036,14 +1041,15 @@ func layout(is_compact: bool, extra: int) -> void:
 	# An icon over its name stands taller than the row, so the whole strip takes the tallest button's height.
 	var strip_height: float=row_height
 	for button in top_buttons: strip_height=maxf(strip_height,button.size.y)
-	for control in chips.slice(1)+top_buttons+[host.play_button,speed_box,host.speed_picker]: control.size.y=strip_height
+	for control in chips.slice(1)+top_buttons+[host.order_button,host.play_button,speed_box,host.speed_picker]: control.size.y=strip_height
 	if speed_chip!=null: speed_chip.custom_minimum_size.y=strip_height
 	# #43: Run and speed shift left of the icon buttons; a window too narrow for that gives them a second row.
-	var group: float=run_width+6.0+speed_size
+	var group: float=order_space+run_width+6.0+speed_size
 	var fitted: float=minf(centre_left,top_buttons[0].position.x-6.0-group)
 	var second_row: bool=fitted<x
 	if second_row: fitted=centre_left
-	host.play_button.position=Vector2(fitted,top+(strip_height+8.0 if second_row else 0.0))
+	host.order_button.position=Vector2(fitted,top+(strip_height+8.0 if second_row else 0.0))
+	host.play_button.position=host.order_button.position+Vector2(order_space,0)
 	speed_box.position=host.play_button.position+Vector2(run_width+6.0,0)
 	host.speed_picker.position=speed_box.position
 	for button in host.optional_toolbar: button.visible=true
@@ -1943,7 +1949,7 @@ func caption_obstacles() -> Array[Rect2]:
 	if host.build_mode: nodes.append_array(shelf.cards.get_children()+host.build_tools+[catalogue_button,rooms_button,rotate_button])
 	nodes.append_array([ghost_button,happening_button,host.alerts_button])
 	# #1214: nor a floor control. An open desk or report already covers those.
-	if not host.report_panel.visible: nodes.append_array(top_buttons+[host.play_button,speed_box])
+	if not host.report_panel.visible: nodes.append_array(top_buttons+[host.order_button,host.play_button,speed_box])
 	if not desk_open(): nodes.append_array(camera_buttons+rail+[minimap,crew_box,rotate_button,cancel_move_button,goals_box,host.alert_inbox.stack])
 	if host.shell!=null and host.shell.guide_card!=null: nodes.append(host.shell.guide_card)
 	if host.workshop_guide!=null: nodes.append(host.workshop_guide)
@@ -2277,7 +2283,7 @@ func sync_figures() -> void:
 ## open drawer, inspector, build tools, walls, camera and crew. Anything else focusable follows.
 func update_focus_chain() -> void:
 	var ordered: Array[Control]=[]
-	var known: Array=[host.play_button,host.speed_picker]
+	var known: Array=[host.order_button,host.play_button,host.speed_picker]
 	known.append_array(top_buttons)
 	known.append_array(rail)
 	known.append_array(overlay_chips)

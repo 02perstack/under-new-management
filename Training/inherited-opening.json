@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "name": "The shop you inherited",
+  "cash": 6500,
+  "wip_cap": 4,
+  "stock": [
+    10,
+    0,
+    0
+  ],
+  "site": {
+    "width": 12,
+    "height": 10,
+    "receiving": [
+      0,
+      5
+    ],
+    "dispatch": [
+      10,
+      5
+    ]
+  },
+  "brief": "You take over a small shop. The last owner left a half-finished improvement, one promised order and a strange clamp on the Panel cutter. Look before you change anything.",
+  "input_sources": {
+    "stock": "assumption",
+    "orders": "assumption"
+  },
+  "stations": [
+    {
+      "kind": 0,
+      "x": 2,
+      "y": 3,
+      "name": "Panel cutter"
+    },
+    {
+      "kind": 1,
+      "x": 5,
+      "y": 3,
+      "name": "Assembly bench"
+    },
+    {
+      "kind": 2,
+      "x": 8,
+      "y": 3,
+      "name": "Test desk"
+    }
+  ],
+  "orders": [
+    {
+      "name": "Promised enclosure order",
+      "material": 0,
+      "units": 4,
+      "due": 140,
+      "price": 1500
+    },
+    {
+      "name": "Guard plates",
+      "material": 0,
+      "units": 4,
+      "due": 190,
+      "price": 1000
+    }
+  ],
+  "inherited": {
+    "station": 0,
+    "order": 0,
+    "workaround": "A clamp and a wooden spacer hold the Panel cutter guide",
+    "cause": "The guide rail wanders after about an hour of cutting. The clamp and spacer stop the drift; without them panels cut oversize and the cutter jams.",
+    "improvement": "Move the Test desk next to the Assembly bench (started, never finished)"
+  }
+}

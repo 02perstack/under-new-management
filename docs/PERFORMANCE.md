@@ -66,3 +66,20 @@ The pack was 12.54 MB before `docs/` and the save fixtures were left out of it. 
 | Load and restore | 113.2 ms | 119.6 ms | 119.6 ms |
 
 These are not frame rates. The simulation work for one frame at 60× alone is over the 33.3 ms budget for 30 frames a second. A rendered Windows run on a player-like computer is still needed; the CI job repeats the headless one and keeps `report.md` in its `release-record` artifact.
+
+## Floor repaint at 12x, 2026-12-21 (#1354)
+
+Report: the floor looked frozen for about 100 seconds at 12x while minutes kept passing. Measured in an isolated 1152x720 window (Godot 4.7.2, Windows 11, Intel Iris Xe, frame pacing on, other work running on the computer, so frame times are pessimistic).
+
+| Phase at 12x | Seconds | Minutes simulated | Floor draw callbacks | Frames presented | Longest gap between draws |
+|---|---|---|---|---|---|
+| First Workshop, window visible | 10.3 | 207 | 273 | 330 | 306 ms |
+| Mature workshop, visible | 12.1 | 361 | 218 | 245 | 491 ms |
+| Casual Factory, visible | 12.0 | 473 | 259 | 697 | 339 ms |
+| Mature workshop, window minimised | 6.0 | 129 | 81 | **0** | 237 ms |
+| Same shift, window restored | 4.0 | 104 | 71 | 77 | 110 ms |
+
+- **Reproduced:** with the window minimised, the shift keeps running and the floor keeps asking to be drawn, but the engine presents no frame. A capture of the window then shows an old picture. It recovers when the window is restored. **Since 21 December 2026 (owner decision, #1354) the shift pauses when the window is minimised and says why; the table above was measured before that.**
+- **Not reproduced:** a stall in a visible window. The longest gap was half a second.
+- **Not established:** that the playtest window was minimised or covered. That is a hypothesis; the original profile was not kept.
+- No drawing code was changed. `speed_tests.gd` now checks that a running floor is drawn repeatedly at 12x; the paused-floor redraw limit is unchanged and still tested.

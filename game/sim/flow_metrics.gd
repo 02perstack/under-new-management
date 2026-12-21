@@ -170,6 +170,7 @@ static func timed_flow(batches: Array, horizon: int) -> Dictionary:
 		var started: int=int(batch.started)
 		if started<0 or started>=horizon: continue
 		var finished: int=int(batch.get("finished",-1))
+		if finished>=0 and finished<started: return {"error":"Batch %s finishes before it starts." % str(batch.id)}
 		var open: bool=finished<0 or finished>horizon
 		var end: int=horizon if open else finished
 		var row: Dictionary={"id":batch.id,"open":open,"elapsed":end-started,"processing":0,"queue":0,"handling":0,"other":0}
@@ -185,6 +186,9 @@ static func timed_flow(batches: Array, horizon: int) -> Dictionary:
 		spans.sort_custom(func(a,b): return a[0]<b[0])
 		for i in range(1,spans.size()):
 			if spans[i][0]<spans[i-1][1]: return {"error":"Batch %s has overlapping intervals." % str(batch.id)}
+		# A timed task counts only the minutes it was credited with work; the rest of its running time is unexplained.
+		# shortcut: the count is not dated, so at a past horizon it is an upper bound; record loss spans to tighten it.
+		if batch.has("worked"): row.processing=mini(row.processing,int(batch.worked))
 		row.other=row.elapsed-row.processing-row.queue-row.handling
 		for key in totals: totals[key]+=row[key]
 		if open: open_ids.append(batch.id)
@@ -195,20 +199,24 @@ static func timed_flow(batches: Array, horizon: int) -> Dictionary:
 		horizon,open_ids.size(),done_count,totals.processing,totals.queue,totals.handling,totals.other,totals.elapsed]
 	return {"horizon":horizon,"batches":rows,"open_count":open_ids.size(),"open_ids":open_ids,"finished_count":done_count,"totals":totals,"reconciled":reconciled,"text":text}
 
-## Timed batches from route_model tasks: running time is processing, pauses are queue time and a
-## reserved task waits in queue from its reservation (`reserved_at`, when recorded) to its start.
+## Timed batches from route_model tasks: running time is processing (at most `worked_minutes` when the task records
+## them), pauses are queue time and a reserved task waits in queue from its reservation (`reserved_at`, when
+## recorded) to its start, started or not.
 static func batches_from_tasks(tasks: Array) -> Array:
 	var rows: Array=[]
 	for task in tasks:
-		if int(task.get("actual_start",-1))<0: continue
-		var start: int=int(task.actual_start)
+		var actual: int=int(task.get("actual_start",-1))
+		var start: int=int(task.get("reserved_at",actual))
+		if start<0: continue
 		var finish: int=int(task.get("actual_finish",-1))
-		var intervals: Array=[]
-		var cursor: int=start
+		var intervals: Array=[{"kind":"queue","from":start,"to":actual}]
+		var cursor: int=actual
 		for pause in task.get("pauses",[]):
 			intervals.append({"kind":"processing","from":cursor,"to":int(pause.from)})
 			intervals.append({"kind":"queue","from":int(pause.from),"to":int(pause.to)})
 			cursor=int(pause.to)
 		if cursor>=0: intervals.append({"kind":"processing","from":cursor,"to":finish})
-		rows.append({"id":"task %d" % (int(task.id)+1),"started":start,"finished":finish,"intervals":intervals})
+		var row: Dictionary={"id":"task %d" % (int(task.id)+1),"started":start,"finished":finish,"intervals":intervals}
+		if task.has("worked_minutes"): row.worked=int(task.worked_minutes)
+		rows.append(row)
 	return rows

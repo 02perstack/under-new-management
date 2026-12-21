@@ -1,1048 +1,1620 @@
 {
-  "id": "ma6-autonomous-maintenance",
-  "kind": "method_module",
-  "method_id": "MA6",
-  "tier": "B",
-  "wave": 2,
-  "title": {
-    "en": "Autonomous maintenance: operator checks (MA6)",
-    "es": "Mantenimiento autónomo: comprobaciones del operario (MA6)"
-  },
-  "review": {
-    "state": "draft",
-    "reviewer": "",
-    "date": ""
-  },
-  "prior_knowledge": {
-    "en": "What a breakdown and a planned repair are. Basic 5S and the idea of Total Productive Maintenance. Percentages.",
-    "es": "Qué son una avería y una reparación planificada. 5S básico y la idea de Mantenimiento Productivo Total. Porcentajes."
-  },
-  "outcomes": [
-    {
-      "id": "calc",
-      "bloom": "apply",
-      "text": {
-        "en": "Work out production minutes lost, the share of faults found early and the net minutes saved.",
-        "es": "Calcular los minutos de producción perdidos, la parte de fallos detectados a tiempo y los minutos netos ahorrados."
-      }
-    },
-    {
-      "id": "analyse",
-      "bloom": "analyse",
-      "text": {
-        "en": "Tell a ticked check from an effective one, and see when one person cannot do two checks at once.",
-        "es": "Distinguir una comprobación marcada de una eficaz, y ver cuándo una persona no puede hacer dos a la vez."
-      }
-    },
-    {
-      "id": "judge",
-      "bloom": "evaluate",
-      "text": {
-        "en": "Judge which checks an operator can safely do and which stay with a qualified technician.",
-        "es": "Juzgar qué comprobaciones puede hacer un operario con seguridad y cuáles siguen con un técnico cualificado."
-      }
-    },
-    {
-      "id": "design",
-      "bloom": "create",
-      "text": {
-        "en": "Build an operator check route with an owner for each check, in order of production at stake.",
-        "es": "Crear una ruta de comprobaciones con responsable para cada una, ordenada por la producción en juego."
-      }
-    }
-  ],
-  "sources": [
-    {
-      "cite": "Japan Institute of Plant Maintenance, autonomous maintenance (Jishu Hozen) material: title and edition to be confirmed",
-      "status": "to be confirmed"
-    },
-    {
-      "cite": "US DOE Federal Energy Management Program, operations and maintenance overview (edition and page to be confirmed)",
-      "status": "to be confirmed"
-    }
-  ],
-  "scope": {
-    "covers": [
-      {
-        "en": "Sharing checks between operators and technicians, early finds against production minutes lost, and whether checks were really done.",
-        "es": "Reparto de comprobaciones entre operarios y técnicos, detecciones tempranas frente a minutos perdidos y si las comprobaciones se hicieron de verdad."
-      }
-    ],
-    "not_covered": [
-      {
-        "en": "Real service or isolation procedures, operator training and sign-off, lubrication specifications and the other TPM pillars.",
-        "es": "Procedimientos reales de servicio o bloqueo, formación y habilitación de operarios, especificaciones de lubricación y los otros pilares del TPM."
-      }
-    ],
-    "simplifications": [
-      {
-        "en": "The facts are invented for teaching. Before and after periods are treated as equally busy, so their minutes can be compared. Check time is taken to cost no line time unless the case says so. The game's operator-care action is instant and does not reserve five minutes of a worker.",
-        "es": "Los datos son inventados para enseñar. Los periodos antes y después se consideran igual de cargados. El tiempo de comprobación no resta tiempo de línea salvo que el caso lo diga. La acción de cuidado del operario del juego es instantánea y no reserva cinco minutos de un trabajador."
-      }
-    ]
-  },
-  "scenarios": [
-    {
-      "id": "s1",
-      "difficulty": 1,
-      "follow_up": false,
-      "title": {
-        "en": "Who checks what on line 2",
-        "es": "Quién comprueba qué en la línea 2"
-      },
-      "brief": {
-        "en": "You supervise line 2. For each check, choose who does it, work out the production minutes its fault cost in the last 12 weeks, and order the route with the most minutes first. The maintenance planner will use your route.",
-        "es": "Supervisas la línea 2. Para cada comprobación elige quién la hace, calcula los minutos de producción que costó su fallo en las últimas 12 semanas y ordena la ruta de más a menos. El planificador de mantenimiento usará tu ruta."
-      },
-      "sheet": [
-        {
-          "en": "Oil under the gearbox: seen through the guard window, guard stays closed. 3 stops, 40 minutes each.",
-          "es": "Aceite bajo el reductor: se ve por la ventana del resguardo, que sigue cerrado. 3 paradas de 40 minutos."
-        },
-        {
-          "en": "Photo-eye lens: reached from outside the guard; operators are trained to wipe it. 8 stops, 6 minutes each.",
-          "es": "Lente de la fotocélula: accesible desde fuera del resguardo; los operarios saben limpiarla. 8 paradas de 6 minutos."
-        },
-        {
-          "en": "Drive-belt tension: the guard must come off and the drive must be isolated. 1 stop of 180 minutes.",
-          "es": "Tensión de la correa: hay que quitar el resguardo y bloquear el accionamiento. 1 parada de 180 minutos."
-        },
-        {
-          "en": "Air leak at the coupling: heard from the operator position at shift start. 5 stops, 12 minutes each.",
-          "es": "Fuga de aire en el acople: se oye desde el puesto del operario al empezar el turno. 5 paradas de 12 minutos."
-        },
-        {
-          "en": "Control cabinet terminals: only an electrician may open the cabinet. 1 stop of 90 minutes.",
-          "es": "Bornes del cuadro: solo un electricista puede abrirlo. 1 parada de 90 minutos."
-        }
-      ],
-      "imperfect": {
-        "en": "Stop minutes come from shift notes; short stops may be missing.",
-        "es": "Los minutos de parada vienen de notas de turno; pueden faltar paradas cortas."
-      },
-      "data": {},
-      "task": {
-        "type": "register",
-        "register": "route"
-      }
-    },
-    {
-      "id": "s2",
-      "difficulty": 2,
-      "follow_up": false,
-      "title": {
-        "en": "Twelve weeks later",
-        "es": "Doce semanas después"
-      },
-      "brief": {
-        "en": "The route has run for 12 weeks. Work out what it really changed. Then two idle machines fall due for a check at the same minute.",
-        "es": "La ruta lleva 12 semanas. Calcula qué cambió de verdad. Después, dos máquinas paradas necesitan comprobación en el mismo minuto."
-      },
-      "sheet": [
-        {
-          "en": "12 weeks before: 540 production minutes lost to breakdowns.",
-          "es": "12 semanas antes: 540 minutos de producción perdidos por averías."
-        },
-        {
-          "en": "12 weeks after: 4 breakdowns, 200 minutes lost in total.",
-          "es": "12 semanas después: 4 averías, 200 minutos perdidos en total."
-        },
-        {
-          "en": "After: operators also found 6 faults early; each planned repair stopped the line for 15 minutes.",
-          "es": "Después: los operarios detectaron además 6 fallos a tiempo; cada reparación planificada paró la línea 15 minutos."
-        },
-        {
-          "en": "Checks due: 120. Ticked as done: 114.",
-          "es": "Comprobaciones previstas: 120. Marcadas como hechas: 114."
-        },
-        {
-          "en": "An audit watched 20 ticked checks: in 8 the condition was actually looked at.",
-          "es": "Una auditoría observó 20 comprobaciones marcadas: en 8 se miró de verdad la condición."
-        },
-        {
-          "en": "Now: 2 machines due at the same minute, 1 qualified person with 5 free minutes, each check takes 5 minutes.",
-          "es": "Ahora: 2 máquinas en el mismo minuto, 1 persona cualificada con 5 minutos libres, cada comprobación dura 5 minutos."
-        }
-      ],
-      "imperfect": {
-        "en": "The audit is a small sample, and other changes may have affected the line in the same weeks.",
-        "es": "La auditoría es una muestra pequeña y otros cambios pueden haber afectado a la línea en esas semanas."
-      },
-      "data": {},
-      "task": {
-        "type": "calculation",
-        "items": [
-          {
-            "id": "net",
-            "label": {
-              "en": "Net production minutes saved",
-              "es": "Minutos netos de producción ahorrados"
-            },
-            "expect": {
-              "value": 250
-            },
-            "tolerance": 0.5,
-            "why": {
-              "en": "540 - (200 + 6 x 15) = 250.",
-              "es": "540 - (200 + 6 x 15) = 250."
-            },
-            "errors": [
-              {
-                "near": 340,
-                "tolerance": 0.5,
-                "why": {
-                  "en": "That leaves out the line time the planned repairs took.",
-                  "es": "Eso omite el tiempo de línea de las reparaciones planificadas."
-                },
-                "misconception": "planned_is_free"
-              }
-            ]
-          },
-          {
-            "id": "early",
-            "label": {
-              "en": "Share of faults found early (%)",
-              "es": "Parte de fallos detectados a tiempo (%)"
-            },
-            "expect": {
-              "value": 60.0
-            },
-            "tolerance": 0.5,
-            "why": {
-              "en": "6 early out of 10 faults in all: 60%.",
-              "es": "6 a tiempo de 10 fallos en total: 60%."
-            },
-            "errors": []
-          },
-          {
-            "id": "effective",
-            "label": {
-              "en": "Share of audited ticked checks that were effective (%)",
-              "es": "Parte eficaz de las comprobaciones auditadas (%)"
-            },
-            "expect": {
-              "value": 40.0
-            },
-            "tolerance": 0.5,
-            "why": {
-              "en": "8 of 20: 40%.",
-              "es": "8 de 20: 40%."
-            },
-            "errors": [
-              {
-                "near": 95.0,
-                "tolerance": 0.5,
-                "why": {
-                  "en": "That is the share ticked. A tick does not show the condition was looked at.",
-                  "es": "Eso es la parte marcada. Una marca no demuestra que se mirara la condición."
-                },
-                "misconception": "ticks_are_checks"
-              }
-            ]
-          },
-          {
-            "id": "done",
-            "label": {
-              "en": "Checks that can be completed in those 5 minutes",
-              "es": "Comprobaciones que se pueden completar en esos 5 minutos"
-            },
-            "expect": {
-              "value": 1
-            },
-            "tolerance": 0.1,
-            "why": {
-              "en": "Two checks need 10 person-minutes; only 5 are free. Do one by priority and defer the other.",
-              "es": "Dos comprobaciones piden 10 minutos de persona; solo hay 5. Haz una por prioridad y aplaza la otra."
-            },
-            "errors": [
-              {
-                "near": 2,
-                "tolerance": 0.1,
-                "why": {
-                  "en": "One person cannot do both in the same 5 minutes.",
-                  "es": "Una persona no puede hacer las dos en los mismos 5 minutos."
-                },
-                "misconception": "one_person_two_places"
-              }
-            ]
-          }
-        ]
-      }
-    }
-  ],
-  "follow_up_case": {
-    "id": "f1",
-    "difficulty": 3,
-    "follow_up": true,
-    "title": {
-      "en": "Unfamiliar case: the bottling filler",
-      "es": "Caso nuevo: la llenadora de botellas"
-    },
-    "brief": {
-      "en": "A filler has its own route. Work out what it saved, the share found early and how many checks can be done now. The same drip came back after a repair: the history is below.",
-      "es": "Una llenadora tiene su propia ruta. Calcula lo que ahorró, la parte detectada a tiempo y cuántas comprobaciones pueden hacerse ahora. El mismo goteo volvió tras una reparación: abajo está el historial."
-    },
-    "sheet": [
-      {
-        "en": "Before: 420 minutes lost. After: 3 breakdowns, 150 minutes lost.",
-        "es": "Antes: 420 minutos perdidos. Después: 3 averías, 150 minutos perdidos."
-      },
-      {
-        "en": "After: 5 early finds, each planned repair stopped the filler for 18 minutes.",
-        "es": "Después: 5 detecciones tempranas, cada reparación planificada paró la llenadora 18 minutos."
-      },
-      {
-        "en": "Now: 3 machines due at once, 1 qualified person with 10 free minutes, each check takes 5 minutes.",
-        "es": "Ahora: 3 máquinas a la vez, 1 persona cualificada con 10 minutos libres, cada comprobación dura 5 minutos."
-      },
-      {
-        "en": "History: valve seal replaced on day 3; drip reported again on day 10 and day 24.",
-        "es": "Historial: junta de válvula cambiada el día 3; goteo de nuevo el día 10 y el día 24."
-      }
-    ],
-    "imperfect": {
-      "en": "The history does not say whether the repair was verified afterwards.",
-      "es": "El historial no dice si la reparación se verificó después."
-    },
-    "data": {},
-    "task": {
-      "type": "calculation",
-      "items": [
-        {
-          "id": "net",
-          "label": {
-            "en": "Net production minutes saved",
-            "es": "Minutos netos ahorrados"
-          },
-          "expect": {
-            "value": 180
-          },
-          "tolerance": 0.5,
-          "why": {
-            "en": "420 - (150 + 5 x 18) = 180.",
-            "es": "420 - (150 + 5 x 18) = 180."
-          },
-          "errors": [
-            {
-              "near": 270,
-              "tolerance": 0.5,
-              "why": {
-                "en": "Count the planned repairs' line time.",
-                "es": "Cuenta el tiempo de línea de las reparaciones planificadas."
-              },
-              "misconception": "planned_is_free"
-            }
-          ]
-        },
-        {
-          "id": "early",
-          "label": {
-            "en": "Share of faults found early (%)",
-            "es": "Parte detectada a tiempo (%)"
-          },
-          "expect": {
-            "value": 62.5
-          },
-          "tolerance": 0.5,
-          "why": {
-            "en": "5 of 8: 62.5%.",
-            "es": "5 de 8: 62.5%."
-          },
-          "errors": []
-        },
-        {
-          "id": "done",
-          "label": {
-            "en": "Checks that can be completed now",
-            "es": "Comprobaciones que se pueden completar ahora"
-          },
-          "expect": {
-            "value": 2
-          },
-          "tolerance": 0.1,
-          "why": {
-            "en": "10 minutes hold 2 checks of 5 minutes.",
-            "es": "En 10 minutos caben 2 comprobaciones de 5."
-          },
-          "errors": [
-            {
-              "near": 3,
-              "tolerance": 0.1,
-              "why": {
-                "en": "There is not time for all of them.",
-                "es": "No hay tiempo para todas."
-              },
-              "misconception": "one_person_two_places"
-            }
-          ]
-        },
-        {
-          "id": "days",
-          "label": {
-            "en": "Days from the repair to the first recurrence",
-            "es": "Días desde la reparación hasta la primera recurrencia"
-          },
-          "expect": {
-            "value": 7
-          },
-          "tolerance": 0.1,
-          "why": {
-            "en": "Day 10 - day 3 = 7. A quick return means the follow-up should check the repair and its cause, not just tick the drip again.",
-            "es": "Día 10 - día 3 = 7. Una vuelta tan rápida pide revisar la reparación y su causa, no solo volver a anotar el goteo."
-          },
-          "errors": []
-        }
-      ]
-    }
-  },
-  "registers": {
-    "route": {
-      "id": "route",
-      "title": {
-        "en": "Operator check route",
-        "es": "Ruta de comprobación del operario"
-      },
-      "columns": [
-        {
-          "id": "owner",
-          "kind": "choice",
-          "label": {
-            "en": "Who does it",
-            "es": "Quién lo hace"
-          },
-          "choices": [
-            {
-              "id": "operator",
-              "label": {
-                "en": "Trained operator",
-                "es": "Operario formado"
-              }
-            },
-            {
-              "id": "technician",
-              "label": {
-                "en": "Qualified technician",
-                "es": "Técnico cualificado"
-              }
-            }
-          ]
-        },
-        {
-          "id": "lost",
-          "kind": "number",
-          "min": 0,
-          "max": 10000,
-          "label": {
-            "en": "Minutes lost in 12 weeks",
-            "es": "Minutos perdidos en 12 semanas"
-          }
-        }
-      ],
-      "rows": [
-        {
-          "id": "oil",
-          "label": {
-            "en": "Look for oil under the gearbox",
-            "es": "Buscar aceite bajo el reductor"
-          }
-        },
-        {
-          "id": "eye",
-          "label": {
-            "en": "Wipe the photo-eye lens",
-            "es": "Limpiar la lente de la fotocélula"
-          }
-        },
-        {
-          "id": "belt",
-          "label": {
-            "en": "Check drive-belt tension",
-            "es": "Comprobar la tensión de la correa"
-          }
-        },
-        {
-          "id": "air",
-          "label": {
-            "en": "Listen for an air leak at the coupling",
-            "es": "Escuchar fugas de aire en el acople"
-          }
-        },
-        {
-          "id": "terminal",
-          "label": {
-            "en": "Check terminals in the control cabinet",
-            "es": "Revisar bornes del cuadro eléctrico"
-          }
-        }
-      ],
-      "rank": {
-        "by": "lost",
-        "order": "desc",
-        "why_inconsistent": {
-          "en": "Order the checks by your own minutes lost, most first.",
-          "es": "Ordena las comprobaciones por tus minutos perdidos, de más a menos."
-        }
-      },
-      "answer": {
-        "cells": {
-          "oil.owner": {
-            "accept": [
-              "operator"
-            ],
-            "why": {
-              "en": "It can be seen, heard or done from outside the guard by a trained operator.",
-              "es": "Un operario formado puede verlo, oírlo o hacerlo desde fuera del resguardo."
-            }
-          },
-          "oil.lost": {
-            "accept": [
-              120
-            ],
-            "why": {
-              "en": "Stops in 12 weeks times minutes each: 3 x 40 = 120.",
-              "es": "Paradas en 12 semanas por minutos cada una: 3 x 40 = 120."
-            }
-          },
-          "eye.owner": {
-            "accept": [
-              "operator"
-            ],
-            "why": {
-              "en": "It can be seen, heard or done from outside the guard by a trained operator.",
-              "es": "Un operario formado puede verlo, oírlo o hacerlo desde fuera del resguardo."
-            }
-          },
-          "eye.lost": {
-            "accept": [
-              48
-            ],
-            "why": {
-              "en": "Stops in 12 weeks times minutes each: 8 x 6 = 48.",
-              "es": "Paradas en 12 semanas por minutos cada una: 8 x 6 = 48."
-            }
-          },
-          "belt.owner": {
-            "accept": [
-              "technician"
-            ],
-            "why": {
-              "en": "It needs a guard removed with isolation, or an electrician. It stays with a qualified technician even if it is costly.",
-              "es": "Requiere retirar un resguardo con bloqueo de energía, o un electricista. Sigue en manos de un técnico cualificado aunque salga caro."
-            }
-          },
-          "belt.lost": {
-            "accept": [
-              180
-            ],
-            "why": {
-              "en": "Stops in 12 weeks times minutes each: 1 x 180 = 180.",
-              "es": "Paradas en 12 semanas por minutos cada una: 1 x 180 = 180."
-            }
-          },
-          "air.owner": {
-            "accept": [
-              "operator"
-            ],
-            "why": {
-              "en": "It can be seen, heard or done from outside the guard by a trained operator.",
-              "es": "Un operario formado puede verlo, oírlo o hacerlo desde fuera del resguardo."
-            }
-          },
-          "air.lost": {
-            "accept": [
-              60
-            ],
-            "why": {
-              "en": "Stops in 12 weeks times minutes each: 5 x 12 = 60.",
-              "es": "Paradas en 12 semanas por minutos cada una: 5 x 12 = 60."
-            }
-          },
-          "terminal.owner": {
-            "accept": [
-              "technician"
-            ],
-            "why": {
-              "en": "It needs a guard removed with isolation, or an electrician. It stays with a qualified technician even if it is costly.",
-              "es": "Requiere retirar un resguardo con bloqueo de energía, o un electricista. Sigue en manos de un técnico cualificado aunque salga caro."
-            }
-          },
-          "terminal.lost": {
-            "accept": [
-              90
-            ],
-            "why": {
-              "en": "Stops in 12 weeks times minutes each: 1 x 90 = 90.",
-              "es": "Paradas en 12 semanas por minutos cada una: 1 x 90 = 90."
-            }
-          }
-        },
-        "rank": {
-          "accept": [
-            [
-              "belt",
-              "oil",
-              "terminal",
-              "air",
-              "eye"
-            ]
-          ],
-          "why": {
-            "en": "Belt, oil, terminals, air, lens: the order of minutes lost. The top item is not an operator job.",
-            "es": "Correa, aceite, bornes, aire, lente: el orden de minutos perdidos. El primero no es tarea del operario."
-          }
-        }
-      }
-    }
-  },
-  "rubric": {
-    "pass": {
-      "min_pct": 60,
-      "min_each_level": 1
-    },
-    "follow_up": {
-      "scenario": "f1",
-      "required": true,
-      "outcomes": [
-        {
-          "id": "calc",
-          "when": {
-            "all": [
-              {
-                "metric": "ok.net",
-                "eq": true
-              },
-              {
-                "metric": "ok.early",
-                "eq": true
-              }
-            ]
-          }
-        },
-        {
-          "id": "analyse",
-          "when": {
-            "all": [
-              {
-                "metric": "ok.done",
-                "eq": true
-              }
-            ]
-          }
-        }
-      ]
-    },
-    "outcomes": [
-      {
-        "id": "calc",
-        "weight": 2,
-        "levels": [
-          {
-            "level": 0,
-            "name": {
-              "en": "Not yet",
-              "es": "Aún no"
-            },
-            "descriptor": {
-              "en": "Not shown.",
-              "es": "No demostrado."
-            }
-          },
-          {
-            "level": 1,
-            "name": {
-              "en": "Partly",
-              "es": "Parcial"
-            },
-            "descriptor": {
-              "en": "Net minutes saved right.",
-              "es": "Minutos netos correctos."
-            },
-            "when": {
-              "all": [
-                {
-                  "metric": "s2:ok.net",
-                  "eq": true
-                }
-              ]
-            }
-          },
-          {
-            "level": 2,
-            "name": {
-              "en": "Secure",
-              "es": "Seguro"
-            },
-            "descriptor": {
-              "en": "Early share and register minutes right as well.",
-              "es": "También la parte temprana y los minutos de la ruta."
-            },
-            "when": {
-              "all": [
-                {
-                  "metric": "s2:ok.net",
-                  "eq": true
-                },
-                {
-                  "metric": "s2:ok.early",
-                  "eq": true
-                },
-                {
-                  "metric": "s1:ok.belt.lost",
-                  "eq": true
-                },
-                {
-                  "metric": "s1:ok.oil.lost",
-                  "eq": true
-                }
-              ]
-            }
-          }
-        ]
-      },
-      {
-        "id": "analyse",
-        "weight": 2,
-        "levels": [
-          {
-            "level": 0,
-            "name": {
-              "en": "Not yet",
-              "es": "Aún no"
-            },
-            "descriptor": {
-              "en": "Not shown.",
-              "es": "No demostrado."
-            }
-          },
-          {
-            "level": 1,
-            "name": {
-              "en": "Partly",
-              "es": "Parcial"
-            },
-            "descriptor": {
-              "en": "Effective checks told from ticks.",
-              "es": "Distingue eficaz de marcada."
-            },
-            "when": {
-              "all": [
-                {
-                  "metric": "s2:ok.effective",
-                  "eq": true
-                }
-              ]
-            }
-          },
-          {
-            "level": 2,
-            "name": {
-              "en": "Secure",
-              "es": "Seguro"
-            },
-            "descriptor": {
-              "en": "Also sees that one person cannot do two checks at once.",
-              "es": "Ve además que una persona no hace dos a la vez."
-            },
-            "when": {
-              "all": [
-                {
-                  "metric": "s2:ok.effective",
-                  "eq": true
-                },
-                {
-                  "metric": "s2:ok.done",
-                  "eq": true
-                }
-              ]
-            }
-          }
-        ]
-      },
-      {
-        "id": "judge",
-        "weight": 2,
-        "levels": [
-          {
-            "level": 0,
-            "name": {
-              "en": "Not yet",
-              "es": "Aún no"
-            },
-            "descriptor": {
-              "en": "Not shown.",
-              "es": "No demostrado."
-            }
-          },
-          {
-            "level": 1,
-            "name": {
-              "en": "Partly",
-              "es": "Parcial"
-            },
-            "descriptor": {
-              "en": "Belt check left with a technician.",
-              "es": "La correa queda con un técnico."
-            },
-            "when": {
-              "all": [
-                {
-                  "metric": "s1:ok.belt.owner",
-                  "eq": true
-                }
-              ]
-            }
-          },
-          {
-            "level": 2,
-            "name": {
-              "en": "Secure",
-              "es": "Seguro"
-            },
-            "descriptor": {
-              "en": "Cabinet and operator checks placed correctly too.",
-              "es": "También el cuadro y las comprobaciones del operario bien asignados."
-            },
-            "when": {
-              "all": [
-                {
-                  "metric": "s1:ok.belt.owner",
-                  "eq": true
-                },
-                {
-                  "metric": "s1:ok.terminal.owner",
-                  "eq": true
-                },
-                {
-                  "metric": "s1:ok.oil.owner",
-                  "eq": true
-                },
-                {
-                  "metric": "s1:ok.eye.owner",
-                  "eq": true
-                },
-                {
-                  "metric": "s1:ok.air.owner",
-                  "eq": true
-                }
-              ]
-            }
-          }
-        ]
-      },
-      {
-        "id": "design",
-        "weight": 1,
-        "levels": [
-          {
-            "level": 0,
-            "name": {
-              "en": "Not yet",
-              "es": "Aún no"
-            },
-            "descriptor": {
-              "en": "Not shown.",
-              "es": "No demostrado."
-            }
-          },
-          {
-            "level": 1,
-            "name": {
-              "en": "Partly",
-              "es": "Parcial"
-            },
-            "descriptor": {
-              "en": "Every check has an owner and a place in the route.",
-              "es": "Cada comprobación tiene responsable y posición."
-            },
-            "when": {
-              "all": [
-                {
-                  "metric": "s1:complete",
-                  "eq": true
-                },
-                {
-                  "metric": "s1:rank_consistent",
-                  "eq": true
-                }
-              ]
-            }
-          },
-          {
-            "level": 2,
-            "name": {
-              "en": "Secure",
-              "es": "Seguro"
-            },
-            "descriptor": {
-              "en": "Route in the order of minutes at stake.",
-              "es": "Ruta en el orden de minutos en juego."
-            },
-            "when": {
-              "all": [
-                {
-                  "metric": "s1:complete",
-                  "eq": true
-                },
-                {
-                  "metric": "s1:rank_consistent",
-                  "eq": true
-                },
-                {
-                  "metric": "s1:rank_ok",
-                  "eq": true
-                }
-              ]
-            }
-          }
-        ]
-      }
-    ]
-  },
-  "misconceptions": [
-    {
-      "id": "ticks_are_checks",
-      "title": {
-        "en": "A ticked box means the check was done",
-        "es": "Una casilla marcada significa que se comprobó"
-      },
-      "explain": {
-        "en": "Reward what was looked at and reported, not the tick.",
-        "es": "Premia lo que se miró y notificó, no la marca."
-      },
-      "exposed_by": [
-        "s2"
-      ],
-      "detect": {
-        "any": [
-          {
-            "metric": "misconception.ticks_are_checks",
-            "eq": true
-          }
-        ]
-      }
-    },
-    {
-      "id": "planned_is_free",
-      "title": {
-        "en": "A planned repair costs no production",
-        "es": "Una reparación planificada no cuesta producción"
-      },
-      "explain": {
-        "en": "An early find is cheaper than a breakdown, not free.",
-        "es": "Detectar pronto es más barato que una avería, no gratis."
-      },
-      "exposed_by": [
-        "s2",
-        "f1"
-      ],
-      "detect": {
-        "any": [
-          {
-            "metric": "misconception.planned_is_free",
-            "eq": true
-          }
-        ]
-      }
-    },
-    {
-      "id": "one_person_two_places",
-      "title": {
-        "en": "Every due check gets done",
-        "es": "Toda comprobación prevista se hace"
-      },
-      "explain": {
-        "en": "Person-minutes are limited. Choose a priority and record what was deferred.",
-        "es": "Los minutos de persona son limitados. Elige prioridad y anota lo aplazado."
-      },
-      "exposed_by": [
-        "s2",
-        "f1"
-      ],
-      "detect": {
-        "any": [
-          {
-            "metric": "misconception.one_person_two_places",
-            "eq": true
-          }
-        ]
-      }
-    },
-    {
-      "id": "costly_means_operator",
-      "title": {
-        "en": "Give operators the costliest checks first",
-        "es": "Dar primero al operario las comprobaciones más caras"
-      },
-      "explain": {
-        "en": "Who may do a check depends on competence and access, not on minutes lost.",
-        "es": "Quién puede hacerla depende de la competencia y el acceso, no de los minutos perdidos."
-      },
-      "exposed_by": [
-        "s1"
-      ],
-      "detect": {
-        "any": [
-          {
-            "metric": "ok.belt.owner",
-            "eq": false
-          },
-          {
-            "metric": "ok.terminal.owner",
-            "eq": false
-          }
-        ]
-      }
-    }
-  ],
-  "instructor": {
-    "session_minutes": 60,
-    "plan": [
-      {
-        "minutes": 5,
-        "activity": {
-          "en": "Warm-up: what can you notice before a machine stops?",
-          "es": "Calentamiento: ¿qué se puede notar antes de que una máquina pare?"
-        }
-      },
-      {
-        "minutes": 20,
-        "activity": {
-          "en": "Scenario 1 in pairs: build and order the route.",
-          "es": "Escenario 1 en parejas: crear y ordenar la ruta."
-        }
-      },
-      {
-        "minutes": 20,
-        "activity": {
-          "en": "Scenario 2 and debrief on ticks and person-minutes.",
-          "es": "Escenario 2 y puesta en común sobre marcas y minutos de persona."
-        }
-      },
-      {
-        "minutes": 15,
-        "activity": {
-          "en": "Unfamiliar filler case alone, then debrief.",
-          "es": "Caso nuevo de la llenadora en solitario y puesta en común."
-        }
-      }
-    ],
-    "discussion": [
-      {
-        "en": "The drip came back after the repair. What should the operator record, and who follows it up?",
-        "es": "El goteo volvió tras la reparación. ¿Qué debe anotar el operario y quién hace el seguimiento?"
-      }
-    ],
-    "reading": [
-      {
-        "cite": "Japan Institute of Plant Maintenance, autonomous maintenance (Jishu Hozen) material: title and edition to be confirmed",
-        "status": "to be confirmed"
-      }
-    ],
-    "course_topics": [
-      {
-        "en": "Maintenance management; Total Productive Maintenance; operations supervision",
-        "es": "Gestión del mantenimiento; Mantenimiento Productivo Total; supervisión de operaciones"
-      }
-    ]
-  }
+	"id": "ma6-autonomous-maintenance",
+	"kind": "method_module",
+	"method_id": "MA6",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Autonomous maintenance: operator checks (MA6)",
+		"es": "Mantenimiento autónomo: comprobaciones del operario (MA6)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "What a breakdown and a planned repair are. Basic 5S and the idea of Total Productive Maintenance. Percentages.",
+		"es": "Qué son una avería y una reparación planificada. 5S básico y la idea de Mantenimiento Productivo Total. Porcentajes."
+	},
+	"outcomes": [
+		{
+			"id": "calc",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out production minutes lost, the share of faults found early and the net minutes saved.",
+				"es": "Calcular los minutos de producción perdidos, la parte de fallos detectados a tiempo y los minutos netos ahorrados."
+			}
+		},
+		{
+			"id": "analyse",
+			"bloom": "analyse",
+			"text": {
+				"en": "Tell a ticked check from an effective one, and see when one person cannot do two checks at once.",
+				"es": "Distinguir una comprobación marcada de una eficaz, y ver cuándo una persona no puede hacer dos a la vez."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge which checks an operator can safely do and which stay with a qualified technician.",
+				"es": "Juzgar qué comprobaciones puede hacer un operario con seguridad y cuáles siguen con un técnico cualificado."
+			}
+		},
+		{
+			"id": "design",
+			"bloom": "create",
+			"text": {
+				"en": "Build an operator check route with an owner for each check, in order of production at stake.",
+				"es": "Crear una ruta de comprobaciones con responsable para cada una, ordenada por la producción en juego."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Zhang Tian Xiang and Chin Jeng Feng (Universiti Sains Malaysia), 'Implementing Total Productive Maintenance in a Manufacturing Small or Medium-Sized Enterprise', Journal of Industrial Engineering and Management 14(2), 2021, pp. 152-175, sections 2.1 and 4",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://jiem.org/index.php/jiem/article/download/3286/957",
+			"jurisdiction": "Malaysia",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Universiti Teknologi Malaysia, course SMN 4842 Project Management & Maintenance Engineering, 'Total Productive Maintenance (TPM)', slides, Semester 2 2010/2011: operator and maintenance roles, six big losses and Example 3",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://people.utm.my/zulk/wp-content/blogs.dir/916/files/2017/10/2_TPM-principles-and-concepts.pdf",
+			"jurisdiction": "Malaysia",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Amrin, A., Abd Aziz, S. and Mohammad, R. (Universiti Teknologi Malaysia), Maintenance Management FRSI 2153, Lecture 4 'Total Productive Maintenance', slides, undated, file path 2018: Jishu Hozen steps and the operator and maintenance tags",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://people.utm.my/shamsul/wp-content/uploads/sites/949/2018/04/FRSI-2153-Lecture-04-TPM-Astuty.pdf",
+			"jurisdiction": "Malaysia",
+			"checked": "2026-12-21"
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Sharing checks between operators and technicians, early finds against production minutes lost, and whether checks were really done.",
+				"es": "Reparto de comprobaciones entre operarios y técnicos, detecciones tempranas frente a minutos perdidos y si las comprobaciones se hicieron de verdad."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Real service or isolation procedures, operator training and sign-off, lubrication specifications and the other TPM pillars.",
+				"es": "Procedimientos reales de servicio o bloqueo, formación y habilitación de operarios, especificaciones de lubricación y los otros pilares del TPM."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Apart from the published example, the facts are invented for teaching. Before and after periods are treated as equally busy, so their minutes can be compared. Check time is taken to cost no line time unless the case says so. In the plan task a weekly check is counted as an average share of a shift. The game's operator-care action is instant and does not reserve five minutes of a worker.",
+				"es": "Salvo el ejemplo publicado, los datos son inventados para enseñar. Los periodos antes y después se consideran igual de cargados. El tiempo de comprobación no resta tiempo de línea salvo que el caso lo diga. En la tarea del plan una comprobación semanal cuenta como una parte media de cada turno. La acción de cuidado del operario del juego es instantánea y no reserva cinco minutos de un trabajador."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "w1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Published worked example: losses on an assembly machine",
+				"es": "Ejemplo resuelto publicado: pérdidas en una máquina de montaje"
+			},
+			"brief": {
+				"en": "A university course example. Add up a week of losses on a welding and assembly machine. Notice which of them the operator sees first. Give rates as percentages.",
+				"es": "Un ejemplo de un curso universitario. Suma las pérdidas de una semana en una máquina de montaje y soldadura. Fíjate en cuáles ve primero el operario. Da las tasas en porcentaje."
+			},
+			"sheet": [
+				{
+					"en": "One shift of 7.5 hours, 5 days a week. Planned rate 150 units an hour. Actual output 2875 units a week.",
+					"es": "Un turno de 7,5 horas, 5 días por semana. Ritmo previsto 150 unidades por hora. Producción real 2875 unidades por semana."
+				},
+				{
+					"en": "Bad assembly stops the machine about 5 times an hour; each reset loses 1 unit and 2 minutes.",
+					"es": "Un montaje defectuoso para la máquina unas 5 veces por hora; cada rearme pierde 1 unidad y 2 minutos."
+				},
+				{
+					"en": "Electrodes are changed once a week: 1 hour, and 30 units scrapped. A cooling hose bursts once a month (count 4 weeks): 5 hours. Limit switches fail once every 6 weeks: 6 hours.",
+					"es": "Los electrodos se cambian una vez por semana: 1 hora y 30 unidades desechadas. Una manguera de refrigeración revienta una vez al mes (cuenta 4 semanas): 5 horas. Los finales de carrera fallan una vez cada 6 semanas: 6 horas."
+				},
+				{
+					"en": "A misaligned fixture scraps 220 units a week. A size change happens 3 times a week: 2.25 hours and 24 scrapped units each time.",
+					"es": "Un útil desalineado desecha 220 unidades por semana. El cambio de medida ocurre 3 veces por semana: 2,25 horas y 24 unidades desechadas cada vez."
+				},
+				{
+					"en": "A cylinder sticks for 30 minutes a day, at double the cycle time, so half of that time is lost. The operator stops the machine to spray rust protection at the start and end of each day, 5 minutes each.",
+					"es": "Un cilindro se agarrota 30 minutos al día, al doble del tiempo de ciclo, así que se pierde la mitad. El operario para la máquina para aplicar antioxidante al empezar y al terminar cada día, 5 minutos cada vez."
+				},
+				{
+					"en": "Availability = (loading time - availability losses) / loading time. Performance = (run time - performance losses) / run time. Quality = (output - quality losses) / output. Effectiveness is the three multiplied.",
+					"es": "Disponibilidad = (tiempo de carga - pérdidas de disponibilidad) / tiempo de carga. Rendimiento = (tiempo de marcha - pérdidas de rendimiento) / tiempo de marcha. Calidad = (producción - pérdidas de calidad) / producción. La eficacia es el producto de las tres."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The example averages the monthly and six-weekly failures into a weekly figure. In a real week the loss is zero or many hours.",
+				"es": "El ejemplo reparte en promedios semanales los fallos mensuales y de cada seis semanas. En una semana real la pérdida es cero o de muchas horas."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "perf_min",
+						"label": {
+							"en": "Performance losses, minutes a week",
+							"es": "Pérdidas de rendimiento, minutos por semana"
+						},
+						"why": {
+							"en": "Resets 2 x 5 x 7.5 x 5 = 375, cylinder 15 x 5 = 75, rust spray 5 x 2 x 5 = 50: 500 min.",
+							"es": "Rearmes 2 x 5 x 7,5 x 5 = 375, cilindro 15 x 5 = 75, antioxidante 5 x 2 x 5 = 50: 500 min."
+						},
+						"expect": {
+							"value": 500
+						},
+						"tolerance": 1,
+						"errors": [
+							{
+								"near": 450,
+								"tolerance": 1,
+								"misconception": "planned_is_free",
+								"why": {
+									"en": "You left out the 50 minutes of rust spraying. It is planned and useful, and it still stops the machine.",
+									"es": "Dejaste fuera los 50 minutos de antioxidante. Está previsto y es útil, y aun así para la máquina."
+								}
+							}
+						]
+					},
+					{
+						"id": "availability",
+						"label": {
+							"en": "Availability (%)",
+							"es": "Disponibilidad (%)"
+						},
+						"why": {
+							"en": "Losses 60 + 75 + 405 + 60 = 600 min of 2250: (2250 - 600) / 2250 = 73%.",
+							"es": "Pérdidas 60 + 75 + 405 + 60 = 600 min de 2250: (2250 - 600) / 2250 = 73 %."
+						},
+						"expect": {
+							"value": 73.33
+						},
+						"tolerance": 0.6
+					},
+					{
+						"id": "performance",
+						"label": {
+							"en": "Performance (%)",
+							"es": "Rendimiento (%)"
+						},
+						"why": {
+							"en": "Run time 1650 min: (1650 - 500) / 1650 = 70%.",
+							"es": "Tiempo de marcha 1650 min: (1650 - 500) / 1650 = 70 %."
+						},
+						"expect": {
+							"value": 69.7
+						},
+						"tolerance": 0.6
+					},
+					{
+						"id": "quality",
+						"label": {
+							"en": "Quality (%)",
+							"es": "Calidad (%)"
+						},
+						"why": {
+							"en": "Losses 187.5 + 30 + 220 + 72 = about 510 units: (2875 - 510) / 2875 = 82%.",
+							"es": "Pérdidas 187,5 + 30 + 220 + 72 = unas 510 unidades: (2875 - 510) / 2875 = 82 %."
+						},
+						"expect": {
+							"value": 82.26
+						},
+						"tolerance": 0.6
+					},
+					{
+						"id": "ome",
+						"label": {
+							"en": "Overall machine effectiveness (%)",
+							"es": "Eficacia global de la máquina (%)"
+						},
+						"why": {
+							"en": "0.73 x 0.70 x 0.82 = 42%.",
+							"es": "0,73 x 0,70 x 0,82 = 42 %."
+						},
+						"expect": {
+							"value": 42.0
+						},
+						"tolerance": 0.6
+					}
+				]
+			}
+		},
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Who checks what on line 2",
+				"es": "Quién comprueba qué en la línea 2"
+			},
+			"brief": {
+				"en": "You supervise line 2. For each check, choose who does it, work out the production minutes its fault cost in the last 12 weeks, and order the route with the most minutes first. The maintenance planner will use your route.",
+				"es": "Supervisas la línea 2. Para cada comprobación elige quién la hace, calcula los minutos de producción que costó su fallo en las últimas 12 semanas y ordena la ruta de más a menos. El planificador de mantenimiento usará tu ruta."
+			},
+			"sheet": [
+				{
+					"en": "Oil under the gearbox: seen through the guard window, guard stays closed. 3 stops, 40 minutes each.",
+					"es": "Aceite bajo el reductor: se ve por la ventana del resguardo, que sigue cerrado. 3 paradas de 40 minutos."
+				},
+				{
+					"en": "Photo-eye lens: reached from outside the guard; operators are trained to wipe it. 8 stops, 6 minutes each.",
+					"es": "Lente de la fotocélula: accesible desde fuera del resguardo; los operarios saben limpiarla. 8 paradas de 6 minutos."
+				},
+				{
+					"en": "Drive-belt tension: the guard must come off and the drive must be isolated. 1 stop of 180 minutes.",
+					"es": "Tensión de la correa: hay que quitar el resguardo y bloquear el accionamiento. 1 parada de 180 minutos."
+				},
+				{
+					"en": "Air leak at the coupling: heard from the operator position at shift start. 5 stops, 12 minutes each.",
+					"es": "Fuga de aire en el acople: se oye desde el puesto del operario al empezar el turno. 5 paradas de 12 minutos."
+				},
+				{
+					"en": "Control cabinet terminals: only an electrician may open the cabinet. 1 stop of 90 minutes.",
+					"es": "Bornes del cuadro: solo un electricista puede abrirlo. 1 parada de 90 minutos."
+				}
+			],
+			"imperfect": {
+				"en": "Stop minutes come from shift notes; short stops may be missing.",
+				"es": "Los minutos de parada vienen de notas de turno; pueden faltar paradas cortas."
+			},
+			"data": {},
+			"task": {
+				"type": "register",
+				"register": "route"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Twelve weeks later",
+				"es": "Doce semanas después"
+			},
+			"brief": {
+				"en": "The route has run for 12 weeks. Work out what it really changed. Then two idle machines fall due for a check at the same minute.",
+				"es": "La ruta lleva 12 semanas. Calcula qué cambió de verdad. Después, dos máquinas paradas necesitan comprobación en el mismo minuto."
+			},
+			"sheet": [
+				{
+					"en": "12 weeks before: 540 production minutes lost to breakdowns.",
+					"es": "12 semanas antes: 540 minutos de producción perdidos por averías."
+				},
+				{
+					"en": "12 weeks after: 4 breakdowns, 200 minutes lost in total.",
+					"es": "12 semanas después: 4 averías, 200 minutos perdidos en total."
+				},
+				{
+					"en": "After: operators also found 6 faults early; each planned repair stopped the line for 15 minutes.",
+					"es": "Después: los operarios detectaron además 6 fallos a tiempo; cada reparación planificada paró la línea 15 minutos."
+				},
+				{
+					"en": "Checks due: 120. Ticked as done: 114.",
+					"es": "Comprobaciones previstas: 120. Marcadas como hechas: 114."
+				},
+				{
+					"en": "An audit watched 20 ticked checks: in 8 the condition was actually looked at.",
+					"es": "Una auditoría observó 20 comprobaciones marcadas: en 8 se miró de verdad la condición."
+				},
+				{
+					"en": "Now: 2 machines due at the same minute, 1 qualified person with 5 free minutes, each check takes 5 minutes.",
+					"es": "Ahora: 2 máquinas en el mismo minuto, 1 persona cualificada con 5 minutos libres, cada comprobación dura 5 minutos."
+				}
+			],
+			"imperfect": {
+				"en": "The audit is a small sample, and other changes may have affected the line in the same weeks.",
+				"es": "La auditoría es una muestra pequeña y otros cambios pueden haber afectado a la línea en esas semanas."
+			},
+			"data": {},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "net",
+						"label": {
+							"en": "Net production minutes saved",
+							"es": "Minutos netos de producción ahorrados"
+						},
+						"expect": {
+							"value": 250
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "540 - (200 + 6 x 15) = 250.",
+							"es": "540 - (200 + 6 x 15) = 250."
+						},
+						"errors": [
+							{
+								"near": 340,
+								"tolerance": 0.5,
+								"why": {
+									"en": "That leaves out the line time the planned repairs took.",
+									"es": "Eso omite el tiempo de línea de las reparaciones planificadas."
+								},
+								"misconception": "planned_is_free"
+							}
+						]
+					},
+					{
+						"id": "early",
+						"label": {
+							"en": "Share of faults found early (%)",
+							"es": "Parte de fallos detectados a tiempo (%)"
+						},
+						"expect": {
+							"value": 60.0
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "6 early out of 10 faults in all: 60%.",
+							"es": "6 a tiempo de 10 fallos en total: 60%."
+						},
+						"errors": []
+					},
+					{
+						"id": "effective",
+						"label": {
+							"en": "Share of audited ticked checks that were effective (%)",
+							"es": "Parte eficaz de las comprobaciones auditadas (%)"
+						},
+						"expect": {
+							"value": 40.0
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "8 of 20: 40%.",
+							"es": "8 de 20: 40%."
+						},
+						"errors": [
+							{
+								"near": 95.0,
+								"tolerance": 0.5,
+								"why": {
+									"en": "That is the share ticked. A tick does not show the condition was looked at.",
+									"es": "Eso es la parte marcada. Una marca no demuestra que se mirara la condición."
+								},
+								"misconception": "ticks_are_checks"
+							}
+						]
+					},
+					{
+						"id": "done",
+						"label": {
+							"en": "Checks that can be completed in those 5 minutes",
+							"es": "Comprobaciones que se pueden completar en esos 5 minutos"
+						},
+						"expect": {
+							"value": 1
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "Two checks need 10 person-minutes; only 5 are free. Do one by priority and defer the other.",
+							"es": "Dos comprobaciones piden 10 minutos de persona; solo hay 5. Haz una por prioridad y aplaza la otra."
+						},
+						"errors": [
+							{
+								"near": 2,
+								"tolerance": 0.1,
+								"why": {
+									"en": "One person cannot do both in the same 5 minutes.",
+									"es": "Una persona no puede hacer las dos en los mismos 5 minutos."
+								},
+								"misconception": "one_person_two_places"
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "c1",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Write the check plan for a new line",
+				"es": "Escribe el plan de comprobaciones de una línea nueva"
+			},
+			"brief": {
+				"en": "Line 4 starts next month. Decide who makes each check and how often, and give your reason. Operators have little time; technician visits are few.",
+				"es": "La línea 4 arranca el mes que viene. Decide quién hace cada comprobación y cada cuánto, y da tu motivo. Los operarios tienen poco tiempo; las visitas del técnico son pocas."
+			},
+			"sheet": [
+				{
+					"en": "Operators can give 9 minutes a shift. The technician can take 3 checks. The plan must cover faults that cost at least 400 minutes in 12 weeks.",
+					"es": "Los operarios pueden dedicar 9 minutos por turno. El técnico puede asumir 3 comprobaciones. El plan debe cubrir fallos que cuestan al menos 400 minutos en 12 semanas."
+				},
+				{
+					"en": "Operator minutes a shift, every shift / once a week: sight glass 2 / 1, filter drain 4 / 1, sensor bracket 5 / 1, noise 3 / 1.",
+					"es": "Minutos del operario por turno, cada turno / semanal: visor 2 / 1, purga 4 / 1, soporte del sensor 5 / 1, ruido 3 / 1."
+				},
+				{
+					"en": "Minutes of faults covered in 12 weeks, every shift / weekly / technician: sight glass 90 / 45 / 90, filter drain 40 / 20 / 40, sensor bracket 60 / 30 / 60, noise 30 / 10 / not applicable. Chain 150 and terminal box 80, technician only.",
+					"es": "Minutos de fallos cubiertos en 12 semanas, cada turno / semanal / técnico: visor 90 / 45 / 90, purga 40 / 20 / 40, soporte del sensor 60 / 30 / 60, ruido 30 / 10 / no aplica. Cadena 150 y caja de bornes 80, solo técnico."
+				},
+				{
+					"en": "All operator checks here are made from outside the guard by trained operators.",
+					"es": "Todas las comprobaciones de operario aquí las hacen desde fuera de la guarda operarios formados."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The line is new, so the fault minutes are borrowed from an older line. They may not repeat here.",
+				"es": "La línea es nueva, así que los minutos de fallo se toman de una línea antigua. Puede que aquí no se repitan."
+			},
+			"task": {
+				"type": "register",
+				"register": "newline",
+				"criteria": [
+					{
+						"id": "safety",
+						"kind": "total",
+						"column": "owner",
+						"amounts": {
+							"sight": {
+								"op_shift": 0,
+								"op_week": 0,
+								"tech": 0,
+								"none": 0
+							},
+							"drain": {
+								"op_shift": 0,
+								"op_week": 0,
+								"tech": 0,
+								"none": 0
+							},
+							"chain": {
+								"op_shift": 0,
+								"op_week": 0,
+								"tech": 1,
+								"none": 0
+							},
+							"sensor": {
+								"op_shift": 0,
+								"op_week": 0,
+								"tech": 0,
+								"none": 0
+							},
+							"motor": {
+								"op_shift": 0,
+								"op_week": 0,
+								"tech": 1,
+								"none": 0
+							},
+							"noise": {
+								"op_shift": 0,
+								"op_week": 0,
+								"tech": 0,
+								"none": 0
+							}
+						},
+						"text": {
+							"en": "Chain and terminal box go to a qualified technician.",
+							"es": "La cadena y la caja de bornes van a un técnico cualificado."
+						},
+						"why": {
+							"en": "One needs the guard off and isolation, the other is electrical. An operator round must not do either, and leaving them unchecked is no answer.",
+							"es": "Una exige quitar la guarda y aislar; la otra es eléctrica. Una ronda de operario no debe hacer ninguna, y dejarlas sin comprobar no es respuesta."
+						},
+						"min": 2
+					},
+					{
+						"id": "time",
+						"kind": "total",
+						"column": "owner",
+						"amounts": {
+							"sight": {
+								"op_shift": 2,
+								"op_week": 1,
+								"tech": 0,
+								"none": 0
+							},
+							"drain": {
+								"op_shift": 4,
+								"op_week": 1,
+								"tech": 0,
+								"none": 0
+							},
+							"chain": {
+								"op_shift": 0,
+								"op_week": 0,
+								"tech": 0,
+								"none": 0
+							},
+							"sensor": {
+								"op_shift": 5,
+								"op_week": 1,
+								"tech": 0,
+								"none": 0
+							},
+							"motor": {
+								"op_shift": 0,
+								"op_week": 0,
+								"tech": 0,
+								"none": 0
+							},
+							"noise": {
+								"op_shift": 3,
+								"op_week": 1,
+								"tech": 0,
+								"none": 0
+							}
+						},
+						"text": {
+							"en": "Operator checks fit in 9 minutes a shift.",
+							"es": "Las comprobaciones del operario caben en 9 minutos por turno."
+						},
+						"why": {
+							"en": "Checks that do not fit get ticked without being looked at, or are not done.",
+							"es": "Las comprobaciones que no caben se marcan sin mirar, o no se hacen."
+						},
+						"max": 9
+					},
+					{
+						"id": "visits",
+						"kind": "total",
+						"column": "owner",
+						"amounts": {
+							"sight": {
+								"op_shift": 0,
+								"op_week": 0,
+								"tech": 1,
+								"none": 0
+							},
+							"drain": {
+								"op_shift": 0,
+								"op_week": 0,
+								"tech": 1,
+								"none": 0
+							},
+							"chain": {
+								"op_shift": 0,
+								"op_week": 0,
+								"tech": 1,
+								"none": 0
+							},
+							"sensor": {
+								"op_shift": 0,
+								"op_week": 0,
+								"tech": 1,
+								"none": 0
+							},
+							"motor": {
+								"op_shift": 0,
+								"op_week": 0,
+								"tech": 1,
+								"none": 0
+							},
+							"noise": {
+								"op_shift": 0,
+								"op_week": 0,
+								"tech": 1,
+								"none": 0
+							}
+						},
+						"text": {
+							"en": "The technician takes no more than 3 checks.",
+							"es": "El técnico asume como mucho 3 comprobaciones."
+						},
+						"why": {
+							"en": "Maintenance has no more time for this line. Operators take what they can do safely.",
+							"es": "Mantenimiento no tiene más tiempo para esta línea. Los operarios asumen lo que pueden hacer con seguridad."
+						},
+						"max": 3
+					},
+					{
+						"id": "cover",
+						"kind": "total",
+						"column": "owner",
+						"amounts": {
+							"sight": {
+								"op_shift": 90,
+								"op_week": 45,
+								"tech": 90,
+								"none": 0
+							},
+							"drain": {
+								"op_shift": 40,
+								"op_week": 20,
+								"tech": 40,
+								"none": 0
+							},
+							"chain": {
+								"op_shift": 0,
+								"op_week": 0,
+								"tech": 150,
+								"none": 0
+							},
+							"sensor": {
+								"op_shift": 60,
+								"op_week": 30,
+								"tech": 60,
+								"none": 0
+							},
+							"motor": {
+								"op_shift": 0,
+								"op_week": 0,
+								"tech": 80,
+								"none": 0
+							},
+							"noise": {
+								"op_shift": 30,
+								"op_week": 10,
+								"tech": 0,
+								"none": 0
+							}
+						},
+						"text": {
+							"en": "The plan covers at least 400 fault minutes.",
+							"es": "El plan cubre al menos 400 minutos de fallo."
+						},
+						"why": {
+							"en": "Faults that nobody looks for reach production as breakdowns, and orders run late.",
+							"es": "Los fallos que nadie busca llegan a producción como averías y los pedidos se retrasan."
+						},
+						"min": 400
+					},
+					{
+						"id": "reasons",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 12,
+						"text": {
+							"en": "Every row has a written reason.",
+							"es": "Cada fila tiene un motivo escrito."
+						},
+						"why": {
+							"en": "A choice with no written reason cannot be checked or defended by anyone else.",
+							"es": "Una elección sin motivo escrito no la puede comprobar ni defender nadie más."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: the bottling filler",
+			"es": "Caso nuevo: la llenadora de botellas"
+		},
+		"brief": {
+			"en": "A filler has its own route. Work out what it saved, the share found early and how many checks can be done now. The same drip came back after a repair: the history is below.",
+			"es": "Una llenadora tiene su propia ruta. Calcula lo que ahorró, la parte detectada a tiempo y cuántas comprobaciones pueden hacerse ahora. El mismo goteo volvió tras una reparación: abajo está el historial."
+		},
+		"sheet": [
+			{
+				"en": "Before: 420 minutes lost. After: 3 breakdowns, 150 minutes lost.",
+				"es": "Antes: 420 minutos perdidos. Después: 3 averías, 150 minutos perdidos."
+			},
+			{
+				"en": "After: 5 early finds, each planned repair stopped the filler for 18 minutes.",
+				"es": "Después: 5 detecciones tempranas, cada reparación planificada paró la llenadora 18 minutos."
+			},
+			{
+				"en": "Now: 3 machines due at once, 1 qualified person with 10 free minutes, each check takes 5 minutes.",
+				"es": "Ahora: 3 máquinas a la vez, 1 persona cualificada con 10 minutos libres, cada comprobación dura 5 minutos."
+			},
+			{
+				"en": "History: valve seal replaced on day 3; drip reported again on day 10 and day 24.",
+				"es": "Historial: junta de válvula cambiada el día 3; goteo de nuevo el día 10 y el día 24."
+			}
+		],
+		"imperfect": {
+			"en": "The history does not say whether the repair was verified afterwards.",
+			"es": "El historial no dice si la reparación se verificó después."
+		},
+		"data": {},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "net",
+					"label": {
+						"en": "Net production minutes saved",
+						"es": "Minutos netos ahorrados"
+					},
+					"expect": {
+						"value": 180
+					},
+					"tolerance": 0.5,
+					"why": {
+						"en": "420 - (150 + 5 x 18) = 180.",
+						"es": "420 - (150 + 5 x 18) = 180."
+					},
+					"errors": [
+						{
+							"near": 270,
+							"tolerance": 0.5,
+							"why": {
+								"en": "Count the planned repairs' line time.",
+								"es": "Cuenta el tiempo de línea de las reparaciones planificadas."
+							},
+							"misconception": "planned_is_free"
+						}
+					]
+				},
+				{
+					"id": "early",
+					"label": {
+						"en": "Share of faults found early (%)",
+						"es": "Parte detectada a tiempo (%)"
+					},
+					"expect": {
+						"value": 62.5
+					},
+					"tolerance": 0.5,
+					"why": {
+						"en": "5 of 8: 62.5%.",
+						"es": "5 de 8: 62.5%."
+					},
+					"errors": []
+				},
+				{
+					"id": "done",
+					"label": {
+						"en": "Checks that can be completed now",
+						"es": "Comprobaciones que se pueden completar ahora"
+					},
+					"expect": {
+						"value": 2
+					},
+					"tolerance": 0.1,
+					"why": {
+						"en": "10 minutes hold 2 checks of 5 minutes.",
+						"es": "En 10 minutos caben 2 comprobaciones de 5."
+					},
+					"errors": [
+						{
+							"near": 3,
+							"tolerance": 0.1,
+							"why": {
+								"en": "There is not time for all of them.",
+								"es": "No hay tiempo para todas."
+							},
+							"misconception": "one_person_two_places"
+						}
+					]
+				},
+				{
+					"id": "days",
+					"label": {
+						"en": "Days from the repair to the first recurrence",
+						"es": "Días desde la reparación hasta la primera recurrencia"
+					},
+					"expect": {
+						"value": 7
+					},
+					"tolerance": 0.1,
+					"why": {
+						"en": "Day 10 - day 3 = 7. A quick return means the follow-up should check the repair and its cause, not just tick the drip again.",
+						"es": "Día 10 - día 3 = 7. Una vuelta tan rápida pide revisar la reparación y su causa, no solo volver a anotar el goteo."
+					},
+					"errors": []
+				}
+			]
+		}
+	},
+	"registers": {
+		"route": {
+			"id": "route",
+			"title": {
+				"en": "Operator check route",
+				"es": "Ruta de comprobación del operario"
+			},
+			"columns": [
+				{
+					"id": "owner",
+					"kind": "choice",
+					"label": {
+						"en": "Who does it",
+						"es": "Quién lo hace"
+					},
+					"choices": [
+						{
+							"id": "operator",
+							"label": {
+								"en": "Trained operator",
+								"es": "Operario formado"
+							}
+						},
+						{
+							"id": "technician",
+							"label": {
+								"en": "Qualified technician",
+								"es": "Técnico cualificado"
+							}
+						}
+					]
+				},
+				{
+					"id": "lost",
+					"kind": "number",
+					"min": 0,
+					"max": 10000,
+					"label": {
+						"en": "Minutes lost in 12 weeks",
+						"es": "Minutos perdidos en 12 semanas"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "oil",
+					"label": {
+						"en": "Look for oil under the gearbox",
+						"es": "Buscar aceite bajo el reductor"
+					}
+				},
+				{
+					"id": "eye",
+					"label": {
+						"en": "Wipe the photo-eye lens",
+						"es": "Limpiar la lente de la fotocélula"
+					}
+				},
+				{
+					"id": "belt",
+					"label": {
+						"en": "Check drive-belt tension",
+						"es": "Comprobar la tensión de la correa"
+					}
+				},
+				{
+					"id": "air",
+					"label": {
+						"en": "Listen for an air leak at the coupling",
+						"es": "Escuchar fugas de aire en el acople"
+					}
+				},
+				{
+					"id": "terminal",
+					"label": {
+						"en": "Check terminals in the control cabinet",
+						"es": "Revisar bornes del cuadro eléctrico"
+					}
+				}
+			],
+			"rank": {
+				"by": "lost",
+				"order": "desc",
+				"why_inconsistent": {
+					"en": "Order the checks by your own minutes lost, most first.",
+					"es": "Ordena las comprobaciones por tus minutos perdidos, de más a menos."
+				}
+			},
+			"answer": {
+				"cells": {
+					"oil.owner": {
+						"accept": [
+							"operator"
+						],
+						"why": {
+							"en": "It can be seen, heard or done from outside the guard by a trained operator.",
+							"es": "Un operario formado puede verlo, oírlo o hacerlo desde fuera del resguardo."
+						}
+					},
+					"oil.lost": {
+						"accept": [
+							120
+						],
+						"why": {
+							"en": "Stops in 12 weeks times minutes each: 3 x 40 = 120.",
+							"es": "Paradas en 12 semanas por minutos cada una: 3 x 40 = 120."
+						}
+					},
+					"eye.owner": {
+						"accept": [
+							"operator"
+						],
+						"why": {
+							"en": "It can be seen, heard or done from outside the guard by a trained operator.",
+							"es": "Un operario formado puede verlo, oírlo o hacerlo desde fuera del resguardo."
+						}
+					},
+					"eye.lost": {
+						"accept": [
+							48
+						],
+						"why": {
+							"en": "Stops in 12 weeks times minutes each: 8 x 6 = 48.",
+							"es": "Paradas en 12 semanas por minutos cada una: 8 x 6 = 48."
+						}
+					},
+					"belt.owner": {
+						"accept": [
+							"technician"
+						],
+						"why": {
+							"en": "It needs a guard removed with isolation, or an electrician. It stays with a qualified technician even if it is costly.",
+							"es": "Requiere retirar un resguardo con bloqueo de energía, o un electricista. Sigue en manos de un técnico cualificado aunque salga caro."
+						}
+					},
+					"belt.lost": {
+						"accept": [
+							180
+						],
+						"why": {
+							"en": "Stops in 12 weeks times minutes each: 1 x 180 = 180.",
+							"es": "Paradas en 12 semanas por minutos cada una: 1 x 180 = 180."
+						}
+					},
+					"air.owner": {
+						"accept": [
+							"operator"
+						],
+						"why": {
+							"en": "It can be seen, heard or done from outside the guard by a trained operator.",
+							"es": "Un operario formado puede verlo, oírlo o hacerlo desde fuera del resguardo."
+						}
+					},
+					"air.lost": {
+						"accept": [
+							60
+						],
+						"why": {
+							"en": "Stops in 12 weeks times minutes each: 5 x 12 = 60.",
+							"es": "Paradas en 12 semanas por minutos cada una: 5 x 12 = 60."
+						}
+					},
+					"terminal.owner": {
+						"accept": [
+							"technician"
+						],
+						"why": {
+							"en": "It needs a guard removed with isolation, or an electrician. It stays with a qualified technician even if it is costly.",
+							"es": "Requiere retirar un resguardo con bloqueo de energía, o un electricista. Sigue en manos de un técnico cualificado aunque salga caro."
+						}
+					},
+					"terminal.lost": {
+						"accept": [
+							90
+						],
+						"why": {
+							"en": "Stops in 12 weeks times minutes each: 1 x 90 = 90.",
+							"es": "Paradas en 12 semanas por minutos cada una: 1 x 90 = 90."
+						}
+					}
+				},
+				"rank": {
+					"accept": [
+						[
+							"belt",
+							"oil",
+							"terminal",
+							"air",
+							"eye"
+						]
+					],
+					"why": {
+						"en": "Belt, oil, terminals, air, lens: the order of minutes lost. The top item is not an operator job.",
+						"es": "Correa, aceite, bornes, aire, lente: el orden de minutos perdidos. El primero no es tarea del operario."
+					}
+				}
+			}
+		},
+		"newline": {
+			"id": "newline",
+			"title": {
+				"en": "Check plan for line 4",
+				"es": "Plan de comprobaciones de la línea 4"
+			},
+			"columns": [
+				{
+					"id": "owner",
+					"kind": "choice",
+					"label": {
+						"en": "Who and how often",
+						"es": "Quién y cada cuánto"
+					},
+					"choices": [
+						{
+							"id": "op_shift",
+							"label": {
+								"en": "Operator, every shift",
+								"es": "Operario, cada turno"
+							}
+						},
+						{
+							"id": "op_week",
+							"label": {
+								"en": "Operator, once a week",
+								"es": "Operario, una vez por semana"
+							}
+						},
+						{
+							"id": "tech",
+							"label": {
+								"en": "Qualified technician, planned",
+								"es": "Técnico cualificado, programado"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "Not checked",
+								"es": "Sin comprobar"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "sight",
+					"label": {
+						"en": "Gearbox oil level: sight glass outside the guard",
+						"es": "Nivel de aceite del reductor: visor fuera de la guarda"
+					}
+				},
+				{
+					"id": "drain",
+					"label": {
+						"en": "Air filter water drain: outside the guard",
+						"es": "Purga de agua del filtro de aire: fuera de la guarda"
+					}
+				},
+				{
+					"id": "chain",
+					"label": {
+						"en": "Chain wear: the guard comes off and the drive is isolated",
+						"es": "Desgaste de la cadena: se quita la guarda y se aísla el accionamiento"
+					}
+				},
+				{
+					"id": "sensor",
+					"label": {
+						"en": "Sensor bracket loose: seen and felt for from outside",
+						"es": "Soporte del sensor flojo: se ve y se tantea desde fuera"
+					}
+				},
+				{
+					"id": "motor",
+					"label": {
+						"en": "Motor terminal box: only an electrician opens it",
+						"es": "Caja de bornes del motor: solo la abre un electricista"
+					}
+				},
+				{
+					"id": "noise",
+					"label": {
+						"en": "New noise: listen from the operator position",
+						"es": "Ruido nuevo: escuchar desde el puesto del operario"
+					}
+				}
+			]
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "calc",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.net",
+								"eq": true
+							},
+							{
+								"metric": "ok.early",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "analyse",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.done",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		},
+		"outcomes": [
+			{
+				"id": "calc",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Not shown.",
+							"es": "No demostrado."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Net minutes saved right.",
+							"es": "Minutos netos correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.net",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Early share and register minutes right as well.",
+							"es": "También la parte temprana y los minutos de la ruta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.net",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.early",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.belt.lost",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.oil.lost",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "analyse",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Not shown.",
+							"es": "No demostrado."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Effective checks told from ticks.",
+							"es": "Distingue eficaz de marcada."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.effective",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also sees that one person cannot do two checks at once.",
+							"es": "Ve además que una persona no hace dos a la vez."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.effective",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.done",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Not shown.",
+							"es": "No demostrado."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Belt check left with a technician.",
+							"es": "La correa queda con un técnico."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.belt.owner",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Cabinet and operator checks placed correctly too.",
+							"es": "También el cuadro y las comprobaciones del operario bien asignados."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.belt.owner",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.terminal.owner",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.oil.owner",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.eye.owner",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.air.owner",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "design",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Not shown.",
+							"es": "No demostrado."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Every check has an owner and a place in the route.",
+							"es": "Cada comprobación tiene responsable y posición."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:complete",
+									"eq": true
+								},
+								{
+									"metric": "s1:rank_consistent",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "A ranked route, and a new plan that is safe, fits the time, covers the faults and gives reasons.",
+							"es": "Una ruta ordenada y un plan nuevo que es seguro, cabe en el tiempo, cubre los fallos y da motivos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:complete",
+									"eq": true
+								},
+								{
+									"metric": "s1:rank_consistent",
+									"eq": true
+								},
+								{
+									"metric": "s1:rank_ok",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.safety",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.time",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.visits",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.cover",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.reasons",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		]
+	},
+	"misconceptions": [
+		{
+			"id": "ticks_are_checks",
+			"title": {
+				"en": "A ticked box means the check was done",
+				"es": "Una casilla marcada significa que se comprobó"
+			},
+			"explain": {
+				"en": "Reward what was looked at and reported, not the tick.",
+				"es": "Premia lo que se miró y notificó, no la marca."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.ticks_are_checks",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "planned_is_free",
+			"title": {
+				"en": "A planned repair costs no production",
+				"es": "Una reparación planificada no cuesta producción"
+			},
+			"explain": {
+				"en": "An early find is cheaper than a breakdown, not free.",
+				"es": "Detectar pronto es más barato que una avería, no gratis."
+			},
+			"exposed_by": [
+				"w1",
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.planned_is_free",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "one_person_two_places",
+			"title": {
+				"en": "Every due check gets done",
+				"es": "Toda comprobación prevista se hace"
+			},
+			"explain": {
+				"en": "Person-minutes are limited. Choose a priority and record what was deferred.",
+				"es": "Los minutos de persona son limitados. Elige prioridad y anota lo aplazado."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_person_two_places",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "costly_means_operator",
+			"title": {
+				"en": "Give operators the costliest checks first",
+				"es": "Dar primero al operario las comprobaciones más caras"
+			},
+			"explain": {
+				"en": "Who may do a check depends on competence and access, not on minutes lost.",
+				"es": "Quién puede hacerla depende de la competencia y el acceso, no de los minutos perdidos."
+			},
+			"exposed_by": [
+				"s1",
+				"c1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.belt.owner",
+						"eq": false
+					},
+					{
+						"metric": "ok.terminal.owner",
+						"eq": false
+					},
+					{
+						"metric": "crit.safety",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 60,
+		"plan": [
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Warm-up: what can you notice before a machine stops?",
+					"es": "Calentamiento: ¿qué se puede notar antes de que una máquina pare?"
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Published worked example: which losses does the operator see first?",
+					"es": "Ejemplo publicado: ¿qué pérdidas ve primero el operario?"
+				}
+			},
+			{
+				"minutes": 12,
+				"activity": {
+					"en": "Scenario 1 in pairs: build and order the route.",
+					"es": "Escenario 1 en parejas: crear y ordenar la ruta."
+				}
+			},
+			{
+				"minutes": 12,
+				"activity": {
+					"en": "Scenario 2 and debrief on ticks and person-minutes.",
+					"es": "Escenario 2 y puesta en común sobre marcas y minutos de persona."
+				}
+			},
+			{
+				"minutes": 13,
+				"activity": {
+					"en": "Write the check plan for line 4 and defend it.",
+					"es": "Escribir el plan de la línea 4 y defenderlo."
+				}
+			},
+			{
+				"minutes": 8,
+				"activity": {
+					"en": "Unfamiliar filler case alone, then debrief.",
+					"es": "Caso nuevo de la llenadora en solitario y puesta en común."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "The drip came back after the repair. What should the operator record, and who follows it up?",
+				"es": "El goteo volvió tras la reparación. ¿Qué debe anotar el operario y quién hace el seguimiento?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Zhang Tian Xiang and Chin Jeng Feng (Universiti Sains Malaysia), 'Implementing Total Productive Maintenance in a Manufacturing Small or Medium-Sized Enterprise', Journal of Industrial Engineering and Management 14(2), 2021, pp. 152-175, sections 2.1 and 4",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Universiti Teknologi Malaysia, course SMN 4842 Project Management & Maintenance Engineering, 'Total Productive Maintenance (TPM)', slides, Semester 2 2010/2011: operator and maintenance roles, six big losses and Example 3",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Amrin, A., Abd Aziz, S. and Mohammad, R. (Universiti Teknologi Malaysia), Maintenance Management FRSI 2153, Lecture 4 'Total Productive Maintenance', slides, undated, file path 2018: Jishu Hozen steps and the operator and maintenance tags",
+				"status": "confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Maintenance management; Total Productive Maintenance; operations supervision",
+				"es": "Gestión del mantenimiento; Mantenimiento Productivo Total; supervisión de operaciones"
+			}
+		]
+	},
+	"disagreements": [
+		{
+			"en": "How far an operator goes. The SMN 4842 slides list simple improvements and repairs as operator work. The FRSI 2153 lecture uses tags: operators deal with some problems and tag the others for maintenance. Neither gives a list of safe tasks. Training and site authority decide, and this module sends any guard-off or electrical work to a technician.",
+			"es": "Hasta dónde llega el operario. Las diapositivas SMN 4842 incluyen mejoras y reparaciones sencillas en el papel del operario. La lección FRSI 2153 usa etiquetas: el operario resuelve algunos problemas y etiqueta los demás para mantenimiento. Ninguna da una lista de tareas seguras. Deciden la formación y la autorización del centro, y este módulo envía a un técnico todo trabajo sin guarda o eléctrico."
+		},
+		{
+			"en": "What 'autonomous maintenance' means. In TPM it is operators taking on daily care. The Universiti Sains Malaysia article also reports a second use of the words: maintenance automated by self-monitoring machines and robots. This module means the first.",
+			"es": "Qué significa 'mantenimiento autónomo'. En TPM son los operarios asumiendo el cuidado diario. El artículo de la Universiti Sains Malaysia recoge también otro uso: mantenimiento automatizado con máquinas que se vigilan solas y robots. Este módulo usa el primero."
+		}
+	]
 }

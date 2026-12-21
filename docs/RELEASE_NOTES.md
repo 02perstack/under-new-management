@@ -15,7 +15,8 @@ Each item below is in the source; none has been accepted by a person on a releas
 - Ghost comparisons of two plans under the same starting conditions, with exportable reports.
 - Three save slots, an autosave, a backup copy, portable save export and import, and a problem report file.
 - English and a Spanish pilot. Keyboard and mouse.
-- In the source with no screen yet: 40 role days and the safety manager systems (see [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md)).
+- **Role days:** the production-operator day is playable under Learn; 39 more role days run as data but are not yet interactive player days. All remain draft, not reviewed.
+- **Safety management:** the Safety and quality desk now has authorised work, resource recovery, work design and ergonomics tabs. Emergency drills and the safety walk are still data/logic without screens (see [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md)).
 
 ## Saves from earlier versions
 Promise approved by the owner on 19 December 2026 (#1023): every save ever made keeps loading in later versions. Current behaviour, tested in source:

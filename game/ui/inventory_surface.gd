@@ -1,6 +1,7 @@
 extends RefCounted
 const Batched=preload("res://game/render/batched.gd")
 const Routes=preload("res://game/sim/route_model.gd")
+const Items=preload("res://game/sim/item_master.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 ## The inventory ledger, dock plan, scheduling rules and timed flow in the game.
 ## A main.gd module (like production_surface.gd). It reads state.inventory_ledger and
@@ -50,6 +51,9 @@ const Vsm=preload("res://game/sim/value_stream.gd")
 const StandardWork=preload("res://game/sim/standard_work.gd")
 const L=preload("res://game/ui/localization.gd")
 
+const PITCHES=[2,4,6,8]
+const TARGETS=[0,6,12,24]
+const FULFILMENT_NAMES={"make_to_order":"Make to order","make_to_stock":"Make to stock"}
 const RELEASE_NAMES={"all":"Release all backlog","wip_cap":"WIP cap","material_ready":"Material ready only"}
 const DISPATCH_NAMES={"fifo":"First in, first out","due":"Earliest due date","shortest":"Shortest work first"}
 const ASSIGNMENT_NAMES={"first_qualified":"First qualified","least_loaded":"Least loaded","most_skilled":"Most skilled"}
@@ -608,6 +612,102 @@ func pick_result_lines() -> Array[String]:
 	else: lines.append(L.t("Every short-dated unit left before its date. The extra walking paid for that."))
 	return lines
 
+## The busiest picked item against the zone nearest the outbound zone, with what the swap costs the lot it displaces (#1264).
+func slotting_plan() -> Dictionary:
+	var out: String=Ledger.first_zone(ledger(),"outbound")
+	var counts: Dictionary=Ledger.picks_per_item(ledger())
+	if out.is_empty() or counts.is_empty(): return {}
+	var busiest: String=str(counts.keys()[0])
+	for key in counts:
+		if int(counts[key])>int(counts[busiest]): busiest=str(key)
+	var nearest: String=""
+	for record in ledger().zones:
+		if record.kind=="outbound": continue
+		if nearest.is_empty() or Ledger.travel_minutes(ledger(),record.id,out,"pick")<Ledger.travel_minutes(ledger(),nearest,out,"pick"): nearest=str(record.id)
+	var plan: Dictionary=Ledger.slotting_preview(ledger(),busiest,nearest,out)
+	plan.out=out
+	return plan
+
+func slot_busiest() -> String:
+	var plan: Dictionary=slotting_plan()
+	if plan.is_empty(): return done("No picks have been made yet.")
+	var result: Dictionary=Ledger.slot_item(ledger(),str(plan.get("item","")),str(plan.get("to","")),str(plan.out),minute())
+	if result.has("error"): return done(result.error)
+	return logged("Moved %s to %s." % [result.item,result.to])
+
+## Families that make finished goods: an item the production definition makes, or one with finished stock.
+func making_families() -> Array:
+	var book: Dictionary=ledger()
+	var made: Array=main.production_surface.definition().get("items",[]).filter(func(item): return item.get("kind")=="manufactured").map(func(item): return item.id) if main.production_surface.has_definition() else []
+	return Ledger.families(book).filter(func(family): return Ledger.family_keys(book,family).any(func(key): return Ledger.item_id(key) in made or book.lots.any(func(entry): return entry.item==key and entry.state in ["finished","shipped"])))
+
+## Units already being made for a stocked item: released work orders that have not finished, at their expected good units.
+func making_now(key: String) -> int:
+	var total: int=0
+	for order in main.model.s.get(Routes.KEY,{}).get("work_orders",[]):
+		if order.status=="released" and "%s@%d" % [order.item,int(order.revision)]==key: total+=Items.expected_good(order.definition.item,int(order.quantity))
+	return total
+
+func set_fulfilment(family: String, policy: String, target: int) -> String:
+	var issue: String=Ledger.set_fulfilment(ledger(),family,policy,target)
+	return done(issue) if not issue.is_empty() else logged(L.f("%s: %s, stock target %d.",[family,L.t(FULFILMENT_NAMES[policy]),target]))
+
+## Releases work orders through the production surface to top finished stock up to the family's target (#1259).
+func build_ahead(family: String) -> String:
+	var pending: Dictionary={}
+	for key in Ledger.family_keys(ledger(),family): pending[key]=making_now(key)
+	var needs: Array=Ledger.build_needs(ledger(),family,pending)
+	if needs.is_empty(): return L.f("%s already has its stock target in hand or being made.",family)
+	var released: int=0
+	for need in needs:
+		var item: Dictionary=Items.find(main.production_surface.definition().get("items",[]),Ledger.item_id(need.key))
+		if item.is_empty(): continue
+		var record: Dictionary=Items.revision(item,int(item.default_revision))
+		var start: int=ceili(int(need.units)*100.0/maxi(1,int(record.yield_percent)))
+		while Items.expected_good(record,start)<int(need.units): start+=1
+		var order: Dictionary=main.production_surface.release(item.id,start)
+		if not order.has("error"): released+=1
+	return logged(L.f("%s: %d work order(s) released to build up to the stock target.",[family,released]))
+
+func fulfilment_block(lines: Array[String], reopen: Callable) -> void:
+	var book: Dictionary=ledger()
+	var shown: Array=making_families()
+	if shown.is_empty(): return
+	lines.append("")
+	lines.append(L.t("FULFILMENT BY PRODUCT FAMILY"))
+	for family in shown:
+		var setting: Dictionary=Ledger.fulfilment(book,family)
+		var keys: Array=Ledger.family_keys(book,family)
+		var finished: int=0
+		var values: Dictionary={}
+		for key in keys:
+			finished+=Ledger.finished_free(book,key)
+			values[key]=int(book.items[key].get("unit_value",0))
+		lines.append("  "+L.f("%s · %s · stock target %d · finished and free %d",[family,L.t(FULFILMENT_NAMES[setting.policy]),int(setting.target),finished]))
+		var pair: Dictionary=Ledger.compare_fulfilment(keys,values,Ledger.demo_demand(keys),int(setting.target),Ledger.DEMO_LEAD,main.model.SHIFT_LENGTH,Ledger.DEMO_HORIZON)
+		lines.append("    "+L.t("Same demand under each policy (teaching demand, not your orders):"))
+		for policy in Ledger.FULFILMENT_POLICIES:
+			var row: Dictionary=pair[policy]
+			lines.append("    "+L.f("%s: service %d%% (%d of %d on time) · closing finished units %d · stock value %s · carrying cost %s",[L.t(FULFILMENT_NAMES[policy]),int(row.service_percent),int(row.on_time),int(row.orders),int(row.closing_units),L.money(int(row.closing_value)),L.money(int(row.carrying_cost))]))
+		var name: String=family
+		var next_policy: String="make_to_order" if setting.policy=="make_to_stock" else "make_to_stock"
+		main.report_dialogs.report_link(L.f("Change fulfilment for %s (now %s)",[name,L.t(FULFILMENT_NAMES[setting.policy])]),func(): act(set_fulfilment(name,next_policy,int(setting.target)),reopen))
+		if setting.policy=="make_to_stock":
+			main.report_dialogs.report_link(L.f("Change stock target for %s (now %d units)",[name,int(setting.target)]),func(): act(set_fulfilment(name,"make_to_stock",TARGETS[(TARGETS.find(int(setting.target))+1)%TARGETS.size()]),reopen))
+			main.report_dialogs.report_link(L.f("Build ahead for %s",name),func(): act(build_ahead(name),reopen))
+
+func slotting_block(lines: Array[String], reopen: Callable) -> void:
+	var plan: Dictionary=slotting_plan()
+	if plan.is_empty(): return
+	lines.append("")
+	lines.append(L.t("SLOTTING"))
+	if plan.has("error"):
+		lines.append("  "+L.dynamic(str(plan.error)))
+		return
+	lines.append("  "+L.f("%s: %d picks · %s to %s: %d min a pick now, %d proposed · saves %d min",[plan.item,int(plan.picks),plan.from,plan.to,int(plan.travel_now),int(plan.travel_new),int(plan.minutes_saved)]))
+	if not plan.displaced.is_empty(): lines.append("  "+L.f("Displaces %s to %s: %d min a pick now, %d after · adds %d min",[plan.displaced.item,plan.from,int(plan.displaced.travel_now),int(plan.displaced.travel_new),int(plan.minutes_added)]))
+	main.report_dialogs.report_link(L.f("Move %s to %s",[plan.item,plan.to]),func(): act(slot_busiest(),reopen))
+
 func pick_block(lines: Array[String], reopen: Callable) -> void:
 	if wave().is_empty(): return
 	lines.append("")
@@ -866,6 +966,8 @@ func show_ledger(focus_zone: String="") -> void:
 			lines.append("  "+discrepancy_line(entry))
 			main.report_dialogs.report_link(L.f("Investigate %s in %s…",[key,zone_id]),func(): show_discrepancy(zone_id,key))
 	pick_block(lines,reopen)
+	slotting_block(lines,reopen)
+	fulfilment_block(lines,reopen)
 	lines.append("")
 	lines.append(L.t("ITEMS"))
 	for key in book.items:
@@ -1309,7 +1411,7 @@ func set_rule(part: String, value: String, limit: int=0) -> String:
 	var next: Dictionary=rules().duplicate(true)
 	match part:
 		"release": next.release={"kind":value,"limit":limit if value=="wip_cap" else 0}
-		"policy": next.policy={"kind":value,"cards":limit if value=="kanban" else 0,"pitch":limit if value=="heijunka" else 0}
+		"policy": next.policy={"kind":value,"cards":limit if value=="kanban" else 0,"pitch":limit if value in ["heijunka","paced"] else 0}
 		"dispatch": next.dispatch=value
 		"assignment": next.assignment=value
 	var issue: String=Rules.rules_issue(next)
@@ -1364,15 +1466,29 @@ func plan_jobs(_resources: Dictionary, people: Array) -> Dictionary:
 func capacity_plan() -> Dictionary:
 	var resources: Dictionary={}
 	for index in main.model.s.stations.size(): resources["m%d" % index]={"kind":"machine","name":station_label(index)}
-	var people: Array=[]
-	for worker in main.model.s.workers:
-		if not worker.has("departed"): people.append({"id":worker.name,"qualifications":worker.get("skills",[]).map(func(kind): return Model.TYPES[int(kind)])})
-	var built: Dictionary=plan_jobs(resources,people)
 	var end: int=main.model.shift_start()+Model.SHIFT_LENGTH*(1+maxi(0,(minute()-main.model.shift_start())/Model.SHIFT_LENGTH))
 	var shifts: Array=[[minute(),end],[end+Model.SHIFT_LENGTH,end+Model.SHIFT_LENGTH*2]]
+	var people: Array=[]
+	for worker in main.model.s.workers:
+		if worker.has("departed"): continue
+		var person: Dictionary={"id":worker.name,"qualifications":worker.get("skills",[]).map(func(kind): return Model.TYPES[int(kind)])}
+		if ["availability","weekly_availability","personal_leave","incident_absences"].any(func(key): return worker.has(key)): person.available=own_windows(worker,shifts)
+		people.append(person)
+	var built: Dictionary=plan_jobs(resources,people)
 	var plan: Dictionary=Rules.schedule(built.jobs,resources,people,shifts) if not built.jobs.is_empty() else {"jobs":[],"busy":{}}
 	plan.skipped=built.skipped
 	return plan
+
+## The minutes inside `shifts` when this worker is rostered and not on leave or a planned absence.
+## shortcut: breaks, training and protected time are not taken out; add them if the plan must be minute-exact.
+func own_windows(worker: Dictionary, shifts: Array) -> Array:
+	var windows: Array=[]
+	for shift in shifts:
+		for at in range(int(shift[0]),int(shift[1])):
+			if not main.model.roster_window_active(worker,at) or main.model.window_active(worker.get("personal_leave",[]),at) or main.model.window_active(worker.get("incident_absences",[]),at): continue
+			if not windows.is_empty() and windows[-1][1]==at: windows[-1][1]=at+1
+			else: windows.append([at,at+1])
+	return windows
 
 ## What this floor delivers by shift close with its current layout, crew and settings: the simulation run forward
 ## on a copy. Authored scenarios keep it hidden because it would reveal their scheduled events.
@@ -1414,6 +1530,13 @@ func show_rules() -> void:
 	lines.append("  "+L.t("Paired run, 6 A then 6 B, 4 min each, 2 min changeover (teaching fixture, not your orders):"))
 	for row in Policy.compare(Policy.demo_orders(),Policy.demo_policies(policy),Policy.DEMO_SETUP,"A"):
 		lines.append("  "+L.f("%s: WIP %.1f, lead %.1f min, service %d%%, changeovers %d, done at %d",[L.t(Policy.label(row.policy)),row.wip,row.lead,int(row.service*100),row.changeovers,row.makespan]))
+	if policy.kind=="paced":
+		var run: Dictionary=Policy.paced_run(Policy.DEMO_LINE,Policy.DEMO_COUNT,int(policy.pitch))
+		lines.append("  "+L.f("Paced line, %d orders through Cut 3 · Bend 6 · Pack 4 min (teaching fixture, not your orders):",[Policy.DEMO_COUNT]))
+		lines.append("  "+L.f("Pitch %d min against the slowest station %d min · last order out at %d · waiting to start %d min in all",[int(run.pitch),int(run.slowest),int(run.makespan),int(run.head_wait)]))
+		for station in run.stations: lines.append("    "+L.f("%s: blocked %d min · starved %d min",[L.t(station.name),int(station.blocked),int(station.starved)]))
+		if run.too_fast: lines.append("  "+L.t("The pitch is faster than the slowest station: orders pile up in front of it and output does not rise."))
+		main.report_dialogs.report_link(L.f("Change pitch (now %d min)",int(policy.pitch)),func(): act(set_rule("policy","paced",PITCHES[(PITCHES.find(int(policy.pitch))+1)%PITCHES.size()]),show_rules))
 	main.report_dialogs.report_link(L.f("Change release policy (now %s)",L.t(Policy.label(policy))),func(): act(set_rule("policy",cycle(Policy.KINDS,policy.kind),2 if policy.kind=="push" else 4),show_rules))
 	main.report_dialogs.report_link(L.f("Change dispatch rule (now %s)",L.t(DISPATCH_NAMES[current.dispatch])),func(): act(set_rule("dispatch",cycle(Rules.DISPATCH_RULES,current.dispatch)),show_rules))
 	main.report_dialogs.report_link(L.f("Change assignment rule (now %s)",L.t(ASSIGNMENT_NAMES[current.assignment])),func(): act(set_rule("assignment",cycle(Rules.ASSIGNMENT_RULES,current.assignment)),show_rules))
@@ -1426,6 +1549,7 @@ func show_rules() -> void:
 		if int(row.late)>0: lines.append("  "+L.dynamic(row.text))
 		else: lines.append("  "+L.f("%s: earliest minute %d, due %d",[row.id,int(row.finish),int(live_job(row.id).get("due",0))]))
 	for reason in plan.get("skipped",[]): lines.append("  "+reason)
+	for id in plan.get("unplaced",[]): lines.append("  "+L.f("%s: no one qualified is available long enough in the shifts ahead.",[id]))
 	lines.append("")
 	lines.append_array(likely_lines())
 	main.report_dialogs.report_link(L.t("Constraint and flow"),show_flow)

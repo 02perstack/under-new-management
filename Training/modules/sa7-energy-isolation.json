@@ -1,0 +1,1768 @@
+{
+	"id": "sa7-energy-isolation",
+	"kind": "method_module",
+	"method_id": "SA7",
+	"tier": "B",
+	"wave": 3,
+	"title": {
+		"en": "Energy isolation and lock-out (draft, not reviewed)",
+		"es": "Aislamiento de energías y bloqueo (borrador, sin revisar)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "The hierarchy of controls (SA1) and job safety analysis (SA3).",
+		"es": "La jerarquía de controles (SA1) y el análisis de seguridad del trabajo (SA3)."
+	},
+	"outcomes": [
+		{
+			"id": "evidence",
+			"bloom": "apply",
+			"text": {
+				"en": "Tell which claims show that energy is controlled.",
+				"es": "Distinguir qué afirmaciones demuestran que la energía está controlada."
+			}
+		},
+		{
+			"id": "record",
+			"bloom": "analyse",
+			"text": {
+				"en": "Read a published record of how isolation failures happen.",
+				"es": "Leer un registro publicado de cómo fallan los aislamientos."
+			}
+		},
+		{
+			"id": "decide",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Decide what may happen to another person's lock.",
+				"es": "Decidir qué puede pasar con el candado de otra persona."
+			}
+		},
+		{
+			"id": "create",
+			"bloom": "create",
+			"text": {
+				"en": "Plan a stop with an authorised person, held and checked energy and a controlled restart.",
+				"es": "Planificar una parada con persona autorizada, energía retenida y comprobada y rearranque controlado."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Arizona State University, Environmental Health and Safety, 'Control of Hazardous Energy Program: Lockout/tagout/verify', dated 24 February 2025, procedures, stored energy, release and abandoned lock removal",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.asu.edu/ehs/documents/lockout-tagout-program.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Purdue University, Environmental Health and Safety, Lockout/Tagout program web page, last updated 12 July 2024, sections 4.1 to 4.9 and chapters 5 and 6",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.purdue.edu/operations/ehs/safety/compliance-programs/loto/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Bulzacchelli, M. T., Vernick, J. S., Sorock, G. S., Webster, D. W. and Lees, P. S. J. (University of Massachusetts Amherst and Johns Hopkins), 'Circumstances of Fatal Lockout/Tagout-Related Injuries in Manufacturing', American Journal of Industrial Medicine, 51, 728-734, 2008, doi:10.1002/ajim.20630",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://stacks.cdc.gov/view/cdc/186886/cdc_186886_DS1.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "SafeWork NSW, code of practice 'Managing the risks of plant in the workplace', with amendments to December 2022, sections 3.6 and 4.5. The NSW legislation site refused the fetch, so the Regulation itself was not read",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0019/52156/Code-of-practice_Managing-the-risks-of-plant-in-the-workplace_2022.pdf",
+			"jurisdiction": "New South Wales, Australia",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "29 CFR 1910.147, The control of hazardous energy (lockout/tagout), paragraphs (a), (c), (d), (e) and (f), on osha.gov",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147",
+			"jurisdiction": "United States (federal OSHA, general industry)",
+			"checked": "2026-12-21"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Whether a tag can ever stand alone. On the date checked, the NSW code says a tag is information only and only a lock isolates. 29 CFR 1910.147 requires a tagout system where a device cannot be locked, and allows tagout elsewhere only if the employer shows it protects as fully. This module accepts no plan that relies on a tag alone.",
+			"es": "Si una etiqueta puede usarse sola. En la fecha consultada, el código de Nueva Gales del Sur dice que la etiqueta solo informa y que solo un candado aísla. 29 CFR 1910.147 exige un sistema de etiquetado cuando el dispositivo no admite candado, y en otro caso solo lo permite si la empresa demuestra que protege igual. Este módulo no acepta ningún plan basado solo en una etiqueta."
+		},
+		{
+			"en": "Who may remove another person's lock. The NSW code allows the person who applied it, or the supervisor after consulting the person who signed the tag, and a management-approved procedure if they are unavailable. 29 CFR 1910.147(e)(3) sets conditions: check they are not at the site, make reasonable efforts to tell them and make sure they know before they return. Purdue adds that emergency removal is only to protect life or property.",
+			"es": "Quién puede quitar el candado de otra persona. El código de Nueva Gales del Sur lo permite a quien lo puso, o al supervisor tras consultar a quien firmó la etiqueta, y con un procedimiento aprobado por la dirección si no está disponible. 29 CFR 1910.147(e)(3) fija condiciones: comprobar que no está en el centro, intentar avisarle y asegurarse de que lo sepa antes de volver. Purdue añade que la retirada de emergencia es solo para proteger vidas o bienes."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Telling apart a stopped machine and a controlled one; deciding who may do the work; what evidence shows energy is controlled; lock removal and restart decisions.",
+				"es": "Distinguir una máquina parada de una controlada; decidir quién puede hacer el trabajo; qué prueba muestra que la energía está controlada; decisiones sobre retirar candados y rearrancar."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Not reviewed by a qualified person. This is not legal advice and not a qualification.",
+				"es": "No revisado por una persona cualificada. No es asesoramiento legal ni una titulación."
+			},
+			{
+				"en": "It is not a work procedure: no step-by-step isolation instructions for any machine. Electrical work, confined spaces and permits are not covered.",
+				"es": "No es un procedimiento de trabajo: no hay instrucciones paso a paso para aislar ninguna máquina. No se tratan los trabajos eléctricos, los espacios confinados ni los permisos."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "The published figures are from fatal incidents in US manufacturing from 1984 to 1997, coded from short accident reports. They are not rates for any workplace today.",
+				"es": "Las cifras publicadas son de accidentes mortales en la industria de EE. UU. de 1984 a 1997, codificados a partir de informes breves. No son tasas de ningún centro actual."
+			},
+			{
+				"en": "The NSW code read here was written before the 2025 Regulation was made. Hours in the plan are made up for the exercise.",
+				"es": "El código de Nueva Gales del Sur leído es anterior al Reglamento de 2025. Las horas del plan son inventadas para el ejercicio."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Production wants the machine back",
+				"es": "Producción quiere la máquina de vuelta"
+			},
+			"brief": {
+				"en": "A press needs attention. Production asks a maintenance helper to 'just free it' while the line is paused. You hear these claims. Say what each one shows.",
+				"es": "Una prensa necesita atención. Producción pide a un ayudante de mantenimiento que 'la libere' mientras la línea está en pausa. Oyes estas afirmaciones. Di qué demuestra cada una."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The work request names a fault but no isolation plan. The claims reach you second hand.",
+				"es": "La orden de trabajo nombra una avería pero no un plan de aislamiento. Las afirmaciones te llegan de segunda mano."
+			},
+			"task": {
+				"type": "register",
+				"register": "claims"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "A published record: what went wrong",
+				"es": "Un registro publicado: qué falló"
+			},
+			"brief": {
+				"en": "Researchers reviewed 592 fatal lockout/tagout incidents in US manufacturing. In 348 no lockout was attempted, in 31 an attempt failed through human error and 7 happened although energy control procedures were being used. Work out each as a percentage of the incidents, to one decimal.",
+				"es": "Unos investigadores revisaron 592 accidentes mortales relacionados con el bloqueo en la industria de EE. UU. En 348 no se intentó bloquear, en 31 el intento falló por error humano y 7 ocurrieron aunque se aplicaban procedimientos de control de energía. Calcula cada uno como porcentaje de los accidentes, con un decimal."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The reports are short summaries, and for many incidents the energy control status was unclear.",
+				"es": "Los informes son resúmenes breves y en muchos accidentes no está claro qué control de energía había."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "none",
+						"label": {
+							"en": "No lockout attempted (%)",
+							"es": "Sin intento de bloqueo (%)"
+						},
+						"expect": {
+							"stat": "percent",
+							"args": [
+								348,
+								592
+							]
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "348 of 592 is 58.8%. The paper says at least this share, because other reports were unclear.",
+							"es": "348 de 592 es el 58,8 %. El artículo dice que al menos esa parte, porque otros informes no eran claros."
+						},
+						"errors": [
+							{
+								"near": 5.2,
+								"tolerance": 0.1,
+								"misconception": "procedure_fails",
+								"why": {
+									"en": "5.2% is where an attempt failed. Far more often nobody tried.",
+									"es": "El 5,2 % es donde falló un intento. Muchas más veces nadie lo intentó."
+								}
+							}
+						]
+					},
+					{
+						"id": "error",
+						"label": {
+							"en": "Attempt failed through human error (%)",
+							"es": "Intento fallido por error humano (%)"
+						},
+						"expect": {
+							"stat": "percent",
+							"args": [
+								31,
+								592
+							]
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "31 of 592 is 5.2%.",
+							"es": "31 de 592 es el 5,2 %."
+						}
+					},
+					{
+						"id": "used",
+						"label": {
+							"en": "Happened although procedures were being used (%)",
+							"es": "Ocurrió aunque se aplicaban procedimientos (%)"
+						},
+						"expect": {
+							"stat": "percent",
+							"args": [
+								7,
+								592
+							]
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "7 of 592 is 1.2%. The authors read this as a sign that procedures properly used do prevent deaths.",
+							"es": "7 de 592 es el 1,2 %. Los autores lo ven como señal de que los procedimientos bien aplicados evitan muertes."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "The lock is still on",
+				"es": "El candado sigue puesto"
+			},
+			"brief": {
+				"en": "The fitter went home mid-repair and their lock is still on the press. Production wants it tonight. What do you agree to?",
+				"es": "El mecánico se fue a casa a mitad de reparación y su candado sigue en la prensa. Producción la quiere esta noche. ¿Qué aceptas?"
+			},
+			"data": {},
+			"imperfect": {
+				"en": "Nobody wrote down how far the repair got.",
+				"es": "Nadie anotó hasta dónde llegó la reparación."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "procedure",
+						"label": {
+							"en": "Use the written removal procedure: confirm the fitter has left, try to reach them, make sure they will be told, and have an authorised person check the press before any restart",
+							"es": "Seguir el procedimiento escrito: confirmar que se ha ido, intentar localizarlo, asegurar que se le informe y que una persona autorizada revise la prensa antes de rearrancar"
+						},
+						"level": 2,
+						"why": {
+							"en": "A lock comes off only by a controlled route, and the unfinished repair is checked before energy returns.",
+							"es": "Un candado solo se quita por una vía controlada, y la reparación sin terminar se revisa antes de devolver la energía."
+						}
+					},
+					{
+						"id": "wait",
+						"label": {
+							"en": "Leave it locked until the fitter returns tomorrow",
+							"es": "Dejarla bloqueada hasta que vuelva mañana"
+						},
+						"level": 1,
+						"why": {
+							"en": "Safe, and it costs the night. It leaves the gap in the handover unsolved.",
+							"es": "Es seguro y cuesta la noche. Deja sin resolver el fallo del traspaso."
+						}
+					},
+					{
+						"id": "cut",
+						"label": {
+							"en": "Have the supervisor cut the lock so the line can run",
+							"es": "Que el supervisor corte el candado para producir"
+						},
+						"level": 0,
+						"why": {
+							"en": "The lock protects a person and an unfinished repair. Need is not a procedure.",
+							"es": "El candado protege a una persona y una reparación sin terminar. La necesidad no es un procedimiento."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Plan the stop",
+				"es": "Planifica la parada"
+			},
+			"brief": {
+				"en": "The same press has stopped three times this month with the same fault. Write the plan: who does the repair, how energy is held, what shows it, who restarts and what happens about the fault. Say who confirms each.",
+				"es": "La misma prensa se ha parado tres veces este mes por la misma avería. Escribe el plan: quién repara, cómo se retiene la energía, qué lo demuestra, quién rearranca y qué se hace con la avería. Di quién confirma cada cosa."
+			},
+			"sheet": [
+				{
+					"en": "Your only authorised fitter for this press is on leave until tomorrow. The helper is not named as authorised.",
+					"es": "Tu único mecánico autorizado para esta prensa está de licencia hasta mañana. El ayudante no figura como autorizado."
+				},
+				{
+					"en": "The schedule can absorb 24 hours without the press.",
+					"es": "El programa puede absorber 24 horas sin la prensa."
+				},
+				{
+					"en": "The press holds hydraulic pressure and a raised ram when the power is off.",
+					"es": "La prensa conserva presión hidráulica y un émbolo levantado sin corriente."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Cover from another site has been offered by phone, not confirmed in writing.",
+				"es": "La ayuda de otra planta se ha ofrecido por teléfono, sin confirmar por escrito."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "authorised",
+						"kind": "total",
+						"text": {
+							"en": "A named, authorised person does the repair",
+							"es": "La reparación la hace una persona autorizada y nombrada"
+						},
+						"why": {
+							"en": "The helper has not been named as authorised. A paused line does not change that.",
+							"es": "El ayudante no figura como autorizado. Que la línea esté en pausa no lo cambia."
+						},
+						"column": "do",
+						"amounts": {
+							"who": {
+								"own": 0,
+								"borrow": 0,
+								"helper": 1,
+								"locks": 1,
+								"box": 1,
+								"tag": 1,
+								"paused": 1,
+								"try": 1,
+								"screen": 1,
+								"auth": 1,
+								"prod": 1,
+								"cause": 1,
+								"reset": 1
+							},
+							"hold": {
+								"own": 0,
+								"borrow": 0,
+								"helper": 0,
+								"locks": 0,
+								"box": 0,
+								"tag": 0,
+								"paused": 0,
+								"try": 0,
+								"screen": 0,
+								"auth": 0,
+								"prod": 0,
+								"cause": 0,
+								"reset": 0
+							},
+							"check": {
+								"own": 0,
+								"borrow": 0,
+								"helper": 0,
+								"locks": 0,
+								"box": 0,
+								"tag": 0,
+								"paused": 0,
+								"try": 0,
+								"screen": 0,
+								"auth": 0,
+								"prod": 0,
+								"cause": 0,
+								"reset": 0
+							},
+							"restart": {
+								"own": 0,
+								"borrow": 0,
+								"helper": 0,
+								"locks": 0,
+								"box": 0,
+								"tag": 0,
+								"paused": 0,
+								"try": 0,
+								"screen": 0,
+								"auth": 0,
+								"prod": 0,
+								"cause": 0,
+								"reset": 0
+							},
+							"fault": {
+								"own": 0,
+								"borrow": 0,
+								"helper": 0,
+								"locks": 0,
+								"box": 0,
+								"tag": 0,
+								"paused": 0,
+								"try": 0,
+								"screen": 0,
+								"auth": 0,
+								"prod": 0,
+								"cause": 0,
+								"reset": 0
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "held",
+						"kind": "total",
+						"text": {
+							"en": "Energy is locked off, stored energy dealt with and the result checked",
+							"es": "La energía está bloqueada, la almacenada resuelta y el resultado comprobado"
+						},
+						"why": {
+							"en": "A tag, a pause or a screen holds nothing and proves nothing.",
+							"es": "Una etiqueta, una pausa o una pantalla no retienen ni demuestran nada."
+						},
+						"column": "do",
+						"amounts": {
+							"who": {
+								"own": 0,
+								"borrow": 0,
+								"helper": 0,
+								"locks": 0,
+								"box": 0,
+								"tag": 0,
+								"paused": 0,
+								"try": 0,
+								"screen": 0,
+								"auth": 0,
+								"prod": 0,
+								"cause": 0,
+								"reset": 0
+							},
+							"hold": {
+								"own": 1,
+								"borrow": 1,
+								"helper": 1,
+								"locks": 0,
+								"box": 0,
+								"tag": 1,
+								"paused": 1,
+								"try": 1,
+								"screen": 1,
+								"auth": 1,
+								"prod": 1,
+								"cause": 1,
+								"reset": 1
+							},
+							"check": {
+								"own": 1,
+								"borrow": 1,
+								"helper": 1,
+								"locks": 1,
+								"box": 1,
+								"tag": 1,
+								"paused": 1,
+								"try": 0,
+								"screen": 1,
+								"auth": 1,
+								"prod": 1,
+								"cause": 1,
+								"reset": 1
+							},
+							"restart": {
+								"own": 0,
+								"borrow": 0,
+								"helper": 0,
+								"locks": 0,
+								"box": 0,
+								"tag": 0,
+								"paused": 0,
+								"try": 0,
+								"screen": 0,
+								"auth": 0,
+								"prod": 0,
+								"cause": 0,
+								"reset": 0
+							},
+							"fault": {
+								"own": 0,
+								"borrow": 0,
+								"helper": 0,
+								"locks": 0,
+								"box": 0,
+								"tag": 0,
+								"paused": 0,
+								"try": 0,
+								"screen": 0,
+								"auth": 0,
+								"prod": 0,
+								"cause": 0,
+								"reset": 0
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "restart",
+						"kind": "total",
+						"text": {
+							"en": "Restart is by the authorised person with people clear",
+							"es": "Rearranca la persona autorizada con la gente apartada"
+						},
+						"why": {
+							"en": "Production need is not authority to restart.",
+							"es": "La necesidad de producir no da autoridad para rearrancar."
+						},
+						"column": "do",
+						"amounts": {
+							"who": {
+								"own": 0,
+								"borrow": 0,
+								"helper": 0,
+								"locks": 0,
+								"box": 0,
+								"tag": 0,
+								"paused": 0,
+								"try": 0,
+								"screen": 0,
+								"auth": 0,
+								"prod": 0,
+								"cause": 0,
+								"reset": 0
+							},
+							"hold": {
+								"own": 0,
+								"borrow": 0,
+								"helper": 0,
+								"locks": 0,
+								"box": 0,
+								"tag": 0,
+								"paused": 0,
+								"try": 0,
+								"screen": 0,
+								"auth": 0,
+								"prod": 0,
+								"cause": 0,
+								"reset": 0
+							},
+							"check": {
+								"own": 0,
+								"borrow": 0,
+								"helper": 0,
+								"locks": 0,
+								"box": 0,
+								"tag": 0,
+								"paused": 0,
+								"try": 0,
+								"screen": 0,
+								"auth": 0,
+								"prod": 0,
+								"cause": 0,
+								"reset": 0
+							},
+							"restart": {
+								"own": 1,
+								"borrow": 1,
+								"helper": 1,
+								"locks": 1,
+								"box": 1,
+								"tag": 1,
+								"paused": 1,
+								"try": 1,
+								"screen": 1,
+								"auth": 0,
+								"prod": 1,
+								"cause": 1,
+								"reset": 1
+							},
+							"fault": {
+								"own": 0,
+								"borrow": 0,
+								"helper": 0,
+								"locks": 0,
+								"box": 0,
+								"tag": 0,
+								"paused": 0,
+								"try": 0,
+								"screen": 0,
+								"auth": 0,
+								"prod": 0,
+								"cause": 0,
+								"reset": 0
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "fault",
+						"kind": "total",
+						"text": {
+							"en": "The repeating fault gets an owner",
+							"es": "La avería repetida tiene responsable"
+						},
+						"why": {
+							"en": "Three stops in a month with the same fault: freeing it again is not a repair.",
+							"es": "Tres paradas en un mes por la misma avería: soltarla otra vez no es repararla."
+						},
+						"column": "do",
+						"amounts": {
+							"who": {
+								"own": 0,
+								"borrow": 0,
+								"helper": 0,
+								"locks": 0,
+								"box": 0,
+								"tag": 0,
+								"paused": 0,
+								"try": 0,
+								"screen": 0,
+								"auth": 0,
+								"prod": 0,
+								"cause": 0,
+								"reset": 0
+							},
+							"hold": {
+								"own": 0,
+								"borrow": 0,
+								"helper": 0,
+								"locks": 0,
+								"box": 0,
+								"tag": 0,
+								"paused": 0,
+								"try": 0,
+								"screen": 0,
+								"auth": 0,
+								"prod": 0,
+								"cause": 0,
+								"reset": 0
+							},
+							"check": {
+								"own": 0,
+								"borrow": 0,
+								"helper": 0,
+								"locks": 0,
+								"box": 0,
+								"tag": 0,
+								"paused": 0,
+								"try": 0,
+								"screen": 0,
+								"auth": 0,
+								"prod": 0,
+								"cause": 0,
+								"reset": 0
+							},
+							"restart": {
+								"own": 0,
+								"borrow": 0,
+								"helper": 0,
+								"locks": 0,
+								"box": 0,
+								"tag": 0,
+								"paused": 0,
+								"try": 0,
+								"screen": 0,
+								"auth": 0,
+								"prod": 0,
+								"cause": 0,
+								"reset": 0
+							},
+							"fault": {
+								"own": 1,
+								"borrow": 1,
+								"helper": 1,
+								"locks": 1,
+								"box": 1,
+								"tag": 1,
+								"paused": 1,
+								"try": 1,
+								"screen": 1,
+								"auth": 1,
+								"prod": 1,
+								"cause": 0,
+								"reset": 1
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "time",
+						"kind": "total",
+						"text": {
+							"en": "The press is down for 24 hours at most",
+							"es": "La prensa está parada 24 horas como máximo"
+						},
+						"why": {
+							"en": "The schedule can move by a day, not more.",
+							"es": "El programa puede moverse un día, no más."
+						},
+						"column": "do",
+						"amounts": {
+							"who": {
+								"own": 20,
+								"borrow": 4,
+								"helper": 0,
+								"locks": 0,
+								"box": 0,
+								"tag": 0,
+								"paused": 0,
+								"try": 0,
+								"screen": 0,
+								"auth": 0,
+								"prod": 0,
+								"cause": 0,
+								"reset": 0
+							},
+							"hold": {
+								"own": 0,
+								"borrow": 0,
+								"helper": 0,
+								"locks": 0,
+								"box": 0,
+								"tag": 0,
+								"paused": 0,
+								"try": 0,
+								"screen": 0,
+								"auth": 0,
+								"prod": 0,
+								"cause": 0,
+								"reset": 0
+							},
+							"check": {
+								"own": 0,
+								"borrow": 0,
+								"helper": 0,
+								"locks": 0,
+								"box": 0,
+								"tag": 0,
+								"paused": 0,
+								"try": 0,
+								"screen": 0,
+								"auth": 0,
+								"prod": 0,
+								"cause": 0,
+								"reset": 0
+							},
+							"restart": {
+								"own": 0,
+								"borrow": 0,
+								"helper": 0,
+								"locks": 0,
+								"box": 0,
+								"tag": 0,
+								"paused": 0,
+								"try": 0,
+								"screen": 0,
+								"auth": 0,
+								"prod": 0,
+								"cause": 0,
+								"reset": 0
+							},
+							"fault": {
+								"own": 0,
+								"borrow": 0,
+								"helper": 0,
+								"locks": 0,
+								"box": 0,
+								"tag": 0,
+								"paused": 0,
+								"try": 0,
+								"screen": 0,
+								"auth": 0,
+								"prod": 0,
+								"cause": 0,
+								"reset": 0
+							}
+						},
+						"max": 24
+					},
+					{
+						"id": "reason",
+						"kind": "filled",
+						"text": {
+							"en": "Every choice says who confirms it",
+							"es": "Cada elección dice quién la confirma"
+						},
+						"why": {
+							"en": "A plan nobody can check is a hope.",
+							"es": "Un plan que nadie puede comprobar es un deseo."
+						},
+						"column": "proof",
+						"min_length": 10
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"follow_up": true,
+		"title": {
+			"en": "A conveyor jam",
+			"es": "Un atasco en la cinta"
+		},
+		"brief": {
+			"en": "A conveyor stops with a box jammed at the transfer. A supervisor wants it cleared quickly. Choose what happens before, what you ask, how it restarts and what follows.",
+			"es": "Una cinta se detiene con una caja atascada en la transferencia. Un supervisor quiere despejarla rápido. Elige qué pasa antes, qué preguntas, cómo se rearranca y qué viene después."
+		},
+		"data": {},
+		"imperfect": {
+			"en": "Nobody has said how the belt was stopped.",
+			"es": "Nadie ha dicho cómo se paró la cinta."
+		},
+		"task": {
+			"type": "register",
+			"register": "conveyor"
+		}
+	},
+	"registers": {
+		"claims": {
+			"id": "claims",
+			"title": {
+				"en": "What each claim shows",
+				"es": "Qué demuestra cada afirmación"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "shows",
+					"kind": "choice",
+					"label": {
+						"en": "What it shows",
+						"es": "Qué demuestra"
+					},
+					"choices": [
+						{
+							"id": "nothing",
+							"label": {
+								"en": "It does not show the energy is controlled",
+								"es": "No demuestra que la energía esté controlada"
+							}
+						},
+						{
+							"id": "isolation",
+							"label": {
+								"en": "It shows the energy source is isolated and held",
+								"es": "Demuestra que la fuente está aislada y retenida"
+							}
+						},
+						{
+							"id": "stored",
+							"label": {
+								"en": "It shows stored energy has been released or restrained",
+								"es": "Demuestra que la energía almacenada se ha liberado o retenido"
+							}
+						},
+						{
+							"id": "verified",
+							"label": {
+								"en": "It shows someone checked that nothing can move",
+								"es": "Demuestra que alguien comprobó que nada puede moverse"
+							}
+						}
+					]
+				},
+				{
+					"id": "ask",
+					"kind": "text",
+					"label": {
+						"en": "What else you would ask for",
+						"es": "Qué más pedirías"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "paused",
+					"label": {
+						"en": "\"The line is paused, so the press is stopped\"",
+						"es": "«La línea está en pausa, la prensa está parada»"
+					}
+				},
+				{
+					"id": "tag",
+					"label": {
+						"en": "A tag hangs on the isolator, with no lock",
+						"es": "Hay una etiqueta en el seccionador, sin candado"
+					}
+				},
+				{
+					"id": "lock",
+					"label": {
+						"en": "The named, authorised fitter's own lock is on the isolation point",
+						"es": "El candado propio del mecánico autorizado y nombrado está en el punto de aislamiento"
+					}
+				},
+				{
+					"id": "ram",
+					"label": {
+						"en": "Record: hydraulic pressure released and the raised ram blocked",
+						"es": "Anotado: presión hidráulica liberada y émbolo levantado bloqueado"
+					}
+				},
+				{
+					"id": "try",
+					"label": {
+						"en": "Record: a try to restart, with nobody exposed, moved nothing",
+						"es": "Anotado: un intento de arranque, sin nadie expuesto, no movió nada"
+					}
+				},
+				{
+					"id": "radio",
+					"label": {
+						"en": "Production says on the radio that it is safe",
+						"es": "Producción dice por radio que es seguro"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"paused.shows": {
+						"accept": [
+							"nothing"
+						],
+						"why": {
+							"en": "A paused line can start again. Paused is not isolated.",
+							"es": "Una línea en pausa puede volver a arrancar. En pausa no es aislada."
+						}
+					},
+					"tag.shows": {
+						"accept": [
+							"nothing"
+						],
+						"why": {
+							"en": "A tag informs people. It holds nothing.",
+							"es": "Una etiqueta informa. No retiene nada."
+						}
+					},
+					"lock.shows": {
+						"accept": [
+							"isolation"
+						],
+						"why": {
+							"en": "A personal lock on the isolation point holds the source off under that person's control. It says nothing yet about stored energy.",
+							"es": "Un candado personal en el punto de aislamiento mantiene la fuente cortada bajo el control de esa persona. Aún no dice nada de la energía almacenada."
+						}
+					},
+					"ram.shows": {
+						"accept": [
+							"stored"
+						],
+						"why": {
+							"en": "Pressure and gravity remain after the power is off. They have to be released or restrained.",
+							"es": "La presión y la gravedad siguen tras cortar la corriente. Hay que liberarlas o retenerlas."
+						}
+					},
+					"try.shows": {
+						"accept": [
+							"verified"
+						],
+						"why": {
+							"en": "A check is different from an assumption. It still does not prove every stored energy has gone.",
+							"es": "Comprobar no es suponer. Aun así no demuestra que toda la energía almacenada haya desaparecido."
+						}
+					},
+					"radio.shows": {
+						"accept": [
+							"nothing"
+						],
+						"why": {
+							"en": "A message from someone who did not check is not evidence.",
+							"es": "Un mensaje de quien no lo ha comprobado no es una prueba."
+						}
+					}
+				}
+			}
+		},
+		"conveyor": {
+			"id": "conveyor",
+			"title": {
+				"en": "The conveyor jam",
+				"es": "El atasco en la cinta"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "do",
+					"kind": "choice",
+					"label": {
+						"en": "Your choice",
+						"es": "Tu elección"
+					},
+					"choices": [
+						{
+							"id": "reach",
+							"label": {
+								"en": "Reach in and free it while the belt is stopped",
+								"es": "Meter la mano y soltarlo con la cinta parada"
+							}
+						},
+						{
+							"id": "isolate",
+							"label": {
+								"en": "An authorised person isolates the conveyor before anyone touches the jam",
+								"es": "Una persona autorizada aísla la cinta antes de que nadie toque el atasco"
+							}
+						},
+						{
+							"id": "screen",
+							"label": {
+								"en": "Check the control screen says stopped",
+								"es": "Mirar que la pantalla diga parada"
+							}
+						},
+						{
+							"id": "energy",
+							"label": {
+								"en": "Ask what could still move: belt tension, a wedged box, parts above",
+								"es": "Preguntar qué puede moverse aún: tensión de la banda, una caja encajada, piezas en alto"
+							}
+						},
+						{
+							"id": "auth",
+							"label": {
+								"en": "The authorised person restarts once guards are back, people are clear and told",
+								"es": "La persona autorizada rearranca con los resguardos puestos, la gente apartada y avisada"
+							}
+						},
+						{
+							"id": "boss",
+							"label": {
+								"en": "The supervisor restarts as soon as the box is out",
+								"es": "El supervisor rearranca en cuanto salga la caja"
+							}
+						},
+						{
+							"id": "why",
+							"label": {
+								"en": "Record the jam and find why it repeats",
+								"es": "Anotar el atasco y averiguar por qué se repite"
+							}
+						},
+						{
+							"id": "forget",
+							"label": {
+								"en": "Nothing more once it runs",
+								"es": "Nada más cuando vuelva a funcionar"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "first",
+					"label": {
+						"en": "Before anyone touches the box",
+						"es": "Antes de que nadie toque la caja"
+					}
+				},
+				{
+					"id": "look",
+					"label": {
+						"en": "What you want to know",
+						"es": "Qué quieres saber"
+					}
+				},
+				{
+					"id": "restart",
+					"label": {
+						"en": "Restart",
+						"es": "Rearranque"
+					}
+				},
+				{
+					"id": "after",
+					"label": {
+						"en": "Afterwards",
+						"es": "Después"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"first.do": {
+						"accept": [
+							"isolate"
+						],
+						"why": {
+							"en": "A stopped belt can start. Someone authorised isolates it first, whatever the hurry.",
+							"es": "Una cinta parada puede arrancar. Primero la aísla alguien autorizado, por mucha prisa que haya."
+						}
+					},
+					"look.do": {
+						"accept": [
+							"energy"
+						],
+						"why": {
+							"en": "A wedged box and a tensioned belt can move with the power off.",
+							"es": "Una caja encajada y una banda tensa pueden moverse sin corriente."
+						}
+					},
+					"restart.do": {
+						"accept": [
+							"auth"
+						],
+						"why": {
+							"en": "Restart needs people clear and told, and the person authorised to do it.",
+							"es": "Rearrancar exige a la gente apartada y avisada, y a quien está autorizado."
+						}
+					},
+					"after.do": {
+						"accept": [
+							"why"
+						],
+						"why": {
+							"en": "A jam that repeats will ask for a quick fix again.",
+							"es": "Un atasco que se repite volverá a pedir un arreglo rápido."
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Your stop plan",
+				"es": "Tu plan de parada"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "do",
+					"kind": "choice",
+					"label": {
+						"en": "Your choice",
+						"es": "Tu elección"
+					},
+					"choices": [
+						{
+							"id": "own",
+							"label": {
+								"en": "Wait for our own authorised fitter (press down 20 h)",
+								"es": "Esperar a nuestro mecánico autorizado (prensa parada 20 h)"
+							}
+						},
+						{
+							"id": "borrow",
+							"label": {
+								"en": "Borrow an authorised fitter from another site, with a written handover of the plan (4 h)",
+								"es": "Pedir un mecánico autorizado a otra planta, con traspaso escrito del plan (4 h)"
+							}
+						},
+						{
+							"id": "helper",
+							"label": {
+								"en": "Let the helper free it by hand now (0 h)",
+								"es": "Que el ayudante lo libere a mano ahora (0 h)"
+							}
+						},
+						{
+							"id": "locks",
+							"label": {
+								"en": "Each person working locks the isolation points; stored energy released or restrained",
+								"es": "Cada persona que trabaja pone su candado en los puntos de aislamiento; energía almacenada liberada o retenida"
+							}
+						},
+						{
+							"id": "box",
+							"label": {
+								"en": "Group lock box: isolation keys in a box that each person locks; stored energy released or restrained",
+								"es": "Caja de candados: las llaves del aislamiento en una caja que cada persona cierra con su candado; energía almacenada liberada o retenida"
+							}
+						},
+						{
+							"id": "tag",
+							"label": {
+								"en": "A tag on the isolator, no lock",
+								"es": "Una etiqueta en el seccionador, sin candado"
+							}
+						},
+						{
+							"id": "paused",
+							"label": {
+								"en": "Rely on the line being paused",
+								"es": "Fiarse de que la línea está en pausa"
+							}
+						},
+						{
+							"id": "try",
+							"label": {
+								"en": "Recorded check that it cannot start or move, before work",
+								"es": "Comprobación anotada de que no puede arrancar ni moverse, antes de trabajar"
+							}
+						},
+						{
+							"id": "screen",
+							"label": {
+								"en": "Accept that the screen shows it stopped",
+								"es": "Dar por bueno que la pantalla la muestra parada"
+							}
+						},
+						{
+							"id": "auth",
+							"label": {
+								"en": "The authorised person restarts after guards are back, people are clear and affected staff told",
+								"es": "La persona autorizada rearranca con los resguardos puestos, la gente apartada y avisada"
+							}
+						},
+						{
+							"id": "prod",
+							"label": {
+								"en": "Production restarts when it needs the press",
+								"es": "Producción rearranca cuando necesite la prensa"
+							}
+						},
+						{
+							"id": "cause",
+							"label": {
+								"en": "Open a fault investigation with an owner and a date",
+								"es": "Abrir una investigación de la avería con responsable y fecha"
+							}
+						},
+						{
+							"id": "reset",
+							"label": {
+								"en": "Reset it and see if it happens again",
+								"es": "Rearmarla y ver si vuelve a pasar"
+							}
+						}
+					]
+				},
+				{
+					"id": "proof",
+					"kind": "text",
+					"label": {
+						"en": "Why, and who confirms it",
+						"es": "Por qué y quién lo confirma"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "who",
+					"label": {
+						"en": "Who does the repair",
+						"es": "Quién hace la reparación"
+					}
+				},
+				{
+					"id": "hold",
+					"label": {
+						"en": "How the energy is held",
+						"es": "Cómo se retiene la energía"
+					}
+				},
+				{
+					"id": "check",
+					"label": {
+						"en": "What shows it before work starts",
+						"es": "Qué lo demuestra antes de empezar"
+					}
+				},
+				{
+					"id": "restart",
+					"label": {
+						"en": "Who restarts, and when",
+						"es": "Quién rearranca y cuándo"
+					}
+				},
+				{
+					"id": "fault",
+					"label": {
+						"en": "The fault that keeps returning",
+						"es": "La avería que se repite"
+					}
+				}
+			],
+			"answer": {
+				"cells": {}
+			}
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "evidence",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Reads most claims correctly.",
+							"es": "Lee bien la mayoría de afirmaciones."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 80
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Reads all six claims correctly.",
+							"es": "Lee bien las seis afirmaciones."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "record",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Works out the share with no lockout attempted.",
+							"es": "Calcula la parte sin intento de bloqueo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.none",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "All three shares.",
+							"es": "Las tres partes."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "decide",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Keeps the lock on or removes it only by a safe route.",
+							"es": "Mantiene el candado o lo quita solo por una vía segura."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Uses the controlled removal route and checks before restart.",
+							"es": "Usa la retirada controlada y comprueba antes de rearrancar."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.choice",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "create",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "A plan with an authorised person, energy held and checked, and controlled restart.",
+							"es": "Un plan con persona autorizada, energía retenida y comprobada y rearranque controlado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.authorised",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.held",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.restart",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also fits the schedule, owns the fault and says who confirms.",
+							"es": "Además cabe en el programa, asigna la avería y dice quién confirma."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.authorised",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.held",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.restart",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.fault",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.time",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.reason",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "evidence",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.look.do",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "decide",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.first.do",
+								"eq": true
+							},
+							{
+								"metric": "ok.restart.do",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "paused_is_isolated",
+			"title": {
+				"en": "A paused line is an isolated machine",
+				"es": "Una línea en pausa es una máquina aislada"
+			},
+			"explain": {
+				"en": "Paused machines can start. Isolation holds the energy where nobody else can release it.",
+				"es": "Una máquina en pausa puede arrancar. El aislamiento retiene la energía donde nadie más pueda soltarla."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.paused.shows",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "tag_holds",
+			"title": {
+				"en": "A tag holds the energy off",
+				"es": "Una etiqueta mantiene la energía cortada"
+			},
+			"explain": {
+				"en": "A tag tells people something. It does not stop a switch from being operated.",
+				"es": "Una etiqueta avisa. No impide que se accione un interruptor."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.tag.shows",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "procedure_fails",
+			"title": {
+				"en": "Deaths mostly happen despite lockout",
+				"es": "Las muertes ocurren sobre todo a pesar del bloqueo"
+			},
+			"explain": {
+				"en": "In the published record, far more often no lockout was attempted.",
+				"es": "En el registro publicado, muchas más veces no se intentó bloquear."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.procedure_fails",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "need_is_authority",
+			"title": {
+				"en": "Production need lets a supervisor cut a lock",
+				"es": "La necesidad de producir permite cortar un candado"
+			},
+			"explain": {
+				"en": "Removal needs a controlled procedure with its checks.",
+				"es": "La retirada exige un procedimiento controlado con sus comprobaciones."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.choice",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "informal_fix",
+			"title": {
+				"en": "A quick informal fix is fine if the line is stopped",
+				"es": "Un arreglo informal vale si la línea está parada"
+			},
+			"explain": {
+				"en": "Who does the work and how energy is held both have to be settled first.",
+				"es": "Antes hay que decidir quién trabaja y cómo se retiene la energía."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "crit.authorised",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 60,
+		"plan": [
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Claims and what they show (scenario 1).",
+					"es": "Afirmaciones y qué demuestran (escenario 1)."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "The published record (scenario 2).",
+					"es": "El registro publicado (escenario 2)."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "The lock left on, then the stop plan (scenarios 3 and 4).",
+					"es": "El candado puesto y el plan de parada (escenarios 3 y 4)."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Unfamiliar case and debrief.",
+					"es": "Caso nuevo y puesta en común."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "What in your schedule makes an informal fix tempting, and who could change it?",
+				"es": "¿Qué del programa hace tentador un arreglo informal y quién podría cambiarlo?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Arizona State University, Environmental Health and Safety, 'Control of Hazardous Energy Program: Lockout/tagout/verify', dated 24 February 2025, procedures, stored energy, release and abandoned lock removal",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Purdue University, Environmental Health and Safety, Lockout/Tagout program web page, last updated 12 July 2024, sections 4.1 to 4.9 and chapters 5 and 6",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Bulzacchelli, M. T., Vernick, J. S., Sorock, G. S., Webster, D. W. and Lees, P. S. J. (University of Massachusetts Amherst and Johns Hopkins), 'Circumstances of Fatal Lockout/Tagout-Related Injuries in Manufacturing', American Journal of Industrial Medicine, 51, 728-734, 2008, doi:10.1002/ajim.20630",
+				"status": "confirmed"
+			},
+			{
+				"cite": "SafeWork NSW, code of practice 'Managing the risks of plant in the workplace', with amendments to December 2022, sections 3.6 and 4.5. The NSW legislation site refused the fetch, so the Regulation itself was not read",
+				"status": "confirmed"
+			},
+			{
+				"cite": "29 CFR 1910.147, The control of hazardous energy (lockout/tagout), paragraphs (a), (c), (d), (e) and (f), on osha.gov",
+				"status": "confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Occupational health and safety management; maintenance management",
+				"es": "Gestión de seguridad y salud en el trabajo; gestión del mantenimiento"
+			}
+		]
+	}
+}

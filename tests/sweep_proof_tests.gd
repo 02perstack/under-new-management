@@ -27,6 +27,7 @@ func run() -> void:
 	length_entry()
 	supplier_comparison()
 	supplier_cohort()
+	supplier_agreement()
 	scripted_incident()
 	if failures.is_empty():
 		print("PASS: authored commitment, training comparison, adoption disclosure, corrective-action reopen, length entry, supplier comparison and scripted incident replay.")
@@ -186,6 +187,38 @@ func supplier_cohort() -> void:
 	check(Save.check_state(saved),"the choice and lot links survive a save")
 	model.s=saved
 	check(model.supplier_for(0)==2 and Suppliers.observed(model,0)[name].committed==100,"and are read back")
+
+## #1269: a supplier accepts, counters or declines; agreed terms apply to new orders only; a missed minimum is charged once.
+func supplier_agreement() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	set_cash(model,100000)
+	check(model.buy_material(0,0).begins_with("Standard"),"an order is placed before any agreement")
+	var old_cost: int=int(model.s.supply.purchases[0].cost)
+	var old_arrival: int=int(model.s.supply.incoming[0].arrival)
+	var declined: Dictionary=Suppliers.negotiate(model,0,75,28,4)
+	check(declined.outcome=="decline" and declined.reason=="price" and not model.s.supply.has("agreements"),"a price more than 20% below list is declined with its reason and changes nothing")
+	var countered: Dictionary=Suppliers.negotiate(model,0,90,28,4)
+	check(countered.outcome=="counter" and countered.terms.percent==92 and countered.terms.lead==28 and not model.s.supply.has("agreements"),"a price below what the minimum earns is countered: "+str(countered))
+	check(Suppliers.negotiate(model,0,92,20,4).outcome=="counter" and Suppliers.negotiate(model,0,92,20,4).terms.lead==23,"a shorter lead than the minimum earns is countered on the lead")
+	var accepted: Dictionary=Suppliers.negotiate(model,0,countered.terms.percent,28,4)
+	check(accepted.outcome=="accept" and model.material_quote(0,0)==588,"the counter is accepted and the quote drops to 92%: "+str(accepted))
+	check(int(model.s.supply.purchases[0].cost)==old_cost and int(model.s.supply.incoming[0].arrival)==old_arrival and old_cost==640,"the order placed earlier keeps its price and arrival")
+	check(model.buy_material(0,0).contains("$588") and int(model.s.supply.purchases[1].cost)==588,"a new order uses the agreed price")
+	check(Suppliers.negotiate(model,0,92,28,25).has("error"),"a minimum above 20 lots is refused")
+	var cash: float=model.s.cash
+	var agreement: Dictionary=model.s.supply.agreements.Standard
+	check(int(agreement.lots)==1,"one lot is counted against the weekly minimum of four")
+	model.s.minute=int(agreement.from)+Suppliers.WEEK_MINUTES
+	Suppliers.settle(model)
+	var fee: int=3*Suppliers.SHORTFALL_PER_LOT
+	check(is_equal_approx(model.s.cash,cash-fee) and model.s.ledger.refs.has("agreement_shortfall|Standard:0"),"three lots short are charged $%d on the ledger" % fee)
+	Suppliers.settle(model)
+	check(is_equal_approx(model.s.cash,cash-fee) and int(model.s.supply.agreements.Standard.period)==1 and int(model.s.supply.agreements.Standard.lots)==0,"the same week is not charged twice")
+	var saved: Dictionary=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	check(Save.check_state(saved) and saved.supply.agreements.Standard.percent==92,"the agreement survives a save")
+	saved.supply.agreements.Standard.min_lots=99
+	check(not Save.check_state(saved),"an agreement with an impossible minimum is rejected")
 
 func sign_off(model) -> String:
 	return model.close_safety_incident(0,"Spill cleared, floor dry, guard checked.")

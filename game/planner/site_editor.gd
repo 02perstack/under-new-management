@@ -280,7 +280,7 @@ func open_underlay_settings() -> void:
 	var turn=OptionButton.new()
 	turn.name="UnderlayTurn"
 	turn.accessibility_name="Image orientation"
-	for degrees in [0,90,180,270]: turn.add_item("Turned %d°" % degrees)
+	for degrees in [0,90,180,270]: turn.add_item(L.f("Turned %d°",[degrees]))
 	turn.select(underlay_turns)
 	turn.item_selected.connect(func(index: int): underlay_turns=index; grid.queue_redraw())
 	body.add_child(turn)
@@ -308,7 +308,7 @@ func open_underlay_settings() -> void:
 	var pick=Button.new()
 	pick.text="Load PNG or JPEG"
 	pick.disabled=OS.has_feature("web")
-	if pick.disabled: hint.text+=" Local image selection is available in the desktop build."
+	if pick.disabled: hint.text+=L.t(" Local image selection is available in the desktop build.")
 	body.add_child(pick)
 	var picker=FileDialog.new()
 	picker.file_mode=FileDialog.FILE_MODE_OPEN_FILE
@@ -561,7 +561,7 @@ func open_equipment_templates() -> void:
 			note.text=L.f("Replaces the outbound cart. Capacity %d kg, width %d cm, speed %d min per tile.",[spec[2],spec[3],spec[4]])
 		else:
 			note.text=L.f("Sets the %s packing profile to %d kg / %d cm and %d min per batch.",[spec[2],spec[3],spec[4],spec[5]])
-		note.text+=" Example game parameters."
+		note.text+=L.t(" Example game parameters.")
 	var populate=func(index: int):
 		picker.clear()
 		for spec in EquipmentTemplates.SUPPORT if index==1 else EquipmentTemplates.all_process(): picker.add_item(spec[0])
@@ -897,7 +897,7 @@ func open_aisle_rules(opener: Control=null) -> void:
 		if result.has("error"):
 			error.text=Sound.refused(self,result.error)
 			if result.error.contains("connected") or result.error.contains("unreachable"):
-				error.text+=" Reset a one-way tile or leave a return route."
+				error.text+=L.t(" Reset a one-way tile or leave a return route.")
 			return
 		write_draft(draft)
 		close.call()
@@ -1068,7 +1068,7 @@ func open_traffic_study() -> void:
 				var worst: Vector2i=compared.crossings[0].cell
 				comparison.text+="\n"+L.f("The tile that changed most is (%d, %d).",[worst.x,worst.y])
 			if traffic_reference.conditions!=study_conditions(draft):
-				comparison.text+="\nOther scenario inputs also changed. Compare with care."
+				comparison.text+=L.t("\nOther scenario inputs also changed. Compare with care.")
 		repaint.call()
 	keep.pressed.connect(func():
 		traffic_reference={"model":model,"conditions":study_conditions(draft)}
@@ -1208,16 +1208,16 @@ func check_clearance() -> void:
 		summary.text=L.f("Shortest walk: %d tiles. %s\nR receiving · T target · 1 shortest · 2 detour · + shared · X tested closure · B belt · ■ blocked.",[primary.size(),detour])
 		var tile_cm: int=int(model.s.site.get("tile_cm",0))
 		if tile_cm>0 and (not primary.is_empty() or start==finish):
-			summary.text+="\nShortest walk: "+physical_distance(primary.size(),tile_cm)
-			if not alternate.is_empty(): summary.text+=" · Detour: "+physical_distance(alternate.size(),tile_cm)
+			summary.text+=L.f("\nShortest walk: %s",[physical_distance(primary.size(),tile_cm)])
+			if not alternate.is_empty(): summary.text+=L.f(" · Detour: %s",[physical_distance(alternate.size(),tile_cm)])
 		if scale_factor>0 and LengthBox.cm(width_input_cm)>0 and not primary.is_empty():
 			var bottleneck=route_cross_section(model,start,primary)
 			var clearance_cm: int=bottleneck.span*scale_factor
 			var spot: Vector2i=bottleneck.tile
-			summary.text+="\nStraight clearance at (%d, %d): %s. %s Turns and swept paths require separate checks." % [
+			summary.text+=L.f("\nStraight clearance at (%d, %d): %s. %s Turns and swept paths require separate checks.",[
 				spot.x,spot.y,physical_distance(bottleneck.span,scale_factor),
-				"Below requirement." if clearance_cm<LengthBox.cm(width_input_cm) else "Meets width requirement."
-			]
+				L.t("Below requirement." if clearance_cm<LengthBox.cm(width_input_cm) else "Meets width requirement.")
+			])
 		Nodes.clear_children(tiles)
 		for y in model.site_height():
 			for x in model.site_width():
@@ -1282,7 +1282,7 @@ func check_handling_route() -> void:
 		summary.text="No handling route fits. Try an interior start or finish, clear obstructions, or use smaller equipment."
 		if not route.is_empty():
 			summary.text=L.t("Route fits this grid check. Travel: ")+physical_distance(route.size()-1,pitch)+"."
-		summary.text+="\nThis check uses a centred rectangle and a conservative turn envelope. Steering and load stability are outside this check."
+		summary.text+=L.t("\nThis check uses a centred rectangle and a conservative turn envelope. Steering and load stability are outside this check.")
 		Nodes.clear_children(grid_preview)
 		for y in model.site_height():
 			for x in model.site_width():
@@ -1333,7 +1333,7 @@ func dimension(parent: Control, label: String, initial: int) -> SpinBox:
 	parent.add_child(caption)
 	var field=SpinBox.new()
 	field.custom_minimum_size.x=62
-	field.get_line_edit().accessibility_name=label+" in tiles"
+	field.get_line_edit().accessibility_name=L.f("%s in tiles",[label])
 	field.min_value=4
 	field.max_value=24
 	field.value=initial
@@ -1744,7 +1744,7 @@ func shape_drawer(controls: Dictionary, shape: Array) -> GridContainer:
 				var tick=Button.new()
 				tick.toggle_mode=true
 				tick.custom_minimum_size=Vector2(26,26)
-				tick.accessibility_name="Machine tile %d, %d" % [x+1,y+1]
+				tick.accessibility_name=L.f("Machine tile %d, %d",[x+1,y+1])
 				tick.button_pressed=y>=rows.size() or x>=str(rows[y]).length() or str(rows[y])[x]=="#"
 				tick.text="■" if tick.button_pressed else "·"
 				tick.toggled.connect(func(on: bool): tick.text="■" if on else "·")
@@ -2034,7 +2034,7 @@ func draw_grid() -> void:
 	if columns<1 or columns>24: return
 	dimension_summary.text=L.f("Plan: %d × %d tiles",[columns,site.mask.size()])
 	if tile_cm>0:
-		dimension_summary.text+=" · Width %s · Depth %s" % [physical_distance(columns,tile_cm),physical_distance(site.mask.size(),tile_cm)]
+		dimension_summary.text+=L.f(" · Width %s · Depth %s",[physical_distance(columns,tile_cm),physical_distance(site.mask.size(),tile_cm)])
 	Nodes.clear_children(grid)
 	preflight_target=null
 	grid.columns=columns
@@ -2058,7 +2058,7 @@ func draw_grid() -> void:
 			tile.tooltip_text=L.f("Tile %d, %d · %s",[x,y,Zones.LABELS.get(zone,"Unmarked")])
 			if zone=="aisle":
 				var rule=aisle_rules.get(cell,{"direction":"both","width":1})
-				tile.tooltip_text+=" · %s · %d lane(s)" % [rule.direction,rule.width]
+				tile.tooltip_text+=L.f(" · %s · %d lane(s)",[L.t(str(rule.direction)),rule.width])
 			for kind in site.get("utilities",{}):
 				if site.utilities[kind].any(func(point): return int(point[0])==x and int(point[1])==y):
 					tile.tooltip_text+=" · "+L.t(MachineServices.KIND_NAMES[kind])
@@ -2073,8 +2073,8 @@ func draw_grid() -> void:
 				tile.tooltip_text+=" · "+Structure.LABELS[kind]
 			if room_tiles.has(cell):
 				var room: Dictionary=room_tiles[cell]
-				tile.tooltip_text+=" · %s · %d crew" % [room.name,room.capacity]
-				if room.access=="lead": tile.tooltip_text+=" · Lead only"
+				tile.tooltip_text+=L.f(" · %s · %d crew",[room.name,room.capacity])
+				if room.access=="lead": tile.tooltip_text+=L.t(" · Lead only")
 				tile.add_theme_color_override("font_color",Color("a2e2cb"))
 			grid.add_child(tile)
 	if preflight_tile!=Vector2i(-1,-1): highlight_preflight_tile(preflight_tile)

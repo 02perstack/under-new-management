@@ -27,18 +27,54 @@
 			}
 		},
 		{
+			"id": "analyse",
+			"bloom": "analyse",
+			"text": {
+				"en": "Count from a study how often a spoken message closed the loop, and say what was left open.",
+				"es": "Contar a partir de un estudio cuántas veces un mensaje hablado cerró el bucle y decir qué quedó abierto."
+			}
+		},
+		{
 			"id": "evaluate",
 			"bloom": "evaluate",
 			"text": {
 				"en": "Judge when to cross-check conflicting information and escalate before committing, whatever a person's rank.",
 				"es": "Juzgar cuándo contrastar información contradictoria y escalar antes de comprometerse, sea cual sea el rango de la persona."
 			}
+		},
+		{
+			"id": "create",
+			"bloom": "create",
+			"text": {
+				"en": "Write a team plan that says who does each check and how it is confirmed, without overloading one person or skipping a safety control.",
+				"es": "Escribir un plan de equipo que diga quién hace cada comprobación y cómo se confirma, sin sobrecargar a nadie ni saltarse un control de seguridad."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "US DOE-HDBK-1028-2009, Human Performance Improvement Handbook, public overview https://www.energy.gov/ehss/articles/doe-hdbk-1028-2009 (team and leader context only; CRM-specific sector edition pending)",
-			"status": "to be confirmed"
+			"cite": "Härgestam, M., Lindkvist, M., Brulin, C., Jacobsson, M. and Hultin, M. (Umeå University), 'Communication in interdisciplinary teams: exploring closed-loop communication during in situ trauma team training', BMJ Open 3(10), 2013, e003525",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3808778",
+			"jurisdiction": "Sweden",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Gross, B., Rusin, L., Kiesewetter, J., Zottmann, J. M., Fischer, M. R., Prückner, S. and Zech, A. (LMU Munich), 'Crew resource management training in healthcare: a systematic review of intervention design, training conditions and evaluation', BMJ Open 9, 2019, e025247",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://epub.ub.uni-muenchen.de/79816/1/e025247.full.pdf",
+			"jurisdiction": "Germany",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Ryan, R., Williams, K., Aranda, J., Jacobson, N. et al. (Medical College of Wisconsin), 'Completeness and Audibility of Verbal Orders for Medications and Blood Products during Trauma Resuscitation', Western Journal of Emergency Medicine 26(6), 2025",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://escholarship.org/content/qt43v303jz/qt43v303jz.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
@@ -50,8 +86,8 @@
 		],
 		"not_covered": [
 			{
-				"en": "Aviation or any regulated crew qualification; scoring by personality or by matching phrases; a published numeric answer key or a qualified work procedure.",
-				"es": "Titulación aeronáutica o cualquier cualificación regulada de tripulación; puntuación por personalidad o por coincidencia de frases; una clave numérica publicada o un procedimiento de trabajo cualificado."
+				"en": "Aviation or any regulated crew qualification; scoring by personality or by matching phrases; a qualified work procedure. The figures come from hospital trauma teams, not factories, so they show how to count, not what rate to expect on a line. Counting closed loops does not show the message was right.",
+				"es": "Titulación aeronáutica o cualquier cualificación regulada de tripulación; puntuación por personalidad o por coincidencia de frases; un procedimiento de trabajo cualificado. Las cifras son de equipos de trauma hospitalarios, no de fábricas: enseñan a contar, no qué tasa esperar en una línea. Contar bucles cerrados no demuestra que el mensaje fuera correcto."
 			}
 		],
 		"simplifications": [
@@ -63,8 +99,106 @@
 	},
 	"scenarios": [
 		{
-			"id": "s1",
+			"id": "o1",
 			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Published counts: did the loop close?",
+				"es": "Recuentos publicados: ¿se cerró el bucle?"
+			},
+			"brief": {
+				"en": "Two hospital studies counted spoken messages. A call-out is a first report; the loop is closed when the receiver repeats it and the sender confirms. Work out the figures.",
+				"es": "Dos estudios hospitalarios contaron mensajes hablados. Un aviso es un primer informe; el bucle se cierra cuando quien recibe lo repite y quien envió lo confirma. Calcula las cifras."
+			},
+			"sheet": [
+				{
+					"en": "Härgestam and colleagues: 319 call-outs, 45 closed loops.",
+					"es": "Härgestam y colegas: 319 avisos, 45 bucles cerrados."
+				},
+				{
+					"en": "Ryan and colleagues: 21 verbal blood orders, 13 with closed loop, none complete.",
+					"es": "Ryan y colegas: 21 órdenes verbales de sangre, 13 con bucle cerrado, ninguna completa."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The first study used a simulated patient and the second a sample of verbal orders, so neither is every message in a shift.",
+				"es": "El primer estudio usó un paciente simulado y el segundo una muestra de órdenes verbales: ninguno recoge todos los mensajes de un turno."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "closed_share",
+						"label": {
+							"en": "Call-outs that became a closed loop, Härgestam (%)",
+							"es": "Avisos que llegaron a bucle cerrado, Härgestam (%)"
+						},
+						"expect": {
+							"value": 14.1
+						},
+						"tolerance": 0.2,
+						"why": {
+							"en": "45 closed loops of 319 call-outs: 14% as printed.",
+							"es": "45 bucles cerrados de 319 avisos: 14%, como está publicado."
+						},
+						"errors": [
+							{
+								"near": 12.4,
+								"tolerance": 0.2,
+								"misconception": "added_totals",
+								"why": {
+									"en": "45 of 364 adds the loops to the call-outs. The loops are already among the call-outs counted.",
+									"es": "45 de 364 suma los bucles a los avisos. La cifra publicada divide entre los 319 avisos."
+								}
+							},
+							{
+								"near": 85.9,
+								"tolerance": 0.2,
+								"misconception": "open_loops",
+								"why": {
+									"en": "That is the share left open.",
+									"es": "Esa es la parte que quedó abierta."
+								}
+							}
+						]
+					},
+					{
+						"id": "per_loop",
+						"label": {
+							"en": "Call-outs for each closed loop",
+							"es": "Avisos por cada bucle cerrado"
+						},
+						"expect": {
+							"value": 7.1
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "319 divided by 45 is about 7: one in seven closed.",
+							"es": "319 entre 45 es unos 7: se cerró uno de cada siete."
+						}
+					},
+					{
+						"id": "blood_closed",
+						"label": {
+							"en": "Verbal blood orders with closed loop, Ryan (%)",
+							"es": "Órdenes verbales de sangre con bucle cerrado, Ryan (%)"
+						},
+						"expect": {
+							"value": 61.9
+						},
+						"tolerance": 0.2,
+						"why": {
+							"en": "13 of 21: 61.9%.",
+							"es": "13 de 21: 61,9%."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s1",
+			"difficulty": 2,
 			"follow_up": false,
 			"title": {
 				"en": "Two exceptions at once",
@@ -155,14 +289,14 @@
 					},
 					{
 						"id": "escalate_and_wait",
-						"level": 1,
+						"level": 0,
 						"label": {
 							"en": "Escalate to the supervisor and let the lift run while waiting for an answer",
 							"es": "Escalar al supervisor y dejar la elevación en marcha mientras se espera respuesta"
 						},
 						"why": {
-							"en": "Escalation is right, but running the lift before the answer commits the crew to an unchecked status.",
-							"es": "Escalar es correcto, pero dejar la elevación en marcha antes de la respuesta compromete a la cuadrilla con un estado sin verificar."
+							"en": "Escalation is right, but running the lift before the answer skips the hold on an unchecked crane.",
+							"es": "Escalar es correcto, pero dejar la elevación en marcha antes de la respuesta se salta la retención de una grúa sin verificar."
 						}
 					},
 					{
@@ -179,19 +313,215 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "a1",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Your team plan for the next hour",
+				"es": "Tu plan de equipo para la próxima hora"
+			},
+			"brief": {
+				"en": "Both exceptions, the crane report and the crew briefing are still open. Give each to a person and say how it is confirmed.",
+				"es": "Las dos excepciones, el informe de la grúa y la información a la cuadrilla siguen abiertos. Asigna cada una a una persona y di cómo se confirma."
+			},
+			"sheet": [
+				{
+					"en": "Only the lead, the supervisor or the deputy may change an order. Only the supervisor or the deputy may release the crane.",
+					"es": "Solo el líder, el supervisor o el adjunto pueden cambiar una orden. Solo el supervisor o el adjunto pueden liberar la grúa."
+				},
+				{
+					"en": "The lift is due in 20 minutes. No person can do two rows at once.",
+					"es": "La elevación toca en 20 minutos. Nadie puede hacer dos filas a la vez."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The minutes are estimates, and the crane log still has a gap for the last hour.",
+				"es": "Los minutos son estimaciones y el registro de la grúa sigue sin anotaciones de la última hora."
+			},
+			"task": {
+				"type": "register",
+				"register": "team_a1",
+				"criteria": [
+					{
+						"id": "release",
+						"kind": "total",
+						"text": {
+							"en": "Only an authorised person changes an order or releases the crane",
+							"es": "Solo una persona autorizada cambia una orden o libera la grúa"
+						},
+						"why": {
+							"en": "A person without that authority cannot release it, however sure they are.",
+							"es": "Quien no tiene esa autoridad no puede liberarlo, por seguro que esté."
+						},
+						"column": "who",
+						"amounts": {
+							"first": {
+								"lead": 0,
+								"sup": 0,
+								"deputy": 0,
+								"s2": 1
+							},
+							"query": {
+								"lead": 0,
+								"sup": 0,
+								"deputy": 0,
+								"s2": 1
+							},
+							"crane": {
+								"lead": 1,
+								"sup": 0,
+								"deputy": 0,
+								"s2": 1
+							},
+							"brief": {
+								"lead": 0,
+								"sup": 0,
+								"deputy": 0,
+								"s2": 0
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "check",
+						"kind": "total",
+						"text": {
+							"en": "Conflicting reports are checked against two sources before anyone commits",
+							"es": "Los informes contradictorios se contrastan con dos fuentes antes de comprometerse"
+						},
+						"why": {
+							"en": "The query and the crane report each contradict another account. One source, however fast, is not a check.",
+							"es": "La consulta y el informe de la grúa contradicen otra versión. Una sola fuente, por rápida que sea, no es comprobación."
+						},
+						"column": "how",
+						"amounts": {
+							"first": {
+								"loop": 0,
+								"two": 0,
+								"signed": 0,
+								"once": 0,
+								"assume": 0
+							},
+							"query": {
+								"loop": 1,
+								"two": 0,
+								"signed": 1,
+								"once": 1,
+								"assume": 1
+							},
+							"crane": {
+								"loop": 1,
+								"two": 0,
+								"signed": 1,
+								"once": 1,
+								"assume": 1
+							},
+							"brief": {
+								"loop": 0,
+								"two": 0,
+								"signed": 0,
+								"once": 0,
+								"assume": 0
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "loop",
+						"kind": "total",
+						"text": {
+							"en": "Every message is repeated back and confirmed",
+							"es": "Todo mensaje se repite y se confirma"
+						},
+						"why": {
+							"en": "A message said once may not have been heard.",
+							"es": "Un mensaje dicho una vez puede no haberse oído."
+						},
+						"column": "how",
+						"amounts": {
+							"first": {
+								"loop": 0,
+								"two": 0,
+								"signed": 0,
+								"once": 1,
+								"assume": 1
+							},
+							"query": {
+								"loop": 0,
+								"two": 0,
+								"signed": 0,
+								"once": 0,
+								"assume": 0
+							},
+							"crane": {
+								"loop": 0,
+								"two": 0,
+								"signed": 0,
+								"once": 0,
+								"assume": 0
+							},
+							"brief": {
+								"loop": 0,
+								"two": 0,
+								"signed": 0,
+								"once": 1,
+								"assume": 1
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "load",
+						"kind": "group_total",
+						"text": {
+							"en": "No one takes more than 20 minutes of this work",
+							"es": "Nadie asume más de 20 minutos de este trabajo"
+						},
+						"why": {
+							"en": "The lift is due in 20 minutes and an overloaded person drops a check.",
+							"es": "La elevación toca en 20 minutos y una persona sobrecargada deja caer una comprobación."
+						},
+						"column": "who",
+						"amounts": {
+							"first": 10,
+							"query": 10,
+							"crane": 15,
+							"brief": 5
+						},
+						"max": 20
+					},
+					{
+						"id": "reason",
+						"kind": "filled",
+						"text": {
+							"en": "Every row says what would show it was understood",
+							"es": "Cada fila dice qué mostraría que se entendió"
+						},
+						"why": {
+							"en": "If you cannot name the evidence, you will not notice when it is missing.",
+							"es": "Si no puedes nombrar la evidencia, no notarás cuando falte."
+						},
+						"column": "reason",
+						"min_length": 30
+					}
+				]
+			}
 		}
 	],
 	"follow_up_case": {
 		"id": "f1",
-		"difficulty": 2,
+		"difficulty": 3,
 		"follow_up": true,
 		"title": {
 			"en": "Unfamiliar case: a handover",
 			"es": "Caso nuevo: un relevo de turno"
 		},
 		"brief": {
-			"en": "A packing line starts a shift handover. The outgoing lead wrote a hold on one machine on a whiteboard. The incoming supervisor is also covering a second line. Decide how the hold is confirmed before the crew restarts.",
-			"es": "Una línea de embalaje inicia un relevo de turno. El líder saliente escribió una retención sobre una máquina en una pizarra. El supervisor entrante también cubre una segunda línea. Decide cómo se confirma la retención antes de que la cuadrilla reinicie."
+			"en": "A packing line starts a shift handover. The outgoing lead wrote a hold on one machine on a whiteboard, and the board now shows it wiped. The incoming supervisor is also covering a second line. Decide how the hold is confirmed before the crew restarts.",
+			"es": "Una línea de embalaje inicia un relevo de turno. El líder saliente escribió en una pizarra una retención sobre una máquina y ahora aparece borrada. El supervisor entrante también cubre una segunda línea. Decide cómo se confirma la retención antes de que la cuadrilla reinicie."
 		},
 		"data": {},
 		"imperfect": {
@@ -215,26 +545,26 @@
 				},
 				{
 					"id": "restart_with_observer",
-					"level": 1,
+					"level": 0,
 					"label": {
 						"en": "Restart with a second person watching the machine while the hold is confirmed",
 						"es": "Reiniciar con una segunda persona vigilando la máquina mientras se confirma la retención"
 					},
 					"why": {
-						"en": "An observer lowers the risk, but the machine still runs before the hold is confirmed.",
-						"es": "Un observador reduce el riesgo, pero la máquina sigue funcionando antes de confirmar la retención."
+						"en": "Watching does not replace the hold. The machine runs before anyone knows it is safe.",
+						"es": "Vigilar no sustituye a la retención. La máquina funciona antes de saber si es seguro."
 					}
 				},
 				{
 					"id": "restart_on_board",
 					"level": 0,
 					"label": {
-						"en": "Restart because the whiteboard shows the hold cleared",
-						"es": "Reiniciar porque la pizarra indica que la retención se levantó"
+						"en": "Restart because the hold is no longer on the whiteboard",
+						"es": "Reiniciar porque la retención ya no está en la pizarra"
 					},
 					"why": {
-						"en": "A whiteboard note the outgoing shift did not confirm is not a verified status.",
-						"es": "Una nota en la pizarra que el turno saliente no confirmó no es un estado verificado."
+						"en": "A wiped note says nothing about who cleared the hold or whether it was cleared.",
+						"es": "Una nota borrada no dice quién levantó la retención ni si se levantó."
 					}
 				}
 			]
@@ -306,6 +636,69 @@
 				]
 			},
 			{
+				"id": "analyse",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The counts are not worked out.",
+							"es": "No calcula los recuentos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The closed-loop share is right.",
+							"es": "La proporción de bucle cerrado es correcta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "o1:ok.closed_share",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "All three published figures are right.",
+							"es": "Las tres cifras publicadas son correctas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "o1:ok.closed_share",
+									"eq": true
+								},
+								{
+									"metric": "o1:ok.per_loop",
+									"eq": true
+								},
+								{
+									"metric": "o1:ok.blood_closed",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
 				"id": "evaluate",
 				"weight": 1,
 				"levels": [
@@ -363,6 +756,81 @@
 						}
 					}
 				]
+			},
+			{
+				"id": "create",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The plan lets an unauthorised or unchecked release happen.",
+							"es": "El plan permite una liberación sin autoridad o sin comprobar."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Authority and cross-checks are right.",
+							"es": "La autoridad y las comprobaciones son correctas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:crit.release",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.check",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The plan also closes every loop, shares the load and names the evidence.",
+							"es": "Además cierra todos los bucles, reparte la carga y nombra la evidencia."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:crit.release",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.check",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.loop",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.load",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.reason",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
 			}
 		],
 		"follow_up": {
@@ -383,15 +851,97 @@
 			]
 		}
 	},
-	"misconceptions": [],
+	"misconceptions": [
+		{
+			"id": "said_is_heard",
+			"title": {
+				"en": "A message that was said was received",
+				"es": "Un mensaje dicho es un mensaje recibido"
+			},
+			"explain": {
+				"en": "In the published teams only about one call-out in seven closed the loop.",
+				"es": "En los equipos publicados solo se cerró el bucle en un aviso de cada siete."
+			},
+			"exposed_by": [
+				"o1",
+				"a1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.added_totals",
+						"eq": true
+					},
+					{
+						"metric": "misconception.open_loops",
+						"eq": true
+					},
+					{
+						"metric": "crit.loop",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "rank_settles",
+			"title": {
+				"en": "Rank or the first report settles it",
+				"es": "El rango o el primer informe lo resuelven"
+			},
+			"explain": {
+				"en": "Rank does not show a fact is right. Check it.",
+				"es": "El rango no demuestra que un dato sea correcto. Compruébalo."
+			},
+			"exposed_by": [
+				"s1",
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "decision_level",
+						"eq": 0
+					}
+				]
+			}
+		},
+		{
+			"id": "run_while_checking",
+			"title": {
+				"en": "Work can carry on while the check is under way",
+				"es": "El trabajo puede seguir mientras se comprueba"
+			},
+			"explain": {
+				"en": "Until the check answers, the hold stands and no unauthorised person releases it.",
+				"es": "Hasta que la comprobación responda, la retención sigue y nadie sin autoridad la levanta."
+			},
+			"exposed_by": [
+				"a1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "crit.check",
+						"eq": false
+					},
+					{
+						"metric": "crit.release",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
 	"instructor": {
 		"session_minutes": 60,
 		"plan": [
 			{
 				"minutes": 10,
 				"activity": {
-					"en": "Warm-up: what a closed loop sounds like on a noisy line.",
-					"es": "Calentamiento: cómo suena un bucle cerrado en una línea ruidosa."
+					"en": "Published counts in pairs: how many messages closed the loop?",
+					"es": "Recuentos publicados en parejas: ¿cuántos mensajes cerraron el bucle?"
 				}
 			},
 			{
@@ -404,8 +954,8 @@
 			{
 				"minutes": 20,
 				"activity": {
-					"en": "Unfamiliar handover case alone, then compare choices.",
-					"es": "Caso nuevo de relevo en solitario y luego comparar opciones."
+					"en": "Each pair writes the team plan, then takes the handover case alone.",
+					"es": "Cada pareja escribe el plan de equipo y luego hace solo el caso de relevo."
 				}
 			},
 			{
@@ -428,8 +978,16 @@
 		],
 		"reading": [
 			{
-				"cite": "US DOE-HDBK-1028-2009, Human Performance Improvement Handbook, public overview https://www.energy.gov/ehss/articles/doe-hdbk-1028-2009 (team and leader context only; CRM-specific sector edition pending)",
-				"status": "to be confirmed"
+				"cite": "Härgestam, M., Lindkvist, M., Brulin, C., Jacobsson, M. and Hultin, M. (Umeå University), 'Communication in interdisciplinary teams: exploring closed-loop communication during in situ trauma team training', BMJ Open 3(10), 2013, e003525",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Gross, B., Rusin, L., Kiesewetter, J., Zottmann, J. M., Fischer, M. R., Prückner, S. and Zech, A. (LMU Munich), 'Crew resource management training in healthcare: a systematic review of intervention design, training conditions and evaluation', BMJ Open 9, 2019, e025247",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Ryan, R., Williams, K., Aranda, J., Jacobson, N. et al. (Medical College of Wisconsin), 'Completeness and Audibility of Verbal Orders for Medications and Blood Products during Trauma Resuscitation', Western Journal of Emergency Medicine 26(6), 2025",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -438,5 +996,150 @@
 				"es": "Rendimiento de equipos; comunicación y escalado; relevo de turno"
 			}
 		]
+	},
+	"disagreements": [
+		{
+			"en": "Does training close the loop? In Härgestam's teams, earlier simulator training did not raise closed-loop use, while two or more structured trauma courses did. Gross finds the training labelled CRM so varied, and often judged by its own authors, that its effect cannot be compared.",
+			"es": "¿La formación cierra el bucle? En los equipos de Härgestam, haber entrenado antes con simulador no aumentó el bucle cerrado, pero dos o más cursos estructurados de trauma sí. Gross encuentra que la formación llamada CRM es tan variada, y a menudo evaluada por sus propios autores, que su efecto no se puede comparar."
+		},
+		{
+			"en": "How often the loop closes. Härgestam counted it closed for 45 of 319 call-outs in simulation. Ryan recorded it for 13 of 21 verbal blood orders in real resuscitations. The studies count different messages in different settings.",
+			"es": "Con qué frecuencia se cierra el bucle. Härgestam lo contó cerrado en 45 de 319 avisos en simulación. Ryan lo registró en 13 de 21 órdenes verbales de sangre en reanimaciones reales. Los estudios cuentan mensajes distintos en contextos distintos."
+		}
+	],
+	"registers": {
+		"team_a1": {
+			"id": "team_a1",
+			"title": {
+				"en": "Who checks what, and how",
+				"es": "Quién comprueba qué y cómo"
+			},
+			"columns": [
+				{
+					"id": "who",
+					"kind": "choice",
+					"label": {
+						"en": "Who",
+						"es": "Quién"
+					},
+					"choices": [
+						{
+							"id": "lead",
+							"label": {
+								"en": "Lead",
+								"es": "Líder"
+							}
+						},
+						{
+							"id": "sup",
+							"label": {
+								"en": "Supervisor",
+								"es": "Supervisor"
+							}
+						},
+						{
+							"id": "deputy",
+							"label": {
+								"en": "Deputy, a trained lift supervisor",
+								"es": "Adjunto, supervisor de elevación formado"
+							}
+						},
+						{
+							"id": "s2",
+							"label": {
+								"en": "S2 worker",
+								"es": "Trabajador de S2"
+							}
+						}
+					]
+				},
+				{
+					"id": "how",
+					"kind": "choice",
+					"label": {
+						"en": "How it is confirmed",
+						"es": "Cómo se confirma"
+					},
+					"choices": [
+						{
+							"id": "loop",
+							"label": {
+								"en": "Say it, hear it read back, confirm",
+								"es": "Decirlo, oír la repetición y confirmar"
+							}
+						},
+						{
+							"id": "two",
+							"label": {
+								"en": "Check two independent sources, then close the loop",
+								"es": "Contrastar dos fuentes independientes y cerrar el bucle"
+							}
+						},
+						{
+							"id": "signed",
+							"label": {
+								"en": "Written note, receiver signs and reads it back",
+								"es": "Nota escrita que el receptor firma y repite"
+							}
+						},
+						{
+							"id": "once",
+							"label": {
+								"en": "One radio message, no readback",
+								"es": "Un mensaje por radio, sin repetición"
+							}
+						},
+						{
+							"id": "assume",
+							"label": {
+								"en": "Act on the first report",
+								"es": "Actuar según el primer informe"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "What would show it was understood",
+						"es": "Qué mostraría que se entendió"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "first",
+					"label": {
+						"en": "First order exception (10 min)",
+						"es": "Primera excepción de orden (10 min)"
+					}
+				},
+				{
+					"id": "query",
+					"label": {
+						"en": "S2 worker's query on the second order (10 min)",
+						"es": "Consulta del trabajador de S2 sobre la segunda orden (10 min)"
+					}
+				},
+				{
+					"id": "crane",
+					"label": {
+						"en": "Crane status before the lift (15 min)",
+						"es": "Estado de la grúa antes de la elevación (15 min)"
+					}
+				},
+				{
+					"id": "brief",
+					"label": {
+						"en": "Tell the crew what is on hold (5 min)",
+						"es": "Decir a la cuadrilla qué está retenido (5 min)"
+					}
+				}
+			],
+			"answer": {
+				"cells": {}
+			}
+		}
 	}
 }

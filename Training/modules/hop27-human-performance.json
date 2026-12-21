@@ -19,6 +19,14 @@
 	},
 	"outcomes": [
 		{
+			"id": "sort",
+			"bloom": "apply",
+			"text": {
+				"en": "Tell an unsafe act apart from the latent conditions behind it.",
+				"es": "Distinguir un acto inseguro de las condiciones latentes que hay detrás."
+			}
+		},
+		{
 			"id": "trace",
 			"bloom": "analyse",
 			"text": {
@@ -45,8 +53,50 @@
 	],
 	"sources": [
 		{
-			"cite": "Source to be confirmed: DOE-HDBK-1028-2009, human performance (public overview at energy.gov; individual, leader and organisational focus). Edition and rights not checked. Not identical to every human-performance school.",
-			"status": "to be confirmed"
+			"cite": "Reason, J. (University of Manchester), 'Human error: models and management', BMJ 320, 2000, pp. 768-770",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://qi.elft.nhs.uk/wp-content/uploads/2026/02/r_03-james-reason-2000-human-error.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Hollnagel, E., Wears, R. L. and Braithwaite, J. (University of Southern Denmark, University of Florida, Macquarie University), From Safety-I to Safety-II: A White Paper, self-published by the authors, 2015",
+			"status": "confirmed",
+			"type": "white paper",
+			"url": "https://www.england.nhs.uk/signuptosafety/wp-content/uploads/sites/16/2015/10/safety-1-safety-2-whte-papr.pdf",
+			"jurisdiction": "Denmark, United States and Australia",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Verhagen, M. J., de Vos, M. S., Sujan, M. and Hamming, J. F. (Leiden University Medical Center and University of Oxford), 'The problem with making Safety-II work in healthcare', BMJ Quality & Safety 31, 2022, pp. 402-408, doi:10.1136/bmjqs-2021-014396",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://eprints.whiterose.ac.uk/id/eprint/238953/1/402.full.pdf",
+			"jurisdiction": "Netherlands and United Kingdom",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Hallowell, M. R. and Spencer, C., 'Defining and Classifying Potential Serious Injuries and Fatalities', Professional Safety (American Society of Safety Professionals), February 2024; adapted from a white paper of the Edison Electric Institute, an electric-company body whose model it presents and which the authors advise or work for",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://assp.org/docs/default-source/psj-articles/f1hallowellspencer_0224.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "What an investigation looks for. Reason asks how and why the defences failed and which latent conditions made the error likely. Hollnagel, Wears and Braithwaite say failures and successes come from the same everyday adjustments, so looking only for broken parts can miss how the work is really done.",
+			"es": "Qué busca una investigación. Reason pregunta cómo y por qué fallaron las defensas y qué condiciones latentes favorecieron el error. Hollnagel, Wears y Braithwaite dicen que fallos y éxitos salen de los mismos ajustes diarios, así que buscar solo piezas rotas puede no ver cómo se hace de verdad el trabajo."
+		},
+		{
+			"en": "Variability: danger or resource. Hallowell and Spencer want controls that hold when a person errs. The white paper warns that constraining everyday variation can reduce the ability to succeed; Reason says high-reliability organisations harness it but watch it closely.",
+			"es": "Variabilidad: peligro o recurso. Hallowell y Spencer quieren controles que aguanten cuando alguien se equivoca. El libro blanco advierte que restringir la variación diaria puede reducir la capacidad de tener éxito; Reason dice que las organizaciones de alta fiabilidad la aprovechan pero la vigilan de cerca."
+		},
+		{
+			"en": "How far Safety-II is shown to work. Verhagen and others, writing on healthcare, see Safety-I and Safety-II as complementary, say standardisation and checklists are likely to work for repeatable activities, and find that studies testing Safety-II interventions seem scarce. The white paper presents everyday variation as the reason things go right.",
+			"es": "Hasta qué punto está demostrado que Safety-II funciona. Verhagen y otros, sobre la sanidad, ven Safety-I y Safety-II como complementarias, dicen que la estandarización y las listas de comprobación probablemente funcionen en actividades repetibles y que los estudios que ponen a prueba intervenciones de Safety-II parecen escasos. El libro blanco presenta la variación diaria como la razón de que las cosas salgan bien."
 		}
 	],
 	"scope": {
@@ -62,8 +112,8 @@
 				"es": "Obligaciones de notificación de incidentes y normas legales de investigación; un método completo de causa raíz; cómo hacer una entrevista."
 			},
 			{
-				"en": "Not a published answer key or a qualified work procedure. This is an original learning case. Not reviewed by a qualified person; the human-performance schools differ, and this module follows one public overview only.",
-				"es": "No es una clave de respuestas publicada ni un procedimiento de trabajo cualificado. Es un caso original de aprendizaje. No lo ha revisado una persona cualificada; las escuelas de rendimiento humano difieren y este módulo sigue solo una visión pública."
+				"en": "This is a learning case, not a qualified work procedure. Not reviewed by a qualified person; the human-performance schools differ.",
+				"es": "Es un caso de aprendizaje, no un procedimiento de trabajo cualificado. No lo ha revisado una persona cualificada; las escuelas de rendimiento humano discrepan."
 			}
 		],
 		"simplifications": [
@@ -99,6 +149,38 @@
 			}
 		},
 		{
+			"id": "o1",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "A published model: act or condition?",
+				"es": "Un modelo publicado: ¿acto o condición?"
+			},
+			"brief": {
+				"en": "Reason's paper in the BMJ separates what a person does at the point of work from the conditions that upstream decisions leave behind. Sort his examples.",
+				"es": "El artículo de Reason en el BMJ separa lo que hace una persona en el puesto de las condiciones que dejan las decisiones anteriores. Clasifica sus ejemplos."
+			},
+			"sheet": [
+				{
+					"en": "Latent conditions arise from decisions by designers, builders, procedure writers and senior managers.",
+					"es": "Las condiciones latentes surgen de decisiones de diseñadores, constructores, redactores de procedimientos y directivos."
+				},
+				{
+					"en": "Unlike most active failures, latent conditions can be found and fixed before anything happens.",
+					"es": "A diferencia de la mayoría de fallos activos, las condiciones latentes pueden encontrarse y corregirse antes de que pase nada."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Reason wrote about healthcare; his examples are general.",
+				"es": "Reason escribió sobre sanidad; sus ejemplos son generales."
+			},
+			"task": {
+				"type": "register",
+				"register": "reason"
+			}
+		},
+		{
 			"id": "s2",
 			"difficulty": 2,
 			"follow_up": false,
@@ -120,6 +202,152 @@
 			"task": {
 				"type": "register",
 				"register": "response"
+			}
+		},
+		{
+			"id": "a1",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Change the conditions",
+				"es": "Cambia las condiciones"
+			},
+			"brief": {
+				"en": "Three things came out of your talk with the night crew. For each choose a change, say what would show it works and who owns it. Production, maintenance and the operators all have a stake.",
+				"es": "De tu charla con el turno de noche salieron tres cosas. Para cada una elige un cambio, di qué mostraría que funciona y quién responde. Producción, mantenimiento y operarios se juegan algo."
+			},
+			"sheet": [
+				{
+					"en": "The lockout kit is at the far end of the plant; the conveyor jams about twice a shift.",
+					"es": "El equipo de bloqueo está en la otra punta; la cinta se atasca unas dos veces por turno."
+				},
+				{
+					"en": "Three fault reports about the jam got no reply.",
+					"es": "Tres avisos sobre el atasco no tuvieron respuesta."
+				},
+				{
+					"en": "The approved clearing tool is often missing.",
+					"es": "La herramienta aprobada para desatascar falta a menudo."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "You heard one crew; another shift may work differently.",
+				"es": "Solo has escuchado a un equipo; otro turno puede trabajar de otra forma."
+			},
+			"task": {
+				"type": "register",
+				"register": "change",
+				"criteria": [
+					{
+						"id": "fatal",
+						"kind": "total",
+						"text": {
+							"en": "No hazard that can kill is left to rules, reminders or protective equipment",
+							"es": "Ningún peligro mortal se deja en normas, recordatorios o equipo de protección"
+						},
+						"why": {
+							"en": "A control that removes or separates is offered. A rule, a reminder or worn equipment depends on everyone, every time.",
+							"es": "Se ofrece un control que elimina o separa. Una norma, un recordatorio o un equipo puesto dependen de todos, siempre."
+						},
+						"column": "action",
+						"amounts": {
+							"lockout": {
+								"kit": 0,
+								"guard": 0,
+								"follow": 1,
+								"plan": 1,
+								"retrain": 1,
+								"warn": 1
+							},
+							"reports": {
+								"kit": 0,
+								"guard": 0,
+								"follow": 0,
+								"plan": 0,
+								"retrain": 0,
+								"warn": 0
+							},
+							"tool": {
+								"kit": 0,
+								"guard": 0,
+								"follow": 0,
+								"plan": 0,
+								"retrain": 0,
+								"warn": 0
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "fit",
+						"kind": "total",
+						"text": {
+							"en": "Each action answers its own concern",
+							"es": "Cada acción responde a su preocupación"
+						},
+						"why": {
+							"en": "An action aimed elsewhere leaves this concern open.",
+							"es": "Una acción dirigida a otra cosa deja esta preocupación abierta."
+						},
+						"column": "action",
+						"amounts": {
+							"lockout": {
+								"kit": 0,
+								"guard": 0,
+								"follow": 1,
+								"plan": 1,
+								"retrain": 1,
+								"warn": 1
+							},
+							"reports": {
+								"kit": 1,
+								"guard": 1,
+								"follow": 0,
+								"plan": 1,
+								"retrain": 1,
+								"warn": 1
+							},
+							"tool": {
+								"kit": 1,
+								"guard": 1,
+								"follow": 1,
+								"plan": 0,
+								"retrain": 1,
+								"warn": 1
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "check",
+						"kind": "filled",
+						"text": {
+							"en": "Every action says what would show it works",
+							"es": "Cada acción dice qué mostraría que funciona"
+						},
+						"why": {
+							"en": "An action marked done is not evidence.",
+							"es": "Una acción marcada como hecha no es evidencia."
+						},
+						"column": "check",
+						"min_length": 20
+					},
+					{
+						"id": "owner",
+						"kind": "filled",
+						"text": {
+							"en": "Every action has an owner",
+							"es": "Cada acción tiene responsable"
+						},
+						"why": {
+							"en": "An action nobody owns tends to stay open.",
+							"es": "Una acción sin responsable suele quedarse abierta."
+						},
+						"column": "owner",
+						"min_length": 8
+					}
+				]
 			}
 		}
 	],
@@ -463,6 +691,270 @@
 					}
 				}
 			}
+		},
+		"reason": {
+			"id": "reason",
+			"title": {
+				"en": "Reason's two kinds of failure",
+				"es": "Los dos tipos de fallo de Reason"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "kind",
+					"kind": "choice",
+					"label": {
+						"en": "Kind",
+						"es": "Tipo"
+					},
+					"choices": [
+						{
+							"id": "active",
+							"label": {
+								"en": "Active failure (at the point of work)",
+								"es": "Fallo activo (en el punto de trabajo)"
+							}
+						},
+						{
+							"id": "latent",
+							"label": {
+								"en": "Latent condition (from upstream decisions)",
+								"es": "Condición latente (de decisiones anteriores)"
+							}
+						}
+					]
+				},
+				{
+					"id": "note",
+					"kind": "text",
+					"label": {
+						"en": "Why",
+						"es": "Por qué"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "slip",
+					"label": {
+						"en": "A slip or lapse by the person doing the task",
+						"es": "Un desliz u olvido de quien hace la tarea"
+					}
+				},
+				{
+					"id": "violation",
+					"label": {
+						"en": "A procedural violation at the point of work",
+						"es": "Una infracción del procedimiento en el puesto"
+					}
+				},
+				{
+					"id": "pressure",
+					"label": {
+						"en": "Time pressure",
+						"es": "Presión de tiempo"
+					}
+				},
+				{
+					"id": "staff",
+					"label": {
+						"en": "Understaffing",
+						"es": "Falta de personal"
+					}
+				},
+				{
+					"id": "alarm",
+					"label": {
+						"en": "Untrustworthy alarms and indicators",
+						"es": "Alarmas e indicadores poco fiables"
+					}
+				},
+				{
+					"id": "procedure",
+					"label": {
+						"en": "Unworkable procedures",
+						"es": "Procedimientos inaplicables"
+					}
+				},
+				{
+					"id": "design",
+					"label": {
+						"en": "Design and construction deficiencies",
+						"es": "Deficiencias de diseño y construcción"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"slip.kind": {
+						"accept": [
+							"active"
+						],
+						"why": {
+							"en": "Active failures are acts by people in direct contact with the system; latent conditions come from decisions made upstream and can lie dormant for years.",
+							"es": "Los fallos activos son actos de quienes están en contacto directo con el sistema; las condiciones latentes vienen de decisiones anteriores y pueden estar años dormidas."
+						}
+					},
+					"violation.kind": {
+						"accept": [
+							"active"
+						],
+						"why": {
+							"en": "Active failures are acts by people in direct contact with the system; latent conditions come from decisions made upstream and can lie dormant for years.",
+							"es": "Los fallos activos son actos de quienes están en contacto directo con el sistema; las condiciones latentes vienen de decisiones anteriores y pueden estar años dormidas."
+						}
+					},
+					"pressure.kind": {
+						"accept": [
+							"latent"
+						],
+						"why": {
+							"en": "Active failures are acts by people in direct contact with the system; latent conditions come from decisions made upstream and can lie dormant for years.",
+							"es": "Los fallos activos son actos de quienes están en contacto directo con el sistema; las condiciones latentes vienen de decisiones anteriores y pueden estar años dormidas."
+						}
+					},
+					"staff.kind": {
+						"accept": [
+							"latent"
+						],
+						"why": {
+							"en": "Active failures are acts by people in direct contact with the system; latent conditions come from decisions made upstream and can lie dormant for years.",
+							"es": "Los fallos activos son actos de quienes están en contacto directo con el sistema; las condiciones latentes vienen de decisiones anteriores y pueden estar años dormidas."
+						}
+					},
+					"alarm.kind": {
+						"accept": [
+							"latent"
+						],
+						"why": {
+							"en": "Active failures are acts by people in direct contact with the system; latent conditions come from decisions made upstream and can lie dormant for years.",
+							"es": "Los fallos activos son actos de quienes están en contacto directo con el sistema; las condiciones latentes vienen de decisiones anteriores y pueden estar años dormidas."
+						}
+					},
+					"procedure.kind": {
+						"accept": [
+							"latent"
+						],
+						"why": {
+							"en": "Active failures are acts by people in direct contact with the system; latent conditions come from decisions made upstream and can lie dormant for years.",
+							"es": "Los fallos activos son actos de quienes están en contacto directo con el sistema; las condiciones latentes vienen de decisiones anteriores y pueden estar años dormidas."
+						}
+					},
+					"design.kind": {
+						"accept": [
+							"latent"
+						],
+						"why": {
+							"en": "Active failures are acts by people in direct contact with the system; latent conditions come from decisions made upstream and can lie dormant for years.",
+							"es": "Los fallos activos son actos de quienes están en contacto directo con el sistema; las condiciones latentes vienen de decisiones anteriores y pueden estar años dormidas."
+						}
+					}
+				}
+			}
+		},
+		"change": {
+			"id": "change",
+			"title": {
+				"en": "Change the conditions",
+				"es": "Cambia las condiciones"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "action",
+					"kind": "choice",
+					"label": {
+						"en": "Action",
+						"es": "Acción"
+					},
+					"choices": [
+						{
+							"id": "kit",
+							"label": {
+								"en": "Put a lockout point and kit at the conveyor",
+								"es": "Poner punto y equipo de bloqueo junto a la cinta"
+							}
+						},
+						{
+							"id": "guard",
+							"label": {
+								"en": "Fit an interlocked guard at the jam point",
+								"es": "Instalar protección con enclavamiento donde se atasca"
+							}
+						},
+						{
+							"id": "follow",
+							"label": {
+								"en": "Give each fault report an owner and a reply date",
+								"es": "Dar a cada aviso de avería un responsable y fecha de respuesta"
+							}
+						},
+						{
+							"id": "plan",
+							"label": {
+								"en": "Write with the crew what to do when the approved tool is down",
+								"es": "Redactar con el equipo qué hacer si falla la herramienta aprobada"
+							}
+						},
+						{
+							"id": "retrain",
+							"label": {
+								"en": "Retrain the operator",
+								"es": "Volver a formar al operario"
+							}
+						},
+						{
+							"id": "warn",
+							"label": {
+								"en": "Give a written warning",
+								"es": "Dar un aviso por escrito"
+							}
+						}
+					]
+				},
+				{
+					"id": "check",
+					"kind": "text",
+					"label": {
+						"en": "What would show it works",
+						"es": "Qué mostraría que funciona"
+					}
+				},
+				{
+					"id": "owner",
+					"kind": "text",
+					"label": {
+						"en": "Who owns it",
+						"es": "Quién responde"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "lockout",
+					"label": {
+						"en": "A person reaches into a jammed conveyor without lockout (can kill)",
+						"es": "Alguien mete la mano en la cinta atascada sin bloqueo (puede matar)"
+					}
+				},
+				{
+					"id": "reports",
+					"label": {
+						"en": "Fault reports get no answer",
+						"es": "Los avisos de avería no tienen respuesta"
+					}
+				},
+				{
+					"id": "tool",
+					"label": {
+						"en": "The approved tool is often missing",
+						"es": "Falta a menudo la herramienta aprobada"
+					}
+				}
+			],
+			"answer": {
+				"cells": {}
+			}
 		}
 	},
 	"rubric": {
@@ -593,7 +1085,7 @@
 									"gte": 80
 								},
 								{
-									"metric": "s2:ok.declare_safe",
+									"metric": "s2:ok.declare_safe.use",
 									"eq": true
 								}
 							]
@@ -603,6 +1095,81 @@
 			},
 			{
 				"id": "create",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "A plan of your own that leaves no hazard that can kill to rules, reminders or protective equipment.",
+							"es": "Un plan propio que no deja ningún peligro mortal en normas, recordatorios o equipo de protección."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:complete",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.fatal",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also: every action fits its concern, with a check and an owner written.",
+							"es": "Además: cada acción encaja con su preocupación, con comprobación y responsable escritos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:complete",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.fatal",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.fit",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.check",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.owner",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "sort",
 				"weight": 1,
 				"levels": [
 					{
@@ -623,18 +1190,37 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Proposes system fixes and evidence preservation.",
-							"es": "Propone correcciones del sistema y conservar la evidencia."
+							"en": "Most of the published examples sorted.",
+							"es": "La mayoría de ejemplos publicados clasificados."
 						},
 						"when": {
 							"all": [
 								{
-									"metric": "s2:ok.fix_system",
+									"metric": "o1:cells_pct",
+									"gte": 60
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "All sorted.",
+							"es": "Todos clasificados."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "o1:complete",
 									"eq": true
 								},
 								{
-									"metric": "s2:ok.preserve",
-									"eq": true
+									"metric": "o1:cells_pct",
+									"gte": 100
 								}
 							]
 						}
@@ -661,34 +1247,41 @@
 		}
 	},
 	"instructor": {
-		"session_minutes": 60,
+		"session_minutes": 65,
 		"plan": [
 			{
 				"minutes": 10,
 				"activity": {
-					"en": "Warm-up: what happened, in the worker's words, before anyone judges.",
-					"es": "Calentamiento: qué pasó, con las palabras de la persona, antes de que nadie juzgue."
+					"en": "Warm-up: who, or what conditions?",
+					"es": "Calentamiento: ¿quién, o qué condiciones?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 1 and Reason's examples.",
+					"es": "Escenario 1 y los ejemplos de Reason."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Scenario 2: the cross-checked job.",
+					"es": "Escenario 2: la tarea revisada en equipo."
 				}
 			},
 			{
 				"minutes": 20,
 				"activity": {
-					"en": "Scenario 1 in pairs: sort the factors and write the evidence.",
-					"es": "Escenario 1 en parejas: clasificar los factores y escribir la evidencia."
+					"en": "Write the changes and challenge another pair.",
+					"es": "Escribir los cambios y cuestionar los de otra pareja."
 				}
 			},
 			{
-				"minutes": 15,
+				"minutes": 10,
 				"activity": {
-					"en": "Scenario 2: decide each action and say why. Compare what the cross-check changed.",
-					"es": "Escenario 2: decidir cada acción y explicar por qué. Comparar qué cambió la revisión en equipo."
-				}
-			},
-			{
-				"minutes": 15,
-				"activity": {
-					"en": "Unfamiliar case alone, then debrief on system fixes and how to verify them.",
-					"es": "Caso nuevo en solitario y puesta en común sobre las correcciones del sistema y cómo verificarlas."
+					"en": "Unfamiliar case and debrief.",
+					"es": "Caso nuevo y puesta en común."
 				}
 			}
 		],
@@ -700,8 +1293,20 @@
 		],
 		"reading": [
 			{
-				"cite": "Source to be confirmed: a public overview of human performance and organisational learning in high-hazard industry. Edition not chosen.",
-				"status": "to be confirmed"
+				"cite": "Reason, J. (University of Manchester), 'Human error: models and management', BMJ 320, 2000, pp. 768-770",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Hollnagel, E., Wears, R. L. and Braithwaite, J. (University of Southern Denmark, University of Florida, Macquarie University), From Safety-I to Safety-II: A White Paper, self-published by the authors, 2015",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Verhagen, M. J., de Vos, M. S., Sujan, M. and Hamming, J. F. (Leiden University Medical Center and University of Oxford), 'The problem with making Safety-II work in healthcare', BMJ Quality & Safety 31, 2022, pp. 402-408, doi:10.1136/bmjqs-2021-014396",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Hallowell, M. R. and Spencer, C., 'Defining and Classifying Potential Serious Injuries and Fatalities', Professional Safety (American Society of Safety Professionals), February 2024; adapted from a white paper of the Edison Electric Institute, an electric-company body whose model it presents and which the authors advise or work for",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -710,5 +1315,78 @@
 				"es": "Salud y seguridad en el trabajo; rendimiento humano; aprendizaje organizativo; investigación de incidentes"
 			}
 		]
-	}
+	},
+	"misconceptions": [
+		{
+			"id": "blame_the_person",
+			"title": {
+				"en": "Retraining or warning the person fixes it",
+				"es": "Volver a formar o avisar a la persona lo arregla"
+			},
+			"explain": {
+				"en": "The same conditions can provoke the same error in someone else. Change the conditions, and keep accountability fair.",
+				"es": "Las mismas condiciones pueden provocar el mismo error en otra persona. Cambia las condiciones y mantén una responsabilidad justa."
+			},
+			"exposed_by": [
+				"s2",
+				"a1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.blame.use",
+						"eq": false
+					},
+					{
+						"metric": "crit.fatal",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "success_means_safe",
+			"title": {
+				"en": "The job got done, so the workaround is safe",
+				"es": "El trabajo salió, así que el atajo es seguro"
+			},
+			"explain": {
+				"en": "A good outcome does not show the defences held. Find out how the work was done before approving it.",
+				"es": "Un buen resultado no demuestra que las defensas aguantaran. Averigua cómo se hizo antes de darlo por bueno."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.declare_safe.use",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "conditions_are_acts",
+			"title": {
+				"en": "Pressure and poor procedures are the worker's own failures",
+				"es": "La presión y los malos procedimientos son fallos del propio trabajador"
+			},
+			"explain": {
+				"en": "These come from decisions made upstream. They can be found and fixed before anyone errs.",
+				"es": "Vienen de decisiones anteriores y pueden corregirse antes de que nadie se equivoque."
+			},
+			"exposed_by": [
+				"o1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.pressure.kind",
+						"eq": false
+					}
+				]
+			}
+		}
+	]
 }

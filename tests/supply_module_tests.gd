@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## Method modules SU1 (reorder point, safety stock, EOQ), SU2 (ABC and XYZ), SU3 (demand forecasting) and SU4 (forecast
 ## accuracy and bias), ACC-1901. Expected numbers are rechecked by the shared statistics engine; the stock-out replays stored
-## in the scenarios are rerun here. Nothing scored uses a random number. Sources: "to be confirmed".
+## in the scenarios are rerun here. Nothing scored uses a random number. A module without three recorded sources stays labelled "sources not yet recorded".
 const Walk=preload("res://tests/module_walk.gd")
 const Stats=preload("res://game/sim/stats.gd")
 const Trial=preload("res://game/sim/reorder_trial.gd")
@@ -33,9 +33,61 @@ func replay_ok(m: Dictionary, sid: String) -> bool:
 		last_held=r.avg_on_hand
 	return true
 
+## CM5: published case is Caplice, MIT ESD.260J Lecture 11 (2006), slides 18 and 24: safety stock 330, 423 and 601 units at 90, 95 and 99%,
+## priced at the lecture's own v=$250 and r=10% (slide 18).
+func cm5() -> void:
+	var p: Dictionary=Walk.walk(self,"cm5-service-level.json",5)
+	var m: Dictionary=p.module
+	check(near(expect_of(m,"s4","cost95"),423*250*0.1,0.1) and near(expect_of(m,"s4","extra99"),(601-423)*250*0.1,0.1) and near(Stats.reorder_policy(250,1316.0/sqrt(52.0),2,0,0.99).safety_stock,601,2.0),"CM5 published: $10,575 at 95% and $4,450 more for 99%")
+	var plan=func(targets: Array, reason: String) -> Dictionary:
+		var cells: Dictionary={}
+		for i in 3:
+			var row: String=["fault","order","billing"][i]
+			cells[row+".target"]=targets[i]
+			cells[row+".reason"]=reason
+		return Module.check_task(m,"s5",{"state":{"cells":cells,"order":[]}},"en").metrics
+	var passes=func(r: Dictionary) -> bool: return r["ok.fault.target"] and r["crit.budget"] and r["crit.misses"] and r["crit.why"]
+	var why: String="Keeps the safety queue covered."
+	var one: Dictionary=plan.call(["t95","t95","t80"],why)
+	check(passes.call(one) and passes.call(plan.call(["t95","t80","t95"],why)),"CM5 create: two different promise sets pass")
+	check(not passes.call(plan.call(["t90","t95","t95"],why)) and not plan.call(["t95","t95","t95"],why)["crit.budget"] and not plan.call(["t95","t80","t80"],why)["crit.misses"],"CM5 create: an unsafe, unaffordable or too-weak set fails")
+	Rubric.record(p.book,"s3",Module.check_task(m,"s3",{"choice":"cohort_with_plan"},"en").metrics,10)
+	Rubric.record(p.wrong,"s3",Module.check_task(m,"s3",{"choice":"closed_only"},"en").metrics,10)
+	Rubric.record(p.book,"s5",one,10)
+	Rubric.record(p.wrong,"s5",plan.call(["t80","t80","t80"],""),10)
+	Walk.grade(self,"cm5-service-level.json",p)
+
+## HP5: published buffer is Paredes Rodríguez et al., Ingeniería 27(1), 2022, Table II item 3 (36 a week, 3 weeks): yellow 108, green 72,
+## red 57. The tops of yellow (165) and green (237) are our sums of the printed zones.
+func hp5() -> void:
+	var p: Dictionary=Walk.walk(self,"hp5-demand-driven-buffers.json",5)
+	var m: Dictionary=p.module
+	check(expect_of(m,"p1","yellow")==108 and expect_of(m,"p1","green")==72 and expect_of(m,"p1","red")==57 and ceilf(36*3*0.3*1.75)==57 and expect_of(m,"p1","top_yellow")==57+108 and expect_of(m,"p1","top_green")==57+108+72,"HP5 published: zones 57, 108, 72; tops 165 and 237")
+	for row in [[15,40,70,55],[25,50,90,65]]:
+		check(row[0]<=row[1] and row[2]-row[0]==row[3],"HP5 s4: full order %d" % row[3])
+	check(15+26>40 and 25+26>50 and 26*20==520 and 26*10==260 and 55*20==1100 and 65*10==650,"HP5 s4: the smaller orders clear top of yellow and the costs add up")
+	var orders=func(picks: Array, reason: String) -> Dictionary:
+		var cells: Dictionary={}
+		for i in 3:
+			var row: String=["seal","filter","belt"][i]
+			cells[row+".order"]=picks[i]
+			cells[row+".reason"]=reason
+		return Module.check_task(m,"s4",{"state":{"cells":cells,"order":[]}},"en").metrics
+	var o_ok=func(r: Dictionary) -> bool: return r["ok.seal.order"] and r["ok.filter.order"] and r["ok.belt.order"] and r["crit.cash"] and r["crit.why"]
+	var grounds: String="Trigger and cash checked."
+	var one: Dictionary=orders.call(["full","part","none"],grounds)
+	check(o_ok.call(one) and o_ok.call(orders.call(["part","full","none"],grounds)),"HP5 create: two different order plans pass")
+	check(not o_ok.call(orders.call(["full","none","none"],grounds)) and not orders.call(["full","full","none"],grounds)["crit.cash"] and not o_ok.call(orders.call(["part","part","full"],grounds)),"HP5 create: skipping a due part, overspending or ordering an untriggered part fails")
+	Rubric.record(p.book,"s3",Module.check_task(m,"s3",{"choice":"buffer"},"en").metrics,10)
+	Rubric.record(p.wrong,"s3",Module.check_task(m,"s3",{"choice":"wait"},"en").metrics,10)
+	Rubric.record(p.book,"s4",one,10)
+	Rubric.record(p.wrong,"s4",orders.call(["none","none","full"],""),10)
+	Walk.grade(self,"hp5-demand-driven-buffers.json",p)
+
 func run() -> void:
+	hp5()
 	# SU1
-	var p1: Dictionary=Walk.walk(self,"su1-reorder-eoq.json",3)
+	var p1: Dictionary=Walk.walk(self,"su1-reorder-eoq.json",5)
 	var m1: Dictionary=p1.module
 	check(near(Stats.eoq(12000,50,2),expect_of(m1,"s1","eoq"),0.05) and near(Stats.eoq(12000,50,2),774.5967,0.001),"SU1 s1: EOQ sqrt(2 x 12,000 x 50 / 2) = 774.6")
 	var q: float=Stats.eoq(12000,50,2)
@@ -47,10 +99,34 @@ func run() -> void:
 	check(replay_ok(m1,"s2") and replay_ok(m1,"s3"),"SU1: the stored 60-day replays match the replay engine: more buffer, fewer stock-outs, more stock held")
 	check(Trial.run([5],[1],10,5,0).stockout_units==5 and Trial.run([],[1],1,1,1).has("error") and Trial.run([5],[1],10,5,0)==Trial.run([5],[1],10,5,0),"the replay is deterministic and refuses bad input")
 	check(near(Stats.eoq(5000,30,0.25*12.0),expect_of(m1,"f1","eoq"),0.05) and near(5000.0/Stats.eoq(5000,30,3),expect_of(m1,"f1","orders"),0.05),"SU1 follow-up: EOQ 316.2 and 15.8 orders a year")
+	# Published worked case: Caplice, MIT ESD.260J Lecture 11 (2006), slides 18 and 24: EOQ 228; safety stock 217, 330, 423 and 601 at 80, 90, 95 and 99%
+	# (the slides round z to two decimals, hence the tolerance).
+	check(near(Stats.eoq(13000,50,25),228,0.5),"SU1 published: EOQ 228")
+	for pair in [[0.80,217],[0.90,330],[0.95,423],[0.99,601]]:
+		var mit: Dictionary=Stats.reorder_policy(13000.0/52.0,1316.0/sqrt(52.0),2,0,pair[0])
+		check(near(mit.safety_stock,pair[1],2.0),"SU1 published: safety stock %d at %.2f" % [pair[1],pair[0]])
+	check(near(expect_of(m1,"s4","safety95"),423,0.1) and near(expect_of(m1,"s4","safety99"),601,0.1) and near(expect_of(m1,"s4","rop95"),500+423,0.1),"SU1 s4 asks for the printed figures")
+	check(near(expect_of(m1,"f1","rop"),Stats.reorder_policy(5000.0/52.0,20,2,0,0.95).reorder_point,0.1),"SU1 follow-up reorder point 238.8")
+	var plan=func(levels: Array, reason: String) -> Dictionary:
+		var cells: Dictionary={}
+		for i in 3:
+			var row: String=["seal","bearing","film"][i]
+			cells[row+".service"]=levels[i]
+			cells[row+".reason"]=reason
+		return Module.check_task(m1,"s5",{"state":{"cells":cells,"order":[]}},"en").metrics
+	var passes=func(r: Dictionary) -> bool: return r["ok.seal.service"] and r["crit.budget"] and r["crit.stockouts"] and r["crit.why"]
+	var why: String="Needed to keep the line running."
+	var one: Dictionary=plan.call(["s99","s95","s95"],why)
+	check(passes.call(one) and passes.call(plan.call(["s99","s90","s99"],why)),"SU1 create: two different policies pass")
+	check(not passes.call(plan.call(["s95","s99","s95"],why)) and not plan.call(["s99","s99","s99"],why)["crit.budget"] and not plan.call(["s99","s90","s90"],why)["crit.stockouts"] and not plan.call(["s99","s95","s95"],"ok")["crit.why"],"SU1 create: an unsafe, unaffordable, short or unexplained policy fails")
+	Rubric.record(p1.book,"s5",one,10)
+	Rubric.record(p1.wrong,"s5",plan.call(["s90","s90","s90"],""),10)
 	Walk.grade(self,"su1-reorder-eoq.json",p1)
 
+	cm5()
+
 	# SU3
-	var p3: Dictionary=Walk.walk(self,"su3-demand-forecasting.json",3)
+	var p3: Dictionary=Walk.walk(self,"su3-demand-forecasting.json",5)
 	var m3: Dictionary=p3.module
 	var d1: Array=scenario_of(m3,"s1").data.actuals
 	check(near(Stats.moving_average(d1,3).next,expect_of(m3,"s1","ma3"),0.005) and near(Stats.exponential_smoothing(d1,0.3).next,expect_of(m3,"s1","ses"),0.005),"SU3 s1: 3-month average 112.0 and smoothing 109.63")
@@ -64,10 +140,30 @@ func run() -> void:
 	var raw_ma: float=Stats.moving_average(d3,3).next
 	check(near(Stats.moving_average(fixed,3).next,expect_of(m3,"s3","ma3_clean"),0.005) and near(raw_ma-Stats.moving_average(fixed,3).next,expect_of(m3,"s3","excess"),0.005) and near(raw_ma,167.333,0.001),"SU3 s3: raw 167.33, corrected 100.67, 66.7 extra units")
 	check(near(Stats.exponential_smoothing(scenario_of(m3,"f1").data.actuals,0.4).next,expect_of(m3,"f1","ses"),0.05),"SU3 follow-up: 58.3")
+	# Published worked example: Hyndman and Athanasopoulos, FPP3 section 8.1, Table 8.1 (Algerian exports; alpha 0.84, start 39.54).
+	var fpp: Dictionary=Stats.exponential_smoothing(scenario_of(m3,"s4").data.actuals,0.84,39.54)
+	check(near(fpp.forecasts[1],39.12,0.01) and near(fpp.forecasts[2],45.10,0.01) and near(fpp.forecasts[3],23.84,0.01) and near(fpp.forecasts[4],24.55,0.01) and near(fpp.next,25.00,0.01),"SU3 published: the printed forecasts 39.12, 45.10, 23.84, 24.55, 25.00")
+	check(near(expect_of(m3,"s4","f1961"),39.12,0.001) and near(expect_of(m3,"s4","f1962"),45.10,0.001) and near(expect_of(m3,"s4","f1965"),25.00,0.001),"SU3 s4 asks for the printed figures")
+	var fplan=func(methods: Array, data: Array, reason: String) -> Dictionary:
+		var cells: Dictionary={}
+		for i in 3:
+			var row: String=["filter","belt","pump"][i]
+			cells[row+".method"]=methods[i]
+			cells[row+".data"]=data[i]
+			cells[row+".reason"]=reason
+		return Module.check_task(m3,"s5",{"state":{"cells":cells,"order":[]}},"en").metrics
+	var f_ok=func(r: Dictionary) -> bool: return r["ok.pump.data"] and r["ok.filter.data"] and r["crit.hours"] and r["crit.errorcost"] and r["crit.why"]
+	var why3: String="Matches the pattern of demand."
+	var clean: Array=["raw","raw","corrected"]
+	var f_one: Dictionary=fplan.call(["ses","trend","ses"],clean,why3)
+	check(f_ok.call(f_one) and f_ok.call(fplan.call(["ma","trend","ma"],clean,why3)),"SU3 create: two different plans pass")
+	check(not f_ok.call(fplan.call(["ses","trend","ses"],["raw","raw","raw"],why3)) and not fplan.call(["trend","trend","ses"],clean,why3)["crit.hours"] and not fplan.call(["ses","ses","ses"],clean,why3)["crit.errorcost"],"SU3 create: an uncleaned, too slow or too costly plan fails")
+	Rubric.record(p3.book,"s5",f_one,10)
+	Rubric.record(p3.wrong,"s5",fplan.call(["ma","ma","ma"],["raw","raw","raw"],""),10)
 	Walk.grade(self,"su3-demand-forecasting.json",p3)
 
 	# SU4
-	var p4: Dictionary=Walk.walk(self,"su4-forecast-accuracy.json",2)
+	var p4: Dictionary=Walk.walk(self,"su4-forecast-accuracy.json",4)
 	var m4: Dictionary=p4.module
 	var s41: Dictionary=scenario_of(m4,"s1").data
 	var e1: Dictionary=Stats.forecast_error(s41.actuals,s41.forecasts)
@@ -80,13 +176,32 @@ func run() -> void:
 	var sf: Dictionary=scenario_of(m4,"f1").data
 	var ef: Dictionary=Stats.forecast_error(sf.actuals,sf.forecasts)
 	check(near(ef.mape*100.0,expect_of(m4,"f1","mape"),0.005) and near(ef.bias,expect_of(m4,"f1","bias"),0.0001) and ef.skipped==1,"SU4 follow-up: the zero month is skipped in MAPE (9.52%) and kept in bias (+5)")
+	# Published worked example: OpenStax, Principles of Data Science, section 5.4, Example 5.9: MAE 453.52, MAPE 0.127.
+	var pub4: Dictionary=scenario_of(m4,"s3").data
+	var eo: Dictionary=Stats.forecast_error(pub4.actuals,pub4.forecasts)
+	check(near(eo.mad,453.52,0.01) and near(eo.mape,0.127,0.001),"SU4 published: MAE 453.52 and MAPE 12.7%")
+	check(near(expect_of(m4,"s3","mae"),453.52,0.001) and near(expect_of(m4,"s3","mape"),eo.mape*100.0,0.1) and near(expect_of(m4,"s3","bias"),eo.bias,0.1),"SU4 s3 figures come from the printed data")
+	var rplan=func(actions: Array, reason: String) -> Dictionary:
+		var cells: Dictionary={}
+		for i in 4:
+			var row: String=["valve","chain","glove","motor"][i]
+			cells[row+".action"]=actions[i]
+			cells[row+".reason"]=reason
+		return Module.check_task(m4,"s4",{"state":{"cells":cells,"order":[]}},"en").metrics
+	var r_ok=func(r: Dictionary) -> bool: return r["ok.valve.action"] and r["ok.chain.action"] and r["ok.glove.action"] and r["crit.hours"] and r["crit.why"]
+	var said: String="The tracking signal shows it."
+	var r_one: Dictionary=rplan.call(["review","review","keep","keep"],said)
+	check(r_ok.call(r_one) and r_ok.call(rplan.call(["rebuild","review","keep","keep"],said)),"SU4 create: two different plans pass")
+	check(not r_ok.call(rplan.call(["keep","review","review","review"],said)) and not rplan.call(["rebuild","rebuild","keep","keep"],said)["crit.hours"],"SU4 create: a missed bias or too much work fails")
+	Rubric.record(p4.book,"s4",r_one,10)
+	Rubric.record(p4.wrong,"s4",rplan.call(["keep","keep","rebuild","rebuild"],""),10)
 	Walk.grade(self,"su4-forecast-accuracy.json",p4)
 
 	# SU2: registers.
-	var p2: Dictionary=Walk.walk(self,"su2-abc-xyz.json",2,false)
+	var p2: Dictionary=Walk.walk(self,"su2-abc-xyz.json",4,false)
 	var m2: Dictionary=p2.module
-	var book: Dictionary=Rubric.new_book()
-	var wrong: Dictionary=Rubric.new_book()
+	var book: Dictionary=p2.book
+	var wrong: Dictionary=p2.wrong
 	var states: Dictionary={}
 	for sid in ["s1","s2","f1"]:
 		var spec: Dictionary=m2.registers[scenario_of(m2,sid).task.register]
@@ -130,6 +245,26 @@ func run() -> void:
 		run_sum+=v
 		classes.append("A" if run_sum/total<=0.80+1e-9 else ("B" if run_sum/total<=0.95+1e-9 else "C"))
 	check(near(total,100000.0,0.01) and classes==["A","A","B","B","C","C","C","C"],"SU2 s1: running shares 50, 80, 90, 95, ... give A A B B C C C C")
+	# Published figures: Stojanovic and Regodic, Acta Polytechnica Hungarica 14(5), 2017, table 6: mean, standard deviation, variation coefficient.
+	var printed: Dictionary={"i38":0.25,"i19":0.34,"i44":0.65,"i16":1.13}
+	var pd: Dictionary=scenario_of(m2,"s3").data
+	for id in printed:
+		var cv: float=float(pd.sd[id])/float(pd.mean[id])
+		check(near(cv,printed[id],0.005) and near(expect_of(m2,"s3",id),100.0*cv,0.05),"SU2 published: CV of item %s" % id)
+	var rules=func(picks: Array, reason: String) -> Dictionary:
+		var cells: Dictionary={}
+		for i in 4:
+			var row: String=["bearing","board","grease","estop"][i]
+			cells[row+".rule"]=picks[i]
+			cells[row+".reason"]=reason
+		return Module.check_task(m2,"s4",{"state":{"cells":cells,"order":[]}},"en").metrics
+	var u_ok=func(r: Dictionary) -> bool: return r["ok.bearing.rule"] and r["ok.estop.rule"] and r["crit.hours"] and r["crit.why"]
+	var u_said: String="Fits value and variation."
+	var u_one: Dictionary=rules.call(["tight_ss","to_order","two_bin","two_bin"],u_said)
+	check(u_ok.call(u_one) and u_ok.call(rules.call(["tight_ss","forecast_buy","two_bin","two_bin"],u_said)),"SU2 create: two different rule sets pass")
+	check(not u_ok.call(rules.call(["tight_ss","to_order","two_bin","to_order"],u_said)) and not rules.call(["tight_ss","tight_ss","tight_ss","tight_ss"],u_said)["crit.hours"],"SU2 create: an unstocked safety part or too many hours fails")
+	Rubric.record(book,"s4",u_one,10)
+	Rubric.record(wrong,"s4",rules.call(["to_order","tight_ss","tight_ss","to_order"],""),10)
 	Walk.grade(self,"su2-abc-xyz.json",p2)
 	check(Module.list().has("su1-reorder-eoq") and Module.list().has("su2-abc-xyz") and Module.list().has("su3-demand-forecasting") and Module.list().has("su4-forecast-accuracy"),"all four supply modules are found in Training/modules")
 

@@ -4,6 +4,7 @@ extends RefCounted
 ## the method modules: this screen only turns typed text into the data ProjectRecord.step expects.
 
 const R=preload("res://game/sim/project_record.gd")
+const L=preload("res://game/ui/localization.gd")
 const NAMES={"pdca":"PDCA","dmaic":"DMAIC","a3":"A3","8d":"8D","standard":"Standard work change"}
 
 static func lines(model) -> Array[String]:
@@ -15,10 +16,10 @@ static func lines(model) -> Array[String]:
 static func card(p: Dictionary) -> String:
 	var m=R.method(p.method)
 	var text: String=R.summary(p)
-	if not p.closed: text+="\nNext step: %s" % m.STEPS[p.steps.size()]
-	else: text+="\nCriteria: "+" / ".join(m.CRITERIA)
-	if p.method=="standard" and p.closed: text+="\n"+m.review_text(p)
-	for e in p.evidence: text+="\nEvidence (%s): %s" % [e.kind,e.ref]
+	if not p.closed: text+=L.f("\nNext step: %s",[L.t(str(m.STEPS[p.steps.size()]))])
+	else: text+=L.f("\nCriteria: %s",[" / ".join(m.CRITERIA.map(func(c): return L.t(str(c))))])
+	if p.method=="standard" and p.closed: text+="\n"+L.dynamic(m.review_text(p))
+	for e in p.evidence: text+=L.f("\nEvidence (%s): %s",[L.t(str(e.kind)),e.ref])
 	return text
 
 ## The card plus every recorded step, so the starting point and the measured result stay readable.
@@ -29,7 +30,7 @@ static func detail(p: Dictionary) -> String:
 		for key in entry.data:
 			var value: String=R.method("standard").measured_text(R.txt(R.step_data(p,"baseline"),"kind"),entry.data[key]) if p.method=="standard" and key=="measured" else shown(entry.data[key])
 			parts.append("%s: %s" % [str(key).replace("_"," "),value])
-		text+="\n\n%s (minute %d)\n%s" % [entry.step,int(entry.minute),"\n".join(parts)]
+		text+=L.f("\n\n%s (minute %d)\n%s",[L.t(str(entry.step)),int(entry.minute),"\n".join(parts)])
 	return text
 
 static func shown(value) -> String:
@@ -129,12 +130,12 @@ static func show(dialogs, main) -> void:
 	main.running=false
 	dialogs.clear_report_links()
 	for key in NAMES:
-		dialogs.report_link("Start %s project" % NAMES[key],func():
+		dialogs.report_link(L.f("Start %s project",[L.t(NAMES[key])]),func():
 			start(main.model,key)
 			show(dialogs,main))
 	var list: Array=main.model.s.get(R.KEY,[])
 	for id in list.size():
-		dialogs.report_navigation_link("Open %d · %s" % [id+1,list[id].title],func(): show(dialogs,main),func(): show_project(dialogs,main,id))
+		dialogs.report_navigation_link(L.f("Open %d · %s",[id+1,L.t(str(list[id].title))]),func(): show(dialogs,main),func(): show_project(dialogs,main,id))
 	main.report_text.text="\n\n".join(lines(main.model))
 	dialogs.open_detail_report()
 
@@ -152,7 +153,7 @@ static func show_project(dialogs, main, id: int) -> void:
 			elif f[2]!="fixed": inputs[f[0]]=add_input(main,f[0],f[1])
 		var events: Array=p.evidence.filter(func(e): return e.kind=="event").map(func(e): return str(e.ref).replace(";",","))
 		if inputs.has("evidence"): inputs.evidence.text="; ".join(events)
-		dialogs.report_link("Record %s" % step_name,func():
+		dialogs.report_link(L.f("Record %s",[L.t(step_name)]),func():
 			var data: Dictionary={}
 			var error:=""
 			for f in specs:

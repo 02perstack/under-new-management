@@ -83,6 +83,8 @@ const PokaYoke=preload("res://game/sim/poka_yoke.gd")
 const KaizenEvent=preload("res://game/sim/kaizen_event.gd")
 const GembaWalk=preload("res://game/sim/gemba_walk.gd")
 const Hoshin=preload("res://game/sim/hoshin.gd")
+const InheritedOpening=preload("res://game/sim/inherited_opening.gd")
+const People=preload("res://game/sim/people.gd")
 const MethodCases=preload("res://game/sim/method_cases.gd")
 const MethodModules=preload("res://game/sim/method_modules.gd")
 ## All state is JSON-safe. One tick = one simulated minute; no rendering dependencies.
@@ -914,6 +916,7 @@ func wage_per_minute(at_minute: int=-1) -> float:
 	var wages: float=0.0
 	for worker in s.workers:
 		if worker.has("departed") or gone_home(worker) or window_active(worker.get("personal_leave",[]),at_minute): continue
+		if worker.has("temporary") and not window_active(worker.availability,at_minute): continue # paid only for the shift it covers
 		if (not worker.has("weekly_availability") or roster_window_active(worker,at_minute)) and not unpaid_calendar_break_active(worker,at_minute):
 			wages+=worker_wage(worker)
 	return wages
@@ -950,6 +953,11 @@ func spend(amount: float, category: String="") -> void:
 	if category=="direct_labor": category="labor"
 	if s.has("finance") and s.finance.has("shift") and category in ["labor","upkeep","carrying","site_items"]:
 		s.finance.shift[category]=s.finance.shift.get(category,0)+amount
+
+## The outside-processing fee, posted once at dispatch (the ledger refuses a repeated ref).
+func post_outside_fee(fee_cents: int, task_id: int) -> void:
+	Ledger.move(self,fee_cents/100.0,"materials","cash","outside_fee","outside:%d" % task_id)
+	if s.has("finance"): s.finance.expenses+=fee_cents/100.0
 
 ## Spending that is capitalised: it posts at once (no accrual lag), so the asset account never trails the work using it.
 func spend_to(amount: int, account: String, ref: String="") -> void:
@@ -1165,7 +1173,8 @@ func material_kind(job: Dictionary) -> int:
 	return job.get("sector",0)
 
 func material_quote(kind: int, supplier: int) -> int:
-	return int(MATERIAL_PRICES[kind]*SUPPLY_LOT*SUPPLIERS[supplier].percent/100)
+	var agreed: Dictionary=SupplierPerformance.agreed(self,supplier)
+	return int(MATERIAL_PRICES[kind]*SUPPLY_LOT*int(agreed.get("percent",SUPPLIERS[supplier].percent))/100)
 
 ## The supplier the player set for this material from the comparison; Standard until then.
 func supplier_for(kind: int) -> int:
@@ -1185,7 +1194,7 @@ func buy_material(kind: int, supplier: int=-1) -> String:
 	if supplier==-1: supplier=supplier_for(kind)
 	if not s.has("supply") or kind<0 or kind>=MATERIALS.size() or supplier<0 or supplier>=SUPPLIERS.size():
 		return "Choose a valid material and supplier."
-	var terms: Dictionary=SUPPLIERS[supplier]
+	var terms: Dictionary=SUPPLIERS[supplier].merged({"lead":int(SupplierPerformance.agreed(self,supplier).get("lead",SUPPLIERS[supplier].lead))},true)
 	var cost: int=material_quote(kind,supplier)
 	if s.cash<cost: return "Insufficient cash for this delivery. Wait for customer payments or choose a cheaper option."
 	spend_to(cost,"raw_inventory","po:%d:" % int(s.supply.get("purchase_count",0)))
@@ -1194,6 +1203,7 @@ func buy_material(kind: int, supplier: int=-1) -> String:
 	# make it late or short in a reproducible way.
 	s.supply.incoming.append(SupplierPerformance.place(self,{"kind":kind,"units":SUPPLY_LOT,"arrival":s.minute+terms.lead,"supplier":terms.name,"cost":cost,
 		"return_credit":cost},terms.lead))
+	SupplierPerformance.count_lot(self,terms.name)
 	s.supply.incoming.sort_custom(func(a,b): return a.arrival<b.arrival)
 	var message="%s: %d %s for %s. Arrival in %dm." % [terms.name,SUPPLY_LOT,MATERIALS[kind],dollars(cost),terms.lead]
 	log_event(message)
@@ -3598,6 +3608,7 @@ func advance_supply_and_costs() -> void:
 	if s.has("supply"):
 		advance_stock_transfer()
 		receive_material()
+		SupplierPerformance.settle(self)
 		if s.has("business") and s.business.get("purchase_limit",0)>0:
 			lead_replenish()
 		if s.supply.get("spare_due",0)==s.minute:
@@ -4243,6 +4254,8 @@ static func systems() -> Array[Dictionary]:
 		{name="gemba walk",valid=func(st): return GembaWalk.valid_state(st)},
 		{name="mistake-proofing",valid=func(st): return PokaYoke.valid_state(st)},
 		{name="strategy deployment",valid=func(st): return Hoshin.valid_state(st)},
+		{name="labour draft",valid=func(st): return People.valid_draft(st)},
+		{name="inherited opening",valid=func(st): return InheritedOpening.valid_state(st)},
 		{name="method case files",valid=func(st): return MethodCases.valid_state(st)},
 		{name="receiving schedule",valid=func(st): return valid_schedule_impact(st)},
 		{name="workshop guide",valid=func(st): return WorkshopGuideState.valid(st,SHIFT_LENGTH)},

@@ -41,12 +41,40 @@
 				"en": "Judge when IRR cannot be trusted (more than one sign change) and what to use instead.",
 				"es": "Juzgar cuándo no se puede confiar en la TIR (más de un cambio de signo) y qué usar en su lugar."
 			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Write an investment plan that funds a mandatory safety item, stays within the capital limit and adds enough value, with a reason for each project.",
+				"es": "Redactar un plan de inversión que financie una partida de seguridad obligatoria, respete el límite de capital y aporte valor suficiente, con un motivo para cada proyecto."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "Corporate finance or engineering economics textbook, capital budgeting chapter (title and edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "OpenStax (Rice University), Principles of Accounting, Volume 2: Managerial Accounting, 2019, sections 11.2 (payback) and 11.4 (discounted cash flow models)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://openstax.org/books/principles-managerial-accounting/pages/11-4-use-discounted-cash-flow-models-to-make-capital-investment-decisions",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "ACCA (Association of Chartered Certified Accountants), 'The internal rate of return', FFM technical article by a member of the examining team",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.accaglobal.com/uk/en/student/exam-support-resources/foundation-level-study-resources/ffm/ffm-technical-articles/the-internal-rate-of-return.html",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Lo, A. W. (Massachusetts Institute of Technology), 15.401 Finance Theory I, Lectures 18-20: Capital Budgeting, 2007-2008 slides (MIT OpenCourseWare, Fall 2008), Alternatives to the NPV Rule",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/06b2ce70ad26ae3d3be8d94145495be6_MIT15_401F08_lec18.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
@@ -260,6 +288,117 @@
 			}
 		},
 		{
+			"id": "s4",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Published examples: three machines",
+				"es": "Ejemplos publicados: tres máquinas"
+			},
+			"brief": {
+				"en": "Three textbook cases. (1) $40,000 is invested and returns 10,000, 10,000, 5,000, 5,000, 7,500 and 7,500 in years 1 to 6: find the payback. (2) A postage meter costs $135,000 and returns $40,000 a year for 5 years: find the NPV at 10%. (3) Welding equipment costs $312,000 and returns $49,944 a year for 9 years: find the IRR.",
+				"es": "Tres casos de libro. (1) Se invierten $40,000, que devuelven 10,000, 10,000, 5,000, 5,000, 7,500 y 7,500 en los años 1 a 6: halla el plazo de recuperación. (2) Una franqueadora cuesta $135,000 y devuelve $40,000 al año durante 5 años: halla el VAN al 10 %. (3) Un equipo de soldadura cuesta $312,000 y devuelve $49,944 al año durante 9 años: halla la TIR."
+			},
+			"data": {
+				"flows_1": [
+					-40000,
+					10000,
+					10000,
+					5000,
+					5000,
+					7500,
+					7500
+				],
+				"flows_2": [
+					-135000,
+					40000,
+					40000,
+					40000,
+					40000,
+					40000
+				],
+				"flows_3": [
+					-312000,
+					49944,
+					49944,
+					49944,
+					49944,
+					49944,
+					49944,
+					49944,
+					49944,
+					49944
+				]
+			},
+			"imperfect": {
+				"en": "The textbook prints rounded table factors, so its NPV differs from exact discounting by a few dollars.",
+				"es": "El libro imprime factores de tabla redondeados, así que su VAN difiere en unos dólares del descuento exacto."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "payback",
+						"label": "Payback of case 1 (years)",
+						"expect": {
+							"value": 5.33
+						},
+						"why": {
+							"en": "After 5 years 37,500 is back; 2,500 / 7,500 = 0.33 of year 6, so 5.33 years.",
+							"es": "A los 5 años se han recuperado 37,500; 2,500 / 7,500 = 0.33 del año 6: 5.33 años."
+						},
+						"tolerance": 0.01,
+						"errors": [
+							{
+								"near": 6,
+								"tolerance": 0.01,
+								"misconception": "payback_whole_years",
+								"why": {
+									"en": "6 is the year in which it is recovered. Take only the part of that year needed: 5.33.",
+									"es": "6 es el año en que se recupera. Toma solo la parte necesaria de ese año: 5.33."
+								}
+							}
+						]
+					},
+					{
+						"id": "npv",
+						"label": "NPV of case 2 ($)",
+						"expect": {
+							"value": 16631
+						},
+						"why": {
+							"en": "40,000 x 3.7908 = 151,631; less 135,000 = 16,631 (the book's rounded factor gives 16,640).",
+							"es": "40,000 x 3.7908 = 151,631; menos 135,000 = 16,631 (el factor redondeado del libro da 16,640)."
+						},
+						"tolerance": 10,
+						"errors": [
+							{
+								"near": 65000,
+								"tolerance": 1,
+								"misconception": "no_discounting",
+								"why": {
+									"en": "65,000 adds the receipts without discounting them.",
+									"es": "65,000 suma los cobros sin descontarlos."
+								}
+							}
+						]
+					},
+					{
+						"id": "irr",
+						"label": "IRR of case 3 (%)",
+						"expect": {
+							"value": 8.0
+						},
+						"why": {
+							"en": "At 8% the discounted receipts equal the $312,000 cost.",
+							"es": "Al 8 % los cobros descontados igualan el costo de $312,000."
+						},
+						"tolerance": 0.05
+					}
+				]
+			}
+		},
+		{
 			"id": "s3",
 			"difficulty": 3,
 			"follow_up": false,
@@ -332,6 +471,130 @@
 							"es": "Al 60%: -50,000 + 81,250 - 31,250 = 0. El VPN es positivo entre 0% y 60%, así que decide por el VPN a tu tasa mínima, no por una TIR."
 						},
 						"tolerance": 0.5
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Write the investment plan",
+				"es": "Redacta el plan de inversión"
+			},
+			"brief": {
+				"en": "Choose what to fund this year and say why. Capital is limited to $200,000, the funded projects together must have an NPV of at least $20,000 at 10%, and the press guard is required by the site's safety rule.",
+				"es": "Elige qué financiar este año y di por qué. El capital se limita a $200,000, los proyectos financiados deben sumar un VAN de al menos $20,000 al 10 %, y el resguardo de la prensa lo exige la regla de seguridad de la planta."
+			},
+			"data": {
+				"capital_limit": 200000,
+				"npv_floor": 20000,
+				"rate": 0.1
+			},
+			"sheet": [
+				{
+					"en": "Press guard upgrade: costs $30,000, saves $8,000 a year for 4 years.",
+					"es": "Mejora del resguardo: cuesta $30,000, ahorra $8,000 al año durante 4 años."
+				},
+				{
+					"en": "New press: costs $100,000; returns 20,000, 30,000, 40,000 and 80,000 in years 1 to 4.",
+					"es": "Prensa nueva: cuesta $100,000; devuelve 20,000, 30,000, 40,000 y 80,000 en los años 1 a 4."
+				},
+				{
+					"en": "Packing table: costs $60,000, returns $25,000 a year for 3 years.",
+					"es": "Mesa de envasado: cuesta $60,000 y devuelve $25,000 al año durante 3 años."
+				},
+				{
+					"en": "Curing oven: costs $80,000, returns $30,000 a year for 4 years.",
+					"es": "Horno de curado: cuesta $80,000 y devuelve $30,000 al año durante 4 años."
+				}
+			],
+			"imperfect": {
+				"en": "The returns are estimates made by the people asking for the money, and no tax or resale value is included.",
+				"es": "Los ingresos son estimaciones de quienes piden el dinero, y no se incluyen impuestos ni valor de reventa."
+			},
+			"task": {
+				"type": "register",
+				"register": "cplan",
+				"criteria": [
+					{
+						"id": "capital",
+						"kind": "total",
+						"column": "decide",
+						"amounts": {
+							"guard": {
+								"fund": 30000,
+								"no": 0
+							},
+							"press": {
+								"fund": 100000,
+								"no": 0
+							},
+							"table": {
+								"fund": 60000,
+								"no": 0
+							},
+							"oven": {
+								"fund": 80000,
+								"no": 0
+							}
+						},
+						"max": 200000,
+						"text": {
+							"en": "Spend no more than $200,000",
+							"es": "Gastar como máximo $200,000"
+						},
+						"why": {
+							"en": "The money above the limit does not exist; taking it from wages or maintenance moves the problem.",
+							"es": "El dinero por encima del límite no existe; sacarlo de sueldos o mantenimiento solo traslada el problema."
+						}
+					},
+					{
+						"id": "value",
+						"kind": "total",
+						"column": "decide",
+						"amounts": {
+							"guard": {
+								"fund": -4641,
+								"no": 0
+							},
+							"press": {
+								"fund": 27669,
+								"no": 0
+							},
+							"table": {
+								"fund": 2171,
+								"no": 0
+							},
+							"oven": {
+								"fund": 15096,
+								"no": 0
+							}
+						},
+						"min": 20000,
+						"text": {
+							"en": "The funded projects add at least $20,000 of NPV",
+							"es": "Los proyectos financiados aportan al menos $20,000 de VAN"
+						},
+						"why": {
+							"en": "Below this the plan ties up cash for too little return.",
+							"es": "Por debajo de esto el plan inmoviliza efectivo por muy poco retorno."
+						}
+					},
+					{
+						"id": "why",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 15,
+						"text": {
+							"en": "Every row has a written reason",
+							"es": "Cada fila tiene un motivo escrito"
+						},
+						"why": {
+							"en": "Each yes or no needs a reason that can be checked after the money is spent.",
+							"es": "Cada sí o no necesita un motivo que se pueda comprobar después de gastar el dinero."
+						}
 					}
 				]
 			}
@@ -483,6 +746,10 @@
 								{
 									"metric": "s1:ok.irr",
 									"eq": true
+								},
+								{
+									"metric": "s4:ok.npv",
+									"eq": true
 								}
 							]
 						}
@@ -626,6 +893,81 @@
 						}
 					}
 				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The safety item is left out or the limits are broken.",
+							"es": "Deja fuera la seguridad o rompe los límites."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Guard funded, within the capital limit and above the value floor.",
+							"es": "Resguardo financiado, dentro del límite de capital y sobre el mínimo de valor."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:ok.guard.decide",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.capital",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.value",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The same, with a reason for every project.",
+							"es": "Lo mismo, con un motivo para cada proyecto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:ok.guard.decide",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.capital",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.value",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.why",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
 			}
 		],
 		"follow_up": {
@@ -667,7 +1009,8 @@
 			},
 			"exposed_by": [
 				"s1",
-				"f1"
+				"f1",
+				"s4"
 			],
 			"detect": {
 				"any": [
@@ -721,10 +1064,32 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "payback_whole_years",
+			"title": {
+				"en": "Payback is the year in which the money comes back",
+				"es": "El plazo de recuperación es el año en que vuelve el dinero"
+			},
+			"explain": {
+				"en": "With cash spread through the year, only the part of the last year that is needed counts.",
+				"es": "Con el dinero repartido en el año, solo cuenta la parte necesaria del último año."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.payback_whole_years",
+						"eq": true
+					}
+				]
+			}
 		}
 	],
 	"instructor": {
-		"session_minutes": 150,
+		"session_minutes": 175,
 		"plan": [
 			{
 				"minutes": 15,
@@ -762,6 +1127,20 @@
 				}
 			},
 			{
+				"minutes": 5,
+				"activity": {
+					"en": "The three published examples, and why a table answer differs from an exact one.",
+					"es": "Los tres ejemplos publicados y por qué la respuesta de tabla difiere de la exacta."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Write the investment plan and defend it.",
+					"es": "Redactar el plan de inversión y defenderlo."
+				}
+			},
+			{
 				"minutes": 25,
 				"activity": {
 					"en": "Debrief: what the forecast uncertainty does to each measure; who is affected by the cash outlay.",
@@ -785,8 +1164,16 @@
 		],
 		"reading": [
 			{
-				"cite": "Capital budgeting chapter of a corporate finance textbook (edition to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "OpenStax (Rice University), Principles of Accounting, Volume 2: Managerial Accounting, 2019, sections 11.2 (payback) and 11.4 (discounted cash flow models)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "ACCA (Association of Chartered Certified Accountants), 'The internal rate of return', FFM technical article by a member of the examining team",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Lo, A. W. (Massachusetts Institute of Technology), 15.401 Finance Theory I, Lectures 18-20: Capital Budgeting, 2007-2008 slides (MIT OpenCourseWare, Fall 2008), Alternatives to the NPV Rule",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -795,5 +1182,104 @@
 				"es": "Finanzas corporativas; economía de la ingeniería; gestión de proyectos"
 			}
 		]
+	},
+	"disagreements": [
+		{
+			"en": "Using IRR to choose between projects. OpenStax's drill press example picks the option with the 12% IRR when money is limited. The MIT lecture says the IRR rule ignores scale and to use NPV, and ACCA shows a higher IRR with a lower NPV.",
+			"es": "Usar la TIR para elegir entre proyectos. El ejemplo del taladro de OpenStax elige la opción con TIR de 12 % cuando el dinero es limitado. La clase del MIT dice que la regla de la TIR no tiene en cuenta la escala y que hay que usar el VAN, y ACCA muestra una TIR mayor con un VAN menor."
+		},
+		{
+			"en": "How exact the figures are. OpenStax reads rounded factors from a table and prints an NPV of $16,640 for a case where exact discounting gives $16,631. ACCA gets an IRR of about 9% from tables and 9.9% by interpolation for the same project.",
+			"es": "Qué tan exactas son las cifras. OpenStax lee factores redondeados de una tabla e imprime un VAN de $16,640 donde el descuento exacto da $16,631. ACCA obtiene para un mismo proyecto una TIR cercana a 9 % con tablas y 9.9 % por interpolación."
+		}
+	],
+	"registers": {
+		"cplan": {
+			"id": "cplan",
+			"title": {
+				"en": "Investment plan",
+				"es": "Plan de inversión"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "decide",
+					"kind": "choice",
+					"label": {
+						"en": "Decision",
+						"es": "Decisión"
+					},
+					"choices": [
+						{
+							"id": "fund",
+							"label": {
+								"en": "Fund it",
+								"es": "Financiar"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "Not this year",
+								"es": "Este año no"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 220,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "guard",
+					"label": {
+						"en": "Press guard upgrade (safety)",
+						"es": "Mejora de resguardo de la prensa (seguridad)"
+					}
+				},
+				{
+					"id": "press",
+					"label": {
+						"en": "New press",
+						"es": "Prensa nueva"
+					}
+				},
+				{
+					"id": "table",
+					"label": {
+						"en": "Packing table",
+						"es": "Mesa de envasado"
+					}
+				},
+				{
+					"id": "oven",
+					"label": {
+						"en": "Curing oven",
+						"es": "Horno de curado"
+					}
+				}
+			],
+			"rank": {},
+			"answer": {
+				"cells": {
+					"guard.decide": {
+						"accept": [
+							"fund"
+						],
+						"why": {
+							"en": "The guard is a required safety control. Its negative NPV is a cost of operating, never a reason to leave people exposed.",
+							"es": "El resguardo es un control de seguridad obligatorio. Su VAN negativo es un costo de funcionar, nunca una razón para dejar expuestas a las personas."
+						}
+					}
+				}
+			}
+		}
 	}
 }

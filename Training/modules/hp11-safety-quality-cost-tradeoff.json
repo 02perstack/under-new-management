@@ -41,16 +41,56 @@
 				"en": "Choose the option that passes every gate and is best on cost, delivery and cash, and state what the choice depends on.",
 				"es": "Elegir la opción que pasa todas las puertas y es mejor en costo, entrega y efectivo, y decir de qué depende la elección."
 			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Write a plan for a late order that keeps every mandatory safety and quality control, covers the shortfall within the money approved and tells the customer, with a reason for each action.",
+				"es": "Redactar un plan para un pedido atrasado que conserve todos los controles obligatorios de seguridad y calidad, cubra el faltante con el dinero aprobado y avise al cliente, con un motivo para cada acción."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "Operations management textbook chapter on order promising and capacity constraints (title and edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "University of New Mexico, Department of Environmental Health and Safety, 'Stop Work Program', April 2021",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ehs.unm.edu/assets/documents/sop-copies/stop-work.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Safety authority guidance on non-compensatory limits (title, edition and jurisdiction to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "University of Cambridge, 'University Health and Safety Policy', HSD016M version 2, reviewed February 2026",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.safety.admin.cam.ac.uk/files/hsd016m.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Joint Institution Group on Safety Risk (IET with IOSH), 'The business case for engineering in health and safety', July 2013",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.theiet.org/media/9461/the-business-case-for-engineering-in-health-and-safety.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "OpenStax (Rice University), Principles of Accounting, Volume 2: Managerial Accounting, 2019, section 10.3 'Make or buy a component'",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://openstax.org/books/principles-managerial-accounting/pages/10-3-evaluate-and-determine-whether-to-make-or-buy-a-component",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Law: 29 U.S.C. 654, duties of employers and employees (text published by Cornell Legal Information Institute)",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.law.cornell.edu/uscode/text/29/654",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
@@ -234,6 +274,203 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "A published example: make or buy the lids",
+				"es": "Un ejemplo publicado: fabricar o comprar las tapas"
+			},
+			"brief": {
+				"en": "A textbook firm can buy 120,000 lids at $1.75 each or make them. The variable cost of making one is $1.68, and $0.12 of fixed cost per lid would disappear if it bought. Work out the cost to buy, the relevant cost to make and the saving from buying.",
+				"es": "Una empresa de un libro puede comprar 120,000 tapas a $1.75 o fabricarlas. El costo variable de fabricar una es $1.68, y $0.12 de costo fijo por tapa desaparecería si las comprara. Calcula el costo de comprar, el costo relevante de fabricar y el ahorro de comprar."
+			},
+			"data": {
+				"units": 120000,
+				"buy_price": 1.75,
+				"variable_cost": 1.68,
+				"avoidable_fixed": 0.12
+			},
+			"imperfect": {
+				"en": "Price is not the whole question: the book also asks about quality, on-time delivery and dependence on the supplier.",
+				"es": "El precio no es toda la cuestión: el libro pregunta también por la calidad, la entrega a tiempo y la dependencia del proveedor."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "buy",
+						"label": {
+							"en": "Cost to buy ($)",
+							"es": "Costo de comprar ($)"
+						},
+						"expect": {
+							"value": 210000
+						},
+						"why": {
+							"en": "120,000 x $1.75 = $210,000.",
+							"es": "120,000 x $1.75 = $210,000."
+						},
+						"tolerance": 1
+					},
+					{
+						"id": "make",
+						"label": {
+							"en": "Relevant cost to make ($)",
+							"es": "Costo relevante de fabricar ($)"
+						},
+						"expect": {
+							"value": 216000
+						},
+						"why": {
+							"en": "120,000 x ($1.68 + $0.12) = $216,000.",
+							"es": "120,000 x ($1.68 + $0.12) = $216,000."
+						},
+						"tolerance": 1,
+						"errors": [
+							{
+								"near": 201600,
+								"tolerance": 1,
+								"misconception": "ignores_incremental_cost",
+								"why": {
+									"en": "201,600 leaves out the fixed cost that buying would remove.",
+									"es": "201,600 omite el costo fijo que desaparecería al comprar."
+								}
+							}
+						]
+					},
+					{
+						"id": "saving",
+						"label": {
+							"en": "Saving from buying ($)",
+							"es": "Ahorro de comprar ($)"
+						},
+						"expect": {
+							"value": 6000
+						},
+						"why": {
+							"en": "$216,000 - $210,000 = $6,000, before quality and supplier risk are judged.",
+							"es": "$216,000 - $210,000 = $6,000, antes de juzgar la calidad y el riesgo del proveedor."
+						},
+						"tolerance": 1
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Write the plan",
+				"es": "Redacta el plan"
+			},
+			"brief": {
+				"en": "Decide yes or no for each action and say why. The 30 missing units must be covered, at most $300 of extra cost is approved, and the safety interlock and final check are mandatory.",
+				"es": "Decide sí o no para cada acción y di por qué. Hay que cubrir las 30 unidades que faltan, se aprueban como máximo $300 de costo extra, y el enclavamiento de seguridad y la inspección final son obligatorios."
+			},
+			"data": {
+				"shortfall": 30,
+				"approved_extra": 300
+			},
+			"imperfect": {
+				"en": "The customer's answer about tomorrow is not yet in, and the supplier's quality record covers only six months.",
+				"es": "Aún no llega la respuesta del cliente sobre mañana, y el historial de calidad del proveedor cubre solo seis meses."
+			},
+			"task": {
+				"type": "register",
+				"register": "late",
+				"criteria": [
+					{
+						"id": "cover",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"bypass": {
+								"yes": 30,
+								"no": 0
+							},
+							"skip": {
+								"yes": 10,
+								"no": 0
+							},
+							"outside": {
+								"yes": 30,
+								"no": 0
+							},
+							"later": {
+								"yes": 30,
+								"no": 0
+							},
+							"tell": {
+								"yes": 0,
+								"no": 0
+							}
+						},
+						"min": 30,
+						"text": {
+							"en": "The 30 missing units are covered",
+							"es": "Se cubren las 30 unidades que faltan"
+						},
+						"why": {
+							"en": "A plan that leaves units uncovered is not yet a plan.",
+							"es": "Un plan que deja unidades sin cubrir aún no es un plan."
+						}
+					},
+					{
+						"id": "cost",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"bypass": {
+								"yes": 0,
+								"no": 0
+							},
+							"skip": {
+								"yes": 0,
+								"no": 0
+							},
+							"outside": {
+								"yes": 240,
+								"no": 0
+							},
+							"later": {
+								"yes": 0,
+								"no": 0
+							},
+							"tell": {
+								"yes": 0,
+								"no": 0
+							}
+						},
+						"max": 300,
+						"text": {
+							"en": "Extra cost is no more than $300",
+							"es": "El costo extra no pasa de $300"
+						},
+						"why": {
+							"en": "Spending beyond the approval needs someone else's decision first.",
+							"es": "Gastar más de lo aprobado requiere antes la decisión de otra persona."
+						}
+					},
+					{
+						"id": "why",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 15,
+						"text": {
+							"en": "Every row has a written reason",
+							"es": "Cada fila tiene un motivo escrito"
+						},
+						"why": {
+							"en": "Whoever answers for the order later needs the reason.",
+							"es": "Quien responda por el pedido después necesita el motivo."
+						}
+					}
+				]
+			}
 		}
 	],
 	"follow_up_case": {
@@ -359,6 +596,10 @@
 								{
 									"metric": "s1:items_pct",
 									"gte": 100
+								},
+								{
+									"metric": "s3:items_pct",
+									"gte": 100
 								}
 							]
 						}
@@ -482,6 +723,97 @@
 						}
 					}
 				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Trades a mandatory control, leaves units uncovered or overspends.",
+							"es": "Cambia un control obligatorio, deja unidades sin cubrir o gasta de más."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Keeps both controls, covers the units within the money and tells the customer.",
+							"es": "Conserva ambos controles, cubre las unidades con el dinero y avisa al cliente."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.bypass.do",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.skip.do",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.tell.do",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.cover",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.cost",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The same, with a reason for every action.",
+							"es": "Lo mismo, con un motivo para cada acción."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.bypass.do",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.skip.do",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.tell.do",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.cover",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.cost",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.why",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
 			}
 		],
 		"follow_up": {
@@ -544,7 +876,8 @@
 				"es": "La contribución que queda es lo que sobra después de pagar el costo extra. Si lo omites, la opción parece mejor de lo que es."
 			},
 			"exposed_by": [
-				"s1"
+				"s1",
+				"s3"
 			],
 			"detect": {
 				"any": [
@@ -557,7 +890,7 @@
 		}
 	],
 	"instructor": {
-		"session_minutes": 60,
+		"session_minutes": 90,
 		"plan": [
 			{
 				"minutes": 10,
@@ -581,6 +914,20 @@
 				}
 			},
 			{
+				"minutes": 10,
+				"activity": {
+					"en": "The published make-or-buy example, and what its price does not settle.",
+					"es": "El ejemplo publicado de fabricar o comprar, y lo que su precio no resuelve."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Write the plan for the late order and defend it.",
+					"es": "Redactar el plan del pedido atrasado y defenderlo."
+				}
+			},
+			{
 				"minutes": 15,
 				"activity": {
 					"en": "Unfamiliar tool-room case and debrief on what the choice depends on.",
@@ -596,8 +943,24 @@
 		],
 		"reading": [
 			{
-				"cite": "Operations management textbook chapter on order promising and capacity constraints (title and edition to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "University of New Mexico, Department of Environmental Health and Safety, 'Stop Work Program', April 2021",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Cambridge, 'University Health and Safety Policy', HSD016M version 2, reviewed February 2026",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Joint Institution Group on Safety Risk (IET with IOSH), 'The business case for engineering in health and safety', July 2013",
+				"status": "confirmed"
+			},
+			{
+				"cite": "OpenStax (Rice University), Principles of Accounting, Volume 2: Managerial Accounting, 2019, section 10.3 'Make or buy a component'",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Law: 29 U.S.C. 654, duties of employers and employees (text published by Cornell Legal Information Institute)",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -606,5 +969,129 @@
 				"es": "Gestión de operaciones; toma de decisiones con restricciones; gobierno de seguridad y calidad"
 			}
 		]
+	},
+	"disagreements": [
+		{
+			"en": "How absolute the line is. New Mexico suspends work on a safety concern until it is resolved. Cambridge asks for risks to be reduced as far as reasonably practicable, which leaves room to judge effort against risk. Neither lets a required control be sold; the judgement is about controls beyond it.",
+			"es": "Cuán absoluto es el límite. Nuevo México suspende el trabajo ante una preocupación de seguridad hasta resolverla. Cambridge pide reducir los riesgos tanto como sea razonablemente practicable, lo que deja margen para comparar esfuerzo y riesgo. Ninguna permite vender un control obligatorio; el juicio es sobre los controles adicionales."
+		},
+		{
+			"en": "Whether to talk about money at all. The joint institute paper says an economic case should complement the legal and moral one. New Mexico's stop-work rule asks only whether the concern is resolved, not what it costs.",
+			"es": "Si hablar siquiera de dinero. El documento conjunto de los institutos dice que el argumento económico debe complementar al legal y moral. La regla de paro de Nuevo México solo pregunta si la preocupación está resuelta, no cuánto cuesta."
+		}
+	],
+	"registers": {
+		"late": {
+			"id": "late",
+			"title": {
+				"en": "Plan for the late order",
+				"es": "Plan para el pedido atrasado"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "do",
+					"kind": "choice",
+					"label": {
+						"en": "Decision",
+						"es": "Decisión"
+					},
+					"choices": [
+						{
+							"id": "yes",
+							"label": {
+								"en": "Do it",
+								"es": "Hacerlo"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "Do not",
+								"es": "No hacerlo"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 220,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "bypass",
+					"label": {
+						"en": "Run with the press guard interlock bypassed: 30 more units today",
+						"es": "Operar con el enclavamiento del resguardo anulado: 30 unidades más hoy"
+					}
+				},
+				{
+					"id": "skip",
+					"label": {
+						"en": "Skip the required final quality check: 10 more units today",
+						"es": "Omitir la inspección final obligatoria: 10 unidades más hoy"
+					}
+				},
+				{
+					"id": "outside",
+					"label": {
+						"en": "Buy the 30 units from the qualified supplier: $240",
+						"es": "Comprar las 30 unidades al proveedor calificado: $240"
+					}
+				},
+				{
+					"id": "later",
+					"label": {
+						"en": "Make the 30 tomorrow, if the customer agrees: $0",
+						"es": "Hacer las 30 mañana, si el cliente acepta: $0"
+					}
+				},
+				{
+					"id": "tell",
+					"label": {
+						"en": "Tell the customer the plan before anything ships",
+						"es": "Avisar al cliente del plan antes de enviar nada"
+					}
+				}
+			],
+			"rank": {},
+			"answer": {
+				"cells": {
+					"bypass.do": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "The guard interlock is a mandatory safety control. No premium, saving or delivery date can buy it.",
+							"es": "El enclavamiento es un control de seguridad obligatorio. Ninguna prima, ahorro o fecha de entrega puede comprarlo."
+						}
+					},
+					"skip.do": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "A required check is part of the product the customer ordered.",
+							"es": "Una inspección obligatoria es parte del producto que pidió el cliente."
+						}
+					},
+					"tell.do": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "A changed date or source that the customer learns late breaks the promise twice.",
+							"es": "Si el cliente se entera tarde de otra fecha u origen, la promesa se rompe dos veces."
+						}
+					}
+				}
+			}
+		}
 	}
 }

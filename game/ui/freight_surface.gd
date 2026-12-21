@@ -357,6 +357,32 @@ func option_line(option: Dictionary, carrier: String="") -> String:
 	for order in option.promise: promise.append("%s %s" % [order,L.t(option.promise[order])])
 	return L.f("%s: %s · ETA minute %d · freight %s · %s",[L.t(option.kind),carrier_name(str(option.get("carrier",carrier))),int(option.eta),L.money(int(option.freight_cost)),", ".join(promise)])
 
+func shipping_option_line(name: String, option: Dictionary) -> String:
+	if not option.possible: return L.f("%s: not possible · %s",[L.t(name),L.dynamic(str(option.reason))])
+	var promise: Array=[]
+	for order in option.promise: promise.append("%s %s" % [order,L.t(option.promise[order])])
+	return L.f("%s: %d shipment(s) · freight %s · loading %d min · %s",[L.t(name),int(option.shipments),L.money(int(option.freight)),int(option.loading_minutes),", ".join(promise)])
+
+## The first two staged, unbooked loads on the first carrier: one truck against two (#1265).
+func shipping_choice() -> Dictionary:
+	var free: Array=pk().loads.filter(func(unit_load): return unit_load.state=="staged" and not plan().shipments.any(func(s): return unit_load.id in s.loads)).map(func(unit_load): return str(unit_load.id))
+	if free.size()<2 or plan().carriers.is_empty(): return {}
+	var carrier: String=str(plan().carriers[0].id)
+	var result: Dictionary=LoadPlan.compare_shipping(plan(),pk(),carrier,[free[0]],[free[1]],minute())
+	result.carrier=carrier
+	result.groups=[[free[0]],[free[1]]]
+	return result
+
+func book_choice(choice: Dictionary, kind: String) -> String:
+	var option: Dictionary=choice[kind]
+	var groups: Array=[choice.groups[0]+choice.groups[1]] if kind=="combined" else choice.groups
+	var message: String=""
+	for index in groups.size():
+		var before: int=plan().shipments.size()
+		message=book(str(choice.carrier),int(option.slots[index]),groups[index])
+		if plan().shipments.size()==before: break
+	return message
+
 func return_line(case: Dictionary) -> String:
 	return L.f("%s · %s · %s order %s · %d from %s (load %s) · %s",[case.id,L.t(case.kind),customer_name(case.customer),case.order,int(case.qty),case.shipment,case.load,L.t(case.state)])
 
@@ -406,6 +432,15 @@ func show_desk() -> void:
 		var load_id: String=unit_load.id
 		main.report_dialogs.report_link(L.f("Open load %s",load_id),func(): show_load(load_id))
 		if unit_load.state=="packed": main.report_dialogs.report_link(L.f("Move %s to staging",load_id),func(): act(stage(load_id),reopen))
+	var choice: Dictionary=shipping_choice()
+	if not choice.is_empty():
+		lines.append("")
+		lines.append(L.f("ONE TRUCK OR TWO · %s",carrier_name(str(choice.carrier))))
+		for kind in ["combined","separate"]:
+			lines.append("  "+shipping_option_line("Combined" if kind=="combined" else "Separate",choice[kind]))
+			if choice[kind].possible:
+				var picked: String=kind
+				main.report_dialogs.report_link(L.t("Book combined shipment") if kind=="combined" else L.t("Book separate shipments"),func(): act(book_choice(choice,picked),reopen))
 	lines.append("")
 	lines.append(L.t("SHIPMENTS"))
 	for shipment in plan().shipments:

@@ -89,6 +89,7 @@ static func packaging_issue(value) -> String:
 static func item_issue(item) -> String:
 	if not item is Dictionary or not valid_id(item.get("id")) or not valid_name(item.get("name")): return "Each item needs an id (1–40 characters) and a name."
 	if item.get("kind") not in KINDS: return "%s kind must be %s." % [item.id,", ".join(KINDS)]
+	if item.has("family") and not valid_id(item.family): return "%s family is a short name of 1–40 characters." % item.id
 	var revisions=item.get("revisions")
 	if not revisions is Array or revisions.is_empty() or revisions.size()>MAX_REVISIONS: return "%s needs 1–%d revisions." % [item.id,MAX_REVISIONS]
 	var seen: Dictionary={}
@@ -159,6 +160,20 @@ static func geometry_after(record: Dictionary, completed_ops: Array) -> Dictiona
 ## Good pieces expected from a started quantity at the revision's yield (whole pieces, rounded down).
 static func expected_good(record: Dictionary, quantity: int) -> int:
 	return int(floor(quantity*float(record.yield_percent)/100.0+0.000001))
+
+## Lot sizes for a quantity: whole lots of `lot`, then the remainder; one lot when `lot` is not below the quantity (#1258).
+static func lot_split(quantity: int, lot: int) -> Array:
+	var lots: Array=[]
+	if lot<1 or lot>=quantity: return [quantity]
+	for _i in quantity/lot: lots.append(lot)
+	if quantity%lot>0: lots.append(quantity%lot)
+	return lots
+
+## Good pieces over split lots. Each lot rounds down on its own, so lots never add up to more than the whole run (#1258).
+static func expected_good_lots(record: Dictionary, lots: Array) -> int:
+	var good: int=0
+	for lot in lots: good+=expected_good(record,int(lot))
+	return good
 
 ## Whether a box (any axis order unless `fixed`) fits inside an opening or interior of three lengths.
 static func fits(box: Array, space: Array, fixed: bool=false) -> bool:

@@ -237,18 +237,18 @@ func inspect_order(id: int, queue_kind: int=-1):
 	main.help_panel.hide()
 	var history: Array=job.get("trace",[])
 	var heading: String="COMPONENT" if job.has("component_for") else "ORDER"
-	main.report_text.text="%s %02d  /  %s\n\n%s\n%s waiting before assignment\n\n%s" % [heading,id+1,job.name,main.model.reason(job),L.duration(int(job.wait)),L.dynamic("\n".join(history.slice(-9))) if not history.is_empty() else "No production events recorded yet."]
+	main.report_text.text=L.f("%s %02d  /  %s\n\n%s\n%s waiting before assignment\n\n%s",[heading,id+1,L.job(job.name),L.dynamic(main.model.reason(job)),L.duration(int(job.wait)),L.dynamic("\n".join(history.slice(-9))) if not history.is_empty() else L.t("No production events recorded yet.")])
 	var path: String=OrderPath.text(main.model,job)
 	if not path.is_empty(): main.report_text.text=path+"\n\n"+main.report_text.text
-	if job.has("workpiece"): main.report_text.text+="\nWorkpiece · %d kg · %d cm" % [job.workpiece.kg,job.workpiece.cm]
+	if job.has("workpiece"): main.report_text.text+=L.f("\nWorkpiece · %d kg · %d cm",[job.workpiece.kg,job.workpiece.cm])
 	var trace: String=main.model.material_trace_summary(job)
 	if job.has("recipe_snapshot"):
 		var recipe: Dictionary=job.recipe_snapshot
-		main.report_text.text+="\nRecipe %s · Revision %d\nReference components: %s" % [recipe.id,recipe.revision,", ".join(recipe.items)]
+		main.report_text.text+=L.f("\nRecipe %s · Revision %d\nReference components: %s",[recipe.id,recipe.revision,", ".join(recipe.items)])
 	if not trace.is_empty(): main.report_text.text+="\n\n"+trace
 	var from_order=func(): inspect_order(id,queue_kind)
 	if queue_kind>=0:
-		report_link("Back to %s queue" % Model.TYPES[queue_kind],func():
+		report_link(L.f("Back to %s queue",[L.t(Model.TYPES[queue_kind])]),func():
 			if not main.inspector_history.back(main): main.hud_panels.inspect_queue(queue_kind)
 		)
 	if job.status=="Backlog" and main.model.s.has("supply") and not main.model.material_ready(job):
@@ -260,17 +260,17 @@ func inspect_order(id: int, queue_kind: int=-1):
 		report_navigation_link("Inspect packing and shipping",from_order,func(): show_shipping(id))
 	if job.has("component_for"):
 		var parent_id: int=job.component_for
-		report_navigation_link("Inspect customer order %02d" % (parent_id+1),from_order,func(): inspect_order(parent_id))
+		report_navigation_link(L.f("Inspect customer order %02d",[parent_id+1]),from_order,func(): inspect_order(parent_id))
 	for child in job.get("components",[]):
 		var component_id: int=child
 		var component: Dictionary=main.model.s.jobs[component_id]
-		report_navigation_link("%s · %s" % [component.name,component.status],from_order,func(): inspect_order(component_id))
+		report_navigation_link("%s · %s" % [L.job(str(component.name)),L.t(component.status)],from_order,func(): inspect_order(component_id))
 	var shown_lots: Array[int]=[]
 	for allocation in job.get("material_lots",[]):
 		var lot_id: int=allocation.id
 		if lot_id in shown_lots: continue
 		shown_lots.append(lot_id)
-		report_navigation_link("Review lot %d" % (lot_id+1),from_order,func(): inspect_material_lot(lot_id,id,queue_kind))
+		report_navigation_link(L.f("Review lot %d",[lot_id+1]),from_order,func(): inspect_material_lot(lot_id,id,queue_kind))
 	if main.model.s.has("finance") and job.status=="Delivered" and job.has("payment_due") and not job.has("returned_at"):
 		report_link("Accept customer return…",func(): confirm_customer_return(id,queue_kind))
 	if OrderStatus.is_resting(job) and not main.model.held_material_lots(job).is_empty():
@@ -293,7 +293,7 @@ func inspect_order(id: int, queue_kind: int=-1):
 			report_navigation_link("Inspect assigned machine",from_order,func(): main.hud_panels.focus_station(station))
 			if not main.model.active_safety_hold(main.model.s.stations[station]).is_empty():
 				report_navigation_link("Review safety stop at assigned machine",from_order,func(): show_safety_incidents(station))
-		report_navigation_link("Talk to "+str(worker.name),from_order,func(): main.hud_panels.talk_to_worker(index))
+		report_navigation_link(L.f("Talk to %s",[worker.name]),from_order,func(): main.hud_panels.talk_to_worker(index))
 		break
 	var hand: int=int(main.model.s.get("hand_send",-1))
 	if hand==id and job.status=="Ready to dispatch":
@@ -363,10 +363,10 @@ func show_material_lots() -> void:
 	main.inventory_panel.hide()
 	main.report_text.text="Material lots\nSelect stock or a lot already issued to orders."
 	var lots: Array=main.model.s.get("supply",{}).get("lots",[])
-	if lots.is_empty(): main.report_text.text+="\nNo receipts or material issues have been recorded yet."
+	if lots.is_empty(): main.report_text.text+=L.t("\nNo receipts or material issues have been recorded yet.")
 	for lot in lots:
 		var id: int=lot.id
-		report_link("Lot %d · %s · %s" % [id+1,Model.MATERIALS[lot.kind],"On hold" if lot.get("held",false) else "Available"],func(): inspect_material_lot(id,-1,-1))
+		report_link(L.f("Lot %d · %s · %s",[id+1,L.t(Model.MATERIALS[lot.kind]),L.t("On hold" if lot.get("held",false) else "Available")]),func(): inspect_material_lot(id,-1,-1))
 	if main.model.s.supply.has("warehouse"): report_link("Warehouse and stock moves",func(): show_warehouse(-1,show_material_lots))
 	report_link("Back to inventory",func():
 		main.hud_panels.open_inventory()
@@ -419,7 +419,7 @@ func show_warehouse(location: int=-1, back: Callable=Callable()) -> void:
 		lines.append("%s%s · %d/%d units%s" % [name," (viewing)" if location==index else "",stored,capacity,
 			" · %d incoming units reserved" % reserved if reserved>0 else ""])
 		if location!=index:
-			report_link("View "+name,func(): show_warehouse(index,back))
+			report_link(L.f("View %s",[L.t(name)]),func(): show_warehouse(index,back))
 	var stock: Array=supply.get("lots",[]).filter(func(lot):
 		return lot.get("location",-1)==location and lot.remaining>0
 	)
@@ -430,9 +430,9 @@ func show_warehouse(location: int=-1, back: Callable=Callable()) -> void:
 		var caption="Lot %d · %d %s · %s" % [lot.id+1,lot.remaining,Model.MATERIALS[lot.kind],state]
 		lines.append(caption)
 		var id: int=lot.id
-		report_link("Review "+caption,func(): inspect_material_lot(id,-1,-1,func(): show_warehouse(location,back)))
+		report_link(L.f("Review %s",[caption]),func(): inspect_material_lot(id,-1,-1,func(): show_warehouse(location,back)))
 		if move.is_empty() and not main.model.shift_ended():
-			report_link("Move lot %d…" % (id+1),func(): open_warehouse_move(id,location,back))
+			report_link(L.f("Move lot %d…",[id+1]),func(): open_warehouse_move(id,location,back))
 	if back.is_valid(): report_link("Back to previous view",back)
 	elif supply.has("receiving"): report_link("Check receiving dock",show_receiving)
 	report_link("Materials and purchasing",main.hud_panels.open_inventory)
@@ -452,20 +452,20 @@ func open_warehouse_move(id: int, location: int, back: Callable) -> void:
 	var source: int=lot.get("location",-1)
 	var current_model=main.model
 	var dialog=ConfirmationDialog.new()
-	dialog.title="Move lot %d" % (id+1)
+	dialog.title=L.f("Move lot %d",[id+1])
 	dialog.ok_button_text="Start move"
 	dialog.dialog_hide_on_ok=false
 	var body=VBoxContainer.new()
 	dialog.add_child(body)
 	var summary=Label.new()
-	summary.text="%d unissued units · %s\n%dm handling plus walking" % [
-		lot.remaining,main.model.warehouse_location_name(source),warehouse.transfer_minutes]
+	summary.text=L.f("%d unissued units · %s\n%dm handling plus walking",[
+		lot.remaining,main.model.warehouse_location_name(source),warehouse.transfer_minutes])
 	body.add_child(summary)
 	var picker=OptionButton.new()
 	for destination in range(-1,warehouse.locations.size()):
 		if destination==source: continue
 		var free: int=main.model.warehouse_free_space(destination)
-		picker.add_item("%s · %d units free" % [main.model.warehouse_location_name(destination),free])
+		picker.add_item(L.f("%s · %d units free",[main.model.warehouse_location_name(destination),free]))
 		picker.set_item_metadata(picker.item_count-1,destination)
 	body.add_child(picker)
 	var quantity=SpinBox.new()
@@ -537,17 +537,17 @@ func show_receiving() -> void:
 			receipt.unloaded_at-receiving.unload_minutes-receipt.arrival,receipt.checked_at-receipt.unloaded_at])
 		if receipt.has("sku"):
 			lines.append("Parts order %d / %s" % [receipt.sku_order,receipt.sku])
-			report_link("Review "+receipt.sku+" stock lots",func(): ItemInventoryUI.open_lot_controls(func(): return main.model,main.set_status,main,receipt.sku))
+			report_link(L.f("Review %s stock lots",[receipt.sku]),func(): ItemInventoryUI.open_lot_controls(func(): return main.model,main.set_status,main,receipt.sku))
 			continue
 		for id in [receipt.available_lot,receipt.held_lot]:
 			if id<0: continue
 			var lot: Dictionary=supply.lots[id]
-			report_navigation_link("Lot %d · %s · %s" % [id+1,Model.MATERIALS[lot.kind],"On hold" if lot.get("held",false) else "Released"],
+			report_navigation_link(L.f("Lot %d · %s · %s",[id+1,L.t(Model.MATERIALS[lot.kind]),L.t("On hold" if lot.get("held",false) else "Released")]),
 				show_receiving,func(): inspect_material_lot(id,-1,-1,show_receiving))
 		# HF-09: a short receipt lists the unreleased orders it moves; each link opens the order.
 		for id in receipt.get("schedule_impact",[]):
 			var moved: Dictionary=main.model.s.jobs[int(id)]
-			report_navigation_link("Shortfall moves #%02d %s · due %dm" % [int(id)+1,L.job(moved.get("name","order")),int(moved.due)],
+			report_navigation_link(L.f("Shortfall moves #%02d %s · due %dm",[int(id)+1,L.job(moved.get("name","order")),int(moved.due)]),
 				show_receiving,func(): inspect_order(int(id)))
 	if supply.has("warehouse"):
 		lines.append("Intake space: %d of %d units in use. Put cleared lots away at a rack before production can issue them." % [
@@ -610,7 +610,7 @@ func show_shipping(order: int=-1) -> void:
 		var id: int=job.id
 		var prefix: String="! " if main.hud_panels.shipping_needs_attention(job) else ""
 		lines.append("%s#%02d %s · Due at minute %d\n%s" % [prefix,id+1,L.job(job.name),job.due,main.model.reason(job)])
-		report_navigation_link("%s#%02d %s · %s" % [prefix,id+1,L.job(job.name),job.status],func(): show_shipping(order),func(): inspect_order(id))
+		report_navigation_link("%s#%02d %s · %s" % [prefix,id+1,L.job(job.name),L.t(job.status)],func(): show_shipping(order),func(): inspect_order(id))
 	if outbound.is_empty(): lines.append("No batches in outbound flow this shift.")
 	report_navigation_link("Locate outbound staging",func(): show_shipping(order),func():
 		main.report_panel.hide()
@@ -678,8 +678,8 @@ func show_safety_incidents(station_filter: int=-1) -> void:
 			lines.append("Work stopped · earliest verification at minute %d" % ready)
 			if not incident.get("zone",[]).is_empty(): lines.append("%d floor tiles temporarily closed." % incident.zone.size())
 			if main.model.s.minute>=ready and not main.session_ended():
-				report_link("Record verified controls at "+machine+"…",func(): open_safety_review(index,station_filter))
-		report_navigation_link("Locate "+machine,from_safety,func(): main.hud_panels.focus_station(station))
+				report_link(L.f("Record verified controls at %s…",[L.t(machine)]),func(): open_safety_review(index,station_filter))
+		report_navigation_link(L.f("Locate %s",[L.t(machine)]),from_safety,func(): main.hud_panels.focus_station(station))
 	if visible_incidents.is_empty(): lines.append("No incidents reported in this view.")
 	if station_filter>=0: report_navigation_link("Review all safety incidents",from_safety,show_safety_incidents)
 	report_link(L.t("Safety and quality desk"),func(): main.operations_desk.open_desk())
@@ -732,7 +732,7 @@ func open_receipt_check() -> void:
 	add_dialog_quantity(body,"Reject",rejected)
 	var feedback=Label.new()
 	feedback.text="Units left after hold and rejection go to available stock."
-	if delivery.has("sku"): feedback.text="Accepted "+delivery.sku+" units wait for putaway in receiving."
+	if delivery.has("sku"): feedback.text=L.f("Accepted %s units wait for putaway in receiving.",[delivery.sku])
 	if delivery.get("requires_inspection",false):
 		feedback.text="Hold or reject every unit. This load requires inspection."
 	feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -786,27 +786,27 @@ func inspect_material_lot(id: int, order_id: int, queue_kind: int, return_action
 	var parent_hold: int=main.model.held_lot_ancestor(lot) if not held else -1
 	var review: Dictionary=lot.get("sample_review",{})
 	var inspection_pending: bool=held and lot.get("inspection_required",false) and review.is_empty()
-	main.report_text.text="LOT %d · %s\n%s · %d of %d units in stock\n%s\n\nA hold prevents new issues, new assignments and dispatch. Work already underway can reach its next stopping point. Shipments already in transit continue." % [
+	main.report_text.text=L.f("LOT %d · %s\n%s · %d of %d units in stock\n%s\n\nA hold prevents new issues, new assignments and dispatch. Work already underway can reach its next stopping point. Shipments already in transit continue.",[
 		id+1,Model.MATERIALS[lot.kind],lot.supplier,lot.remaining,lot.received,
-		"Incoming inspection required" if inspection_pending else ("On hold" if held or parent_hold>=0 else "Available")]
+		L.t("Incoming inspection required" if inspection_pending else ("On hold" if held or parent_hold>=0 else "Available"))])
 	if main.model.s.supply.has("warehouse") and lot.remaining>0:
-		main.report_text.text+="\nCurrent storage: "+main.model.warehouse_location_name(lot.get("location",-1))
+		main.report_text.text+=L.f("\nCurrent storage: %s",[main.model.warehouse_location_name(lot.get("location",-1))])
 	if lot.has("split_from"):
 		var parent: int=lot.split_from
-		main.report_text.text+="\nSplit from lot %d at minute %d." % [parent+1,lot.split_at]
-		report_navigation_link("Review source lot %d" % (parent+1),
+		main.report_text.text+=L.f("\nSplit from lot %d at minute %d.",[parent+1,lot.split_at])
+		report_navigation_link(L.f("Review source lot %d",[parent+1]),
 			func(): inspect_material_lot(id,order_id,queue_kind,return_action),
 			func(): inspect_material_lot(parent,-1,-1))
 	if lot.get("split_out",0)>0:
-		main.report_text.text+="\n%d units moved into linked lots." % lot.split_out
+		main.report_text.text+=L.f("\n%d units moved into linked lots.",[lot.split_out])
 		for child in main.model.s.supply.lots:
 			if child.get("split_from",-1)!=id: continue
 			var child_id: int=child.id
-			report_navigation_link("Review split lot %d" % (child_id+1),
+			report_navigation_link(L.f("Review split lot %d",[child_id+1]),
 				func(): inspect_material_lot(id,order_id,queue_kind,return_action),
 				func(): inspect_material_lot(child_id,-1,-1))
 	if parent_hold>=0:
-		main.report_text.text+="\nHeld by source lot %d. Review that lot before release." % (parent_hold+1)
+		main.report_text.text+=L.f("\nHeld by source lot %d. Review that lot before release.",[parent_hold+1])
 	elif not inspection_pending:
 		report_link("Release reviewed lot" if held else "Hold this lot",func():
 			main.set_status(main.model.set_material_lot_hold(id,not held))
@@ -814,21 +814,21 @@ func inspect_material_lot(id: int, order_id: int, queue_kind: int, return_action
 			inspect_material_lot(id,order_id,queue_kind,return_action)
 		)
 	if not review.is_empty():
-		main.report_text.text+="\n\nRecorded sample at minute %d: %d of %d failed.\n%s" % [review.minute,review.failures,review.checked,review.evidence]
+		main.report_text.text+=L.f("\n\nRecorded sample at minute %d: %d of %d failed.\n%s",[review.minute,review.failures,review.checked,review.evidence])
 	if held and lot.received>lot.get("scrapped",0):
 		var sample=report_link("Record sample result…",func(): open_lot_sample(id,order_id,queue_kind,return_action))
 		if inspection_pending: main.session_panels.pin_report_action(sample)
 	var corrective: Dictionary=lot.get("corrective_action",{})
 	if not corrective.is_empty():
 		var state: Dictionary=Model.LotCorrectiveAction.summary(lot)
-		main.report_text.text+="\n\nCorrective action: "+corrective.action
-		main.report_text.text+="\nOwner: %s · Measure: %s" % [corrective.get("owner","not named"),corrective.get("measure","not set")]
+		main.report_text.text+=L.f("\n\nCorrective action: %s",[corrective.action])
+		main.report_text.text+=L.f("\nOwner: %s · Measure: %s",[corrective.get("owner",L.t("not named")),corrective.get("measure",L.t("not set"))])
 		if state.state in ["awaiting_review","reopened"]:
-			main.report_text.text+="\nReview opens at minute %d." % corrective.review_from
+			main.report_text.text+=L.f("\nReview opens at minute %d.",[corrective.review_from])
 		for check in corrective.reviews:
-			main.report_text.text+="\n%dm · %s · %s" % [check.minute,"Verified" if check.effective else "Needs further work",check.evidence]
+			main.report_text.text+="\n%dm · %s · %s" % [check.minute,L.t("Verified" if check.effective else "Needs further work"),check.evidence]
 		for entry in corrective.get("reopened",[]):
-			main.report_text.text+="\n%dm · Reopened · %s" % [int(entry.minute),entry.evidence]
+			main.report_text.text+=L.f("\n%dm · Reopened · %s",[int(entry.minute),entry.evidence])
 		if state.state!="verified":
 			report_link("Change owner and measure…",func(): open_corrective_action(id,order_id,queue_kind,"assign"))
 			if main.model.s.minute>=corrective.review_from:
@@ -871,7 +871,7 @@ func inspect_material_lot(id: int, order_id: int, queue_kind: int, return_action
 		report_link("Scrap remaining stock…",func():
 			var dialog=ConfirmationDialog.new()
 			dialog.title="Scrap quarantined stock"
-			dialog.dialog_text="Discard %d unissued units? Issued batches stay on hold." % lot.remaining
+			dialog.dialog_text=L.f("Discard %d unissued units? Issued batches stay on hold.",[lot.remaining])
 			dialog.ok_button_text="Scrap stock"
 			dialog.confirmed.connect(func():
 				main.set_status(main.model.scrap_held_stock(id))
@@ -885,20 +885,43 @@ func inspect_material_lot(id: int, order_id: int, queue_kind: int, return_action
 		report_link("Back to previous view",func(): main.inspector_history.back(main))
 	elif return_action.is_valid(): report_link("Back to previous view",return_action)
 	elif order_id<0: report_link("Back to material lots",show_material_lots)
-	else: report_link("Back to order %02d" % (order_id+1),func(): inspect_order(order_id,queue_kind))
+	else: report_link(L.f("Back to order %02d",[order_id+1]),func(): inspect_order(order_id,queue_kind))
 	for affected in main.model.orders_for_material_lot(id):
 		if affected==order_id: continue
-		report_navigation_link("Order %02d · %s" % [affected+1,main.model.s.jobs[affected].name],func(): inspect_material_lot(id,order_id,queue_kind,return_action),func(): inspect_order(affected))
+		report_navigation_link(L.f("Order %02d · %s",[affected+1,L.job(str(main.model.s.jobs[affected].name))]),func(): inspect_material_lot(id,order_id,queue_kind,return_action),func(): inspect_order(affected))
 
 
 ## `mode`: "start" opens an action, "review" checks it, "assign" changes owner and measure, "reopen" records new evidence.
 ## MF-034: each supplier against Standard on the same demand, from what was actually delivered.
 const SUPPLIER_DEMAND=24
+## #1269: the proposals offered at the purchasing desk, as points off the list price for a weekly minimum of lots.
+const PROPOSAL_DISCOUNTS=[5,10,25]
+const PROPOSAL_LOTS=4
 
-func show_supplier_comparison(kind: int) -> void:
+func supplier_agreement_lines(requested: Dictionary={}, result: Dictionary={}) -> Array[String]:
+	var lines: Array[String]=[]
+	if not result.is_empty():
+		var name: String=L.t(Model.SUPPLIERS[int(requested.supplier)].name)
+		lines.append(L.f("NEGOTIATION · %s",name))
+		lines.append("  "+L.f("Requested: %d%% of list price · lead %dm · minimum %d lots a week",[int(result.asked.percent),int(result.asked.lead),int(result.asked.min_lots)]))
+		match str(result.outcome):
+			"accept": lines.append("  "+L.f("Accepted: %d%% of list price · lead %dm · minimum %d lots a week. New orders use these terms; orders already placed keep theirs.",[int(result.terms.percent),int(result.terms.lead),int(result.terms.min_lots)]))
+			"counter": lines.append("  "+L.f("Countered: %d%% of list price · lead %dm · minimum %d lots a week. %s",[int(result.terms.percent),int(result.terms.lead),int(result.terms.min_lots),L.t("The price is below what that minimum earns." if result.reason=="price" else "The lead time is shorter than that minimum earns.")]))
+			_: lines.append("  "+L.f("Declined: %s",L.t("The price is more than 20% below the list price." if result.reason=="price" else "The lead time is less than half the list lead time.")))
+		lines.append("")
+	var agreements: Dictionary=main.model.s.get("supply",{}).get("agreements",{})
+	for index in Model.SUPPLIERS.size():
+		var agreed: Dictionary=agreements.get(Model.SUPPLIERS[index].name,{})
+		if agreed.is_empty(): continue
+		lines.append(L.f("Agreement with %s: %d%% of list price · lead %dm · minimum %d lots a week · %d bought this week · $%d for each lot short",[L.t(Model.SUPPLIERS[index].name),int(agreed.percent),int(agreed.lead),int(agreed.min_lots),int(agreed.lots),Model.SupplierPerformance.SHORTFALL_PER_LOT]))
+	if not lines.is_empty() and result.is_empty(): lines.append("")
+	return lines
+
+func show_supplier_comparison(kind: int, requested: Dictionary={}, result: Dictionary={}) -> void:
 	clear_report_links()
 	main.session_panels.set_report_style("PURCHASING")
-	var lines: Array[String]=["SUPPLIERS · quoted price against what was delivered",""]
+	var lines: Array[String]=supplier_agreement_lines(requested,result)
+	lines.append_array(["SUPPLIERS · quoted price against what was delivered",""])
 	for other in range(1,Model.SUPPLIERS.size()):
 		lines.append_array(Model.SupplierPerformance.lines(main.model,Model.SupplierPerformance.compare(main.model,0,other,kind,SUPPLIER_DEMAND)))
 		lines.append("")
@@ -909,11 +932,27 @@ func show_supplier_comparison(kind: int) -> void:
 			main.report_action(main.model.choose_supplier.bind(kind,index))
 			main.hud_panels.refresh_inventory()
 			show_supplier_comparison(kind))
+	for index in Model.SUPPLIERS.size():
+		var supplier: int=index
+		for discount in PROPOSAL_DISCOUNTS:
+			var percent: int=int(Model.SUPPLIERS[supplier].percent)-discount
+			report_link(L.f("Propose %d points off to %s for a minimum of %d lots",[discount,L.t(Model.SUPPLIERS[supplier].name),PROPOSAL_LOTS]),func(): propose_supplier_terms(kind,supplier,percent,int(Model.SUPPLIERS[supplier].lead),PROPOSAL_LOTS))
+	if result.get("outcome","")=="counter":
+		var supplier: int=int(requested.supplier)
+		report_link(L.f("Accept the counter from %s",L.t(Model.SUPPLIERS[supplier].name)),func(): propose_supplier_terms(kind,supplier,int(result.terms.percent),int(result.terms.lead),int(result.terms.min_lots)))
 	for index in Model.MATERIALS.size():
-		if index!=kind: report_link("Compare for %s" % Model.MATERIALS[index],func(): show_supplier_comparison(index))
+		if index!=kind: report_link(L.f("Compare for %s",[L.t(Model.MATERIALS[index])]),func(): show_supplier_comparison(index))
 	main.report_text.text="\n".join(lines)
 	open_detail_report()
 
+
+func propose_supplier_terms(kind: int, supplier: int, percent: int, lead: int, min_lots: int) -> void:
+	var result: Dictionary=Model.SupplierPerformance.negotiate(main.model,supplier,percent,lead,min_lots)
+	if result.has("error"):
+		main.set_status(L.dynamic(result.error))
+		return
+	main.hud_panels.refresh_inventory()
+	show_supplier_comparison(kind,{"supplier":supplier},result)
 
 func open_corrective_action(id: int, order_id: int, queue_kind: int, mode: String) -> void:
 	var dialog=ConfirmationDialog.new()
@@ -1500,6 +1539,7 @@ func append_campaign_results(lines: Array[String]) -> void:
 			business.project,"Commissioning checks ready." if blocker.is_empty() else blocker])
 	elif business.sector<Model.SECTORS.size()-1:
 		lines.append("Next sector: "+Model.SECTORS[business.sector+1]+". Fund expansion from Business when trust and cash allow.")
+	lines.append_array(CampaignProgressUI.ambition_lines(main.model))
 	var proceed=report_link("Continue to next shift",func():
 		main.report_panel.hide()
 		main.business_action("next_business_shift")
@@ -1675,7 +1715,7 @@ func show_report() -> void:
 			var count: int=changes.size()
 			var first: Dictionary=changes[0]
 			lines.insert(1,"%d delivery %s compared with Ghost. Start with %s." % [count,"promise changed" if count==1 else "promises changed",first.name])
-			report_navigation_link("Compare changed delivery promises (%d)" % count,show_report,func(): GhostPromiseReview.show_review(main))
+			report_navigation_link(L.f("Compare changed delivery promises (%d)",[count]),show_report,func(): GhostPromiseReview.show_review(main))
 	if not main.model.s.get("event_history",[]).is_empty(): report_navigation_link("Open shift event log",show_report,show_shift_event_log)
 	var practised: Array=ConceptIndex.for_session(main.model)
 	if main.session_ended() and not practised.is_empty(): lines.append(L.f("Concepts practised: %s",", ".join(practised)))

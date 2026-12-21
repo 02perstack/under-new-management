@@ -41,20 +41,40 @@
 				"en": "Judge which TPM pillar to fund first from the loss evidence, and say what the choice does not fix.",
 				"es": "Juzgar qué pilar del TPM financiar primero según la evidencia de pérdidas, y decir qué no resuelve la elección."
 			}
+		},
+		{
+			"id": "design",
+			"bloom": "create",
+			"text": {
+				"en": "Write a loss-reduction plan that fits the team's hours, sends safety work to a qualified person and gives a reason for each action.",
+				"es": "Redactar un plan de reducción de pérdidas que quepa en las horas del equipo, asigne el trabajo de seguridad a una persona cualificada y justifique cada acción."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "Nakajima, Introduction to TPM (edition and chapter to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Zhang Tian Xiang and Chin Jeng Feng (Universiti Sains Malaysia), 'Implementing Total Productive Maintenance in a Manufacturing Small or Medium-Sized Enterprise', Journal of Industrial Engineering and Management 14(2), 2021, pp. 152-175, sections 2.1, 2.2 and 4",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://jiem.org/index.php/jiem/article/download/3286/957",
+			"jurisdiction": "Malaysia",
+			"checked": "2026-12-21"
 		},
 		{
-			"cite": "ISO 22400, key performance indicators for manufacturing operations management (edition and OEE clauses to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Universiti Teknologi Malaysia, course SMN 4842 Project Management & Maintenance Engineering, 'Total Productive Maintenance (TPM)', slides, Semester 2 2010/2011: six big losses, OEE formulas and Examples 1 and 3",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://people.utm.my/zulk/wp-content/blogs.dir/916/files/2017/10/2_TPM-principles-and-concepts.pdf",
+			"jurisdiction": "Malaysia",
+			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Where sources differ on how to count speed loss and quality loss, this module uses the ideal-cycle convention shown in each sheet; the convention is a teaching choice, source to be confirmed.",
-			"status": "to be confirmed"
+			"cite": "Amrin, A., Abd Aziz, S. and Mohammad, R. (Universiti Teknologi Malaysia), Maintenance Management FRSI 2153, Lecture 4 'Total Productive Maintenance', slides, undated, file path 2018: TPM pillars and the Jishu Hozen steps",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://people.utm.my/shamsul/wp-content/uploads/sites/949/2018/04/FRSI-2153-Lecture-04-TPM-Astuty.pdf",
+			"jurisdiction": "Malaysia",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
@@ -72,12 +92,131 @@
 		],
 		"simplifications": [
 			{
-				"en": "Ideal cycle time is fixed per line. Breakdown and setup are logged as whole minutes. The pillar choice is scored on one constraint only; the simulation does not model cash, safety or people effects of a pillar.",
-				"es": "El tiempo de ciclo ideal es fijo por línea. Las averías y los cambios se registran en minutos enteros. La elección del pilar se puntúa solo sobre una restricción; la simulación no modela efectos de caja, seguridad ni personas."
+				"en": "Ideal cycle time is fixed per line. Breakdown and setup are logged as whole minutes. In the plan task, hours and recovered minutes are made-up teaching estimates, each loss gets one action, and nothing is simulated after you choose: no cash, safety or people effects.",
+				"es": "El tiempo de ciclo ideal es fijo por línea. Las averías y los cambios se registran en minutos enteros. En la tarea del plan, las horas y los minutos recuperados son estimaciones didácticas inventadas, cada pérdida recibe una sola acción y no se simula nada tras elegir: ni efectos de caja, ni de seguridad, ni de personas."
 			}
 		]
 	},
 	"scenarios": [
+		{
+			"id": "w1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Published worked example",
+				"es": "Ejemplo resuelto publicado"
+			},
+			"brief": {
+				"en": "Work a published university example yourself: find the three factors and OEE. Give each as a fraction of 1.",
+				"es": "Resuelve tú un ejemplo universitario publicado: halla los tres factores y el OEE. Da cada uno como fracción de 1."
+			},
+			"sheet": [
+				{
+					"en": "A line can make 2 parts a minute. It was planned for 2 shifts of 8 hours. It made 800 parts.",
+					"es": "Una línea puede fabricar 2 piezas por minuto. Se planificó para 2 turnos de 8 horas. Fabricó 800 piezas."
+				},
+				{
+					"en": "Breaks and planned maintenance: 40 min. Breakdowns: 40 min. Changeover and adjustment: 1 h 20 min. Rejected parts: 10. Reworked parts: 6.",
+					"es": "Pausas y mantenimiento planificado: 40 min. Averías: 40 min. Cambio y ajuste: 1 h 20 min. Piezas rechazadas: 10. Piezas retrabajadas: 6."
+				},
+				{
+					"en": "Loading time = planned time less breaks and planned maintenance. Availability = (loading time - downtime) / loading time. Performance = parts made / (run time x parts per minute). Quality = (made - rejected - reworked) / made.",
+					"es": "Tiempo de carga = tiempo planificado menos pausas y mantenimiento planificado. Disponibilidad = (tiempo de carga - paradas) / tiempo de carga. Rendimiento = piezas fabricadas / (tiempo de marcha x piezas por minuto). Calidad = (fabricadas - rechazadas - retrabajadas) / fabricadas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The example does not say how the minutes were recorded, or whether any short stops are hidden in the low performance.",
+				"es": "El ejemplo no dice cómo se registraron los minutos, ni si el bajo rendimiento esconde paradas cortas."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "availability",
+						"label": {
+							"en": "Availability",
+							"es": "Disponibilidad"
+						},
+						"why": {
+							"en": "Loading time 960 - 40 = 920 min. Downtime 40 + 80 = 120 min. 800 / 920 = 0.87.",
+							"es": "Tiempo de carga 960 - 40 = 920 min. Paradas 40 + 80 = 120 min. 800 / 920 = 0,87."
+						},
+						"expect": {
+							"value": 0.869565
+						},
+						"tolerance": 0.005
+					},
+					{
+						"id": "performance",
+						"label": {
+							"en": "Performance",
+							"es": "Rendimiento"
+						},
+						"why": {
+							"en": "800 parts / (800 run min x 2 parts) = 0.50.",
+							"es": "800 piezas / (800 min de marcha x 2 piezas) = 0,50."
+						},
+						"expect": {
+							"value": 0.5
+						},
+						"tolerance": 0.005
+					},
+					{
+						"id": "quality",
+						"label": {
+							"en": "Quality",
+							"es": "Calidad"
+						},
+						"why": {
+							"en": "(800 - 10 - 6) / 800 = 0.98.",
+							"es": "(800 - 10 - 6) / 800 = 0,98."
+						},
+						"expect": {
+							"value": 0.98
+						},
+						"tolerance": 0.002,
+						"errors": [
+							{
+								"near": 0.9875,
+								"tolerance": 0.002,
+								"misconception": "rework_counts_good",
+								"why": {
+									"en": "You took away only the rejects. This example also takes away the 6 reworked parts: they were not right the first time.",
+									"es": "Solo restaste las rechazadas. Este ejemplo resta también las 6 retrabajadas: no salieron bien a la primera."
+								}
+							}
+						]
+					},
+					{
+						"id": "oee",
+						"label": {
+							"en": "OEE",
+							"es": "OEE"
+						},
+						"why": {
+							"en": "0.87 x 0.50 x 0.98 = 0.426.",
+							"es": "0,87 x 0,50 x 0,98 = 0,426."
+						},
+						"expect": {
+							"value": 0.426
+						},
+						"tolerance": 0.003,
+						"errors": [
+							{
+								"near": 0.852,
+								"tolerance": 0.003,
+								"misconception": "skips_speed",
+								"why": {
+									"en": "You left out performance. This line runs at half its speed, so OEE is half of what you found.",
+									"es": "Dejaste fuera el rendimiento. Esta línea marcha a la mitad de su velocidad, así que el OEE es la mitad de lo que hallaste."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
 		{
 			"id": "s1",
 			"difficulty": 1,
@@ -102,45 +241,80 @@
 			],
 			"data": {},
 			"imperfect": {
-				"en": "The record is clean, but the pieces made count includes a few units that were later reworked; the module counts them as made.",
-				"es": "El registro está limpio, pero el número de piezas fabricadas incluye algunas unidades que luego se retrabajaron; el módulo las cuenta como fabricadas."
+				"en": "The record is clean, but the pieces made count includes a few units that were later reworked. The good count already leaves them out, as the SMN 4842 example does.",
+				"es": "El registro está limpio, pero el número de piezas fabricadas incluye algunas unidades que luego se retrabajaron. El número de piezas buenas ya las excluye, como hace el ejemplo de SMN 4842."
 			},
 			"task": {
 				"type": "calculation",
 				"items": [
 					{
 						"id": "availability",
-						"label": {"en": "Availability", "es": "Disponibilidad"},
-						"why": {"en": "Run time is 400 - 40 - 20 = 340 min; 340 / 400 = 0.85.", "es": "El tiempo de marcha es 400 - 40 - 20 = 340 min; 340 / 400 = 0,85."},
-						"expect": {"value": 0.85},
+						"label": {
+							"en": "Availability",
+							"es": "Disponibilidad"
+						},
+						"why": {
+							"en": "Run time is 400 - 40 - 20 = 340 min; 340 / 400 = 0.85.",
+							"es": "El tiempo de marcha es 400 - 40 - 20 = 340 min; 340 / 400 = 0,85."
+						},
+						"expect": {
+							"value": 0.85
+						},
 						"tolerance": 0.005
 					},
 					{
 						"id": "performance",
-						"label": {"en": "Performance", "es": "Rendimiento"},
-						"why": {"en": "Ideal output is 1 min x 300 pieces = 300 min; 300 / 340 = 0.8824.", "es": "La producción ideal es 1 min x 300 piezas = 300 min; 300 / 340 = 0,8824."},
-						"expect": {"value": 0.882353},
+						"label": {
+							"en": "Performance",
+							"es": "Rendimiento"
+						},
+						"why": {
+							"en": "Ideal output is 1 min x 300 pieces = 300 min; 300 / 340 = 0.8824.",
+							"es": "La producción ideal es 1 min x 300 piezas = 300 min; 300 / 340 = 0,8824."
+						},
+						"expect": {
+							"value": 0.882353
+						},
 						"tolerance": 0.002
 					},
 					{
 						"id": "quality",
-						"label": {"en": "Quality", "es": "Calidad"},
-						"why": {"en": "285 good of 300 made; 285 / 300 = 0.95.", "es": "285 buenas de 300 fabricadas; 285 / 300 = 0,95."},
-						"expect": {"value": 0.95},
+						"label": {
+							"en": "Quality",
+							"es": "Calidad"
+						},
+						"why": {
+							"en": "285 good of 300 made; 285 / 300 = 0.95.",
+							"es": "285 buenas de 300 fabricadas; 285 / 300 = 0,95."
+						},
+						"expect": {
+							"value": 0.95
+						},
 						"tolerance": 0.002
 					},
 					{
 						"id": "oee",
-						"label": {"en": "OEE", "es": "OEE"},
-						"why": {"en": "0.85 x 0.8824 x 0.95 = 0.7125.", "es": "0,85 x 0,8824 x 0,95 = 0,7125."},
-						"expect": {"value": 0.7125},
+						"label": {
+							"en": "OEE",
+							"es": "OEE"
+						},
+						"why": {
+							"en": "0.85 x 0.8824 x 0.95 = 0.7125.",
+							"es": "0,85 x 0,8824 x 0,95 = 0,7125."
+						},
+						"expect": {
+							"value": 0.7125
+						},
 						"tolerance": 0.002,
 						"errors": [
 							{
 								"near": 0.8075,
 								"tolerance": 0.002,
 								"misconception": "skips_speed",
-								"why": {"en": "You multiplied availability by quality and left out performance. OEE has three factors.", "es": "Multiplicaste disponibilidad por calidad y dejaste fuera el rendimiento. El OEE tiene tres factores."}
+								"why": {
+									"en": "You multiplied availability by quality and left out performance. OEE has three factors.",
+									"es": "Multiplicaste disponibilidad por calidad y dejaste fuera el rendimiento. El OEE tiene tres factores."
+								}
 							}
 						]
 					}
@@ -179,37 +353,72 @@
 				"items": [
 					{
 						"id": "availability",
-						"label": {"en": "Availability (using 40 min breakdown)", "es": "Disponibilidad (con avería de 40 min)"},
-						"why": {"en": "Run time is 480 - 40 - 30 = 410 min; 410 / 480 = 0.8542.", "es": "El tiempo de marcha es 480 - 40 - 30 = 410 min; 410 / 480 = 0,8542."},
-						"expect": {"value": 0.854167},
+						"label": {
+							"en": "Availability (using 40 min breakdown)",
+							"es": "Disponibilidad (con avería de 40 min)"
+						},
+						"why": {
+							"en": "Run time is 480 - 40 - 30 = 410 min; 410 / 480 = 0.8542.",
+							"es": "El tiempo de marcha es 480 - 40 - 30 = 410 min; 410 / 480 = 0,8542."
+						},
+						"expect": {
+							"value": 0.854167
+						},
 						"tolerance": 0.003
 					},
 					{
 						"id": "performance",
-						"label": {"en": "Performance", "es": "Rendimiento"},
-						"why": {"en": "Ideal output 360 min over 410 run min; 360 / 410 = 0.8780.", "es": "Producción ideal 360 min sobre 410 min de marcha; 360 / 410 = 0,8780."},
-						"expect": {"value": 0.878049},
+						"label": {
+							"en": "Performance",
+							"es": "Rendimiento"
+						},
+						"why": {
+							"en": "Ideal output 360 min over 410 run min; 360 / 410 = 0.8780.",
+							"es": "Producción ideal 360 min sobre 410 min de marcha; 360 / 410 = 0,8780."
+						},
+						"expect": {
+							"value": 0.878049
+						},
 						"tolerance": 0.003
 					},
 					{
 						"id": "oee",
-						"label": {"en": "OEE", "es": "OEE"},
-						"why": {"en": "Availability x performance is 360 / 480 = 0.75; x quality 0.9 gives 0.675.", "es": "Disponibilidad x rendimiento es 360 / 480 = 0,75; por calidad 0,9 da 0,675."},
-						"expect": {"value": 0.675},
+						"label": {
+							"en": "OEE",
+							"es": "OEE"
+						},
+						"why": {
+							"en": "Availability x performance is 360 / 480 = 0.75; x quality 0.9 gives 0.675.",
+							"es": "Disponibilidad x rendimiento es 360 / 480 = 0,75; por calidad 0,9 da 0,675."
+						},
+						"expect": {
+							"value": 0.675
+						},
 						"tolerance": 0.002
 					},
 					{
 						"id": "loss_total_min",
-						"label": {"en": "Total loss, ideal-equivalent minutes", "es": "Pérdida total, minutos equivalentes ideales"},
-						"why": {"en": "480 - (324 x 1) = 156 min. Availability 70 + speed 50 + quality 36 = 156.", "es": "480 - (324 x 1) = 156 min. Disponibilidad 70 + velocidad 50 + calidad 36 = 156."},
-						"expect": {"value": 156},
+						"label": {
+							"en": "Total loss, ideal-equivalent minutes",
+							"es": "Pérdida total, minutos equivalentes ideales"
+						},
+						"why": {
+							"en": "480 - (324 x 1) = 156 min. Availability 70 + speed 50 + quality 36 = 156.",
+							"es": "480 - (324 x 1) = 156 min. Disponibilidad 70 + velocidad 50 + calidad 36 = 156."
+						},
+						"expect": {
+							"value": 156
+						},
 						"tolerance": 2,
 						"errors": [
 							{
 								"near": 70,
 								"tolerance": 2,
 								"misconception": "availability_only",
-								"why": {"en": "You counted only the availability loss. Speed and quality losses are real minutes too.", "es": "Contaste solo la pérdida de disponibilidad. Las pérdidas de velocidad y de calidad también son minutos reales."}
+								"why": {
+									"en": "You counted only the availability loss. Speed and quality losses are real minutes too.",
+									"es": "Contaste solo la pérdida de disponibilidad. Las pérdidas de velocidad y de calidad también son minutos reales."
+								}
 							}
 						]
 					}
@@ -244,21 +453,241 @@
 				"options": [
 					{
 						"id": "constraint_care",
-						"label": {"en": "Fund operator care and planned maintenance on the packing line first", "es": "Financiar primero el cuidado del operador y el mantenimiento planificado en la línea de envasado"},
+						"label": {
+							"en": "Fund operator care and planned maintenance on the packing line first",
+							"es": "Financiar primero el cuidado del operador y el mantenimiento planificado en la línea de envasado"
+						},
 						"level": 2,
-						"why": {"en": "It targets the loss that limits sales, with an owner and a measure. Quality on the labeller can follow.", "es": "Actúa sobre la pérdida que limita las ventas, con responsable y medida. La calidad en la etiquetadora puede seguir después."}
+						"why": {
+							"en": "It targets the loss that limits sales, with an owner and a measure. Quality on the labeller can follow.",
+							"es": "Actúa sobre la pérdida que limita las ventas, con responsable y medida. La calidad en la etiquetadora puede seguir después."
+						}
 					},
 					{
 						"id": "labeller_first",
-						"label": {"en": "Fund quality improvement on the labeller first", "es": "Financiar primero la mejora de calidad en la etiquetadora"},
+						"label": {
+							"en": "Fund quality improvement on the labeller first",
+							"es": "Financiar primero la mejora de calidad en la etiquetadora"
+						},
 						"level": 1,
-						"why": {"en": "A real loss, but it is small next to the constraint's breakdowns. Useful second.", "es": "Pérdida real, pero pequeña frente a las averías de la restricción. Útil en segundo lugar."}
+						"why": {
+							"en": "A real loss, but it is small next to the constraint's breakdowns. Useful second.",
+							"es": "Pérdida real, pero pequeña frente a las averías de la restricción. Útil en segundo lugar."
+						}
 					},
 					{
 						"id": "all_equal",
-						"label": {"en": "Fund all six pillars equally so no loss is missed", "es": "Financiar los seis pilares por igual para no perder ninguna pérdida"},
+						"label": {
+							"en": "Fund all six pillars equally so no loss is missed",
+							"es": "Financiar los seis pilares por igual para no perder ninguna pérdida"
+						},
 						"level": 0,
-						"why": {"en": "Spreads money across losses that do not limit output. Funding pillars is not the same as fixing the loss.", "es": "Reparte el dinero entre pérdidas que no limitan la producción. Financiar pilares no es lo mismo que resolver la pérdida."}
+						"why": {
+							"en": "Spreads money across losses that do not limit output. Funding pillars is not the same as fixing the loss.",
+							"es": "Reparte el dinero entre pérdidas que no limitan la producción. Financiar pilares no es lo mismo que resolver la pérdida."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "c1",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Write the quarter's loss plan",
+				"es": "Escribe el plan de pérdidas del trimestre"
+			},
+			"brief": {
+				"en": "Production wants the packing line to sell more. Choose one action for each loss and give your reason. Safety work comes first and is not traded for output.",
+				"es": "Producción quiere que la línea de envasado venda más. Elige una acción para cada pérdida y da tu motivo. El trabajo de seguridad va primero y no se cambia por producción."
+			},
+			"sheet": [
+				{
+					"en": "The team has 120 hours this quarter. The plan must win back at least 40 minutes of sellable output a shift.",
+					"es": "El equipo tiene 120 horas este trimestre. El plan debe recuperar al menos 40 minutos de producción vendible por turno."
+				},
+				{
+					"en": "Packing breakdowns, hours / minutes won: technician 50 / 30, operator care 30 / 20, project 80 / 35.",
+					"es": "Averías de envasado, horas / minutos ganados: técnico 50 / 30, cuidado del operario 30 / 20, proyecto 80 / 35."
+				},
+				{
+					"en": "Changeovers: technician 20 / 0, operator care 10 / 5, project 40 / 18.",
+					"es": "Cambios: técnico 20 / 0, cuidado del operario 10 / 5, proyecto 40 / 18."
+				},
+				{
+					"en": "Labeller scrap: technician 30 / 5, operator care 20 / 3, project 50 / 8.",
+					"es": "Desecho de la etiquetadora: técnico 30 / 5, cuidado del operario 20 / 3, proyecto 50 / 8."
+				},
+				{
+					"en": "Press speed: technician 30 / 0, operator care 20 / 0, project 60 / 0. The press already waits for the packing line.",
+					"es": "Velocidad de la prensa: técnico 30 / 0, cuidado del operario 20 / 0, proyecto 60 / 0. La prensa ya espera a la línea de envasado."
+				},
+				{
+					"en": "Guard interlock: only a qualified technician may repair it, 10 hours. It wins no minutes.",
+					"es": "Enclavamiento de la guarda: solo puede repararlo un técnico cualificado, 10 horas. No gana minutos."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The hours and the minutes won are estimates. None has been measured on this line.",
+				"es": "Las horas y los minutos ganados son estimaciones. Ninguno se ha medido en esta línea."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "guard",
+						"kind": "total",
+						"column": "action",
+						"amounts": {
+							"stops": {
+								"planned": 0,
+								"care": 0,
+								"project": 0,
+								"none": 0
+							},
+							"setup": {
+								"planned": 0,
+								"care": 0,
+								"project": 0,
+								"none": 0
+							},
+							"scrap": {
+								"planned": 0,
+								"care": 0,
+								"project": 0,
+								"none": 0
+							},
+							"press": {
+								"planned": 0,
+								"care": 0,
+								"project": 0,
+								"none": 0
+							},
+							"guard": {
+								"planned": 1,
+								"care": 0,
+								"project": 0,
+								"none": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "A qualified technician repairs the guard interlock.",
+							"es": "Un técnico cualificado repara el enclavamiento de la guarda."
+						},
+						"why": {
+							"en": "A sticking guard interlock can hurt someone. Leaving it, or giving it to operators or a project, is not allowed whatever output it would free.",
+							"es": "Un enclavamiento de guarda atascado puede lesionar a alguien. Dejarlo, o dárselo a los operarios o a un proyecto, no está permitido por mucha producción que libere."
+						}
+					},
+					{
+						"id": "hours",
+						"kind": "total",
+						"column": "action",
+						"amounts": {
+							"stops": {
+								"planned": 50,
+								"care": 30,
+								"project": 80,
+								"none": 0
+							},
+							"setup": {
+								"planned": 20,
+								"care": 10,
+								"project": 40,
+								"none": 0
+							},
+							"scrap": {
+								"planned": 30,
+								"care": 20,
+								"project": 50,
+								"none": 0
+							},
+							"press": {
+								"planned": 30,
+								"care": 20,
+								"project": 60,
+								"none": 0
+							},
+							"guard": {
+								"planned": 10,
+								"care": 0,
+								"project": 0,
+								"none": 0
+							}
+						},
+						"max": 120,
+						"text": {
+							"en": "The plan fits in 120 team hours.",
+							"es": "El plan cabe en 120 horas del equipo."
+						},
+						"why": {
+							"en": "Hours beyond the team's time will not be worked, so part of the plan would not happen.",
+							"es": "Las horas que el equipo no tiene no se trabajarán, así que parte del plan no ocurriría."
+						}
+					},
+					{
+						"id": "output",
+						"kind": "total",
+						"column": "action",
+						"amounts": {
+							"stops": {
+								"planned": 30,
+								"care": 20,
+								"project": 35,
+								"none": 0
+							},
+							"setup": {
+								"planned": 0,
+								"care": 5,
+								"project": 18,
+								"none": 0
+							},
+							"scrap": {
+								"planned": 5,
+								"care": 3,
+								"project": 8,
+								"none": 0
+							},
+							"press": {
+								"planned": 0,
+								"care": 0,
+								"project": 0,
+								"none": 0
+							},
+							"guard": {
+								"planned": 0,
+								"care": 0,
+								"project": 0,
+								"none": 0
+							}
+						},
+						"min": 40,
+						"text": {
+							"en": "The plan wins back at least 40 minutes of sellable output a shift.",
+							"es": "El plan recupera al menos 40 minutos de producción vendible por turno."
+						},
+						"why": {
+							"en": "Minutes won away from the constraint, such as on the press, sell nothing. Sales needs the minutes at the packing line.",
+							"es": "Los minutos ganados fuera de la restricción, como en la prensa, no venden nada. Ventas necesita los minutos en la línea de envasado."
+						}
+					},
+					{
+						"id": "reasons",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 12,
+						"text": {
+							"en": "Every row has a written reason.",
+							"es": "Cada fila tiene un motivo escrito."
+						},
+						"why": {
+							"en": "A choice with no written reason cannot be checked or defended by anyone else.",
+							"es": "Una elección sin motivo escrito no la puede comprobar ni defender nadie más."
+						}
 					}
 				]
 			}
@@ -292,44 +721,172 @@
 			"items": [
 				{
 					"id": "availability",
-					"label": {"en": "Availability", "es": "Disponibilidad"},
-					"why": {"en": "Run time 600 - 90 - 30 = 480 min; 480 / 600 = 0.8.", "es": "Tiempo de marcha 600 - 90 - 30 = 480 min; 480 / 600 = 0,8."},
-					"expect": {"value": 0.8},
+					"label": {
+						"en": "Availability",
+						"es": "Disponibilidad"
+					},
+					"why": {
+						"en": "Run time 600 - 90 - 30 = 480 min; 480 / 600 = 0.8.",
+						"es": "Tiempo de marcha 600 - 90 - 30 = 480 min; 480 / 600 = 0,8."
+					},
+					"expect": {
+						"value": 0.8
+					},
 					"tolerance": 0.005
 				},
 				{
 					"id": "performance",
-					"label": {"en": "Performance", "es": "Rendimiento"},
-					"why": {"en": "Ideal output 0.5 x 800 = 400 min; 400 / 480 = 0.8333.", "es": "Producción ideal 0,5 x 800 = 400 min; 400 / 480 = 0,8333."},
-					"expect": {"value": 0.833333},
+					"label": {
+						"en": "Performance",
+						"es": "Rendimiento"
+					},
+					"why": {
+						"en": "Ideal output 0.5 x 800 = 400 min; 400 / 480 = 0.8333.",
+						"es": "Producción ideal 0,5 x 800 = 400 min; 400 / 480 = 0,8333."
+					},
+					"expect": {
+						"value": 0.833333
+					},
 					"tolerance": 0.003
 				},
 				{
 					"id": "oee",
-					"label": {"en": "OEE", "es": "OEE"},
-					"why": {"en": "0.8 x 0.8333 x 0.95 = 0.6333.", "es": "0,8 x 0,8333 x 0,95 = 0,6333."},
-					"expect": {"value": 0.633333},
+					"label": {
+						"en": "OEE",
+						"es": "OEE"
+					},
+					"why": {
+						"en": "0.8 x 0.8333 x 0.95 = 0.6333.",
+						"es": "0,8 x 0,8333 x 0,95 = 0,6333."
+					},
+					"expect": {
+						"value": 0.633333
+					},
 					"tolerance": 0.003,
 					"errors": [
 						{
 							"near": 0.76,
 							"tolerance": 0.003,
 							"misconception": "skips_speed",
-							"why": {"en": "Performance is missing from the product. OEE has three factors.", "es": "Falta el rendimiento en el producto. El OEE tiene tres factores."}
+							"why": {
+								"en": "Performance is missing from the product. OEE has three factors.",
+								"es": "Falta el rendimiento en el producto. El OEE tiene tres factores."
+							}
 						}
 					]
 				},
 				{
 					"id": "loss_total_min",
-					"label": {"en": "Total loss, ideal-equivalent minutes", "es": "Pérdida total, minutos equivalentes ideales"},
-					"why": {"en": "600 - (760 x 0.5) = 220 min.", "es": "600 - (760 x 0,5) = 220 min."},
-					"expect": {"value": 220},
+					"label": {
+						"en": "Total loss, ideal-equivalent minutes",
+						"es": "Pérdida total, minutos equivalentes ideales"
+					},
+					"why": {
+						"en": "600 - (760 x 0.5) = 220 min.",
+						"es": "600 - (760 x 0,5) = 220 min."
+					},
+					"expect": {
+						"value": 220
+					},
 					"tolerance": 3
 				}
 			]
 		}
 	},
-	"registers": {},
+	"registers": {
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Loss plan for the quarter",
+				"es": "Plan de pérdidas del trimestre"
+			},
+			"columns": [
+				{
+					"id": "action",
+					"kind": "choice",
+					"label": {
+						"en": "Action",
+						"es": "Acción"
+					},
+					"choices": [
+						{
+							"id": "planned",
+							"label": {
+								"en": "Planned maintenance by a technician",
+								"es": "Mantenimiento planificado por un técnico"
+							}
+						},
+						{
+							"id": "care",
+							"label": {
+								"en": "Operator care (clean, check, report)",
+								"es": "Cuidado del operario (limpiar, comprobar, avisar)"
+							}
+						},
+						{
+							"id": "project",
+							"label": {
+								"en": "Improvement project team",
+								"es": "Equipo de proyecto de mejora"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing this quarter",
+								"es": "Nada este trimestre"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "stops",
+					"label": {
+						"en": "Packing line (constraint): breakdowns, 60 min a shift",
+						"es": "Línea de envasado (restricción): averías, 60 min por turno"
+					}
+				},
+				{
+					"id": "setup",
+					"label": {
+						"en": "Packing line (constraint): changeovers, 30 min a shift",
+						"es": "Línea de envasado (restricción): cambios, 30 min por turno"
+					}
+				},
+				{
+					"id": "scrap",
+					"label": {
+						"en": "Labeller after packing: 2% of packs scrapped",
+						"es": "Etiquetadora tras el envasado: 2 % de los paquetes desechados"
+					}
+				},
+				{
+					"id": "press",
+					"label": {
+						"en": "Press (not the constraint): runs slow",
+						"es": "Prensa (no es la restricción): marcha lenta"
+					}
+				},
+				{
+					"id": "guard",
+					"label": {
+						"en": "Packing line: guard interlock on the case sealer sticks",
+						"es": "Línea de envasado: el enclavamiento de la guarda de la selladora se atasca"
+					}
+				}
+			]
+		}
+	},
 	"rubric": {
 		"pass": {
 			"min_pct": 60,
@@ -343,8 +900,14 @@
 					"id": "measure",
 					"when": {
 						"all": [
-							{"metric": "items_pct", "gte": 75},
-							{"metric": "complete", "eq": true}
+							{
+								"metric": "items_pct",
+								"gte": 75
+							},
+							{
+								"metric": "complete",
+								"eq": true
+							}
 						]
 					}
 				},
@@ -352,8 +915,14 @@
 					"id": "locate",
 					"when": {
 						"all": [
-							{"metric": "ok.loss_total_min", "eq": true},
-							{"metric": "complete", "eq": true}
+							{
+								"metric": "ok.loss_total_min",
+								"eq": true
+							},
+							{
+								"metric": "complete",
+								"eq": true
+							}
 						]
 					}
 				}
@@ -366,29 +935,62 @@
 				"levels": [
 					{
 						"level": 0,
-						"name": {"en": "Not yet", "es": "Aún no"},
-						"descriptor": {"en": "OEE or its factors do not follow the records.", "es": "El OEE o sus factores no siguen los registros."}
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "OEE or its factors do not follow the records.",
+							"es": "El OEE o sus factores no siguen los registros."
+						}
 					},
 					{
 						"level": 1,
-						"name": {"en": "Partly", "es": "Parcial"},
-						"descriptor": {"en": "Factors right on the clear line.", "es": "Factores correctos en la línea clara."},
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Factors right on the clear line.",
+							"es": "Factores correctos en la línea clara."
+						},
 						"when": {
 							"all": [
-								{"metric": "s1:items_pct", "gte": 75},
-								{"metric": "s1:complete", "eq": true}
+								{
+									"metric": "s1:items_pct",
+									"gte": 75
+								},
+								{
+									"metric": "s1:complete",
+									"eq": true
+								}
 							]
 						}
 					},
 					{
 						"level": 2,
-						"name": {"en": "Secure", "es": "Seguro"},
-						"descriptor": {"en": "Factors and OEE right when the log has a range.", "es": "Factores y OEE correctos cuando el registro tiene un rango."},
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Factors and OEE right when the log has a range.",
+							"es": "Factores y OEE correctos cuando el registro tiene un rango."
+						},
 						"when": {
 							"all": [
-								{"metric": "s1:items_pct", "gte": 75},
-								{"metric": "s2:items_pct", "gte": 75},
-								{"metric": "s2:complete", "eq": true}
+								{
+									"metric": "s1:items_pct",
+									"gte": 75
+								},
+								{
+									"metric": "s2:items_pct",
+									"gte": 75
+								},
+								{
+									"metric": "s2:complete",
+									"eq": true
+								}
 							]
 						}
 					}
@@ -400,29 +1002,62 @@
 				"levels": [
 					{
 						"level": 0,
-						"name": {"en": "Not yet", "es": "Aún no"},
-						"descriptor": {"en": "The loss bridge does not add up to the planned time less good output.", "es": "El puente de pérdidas no cuadra con el tiempo planificado menos la producción buena."}
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The loss bridge does not add up to the planned time less good output.",
+							"es": "El puente de pérdidas no cuadra con el tiempo planificado menos la producción buena."
+						}
 					},
 					{
 						"level": 1,
-						"name": {"en": "Partly", "es": "Parcial"},
-						"descriptor": {"en": "Total loss right in the range case.", "es": "Pérdida total correcta en el caso con rango."},
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Total loss right in the range case.",
+							"es": "Pérdida total correcta en el caso con rango."
+						},
 						"when": {
 							"all": [
-								{"metric": "s2:ok.loss_total_min", "eq": true},
-								{"metric": "s2:complete", "eq": true}
+								{
+									"metric": "s2:ok.loss_total_min",
+									"eq": true
+								},
+								{
+									"metric": "s2:complete",
+									"eq": true
+								}
 							]
 						}
 					},
 					{
 						"level": 2,
-						"name": {"en": "Secure", "es": "Seguro"},
-						"descriptor": {"en": "Loss bridge and OEE right together in the range case.", "es": "Puente de pérdidas y OEE correctos juntos en el caso con rango."},
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Loss bridge and OEE right together in the range case.",
+							"es": "Puente de pérdidas y OEE correctos juntos en el caso con rango."
+						},
 						"when": {
 							"all": [
-								{"metric": "s2:ok.loss_total_min", "eq": true},
-								{"metric": "s2:items_pct", "gte": 75},
-								{"metric": "s2:complete", "eq": true}
+								{
+									"metric": "s2:ok.loss_total_min",
+									"eq": true
+								},
+								{
+									"metric": "s2:items_pct",
+									"gte": 75
+								},
+								{
+									"metric": "s2:complete",
+									"eq": true
+								}
 							]
 						}
 					}
@@ -434,17 +1069,106 @@
 				"levels": [
 					{
 						"level": 0,
-						"name": {"en": "Not yet", "es": "Aún no"},
-						"descriptor": {"en": "Funds a pillar that does not touch the constraint's loss.", "es": "Financia un pilar que no toca la pérdida de la restricción."}
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Funds a pillar that does not touch the constraint's loss.",
+							"es": "Financia un pilar que no toca la pérdida de la restricción."
+						}
 					},
 					{
 						"level": 1,
-						"name": {"en": "Defensible", "es": "Defendible"},
-						"descriptor": {"en": "Funds the pillar that acts on the constraint's loss.", "es": "Financia el pilar que actúa sobre la pérdida de la restricción."},
+						"name": {
+							"en": "Defensible",
+							"es": "Defendible"
+						},
+						"descriptor": {
+							"en": "Funds the pillar that acts on the constraint's loss.",
+							"es": "Financia el pilar que actúa sobre la pérdida de la restricción."
+						},
 						"when": {
 							"all": [
-								{"metric": "s3:ok.choice", "eq": true},
-								{"metric": "s3:complete", "eq": true}
+								{
+									"metric": "s3:ok.choice",
+									"eq": true
+								},
+								{
+									"metric": "s3:complete",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "design",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No plan, or a plan that leaves the guard without a qualified repair.",
+							"es": "Sin plan, o un plan que deja la guarda sin reparación cualificada."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The guard goes to a technician and the plan fits the hours.",
+							"es": "La guarda va a un técnico y el plan cabe en las horas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "c1:crit.guard",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.hours",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Safe, affordable, wins the output and gives reasons.",
+							"es": "Seguro, asumible, recupera la producción y da motivos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "c1:crit.guard",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.hours",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.output",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.reasons",
+									"eq": true
+								}
 							]
 						}
 					}
@@ -455,34 +1179,113 @@
 	"misconceptions": [
 		{
 			"id": "oee_skips_speed",
-			"title": {"en": "OEE is availability times quality", "es": "El OEE es disponibilidad por calidad"},
-			"explain": {"en": "Performance is one of the three factors. A line that runs slowly loses OEE even with no breakdowns and no scrap.", "es": "El rendimiento es uno de los tres factores. Una línea lenta pierde OEE aunque no tenga averías ni desechos."},
-			"exposed_by": ["s1", "f1"],
+			"title": {
+				"en": "OEE is availability times quality",
+				"es": "El OEE es disponibilidad por calidad"
+			},
+			"explain": {
+				"en": "Performance is one of the three factors. A line that runs slowly loses OEE even with no breakdowns and no scrap.",
+				"es": "El rendimiento es uno de los tres factores. Una línea lenta pierde OEE aunque no tenga averías ni desechos."
+			},
+			"exposed_by": [
+				"w1",
+				"s1",
+				"f1"
+			],
 			"detect": {
 				"all": [
-					{"metric": "misconception.skips_speed", "eq": true}
+					{
+						"metric": "misconception.skips_speed",
+						"eq": true
+					}
 				]
 			}
 		},
 		{
 			"id": "loss_is_breakdowns_only",
-			"title": {"en": "Only breakdowns and setups are losses", "es": "Solo las averías y los cambios son pérdidas"},
-			"explain": {"en": "Speed loss and quality loss are lost minutes too. A bridge that stops at availability hides the loss at the constraint.", "es": "Las pérdidas de velocidad y de calidad también son minutos perdidos. Un puente que se queda en disponibilidad oculta la pérdida de la restricción."},
-			"exposed_by": ["s2"],
+			"title": {
+				"en": "Only breakdowns and setups are losses",
+				"es": "Solo las averías y los cambios son pérdidas"
+			},
+			"explain": {
+				"en": "Speed loss and quality loss are lost minutes too. A bridge that stops at availability hides the loss at the constraint.",
+				"es": "Las pérdidas de velocidad y de calidad también son minutos perdidos. Un puente que se queda en disponibilidad oculta la pérdida de la restricción."
+			},
+			"exposed_by": [
+				"s2"
+			],
 			"detect": {
 				"all": [
-					{"metric": "misconception.availability_only", "eq": true}
+					{
+						"metric": "misconception.availability_only",
+						"eq": true
+					}
 				]
 			}
 		},
 		{
 			"id": "pillars_as_buffs",
-			"title": {"en": "Funding every pillar is the same as fixing the loss", "es": "Financiar todos los pilares equivale a resolver la pérdida"},
-			"explain": {"en": "A pillar is a way of working, not a buff. Money goes to the loss that limits output, with an owner and a measure.", "es": "Un pilar es una forma de trabajar, no un bonificador. El dinero va a la pérdida que limita la producción, con responsable y medida."},
-			"exposed_by": ["s3"],
+			"title": {
+				"en": "Funding every pillar is the same as fixing the loss",
+				"es": "Financiar todos los pilares equivale a resolver la pérdida"
+			},
+			"explain": {
+				"en": "A pillar is a way of working, not a buff. Money goes to the loss that limits output, with an owner and a measure.",
+				"es": "Un pilar es una forma de trabajar, no un bonificador. El dinero va a la pérdida que limita la producción, con responsable y medida."
+			},
+			"exposed_by": [
+				"s3"
+			],
 			"detect": {
 				"all": [
-					{"metric": "ok.choice", "eq": false}
+					{
+						"metric": "ok.choice",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "rework_counts_good",
+			"title": {
+				"en": "A reworked part is a good part",
+				"es": "Una pieza retrabajada es una pieza buena"
+			},
+			"explain": {
+				"en": "It was not right the first time and it used time twice. The university example takes rework out of the quality rate.",
+				"es": "No salió bien a la primera y ocupó tiempo dos veces. El ejemplo universitario resta el retrabajo de la tasa de calidad."
+			},
+			"exposed_by": [
+				"w1"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "misconception.rework_counts_good",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "safety_is_a_trade",
+			"title": {
+				"en": "A safety fault competes with output losses for hours",
+				"es": "Un fallo de seguridad compite por horas con las pérdidas de producción"
+			},
+			"explain": {
+				"en": "A guard fault is not ranked by minutes won. It is repaired by a qualified person, and the rest of the plan fits around it.",
+				"es": "Un fallo de guarda no se ordena por minutos ganados. Lo repara una persona cualificada y el resto del plan se ajusta a ello."
+			},
+			"exposed_by": [
+				"c1"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "crit.guard",
+						"eq": false
+					}
 				]
 			}
 		}
@@ -491,28 +1294,60 @@
 		"session_minutes": 120,
 		"plan": [
 			{
-				"minutes": 15,
-				"activity": {"en": "Warm-up: which loss would you fix first on a line you know, and why?", "es": "Calentamiento: ¿qué pérdida arreglarías primero en una línea que conoces, y por qué?"}
-			},
-			{
-				"minutes": 25,
-				"activity": {"en": "Scenario 1 in pairs: compute the three factors and OEE, then compare units.", "es": "Escenario 1 en parejas: calcular los tres factores y el OEE, y luego comparar unidades."}
-			},
-			{
-				"minutes": 25,
-				"activity": {"en": "Scenario 2: choose a figure for the breakdown range and build the loss bridge.", "es": "Escenario 2: elegir una cifra para el rango de avería y construir el puente de pérdidas."}
-			},
-			{
-				"minutes": 25,
-				"activity": {"en": "Scenario 3: choose the pillar that acts on the constraint.", "es": "Escenario 3: elegir el pilar que actúa sobre la restricción."}
-			},
-			{
-				"minutes": 20,
-				"activity": {"en": "Unfamiliar bottling-line case alone.", "es": "Caso nuevo de la línea de embotellado en solitario."}
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: which loss would you fix first on a line you know, and why?",
+					"es": "Calentamiento: ¿qué pérdida arreglarías primero en una línea que conoces, y por qué?"
+				}
 			},
 			{
 				"minutes": 10,
-				"activity": {"en": "Debrief: what OEE hides when the constraint is not the machine you measured.", "es": "Puesta en común: qué oculta el OEE cuando la restricción no es la máquina que se midió."}
+				"activity": {
+					"en": "Published worked example: check availability, performance, quality and OEE.",
+					"es": "Ejemplo publicado: comprobar disponibilidad, rendimiento, calidad y OEE."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 1 in pairs: compute the three factors and OEE, then compare units.",
+					"es": "Escenario 1 en parejas: calcular los tres factores y el OEE, y luego comparar unidades."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenario 2: choose a figure for the breakdown range and build the loss bridge.",
+					"es": "Escenario 2: elegir una cifra para el rango de avería y construir el puente de pérdidas."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 3: choose the pillar that acts on the constraint.",
+					"es": "Escenario 3: elegir el pilar que actúa sobre la restricción."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Write the loss plan in pairs, then swap plans and test the reasons.",
+					"es": "Redactar el plan de pérdidas en parejas, intercambiarlos y poner a prueba los motivos."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Unfamiliar bottling-line case alone.",
+					"es": "Caso nuevo de la línea de embotellado en solitario."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Debrief: what OEE hides when the constraint is not the machine you measured.",
+					"es": "Puesta en común: qué oculta el OEE cuando la restricción no es la máquina que se midió."
+				}
 			}
 		],
 		"discussion": [
@@ -531,12 +1366,16 @@
 		],
 		"reading": [
 			{
-				"cite": "Nakajima, Introduction to TPM (edition and chapters to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Zhang Tian Xiang and Chin Jeng Feng (Universiti Sains Malaysia), 'Implementing Total Productive Maintenance in a Manufacturing Small or Medium-Sized Enterprise', Journal of Industrial Engineering and Management 14(2), 2021, pp. 152-175, sections 2.1, 2.2 and 4",
+				"status": "confirmed"
 			},
 			{
-				"cite": "ISO 22400 (edition and clauses to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Universiti Teknologi Malaysia, course SMN 4842 Project Management & Maintenance Engineering, 'Total Productive Maintenance (TPM)', slides, Semester 2 2010/2011: six big losses, OEE formulas and Examples 1 and 3",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Amrin, A., Abd Aziz, S. and Mohammad, R. (Universiti Teknologi Malaysia), Maintenance Management FRSI 2153, Lecture 4 'Total Productive Maintenance', slides, undated, file path 2018: TPM pillars and the Jishu Hozen steps",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -545,5 +1384,15 @@
 				"es": "Gestión del mantenimiento; operaciones lean; eficacia global del equipo; mejora continua"
 			}
 		]
-	}
+	},
+	"disagreements": [
+		{
+			"en": "How many pillars TPM has. The Universiti Sains Malaysia article lists eight. The FRSI 2153 lecture lists seven. The SMN 4842 slides list five basic TPM activities. Do not treat any one count as the standard.",
+			"es": "Cuántos pilares tiene el TPM. El artículo de la Universiti Sains Malaysia enumera ocho. La lección FRSI 2153 enumera siete. Las diapositivas SMN 4842 enumeran cinco actividades básicas del TPM. No trates ningún número como la norma."
+		},
+		{
+			"en": "What the quality rate takes away. The SMN 4842 slides subtract both rejected and reworked pieces from the pieces made. The article's formula subtracts only a 'defect amount' and does not say how reworked pieces count. State your rule before you compare two OEE figures.",
+			"es": "Qué resta la tasa de calidad. Las diapositivas SMN 4842 restan de las piezas fabricadas tanto las rechazadas como las retrabajadas. La fórmula del artículo resta solo una 'cantidad defectuosa' y no dice cómo cuentan las retrabajadas. Declara tu regla antes de comparar dos cifras de OEE."
+		}
+	]
 }

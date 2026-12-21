@@ -1548,7 +1548,7 @@
   {
     "id": "HF-22",
     "description": "Provide area templates with a purpose, allowed stock, capacity, permitted people/equipment, tasks, route ports and visual identity. Support functional zones and overlays such as hazards or vehicle access. Include location hierarchy from building to aisle, rack and bin.",
-    "release": "v1",
+    "release": "post-v1",
     "owner": "Build and Sandbox",
     "acceptance": "Draw a striped receiving lane, a quarantine area, a finished-goods rack, an office or a break room. See tasks and people occupy the relevant area. Crossings, egress and service access use the same geometry.",
     "status": "open",
@@ -1565,7 +1565,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Partial (ACC-1507): area templates now record allowed stock, capacity, lead-only access and vehicle rule, edited under Area rules, with occupancy and breaches in the Services view. Lead-only access is enforced; stock, capacity and vehicle breaches are reported only. Missing: route ports per area and the building, aisle, rack, bin location hierarchy (no bins are modelled).",
+    "next_action": "Moved to V2 by the owner (#1044, confirmed 2026-12-21). Partial (ACC-1507): area templates now record allowed stock, capacity, lead-only access and vehicle rule, edited under Area rules, with occupancy and breaches in the Services view. Lead-only access is enforced; stock, capacity and vehicle breaches are reported only. Missing: route ports per area and the building, aisle, rack, bin location hierarchy (no bins are modelled).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {
@@ -19687,5 +19687,1318 @@
     ],
     "dependencies": [],
     "next_action": "This is the first way a player can buy a link; price, speed, learning minutes and window are game figures for the owner's play-through. Links join consecutive-stage machines only. Page not driven by a person, a controller or a screen reader."
+  },
+  {
+    "id": "ACC-3584",
+    "description": "Two ready orders can leave on one truck or two: the outbound desk compares freight, loading minutes and each promise, blocks a refused combination with its reason, and books the choice (#1265)",
+    "release": "v1",
+    "owner": "Shipping and outbound",
+    "acceptance": "freight_surface_tests.gd checks a saving case (one truck halves freight, same promise), a late case (waiting for the fuller truck makes orders late) and a customer that refuses shared shipments.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/load_plan.gd",
+      "game/ui/freight_surface.gd"
+    ],
+    "tests": [
+      "tests/freight_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3585",
+    "description": "The manager sees picks per item against travel minutes, previews moving a busy item to a nearer zone (current and proposed travel, minutes saved) and applies it through move, with the displaced lot paying the longer walk (#1264)",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "picking_strategy_tests.gd counts picks from the movement log, checks the preview, a swap whose displaced lot pays more, and that the ledger still reconciles.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/picking_strategy_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3586",
+    "description": "A manager can release a product in lots: the release preview compares one lot with a chosen lot size on setup minutes, first delivery, finish and expected scrap, and each lot rounds its good pieces down on its own (#1258)",
+    "release": "v1",
+    "owner": "Production and routing",
+    "acceptance": "route_model_tests.gd checks lot splitting, the per-lot rounding of expected good units (10 pieces at 95% is 9 in one lot and 8 in two lots of 5), setup and first delivery for two lot sizes and release in lots through release_work_order; production_surface_tests.gd checks the release preview.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/item_master.gd",
+      "game/sim/route_model.gd",
+      "game/ui/production_surface.gd"
+    ],
+    "tests": [
+      "tests/route_model_tests.gd",
+      "tests/production_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3587",
+    "description": "A manager can pace release to a pitch in minutes: the rules page shows each station's blocked and starved minutes for a paced line and calls a pitch faster than the slowest station a mistake (#1260)",
+    "release": "v1",
+    "owner": "Production and routing",
+    "acceptance": "heijunka_tests.gd checks the paced release rule, its pitch validation and a matched pitch against a too-fast pitch (first station blocks, orders queue, output unchanged); inventory_surface_tests.gd checks the rules page shows blocked and starved minutes and the too-fast warning.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/release_policy.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/heijunka_tests.gd",
+      "tests/inventory_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3588",
+    "description": "A manager compares running an operation in house against sending it outside (fee, return and inspection time, machine minutes freed), the fee posts once at dispatch and a late return shows it missed the due time (#1268)",
+    "release": "v1",
+    "owner": "Production and routing",
+    "acceptance": "production_surface_tests.gd checks the comparison figures, the fee posting once through the ledger at dispatch, no second charge, save validation while the work is out and a late return.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/route_model.gd",
+      "game/ui/production_surface.gd"
+    ],
+    "tests": [
+      "tests/production_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3589",
+    "description": "A manager proposes price, lead time and a weekly minimum to a supplier from the purchasing desk; the supplier accepts, counters or declines by a stated rule, agreed terms apply to new orders only and a missed minimum is charged once per week (#1269)",
+    "release": "v1",
+    "owner": "Purchasing and supply",
+    "acceptance": "sweep_proof_tests.gd checks decline, counter and accept, that an earlier order keeps its price and arrival, a shortfall charged once and save validation; operations_desk_tests.gd drives the proposals on the purchasing page.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/supplier_performance.gd",
+      "game/sim/simulation.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/sweep_proof_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3590",
+    "description": "A workforce manager compares overtime, a single-shift temporary worker at a premium wage and declining work for a demand peak (wage cost, overtime, shortfall, declined minutes, fatigue) on the labour plan page, and the next shift runs on the choice; the temporary worker leaves when the shift closes (#1289)",
+    "release": "v1",
+    "owner": "People and workforce",
+    "acceptance": "people_tests.gd checks the three options, the temporary worker cost, coverage and wage window, charged overtime and departure at shift close; people_surface_tests.gd checks the comparison on the labour plan page.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/people.gd",
+      "game/sim/crew_wellbeing.gd",
+      "game/sim/simulation.gd",
+      "game/sim/event_text.gd",
+      "game/ui/people_surface.gd"
+    ],
+    "tests": [
+      "tests/people_tests.gd",
+      "tests/people_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3591",
+    "description": "A worker proposes an improvement from a recorded delay or blockage that names them; the manager funds it now, schedules it for the next shift or declines with a reason; the time is protected, the trial is measured with StandardChange and its result, including no improvement, is credited to that worker (#1290)",
+    "release": "v1",
+    "owner": "People and workforce",
+    "acceptance": "crew_wellbeing_tests.gd checks raising from a recorded delay, fund, schedule and decline with a reason, protected time, a no-gain and a gain result credited to the worker and save validation; people_surface_tests.gd drives the roster page.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/crew_wellbeing.gd",
+      "game/sim/event_text.gd",
+      "game/ui/people_surface.gd"
+    ],
+    "tests": [
+      "tests/crew_wellbeing_tests.gd",
+      "tests/people_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3592",
+    "description": "The player opens a read-only company history page of dated entries from milestones, capital projects and crew commitments, with setbacks beside achievements and a link to each source page (#1304)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "campaign_chapters_tests.gd checks a company with no history, one with a stopped project and a broken commitment beside a milestone, ordering, links and save and load.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/campaign_chapters.gd",
+      "game/ui/campaign_progress_ui.gd"
+    ],
+    "tests": [
+      "tests/campaign_chapters_tests.gd",
+      "tests/campaign_map_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3593",
+    "description": "The player enters photo mode from display settings, which hides the interface and pauses the clock, and saves the floor as a PNG in the user folder with a caption of company name, shift and scenario, without changing the model (#1305)",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "run_camera_tests.gd checks the interface hides and returns, the caption, the file written to the user folder, no file without an image, and a model identical before and after.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_camera.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/run_camera_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3594",
+    "description": "The player commits to one of three authored company ambitions, which orders the customer bids that lead and sets the measures shown at period review, each with a stated drawback and a visible restart of the count of shifts held when changed, with no stat bonus and no change to accounting (#1306)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "hoshin_tests.gd checks bid order and review measures per ambition, identical accounting for two ambitions, the restart on change, refusals and save validation.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hoshin.gd",
+      "game/ui/campaign_progress_ui.gd",
+      "game/ui/hud_panels.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/hoshin_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3595",
+    "description": "The player takes over an authored inherited shop with an unfinished improvement, a promised order and a workaround whose cause is only revealed by inspecting it: removing it blind stops the machine for a long time, removing it after inspecting costs a short planned stop, and the company history shows which path happened (#1307)",
+    "release": "v1",
+    "owner": "Ghost and Workshops",
+    "acceptance": "kaizen_gemba_tests.gd loads the inherited scenario, checks both removal paths, the cause shown on inspection, save validation, the desk page and the history rows.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inherited_opening.gd",
+      "game/sim/scenario_io.gd",
+      "game/sim/simulation.gd",
+      "game/sim/campaign_chapters.gd",
+      "game/ui/operations_desk.gd",
+      "Training/inherited-opening.json"
+    ],
+    "tests": [
+      "tests/kaizen_gemba_tests.gd",
+      "tests/pass_marks_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3596",
+    "description": "The machine investigation card names the order at the machine, what blocks it, who owns the next step under the delegation roles and the one action that person may take within their limit or escalation to the owner, with the order link returning to the same machine (#1301)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "delegation_tests.gd checks next_step for an idle, blocked, broken and lead-stopped machine without widening authority; investigation_path_tests.gd checks the card text, no step for an idle machine and Back to the same machine.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/delegation.gd",
+      "game/ui/investigation.gd"
+    ],
+    "tests": [
+      "tests/delegation_tests.gd",
+      "tests/investigation_path_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3597",
+    "description": "The labour plan page keeps one durable draft of the chosen demand across page changes and save and load, marks it stale when anyone's availability next shift changed since it was made, and applies or discards it, refusing a stale draft (#1302)",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "acceptance": "people_surface_tests.gd checks the draft after a page change, after save and load, stale on an absence, refused when stale, discarded, and applied when current.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/people.gd",
+      "game/sim/simulation.gd",
+      "game/ui/people_surface.gd"
+    ],
+    "tests": [
+      "tests/people_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3598",
+    "description": "The manager switches the safety and quality desk between supervisor, maintenance and general manager views, which reorder the desk's exceptions, show a horizon and name who to escalate out-of-scope actions to, while granting and refusing nothing (#1299)",
+    "release": "v1",
+    "owner": "Roles (window B)",
+    "acceptance": "delegation_tests.gd checks every attempted action keeps its answer after each switch, roles and cash are untouched, the views differ, escalation names the acting holder and the setting validates; kaizen_gemba_tests.gd checks the desk page.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/delegation.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/delegation_tests.gd",
+      "tests/kaizen_gemba_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3599",
+    "description": "A manager can choose make to stock or make to order for a product family: the policy and stock target are saved in the inventory ledger, finished stock is built ahead to the target and held first for an accepted order, and the ledger page shows service, closing finished units and carrying cost per policy on one demand set (#1259)",
+    "release": "v1",
+    "owner": "Inventory and warehouse",
+    "acceptance": "warehouse_tests.gd checks family grouping, policy and target validation on save and load, build-ahead to the target, stock-first holding of the ordered item and the paired run on one demand set; inventory_surface_tests.gd checks the ledger page and its controls.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/sim/item_master.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/warehouse_tests.gd",
+      "tests/inventory_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person. The 25% a year carrying rate and 250 working shifts a year are placeholder game rules for the owner to tune. Holding stock for an accepted order is a sim function with no automatic call from order acceptance yet; the player builds ahead and ships from the ledger page."
+  },
+  {
+    "id": "ACC-3600",
+    "description": "One appraisal model also gives the present cost of an option with salvage, for repair-or-replace and make-or-buy, and refuses a discount rate of -100% or below and non-finite flows (#984)",
+    "release": "v1",
+    "owner": "Method modules",
+    "acceptance": "tests/investment_appraisal_tests.gd and tests/stats_tests.gd: published payback, NPV and life-cycle examples",
+    "status": "implemented",
+    "sources": [
+      "game/sim/investment_appraisal.gd",
+      "game/sim/stats.gd"
+    ],
+    "tests": [
+      "tests/investment_appraisal_tests.gd",
+      "tests/stats_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3601",
+    "description": "The capacity plan respects each person's leave and own shift, names jobs nobody is available to do, and refuses non-positive durations, repeated ids and unsorted or overlapping shifts (#985)",
+    "release": "v1",
+    "owner": "Method modules",
+    "acceptance": "tests/scheduling_tests.gd (published SPT and EDD example, availability, malformed input) and tests/inventory_surface_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "game/sim/scheduling.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/scheduling_tests.gd",
+      "tests/inventory_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3602",
+    "description": "Flow measures match a published Little's Law example; timed tasks show the wait from reservation to start and count only credited work minutes, and a batch finished before it started is refused (#986)",
+    "release": "v1",
+    "owner": "Method modules",
+    "acceptance": "tests/flow_metrics_tests.gd: published Little and Graves example, task adapter, unchanged state",
+    "status": "implemented",
+    "sources": [
+      "game/sim/flow_metrics.gd"
+    ],
+    "tests": [
+      "tests/flow_metrics_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3603",
+    "description": "The owner's approved source list is recorded with the editions read, and the module format carries sources and where they disagree (#990)",
+    "release": "v1",
+    "owner": "Method modules",
+    "acceptance": "tests/ma1_template_tests.gd checks the instructor pack prints disagreements and source links",
+    "status": "implemented",
+    "sources": [
+      "docs/METHOD_MODULES.md"
+    ],
+    "tests": [
+      "tests/ma1_template_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3604",
+    "description": "Every method floor, fixed-choice case, plant hazard case and role day has a written ten-point grade and the owner's upgrade-or-rebuild choice, and no module or case claims college level (#991)",
+    "release": "v1",
+    "owner": "Method modules",
+    "acceptance": "tests/method_module_tests.gd: no college-level claim in Training data",
+    "status": "implemented",
+    "sources": [
+      "docs/planning/method-floor-grades.md"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3605",
+    "description": "Choose order is its own button beside Run in the casual factory, with a fixed label and place, disabled while an order is open; Escape or Not now on the order dialog returns the focus to it (#1346)",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "fabrication_tests.gd checks the button is separate from Run, does not overlap it, keeps its label and place during the shift and is disabled while an order is open; that a real Escape press closes the dialog and focus returns to it; and the headline and closed More details.",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/casual_mode.gd"
+    ],
+    "tests": [
+      "tests/fabrication_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3606",
+    "description": "Text built from pieces or numbers in the floor cards, reports, dialogs and planner now reads in Spanish instead of English (#1219)",
+    "release": "v1",
+    "owner": "Localisation",
+    "acceptance": "localization_coverage_tests.gd scans every game script except the Spanish tables: each L.t / L.f literal has Spanish and no player-facing assignment bypasses them with a fragment or an untranslated string.",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/sim/event_text.gd",
+      "game/ui/hud_panels.gd",
+      "game/ui/report_dialogs.gd",
+      "game/planner/site_editor.gd"
+    ],
+    "tests": [
+      "tests/localization_coverage_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3607",
+    "description": "A test fails when any game script shows a player a string with no Spanish entry (#1004)",
+    "release": "v1",
+    "owner": "Localisation",
+    "acceptance": "localization_coverage_tests.gd all_sources_scan walks every game script. Native speaker review is not covered and stays open.",
+    "status": "implemented",
+    "sources": [
+      "tests/localization_coverage_tests.gd"
+    ],
+    "tests": [
+      "tests/localization_coverage_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3608",
+    "description": "A quality manager learns control charts from three recorded university sources and writes a weekly charting plan within the inspector's time (#625)",
+    "release": "v1",
+    "owner": "Method modules",
+    "acceptance": "tests/method_module_tests.gd quality_modules (QU1) and tests/stats_tests.gd quality",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/qu1-control-charts.json",
+      "game/sim/stats.gd"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd",
+      "tests/stats_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3609",
+    "description": "A quality manager computes capability with three recorded university sources and plans improvement work within a month of engineering days (#626)",
+    "release": "v1",
+    "owner": "Method modules",
+    "acceptance": "tests/method_module_tests.gd quality_modules (QU2) and tests/stats_tests.gd capability",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/qu2-process-capability.json",
+      "game/sim/stats.gd"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd",
+      "tests/stats_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3610",
+    "description": "A quality manager splits gauge spread from a published crossed study and chooses the parts for their own study (#627)",
+    "release": "v1",
+    "owner": "Method modules",
+    "acceptance": "tests/method_module_tests.gd quality_modules (QU3) and tests/stats_tests.gd gauge",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/qu3-gauge-study.json",
+      "game/sim/stats.gd"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd",
+      "tests/stats_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3611",
+    "description": "A production supervisor assigns work elements to stations against takt and precedence, with three recorded sources (#663)",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 lean",
+    "acceptance": "tests/lean_modules_tests.gd (LE13)",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le13-takt-line-balancing.json",
+      "game/sim/stats.gd"
+    ],
+    "tests": [
+      "tests/lean_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3612",
+    "description": "A production supervisor builds the work sequence for a station against takt, with recorded sources (#653)",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 lean",
+    "acceptance": "tests/lean_modules_tests.gd (LE4)",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le4-standard-work.json",
+      "game/sim/stats.gd"
+    ],
+    "tests": [
+      "tests/lean_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3613",
+    "description": "A maintenance manager plans OEE improvements to meet demand within a budget, with three recorded sources (#666)",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 lean",
+    "acceptance": "tests/lean_modules_tests.gd (LE16)",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le16-oee.json"
+    ],
+    "tests": [
+      "tests/lean_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3614",
+    "description": "A plant worker sorts observed wastes and plans which to remove within limited hours, with three recorded sources (#651)",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 lean",
+    "acceptance": "tests/lean_modules_tests.gd (LE2)",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le2-eight-wastes.json"
+    ],
+    "tests": [
+      "tests/lean_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3615",
+    "description": "A learner sets order size, safety stock and reorder point, checks them against a published MIT case, and writes a buffer policy that meets a cash limit, a stock-out limit and a safety rule (#700)",
+    "release": "v1",
+    "owner": "Method modules",
+    "acceptance": "supply_module_tests.gd checks the published EOQ and safety stock figures, two different passing policies and failing ones",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/su1-reorder-eoq.json"
+    ],
+    "tests": [
+      "tests/supply_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3616",
+    "description": "A commercial manager sees what a higher service level costs, against a published MIT stock case, and writes service promises that fit a staffing budget, a miss limit and a safety rule (#771)",
+    "release": "v1",
+    "owner": "Method modules",
+    "acceptance": "supply_module_tests.gd checks the published costs, two different passing promise sets and failing ones",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/cm5-service-level.json"
+    ],
+    "tests": [
+      "tests/supply_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3617",
+    "description": "A planner forecasts with averages and smoothing against a published textbook example and writes a forecasting plan within time and error-cost limits (#702)",
+    "release": "v1",
+    "owner": "Method modules",
+    "acceptance": "supply_module_tests.gd checks the printed smoothing forecasts, two different passing plans and failing ones",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/su3-demand-forecasting.json"
+    ],
+    "tests": [
+      "tests/supply_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3618",
+    "description": "A planner reads forecast error and bias against a published worked run and writes a review plan within the hours available (#703)",
+    "release": "v1",
+    "owner": "Method modules",
+    "acceptance": "supply_module_tests.gd checks the printed MAE and MAPE, two different passing plans and failing ones",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/su4-forecast-accuracy.json"
+    ],
+    "tests": [
+      "tests/supply_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3619",
+    "description": "A finance manager computes break-even against a published example and writes a line plan within a fixed-cost limit that still earns enough at the low forecast (#744)",
+    "release": "v1",
+    "owner": "Method modules: Finance",
+    "acceptance": "finance_module_tests.gd checks the published figures, two different passing plans and failing ones",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/fi4-break-even.json"
+    ],
+    "tests": [
+      "tests/finance_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3620",
+    "description": "A finance manager checks payback, NPV and IRR against published examples and writes an investment plan that funds the required safety item within the capital limit (#745)",
+    "release": "v1",
+    "owner": "Method modules: Finance",
+    "acceptance": "finance_module_tests.gd checks the published figures, two different passing plans and failing ones",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/fi5-capital-budgeting.json"
+    ],
+    "tests": [
+      "tests/finance_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3621",
+    "description": "A storekeeper classes items by value and variation against published spending figures and writes stock rules that fit the hours available and keep a safety part stocked (#701)",
+    "release": "v1",
+    "owner": "Method modules",
+    "acceptance": "supply_module_tests.gd checks the published spending figures, two different passing rule sets and failing ones",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/su2-abc-xyz.json"
+    ],
+    "tests": [
+      "tests/supply_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3622",
+    "description": "A planner reads buffer triggers and writes a period's order plan within the cash available (#975)",
+    "release": "v1",
+    "owner": "Method modules",
+    "acceptance": "supply_module_tests.gd checks two different passing order plans and failing ones; no published worked example yet",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/hp5-demand-driven-buffers.json"
+    ],
+    "tests": [
+      "tests/supply_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3623",
+    "description": "A buyer separates the duty base from freight using published examples and writes a sourcing plan within budget that uses no unproven origin (#968)",
+    "release": "v1",
+    "owner": "Method modules: Finance",
+    "acceptance": "finance_module_tests.gd checks the published figures, two different passing plans and failing ones",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/us10-tariff-cost.json"
+    ],
+    "tests": [
+      "tests/finance_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3624",
+    "description": "An operations manager plans a late order within the approved money while keeping every mandatory safety and quality control (#981)",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "finance_module_tests.gd tries every plan and shows none that passes bypasses the interlock or skips the required check",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/hp11-safety-quality-cost-tradeoff.json"
+    ],
+    "tests": [
+      "tests/finance_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3625",
+    "description": "The hierarchy of controls module cites read sources, works a published grinding case and has the player write a hazard control plan that never leaves a fatal hazard to procedures or PPE (#600)",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "safety_method_modules_tests.gd checks the sources and disagreements, the published case, a passing response, two different passing plans and a failing unsafe plan.",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa1-hierarchy-of-controls.json"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3626",
+    "description": "The risk matrix module cites read sources, works a published leak ranking and has the player build a register for a new area (#601)",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "safety_method_modules_tests.gd checks the sources and disagreements, the published case, a passing response, two different passing plans and a failing unsafe plan.",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa2-risk-matrix.json"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3627",
+    "description": "The job safety analysis module cites read sources, works a published casting job and has the player write their own analysis (#602)",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "safety_method_modules_tests.gd checks the sources and disagreements, the published case, a passing response, two different passing plans and a failing unsafe plan.",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa3-job-safety-analysis.json"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3628",
+    "description": "The human performance learning module has the player trace a real published investigation report to management failures and evidence and write a follow-up plan (#980)",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "safety_method_modules_tests.gd checks the sources and disagreements, the published case, a passing response, two different passing plans and a failing unsafe plan.",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa4-human-performance-learning.json"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3629",
+    "description": "The critical-control verification module classifies a published list of direct controls and has the player choose and verify critical controls (#974)",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "method_module_tests.gd checks the sources and disagreements, the published case, a passing response, two different passing plans and a failing unsafe plan.",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/hp4-critical-control-verification.json"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3630",
+    "description": "The precursor severity module classifies three published cases and has the player plan actions by potential severity (#973)",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "method_module_tests.gd checks the sources and disagreements, the published case, a passing response, two different passing plans and a failing unsafe plan.",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/hp3-precursor-severity.json"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3631",
+    "description": "The human performance module sorts a published model of active failures and latent conditions and has the player change the conditions (#971)",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "method_module_tests.gd checks the sources and disagreements, the published case, a passing response, two different passing plans and a failing unsafe plan.",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/hop27-human-performance.json"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3632",
+    "description": "The Safety-II module places a published comparison of two views and has the player write a resilience record; the shift-by-shift data gap stays open (#972)",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "method_module_tests.gd checks the sources and disagreements, the published case, a passing response, two different passing plans and a failing unsafe plan.",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/hp27-safety-ii-resilience.json"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3633",
+    "description": "The RCM module (MA2) has three recorded university and institute sources, a published replacement-interval example and a plan the player writes, checked against stated criteria (#570)",
+    "release": "v1",
+    "owner": "Method modules: Maintenance family",
+    "acceptance": "tests/rcm_modules_tests.gd: _ma2 asserts Vatn Example 4.1 (66,000 NOK, 2.7 years), two passing plans and refused unsafe or infeasible plans",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma2-rcm.json",
+      "game/sim/stats.gd"
+    ],
+    "tests": [
+      "tests/rcm_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3634",
+    "description": "The risk-based inspection module (MA4) has three recorded university and institute sources, a published pipeline case and an inspection plan the player writes, checked against stated criteria (#572)",
+    "release": "v1",
+    "owner": "Method modules: Maintenance family",
+    "acceptance": "tests/rcm_modules_tests.gd: _ma4 asserts the Soedarsono Table 9 probabilities, two passing plans and refused plans that lengthen a protected interval or exceed the hours",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma4-risk-based-inspection.json"
+    ],
+    "tests": [
+      "tests/rcm_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3635",
+    "description": "MA3 FMECA module at the template: three university sources, a published risk-number table, disagreements and a Create task with stated criteria (#571)",
+    "release": "v1",
+    "owner": "Method modules: Maintenance family",
+    "acceptance": "tests/maintenance_modules_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma3-fmeca.json"
+    ],
+    "tests": [
+      "tests/maintenance_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3636",
+    "description": "MA8 monitoring technique module at the template: three university sources, a published rail inspection case, disagreements and a Create task that counts the gap between checks (#576)",
+    "release": "v1",
+    "owner": "Method modules: Maintenance family",
+    "acceptance": "tests/maintenance_modules_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma8-monitoring-technique.json"
+    ],
+    "tests": [
+      "tests/maintenance_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3637",
+    "description": "MA5 TPM and six big losses: published OEE example, Create loss plan, three university sources, disagreements (#573)",
+    "release": "v1",
+    "owner": "Method modules: Maintenance family",
+    "acceptance": "tests/maintenance_modules_tests.gd maintenance_3(): printed Example 1 figures, two passing plans, unsafe and infeasible plans fail",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma5-tpm-six-losses.json"
+    ],
+    "tests": [
+      "tests/maintenance_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3638",
+    "description": "MA6 autonomous maintenance: published losses example, Create check plan, three university sources, disagreements (#574)",
+    "release": "v1",
+    "owner": "Method modules: Maintenance family",
+    "acceptance": "tests/maintenance_modules_tests.gd maintenance_3(): printed Example 3 figures, two passing plans, unsafe and infeasible plans fail",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma6-autonomous-maintenance.json"
+    ],
+    "tests": [
+      "tests/maintenance_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3639",
+    "description": "US union organising drive module: published Wright Line case register and a written response plan (#966)",
+    "release": "v1",
+    "owner": "Method modules",
+    "acceptance": "tests/method_module_tests.gd us_law_modules()",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/lr35-union-organizing-decision.json"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3640",
+    "description": "US overtime module: regulation examples, sources and a lawful cover plan (#967)",
+    "release": "v1",
+    "owner": "Method modules",
+    "acceptance": "tests/method_module_tests.gd us_law_modules()",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/us9-overtime-pay.json"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3641",
+    "description": "US workers' compensation module: real California and New York rules, sources and a first-week claim plan (#969)",
+    "release": "v1",
+    "owner": "Method modules",
+    "acceptance": "tests/method_module_tests.gd us_law_modules()",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/us11-workers-comp-two-states.json"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3642",
+    "description": "The fixed-choice machine guarding case now has a method module, SA24 (#497)",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "tests/safety_method_modules_tests.gd plant_hazards_1()",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa24-machine-guarding.json",
+      "game/sim/stats.gd"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. A qualified person has not reviewed it."
+  },
+  {
+    "id": "ACC-3643",
+    "description": "The fixed-choice stored energy case now has a method module, SA7 (#498)",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "tests/safety_method_modules_tests.gd plant_hazards_1()",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa7-energy-isolation.json",
+      "game/sim/stats.gd"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. A qualified person has not reviewed it."
+  },
+  {
+    "id": "ACC-3644",
+    "description": "The fixed-choice plant hazard case for mobile plant and people (WA11) now has a method module: evidence, a published example, a decision and a plan the learner writes (#500)",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "tests/safety_method_modules_tests.gd plant_hazards_2() loads it, checks sources and Spanish, passes two different safe plans and fails an unsafe one",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/wa11-mobile-plant-and-people.json"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. A qualified person has not reviewed it."
+  },
+  {
+    "id": "ACC-3645",
+    "description": "The fixed-choice plant hazard case for work at height (SA26) now has a method module: evidence, a published example, a decision and a plan the learner writes (#501)",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "tests/safety_method_modules_tests.gd plant_hazards_2() loads it, checks sources and Spanish, passes two different safe plans and fails an unsafe one",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa26-work-at-height.json"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. A qualified person has not reviewed it."
+  },
+  {
+    "id": "ACC-3646",
+    "description": "A quality manager can compare facts present against facts absent to locate a cause, then plan containment and checks (#976)",
+    "release": "v1",
+    "owner": "Method modules",
+    "acceptance": "tests/method_module_tests.gd people_modules(): published IS / IS NOT case marked, two different plans pass, unsafe plans fail",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/hp27-problem-analysis.json"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3647",
+    "description": "A production supervisor can count closed loops and write a team plan that keeps the safety controls (#977)",
+    "release": "v1",
+    "owner": "Method modules",
+    "acceptance": "tests/method_module_tests.gd people_modules(): published closed-loop counts asserted, two different plans pass, unsafe plans fail",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/crm1-crew-resource-management.json"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3648",
+    "description": "A team leader can plan the response to bad news so the next concern is still reported (#978)",
+    "release": "v1",
+    "owner": "Method modules",
+    "acceptance": "tests/method_module_tests.gd people_modules(): published failure counts asserted, two different plans pass, unsafe plans fail",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/hp8-bad-news-up.json"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3649",
+    "description": "An operations manager can tell gaming from improvement and redesign the measure (#982)",
+    "release": "v1",
+    "owner": "Method modules",
+    "acceptance": "tests/method_module_tests.gd people_modules(): published ambulance target table asserted, two different plans pass, unsafe plans fail",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/hp12-target-gaming.json"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3650",
+    "description": "Condition-based maintenance module on the MA1 template: published alarm-limit example, four sources, monitoring-plan Create task (#575)",
+    "release": "v1",
+    "owner": "Method modules: Maintenance family",
+    "acceptance": "tests/rcm_modules_tests.gd condition_and_run_to_failure()",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma7-condition-based.json"
+    ],
+    "tests": [
+      "tests/rcm_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3651",
+    "description": "Run-to-failure module on the MA1 template: published downtime figures, four sources, policy-record Create task with safety and hidden-failure screens (#578)",
+    "release": "v1",
+    "owner": "Method modules: Maintenance family",
+    "acceptance": "tests/rcm_modules_tests.gd condition_and_run_to_failure()",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma10-run-to-failure.json"
+    ],
+    "tests": [
+      "tests/rcm_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3652",
+    "description": "MA11 reliability block diagrams: the player draws the filling line, reproduces published series-parallel examples, adds a common-cause share and writes a budgeted standby plan (#579)",
+    "release": "v1",
+    "owner": "Method modules: Maintenance family",
+    "acceptance": "tests/maintenance_modules_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma11-reliability-block-diagrams.json"
+    ],
+    "tests": [
+      "tests/maintenance_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3653",
+    "description": "MA12 MTBF with units still running: a published censored-test example, a written intervention plan with uncertainty and recorded sources (#580)",
+    "release": "v1",
+    "owner": "Method modules: Maintenance family",
+    "acceptance": "tests/maintenance_modules_tests.gd",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma12-mtbf-mttr.json",
+      "game/sim/stats.gd"
+    ],
+    "tests": [
+      "tests/maintenance_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3654",
+    "description": "MA9: published grouping example and a player-written task list that never cuts legal or safety-critical work (#577)",
+    "release": "v1",
+    "owner": "Method modules: Maintenance family",
+    "acceptance": "tests/maintenance_modules_tests.gd: task_review_modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma9-pm-optimisation.json"
+    ],
+    "tests": [
+      "tests/maintenance_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3655",
+    "description": "HP9: published conveyor case and a player-written operator share of the maintenance plan (#979)",
+    "release": "v1",
+    "owner": "Method modules: Maintenance family",
+    "acceptance": "tests/maintenance_modules_tests.gd: task_review_modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/hp9-operator-early-fault-finding.json"
+    ],
+    "tests": [
+      "tests/maintenance_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3656",
+    "description": "The fixed-choice plant hazard case now has a method module, the electrical safety module SA25 (#499)",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "tests/safety_method_modules_tests.gd plant_hazards_3()",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa25-electrical-safety.json"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. A qualified person has not reviewed it."
+  },
+  {
+    "id": "ACC-3657",
+    "description": "The fixed-choice plant hazard case now has a method module, the lifting operations module SA28 (#504)",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "tests/safety_method_modules_tests.gd plant_hazards_3()",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa28-lifting-operations.json",
+      "game/sim/stats.gd"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. A qualified person has not reviewed it."
+  },
+  {
+    "id": "ACC-3658",
+    "description": "The fixed-choice confined space case now has a method module (SA27): entry decision, readings against printed limits, entry conditions and a follow-up (#502)",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "tests/safety_method_modules_tests.gd plant_hazards_4()",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa27-confined-space.json"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. A qualified person has not reviewed it."
+  },
+  {
+    "id": "ACC-3659",
+    "description": "The fixed-choice hot work case now has a permit to work method module (SA8): decision, printed distances and fire watch times, job clash, handover and close (#503)",
+    "release": "v1",
+    "owner": "Method modules: Wave 1 safety",
+    "acceptance": "tests/safety_method_modules_tests.gd plant_hazards_4()",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa8-permit-to-work.json"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. A qualified person has not reviewed it."
+  },
+  {
+    "id": "ACC-3660",
+    "description": "A module can score a plan the player writes by its budget, load limit and order of steps, without a maintenance cost model (#991)",
+    "release": "v1",
+    "owner": "Method modules",
+    "acceptance": "method_module_tests.gd checks that two different plans pass and that a plan over budget, over the load limit or out of order fails.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/method_module.gd",
+      "game/ui/module_player.gd"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3661",
+    "description": "A running floor keeps drawing at 12x, and the shift pauses with a message when the game window is minimised (#1354)",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "speed_tests.gd checks that a running floor is drawn repeatedly at 12x; fabrication_tests.gd checks that the pause stops the clock, says why and lets the player resume. Detecting a minimised window needs a real window.",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/speed_tests.gd",
+      "tests/fabrication_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person. The cause of the original playtest stall is not proven."
   }
 ]

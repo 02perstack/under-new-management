@@ -99,7 +99,7 @@ static func schedule_dialog(game,index: int,last_start: int) -> void:
 	game.add_dialog_quantity(body,"Start minute",minute)
 	var feedback=Label.new()
 	feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	feedback.text="Choose minute %d–%d. Service costs %s when it starts." % [model.s.minute+1,last_start,money(model.SERVICE_COST)]
+	feedback.text=L.f("Choose minute %d–%d. Service costs %s when it starts.",[model.s.minute+1,last_start,money(model.SERVICE_COST)])
 	body.add_child(feedback)
 	game.session_panels.format_work_dialog(dialog,body,feedback)
 	var opener: Control=game.get_viewport().gui_get_focus_owner()

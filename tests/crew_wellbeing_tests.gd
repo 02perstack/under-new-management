@@ -4,6 +4,7 @@ extends "res://tests/test_case.gd"
 const Model=preload("res://game/sim/simulation.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Crew=preload("res://game/sim/people.gd")
+const Culture=preload("res://game/sim/culture.gd")
 const Save=preload("res://game/sim/save_validation.gd")
 
 func run() -> void:
@@ -17,6 +18,7 @@ func run() -> void:
 	friday_and_workplace_unchanged()
 	self_breaks_and_difficulty_scaling()
 	time_off_request_journey()
+	improvement_idea_journey()
 	neglect_is_recoverable_over_a_long_campaign()
 	crafted_saves_are_rejected()
 	needs_follow_the_roster_not_names()
@@ -400,6 +402,63 @@ func time_off_request_journey() -> void:
 	var invalid: Dictionary=model.s.duplicate(true)
 	invalid.workers[jules].personal_leave=[[50,40]]
 	check(not Save.check_state(invalid),"reversed leave window rejected")
+
+## #1290: a worker's idea from a recorded delay is funded, scheduled or declined, trialled with StandardChange and credited.
+func improvement_idea_journey() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	model.s.release_paused=true
+	Wellbeing.ensure(model)
+	model.log_event("The press is idle: nobody is blocked here.")
+	check(Wellbeing.idea_sources(model).is_empty(),"Ideas: an event that names nobody is not a source")
+	for text in ["Jules waited 12m at the press for a pallet","Mara was blocked at the brake by a full buffer","Ren waited for a fixture","Sam waited for the gauge"]: model.log_event(text)
+	var sources: Array=Wellbeing.idea_sources(model)
+	check(sources.size()==3 and sources[0].worker=="Mara","Ideas: the recorded delays that name a worker are offered: "+str(sources))
+	check(Wellbeing.raise_idea(model,9999,"Stage pallets").begins_with("Choose a recorded delay") and Wellbeing.raise_idea(model,sources[0].event,"").begins_with("Describe"),"Ideas: an unknown event or an empty idea is refused")
+	check(Wellbeing.raise_idea(model,sources[0].event,"Stage pallets at the brake").contains("Mara proposes") and Wellbeing.idea_sources(model).size()==3 and Wellbeing.idea_sources(model).all(func(entry): return entry.event!=sources[0].event),"Ideas: the proposal names the worker and uses its delay once")
+	var mara: Dictionary=model.s.workers[0]
+	var morale: int=int(mara.wellbeing.morale)
+	check(Wellbeing.respond_idea(model,0,"fund").begins_with("Run the floor") and model.s.improvements[0].status=="proposed" and mara.get("reserved_work",[]).is_empty() and model.s.get("projects",[]).is_empty(),"Ideas: with nothing measured yet the trial cannot start, and no time is held")
+	model.s.completed=2
+	check(Wellbeing.respond_idea(model,0,"fund").contains("Funded Mara's idea now") and model.s.improvements[0].status=="trial","Ideas: funding starts the trial")
+	check(mara.reserved_work.size()==1 and int(mara.reserved_work[0].end)-int(mara.reserved_work[0].start)==Wellbeing.IDEA_MINUTES and model.s.projects[0].owner=="Mara" and int(mara.wellbeing.morale)==morale+Wellbeing.REQUEST_APPROVED_MORALE,"Ideas: the worker's time is protected, the trial is in their name and morale rises")
+	check(Wellbeing.respond_idea(model,0,"fund").begins_with("That idea is not waiting"),"Ideas: an answered idea is not answered twice")
+	model.s.minute+=1
+	check(Wellbeing.measure_idea(model,0).begins_with("Trial adopted") and Wellbeing.measure_idea(model,0).begins_with("Review in a later shift"),"Ideas: the review waits for a later shift")
+	model.s.business.shift+=1
+	check(Wellbeing.measure_idea(model,0).begins_with("Measured: no local gain. Credit to Mara."),"Ideas: no improvement is a measured result too")
+	var result: Dictionary=Wellbeing.idea_result(model,0)
+	check(result.worker=="Mara" and result.verdict=="no local gain" and not result.improved,"Ideas: the result is credited to the worker: "+str(result))
+	# A trial that cuts work in progress is credited as a gain.
+	var second: Array=Wellbeing.idea_sources(model)
+	check(Wellbeing.raise_idea(model,second[0].event,"Stage pallets").contains(" proposes: Stage pallets"),"Ideas: a second worker proposes")
+	var open_jobs: Array=model.s.jobs.filter(func(job): return job.status=="Waiting")
+	var worked: Dictionary=open_jobs[0] if not open_jobs.is_empty() else model.s.jobs[0]
+	worked.status="Waiting"
+	check(Wellbeing.respond_idea(model,1,"fund").contains("Funded") and model.s.improvements[1].status=="trial","Ideas: the second idea is funded")
+	model.s.minute+=1
+	Wellbeing.measure_idea(model,1)
+	worked.status="Delivered"
+	model.s.business.shift+=1
+	check(Wellbeing.measure_idea(model,1).begins_with("Measured: gain held") and Wellbeing.idea_result(model,1).improved,"Ideas: less work in progress is credited as a gain")
+	# Decline needs a reason and is a declined request in the culture record.
+	var third: Array=Wellbeing.idea_sources(model)
+	Wellbeing.raise_idea(model,third[0].event,"Buy a second gauge")
+	var ren: Dictionary=model.s.workers[model.s.workers.map(func(worker): return worker.name).find(model.s.improvements[2].worker)]
+	var before: int=int(ren.wellbeing.morale)
+	check(Wellbeing.respond_idea(model,2,"decline").begins_with("Give a reason"),"Ideas: declining needs a reason")
+	check(Wellbeing.respond_idea(model,2,"decline","Not a priority this shift").contains("Declined") and model.s.improvements[2].status=="declined" and int(ren.wellbeing.morale)==before+Wellbeing.REQUEST_DECLINED_MORALE,"Ideas: a declined idea keeps its reason and lowers morale as a declined request")
+	check(Culture.events(model,"requests").any(func(event): return event.kind=="declined" and event.who==model.s.improvements[2].worker),"Ideas: it appears in the culture request record")
+	# Schedule for the next shift.
+	var fourth: Array=Wellbeing.idea_sources(model)
+	Wellbeing.raise_idea(model,fourth[0].event,"Hang the gauge at the bench")
+	var shift: int=int(model.s.business.shift)
+	check(Wellbeing.respond_idea(model,3,"schedule").contains("Scheduled") and model.s.improvements[3].status=="scheduled" and int(model.s.improvements[3].start_shift)==shift+1,"Ideas: scheduling holds the time for the next shift")
+	model.s.business.shift=shift+1
+	Wellbeing.start_scheduled_ideas(model)
+	check(model.s.improvements[3].status=="trial","Ideas: the scheduled trial begins as its shift opens")
+	var saved: Dictionary=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))
+	check(Save.check_state(saved) and saved.improvements.size()==4 and saved.improvements[1].status=="measured","Ideas: the ideas and their trials survive a save")
 
 func neglect_is_recoverable_over_a_long_campaign() -> void:
 	# A hands-off owner over twelve shifts: crew may wear down, but every departure is preceded by a

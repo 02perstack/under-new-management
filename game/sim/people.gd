@@ -30,18 +30,7 @@ static func hire(model, candidate_index: int=-1) -> String:
 	var available: Array=CANDIDATES.filter(func(person): return person.name not in names)
 	if available.is_empty(): return "The available candidates have already joined."
 	if model.s.cash<HIRE_COST: return "Recruitment requires $%d in cash." % HIRE_COST
-	var entry: Vector2i=model.receiving_cell()
-	var occupied: Array=[]
-	for worker in model.s.workers: occupied.append(worker.cell)
-	var cell: Array=[]
-	for y in range(model.site_height()-1,-1,-1):
-		for x in range(model.site_width()):
-			var target=Vector2i(x,y)
-			if [x,y] in occupied or target==entry or target==model.dispatch_cell() or model.blocked(target): continue
-			if model.path_between(entry,target).is_empty(): continue
-			cell=[x,y]
-			break
-		if not cell.is_empty(): break
+	var cell: Array=free_cell(model)
 	if cell.is_empty(): return "There is no accessible floor tile for a new hire."
 	var selected: Dictionary=available[0]
 	if candidate_index!=-1:
@@ -57,6 +46,114 @@ static func hire(model, candidate_index: int=-1) -> String:
 	var message="%s joined for $%d and earns $36/hr." % [candidate.name,HIRE_COST]
 	model.log_event(message)
 	return message
+
+static func free_cell(model) -> Array:
+	var entry: Vector2i=model.receiving_cell()
+	var occupied: Array=[]
+	for worker in model.s.workers: occupied.append(worker.cell)
+	for y in range(model.site_height()-1,-1,-1):
+		for x in range(model.site_width()):
+			var target=Vector2i(x,y)
+			if [x,y] in occupied or target==entry or target==model.dispatch_cell() or model.blocked(target): continue
+			if model.path_between(entry,target).is_empty(): continue
+			return [x,y]
+	return []
+
+## #1289: a qualified worker for one shift only, at a premium wage. Joins the roster with that shift's window and
+## leaves when the shift closes (end_temporary). No recruitment fee; the wage is paid for the minutes in the window.
+const TEMP_WAGE=0.9
+const TEMP_ROLES=["operators","handlers","quality"]
+const OVERTIME_PREMIUM_PERCENT=150
+static func hire_temporary(model, role: String) -> String:
+	if not model.s.has("business") or model.shift_ended(): return "Book a temporary worker during an active business shift."
+	if role not in TEMP_ROLES: return "A temporary worker covers operators, handlers or quality."
+	if CrewWellbeing.active_count(model.s.workers)>=MAX_WORKERS: return "The crew is full."
+	var cell: Array=free_cell(model)
+	if cell.is_empty(): return "There is no accessible floor tile for a new hire."
+	var shift: int=current_shift(model)+1
+	var person: Dictionary={"name":"Temp %d" % model.s.workers.filter(func(worker): return worker.has("temporary")).size(),
+		"skills":{"operators":[0,1],"handlers":[0],"quality":[2]}[role],"note":"Temporary cover for shift %d" % shift,
+		"cell":cell,"previous":cell.duplicate(),"path":[],"job":-1,"station":-1,"task":"Available","remaining":0,"training":0,"train_kind":-1,"worked":0,
+		"wage":TEMP_WAGE,"temporary":{"until_shift":shift,"role":role},"availability":[next_shift_window(model)]}
+	if role=="handlers": person.role="logistics"
+	model.s.workers.append(person)
+	CrewLook.ensure_worker(person)
+	CrewWellbeing.ensure(model)
+	model.log_f("%s joined for shift %d at $%d/hr.",[person.name,shift,roundi(TEMP_WAGE*60.0)])
+	return "%s joined for shift %d at $%d/hr." % [person.name,shift,roundi(TEMP_WAGE*60.0)]
+
+## Temporary workers leave when their shift has closed: called as each shift opens.
+static func end_temporary(model) -> void:
+	for index in model.s.workers.size():
+		var worker: Dictionary=model.s.workers[index]
+		if not worker.has("temporary") or worker.has("departed") or int(worker.temporary.until_shift)>=current_shift(model): continue
+		worker.departed={"minute":int(model.s.minute),"shift":current_shift(model),"cause":"temporary cover ended"}
+		worker.task="Left the company"
+		worker.path=[]
+		if int(model.s.business.get("lead",-1))==index: model.s.business.lead=-1
+		if int(model.s.business.get("purchasing_backup",-1))==index: model.s.business.purchasing_backup=-1
+		model.log_f("%s has left the company (%s). Their assignments are released.",[worker.name,worker.departed.cause])
+
+static func overtime_cost_cents(model, plan: Dictionary) -> int:
+	var cents: int=0
+	for index in plan.overtime: cents+=roundi(float(plan.overtime[index])*model.worker_wage(model.s.workers[int(index)])*float(OVERTIME_PREMIUM_PERCENT))
+	return cents
+
+static func peak_row(kind: String, model, plan: Dictionary, cost_cents: int, declined: int=0) -> Dictionary:
+	var overtime: int=0
+	var tired: int=0
+	for index in plan.overtime:
+		overtime+=int(plan.overtime[index])
+		if overtime_streak(model.s.workers[int(index)],current_shift(model))+1>=REPEATED_OVERTIME: tired+=1
+	var short: int=0
+	for row in plan.rows: short+=int(row.gap)
+	return {"kind":kind,"plan":plan,"cost_cents":cost_cents,"overtime_minutes":overtime,"short_minutes":short,"declined_minutes":declined,"tired":tired}
+
+## A peak that does not fit the roster, three ways: overtime, a temporary worker for the shift, or declining the work
+## that regular hours cannot cover. Each is planned on its own copy of the model; nothing changes here.
+## shortcut: overtime and the temporary worker's wage are priced here and charged on choice; the floor does not pay overtime by itself.
+static func peak_options(model, demand: Dictionary) -> Dictionary:
+	var base: Dictionary=labour_plan(model,demand)
+	var role: String=""
+	var most: int=0
+	var declined: int=0
+	var trimmed: Dictionary={}
+	for row in base.rows:
+		declined+=int(row.overtime)+int(row.gap)
+		trimmed[row.role]=int(row.regular)
+		if row.role in TEMP_ROLES and int(row.overtime)+int(row.gap)>most:
+			most=int(row.overtime)+int(row.gap)
+			role=row.role
+	if declined==0: return {"error":"The next shift fits the roster without overtime."}
+	var options: Array=[peak_row("overtime",model,base,overtime_cost_cents(model,base))]
+	var fork=model.copy_model()
+	if role.is_empty() or not hire_temporary(fork,role).contains(" joined "): options.append({"kind":"temporary","unavailable":true})
+	else:
+		var plan: Dictionary=labour_plan(fork,demand)
+		options.append(peak_row("temporary",fork,plan,roundi(TEMP_WAGE*100.0*model.SHIFT_LENGTH)+overtime_cost_cents(fork,plan)))
+	options.append(peak_row("decline",model,labour_plan(model,trimmed),0,declined))
+	return {"role":role,"options":options}
+
+## Runs the next shift on one of the three options, charging the wage cost the comparison showed.
+static func choose_peak(model, demand: Dictionary, kind: String) -> String:
+	var compared: Dictionary=peak_options(model,demand)
+	if compared.has("error"): return str(compared.error)
+	var picked: Dictionary={}
+	for option in compared.options:
+		if option.kind==kind: picked=option
+	if picked.is_empty() or picked.get("unavailable",false): return "That option is not available."
+	var message: String=""
+	var cost: int=int(picked.cost_cents)
+	if kind=="temporary":
+		message=hire_temporary(model,compared.role)
+		if not message.contains(" joined "): return message
+		picked=peak_row(kind,model,labour_plan(model,demand),0)
+		cost=overtime_cost_cents(model,picked.plan)
+	var applied: String=apply_labour_plan(model,picked.plan)
+	if not applied.begins_with("Labour plan"): return applied
+	if kind=="decline": model.log_f("Declined %d minutes of peak work for shift %d.",[int(picked.declined_minutes),int(picked.plan.shift)])
+	if kind=="overtime" or kind=="temporary": model.spend(cost/100.0,"labor")
+	return applied
 
 ## #543: the same task-related qualification rubric for every available candidate.
 ## The review contains no names, portraits, demographic attributes, or inferred ability.
@@ -530,6 +627,41 @@ static func apply_labour_plan(model, plan: Dictionary) -> String:
 		lines.append(approve_overtime(model,int(index),int(plan.overtime[index]),int(plan.shift)))
 	if lines.is_empty(): return "Labour plan for shift %d applied with no overtime." % int(plan.shift)
 	return "Labour plan for shift %d applied: %s" % [int(plan.shift)," ".join(lines)]
+
+## #1302: one unsaved labour plan draft {demand, minute, stamp}, kept in the save. The stamp is each person's available minutes
+## next shift when it was made; a different stamp now means the facts underneath changed and the draft is stale.
+const DRAFT_KEY="labour_draft"
+
+static func availability_stamp(model) -> String:
+	var window: Array=next_shift_window(model)
+	return "|".join(model.s.workers.filter(func(worker): return not worker.has("departed")).map(func(worker): return "%s:%d" % [worker.name,available_minutes(model,worker,window)]))
+
+static func keep_draft(model, demand: int) -> void:
+	model.s[DRAFT_KEY]={"demand":demand,"minute":int(model.s.minute),"stamp":availability_stamp(model)}
+
+## {} when there is no draft, else the draft with `stale`.
+static func draft(model) -> Dictionary:
+	var held: Dictionary=model.s.get(DRAFT_KEY,{})
+	if held.is_empty(): return {}
+	var shown: Dictionary=held.duplicate()
+	shown.stale=held.stamp!=availability_stamp(model)
+	return shown
+
+static func discard_draft(model) -> void:
+	model.s.erase(DRAFT_KEY)
+
+## Applies the plan only while the draft's facts still hold; a stale draft books nothing and stays to be reviewed.
+static func apply_draft(model, plan: Dictionary) -> String:
+	var held: Dictionary=draft(model)
+	if not held.is_empty() and held.stale: return "The draft is stale: availability changed since it was made. Review the plan and keep it again."
+	var said: String=apply_labour_plan(model,plan)
+	if said.begins_with("Labour plan for shift"): discard_draft(model)
+	return said
+
+static func valid_draft(state: Dictionary) -> bool:
+	if not state.has(DRAFT_KEY): return true
+	var held=state[DRAFT_KEY]
+	return held is Dictionary and held.size()==3 and Units.whole(held.get("demand"),0,1) and Units.whole(held.get("minute"),0,int(state.minute)) and held.get("stamp") is String and held.stamp.length()<=2000
 
 ## Called from crew_wellbeing.gd:open_shift: overtime for REPEATED_OVERTIME shifts running ends in
 ## a tired start and lower morale on the new shift.

@@ -68,7 +68,7 @@ static func build() -> VBoxContainer:
 			if query in entry.term.to_lower() or query in entry.definition.to_lower():
 				matches.append("%s — %s" % [entry.term,entry.definition])
 		results.text="No matching terms." if matches.is_empty() else "\n\n".join(matches.slice(0,3))
-		if matches.size()>3: results.text+="\n\n%d more matches. Use a more specific search." % (matches.size()-3)
+		if matches.size()>3: results.text+=L.f("\n\n%d more matches. Use a more specific search.",[matches.size()-3])
 	)
 	content.add_child(ConceptIndex.panel())
 	refresh.call()

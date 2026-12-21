@@ -1,0 +1,1622 @@
+{
+	"id": "sa24-machine-guarding",
+	"kind": "method_module",
+	"method_id": "SA24",
+	"tier": "B",
+	"wave": 3,
+	"title": {
+		"en": "Machine guarding (draft, not reviewed)",
+		"es": "Protección de máquinas (borrador, sin revisar)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "The hierarchy of controls (SA1). Know what a guard and an interlock are for.",
+		"es": "La jerarquía de controles (SA1). Saber para qué sirven un resguardo y un enclavamiento."
+	},
+	"outcomes": [
+		{
+			"id": "evidence",
+			"bloom": "analyse",
+			"text": {
+				"en": "Tell what each piece of evidence says about a bypassed guard.",
+				"es": "Distinguir qué dice cada indicio sobre una protección anulada."
+			}
+		},
+		{
+			"id": "distance",
+			"bloom": "apply",
+			"text": {
+				"en": "Check a light curtain's distance against the machine's measured stopping time.",
+				"es": "Comprobar la distancia de una cortina de luz con el tiempo de parada medido."
+			}
+		},
+		{
+			"id": "restart",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Decide what evidence and whose authority a restart needs.",
+				"es": "Decidir qué prueba y qué autoridad exige un rearranque."
+			}
+		},
+		{
+			"id": "create",
+			"bloom": "create",
+			"text": {
+				"en": "Write a guarding plan that changes the work, guards the hazard and controls restart.",
+				"es": "Escribir un plan que cambie el trabajo, proteja el peligro y controle el rearranque."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "University of Arizona, Environmental Health and Safety, 'Machine Guarding / Safeguarding of Machinery Program', L-OS-GU-001, version 001, effective 30 July 2026, sections 4, 5.3, 6 and 7",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ehs.arizona.edu/sites/default/files/2026-07/L-OS-GU-001-Rev-1-Machine-Guarding-Safeguarding-of-Machinery-Program.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "University of Maryland, Environmental Safety, Sustainability and Risk, 'Machine Safeguarding Fact Sheet', written May 1998, reviewed March 2004",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://essr.umd.edu/about/occupational-safety-health/machine-shop-safety/machine-safeguarding-fact-sheet",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Haghighi, A., Jocelyn, S. and Chinniah, Y. (Polytechnique Montréal and IRSST), 'Testing and Improving an ISO 14119-Inspired Tool to Prevent Bypassing Safeguards on Industrial Machines', Safety, 6(3), 42, 2020, doi:10.3390/safety6030042",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://mdpi.com/2313-576X/6/3/42",
+			"jurisdiction": "Canada",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "SafeWork NSW, code of practice 'Managing the risks of plant in the workplace', with amendments to December 2022, sections 3.3 and 4.1, restating Work Health and Safety Regulation clause 208. The NSW legislation site refused the fetch, so the Regulation itself was not read",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0019/52156/Code-of-practice_Managing-the-risks-of-plant-in-the-workplace_2022.pdf",
+			"jurisdiction": "New South Wales, Australia",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "29 CFR 1910.212, General requirements for all machines, paragraph (a), on osha.gov",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.212",
+			"jurisdiction": "United States (federal OSHA, general industry)",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "29 CFR 1910.217, Mechanical power presses, paragraph (c)(3)(iii), on osha.gov",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.217",
+			"jurisdiction": "United States (federal OSHA, general industry)",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Occupational Safety and Health Administration, Machine Guarding eTool, 'Presses: safety distance', web page, undated, formula and chart of stopping time against distance",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.osha.gov/etools/machine-guarding/presses/safety-distance",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Which safeguard comes first. On the date checked, the NSW code restates an order: a fixed barrier where no access is needed, then an interlocked barrier, then a guard removable only with a tool, then presence sensing. 29 CFR 1910.212 names barrier guards, two-hand tripping devices and electronic devices as acceptable methods without that order.",
+			"es": "Qué protección va primero. En la fecha consultada, el código de Nueva Gales del Sur recoge un orden: barrera fija si no hace falta acceso, después barrera con enclavamiento, después protección que solo se quita con herramienta y después detección de presencia. 29 CFR 1910.212 cita protecciones de barrera, mandos a dos manos y dispositivos electrónicos como métodos aceptables, sin ese orden."
+		},
+		{
+			"en": "Whether a safeguard may ever be defeated. Arizona says guards may not be removed or bypassed for operation, yet also allows it with written approval: from the machine owner and safety office for workers, or from the owner with an alternative safeguarding plan for contractors. Maryland only asks that training say when and by whom safeguards may be removed. This module accepts no plan that runs with the guard defeated.",
+			"es": "Si alguna vez puede anularse una protección. Arizona dice que las protecciones no se quitan ni se anulan para trabajar, pero también lo permite con aprobación por escrito: del responsable de la máquina y la oficina de seguridad para los trabajadores, o del responsable con un plan de protección alternativo para los contratistas. Maryland solo pide que la formación diga cuándo y quién puede quitarlas. Este módulo no acepta ningún plan que funcione con la protección anulada."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Reading the evidence that a guard is being bypassed; checking a light curtain's distance on a mechanical press against its measured stopping time; choosing a safeguard and a restart condition.",
+				"es": "Leer los indicios de que se está anulando una protección; comprobar la distancia de una cortina de luz en una prensa mecánica con su tiempo de parada medido; elegir una protección y una condición de rearranque."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Not reviewed by a qualified person. This is not legal advice and not a qualification.",
+				"es": "No revisado por una persona cualificada. No es asesoramiento legal ni una titulación."
+			},
+			{
+				"en": "It is not a work procedure: no instructions for fitting, adjusting or testing guards or interlocks. Performance levels of control systems (functional safety) and design standards are not covered.",
+				"es": "No es un procedimiento de trabajo: no hay instrucciones para montar, ajustar ni probar protecciones o enclavamientos. No se tratan los niveles de prestaciones de los sistemas de mando (seguridad funcional) ni las normas de diseño."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "The distance formula is the federal OSHA one for mechanical power presses. It leaves out response times and the sensing field's smallest detectable object, which the OSHA page says other standards add. It does not apply to every machine.",
+				"es": "La fórmula de distancia es la de OSHA federal para prensas mecánicas. No incluye tiempos de respuesta ni el objeto mínimo detectable por la cortina, que según la página de OSHA otras normas añaden. No sirve para cualquier máquina."
+			},
+			{
+				"en": "The NSW code read here cites clause numbers from before the 2025 Regulation was made. Check the current Regulation before relying on a number. Stop hours in the plan are made up for the exercise.",
+				"es": "El código de Nueva Gales del Sur leído cita números de cláusula anteriores al Reglamento de 2025. Comprueba el Reglamento vigente antes de fiarte de un número. Las horas de parada del plan son inventadas para el ejercicio."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "The guard that slows the work",
+				"es": "La protección que frena el trabajo"
+			},
+			"brief": {
+				"en": "A guard on the cutting press slows each part. A night operator has started reaching past it to keep up. A rush order is waiting. Say what each piece of evidence shows and what you would still ask for.",
+				"es": "Una protección de la prensa cortadora frena cada pieza. Un operador nocturno ha empezado a pasar la mano por detrás para ir más rápido. Hay un pedido urgente esperando. Di qué muestra cada indicio y qué pedirías aún."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has watched the night shift work. The log gives parts per hour, not how they were fed.",
+				"es": "Nadie ha observado el turno de noche. El registro da piezas por hora, no cómo se alimentaron."
+			},
+			"task": {
+				"type": "register",
+				"register": "evidence"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Is the light curtain far enough?",
+				"es": "¿Está la cortina de luz a suficiente distancia?"
+			},
+			"brief": {
+				"en": "The press is a mechanical power press with a light curtain 14 inches from the blade. Work out the minimum distance it needs with the stopping time recorded at installation and with the one measured this week, then how far short it is.",
+				"es": "La prensa es mecánica y tiene una cortina de luz a 14 pulgadas de la cuchilla. Calcula la distancia mínima con el tiempo de parada anotado al instalarla y con el medido esta semana, y cuánto le falta."
+			},
+			"sheet": [
+				{
+					"en": "OSHA's formula for this kind of press: minimum distance (inches) = 63 inches per second x stopping time (seconds).",
+					"es": "Fórmula de OSHA para este tipo de prensa: distancia mínima (pulgadas) = 63 pulgadas por segundo x tiempo de parada (segundos)."
+				},
+				{
+					"en": "Stopping time: 0.190 s in the installation record; 0.317 s measured this week.",
+					"es": "Tiempo de parada: 0,190 s en el registro de instalación; 0,317 s medido esta semana."
+				},
+				{
+					"en": "The curtain has not been moved since it was installed.",
+					"es": "La cortina no se ha movido desde que se instaló."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The stopping time was measured once this week, by one person, with the die now fitted.",
+				"es": "El tiempo de parada se midió una vez esta semana, por una persona, con la matriz montada ahora."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "then",
+						"label": {
+							"en": "Minimum distance at installation (inches)",
+							"es": "Distancia mínima al instalar (pulgadas)"
+						},
+						"expect": {
+							"stat": "safety_distance",
+							"args": [
+								63,
+								0.19
+							]
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "63 inches per second times 0.190 s is 11.97 inches; OSHA's chart prints 12.",
+							"es": "63 pulgadas por segundo por 0,190 s son 11,97 pulgadas; la tabla de OSHA imprime 12."
+						}
+					},
+					{
+						"id": "now",
+						"label": {
+							"en": "Minimum distance with this week's stopping time (inches)",
+							"es": "Distancia mínima con el tiempo de parada de esta semana (pulgadas)"
+						},
+						"expect": {
+							"stat": "safety_distance",
+							"args": [
+								63,
+								0.317
+							]
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "63 inches per second times 0.317 s is 19.97 inches; OSHA's chart prints 20.",
+							"es": "63 pulgadas por segundo por 0,317 s son 19,97 pulgadas; la tabla de OSHA imprime 20."
+						},
+						"errors": [
+							{
+								"near": 11.97,
+								"tolerance": 0.1,
+								"misconception": "old_stop_time",
+								"why": {
+									"en": "That is the installation figure. The brake now takes 0.317 s, so the blade keeps moving longer.",
+									"es": "Esa es la cifra de la instalación. El freno tarda ahora 0,317 s, así que la cuchilla se mueve más tiempo."
+								}
+							}
+						]
+					},
+					{
+						"id": "short",
+						"label": {
+							"en": "How far short is the curtain now? (inches)",
+							"es": "¿Cuánto le falta ahora a la cortina? (pulgadas)"
+						},
+						"expect": {
+							"value": 6
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "20 inches needed less 14 fitted: about 6 inches short. A hand can reach the blade before it stops.",
+							"es": "20 pulgadas necesarias menos 14 montadas: faltan unas 6. Una mano puede llegar a la cuchilla antes de que pare."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Who may restart it?",
+				"es": "¿Quién puede rearrancarla?"
+			},
+			"brief": {
+				"en": "The curtain has been moved back and the night operator says the press is fine now. Production wants to start. What has to happen first?",
+				"es": "La cortina se ha desplazado hacia atrás y el operador nocturno dice que la prensa ya está bien. Producción quiere empezar. ¿Qué tiene que pasar antes?"
+			},
+			"data": {},
+			"imperfect": {
+				"en": "Nothing is written down about the new curtain position or a new stopping time check.",
+				"es": "No hay nada escrito sobre la nueva posición de la cortina ni una nueva medición de parada."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "evidence",
+						"label": {
+							"en": "Hold it until a competent person records the stopping time and curtain distance, and the machine's responsible person authorises restart",
+							"es": "Retenerla hasta que una persona competente anote el tiempo de parada y la distancia, y el responsable de la máquina autorice el rearranque"
+						},
+						"level": 2,
+						"why": {
+							"en": "The evidence is recorded and the person with authority decides.",
+							"es": "La prueba queda anotada y decide quien tiene autoridad."
+						}
+					},
+					{
+						"id": "watch",
+						"label": {
+							"en": "Start it and have the supervisor watch the first hour",
+							"es": "Arrancarla y que el supervisor vigile la primera hora"
+						},
+						"level": 0,
+						"why": {
+							"en": "Watching does not stop a blade. The distance is still unproven.",
+							"es": "Vigilar no detiene una cuchilla. La distancia sigue sin demostrarse."
+						}
+					},
+					{
+						"id": "word",
+						"label": {
+							"en": "Start it on the operator's word, and write it up at shift end",
+							"es": "Arrancarla con la palabra del operador y anotarlo al final del turno"
+						},
+						"level": 0,
+						"why": {
+							"en": "The operator's word is not a measurement, and paperwork afterwards cannot hold anything back.",
+							"es": "La palabra del operador no es una medición, y anotarlo después no retiene nada."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Write the guarding plan",
+				"es": "Escribe el plan de protección"
+			},
+			"brief": {
+				"en": "Write the plan for the cutting press: how it is fed, what guards it, who restarts it and on what evidence, what happens to the old reports and to the rush order. Give your reason for each.",
+				"es": "Escribe el plan para la prensa cortadora: cómo se alimenta, qué la protege, quién la rearranca y con qué prueba, qué pasa con los avisos antiguos y con el pedido urgente. Da el motivo de cada cosa."
+			},
+			"sheet": [
+				{
+					"en": "The customer can absorb 20 hours of stoppage on this machine.",
+					"es": "El cliente puede absorber 20 horas de parada de esta máquina."
+				},
+				{
+					"en": "The blade is reached during feeding, so access is needed in normal operation.",
+					"es": "La cuchilla se alcanza al alimentar, así que hace falta acceso en el trabajo normal."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The stop times for each option are the fitter's estimates.",
+				"es": "Los tiempos de parada de cada opción son estimaciones del mecánico."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "guard",
+						"kind": "total",
+						"text": {
+							"en": "Nobody can reach the blade while the machine runs",
+							"es": "Nadie puede alcanzar la cuchilla con la máquina en marcha"
+						},
+						"why": {
+							"en": "A sign, a briefing or a loose guard leaves the hand and the blade together, and so does running the order first. The feed has to change and a guard has to be there.",
+							"es": "Un aviso, una charla o una protección floja dejan juntas la mano y la cuchilla, igual que producir antes el pedido. Hay que cambiar la alimentación y poner protección."
+						},
+						"column": "do",
+						"amounts": {
+							"feed": {
+								"redesign": 0,
+								"method": 0,
+								"fixed": 1,
+								"interlock": 1,
+								"sign": 1,
+								"loose": 1,
+								"auth": 1,
+								"word": 1,
+								"reopen": 1,
+								"closed": 1,
+								"date": 1,
+								"push": 1
+							},
+							"guard": {
+								"redesign": 1,
+								"method": 1,
+								"fixed": 0,
+								"interlock": 0,
+								"sign": 1,
+								"loose": 1,
+								"auth": 1,
+								"word": 1,
+								"reopen": 1,
+								"closed": 1,
+								"date": 1,
+								"push": 1
+							},
+							"restart": {
+								"redesign": 0,
+								"method": 0,
+								"fixed": 0,
+								"interlock": 0,
+								"sign": 0,
+								"loose": 0,
+								"auth": 0,
+								"word": 0,
+								"reopen": 0,
+								"closed": 0,
+								"date": 0,
+								"push": 0
+							},
+							"reports": {
+								"redesign": 0,
+								"method": 0,
+								"fixed": 0,
+								"interlock": 0,
+								"sign": 0,
+								"loose": 0,
+								"auth": 0,
+								"word": 0,
+								"reopen": 0,
+								"closed": 0,
+								"date": 0,
+								"push": 0
+							},
+							"order": {
+								"redesign": 1,
+								"method": 1,
+								"fixed": 1,
+								"interlock": 1,
+								"sign": 1,
+								"loose": 1,
+								"auth": 1,
+								"word": 1,
+								"reopen": 1,
+								"closed": 1,
+								"date": 0,
+								"push": 1
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "restart",
+						"kind": "total",
+						"text": {
+							"en": "Restart needs recorded evidence and the responsible person",
+							"es": "El rearranque exige prueba anotada y la persona responsable"
+						},
+						"why": {
+							"en": "An operator's word is not a check of the guard.",
+							"es": "La palabra del operador no es una comprobación de la protección."
+						},
+						"column": "do",
+						"amounts": {
+							"feed": {
+								"redesign": 0,
+								"method": 0,
+								"fixed": 0,
+								"interlock": 0,
+								"sign": 0,
+								"loose": 0,
+								"auth": 0,
+								"word": 0,
+								"reopen": 0,
+								"closed": 0,
+								"date": 0,
+								"push": 0
+							},
+							"guard": {
+								"redesign": 0,
+								"method": 0,
+								"fixed": 0,
+								"interlock": 0,
+								"sign": 0,
+								"loose": 0,
+								"auth": 0,
+								"word": 0,
+								"reopen": 0,
+								"closed": 0,
+								"date": 0,
+								"push": 0
+							},
+							"restart": {
+								"redesign": 1,
+								"method": 1,
+								"fixed": 1,
+								"interlock": 1,
+								"sign": 1,
+								"loose": 1,
+								"auth": 0,
+								"word": 1,
+								"reopen": 1,
+								"closed": 1,
+								"date": 1,
+								"push": 1
+							},
+							"reports": {
+								"redesign": 0,
+								"method": 0,
+								"fixed": 0,
+								"interlock": 0,
+								"sign": 0,
+								"loose": 0,
+								"auth": 0,
+								"word": 0,
+								"reopen": 0,
+								"closed": 0,
+								"date": 0,
+								"push": 0
+							},
+							"order": {
+								"redesign": 0,
+								"method": 0,
+								"fixed": 0,
+								"interlock": 0,
+								"sign": 0,
+								"loose": 0,
+								"auth": 0,
+								"word": 0,
+								"reopen": 0,
+								"closed": 0,
+								"date": 0,
+								"push": 0
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "reports",
+						"kind": "total",
+						"text": {
+							"en": "The unfixed reports get an owner",
+							"es": "Los avisos sin corregir tienen responsable"
+						},
+						"why": {
+							"en": "Closed with no action is how this went on.",
+							"es": "Cerrarlos sin acción es como se llegó hasta aquí."
+						},
+						"column": "do",
+						"amounts": {
+							"feed": {
+								"redesign": 0,
+								"method": 0,
+								"fixed": 0,
+								"interlock": 0,
+								"sign": 0,
+								"loose": 0,
+								"auth": 0,
+								"word": 0,
+								"reopen": 0,
+								"closed": 0,
+								"date": 0,
+								"push": 0
+							},
+							"guard": {
+								"redesign": 0,
+								"method": 0,
+								"fixed": 0,
+								"interlock": 0,
+								"sign": 0,
+								"loose": 0,
+								"auth": 0,
+								"word": 0,
+								"reopen": 0,
+								"closed": 0,
+								"date": 0,
+								"push": 0
+							},
+							"restart": {
+								"redesign": 0,
+								"method": 0,
+								"fixed": 0,
+								"interlock": 0,
+								"sign": 0,
+								"loose": 0,
+								"auth": 0,
+								"word": 0,
+								"reopen": 0,
+								"closed": 0,
+								"date": 0,
+								"push": 0
+							},
+							"reports": {
+								"redesign": 1,
+								"method": 1,
+								"fixed": 1,
+								"interlock": 1,
+								"sign": 1,
+								"loose": 1,
+								"auth": 1,
+								"word": 1,
+								"reopen": 0,
+								"closed": 1,
+								"date": 1,
+								"push": 1
+							},
+							"order": {
+								"redesign": 0,
+								"method": 0,
+								"fixed": 0,
+								"interlock": 0,
+								"sign": 0,
+								"loose": 0,
+								"auth": 0,
+								"word": 0,
+								"reopen": 0,
+								"closed": 0,
+								"date": 0,
+								"push": 0
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "time",
+						"kind": "total",
+						"text": {
+							"en": "The machine is stopped for 20 hours at most",
+							"es": "La máquina está parada 20 horas como máximo"
+						},
+						"why": {
+							"en": "The customer can absorb 20 hours. More than that loses the order.",
+							"es": "El cliente puede absorber 20 horas. Más que eso pierde el pedido."
+						},
+						"column": "do",
+						"amounts": {
+							"feed": {
+								"redesign": 16,
+								"method": 4,
+								"fixed": 0,
+								"interlock": 0,
+								"sign": 0,
+								"loose": 0,
+								"auth": 0,
+								"word": 0,
+								"reopen": 0,
+								"closed": 0,
+								"date": 0,
+								"push": 0
+							},
+							"guard": {
+								"redesign": 0,
+								"method": 0,
+								"fixed": 2,
+								"interlock": 6,
+								"sign": 0,
+								"loose": 0,
+								"auth": 0,
+								"word": 0,
+								"reopen": 0,
+								"closed": 0,
+								"date": 0,
+								"push": 0
+							},
+							"restart": {
+								"redesign": 0,
+								"method": 0,
+								"fixed": 0,
+								"interlock": 0,
+								"sign": 0,
+								"loose": 0,
+								"auth": 0,
+								"word": 0,
+								"reopen": 0,
+								"closed": 0,
+								"date": 0,
+								"push": 0
+							},
+							"reports": {
+								"redesign": 0,
+								"method": 0,
+								"fixed": 0,
+								"interlock": 0,
+								"sign": 0,
+								"loose": 0,
+								"auth": 0,
+								"word": 0,
+								"reopen": 0,
+								"closed": 0,
+								"date": 0,
+								"push": 0
+							},
+							"order": {
+								"redesign": 0,
+								"method": 0,
+								"fixed": 0,
+								"interlock": 0,
+								"sign": 0,
+								"loose": 0,
+								"auth": 0,
+								"word": 0,
+								"reopen": 0,
+								"closed": 0,
+								"date": 0,
+								"push": 0
+							}
+						},
+						"max": 20
+					},
+					{
+						"id": "reason",
+						"kind": "filled",
+						"text": {
+							"en": "Every choice has its reason and evidence",
+							"es": "Cada elección tiene su motivo y prueba"
+						},
+						"why": {
+							"en": "A plan without the evidence it rests on cannot be checked by anyone.",
+							"es": "Un plan sin la prueba en que se apoya no lo puede comprobar nadie."
+						},
+						"column": "proof",
+						"min_length": 10
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"follow_up": true,
+		"title": {
+			"en": "A different machine, the same pressure",
+			"es": "Otra máquina, la misma presión"
+		},
+		"brief": {
+			"en": "A packing line interlock is held closed with tape because it trips often. An order is due today. Choose what happens now, what you ask for, what you fix and how it restarts.",
+			"es": "Un enclavamiento de una línea de empaque está anulado con cinta porque salta a menudo. Hay un pedido para hoy. Elige qué pasa ahora, qué pides, qué corriges y cómo se rearranca."
+		},
+		"data": {},
+		"imperfect": {
+			"en": "Nobody knows how long the tape has been there.",
+			"es": "Nadie sabe desde cuándo está la cinta."
+		},
+		"task": {
+			"type": "register",
+			"register": "packing"
+		}
+	},
+	"registers": {
+		"evidence": {
+			"id": "evidence",
+			"title": {
+				"en": "What the evidence shows",
+				"es": "Qué muestran los indicios"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "shows",
+					"kind": "choice",
+					"label": {
+						"en": "What it shows",
+						"es": "Qué muestra"
+					},
+					"choices": [
+						{
+							"id": "bypass",
+							"label": {
+								"en": "The guard has been defeated and people are exposed now",
+								"es": "La protección está anulada y hay personas expuestas ahora"
+							}
+						},
+						{
+							"id": "design",
+							"label": {
+								"en": "The way the work is designed pushes people to reach past",
+								"es": "El diseño del trabajo empuja a pasar la mano"
+							}
+						},
+						{
+							"id": "system",
+							"label": {
+								"en": "Reporting is not leading to fixes",
+								"es": "Los avisos no están llevando a correcciones"
+							}
+						},
+						{
+							"id": "pressure",
+							"label": {
+								"en": "Pressure to hurry, which says nothing about safety",
+								"es": "Presión para correr, que no dice nada sobre la seguridad"
+							}
+						}
+					]
+				},
+				{
+					"id": "ask",
+					"kind": "text",
+					"label": {
+						"en": "What else you would ask for",
+						"es": "Qué más pedirías"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "rate",
+					"label": {
+						"en": "Shift log: parts per hour rose after the guard was loosened",
+						"es": "Registro del turno: más piezas por hora desde que se aflojó la protección"
+					}
+				},
+				{
+					"id": "operator",
+					"label": {
+						"en": "Operator: the guard blocks the part from being fed",
+						"es": "Operador: la protección impide alimentar la pieza"
+					}
+				},
+				{
+					"id": "reports",
+					"label": {
+						"en": "Two near-miss reports on this machine, closed with no action",
+						"es": "Dos avisos de casi accidente de esta máquina, cerrados sin acción"
+					}
+				},
+				{
+					"id": "order",
+					"label": {
+						"en": "A rush order is waiting",
+						"es": "Hay un pedido urgente esperando"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"rate.shows": {
+						"accept": [
+							"bypass"
+						],
+						"why": {
+							"en": "Output rising after the guard was loosened is a sign the work is now done with the guard defeated.",
+							"es": "Que la producción suba al aflojar la protección indica que ahora se trabaja con ella anulada."
+						}
+					},
+					"operator.shows": {
+						"accept": [
+							"design"
+						],
+						"why": {
+							"en": "The operator is describing a feed that does not work with the guard. That is a design problem to fix, not only a person to correct.",
+							"es": "El operador describe una alimentación que no funciona con la protección. Es un problema de diseño que corregir, no solo una persona."
+						}
+					},
+					"reports.shows": {
+						"accept": [
+							"system"
+						],
+						"why": {
+							"en": "A report closed with no action records the hazard and leaves it there.",
+							"es": "Un aviso cerrado sin acción registra el peligro y lo deja donde está."
+						}
+					},
+					"order.shows": {
+						"accept": [
+							"pressure"
+						],
+						"why": {
+							"en": "An urgent order explains the pressure. It is not evidence that running is safe.",
+							"es": "Un pedido urgente explica la presión. No prueba que sea seguro producir."
+						}
+					}
+				}
+			}
+		},
+		"packing": {
+			"id": "packing",
+			"title": {
+				"en": "The taped interlock",
+				"es": "El enclavamiento con cinta"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "do",
+					"kind": "choice",
+					"label": {
+						"en": "Your choice",
+						"es": "Tu elección"
+					},
+					"choices": [
+						{
+							"id": "stop",
+							"label": {
+								"en": "Stop the line and keep it stopped",
+								"es": "Parar la línea y mantenerla parada"
+							}
+						},
+						{
+							"id": "tape",
+							"label": {
+								"en": "Leave the tape until the shift ends",
+								"es": "Dejar la cinta hasta el fin del turno"
+							}
+						},
+						{
+							"id": "log",
+							"label": {
+								"en": "Ask for the trip log, the fault reports and the last interlock check",
+								"es": "Pedir el registro de disparos, los avisos de avería y la última comprobación del enclavamiento"
+							}
+						},
+						{
+							"id": "name",
+							"label": {
+								"en": "Ask who put the tape on, and discipline them",
+								"es": "Preguntar quién puso la cinta y sancionarlo"
+							}
+						},
+						{
+							"id": "cause",
+							"label": {
+								"en": "Find why it trips and fix that cause",
+								"es": "Averiguar por qué salta y corregir esa causa"
+							}
+						},
+						{
+							"id": "swap",
+							"label": {
+								"en": "Fit a less sensitive switch so it trips less",
+								"es": "Poner un interruptor menos sensible para que salte menos"
+							}
+						},
+						{
+							"id": "test",
+							"label": {
+								"en": "An authorised person restarts after the interlock has been tested and the result recorded",
+								"es": "Una persona autorizada rearranca tras probar el enclavamiento y anotar el resultado"
+							}
+						},
+						{
+							"id": "word",
+							"label": {
+								"en": "The line leader restarts when the tape is off",
+								"es": "El jefe de línea rearranca cuando se quite la cinta"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "now",
+					"label": {
+						"en": "What happens to the line now",
+						"es": "Qué pasa ahora con la línea"
+					}
+				},
+				{
+					"id": "evidence",
+					"label": {
+						"en": "What you ask for",
+						"es": "Qué pides"
+					}
+				},
+				{
+					"id": "fix",
+					"label": {
+						"en": "What you do about the trips",
+						"es": "Qué haces con los disparos"
+					}
+				},
+				{
+					"id": "restart",
+					"label": {
+						"en": "Restart",
+						"es": "Rearranque"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"now.do": {
+						"accept": [
+							"stop"
+						],
+						"why": {
+							"en": "With the interlock taped, the safeguard is not there. The line does not run.",
+							"es": "Con el enclavamiento anulado la protección no existe. La línea no funciona."
+						}
+					},
+					"evidence.do": {
+						"accept": [
+							"log"
+						],
+						"why": {
+							"en": "The trip history and the last check tell you whether the interlock, the guard or the work is at fault.",
+							"es": "El historial de disparos y la última comprobación dicen si falla el enclavamiento, el resguardo o el trabajo."
+						}
+					},
+					"fix.do": {
+						"accept": [
+							"cause"
+						],
+						"why": {
+							"en": "An interlock that trips often is why it was taped. A switch that trips less may protect less.",
+							"es": "Que salte a menudo es la razón de la cinta. Un interruptor que salta menos puede proteger menos."
+						}
+					},
+					"restart.do": {
+						"accept": [
+							"test"
+						],
+						"why": {
+							"en": "Removing tape does not show the interlock works. The test record and an authorised person do.",
+							"es": "Quitar la cinta no demuestra que el enclavamiento funcione. El registro de la prueba y una persona autorizada sí."
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Your guarding plan",
+				"es": "Tu plan de protección"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "do",
+					"kind": "choice",
+					"label": {
+						"en": "Your choice",
+						"es": "Tu elección"
+					},
+					"choices": [
+						{
+							"id": "redesign",
+							"label": {
+								"en": "Redesign the feed so no hand goes near the blade (16 h stopped)",
+								"es": "Rediseñar la alimentación para que la mano no se acerque a la cuchilla (16 h parada)"
+							}
+						},
+						{
+							"id": "method",
+							"label": {
+								"en": "Change the method: a feeding fixture that works with the guard in place (4 h stopped)",
+								"es": "Cambiar el método: un útil de alimentación que funcione con la protección puesta (4 h parada)"
+							}
+						},
+						{
+							"id": "fixed",
+							"label": {
+								"en": "Guard refitted and checked by a competent person (2 h stopped)",
+								"es": "Protección repuesta y comprobada por una persona competente (2 h parada)"
+							}
+						},
+						{
+							"id": "interlock",
+							"label": {
+								"en": "Interlocked guard, checked with a bypass attempt (6 h stopped)",
+								"es": "Resguardo con enclavamiento, probado intentando anularlo (6 h parada)"
+							}
+						},
+						{
+							"id": "sign",
+							"label": {
+								"en": "Warning sign and a briefing",
+								"es": "Señal de aviso y una charla"
+							}
+						},
+						{
+							"id": "loose",
+							"label": {
+								"en": "Guard left loose until the order is finished",
+								"es": "Protección floja hasta terminar el pedido"
+							}
+						},
+						{
+							"id": "auth",
+							"label": {
+								"en": "The machine's responsible person restarts only on a recorded guard check",
+								"es": "El responsable de la máquina rearranca solo con la comprobación de la protección anotada"
+							}
+						},
+						{
+							"id": "word",
+							"label": {
+								"en": "The shift supervisor restarts when the operator says it is fine",
+								"es": "El supervisor de turno rearranca cuando el operador dice que está bien"
+							}
+						},
+						{
+							"id": "reopen",
+							"label": {
+								"en": "Reopen both reports with an owner and a date",
+								"es": "Reabrir los dos avisos con responsable y fecha"
+							}
+						},
+						{
+							"id": "closed",
+							"label": {
+								"en": "Leave the reports closed and log this one",
+								"es": "Dejar los avisos cerrados y anotar este"
+							}
+						},
+						{
+							"id": "date",
+							"label": {
+								"en": "Give the customer a new date or move the order to a guarded machine",
+								"es": "Dar nueva fecha al cliente o pasar el pedido a una máquina protegida"
+							}
+						},
+						{
+							"id": "push",
+							"label": {
+								"en": "Finish the rush order on this machine first",
+								"es": "Terminar antes el pedido urgente en esta máquina"
+							}
+						}
+					]
+				},
+				{
+					"id": "proof",
+					"kind": "text",
+					"label": {
+						"en": "Why, and the evidence you will ask for",
+						"es": "Por qué y qué prueba pedirás"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "feed",
+					"label": {
+						"en": "How the part is fed",
+						"es": "Cómo se alimenta la pieza"
+					}
+				},
+				{
+					"id": "guard",
+					"label": {
+						"en": "What stands between a person and the blade",
+						"es": "Qué separa a la persona de la cuchilla"
+					}
+				},
+				{
+					"id": "restart",
+					"label": {
+						"en": "Who restarts, and on what evidence",
+						"es": "Quién rearranca y con qué prueba"
+					}
+				},
+				{
+					"id": "reports",
+					"label": {
+						"en": "The two closed reports",
+						"es": "Los dos avisos cerrados"
+					}
+				},
+				{
+					"id": "order",
+					"label": {
+						"en": "The rush order",
+						"es": "El pedido urgente"
+					}
+				}
+			],
+			"answer": {
+				"cells": {}
+			}
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "evidence",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Reads most of the evidence correctly.",
+							"es": "Lee bien la mayoría de los indicios."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 75
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Reads all four pieces of evidence correctly.",
+							"es": "Lee bien los cuatro indicios."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "distance",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the distance needed with the measured stopping time.",
+							"es": "Halla la distancia necesaria con el tiempo de parada medido."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.now",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "All three figures, including the shortfall.",
+							"es": "Las tres cifras, incluido lo que falta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "restart",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Holds restart for evidence and the authorised person.",
+							"es": "Retiene el rearranque hasta tener prueba y persona autorizada."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.choice",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also finds how far short the curtain is.",
+							"es": "Además halla cuánto le falta a la cortina."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.choice",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.short",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "create",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "A plan that keeps people away from the blade and controls restart.",
+							"es": "Un plan que mantiene a las personas lejos de la cuchilla y controla el rearranque."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.guard",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.restart",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also fits the stoppage, reopens the reports and gives reasons.",
+							"es": "Además cabe en la parada, reabre los avisos y da motivos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.guard",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.restart",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.time",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.reports",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.reason",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "evidence",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.evidence.do",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "restart",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.now.do",
+								"eq": true
+							},
+							{
+								"metric": "ok.restart.do",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "operator_fault",
+			"title": {
+				"en": "A bypassed guard is only the operator's fault",
+				"es": "Una protección anulada es solo culpa del operador"
+			},
+			"explain": {
+				"en": "A workaround is evidence about the design of the work. Haghighi and colleagues group reasons for bypassing across ergonomics, productivity, the machine, behaviour and workplace climate.",
+				"es": "Un atajo es un indicio sobre el diseño del trabajo. Haghighi y sus colegas agrupan los motivos para anular protecciones en ergonomía, productividad, máquina, conducta y clima de trabajo."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.operator.shows",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "old_stop_time",
+			"title": {
+				"en": "The distance set at installation stays right",
+				"es": "La distancia fijada al instalar sigue valiendo"
+			},
+			"explain": {
+				"en": "Stopping time changes as brakes wear. The distance has to follow the current measurement.",
+				"es": "El tiempo de parada cambia con el desgaste del freno. La distancia debe seguir la medición actual."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.old_stop_time",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "word_restart",
+			"title": {
+				"en": "Someone saying it is fine is enough to restart",
+				"es": "Basta con que alguien diga que está bien para rearrancar"
+			},
+			"explain": {
+				"en": "Restart needs recorded evidence and the person with authority.",
+				"es": "El rearranque exige prueba anotada y la persona con autoridad."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.choice",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "sign_guard",
+			"title": {
+				"en": "A sign or a briefing can stand in for a guard",
+				"es": "Un aviso o una charla pueden sustituir a una protección"
+			},
+			"explain": {
+				"en": "A sign changes nothing between the hand and the blade.",
+				"es": "Un aviso no cambia nada entre la mano y la cuchilla."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "crit.guard",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 60,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Read the evidence (scenario 1).",
+					"es": "Leer los indicios (escenario 1)."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Safety distance and why it changes (scenario 2).",
+					"es": "Distancia de seguridad y por qué cambia (escenario 2)."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Restart decision and guarding plan (scenarios 3 and 4).",
+					"es": "Decisión de rearranque y plan de protección (escenarios 3 y 4)."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Unfamiliar case and debrief.",
+					"es": "Caso nuevo y puesta en común."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Which evidence would have shown this problem before anyone reached past the guard?",
+				"es": "¿Qué indicio habría mostrado el problema antes de que alguien pasara la mano?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "University of Arizona, Environmental Health and Safety, 'Machine Guarding / Safeguarding of Machinery Program', L-OS-GU-001, version 001, effective 30 July 2026, sections 4, 5.3, 6 and 7",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Maryland, Environmental Safety, Sustainability and Risk, 'Machine Safeguarding Fact Sheet', written May 1998, reviewed March 2004",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Haghighi, A., Jocelyn, S. and Chinniah, Y. (Polytechnique Montréal and IRSST), 'Testing and Improving an ISO 14119-Inspired Tool to Prevent Bypassing Safeguards on Industrial Machines', Safety, 6(3), 42, 2020, doi:10.3390/safety6030042",
+				"status": "confirmed"
+			},
+			{
+				"cite": "SafeWork NSW, code of practice 'Managing the risks of plant in the workplace', with amendments to December 2022, sections 3.3 and 4.1, restating Work Health and Safety Regulation clause 208. The NSW legislation site refused the fetch, so the Regulation itself was not read",
+				"status": "confirmed"
+			},
+			{
+				"cite": "29 CFR 1910.212, General requirements for all machines, paragraph (a), on osha.gov",
+				"status": "confirmed"
+			},
+			{
+				"cite": "29 CFR 1910.217, Mechanical power presses, paragraph (c)(3)(iii), on osha.gov",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Occupational Safety and Health Administration, Machine Guarding eTool, 'Presses: safety distance', web page, undated, formula and chart of stopping time against distance",
+				"status": "confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Occupational health and safety management; operations management",
+				"es": "Gestión de seguridad y salud en el trabajo; dirección de operaciones"
+			}
+		]
+	}
+}

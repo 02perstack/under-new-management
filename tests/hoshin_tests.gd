@@ -23,6 +23,7 @@ func run() -> void:
 	var plain=Model.new()
 	plain.start_business(1)
 	check(not plain.s.has(H.KEY) and H.valid_state(plain.s) and H.audit(plain.s).is_empty() and H.add(plain,"x","a","throughput",1,10)!="","absent section: nothing happens and old saves are valid")
+	ambitions()
 	var higher: Dictionary={"target":90,"review_at":100,"guard_baseline":95,"measure":"first_pass_yield"}
 	check(H.judge(higher,72,true,95,true,50)=="behind" and H.judge(higher,91,true,95,true,50)=="on_track","before the date: behind or on track")
 	check(H.judge(higher,90,true,96,true,100)=="met" and H.judge(higher,90,true,90,true,100)=="unbalanced" and H.judge(higher,72,true,95,true,100)=="missed" and H.judge(higher,100,false,95,true,100)=="no_data","at the date: met, unbalanced (guardrail 95 to 90), missed, no data")
@@ -111,3 +112,30 @@ func integration() -> void:
 	check(game.report_text.text.contains("action: Move the test bench"),"ACC-1100: the action is typed and recorded on the review page")
 	game.queue_free()
 	for frame in 2: await process_frame
+
+## #1306: three ambitions reorder the bids and pick the review measures; two of them succeed on their own measures with the same accounting.
+func ambitions() -> void:
+	var volume=Model.new()
+	volume.start_business(1,1,true)
+	check(H.ambition(volume)=="" and H.ambition_review(volume).is_empty() and H.offer_order(volume)==[0,1],"no ambition: no review rows and the bids keep their order")
+	check(H.choose_ambition(volume,"nope")!="Ambition set: x" and H.ambition(volume)=="" and H.choose_ambition(volume,"volume").begins_with("Ambition set"),"an unknown ambition is refused and a known one is set")
+	var craft=Model.new()
+	craft.start_business(1,1,true)
+	H.choose_ambition(craft,"craft")
+	check(H.offer_order(volume)==[0,1] and H.offer_order(craft)==[1,0],"the ambition decides which bid leads: "+str(H.offer_order(craft)))
+	for model in [volume,craft]:
+		for count in 90: model.tick()
+	check(H.ambition_review(volume).map(func(row): return row.measure)==["throughput","schedule_attainment"] and H.ambition_review(craft).map(func(row): return row.measure)==["first_pass_yield","open_incidents"],"each ambition reads its own measures at review")
+	var open_incidents: Dictionary=H.ambition_review(craft)[1]
+	check(open_incidents.data and open_incidents.value==0 and H.ambition_review(volume)[0].data,"both succeed on their own measures")
+	var first: Dictionary=volume.s.duplicate(true)
+	var second: Dictionary=craft.s.duplicate(true)
+	first.business.erase("ambition")
+	second.business.erase("ambition")
+	check(JSON.stringify(first)==JSON.stringify(second) and volume.s.cash==craft.s.cash,"the accounting is identical whichever ambition is held")
+	var message: String=H.choose_ambition(craft,"people")
+	check(message.contains("restarts") and H.shifts_held(craft)==0 and int(craft.s.business.ambition.changes)==1 and H.choose_ambition(craft,"people").begins_with("That is already"),"changing it says it restarts the count, once")
+	check(Save.check_state(JSON.parse_string(JSON.stringify(craft.s))) and H.valid_state(JSON.parse_string(JSON.stringify(craft.s))),"the ambition survives a save round-trip")
+	var bad: Dictionary=JSON.parse_string(JSON.stringify(craft.s))
+	bad.business.ambition.id="glory"
+	check(not H.valid_state(bad),"an unknown ambition in a save is rejected")

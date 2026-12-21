@@ -21,6 +21,28 @@ func run() -> void:
 	check(Appraisal.appraise([-100,-10,-10],1000).irr.status=="none","all-negative flows have no IRR")
 	check(Appraisal.appraise([-100,230,-132],1000).irr.status=="ambiguous","two sign changes: IRR reported ambiguous, not picked")
 	check(Appraisal.appraise([100,50],1000).has("error") and Appraisal.appraise([-100],1000).has("error") and Appraisal.appraise([-100,5],-1).has("error"),"bad inputs are refused")
+	# Published payback: OpenStax, Principles of Accounting vol. 2, Managerial Accounting (2019), section 11.2.
+	check(near(Appraisal.payback([-40000,10000,10000,5000,5000,7500,7500]).uniform_years,5.33,0.005),"OpenStax 11.2 partial year: 5.33 years")
+	check(near(Appraisal.payback([-150000,10000,20000,20000,15000,15000,20000,20000,20000,20000]).uniform_years,8.5),"OpenStax 11.2 uneven flows: 8.5 years")
+	# Published NPV, same book, section 11.4. It prints $16,640 and $7,860 using three-decimal annuity factors (3.791,
+	# 5.786); the unrounded sums are $16,631.47 and $7,863.73.
+	check(near(Appraisal.npv([-135000,40000,40000,40000,40000,40000],0.10),16640.0,10.0),"OpenStax 11.4: NPV 16,640 to table rounding")
+	check(near(Appraisal.npv([-50000,10000,10000,10000,10000,10000,10000,10000],0.05),7860.0,5.0),"OpenStax 11.4: NPV 7,860 to table rounding")
+	# Published present cost with salvage: S. Duran, METU IE347 lecture notes, week 4, "Equal-life alternatives": electric,
+	# gas and solar machines at 10% over 5 years print -5,787.54, -5,936.245 and -6,127.45 (four-decimal factors).
+	var electric: float=Appraisal.life_cycle_cost([2500,900,900,900,900,900],0.10,200)
+	var gas: float=Appraisal.life_cycle_cost([3500,700,700,700,700,700],0.10,350)
+	var solar: float=Appraisal.life_cycle_cost([6000,50,50,50,50,50],0.10,100)
+	check(near(electric,5787.54,0.05) and near(gas,5936.245,0.05) and near(solar,6127.45,0.05) and electric<gas and gas<solar,"METU life-cycle example")
+	# Issue 984 comparison, independent sums: A 14,973.70, B 14,947.41; one 500 repair in year 2 adds 413.22 to B.
+	var cost_a: float=Appraisal.life_cycle_cost([10000,2000,2000,2000],0.10)
+	var cost_b: float=Appraisal.life_cycle_cost([5000,4000,4000,4000],0.10)
+	check(near(cost_a,14973.70,0.005) and near(cost_b,14947.41,0.005) and cost_b<cost_a,"B is cheaper over three years")
+	var repaired: float=Appraisal.life_cycle_cost([5000,4000,4500,4000],0.10)
+	check(near(repaired-cost_b,413.22,0.005) and repaired>cost_a,"one repair makes A cheaper")
+	check(is_nan(Appraisal.npv([-100,121],-1.0)) and is_nan(Appraisal.npv([-100,121],-2.0)) and near(Appraisal.npv([-100,121],-0.5),142.0),"a discount rate of -100% or below is invalid, not zero")
+	check(is_nan(Appraisal.npv([-100,INF],0.1)) and is_nan(Appraisal.npv([-100,5],NAN)) and Appraisal.irr([-100,NAN]).status=="none" and Appraisal.payback([-100,INF]).year==-1,"non-finite flows give no figure")
+	check(is_nan(Appraisal.life_cycle_cost([],0.1)) and is_nan(Appraisal.life_cycle_cost([100],0.1,INF)),"no costs or endless salvage: no figure")
 	var m=Model.new()
 	m.start_business(1)
 	var before: String=JSON.stringify(m.s)

@@ -2,7 +2,9 @@ extends "res://tests/test_case.gd"
 ## Case builder (ACC-1703): a method module is data. It loads, is checked against the college-level standard's shape, marks the
 ## player's work into evidence, never claims a review that did not happen, and exports an instructor pack in two languages.
 const Module=preload("res://game/sim/method_module.gd")
+const Reg=preload("res://game/sim/register_builder.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
+const Walk=preload("res://tests/module_walk.gd")
 
 func issue_of(m: Dictionary, edit: Callable) -> String:
 	var copy: Dictionary=m.duplicate(true)
@@ -12,7 +14,11 @@ func issue_of(m: Dictionary, edit: Callable) -> String:
 func run() -> void:
 	check(Module.list().has("framework-example"),"modules are found in Training/modules")
 	catalogue_ids()
+	human_performance()
+	us_law_modules()
 	no_module_cap()
+	detector_names()
+	no_college_claim("res://Training")
 	for id in Module.list(): # a module no other suite names must still open in the player
 		var any: Dictionary=Module.load_file(Module.DIR+id+".json")
 		check(any.has("module"),"%s loads: %s" % [id,any.get("error","")])
@@ -87,6 +93,10 @@ func run() -> void:
 	check(r.metrics.decision_level==0 and not r.metrics["ok.choice"] and r.items[0].explain=="Ignores the failure rate.","a decision returns its level and the reason")
 	check(Module.check_task(copy,"s2",{"choice":"zzz"},"en").metrics.complete==false,"an unknown choice is not an answer")
 
+	free_criteria(m)
+	quality_modules()
+	people_modules()
+
 	# Instructor export.
 	var md: String=Module.export_markdown(m,"en")
 	check(md.begins_with("# FRAMEWORK EXAMPLE") and md.contains("**Draft, not reviewed by a qualified person; sources not yet recorded**") and md.contains("Framework example: it shows how"),"export: title, draft label, framework-example note")
@@ -107,6 +117,205 @@ func run() -> void:
 	else:
 		print("FAIL: method module %d of %d checks failed" % [failures.size(),checks])
 		quit(1)
+
+## #971-#974: the human performance modules. Each published case is asserted as printed, the right work passes, two
+## different plans pass the Create task and leaving a fatal hazard to rules or reminders does not.
+func human_performance() -> void:
+	var cases: Dictionary={
+		# Hallowell and Spencer 2024, Professional Safety, the model's direct-control examples.
+		"hp4-critical-control-verification":{"good":[{"roof":"rail","shredder":"lockout","truck":"barrier"},{"roof":"platform","shredder":"lockout","truck":"gate"}],"unsafe":{"roof":"training","shredder":"lockout","truck":"barrier"},"case":{"lockout.direct":"yes","guard.direct":"yes","fall.direct":"yes","train.direct":"no","sign.direct":"no","rules.direct":"no"}},
+		# Hallowell and Spencer 2024, example cases 1 to 3: Capacity, PSIF, Exposure.
+		"hp3-precursor-severity":{"good":[{"barrier":"barrier","jam":"lock","wrap":"wrap"},{"barrier":"barrier","jam":"lock","wrap":"trend"}],"unsafe":{"barrier":"brief","jam":"lock","wrap":"wrap"},"case":{"c1.class":"capacity","c2.class":"psif","c3.class":"exposure"}},
+		# Reason 2000, BMJ 320:768-770, active failures and latent conditions.
+		"hop27-human-performance":{"good":[{"lockout":"kit","reports":"follow","tool":"plan"},{"lockout":"guard","reports":"follow","tool":"plan"}],"unsafe":{"lockout":"retrain","reports":"follow","tool":"plan"},"case":{"slip.kind":"active","violation.kind":"active","pressure.kind":"latent","alarm.kind":"latent"}},
+		# Hollnagel, Wears and Braithwaite 2015, Table 1.
+		"hp27-safety-ii-resilience":{"good":[{"monitor":"stop","anticipate":"stop","respond":"stop","learn":"stop"},{"monitor":"less","anticipate":"less","respond":"stop","learn":"stop"}],"unsafe":{"monitor":"stop","anticipate":"stop","respond":"log","learn":"stop"},"case":{"few.view":"one","many.view":"two","liability.view":"one","resource.view":"two"}},
+	}
+	var walk=load("res://tests/module_walk.gd")
+	var Rubric=load("res://game/sim/rubric_engine.gd")
+	for id in cases:
+		var m: Dictionary=Module.load_file(Module.DIR+id+".json").get("module",{})
+		check(not m.is_empty() and Module.sourced(m) and Module.review_label(m,"en")==walk.label_of(m) and not Module.is_reviewed(m) and m.disagreements.size()>=2,id+": loads, three recorded sources, disagreements, not reviewed")
+		if m.is_empty(): continue
+		check(Module.spanish_gaps(m).is_empty(),id+": Spanish for every text "+str(Module.spanish_gaps(m)))
+		var printed: Dictionary=Module.check_task(m,"o1",{"state":{"cells":cases[id].case,"order":[]}},"en").metrics
+		check(cases[id].case.keys().all(func(k): return printed["ok."+k]),id+": the published case is marked as printed")
+		var responses: Dictionary={}
+		for s in m.scenarios+[m.follow_up_case]: responses[str(s.id)]=careful(m,s,cases[id].good[0])
+		var good: Dictionary=Rubric.evaluate(m,book_of(m,responses),"en")
+		check(good.status=="passed" and is_equal_approx(good.pct,100.0),id+": the right work passes at 100%: "+str(good.status)+" "+str(good.pct))
+		check(Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": right work shows no misconception "+str(Rubric.misconceptions(m,book_of(m,responses),"en")))
+		var other: Dictionary=Module.check_task(m,"a1",careful(m,Module.scenario(m,"a1"),cases[id].good[1]),"en").metrics
+		check(other.keys().filter(func(k): return k.begins_with("crit.")).all(func(k): return other[k]),id+": a second plan passes too")
+		check(cases[id].good[0]!=cases[id].good[1],id+": the second plan is a different plan, not the first one in another order")
+		responses.a1=careful(m,Module.scenario(m,"a1"),cases[id].unsafe)
+		check(Rubric.evaluate(m,book_of(m,responses),"en").status=="not_passed" and not Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": the unsafe plan fails and is named")
+
+## #966, #967, #969: the US law modules. Each published case is marked as printed, the right work passes, two different
+## plans pass the Create task and an unlawful one fails.
+func us_law_modules() -> void:
+	var drive: Dictionary={"pay":"refer","talk":"leave","late":"records","closure":"refer","lead":"legal"}
+	var cover: Dictionary={"b1":"ben","b2":"ben","b3":"chi","b4":"chi"}
+	var claim: Dictionary={"first":"care","state":"both","details":"private","money":"estimate","return":"limits"}
+	var cases: Dictionary={
+		# #966: NLRB v. Transportation Management, 462 U.S. 393: a real infraction, common, never disciplined, warnings skipped, supervisor upset.
+		"lr35-union-organizing-decision":{"at":"o1","published":{"did_it.points":"not_enough","common.points":"against","nobody.points":"against","warnings.points":"against","upset.points":"against"},
+			"plans":[drive,drive.merged({"closure":"facts"},true)],"unsafe":drive.merged({"late":"warn"},true)},
+		# #967: scenario o1 is a calculation; the figures 29 CFR 778 prints are asserted below.
+		"us9-overtime-pay":{"at":"","published":{},"plans":[cover,cover.merged({"b4":"ana"},true)],"unsafe":cover.merged({"b4":"next"},true)},
+		# #969: scenario o1 is a calculation; the California guidebook's figures are asserted below.
+		"us11-workers-comp-two-states":{"at":"","published":{},"plans":[claim,claim.merged({"state":"form","return":"modified"},true)],"unsafe":claim.merged({"state":"wait"},true)},
+	}
+	for id in cases:
+		var c: Dictionary=cases[id]
+		var m: Dictionary=Module.load_file(Module.DIR+id+".json").get("module",{})
+		check(not m.is_empty() and Module.sourced(m) and Module.review_label(m,"en")==Walk.label_of(m) and not Module.is_reviewed(m) and m.disagreements.size()>=2,id+": loads, three recorded sources, disagreements, not reviewed")
+		if m.is_empty(): continue
+		check(Module.spanish_gaps(m).is_empty(),id+": Spanish for every text "+str(Module.spanish_gaps(m)))
+		if c.at!="":
+			var printed: Dictionary=Module.check_task(m,c.at,{"state":{"cells":c.published,"order":[]}},"en").metrics
+			check(c.published.keys().all(func(k): return printed["ok."+k]),id+": the published case is marked as printed")
+		var responses: Dictionary={}
+		for s in m.scenarios+[m.follow_up_case]: responses[str(s.id)]=careful(m,s,c.plans[0])
+		var good: Dictionary=Rubric.evaluate(m,book_of(m,responses),"en")
+		check(good.status=="passed" and is_equal_approx(good.pct,100.0),id+": the right work passes at 100%: "+str(good.status)+" "+str(good.pct))
+		check(Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": right work shows no misconception "+str(Rubric.misconceptions(m,book_of(m,responses),"en")))
+		check(c.plans[0]!=c.plans[1],id+": the second plan is a different plan, not the first one in another order")
+		var other: Dictionary=Module.check_task(m,"a1",careful(m,Module.scenario(m,"a1"),c.plans[1]),"en").metrics
+		check(other.keys().filter(func(k): return k.begins_with("crit.")).all(func(k): return other[k]),id+": a second plan passes too "+str(other))
+		responses.a1=careful(m,Module.scenario(m,"a1"),c.unsafe)
+		check(Rubric.evaluate(m,book_of(m,responses),"en").status=="not_passed" and not Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": the unsafe plan fails and is named")
+	# 29 CFR 778.110(a) $588 and (b) $637; 778.113 $1,560 a month is $9 an hour; 778.104 30 and 50 hours owe 10 overtime hours.
+	var overtime: Dictionary=Module.load_file(Module.DIR+"us9-overtime-pay.json").module
+	var printed_pay: Dictionary=Module.check_task(overtime,"o1",{"values":{"plain":588,"bonus":637,"salary":9,"weeks":10}},"en").metrics
+	check(printed_pay.items_pct==100.0,"US9 accepts the figures 29 CFR 778 prints")
+	check(Module.check_task(overtime,"o1",{"values":{"bonus":634}},"en").metrics.get("misconception.bonus_outside_rate",false),"US9 names the bonus left out of the rate")
+	# California DWC guidebook, chapter 5: $300 gives $200; $367 gives $244.67; $90 of lost wages gives $60. NY WCL 12: seven days.
+	var claims: Dictionary=Module.load_file(Module.DIR+"us11-workers-comp-two-states.json").module
+	check(Module.check_task(claims,"o1",{"values":{"g300":200,"aide":244.67,"tpd":60,"wait10":7,"wait20":0}},"en").metrics.items_pct==100.0,"US11 accepts the figures the guidebook prints")
+	check(Module.check_task(claims,"f1",{"values":{"ny":300}},"en").metrics.get("misconception.minimum_missed",false),"US11 names the missed minimum")
+
+## A careful player's answer to one scenario; `plan` is the choice per row of a Create task.
+func careful(m: Dictionary, s: Dictionary, plan: Dictionary) -> Dictionary:
+	match str(s.task.type):
+		"decision":
+			var best: Array=s.task.options.duplicate()
+			best.sort_custom(func(a,b): return int(a.level)>int(b.level))
+			return {"choice":best[0].id}
+		"calculation":
+			var values: Dictionary={}
+			for item in s.task.items: values[item.id]=Module.expected_value(item)
+			return {"values":values}
+	var spec: Dictionary=Module.register_spec(m,str(s.id))
+	var cells: Dictionary={}
+	for r in Reg.rows(spec):
+		for c in Reg.columns(spec):
+			var key: String=Reg.key(str(r.id),str(c.id))
+			var answer: Array=spec.answer.cells.get(key,{}).get("accept",[])
+			if str(c.kind)=="text": cells[key]="The shift supervisor checks this every week and records what was found."
+			elif not answer.is_empty(): cells[key]=answer[0]
+			else: cells[key]=plan[str(r.id)]
+	var state: Dictionary={"cells":cells,"order":[]}
+	state.order=Reg.rows(spec).map(func(r): return str(r.id)) if spec.get("rank",{}).is_empty() else Reg.sorted_order(spec,state)
+	return {"state":state}
+
+func book_of(m: Dictionary, responses: Dictionary) -> Dictionary:
+	var Rubric=load("res://game/sim/rubric_engine.gd")
+	var book: Dictionary=Rubric.new_book()
+	for sid in responses: Rubric.record(book,sid,Module.check_task(m,sid,responses[sid],"en").metrics,1)
+	return book
+
+## #976 and later: the people modules. The published case is asserted as printed, right work passes, two different Create
+## plans pass and each unsafe or unworkable one is refused and named.
+func people_modules() -> void:
+	var Rubric=load("res://game/sim/rubric_engine.gd")
+	var cases: Dictionary={
+		# Schaffer and McQuain, Virginia Tech CS 2104 notes, "K.T. PA Example": the IS and IS NOT facts as printed.
+		"hp27-problem-analysis":{"notes":{"fixture":"yes","rev_only":"no","shift":"no","gauge":"no"},
+			"printed":["o1",{"rash":"is","illness":"isnot","newplane":"is","oldplane":"isnot","water":"is","land":"isnot","exposed":"is","other":"isnot","some":"is","every":"isnot"},"side"],
+			"good":[{"contain.action":"hold","interact.action":"swap","revision.action":"drawing","gauge.action":"master"},{"contain.action":"quar","interact.action":"seat","revision.action":"swap","gauge.action":"master"}],
+			"bad":{"contain":{"contain.action":"ship"},"test":{"gauge.action":"retrain"},"hours":{"interact.action":"swap","revision.action":"swap"}}},
+		# Härgestam et al. 2013, BMJ Open 3(10) e003525: 319 call-outs, 45 closed loops, 14%. Ryan et al. 2025, WestJEM 26(6): 13 of 21 blood orders, 61.9%.
+		"crm1-crew-resource-management":{"figures":["o1",{"closed_share":14.1,"per_loop":7.1,"blood_closed":61.9}],
+			"good":[{"first.who":"lead","query.who":"deputy","crane.who":"sup","brief.who":"lead","first.how":"loop","query.how":"two","crane.how":"two","brief.how":"signed"},{"first.who":"sup","query.who":"lead","crane.who":"deputy","brief.who":"s2","first.how":"signed","query.how":"two","crane.how":"two","brief.how":"loop"}],
+			"bad":{"release":{"crane.who":"s2"},"check":{"crane.how":"assume"},"loop":{"brief.how":"once"},"load":{"query.who":"sup"}}},
+		# Tucker and Edmondson 2003, California Management Review 45(2): 194 failures, 166 problems, 86%.
+		"hp8-bad-news-up":{"figures":["o1",{"problems":166.0,"problem_share":85.6}],
+			"good":[{"first.action":"thank","parts.action":"hold","customer.action":"tell","feedback.action":"named","follow.action":"review"},{"first.action":"facts","parts.action":"split","customer.action":"tell","feedback.action":"board","follow.action":"review"}],
+			"bad":{"reporter":{"first.action":"blame"},"contain":{"parts.action":"ship"},"customer":{"customer.action":"silent"},"heard":{"feedback.action":"close"},"cause":{"follow.action":"warn"}}},
+		# Bevan and Hamblin 2009, JRSS A 172(1), Table 3: 3 services met the 75% in 8 minutes target in 2000-01 (of 32), 26 in 2004-05 (of 31).
+		"hp12-target-gaming":{"figures":["o1",{"more_met":23.0,"share_first":9.4,"share_last":83.9}],
+			"good":[{"safety.measure":"open_reports","delivery.measure":"orig","packing.measure":"net_good","press.measure":"demand","safety.guard":"confidential","delivery.guard":"log","packing.guard":"returns","press.guard":"wip"},{"safety.measure":"open_reports","delivery.measure":"both","packing.measure":"net_good","press.measure":"demand","safety.guard":"confidential","delivery.guard":"log","packing.guard":"returns","press.guard":"wip"}],
+			"bad":{"measure":{"safety.measure":"count_down"},"guard":{"packing.guard":"none"}}},
+	}
+	for id in cases:
+		var c: Dictionary=cases[id]
+		var m: Dictionary=Module.load_file(Module.DIR+id+".json").get("module",{})
+		check(not m.is_empty() and Module.sourced(m) and Module.review_label(m,"en")==Walk.label_of(m) and not Module.is_reviewed(m) and m.disagreements.size()>=2,id+": loads, three recorded sources, disagreements, not reviewed")
+		if m.is_empty(): continue
+		check(Module.spanish_gaps(m).is_empty(),id+": Spanish for every text "+str(Module.spanish_gaps(m)))
+		check(["apply","analyse","evaluate","create"].all(func(b): return m.outcomes.any(func(o): return o.bloom==b)),id+": outcomes at all four levels")
+		if c.has("printed"):
+			var state: Dictionary={}
+			for row in c.printed[1]: state[row+"."+c.printed[2]]=c.printed[1][row]
+			var marked: Dictionary=Module.check_task(m,c.printed[0],{"state":{"cells":state,"order":[]}},"en").metrics
+			check(c.printed[1].keys().all(func(r): return marked["ok."+r+"."+c.printed[2]]),id+": the published case is marked as printed")
+		if c.has("figures"):
+			var values: Dictionary={}
+			for k in c.figures[1]: values[k]=c.figures[1][k]
+			var marked: Dictionary=Module.check_task(m,c.figures[0],{"values":values},"en").metrics
+			check(c.figures[1].keys().all(func(k): return marked["ok."+k]),id+": the published figures are accepted")
+		var plan_for=func(cells: Dictionary) -> Dictionary:
+			var all: Dictionary=cells.duplicate()
+			for r in Reg.rows(Module.register_spec(m,"a1")): all[str(r.id)+".reason"]="This result would rule the cause out; if not seen it stays open."
+			return {"state":{"cells":all,"order":[]}}
+		var responses: Dictionary={}
+		for s in m.scenarios+[m.follow_up_case]: responses[str(s.id)]=plan_for.call(c.good[0]) if s.id=="a1" else careful(m,s,c.get("notes",{})) # notes: unscored choice cells of a given register
+		var good: Dictionary=Rubric.evaluate(m,book_of(m,responses),"en")
+		check(good.status=="passed" and is_equal_approx(good.pct,100.0),id+": the right work passes at 100%: "+str(good.status)+" "+str(good.pct))
+		check(Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": right work shows no misconception "+str(Rubric.misconceptions(m,book_of(m,responses),"en")))
+		var other: Dictionary=Module.check_task(m,"a1",plan_for.call(c.good[1]),"en").metrics
+		check(other.keys().filter(func(k): return k.begins_with("crit.")).all(func(k): return other[k]) and c.good[0]!=c.good[1],id+": a second, different plan passes too "+str(other))
+		for criterion in c.bad:
+			var cells: Dictionary=c.good[0].duplicate()
+			cells.merge(c.bad[criterion],true)
+			responses.a1=plan_for.call(cells)
+			check(not Module.check_task(m,"a1",responses.a1,"en").metrics["crit."+criterion],"%s: a plan that breaks %s is refused" % [id,criterion])
+		var first: Dictionary=c.good[0].duplicate()
+		first.merge(c.bad.values()[0],true)
+		responses.a1=plan_for.call(first)
+		check(Rubric.evaluate(m,book_of(m,responses),"en").status=="not_passed" and not Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": the unsafe plan fails and is named")
+
+## #991: a Create task needs no maintenance cost model: a budget (total) and a load limit with precedence (group_total) are
+## judged from the player's own register. Line-balance figures: three elements of 40, 35 and 30 s against a 75 s takt.
+## #991: nothing the player reads in a module or case calls itself college level (docs/planning/method-floor-grades.md).
+func no_college_claim(folder: String) -> void:
+	for sub in DirAccess.get_directories_at(folder): no_college_claim(folder+"/"+sub)
+	for file in DirAccess.get_files_at(folder):
+		if not file.ends_with(".json"): continue
+		var text: String=FileAccess.get_file_as_string(folder+"/"+file).to_lower()
+		check(not ["college level","college-level","university level","university-level","nivel universitario"].any(func(claim): return text.contains(claim)),"no college-level claim: "+folder+"/"+file)
+
+func free_criteria(example: Dictionary) -> void:
+	var m: Dictionary=example.duplicate(true)
+	m.registers["plan"]={"id":"plan","title":"Plan","columns":[{"id":"station","kind":"choice","label":"Station","choices":[{"id":"one","label":"1"},{"id":"two","label":"2"}]},{"id":"cost","kind":"number","label":"Cost"}],"rows":[{"id":"a","label":"A"},{"id":"b","label":"B"},{"id":"c","label":"C"}]}
+	var load: Dictionary={"id":"load","kind":"group_total","column":"station","amounts":{"a":40,"b":35,"c":30},"max":75,"before":[["a","c"]],"text":"Fits takt","why":"A station over takt is late every cycle."}
+	var budget: Dictionary={"id":"budget","kind":"total","column":"cost","max":100,"min":10,"text":"Fits the budget","why":"The money is not there."}
+	m.scenarios[2].task={"type":"register","register":"plan","criteria":[load,budget]}
+	m.rubric.outcomes[0].levels[1].when={"all":[{"metric":"s3:crit.load","eq":true}]}
+	check(Module.module_issue(m)=="","total and group_total criteria need no consequence: "+Module.module_issue(m))
+	var judge=func(cells: Dictionary) -> Dictionary: return Module.check_task(m,"s3",{"state":{"cells":cells,"order":[]}},"en").metrics
+	var good: Dictionary=judge.call({"a.station":"one","b.station":"one","c.station":"two","a.cost":40,"b.cost":40,"c.cost":20})
+	check(good["crit.load"] and good["crit.budget"],"75 s at a 75 s takt and $100 of $100 pass exactly at the limit")
+	check(judge.call({"a.station":"one","b.station":"two","c.station":"two","a.cost":1,"b.cost":4,"c.cost":5})["crit.load"],"a second balance is accepted too")
+	check(not judge.call({"a.station":"one","b.station":"one","c.station":"one"})["crit.load"],"105 s on one station fails")
+	check(not judge.call({"a.station":"two","b.station":"one","c.station":"one"})["crit.load"],"a step placed before the one it depends on fails")
+	var over: Dictionary=judge.call({"a.station":"one","b.station":"one","a.cost":40,"b.cost":40,"c.cost":21})
+	check(not over["crit.load"] and not over["crit.budget"],"a row left out, or a dollar over, fails")
+	check(not judge.call({"a.cost":3,"b.cost":3,"c.cost":3})["crit.budget"],"a total under the minimum fails")
+	budget.merge({"column":"station","amounts":{"a":{"one":60,"two":10},"b":{"one":60,"two":10},"c":{"one":60,"two":10}}},true)
+	check(Module.module_issue(m)=="" and judge.call({"a.station":"one","b.station":"two","c.station":"two"})["crit.budget"] and not judge.call({"a.station":"one","b.station":"one","c.station":"two"})["crit.budget"],"a choice can carry its own cost per row: $80 fits, $130 does not")
+	check(issue_of(m,func(x): x.scenarios[2].task.criteria[0].amounts.erase("b")).contains("amount for every row") and issue_of(m,func(x): x.scenarios[2].task.criteria[1].amounts.a.erase("two")).contains("every row and choice") and issue_of(m,func(x): x.scenarios[2].task.criteria[0].kind="loss_within").contains("needs a consequence"),"a criterion with missing amounts or no model is refused")
 
 ## #1227: every shipped module carries the id and tier of its row in docs/planning/method-tiers.md, and no id twice.
 func catalogue_ids() -> void:
@@ -130,6 +339,13 @@ func catalogue_ids() -> void:
 		titles[title]=id
 
 ## #1227: a learner who has attempted 60 modules can still attempt the next one.
+## Detectors read one attempt's own metrics, so a "scenario:metric" name never fires.
+func detector_names() -> void:
+	for id in Module.list():
+		for x in Module.load_file(Module.DIR+id+".json").get("module",{}).get("misconceptions",[]):
+			for name in Rubric.metric_names(x.detect):
+				check(not ":" in name,"%s: misconception %s reads %s without a scenario prefix" % [id,x.id,name])
+
 func no_module_cap() -> void:
 	var Modules=load("res://game/sim/method_modules.gd")
 	var model=load("res://game/sim/simulation.gd").new()
@@ -140,3 +356,61 @@ func no_module_cap() -> void:
 	var m: Dictionary=Module.load_file(Module.DIR+"framework-example.json").module
 	var result: Dictionary=Modules.attempt(model,m,str(m.scenarios[0].id),{})
 	check(not result.has("error") and model.s[Modules.KEY].size()==61,"the 61st module is recorded")
+
+## #625, #626, #627: the quality modules on the MA1 template. Published figures are asserted here against each module's own
+## reference answers; each Create task takes two different plans and refuses an unsafe or unworkable one.
+func quality_modules() -> void:
+	var qu1: Dictionary=template("qu1-control-charts",5,"s5",
+		{"column":"plan","good":{"bore":"xbar_hourly","coat":"imr_shift","wall":"xbar_hourly","label":"none"},
+		"other":{"bore":"imr_hourly","coat":"imr_shift","wall":"xbar_hourly","label":"xbar_hourly"},
+		"bad":{"bore":{"bore":"none"},"coat":{"coat":"xbar_shift"},"time":{"coat":"imr_shift","wall":"xbar_hourly","label":"xbar_hourly","bore":"xbar_hourly"}}})
+	# NIST/SEMATECH e-Handbook 6.3.2.2, flow-rate example: mean 50.81, limits 55.8041 and 45.8159.
+	var flow: Array=Module.scenario(qu1,"s1").task.items
+	check(absf(Module.expected_value(flow[2])-55.8041)<0.0001 and absf(Module.expected_value(flow[3])-45.8159)<0.0001,"QU1 computes the NIST 6.3.2.2 individuals limits")
+	var qu2: Dictionary=template("qu2-process-capability",5,"s5",
+		{"column":"work","good":{"press":"centre","seal":"none","brake":"chart","paint":"gauge"},
+		"other":{"press":"none","seal":"tighten","brake":"chart","paint":"none"},
+		"bad":{"brake":{"press":"centre","seal":"none","brake":"centre","paint":"gauge"},"fits":{"press":"tighten","paint":"centre"},"days":{"press":"centre","seal":"tighten","brake":"chart","paint":"gauge"},"two":{"press":"none","seal":"none","brake":"chart","paint":"none"}}})
+	# NIST/SEMATECH e-Handbook 6.1.6: LSL 8, USL 20, mean 16, s 2 gives Cp 1.0 and Cpk 0.6667.
+	var cap: Array=Module.scenario(qu2,"s1").task.items
+	check(is_equal_approx(Module.expected_value(cap[0]),1.0) and absf(Module.expected_value(cap[1])-0.6667)<0.0001,"QU2 computes the NIST 6.1.6 capability figures")
+	var parts: Callable=func(chosen: Array) -> Dictionary:
+		var out: Dictionary={}
+		for n in range(1,10): out["p%d" % n]="use" if n in chosen else "leave"
+		return out
+	var qu3: Dictionary=template("qu3-gauge-study",5,"s5",
+		{"column":"role","good":parts.call([1,2,4,7,8]),"other":parts.call([1,2,5,6,7,8]),
+		"bad":{"low":parts.call([3,4,5,7,8]),"high":parts.call([1,2,3,4,5]),"count":parts.call([1,2,7,8]),"time":parts.call([1,2,3,4,5,6,7,8]),"sound":parts.call([1,2,4,7,9])}})
+	# Koretsky (Oregon State, 2005): R&R 0.143 mil. NIST/SEMATECH 2.4.4.1: pooled 0.07871 ohm.cm.
+	check(absf(Module.expected_value(Module.scenario(qu3,"s4").task.items[2])-0.143)<0.0005 and absf(Module.expected_value(Module.scenario(qu3,"s1").task.items[1])-0.07871)<0.00002,"QU3 computes the published gauge study figures")
+
+## Loads a module, plays it right to 100%, and judges its Create task. `plans.bad` maps a criterion id to choices that must fail it.
+func template(id: String, count: int, create: String, plans: Dictionary) -> Dictionary:
+	var played: Dictionary=Walk.walk(self,id+".json",count,false)
+	var m: Dictionary=played.module
+	check(Module.sourced(m) and m.get("disagreements",[]).size()>=2,id+": three university or institute sources and two disagreements")
+	var fill=func(choices: Dictionary) -> Dictionary:
+		var cells: Dictionary={}
+		for row in choices:
+			cells[row+"."+plans.column]=choices[row]
+			cells[row+".reason"]="It fits the facts on the sheet."
+		return Module.check_task(m,create,{"state":{"cells":cells,"order":[]}},"en").metrics
+	var ids: Array=Module.scenario(m,create).task.criteria.map(func(c): return "crit."+str(c.id))
+	for which in ["good","other"]:
+		var r: Dictionary=fill.call(plans[which])
+		check(ids.all(func(k): return r[k]),"%s: the %s plan meets every criterion: %s" % [id,which,str(r)])
+	check(plans.good!=plans.other,id+": the two accepted plans differ")
+	for criterion in plans.bad: check(not fill.call(plans.bad[criterion])["crit."+criterion],"%s: an unworkable plan fails %s" % [id,criterion])
+	for s in m.scenarios:
+		var response: Dictionary={}
+		if s.task.type=="decision": response={"choice":s.task.options.filter(func(o): return int(o.level)==2)[0].id}
+		elif s.task.type=="register" and s.id!=create:
+			var spec: Dictionary=Module.register_spec(m,s.id)
+			var cells: Dictionary={}
+			for k in spec.answer.cells: cells[k]=str(spec.answer.cells[k].accept[0])
+			response={"state":{"cells":cells,"order":spec.rows.map(func(x): return x.id)}}
+		if not response.is_empty(): Rubric.record(played.book,s.id,Module.check_task(m,s.id,response,"en").metrics,10)
+		if s.task.type!="calculation": Rubric.record(played.wrong,s.id,Module.check_task(m,s.id,{"state":{"cells":{},"order":[]}},"en").metrics,10)
+	Rubric.record(played.book,create,fill.call(plans.good),10)
+	Walk.grade(self,id+".json",played)
+	return m

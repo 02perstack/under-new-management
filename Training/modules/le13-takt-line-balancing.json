@@ -41,12 +41,48 @@
 				"en": "Judge what a demand change does to a line: stations, overload, shortfall and overtime.",
 				"es": "Juzgar qué hace un cambio de demanda a una línea: estaciones, sobrecarga, faltante y horas extra."
 			}
+		},
+		{
+			"id": "design",
+			"bloom": "create",
+			"text": {
+				"en": "Design a station assignment that meets takt and precedence, and justify it.",
+				"es": "Diseñar un reparto por estaciones que cumpla el takt y la precedencia, y justificarlo."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "Operations management or lean production textbook, takt time and assembly line balancing (title and edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Lean Enterprise Institute, Lean Lexicon online, entry 'Takt Time', undated, read December 2026",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.lean.org/lexicon-terms/takt-time/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Ducharme, C. and Ruddick, T. (MIT students, class of 2006), student team slides, Takt Time, ESD.60 Lean/Six Sigma Systems, module 8.1, Summer 2004, MIT OpenCourseWare",
+			"status": "confirmed",
+			"type": "student work",
+			"url": "https://ocw.mit.edu/courses/esd-60-lean-six-sigma-processes-summer-2004/2bbe680419d50f9eecc5a1d45a463399_8_1assembly_op.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Chattopadhyay, S. (Cleveland State University), Productivity Improvement Through Assembly Line Balancing, ASEE Annual Conference 2024, paper 42332, sections on formulas and the Largest Candidate Rule",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://peer.asee.org/47876.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Reginato, G., Anzanello, M. J., Kahmann, A. and Schmidt, L. (Universidade Federal do Rio Grande do Sul), 'Mixed assembly line balancing method in scenarios with different mix of products', Gestão & Produção 23(2), 2016, pp. 294-307, sections on cycle time, minimum number of stations and balancing efficiency",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.scielo.br/j/gp/a/6TKpNZzdy8Tnc67QgdDsPfF/?lang=en",
+			"jurisdiction": "Brazil",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
@@ -79,8 +115,8 @@
 				"es": "Fijar el ritmo de la línea"
 			},
 			"brief": {
-				"en": "A line works one 8-hour shift (480 min) with two 15-minute breaks and a 10-minute start-up meeting. Customers need 220 units a shift. Work out the available time, the takt time in seconds per unit and the fewest stations that can do the 450 seconds of work content (6 elements: 40, 70, 60, 80, 100, 100 s).",
-				"es": "Una línea trabaja un turno de 8 horas (480 min) con dos descansos de 15 minutos y una reunión de arranque de 10 minutos. Los clientes necesitan 220 unidades por turno. Calcula el tiempo disponible, el takt en segundos por unidad y el mínimo de estaciones para el contenido de trabajo de 450 segundos (6 elementos: 40, 70, 60, 80, 100, 100 s)."
+				"en": "A line works one 8-hour shift (480 min) with two 15-minute breaks and a 10-minute start-up meeting. Customers need 220 units a shift. Work out the available time, the takt time in seconds per unit and the theoretical minimum number of stations for the 450 seconds of work content (6 elements: 40, 70, 60, 80, 100, 100 s). That minimum ignores the order of the elements: kept in order, these six need five stations.",
+				"es": "Una línea trabaja un turno de 8 horas (480 min) con dos pausas de 15 minutos y una reunión de arranque de 10 minutos. Los clientes necesitan 220 unidades por turno. Calcula el tiempo disponible, el takt en segundos por unidad y el mínimo teórico de estaciones para los 450 segundos de contenido de trabajo (6 elementos: 40, 70, 60, 80, 100, 100 s). Ese mínimo no tiene en cuenta el orden: respetándolo, estos seis necesitan cinco estaciones."
 			},
 			"sheet": [
 				{
@@ -181,8 +217,8 @@
 					{
 						"id": "min_stations",
 						"label": {
-							"en": "Fewest stations",
-							"es": "Mínimo de estaciones"
+							"en": "Theoretical minimum stations",
+							"es": "Mínimo teórico de estaciones"
 						},
 						"expect": {
 							"value": 4
@@ -212,6 +248,25 @@
 								}
 							}
 						]
+					},
+					{
+						"id": "lei_takt",
+						"label": {
+							"en": "Check on the Lean Enterprise Institute example: 480 min a day, 240 widgets. Takt (min)",
+							"es": "Comprobación con el ejemplo del Lean Enterprise Institute: 480 min al día, 240 piezas. Takt (min)"
+						},
+						"expect": {
+							"stat": "takt",
+							"args": [
+								480,
+								240
+							]
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "480 / 240 = 2 minutes a widget.",
+							"es": "480 / 240 = 2 minutos por pieza."
+						}
 					}
 				]
 			}
@@ -515,6 +570,188 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Assign the elements to stations",
+				"es": "Reparte los elementos entre estaciones"
+			},
+			"brief": {
+				"en": "Takt is 60 s. Put each of the eight elements in a station, keep every station within takt and every element no earlier than the ones it depends on, use as few stations as you can and write why. An overloaded station makes late orders and hurried, faulty work; an extra station costs a wage every shift.",
+				"es": "El takt es de 60 s. Pon cada uno de los ocho elementos en una estación, sin pasar del takt y sin colocar ninguno antes que aquellos de los que depende, usa las menos estaciones posibles y escribe el motivo. Una estación sobrecargada causa pedidos tarde y trabajo apresurado y defectuoso; una estación de más cuesta un salario cada turno."
+			},
+			"sheet": [
+				{
+					"en": "Takt 60 s. Work content 210 s.",
+					"es": "Takt 60 s. Contenido de trabajo 210 s."
+				},
+				{
+					"en": "Element times and what each must follow are in the row names.",
+					"es": "Los tiempos y de qué depende cada elemento están en el nombre de la fila."
+				},
+				{
+					"en": "Four stations are staffed. A fifth has no operator.",
+					"es": "Hay cuatro estaciones con personal. La quinta no tiene operario."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Times are averages: a station at exactly 60 s has no allowance for variation.",
+				"es": "Los tiempos son promedios: una estación a 60 s justos no tiene margen para la variación."
+			},
+			"task": {
+				"type": "register",
+				"register": "stations",
+				"criteria": [
+					{
+						"id": "takt",
+						"kind": "group_total",
+						"column": "station",
+						"max": 60,
+						"amounts": {
+							"a": 25,
+							"b": 30,
+							"c": 20,
+							"d": 35,
+							"e": 15,
+							"f": 40,
+							"g": 30,
+							"h": 15
+						},
+						"before": [
+							[
+								"a",
+								"b"
+							],
+							[
+								"a",
+								"c"
+							],
+							[
+								"b",
+								"d"
+							],
+							[
+								"c",
+								"e"
+							],
+							[
+								"d",
+								"f"
+							],
+							[
+								"e",
+								"g"
+							],
+							[
+								"f",
+								"h"
+							],
+							[
+								"g",
+								"h"
+							]
+						],
+						"text": {
+							"en": "No station is over takt and the order of work is kept.",
+							"es": "Ninguna estación supera el takt y se respeta el orden del trabajo."
+						},
+						"why": {
+							"en": "A station over takt is late every cycle, and an element cannot be done before the one it depends on.",
+							"es": "Una estación por encima del takt va tarde en cada ciclo, y un elemento no puede hacerse antes que aquel del que depende."
+						}
+					},
+					{
+						"id": "four",
+						"kind": "total",
+						"column": "station",
+						"max": 0,
+						"amounts": {
+							"a": {
+								"1": 0,
+								"2": 0,
+								"3": 0,
+								"4": 0,
+								"5": 1
+							},
+							"b": {
+								"1": 0,
+								"2": 0,
+								"3": 0,
+								"4": 0,
+								"5": 1
+							},
+							"c": {
+								"1": 0,
+								"2": 0,
+								"3": 0,
+								"4": 0,
+								"5": 1
+							},
+							"d": {
+								"1": 0,
+								"2": 0,
+								"3": 0,
+								"4": 0,
+								"5": 1
+							},
+							"e": {
+								"1": 0,
+								"2": 0,
+								"3": 0,
+								"4": 0,
+								"5": 1
+							},
+							"f": {
+								"1": 0,
+								"2": 0,
+								"3": 0,
+								"4": 0,
+								"5": 1
+							},
+							"g": {
+								"1": 0,
+								"2": 0,
+								"3": 0,
+								"4": 0,
+								"5": 1
+							},
+							"h": {
+								"1": 0,
+								"2": 0,
+								"3": 0,
+								"4": 0,
+								"5": 1
+							}
+						},
+						"text": {
+							"en": "Only the four staffed stations are used.",
+							"es": "Solo se usan las cuatro estaciones con personal."
+						},
+						"why": {
+							"en": "The fifth station has no operator.",
+							"es": "La quinta estación no tiene operario."
+						}
+					},
+					{
+						"id": "reasons",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 12,
+						"text": {
+							"en": "Every row has a written reason.",
+							"es": "Cada fila tiene un motivo escrito."
+						},
+						"why": {
+							"en": "A choice with no written reason cannot be checked or defended by anyone else.",
+							"es": "Una elección sin motivo escrito no la puede comprobar ni defender nadie más."
+						}
+					}
+				]
+			}
 		}
 	],
 	"follow_up_case": {
@@ -594,7 +831,17 @@
 					"tolerance": 0.05
 				}
 			]
-		}
+		},
+		"sheet": [
+			{
+				"en": "Net time 420 min; orders 252 units.",
+				"es": "Tiempo neto 420 min; pedidos 252 unidades."
+			},
+			{
+				"en": "Elements in order: 30, 45, 25, 50, 35, 15 s.",
+				"es": "Elementos en orden: 30, 45, 25, 50, 35, 15 s."
+			}
+		]
 	},
 	"rubric": {
 		"pass": {
@@ -822,6 +1069,69 @@
 						}
 					}
 				]
+			},
+			{
+				"id": "design",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "No assignment within takt and order.",
+							"es": "Sin reparto dentro del takt y del orden."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Workable",
+							"es": "Viable"
+						},
+						"descriptor": {
+							"en": "Every station within takt and order kept.",
+							"es": "Todas las estaciones dentro del takt y orden respetado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.takt",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Defensible",
+							"es": "Defendible"
+						},
+						"descriptor": {
+							"en": "Also uses only staffed stations and records why.",
+							"es": "Además usa solo estaciones con personal y deja escrito el motivo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.takt",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.four",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.reasons",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
 			}
 		],
 		"follow_up": {
@@ -913,10 +1223,32 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "sum_only",
+			"title": {
+				"en": "If the total fits, the line fits",
+				"es": "Si el total cabe, la línea cabe"
+			},
+			"explain": {
+				"en": "Each station and each dependency must be checked; a total under takt times stations proves neither.",
+				"es": "Hay que comprobar cada estación y cada dependencia; que el total quepa no demuestra ninguna de las dos cosas."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "crit.takt",
+						"eq": false
+					}
+				]
+			}
 		}
 	],
 	"instructor": {
-		"session_minutes": 100,
+		"session_minutes": 120,
 		"plan": [
 			{
 				"minutes": 10,
@@ -949,6 +1281,13 @@
 			{
 				"minutes": 20,
 				"activity": {
+					"en": "Scenario 4: each pair assigns the elements and compares two different balances.",
+					"es": "Escenario 4: cada pareja reparte los elementos y compara dos equilibrados distintos."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
 					"en": "Unfamiliar case, then debrief the three slips.",
 					"es": "Caso nuevo y revisión de los tres errores típicos."
 				}
@@ -970,8 +1309,20 @@
 		],
 		"reading": [
 			{
-				"cite": "Operations management or lean production textbook, chapters on takt time and assembly line balancing (title and edition to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Lean Enterprise Institute, Lean Lexicon online, entry 'Takt Time', undated, read December 2026",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Ducharme, C. and Ruddick, T. (MIT students, class of 2006), student team slides, Takt Time, ESD.60 Lean/Six Sigma Systems, module 8.1, Summer 2004, MIT OpenCourseWare",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Chattopadhyay, S. (Cleveland State University), Productivity Improvement Through Assembly Line Balancing, ASEE Annual Conference 2024, paper 42332, sections on formulas and the Largest Candidate Rule",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Reginato, G., Anzanello, M. J., Kahmann, A. and Schmidt, L. (Universidade Federal do Rio Grande do Sul), 'Mixed assembly line balancing method in scenarios with different mix of products', Gestão & Produção 23(2), 2016, pp. 294-307, sections on cycle time, minimum number of stations and balancing efficiency",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -980,5 +1331,137 @@
 				"es": "Gestión de operaciones; producción esbelta; ingeniería industrial"
 			}
 		]
+	},
+	"disagreements": [
+		{
+			"en": "What paces the line. The Lean Enterprise Institute defines takt from customer demand alone. Slides by an MIT student team also allow an operational takt set from forecast demand, which is shorter or longer than the customer's. Write down which demand you used.",
+			"es": "Qué marca el ritmo de la línea. El Lean Enterprise Institute define el takt solo a partir de la demanda del cliente. Las diapositivas de un equipo de estudiantes del MIT admiten además un takt operativo calculado con la demanda prevista, más corto o más largo que el del cliente. Deja escrito qué demanda usaste."
+		},
+		{
+			"en": "What 'cycle time' means. Chattopadhyay calls available time divided by units the cycle time and measures balance delay against it. The student slides keep that figure as takt and say cycle time is the actual time to make one unit. This module measures efficiency against the slowest station, the actual cycle.",
+			"es": "Qué significa «tiempo de ciclo». Chattopadhyay llama tiempo de ciclo al tiempo disponible entre las unidades y mide el retraso de equilibrado contra él. Las diapositivas de los estudiantes llaman takt a esa cifra y dicen que el tiempo de ciclo es el tiempo real de fabricar una unidad. Este módulo mide la eficiencia contra la estación más lenta, el ciclo real."
+		}
+	],
+	"registers": {
+		"stations": {
+			"id": "stations",
+			"title": {
+				"en": "Your station assignment",
+				"es": "Tu reparto por estaciones"
+			},
+			"rows": [
+				{
+					"id": "a",
+					"label": {
+						"en": "Element A, 25 s",
+						"es": "Elemento A, 25 s"
+					}
+				},
+				{
+					"id": "b",
+					"label": {
+						"en": "Element B, 30 s, after A",
+						"es": "Elemento B, 30 s, después de A"
+					}
+				},
+				{
+					"id": "c",
+					"label": {
+						"en": "Element C, 20 s, after A",
+						"es": "Elemento C, 20 s, después de A"
+					}
+				},
+				{
+					"id": "d",
+					"label": {
+						"en": "Element D, 35 s, after B",
+						"es": "Elemento D, 35 s, después de B"
+					}
+				},
+				{
+					"id": "e",
+					"label": {
+						"en": "Element E, 15 s, after C",
+						"es": "Elemento E, 15 s, después de C"
+					}
+				},
+				{
+					"id": "f",
+					"label": {
+						"en": "Element F, 40 s, after D",
+						"es": "Elemento F, 40 s, después de D"
+					}
+				},
+				{
+					"id": "g",
+					"label": {
+						"en": "Element G, 30 s, after E",
+						"es": "Elemento G, 30 s, después de E"
+					}
+				},
+				{
+					"id": "h",
+					"label": {
+						"en": "Element H, 15 s, after F, G",
+						"es": "Elemento H, 15 s, después de F y G"
+					}
+				}
+			],
+			"columns": [
+				{
+					"id": "station",
+					"kind": "choice",
+					"label": {
+						"en": "Station",
+						"es": "Estación"
+					},
+					"choices": [
+						{
+							"id": "1",
+							"label": {
+								"en": "Station 1",
+								"es": "Estación 1"
+							}
+						},
+						{
+							"id": "2",
+							"label": {
+								"en": "Station 2",
+								"es": "Estación 2"
+							}
+						},
+						{
+							"id": "3",
+							"label": {
+								"en": "Station 3",
+								"es": "Estación 3"
+							}
+						},
+						{
+							"id": "4",
+							"label": {
+								"en": "Station 4",
+								"es": "Estación 4"
+							}
+						},
+						{
+							"id": "5",
+							"label": {
+								"en": "Station 5",
+								"es": "Estación 5"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			]
+		}
 	}
 }

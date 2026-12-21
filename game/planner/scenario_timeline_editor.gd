@@ -122,7 +122,7 @@ func show_fields(entry: Dictionary) -> void:
 		number("setup","Setup complexity",int(order.get("setup",0)),0,2)
 		feedback.text="The order joins the backlog at its event minute."
 		if draft.has("shipping"):
-			feedback.text+=" Review its package in Shipping after applying the timeline."
+			feedback.text+=L.t(" Review its package in Shipping after applying the timeline.")
 	remove_event.disabled=schedule.get_selected_items().is_empty()
 	save_event.text="Add event" if remove_event.disabled else "Update selected event"
 

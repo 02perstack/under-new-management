@@ -66,6 +66,7 @@ func run() -> void:
 	await timed_flow(game)
 	constraint(game)
 	rules(game)
+	await fulfilment(game,surface)
 	await replenishment(game)
 	spanish(game)
 	game.queue_free()
@@ -614,6 +615,27 @@ func constraint(game) -> void:
 	s.stations[1].erase("blocked_job")
 	proved.append("ACC-207 capacity, qualification, starvation and blockage on floor, inspector and report")
 
+# #1259: a fulfilment policy for a product family, with service, closing finished units and carrying cost per policy.
+func fulfilment(game, surface) -> void:
+	var book: Dictionary=surface.ledger()
+	book.items["PANEL@1"].family="SHEETS"
+	book.items["PANEL@1"].unit_value=100000
+	book.items["TAPE@1"].family="SHEETS"
+	book.items["TAPE@1"].unit_value=100000
+	surface.Ledger.new_lot(book,{"item":"PANEL@1","quantity":2,"state":"finished","zone":"FG"})
+	surface.Ledger.sources(book,"PANEL@1").opening+=2
+	surface.open_ledger()
+	await settle(1)
+	check(page(game).contains("FULFILMENT BY PRODUCT FAMILY") and page(game).contains("SHEETS · Make to order · stock target 0 · finished and free 2"),"the ledger page lists the family under make to order:\n"+page(game))
+	check(press(game,"Change fulfilment for SHEETS (now Make to order)") and book.fulfilment.SHEETS.policy=="make_to_stock","the player chooses make to stock for the family")
+	check(press(game,"Change stock target for SHEETS (now 0 units)") and int(book.fulfilment.SHEETS.target)==6,"and sets a stock target")
+	var text: String=page(game)
+	check(text.contains("Make to order: service 0% (0 of 3 on time) · closing finished units 0") and text.contains("Make to stock: service 66% (2 of 3 on time) · closing finished units 2"),"each policy shows service and closing finished units on the same demand:\n"+text)
+	check(text.contains("carrying cost $123") and text.contains("stock value $200,000"),"and the carrying cost and stock value: "+text)
+	check(press(game,"Change fulfilment for SHEETS (now Make to stock)") and book.fulfilment.SHEETS.policy=="make_to_order" and Ledger.ledger_issue(book).is_empty(),"the policy goes back to make to order and the ledger still validates")
+	book.fulfilment.erase("SHEETS")
+	proved.append("#1259 fulfilment policy per family")
+
 # ---------------------------------------------------------------- ACC-208 release, dispatch, assignment and capacity (PX-065, MF-014)
 
 func rules(game) -> void:
@@ -648,6 +670,13 @@ func rules(game) -> void:
 	check(press(game,"Change assignment rule (now Least loaded)"),"change assignment again")
 	check(surface.decisions_now().assignee=="Mara" and surface.decisions_now().next==due.next,"most skilled picks the Cutting specialist")
 	check(s.scheduling_rules.release.kind=="material_ready" and s.scheduling_rules.dispatch=="due" and s.scheduling_rules.assignment=="most_skilled","the rules are game state (saved with the game)")
+	# #1260: a paced release on the rules page shows blocked and starved minutes, and a too-fast pitch is called a mistake.
+	s.scheduling_rules.release={"kind":"all","limit":0}
+	check(press(game,"Change release policy (now push)") and press(game,"Change release policy (now kanban 2 cards)") and press(game,"Change release policy (now heijunka pitch 4)"),"cycle the release policy to paced")
+	check(s.scheduling_rules.policy.kind=="paced" and int(s.scheduling_rules.policy.pitch)==4,"the paced policy keeps its pitch in the saved rules: "+str(s.scheduling_rules.policy))
+	check(page(game).contains("Cut: blocked") and page(game).contains("Bend: blocked") and page(game).contains("Pack: blocked") and page(game).contains("starved") and page(game).contains("Pitch 4 min against the slowest station 6 min") and page(game).contains("The pitch is faster than the slowest station"),"a pitch of 4 against a 6 minute station is shown as too fast with blocked and starved minutes:\n"+page(game))
+	check(press(game,"Change pitch (now 4 min)") and int(s.scheduling_rules.policy.pitch)==6 and not page(game).contains("The pitch is faster than the slowest station"),"a pitch of 6 matches the slowest station and the warning goes")
+	s.scheduling_rules.erase("policy")
 	# MF-014: late in the shift, the plan names a shift, a resource and a material dependency.
 	s.minute=210
 	surface.reschedule(2,270)
@@ -658,6 +687,11 @@ func rules(game) -> void:
 	for row in plan.jobs: check(page(game).contains(L.dynamic(row.text)),"plan row shown: "+row.text)
 	var job4: Array=plan.jobs.filter(func(row): return row.id=="Job 4")
 	check(not job4.is_empty() and job4[0].constraint.kind=="material" and job4[0].constraint.name=="BAR@1","Job 4 waits for its bar delivery: "+str(job4))
+	# #985: the plan reads each person's own availability. With everyone on leave for two shifts no operation is placed.
+	for worker in s.workers: worker.personal_leave=[[0,100000]]
+	var away: Dictionary=surface.capacity_plan()
+	check(not away.has("error") and away.jobs.is_empty() and away.unplaced.has("Job 4"),"people on leave are not scheduled: "+str(away))
+	for worker in s.workers: worker.erase("personal_leave")
 	proved.append("ACC-208 each rule changes only its decision; capacity plan names shift, resource and material")
 
 # ---------------------------------------------------------------- Spanish

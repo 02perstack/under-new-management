@@ -213,7 +213,7 @@ func load_region(index: int) -> void:
 	surface.select(0 if record.surface=="paved" else 1)
 	for i in 4: fields[["x","y","w","h"][i]].value=record.bounds[i]
 	direction.select(["east","west","north","south"].find(record.get("direction","east")))
-	rise.text=str(record.get("rise_cm",20))+" cm"
+	rise.text=L.f("%s cm",[str(record.get("rise_cm",20))])
 	update_measurement()
 
 func keep_region() -> void:

@@ -5,8 +5,8 @@
 	"tier": "C",
 	"wave": 4,
 	"title": {
-		"en": "One claim under two states' workers' compensation rules",
-		"es": "Un caso bajo las reglas de compensación laboral de dos estados"
+		"en": "One claim under California and New York workers' compensation (US)",
+		"es": "Un caso con la compensación laboral de California y de Nueva York (EE. UU.)"
 	},
 	"review": {
 		"state": "draft",
@@ -22,8 +22,8 @@
 			"id": "rules",
 			"bloom": "apply",
 			"text": {
-				"en": "Work out the weekly benefit for one claim under each of two fictional rule sets, including a cap.",
-				"es": "Calcular el beneficio semanal de un caso con cada uno de dos conjuntos de reglas ficticios, incluido un tope."
+				"en": "Work out the weekly temporary total disability benefit for one wage under California and New York rules, with the minimum and maximum.",
+				"es": "Calcular el beneficio semanal por incapacidad temporal total de un salario según las reglas de California y de Nueva York, con mínimo y máximo."
 			}
 		},
 		{
@@ -41,31 +41,115 @@
 				"en": "Judge a claim in an unfamiliar case: say which numbers can be trusted, which need a source check, and who must review the legal step.",
 				"es": "Juzgar un caso nuevo: decir qué cifras son fiables, cuáles necesitan verificar la fuente y quién debe revisar el paso legal."
 			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Write a first-week claim plan that protects the worker, meets the first steps while the state is unsettled and fits the time available.",
+				"es": "Redactar un plan de la primera semana que proteja a la persona, cumpla los primeros pasos mientras el estado no está claro y quepa en el tiempo disponible."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "U.S. Department of Labor, workers' compensation pages (https://www.dol.gov/general/topic/workcomp and https://www.dol.gov/agencies/owcp/wc). Each state's own statute and current edition: to be confirmed.",
-			"status": "to be confirmed"
+			"cite": "Institute of Industrial Relations and Labor Occupational Health Program, University of California, Berkeley, for CHSWC, 'Workers' Compensation in California: A Guidebook for Injured Workers', third edition, November 2006",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://lohp.berkeley.edu/wp-content/uploads/2013/10/WC06-07_engfullguide.pdf",
+			"jurisdiction": "California, United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Welch, T. Q., Murphy, G. T., Wolf, J. and Manley, M., 'Workers' Compensation: Benefits, Costs, and Coverage (2021 data)', National Academy of Social Insurance, February 2024",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.nasi.org/wp-content/uploads/2024/02/2024-WC-Report-2021-Data-Final.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Cornell Law School, Legal Information Institute, 'Workers' compensation' (Wex)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.law.cornell.edu/wex/workers_compensation",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "California Department of Industrial Relations, Division of Workers' Compensation, 'Workers' compensation in California: a guidebook for injured workers', chapters 2 and 5 (file dated September 2024)",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.dir.ca.gov/injuredworkerguidebook/Chapter5.pdf",
+			"jurisdiction": "California, United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "California DIR, Division of Workers' Compensation, 'Injured worker: frequently asked questions'",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.dir.ca.gov/dwc/WCFaqIW.html",
+			"jurisdiction": "California, United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "California DIR news release 2025-116, 2026 temporary total disability rates",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.dir.ca.gov/DIRNews/2025/2025-116.html",
+			"jurisdiction": "California, United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "New York Workers' Compensation Law section 12 (waiting period), New York State Senate",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.nysenate.gov/legislation/laws/WKC/12",
+			"jurisdiction": "New York, United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "New York Workers' Compensation Law section 15 (schedule of compensation), New York State Senate",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.nysenate.gov/legislation/laws/WKC/15",
+			"jurisdiction": "New York, United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "New York Workers' Compensation Law section 18 (notice of injury), New York State Senate",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.nysenate.gov/legislation/laws/WKC/18",
+			"jurisdiction": "New York, United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "New York Workers' Compensation Board, schedule of maximum weekly benefit",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.wcb.ny.gov/content/main/Workers/ScheduleMaxWeeklyBenefit.jsp",
+			"jurisdiction": "New York, United States",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
 		"covers": [
 			{
-				"en": "Weekly benefit as a share of average weekly wage with a cap, notice deadlines, and why one state's rule must not be used for another state's claim. Two fictional rule sets, labelled as such in the game.",
-				"es": "Beneficio semanal como parte del salario semanal medio con tope, plazos de aviso, y por qué la regla de un estado no debe usarse para el caso de otro. Dos conjuntos de reglas ficticios, marcados así en el juego."
+				"en": "California and New York temporary total disability: two-thirds of average weekly wage with the minimum and maximum for injuries on the dates named, first notice, the claim form, New York's waiting period, and a first-week plan. Read on 21 December 2026.",
+				"es": "Incapacidad temporal total en California y Nueva York: dos tercios del salario semanal medio con el mínimo y máximo para lesiones en las fechas indicadas, primer aviso, formulario, periodo de espera de Nueva York y plan de la primera semana. Leído el 21 de diciembre de 2026."
 			}
 		],
 		"not_covered": [
 			{
-				"en": "Real state laws and figures, federal programs, medical treatment, diagnosis, claim adjudication, return-to-work plans, employer liability and legal advice.",
-				"es": "Leyes y cifras reales de los estados, programas federales, tratamiento médico, diagnóstico, resolución de casos, planes de regreso al trabajo, responsabilidad del empleador y asesoría legal."
+				"en": "Which state governs a real claim, partial or permanent disability, death benefits, medical fees, how average weekly wage is built, California's late-payment and retroactive rules, federal programmes, disputes and appeals, and legal advice.",
+				"es": "Qué estado rige un caso real, incapacidad parcial o permanente, prestaciones por fallecimiento, tarifas médicas, cómo se calcula el salario semanal medio, las reglas californianas de retraso y retroactividad, programas federales, disputas y recursos, y asesoramiento jurídico."
 			}
 		],
 		"simplifications": [
 			{
-				"en": "Each fictional rule set has one benefit formula, one cap and one notice deadline. No waiting days, partial disability, offsets or appeals. The numbers are teaching values, not any state's figures.",
-				"es": "Cada conjunto ficticio tiene una fórmula de beneficio, un tope y un plazo de aviso. Sin días de espera, incapacidad parcial, compensaciones ni apelaciones. Las cifras son valores didácticos, no cifras de ningún estado."
+				"en": "An invented worker, one average weekly wage, total disability only. Figures hold only for the injury dates named. A qualified person and the insurer decide real claims.",
+				"es": "Una persona inventada, un salario semanal medio, solo incapacidad total. Las cifras valen solo para las fechas de lesión indicadas. Los casos reales los deciden una persona cualificada y la aseguradora."
 			}
 		]
 	},
@@ -79,88 +163,94 @@
 				"es": "Beneficio semanal en cada estado"
 			},
 			"brief": {
-				"en": "Fictional rule set NORTH: weekly benefit is two-thirds of average weekly wage (AWW), capped at $1,000 a week. Fictional rule set SOUTH: weekly benefit is 60% of AWW, capped at $700 a week. A worker's AWW is $1,400. Work out the weekly benefit under NORTH, under SOUTH, and the difference.",
-				"es": "Conjunto de reglas ficticio NORTE: el beneficio semanal es dos tercios del salario semanal medio (SSM), con tope de $1,000 a la semana. Conjunto ficticio SUR: el beneficio semanal es el 60% del SSM, con tope de $700 a la semana. El SSM del trabajador es $1,400. Calcula el beneficio semanal con NORTE, con SUR y la diferencia."
+				"en": "A worker's average weekly wage is $2,100. Work out the weekly benefit in California and in New York, and what 3 paid weeks cost more in California.",
+				"es": "El salario semanal medio es de 2.100 $. Calcula el beneficio semanal en California y en Nueva York, y cuánto más cuestan 3 semanas pagadas en California."
 			},
 			"data": {
-				"aww": 1400,
-				"north": {
-					"rate": 0.666667,
-					"cap": 1000
-				},
-				"south": {
-					"rate": 0.6,
-					"cap": 700
-				}
+				"aww": 2100
 			},
 			"imperfect": {
-				"en": "The claim file does not say in which state the injury happened. Both rule sets are worked here because the brief names both.",
-				"es": "El expediente no dice en qué estado ocurrió la lesión. Se calculan ambos conjuntos porque el enunciado nombra los dos."
+				"en": "The file does not yet say which state governs, and overtime may or may not be in the average wage.",
+				"es": "El expediente aún no dice qué estado rige, y puede que las horas extra no estén en el salario medio."
 			},
 			"task": {
 				"type": "calculation",
 				"items": [
 					{
-						"id": "north",
-						"label": "Weekly benefit under NORTH ($)",
+						"id": "ca",
+						"label": {
+							"en": "California, weekly benefit ($)",
+							"es": "California, beneficio semanal ($)"
+						},
 						"expect": {
-							"value": 933.33
+							"value": 1400
 						},
 						"why": {
-							"en": "2/3 x 1,400 = 933.33. This is under the $1,000 cap, so the cap does not apply.",
-							"es": "2/3 x 1.400 = 933,33. Está por debajo del tope de $1.000, así que el tope no se aplica."
-						},
-						"tolerance": 0.5,
-						"errors": []
-					},
-					{
-						"id": "south",
-						"label": "Weekly benefit under SOUTH ($)",
-						"expect": {
-							"value": 700
-						},
-						"why": {
-							"en": "60% x 1,400 = 840, but the SOUTH cap is $700. The benefit is $700.",
-							"es": "60% x 1.400 = 840, pero el tope de SUR es $700. El beneficio es $700."
+							"en": "2/3 x 2,100 = 1,400, between $264.61 and $1,764.11.",
+							"es": "2/3 x 2.100 = 1.400, entre 264,61 $ y 1.764,11 $."
 						},
 						"tolerance": 0.5,
 						"errors": [
 							{
-								"near": 840,
-								"tolerance": 0.5,
-								"misconception": "cap_missed",
-								"why": {
-									"en": "840 is the rate before the cap. Apply the cap after the rate.",
-									"es": "840 es la tasa antes del tope. Aplica el tope después de la tasa."
-								}
-							}
-						]
-					},
-					{
-						"id": "difference",
-						"label": "Difference, NORTH minus SOUTH ($ a week)",
-						"expect": {
-							"value": 233.33
-						},
-						"why": {
-							"en": "933.33 - 700 = 233.33 a week. The two rule sets differ because of both the rate and the cap.",
-							"es": "933,33 - 700 = 233,33 a la semana. Las dos reglas difieren por la tasa y por el tope."
-						},
-						"tolerance": 0.5,
-						"errors": [
-							{
-								"near": 93.33,
+								"near": 1281.5,
 								"tolerance": 0.5,
 								"misconception": "other_state_rule",
 								"why": {
-									"en": "93.33 compares NORTH's benefit with SOUTH's rate before its cap. That mixes two rule sets. Use each state's own rate and cap.",
-									"es": "93,33 compara el beneficio de NORTE con la tasa de SUR antes de su tope. Eso mezcla dos conjuntos de reglas. Usa la tasa y el tope propios de cada estado."
+									"en": "$1,281.50 is New York's maximum. It has no place in a California figure.",
+									"es": "1.281,50 $ es el máximo de Nueva York. No tiene lugar en una cifra de California."
 								}
 							}
 						]
+					},
+					{
+						"id": "ny",
+						"label": {
+							"en": "New York, weekly benefit ($)",
+							"es": "Nueva York, beneficio semanal ($)"
+						},
+						"expect": {
+							"value": 1281.5
+						},
+						"why": {
+							"en": "2/3 x 2,100 = 1,400, above the $1,281.50 maximum.",
+							"es": "2/3 x 2.100 = 1.400, por encima del máximo de 1.281,50 $."
+						},
+						"tolerance": 0.5,
+						"errors": [
+							{
+								"near": 1400,
+								"tolerance": 0.5,
+								"misconception": "cap_missed",
+								"why": {
+									"en": "$1,400 is two-thirds before the maximum. Apply New York's maximum.",
+									"es": "1.400 $ son los dos tercios antes del máximo. Aplica el máximo de Nueva York."
+								}
+							}
+						]
+					},
+					{
+						"id": "extra",
+						"label": {
+							"en": "Three paid weeks: California cost minus New York cost ($)",
+							"es": "Tres semanas pagadas: coste de California menos el de Nueva York ($)"
+						},
+						"expect": {
+							"value": 355.5
+						},
+						"why": {
+							"en": "3 x (1,400 - 1,281.50) = 355.50.",
+							"es": "3 x (1.400 - 1.281,50) = 355,50."
+						},
+						"tolerance": 1
 					}
 				]
-			}
+			},
+			"sheet": [
+				{
+					"en": "Injury on 14 September 2026. California: two-thirds of average weekly wage, at least $264.61, at most $1,764.11. New York: two-thirds, at most $1,281.50, at least $384.45 (or the actual wage if lower). Read 21 December 2026.",
+					"es": "Lesión el 14 de septiembre de 2026. California: dos tercios del salario semanal medio, mínimo 264,61 $, máximo 1.764,11 $. Nueva York: dos tercios, máximo 1.281,50 $, mínimo 384,45 $ (o el salario real si es menor). Leído el 21 de diciembre de 2026."
+				}
+			]
 		},
 		{
 			"id": "s2",
@@ -171,14 +261,13 @@
 				"es": "Qué regla y qué primer paso"
 			},
 			"brief": {
-				"en": "A worker in a NORTH claim was hurt on Monday and told the supervisor on Friday. Under NORTH (fictional) the notice deadline is 10 days from the injury. Under SOUTH (fictional) it is 30 days. The worker is not sure which state's rules apply. Choose the first step.",
-				"es": "Un trabajador de un caso NORTE se lesionó el lunes y avisó al supervisor el viernes. Según NORTE (ficticio) el plazo de aviso es de 10 días desde la lesión. Según SUR (ficticio) es de 30 días. El trabajador no está seguro de qué reglas aplican. Elige el primer paso."
+				"en": "A worker who works in both states was hurt on Monday and told the supervisor on Friday. New York asks for written notice within 30 days. California says to tell the supervisor right away; if the employer has not learned within 30 days, rights can be lost. Which state governs is not settled. Choose the first step.",
+				"es": "Una persona que trabaja en ambos estados se lesionó el lunes y avisó al supervisor el viernes. Nueva York exige aviso escrito en 30 días. California pide avisar al supervisor de inmediato; si la empresa no se entera en 30 días, se pueden perder derechos. No está claro qué estado rige. Elige el primer paso."
 			},
 			"data": {
 				"injury_day": 1,
 				"reported_day": 5,
-				"north_deadline_days": 10,
-				"south_deadline_days": 30
+				"notice_days": 30
 			},
 			"imperfect": {
 				"en": "The claim does not yet say where the injury happened, so which rule set applies is not settled. The report date is a supervisor's note, not a verified time.",
@@ -200,43 +289,454 @@
 						}
 					},
 					{
-						"id": "north_only",
+						"id": "one_state",
 						"label": {
-							"en": "Record the incident, confirm where it happened, and apply NORTE's 10-day deadline now, while sending the worker to competent assistance.",
-							"es": "Registrar el incidente, confirmar dónde ocurrió y aplicar el plazo de 10 días de NORTE ya, mientras se envía al trabajador a asistencia competente."
+							"en": "Record the incident, assume New York because head office is there, and follow only New York's steps.",
+							"es": "Registrar el incidente, suponer Nueva York porque allí está la sede y seguir solo los pasos de Nueva York."
 						},
 						"level": 1,
 						"why": {
-							"en": "Partly right: the deadline is correct only if the claim is under NORTH. Confirm the state before relying on it.",
-							"es": "Parcialmente bien: el plazo es correcto solo si el caso es de NORTE. Confirma el estado antes de confiar en él."
+							"en": "The record is kept, but if California governs, the claim form is now late.",
+							"es": "Se conserva el registro, pero si rige California, el formulario ya llega tarde."
 						}
 					},
 					{
 						"id": "record_route",
 						"label": {
-							"en": "Record the incident and the date reported with confidentiality, route the worker to competent assistance now, and confirm which state's notice rule applies before using any deadline.",
-							"es": "Registrar el incidente y la fecha del aviso con confidencialidad, enviar al trabajador a asistencia competente ahora, y confirmar qué regla de aviso de qué estado aplica antes de usar cualquier plazo."
+							"en": "Record the incident privately, arrange care, give the claim form now, get the written notice started and confirm the state with the insurer and a qualified reviewer.",
+							"es": "Registrar el incidente con confidencialidad, facilitar atención, entregar ya el formulario, iniciar el aviso escrito y confirmar el estado con la aseguradora y un revisor cualificado."
 						},
 						"level": 2,
 						"why": {
-							"en": "This protects the worker and keeps the record. It also refuses to use one state's deadline for a claim that may fall under the other. Legal review comes after.",
-							"es": "Esto protege al trabajador y conserva el registro. También evita usar el plazo de un estado para un caso que puede ser del otro. La revisión legal viene después."
+							"en": "Nothing is lost whichever state governs, and nobody has to guess.",
+							"es": "No se pierde nada rija el estado que rija, y nadie tiene que adivinar."
 						}
 					},
 					{
-						"id": "south_longer",
+						"id": "later",
 						"label": {
-							"en": "Use SOUTH's 30-day deadline because it is longer, so there is no rush.",
-							"es": "Usar el plazo de 30 días de SUR porque es más largo, así que no hay prisa."
+							"en": "There are 30 days, so deal with it at the month end.",
+							"es": "Hay 30 días, así que se verá a fin de mes."
 						},
 						"level": 0,
 						"why": {
-							"en": "Never choose the longer deadline by guess. It may belong to the other state's rules, and the claim may already be late.",
-							"es": "Nunca elijas el plazo más largo por suposición. Puede pertenecer a las reglas del otro estado, y el caso podría ya estar fuera de plazo."
+							"en": "The 30 days is an outer limit for notice, not time to wait. California's claim form is due within one working day.",
+							"es": "Los 30 días son un límite para el aviso, no tiempo de espera. El formulario de California se entrega en un día laborable."
 						}
 					}
 				]
 			}
+		},
+		{
+			"id": "o1",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "The guidebook's examples",
+				"es": "Los ejemplos de la guía"
+			},
+			"brief": {
+				"en": "California's guidebook prints these cases. Use its rule: two-thirds of wages or of wages lost. Then answer New York's waiting period from section 12.",
+				"es": "La guía de California publica estos casos. Usa su regla: dos tercios del salario o del salario perdido. Después responde sobre la espera de Nueva York según la sección 12."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The printed wage examples belong to earlier years, when the minimum was lower than today's.",
+				"es": "Los ejemplos de salario son de años anteriores, cuando el mínimo era menor que el actual."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "g300",
+						"label": {
+							"en": "Wages of $300 a week: weekly payment in the guidebook ($)",
+							"es": "Salario de 300 $ semanales: pago semanal en la guía ($)"
+						},
+						"expect": {
+							"value": 200
+						},
+						"why": {
+							"en": "2/3 x 300 = 200, as printed. In 2026 the minimum would raise it.",
+							"es": "2/3 x 300 = 200, como está impreso. En 2026 el mínimo lo subiría."
+						},
+						"tolerance": 0.5
+					},
+					{
+						"id": "aide",
+						"label": {
+							"en": "A nurse's aide on $367 a week, injured in 2022 ($)",
+							"es": "Un auxiliar de enfermería con 367 $ semanales, lesionado en 2022 ($)"
+						},
+						"expect": {
+							"value": 244.67
+						},
+						"why": {
+							"en": "2/3 x 367 = 244.67, above that year's minimum of $169.26.",
+							"es": "2/3 x 367 = 244,67, por encima del mínimo de ese año, 169,26 $."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "tpd",
+						"label": {
+							"en": "Back at work on $210 instead of $300: partial payment ($)",
+							"es": "De vuelta al trabajo cobrando 210 $ en vez de 300 $: pago parcial ($)"
+						},
+						"expect": {
+							"value": 60
+						},
+						"why": {
+							"en": "Loss $90; two-thirds is $60.",
+							"es": "Pérdida de 90 $; dos tercios son 60 $."
+						},
+						"tolerance": 0.5
+					},
+					{
+						"id": "wait10",
+						"label": {
+							"en": "New York, disability of 10 days: days with no cash benefit",
+							"es": "Nueva York, incapacidad de 10 días: días sin prestación"
+						},
+						"expect": {
+							"value": 7
+						},
+						"why": {
+							"en": "The first seven days are not paid unless disability passes fourteen days.",
+							"es": "Los primeros siete días no se pagan salvo que la incapacidad pase de catorce."
+						},
+						"tolerance": 0.1,
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0.1,
+								"misconception": "waiting_ignored",
+								"why": {
+									"en": "Under fourteen days, the first seven are not paid.",
+									"es": "Por debajo de catorce días, los siete primeros no se pagan."
+								}
+							}
+						]
+					},
+					{
+						"id": "wait20",
+						"label": {
+							"en": "New York, disability of 20 days: days with no cash benefit",
+							"es": "Nueva York, incapacidad de 20 días: días sin prestación"
+						},
+						"expect": {
+							"value": 0
+						},
+						"why": {
+							"en": "Past fourteen days, payment runs from the first day.",
+							"es": "Pasados catorce días, se paga desde el primero."
+						},
+						"tolerance": 0.1
+					}
+				]
+			}
+		},
+		{
+			"id": "a1",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Write the first-week plan",
+				"es": "Redacta el plan de la primera semana"
+			},
+			"brief": {
+				"en": "Choose an action for each matter and say why. HR has 7 hours. A late or refused step can cost the worker their rights and the business penalties, output and trust.",
+				"es": "Elige una acción para cada asunto y di por qué. RR. HH. tiene 7 horas. Un paso tarde o negado puede costar a la persona sus derechos y a la empresa sanciones, producción y confianza."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The doctor's note has not arrived and the hours are estimates.",
+				"es": "El informe médico no ha llegado y las horas son estimaciones."
+			},
+			"task": {
+				"type": "register",
+				"register": "claim",
+				"criteria": [
+					{
+						"id": "lawful",
+						"kind": "total",
+						"column": "action",
+						"amounts": {
+							"first": {
+								"care": 0,
+								"both": 0,
+								"form": 0,
+								"private": 0,
+								"estimate": 0,
+								"modified": 0,
+								"limits": 0,
+								"wait": 1,
+								"sick": 1,
+								"team": 1,
+								"full": 1,
+								"higher": 1
+							},
+							"state": {
+								"care": 0,
+								"both": 0,
+								"form": 0,
+								"private": 0,
+								"estimate": 0,
+								"modified": 0,
+								"limits": 0,
+								"wait": 1,
+								"sick": 1,
+								"team": 1,
+								"full": 1,
+								"higher": 1
+							},
+							"details": {
+								"care": 0,
+								"both": 0,
+								"form": 0,
+								"private": 0,
+								"estimate": 0,
+								"modified": 0,
+								"limits": 0,
+								"wait": 1,
+								"sick": 1,
+								"team": 1,
+								"full": 1,
+								"higher": 1
+							},
+							"money": {
+								"care": 0,
+								"both": 0,
+								"form": 0,
+								"private": 0,
+								"estimate": 0,
+								"modified": 0,
+								"limits": 0,
+								"wait": 1,
+								"sick": 1,
+								"team": 1,
+								"full": 1,
+								"higher": 1
+							},
+							"return": {
+								"care": 0,
+								"both": 0,
+								"form": 0,
+								"private": 0,
+								"estimate": 0,
+								"modified": 0,
+								"limits": 0,
+								"wait": 1,
+								"sick": 1,
+								"team": 1,
+								"full": 1,
+								"higher": 1
+							}
+						},
+						"text": {
+							"en": "Nothing delays or discourages the claim, exposes private details or pushes an unsafe return",
+							"es": "Nada retrasa o desanima el caso, expone datos privados ni fuerza una vuelta insegura"
+						},
+						"why": {
+							"en": "Each of these can harm the worker or the claim.",
+							"es": "Cada una de estas cosas puede dañar a la persona o el caso."
+						},
+						"max": 0
+					},
+					{
+						"id": "fit",
+						"kind": "total",
+						"column": "action",
+						"amounts": {
+							"first": {
+								"care": 0,
+								"both": 1,
+								"form": 1,
+								"private": 1,
+								"estimate": 1,
+								"modified": 1,
+								"limits": 1,
+								"wait": 1,
+								"sick": 1,
+								"team": 1,
+								"full": 1,
+								"higher": 1
+							},
+							"state": {
+								"care": 1,
+								"both": 0,
+								"form": 0,
+								"private": 1,
+								"estimate": 1,
+								"modified": 1,
+								"limits": 1,
+								"wait": 1,
+								"sick": 1,
+								"team": 1,
+								"full": 1,
+								"higher": 1
+							},
+							"details": {
+								"care": 1,
+								"both": 1,
+								"form": 1,
+								"private": 0,
+								"estimate": 1,
+								"modified": 1,
+								"limits": 1,
+								"wait": 1,
+								"sick": 1,
+								"team": 1,
+								"full": 1,
+								"higher": 1
+							},
+							"money": {
+								"care": 1,
+								"both": 1,
+								"form": 1,
+								"private": 1,
+								"estimate": 0,
+								"modified": 1,
+								"limits": 1,
+								"wait": 1,
+								"sick": 1,
+								"team": 1,
+								"full": 1,
+								"higher": 1
+							},
+							"return": {
+								"care": 1,
+								"both": 1,
+								"form": 1,
+								"private": 1,
+								"estimate": 1,
+								"modified": 0,
+								"limits": 0,
+								"wait": 1,
+								"sick": 1,
+								"team": 1,
+								"full": 1,
+								"higher": 1
+							}
+						},
+						"text": {
+							"en": "Each matter gets an answer that fits it",
+							"es": "Cada asunto recibe una respuesta adecuada"
+						},
+						"why": {
+							"en": "A matter answered with another matter's step stays open.",
+							"es": "Un asunto respondido con el paso de otro queda abierto."
+						},
+						"max": 0
+					},
+					{
+						"id": "hours",
+						"kind": "total",
+						"column": "action",
+						"amounts": {
+							"first": {
+								"care": 1,
+								"both": 3,
+								"form": 2,
+								"private": 0.5,
+								"estimate": 1,
+								"modified": 2,
+								"limits": 1,
+								"wait": 0,
+								"sick": 0,
+								"team": 0,
+								"full": 0,
+								"higher": 0
+							},
+							"state": {
+								"care": 1,
+								"both": 3,
+								"form": 2,
+								"private": 0.5,
+								"estimate": 1,
+								"modified": 2,
+								"limits": 1,
+								"wait": 0,
+								"sick": 0,
+								"team": 0,
+								"full": 0,
+								"higher": 0
+							},
+							"details": {
+								"care": 1,
+								"both": 3,
+								"form": 2,
+								"private": 0.5,
+								"estimate": 1,
+								"modified": 2,
+								"limits": 1,
+								"wait": 0,
+								"sick": 0,
+								"team": 0,
+								"full": 0,
+								"higher": 0
+							},
+							"money": {
+								"care": 1,
+								"both": 3,
+								"form": 2,
+								"private": 0.5,
+								"estimate": 1,
+								"modified": 2,
+								"limits": 1,
+								"wait": 0,
+								"sick": 0,
+								"team": 0,
+								"full": 0,
+								"higher": 0
+							},
+							"return": {
+								"care": 1,
+								"both": 3,
+								"form": 2,
+								"private": 0.5,
+								"estimate": 1,
+								"modified": 2,
+								"limits": 1,
+								"wait": 0,
+								"sick": 0,
+								"team": 0,
+								"full": 0,
+								"higher": 0
+							}
+						},
+						"text": {
+							"en": "No more than 7 hours of HR time",
+							"es": "No más de 7 horas de RR. HH."
+						},
+						"why": {
+							"en": "A plan nobody has time for is not carried out.",
+							"es": "Un plan para el que nadie tiene tiempo no se cumple."
+						},
+						"max": 7
+					},
+					{
+						"id": "why",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 15,
+						"text": {
+							"en": "Every row has a written reason",
+							"es": "Cada fila tiene un motivo escrito"
+						},
+						"why": {
+							"en": "The insurer and the reviewer need your reason.",
+							"es": "La aseguradora y el revisor necesitan tu motivo."
+						}
+					}
+				]
+			},
+			"sheet": [
+				{
+					"en": "HR hours: care and record 1; both states' steps 3; claim form and confirm 2; limit details 0.5; estimates 1; offer modified work 2; ask for limits 1.",
+					"es": "Horas de RR. HH.: atención y registro 1; pasos de ambos estados 3; formulario y confirmación 2; limitar detalles 0,5; estimaciones 1; ofrecer trabajo adaptado 2; pedir límites 1."
+				}
+			]
 		}
 	],
 	"follow_up_case": {
@@ -248,45 +748,68 @@
 			"es": "Caso nuevo: un salario más bajo"
 		},
 		"brief": {
-			"en": "Same fictional rule sets: NORTH pays two-thirds of AWW, capped at $1,000 a week; SOUTH pays 60% of AWW, capped at $700 a week. A worker's AWW is $600. Work out the weekly benefit under NORTH and under SOUTH.",
-			"es": "Mismos conjuntos ficticios: NORTE paga dos tercios del SSM, con tope de $1,000 a la semana; SUR paga el 60% del SSM, con tope de $700 a la semana. El SSM del trabajador es $600. Calcula el beneficio semanal con NORTE y con SUR."
+			"en": "The same date of injury. A worker's average weekly wage is $450. Work out the weekly benefit in California and in New York.",
+			"es": "La misma fecha de lesión. El salario semanal medio es de 450 $. Calcula el beneficio semanal en California y en Nueva York."
 		},
 		"data": {
-			"aww": 600
+			"aww": 450
 		},
 		"imperfect": {
-			"en": "No state is named for the claim, so the answer must say which rule set each figure comes from.",
-			"es": "No se nombra el estado del caso, así que la respuesta debe decir de qué conjunto sale cada cifra."
+			"en": "No state is named for the claim, so each figure must say which state it belongs to.",
+			"es": "No se nombra el estado, así que cada cifra debe decir a qué estado pertenece."
 		},
 		"task": {
 			"type": "calculation",
 			"items": [
 				{
-					"id": "north",
-					"label": "Weekly benefit under NORTH ($)",
+					"id": "ca",
+					"label": {
+						"en": "California, weekly benefit ($)",
+						"es": "California, beneficio semanal ($)"
+					},
 					"expect": {
-						"value": 400
+						"value": 300
 					},
 					"why": {
-						"en": "2/3 x 600 = 400. Under the cap.",
-						"es": "2/3 x 600 = 400. Por debajo del tope."
+						"en": "2/3 x 450 = 300, above the $264.61 minimum.",
+						"es": "2/3 x 450 = 300, por encima del mínimo de 264,61 $."
 					},
 					"tolerance": 0.5
 				},
 				{
-					"id": "south",
-					"label": "Weekly benefit under SOUTH ($)",
+					"id": "ny",
+					"label": {
+						"en": "New York, weekly benefit ($)",
+						"es": "Nueva York, beneficio semanal ($)"
+					},
 					"expect": {
-						"value": 360
+						"value": 384.45
 					},
 					"why": {
-						"en": "60% x 600 = 360. Under the cap.",
-						"es": "60% x 600 = 360. Por debajo del tope."
+						"en": "2/3 x 450 = 300 is under the $384.45 minimum, and the wage is above it.",
+						"es": "2/3 x 450 = 300 queda bajo el mínimo de 384,45 $, y el salario está por encima."
 					},
-					"tolerance": 0.5
+					"tolerance": 0.5,
+					"errors": [
+						{
+							"near": 300,
+							"tolerance": 0.5,
+							"misconception": "minimum_missed",
+							"why": {
+								"en": "$300 ignores New York's minimum. At a low wage New York pays more than California.",
+								"es": "300 $ ignora el mínimo de Nueva York. Con un salario bajo, Nueva York paga más que California."
+							}
+						}
+					]
 				}
 			]
-		}
+		},
+		"sheet": [
+			{
+				"en": "Injury on 14 September 2026. California: two-thirds of average weekly wage, at least $264.61, at most $1,764.11. New York: two-thirds, at most $1,281.50, at least $384.45 (or the actual wage if lower). Read 21 December 2026.",
+				"es": "Lesión el 14 de septiembre de 2026. California: dos tercios del salario semanal medio, mínimo 264,61 $, máximo 1.764,11 $. Nueva York: dos tercios, máximo 1.281,50 $, mínimo 384,45 $ (o el salario real si es menor). Leído el 21 de diciembre de 2026."
+			}
+		]
 	},
 	"rubric": {
 		"pass": {
@@ -305,8 +828,8 @@
 							"es": "Aún no"
 						},
 						"descriptor": {
-							"en": "No benefit worked out under the rule sets.",
-							"es": "No se calculó ningún beneficio con los conjuntos de reglas."
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
 						}
 					},
 					{
@@ -320,13 +843,9 @@
 							"es": "El beneficio de un estado correcto."
 						},
 						"when": {
-							"any": [
+							"all": [
 								{
-									"metric": "s1:ok.north",
-									"eq": true
-								},
-								{
-									"metric": "s1:ok.south",
+									"metric": "s1:ok.ca",
 									"eq": true
 								}
 							]
@@ -339,21 +858,29 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Both benefits and the difference right, with the cap applied.",
-							"es": "Ambos beneficios y la diferencia correctos, con el tope aplicado."
+							"en": "Both states, the maximum and the printed examples.",
+							"es": "Ambos estados, el máximo y los ejemplos publicados."
 						},
 						"when": {
 							"all": [
 								{
-									"metric": "s1:ok.north",
+									"metric": "s1:ok.ca",
 									"eq": true
 								},
 								{
-									"metric": "s1:ok.south",
+									"metric": "s1:ok.ny",
 									"eq": true
 								},
 								{
-									"metric": "s1:ok.difference",
+									"metric": "o1:ok.g300",
+									"eq": true
+								},
+								{
+									"metric": "o1:ok.aide",
+									"eq": true
+								},
+								{
+									"metric": "o1:ok.tpd",
 									"eq": true
 								}
 							]
@@ -372,8 +899,8 @@
 							"es": "Aún no"
 						},
 						"descriptor": {
-							"en": "First step chosen would lose the record or the deadline.",
-							"es": "El primer paso elegido haría perder el registro o el plazo."
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
 						}
 					},
 					{
@@ -383,8 +910,8 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Record and care started, but the state is not confirmed before a deadline is used.",
-							"es": "Registro y atención iniciados, pero el estado no se confirma antes de usar un plazo."
+							"en": "Keeps the record and starts care.",
+							"es": "Conserva el registro e inicia la atención."
 						},
 						"when": {
 							"all": [
@@ -402,13 +929,21 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Record, care and state confirmation in that order.",
-							"es": "Registro, atención y confirmación del estado, en ese orden."
+							"en": "Also keeps both states' steps open and knows New York's wait.",
+							"es": "Además mantiene abiertos los pasos de ambos estados y conoce la espera de Nueva York."
 						},
 						"when": {
 							"all": [
 								{
 									"metric": "s2:ok.choice",
+									"eq": true
+								},
+								{
+									"metric": "o1:ok.wait10",
+									"eq": true
+								},
+								{
+									"metric": "o1:ok.wait20",
 									"eq": true
 								}
 							]
@@ -427,8 +962,8 @@
 							"es": "Aún no"
 						},
 						"descriptor": {
-							"en": "Unfamiliar case not worked.",
-							"es": "Caso nuevo no resuelto."
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
 						}
 					},
 					{
@@ -442,13 +977,9 @@
 							"es": "Un beneficio correcto en el caso nuevo."
 						},
 						"when": {
-							"any": [
+							"all": [
 								{
-									"metric": "f1:ok.north",
-									"eq": true
-								},
-								{
-									"metric": "f1:ok.south",
+									"metric": "f1:ok.ca",
 									"eq": true
 								}
 							]
@@ -461,17 +992,84 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Both benefits right on the unfamiliar case, with each figure tied to its rule set.",
-							"es": "Ambos beneficios correctos en el caso nuevo, con cada cifra ligada a su conjunto de reglas."
+							"en": "Both right, including the minimum.",
+							"es": "Ambos correctos, incluido el mínimo."
 						},
 						"when": {
 							"all": [
 								{
-									"metric": "f1:ok.north",
+									"metric": "f1:ok.ca",
 									"eq": true
 								},
 								{
-									"metric": "f1:ok.south",
+									"metric": "f1:ok.ny",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Nothing in the plan delays, discourages or exposes.",
+							"es": "Nada en el plan retrasa, desanima ni expone."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:crit.lawful",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also fits each matter and the hours, with reasons.",
+							"es": "Además se ajusta a cada asunto y a las horas, con motivos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:crit.lawful",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.fit",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.hours",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.why",
 									"eq": true
 								}
 							]
@@ -489,11 +1087,11 @@
 					"when": {
 						"all": [
 							{
-								"metric": "ok.north",
+								"metric": "ok.ca",
 								"eq": true
 							},
 							{
-								"metric": "ok.south",
+								"metric": "ok.ny",
 								"eq": true
 							}
 						]
@@ -506,12 +1104,12 @@
 		{
 			"id": "cap_missed",
 			"title": {
-				"en": "The cap is applied before the rate, or not at all",
-				"es": "El tope se aplica antes de la tasa, o no se aplica"
+				"en": "Two-thirds is the answer, with no maximum",
+				"es": "Dos tercios es la respuesta, sin máximo"
 			},
 			"explain": {
-				"en": "A benefit cap limits the final weekly figure. Work the rate first, then compare with the cap.",
-				"es": "Un tope de beneficio limita la cifra semanal final. Calcula primero la tasa y luego compara con el tope."
+				"en": "Work the rate, then apply that state's maximum.",
+				"es": "Calcula la tasa y aplica el máximo de ese estado."
 			},
 			"exposed_by": [
 				"s1"
@@ -526,23 +1124,76 @@
 			}
 		},
 		{
-			"id": "other_state_rule",
+			"id": "minimum_missed",
 			"title": {
-				"en": "Using one state's rule for the other state's claim",
-				"es": "Usar la regla de un estado para el caso del otro"
+				"en": "Two-thirds is the answer, with no minimum",
+				"es": "Dos tercios es la respuesta, sin mínimo"
 			},
 			"explain": {
-				"en": "Each state's benefit, cap and deadline come only from that state's own rules. Check which state governs the claim before using a figure.",
-				"es": "El beneficio, el tope y el plazo de cada estado vienen solo de sus propias reglas. Comprueba qué estado rige el caso antes de usar una cifra."
+				"en": "A state minimum can lift a low wage above two-thirds.",
+				"es": "El mínimo estatal puede subir un salario bajo por encima de los dos tercios."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.minimum_missed",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "other_state_rule",
+			"title": {
+				"en": "One state's rule or figure will do for the other",
+				"es": "La regla o cifra de un estado vale para el otro"
+			},
+			"explain": {
+				"en": "Maximum, minimum, notice and waiting period come only from the governing state.",
+				"es": "Máximo, mínimo, aviso y espera vienen solo del estado que rige."
 			},
 			"exposed_by": [
 				"s1",
-				"s2"
+				"s2",
+				"a1"
 			],
 			"detect": {
 				"any": [
 					{
 						"metric": "misconception.other_state_rule",
+						"eq": true
+					},
+					{
+						"metric": "ok.choice",
+						"eq": false
+					},
+					{
+						"metric": "crit.lawful",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "waiting_ignored",
+			"title": {
+				"en": "Cash benefit starts on day one",
+				"es": "La prestación empieza el primer día"
+			},
+			"explain": {
+				"en": "New York waits seven days unless the disability passes fourteen.",
+				"es": "Nueva York espera siete días salvo que la incapacidad pase de catorce."
+			},
+			"exposed_by": [
+				"o1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.waiting_ignored",
 						"eq": true
 					}
 				]
@@ -550,40 +1201,90 @@
 		}
 	],
 	"instructor": {
-		"session_minutes": 35,
+		"session_minutes": 60,
 		"plan": [
 			{
 				"minutes": 10,
 				"activity": {
-					"en": "Warm-up: why a benefit can depend on where the claim is made. Ask who decides which rules apply.",
-					"es": "Calentamiento: por qué un beneficio puede depender de dónde se presenta el caso. Pregunta quién decide qué reglas aplican."
+					"en": "Why does a benefit depend on the state and the date of injury?",
+					"es": "¿Por qué una prestación depende del estado y de la fecha de la lesión?"
 				}
 			},
 			{
 				"minutes": 15,
 				"activity": {
-					"en": "Scenarios 1 and 2: work the two fictional rule sets by hand, then choose the first step and name the confirmation still needed.",
-					"es": "Escenarios 1 y 2: calcular los dos conjuntos ficticios a mano, luego elegir el primer paso y nombrar la confirmación que aún falta."
+					"en": "Scenarios 1 and 2: both states' figures, then the first step.",
+					"es": "Escenarios 1 y 2: las cifras de ambos estados y el primer paso."
 				}
 			},
 			{
 				"minutes": 10,
 				"activity": {
-					"en": "Unfamiliar case alone, then debrief the two common mistakes and the limits of the fictional rules.",
-					"es": "Caso nuevo en solitario, luego revisión de los dos errores comunes y de los límites de las reglas ficticias."
+					"en": "The guidebook's examples and New York's waiting period.",
+					"es": "Los ejemplos de la guía y la espera de Nueva York."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Write and defend the first-week plan.",
+					"es": "Redactar y defender el plan de la primera semana."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Unfamiliar lower wage, then debrief the common mistakes.",
+					"es": "Caso nuevo de salario bajo y puesta en común de los errores comunes."
 				}
 			}
 		],
 		"discussion": [
 			{
-				"en": "The fictional NORTH rule pays more here. Does a higher benefit mean the worker is better off overall? What else would you need to know?",
-				"es": "La regla ficticia NORTE paga más aquí. ¿Un beneficio mayor significa que el trabajador está mejor en conjunto? ¿Qué más necesitarías saber?"
+				"en": "At $2,100 California pays more; at $450 New York does. What does that say about calling one state generous?",
+				"es": "Con 2.100 $ paga más California; con 450 $, Nueva York. ¿Qué dice eso de llamar generoso a un estado?"
 			}
 		],
 		"reading": [
 			{
-				"cite": "U.S. Department of Labor workers' compensation pages (edition and each state's statute to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Institute of Industrial Relations and Labor Occupational Health Program, University of California, Berkeley, for CHSWC, 'Workers' Compensation in California: A Guidebook for Injured Workers', third edition, November 2006",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Welch, T. Q., Murphy, G. T., Wolf, J. and Manley, M., 'Workers' Compensation: Benefits, Costs, and Coverage (2021 data)', National Academy of Social Insurance, February 2024",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Cornell Law School, Legal Information Institute, 'Workers' compensation' (Wex)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "California Department of Industrial Relations, Division of Workers' Compensation, 'Workers' compensation in California: a guidebook for injured workers', chapters 2 and 5 (file dated September 2024)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "California DIR, Division of Workers' Compensation, 'Injured worker: frequently asked questions'",
+				"status": "confirmed"
+			},
+			{
+				"cite": "California DIR news release 2025-116, 2026 temporary total disability rates",
+				"status": "confirmed"
+			},
+			{
+				"cite": "New York Workers' Compensation Law section 12 (waiting period), New York State Senate",
+				"status": "confirmed"
+			},
+			{
+				"cite": "New York Workers' Compensation Law section 15 (schedule of compensation), New York State Senate",
+				"status": "confirmed"
+			},
+			{
+				"cite": "New York Workers' Compensation Law section 18 (notice of injury), New York State Senate",
+				"status": "confirmed"
+			},
+			{
+				"cite": "New York Workers' Compensation Board, schedule of maximum weekly benefit",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -592,5 +1293,171 @@
 				"es": "Recursos humanos y compensación laboral; administración de casos; comparar jurisdicciones"
 			}
 		]
+	},
+	"disagreements": [
+		{
+			"en": "What a printed example is worth today. California's guidebook says $300 a week of wages gives $200. The 2026 minimum announced by the same department is $264.61, so a worker on $300 injured in 2026 would get the minimum. The formula agrees; the figure depends on the year of injury.",
+			"es": "Cuánto vale hoy un ejemplo impreso. La guía de California dice que un salario de 300 $ semanales da 200 $. El mínimo de 2026 que anuncia el mismo departamento es de 264,61 $, así que quien gane 300 $ y se lesione en 2026 cobraría el mínimo. La fórmula coincide; la cifra depende del año de la lesión."
+		},
+		{
+			"en": "'Two-thirds of your wage'. The statutes and state guides say so. The National Academy of Social Insurance reports that minimums and maximums, waiting periods and duration limits leave real replacement below that, with studies of five states finding far less over ten years.",
+			"es": "«Dos tercios de tu salario». Lo dicen las leyes y las guías estatales. La Academia Nacional de Seguro Social informa de que los mínimos y máximos, los periodos de espera y los límites de duración dejan la sustitución real por debajo, con estudios de cinco estados que hallan mucho menos a diez años."
+		}
+	],
+	"registers": {
+		"claim": {
+			"id": "claim",
+			"title": {
+				"en": "First-week claim plan",
+				"es": "Plan de la primera semana"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "action",
+					"kind": "choice",
+					"label": {
+						"en": "What you will do",
+						"es": "Qué harás"
+					},
+					"choices": [
+						{
+							"id": "care",
+							"label": {
+								"en": "Arrange medical care and record what happened today",
+								"es": "Facilitar atención médica y registrar hoy lo ocurrido"
+							}
+						},
+						{
+							"id": "both",
+							"label": {
+								"en": "Do both states' first steps now and confirm the state with the insurer",
+								"es": "Dar ya los primeros pasos de ambos estados y confirmar el estado con la aseguradora"
+							}
+						},
+						{
+							"id": "form",
+							"label": {
+								"en": "Give the claim form now and confirm the state with insurer and reviewer",
+								"es": "Entregar ya el formulario y confirmar el estado con aseguradora y revisor"
+							}
+						},
+						{
+							"id": "private",
+							"label": {
+								"en": "Share injury details only with those handling the claim",
+								"es": "Compartir los detalles de la lesión solo con quienes gestionan el caso"
+							}
+						},
+						{
+							"id": "estimate",
+							"label": {
+								"en": "Give each state's figure, marked as an estimate",
+								"es": "Dar la cifra de cada estado, marcada como estimación"
+							}
+						},
+						{
+							"id": "modified",
+							"label": {
+								"en": "Offer modified work inside the doctor's written limits",
+								"es": "Ofrecer trabajo adaptado dentro de los límites escritos del médico"
+							}
+						},
+						{
+							"id": "limits",
+							"label": {
+								"en": "Ask the treating doctor for written limits first",
+								"es": "Pedir primero al médico los límites por escrito"
+							}
+						},
+						{
+							"id": "wait",
+							"label": {
+								"en": "Wait to see whether the worker improves",
+								"es": "Esperar a ver si la persona mejora"
+							}
+						},
+						{
+							"id": "sick",
+							"label": {
+								"en": "Suggest using sick days instead of a claim",
+								"es": "Sugerir usar días de enfermedad en lugar de presentar el caso"
+							}
+						},
+						{
+							"id": "team",
+							"label": {
+								"en": "Tell the whole team the diagnosis",
+								"es": "Contar el diagnóstico a todo el equipo"
+							}
+						},
+						{
+							"id": "full",
+							"label": {
+								"en": "Ask the worker back to full duties now",
+								"es": "Pedir que vuelva ya a todas sus tareas"
+							}
+						},
+						{
+							"id": "higher",
+							"label": {
+								"en": "Promise the higher state's figure",
+								"es": "Prometer la cifra del estado que paga más"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 220,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "first",
+					"label": {
+						"en": "The injury has just been reported",
+						"es": "Acaban de comunicar la lesión"
+					}
+				},
+				{
+					"id": "state",
+					"label": {
+						"en": "Which state governs is not settled",
+						"es": "No está claro qué estado rige"
+					}
+				},
+				{
+					"id": "details",
+					"label": {
+						"en": "Colleagues ask what is wrong",
+						"es": "Los compañeros preguntan qué le pasa"
+					}
+				},
+				{
+					"id": "money",
+					"label": {
+						"en": "The worker asks what they will be paid",
+						"es": "La persona pregunta cuánto cobrará"
+					}
+				},
+				{
+					"id": "return",
+					"label": {
+						"en": "The doctor says some light work may be possible",
+						"es": "El médico dice que quizá pueda hacer trabajo ligero"
+					}
+				}
+			],
+			"rank": {},
+			"answer": {
+				"cells": {}
+			}
+		}
 	}
 }

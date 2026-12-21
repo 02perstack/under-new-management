@@ -3046,8 +3046,8 @@
 			"es": "Si hay que sumar siquiera. El cribado de Vatn para el mantenimiento centrado en fiabilidad valora seguridad, medio ambiente, producción y coste como alto, medio o bajo y conserva todo fallo con un medio o un alto, sin suma ponderada."
 		},
 		{
-			"en": "Whether plants trust the result. Gopalakrishnan and others studied six factories: the classifications were static, leaned on opinion, rated too many machines critical and were not used to plan maintenance.",
-			"es": "Si las plantas confían en el resultado. Gopalakrishnan y otros estudiaron seis fábricas: las clasificaciones eran estáticas, dependían de la opinión, daban demasiadas máquinas por críticas y no se usaban para planificar el mantenimiento."
+			"en": "Whether plants trust the result. Gopalakrishnan and others studied six factories: the classifications were static, leaned on opinion, rated too many machines critical and were mostly not used to plan maintenance.",
+			"es": "Si las plantas confían en el resultado. Gopalakrishnan y otros estudiaron seis fábricas: las clasificaciones eran estáticas, dependían de la opinión, daban demasiadas máquinas por críticas y en su mayoría no se usaban para planificar el mantenimiento."
 		}
 	]
 }

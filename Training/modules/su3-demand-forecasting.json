@@ -41,12 +41,40 @@
 				"en": "Judge a bad data point and correct it before forecasting, and say what it would have cost in stock.",
 				"es": "Juzgar un dato atípico y corregirlo antes de pronosticar, y decir cuánto habría costado en existencias."
 			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Write a forecasting plan for several items that fits the time and cost limits, with data cleaning and a reason for each.",
+				"es": "Redactar un plan de pronóstico para varios artículos que quepa en los límites de tiempo y costo, con la depuración de datos y un motivo para cada uno."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "Operations management or forecasting textbook, time-series forecasting chapter (title and edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Hyndman, R. J. and Athanasopoulos, G. (Monash University), Forecasting: Principles and Practice, 3rd edition (OTexts), section 8.1 'Simple exponential smoothing', Table 8.1",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://otexts.com/fpp3/ses.html",
+			"jurisdiction": "Australia",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Nau, R. (Fuqua School of Business, Duke University), 'Moving average and exponential smoothing models', Statistical forecasting notes",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://people.duke.edu/~rnau/411avg.htm",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Caplice, C. (Massachusetts Institute of Technology), ESD.260J Logistics Systems, Fall 2006, Lecture 3 'Demand forecasting I: time series analysis' (MIT OpenCourseWare)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ocw.mit.edu/courses/esd-260j-logistics-systems-fall-2006/107446a7d15453bf194f05a4c6098c93_lect3.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
@@ -60,6 +88,10 @@
 			{
 				"en": "Trend and seasonal methods (Holt, Winters), regression, judgement forecasts, intermittent demand, choosing weights by optimisation.",
 				"es": "Métodos de tendencia y estacionalidad (Holt, Winters), regresión, pronóstico por juicio, demanda intermitente, elegir pesos por optimización."
+			},
+			{
+				"en": "How to fit Holt's trend method: only its use is chosen here.",
+				"es": "Cómo ajustar el método de tendencia de Holt: aquí solo se decide usarlo."
 			}
 		],
 		"simplifications": [
@@ -240,6 +272,86 @@
 			}
 		},
 		{
+			"id": "s4",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "A published example: Algerian exports",
+				"es": "Un ejemplo publicado: exportaciones de Argelia"
+			},
+			"brief": {
+				"en": "A textbook series: exports as a share of the economy were 39.04, 46.24, 19.79, 24.68 and 25.08 in 1960 to 1964. Smooth it with alpha 0.84, starting from a level of 39.54 (the forecast for 1960). Work out the forecasts for 1961, 1962 and 1965.",
+				"es": "Una serie de libro: las exportaciones como parte de la economía fueron 39.04, 46.24, 19.79, 24.68 y 25.08 de 1960 a 1964. Suavízala con alfa 0.84, partiendo de un nivel de 39.54 (pronóstico de 1960). Calcula los pronósticos de 1961, 1962 y 1965."
+			},
+			"data": {
+				"actuals": [
+					39.04,
+					46.24,
+					19.79,
+					24.68,
+					25.08
+				],
+				"alpha": 0.84,
+				"start": 39.54
+			},
+			"imperfect": {
+				"en": "The series is short and has one sharp fall that no smoothing weight could have foreseen.",
+				"es": "La serie es corta y tiene una caída brusca que ningún peso de suavizado habría previsto."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "f1961",
+						"label": "Forecast for 1961",
+						"expect": {
+							"value": 39.12
+						},
+						"why": {
+							"en": "0.84 x 39.04 + 0.16 x 39.54 = 39.12.",
+							"es": "0.84 x 39.04 + 0.16 x 39.54 = 39.12."
+						},
+						"tolerance": 0.05,
+						"errors": [
+							{
+								"near": 39.04,
+								"tolerance": 0.03,
+								"misconception": "naive_last",
+								"why": {
+									"en": "39.04 is last year's actual alone. Smoothing keeps 16% of the previous forecast.",
+									"es": "39.04 es solo el dato del año anterior. El suavizado conserva un 16 % del pronóstico previo."
+								}
+							}
+						]
+					},
+					{
+						"id": "f1962",
+						"label": "Forecast for 1962",
+						"expect": {
+							"value": 45.1
+						},
+						"why": {
+							"en": "0.84 x 46.24 + 0.16 x 39.12 = 45.10.",
+							"es": "0.84 x 46.24 + 0.16 x 39.12 = 45.10."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "f1965",
+						"label": "Forecast for 1965",
+						"expect": {
+							"value": 25.0
+						},
+						"why": {
+							"en": "Carry on: 23.84 for 1963, 24.55 for 1964, then 0.84 x 25.08 + 0.16 x 24.55 = 25.00.",
+							"es": "Continúa: 23.84 para 1963, 24.55 para 1964 y luego 0.84 x 25.08 + 0.16 x 24.55 = 25.00."
+						},
+						"tolerance": 0.05
+					}
+				]
+			}
+		},
+		{
 			"id": "s3",
 			"difficulty": 3,
 			"follow_up": false,
@@ -306,6 +418,131 @@
 							"es": "167.33 - 100.67 = 66.7 unidades, existencias y dinero sin necesidad, y estante que el almacén no tiene."
 						},
 						"tolerance": 0.5
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Write the forecasting plan",
+				"es": "Redacta el plan de pronóstico"
+			},
+			"brief": {
+				"en": "Choose a method and say how to treat the data for three items. The planner has at most 5 hours a month for forecasting, and the expected yearly cost of forecast error across the three items must be at most $800.",
+				"es": "Elige un método y di cómo tratar los datos de tres artículos. El planificador tiene como máximo 5 horas al mes para pronosticar, y el costo anual esperado del error de pronóstico de los tres artículos debe ser como máximo $800."
+			},
+			"data": {
+				"hours_limit": 5,
+				"error_cost_limit": 800
+			},
+			"sheet": [
+				{
+					"en": "Hours a month per item: 3-month average 1, smoothing 1, smoothing with a trend 3.",
+					"es": "Horas al mes por artículo: promedio de 3 meses 1, suavizado 1, suavizado con tendencia 3."
+				},
+				{
+					"en": "Expected yearly cost of error, from a test on past months. Oil filter: average $150, smoothing $120, trend $110.",
+					"es": "Costo anual esperado del error, según una prueba con meses pasados. Filtro: promedio $150, suavizado $120, tendencia $110."
+				},
+				{
+					"en": "Drive belt (rising): average $900, smoothing $700, trend $200.",
+					"es": "Correa (creciente): promedio $900, suavizado $700, tendencia $200."
+				},
+				{
+					"en": "Pump kit (with month 6 corrected): average $300, smoothing $260, trend $250.",
+					"es": "Kit de bomba (con el mes 6 corregido): promedio $300, suavizado $260, tendencia $250."
+				},
+				{
+					"en": "The pump kit's sixth month was a one-off promotion. Nothing unusual happened to the other two items.",
+					"es": "El sexto mes del kit de bomba fue una promoción puntual. A los otros dos no les pasó nada raro."
+				}
+			],
+			"imperfect": {
+				"en": "The error costs come from a short test period and assume the future looks like it.",
+				"es": "Los costos de error salen de un periodo de prueba corto y suponen que el futuro se le parece."
+			},
+			"task": {
+				"type": "register",
+				"register": "fplan",
+				"criteria": [
+					{
+						"id": "hours",
+						"kind": "total",
+						"column": "method",
+						"amounts": {
+							"filter": {
+								"ma": 1,
+								"ses": 1,
+								"trend": 3
+							},
+							"belt": {
+								"ma": 1,
+								"ses": 1,
+								"trend": 3
+							},
+							"pump": {
+								"ma": 1,
+								"ses": 1,
+								"trend": 3
+							}
+						},
+						"max": 5,
+						"text": {
+							"en": "No more than 5 hours a month",
+							"es": "Como máximo 5 horas al mes"
+						},
+						"why": {
+							"en": "A plan the planner has no time to run will quietly stop being run.",
+							"es": "Un plan para el que no hay tiempo se dejará de aplicar sin avisar."
+						}
+					},
+					{
+						"id": "errorcost",
+						"kind": "total",
+						"column": "method",
+						"amounts": {
+							"filter": {
+								"ma": 150,
+								"ses": 120,
+								"trend": 110
+							},
+							"belt": {
+								"ma": 900,
+								"ses": 700,
+								"trend": 200
+							},
+							"pump": {
+								"ma": 300,
+								"ses": 260,
+								"trend": 250
+							}
+						},
+						"max": 800,
+						"text": {
+							"en": "Expected error cost no more than $800 a year",
+							"es": "Costo esperado del error de $800 al año como máximo"
+						},
+						"why": {
+							"en": "Error turns into cash tied up in stock, or into jobs waiting for a part.",
+							"es": "El error se convierte en dinero inmovilizado en existencias o en trabajos esperando una pieza."
+						}
+					},
+					{
+						"id": "why",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 15,
+						"text": {
+							"en": "Every row has a written reason",
+							"es": "Cada fila tiene un motivo escrito"
+						},
+						"why": {
+							"en": "Whoever takes over the forecast must know why each method was chosen.",
+							"es": "Quien herede el pronóstico debe saber por qué se eligió cada método."
+						}
 					}
 				]
 			}
@@ -425,6 +662,10 @@
 								},
 								{
 									"metric": "s1:ok.ses",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.f1965",
 									"eq": true
 								}
 							]
@@ -553,6 +794,85 @@
 						}
 					}
 				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No workable plan.",
+							"es": "Sin un plan viable."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Promotion corrected, within the hours and the cost limit.",
+							"es": "Promoción corregida, dentro de las horas y del límite de costo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:ok.pump.data",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.hours",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.errorcost",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The same, leaving clean data alone and giving a reason for every item.",
+							"es": "Lo mismo, sin tocar datos limpios y con un motivo para cada artículo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:ok.pump.data",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.hours",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.errorcost",
+									"eq": true
+								},
+								{
+									"metric": "s5:ok.filter.data",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.why",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
 			}
 		],
 		"follow_up": {
@@ -608,7 +928,8 @@
 				"es": "Las ventas pasadas son alfa = 1. El suavizado las mezcla con el pronóstico anterior para que el ruido no lo mueva en exceso."
 			},
 			"exposed_by": [
-				"s1"
+				"s1",
+				"s4"
 			],
 			"detect": {
 				"any": [
@@ -665,7 +986,7 @@
 		}
 	],
 	"instructor": {
-		"session_minutes": 120,
+		"session_minutes": 150,
 		"plan": [
 			{
 				"minutes": 15,
@@ -696,6 +1017,20 @@
 				}
 			},
 			{
+				"minutes": 10,
+				"activity": {
+					"en": "The published smoothing example, then compare its weight with the lecture's range.",
+					"es": "El ejemplo publicado de suavizado; comparar su peso con el intervalo de la clase."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Write the forecasting plan and defend it.",
+					"es": "Redactar el plan de pronóstico y defenderlo."
+				}
+			},
+			{
 				"minutes": 25,
 				"activity": {
 					"en": "Unfamiliar case alone, then debrief.",
@@ -719,8 +1054,16 @@
 		],
 		"reading": [
 			{
-				"cite": "Forecasting chapter of an operations management textbook (edition to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Hyndman, R. J. and Athanasopoulos, G. (Monash University), Forecasting: Principles and Practice, 3rd edition (OTexts), section 8.1 'Simple exponential smoothing', Table 8.1",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Nau, R. (Fuqua School of Business, Duke University), 'Moving average and exponential smoothing models', Statistical forecasting notes",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Caplice, C. (Massachusetts Institute of Technology), ESD.260J Logistics Systems, Fall 2006, Lecture 3 'Demand forecasting I: time series analysis' (MIT OpenCourseWare)",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -729,5 +1072,137 @@
 				"es": "Gestión de operaciones y cadena de suministro; planificación de la demanda; estadística aplicada"
 			}
 		]
+	},
+	"disagreements": [
+		{
+			"en": "How large the smoothing weight should be. Caplice gives 0.01 to 0.30 for a stationary level, 0.1 being reasonable. Hyndman and Athanasopoulos estimate it from the data, and their worked example gets 0.84. Nau also fits it to the data (about 0.3 in his example).",
+			"es": "Qué tamaño debe tener el peso de suavizado. Caplice da de 0.01 a 0.30 para un nivel estacionario, con 0.1 como razonable. Hyndman y Athanasopoulos lo estiman con los datos, y en su ejemplo sale 0.84. Nau también lo ajusta a los datos (cerca de 0.3 en su ejemplo)."
+		},
+		{
+			"en": "How to start the smoothed forecast. Hyndman and Athanasopoulos estimate the starting level together with the weight. This module starts from the first actual value, a common shortcut; Caplice notes that starting procedures can be arbitrary.",
+			"es": "Cómo iniciar el pronóstico suavizado. Hyndman y Athanasopoulos estiman el nivel inicial junto con el peso. Este módulo parte del primer dato real, un atajo común; Caplice señala que los procedimientos de inicio pueden ser arbitrarios."
+		}
+	],
+	"registers": {
+		"fplan": {
+			"id": "fplan",
+			"title": {
+				"en": "Forecasting plan",
+				"es": "Plan de pronóstico"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "method",
+					"kind": "choice",
+					"label": {
+						"en": "Method",
+						"es": "Método"
+					},
+					"choices": [
+						{
+							"id": "ma",
+							"label": {
+								"en": "3-month average",
+								"es": "Promedio de 3 meses"
+							}
+						},
+						{
+							"id": "ses",
+							"label": {
+								"en": "Exponential smoothing",
+								"es": "Suavizado exponencial"
+							}
+						},
+						{
+							"id": "trend",
+							"label": {
+								"en": "Smoothing with a trend (Holt)",
+								"es": "Suavizado con tendencia (Holt)"
+							}
+						}
+					]
+				},
+				{
+					"id": "data",
+					"kind": "choice",
+					"label": {
+						"en": "Data",
+						"es": "Datos"
+					},
+					"choices": [
+						{
+							"id": "raw",
+							"label": {
+								"en": "Use the data as it is",
+								"es": "Usar los datos tal cual"
+							}
+						},
+						{
+							"id": "corrected",
+							"label": {
+								"en": "Correct the one-off month",
+								"es": "Corregir el mes excepcional"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 220,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "filter",
+					"label": {
+						"en": "Oil filter (level demand)",
+						"es": "Filtro de aceite (demanda estable)"
+					}
+				},
+				{
+					"id": "belt",
+					"label": {
+						"en": "Drive belt (rising demand)",
+						"es": "Correa de transmisión (demanda creciente)"
+					}
+				},
+				{
+					"id": "pump",
+					"label": {
+						"en": "Pump kit (one promotion month)",
+						"es": "Kit de bomba (un mes de promoción)"
+					}
+				}
+			],
+			"rank": {},
+			"answer": {
+				"cells": {
+					"pump.data": {
+						"accept": [
+							"corrected"
+						],
+						"why": {
+							"en": "The promotion will not repeat, so leaving it in forecasts sales that will not happen.",
+							"es": "La promoción no se repetirá; dejarla pronostica ventas que no ocurrirán."
+						}
+					},
+					"filter.data": {
+						"accept": [
+							"raw"
+						],
+						"why": {
+							"en": "Nothing unusual happened to the filter. Changing data without a known cause hides real variation.",
+							"es": "Al filtro no le pasó nada raro. Cambiar datos sin causa conocida oculta variación real."
+						}
+					}
+				}
+			}
+		}
 	}
 }

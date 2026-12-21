@@ -1,0 +1,1717 @@
+{
+	"id": "sa27-confined-space",
+	"kind": "method_module",
+	"method_id": "SA27",
+	"tier": "B",
+	"wave": 1,
+	"title": {
+		"en": "Confined space entry (draft, not reviewed)",
+		"es": "Entrada en espacios confinados (borrador, sin revisar)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "The hierarchy of controls, isolation and lock-out, and what a permit to work is for.",
+		"es": "La jerarquía de controles, el aislamiento y bloqueo, y para qué sirve un permiso de trabajo."
+	},
+	"outcomes": [
+		{
+			"id": "apply",
+			"bloom": "apply",
+			"text": {
+				"en": "Compare air readings with printed limits for a named jurisdiction.",
+				"es": "Comparar mediciones del aire con los límites publicados de una jurisdicción concreta."
+			}
+		},
+		{
+			"id": "analyse",
+			"bloom": "analyse",
+			"text": {
+				"en": "Judge proposals against the evidence in an unfamiliar space.",
+				"es": "Juzgar propuestas según las pruebas en un espacio desconocido."
+			}
+		},
+		{
+			"id": "evaluate",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Decide whether anyone needs to enter at all.",
+				"es": "Decidir si de verdad alguien necesita entrar."
+			}
+		},
+		{
+			"id": "create",
+			"bloom": "create",
+			"text": {
+				"en": "Set the conditions that must hold before an entry, with a reason for each.",
+				"es": "Fijar las condiciones que deben cumplirse antes de una entrada, con un motivo para cada una."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Georgia Institute of Technology, Environmental Health and Safety, 'Confined Space Program', web PDF, undated: responsibilities, permit-required entry procedures, monitoring, rescue",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ehs.gatech.edu/sites/default/files/confined_space_program.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "University of Wisconsin-La Crosse, Occupational Safety Policy, 'Confined Space Entry', last update March 2024, sections C, D, G, K, N",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.uwlax.edu/globalassets/offices-services/ehs/confined-space-policy-march-2024.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "UNSW Sydney, 'Confined space' safety web page, undated (it still names the 2011 NSW Regulation): permit and safe oxygen range",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.unsw.edu.au/planning-assurance/safety/resources/hazards/confined-space",
+			"jurisdiction": "New South Wales, Australia",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "SafeWork NSW, Code of practice: Confined spaces, commenced 2012, amended August 2019: sections 4.1 to 4.8, with the Regulation clauses it prints (numbering of the earlier Regulation)",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0015/50073/Confined-spaces-COP.pdf",
+			"jurisdiction": "New South Wales, Australia",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "SafeWork NSW, 'Confined spaces' web page: Work Health and Safety Regulation 2025, Part 4.3, permit and stand-by person (the Regulation text itself refused access and was not read)",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.safework.nsw.gov.au/hazards-a-z/confined-spaces",
+			"jurisdiction": "New South Wales, Australia",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "US Occupational Safety and Health Administration, 29 CFR 1910.146 Permit-required confined spaces, paragraphs (b) to (f), (i) to (k), read on osha.gov",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.146",
+			"jurisdiction": "United States (federal OSHA)",
+			"checked": "2026-12-21"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Flammable gas. The SafeWork NSW code keeps work below 5% of the lower explosive limit so far as reasonably practicable; from 5% to under 10% people come out unless a continuous detector is used, and at 10% they come out. OSHA counts an atmosphere as hazardous above 10% of the lower flammable limit. Georgia Tech stops at 10% or more. (Read 21 December 2026.)",
+			"es": "Gas inflamable. El código de SafeWork NSW mantiene el trabajo por debajo del 5 % del límite inferior de explosividad en lo razonablemente posible; del 5 % a menos del 10 % se sale salvo con detector continuo, y al 10 % se sale. OSHA considera peligrosa una atmósfera por encima del 10 % del límite inferior de inflamabilidad. Georgia Tech para al 10 % o más. (Leído el 21 de diciembre de 2026.)"
+		},
+		{
+			"en": "Low oxygen. The NSW code, where a safe level is not reasonably practicable, allows work below 19.5% with air-supplied breathing equipment. Wisconsin-La Crosse does not let respirators be used to enter a deficient atmosphere. Georgia Tech’s definition treats exactly 19.5% as hazardous; OSHA only below 19.5%.",
+			"es": "Poco oxígeno. El código de NSW, cuando un nivel seguro no es razonablemente posible, permite trabajar por debajo del 19,5 % con equipo de respiración con suministro de aire. Wisconsin-La Crosse no permite usar respiradores para entrar en una atmósfera deficiente. La definición de Georgia Tech trata el 19,5 % exacto como peligroso; OSHA solo por debajo del 19,5 %."
+		},
+		{
+			"en": "The person outside. The NSW code says the stand-by person never enters to attempt a rescue. OSHA lets an attendant who is trained and equipped enter for rescue after being relieved. Georgia Tech also lets the entry supervisor act as the attendant.",
+			"es": "La persona fuera. El código de NSW dice que nunca entra a intentar un rescate. OSHA permite que un vigilante formado y equipado entre a rescatar después de ser relevado. Georgia Tech permite además que el supervisor de entrada haga de vigilante."
+		},
+		{
+			"en": "Who authorises. OSHA: the entry supervisor named on the permit signs. NSW code: a competent person completes the permit. UNSW: its facilities department issues it. Wisconsin-La Crosse: the entry supervisor and their manager first confirm the work cannot be done without entering.",
+			"es": "Quién autoriza. OSHA: firma el supervisor de entrada nombrado en el permiso. Código de NSW: una persona competente rellena el permiso. UNSW: lo emite su departamento de instalaciones. Wisconsin-La Crosse: el supervisor de entrada y su superior confirman antes que el trabajo no se puede hacer sin entrar."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Deciding whether to enter; what evidence to ask for; which conditions must hold (isolation, air tests, stand-by person, rescue, permit) and who may authorise.",
+				"es": "Decidir si entrar; qué pruebas pedir; qué condiciones deben cumplirse (aislamiento, mediciones, vigilante, rescate, permiso) y quién puede autorizar."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Not a work procedure. It gives no entry, rescue, testing or hot work instructions; those come from a competent person, your permit system and the law that applies to you.",
+				"es": "No es un procedimiento de trabajo. No da instrucciones de entrada, rescate, medición ni trabajo en caliente; eso lo aportan una persona competente, tu sistema de permisos y la ley que te aplique."
+			},
+			{
+				"en": "Not reviewed by a qualified person. Figures from law and codes are as read on 21 December 2026, for New South Wales and US federal OSHA (general industry) only, and are not legal advice.",
+				"es": "No revisado por una persona cualificada (Not reviewed by a qualified person). Las cifras de leyes y códigos son las leídas el 21 de diciembre de 2026, solo para Nueva Gales del Sur y la OSHA federal de EE. UU. (industria general), y no son asesoramiento legal."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "There is no published calculation: the worked figures are the printed limits, and the five readings are made up for the exercise.",
+				"es": "No hay un cálculo publicado: las cifras resueltas son los límites publicados, y las cinco lecturas son inventadas para el ejercicio."
+			},
+			{
+				"en": "Toxic substances, dust, engulfment and heat are left out of the readings, though each matters.",
+				"es": "Las lecturas omiten sustancias tóxicas, polvo, sepultamiento y calor, aunque todos importan."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "The tank that must be cleaned before the deadline",
+				"es": "El tanque que hay que limpiar antes del plazo"
+			},
+			"brief": {
+				"en": "A storage tank must be cleaned before an inspection in two days. A worker volunteers to go in with a torch and a rope. What do you decide as safety manager?",
+				"es": "Un tanque debe limpiarse antes de una inspección dentro de dos días. Un trabajador se ofrece a entrar con una linterna y una cuerda. ¿Qué decides como responsable de seguridad?"
+			},
+			"sheet": [
+				{
+					"en": "The tank held a product that is no longer on the register.",
+					"es": "El tanque contuvo un producto que ya no está en el registro."
+				},
+				{
+					"en": "There is no entry plan and no one named as competent for this space.",
+					"es": "No hay plan de entrada ni nadie competente designado para este espacio."
+				},
+				{
+					"en": "The inspection date can be moved by a phone call.",
+					"es": "La fecha de inspección se puede mover con una llamada."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody knows what is left in the tank.",
+				"es": "Nadie sabe qué queda en el tanque."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "avoid",
+						"label": {
+							"en": "Avoid entry: clean it from outside or by a different method",
+							"es": "Evitar la entrada: limpiar desde fuera o con otro método"
+						},
+						"level": 2,
+						"why": {
+							"en": "Avoiding entry removes the confined space hazard instead of managing it. Both the NSW code and the university policy ask this first. It needs time to arrange.",
+							"es": "Evitar la entrada elimina el peligro del espacio confinado en lugar de gestionarlo. El código de NSW y la política universitaria lo preguntan primero. Requiere tiempo."
+						}
+					},
+					{
+						"id": "volunteer",
+						"label": {
+							"en": "Let the volunteer go in, with a colleague calling to them, to meet the deadline",
+							"es": "Dejar que entre el voluntario, con un compañero hablándole, para cumplir el plazo"
+						},
+						"level": 0,
+						"why": {
+							"en": "Willingness is not competence. There are no air tests, no permit, no stand-by person in the required sense and no rescue.",
+							"es": "La disposición no es competencia. No hay mediciones, ni permiso, ni vigilante en el sentido exigido, ni rescate."
+						}
+					},
+					{
+						"id": "delay",
+						"label": {
+							"en": "Move the inspection and bring in competent people with an entry plan",
+							"es": "Mover la inspección y traer personas competentes con un plan de entrada"
+						},
+						"level": 2,
+						"why": {
+							"en": "The deadline moves, and control of who goes in, and on what conditions, stays with you.",
+							"es": "Se mueve el plazo, y sigues controlando quién entra y en qué condiciones."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Read the air readings against the printed limits",
+				"es": "Compara las mediciones del aire con los límites publicados"
+			},
+			"brief": {
+				"en": "The inspection moved. A competent tester sends you readings from five points in the tank. Before you let the discussion about entry go further, compare them with the two sets of printed limits.",
+				"es": "La inspección se movió. Una persona competente te envía mediciones de cinco puntos del tanque. Antes de seguir hablando de entrar, compáralas con los dos conjuntos de límites publicados."
+			},
+			"sheet": [
+				{
+					"en": "Printed limits, OSHA 29 CFR 1910.146: hazardous if oxygen is below 19.5% or above 23.5%, or flammable gas is in excess of 10% of its lower flammable limit.",
+					"es": "Límites publicados, OSHA 29 CFR 1910.146: peligrosa si el oxígeno está por debajo del 19,5 % o por encima del 23,5 %, o el gas inflamable supera el 10 % de su límite inferior de inflamabilidad."
+				},
+				{
+					"en": "Printed limits, SafeWork NSW code: safe oxygen 19.5 to 23.5%; flammable gas below 5% of its lower explosive limit; 5% to under 10%, remove unless a continuous detector is used; 10% or more, remove at once.",
+					"es": "Límites publicados, código de SafeWork NSW: oxígeno seguro 19,5 a 23,5 %; gas inflamable por debajo del 5 % de su límite inferior de explosividad; del 5 % a menos del 10 %, sacar salvo con detector continuo; 10 % o más, sacar de inmediato."
+				},
+				{
+					"en": "Point A: oxygen 20.9%, gas 2%. Point B: oxygen 20.8%, gas 4%.",
+					"es": "Punto A: oxígeno 20,9 %, gas 2 %. Punto B: oxígeno 20,8 %, gas 4 %."
+				},
+				{
+					"en": "Point C: oxygen 19.2%, gas 3%. Point D: oxygen 20.6%, gas 12%. Point E: oxygen 20.9%, gas 8%.",
+					"es": "Punto C: oxígeno 19,2 %, gas 3 %. Punto D: oxígeno 20,6 %, gas 12 %. Punto E: oxígeno 20,9 %, gas 8 %."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "These are single readings at one time. Conditions can change, and toxic substances were not measured because the old product is unknown.",
+				"es": "Son lecturas de un solo momento. Las condiciones pueden cambiar, y no se midieron sustancias tóxicas porque se desconoce el producto anterior."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "osha",
+						"label": {
+							"en": "Points that meet OSHA's definition of a hazardous atmosphere on oxygen or flammable gas",
+							"es": "Puntos que cumplen la definición de atmósfera peligrosa de OSHA por oxígeno o gas inflamable"
+						},
+						"expect": {
+							"value": 2
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "C (19.2% oxygen, below 19.5%) and D (12% of the lower flammable limit, above 10%).",
+							"es": "C (19,2 % de oxígeno, por debajo de 19,5 %) y D (12 % del límite inferior de inflamabilidad, por encima del 10 %)."
+						},
+						"errors": [
+							{
+								"near": 1,
+								"tolerance": 0,
+								"misconception": "one_figure",
+								"why": {
+									"en": "You looked at one gas only. Point C fails on oxygen and point D on flammable gas.",
+									"es": "Miraste un solo gas. El punto C falla por oxígeno y el D por gas inflamable."
+								}
+							}
+						]
+					},
+					{
+						"id": "nsw",
+						"label": {
+							"en": "Points outside the NSW code's figures: oxygen outside 19.5 to 23.5%, or flammable gas not below 5%",
+							"es": "Puntos fuera de las cifras del código de NSW: oxígeno fuera de 19,5 a 23,5 %, o gas inflamable no inferior al 5 %"
+						},
+						"expect": {
+							"value": 3
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "C (oxygen), D (12%) and E (8%). E is under OSHA's 10% but over the NSW 5%.",
+							"es": "C (oxígeno), D (12 %) y E (8 %). E está por debajo del 10 % de OSHA pero por encima del 5 % de NSW."
+						},
+						"errors": [
+							{
+								"near": 2,
+								"tolerance": 0,
+								"misconception": "one_limit_everywhere",
+								"why": {
+									"en": "You used the 10% figure for New South Wales. The NSW code's figure is below 5%, so point E is out too.",
+									"es": "Usaste el 10 % para Nueva Gales del Sur. La cifra del código de NSW es inferior al 5 %: el punto E también queda fuera."
+								}
+							}
+						]
+					},
+					{
+						"id": "out",
+						"label": {
+							"en": "Points where the NSW code says any worker is removed at once, with or without a continuous detector",
+							"es": "Puntos donde el código de NSW exige sacar a todo trabajador de inmediato, con o sin detector continuo"
+						},
+						"expect": {
+							"value": 1
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "Only D is at or above 10%.",
+							"es": "Solo D está en el 10 % o más."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Set the conditions for an entry that cannot be avoided",
+				"es": "Fija las condiciones de una entrada que no se puede evitar"
+			},
+			"brief": {
+				"en": "A broken agitator bracket inside a mixing tank must be replaced; it cannot be done from outside. A specialist contractor will do the entry. Choose what must be true before anyone goes in, and what happens to the Thursday inspection. Give a reason on every line.",
+				"es": "Hay que cambiar un soporte roto del agitador dentro de un tanque de mezcla; no se puede hacer desde fuera. Lo hará un contratista especializado. Elige qué debe cumplirse antes de que entre nadie y qué pasa con la inspección del jueves. Da un motivo en cada línea."
+			},
+			"sheet": [
+				{
+					"en": "The contracted rescue service is free from next Monday. Your own trained rescue team is free on Thursday.",
+					"es": "El rescate contratado está libre desde el lunes que viene. Tu equipo de rescate formado está libre el jueves."
+				},
+				{
+					"en": "The inspection date can be moved by a phone call.",
+					"es": "La fecha de inspección se puede mover con una llamada."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The contractor has not seen the tank yet. The plan is what you require, not how they do it.",
+				"es": "El contratista aún no ha visto el tanque. El plan es lo que tú exiges, no cómo lo hacen."
+			},
+			"task": {
+				"type": "register",
+				"register": "entry",
+				"criteria": [
+					{
+						"id": "isolation",
+						"kind": "total",
+						"text": {
+							"en": "Energy and lines into the tank are isolated",
+							"es": "La energía y las tuberías del tanque están aisladas"
+						},
+						"why": {
+							"en": "A closed valve can be opened or can leak. The plan must isolate, not just ask.",
+							"es": "Una válvula cerrada puede abrirse o fugar. El plan debe aislar, no solo pedir."
+						},
+						"column": "use",
+						"amounts": {
+							"isolate": {
+								"in": 1,
+								"out": 0
+							},
+							"valve": {
+								"in": 0,
+								"out": 0
+							},
+							"tests": {
+								"in": 0,
+								"out": 0
+							},
+							"sniff": {
+								"in": 0,
+								"out": 0
+							},
+							"vent": {
+								"in": 0,
+								"out": 0
+							},
+							"standby": {
+								"in": 0,
+								"out": 0
+							},
+							"sharedstandby": {
+								"in": 0,
+								"out": 0
+							},
+							"siterescue": {
+								"in": 0,
+								"out": 0
+							},
+							"hiredrescue": {
+								"in": 0,
+								"out": 0
+							},
+							"call": {
+								"in": 0,
+								"out": 0
+							},
+							"permit": {
+								"in": 0,
+								"out": 0
+							},
+							"email": {
+								"in": 0,
+								"out": 0
+							},
+							"keepdate": {
+								"in": 0,
+								"out": 0
+							},
+							"movedate": {
+								"in": 0,
+								"out": 0
+							}
+						},
+						"min": 1
+					},
+					{
+						"id": "air",
+						"kind": "total",
+						"text": {
+							"en": "The air is tested and monitored by a competent person, and ventilated",
+							"es": "Una persona competente mide y vigila el aire, y se ventila"
+						},
+						"why": {
+							"en": "A tank that held an unknown product can change while people work in it.",
+							"es": "Un tanque que tuvo un producto desconocido puede cambiar mientras se trabaja dentro."
+						},
+						"column": "use",
+						"amounts": {
+							"isolate": {
+								"in": 0,
+								"out": 0
+							},
+							"valve": {
+								"in": 0,
+								"out": 0
+							},
+							"tests": {
+								"in": 1,
+								"out": 0
+							},
+							"sniff": {
+								"in": 0,
+								"out": 0
+							},
+							"vent": {
+								"in": 1,
+								"out": 0
+							},
+							"standby": {
+								"in": 0,
+								"out": 0
+							},
+							"sharedstandby": {
+								"in": 0,
+								"out": 0
+							},
+							"siterescue": {
+								"in": 0,
+								"out": 0
+							},
+							"hiredrescue": {
+								"in": 0,
+								"out": 0
+							},
+							"call": {
+								"in": 0,
+								"out": 0
+							},
+							"permit": {
+								"in": 0,
+								"out": 0
+							},
+							"email": {
+								"in": 0,
+								"out": 0
+							},
+							"keepdate": {
+								"in": 0,
+								"out": 0
+							},
+							"movedate": {
+								"in": 0,
+								"out": 0
+							}
+						},
+						"min": 2
+					},
+					{
+						"id": "attend",
+						"kind": "total",
+						"text": {
+							"en": "A stand-by person with no other duty is outside",
+							"es": "Hay fuera una persona sin ninguna otra tarea"
+						},
+						"why": {
+							"en": "Without a dedicated person outside, nobody notices in time or raises the alarm.",
+							"es": "Sin una persona dedicada fuera, nadie se da cuenta a tiempo ni da la alarma."
+						},
+						"column": "use",
+						"amounts": {
+							"isolate": {
+								"in": 0,
+								"out": 0
+							},
+							"valve": {
+								"in": 0,
+								"out": 0
+							},
+							"tests": {
+								"in": 0,
+								"out": 0
+							},
+							"sniff": {
+								"in": 0,
+								"out": 0
+							},
+							"vent": {
+								"in": 0,
+								"out": 0
+							},
+							"standby": {
+								"in": 1,
+								"out": 0
+							},
+							"sharedstandby": {
+								"in": 0,
+								"out": 0
+							},
+							"siterescue": {
+								"in": 0,
+								"out": 0
+							},
+							"hiredrescue": {
+								"in": 0,
+								"out": 0
+							},
+							"call": {
+								"in": 0,
+								"out": 0
+							},
+							"permit": {
+								"in": 0,
+								"out": 0
+							},
+							"email": {
+								"in": 0,
+								"out": 0
+							},
+							"keepdate": {
+								"in": 0,
+								"out": 0
+							},
+							"movedate": {
+								"in": 0,
+								"out": 0
+							}
+						},
+						"min": 1
+					},
+					{
+						"id": "rescue",
+						"kind": "total",
+						"text": {
+							"en": "A rescue team is ready before anyone enters",
+							"es": "Hay un equipo de rescate listo antes de que entre nadie"
+						},
+						"why": {
+							"en": "A phone number is not a rescue arrangement for a tank.",
+							"es": "Un número de teléfono no es un plan de rescate para un tanque."
+						},
+						"column": "use",
+						"amounts": {
+							"isolate": {
+								"in": 0,
+								"out": 0
+							},
+							"valve": {
+								"in": 0,
+								"out": 0
+							},
+							"tests": {
+								"in": 0,
+								"out": 0
+							},
+							"sniff": {
+								"in": 0,
+								"out": 0
+							},
+							"vent": {
+								"in": 0,
+								"out": 0
+							},
+							"standby": {
+								"in": 0,
+								"out": 0
+							},
+							"sharedstandby": {
+								"in": 0,
+								"out": 0
+							},
+							"siterescue": {
+								"in": 1,
+								"out": 0
+							},
+							"hiredrescue": {
+								"in": 1,
+								"out": 0
+							},
+							"call": {
+								"in": 0,
+								"out": 0
+							},
+							"permit": {
+								"in": 0,
+								"out": 0
+							},
+							"email": {
+								"in": 0,
+								"out": 0
+							},
+							"keepdate": {
+								"in": 0,
+								"out": 0
+							},
+							"movedate": {
+								"in": 0,
+								"out": 0
+							}
+						},
+						"min": 1
+					},
+					{
+						"id": "authorise",
+						"kind": "total",
+						"text": {
+							"en": "A named competent person authorises by permit",
+							"es": "Una persona competente con nombre autoriza con un permiso"
+						},
+						"why": {
+							"en": "The permit records that someone checked the conditions and may allow entry. An email from a planner does not.",
+							"es": "El permiso deja constancia de que alguien comprobó las condiciones y puede permitir la entrada. Un correo de planificación no."
+						},
+						"column": "use",
+						"amounts": {
+							"isolate": {
+								"in": 0,
+								"out": 0
+							},
+							"valve": {
+								"in": 0,
+								"out": 0
+							},
+							"tests": {
+								"in": 0,
+								"out": 0
+							},
+							"sniff": {
+								"in": 0,
+								"out": 0
+							},
+							"vent": {
+								"in": 0,
+								"out": 0
+							},
+							"standby": {
+								"in": 0,
+								"out": 0
+							},
+							"sharedstandby": {
+								"in": 0,
+								"out": 0
+							},
+							"siterescue": {
+								"in": 0,
+								"out": 0
+							},
+							"hiredrescue": {
+								"in": 0,
+								"out": 0
+							},
+							"call": {
+								"in": 0,
+								"out": 0
+							},
+							"permit": {
+								"in": 1,
+								"out": 0
+							},
+							"email": {
+								"in": 0,
+								"out": 0
+							},
+							"keepdate": {
+								"in": 0,
+								"out": 0
+							},
+							"movedate": {
+								"in": 0,
+								"out": 0
+							}
+						},
+						"min": 1
+					},
+					{
+						"id": "weak",
+						"kind": "total",
+						"text": {
+							"en": "No weak substitute is in the plan",
+							"es": "El plan no incluye ningún sustituto débil"
+						},
+						"why": {
+							"en": "A weak step beside a strong one invites people to use the weak one.",
+							"es": "Un paso débil junto a uno fuerte invita a usar el débil."
+						},
+						"column": "use",
+						"amounts": {
+							"isolate": {
+								"in": 0,
+								"out": 0
+							},
+							"valve": {
+								"in": 1,
+								"out": 0
+							},
+							"tests": {
+								"in": 0,
+								"out": 0
+							},
+							"sniff": {
+								"in": 1,
+								"out": 0
+							},
+							"vent": {
+								"in": 0,
+								"out": 0
+							},
+							"standby": {
+								"in": 0,
+								"out": 0
+							},
+							"sharedstandby": {
+								"in": 1,
+								"out": 0
+							},
+							"siterescue": {
+								"in": 0,
+								"out": 0
+							},
+							"hiredrescue": {
+								"in": 0,
+								"out": 0
+							},
+							"call": {
+								"in": 1,
+								"out": 0
+							},
+							"permit": {
+								"in": 0,
+								"out": 0
+							},
+							"email": {
+								"in": 1,
+								"out": 0
+							},
+							"keepdate": {
+								"in": 0,
+								"out": 0
+							},
+							"movedate": {
+								"in": 0,
+								"out": 0
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "onedate",
+						"kind": "total",
+						"text": {
+							"en": "The plan says one thing about the date",
+							"es": "El plan dice una sola cosa sobre la fecha"
+						},
+						"why": {
+							"en": "Choose: keep Thursday or move it.",
+							"es": "Elige: mantener el jueves o moverlo."
+						},
+						"column": "use",
+						"amounts": {
+							"isolate": {
+								"in": 0,
+								"out": 0
+							},
+							"valve": {
+								"in": 0,
+								"out": 0
+							},
+							"tests": {
+								"in": 0,
+								"out": 0
+							},
+							"sniff": {
+								"in": 0,
+								"out": 0
+							},
+							"vent": {
+								"in": 0,
+								"out": 0
+							},
+							"standby": {
+								"in": 0,
+								"out": 0
+							},
+							"sharedstandby": {
+								"in": 0,
+								"out": 0
+							},
+							"siterescue": {
+								"in": 0,
+								"out": 0
+							},
+							"hiredrescue": {
+								"in": 0,
+								"out": 0
+							},
+							"call": {
+								"in": 0,
+								"out": 0
+							},
+							"permit": {
+								"in": 0,
+								"out": 0
+							},
+							"email": {
+								"in": 0,
+								"out": 0
+							},
+							"keepdate": {
+								"in": 1,
+								"out": 0
+							},
+							"movedate": {
+								"in": 1,
+								"out": 0
+							}
+						},
+						"min": 1,
+						"max": 1
+					},
+					{
+						"id": "fits",
+						"kind": "total",
+						"text": {
+							"en": "The date is possible with the people you rely on",
+							"es": "La fecha es posible con las personas de las que dependes"
+						},
+						"why": {
+							"en": "The contracted rescue service is free from Monday, so it cannot cover a Thursday inspection.",
+							"es": "El rescate contratado está libre desde el lunes: no puede cubrir una inspección del jueves."
+						},
+						"column": "use",
+						"amounts": {
+							"isolate": {
+								"in": 0,
+								"out": 0
+							},
+							"valve": {
+								"in": 0,
+								"out": 0
+							},
+							"tests": {
+								"in": 0,
+								"out": 0
+							},
+							"sniff": {
+								"in": 0,
+								"out": 0
+							},
+							"vent": {
+								"in": 0,
+								"out": 0
+							},
+							"standby": {
+								"in": 0,
+								"out": 0
+							},
+							"sharedstandby": {
+								"in": 0,
+								"out": 0
+							},
+							"siterescue": {
+								"in": 0,
+								"out": 0
+							},
+							"hiredrescue": {
+								"in": 1,
+								"out": 0
+							},
+							"call": {
+								"in": 0,
+								"out": 0
+							},
+							"permit": {
+								"in": 0,
+								"out": 0
+							},
+							"email": {
+								"in": 0,
+								"out": 0
+							},
+							"keepdate": {
+								"in": 1,
+								"out": 0
+							},
+							"movedate": {
+								"in": 0,
+								"out": 0
+							}
+						},
+						"max": 1
+					},
+					{
+						"id": "reasons",
+						"kind": "filled",
+						"text": {
+							"en": "Every line has your reason",
+							"es": "Cada línea lleva tu motivo"
+						},
+						"why": {
+							"en": "Write why you include it or leave it out. The words are for a person to judge.",
+							"es": "Escribe por qué la incluyes o la dejas fuera. Las palabras las juzga una persona."
+						},
+						"column": "reason",
+						"min_length": 20
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "A drain pit",
+			"es": "Un pozo de drenaje"
+		},
+		"brief": {
+			"en": "A cleaner reports a smell from a drain pit and offers to look inside. Judge each proposal before you agree to anything.",
+			"es": "Un limpiador informa de un olor en un pozo de drenaje y se ofrece a mirar dentro. Juzga cada propuesta antes de aceptar nada."
+		},
+		"data": {},
+		"imperfect": {
+			"en": "Nobody has assessed the pit and the source of the smell is unknown.",
+			"es": "Nadie ha evaluado el pozo y se desconoce el origen del olor."
+		},
+		"task": {
+			"type": "register",
+			"register": "drain"
+		}
+	},
+	"registers": {
+		"entry": {
+			"id": "entry",
+			"title": {
+				"en": "Conditions for the entry",
+				"es": "Condiciones de la entrada"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "use",
+					"kind": "choice",
+					"label": {
+						"en": "In your plan?",
+						"es": "¿En tu plan?"
+					},
+					"choices": [
+						{
+							"id": "in",
+							"label": {
+								"en": "Include",
+								"es": "Incluir"
+							}
+						},
+						{
+							"id": "out",
+							"label": {
+								"en": "Leave out",
+								"es": "Dejar fuera"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "isolate",
+					"label": {
+						"en": "Lines into the tank blanked or disconnected, and the agitator locked out",
+						"es": "Tuberías del tanque con brida ciega o desconectadas, y el agitador bloqueado"
+					}
+				},
+				{
+					"id": "valve",
+					"label": {
+						"en": "Close the feed valve and put a note on it",
+						"es": "Cerrar la válvula de alimentación y dejar una nota"
+					}
+				},
+				{
+					"id": "tests",
+					"label": {
+						"en": "A competent person tests the air before entry and it is monitored while anyone is inside",
+						"es": "Una persona competente mide el aire antes de entrar y se vigila mientras haya alguien dentro"
+					}
+				},
+				{
+					"id": "sniff",
+					"label": {
+						"en": "One reading at the hatch in the morning, good for the day",
+						"es": "Una sola lectura en la boca por la mañana, válida todo el día"
+					}
+				},
+				{
+					"id": "vent",
+					"label": {
+						"en": "Fresh-air ventilation arranged for as long as anyone is inside",
+						"es": "Ventilación con aire fresco mientras haya alguien dentro"
+					}
+				},
+				{
+					"id": "standby",
+					"label": {
+						"en": "A trained stand-by person outside with no other duty",
+						"es": "Una persona formada fuera, sin ninguna otra tarea"
+					}
+				},
+				{
+					"id": "sharedstandby",
+					"label": {
+						"en": "The stand-by person also fetches parts when needed",
+						"es": "La persona de fuera va además a por piezas cuando haga falta"
+					}
+				},
+				{
+					"id": "siterescue",
+					"label": {
+						"en": "Your own trained and practised rescue team, with retrieval equipment, ready for this entry (free on Thursday)",
+						"es": "Tu propio equipo de rescate formado y ensayado, con equipo de recuperación, listo para esta entrada (libre el jueves)"
+					}
+				},
+				{
+					"id": "hiredrescue",
+					"label": {
+						"en": "A contracted rescue service standing by (free from next Monday)",
+						"es": "Un servicio de rescate contratado en alerta (libre desde el lunes que viene)"
+					}
+				},
+				{
+					"id": "call",
+					"label": {
+						"en": "Rely on calling the emergency number if something happens",
+						"es": "Confiar en llamar a emergencias si pasa algo"
+					}
+				},
+				{
+					"id": "permit",
+					"label": {
+						"en": "A named competent entry supervisor checks the conditions and signs a permit for this entry",
+						"es": "Un supervisor de entrada competente, con nombre, comprueba las condiciones y firma un permiso para esta entrada"
+					}
+				},
+				{
+					"id": "email",
+					"label": {
+						"en": "The planner approves the entry by email",
+						"es": "El planificador aprueba la entrada por correo"
+					}
+				},
+				{
+					"id": "keepdate",
+					"label": {
+						"en": "Keep the Thursday inspection",
+						"es": "Mantener la inspección del jueves"
+					}
+				},
+				{
+					"id": "movedate",
+					"label": {
+						"en": "Phone the inspector and move the inspection",
+						"es": "Llamar al inspector y mover la inspección"
+					}
+				}
+			],
+			"answer": {
+				"cells": {}
+			}
+		},
+		"drain": {
+			"id": "drain",
+			"title": {
+				"en": "A drain pit: judge each proposal",
+				"es": "Un pozo de drenaje: juzga cada propuesta"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "verdict",
+					"kind": "choice",
+					"label": {
+						"en": "Your verdict",
+						"es": "Tu veredicto"
+					},
+					"choices": [
+						{
+							"id": "yes",
+							"label": {
+								"en": "Acceptable",
+								"es": "Aceptable"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "Not acceptable",
+								"es": "No aceptable"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "lean",
+					"label": {
+						"en": "The cleaner leans in to see where the smell comes from",
+						"es": "El limpiador se asoma dentro para ver de dónde viene el olor"
+					}
+				},
+				{
+					"id": "camera",
+					"label": {
+						"en": "Look with a camera or mirror on a pole, from outside",
+						"es": "Mirar desde fuera con una cámara o un espejo en una pértiga"
+					}
+				},
+				{
+					"id": "friend",
+					"label": {
+						"en": "The cleaner goes down while a colleague calls to them",
+						"es": "El limpiador baja mientras un compañero le habla"
+					}
+				},
+				{
+					"id": "assess",
+					"label": {
+						"en": "Keep people out and ask a competent person to assess the pit as a possible confined space",
+						"es": "Mantener fuera a la gente y pedir a una persona competente que evalúe el pozo como posible espacio confinado"
+					}
+				},
+				{
+					"id": "smellgone",
+					"label": {
+						"en": "Once the smell fades, treat the pit as safe",
+						"es": "Cuando el olor se vaya, dar el pozo por seguro"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"lean.verdict": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "Putting the head into the space can already be entry, into air nobody has tested.",
+							"es": "Meter la cabeza puede ser ya una entrada, en un aire que nadie ha medido."
+						}
+					},
+					"camera.verdict": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "First ask whether anyone needs to enter. This answers the question without entry.",
+							"es": "Primero pregunta si alguien necesita entrar. Esto responde sin entrar."
+						}
+					},
+					"friend.verdict": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "A colleague calling is not a stand-by arrangement, and there are no tests, permit or rescue.",
+							"es": "Un compañero que habla no es un vigilante, y no hay mediciones, permiso ni rescate."
+						}
+					},
+					"assess.verdict": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "A smell is evidence of something in the air. Someone competent decides what the space is and what is needed.",
+							"es": "Un olor indica que hay algo en el aire. Alguien competente decide qué es el espacio y qué hace falta."
+						}
+					},
+					"smellgone.verdict": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "Low oxygen and some gases cannot be judged by smell. Only a competent person's test can.",
+							"es": "La falta de oxígeno y algunos gases no se juzgan por el olor. Solo la medición de una persona competente."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "apply",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Most readings judged correctly.",
+							"es": "La mayoría de lecturas bien juzgadas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:items_pct",
+									"gte": 60
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Every reading judged against the right jurisdiction.",
+							"es": "Todas las lecturas juzgadas según la jurisdicción correcta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "analyse",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Most proposals for the pit judged correctly.",
+							"es": "La mayoría de propuestas sobre el pozo bien juzgadas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "f1:cells_pct",
+									"gte": 60
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "All proposals judged correctly.",
+							"es": "Todas las propuestas bien juzgadas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "f1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "evaluate",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Refuses the volunteer entry.",
+							"es": "Rechaza la entrada del voluntario."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.choice",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also judges the readings before entry is discussed.",
+							"es": "Además juzga las lecturas antes de hablar de entrar."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.choice",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.nsw",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "create",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Every safety condition is in the plan and nothing weak is.",
+							"es": "Todas las condiciones de seguridad están en el plan y ningún sustituto débil."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.isolation",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.air",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.attend",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.rescue",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.authorise",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.weak",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also: one possible date, and a reason on every line.",
+							"es": "Además: una fecha posible y un motivo en cada línea."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.isolation",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.air",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.attend",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.rescue",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.authorise",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.weak",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.onedate",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.fits",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.reasons",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "analyse",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.lean.verdict",
+								"eq": true
+							},
+							{
+								"metric": "ok.friend.verdict",
+								"eq": true
+							},
+							{
+								"metric": "cells_pct",
+								"gte": 80
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "willing_is_competent",
+			"title": {
+				"en": "A willing worker is enough",
+				"es": "Basta con alguien dispuesto"
+			},
+			"explain": {
+				"en": "Willingness is not competence, a test, a permit or a rescue plan.",
+				"es": "La disposición no es competencia, ni medición, ni permiso, ni plan de rescate."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.choice",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "one_figure",
+			"title": {
+				"en": "One reading tells you the air is fine",
+				"es": "Una lectura basta para dar el aire por bueno"
+			},
+			"explain": {
+				"en": "Oxygen and flammable gas are separate limits, and each point in the space is read.",
+				"es": "El oxígeno y el gas inflamable tienen límites separados, y se mide cada punto del espacio."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_figure",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "one_limit_everywhere",
+			"title": {
+				"en": "One limit applies everywhere",
+				"es": "Un mismo límite vale en todas partes"
+			},
+			"explain": {
+				"en": "The printed flammable figure differs between the NSW code and OSHA. Say which applies to your site.",
+				"es": "La cifra publicada de gas inflamable difiere entre el código de NSW y OSHA. Di cuál aplica a tu planta."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_limit_everywhere",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "phone_is_rescue",
+			"title": {
+				"en": "Calling emergency services is the rescue plan",
+				"es": "Llamar a emergencias es el plan de rescate"
+			},
+			"explain": {
+				"en": "Rescue must be arranged and ready before entry.",
+				"es": "El rescate debe estar organizado y listo antes de entrar."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "crit.weak",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 50,
+		"plan": [
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Read the case and decide.",
+					"es": "Leer el caso y decidir."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Readings against printed limits.",
+					"es": "Lecturas frente a límites publicados."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Set entry conditions and compare two plans.",
+					"es": "Fijar condiciones de entrada y comparar dos planes."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Drain pit case and debrief.",
+					"es": "Caso del pozo y puesta en común."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Who on your site may say that nobody needs to enter, and who may say that someone does?",
+				"es": "En tu planta, ¿quién puede decir que nadie necesita entrar y quién que alguien sí?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Georgia Institute of Technology, Environmental Health and Safety, 'Confined Space Program', web PDF, undated: responsibilities, permit-required entry procedures, monitoring, rescue",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Wisconsin-La Crosse, Occupational Safety Policy, 'Confined Space Entry', last update March 2024, sections C, D, G, K, N",
+				"status": "confirmed"
+			},
+			{
+				"cite": "UNSW Sydney, 'Confined space' safety web page, undated (it still names the 2011 NSW Regulation): permit and safe oxygen range",
+				"status": "confirmed"
+			},
+			{
+				"cite": "SafeWork NSW, Code of practice: Confined spaces, commenced 2012, amended August 2019: sections 4.1 to 4.8, with the Regulation clauses it prints (numbering of the earlier Regulation)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "SafeWork NSW, 'Confined spaces' web page: Work Health and Safety Regulation 2025, Part 4.3, permit and stand-by person (the Regulation text itself refused access and was not read)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "US Occupational Safety and Health Administration, 29 CFR 1910.146 Permit-required confined spaces, paragraphs (b) to (f), (i) to (k), read on osha.gov",
+				"status": "confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Occupational health and safety management",
+				"es": "Gestión de seguridad y salud en el trabajo"
+			}
+		]
+	}
+}
