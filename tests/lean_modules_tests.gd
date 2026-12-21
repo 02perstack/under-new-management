@@ -108,8 +108,13 @@ func run() -> void:
 	Walk.grade(self,"le4-standard-work.json",p4)
 
 	# LE16: OEE, checked against maintenance.gd oee()
-	var p16: Dictionary=Walk.walk(self,"le16-oee.json",3)
+	var p16: Dictionary=Walk.walk(self,"le16-oee.json",4)
 	var m16: Dictionary=p16.module
+	# Printed figure: Lean Enterprise Institute, Lexicon, "Overall Equipment Effectiveness": 0.90 x 0.95 x 0.99 = 84.6%.
+	check(near(want(m16,"s1","lei_pct"),84.6) and near(0.90*0.95*0.99*100.0,84.6,0.05),"LE16: the Lean Enterprise Institute OEE example gives 84.6%")
+	var small: Dictionary={"l1":"leave","l2":"fix","l3":"fix","l4":"fix","l5":"leave","l6":"leave"}
+	var rejects: Dictionary=small.merged({"l4":"leave","l5":"fix"},true)
+	create(m16,"s4","action",[small,rejects],[["demand",small.merged({"l1":"fix","l2":"leave","l3":"leave","l6":"fix"},true)],["budget",small.merged({"l1":"fix"},true)]],"visible_loss_first",p16)
 	var o1: Dictionary=Maintenance.oee(400,50,350,70,14)
 	check(near(o1.availability*100.0,want(m16,"s1","avail_pct")) and near(o1.performance*100.0,want(m16,"s1","perf_pct")) and near(o1.quality*100.0,want(m16,"s1","qual_pct")) and near(o1.oee*100.0,want(m16,"s1","oee_pct")) and near(o1.oee,266.0/400.0,1e-9),"LE16 s1: 87.5% x 80% x 95% = 66.5% = 266 good units in 400 min")
 	check(480-80==int(want(m16,"s1","planned_min")) and near(350.0/480.0*100.0,72.917,0.001),"LE16 s1: planned time 400 min; 72.9% is the wrong 480 denominator")

@@ -41,12 +41,40 @@
 				"en": "Judge whether an OEE target makes sense given demand and what extra output costs.",
 				"es": "Juzgar si una meta de OEE tiene sentido dada la demanda y lo que cuesta producir de más."
 			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Design an improvement plan that meets demand within a budget, and justify it.",
+				"es": "Diseñar un plan de mejora que cubra la demanda dentro de un presupuesto, y justificarlo."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "Lean production or total productive maintenance textbook on OEE (title and edition to be confirmed); Lean Enterprise Institute lexicon entry on OEE, as cited in game/sim/maintenance.gd",
-			"status": "to be confirmed"
+			"cite": "Lean Enterprise Institute, Lean Lexicon online, entry 'Overall Equipment Effectiveness', undated, read December 2026",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.lean.org/lexicon-terms/overall-equipment-effectiveness/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Gopalakrishnan, M. (Chalmers University of Technology), Data-Driven Decision Support for Maintenance Prioritisation, doctoral thesis, 2018, section 4.2.1 and Table 3",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://research.chalmers.se/publication/504263/file/504263_Fulltext.pdf",
+			"jurisdiction": "Sweden",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Kumar, A. and Sahu, A. (Uppsala University), Calculation and Analysis of Overall Equipment Effectiveness (OEE), master's thesis, September 2023, section 2 on OEE and the six big losses",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.diva-portal.org/smash/get/diva2:1797378/FULLTEXT01.pdf",
+			"jurisdiction": "Sweden",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
@@ -208,6 +236,21 @@
 							"es": "0,875 x 0,80 x 0,95 = 0,665, igual que 266 buenas x 1 min / 400 min."
 						},
 						"tolerance": 0.05
+					},
+					{
+						"id": "lei_pct",
+						"label": {
+							"en": "Check on the Lean Enterprise Institute example: availability 90%, performance 95%, quality 99%. OEE (%)",
+							"es": "Comprobación con el ejemplo del Lean Enterprise Institute: disponibilidad 90%, rendimiento 95%, calidad 99%. OEE (%)"
+						},
+						"expect": {
+							"value": 84.6
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "0.90 x 0.95 x 0.99 = 84.6%.",
+							"es": "0,90 x 0,95 x 0,99 = 84,6%."
+						}
 					}
 				]
 			}
@@ -462,6 +505,148 @@
 						"tolerance": 0.5
 					}
 				]
+			},
+			"sheet": [
+				{
+					"en": "Planned production time 420 min; ideal cycle 1 min a unit; OEE 75%.",
+					"es": "Tiempo planificado 420 min; ciclo ideal 1 min por unidad; OEE 75%."
+				},
+				{
+					"en": "Customers take 300 units a shift; a unit costs $12.",
+					"es": "Los clientes piden 300 unidades por turno; una unidad cuesta 12 $."
+				}
+			]
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Plan the improvement",
+				"es": "Planifica la mejora"
+			},
+			"brief": {
+				"en": "The machine of scenario 2 is the constraint: 270 good units a shift and customers now take 318. You have $6,000. Choose what to fix and write why. Short output means late orders for the customer and overtime for the crew; money spent on a small loss is not there for a large one.",
+				"es": "La máquina del escenario 2 es la restricción: 270 unidades buenas por turno y los clientes piden ahora 318. Tienes 6.000 $. Elige qué arreglar y escribe el motivo. Producir de menos significa pedidos tarde para el cliente y horas extra para el equipo; el dinero gastado en una pérdida pequeña falta para una grande."
+			},
+			"sheet": [
+				{
+					"en": "Ideal cycle 1 min a unit: each minute won back is one good unit.",
+					"es": "Ciclo ideal 1 min por unidad: cada minuto recuperado es una unidad buena."
+				},
+				{
+					"en": "48 more good units a shift are needed. The budget is $6,000.",
+					"es": "Hacen falta 48 unidades buenas más por turno. El presupuesto es de 6.000 $."
+				},
+				{
+					"en": "Loss, recovery and cost are in each row.",
+					"es": "La pérdida, lo recuperable y el coste están en cada fila."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Recovery figures are engineering estimates and are not yet proven on the floor.",
+				"es": "Las cifras de recuperación son estimaciones de ingeniería aún no comprobadas en planta."
+			},
+			"task": {
+				"type": "register",
+				"register": "improvements",
+				"criteria": [
+					{
+						"id": "demand",
+						"kind": "total",
+						"column": "action",
+						"min": 48,
+						"amounts": {
+							"l1": {
+								"fix": 12,
+								"leave": 0
+							},
+							"l2": {
+								"fix": 20,
+								"leave": 0
+							},
+							"l3": {
+								"fix": 24,
+								"leave": 0
+							},
+							"l4": {
+								"fix": 16,
+								"leave": 0
+							},
+							"l5": {
+								"fix": 5,
+								"leave": 0
+							},
+							"l6": {
+								"fix": 8,
+								"leave": 0
+							}
+						},
+						"text": {
+							"en": "The plan wins back at least 48 minutes.",
+							"es": "El plan recupera al menos 48 minutos."
+						},
+						"why": {
+							"en": "Below 48 minutes the machine still cannot meet demand.",
+							"es": "Con menos de 48 minutos la máquina sigue sin cubrir la demanda."
+						}
+					},
+					{
+						"id": "budget",
+						"kind": "total",
+						"column": "action",
+						"max": 6000,
+						"amounts": {
+							"l1": {
+								"fix": 3000,
+								"leave": 0
+							},
+							"l2": {
+								"fix": 2000,
+								"leave": 0
+							},
+							"l3": {
+								"fix": 2500,
+								"leave": 0
+							},
+							"l4": {
+								"fix": 1500,
+								"leave": 0
+							},
+							"l5": {
+								"fix": 500,
+								"leave": 0
+							},
+							"l6": {
+								"fix": 2000,
+								"leave": 0
+							}
+						},
+						"text": {
+							"en": "The plan costs at most $6,000.",
+							"es": "El plan cuesta como mucho 6.000 $."
+						},
+						"why": {
+							"en": "There is no more money than that this quarter.",
+							"es": "No hay más dinero que ese este trimestre."
+						}
+					},
+					{
+						"id": "reasons",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 12,
+						"text": {
+							"en": "Every row has a written reason.",
+							"es": "Cada fila tiene un motivo escrito."
+						},
+						"why": {
+							"en": "A choice with no written reason cannot be checked or defended by anyone else.",
+							"es": "Una elección sin motivo escrito no la puede comprobar ni defender nadie más."
+						}
+					}
+				]
 			}
 		}
 	],
@@ -552,7 +737,17 @@
 					"tolerance": 0.05
 				}
 			]
-		}
+		},
+		"sheet": [
+			{
+				"en": "Planned production time 360 min; ideal rate 2 units a minute.",
+				"es": "Tiempo planificado 360 min; ritmo ideal 2 unidades por minuto."
+			},
+			{
+				"en": "Changeover 45 min; 540 units packed, 26 rejected.",
+				"es": "Cambio de formato 45 min; 540 unidades empaquetadas, 26 rechazadas."
+			}
+		]
 	},
 	"rubric": {
 		"pass": {
@@ -784,6 +979,73 @@
 						}
 					}
 				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "No plan within budget that meets demand.",
+							"es": "Sin plan dentro del presupuesto que cubra la demanda."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Workable",
+							"es": "Viable"
+						},
+						"descriptor": {
+							"en": "Meets demand within budget.",
+							"es": "Cubre la demanda dentro del presupuesto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.demand",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.budget",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Defensible",
+							"es": "Defendible"
+						},
+						"descriptor": {
+							"en": "Also records why each loss was chosen or left.",
+							"es": "Además deja escrito por qué eligió o dejó cada pérdida."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.demand",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.budget",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.reasons",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
 			}
 		],
 		"follow_up": {
@@ -878,10 +1140,32 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "visible_loss_first",
+			"title": {
+				"en": "Fix what everyone notices",
+				"es": "Arreglar lo que todos notan"
+			},
+			"explain": {
+				"en": "Money goes where the recoverable minutes per dollar are, not where the noise is.",
+				"es": "El dinero va donde hay más minutos recuperables por dólar, no donde hay más ruido."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "crit.demand",
+						"eq": false
+					}
+				]
+			}
 		}
 	],
 	"instructor": {
-		"session_minutes": 100,
+		"session_minutes": 120,
 		"plan": [
 			{
 				"minutes": 10,
@@ -914,6 +1198,13 @@
 			{
 				"minutes": 20,
 				"activity": {
+					"en": "Scenario 4: each pair builds a plan within the budget and compares two different plans.",
+					"es": "Escenario 4: cada pareja arma un plan dentro del presupuesto y compara dos planes distintos."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
 					"en": "Unfamiliar case in units, then debrief.",
 					"es": "Caso nuevo en unidades y revisión."
 				}
@@ -931,8 +1222,16 @@
 		],
 		"reading": [
 			{
-				"cite": "Lean production or total productive maintenance textbook on OEE and the six big losses (title and edition to be confirmed); the game's own definition cites the Lean Enterprise Institute lexicon",
-				"status": "to be confirmed"
+				"cite": "Lean Enterprise Institute, Lean Lexicon online, entry 'Overall Equipment Effectiveness', undated, read December 2026",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Gopalakrishnan, M. (Chalmers University of Technology), Data-Driven Decision Support for Maintenance Prioritisation, doctoral thesis, 2018, section 4.2.1 and Table 3",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Kumar, A. and Sahu, A. (Uppsala University), Calculation and Analysis of Overall Equipment Effectiveness (OEE), master's thesis, September 2023, section 2 on OEE and the six big losses",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -941,5 +1240,102 @@
 				"es": "Gestión de operaciones; gestión del mantenimiento; producción esbelta"
 			}
 		]
+	},
+	"disagreements": [
+		{
+			"en": "Whether planned stops count. The Uppsala thesis reports that Nakajima's original definition did not consider planned downtime. The Chalmers study lists planned stop time among the losses it measured. This module takes planned stops out first, so say which you did before comparing two figures.",
+			"es": "Si cuentan las paradas planificadas. La tesis de Uppsala señala que la definición original de Nakajima no consideraba el tiempo de parada planificado. El estudio de Chalmers incluye las paradas planificadas entre las pérdidas medidas. Este módulo las resta primero: di qué hiciste antes de comparar dos cifras."
+		},
+		{
+			"en": "Which six losses. The Lean Enterprise Institute ends its list with scrap and rework. The table in the Uppsala thesis ends with start-up discards and manufacturing rejects, so the same minutes can be filed under different names.",
+			"es": "Cuáles son las seis pérdidas. El Lean Enterprise Institute cierra su lista con desecho y retrabajo. La tabla de la tesis de Uppsala la cierra con descartes de arranque y rechazos de producción, así que los mismos minutos pueden anotarse con nombres distintos."
+		}
+	],
+	"registers": {
+		"improvements": {
+			"id": "improvements",
+			"title": {
+				"en": "Your improvement plan",
+				"es": "Tu plan de mejora"
+			},
+			"rows": [
+				{
+					"id": "l1",
+					"label": {
+						"en": "Breakdowns, 20 min lost: preventive plan wins back 12 min, costs $3,000",
+						"es": "Averías, 20 min perdidos: un plan preventivo recupera 12 min y cuesta 3.000 $"
+					}
+				},
+				{
+					"id": "l2",
+					"label": {
+						"en": "Setup and adjustments, 30 min: quicker changeover wins back 20 min, costs $2,000",
+						"es": "Cambios y ajustes, 30 min: un cambio más rápido recupera 20 min y cuesta 2.000 $"
+					}
+				},
+				{
+					"id": "l3",
+					"label": {
+						"en": "Small stops, 36 min: sensor and feed fix wins back 24 min, costs $2,500",
+						"es": "Paros menores, 36 min: arreglar sensor y alimentación recupera 24 min y cuesta 2.500 $"
+					}
+				},
+				{
+					"id": "l4",
+					"label": {
+						"en": "Reduced speed, 24 min: restoring the rated speed wins back 16 min, costs $1,500",
+						"es": "Velocidad reducida, 24 min: restablecer la velocidad nominal recupera 16 min y cuesta 1.500 $"
+					}
+				},
+				{
+					"id": "l5",
+					"label": {
+						"en": "Start-up rejects, 8 min: a warm-up standard wins back 5 min, costs $500",
+						"es": "Rechazos de arranque, 8 min: un estándar de calentamiento recupera 5 min y cuesta 500 $"
+					}
+				},
+				{
+					"id": "l6",
+					"label": {
+						"en": "Production rejects, 12 min: process study wins back 8 min, costs $2,000",
+						"es": "Rechazos de producción, 12 min: un estudio del proceso recupera 8 min y cuesta 2.000 $"
+					}
+				}
+			],
+			"columns": [
+				{
+					"id": "action",
+					"kind": "choice",
+					"label": {
+						"en": "Decision",
+						"es": "Decisión"
+					},
+					"choices": [
+						{
+							"id": "fix",
+							"label": {
+								"en": "Fix now",
+								"es": "Arreglar ahora"
+							}
+						},
+						{
+							"id": "leave",
+							"label": {
+								"en": "Leave for later",
+								"es": "Dejar para después"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			]
+		}
 	}
 }
