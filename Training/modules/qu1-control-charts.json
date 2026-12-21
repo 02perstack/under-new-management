@@ -69,7 +69,7 @@
 			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Roenigk, D. (UNC School of Government), Process Improvement Tools, course handout 2025, section Understanding Variation with Process Behavior Charts (individuals and moving range)",
+			"cite": "Roenigk, D. (UNC School of Government), Process Improvement Tools, course handout, undated (file name says 2025), section Understanding Variation with Process Behavior Charts (individuals and moving range)",
 			"status": "confirmed",
 			"type": "university",
 			"url": "https://www.sog.unc.edu/sites/default/files/course_materials/ProcessToolsHandouts2025_1.pdf",
@@ -77,7 +77,7 @@
 			"checked": "2026-12-21"
 		},
 		{
-			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, sections 6.3.2.1 (mean and range charts, constants) and 6.3.2.2 (individuals chart, flow-rate example)",
+			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, sections 6.3.2.1 (mean and range charts, constants; https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc321.htm) and 6.3.2.2 (individuals chart, flow-rate example)",
 			"status": "confirmed",
 			"type": "government",
 			"url": "https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm",
@@ -1803,11 +1803,11 @@
 				"status": "confirmed"
 			},
 			{
-				"cite": "Roenigk, D. (UNC School of Government), Process Improvement Tools, course handout 2025, section Understanding Variation with Process Behavior Charts (individuals and moving range)",
+				"cite": "Roenigk, D. (UNC School of Government), Process Improvement Tools, course handout, undated (file name says 2025), section Understanding Variation with Process Behavior Charts (individuals and moving range)",
 				"status": "confirmed"
 			},
 			{
-				"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, sections 6.3.2.1 (mean and range charts, constants) and 6.3.2.2 (individuals chart, flow-rate example)",
+				"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, sections 6.3.2.1 (mean and range charts, constants; https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc321.htm) and 6.3.2.2 (individuals chart, flow-rate example)",
 				"status": "confirmed"
 			}
 		],
@@ -1824,8 +1824,8 @@
 			"es": "Qué patrones cuentan como señal. La guía de Oregon State da una versión de las reglas de Western Electric con siete puntos seguidos a un lado de la línea central y cinco pasos en la misma dirección. La clase del MIT usa rachas de ocho o más y tendencias de seis o más. Este módulo solo cuenta puntos fuera de los límites, y cada planta debe dejar escrito qué reglas usa."
 		},
 		{
-			"en": "How to measure spread. The MIT lecture builds the Shewhart charts on the subgroup standard deviation. The Oregon State handout advises the range for subgroups of three to five and the standard deviation for larger or uneven ones.",
-			"es": "Cómo medir la dispersión. La clase del MIT construye los gráficos de Shewhart con la desviación estándar del subgrupo. La guía de Oregon State aconseja el rango para subgrupos de tres a cinco y la desviación estándar para subgrupos mayores o desiguales."
+			"en": "How to measure spread. The MIT lecture builds the Shewhart charts on the subgroup standard deviation. The Oregon State handout advises the range for subgroups of three to five and the standard deviation for subgroups of about ten or more, or uneven ones.",
+			"es": "Cómo medir la dispersión. La clase del MIT construye los gráficos de Shewhart con la desviación estándar del subgrupo. La guía de Oregon State aconseja el rango para subgrupos de tres a cinco y la desviación estándar para subgrupos de unos diez o más, o desiguales."
 		}
 	]
 }
