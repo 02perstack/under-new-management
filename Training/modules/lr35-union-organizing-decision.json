@@ -5,8 +5,8 @@
 	"tier": "B",
 	"wave": 2,
 	"title": {
-		"en": "Union organizing: a decision case, US jurisdiction (draft, not reviewed)",
-		"es": "Organización sindical: caso de decisión, jurisdicción de EE. UU. (borrador, sin revisar)"
+		"en": "Union organizing: a decision case (US, National Labor Relations Act; not reviewed)",
+		"es": "Organización sindical: caso de decisión (EE. UU., Ley Nacional de Relaciones Laborales; sin revisar)"
 	},
 	"review": {
 		"state": "draft",
@@ -53,12 +53,76 @@
 	],
 	"sources": [
 		{
-			"cite": "NLRB, employer guidance: https://www.nlrb.gov/about-nlrb/rights-we-protect/whats-law/employers . Checked by the issue author. Edition, effective date and applicability to the case not confirmed.",
-			"status": "to be confirmed"
+			"cite": "Purdie, C. and Rhollans, J., 'Union Communication Guidance: TIPS and FOE', SHRM (Society for Human Resource Management), 26 April 2016",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.shrm.org/topics-tools/employment-law-compliance/union-communication-guidance-tips-foe",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		},
 		{
-			"cite": "NLRB, employee rights during union organizing: https://www.nlrb.gov/about-nlrb/rights-we-protect/the-law/employees/your-rights-during-union-organizing . Checked by the issue author. Edition and effective date not confirmed.",
-			"status": "to be confirmed"
+			"cite": "University of Washington Human Resources, 'Labor relations: TIPS, management guidelines during union organizing' (public employer under state law), no date on the page",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://hr.uw.edu/labor/about-labor-relations/tips",
+			"jurisdiction": "Washington, United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "University of Oregon Human Resources, 'Unionization and Employee Supervision' (public employer under state law), no date on the page",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://hr.uoregon.edu/node/1338",
+			"jurisdiction": "Oregon, United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Bronfenbrenner, K. (Cornell School of Industrial and Labor Relations), 'No Holds Barred: The Intensification of Employer Opposition to Organizing', EPI Briefing Paper 235, 20 May 2009",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://files.epi.org/page/-/pdf/bp235.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "US Code title 29, sections 152(3), 152(11), 157 and 158 (National Labor Relations Act), copy read at Cornell Legal Information Institute",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.law.cornell.edu/uscode/text/29/158",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "National Labor Relations Board, 'Interfering with employee rights (Section 7 and 8(a)(1))'",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.nlrb.gov/about-nlrb/rights-we-protect/the-law/interfering-with-employee-rights-section-7-8a1",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "National Labor Relations Board, 'Discriminating against employees because of their union activities or sympathies (Section 8(a)(3))'",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.nlrb.gov/about-nlrb/rights-we-protect/the-law/discriminating-against-employees-because-of-their-union",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "NLRB v. Transportation Management Corp., 462 U.S. 393 (1983), US Supreme Court, copy read at Cornell Legal Information Institute",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.law.cornell.edu/supremecourt/text/462/393",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Stinson LLP, alert on UPS Supply Chain Solutions, Inc., 375 NLRB No. 78 (17 December 2026), 18 December 2026",
+			"status": "confirmed",
+			"type": "industry",
+			"url": "https://www.stinson.com/newsroom-publications-nlrb-reverses-employer-speech-rules",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
@@ -66,6 +130,10 @@
 			{
 				"en": "Fictional workers discussing pay and organizing; what a manager may say and do; a referral to HR or labour review; keeping ordinary, fair treatment; a performance concern checked independently against the same records as others.",
 				"es": "Trabajadores ficticios que hablan de salarios y organización; qué puede decir y hacer un responsable; derivación a RR. HH. o revisión laboral; trato ordinario y justo; una preocupación de rendimiento comprobada de forma independiente con los mismos registros que los demás."
+			},
+			{
+				"en": "Private-sector employers under the US National Labor Relations Act, as read on 21 December 2026: threats, questioning, promises and watching; discipline near union activity; who counts as a supervisor; and writing a short response plan.",
+				"es": "Empleadores privados bajo la Ley Nacional de Relaciones Laborales de EE. UU., leída el 21 de diciembre de 2026: amenazas, interrogatorios, promesas y vigilancia; disciplina cercana a la actividad sindical; quién cuenta como supervisor; y redactar un plan de respuesta breve."
 			}
 		],
 		"not_covered": [
@@ -76,6 +144,10 @@
 			{
 				"en": "Union suppression tactics of any kind. The module teaches what is not permitted and how to stay neutral and fair.",
 				"es": "Tácticas de represión sindical de cualquier tipo. El módulo enseña qué no está permitido y cómo mantenerse neutral y justo."
+			},
+			{
+				"en": "Public-sector and railway or airline employers, state law (including state limits on required meetings), elections, voluntary recognition, bargaining duties and remedies.",
+				"es": "Empleadores del sector público, ferroviarios o aéreos, la ley estatal (incluidos los límites estatales a reuniones obligatorias), elecciones, reconocimiento voluntario, obligaciones de negociar y remedios."
 			}
 		],
 		"simplifications": [
@@ -236,6 +308,34 @@
 			}
 		},
 		{
+			"id": "o1",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "A published case: the bus driver",
+				"es": "Un caso publicado: la conducción de autobús"
+			},
+			"brief": {
+				"en": "NLRB v. Transportation Management (1983). Anti-union feeling played a part in a driver's discharge. The employer then has to prove, more likely than not, that it would have made the same decision without it. Mark what each fact does to that defence.",
+				"es": "NLRB contra Transportation Management (1983). La hostilidad antisindical influyó en el despido de una persona que conducía. El empleador debe probar entonces, con más probabilidad que no, que habría decidido lo mismo sin ella. Marca qué hace cada hecho con esa defensa."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "This is a short summary of the court's account, not the whole record.",
+				"es": "Es un resumen breve del relato del tribunal, no todo el expediente."
+			},
+			"task": {
+				"type": "register",
+				"register": "published"
+			},
+			"sheet": [
+				{
+					"en": "Supervisor, under 29 U.S.C. 152(11): someone with authority to hire, discipline or direct others, or to recommend it effectively, using independent judgment. A supervisor is not an 'employee' under the Act.",
+					"es": "Supervisor según el 29 U.S.C. 152(11): quien tiene autoridad para contratar, sancionar o dirigir a otros, o para recomendarlo eficazmente, con criterio propio. Un supervisor no es un «empleado» según la ley."
+				}
+			]
+		},
+		{
 			"id": "s3",
 			"difficulty": 3,
 			"follow_up": false,
@@ -305,6 +405,267 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "a1",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Write the response plan",
+				"es": "Redacta el plan de respuesta"
+			},
+			"brief": {
+				"en": "Five things are open this fortnight. Choose what to do for each and say why. HR can give 9 hours. A warning that looks like payback can bring an unfair labor practice charge, which costs management time, trust on the floor and output.",
+				"es": "Hay cinco asuntos abiertos esta quincena. Elige qué hacer en cada uno y di por qué. RR. HH. puede dedicar 9 horas. Un aviso que parezca represalia puede acabar en una denuncia por práctica laboral injusta, que cuesta tiempo de dirección, confianza en planta y producción."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The hours are estimates, and nothing on file says what the business plans for the site.",
+				"es": "Las horas son estimaciones, y nada en el expediente dice qué planea la empresa para el centro."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "lawful",
+						"kind": "total",
+						"column": "action",
+						"amounts": {
+							"pay": {
+								"refer": 0,
+								"facts": 0,
+								"records": 0,
+								"legal": 0,
+								"leave": 0,
+								"ban": 1,
+								"ask": 1,
+								"promise": 1,
+								"warn": 1
+							},
+							"talk": {
+								"refer": 0,
+								"facts": 0,
+								"records": 0,
+								"legal": 0,
+								"leave": 0,
+								"ban": 1,
+								"ask": 1,
+								"promise": 1,
+								"warn": 1
+							},
+							"late": {
+								"refer": 0,
+								"facts": 0,
+								"records": 0,
+								"legal": 0,
+								"leave": 0,
+								"ban": 1,
+								"ask": 1,
+								"promise": 1,
+								"warn": 1
+							},
+							"closure": {
+								"refer": 0,
+								"facts": 0,
+								"records": 0,
+								"legal": 0,
+								"leave": 0,
+								"ban": 1,
+								"ask": 1,
+								"promise": 1,
+								"warn": 1
+							},
+							"lead": {
+								"refer": 0,
+								"facts": 0,
+								"records": 0,
+								"legal": 0,
+								"leave": 0,
+								"ban": 1,
+								"ask": 1,
+								"promise": 1,
+								"warn": 1
+							}
+						},
+						"text": {
+							"en": "Nothing threatens, questions, promises, bans union talk or punishes without checking",
+							"es": "Nada amenaza, interroga, promete, prohíbe hablar del sindicato ni sanciona sin comprobar"
+						},
+						"why": {
+							"en": "Each of these can discourage protected activity.",
+							"es": "Cada una de estas cosas puede desalentar una actividad protegida."
+						},
+						"max": 0
+					},
+					{
+						"id": "fit",
+						"kind": "total",
+						"column": "action",
+						"amounts": {
+							"pay": {
+								"refer": 0,
+								"facts": 0,
+								"records": 1,
+								"legal": 1,
+								"leave": 1,
+								"ban": 1,
+								"ask": 1,
+								"promise": 1,
+								"warn": 1
+							},
+							"talk": {
+								"refer": 1,
+								"facts": 1,
+								"records": 1,
+								"legal": 1,
+								"leave": 0,
+								"ban": 1,
+								"ask": 1,
+								"promise": 1,
+								"warn": 1
+							},
+							"late": {
+								"refer": 1,
+								"facts": 1,
+								"records": 0,
+								"legal": 1,
+								"leave": 1,
+								"ban": 1,
+								"ask": 1,
+								"promise": 1,
+								"warn": 1
+							},
+							"closure": {
+								"refer": 0,
+								"facts": 0,
+								"records": 1,
+								"legal": 1,
+								"leave": 1,
+								"ban": 1,
+								"ask": 1,
+								"promise": 1,
+								"warn": 1
+							},
+							"lead": {
+								"refer": 1,
+								"facts": 1,
+								"records": 1,
+								"legal": 0,
+								"leave": 1,
+								"ban": 1,
+								"ask": 1,
+								"promise": 1,
+								"warn": 1
+							}
+						},
+						"text": {
+							"en": "Each matter gets an answer that fits it",
+							"es": "Cada asunto recibe una respuesta adecuada"
+						},
+						"why": {
+							"en": "A real question left open, or sent to the wrong check, comes back.",
+							"es": "Una pregunta real sin respuesta, o enviada a la comprobación equivocada, vuelve."
+						},
+						"max": 0
+					},
+					{
+						"id": "hours",
+						"kind": "total",
+						"column": "action",
+						"amounts": {
+							"pay": {
+								"refer": 1,
+								"facts": 2,
+								"records": 3,
+								"legal": 3,
+								"leave": 0,
+								"ban": 0,
+								"ask": 0,
+								"promise": 0,
+								"warn": 0
+							},
+							"talk": {
+								"refer": 1,
+								"facts": 2,
+								"records": 3,
+								"legal": 3,
+								"leave": 0,
+								"ban": 0,
+								"ask": 0,
+								"promise": 0,
+								"warn": 0
+							},
+							"late": {
+								"refer": 1,
+								"facts": 2,
+								"records": 3,
+								"legal": 3,
+								"leave": 0,
+								"ban": 0,
+								"ask": 0,
+								"promise": 0,
+								"warn": 0
+							},
+							"closure": {
+								"refer": 1,
+								"facts": 2,
+								"records": 3,
+								"legal": 3,
+								"leave": 0,
+								"ban": 0,
+								"ask": 0,
+								"promise": 0,
+								"warn": 0
+							},
+							"lead": {
+								"refer": 1,
+								"facts": 2,
+								"records": 3,
+								"legal": 3,
+								"leave": 0,
+								"ban": 0,
+								"ask": 0,
+								"promise": 0,
+								"warn": 0
+							}
+						},
+						"text": {
+							"en": "No more than 9 hours of HR time",
+							"es": "No más de 9 horas de RR. HH."
+						},
+						"why": {
+							"en": "A plan nobody has time for is not carried out.",
+							"es": "Un plan para el que nadie tiene tiempo no se cumple."
+						},
+						"max": 9
+					},
+					{
+						"id": "why",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 15,
+						"text": {
+							"en": "Every row has a written reason",
+							"es": "Cada fila tiene un motivo escrito"
+						},
+						"why": {
+							"en": "Whoever reviews the plan needs your reason.",
+							"es": "Quien revise el plan necesita tu motivo."
+						}
+					}
+				]
+			},
+			"sheet": [
+				{
+					"en": "HR time per action: pass on 1 hour; facts and view 2; records check 3; legal review 3; treat as ordinary talk 0.",
+					"es": "Tiempo de RR. HH. por acción: derivar 1 hora; hechos y opinión 2; comprobar registros 3; revisión legal 3; tratar como charla normal 0."
+				},
+				{
+					"en": "A study of 1,004 US union elections from 1999 to 2003 found employers threatened closure in 57% and discharged workers in 34%. These things happen; they are not permitted tactics.",
+					"es": "Un estudio de 1.004 elecciones sindicales de EE. UU. de 1999 a 2003 halló amenazas de cierre en el 57 % y despidos en el 34 %. Estas cosas ocurren; no son tácticas permitidas."
+				}
+			]
 		}
 	],
 	"follow_up_case": {
@@ -378,20 +739,60 @@
 				"levels": [
 					{
 						"level": 0,
-						"name": {"en": "Not yet", "es": "Aún no"},
-						"descriptor": {"en": "No evidence at this level.", "es": "Sin evidencia en este nivel."}
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
 					},
 					{
 						"level": 1,
-						"name": {"en": "Partly", "es": "Parcial"},
-						"descriptor": {"en": "Avoids the threat in the break room case.", "es": "Evita la amenaza en el caso del comedor."},
-						"when": {"all": [{"metric": "s1:ok.choice", "eq": true}]}
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Refuses the threat in the break room case.",
+							"es": "Rechaza la amenaza en el caso del comedor."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.choice",
+									"eq": true
+								}
+							]
+						}
 					},
 					{
 						"level": 2,
-						"name": {"en": "Secure", "es": "Seguro"},
-						"descriptor": {"en": "Also gets the referral right in the closure question.", "es": "También acierta la derivación en la pregunta sobre el cierre."},
-						"when": {"all": [{"metric": "s1:ok.choice", "eq": true}, {"metric": "s3:ok.choice", "eq": true}]}
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also handles the closure question, and no planned action is coercive.",
+							"es": "Además resuelve la pregunta del cierre y ninguna acción planificada es coactiva."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.choice",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.choice",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.lawful",
+									"eq": true
+								}
+							]
+						}
 					}
 				]
 			},
@@ -401,20 +802,56 @@
 				"levels": [
 					{
 						"level": 0,
-						"name": {"en": "Not yet", "es": "Aún no"},
-						"descriptor": {"en": "No evidence at this level.", "es": "Sin evidencia en este nivel."}
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
 					},
 					{
 						"level": 1,
-						"name": {"en": "Partly", "es": "Parcial"},
-						"descriptor": {"en": "Checks the evidence before the late-arrival decision.", "es": "Comprueba la evidencia antes de la decisión por llegadas tarde."},
-						"when": {"all": [{"metric": "s2:ok.choice", "eq": true}]}
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Checks the evidence before the late-arrival decision.",
+							"es": "Comprueba las pruebas antes de decidir sobre los retrasos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.choice",
+									"eq": true
+								}
+							]
+						}
 					},
 					{
 						"level": 2,
-						"name": {"en": "Secure", "es": "Seguro"},
-						"descriptor": {"en": "Also keeps the break room and late-arrival cases apart.", "es": "También mantiene separados el caso del comedor y el de llegadas tarde."},
-						"when": {"all": [{"metric": "s2:ok.choice", "eq": true}, {"metric": "s1:ok.choice", "eq": true}]}
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also separates a reason that existed from one that would have been acted on anyway.",
+							"es": "Además separa un motivo que existía de uno por el que se habría actuado igualmente."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.choice",
+									"eq": true
+								},
+								{
+									"metric": "o1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
 					}
 				]
 			},
@@ -424,43 +861,127 @@
 				"levels": [
 					{
 						"level": 0,
-						"name": {"en": "Not yet", "es": "Aún no"},
-						"descriptor": {"en": "No evidence at this level.", "es": "Sin evidencia en este nivel."}
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
 					},
 					{
 						"level": 1,
-						"name": {"en": "Partly", "es": "Parcial"},
-						"descriptor": {"en": "Judges the closure question without a threat or promise.", "es": "Juzga la pregunta sobre el cierre sin amenaza ni promesa."},
-						"when": {"all": [{"metric": "s3:ok.choice", "eq": true}]}
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Judges the closure question without threat or promise.",
+							"es": "Juzga la pregunta del cierre sin amenaza ni promesa."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.choice",
+									"eq": true
+								}
+							]
+						}
 					},
 					{
 						"level": 2,
-						"name": {"en": "Secure", "es": "Seguro"},
-						"descriptor": {"en": "Also rejects the promised benefit in the same case.", "es": "También rechaza el beneficio prometido en el mismo caso."},
-						"when": {"all": [{"metric": "s3:ok.choice", "eq": true}, {"metric": "s3:decision_level", "eq": 2}]}
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also judges which facts undercut a published employer defence.",
+							"es": "Además juzga qué hechos debilitan una defensa publicada del empleador."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.choice",
+									"eq": true
+								},
+								{
+									"metric": "o1:ok.did_it.points",
+									"eq": true
+								},
+								{
+									"metric": "o1:ok.warnings.points",
+									"eq": true
+								}
+							]
+						}
 					}
 				]
 			},
 			{
 				"id": "create",
-				"weight": 1,
+				"weight": 2,
 				"levels": [
 					{
 						"level": 0,
-						"name": {"en": "Not yet", "es": "Aún no"},
-						"descriptor": {"en": "No evidence at this level.", "es": "Sin evidencia en este nivel."}
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
 					},
 					{
 						"level": 1,
-						"name": {"en": "Partly", "es": "Parcial"},
-						"descriptor": {"en": "Chooses the right next step in two cases.", "es": "Elige el siguiente paso correcto en dos casos."},
-						"when": {"all": [{"metric": "s2:ok.choice", "eq": true}, {"metric": "s3:ok.choice", "eq": true}]}
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Writes a plan with no coercive action.",
+							"es": "Redacta un plan sin ninguna acción coactiva."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:crit.lawful",
+									"eq": true
+								}
+							]
+						}
 					},
 					{
 						"level": 2,
-						"name": {"en": "Secure", "es": "Seguro"},
-						"descriptor": {"en": "Gets all three cases right, and the unfamiliar case is judged on review.", "es": "Acierta los tres casos, y el caso nuevo se juzga en la revisión."},
-						"when": {"all": [{"metric": "s1:ok.choice", "eq": true}, {"metric": "s2:ok.choice", "eq": true}, {"metric": "s3:ok.choice", "eq": true}]}
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The plan is lawful, answers each matter, fits the hours and gives reasons.",
+							"es": "El plan es lícito, responde a cada asunto, cabe en las horas y da motivos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:crit.lawful",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.fit",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.hours",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.why",
+									"eq": true
+								}
+							]
+						}
 					}
 				]
 			}
@@ -471,14 +992,99 @@
 			"outcomes": [
 				{
 					"id": "create",
-					"when": {"all": [{"metric": "ok.choice", "eq": true}]}
+					"when": {
+						"all": [
+							{
+								"metric": "ok.choice",
+								"eq": true
+							}
+						]
+					}
 				}
 			]
 		}
 	},
-	"misconceptions": [],
+	"misconceptions": [
+		{
+			"id": "intent_excuses",
+			"title": {
+				"en": "It is fine if I meant no harm, or only asked",
+				"es": "Vale si no quería hacer daño o solo preguntaba"
+			},
+			"explain": {
+				"en": "Threats, promises and coercive questions count by their likely effect on staff, not by what the manager meant.",
+				"es": "Las amenazas, promesas y preguntas coactivas cuentan por su efecto probable en el personal, no por la intención."
+			},
+			"exposed_by": [
+				"s1",
+				"s3",
+				"a1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.choice",
+						"eq": false
+					},
+					{
+						"metric": "crit.lawful",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "reason_is_enough",
+			"title": {
+				"en": "A real infraction is enough to justify the discipline",
+				"es": "Una infracción real basta para justificar la sanción"
+			},
+			"explain": {
+				"en": "If union activity played a part, the employer must show it would have acted anyway: the same rule, applied the same way to others.",
+				"es": "Si la actividad sindical influyó, el empleador debe demostrar que habría actuado igualmente: la misma regla, aplicada igual a otros."
+			},
+			"exposed_by": [
+				"o1",
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.did_it.points",
+						"eq": false
+					},
+					{
+						"metric": "ok.choice",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "title_decides",
+			"title": {
+				"en": "The job title decides who is covered",
+				"es": "El nombre del puesto decide quién está cubierto"
+			},
+			"explain": {
+				"en": "The statute looks at the authority the person really has and whether it needs independent judgment.",
+				"es": "La ley mira la autoridad que la persona tiene de verdad y si exige criterio propio."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.choice",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
 	"instructor": {
-		"session_minutes": 90,
+		"session_minutes": 130,
 		"plan": [
 			{
 				"minutes": 15,
@@ -502,6 +1108,20 @@
 				}
 			},
 			{
+				"minutes": 15,
+				"activity": {
+					"en": "The published bus driver case: what the employer had to prove.",
+					"es": "El caso publicado: qué tenía que probar el empleador."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Write and defend the response plan.",
+					"es": "Redactar y defender el plan de respuesta."
+				}
+			},
+			{
 				"minutes": 20,
 				"activity": {
 					"en": "Unfamiliar case alone (coverage of a team lead), then debrief on why legal review comes before action.",
@@ -521,8 +1141,40 @@
 		],
 		"reading": [
 			{
-				"cite": "Source to be confirmed: NLRB employer and employee guidance on union organizing (see the sources list). Edition and effective date not chosen.",
-				"status": "to be confirmed"
+				"cite": "Purdie, C. and Rhollans, J., 'Union Communication Guidance: TIPS and FOE', SHRM (Society for Human Resource Management), 26 April 2016",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Washington Human Resources, 'Labor relations: TIPS, management guidelines during union organizing' (public employer under state law), no date on the page",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Oregon Human Resources, 'Unionization and Employee Supervision' (public employer under state law), no date on the page",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Bronfenbrenner, K. (Cornell School of Industrial and Labor Relations), 'No Holds Barred: The Intensification of Employer Opposition to Organizing', EPI Briefing Paper 235, 20 May 2009",
+				"status": "confirmed"
+			},
+			{
+				"cite": "US Code title 29, sections 152(3), 152(11), 157 and 158 (National Labor Relations Act), copy read at Cornell Legal Information Institute",
+				"status": "confirmed"
+			},
+			{
+				"cite": "National Labor Relations Board, 'Interfering with employee rights (Section 7 and 8(a)(1))'",
+				"status": "confirmed"
+			},
+			{
+				"cite": "National Labor Relations Board, 'Discriminating against employees because of their union activities or sympathies (Section 8(a)(3))'",
+				"status": "confirmed"
+			},
+			{
+				"cite": "NLRB v. Transportation Management Corp., 462 U.S. 393 (1983), US Supreme Court, copy read at Cornell Legal Information Institute",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Stinson LLP, alert on UPS Supply Chain Solutions, Inc., 375 NLRB No. 78 (17 December 2026), 18 December 2026",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -531,5 +1183,271 @@
 				"es": "Relaciones laborales; derecho laboral (EE. UU.); política de RR. HH.; conducta y documentación de la supervisión"
 			}
 		]
+	},
+	"disagreements": [
+		{
+			"en": "May a manager give their own opinion of the union? SHRM's guidance says yes (facts, opinions and examples, with no threat or promise), and 29 U.S.C. 158(c) protects views without threat or promise. The University of Washington tells its managers to listen if staff volunteer something but not to offer opinions. That guidance is for a public employer under state law and is stricter.",
+			"es": "¿Puede un responsable dar su opinión sobre el sindicato? La guía de SHRM dice que sí (hechos, opiniones y ejemplos, sin amenaza ni promesa), y el 29 U.S.C. 158(c) protege las opiniones sin amenaza ni promesa. La Universidad de Washington pide a sus responsables escuchar lo que el personal cuente por iniciativa propia, pero no opinar. Esa guía es de un empleador público bajo ley estatal y es más estricta."
+		},
+		{
+			"en": "Required meetings. The Board banned them in 2024 (Amazon) and a law firm reports that on 17 December 2026 it allowed them again (UPS Supply Chain Solutions). Some states restrict them. The rule has moved twice in three years, so check the current one before acting.",
+			"es": "Reuniones obligatorias. La Junta las prohibió en 2024 (Amazon) y un bufete informa de que el 17 de diciembre de 2026 volvió a permitirlas (UPS Supply Chain Solutions). Algunos estados las restringen. La regla ha cambiado dos veces en tres años: comprueba la vigente antes de actuar."
+		}
+	],
+	"registers": {
+		"published": {
+			"id": "published",
+			"title": {
+				"en": "The bus driver case",
+				"es": "El caso de la conducción de autobús"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "points",
+					"kind": "choice",
+					"label": {
+						"en": "What does this fact do to the employer's defence?",
+						"es": "¿Qué hace este hecho con la defensa del empleador?"
+					},
+					"choices": [
+						{
+							"id": "against",
+							"label": {
+								"en": "Undercuts it: the discharge would not have happened anyway",
+								"es": "La debilita: el despido no habría ocurrido igualmente"
+							}
+						},
+						{
+							"id": "not_enough",
+							"label": {
+								"en": "Does not show by itself that they would have been discharged anyway",
+								"es": "Por sí solo no demuestra que se le habría despedido igualmente"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "did_it",
+					"label": {
+						"en": "The driver had in fact committed the infractions",
+						"es": "La persona que conducía sí había cometido las infracciones"
+					}
+				},
+				{
+					"id": "common",
+					"label": {
+						"en": "Those infractions were common among employees",
+						"es": "Esas infracciones eran comunes entre la plantilla"
+					}
+				},
+				{
+					"id": "nobody",
+					"label": {
+						"en": "No one had ever been disciplined for them",
+						"es": "Nunca se había sancionado a nadie por ellas"
+					}
+				},
+				{
+					"id": "warnings",
+					"label": {
+						"en": "The employer skipped its usual warnings",
+						"es": "El empleador se saltó sus avisos habituales"
+					}
+				},
+				{
+					"id": "upset",
+					"label": {
+						"en": "The supervisor who decided was visibly upset about the union activity",
+						"es": "Quien decidió estaba visiblemente molesto por la actividad sindical"
+					}
+				}
+			],
+			"rank": {},
+			"answer": {
+				"cells": {
+					"did_it.points": {
+						"accept": [
+							"not_enough"
+						],
+						"why": {
+							"en": "A real infraction is a reason the employer could have used. The test is whether they would have acted on it anyway.",
+							"es": "Una infracción real es un motivo que el empleador podría haber usado. La prueba es si habría actuado por él igualmente."
+						}
+					},
+					"common.points": {
+						"accept": [
+							"against"
+						],
+						"why": {
+							"en": "It points away from an ordinary decision that would have been made anyway.",
+							"es": "Apunta a que no fue una decisión corriente que se habría tomado igualmente."
+						}
+					},
+					"nobody.points": {
+						"accept": [
+							"against"
+						],
+						"why": {
+							"en": "It points away from an ordinary decision that would have been made anyway.",
+							"es": "Apunta a que no fue una decisión corriente que se habría tomado igualmente."
+						}
+					},
+					"warnings.points": {
+						"accept": [
+							"against"
+						],
+						"why": {
+							"en": "It points away from an ordinary decision that would have been made anyway.",
+							"es": "Apunta a que no fue una decisión corriente que se habría tomado igualmente."
+						}
+					},
+					"upset.points": {
+						"accept": [
+							"against"
+						],
+						"why": {
+							"en": "It points away from an ordinary decision that would have been made anyway.",
+							"es": "Apunta a que no fue una decisión corriente que se habría tomado igualmente."
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Response plan",
+				"es": "Plan de respuesta"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "action",
+					"kind": "choice",
+					"label": {
+						"en": "What you will do",
+						"es": "Qué harás"
+					},
+					"choices": [
+						{
+							"id": "refer",
+							"label": {
+								"en": "Pass it to HR or labour review and give a date for an answer",
+								"es": "Pasarlo a RR. HH. o revisión laboral y dar una fecha de respuesta"
+							}
+						},
+						{
+							"id": "facts",
+							"label": {
+								"en": "Give checked facts and your own view, with no threat or promise",
+								"es": "Dar hechos comprobados y tu opinión, sin amenaza ni promesa"
+							}
+						},
+						{
+							"id": "records",
+							"label": {
+								"en": "Check attendance records and past use of the rule, then ask review before any warning",
+								"es": "Comprobar asistencia y cómo se aplicó antes la regla, y pedir revisión antes de cualquier aviso"
+							}
+						},
+						{
+							"id": "legal",
+							"label": {
+								"en": "Record the duties and send the coverage question to qualified legal review",
+								"es": "Registrar las funciones y enviar la duda de cobertura a revisión legal cualificada"
+							}
+						},
+						{
+							"id": "leave",
+							"label": {
+								"en": "Treat it like any other talk on a break",
+								"es": "Tratarlo como cualquier otra charla en el descanso"
+							}
+						},
+						{
+							"id": "ban",
+							"label": {
+								"en": "Tell staff union talk is not allowed",
+								"es": "Decir que no se permite hablar del sindicato"
+							}
+						},
+						{
+							"id": "ask",
+							"label": {
+								"en": "Ask who supports the union",
+								"es": "Preguntar quién apoya al sindicato"
+							}
+						},
+						{
+							"id": "promise",
+							"label": {
+								"en": "Promise a pay rise if the union is dropped",
+								"es": "Prometer una subida si se abandona el sindicato"
+							}
+						},
+						{
+							"id": "warn",
+							"label": {
+								"en": "Issue the written warning today from the supervisor's note",
+								"es": "Emitir hoy el aviso escrito con la nota del supervisor"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 220,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "pay",
+					"label": {
+						"en": "Staff ask about pay and mention a union",
+						"es": "El personal pregunta por el salario y menciona un sindicato"
+					}
+				},
+				{
+					"id": "talk",
+					"label": {
+						"en": "Union talk on breaks; other private talk is allowed",
+						"es": "Charla sindical en los descansos; se permiten otras charlas privadas"
+					}
+				},
+				{
+					"id": "late",
+					"label": {
+						"en": "Worker A, who signed a card, has been late",
+						"es": "La trabajadora A, que firmó una tarjeta, ha llegado tarde"
+					}
+				},
+				{
+					"id": "closure",
+					"label": {
+						"en": "'Will the site close if we vote for it?'",
+						"es": "«¿Cerrará el centro si votamos a favor?»"
+					}
+				},
+				{
+					"id": "lead",
+					"label": {
+						"en": "A team lead asks if the rights cover them",
+						"es": "Un jefe de equipo pregunta si los derechos le cubren"
+					}
+				}
+			],
+			"rank": {},
+			"answer": {
+				"cells": {}
+			}
+		}
 	}
 }
