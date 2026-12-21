@@ -194,6 +194,19 @@ func staging_and_booking(game, desk, _loads: Dictionary) -> String:
 	for id in ["LD-0004","LD-0005"]: check(desk.stage(id)=="Load %s moved to outbound staging." % id,"stage "+id)
 	advance(game,15)
 	check(desk.stage("LD-0003")=="Load LD-0003 moved to outbound staging.","stage the skid")
+	# #1265: combined against separate shipping, with cost, loading and promise.
+	var minute_now: int=game.model.s.minute
+	var saving: Dictionary=LoadPlan.compare_shipping(desk.plan(),desk.pk(),"TRUCK",["LD-0004"],["LD-0005"],minute_now)
+	check(saving.combined.possible and int(saving.combined.freight)==400 and int(saving.separate.freight)==800 and saving.combined.promise==saving.separate.promise,"one truck saves freight with the same promise: "+JSON.stringify(saving))
+	var refused: Dictionary=LoadPlan.compare_shipping(desk.plan(),desk.pk(),"TRUCK",["LD-0004"],["LD-0001"],minute_now)
+	check(not refused.combined.possible and str(refused.combined.reason).contains("Solo Works") and refused.separate.possible,"a customer that refuses shared shipments blocks the combined option with the reason")
+	var free_at: int=int(desk.plan().loader_free_at)
+	desk.plan().loader_free_at=96
+	var tight: Dictionary=LoadPlan.compare_shipping(desk.plan(),desk.pk(),"TRUCK",["LD-0004"],["LD-0003"],90)
+	desk.plan().loader_free_at=free_at
+	check(tight.combined.promise.values().has("late") and tight.separate.promise.values().has("on time") and int(tight.combined.freight)<int(tight.separate.freight),"waiting for the fuller truck makes orders late: "+JSON.stringify(tight))
+	desk.show_desk()
+	check(page(game).contains("ONE TRUCK OR TWO · Line haul") and page(game).contains("Combined: not possible · Solo Works does not allow") and links(game).has("Book separate shipments") and not links(game).has("Book combined shipment"),"the desk shows the refused combination with its reason and still offers separate shipments")
 	# MF-019: two orders of one customer share a shipment; a customer that will not consolidate is refused.
 	var mixed: String=desk.book("TRUCK",100,["LD-0004","LD-0005","LD-0003","LD-0001"])
 	check(mixed.contains("Solo Works") ,"a customer that does not consolidate cannot share the shipment: "+mixed)

@@ -19687,5 +19687,22 @@
     ],
     "dependencies": [],
     "next_action": "This is the first way a player can buy a link; price, speed, learning minutes and window are game figures for the owner's play-through. Links join consecutive-stage machines only. Page not driven by a person, a controller or a screen reader."
+  },
+  {
+    "id": "ACC-3584",
+    "description": "Two ready orders can leave on one truck or two: the outbound desk compares freight, loading minutes and each promise, blocks a refused combination with its reason, and books the choice (#1265)",
+    "release": "v1",
+    "owner": "Shipping and outbound",
+    "acceptance": "freight_surface_tests.gd checks a saving case (one truck halves freight, same promise), a late case (waiting for the fuller truck makes orders late) and a customer that refuses shared shipments.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/load_plan.gd",
+      "game/ui/freight_surface.gd"
+    ],
+    "tests": [
+      "tests/freight_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
   }
 ]

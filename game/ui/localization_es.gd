@@ -6,6 +6,11 @@ extends RefCounted
 ## {n} inserts capture n unchanged, {tn} translates it, {ln} translates a ", " separated list.
 
 const UI={
+	# #1265: one truck or two.
+	"ONE TRUCK OR TWO · %s":"UN CAMIÓN O DOS · %s","Combined":"Combinado","Separate":"Separado",
+	"%s: not possible · %s":"%s: no es posible · %s",
+	"%s: %d shipment(s) · freight %s · loading %d min · %s":"%s: %d envío(s) · flete %s · carga %d min · %s",
+	"Book combined shipment":"Reservar envío combinado","Book separate shipments":"Reservar envíos separados",
 	# #1257: simplify a product.
 	"One-piece reinforcement":"Refuerzo de una pieza",
 	"Simplify: %s · engineering %s once · price %s less per unit":"Simplificar: %s · ingeniería %s una vez · precio %s menor por unidad",
