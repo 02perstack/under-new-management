@@ -182,8 +182,8 @@ func run() -> void:
 		check(Rubric.evaluate(m,book,"en").status=="passed","%s: model answers pass the rubric" % file)
 		Walk.grade(self,file,played)
 
-	# --- MA2 and MA10: model work passes the rubric; the follow-up is required.
-	for id in ["ma2-rcm","ma10-run-to-failure"]:
+	# --- MA2: model work passes the rubric; the follow-up is required.
+	for id in ["ma2-rcm"]:
 		var m: Dictionary=mods[id]
 		var book: Dictionary=Rubric.new_book()
 		for s in m.scenarios+[m.follow_up_case]:
@@ -242,7 +242,7 @@ func run() -> void:
 	condition_and_run_to_failure()
 	finish()
 
-## #575: MA7 on the MA1 template.
+## #575 and #578: MA7 and MA10 on the MA1 template.
 func condition_and_run_to_failure() -> void:
 	var walked: Dictionary=Walk.walk(self,"ma7-condition-based.json",4)
 	var cbm: Dictionary=walked.module
@@ -262,7 +262,33 @@ func condition_and_run_to_failure() -> void:
 	Rubric.record(walked.book,"s4",good,10)
 	Rubric.record(walked.wrong,"s4",Module.check_task(cbm,"s4",{"state":{"cells":{},"order":[]}},"en").metrics,10)
 	Walk.grade(self,"ma7-condition-based.json",walked)
-	check(Module.sourced(cbm) and cbm.disagreements.size()>=2,"ma7: three university sources and two disagreements")
+	var rtf: Dictionary=Module.load_file(Module.DIR+"ma10-run-to-failure.json").module
+	# Afefy (Fayoum University), Engineering 2 (2010) 863-873: (20+30+10) h at $10,000 = $600,000 a year; proposed saving $480,000, about 80%.
+	var case: Dictionary=Module.check_task(rtf,"s1",{"values":{"pub_downtime":600000,"pub_share":80}},"en").metrics
+	check((20+30+10)*10000==600000 and 480000*100/600000==80 and case["ok.pub_downtime"] and case["ok.pub_share"],"MA10: published downtime figures")
+	var keep: Dictionary={"lamp":"rtf","pump_a":"rtf","pump_b":"test","standby":"test","printer":"service"}
+	var also: Dictionary={"lamp":"rtf","pump_a":"rtf","pump_b":"both","standby":"test","printer":"service"}
+	var first: Dictionary=_plan(rtf,"s2","policy",keep,{})
+	var next: Dictionary=_plan(rtf,"s2","policy",also,{})
+	for r in [first,next]: check(["safety","hidden","budget","reason","trigger"].all(func(k): return r["crit."+k]),"MA10 s2: two different policy records pass: "+str(r))
+	check(not _plan(rtf,"s2","policy",keep.merged({"pump_b":"rtf"},true),{})["crit.safety"],"MA10 s2: the eyewash supply is never left to fail")
+	check(not _plan(rtf,"s2","policy",keep.merged({"pump_b":"service"},true),{})["crit.safety"],"MA10 s2: service alone does not show the eyewash supply works")
+	check(not _plan(rtf,"s2","policy",keep.merged({"standby":"rtf"},true),{})["crit.hidden"],"MA10 s2: the idle standby is tested")
+	check(not _plan(rtf,"s2","policy",{"lamp":"both","pump_a":"both","pump_b":"both","standby":"both","printer":"both"},{})["crit.budget"],"MA10 s2: testing and servicing everything is over budget")
+	for m in [cbm,rtf]:
+		check(Module.sourced(m) and m.disagreements.size()>=2,m.id+": three university sources and two disagreements")
+	var book: Dictionary=Rubric.new_book()
+	var values: Dictionary={}
+	for it in Module.scenario(rtf,"s1").task.items: values[str(it.id)]=float(it.expect.value)
+	Rubric.record(book,"s1",Module.check_task(rtf,"s1",{"values":values},"en").metrics)
+	Rubric.record(book,"s2",first)
+	check(Rubric.evaluate(rtf,book,"en").status=="pending","MA10: pending until the unfamiliar case is attempted")
+	var state: Dictionary=model_state(rtf,"f1")
+	var bakery: Dictionary=Module.check_task(rtf,"f1",{"state":state},"en").metrics.duplicate()
+	bakery["service_loss_ok"]=Cons.run(cons_of(rtf,"f1"),state.order,choices_of(state)).ok
+	Rubric.record(book,"f1",bakery)
+	var score: Dictionary=Rubric.evaluate(rtf,book,"en")
+	check(score.status=="passed" and score.pct>=99.0,"MA10: model work passes the rubric at full level: %s %s" % [score.status,str(score.pct)])
 
 ## A Create register filled with one choice per row, the same extra choices on every row, and written text.
 func _plan(m: Dictionary, sid: String, column: String, choices: Dictionary, every: Dictionary) -> Dictionary:
@@ -271,6 +297,7 @@ func _plan(m: Dictionary, sid: String, column: String, choices: Dictionary, ever
 		cells[row+"."+column]=choices[row]
 		for k in every: cells[row+"."+k]=every[k]
 		cells[row+".reason"]="It fits the facts written on the sheet."
+		cells[row+".trigger"]="A new duty or a lost spare."
 	return Module.check_task(m,sid,{"state":{"cells":cells,"order":[]}},"en").metrics
 
 func finish() -> void:

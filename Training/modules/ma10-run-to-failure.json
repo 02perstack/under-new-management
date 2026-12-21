@@ -14,8 +14,8 @@
 		"date": ""
 	},
 	"prior_knowledge": {
-		"en": "Asset criticality (module MA1) and the cost of one failure: repair hours x lost output + repair cost + safety cost.",
-		"es": "Criticidad de activos (módulo MA1) y el coste de un fallo: horas de reparación x producción perdida + coste de reparación + coste de seguridad."
+		"en": "Asset criticality (module MA1) and the cost of one failure: repair hours x lost output + repair cost + safety cost. A hidden failure is one nobody notices until the item is needed.",
+		"es": "Criticidad de activos (módulo MA1) y el coste de un fallo: horas de reparación x producción perdida + coste de reparación + coste de seguridad. Un fallo oculto es el que nadie nota hasta que se necesita el elemento."
 	},
 	"outcomes": [
 		{
@@ -33,35 +33,75 @@
 				"en": "Decide which assets to let fail and which to service, refuse run to failure where a safety cost is at stake, and compare the cost of the mix with servicing everything.",
 				"es": "Decidir qué activos dejar fallar y cuáles mantener, rechazar funcionar hasta el fallo cuando hay un coste de seguridad y comparar el coste de la mezcla con mantener todo."
 			}
+		},
+		{
+			"id": "trace",
+			"bloom": "analyse",
+			"text": {
+				"en": "Work out what each failure does, including who can be hurt and which failures stay hidden, before any cost is compared.",
+				"es": "Averiguar qué provoca cada fallo, incluido quién puede resultar herido y qué fallos quedan ocultos, antes de comparar ningún coste."
+			}
+		},
+		{
+			"id": "policy",
+			"bloom": "create",
+			"text": {
+				"en": "Write a policy record for a set of assets within a budget: what is left to fail, what is serviced or tested, why, and what would reverse the choice.",
+				"es": "Redactar un registro de políticas para varios activos dentro de un presupuesto: qué se deja fallar, qué se mantiene o se prueba, por qué y qué haría cambiar la decisión."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "Source to be confirmed: a maintenance management textbook chapter on maintenance strategy selection",
-			"status": "to be confirmed"
+			"cite": "Afefy, I. H. (Fayoum University), Reliability-Centered Maintenance Methodology and Application: A Case Study, Engineering 2, 2010, pages 863-873, the RCM decision process, task selection and downtime cost",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://fm-college.com/wp-content/uploads/2021/02/RCM-Methodology-App.pdf",
+			"jurisdiction": "Egypt",
+			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Moubray, J., Reliability-centred Maintenance, on 'no scheduled maintenance' as a default (edition and pages to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Gackowiec, P. (AGH University of Science and Technology), General overview of maintenance strategies: concepts and approaches, Multidisciplinary Aspects of Production Engineering 2(1), 2019, pages 126-139, literature review",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://bibliotekanauki.pl/articles/2064749.pdf",
+			"jurisdiction": "Poland",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Patil, S. S., Bewoor, A. K., Kumar, R., Ahmadi, M. H., Sharifpur, M. and PraveenKumar, S., Development of Optimized Maintenance Program for a Steam Boiler System Using Reliability-Centered Maintenance Approach, Sustainability 14(16), article 10073, 2022, Table 2",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.mdpi.com/2071-1050/14/16/10073/html",
+			"jurisdiction": "India",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Werbińska-Wojciechowska, S. (Wroclaw University of Science and Technology), A Data-Informed Physical Asset Management Model for Maintenance Strategy Selection Under Reliability, Risk, and Uncertainty, Applied Sciences 16(15), article 7771, 2026, sections 3.2 and 3.5.4",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.mdpi.com/2076-3417/16/15/7771",
+			"jurisdiction": "Poland",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
 		"covers": [
 			{
-				"en": "The cost comparison of run to failure against planned service for low-consequence assets, with a worked example, and the rule that a safety cost keeps an asset out of run to failure.",
-				"es": "La comparación de costes entre funcionar hasta el fallo y servicio planificado para activos de baja consecuencia, con un ejemplo resuelto, y la regla de que un coste de seguridad saca al activo de funcionar hasta el fallo."
+				"en": "The cost comparison of run to failure against planned service for low-consequence assets, a published downtime figure, the rule that an asset whose failure can hurt someone or stays hidden is not left to fail, and a written policy record.",
+				"es": "La comparación de costes entre funcionar hasta el fallo y servicio planificado para activos de baja consecuencia, una cifra publicada de parada, la regla de que no se deja fallar un activo cuyo fallo puede herir a alguien o queda oculto, y un registro escrito de políticas."
 			}
 		],
 		"not_covered": [
 			{
-				"en": "Spares policy, failure of one asset damaging another, ageing assets whose failure rate rises, discounting over several years and the costs of the unreliability of service work itself.",
-				"es": "Política de repuestos, fallo de un activo que daña a otro, activos que envejecen y cuya tasa de fallos sube, descuento a varios años y los costes de la falta de fiabilidad del propio trabajo de servicio."
+				"en": "Spares stock levels, failure of one asset damaging another, ageing assets whose failure rate rises, discounting over several years, how often a functional test must be done, and what the law requires for a safety device.",
+				"es": "Niveles de existencias de repuestos, fallo de un activo que daña a otro, activos que envejecen y cuya tasa de fallos sube, descuento a varios años, con qué frecuencia debe hacerse una prueba funcional y qué exige la ley para un dispositivo de seguridad."
 			}
 		],
 		"simplifications": [
 			{
-				"en": "A constant failure rate, a fixed share of failures removed by service, and one year of costs. The first scenario is computed on the module's own numbers. The follow-up case runs on the same expected-loss calculation as the other maintenance modules (game/sim/module_consequence.gd), which is not the factory simulation: the game's planned-against-breakdown comparison (maintenance.gd) has no cost-of-failure or criticality input yet, so it is not connected.",
-				"es": "Una tasa de fallos constante, una parte fija de fallos eliminada por el servicio y un año de costes. El primer escenario se calcula con los números del propio módulo. El caso de seguimiento usa el mismo cálculo de pérdida esperada que los otros módulos de mantenimiento (game/sim/module_consequence.gd), que no es la simulación de la fábrica: la comparación planificado frente a avería del juego (maintenance.gd) aún no tiene coste de fallo ni criticidad, así que no está conectada."
+				"en": "A constant failure rate, a fixed share of failures removed by service, and one year of costs. An expected safety cost is used to show the size of a loss; it is never a price at which a safety failure is accepted, and the cost method stops working there. The first scenario and the policy record are computed on the module's own numbers. The follow-up case runs on the same expected-loss calculation as the other maintenance modules (game/sim/module_consequence.gd), which is not the factory simulation: the game's planned-against-breakdown comparison (maintenance.gd) has no cost-of-failure or criticality input yet, so it is not connected.",
+				"es": "Una tasa de fallos constante, una parte fija de fallos eliminada por el servicio y un año de costes. El coste esperado de seguridad sirve para mostrar el tamaño de una pérdida; nunca es un precio al que se acepte un fallo de seguridad, y ahí el método de costes deja de servir. El primer escenario y el registro de políticas se calculan con los números del propio módulo. El caso de seguimiento usa el mismo cálculo de pérdida esperada que los otros módulos de mantenimiento (game/sim/module_consequence.gd), que no es la simulación de la fábrica: la comparación planificado frente a avería del juego (maintenance.gd) aún no tiene coste de fallo ni criticidad, así que no está conectada."
 			}
 		]
 	},
@@ -82,6 +122,10 @@
 				{
 					"en": "Worked example: a lamp fails 4 times a year, $50 a repair, no lost output. Planned replacement costs $300 a year and removes half the failures. Run to failure: 4 x $50 = $200. Planned: $300 + 2 x $50 = $400. Run to failure is $200 cheaper.",
 					"es": "Ejemplo resuelto: una lámpara falla 4 veces al año, 50 $ por reparación, sin producción perdida. La sustitución planificada cuesta 300 $ al año y elimina la mitad de los fallos. Funcionar hasta el fallo: 4 x 50 = 200 $. Planificado: 300 + 2 x 50 = 400 $. Funcionar hasta el fallo es 200 $ más barato."
+				},
+				{
+					"en": "Published case (Afefy, Fayoum University, 2010, a steam plant run to failure): corrective downtime a year is 20 hours for the feed pump, 30 for the boiler and 10 for the auxiliaries; downtime costs $10,000 an hour. The study's proposed plan expects to save $480,000 of that a year. The saving is a forecast, not measured, and the figure prices downtime only: a boiler can hurt people and this sum is no reason to run one to failure.",
+					"es": "Caso publicado (Afefy, Universidad de Fayoum, 2010, una planta de vapor que funciona hasta el fallo): la parada correctiva al año es de 20 horas en la bomba de alimentación, 30 en la caldera y 10 en los auxiliares; la hora de parada cuesta 10.000 $. El plan propuesto por el estudio espera ahorrar 480.000 $ de ello al año. El ahorro es una previsión, no una medida, y la cifra solo pone precio a la parada: una caldera puede herir a personas y esta cuenta no es motivo para dejar que una falle."
 				},
 				{
 					"en": "Cost of one failure = repair hours x lost output per hour + repair cost + safety cost. Yearly cost under run to failure = failures a year x that cost. Under service = service cost + the failures left x that cost.",
@@ -141,6 +185,36 @@
 			"task": {
 				"type": "calculation",
 				"items": [
+					{
+						"id": "pub_downtime",
+						"label": {
+							"en": "Published case: yearly downtime cost under run to failure ($)",
+							"es": "Caso publicado: coste anual de parada funcionando hasta el fallo ($)"
+						},
+						"expect": {
+							"value": 600000
+						},
+						"why": {
+							"en": "(20 + 30 + 10) hours x $10,000 = $600,000 a year.",
+							"es": "(20 + 30 + 10) horas x 10.000 $ = 600.000 $ al año."
+						},
+						"tolerance": 1
+					},
+					{
+						"id": "pub_share",
+						"label": {
+							"en": "Published case: share of that downtime cost the plan expects to save (%)",
+							"es": "Caso publicado: parte de ese coste que el plan espera ahorrar (%)"
+						},
+						"expect": {
+							"value": 80
+						},
+						"why": {
+							"en": "$480,000 / $600,000 = 80%.",
+							"es": "480.000 $ / 600.000 $ = 80 %."
+						},
+						"tolerance": 0.5
+					},
 					{
 						"id": "rtf_a",
 						"label": {
@@ -222,8 +296,8 @@
 							"value": 22400
 						},
 						"why": {
-							"en": "One failure: 4 x $400 + $800 + $20,000 = $22,400. One a year: $22,400.",
-							"es": "Un fallo: 4 x 400 + 800 + 20.000 = 22.400 $. Uno al año: 22.400 $."
+							"en": "One failure: 4 x $400 + $800 + $20,000 = $22,400. One a year: $22,400. Extractor C would stay out of run to failure even if the sums favoured it: its failure can hurt someone.",
+							"es": "Un fallo: 4 x 400 + 800 + 20.000 = 22.400 $. Uno al año: 22.400 $. El extractor C quedaría fuera de funcionar hasta el fallo aunque las cuentas lo favorecieran: su fallo puede herir a alguien."
 						},
 						"tolerance": 1,
 						"errors": [
@@ -278,6 +352,209 @@
 								}
 							}
 						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Write the policy record",
+				"es": "Redacta el registro de políticas"
+			},
+			"brief": {
+				"en": "Five assets on one line. Before any sum, say what each failure does and whether anyone would notice it. Then choose a policy for each within $3,000 a year, and write your reason and what would make you change it. The maintenance manager signs the record, dispatch needs the printer and the operators need the eyewash.",
+				"es": "Cinco activos en una línea. Antes de hacer cuentas, di qué provoca cada fallo y si alguien lo notaría. Después elige una política para cada uno sin pasar de 3.000 $ al año, y escribe tu motivo y qué te haría cambiarla. El jefe de mantenimiento firma el registro, expedición necesita la impresora y los operarios necesitan el lavaojos."
+			},
+			"sheet": [
+				{
+					"en": "Yearly cost in dollars under run to failure, planned service, function test, service and test. Lamp 200, 400, 300, 500. Pump A 300, 990, 400, 1090. Pump B 300, 990, 400, 1090. Standby pump 150, 600, 250, 700. Label printer 1560, 1124, 1660, 1224.",
+					"es": "Coste anual en dólares con funcionar hasta el fallo, servicio planificado, prueba de funcionamiento, servicio y prueba. Lámpara 200, 400, 300, 500. Bomba A 300, 990, 400, 1090. Bomba B 300, 990, 400, 1090. Bomba de reserva 150, 600, 250, 700. Impresora de etiquetas 1560, 1124, 1660, 1224."
+				},
+				{
+					"en": "Pumps A and B are the same model with the same failure record. A stops with an alarm and the standby takes over. B feeds the emergency eyewash: if it has failed, the first person to know is the one with something in their eye.",
+					"es": "Las bombas A y B son del mismo modelo y tienen el mismo historial de fallos. A se para con una alarma y entra la de reserva. B alimenta el lavaojos de emergencia: si ha fallado, el primero en saberlo es quien tiene algo en el ojo."
+				},
+				{
+					"en": "The standby pump sits idle. A failed standby shows nothing until pump A fails too. Planned service does not prove that either pump still starts; only running it does.",
+					"es": "La bomba de reserva está parada. Una reserva averiada no muestra nada hasta que también falla la bomba A. El servicio planificado no demuestra que la bomba siga arrancando; solo ponerla en marcha lo hace."
+				}
+			],
+			"imperfect": {
+				"en": "Costs come from two years of work orders and the supplier's claims about service. Nobody recorded whether the standby pump was ever started.",
+				"es": "Los costes salen de dos años de órdenes de trabajo y de lo que el proveedor afirma del servicio. Nadie anotó si la bomba de reserva llegó a arrancarse alguna vez."
+			},
+			"task": {
+				"type": "register",
+				"register": "policy",
+				"criteria": [
+					{
+						"id": "safety",
+						"kind": "total",
+						"column": "policy",
+						"max": 0,
+						"amounts": {
+							"lamp": {
+								"rtf": 0,
+								"service": 0,
+								"test": 0,
+								"both": 0
+							},
+							"pump_a": {
+								"rtf": 0,
+								"service": 0,
+								"test": 0,
+								"both": 0
+							},
+							"pump_b": {
+								"rtf": 1,
+								"service": 1,
+								"test": 0,
+								"both": 0
+							},
+							"standby": {
+								"rtf": 0,
+								"service": 0,
+								"test": 0,
+								"both": 0
+							},
+							"printer": {
+								"rtf": 0,
+								"service": 0,
+								"test": 0,
+								"both": 0
+							}
+						},
+						"text": {
+							"en": "The eyewash supply has a scheduled function test.",
+							"es": "El suministro del lavaojos tiene una prueba de funcionamiento programada."
+						},
+						"why": {
+							"en": "A failure of pump B can leave an injured person without water. It is not left to fail however cheap that looks, and service alone does not show that it works today.",
+							"es": "Un fallo de la bomba B puede dejar sin agua a una persona herida. No se deja fallar por barato que parezca, y el servicio por sí solo no demuestra que hoy funcione."
+						}
+					},
+					{
+						"id": "hidden",
+						"kind": "total",
+						"column": "policy",
+						"max": 0,
+						"amounts": {
+							"lamp": {
+								"rtf": 0,
+								"service": 0,
+								"test": 0,
+								"both": 0
+							},
+							"pump_a": {
+								"rtf": 0,
+								"service": 0,
+								"test": 0,
+								"both": 0
+							},
+							"pump_b": {
+								"rtf": 0,
+								"service": 0,
+								"test": 0,
+								"both": 0
+							},
+							"standby": {
+								"rtf": 1,
+								"service": 1,
+								"test": 0,
+								"both": 0
+							},
+							"printer": {
+								"rtf": 0,
+								"service": 0,
+								"test": 0,
+								"both": 0
+							}
+						},
+						"text": {
+							"en": "The idle standby pump has a scheduled function test.",
+							"es": "La bomba de reserva parada tiene una prueba de funcionamiento programada."
+						},
+						"why": {
+							"en": "Its failure is hidden. Pump A can be run to failure only while the standby is known to work.",
+							"es": "Su fallo está oculto. La bomba A solo puede funcionar hasta el fallo mientras se sepa que la reserva funciona."
+						}
+					},
+					{
+						"id": "budget",
+						"kind": "total",
+						"column": "policy",
+						"max": 3000,
+						"amounts": {
+							"lamp": {
+								"rtf": 200,
+								"service": 400,
+								"test": 300,
+								"both": 500
+							},
+							"pump_a": {
+								"rtf": 300,
+								"service": 990,
+								"test": 400,
+								"both": 1090
+							},
+							"pump_b": {
+								"rtf": 300,
+								"service": 990,
+								"test": 400,
+								"both": 1090
+							},
+							"standby": {
+								"rtf": 150,
+								"service": 600,
+								"test": 250,
+								"both": 700
+							},
+							"printer": {
+								"rtf": 1560,
+								"service": 1124,
+								"test": 1660,
+								"both": 1224
+							}
+						},
+						"text": {
+							"en": "The record costs no more than $3,000 a year.",
+							"es": "El registro no cuesta más de 3.000 $ al año."
+						},
+						"why": {
+							"en": "Servicing and testing everything costs $4,604. The money saved on assets that can safely fail pays for the tests that matter.",
+							"es": "Mantener y probar todo cuesta 4.604 $. El dinero ahorrado en los activos que pueden fallar sin peligro paga las pruebas que importan."
+						}
+					},
+					{
+						"id": "reason",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 20,
+						"text": {
+							"en": "Every row says what the failure does and why.",
+							"es": "Cada fila dice qué provoca el fallo y por qué."
+						},
+						"why": {
+							"en": "A choice with no written consequence cannot be checked or signed.",
+							"es": "Una elección sin consecuencia escrita no se puede revisar ni firmar."
+						}
+					},
+					{
+						"id": "trigger",
+						"kind": "filled",
+						"column": "trigger",
+						"min_length": 10,
+						"text": {
+							"en": "Every row says what would reverse the choice.",
+							"es": "Cada fila dice qué haría cambiar la decisión."
+						},
+						"why": {
+							"en": "Run to failure holds only while its facts hold: a lost spare, a rising failure count or a new duty changes it.",
+							"es": "Funcionar hasta el fallo vale solo mientras valgan sus datos: perder el repuesto, más fallos o una función nueva lo cambian."
+						}
 					}
 				]
 			}
@@ -548,8 +825,8 @@
 							"service"
 						],
 						"why": {
-							"en": "A failure costs $30,900 on average once the safety cost is in. Never run a safety device to failure on cost grounds alone.",
-							"es": "Un fallo cuesta 30.900 $ de media con el coste de seguridad. Nunca dejes un dispositivo de seguridad funcionar hasta el fallo solo por coste."
+							"en": "A failed guard switch can let a hand reach the rollers, so it is not left to fail at any price. The $30,900 expected cost only shows how large the loss is.",
+							"es": "Un interruptor de protección averiado puede dejar que una mano llegue a los rodillos, así que no se deja fallar a ningún precio. El coste esperado de 30.900 $ solo muestra el tamaño de la pérdida."
 						}
 					},
 					"belt.task": {
@@ -572,6 +849,106 @@
 					}
 				}
 			}
+		},
+		"policy": {
+			"id": "policy",
+			"title": {
+				"en": "Your policy record",
+				"es": "Tu registro de políticas"
+			},
+			"columns": [
+				{
+					"id": "policy",
+					"kind": "choice",
+					"label": {
+						"en": "Policy",
+						"es": "Política"
+					},
+					"choices": [
+						{
+							"id": "rtf",
+							"label": {
+								"en": "Run to failure",
+								"es": "Funcionar hasta el fallo"
+							}
+						},
+						{
+							"id": "service",
+							"label": {
+								"en": "Planned service",
+								"es": "Servicio planificado"
+							}
+						},
+						{
+							"id": "test",
+							"label": {
+								"en": "Scheduled function test",
+								"es": "Prueba de funcionamiento programada"
+							}
+						},
+						{
+							"id": "both",
+							"label": {
+								"en": "Planned service and function test",
+								"es": "Servicio planificado y prueba de funcionamiento"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "What the failure does and your reason",
+						"es": "Qué provoca el fallo y tu motivo"
+					}
+				},
+				{
+					"id": "trigger",
+					"kind": "text",
+					"label": {
+						"en": "What would reverse the choice",
+						"es": "Qué haría cambiar la decisión"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "lamp",
+					"label": {
+						"en": "Conveyor end lamp (spare on the shelf)",
+						"es": "Lámpara del final de la cinta (repuesto en estantería)"
+					}
+				},
+				{
+					"id": "pump_a",
+					"label": {
+						"en": "Coolant pump A (a tested standby takes over)",
+						"es": "Bomba de refrigerante A (entra una de reserva probada)"
+					}
+				},
+				{
+					"id": "pump_b",
+					"label": {
+						"en": "Water pump B (same model, the only supply to the emergency eyewash)",
+						"es": "Bomba de agua B (mismo modelo, único suministro del lavaojos de emergencia)"
+					}
+				},
+				{
+					"id": "standby",
+					"label": {
+						"en": "Standby coolant pump (idle; nobody sees if it has failed)",
+						"es": "Bomba de refrigerante de reserva (parada; nadie ve si ha fallado)"
+					}
+				},
+				{
+					"id": "printer",
+					"label": {
+						"en": "Label printer (stops dispatch for 1 hour)",
+						"es": "Impresora de etiquetas (detiene la expedición 1 hora)"
+					}
+				}
+			]
 		}
 	},
 	"rubric": {
@@ -765,6 +1142,156 @@
 						}
 					}
 				]
+			},
+			{
+				"id": "trace",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Consequences not told apart.",
+							"es": "Consecuencias sin distinguir."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Saw the safety and the output failures in the bakery.",
+							"es": "Vio los fallos de seguridad y de producción en la panadería."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "f1:ok.guard.cons",
+									"eq": true
+								},
+								{
+									"metric": "f1:ok.belt.cons",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also caught the safety and hidden failures on the line.",
+							"es": "Además detectó los fallos de seguridad y ocultos de la línea."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "f1:ok.guard.cons",
+									"eq": true
+								},
+								{
+									"metric": "f1:ok.belt.cons",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.safety",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.hidden",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "policy",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No safe policy record.",
+							"es": "Ningún registro de políticas seguro."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "A safe record within budget.",
+							"es": "Un registro seguro y dentro del presupuesto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:crit.safety",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.hidden",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.budget",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also written so another person can check it and know when to change it.",
+							"es": "Además escrito para que otra persona lo revise y sepa cuándo cambiarlo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:crit.safety",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.hidden",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.budget",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.reason",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.trigger",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
 			}
 		]
 	},
@@ -839,10 +1366,54 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "cheap_so_let_fail",
+			"title": {
+				"en": "If it is cheap to replace, let it fail",
+				"es": "Si es barato de sustituir, que falle"
+			},
+			"explain": {
+				"en": "The price of the part says nothing about what its failure does. Two identical pumps can need opposite policies.",
+				"es": "El precio de la pieza no dice nada de lo que provoca su fallo. Dos bombas idénticas pueden necesitar políticas opuestas."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "crit.safety",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "standby_looks_after_itself",
+			"title": {
+				"en": "A standby unit needs no attention",
+				"es": "Un equipo de reserva no necesita atención"
+			},
+			"explain": {
+				"en": "A failure in an idle unit is hidden. Without a test, the redundancy that justified run to failure may not exist.",
+				"es": "El fallo de un equipo parado está oculto. Sin prueba, puede que no exista la redundancia que justificaba funcionar hasta el fallo."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "crit.hidden",
+						"eq": false
+					}
+				]
+			}
 		}
 	],
 	"instructor": {
-		"session_minutes": 45,
+		"session_minutes": 60,
 		"plan": [
 			{
 				"minutes": 5,
@@ -866,6 +1437,13 @@
 				}
 			},
 			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 2: write the policy record, then compare two records that both pass.",
+					"es": "Escenario 2: redactar el registro de políticas y comparar dos registros que aprueben."
+				}
+			},
+			{
 				"minutes": 10,
 				"activity": {
 					"en": "Unfamiliar bakery case alone.",
@@ -884,12 +1462,28 @@
 			{
 				"en": "The service effects are the supplier's claims. How much would they have to be overstated before servicing fan A looks worse still, and before servicing labeller B stops paying?",
 				"es": "Los efectos del servicio son afirmaciones del proveedor. ¿Cuánto tendrían que estar exagerados para que el servicio del ventilador A parezca aún peor, y para que el de la etiquetadora B deje de compensar?"
+			},
+			{
+				"en": "Pumps A and B are identical. What would have to change for B to be left to fail?",
+				"es": "Las bombas A y B son idénticas. ¿Qué tendría que cambiar para dejar fallar la B?"
 			}
 		],
 		"reading": [
 			{
-				"cite": "Source to be confirmed: a maintenance management textbook chapter on maintenance strategy selection",
-				"status": "to be confirmed"
+				"cite": "Afefy, I. H. (Fayoum University), Reliability-Centered Maintenance Methodology and Application: A Case Study, Engineering 2, 2010, pages 863-873, the RCM decision process, task selection and downtime cost",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Gackowiec, P. (AGH University of Science and Technology), General overview of maintenance strategies: concepts and approaches, Multidisciplinary Aspects of Production Engineering 2(1), 2019, pages 126-139, literature review",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Patil, S. S., Bewoor, A. K., Kumar, R., Ahmadi, M. H., Sharifpur, M. and PraveenKumar, S., Development of Optimized Maintenance Program for a Steam Boiler System Using Reliability-Centered Maintenance Approach, Sustainability 14(16), article 10073, 2022, Table 2",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Werbińska-Wojciechowska, S. (Wroclaw University of Science and Technology), A Data-Informed Physical Asset Management Model for Maintenance Strategy Selection Under Reliability, Risk, and Uncertainty, Applied Sciences 16(15), article 7771, 2026, sections 3.2 and 3.5.4",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -898,5 +1492,15 @@
 				"es": "Gestión del mantenimiento; contabilidad de gestión; gestión de operaciones"
 			}
 		]
-	}
+	},
+	"disagreements": [
+		{
+			"en": "What makes run to failure acceptable. Gackowiec's review reports corrective work as reasonable when maintaining would cost more than repairing. Afefy follows reliability-centred maintenance, where a proactive task has to be technically feasible and worth doing against the consequences, and a default action applies only when none is. Werbińska-Wojciechowska scores several criteria and calls safety a dominant constraint. This module screens out safety and hidden failures first and compares money only for what is left.",
+			"es": "Qué hace aceptable funcionar hasta el fallo. La revisión de Gackowiec recoge que el trabajo correctivo es razonable cuando mantener costaría más que reparar. Afefy sigue el mantenimiento centrado en fiabilidad, donde una tarea proactiva debe ser técnicamente viable y merecer la pena frente a las consecuencias, y solo si no hay ninguna se aplica una acción por defecto. Werbińska-Wojciechowska puntúa varios criterios y llama a la seguridad una restricción dominante. Este módulo descarta primero los fallos de seguridad y ocultos y solo compara dinero en lo que queda."
+		},
+		{
+			"en": "Whether an item left to fail is still looked at. Gackowiec describes run to failure as work started after a breakdown. Patil and co-authors assign it to low and medium criticality failure modes of a boiler and still ask for some of those items to be checked often. A plant must write down which it means.",
+			"es": "Si un elemento que se deja fallar se sigue mirando. Gackowiec describe funcionar hasta el fallo como trabajo que empieza tras la avería. Patil y sus coautores lo asignan a modos de fallo de criticidad baja y media de una caldera y aun así piden revisar a menudo algunos de esos elementos. Cada planta debe dejar escrito a cuál se refiere."
+		}
+	]
 }
