@@ -1,6 +1,7 @@
 extends RefCounted
 const Batched=preload("res://game/render/batched.gd")
 const Routes=preload("res://game/sim/route_model.gd")
+const Items=preload("res://game/sim/item_master.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 ## The inventory ledger, dock plan, scheduling rules and timed flow in the game.
 ## A main.gd module (like production_surface.gd). It reads state.inventory_ledger and
@@ -51,6 +52,8 @@ const StandardWork=preload("res://game/sim/standard_work.gd")
 const L=preload("res://game/ui/localization.gd")
 
 const PITCHES=[2,4,6,8]
+const TARGETS=[0,6,12,24]
+const FULFILMENT_NAMES={"make_to_order":"Make to order","make_to_stock":"Make to stock"}
 const RELEASE_NAMES={"all":"Release all backlog","wip_cap":"WIP cap","material_ready":"Material ready only"}
 const DISPATCH_NAMES={"fifo":"First in, first out","due":"Earliest due date","shortest":"Shortest work first"}
 const ASSIGNMENT_NAMES={"first_qualified":"First qualified","least_loaded":"Least loaded","most_skilled":"Most skilled"}
@@ -632,6 +635,67 @@ func slot_busiest() -> String:
 	if result.has("error"): return done(result.error)
 	return logged("Moved %s to %s." % [result.item,result.to])
 
+## Families that make finished goods: an item the production definition makes, or one with finished stock.
+func making_families() -> Array:
+	var book: Dictionary=ledger()
+	var made: Array=main.production_surface.definition().get("items",[]).filter(func(item): return item.get("kind")=="manufactured").map(func(item): return item.id) if main.production_surface.has_definition() else []
+	return Ledger.families(book).filter(func(family): return Ledger.family_keys(book,family).any(func(key): return Ledger.item_id(key) in made or book.lots.any(func(entry): return entry.item==key and entry.state in ["finished","shipped"])))
+
+## Units already being made for a stocked item: released work orders that have not finished, at their expected good units.
+func making_now(key: String) -> int:
+	var total: int=0
+	for order in main.model.s.get(Routes.KEY,{}).get("work_orders",[]):
+		if order.status=="released" and "%s@%d" % [order.item,int(order.revision)]==key: total+=Items.expected_good(order.definition.item,int(order.quantity))
+	return total
+
+func set_fulfilment(family: String, policy: String, target: int) -> String:
+	var issue: String=Ledger.set_fulfilment(ledger(),family,policy,target)
+	return done(issue) if not issue.is_empty() else logged(L.f("%s: %s, stock target %d.",[family,L.t(FULFILMENT_NAMES[policy]),target]))
+
+## Releases work orders through the production surface to top finished stock up to the family's target (#1259).
+func build_ahead(family: String) -> String:
+	var pending: Dictionary={}
+	for key in Ledger.family_keys(ledger(),family): pending[key]=making_now(key)
+	var needs: Array=Ledger.build_needs(ledger(),family,pending)
+	if needs.is_empty(): return L.f("%s already has its stock target in hand or being made.",family)
+	var released: int=0
+	for need in needs:
+		var item: Dictionary=Items.find(main.production_surface.definition().get("items",[]),Ledger.item_id(need.key))
+		if item.is_empty(): continue
+		var record: Dictionary=Items.revision(item,int(item.default_revision))
+		var start: int=ceili(int(need.units)*100.0/maxi(1,int(record.yield_percent)))
+		while Items.expected_good(record,start)<int(need.units): start+=1
+		var order: Dictionary=main.production_surface.release(item.id,start)
+		if not order.has("error"): released+=1
+	return logged(L.f("%s: %d work order(s) released to build up to the stock target.",[family,released]))
+
+func fulfilment_block(lines: Array[String], reopen: Callable) -> void:
+	var book: Dictionary=ledger()
+	var shown: Array=making_families()
+	if shown.is_empty(): return
+	lines.append("")
+	lines.append(L.t("FULFILMENT BY PRODUCT FAMILY"))
+	for family in shown:
+		var setting: Dictionary=Ledger.fulfilment(book,family)
+		var keys: Array=Ledger.family_keys(book,family)
+		var finished: int=0
+		var values: Dictionary={}
+		for key in keys:
+			finished+=Ledger.finished_free(book,key)
+			values[key]=int(book.items[key].get("unit_value",0))
+		lines.append("  "+L.f("%s · %s · stock target %d · finished and free %d",[family,L.t(FULFILMENT_NAMES[setting.policy]),int(setting.target),finished]))
+		var pair: Dictionary=Ledger.compare_fulfilment(keys,values,Ledger.demo_demand(keys),int(setting.target),Ledger.DEMO_LEAD,main.model.SHIFT_LENGTH,Ledger.DEMO_HORIZON)
+		lines.append("    "+L.t("Same demand under each policy (teaching demand, not your orders):"))
+		for policy in Ledger.FULFILMENT_POLICIES:
+			var row: Dictionary=pair[policy]
+			lines.append("    "+L.f("%s: service %d%% (%d of %d on time) · closing finished units %d · stock value %s · carrying cost %s",[L.t(FULFILMENT_NAMES[policy]),int(row.service_percent),int(row.on_time),int(row.orders),int(row.closing_units),L.money(int(row.closing_value)),L.money(int(row.carrying_cost))]))
+		var name: String=family
+		var next_policy: String="make_to_order" if setting.policy=="make_to_stock" else "make_to_stock"
+		main.report_dialogs.report_link(L.f("Change fulfilment for %s (now %s)",[name,L.t(FULFILMENT_NAMES[setting.policy])]),func(): act(set_fulfilment(name,next_policy,int(setting.target)),reopen))
+		if setting.policy=="make_to_stock":
+			main.report_dialogs.report_link(L.f("Change stock target for %s (now %d units)",[name,int(setting.target)]),func(): act(set_fulfilment(name,"make_to_stock",TARGETS[(TARGETS.find(int(setting.target))+1)%TARGETS.size()]),reopen))
+			main.report_dialogs.report_link(L.f("Build ahead for %s",name),func(): act(build_ahead(name),reopen))
+
 func slotting_block(lines: Array[String], reopen: Callable) -> void:
 	var plan: Dictionary=slotting_plan()
 	if plan.is_empty(): return
@@ -903,6 +967,7 @@ func show_ledger(focus_zone: String="") -> void:
 			main.report_dialogs.report_link(L.f("Investigate %s in %s…",[key,zone_id]),func(): show_discrepancy(zone_id,key))
 	pick_block(lines,reopen)
 	slotting_block(lines,reopen)
+	fulfilment_block(lines,reopen)
 	lines.append("")
 	lines.append(L.t("ITEMS"))
 	for key in book.items:

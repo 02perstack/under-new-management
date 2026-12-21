@@ -9,6 +9,7 @@ const Simulation=preload("res://game/sim/simulation.gd")
 
 func _initialize() -> void:
 	ledger_warehouse_acceptance()
+	fulfilment_policy()
 	return_grading_acceptance(false)
 	return_grading_acceptance(true)
 	var source=FileAccess.get_file_as_string("res://Training/two-loads-one-dock.json")
@@ -242,6 +243,50 @@ static func ledger_data() -> Dictionary:
 		"orders":[{"supplier":"Tube Mill","item":"TUBE@2","ordered":120,"unit_cost":3,"window":[0,600]},
 			{"supplier":"Chem Co","item":"GLUE@1","ordered":40,"unit_cost":2,"window":[0,600]}],
 		"opening":[{"item":"TUBE@2","quantity":30,"zone":"Near rack","supplier_lot":"OLD-1"}]}
+
+## #1259: a policy per product family, build-ahead to a stock target, stock-first reservation and one demand set under both policies.
+func fulfilment_policy() -> void:
+	var model=ledger_model()
+	var book: Dictionary=model.s[InventoryLedger.KEY]
+	book.items["FRAME-B@1"]={"unit":"ea","family":"FRAME"}
+	assert(InventoryLedger.families(book)==["FRAME","GLUE","TUBE"] and InventoryLedger.family_keys(book,"FRAME")==["FRAME@1","FRAME-B@1"],"items sharing a family form it; others are their own family")
+	assert(InventoryLedger.ledger_issue(book).is_empty() and InventoryLedger.fulfilment(book,"FRAME").policy=="make_to_order","the default is make to order")
+	assert(InventoryLedger.set_fulfilment(book,"FRAME","make_to_stock",6).is_empty() and InventoryLedger.ledger_issue(book).is_empty())
+	assert(InventoryLedger.set_fulfilment(book,"BOLTS","make_to_stock",1)!="" and InventoryLedger.set_fulfilment(book,"FRAME","make_to_lot",1)!="" and InventoryLedger.set_fulfilment(book,"FRAME","make_to_stock",-1)!="","unknown family, policy or target is refused")
+	for bad in [{"BOLTS":{"policy":"make_to_stock","target":1}},{"FRAME":{"policy":"hold","target":1}},{"FRAME":{"policy":"make_to_stock","target":-2}},{"FRAME":{"policy":"make_to_stock","target":1.5}},{"FRAME":{"policy":"make_to_stock","target":InventoryLedger.MAX_COUNT+1}},{"FRAME":{"policy":"make_to_stock"}},"x"]:
+		var broken: Dictionary=book.duplicate(true)
+		broken.fulfilment=bad
+		assert(not InventoryLedger.ledger_issue(broken).is_empty(),"save validation refuses %s" % str(bad))
+	var bad_family: Dictionary=book.duplicate(true)
+	bad_family.items["FRAME-B@1"].family=""
+	assert(not InventoryLedger.ledger_issue(bad_family).is_empty(),"an empty family name is refused")
+	var legacy: Dictionary={InventoryLedger.KEY:JSON.parse_string(JSON.stringify(book))}
+	legacy[InventoryLedger.KEY].erase("fulfilment")
+	InventoryLedger.migrate(legacy)
+	assert(legacy[InventoryLedger.KEY].fulfilment=={} and InventoryLedger.valid_state(legacy) and InventoryLedger.valid_state({InventoryLedger.KEY:JSON.parse_string(JSON.stringify(book))}),"an older save loads with no policies and a saved policy survives a round trip")
+	# Build ahead tops finished stock up to the target, lowest stock first, counting units already being made.
+	var needs: Array=InventoryLedger.build_needs(book,"FRAME")
+	assert(needs==[{"key":"FRAME@1","units":3},{"key":"FRAME-B@1","units":3}],"6 units are built across the family: "+str(needs))
+	InventoryLedger.new_lot(book,{"item":"FRAME@1","quantity":4,"state":"finished","zone":"FG"})
+	InventoryLedger.sources(book,"FRAME@1").opening+=4
+	assert(InventoryLedger.build_needs(book,"FRAME",{"FRAME-B@1":1})==[{"key":"FRAME-B@1","units":1}],"stock and work already in hand count toward the target")
+	assert(InventoryLedger.build_needs(book,"GLUE").is_empty(),"nothing is built ahead under make to order")
+	# An accepted order holds eligible finished stock first under make to stock, and only of its own item.
+	var held: Dictionary=InventoryLedger.reserve_finished(book,7,"FRAME@1",3)
+	assert(held.held==3 and InventoryLedger.finished_free(book,"FRAME@1")==1 and InventoryLedger.finished_free(book,"FRAME-B@1")==0,"the order holds 3 of the 4 finished units: "+str(held))
+	assert(InventoryLedger.reserve_finished(book,8,"FRAME@1",5).held==1 and InventoryLedger.reserve_finished(book,9,"FRAME-B@1",2).held==0,"it holds only what is free; another variant is not used")
+	assert(InventoryLedger.ship(book,int(held.lots[0]),3,"SHIP-90",100,7).has("lot") and InventoryLedger.ledger_issue(book).is_empty(),"the held stock ships against its order")
+	assert(InventoryLedger.set_fulfilment(book,"FRAME","make_to_order",6).is_empty() and InventoryLedger.reserve_finished(book,10,"FRAME@1",1).held==0,"under make to order nothing is held ahead")
+	# One demand set under both policies: stock is early but includes the wrong variant; make to order misses every due time.
+	var keys: Array=["FRAME@1","FRAME-B@1"]
+	var demand: Array=[{"order":"O1","key":"FRAME@1","qty":2,"arrival":10,"due":30},{"order":"O2","key":"FRAME@1","qty":2,"arrival":20,"due":40},{"order":"O3","key":"FRAME-B@1","qty":1,"arrival":30,"due":50}]
+	var pair: Dictionary=InventoryLedger.compare_fulfilment(keys,{"FRAME@1":100000,"FRAME-B@1":100000},demand,6,60,Simulation.SHIFT_LENGTH,100)
+	var stock: Dictionary=pair.make_to_stock
+	var order: Dictionary=pair.make_to_order
+	assert(order.service_percent==0 and order.closing_units==0 and order.carrying_cost==0,"make to order: late, no stock, no carrying cost: "+str(order))
+	assert(stock.on_time==2 and stock.service_percent==66 and stock.closing_units==2 and stock.closing_value==200000,"make to stock: two orders on time, two units of the wrong variant left: "+str(stock))
+	var year_minutes: float=InventoryLedger.WORKING_SHIFTS_PER_YEAR*Simulation.SHIFT_LENGTH
+	assert(stock.carrying_cost==roundi((2*100000*10+100000*20+100000*30+2*100000*100)*InventoryLedger.CARRYING_RATE_PER_YEAR/year_minutes),"carrying cost is 25% a year of unit value, by the minutes each unit is held: "+str(stock))
 
 ## ACC-3450 to ACC-3452: ten returned units go to inspection, split 6/3/1, and the invoice is credited.
 func return_grading_acceptance(paid: bool) -> void:

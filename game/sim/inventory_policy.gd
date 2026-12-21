@@ -46,9 +46,15 @@ const MAX_LOTS=2000
 const MAX_COUNT=10000000
 const PICK_POLICIES={"fifo":"oldest first","fefo":"earliest expiry first","nearest":"nearest first"}
 const MAX_MINUTE=2147483647
+## Fulfilment (#1259): a policy and a stock target in units for each product family.
+const FULFILMENT_POLICIES=["make_to_order","make_to_stock"]
+## Game rule, a placeholder the owner can tune: finished stock costs 25% of its unit value a year to carry (the middle of the
+## 20-30% textbook range). It is converted to minutes from the real shift length passed in by the caller.
+const CARRYING_RATE_PER_YEAR=0.25
+const WORKING_SHIFTS_PER_YEAR=250
 
 static func empty_ledger() -> Dictionary:
-	return {"items":{},"substitutions":[],"zones":[],"lots":[],"orders":[],"reservations":[],"queue":[],"moves":[],"discrepancies":[],"sources":{},"minutes_per_tile":1,"pick_policy":"fifo","wave":{}}
+	return {"items":{},"substitutions":[],"zones":[],"lots":[],"orders":[],"reservations":[],"queue":[],"moves":[],"discrepancies":[],"sources":{},"minutes_per_tile":1,"pick_policy":"fifo","wave":{},"fulfilment":{}}
 
 static func valid_key(key) -> bool:
 	return key is String and key.length()<=60 and key.get_slice_count("@")==2 and Items.valid_id(key.get_slice("@",0)) \
@@ -56,6 +62,124 @@ static func valid_key(key) -> bool:
 
 static func item_id(key: String) -> String:
 	return key.get_slice("@",0)
+
+# ---------------------------------------------------------------- fulfilment policy per product family (#1259)
+
+## The family an item belongs to: its own `family` name, else the item id (an item without one is its own family).
+static func family_of(ledger: Dictionary, key: String) -> String:
+	return str(ledger.items.get(key,{}).get("family",item_id(key)))
+
+static func families(ledger: Dictionary) -> Array:
+	var found: Array=[]
+	for key in ledger.items:
+		var family: String=family_of(ledger,key)
+		if family not in found: found.append(family)
+	found.sort()
+	return found
+
+static func family_keys(ledger: Dictionary, family: String) -> Array:
+	return ledger.items.keys().filter(func(key): return family_of(ledger,key)==family)
+
+static func fulfilment(ledger: Dictionary, family: String) -> Dictionary:
+	return ledger.get("fulfilment",{}).get(family,{"policy":"make_to_order","target":0})
+
+static func set_fulfilment(ledger: Dictionary, family: String, policy: String, target: int) -> String:
+	if family not in families(ledger): return "Choose a product family the ledger stocks."
+	if policy not in FULFILMENT_POLICIES: return "Choose make to order or make to stock."
+	if not Units.whole(target,0,MAX_COUNT): return "A stock target is 0 to %d units." % MAX_COUNT
+	ledger.fulfilment[family]={"policy":policy,"target":target}
+	return ""
+
+static func fulfilment_issue(ledger: Dictionary) -> String:
+	var book=ledger.get("fulfilment",{})
+	if not book is Dictionary: return "Fulfilment policies must be an object keyed by product family."
+	for family in book:
+		var entry=book[family]
+		if family not in families(ledger): return "Fulfilment names unknown product family %s." % str(family)
+		if not entry is Dictionary or entry.size()!=2 or entry.get("policy") not in FULFILMENT_POLICIES or not Units.whole(entry.get("target"),0,MAX_COUNT):
+			return "%s needs a fulfilment policy and a stock target of 0 to %d units." % [family,MAX_COUNT]
+	return ""
+
+## Finished units of a stocked item that no customer order holds.
+static func finished_free(ledger: Dictionary, key: String) -> int:
+	var total: int=0
+	for record in ledger.lots:
+		if record.item==key and record.state=="finished" and not record.has("order"): total+=int(record.quantity)
+	return total
+
+## Under make to stock, holds free finished units of the ordered item for the customer order, oldest first.
+## Returns how many units are held; the rest of the order is made. Under make to order nothing is held.
+static func reserve_finished(ledger: Dictionary, order: int, key: String, quantity: int) -> Dictionary:
+	if not ledger.items.has(key) or quantity<1 or not Units.whole(order,0,100000): return {"error":"Choose a stocked item, a quantity and an order."}
+	if fulfilment(ledger,family_of(ledger,key)).policy!="make_to_stock": return {"held":0,"lots":[]}
+	var rows: Array=ledger.lots.filter(func(record): return record.item==key and record.state=="finished" and not record.has("order") and int(record.quantity)>0)
+	rows.sort_custom(func(a,b): return int(a.received_at)<int(b.received_at) or (int(a.received_at)==int(b.received_at) and int(a.id)<int(b.id)))
+	var free: int=0
+	for record in rows: free+=int(record.quantity)
+	if free>0 and lots_full(ledger,rows.size()): return {"error":LOTS_FULL}
+	var left: int=mini(quantity,free)
+	var held: Array=[]
+	for record in rows:
+		if left==0: break
+		var take: int=mini(left,int(record.quantity))
+		held.append(int(split(ledger,record,take,"finished",record.zone,{"order":order}).id))
+		left-=take
+	return {"held":mini(quantity,free),"lots":held}
+
+const DEMO_LEAD=60 ## minutes to make what stock cannot fill
+const DEMO_HORIZON=100
+
+## Teaching demand for a family: two orders for its first item, then one for its last, each due 20 minutes after it arrives.
+static func demo_demand(keys: Array) -> Array:
+	return [{"order":"O1","key":keys[0],"qty":2,"arrival":10,"due":30},{"order":"O2","key":keys[0],"qty":2,"arrival":20,"due":40},{"order":"O3","key":keys[-1],"qty":1,"arrival":30,"due":50}]
+
+## Units to make so finished stock reaches the family's target, spread over its items from the lowest stock up.
+## `pending` maps an item key to units already being made. Nothing under make to order.
+static func build_needs(ledger: Dictionary, family: String, pending: Dictionary={}) -> Array:
+	var setting: Dictionary=fulfilment(ledger,family)
+	var keys: Array=family_keys(ledger,family)
+	if setting.policy!="make_to_stock" or keys.is_empty(): return []
+	var level: Dictionary={}
+	var total: int=0
+	for key in keys:
+		level[key]=finished_free(ledger,key)+int(pending.get(key,0))
+		total+=int(level[key])
+	var make: Dictionary={}
+	for _unit in maxi(0,int(setting.target)-total):
+		var lowest: String=keys[0]
+		for key in keys:
+			if int(level[key])<int(level[lowest]): lowest=key
+		level[lowest]+=1
+		make[lowest]=int(make.get(lowest,0))+1
+	return keys.filter(func(key): return make.has(key)).map(func(key): return {"key":key,"units":int(make[key])})
+
+## One demand set run under both policies from minute 0 to `horizon`. Demand rows: {order, key, qty, arrival, due}.
+## Make to stock starts with `target` finished units spread evenly over `keys`; units of the wrong item stay as stock.
+## What stock cannot fill is made after the order arrives, taking `lead` minutes. `values` maps an item to its unit value in whole currency units.
+## Per policy: on_time, orders, service_percent, closing_units, closing_value and carrying_cost (whole currency units over the horizon).
+static func compare_fulfilment(keys: Array, values: Dictionary, demand: Array, target: int, lead: int, shift_minutes: int, horizon: int) -> Dictionary:
+	var result: Dictionary={}
+	var rows: Array=demand.duplicate(true)
+	rows.sort_custom(func(a,b): return int(a.arrival)<int(b.arrival))
+	for policy in FULFILMENT_POLICIES:
+		var stock: Dictionary={}
+		for index in keys.size(): stock[keys[index]]=(target/keys.size()+(1 if index<target%keys.size() else 0)) if policy=="make_to_stock" else 0
+		var held: float=0.0
+		var on_time: int=0
+		for order in rows:
+			var take: int=mini(int(order.qty),int(stock.get(order.key,0)))
+			stock[order.key]=int(stock.get(order.key,0))-take
+			held+=float(take)*int(values.get(order.key,0))*int(order.arrival)
+			if int(order.arrival)+(lead if take<int(order.qty) else 0)<=int(order.due): on_time+=1
+		var units: int=0
+		var value: int=0
+		for key in stock:
+			units+=int(stock[key])
+			value+=int(stock[key])*int(values.get(key,0))
+			held+=float(stock[key])*int(values.get(key,0))*horizon
+		result[policy]={"on_time":on_time,"orders":rows.size(),"service_percent":on_time*100/maxi(1,rows.size()),"closing_units":units,"closing_value":value,
+			"carrying_cost":roundi(held*CARRYING_RATE_PER_YEAR/(WORKING_SHIFTS_PER_YEAR*shift_minutes))}
+	return result
 
 static func zone(ledger: Dictionary, id: String) -> Dictionary:
 	for record in ledger.zones:
@@ -1172,6 +1296,8 @@ static func item_issue(key, record) -> String:
 	var packs=record.get("packs",{})
 	if not packs is Dictionary or packs.size()>4 or not packs.keys().all(func(k): return Items.valid_id(k) and k not in Items.UNITS) or not packs.values().all(func(v): return Units.whole(v,2,100000)):
 		return "%s packs map a pack name to 2–100,000 base units." % key
+	if record.has("family") and (not Items.valid_id(record.family) or "@" in record.family): return "%s family is a short name." % key
+	if not Units.whole(record.get("unit_value",0),0,1000000000): return "%s unit value is whole currency units." % key
 	if not record.get("inspect",false) is bool or not Units.whole(record.get("expiry_minutes",0),0,MAX_MINUTE): return "%s inspection is true/false and expiry is whole minutes." % key
 	var reorder=record.get("reorder",{})
 	if not reorder is Dictionary or (not reorder.is_empty() and (not Units.whole(reorder.get("point"),0,MAX_COUNT) or not Units.whole(reorder.get("quantity"),1,MAX_COUNT))): return "%s reorder needs a point and a quantity." % key
@@ -1210,6 +1336,8 @@ static func ledger_issue(ledger) -> String:
 	for key in ledger.items:
 		var problem: String=item_issue(key,ledger.items[key])
 		if not problem.is_empty(): return problem
+	var fulfilment_problem: String=fulfilment_issue(ledger)
+	if not fulfilment_problem.is_empty(): return fulfilment_problem
 	for entry in ledger.substitutions:
 		if not entry is Dictionary or not ledger.items.has(entry.get("for","")) or not ledger.items.has(entry.get("use","")) or entry.for==entry.use or not Items.valid_name(entry.get("approved_by")):
 			return "Substitutions name two stocked revisions and who approved them."
@@ -1296,7 +1424,7 @@ static func valid_state(state) -> bool:
 static func configure(model, data) -> String:
 	if not data is Dictionary: return "Inventory ledger must be an object."
 	for key in data:
-		if key not in ["items","substitutions","zones","orders","opening","minutes_per_tile","wave"]: return "Authored inventory contains items, substitutions, zones, orders, opening stock and minutes_per_tile."
+		if key not in ["items","substitutions","zones","orders","opening","minutes_per_tile","wave","fulfilment"]: return "Authored inventory contains items, substitutions, zones, orders, opening stock and minutes_per_tile."
 	var ledger: Dictionary=empty_ledger()
 	if data.has("items"):
 		if not data.items is Dictionary: return "Inventory items must be an object."
@@ -1307,6 +1435,7 @@ static func configure(model, data) -> String:
 			ledger[key]=data[key].duplicate(true)
 	ledger.minutes_per_tile=data.get("minutes_per_tile",1)
 	ledger.wave=data.wave.duplicate(true) if data.get("wave") is Dictionary else {}
+	if data.has("fulfilment"): ledger.fulfilment=data.fulfilment.duplicate(true) if data.fulfilment is Dictionary else data.fulfilment
 	var problem: String=ledger_issue(ledger)
 	if not problem.is_empty(): return "Inventory ledger: "+problem
 	for spec in data.get("orders",[]):

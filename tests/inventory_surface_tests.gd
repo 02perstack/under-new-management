@@ -66,6 +66,7 @@ func run() -> void:
 	await timed_flow(game)
 	constraint(game)
 	rules(game)
+	await fulfilment(game,surface)
 	await replenishment(game)
 	spanish(game)
 	game.queue_free()
@@ -613,6 +614,27 @@ func constraint(game) -> void:
 	s.workers[3].training=0
 	s.stations[1].erase("blocked_job")
 	proved.append("ACC-207 capacity, qualification, starvation and blockage on floor, inspector and report")
+
+# #1259: a fulfilment policy for a product family, with service, closing finished units and carrying cost per policy.
+func fulfilment(game, surface) -> void:
+	var book: Dictionary=surface.ledger()
+	book.items["PANEL@1"].family="SHEETS"
+	book.items["PANEL@1"].unit_value=100000
+	book.items["TAPE@1"].family="SHEETS"
+	book.items["TAPE@1"].unit_value=100000
+	surface.Ledger.new_lot(book,{"item":"PANEL@1","quantity":2,"state":"finished","zone":"FG"})
+	surface.Ledger.sources(book,"PANEL@1").opening+=2
+	surface.open_ledger()
+	await settle(1)
+	check(page(game).contains("FULFILMENT BY PRODUCT FAMILY") and page(game).contains("SHEETS · Make to order · stock target 0 · finished and free 2"),"the ledger page lists the family under make to order:\n"+page(game))
+	check(press(game,"Change fulfilment for SHEETS (now Make to order)") and book.fulfilment.SHEETS.policy=="make_to_stock","the player chooses make to stock for the family")
+	check(press(game,"Change stock target for SHEETS (now 0 units)") and int(book.fulfilment.SHEETS.target)==6,"and sets a stock target")
+	var text: String=page(game)
+	check(text.contains("Make to order: service 0% (0 of 3 on time) · closing finished units 0") and text.contains("Make to stock: service 66% (2 of 3 on time) · closing finished units 2"),"each policy shows service and closing finished units on the same demand:\n"+text)
+	check(text.contains("carrying cost $123") and text.contains("stock value $200,000"),"and the carrying cost and stock value: "+text)
+	check(press(game,"Change fulfilment for SHEETS (now Make to stock)") and book.fulfilment.SHEETS.policy=="make_to_order" and Ledger.ledger_issue(book).is_empty(),"the policy goes back to make to order and the ledger still validates")
+	book.fulfilment.erase("SHEETS")
+	proved.append("#1259 fulfilment policy per family")
 
 # ---------------------------------------------------------------- ACC-208 release, dispatch, assignment and capacity (PX-065, MF-014)
 
