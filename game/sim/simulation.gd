@@ -1165,7 +1165,8 @@ func material_kind(job: Dictionary) -> int:
 	return job.get("sector",0)
 
 func material_quote(kind: int, supplier: int) -> int:
-	return int(MATERIAL_PRICES[kind]*SUPPLY_LOT*SUPPLIERS[supplier].percent/100)
+	var agreed: Dictionary=SupplierPerformance.agreed(self,supplier)
+	return int(MATERIAL_PRICES[kind]*SUPPLY_LOT*int(agreed.get("percent",SUPPLIERS[supplier].percent))/100)
 
 ## The supplier the player set for this material from the comparison; Standard until then.
 func supplier_for(kind: int) -> int:
@@ -1185,7 +1186,7 @@ func buy_material(kind: int, supplier: int=-1) -> String:
 	if supplier==-1: supplier=supplier_for(kind)
 	if not s.has("supply") or kind<0 or kind>=MATERIALS.size() or supplier<0 or supplier>=SUPPLIERS.size():
 		return "Choose a valid material and supplier."
-	var terms: Dictionary=SUPPLIERS[supplier]
+	var terms: Dictionary=SUPPLIERS[supplier].merged({"lead":int(SupplierPerformance.agreed(self,supplier).get("lead",SUPPLIERS[supplier].lead))},true)
 	var cost: int=material_quote(kind,supplier)
 	if s.cash<cost: return "Insufficient cash for this delivery. Wait for customer payments or choose a cheaper option."
 	spend_to(cost,"raw_inventory","po:%d:" % int(s.supply.get("purchase_count",0)))
@@ -1194,6 +1195,7 @@ func buy_material(kind: int, supplier: int=-1) -> String:
 	# make it late or short in a reproducible way.
 	s.supply.incoming.append(SupplierPerformance.place(self,{"kind":kind,"units":SUPPLY_LOT,"arrival":s.minute+terms.lead,"supplier":terms.name,"cost":cost,
 		"return_credit":cost},terms.lead))
+	SupplierPerformance.count_lot(self,terms.name)
 	s.supply.incoming.sort_custom(func(a,b): return a.arrival<b.arrival)
 	var message="%s: %d %s for %s. Arrival in %dm." % [terms.name,SUPPLY_LOT,MATERIALS[kind],dollars(cost),terms.lead]
 	log_event(message)
@@ -3598,6 +3600,7 @@ func advance_supply_and_costs() -> void:
 	if s.has("supply"):
 		advance_stock_transfer()
 		receive_material()
+		SupplierPerformance.settle(self)
 		if s.has("business") and s.business.get("purchase_limit",0)>0:
 			lead_replenish()
 		if s.supply.get("spare_due",0)==s.minute:

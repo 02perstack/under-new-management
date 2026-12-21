@@ -894,11 +894,34 @@ func inspect_material_lot(id: int, order_id: int, queue_kind: int, return_action
 ## `mode`: "start" opens an action, "review" checks it, "assign" changes owner and measure, "reopen" records new evidence.
 ## MF-034: each supplier against Standard on the same demand, from what was actually delivered.
 const SUPPLIER_DEMAND=24
+## #1269: the proposals offered at the purchasing desk, as points off the list price for a weekly minimum of lots.
+const PROPOSAL_DISCOUNTS=[5,10,25]
+const PROPOSAL_LOTS=4
 
-func show_supplier_comparison(kind: int) -> void:
+func supplier_agreement_lines(requested: Dictionary={}, result: Dictionary={}) -> Array[String]:
+	var lines: Array[String]=[]
+	if not result.is_empty():
+		var name: String=L.t(Model.SUPPLIERS[int(requested.supplier)].name)
+		lines.append(L.f("NEGOTIATION · %s",name))
+		lines.append("  "+L.f("Requested: %d%% of list price · lead %dm · minimum %d lots a week",[int(result.asked.percent),int(result.asked.lead),int(result.asked.min_lots)]))
+		match str(result.outcome):
+			"accept": lines.append("  "+L.f("Accepted: %d%% of list price · lead %dm · minimum %d lots a week. New orders use these terms; orders already placed keep theirs.",[int(result.terms.percent),int(result.terms.lead),int(result.terms.min_lots)]))
+			"counter": lines.append("  "+L.f("Countered: %d%% of list price · lead %dm · minimum %d lots a week. %s",[int(result.terms.percent),int(result.terms.lead),int(result.terms.min_lots),L.t("The price is below what that minimum earns." if result.reason=="price" else "The lead time is shorter than that minimum earns.")]))
+			_: lines.append("  "+L.f("Declined: %s",L.t("The price is more than 20% below the list price." if result.reason=="price" else "The lead time is less than half the list lead time.")))
+		lines.append("")
+	var agreements: Dictionary=main.model.s.get("supply",{}).get("agreements",{})
+	for index in Model.SUPPLIERS.size():
+		var agreed: Dictionary=agreements.get(Model.SUPPLIERS[index].name,{})
+		if agreed.is_empty(): continue
+		lines.append(L.f("Agreement with %s: %d%% of list price · lead %dm · minimum %d lots a week · %d bought this week · $%d for each lot short",[L.t(Model.SUPPLIERS[index].name),int(agreed.percent),int(agreed.lead),int(agreed.min_lots),int(agreed.lots),Model.SupplierPerformance.SHORTFALL_PER_LOT]))
+	if not lines.is_empty() and result.is_empty(): lines.append("")
+	return lines
+
+func show_supplier_comparison(kind: int, requested: Dictionary={}, result: Dictionary={}) -> void:
 	clear_report_links()
 	main.session_panels.set_report_style("PURCHASING")
-	var lines: Array[String]=["SUPPLIERS · quoted price against what was delivered",""]
+	var lines: Array[String]=supplier_agreement_lines(requested,result)
+	lines.append_array(["SUPPLIERS · quoted price against what was delivered",""])
 	for other in range(1,Model.SUPPLIERS.size()):
 		lines.append_array(Model.SupplierPerformance.lines(main.model,Model.SupplierPerformance.compare(main.model,0,other,kind,SUPPLIER_DEMAND)))
 		lines.append("")
@@ -909,11 +932,27 @@ func show_supplier_comparison(kind: int) -> void:
 			main.report_action(main.model.choose_supplier.bind(kind,index))
 			main.hud_panels.refresh_inventory()
 			show_supplier_comparison(kind))
+	for index in Model.SUPPLIERS.size():
+		var supplier: int=index
+		for discount in PROPOSAL_DISCOUNTS:
+			var percent: int=int(Model.SUPPLIERS[supplier].percent)-discount
+			report_link(L.f("Propose %d points off to %s for a minimum of %d lots",[discount,L.t(Model.SUPPLIERS[supplier].name),PROPOSAL_LOTS]),func(): propose_supplier_terms(kind,supplier,percent,int(Model.SUPPLIERS[supplier].lead),PROPOSAL_LOTS))
+	if result.get("outcome","")=="counter":
+		var supplier: int=int(requested.supplier)
+		report_link(L.f("Accept the counter from %s",L.t(Model.SUPPLIERS[supplier].name)),func(): propose_supplier_terms(kind,supplier,int(result.terms.percent),int(result.terms.lead),int(result.terms.min_lots)))
 	for index in Model.MATERIALS.size():
 		if index!=kind: report_link("Compare for %s" % Model.MATERIALS[index],func(): show_supplier_comparison(index))
 	main.report_text.text="\n".join(lines)
 	open_detail_report()
 
+
+func propose_supplier_terms(kind: int, supplier: int, percent: int, lead: int, min_lots: int) -> void:
+	var result: Dictionary=Model.SupplierPerformance.negotiate(main.model,supplier,percent,lead,min_lots)
+	if result.has("error"):
+		main.set_status(L.dynamic(result.error))
+		return
+	main.hud_panels.refresh_inventory()
+	show_supplier_comparison(kind,{"supplier":supplier},result)
 
 func open_corrective_action(id: int, order_id: int, queue_kind: int, mode: String) -> void:
 	var dialog=ConfirmationDialog.new()

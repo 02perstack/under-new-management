@@ -11,7 +11,53 @@ const Units=preload("res://game/sim/units.gd")
 ## demand, including the safety stock the observed lead-time spread needs.
 
 const MAX_PURCHASES := 128
+const MAX_DISCOUNT_POINTS := 10
+const MAX_LEAD_CUT_PERCENT := 30
+const SHORTFALL_PER_LOT := 40 ## dollars charged for each lot a week falls short of the agreed minimum
+const WEEK_MINUTES := 10080
 const PROFILE_KEYS := ["late_percent","late_minutes","short_percent","short_units"]
+
+## Agreed terms (#1269): s.supply.agreements {supplier: {percent, lead, min_lots, from, period, lots}}. They apply to
+## orders placed after the agreement; an order already placed keeps the price, lead and arrival it was placed with.
+static func agreed(model, supplier: int) -> Dictionary:
+	return model.s.get("supply",{}).get("agreements",{}).get(model.SUPPLIERS[supplier].name,{})
+
+## The supplier accepts, counters or declines a proposal of price (percent of list), lead minutes and a weekly minimum
+## in lots. A bigger minimum earns up to 10 points off the price and a 30% shorter lead; asking for more than 20% off
+## the price or less than half the lead is declined. A counter holds the nearest terms the supplier would accept.
+static func negotiate(model, supplier: int, percent: int, lead: int, min_lots: int) -> Dictionary:
+	if not model.s.has("supply") or supplier<0 or supplier>=model.SUPPLIERS.size(): return {"error":"Choose a valid supplier."}
+	if not Units.whole(percent,1,200) or not Units.whole(lead,1,10080) or not Units.whole(min_lots,0,20): return {"error":"Propose a price of 1 to 200 percent, a lead time and a minimum of 0 to 20 lots."}
+	var list: Dictionary=model.SUPPLIERS[supplier]
+	var asked: Dictionary={"percent":percent,"lead":lead,"min_lots":min_lots}
+	var floor_percent: int=int(list.percent)-mini(MAX_DISCOUNT_POINTS,2*min_lots)
+	var floor_lead: int=int(list.lead)-int(list.lead)*mini(MAX_LEAD_CUT_PERCENT,5*min_lots)/100
+	if percent*100<int(list.percent)*80 or lead*2<int(list.lead):
+		return {"outcome":"decline","asked":asked,"terms":{},"reason":"price" if percent*100<int(list.percent)*80 else "lead","floor_percent":floor_percent,"floor_lead":floor_lead}
+	if percent>=floor_percent and lead>=floor_lead:
+		var agreements: Dictionary=model.s.supply.get("agreements",{})
+		agreements[list.name]=asked.merged({"from":int(model.s.minute),"period":0,"lots":0})
+		model.s.supply.agreements=agreements
+		return {"outcome":"accept","asked":asked,"terms":asked,"reason":"","floor_percent":floor_percent,"floor_lead":floor_lead}
+	var counter: Dictionary={"percent":maxi(percent,floor_percent),"lead":maxi(lead,floor_lead),"min_lots":min_lots}
+	return {"outcome":"counter","asked":asked,"terms":counter,"reason":"price" if percent<floor_percent else "lead","floor_percent":floor_percent,"floor_lead":floor_lead}
+
+static func count_lot(model, name: String) -> void:
+	var agreements: Dictionary=model.s.supply.get("agreements",{})
+	if agreements.has(name): agreements[name].lots=int(agreements[name].lots)+1
+
+## Each finished week of an agreement that bought fewer lots than its minimum is charged once, per lot short.
+static func settle(model) -> void:
+	var agreements: Dictionary=model.s.get("supply",{}).get("agreements",{})
+	for name in agreements:
+		var row: Dictionary=agreements[name]
+		while int(model.s.minute)>=int(row.from)+(int(row.period)+1)*WEEK_MINUTES:
+			var short: int=maxi(0,int(row.min_lots)-int(row.lots))
+			if short>0 and model.s.has("finance"):
+				var fee: int=short*SHORTFALL_PER_LOT
+				if model.Ledger.move(model,fee,"materials","cash","agreement_shortfall","%s:%d" % [name,int(row.period)]).is_empty(): model.s.finance.expenses+=fee
+			row.period=int(row.period)+1
+			row.lots=0
 
 ## Deterministic 0–99 roll from the order number for that supplier and material, the supplier key and a salt.
 static func roll(index: int, supplier: String, salt: String) -> int:
@@ -186,6 +232,12 @@ static func valid_supply(supply: Dictionary, minute: int) -> bool:
 			if not name is String or not row is Dictionary: return false
 			for key in PROFILE_KEYS:
 				if not Units.whole(row.get(key),0,100 if key.ends_with("percent") else 10080): return false
+	var agreements=supply.get("agreements",{})
+	if not agreements is Dictionary or agreements.size()>8: return false
+	for name in agreements:
+		var row=agreements[name]
+		if not name is String or not row is Dictionary or not Units.whole(row.get("percent"),1,200) or not Units.whole(row.get("lead"),1,10080) or not Units.whole(row.get("min_lots"),0,20): return false
+		if not Units.whole(row.get("from"),0,minute) or not Units.whole(row.get("period"),0,2147483647) or not Units.whole(row.get("lots"),0,2147483647): return false
 	if supply.has("purchase_count") and not Units.whole(supply.purchase_count,0,2147483647): return false
 	var chosen=supply.get("chosen",{})
 	if not chosen is Dictionary or chosen.size()>64: return false
