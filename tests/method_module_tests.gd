@@ -178,6 +178,13 @@ func quality_modules() -> void:
 	# NIST/SEMATECH e-Handbook 6.3.2.2, flow-rate example: mean 50.81, limits 55.8041 and 45.8159.
 	var flow: Array=Module.scenario(qu1,"s1").task.items
 	check(absf(Module.expected_value(flow[2])-55.8041)<0.0001 and absf(Module.expected_value(flow[3])-45.8159)<0.0001,"QU1 computes the NIST 6.3.2.2 individuals limits")
+	var qu2: Dictionary=template("qu2-process-capability",5,"s5",
+		{"column":"work","good":{"press":"centre","seal":"none","brake":"chart","paint":"gauge"},
+		"other":{"press":"none","seal":"tighten","brake":"chart","paint":"none"},
+		"bad":{"brake":{"press":"centre","seal":"none","brake":"centre","paint":"gauge"},"fits":{"press":"tighten","paint":"centre"},"days":{"press":"centre","seal":"tighten","brake":"chart","paint":"gauge"},"two":{"press":"none","seal":"none","brake":"chart","paint":"none"}}})
+	# NIST/SEMATECH e-Handbook 6.1.6: LSL 8, USL 20, mean 16, s 2 gives Cp 1.0 and Cpk 0.6667.
+	var cap: Array=Module.scenario(qu2,"s1").task.items
+	check(is_equal_approx(Module.expected_value(cap[0]),1.0) and absf(Module.expected_value(cap[1])-0.6667)<0.0001,"QU2 computes the NIST 6.1.6 capability figures")
 
 ## Loads a module, plays it right to 100%, and judges its Create task. `plans.bad` maps a criterion id to choices that must fail it.
 func template(id: String, count: int, create: String, plans: Dictionary) -> Dictionary:

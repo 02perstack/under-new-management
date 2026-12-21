@@ -198,10 +198,20 @@ static func xbar_r_limits(groups: Array, a2: float, d3: float, d4: float) -> Dic
 	var r: float=mean(ranges)
 	return {"grand_mean":x,"rbar":r,"ucl_x":x+a2*r,"lcl_x":x-a2*r,"ucl_r":d4*r,"lcl_r":d3*r}
 
+# ---- process capability (QU2) ----------------------------------------------------------------------------------------
+
+## Cp, Cpu, Cpl and Cpk from a mean, a standard deviation and two specification limits. With the within-subgroup sd
+## these are Cp/Cpk; with the overall sd the same formulas give Pp/Ppk.
+static func capability(mean_value: float, sd: float, lsl: float, usl: float) -> Dictionary:
+	if sd<=0.0 or usl<=lsl: return {"error":"Use a standard deviation above zero and an upper limit above the lower one."}
+	var cpu: float=(usl-mean_value)/(3.0*sd)
+	var cpl: float=(mean_value-lsl)/(3.0*sd)
+	return {"cp":(usl-lsl)/(6.0*sd),"cpu":cpu,"cpl":cpl,"cpk":minf(cpu,cpl)}
+
 # ---- by name, so module data can name its reference answer -----------------------------------------------------------
 
 ## Functions a module's data may call by name. Each takes one array of arguments.
-const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","z_for_service","normal_cdf","ahp_weight","failure_cost","imr","xbar_r"]
+const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","z_for_service","normal_cdf","ahp_weight","failure_cost","imr","xbar_r","capability"]
 
 ## {"value": float} or {"error": text}. Only scalar functions are reachable by name; use the typed functions for records.
 ## Analytic Hierarchy Process weights from a pairwise comparison matrix (geometric mean of each row, normalised), with
@@ -248,5 +258,6 @@ static func call_named(name: String, args: Array) -> Dictionary:
 		"failure_cost": value=float(args[0])+float(args[1])*float(args[2]) if args.size()==3 else NAN # repair + hours x lost output per hour
 		"imr": value=imr_limits(args[0]).get(str(args[1]),NAN) if args.size()==2 and args[0] is Array else NAN # [readings, key]
 		"xbar_r": value=xbar_r_limits(args[0],float(args[1]),float(args[2]),float(args[3])).get(str(args[4]),NAN) if args.size()==5 and args[0] is Array else NAN # [groups, A2, D3, D4, key]
+		"capability": value=capability(float(args[0]),float(args[1]),float(args[2]),float(args[3])).get(str(args[4]),NAN) if args.size()==5 else NAN # [mean, sd, LSL, USL, key]
 	if not ok(value): return {"error":"Those inputs do not fit %s." % name}
 	return {"value":float(value)}

@@ -76,6 +76,7 @@ func run() -> void:
 	check(Stats.call_named("eval",[1]).has("error") and Stats.call_named("eoq",[1,2]).has("error") and Stats.call_named("eoq",[1,2,0]).has("error"),"unknown names and bad arguments are refused")
 
 	quality()
+	capability()
 
 	if failures.is_empty():
 		print("PASS: stats %d checks: ACC-1700" % checks)
@@ -94,3 +95,15 @@ func quality() -> void:
 	check(near(chart.grand_mean,6.56,0.005) and near(chart.rbar,2.5,0.005),"EM 9109 Table 4: grand mean 6.56, average range 2.5")
 	check(Stats.mean(osu[5])<chart.lcl_x and osu.all(func(g): return float(g.max())-float(g.min())<=chart.ucl_r),"EM 9109 Figure 5: only sample 6 falls below the mean chart, ranges are in control")
 	check(Stats.imr_limits([1]).has("error") and Stats.xbar_r_limits([[1,2],[1]],1.0,0.0,1.0).has("error"),"short or unequal data is refused")
+
+## #626. Printed figures: NIST/SEMATECH 6.1.6; Leavengood and Reeb, EM 9111 (Oregon State, 2015); Steiner, Abraham and
+## MacKay, "Understanding Process Capability Indices" (University of Waterloo), Pilot OD example.
+func capability() -> void:
+	var nist: Dictionary=Stats.capability(16,2,8,20)
+	check(near(nist.cp,1.0) and near(nist.cpk,0.6667) and near(nist.cpl,1.3333),"NIST 6.1.6: Cp 1, Cpk 0.6667")
+	var osu: Dictionary=Stats.capability(6.5,2.6/2.326,4,8)
+	check(near(osu.cpk,0.45,0.005) and near(Stats.capability(6.0,2.6/2.326,4,8).cpk,0.60,0.005) and near(Stats.capability(6.0,2.0/2.326,4,8).cpk,0.77,0.008),"EM 9111: Cpk 0.45 now, 0.60 centred, 0.77 with range 2.0")
+	var within: Dictionary=Stats.capability(0.74,9.76/2.059,-25,25)
+	var overall: Dictionary=Stats.capability(0.74,6.11,-25,25)
+	check(near(within.cpk,1.71,0.005) and near(within.cpl,1.81,0.005) and near(overall.cpk,1.32,0.005),"Waterloo Pilot OD: Cpk 1.71 from the ranges, Ppk 1.32 from the overall deviation")
+	check(Stats.capability(1,0,0,2).has("error") and Stats.capability(1,1,2,2).has("error"),"zero spread or empty tolerance is refused")
