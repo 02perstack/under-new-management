@@ -141,6 +141,9 @@ func desk() -> void:
 	game.operations_desk.open_desk()
 	check(press.call("Inherited opening") and press.call("Inspect the workaround") and game.report_text.text.contains("guide rail wanders") and press.call("Remove the workaround"),"the desk inspects and then removes the workaround")
 	check(game.report_text.text.contains("The workaround is gone.") and game.report_text.text.contains("cause was handled first"),"the page records the informed removal")
+	game.operations_desk.open_desk()
+	check(press.call("View the desk as: Maintenance") and game.report_text.text.contains("VIEWING AS Maintenance · horizon: The next three shifts") and game.report_text.text.contains("is outside this responsibility"),"the desk can be viewed by responsibility, with a horizon and escalation")
+	check(game.report_text.text.find("open work order")<game.report_text.text.find("open safety report"),"the maintenance view lists work orders before safety reports")
 
 ## #1307: an inherited shop. Removing the workaround blind brings back a long stop; inspecting first reveals the cause and costs a short one.
 func inherited() -> void:

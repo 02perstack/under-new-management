@@ -36,6 +36,7 @@ const NameAfter=preload("res://game/sim/name_after_cases.gd")
 const Kaizen=preload("res://game/sim/kaizen_event.gd")
 const Gemba=preload("res://game/sim/gemba_walk.gd")
 const Inherited=preload("res://game/sim/inherited_opening.gd")
+const Delegation=preload("res://game/sim/delegation.gd")
 const Trend=preload("res://game/sim/performance_trend.gd")
 const Sites=preload("res://game/sim/site_market.gd")
 const EnvRollup=preload("res://game/sim/environment_rollup.gd")
@@ -169,9 +170,21 @@ func open_desk() -> void:
 	begin("SAFETY AND QUALITY DESK","desk")
 	var count: Dictionary=summary()
 	var lines: Array=[L.f("SAFETY AND QUALITY DESK · minute %d",int(s().minute))]
-	lines.append(L.f("%d open safety report(s) · %d machine(s) stopped · %d hazard area(s) · %d preflight warning(s)",[count.open_reports,count.stops,count.areas,count.warnings]))
-	lines.append(L.f("%d order(s) waiting at a gate · %d open nonconformance(s) · %d gauge(s) out of calibration",[count.sampled,count.ncrs,count.out_of_calibration]))
-	lines.append(L.f("%d open work order(s) · %d disruption(s) to follow",[count.work_orders,count.disruptions]))
+	var groups: Dictionary={
+		"safety":L.f("%d open safety report(s) · %d machine(s) stopped · %d hazard area(s) · %d preflight warning(s)",[count.open_reports,count.stops,count.areas,count.warnings]),
+		"quality":L.f("%d order(s) waiting at a gate · %d open nonconformance(s) · %d gauge(s) out of calibration",[count.sampled,count.ncrs,count.out_of_calibration]),
+		"maintenance":L.f("%d open work order(s) · %d disruption(s) to follow",[count.work_orders,count.disruptions])}
+	var viewing: String=Delegation.responsibility(model())
+	for group in (Delegation.RESPONSIBILITIES[viewing].desk if viewing!="" else ["safety","quality","maintenance"]): lines.append(groups[group])
+	if viewing!="":
+		lines.append(L.f("VIEWING AS %s · horizon: %s",[L.t(Delegation.RESPONSIBILITIES[viewing].title),L.t(Delegation.RESPONSIBILITIES[viewing].horizon)]))
+		for action in Delegation.ACTIONS:
+			var to: String=Delegation.escalation(model(),action)
+			if not to.is_empty(): lines.append("  "+L.f("%s is outside this responsibility: escalate to %s",[L.t(action.replace("_"," ")),L.dynamic(to)]))
+	for id in Delegation.RESPONSIBILITIES:
+		if id!=viewing:
+			var chosen: String=id
+			link(L.f("View the desk as: %s",L.t(Delegation.RESPONSIBILITIES[id].title)),func(): act(Delegation.choose_responsibility(model(),chosen),open_desk))
 	var stops: Array=stopped_machines()
 	if not stops.is_empty():
 		lines.append("")

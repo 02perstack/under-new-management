@@ -18,6 +18,7 @@ func check(condition: bool, message: String) -> void:
 func _initialize() -> void:
 	delegation_with_backup()
 	next_step()
+	responsibility()
 	audit_trail()
 	recovery_cases()
 	scenario_cases()
@@ -52,6 +53,29 @@ func next_step() -> void:
 	check(Delegation.next_step(model,0,"Stopped by lead").action=="stop_work" and Delegation.next_step(model,0,"Stopped by lead").allowed,"a lead stop can be resumed by the floor lead")
 	var refused: Dictionary=Delegation.act(model,"dock","service",0)
 	check(not refused.ok and Delegation.next_step(model,0,"Stopped by lead").allowed,"next_step reads the rules and changes nothing: another role is still refused")
+
+## #1299: switching responsibility changes the view only; every refusal before is a refusal after, and escalation names who can act.
+func responsibility() -> void:
+	var model=business()
+	Delegation.appoint(model,"dock",0,1,1000)
+	Delegation.appoint(model,"floor",1,2,model.SERVICE_COST*2)
+	var attempts: Array=[["dock","service",0],["dock","stop_work",0],["floor","purchase",0],["floor","quality_hold",0],["gm","service",99]]
+	var before: Array=attempts.map(func(a): return Delegation.act(model.copy_model(),a[0],a[1],a[2]).ok)
+	var roles_before: String=JSON.stringify(model.s.delegation.roles)
+	var cash: int=model.s.cash
+	check(Delegation.choose_responsibility(model,"nobody").begins_with("Choose") and Delegation.responsibility(model)=="","an unknown responsibility is refused")
+	var views: Array=[]
+	for id in Delegation.RESPONSIBILITIES:
+		check(Delegation.choose_responsibility(model,id).contains("not what anyone may do"),"%s: the switch says it grants nothing" % id)
+		views.append(Delegation.RESPONSIBILITIES[id].desk)
+		check(attempts.map(func(a): return Delegation.act(model.copy_model(),a[0],a[1],a[2]).ok)==before,"%s: every action keeps its answer after switching" % id)
+	check(JSON.stringify(model.s.delegation.roles)==roles_before and model.s.cash==cash and not before.all(func(ok): return ok),"switching leaves roles and cash alone and some actions stay refused")
+	check(views[0]!=views[1] and views[1]!=views[2],"each responsibility orders the desk differently")
+	Delegation.choose_responsibility(model,"supervisor")
+	check(Delegation.escalation(model,"purchase")=="Dock lead Mara" and Delegation.escalation(model,"service")=="","a supervisor escalates a purchase to the dock lead and may take a service")
+	Delegation.choose_responsibility(model,"maintenance")
+	check(Delegation.escalation(model,"quality_hold").contains("nobody acting"),"an action whose role nobody holds says so: "+Delegation.escalation(model,"quality_hold"))
+	check(Delegation.valid_state(JSON.parse_string(JSON.stringify(model.s))) and not Delegation.valid_state({"responsibility":"king"}),"the setting survives a save and a crafted one is rejected")
 
 ## PX-043: a qualified delegate, a spending limit and a fallback; the backup observes the same rules.
 func delegation_with_backup() -> void:
