@@ -170,10 +170,10 @@ func run() -> void:
 	Walk.grade(self,"su4-forecast-accuracy.json",p4)
 
 	# SU2: registers.
-	var p2: Dictionary=Walk.walk(self,"su2-abc-xyz.json",2,false)
+	var p2: Dictionary=Walk.walk(self,"su2-abc-xyz.json",4,false)
 	var m2: Dictionary=p2.module
-	var book: Dictionary=Rubric.new_book()
-	var wrong: Dictionary=Rubric.new_book()
+	var book: Dictionary=p2.book
+	var wrong: Dictionary=p2.wrong
 	var states: Dictionary={}
 	for sid in ["s1","s2","f1"]:
 		var spec: Dictionary=m2.registers[scenario_of(m2,sid).task.register]
@@ -217,6 +217,25 @@ func run() -> void:
 		run_sum+=v
 		classes.append("A" if run_sum/total<=0.80+1e-9 else ("B" if run_sum/total<=0.95+1e-9 else "C"))
 	check(near(total,100000.0,0.01) and classes==["A","A","B","B","C","C","C","C"],"SU2 s1: running shares 50, 80, 90, 95, ... give A A B B C C C C")
+	# Published figures: Ahlstedt (Tallinn University of Technology, 2019), table 2, annual spend = annual usage x cost per part.
+	var spend: Dictionary={"cs1":27123.70,"cn1":45729.60,"ocm":10241.14,"cb1":30189.30}
+	var pd: Dictionary=scenario_of(m2,"s3").data
+	for id in spend:
+		check(near(float(pd.usage[id])*float(pd.unit_cost[id]),spend[id],0.005) and near(expect_of(m2,"s3",id),spend[id],0.005),"SU2 published: spend on %s" % id)
+	var rules=func(picks: Array, reason: String) -> Dictionary:
+		var cells: Dictionary={}
+		for i in 4:
+			var row: String=["bearing","board","grease","estop"][i]
+			cells[row+".rule"]=picks[i]
+			cells[row+".reason"]=reason
+		return Module.check_task(m2,"s4",{"state":{"cells":cells,"order":[]}},"en").metrics
+	var u_ok=func(r: Dictionary) -> bool: return r["ok.bearing.rule"] and r["ok.estop.rule"] and r["crit.hours"] and r["crit.why"]
+	var u_said: String="Fits value and variation."
+	var u_one: Dictionary=rules.call(["tight_ss","to_order","two_bin","two_bin"],u_said)
+	check(u_ok.call(u_one) and u_ok.call(rules.call(["tight_ss","forecast_buy","two_bin","two_bin"],u_said)),"SU2 create: two different rule sets pass")
+	check(not u_ok.call(rules.call(["tight_ss","to_order","two_bin","to_order"],u_said)) and not rules.call(["tight_ss","tight_ss","tight_ss","tight_ss"],u_said)["crit.hours"],"SU2 create: an unstocked safety part or too many hours fails")
+	Rubric.record(book,"s4",u_one,10)
+	Rubric.record(wrong,"s4",rules.call(["to_order","tight_ss","tight_ss","to_order"],""),10)
 	Walk.grade(self,"su2-abc-xyz.json",p2)
 	check(Module.list().has("su1-reorder-eoq") and Module.list().has("su2-abc-xyz") and Module.list().has("su3-demand-forecasting") and Module.list().has("su4-forecast-accuracy"),"all four supply modules are found in Training/modules")
 
