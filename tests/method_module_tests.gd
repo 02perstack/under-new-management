@@ -122,6 +122,8 @@ func human_performance() -> void:
 		"hp3-precursor-severity":{"good":[{"barrier":"barrier","jam":"lock","wrap":"wrap"},{"barrier":"barrier","jam":"lock","wrap":"trend"}],"unsafe":{"barrier":"brief","jam":"lock","wrap":"wrap"},"case":{"c1.class":"capacity","c2.class":"psif","c3.class":"exposure"}},
 		# Reason 2000, BMJ 320:768-770, active failures and latent conditions.
 		"hop27-human-performance":{"good":[{"lockout":"kit","reports":"follow","tool":"plan"},{"lockout":"guard","reports":"follow","tool":"plan"}],"unsafe":{"lockout":"retrain","reports":"follow","tool":"plan"},"case":{"slip.kind":"active","violation.kind":"active","pressure.kind":"latent","alarm.kind":"latent"}},
+		# Hollnagel, Wears and Braithwaite 2015, Table 1.
+		"hp27-safety-ii-resilience":{"good":[{"monitor":"stop","anticipate":"stop","respond":"stop","learn":"stop"},{"learn":"stop","respond":"stop","anticipate":"stop","monitor":"stop"}],"unsafe":{"monitor":"stop","anticipate":"stop","respond":"log","learn":"stop"},"case":{"few.view":"one","many.view":"two","liability.view":"one","resource.view":"two"}},
 	}
 	var walk=load("res://tests/module_walk.gd")
 	var Rubric=load("res://game/sim/rubric_engine.gd")

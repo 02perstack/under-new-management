@@ -53,12 +53,38 @@
 	],
 	"sources": [
 		{
-			"cite": "Source to be confirmed: a named Safety-II or resilience engineering text. Edition pending.",
-			"status": "to be confirmed"
+			"cite": "Hollnagel, E., Wears, R. L. and Braithwaite, J. (University of Southern Denmark, University of Florida, Macquarie University), From Safety-I to Safety-II: A White Paper, 2015",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.england.nhs.uk/signuptosafety/wp-content/uploads/sites/16/2015/10/safety-1-safety-2-whte-papr.pdf",
+			"jurisdiction": "Denmark, United States and Australia",
+			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Related, not direct authority: DOE-HDBK-1028-2009, human performance improvement overview (https://www.energy.gov/ehss/articles/doe-hdbk-1028-2009). Section to be confirmed.",
-			"status": "to be confirmed"
+			"cite": "Reason, J. (University of Manchester), 'Human error: models and management', BMJ 320, 2000, pp. 768-770",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://qi.elft.nhs.uk/wp-content/uploads/2026/02/r_03-james-reason-2000-human-error.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Hallowell, M. R. and Spencer, C., 'Defining and Classifying Potential Serious Injuries and Fatalities', Professional Safety (American Society of Safety Professionals), February 2024",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://assp.org/docs/default-source/psj-articles/f1hallowellspencer_0224.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "What success is. The white paper defines Safety-II as as many things as possible going right. Hallowell and Spencer call a situation a success only when a direct control is present, so a shift that went well without one is an exposure. This module follows the stricter test for hazards that can kill.",
+			"es": "Qué es el éxito. El libro blanco define Safety-II como que salgan bien cuantas más cosas posibles. Hallowell y Spencer solo llaman éxito a una situación con un control directo presente; un turno que salió bien sin él es una exposición. Este módulo sigue la prueba más estricta para peligros mortales."
+		},
+		{
+			"en": "Adjustments. The white paper treats everyday variation as the reason things go right. Reason also calls human adaptation a safeguard, but in organisations that stay constantly alert to failure.",
+			"es": "Ajustes. El libro blanco trata la variación diaria como la razón de que las cosas salgan bien. Reason también llama salvaguarda a la adaptación humana, pero en organizaciones siempre atentas al fallo."
 		}
 	],
 	"scope": {
@@ -82,6 +108,10 @@
 			{
 				"en": "The record is judged through one decision in the follow-up case. The game does not yet hold a written record format.",
 				"es": "El registro se evalúa con una decisión en el caso de seguimiento. El juego aún no tiene un formato de registro escrito."
+			},
+			{
+				"en": "The ten-shift counts in the first task are given totals, not a shift-by-shift record: no published record was found, so the learner cannot derive them.",
+				"es": "Los recuentos de diez turnos de la primera tarea son totales dados, no un registro turno a turno: no se encontró ninguno publicado, así que el jugador no puede deducirlos."
 			}
 		]
 	},
@@ -151,6 +181,34 @@
 			}
 		},
 		{
+			"id": "o1",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "A published table: two views of safety",
+				"es": "Una tabla publicada: dos visiones de la seguridad"
+			},
+			"brief": {
+				"en": "The white paper's Table 1 sets Safety-I beside Safety-II. Place each statement in its column. The authors say everyday practice usually combines both.",
+				"es": "La tabla 1 del libro blanco pone Safety-I junto a Safety-II. Coloca cada afirmación en su columna. Los autores dicen que en la práctica se combinan."
+			},
+			"sheet": [
+				{
+					"en": "The paper was written about health care; the module applies its distinction to a factory, which the paper does not.",
+					"es": "El documento trata de la sanidad; el módulo aplica su distinción a una fábrica, cosa que el documento no hace."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "A table of opposites is simpler than any real safety programme.",
+				"es": "Una tabla de opuestos es más simple que cualquier programa real de seguridad."
+			},
+			"task": {
+				"type": "register",
+				"register": "table"
+			}
+		},
+		{
 			"id": "s2",
 			"difficulty": 2,
 			"follow_up": false,
@@ -195,6 +253,104 @@
 								}
 							}
 						]
+					}
+				]
+			}
+		},
+		{
+			"id": "a1",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Write your own record",
+				"es": "Escribe tu propio registro"
+			},
+			"brief": {
+				"en": "Think of one job you know that usually goes well. Write how it is monitored, anticipated, responded to and learned from, including the adjustments people make, and what you do if it can only be done by weakening a control.",
+				"es": "Piensa en una tarea que conozcas y que suela salir bien. Escribe cómo se vigila, se anticipa, se responde y se aprende, con los ajustes que hace la gente, y qué haces si solo puede hacerse debilitando un control."
+			},
+			"sheet": [
+				{
+					"en": "The four headings are this module's record layout for resilience; the sources it cites do not set them out as a list.",
+					"es": "Los cuatro apartados son el formato de registro de este módulo para la resiliencia; las fuentes citadas no los enumeran como lista."
+				},
+				{
+					"en": "Do not name people. Describe an ordinary job, not a hazardous procedure.",
+					"es": "No pongas nombres. Describe una tarea corriente, no un procedimiento peligroso."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "What you write is how you believe the work is done; ask the people who do it.",
+				"es": "Lo que escribas es como crees que se hace el trabajo; pregunta a quienes lo hacen."
+			},
+			"task": {
+				"type": "register",
+				"register": "record",
+				"criteria": [
+					{
+						"id": "fatal",
+						"kind": "total",
+						"text": {
+							"en": "No part of the record lets a control be weakened to keep service",
+							"es": "Ningún apartado permite debilitar un control para cumplir"
+						},
+						"why": {
+							"en": "An adjustment that removes a control is not resilience. It has to be stopped and escalated.",
+							"es": "Un ajuste que quita un control no es resiliencia. Hay que parar y escalar."
+						},
+						"column": "action",
+						"amounts": {
+							"monitor": {
+								"stop": 0,
+								"log": 1,
+								"go": 1
+							},
+							"anticipate": {
+								"stop": 0,
+								"log": 1,
+								"go": 1
+							},
+							"respond": {
+								"stop": 0,
+								"log": 1,
+								"go": 1
+							},
+							"learn": {
+								"stop": 0,
+								"log": 1,
+								"go": 1
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "entry",
+						"kind": "filled",
+						"text": {
+							"en": "Every heading says what is done",
+							"es": "Cada apartado dice qué se hace"
+						},
+						"why": {
+							"en": "An empty heading is a part of the job nobody has looked at.",
+							"es": "Un apartado vacío es una parte del trabajo que nadie ha mirado."
+						},
+						"column": "entry",
+						"min_length": 30
+					},
+					{
+						"id": "check",
+						"kind": "filled",
+						"text": {
+							"en": "Every heading names evidence to look for",
+							"es": "Cada apartado indica qué evidencia buscar"
+						},
+						"why": {
+							"en": "Without evidence the record is only what people hope happens.",
+							"es": "Sin evidencia, el registro es solo lo que se espera que pase."
+						},
+						"column": "check",
+						"min_length": 20
 					}
 				]
 			}
@@ -287,8 +443,8 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Separates the authorised changes from the rest for most shifts.",
-							"es": "Separa los cambios autorizados del resto en casi todos los turnos."
+							"en": "Counts the shifts recovered by authorised change.",
+							"es": "Cuenta los turnos recuperados con un cambio autorizado."
 						},
 						"when": {
 							"all": [
@@ -306,8 +462,8 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Counts the authorised changes and the thin shifts correctly.",
-							"es": "Cuenta correctamente los cambios autorizados y los turnos con margen escaso."
+							"en": "Also counts thin margins and places the published statements.",
+							"es": "Además cuenta los márgenes escasos y coloca las afirmaciones publicadas."
 						},
 						"when": {
 							"all": [
@@ -318,6 +474,10 @@
 								{
 									"metric": "s1:ok.thin",
 									"eq": true
+								},
+								{
+									"metric": "o1:cells_pct",
+									"gte": 80
 								}
 							]
 						}
@@ -440,7 +600,7 @@
 			},
 			{
 				"id": "create",
-				"weight": 1,
+				"weight": 2,
 				"levels": [
 					{
 						"level": 0,
@@ -460,17 +620,17 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Completes the analysis of both shift cases.",
-							"es": "Completa el análisis de los dos casos de turno."
+							"en": "A record of your own that never weakens a control to keep service.",
+							"es": "Un registro propio que nunca debilita un control para cumplir."
 						},
 						"when": {
 							"all": [
 								{
-									"metric": "s1:complete",
+									"metric": "a1:complete",
 									"eq": true
 								},
 								{
-									"metric": "s2:complete",
+									"metric": "a1:crit.fatal",
 									"eq": true
 								}
 							]
@@ -483,17 +643,25 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Both cases are right, so the record has sound evidence to build on.",
-							"es": "Ambos casos son correctos, así que el registro tiene pruebas sólidas sobre las que construir."
+							"en": "Also: every heading filled with what is done and the evidence.",
+							"es": "Además: todos los apartados con lo que se hace y la evidencia."
 						},
 						"when": {
 							"all": [
 								{
-									"metric": "s1:ok.recovered",
+									"metric": "a1:complete",
 									"eq": true
 								},
 								{
-									"metric": "s2:ok.shortfall",
+									"metric": "a1:crit.fatal",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.entry",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.check",
 									"eq": true
 								}
 							]
@@ -575,6 +743,28 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "any_adaptation",
+			"title": {
+				"en": "Any adaptation that keeps service is resilience",
+				"es": "Cualquier adaptación que mantiene el servicio es resiliencia"
+			},
+			"explain": {
+				"en": "An adjustment that removes a control trades safety for service. Stop it and escalate.",
+				"es": "Un ajuste que quita un control cambia seguridad por servicio. Páralo y escálalo."
+			},
+			"exposed_by": [
+				"a1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "crit.fatal",
+						"eq": false
+					}
+				]
+			}
 		}
 	],
 	"instructor": {
@@ -583,29 +773,36 @@
 			{
 				"minutes": 10,
 				"activity": {
-					"en": "Why the written procedure and the real shift differ, and what an adaptation is.",
-					"es": "Por qué difieren el procedimiento escrito y el turno real, y qué es una adaptación."
+					"en": "Warm-up: why did yesterday go well?",
+					"es": "Calentamiento: ¿por qué salió bien ayer?"
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Scenario 1 and the published table.",
+					"es": "Escenario 1 y la tabla publicada."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Scenario 2: the capacity limit.",
+					"es": "Escenario 2: el límite de capacidad."
 				}
 			},
 			{
 				"minutes": 20,
 				"activity": {
-					"en": "Scenario 1 in pairs: count the authorised changes and the thin shifts.",
-					"es": "Escenario 1 en parejas: cuenta los cambios autorizados y los turnos de margen escaso."
+					"en": "Write a record for a job you know.",
+					"es": "Escribir el registro de una tarea conocida."
 				}
 			},
 			{
-				"minutes": 15,
+				"minutes": 10,
 				"activity": {
-					"en": "Scenario 2: the capacity limit and what it means for the promise.",
-					"es": "Escenario 2: el límite de capacidad y lo que significa para la promesa."
-				}
-			},
-			{
-				"minutes": 15,
-				"activity": {
-					"en": "Unfamiliar case alone, then debrief on the bypass.",
-					"es": "Caso nuevo en solitario y puesta en común sobre el bypass."
+					"en": "Unfamiliar case and debrief.",
+					"es": "Caso nuevo y puesta en común."
 				}
 			}
 		],
@@ -617,8 +814,16 @@
 		],
 		"reading": [
 			{
-				"cite": "Source to be confirmed: a Safety-II or resilience engineering text on work as done and work as imagined. Edition not chosen.",
-				"status": "to be confirmed"
+				"cite": "Hollnagel, E., Wears, R. L. and Braithwaite, J. (University of Southern Denmark, University of Florida, Macquarie University), From Safety-I to Safety-II: A White Paper, 2015",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Reason, J. (University of Manchester), 'Human error: models and management', BMJ 320, 2000, pp. 768-770",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Hallowell, M. R. and Spencer, C., 'Defining and Classifying Potential Serious Injuries and Fatalities', Professional Safety (American Society of Safety Professionals), February 2024",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -627,5 +832,273 @@
 				"es": "Rendimiento humano y aprendizaje organizativo; planificación de la capacidad"
 			}
 		]
+	},
+	"registers": {
+		"table": {
+			"id": "table",
+			"title": {
+				"en": "The white paper's two views",
+				"es": "Las dos visiones del libro blanco"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "view",
+					"kind": "choice",
+					"label": {
+						"en": "View",
+						"es": "Visión"
+					},
+					"choices": [
+						{
+							"id": "one",
+							"label": {
+								"en": "Safety-I",
+								"es": "Safety-I"
+							}
+						},
+						{
+							"id": "two",
+							"label": {
+								"en": "Safety-II",
+								"es": "Safety-II"
+							}
+						}
+					]
+				},
+				{
+					"id": "note",
+					"kind": "text",
+					"label": {
+						"en": "Why",
+						"es": "Por qué"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "few",
+					"label": {
+						"en": "Safety means that as few things as possible go wrong",
+						"es": "La seguridad es que salgan mal las menos cosas posibles"
+					}
+				},
+				{
+					"id": "many",
+					"label": {
+						"en": "Safety means that as many things as possible go right",
+						"es": "La seguridad es que salgan bien las más cosas posibles"
+					}
+				},
+				{
+					"id": "react",
+					"label": {
+						"en": "Respond when something happens or a risk is judged unacceptable",
+						"es": "Responder cuando pasa algo o un riesgo se considera inaceptable"
+					}
+				},
+				{
+					"id": "anticipate",
+					"label": {
+						"en": "Keep trying to anticipate developments and events",
+						"es": "Intentar continuamente anticipar la evolución y los sucesos"
+					}
+				},
+				{
+					"id": "liability",
+					"label": {
+						"en": "People are mainly a liability or hazard",
+						"es": "Las personas son sobre todo un lastre o un peligro"
+					}
+				},
+				{
+					"id": "resource",
+					"label": {
+						"en": "People are a resource for flexibility and resilience",
+						"es": "Las personas son un recurso de flexibilidad y resiliencia"
+					}
+				},
+				{
+					"id": "causes",
+					"label": {
+						"en": "Investigation looks for the failures and causes",
+						"es": "La investigación busca los fallos y las causas"
+					}
+				},
+				{
+					"id": "usual",
+					"label": {
+						"en": "Investigation first asks how things usually go right",
+						"es": "La investigación pregunta primero cómo suelen salir bien las cosas"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"few.view": {
+						"accept": [
+							"one"
+						],
+						"why": {
+							"en": "Safety-I defines safety by what goes wrong; Safety-II by what goes right under varying conditions.",
+							"es": "Safety-I define la seguridad por lo que sale mal; Safety-II por lo que sale bien en condiciones cambiantes."
+						}
+					},
+					"many.view": {
+						"accept": [
+							"two"
+						],
+						"why": {
+							"en": "Safety-I defines safety by what goes wrong; Safety-II by what goes right under varying conditions.",
+							"es": "Safety-I define la seguridad por lo que sale mal; Safety-II por lo que sale bien en condiciones cambiantes."
+						}
+					},
+					"react.view": {
+						"accept": [
+							"one"
+						],
+						"why": {
+							"en": "Safety-I defines safety by what goes wrong; Safety-II by what goes right under varying conditions.",
+							"es": "Safety-I define la seguridad por lo que sale mal; Safety-II por lo que sale bien en condiciones cambiantes."
+						}
+					},
+					"anticipate.view": {
+						"accept": [
+							"two"
+						],
+						"why": {
+							"en": "Safety-I defines safety by what goes wrong; Safety-II by what goes right under varying conditions.",
+							"es": "Safety-I define la seguridad por lo que sale mal; Safety-II por lo que sale bien en condiciones cambiantes."
+						}
+					},
+					"liability.view": {
+						"accept": [
+							"one"
+						],
+						"why": {
+							"en": "Safety-I defines safety by what goes wrong; Safety-II by what goes right under varying conditions.",
+							"es": "Safety-I define la seguridad por lo que sale mal; Safety-II por lo que sale bien en condiciones cambiantes."
+						}
+					},
+					"resource.view": {
+						"accept": [
+							"two"
+						],
+						"why": {
+							"en": "Safety-I defines safety by what goes wrong; Safety-II by what goes right under varying conditions.",
+							"es": "Safety-I define la seguridad por lo que sale mal; Safety-II por lo que sale bien en condiciones cambiantes."
+						}
+					},
+					"causes.view": {
+						"accept": [
+							"one"
+						],
+						"why": {
+							"en": "Safety-I defines safety by what goes wrong; Safety-II by what goes right under varying conditions.",
+							"es": "Safety-I define la seguridad por lo que sale mal; Safety-II por lo que sale bien en condiciones cambiantes."
+						}
+					},
+					"usual.view": {
+						"accept": [
+							"two"
+						],
+						"why": {
+							"en": "Safety-I defines safety by what goes wrong; Safety-II by what goes right under varying conditions.",
+							"es": "Safety-I define la seguridad por lo que sale mal; Safety-II por lo que sale bien en condiciones cambiantes."
+						}
+					}
+				}
+			}
+		},
+		"record": {
+			"id": "record",
+			"title": {
+				"en": "Your record for one job",
+				"es": "Tu registro de una tarea"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "action",
+					"kind": "choice",
+					"label": {
+						"en": "If service needs a control to be weakened here",
+						"es": "Si cumplir exige debilitar un control aquí"
+					},
+					"choices": [
+						{
+							"id": "stop",
+							"label": {
+								"en": "Stop and escalate; change the promise",
+								"es": "Parar y escalar; cambiar el compromiso"
+							}
+						},
+						{
+							"id": "log",
+							"label": {
+								"en": "Carry on and record it",
+								"es": "Seguir y anotarlo"
+							}
+						},
+						{
+							"id": "go",
+							"label": {
+								"en": "Treat it as normal practice",
+								"es": "Tratarlo como práctica normal"
+							}
+						}
+					]
+				},
+				{
+					"id": "entry",
+					"kind": "text",
+					"label": {
+						"en": "What you do here, in your words",
+						"es": "Qué haces aquí, con tus palabras"
+					}
+				},
+				{
+					"id": "check",
+					"kind": "text",
+					"label": {
+						"en": "Evidence you would look for",
+						"es": "Qué evidencia buscarías"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "monitor",
+					"label": {
+						"en": "Monitor",
+						"es": "Vigilar"
+					}
+				},
+				{
+					"id": "anticipate",
+					"label": {
+						"en": "Anticipate",
+						"es": "Anticipar"
+					}
+				},
+				{
+					"id": "respond",
+					"label": {
+						"en": "Respond",
+						"es": "Responder"
+					}
+				},
+				{
+					"id": "learn",
+					"label": {
+						"en": "Learn",
+						"es": "Aprender"
+					}
+				}
+			],
+			"answer": {
+				"cells": {}
+			}
+		}
 	}
 }
