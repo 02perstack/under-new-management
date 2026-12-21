@@ -69,10 +69,10 @@
 			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Liu, Y. (Massachusetts Institute of Technology), 15.401 Finance Theory I, Recitation 8: capital budgeting, 2010 (MIT OpenCourseWare)",
+			"cite": "Lo, A. W. (Massachusetts Institute of Technology), 15.401 Finance Theory I, Lectures 18-20: Capital Budgeting, 2007-2008 slides (MIT OpenCourseWare, Fall 2008), Alternatives to the NPV Rule",
 			"status": "confirmed",
 			"type": "university",
-			"url": "https://ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/9762eeb6e5ddad7fb5cf78b235ccba35_MIT15_401F08_rec08.pdf",
+			"url": "https://ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/06b2ce70ad26ae3d3be8d94145495be6_MIT15_401F08_lec18.pdf",
 			"jurisdiction": "United States",
 			"checked": "2026-12-21"
 		}
@@ -1172,7 +1172,7 @@
 				"status": "confirmed"
 			},
 			{
-				"cite": "Liu, Y. (Massachusetts Institute of Technology), 15.401 Finance Theory I, Recitation 8: capital budgeting, 2010 (MIT OpenCourseWare)",
+				"cite": "Lo, A. W. (Massachusetts Institute of Technology), 15.401 Finance Theory I, Lectures 18-20: Capital Budgeting, 2007-2008 slides (MIT OpenCourseWare, Fall 2008), Alternatives to the NPV Rule",
 				"status": "confirmed"
 			}
 		],
@@ -1185,8 +1185,8 @@
 	},
 	"disagreements": [
 		{
-			"en": "Using IRR to choose between projects. OpenStax's drill press example picks the option with the 12% IRR when money is limited. The MIT recitation says the IRR rule gives the wrong decision for mutually exclusive projects, and ACCA shows a higher IRR with a lower NPV.",
-			"es": "Usar la TIR para elegir entre proyectos. El ejemplo del taladro de OpenStax elige la opción con TIR de 12 % cuando el dinero es limitado. La clase del MIT dice que la regla de la TIR decide mal entre proyectos excluyentes, y ACCA muestra una TIR mayor con un VAN menor."
+			"en": "Using IRR to choose between projects. OpenStax's drill press example picks the option with the 12% IRR when money is limited. The MIT lecture says the IRR rule ignores scale and to use NPV, and ACCA shows a higher IRR with a lower NPV.",
+			"es": "Usar la TIR para elegir entre proyectos. El ejemplo del taladro de OpenStax elige la opción con TIR de 12 % cuando el dinero es limitado. La clase del MIT dice que la regla de la TIR no tiene en cuenta la escala y que hay que usar el VAN, y ACCA muestra una TIR mayor con un VAN menor."
 		},
 		{
 			"en": "How exact the figures are. OpenStax reads rounded factors from a table and prints an NPV of $16,640 for a case where exact discounting gives $16,631. ACCA gets an IRR of about 9% from tables and 9.9% by interpolation for the same project.",

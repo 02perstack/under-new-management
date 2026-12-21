@@ -61,7 +61,7 @@
 			"checked": "2026-12-21"
 		},
 		{
-			"cite": "ACCA (Association of Chartered Certified Accountants), 'CVP analysis', Performance Management technical article by a member of the examining team",
+			"cite": "ACCA (Association of Chartered Certified Accountants), 'Cost-volume-profit analysis', Performance Management technical article by a member of the examining team",
 			"status": "confirmed",
 			"type": "professional institute",
 			"url": "https://www.accaglobal.com/gb/en/student/exam-support-resources/fundamentals-exams-study-resources/f5/technical-articles/CVP-analysis.html",
@@ -1120,7 +1120,7 @@
 				"status": "confirmed"
 			},
 			{
-				"cite": "ACCA (Association of Chartered Certified Accountants), 'CVP analysis', Performance Management technical article by a member of the examining team",
+				"cite": "ACCA (Association of Chartered Certified Accountants), 'Cost-volume-profit analysis', Performance Management technical article by a member of the examining team",
 				"status": "confirmed"
 			},
 			{
@@ -1141,8 +1141,8 @@
 			"es": "Si basta con separar los costos según el volumen de ventas. OpenStax y ACCA tratan cada costo como fijo o variable con el volumen dentro de un intervalo relevante. La clase del MIT muestra costos que dependen de otras cosas, como las preparaciones de cada lote de horno, así que un costo que parece fijo puede saltar."
 		},
 		{
-			"en": "What the analysis can decide. ACCA and OpenStax work from total fixed and variable costs. The MIT class also separates avoidable, opportunity and sunk costs, which decide whether a cost really changes when you choose one line over another.",
-			"es": "Qué puede decidir el análisis. ACCA y OpenStax parten de los costos fijos y variables totales. La clase del MIT separa además costos evitables, de oportunidad y hundidos, que deciden si un costo cambia de verdad al elegir una línea u otra."
+			"en": "What the analysis can decide. ACCA and OpenStax work from total fixed and variable costs. The MIT class also separates avoidable, opportunity and sunk costs.",
+			"es": "Qué puede decidir el análisis. ACCA y OpenStax parten de los costos fijos y variables totales. La clase del MIT separa además costos evitables, de oportunidad y hundidos."
 		}
 	],
 	"registers": {

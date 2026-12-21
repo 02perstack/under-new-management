@@ -69,7 +69,7 @@
 			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Chopra, S. (Northwestern University), Reinhardt, G. (DePaul) and Dada, M. (Purdue), 'The effect of lead time uncertainty on safety stocks', author manuscript, 2003, sections 1-2 and 4",
+			"cite": "Chopra, S. (Northwestern University), Reinhardt, G. (DePaul) and Dada, M. (Purdue), 'The effect of lead time uncertainty on safety stocks', Decision Sciences 35(1), 2004, pp. 1-24; text read: the authors' manuscript of 2003, sections 1-2 and 4",
 			"status": "confirmed",
 			"type": "university",
 			"url": "https://www.kellogg.northwestern.edu/faculty/chopra/htm/research/lead-timejuly31-2003.pdf",
@@ -369,8 +369,8 @@
 				"forecast_rmse_year": 1316
 			},
 			"imperfect": {
-				"en": "The forecast error is one past year's figure, and demand is assumed normal and independent from week to week.",
-				"es": "El error del pronóstico es la cifra de un año pasado, y se supone demanda normal e independiente de una semana a otra."
+				"en": "The forecast error is one past year's figure, and demand is assumed normal and independent from week to week. The lecture prints the order size and the 95% and 99% safety stocks; this module computes the reorder point and the middle steps.",
+				"es": "El error del pronóstico es la cifra de un año pasado, y se supone demanda normal e independiente de una semana a otra. La clase imprime el tamaño de pedido y las existencias de seguridad para 95 % y 99 %; este módulo calcula el punto de reorden y los pasos intermedios."
 			},
 			"task": {
 				"type": "calculation",
@@ -1385,7 +1385,7 @@
 				"status": "confirmed"
 			},
 			{
-				"cite": "Chopra, S. (Northwestern University), Reinhardt, G. (DePaul) and Dada, M. (Purdue), 'The effect of lead time uncertainty on safety stocks', author manuscript, 2003, sections 1-2 and 4",
+				"cite": "Chopra, S. (Northwestern University), Reinhardt, G. (DePaul) and Dada, M. (Purdue), 'The effect of lead time uncertainty on safety stocks', Decision Sciences 35(1), 2004, pp. 1-24; text read: the authors' manuscript of 2003, sections 1-2 and 4",
 				"status": "confirmed"
 			}
 		],
