@@ -806,7 +806,7 @@ func show_review() -> void:
 ## INVESTMENT APPRAISAL: NPV, IRR and payback for each capital option from a stated receipt forecast and discount rate.
 func show_appraisal() -> void:
 	begin("INVESTMENT APPRAISAL","appraisal")
-	var lines: Array=[L.t("Assumptions you choose: 10% yearly discount rate, three equal year-end receipts of 40% of the outlay. No tax or salvage.")]
+	var lines: Array=[L.t("Fixed assumptions: 10% yearly discount rate, three equal year-end receipts of 40% of the outlay. No tax or salvage.")]
 	for row in Capital.options(model()):
 		var id: String=row.id
 		var outlay: int=int(row.cash_now)

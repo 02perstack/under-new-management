@@ -1124,7 +1124,7 @@ const UI={
 	"%s: WIP %.1f, lead %.1f min, service %d%%, changeovers %d, done at %d":"%s: trabajo en curso %.1f, plazo %.1f min, servicio %d%%, cambios de formato %d, terminado en %d",
 	", in progress":", en curso",
 	"Approve %s on these assumptions":"Aprobar %s con estos supuestos",
-	"Assumptions you choose: 10% yearly discount rate, three equal year-end receipts of 40% of the outlay. No tax or salvage.":"Supuestos que eliges: tasa de descuento anual del 10%, tres cobros iguales a final de año del 40% del desembolso. Sin impuestos ni valor residual.",
+	"Fixed assumptions: 10% yearly discount rate, three equal year-end receipts of 40% of the outlay. No tax or salvage.":"Supuestos fijos: tasa de descuento anual del 10%, tres cobros iguales a final de año del 40% del desembolso. Sin impuestos ni valor residual.",
 	"Audit %s (standardise, sustain)":"Auditar %s (estandarizar, sostener)",
 	"Back to the machine board":"Volver al panel de máquinas",
 	"Begin supervised teaching":"Empezar la enseñanza supervisada",
