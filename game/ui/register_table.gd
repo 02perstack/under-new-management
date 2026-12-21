@@ -43,7 +43,12 @@ func rebuild(focus_name: String="") -> void:
 	grid=GridContainer.new()
 	grid.name="Grid"
 	grid.columns=1+cols.size()+(1 if ranked else 0)
-	add_child(grid)
+	# A wide table scrolls by itself, so the text above it stays inside the window.
+	var scroll:=ScrollContainer.new()
+	scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus=true
+	scroll.add_child(grid)
+	add_child(scroll)
 	grid.add_child(header(L.t("Row")))
 	for c in cols: grid.add_child(header(tx(c.label)))
 	if ranked: grid.add_child(header(L.t("Rank")))

@@ -1208,7 +1208,7 @@ func refresh() -> void:
 	cap_button.text=L.f("WIP limit: %d",model.s.cap)
 	cap_button.tooltip_text=L.t("Most batches released to the floor at once. Click to step the limit up.")+"\n"+ConceptIndex.label("wip")
 	policy_button.text=L.f("Dispatch: %s",L.t(model.s.policy))
-	policy_button.tooltip_text=L.t("Dispatch priority. Click to switch between earliest due date and highest value first.")
+	policy_button.tooltip_text=policy_button.text+"\n"+L.t("Dispatch priority. Click to switch between earliest due date and highest value first.")
 	SimpleMode.update_prompt(self)
 	var clock: Dictionary=model.calendar_snapshot()
 	var completion_label: String=L.t("delivered") if model.s.has("finance") else L.t("shipped")

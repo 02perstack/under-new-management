@@ -370,7 +370,7 @@ func append_debrief(lines: Array[String]) -> void:
 		if key!="prediction" and exercise.notes.has(key): summary.append("%s · %s" % [key.capitalize(),exercise.notes[key]])
 	lines.push_front("\n".join(summary))
 	for order_id in exercise.orders:
-		game.report_link("Review "+model.s.jobs[order_id].name,func(): game.inspect_order(order_id))
+		game.report_link(L.f("Review %s",[L.job(str(model.s.jobs[order_id].name))]),func(): game.inspect_order(order_id))
 	game.report_link("Record debrief",func(): open_note("debrief"))
 	game.report_link("Score the exercise",open_rubric)
 	if not game.opening_shift.is_empty():

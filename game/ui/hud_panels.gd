@@ -386,13 +386,13 @@ func talk_to_worker(index: int) -> void:
 	if not active.is_empty():
 		for record in active.evidence:
 			var order_id: int=record.order
-			main.report_dialogs.report_navigation_link("Evidence · Order %02d · %dm" % [order_id+1,record.minute],from_worker,func(): main.report_dialogs.inspect_order(order_id))
+			main.report_dialogs.report_navigation_link(L.f("Evidence · Order %02d · %dm",[order_id+1,record.minute]),from_worker,func(): main.report_dialogs.inspect_order(order_id))
 	if not main.model.within_worker_calendar(worker) and worker.station>=0:
 		var station: int=worker.station
 		main.report_dialogs.report_navigation_link("Inspect interrupted assignment",from_worker,func(): focus_station(station))
 	for job in evidence:
 		var order: int=job.id
-		main.report_dialogs.report_navigation_link("#%02d %s · %s" % [order+1,L.job(job.name),"Rework" if job.get("reworked",false) else job.status],from_worker,func(): main.report_dialogs.inspect_order(order))
+		main.report_dialogs.report_navigation_link("#%02d %s · %s" % [order+1,L.job(job.name),L.t("Rework" if job.get("reworked",false) else job.status)],from_worker,func(): main.report_dialogs.inspect_order(order))
 	main.session_panels.open_report()
 	main.refresh()
 
@@ -1072,7 +1072,7 @@ func inspect_queue(kind: int) -> void:
 	for job in main.model.s.jobs:
 		if job.status=="Waiting" and job.stage==kind:
 			var id: int=job.id
-			main.report_dialogs.report_navigation_link("#%02d %s · %s waiting" % [id+1,L.job(job.name),L.duration(int(job.wait))],func(): inspect_queue(kind),func(): main.report_dialogs.inspect_order(id,kind))
+			main.report_dialogs.report_navigation_link(L.f("#%02d %s · %s waiting",[id+1,L.job(job.name),L.duration(int(job.wait))]),func(): inspect_queue(kind),func(): main.report_dialogs.inspect_order(id,kind))
 			main.report_links.get_child(-1).tooltip_text=main.model.reason(job)
 	if main.report_links.get_child_count()==0: main.report_text.text+=L.t("\nNo orders waiting.")
 	main.report_dialogs.open_detail_report()

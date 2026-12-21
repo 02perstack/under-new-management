@@ -130,12 +130,12 @@ static func show(dialogs, main) -> void:
 	main.running=false
 	dialogs.clear_report_links()
 	for key in NAMES:
-		dialogs.report_link("Start %s project" % NAMES[key],func():
+		dialogs.report_link(L.f("Start %s project",[L.t(NAMES[key])]),func():
 			start(main.model,key)
 			show(dialogs,main))
 	var list: Array=main.model.s.get(R.KEY,[])
 	for id in list.size():
-		dialogs.report_navigation_link("Open %d · %s" % [id+1,list[id].title],func(): show(dialogs,main),func(): show_project(dialogs,main,id))
+		dialogs.report_navigation_link(L.f("Open %d · %s",[id+1,L.t(str(list[id].title))]),func(): show(dialogs,main),func(): show_project(dialogs,main,id))
 	main.report_text.text="\n\n".join(lines(main.model))
 	dialogs.open_detail_report()
 
@@ -153,7 +153,7 @@ static func show_project(dialogs, main, id: int) -> void:
 			elif f[2]!="fixed": inputs[f[0]]=add_input(main,f[0],f[1])
 		var events: Array=p.evidence.filter(func(e): return e.kind=="event").map(func(e): return str(e.ref).replace(";",","))
 		if inputs.has("evidence"): inputs.evidence.text="; ".join(events)
-		dialogs.report_link("Record %s" % step_name,func():
+		dialogs.report_link(L.f("Record %s",[L.t(step_name)]),func():
 			var data: Dictionary={}
 			var error:=""
 			for f in specs:

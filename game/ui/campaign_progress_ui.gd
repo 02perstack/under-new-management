@@ -75,7 +75,7 @@ static func show_board(game) -> void:
 		lines.append("Open %s after funding, two qualifying shifts and commissioning." % target)
 		lines.append("Funding requires $%d and customer trust %d/6. Cash available $%d." % [FUNDING_COST,FUNDING_TRUST,int(model.s.cash)])
 		if business.trust>=FUNDING_TRUST and model.s.cash>=FUNDING_COST:
-			game.session_panels.pin_report_action(game.report_link("Fund %s expansion · $%d…" % [target,FUNDING_COST],func(): confirm_funding(game,target)))
+			game.session_panels.pin_report_action(game.report_link(L.f("Fund %s expansion · $%d…",[L.t(str(target)),FUNDING_COST]),func(): confirm_funding(game,target)))
 		else:
 			var missing: Array[String]=[]
 			if business.trust<FUNDING_TRUST: missing.append("Earn %d more trust by completing qualifying shifts" % (FUNDING_TRUST-business.trust))

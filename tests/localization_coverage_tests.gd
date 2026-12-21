@@ -147,7 +147,7 @@ func all_sources_scan() -> void:
 			var literals: Array=[]
 			if routed: literals=operands(i+4,true)
 			elif word in PROPERTIES and token(i+1) in ["=","+="] and not token(i-1) in ["var","const"]: literals=operands(i+2,false)
-			elif word=="add_item" and token(i+1)=="(": literals=operands(i+2,true)
+			elif word in ["add_item","report_link","report_navigation_link","begin"] and token(i+1)=="(" and token(i-1)!="func": literals=operands(i+2,true)
 			elif word=="set_accessible" and token(i+1)=="(" and token(i-1)!="func":
 				var at: int=i+2
 				var depth: int=0
