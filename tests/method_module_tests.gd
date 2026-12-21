@@ -242,6 +242,10 @@ func people_modules() -> void:
 		"hp8-bad-news-up":{"figures":["o1",{"problems":166.0,"problem_share":85.6}],
 			"good":[{"first.action":"thank","parts.action":"hold","customer.action":"tell","feedback.action":"named","follow.action":"review"},{"first.action":"facts","parts.action":"split","customer.action":"tell","feedback.action":"board","follow.action":"review"}],
 			"bad":{"reporter":{"first.action":"blame"},"contain":{"parts.action":"ship"},"customer":{"customer.action":"silent"},"heard":{"feedback.action":"close"},"cause":{"follow.action":"warn"}}},
+		# Bevan and Hamblin 2009, JRSS A 172(1), Table 3: 3 services met the 75% in 8 minutes target in 2000-01 (of 32), 26 in 2004-05 (of 31).
+		"hp12-target-gaming":{"figures":["o1",{"more_met":23.0,"share_first":9.4,"share_last":83.9}],
+			"good":[{"safety.measure":"open_reports","delivery.measure":"orig","packing.measure":"net_good","press.measure":"demand","safety.guard":"confidential","delivery.guard":"log","packing.guard":"returns","press.guard":"wip"},{"safety.measure":"open_reports","delivery.measure":"both","packing.measure":"net_good","press.measure":"demand","safety.guard":"confidential","delivery.guard":"log","packing.guard":"returns","press.guard":"wip"}],
+			"bad":{"measure":{"safety.measure":"count_down"},"guard":{"packing.guard":"none"}}},
 	}
 	for id in cases:
 		var c: Dictionary=cases[id]

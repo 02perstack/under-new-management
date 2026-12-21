@@ -35,6 +35,14 @@
 			}
 		},
 		{
+			"id": "evidence",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Decide which evidence is a warning sign of gaming and which has an innocent explanation.",
+				"es": "Decidir qué evidencia avisa de manipulación y cuál tiene una explicación inocente."
+			}
+		},
+		{
 			"id": "redesign",
 			"bloom": "create",
 			"text": {
@@ -45,16 +53,36 @@
 	],
 	"sources": [
 		{
-			"cite": "Goodhart's law and target-gaming literature (academic source pending; edition and page to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Bevan, G. (London School of Economics) and Hamblin, R., 'Hitting and missing targets by ambulance services for emergency calls: effects of different systems of performance measurement within the UK', Journal of the Royal Statistical Society Series A 172(1), 2009, pp. 161-190",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2667302",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-21"
 		},
 		{
-			"cite": "OSHA, Worker Participation, safety-management guidance (https://www.osha.gov/safety-management/worker-participation): warns against incentives that discourage reporting (date and section to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Fire, M. (Ben-Gurion University) and Guestrin, C. (University of Washington), 'Over-optimization of academic publishing metrics: observing Goodhart's Law in action', GigaScience 8(6), 2019, giz053",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6541803/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Game design cases from issue #982 (Stage 27 and Stage 68): original learning cases, not published data (rights and SME check pending)",
-			"status": "to be confirmed"
+			"cite": "Manheim, D. (Technion), 'Building less-flawed metrics: Understanding and creating better measurement and incentive systems', Patterns 4(10), 2023, 100842",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://mpra.ub.uni-muenchen.de/118443/13/MPRA_paper_118443.pdf",
+			"jurisdiction": "Israel",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "OSHA, Worker Participation, safety-management guidance: incentive programmes should not discourage reporting (page shows no publication date)",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.osha.gov/safety-management/worker-participation",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
@@ -68,6 +96,10 @@
 			{
 				"en": "Statistical tests of whether a change is real; pay and bonus design (see #822); building a KPI engine; any judgement that a named person acted in bad faith.",
 				"es": "Pruebas estadísticas de si un cambio es real; diseño de pagos y bonos (ver #822); construir un motor de KPI; cualquier juicio de que una persona concreta actuó de mala fe."
+			},
+			{
+				"en": "The published ambulance figures show how to read a target, not what gaming rate to expect elsewhere. A sign of gaming is a reason to check, not proof.",
+				"es": "Las cifras publicadas de ambulancias enseñan a leer una meta, no qué tasa de manipulación esperar en otro sitio. Una señal de manipulación es un motivo para comprobar, no una prueba."
 			}
 		],
 		"simplifications": [
@@ -78,6 +110,91 @@
 		]
 	},
 	"scenarios": [
+		{
+			"id": "o1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Published table: an ambulance target",
+				"es": "Tabla publicada: una meta de ambulancias"
+			},
+			"brief": {
+				"en": "English ambulance services had a target: 75% of the most urgent calls reached within 8 minutes. Bevan and Hamblin print how many services met it. Work out the change.",
+				"es": "Los servicios de ambulancia ingleses tenían una meta: llegar en 8 minutos al 75% de las llamadas más urgentes. Bevan y Hamblin publican cuántos servicios la cumplieron. Calcula el cambio."
+			},
+			"sheet": [
+				{
+					"en": "2000-01: 3 of 32 services met the target. 2004-05: 26 of 31.",
+					"es": "2000-01: cumplieron 3 de 32 servicios. 2004-05: 26 de 31."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The same paper reports that some recorded times were corrected by hand, and that services classed calls as most urgent at very different rates.",
+				"es": "El mismo artículo informa de que algunos tiempos se corrigieron a mano y de que los servicios clasificaban como más urgentes proporciones muy distintas de llamadas."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "more_met",
+						"label": {
+							"en": "How many more services met the target in 2004-05 than in 2000-01",
+							"es": "Cuántos servicios más cumplieron la meta en 2004-05 que en 2000-01"
+						},
+						"expect": {
+							"value": 23
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "26 less 3 is 23.",
+							"es": "26 menos 3 son 23."
+						}
+					},
+					{
+						"id": "share_first",
+						"label": {
+							"en": "Share meeting it in 2000-01 (%)",
+							"es": "Proporción que la cumplía en 2000-01 (%)"
+						},
+						"expect": {
+							"value": 9.4
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "3 of 32 services: 9.4%.",
+							"es": "3 de 32 servicios: 9,4%."
+						}
+					},
+					{
+						"id": "share_last",
+						"label": {
+							"en": "Share meeting it in 2004-05 (%)",
+							"es": "Proporción que la cumplía en 2004-05 (%)"
+						},
+						"expect": {
+							"value": 83.9
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "26 of 31 services: 83.9%. The number of services changed, so use each year's own base.",
+							"es": "26 de 31 servicios: 83,9%. El número de servicios cambió: usa la base de cada año."
+						},
+						"errors": [
+							{
+								"near": 81.3,
+								"tolerance": 0.1,
+								"misconception": "shrink_base",
+								"why": {
+									"en": "26 of 32 uses the earlier year's number of services.",
+									"es": "26 de 32 usa el número de servicios del año anterior."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
 		{
 			"id": "s1",
 			"difficulty": 1,
@@ -137,6 +254,28 @@
 						]
 					}
 				]
+			}
+		},
+		{
+			"id": "o2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Which findings point to gaming?",
+				"es": "¿Qué hallazgos apuntan a manipulación?"
+			},
+			"brief": {
+				"en": "These four findings are from the same ambulance data. Mark each one.",
+				"es": "Estos cuatro hallazgos son de los mismos datos de ambulancias. Marca cada uno."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The data show patterns in recorded times, not what any person intended.",
+				"es": "Los datos muestran patrones en los tiempos registrados, no la intención de nadie."
+			},
+			"task": {
+				"type": "register",
+				"register": "evidence_o2"
 			}
 		},
 		{
@@ -259,6 +398,154 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "a1",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Redesign the four targets",
+				"es": "Rediseña las cuatro metas"
+			},
+			"brief": {
+				"en": "The plant has four targets that can be met without anything getting better. Choose a measure and a check for each, and write how it could still be gamed.",
+				"es": "La planta tiene cuatro metas que se pueden cumplir sin que nada mejore. Elige una medida y un control para cada una y escribe cómo se podría seguir manipulando."
+			},
+			"sheet": [
+				{
+					"en": "Never pay or rank anyone on a number that falls when people stop reporting hazards.",
+					"es": "No pagues ni clasifiques a nadie por un número que baja cuando la gente deja de avisar de peligros."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The press figures cover one month only.",
+				"es": "Las cifras de la prensa son de un solo mes."
+			},
+			"task": {
+				"type": "register",
+				"register": "redesign_a1",
+				"criteria": [
+					{
+						"id": "measure",
+						"kind": "total",
+						"text": {
+							"en": "Each measure follows the result the plant wants",
+							"es": "Cada medida sigue el resultado que quiere la planta"
+						},
+						"why": {
+							"en": "A count of activity, or a base that leaves out the failures, can improve while the result does not.",
+							"es": "Un recuento de actividad, o una base que deja fuera los fallos, puede mejorar sin que mejore el resultado."
+						},
+						"column": "measure",
+						"amounts": {
+							"safety": {
+								"count_down": 1,
+								"open_reports": 0,
+								"orig": 1,
+								"both": 1,
+								"delivered": 1,
+								"shipped": 1,
+								"net_good": 1,
+								"busy": 1,
+								"demand": 1
+							},
+							"delivery": {
+								"count_down": 1,
+								"open_reports": 1,
+								"orig": 0,
+								"both": 0,
+								"delivered": 1,
+								"shipped": 1,
+								"net_good": 1,
+								"busy": 1,
+								"demand": 1
+							},
+							"packing": {
+								"count_down": 1,
+								"open_reports": 1,
+								"orig": 1,
+								"both": 1,
+								"delivered": 1,
+								"shipped": 1,
+								"net_good": 0,
+								"busy": 1,
+								"demand": 1
+							},
+							"press": {
+								"count_down": 1,
+								"open_reports": 1,
+								"orig": 1,
+								"both": 1,
+								"delivered": 1,
+								"shipped": 1,
+								"net_good": 1,
+								"busy": 1,
+								"demand": 0
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "guard",
+						"kind": "total",
+						"text": {
+							"en": "Each measure has a check aimed at its own way of being gamed",
+							"es": "Cada medida tiene un control contra su forma de manipularse"
+						},
+						"why": {
+							"en": "A check aimed elsewhere leaves the easy route open.",
+							"es": "Un control dirigido a otra cosa deja abierta la vía fácil."
+						},
+						"column": "guard",
+						"amounts": {
+							"safety": {
+								"confidential": 0,
+								"log": 1,
+								"returns": 1,
+								"wip": 1,
+								"none": 1
+							},
+							"delivery": {
+								"confidential": 1,
+								"log": 0,
+								"returns": 1,
+								"wip": 1,
+								"none": 1
+							},
+							"packing": {
+								"confidential": 1,
+								"log": 1,
+								"returns": 0,
+								"wip": 1,
+								"none": 1
+							},
+							"press": {
+								"confidential": 1,
+								"log": 1,
+								"returns": 1,
+								"wip": 0,
+								"none": 1
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "reason",
+						"kind": "filled",
+						"text": {
+							"en": "Every row says how it could still be gamed",
+							"es": "Cada fila dice cómo se podría seguir manipulando"
+						},
+						"why": {
+							"en": "Imagining the gaming before it happens is part of designing the measure.",
+							"es": "Imaginar la manipulación antes de que ocurra es parte de diseñar la medida."
+						},
+						"column": "reason",
+						"min_length": 30
+					}
+				]
+			}
 		}
 	],
 	"follow_up_case": {
@@ -275,8 +562,8 @@
 		},
 		"sheet": [
 			{
-				"en": "Previous shift: 400 cartons shipped",
-				"es": "Turno anterior: 400 cajas enviadas"
+				"en": "Previous shift: 400 cartons shipped, none returned damaged",
+				"es": "Turno anterior: 400 cajas enviadas, ninguna devuelta dañada"
 			},
 			{
 				"en": "Last shift: 470 cartons shipped, 30 returned damaged",
@@ -400,6 +687,18 @@
 								{
 									"metric": "s2:ok.revised_pct",
 									"eq": true
+								},
+								{
+									"metric": "o1:ok.more_met",
+									"eq": true
+								},
+								{
+									"metric": "o1:ok.share_first",
+									"eq": true
+								},
+								{
+									"metric": "o1:ok.share_last",
+									"eq": true
 								}
 							]
 						}
@@ -470,8 +769,8 @@
 				]
 			},
 			{
-				"id": "redesign",
-				"weight": 2,
+				"id": "evidence",
+				"weight": 1,
 				"levels": [
 					{
 						"level": 0,
@@ -480,8 +779,8 @@
 							"es": "Aún no"
 						},
 						"descriptor": {
-							"en": "Keeps a count as the target, or redesigns it without checking the effect.",
-							"es": "Mantiene un recuento como meta, o la rediseña sin comprobar el efecto."
+							"en": "Treats every pattern as gaming, or none.",
+							"es": "Trata todo patrón como manipulación, o ninguno."
 						}
 					},
 					{
@@ -491,13 +790,17 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Adds a second number beside the target.",
-							"es": "Añade un segundo número junto a la meta."
+							"en": "The two warning signs are found.",
+							"es": "Encuentra las dos señales de aviso."
 						},
 						"when": {
 							"all": [
 								{
-									"metric": "s1:ok.reduction_pct",
+									"metric": "o2:ok.corrected.reading",
+									"eq": true
+								},
+								{
+									"metric": "o2:ok.spike.reading",
 									"eq": true
 								}
 							]
@@ -510,17 +813,88 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Redesigns the measure around the real result and the controls, and chooses it on the unfamiliar case.",
-							"es": "Rediseña la medida en torno al resultado real y a los controles, y la elige en el caso nuevo."
+							"en": "The warning signs and the innocent patterns are told apart.",
+							"es": "Distingue las señales de aviso de los patrones inocentes."
 						},
 						"when": {
 							"all": [
 								{
-									"metric": "s1:ok.reduction_pct",
+									"metric": "o2:ok.corrected.reading",
 									"eq": true
 								},
 								{
-									"metric": "s2:ok.revised_pct",
+									"metric": "o2:ok.spike.reading",
+									"eq": true
+								},
+								{
+									"metric": "o2:ok.minutes.reading",
+									"eq": true
+								},
+								{
+									"metric": "o2:ok.smooth.reading",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "redesign",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Keeps a measure that can rise or fall without the result changing.",
+							"es": "Mantiene una medida que puede subir o bajar sin que cambie el resultado."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The measures follow the real results.",
+							"es": "Las medidas siguen los resultados reales."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:crit.measure",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Each measure also has its own check and a stated way it could be gamed.",
+							"es": "Además cada medida tiene su control y una vía de manipulación declarada."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:crit.measure",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.guard",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.reason",
 									"eq": true
 								}
 							]
@@ -559,14 +933,18 @@
 				"es": "Un recuento puede bajar porque menos personas pueden informar, y un recuento de envíos puede subir porque se incluyen mercancías dañadas. Comprueba qué mide la cifra antes de citarla."
 			},
 			"exposed_by": [
-				"s1",
+				"a1",
 				"f1"
 			],
 			"detect": {
 				"any": [
 					{
-						"metric": "misconception.trust_headline",
-						"eq": true
+						"metric": "crit.measure",
+						"eq": false
+					},
+					{
+						"metric": "decision_level",
+						"eq": 0
 					}
 				]
 			}
@@ -582,6 +960,7 @@
 				"es": "Dejar fuera los pedidos abiertos o vencidos, o puntuar solo las fechas revisadas, sube el porcentaje sin que mejore ninguna entrega. Cada vista solo es válida si se rotula."
 			},
 			"exposed_by": [
+				"o1",
 				"s2"
 			],
 			"detect": {
@@ -607,8 +986,8 @@
 			{
 				"minutes": 20,
 				"activity": {
-					"en": "Scenario 1 and 2 in pairs: compare the views and the near-miss trap.",
-					"es": "Escenarios 1 y 2 en parejas: comparar las vistas y la trampa de los casi accidentes."
+					"en": "Ambulance table and findings, then scenarios 1 and 2 in pairs.",
+					"es": "Tabla y hallazgos de ambulancias; luego escenarios 1 y 2 en parejas."
 				}
 			},
 			{
@@ -621,8 +1000,8 @@
 			{
 				"minutes": 15,
 				"activity": {
-					"en": "Packing hall case alone, then debrief.",
-					"es": "Caso de la sala de envasado en solitario y puesta en común."
+					"en": "Each pair redesigns the four targets, then takes the packing case alone.",
+					"es": "Cada pareja rediseña las cuatro metas y luego hace solo el caso de envasado."
 				}
 			}
 		],
@@ -638,12 +1017,20 @@
 		],
 		"reading": [
 			{
-				"cite": "Goodhart's law and target-gaming literature (source to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Bevan, G. (London School of Economics) and Hamblin, R., 'Hitting and missing targets by ambulance services for emergency calls: effects of different systems of performance measurement within the UK', Journal of the Royal Statistical Society Series A 172(1), 2009, pp. 161-190",
+				"status": "confirmed"
 			},
 			{
-				"cite": "OSHA, Worker Participation, safety-management guidance (to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Fire, M. (Ben-Gurion University) and Guestrin, C. (University of Washington), 'Over-optimization of academic publishing metrics: observing Goodhart's Law in action', GigaScience 8(6), 2019, giz053",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Manheim, D. (Technion), 'Building less-flawed metrics: Understanding and creating better measurement and incentive systems', Patterns 4(10), 2023, 100842",
+				"status": "confirmed"
+			},
+			{
+				"cite": "OSHA, Worker Participation, safety-management guidance: incentive programmes should not discourage reporting (page shows no publication date)",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -652,5 +1039,288 @@
 				"es": "Medidas de rendimiento operativo; diseño de KPI; cultura de reporte en seguridad"
 			}
 		]
+	},
+	"disagreements": [
+		{
+			"en": "The remedy. Fire and Guestrin want better, field-adjusted measures that are checked before they become targets. Manheim adds tactics that keep people from steering to the number: several measures, some kept secret, chosen afterwards or weighted at random, each with its own cost.",
+			"es": "El remedio. Fire y Guestrin quieren medidas mejores, ajustadas al campo y comprobadas antes de convertirse en metas. Manheim añade tácticas para que nadie pueda dirigirse al número: varias medidas, algunas secretas, elegidas después o ponderadas al azar, cada una con su coste."
+		},
+		{
+			"en": "Whether targets work. Bevan and Hamblin report that ambulance response times improved in England, where missing the target damaged reputations, and also that some reported times were manipulated. Fire and Guestrin argue that citation measures lose their meaning once they are targets.",
+			"es": "Si las metas funcionan. Bevan y Hamblin informan de que los tiempos de respuesta de ambulancia mejoraron en Inglaterra, donde no cumplir dañaba la reputación, y también de que algunos tiempos se manipularon. Fire y Guestrin sostienen que las medidas de citas pierden sentido al convertirse en metas."
+		}
+	],
+	"registers": {
+		"evidence_o2": {
+			"id": "evidence_o2",
+			"title": {
+				"en": "Reading the evidence",
+				"es": "Leer la evidencia"
+			},
+			"columns": [
+				{
+					"id": "reading",
+					"kind": "choice",
+					"label": {
+						"en": "What it shows",
+						"es": "Qué muestra"
+					},
+					"choices": [
+						{
+							"id": "sign",
+							"label": {
+								"en": "Warning sign of gaming the time",
+								"es": "Señal de manipulación del tiempo"
+							}
+						},
+						{
+							"id": "innocent",
+							"label": {
+								"en": "Not a sign of gaming by itself",
+								"es": "Por sí solo no es señal de manipulación"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "corrected",
+					"label": {
+						"en": "Recorded response times were corrected by hand in about a third of services",
+						"es": "Tiempos de respuesta registrados corregidos a mano en cerca de un tercio de los servicios"
+					}
+				},
+				{
+					"id": "spike",
+					"label": {
+						"en": "A tall spike of calls recorded at exactly 8 minutes",
+						"es": "Un pico alto de llamadas registradas justo en 8 minutos"
+					}
+				},
+				{
+					"id": "minutes",
+					"label": {
+						"en": "Spikes at every whole minute, from times typed in by hand and rounded",
+						"es": "Picos en cada minuto entero, por tiempos tecleados a mano y redondeados"
+					}
+				},
+				{
+					"id": "smooth",
+					"label": {
+						"en": "A ragged but steady fall in calls with no step at 8 minutes",
+						"es": "Un descenso irregular pero continuo de llamadas sin salto en 8 minutos"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"corrected.reading": {
+						"accept": [
+							"sign"
+						],
+						"why": {
+							"en": "Changing the record after the event can move calls inside the target without reaching anyone sooner.",
+							"es": "Cambiar el registro después puede meter llamadas dentro de la meta sin llegar antes a nadie."
+						}
+					},
+					"spike.reading": {
+						"accept": [
+							"sign"
+						],
+						"why": {
+							"en": "Real journey times do not pile up at the target's limit.",
+							"es": "Los tiempos reales no se amontonan en el límite de la meta."
+						}
+					},
+					"minutes.reading": {
+						"accept": [
+							"innocent"
+						],
+						"why": {
+							"en": "The paper reads this as rounding, not gaming: every minute is affected alike.",
+							"es": "El artículo lo interpreta como redondeo, no manipulación: afecta igual a todos los minutos."
+						}
+					},
+					"smooth.reading": {
+						"accept": [
+							"innocent"
+						],
+						"why": {
+							"en": "Nothing marks out the target's limit.",
+							"es": "Nada distingue el límite de la meta."
+						}
+					}
+				}
+			}
+		},
+		"redesign_a1": {
+			"id": "redesign_a1",
+			"title": {
+				"en": "Measure redesign",
+				"es": "Rediseño de las medidas"
+			},
+			"columns": [
+				{
+					"id": "measure",
+					"kind": "choice",
+					"label": {
+						"en": "Measure",
+						"es": "Medida"
+					},
+					"choices": [
+						{
+							"id": "count_down",
+							"label": {
+								"en": "Fewer near misses reported",
+								"es": "Menos casi accidentes informados"
+							}
+						},
+						{
+							"id": "open_reports",
+							"label": {
+								"en": "Reports open to everyone, with no target on the count; share acted on and checked",
+								"es": "Informes abiertos a todos, sin meta sobre el recuento; proporción atendida y comprobada"
+							}
+						},
+						{
+							"id": "orig",
+							"label": {
+								"en": "On time against the first promise, open overdue orders counted",
+								"es": "A tiempo frente a la primera promesa, contando los pedidos abiertos vencidos"
+							}
+						},
+						{
+							"id": "both",
+							"label": {
+								"en": "First promise and revised promise shown side by side",
+								"es": "Primera promesa y promesa revisada lado a lado"
+							}
+						},
+						{
+							"id": "delivered",
+							"label": {
+								"en": "On time among delivered orders only",
+								"es": "A tiempo solo entre los pedidos entregados"
+							}
+						},
+						{
+							"id": "shipped",
+							"label": {
+								"en": "Cartons shipped",
+								"es": "Cajas enviadas"
+							}
+						},
+						{
+							"id": "net_good",
+							"label": {
+								"en": "Good cartons the customer keeps",
+								"es": "Cajas buenas que el cliente conserva"
+							}
+						},
+						{
+							"id": "busy",
+							"label": {
+								"en": "Press utilisation",
+								"es": "Utilización de la prensa"
+							}
+						},
+						{
+							"id": "demand",
+							"label": {
+								"en": "Units made to demand, with a limit on work in progress",
+								"es": "Unidades hechas según la demanda, con límite de trabajo en curso"
+							}
+						}
+					]
+				},
+				{
+					"id": "guard",
+					"kind": "choice",
+					"label": {
+						"en": "What you watch beside it",
+						"es": "Qué vigilas al lado"
+					},
+					"choices": [
+						{
+							"id": "confidential",
+							"label": {
+								"en": "Anyone can report in confidence; overdue actions shown",
+								"es": "Cualquiera puede avisar en confianza; se muestran las acciones vencidas"
+							}
+						},
+						{
+							"id": "log",
+							"label": {
+								"en": "Each revised date shown with its reason and the customer's answer",
+								"es": "Cada fecha revisada se muestra con su motivo y la respuesta del cliente"
+							}
+						},
+						{
+							"id": "returns",
+							"label": {
+								"en": "Damage and returns watched",
+								"es": "Se vigilan daños y devoluciones"
+							}
+						},
+						{
+							"id": "wip",
+							"label": {
+								"en": "Work in progress and unsold stock watched",
+								"es": "Se vigilan el trabajo en curso y las existencias sin vender"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "No check",
+								"es": "Sin control"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "How could this still be gamed?",
+						"es": "¿Cómo se podría seguir manipulando?"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "safety",
+					"label": {
+						"en": "Safety reporting",
+						"es": "Informes de seguridad"
+					}
+				},
+				{
+					"id": "delivery",
+					"label": {
+						"en": "Delivery",
+						"es": "Entregas"
+					}
+				},
+				{
+					"id": "packing",
+					"label": {
+						"en": "Packing",
+						"es": "Envasado"
+					}
+				},
+				{
+					"id": "press",
+					"label": {
+						"en": "Press (20 unsold units last month, work in progress up, sales flat)",
+						"es": "Prensa (20 unidades sin vender el mes pasado, más trabajo en curso, ventas iguales)"
+					}
+				}
+			],
+			"answer": {
+				"cells": {}
+			}
+		}
 	}
 }
