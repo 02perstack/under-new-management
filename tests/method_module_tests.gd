@@ -3,6 +3,7 @@ extends "res://tests/test_case.gd"
 ## player's work into evidence, never claims a review that did not happen, and exports an instructor pack in two languages.
 const Module=preload("res://game/sim/method_module.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
+const Walk=preload("res://tests/module_walk.gd")
 
 func issue_of(m: Dictionary, edit: Callable) -> String:
 	var copy: Dictionary=m.duplicate(true)
@@ -88,6 +89,7 @@ func run() -> void:
 	check(Module.check_task(copy,"s2",{"choice":"zzz"},"en").metrics.complete==false,"an unknown choice is not an answer")
 
 	free_criteria(m)
+	quality_modules()
 
 	# Instructor export.
 	var md: String=Module.export_markdown(m,"en")
@@ -165,3 +167,45 @@ func no_module_cap() -> void:
 	var m: Dictionary=Module.load_file(Module.DIR+"framework-example.json").module
 	var result: Dictionary=Modules.attempt(model,m,str(m.scenarios[0].id),{})
 	check(not result.has("error") and model.s[Modules.KEY].size()==61,"the 61st module is recorded")
+
+## #625, #626, #627: the quality modules on the MA1 template. Published figures are asserted here against each module's own
+## reference answers; each Create task takes two different plans and refuses an unsafe or unworkable one.
+func quality_modules() -> void:
+	var qu1: Dictionary=template("qu1-control-charts",5,"s5",
+		{"column":"plan","good":{"bore":"xbar_hourly","coat":"imr_shift","wall":"xbar_hourly","label":"none"},
+		"other":{"bore":"imr_hourly","coat":"imr_shift","wall":"xbar_hourly","label":"xbar_hourly"},
+		"bad":{"bore":{"bore":"none"},"coat":{"coat":"xbar_shift"},"time":{"coat":"imr_shift","wall":"xbar_hourly","label":"xbar_hourly","bore":"xbar_hourly"}}})
+	# NIST/SEMATECH e-Handbook 6.3.2.2, flow-rate example: mean 50.81, limits 55.8041 and 45.8159.
+	var flow: Array=Module.scenario(qu1,"s1").task.items
+	check(absf(Module.expected_value(flow[2])-55.8041)<0.0001 and absf(Module.expected_value(flow[3])-45.8159)<0.0001,"QU1 computes the NIST 6.3.2.2 individuals limits")
+
+## Loads a module, plays it right to 100%, and judges its Create task. `plans.bad` maps a criterion id to choices that must fail it.
+func template(id: String, count: int, create: String, plans: Dictionary) -> Dictionary:
+	var played: Dictionary=Walk.walk(self,id+".json",count,false)
+	var m: Dictionary=played.module
+	check(Module.sourced(m) and m.get("disagreements",[]).size()>=2,id+": three university or institute sources and two disagreements")
+	var fill=func(choices: Dictionary) -> Dictionary:
+		var cells: Dictionary={}
+		for row in choices:
+			cells[row+"."+plans.column]=choices[row]
+			cells[row+".reason"]="It fits the facts on the sheet."
+		return Module.check_task(m,create,{"state":{"cells":cells,"order":[]}},"en").metrics
+	var ids: Array=Module.scenario(m,create).task.criteria.map(func(c): return "crit."+str(c.id))
+	for which in ["good","other"]:
+		var r: Dictionary=fill.call(plans[which])
+		check(ids.all(func(k): return r[k]),"%s: the %s plan meets every criterion: %s" % [id,which,str(r)])
+	check(plans.good!=plans.other,id+": the two accepted plans differ")
+	for criterion in plans.bad: check(not fill.call(plans.bad[criterion])["crit."+criterion],"%s: an unworkable plan fails %s" % [id,criterion])
+	for s in m.scenarios:
+		var response: Dictionary={}
+		if s.task.type=="decision": response={"choice":s.task.options.filter(func(o): return int(o.level)==2)[0].id}
+		elif s.task.type=="register" and s.id!=create:
+			var spec: Dictionary=Module.register_spec(m,s.id)
+			var cells: Dictionary={}
+			for k in spec.answer.cells: cells[k]=str(spec.answer.cells[k].accept[0])
+			response={"state":{"cells":cells,"order":spec.rows.map(func(x): return x.id)}}
+		if not response.is_empty(): Rubric.record(played.book,s.id,Module.check_task(m,s.id,response,"en").metrics,10)
+		if s.task.type!="calculation": Rubric.record(played.wrong,s.id,Module.check_task(m,s.id,{"state":{"cells":{},"order":[]}},"en").metrics,10)
+	Rubric.record(played.book,create,fill.call(plans.good),10)
+	Walk.grade(self,id+".json",played)
+	return m

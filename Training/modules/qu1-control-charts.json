@@ -53,12 +53,36 @@
 	],
 	"sources": [
 		{
-			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.3.2.2, individuals control charts, https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm (web page read 2026-12-15; edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Leavengood, S. and Reeb, J. E. (Oregon State University), Statistical Process Control, Part 7: Variables Control Charts, Oregon State University Extension EM 9109, May 2015, sections Anatomy of a control chart, the XYZ moisture example and Table 7",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://extension.oregonstate.edu/sites/extd8/files/documents/em9109.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		},
 		{
-			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.3.2.1, mean, range and s charts (constants), https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc321.htm (web page read 2026-12-15; edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Hardt, D. and Boning, D. (Massachusetts Institute of Technology), 2.830J Control of Manufacturing Processes, Spring 2008, Lecture 7: Shewhart SPC and Process Capability, MIT OpenCourseWare",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.ocw.mit.edu/courses/2-830j-control-of-manufacturing-processes-sma-6303-spring-2008/32c071efec280c555ecd79d24a3b2309_lecture7.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Roenigk, D. (UNC School of Government), Process Improvement Tools, course handout 2025, section Understanding Variation with Process Behavior Charts (individuals and moving range)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.sog.unc.edu/sites/default/files/course_materials/ProcessToolsHandouts2025_1.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, sections 6.3.2.1 (mean and range charts, constants) and 6.3.2.2 (individuals chart, flow-rate example)",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
@@ -153,7 +177,22 @@
 							"es": "Límite de control superior"
 						},
 						"expect": {
-							"value": 55.8041
+							"stat": "imr",
+							"args": [
+								[
+									49.6,
+									47.6,
+									49.9,
+									51.3,
+									47.8,
+									51.2,
+									52.6,
+									52.4,
+									53.6,
+									52.1
+								],
+								"ucl"
+							]
 						},
 						"tolerance": 0.01,
 						"why": {
@@ -197,7 +236,22 @@
 							"es": "Límite de control inferior"
 						},
 						"expect": {
-							"value": 45.8159
+							"stat": "imr",
+							"args": [
+								[
+									49.6,
+									47.6,
+									49.9,
+									51.3,
+									47.8,
+									51.2,
+									52.6,
+									52.4,
+									53.6,
+									52.1
+								],
+								"lcl"
+							]
 						},
 						"tolerance": 0.01,
 						"why": {
@@ -305,7 +359,35 @@
 							"es": "Límite superior de medias (mm)"
 						},
 						"expect": {
-							"value": 12.046
+							"stat": "xbar_r",
+							"args": [
+								[
+									[
+										9,
+										10,
+										11
+									],
+									[
+										10,
+										11,
+										12
+									],
+									[
+										8,
+										9,
+										10
+									],
+									[
+										9,
+										10,
+										11
+									]
+								],
+								1.023,
+								0,
+								2.575,
+								"ucl_x"
+							]
 						},
 						"tolerance": 0.005,
 						"why": {
@@ -331,7 +413,35 @@
 							"es": "Límite inferior de medias (mm)"
 						},
 						"expect": {
-							"value": 7.954
+							"stat": "xbar_r",
+							"args": [
+								[
+									[
+										9,
+										10,
+										11
+									],
+									[
+										10,
+										11,
+										12
+									],
+									[
+										8,
+										9,
+										10
+									],
+									[
+										9,
+										10,
+										11
+									]
+								],
+								1.023,
+								0,
+								2.575,
+								"lcl_x"
+							]
 						},
 						"tolerance": 0.005,
 						"why": {
@@ -346,7 +456,35 @@
 							"es": "Límite superior de rangos (mm)"
 						},
 						"expect": {
-							"value": 5.15
+							"stat": "xbar_r",
+							"args": [
+								[
+									[
+										9,
+										10,
+										11
+									],
+									[
+										10,
+										11,
+										12
+									],
+									[
+										8,
+										9,
+										10
+									],
+									[
+										9,
+										10,
+										11
+									]
+								],
+								1.023,
+								0,
+								2.575,
+								"ucl_r"
+							]
 						},
 						"tolerance": 0.005,
 						"why": {
@@ -523,6 +661,198 @@
 				"type": "register",
 				"register": "plan"
 			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 5,
+			"follow_up": false,
+			"title": {
+				"en": "Plan the week's charting",
+				"es": "Planifica los gráficos de la semana"
+			},
+			"brief": {
+				"en": "The inspector has a fixed number of minutes a week. Decide which characteristic gets which chart, how often, and write why. A missed shift on the bore reaches the customer's brakes; scrap and rework reach cash.",
+				"es": "El inspector dispone de un número fijo de minutos a la semana. Decide qué característica lleva qué gráfico, con qué frecuencia, y escribe por qué. Un cambio no detectado en el taladro llega a los frenos del cliente; el desecho y el retrabajo llegan a la caja."
+			},
+			"sheet": [
+				{
+					"en": "Inspector time: 900 minutes a week. The week is 80 production hours in 10 shifts.",
+					"es": "Tiempo del inspector: 900 minutos a la semana. La semana son 80 horas de producción en 10 turnos."
+				},
+				{
+					"en": "Minutes a week, mean and range hourly / once a shift / individuals hourly / once a shift: bore 480/60/160/20; wall 240/30/80/10; label 240/30/80/10; coating 3600/450/1200/150.",
+					"es": "Minutos a la semana, medias y rangos cada hora / por turno / individuos cada hora / por turno: taladro 480/60/160/20; pared 240/30/80/10; etiqueta 240/30/80/10; recubrimiento 3600/450/1200/150."
+				},
+				{
+					"en": "The customer requires that the bore is sampled at least hourly.",
+					"es": "El cliente exige que el taladro se muestree al menos cada hora."
+				},
+				{
+					"en": "The coating test destroys a coupon and the line makes one coupon a shift. The coating must be charted.",
+					"es": "El ensayo del recubrimiento destruye una probeta y la línea hace una probeta por turno. El recubrimiento debe llevar gráfico."
+				},
+				{
+					"en": "Wall and label charts are wanted but not required.",
+					"es": "Los gráficos de pared y etiqueta convienen pero no se exigen."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The minutes are estimates, and nobody has yet shown that the gauges can see the variation (see QU3).",
+				"es": "Los minutos son estimaciones y nadie ha demostrado aún que los instrumentos vean la variación (ver QU3)."
+			},
+			"task": {
+				"type": "register",
+				"register": "sampling",
+				"criteria": [
+					{
+						"id": "time",
+						"kind": "total",
+						"column": "plan",
+						"max": 900,
+						"amounts": {
+							"bore": {
+								"xbar_hourly": 480,
+								"xbar_shift": 60,
+								"imr_hourly": 160,
+								"imr_shift": 20,
+								"none": 0
+							},
+							"coat": {
+								"xbar_hourly": 3600,
+								"xbar_shift": 450,
+								"imr_hourly": 1200,
+								"imr_shift": 150,
+								"none": 0
+							},
+							"wall": {
+								"xbar_hourly": 240,
+								"xbar_shift": 30,
+								"imr_hourly": 80,
+								"imr_shift": 10,
+								"none": 0
+							},
+							"label": {
+								"xbar_hourly": 240,
+								"xbar_shift": 30,
+								"imr_hourly": 80,
+								"imr_shift": 10,
+								"none": 0
+							}
+						},
+						"text": {
+							"en": "The plan fits 900 inspector minutes a week.",
+							"es": "El plan cabe en 900 minutos de inspector a la semana."
+						},
+						"why": {
+							"en": "A check nobody has time to do is not done.",
+							"es": "Un control para el que nadie tiene tiempo no se hace."
+						}
+					},
+					{
+						"id": "bore",
+						"kind": "total",
+						"column": "plan",
+						"max": 0,
+						"amounts": {
+							"bore": {
+								"xbar_hourly": 0,
+								"xbar_shift": 1,
+								"imr_hourly": 0,
+								"imr_shift": 1,
+								"none": 1
+							},
+							"coat": {
+								"xbar_hourly": 0,
+								"xbar_shift": 0,
+								"imr_hourly": 0,
+								"imr_shift": 0,
+								"none": 0
+							},
+							"wall": {
+								"xbar_hourly": 0,
+								"xbar_shift": 0,
+								"imr_hourly": 0,
+								"imr_shift": 0,
+								"none": 0
+							},
+							"label": {
+								"xbar_hourly": 0,
+								"xbar_shift": 0,
+								"imr_hourly": 0,
+								"imr_shift": 0,
+								"none": 0
+							}
+						},
+						"text": {
+							"en": "The safety bore is charted at least hourly.",
+							"es": "El taladro de seguridad lleva gráfico al menos cada hora."
+						},
+						"why": {
+							"en": "The customer requires hourly sampling; less often lets a shift run for a whole shift unseen.",
+							"es": "El cliente exige muestreo cada hora; menos a menudo deja pasar un cambio durante todo un turno."
+						}
+					},
+					{
+						"id": "coat",
+						"kind": "total",
+						"column": "plan",
+						"max": 0,
+						"amounts": {
+							"bore": {
+								"xbar_hourly": 0,
+								"xbar_shift": 0,
+								"imr_hourly": 0,
+								"imr_shift": 0,
+								"none": 0
+							},
+							"coat": {
+								"xbar_hourly": 1,
+								"xbar_shift": 1,
+								"imr_hourly": 1,
+								"imr_shift": 0,
+								"none": 1
+							},
+							"wall": {
+								"xbar_hourly": 0,
+								"xbar_shift": 0,
+								"imr_hourly": 0,
+								"imr_shift": 0,
+								"none": 0
+							},
+							"label": {
+								"xbar_hourly": 0,
+								"xbar_shift": 0,
+								"imr_hourly": 0,
+								"imr_shift": 0,
+								"none": 0
+							}
+						},
+						"text": {
+							"en": "The coating chart matches the data that exist: one reading a shift, individuals.",
+							"es": "El gráfico del recubrimiento encaja con los datos que hay: una lectura por turno, individuos."
+						},
+						"why": {
+							"en": "One coupon a shift gives one reading: there is no subgroup and no hourly value.",
+							"es": "Una probeta por turno da una lectura: no hay subgrupo ni valor cada hora."
+						}
+					},
+					{
+						"id": "reasons",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 12,
+						"text": {
+							"en": "Every row has a written reason.",
+							"es": "Cada fila tiene un motivo escrito."
+						},
+						"why": {
+							"en": "A choice with no written reason cannot be checked or defended by anyone else.",
+							"es": "Una elección sin motivo escrito no la puede comprobar ni defender nadie más."
+						}
+					}
+				]
+			}
 		}
 	],
 	"follow_up_case": {
@@ -562,7 +892,20 @@
 						"es": "Límite superior (µm)"
 					},
 					"expect": {
-						"value": 20.5319
+						"stat": "imr",
+						"args": [
+							[
+								20.1,
+								19.9,
+								20.2,
+								20,
+								19.8,
+								20.1,
+								20,
+								19.9
+							],
+							"ucl"
+						]
 					},
 					"tolerance": 0.005,
 					"why": {
@@ -588,7 +931,20 @@
 						"es": "Límite inferior (µm)"
 					},
 					"expect": {
-						"value": 19.4681
+						"stat": "imr",
+						"args": [
+							[
+								20.1,
+								19.9,
+								20.2,
+								20,
+								19.8,
+								20.1,
+								20,
+								19.9
+							],
+							"lcl"
+						]
 					},
 					"tolerance": 0.005,
 					"why": {
@@ -851,6 +1207,98 @@
 					}
 				}
 			}
+		},
+		"sampling": {
+			"id": "sampling",
+			"title": {
+				"en": "Your sampling plan",
+				"es": "Tu plan de muestreo"
+			},
+			"rows": [
+				{
+					"id": "bore",
+					"label": {
+						"en": "Brake bore diameter (safety part)",
+						"es": "Diámetro del taladro de freno (pieza de seguridad)"
+					}
+				},
+				{
+					"id": "coat",
+					"label": {
+						"en": "Coating thickness (destructive)",
+						"es": "Espesor del recubrimiento (ensayo destructivo)"
+					}
+				},
+				{
+					"id": "wall",
+					"label": {
+						"en": "Housing wall thickness",
+						"es": "Espesor de pared de la carcasa"
+					}
+				},
+				{
+					"id": "label",
+					"label": {
+						"en": "Label position",
+						"es": "Posición de la etiqueta"
+					}
+				}
+			],
+			"columns": [
+				{
+					"id": "plan",
+					"kind": "choice",
+					"label": {
+						"en": "Chart and frequency",
+						"es": "Gráfico y frecuencia"
+					},
+					"choices": [
+						{
+							"id": "xbar_hourly",
+							"label": {
+								"en": "Mean and range, 3 parts every hour",
+								"es": "Medias y rangos, 3 piezas cada hora"
+							}
+						},
+						{
+							"id": "xbar_shift",
+							"label": {
+								"en": "Mean and range, 3 parts once a shift",
+								"es": "Medias y rangos, 3 piezas una vez por turno"
+							}
+						},
+						{
+							"id": "imr_hourly",
+							"label": {
+								"en": "Individuals, 1 reading every hour",
+								"es": "Individuos, 1 lectura cada hora"
+							}
+						},
+						{
+							"id": "imr_shift",
+							"label": {
+								"en": "Individuals, 1 reading a shift",
+								"es": "Individuos, 1 lectura por turno"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "No chart",
+								"es": "Sin gráfico"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			]
 		}
 	},
 	"rubric": {
@@ -1103,8 +1551,8 @@
 							"es": "Aún no"
 						},
 						"descriptor": {
-							"en": "No usable plan.",
-							"es": "Sin plan útil."
+							"en": "No safe plan.",
+							"es": "Sin plan seguro."
 						}
 					},
 					{
@@ -1114,17 +1562,17 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Signals recorded for the hard cases.",
-							"es": "Señales registradas en los casos difíciles."
+							"en": "A sampling plan that protects the safety part and fits the data.",
+							"es": "Un plan de muestreo que protege la pieza de seguridad y encaja con los datos."
 						},
 						"when": {
 							"all": [
 								{
-									"metric": "s4:ok.g2.action",
+									"metric": "s5:crit.bore",
 									"eq": true
 								},
 								{
-									"metric": "s4:ok.g3.signal",
+									"metric": "s5:crit.coat",
 									"eq": true
 								}
 							]
@@ -1137,25 +1585,25 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Every action fits its evidence.",
-							"es": "Cada acción encaja con la evidencia."
+							"en": "Also fits the inspector's time and records why.",
+							"es": "Además cabe en el tiempo del inspector y deja escrito el motivo."
 						},
 						"when": {
 							"all": [
 								{
-									"metric": "s4:ok.g1.action",
+									"metric": "s5:crit.bore",
 									"eq": true
 								},
 								{
-									"metric": "s4:ok.g2.action",
+									"metric": "s5:crit.coat",
 									"eq": true
 								},
 								{
-									"metric": "s4:ok.g3.action",
+									"metric": "s5:crit.time",
 									"eq": true
 								},
 								{
-									"metric": "s4:ok.g4.action",
+									"metric": "s5:crit.reasons",
 									"eq": true
 								}
 							]
@@ -1279,7 +1727,7 @@
 		}
 	],
 	"instructor": {
-		"session_minutes": 105,
+		"session_minutes": 125,
 		"plan": [
 			{
 				"minutes": 15,
@@ -1317,6 +1765,13 @@
 				}
 			},
 			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenario 5: each pair writes a charting plan within the inspector's time and defends it.",
+					"es": "Escenario 5: cada pareja escribe un plan de gráficos dentro del tiempo del inspector y lo defiende."
+				}
+			},
+			{
 				"minutes": 10,
 				"activity": {
 					"en": "Unfamiliar follow-up alone.",
@@ -1340,8 +1795,20 @@
 		],
 		"reading": [
 			{
-				"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.3.2.2, https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm (web page read 2026-12-15; edition to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Leavengood, S. and Reeb, J. E. (Oregon State University), Statistical Process Control, Part 7: Variables Control Charts, Oregon State University Extension EM 9109, May 2015, sections Anatomy of a control chart, the XYZ moisture example and Table 7",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Hardt, D. and Boning, D. (Massachusetts Institute of Technology), 2.830J Control of Manufacturing Processes, Spring 2008, Lecture 7: Shewhart SPC and Process Capability, MIT OpenCourseWare",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Roenigk, D. (UNC School of Government), Process Improvement Tools, course handout 2025, section Understanding Variation with Process Behavior Charts (individuals and moving range)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, sections 6.3.2.1 (mean and range charts, constants) and 6.3.2.2 (individuals chart, flow-rate example)",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -1350,5 +1817,15 @@
 				"es": "Gestión de la calidad; control estadístico de procesos; mejora de operaciones"
 			}
 		]
-	}
+	},
+	"disagreements": [
+		{
+			"en": "Which patterns count as a signal. The Oregon State handout lists a Western Electric set with seven points in a row on one side of the centre line and five steps in one direction. The MIT lecture uses runs of eight or more and trends of six or more. This module counts only points outside the limits, and a plant must write down which set it uses.",
+			"es": "Qué patrones cuentan como señal. La guía de Oregon State da una versión de las reglas de Western Electric con siete puntos seguidos a un lado de la línea central y cinco pasos en la misma dirección. La clase del MIT usa rachas de ocho o más y tendencias de seis o más. Este módulo solo cuenta puntos fuera de los límites, y cada planta debe dejar escrito qué reglas usa."
+		},
+		{
+			"en": "How to measure spread. The MIT lecture builds the Shewhart charts on the subgroup standard deviation. The Oregon State handout advises the range for subgroups of three to five and the standard deviation for larger or uneven ones.",
+			"es": "Cómo medir la dispersión. La clase del MIT construye los gráficos de Shewhart con la desviación estándar del subgrupo. La guía de Oregon State aconseja el rango para subgrupos de tres a cinco y la desviación estándar para subgrupos mayores o desiguales."
+		}
+	]
 }

@@ -178,10 +178,30 @@ static func irr(flows: Array) -> Dictionary:
 static func payback(flows: Array) -> Dictionary:
 	return Appraisal.payback(flows)
 
+# ---- control charts (QU1) --------------------------------------------------------------------------------------------
+
+## Individuals chart: mean +/- 3 x average moving range / 1.128 (d2 for n=2), values in time order.
+static func imr_limits(values: Array) -> Dictionary:
+	if values.size()<2: return {"error":"Give at least two readings in time order."}
+	var ranges: Array=[]
+	for i in range(1,values.size()): ranges.append(absf(float(values[i])-float(values[i-1])))
+	var m: float=mean(values)
+	var mr: float=mean(ranges)
+	return {"mean":m,"mrbar":mr,"ucl":m+3.0*mr/1.128,"lcl":m-3.0*mr/1.128}
+
+## Mean and range charts for equal subgroups. The caller gives the table constants A2, D3, D4 for the subgroup size.
+static func xbar_r_limits(groups: Array, a2: float, d3: float, d4: float) -> Dictionary:
+	if groups.is_empty() or groups.any(func(g): return not g is Array or g.size()<2 or g.size()!=groups[0].size()): return {"error":"Give equal subgroups of two or more."}
+	var means: Array=groups.map(func(g): return mean(g))
+	var ranges: Array=groups.map(func(g): return float(g.max())-float(g.min()))
+	var x: float=mean(means)
+	var r: float=mean(ranges)
+	return {"grand_mean":x,"rbar":r,"ucl_x":x+a2*r,"lcl_x":x-a2*r,"ucl_r":d4*r,"lcl_r":d3*r}
+
 # ---- by name, so module data can name its reference answer -----------------------------------------------------------
 
 ## Functions a module's data may call by name. Each takes one array of arguments.
-const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","z_for_service","normal_cdf","ahp_weight","failure_cost"]
+const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","z_for_service","normal_cdf","ahp_weight","failure_cost","imr","xbar_r"]
 
 ## {"value": float} or {"error": text}. Only scalar functions are reachable by name; use the typed functions for records.
 ## Analytic Hierarchy Process weights from a pairwise comparison matrix (geometric mean of each row, normalised), with
@@ -226,5 +246,7 @@ static func call_named(name: String, args: Array) -> Dictionary:
 			var h: Dictionary=ahp(args[0]) if args.size()==2 and args[0] is Array else {}
 			value=h.weights[int(args[1])] if h.has("weights") and int(args[1])>=0 and int(args[1])<h.weights.size() else NAN
 		"failure_cost": value=float(args[0])+float(args[1])*float(args[2]) if args.size()==3 else NAN # repair + hours x lost output per hour
+		"imr": value=imr_limits(args[0]).get(str(args[1]),NAN) if args.size()==2 and args[0] is Array else NAN # [readings, key]
+		"xbar_r": value=xbar_r_limits(args[0],float(args[1]),float(args[2]),float(args[3])).get(str(args[4]),NAN) if args.size()==5 and args[0] is Array else NAN # [groups, A2, D3, D4, key]
 	if not ok(value): return {"error":"Those inputs do not fit %s." % name}
 	return {"value":float(value)}

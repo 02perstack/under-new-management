@@ -75,9 +75,22 @@ func run() -> void:
 	check(near(Stats.call_named("eoq",[1000,10,0.5]).value,200.0) and near(Stats.call_named("mtbf",[runs]).value,1400.0/3.0) and near(Stats.call_named("npv",[flows,0.1]).value,0.0,0.001),"module data can name a statistic")
 	check(Stats.call_named("eval",[1]).has("error") and Stats.call_named("eoq",[1,2]).has("error") and Stats.call_named("eoq",[1,2,0]).has("error"),"unknown names and bad arguments are refused")
 
+	quality()
+
 	if failures.is_empty():
 		print("PASS: stats %d checks: ACC-1700" % checks)
 		quit(0)
 	else:
 		print("FAIL: stats %d of %d checks failed" % [failures.size(),checks])
 		quit(1)
+
+## #625. Worked examples as printed: NIST/SEMATECH e-Handbook 6.3.2.2 (flow rate), and Leavengood and Reeb, EM 9109,
+## Oregon State University Extension, 2015, Tables 3 and 4 (handle moisture, 12 samples of 5).
+func quality() -> void:
+	var nist: Dictionary=Stats.imr_limits([49.6,47.6,49.9,51.3,47.8,51.2,52.6,52.4,53.6,52.1])
+	check(near(nist.mean,50.81) and near(nist.mrbar,1.8778) and near(nist.ucl,55.8041) and near(nist.lcl,45.8159),"NIST 6.3.2.2: mean 50.81, MR-bar 1.8778, limits 45.8159 and 55.8041")
+	var osu: Array=[[8.8,8.0,5.7,6.1,6.8],[6.9,7.9,5.6,5.0,4.9],[7.0,8.0,5.8,9.0,4.7],[6.7,7.6,8.1,5.0,4.8],[6.9,7.8,8.8,7.1,8.0],[5.1,4.7,5.0,5.1,5.3],[5.0,6.9,7.0,7.6,6.1],[7.0,4.8,5.8,5.0,6.9],[6.8,4.9,5.8,5.0,8.0],[7.9,7.9,6.7,7.1,7.9],[7.0,7.7,6.8,7.0,8.1],[7.0,4.8,5.8,5.0,8.2]]
+	var chart: Dictionary=Stats.xbar_r_limits(osu,0.577,0.0,2.114)
+	check(near(chart.grand_mean,6.56,0.005) and near(chart.rbar,2.5,0.005),"EM 9109 Table 4: grand mean 6.56, average range 2.5")
+	check(Stats.mean(osu[5])<chart.lcl_x and osu.all(func(g): return float(g.max())-float(g.min())<=chart.ucl_r),"EM 9109 Figure 5: only sample 6 falls below the mean chart, ranges are in control")
+	check(Stats.imr_limits([1]).has("error") and Stats.xbar_r_limits([[1,2],[1]],1.0,0.0,1.0).has("error"),"short or unequal data is refused")
