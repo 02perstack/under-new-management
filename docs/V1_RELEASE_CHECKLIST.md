@@ -21,12 +21,12 @@ Plain status for the owner. The checklist items below are unchanged: nothing is 
 - Publishing a V2 and a V3 release (#1048, #1049). These are later versions, not V1.
 - Screen reader support (#231). V1 claims keyboard and mouse only.
 - Languages other than English and Spanish (#83, #562, #999, #1002, #1006 to #1013). English and Spanish stay in V1, verified by the owner.
+- The rest of area templates (HF-22): route ports per area and the building, aisle, rack and bin hierarchy. Confirmed by the owner on 21 Dec 2026 (#1044). The part already built stays in V1.
 
 **Candidates for V2, not yet decided.** Owner to confirm.
 - Multiplayer, online or cloud saves, and rival AI at product level (#100, #103).
 - V2 player profiles (#141 local learner record is separate and stays in V1 scope).
 - Physical controller and touch support (V1 claims keyboard and mouse only, per HC-30).
-- Area templates, if they are not built for V1 (HF-22).
 
 
 Reconciled 2026-12-10 (#78) against `harness/requirements.json` (then 743 rows: 704 implemented, 39 open). Re-counted 2026-12-16 on main `c3da8e1`: 807 rows, 768 marked implemented, 39 open, all 39 open rows V1 and listed below. These are counts of ledger rows marked implemented, not product or release completion. `harness/tests/test_release_gates.py` (`test_checklist_names_every_open_requirement`) fails if an open row is missing here. Native GitHub issues are the operational backlog ([BACKLOG.md](BACKLOG.md) is a historical reference); this checklist holds person checks, owner decisions and release gates, and does not decide scope. A source run does not authorise a release; the owner decides publishing.
@@ -85,7 +85,7 @@ Items marked *owner-reported* were reported done on 2026-12-07; **no evidence re
 | [ ] Rush Order and Guided First Shift journeys from clean profiles on Windows and Web | open | HC-31, PX-001 | Live and review | candidates | needs human sign-off; source tests: `proof_campaign_tests.gd`, `guided_shift_tests.gd`, `shell_navigation_tests.gd` |
 | [ ] One batch stays findable from receiving to dispatch at normal zoom | open | PX-005 | Live and review | candidate | needs human sign-off; source tests: `ui_tests.gd` |
 | [ ] Scaled floor from a plan: edit cells, route equipment, round-trip and undo on claimed inputs | open | HC-44 | Build and Sandbox | candidate | needs human sign-off; source tests: `measured_planner_tests.gd`, `site_editor_tests.gd`, `scenario_layout_tests.gd`, `physical_belt_tests.gd` |
-| [ ] Area templates: route ports and building, aisle, rack, bin hierarchy (unbuilt; build it or the owner rewords it) | open | HF-22 | Build and Sandbox | owner decision or development | partial in source (ACC-1507); no evidence for the missing parts |
+| Area templates: route ports and building, aisle, rack, bin hierarchy: moved to V2, not needed for V1 (owner, 21 Dec 2026, #1044) | open, V2 | HF-22 | Build and Sandbox | none for V1 | partial in source (ACC-1507); no evidence for the missing parts |
 | [ ] Power-circuit outage takes only the affected machines offline | implemented, not accepted | MF-029 | People, safety and continuity | none | implemented in source: `utility_interruption_tests.gd`, `operations_desk_tests.gd`; no human playtest |
 
 ## 5. Owner decisions and scope reconciliation

@@ -1548,7 +1548,7 @@
   {
     "id": "HF-22",
     "description": "Provide area templates with a purpose, allowed stock, capacity, permitted people/equipment, tasks, route ports and visual identity. Support functional zones and overlays such as hazards or vehicle access. Include location hierarchy from building to aisle, rack and bin.",
-    "release": "v1",
+    "release": "post-v1",
     "owner": "Build and Sandbox",
     "acceptance": "Draw a striped receiving lane, a quarantine area, a finished-goods rack, an office or a break room. See tasks and people occupy the relevant area. Crossings, egress and service access use the same geometry.",
     "status": "open",
@@ -1565,7 +1565,7 @@
     ],
     "dependencies": [],
     "evidence_leads": "measured_planner_tests, site_editor_tests, scenario_layout_tests, physical_belt_tests",
-    "next_action": "Partial (ACC-1507): area templates now record allowed stock, capacity, lead-only access and vehicle rule, edited under Area rules, with occupancy and breaches in the Services view. Lead-only access is enforced; stock, capacity and vehicle breaches are reported only. Missing: route ports per area and the building, aisle, rack, bin location hierarchy (no bins are modelled).",
+    "next_action": "Moved to V2 by the owner (#1044, confirmed 2026-12-21). Partial (ACC-1507): area templates now record allowed stock, capacity, lead-only access and vehicle rule, edited under Area rules, with occupancy and breaches in the Services view. Lead-only access is enforced; stock, capacity and vehicle breaches are reported only. Missing: route ports per area and the building, aisle, rack, bin location hierarchy (no bins are modelled).",
     "release_source": "harness/recovered/Work-in-Motion-Release-Roadmap.md"
   },
   {

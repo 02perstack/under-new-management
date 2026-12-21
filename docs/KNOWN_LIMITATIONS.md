@@ -57,4 +57,4 @@ Source reading and headless suites on one Windows 11 computer, by an AI agent. N
 - Not re-checked here: every frame rate and timing figure, browser behaviour in a browser, the scripted-play findings, and everything under "needs a person". Each limit still has to be re-checked on the frozen release build.
 
 ## Open in the requirement register
-The 39 open rows are all V1 and are listed in the [V1 checklist](V1_RELEASE_CHECKLIST.md): mostly acceptance by a person on a release candidate, plus HF-22 (area templates), which is only partly built.
+Of the 39 open rows, 38 are V1: mostly acceptance by a person on a release candidate. The other is HF-22 (area templates), which is only partly built and was moved to V2 by the owner on 21 December 2026. All 39 are listed in the [V1 checklist](V1_RELEASE_CHECKLIST.md).
