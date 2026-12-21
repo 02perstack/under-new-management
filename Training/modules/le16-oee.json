@@ -61,9 +61,25 @@
 			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Gopalakrishnan, M. (Chalmers University of Technology), Data-Driven Decision Support for Maintenance Prioritisation, doctoral thesis, 2018, section 4.2.1 and Table 3",
+			"cite": "Ng Corrales, L. del C., Lambán, M. P., Hernandez Korner, M. E. and Royo, J. (University of Zaragoza and Technological University of Panama), 'Overall Equipment Effectiveness: Systematic Literature Review and Overview of Different Approaches', Applied Sciences 10(18), 2020, article 6469, section 1",
 			"status": "confirmed",
 			"type": "university",
+			"url": "https://www.mdpi.com/2076-3417/10/18/6469",
+			"jurisdiction": "Spain",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Ylipää, T., Skoogh, A., Bokrantz, J. and Gopalakrishnan, M. (Chalmers University of Technology), 'Identification of maintenance improvement potential using OEE assessment', International Journal of Productivity and Performance Management 66(1), 2017, pp. 126-143, abstract (repository record)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://research.chalmers.se/publication/246608",
+			"jurisdiction": "Sweden",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Gopalakrishnan, M. (Chalmers University of Technology), Data-Driven Decision Support for Maintenance Prioritisation, doctoral thesis, 2018, section 4.2.1 and Table 3",
+			"status": "confirmed",
+			"type": "thesis",
 			"url": "https://research.chalmers.se/publication/504263/file/504263_Fulltext.pdf",
 			"jurisdiction": "Sweden",
 			"checked": "2026-12-21"
@@ -71,7 +87,7 @@
 		{
 			"cite": "Kumar, A. and Sahu, A. (Uppsala University), Calculation and Analysis of Overall Equipment Effectiveness (OEE), master's thesis, September 2023, section 2 on OEE and the six big losses",
 			"status": "confirmed",
-			"type": "university",
+			"type": "thesis",
 			"url": "https://www.diva-portal.org/smash/get/diva2:1797378/FULLTEXT01.pdf",
 			"jurisdiction": "Sweden",
 			"checked": "2026-12-21"
@@ -1226,6 +1242,14 @@
 				"status": "confirmed"
 			},
 			{
+				"cite": "Ng Corrales, L. del C., Lambán, M. P., Hernandez Korner, M. E. and Royo, J. (University of Zaragoza and Technological University of Panama), 'Overall Equipment Effectiveness: Systematic Literature Review and Overview of Different Approaches', Applied Sciences 10(18), 2020, article 6469, section 1",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Ylipää, T., Skoogh, A., Bokrantz, J. and Gopalakrishnan, M. (Chalmers University of Technology), 'Identification of maintenance improvement potential using OEE assessment', International Journal of Productivity and Performance Management 66(1), 2017, pp. 126-143, abstract (repository record)",
+				"status": "confirmed"
+			},
+			{
 				"cite": "Gopalakrishnan, M. (Chalmers University of Technology), Data-Driven Decision Support for Maintenance Prioritisation, doctoral thesis, 2018, section 4.2.1 and Table 3",
 				"status": "confirmed"
 			},
@@ -1243,12 +1267,12 @@
 	},
 	"disagreements": [
 		{
-			"en": "Whether planned stops count. The Uppsala thesis reports that Nakajima's original definition did not consider planned downtime. The Chalmers study lists planned stop time among the losses it measured. This module takes planned stops out first, so say which you did before comparing two figures.",
-			"es": "Si cuentan las paradas planificadas. La tesis de Uppsala señala que la definición original de Nakajima no consideraba el tiempo de parada planificado. El estudio de Chalmers incluye las paradas planificadas entre las pérdidas medidas. Este módulo las resta primero: di qué hiciste antes de comparar dos cifras."
+			"en": "Whether planned stops count. The Uppsala thesis reports that Nakajima's original definition did not consider planned downtime. A Chalmers journal study lists planned stop time among the losses it measured. This module takes planned stops out first, so say which you did before comparing two figures.",
+			"es": "Si cuentan las paradas planificadas. La tesis de Uppsala señala que la definición original de Nakajima no consideraba el tiempo de parada planificado. Un estudio de Chalmers en una revista incluye las paradas planificadas entre las pérdidas medidas. Este módulo las resta primero: di qué hiciste antes de comparar dos cifras."
 		},
 		{
-			"en": "Which six losses. The Lean Enterprise Institute ends its list with scrap and rework. The table in the Uppsala thesis ends with start-up discards and manufacturing rejects, so the same minutes can be filed under different names.",
-			"es": "Cuáles son las seis pérdidas. El Lean Enterprise Institute cierra su lista con desecho y retrabajo. La tabla de la tesis de Uppsala la cierra con descartes de arranque y rechazos de producción, así que los mismos minutos pueden anotarse con nombres distintos."
+			"en": "Which six losses. The Lean Enterprise Institute ends its list with scrap and rework. A review from the University of Zaragoza ends with process defects and reduced yield. The table in the Uppsala thesis ends with start-up discards and manufacturing rejects, so the same minutes can be filed under different names.",
+			"es": "Cuáles son las seis pérdidas. El Lean Enterprise Institute cierra su lista con desecho y retrabajo. Una revisión de la Universidad de Zaragoza termina con defectos de proceso y menor rendimiento. La tabla de la tesis de Uppsala la cierra con descartes de arranque y rechazos de producción, así que los mismos minutos pueden anotarse con nombres distintos."
 		}
 	],
 	"registers": {
