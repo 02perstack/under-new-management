@@ -11,6 +11,70 @@ const Model=preload("res://game/sim/simulation.gd")
 const Walk=preload("res://tests/module_walk.gd")
 const IDS=["sa1-hierarchy-of-controls","sa2-risk-matrix","sa3-job-safety-analysis","sa4-human-performance-learning"]
 
+## Plant hazard rebuild, batch 4: SA27 confined space entry (#502) and SA8 permit to work for hot work (#503).
+## Each plan lists the lines included in the register; every other line is left out. `needed` are lines no safe plan may drop.
+const PLANS_4={
+	"sa27-confined-space":{"sid":"s3","good":[["isolate","tests","vent","standby","siterescue","permit","keepdate"],["isolate","tests","vent","standby","hiredrescue","permit","movedate"]],"needed":["isolate","tests","vent","standby","siterescue","permit"],"weak":["valve","sniff","sharedstandby","call","email"]},
+	"sa8-permit-to-work":{"sid":"s4","good":[["move","authorise","watch","decantlater","handover","close"],["clear","authorise","watch","decantbefore","handover","close"]],"needed":["move","authorise","watch","decantlater","handover","close"],"weak":["extinguisher","selfsign","passby","decantbeside","rollover","closeearly"]},
+}
+
+func plant_hazards_4() -> void:
+	for id in PLANS_4:
+		var m: Dictionary=load_module(id)
+		if m.is_empty(): continue
+		var plan: Dictionary=PLANS_4[id]
+		check(Module.module_issue(m)=="" and not Module.is_reviewed(m) and m.title.en.ends_with("(draft, not reviewed)") and m.title.es.ends_with("(borrador, sin revisar)"),id+": valid draft")
+		check(Module.sourced(m) and Module.review_label(m,"en")==Walk.label_of(m) and Module.spanish_gaps(m).is_empty() and m.disagreements.size()>=2,id+": sourced, labelled, in Spanish, with disagreements")
+		check(JSON.stringify(m.scope.not_covered).contains("Not reviewed by a qualified person") and JSON.stringify(m.scope.not_covered).contains("Not a work procedure"),id+": scope limits")
+		check(m.sources.any(func(s): return s.type=="law" and s.jurisdiction.contains("OSHA")) and m.sources.any(func(s): return s.type=="regulator" and s.jurisdiction.contains("New South Wales")),id+": law and regulator for both places")
+		var rows: Array=Reg.rows(Module.register_spec(m,plan.sid)).map(func(r): return str(r.id))
+		var make=func(included: Array) -> Dictionary:
+			var cells: Dictionary={}
+			for row in rows:
+				cells[row+".use"]="in" if row in included else "out"
+				cells[row+".reason"]="The named supervisor checks this and stops the work if it is missing."
+			return {"state":{"cells":cells,"order":rows}}
+		var met=func(included: Array) -> bool:
+			var metrics: Dictionary=Module.check_task(m,plan.sid,make.call(included),"en").metrics
+			var keys: Array=metrics.keys().filter(func(k): return k.begins_with("crit."))
+			return not keys.is_empty() and keys.all(func(k): return metrics[k])
+		check(met.call(plan.good[0]) and met.call(plan.good[1]),id+": both safe plans meet every criterion")
+		check(rows.filter(func(r): return (r in plan.good[0])!=(r in plan.good[1])).size()>=2,id+": the two plans are different choices")
+		for row in plan.needed:
+			var base: Array=plan.good[0] if row in plan.good[0] else plan.good[1]
+			check(not met.call(base.filter(func(r): return r!=row)),id+": no accepted plan drops "+row)
+		for row in plan.weak: check(not met.call(plan.good[0]+[row]),id+": a weak substitute is refused: "+row)
+		var all: Dictionary={}
+		for s in m.scenarios+[m.follow_up_case]:
+			var sid: String=str(s.id)
+			all[sid]=make.call(plan.good[0]) if sid==plan.sid else right_response(m,sid)
+			check(Module.check_task(m,sid,all[sid],"es").items.all(func(i): return i.ok),id+"/"+sid+": the answer key is accepted")
+		var done: Dictionary=Rubric.evaluate(m,play(m,all),"en")
+		check(done.status=="passed" and done.pct>=99.0 and Rubric.misconceptions(m,play(m,all),"en").is_empty(),id+": right work passes: "+str(done.status)+" "+str(done.pct))
+		var unsafe: Dictionary=all.duplicate()
+		unsafe[plan.sid]=make.call(plan.good[0]+[plan.weak[0]])
+		check(Rubric.evaluate(m,play(m,unsafe),"en").status=="not_passed",id+": the unsafe plan fails")
+		unsafe=all.duplicate()
+		unsafe.s1={"choice":m.scenarios[0].task.options.filter(func(o): return int(o.level)==0)[0].id}
+		check(Rubric.evaluate(m,play(m,unsafe),"en").status=="not_passed",id+": the deadline shortcut does not pass")
+		check(Module.export_markdown(m,"es").contains(Module.review_label(m,"es")),id+": instructor export")
+	# Printed limits, as printed. 29 CFR 1910.146(b): 19.5 and 23.5 percent oxygen, 10 percent LFL; SafeWork NSW Confined
+	# spaces code: 5 per cent and 10 per cent LEL. 29 CFR 1910.252(a)(2): 35 feet (10.7 m), a half hour. Western Sydney
+	# University Hot Works page: 30 minutes, then a further 60. Readings and layout are made up; there is no published calculation.
+	var confined: Dictionary=load_module("sa27-confined-space")
+	var printed: String=JSON.stringify(Module.scenario(confined,"s2").sheet)
+	for figure in ["19.5%","23.5%","10% of its lower flammable limit","5% of its lower explosive limit"]: check(printed.contains(figure),"SA27 prints "+figure)
+	var slip: Dictionary=Module.check_task(confined,"s2",{"values":{"osha":2,"nsw":2,"out":1}},"en")
+	check(slip.metrics["ok.osha"] and slip.metrics["ok.out"] and slip.metrics["misconception.one_limit_everywhere"],"SA27: the 10 percent figure used for New South Wales is named")
+	var hot: Dictionary=load_module("sa8-permit-to-work")
+	printed=JSON.stringify(Module.scenario(hot,"s2").sheet)
+	for figure in ["35 feet (10.7 m)","half hour","30 minutes","further 60"]: check(printed.contains(figure),"SA8 prints "+figure)
+	slip=Module.check_task(hot,"s2",{"values":{"near":4,"shift":4.7,"after":0,"wsu":90}},"en")
+	check(slip.metrics["ok.near"] and slip.metrics["ok.shift"] and slip.metrics["ok.wsu"] and slip.metrics["misconception.out_when_arc_stops"],"SA8: ending the watch with the arc is named")
+	var clash: Dictionary=right_response(hot,"s3")
+	clash.state.cells["decant.verdict"]="free"
+	check(Rubric.misconceptions(hot,play(hot,{"s3":clash}),"en").any(func(x): return x.id=="one_permit_at_a_time"),"SA8: missing the clash is named")
+
 func load_module(id: String) -> Dictionary:
 	var r: Dictionary=Module.load_file(Module.DIR+id+".json")
 	check(r.has("module"),id+" loads: "+str(r.get("error","")))
@@ -179,6 +243,7 @@ func plant_hazards_3() -> void:
 
 func run() -> void:
 	plant_hazards_1()
+	plant_hazards_4()
 	var source: String=FileAccess.get_file_as_string("res://tests/safety_method_modules_tests.gd")
 	for id in IDS:
 		var m: Dictionary=load_module(id)
