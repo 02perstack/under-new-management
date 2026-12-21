@@ -154,12 +154,15 @@ func human_performance() -> void:
 func us_law_modules() -> void:
 	var drive: Dictionary={"pay":"refer","talk":"leave","late":"records","closure":"refer","lead":"legal"}
 	var cover: Dictionary={"b1":"ben","b2":"ben","b3":"chi","b4":"chi"}
+	var claim: Dictionary={"first":"care","state":"both","details":"private","money":"estimate","return":"limits"}
 	var cases: Dictionary={
 		# #966: NLRB v. Transportation Management, 462 U.S. 393: a real infraction, common, never disciplined, warnings skipped, supervisor upset.
 		"lr35-union-organizing-decision":{"at":"o1","published":{"did_it.points":"not_enough","common.points":"against","nobody.points":"against","warnings.points":"against","upset.points":"against"},
 			"plans":[drive,drive.merged({"closure":"facts"},true)],"unsafe":drive.merged({"late":"warn"},true)},
 		# #967: scenario o1 is a calculation; the figures 29 CFR 778 prints are asserted below.
 		"us9-overtime-pay":{"at":"","published":{},"plans":[cover,cover.merged({"b4":"ana"},true)],"unsafe":cover.merged({"b4":"next"},true)},
+		# #969: scenario o1 is a calculation; the California guidebook's figures are asserted below.
+		"us11-workers-comp-two-states":{"at":"","published":{},"plans":[claim,claim.merged({"state":"form","return":"modified"},true)],"unsafe":claim.merged({"state":"wait"},true)},
 	}
 	for id in cases:
 		var c: Dictionary=cases[id]
@@ -185,6 +188,10 @@ func us_law_modules() -> void:
 	var printed_pay: Dictionary=Module.check_task(overtime,"o1",{"values":{"plain":588,"bonus":637,"salary":9,"weeks":10}},"en").metrics
 	check(printed_pay.items_pct==100.0,"US9 accepts the figures 29 CFR 778 prints")
 	check(Module.check_task(overtime,"o1",{"values":{"bonus":634}},"en").metrics.get("misconception.bonus_outside_rate",false),"US9 names the bonus left out of the rate")
+	# California DWC guidebook, chapter 5: $300 gives $200; $367 gives $244.67; $90 of lost wages gives $60. NY WCL 12: seven days.
+	var claims: Dictionary=Module.load_file(Module.DIR+"us11-workers-comp-two-states.json").module
+	check(Module.check_task(claims,"o1",{"values":{"g300":200,"aide":244.67,"tpd":60,"wait10":7,"wait20":0}},"en").metrics.items_pct==100.0,"US11 accepts the figures the guidebook prints")
+	check(Module.check_task(claims,"f1",{"values":{"ny":300}},"en").metrics.get("misconception.minimum_missed",false),"US11 names the missed minimum")
 
 ## A careful player's answer to one scenario; `plan` is the choice per row of a Create task.
 func careful(m: Dictionary, s: Dictionary, plan: Dictionary) -> Dictionary:
