@@ -1,0 +1,1717 @@
+{
+	"id": "sa28-lifting-operations",
+	"kind": "method_module",
+	"method_id": "SA28",
+	"tier": "B",
+	"wave": 3,
+	"title": {
+		"en": "Lift planning: a new machine crosses a working floor (draft, not reviewed)",
+		"es": "Planificación de izados: una máquina nueva cruza el piso de trabajo (borrador, sin revisar)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "The hierarchy of controls and a basic risk matrix (SA1, SA2). Resolving a force into horizontal and vertical parts with sine and cosine.",
+		"es": "La jerarquía de controles y una matriz de riesgo básica (SA1, SA2). Descomponer una fuerza en partes horizontal y vertical con seno y coseno."
+	},
+	"outcomes": [
+		{
+			"id": "apply",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out the tension in each leg of a two-leg sling from the load and the angles.",
+				"es": "Calcular la tensión de cada ramal de una eslinga de dos ramales a partir de la carga y los ángulos."
+			}
+		},
+		{
+			"id": "analyse",
+			"bloom": "analyse",
+			"text": {
+				"en": "Work out how much of the hoist's rating the lift uses and find what makes it a critical lift.",
+				"es": "Calcular qué parte de la capacidad del polipasto usa el izado y hallar qué lo convierte en izado crítico."
+			}
+		},
+		{
+			"id": "create",
+			"bloom": "create",
+			"text": {
+				"en": "Write a lift plan with the weight evidence, equipment, exclusion area, competent person and stop condition.",
+				"es": "Escribir un plan de izado con la evidencia del peso, el equipo, la zona de exclusión, la persona competente y la condición de parada."
+			}
+		},
+		{
+			"id": "evaluate",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge whether equipment may return to use after something goes wrong, and on whose authority.",
+				"es": "Juzgar si un equipo puede volver al uso después de una incidencia, y con qué autoridad."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Moebs, W., Ling, S. J. and Sanny, J., University Physics Volume 1, OpenStax, Rice University, 2016, section 6.1, Example 6.1 'Different Tensions at Different Angles'",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://openstax.org/books/university-physics-volume-1/pages/6-1-solving-problems-with-newtons-laws",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "University of Nebraska-Lincoln, Environmental Health and Safety, Safe Operating Procedure 'Hoists and Cranes', revised July 2013",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ehs.unl.edu/sites/unl.edu.business-and-finance.university-operations.ehs/files/media/file/s-hoist_crane.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "University of Wisconsin-Madison, Facilities Planning and Management knowledge base, article 161177 on crane and hoist safety, web page, undated, critical lifts and lift plans",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://kb.wisc.edu/fpm/161177",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "SLAC National Accelerator Laboratory, 'Hoisting and Rigging: Lift Requirements', SLAC-I-730-0A21S-060-R006, 24 June 2025, sections 2 and 2.3",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www-group.slac.stanford.edu/esh/eshmanual/references/hoistingReqLift.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "SafeWork NSW, Code of Practice: Managing the risks of plant in the workplace (2022 file), pages on plant that lifts or suspends loads; refers to clause 219 of the Work Health and Safety Regulation 2017",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0019/52156/Code-of-practice_Managing-the-risks-of-plant-in-the-workplace_2022.pdf",
+			"jurisdiction": "Australia, New South Wales",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "SafeWork NSW, 'Legislation', web page: the Work Health and Safety Regulation 2025 commenced on 22 August 2025 and its provisions are now called sections (the Regulation itself was not opened: the legislation site refused)",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.safework.nsw.gov.au/legal-obligations/legislation",
+			"jurisdiction": "Australia, New South Wales",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "29 CFR 1910.179, Overhead and gantry cranes, osha.gov, paragraphs (b)(5), (k), (l)(3) and (n)",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.179",
+			"jurisdiction": "United States (federal OSHA)",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "29 CFR 1910.184, Slings, osha.gov, paragraphs (b), (c), (d) and (e)",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.184",
+			"jurisdiction": "United States (federal OSHA)",
+			"checked": "2026-12-21"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "What makes a lift critical: the University of Wisconsin uses numbers (over 75% of rated capacity, sling angles under 30 degrees, among others); SLAC asks whether ordinary requirements are enough to control the consequences, and any lift with more than one crane counts.",
+			"es": "Qué hace crítico un izado: la Universidad de Wisconsin usa cifras (más del 75 % de la capacidad, ángulos de eslinga menores de 30 grados, entre otros); SLAC pregunta si los requisitos ordinarios bastan para controlar las consecuencias, y todo izado con más de una grúa cuenta."
+		},
+		{
+			"en": "Sling angle: the University of Nebraska-Lincoln calls 60 to 90 degrees ideal and allows as low as 45; Wisconsin only marks a lift critical below 30 degrees. This module asks that each leg stays within its rating at the angle used, and does not accept 30 degrees here because the load then exceeds the rating.",
+			"es": "Ángulo de eslinga: la Universidad de Nebraska-Lincoln considera ideales de 60 a 90 grados y admite hasta 45; Wisconsin solo marca como crítico por debajo de 30. Este módulo exige que cada ramal quede dentro de su capacidad con el ángulo usado, y no acepta 30 grados aquí porque la carga supera la capacidad."
+		},
+		{
+			"en": "Loads over people, on the date checked: the New South Wales code says the person must ensure, so far as reasonably practicable, that no load is suspended or travels over a person unless the plant is designed for that; US 29 CFR 1910.179(n)(3)(vi) asks employers to require operators to avoid carrying loads over people, and covers overhead and gantry cranes, so a portable borrowed hoist may fall under other rules.",
+			"es": "Cargas sobre personas, en la fecha consultada: el código de Nueva Gales del Sur dice que hay que asegurar, en la medida razonablemente practicable, que ninguna carga se suspenda o pase sobre una persona salvo que el equipo esté diseñado para ello; la 29 CFR 1910.179(n)(3)(vi) de EE. UU. pide exigir a los operadores que eviten llevar cargas sobre personas, y cubre puentes y pórticos grúa, así que un polipasto portátil prestado puede caer en otras reglas."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Management judgement about a lift: what evidence to ask for, which controls to choose, and who may authorise equipment back into use.",
+				"es": "Juicio de dirección sobre un izado: qué evidencia pedir, qué controles elegir y quién puede autorizar que un equipo vuelva al uso."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "This is not a rigging procedure or a lift plan for real use. It gives no steps for slinging, operating a hoist or testing equipment. Licensing, lifting people, centre of gravity and dynamic loads are not covered.",
+				"es": "Esto no es un procedimiento de eslingado ni un plan de izado para uso real. No da pasos para eslingar, manejar un polipasto ni ensayar equipos. No cubre licencias, elevación de personas, centro de gravedad ni cargas dinámicas."
+			},
+			{
+				"en": "Not reviewed by a qualified person. Law is summarised for two places only, New South Wales and US federal OSHA general industry, as read on the date checked.",
+				"es": "No revisado por una persona cualificada. La ley se resume solo para dos lugares, Nueva Gales del Sur y la industria general de OSHA federal de EE. UU., según lo leído en la fecha consultada."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Two equal legs, an even load and no movement shocks. The pallet-jack part of the move is planned with the lift but not calculated.",
+				"es": "Dos ramales iguales, carga equilibrada y sin golpes de movimiento. El tramo con la transpaleta se planifica con el izado pero no se calcula."
+			},
+			{
+				"en": "The worked example is a textbook traffic light on two wires. The statics are the same as for two sling legs.",
+				"es": "El ejemplo resuelto es un semáforo de libro colgado de dos cables. La estática es la misma que la de dos ramales."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "What the legs and the hoist carry",
+				"es": "Qué soportan los ramales y el polipasto"
+			},
+			"brief": {
+				"en": "First the textbook case: a 15.0 kg traffic light (147 N) hangs from wires at 30° and 45° above the horizontal. Then the machine: 1200 kg, on two equal sling legs, under a borrowed hoist rated 1500 kg, with 60 kg of slings and shackles.",
+				"es": "Primero el caso del libro: un semáforo de 15,0 kg (147 N) cuelga de cables a 30° y 45° sobre la horizontal. Después la máquina: 1200 kg, en dos ramales iguales, bajo un polipasto prestado de 1500 kg, con 60 kg de eslingas y grilletes."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The 1200 kg comes from the order paperwork. Nobody has compared it with the machine's plate.",
+				"es": "Los 1200 kg salen del papeleo del pedido. Nadie lo ha comparado con la placa de la máquina."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "t1",
+						"label": {
+							"en": "Textbook: tension in the 30° wire, N",
+							"es": "Libro: tensión del cable a 30°, N"
+						},
+						"expect": {
+							"stat": "sling_leg",
+							"args": [
+								147,
+								30,
+								45
+							]
+						},
+						"tolerance": 1.0,
+						"why": {
+							"en": "Horizontal and vertical balance give about 108 N.",
+							"es": "El equilibrio horizontal y vertical da unos 108 N."
+						},
+						"errors": [
+							{
+								"near": 73.5,
+								"tolerance": 1,
+								"misconception": "half_each",
+								"why": {
+									"en": "Half the weight each is true only when the angle is ignored.",
+									"es": "La mitad del peso cada uno solo vale si se ignora el ángulo."
+								}
+							}
+						]
+					},
+					{
+						"id": "t2",
+						"label": {
+							"en": "Textbook: tension in the 45° wire, N",
+							"es": "Libro: tensión del cable a 45°, N"
+						},
+						"expect": {
+							"stat": "sling_leg",
+							"args": [
+								147,
+								45,
+								30
+							]
+						},
+						"tolerance": 1.0,
+						"why": {
+							"en": "About 132 N: the steeper wire carries more.",
+							"es": "Unos 132 N: el cable más vertical soporta más."
+						}
+					},
+					{
+						"id": "leg60",
+						"label": {
+							"en": "Machine: kg-force in each leg at 60° from horizontal",
+							"es": "Máquina: kgf en cada ramal a 60° con la horizontal"
+						},
+						"expect": {
+							"stat": "sling_leg",
+							"args": [
+								1200,
+								60,
+								60
+							]
+						},
+						"tolerance": 3,
+						"why": {
+							"en": "600 kg / sin 60° = about 693 kg in each leg, more than half the load.",
+							"es": "600 kg / sen 60° = unos 693 kg en cada ramal, más que la mitad de la carga."
+						},
+						"errors": [
+							{
+								"near": 600,
+								"tolerance": 3,
+								"misconception": "half_each",
+								"why": {
+									"en": "600 kg is half the load: it forgets that a slanted leg pulls sideways too.",
+									"es": "600 kg es la mitad de la carga: olvida que un ramal inclinado también tira de lado."
+								}
+							}
+						]
+					},
+					{
+						"id": "leg30",
+						"label": {
+							"en": "Machine: kg-force in each leg at 30° from horizontal",
+							"es": "Máquina: kgf en cada ramal a 30° con la horizontal"
+						},
+						"expect": {
+							"stat": "sling_leg",
+							"args": [
+								1200,
+								30,
+								30
+							]
+						},
+						"tolerance": 3,
+						"why": {
+							"en": "600 kg / sin 30° = 1200 kg: each leg carries the whole load.",
+							"es": "600 kg / sen 30° = 1200 kg: cada ramal soporta toda la carga."
+						},
+						"errors": [
+							{
+								"near": 600,
+								"tolerance": 3,
+								"misconception": "half_each",
+								"why": {
+									"en": "Opening the sling raises the tension. At 30° it is double the half-load.",
+									"es": "Abrir la eslinga sube la tensión. A 30° es el doble de la mitad."
+								}
+							}
+						]
+					},
+					{
+						"id": "pct",
+						"label": {
+							"en": "Percentage of the hoist's rating used, with slings and shackles",
+							"es": "Porcentaje de la capacidad del polipasto usado, con eslingas y grilletes"
+						},
+						"expect": {
+							"value": 84
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "(1200 + 60) / 1500 = 84%. That is above the 75% at which the University of Wisconsin calls a lift critical.",
+							"es": "(1200 + 60) / 1500 = 84 %. Supera el 75 % a partir del cual la Universidad de Wisconsin considera crítico el izado."
+						},
+						"errors": [
+							{
+								"near": 80,
+								"tolerance": 0.4,
+								"misconception": "rating_is_enough",
+								"why": {
+									"en": "80% leaves out the 60 kg of slings and shackles hanging from the hook.",
+									"es": "80 % olvida los 60 kg de eslingas y grilletes que cuelgan del gancho."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Write the lift plan",
+				"es": "Escribe el plan de izado"
+			},
+			"brief": {
+				"en": "The machine arrives on a pallet jack with a borrowed hoist. The route crosses the main working floor at mid-morning past two workstations in use. The driver can come back after the shift. Write the plan. Another time removes people from the path but does not replace planning the lift.",
+				"es": "La máquina llega en una transpaleta con un polipasto prestado. El recorrido cruza el piso principal a media mañana junto a dos puestos en uso. El repartidor puede volver después del turno. Escribe el plan. Otro horario aparta a la gente del recorrido, pero no sustituye planificar el izado."
+			},
+			"data": {},
+			"sheet": [
+				{
+					"en": "Load 1200 kg on the order form; slings and shackles 60 kg. Borrowed hoist rated 1500 kg.",
+					"es": "Carga de 1200 kg según el pedido; eslingas y grilletes 60 kg. Polipasto prestado de 1500 kg."
+				},
+				{
+					"en": "Kg in each leg of a two-leg sling: half the load divided by the sine of the angle from horizontal (sin 60° = 0.866, sin 45° = 0.707, sin 30° = 0.5).",
+					"es": "Kg en cada ramal: la mitad de la carga dividida por el seno del ángulo con la horizontal (sen 60° = 0,866; sen 45° = 0,707; sen 30° = 0,5)."
+				}
+			],
+			"imperfect": {
+				"en": "The borrowed hoist's paperwork has not been seen, and the weight rests on the order form.",
+				"es": "No se ha visto la documentación del polipasto prestado y el peso sale del formulario del pedido."
+			},
+			"task": {
+				"type": "register",
+				"register": "machine",
+				"criteria": [
+					{
+						"id": "weight",
+						"kind": "total",
+						"text": {
+							"en": "The weight is known from evidence",
+							"es": "El peso se conoce con evidencia"
+						},
+						"why": {
+							"en": "Every later figure rests on the weight. An estimate by eye or by the driver is not evidence.",
+							"es": "Todas las cifras posteriores dependen del peso. Una estimación a ojo o del repartidor no es evidencia."
+						},
+						"column": "weight",
+						"amounts": {
+							"plan": {
+								"plate": 0,
+								"weighed": 0,
+								"driver": 1,
+								"size": 1
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "hoist",
+						"kind": "total",
+						"text": {
+							"en": "The hoist has a readable rating, a current inspection and enough capacity",
+							"es": "El polipasto tiene capacidad legible, inspección vigente y capacidad suficiente"
+						},
+						"why": {
+							"en": "The load must stay within the rating of every part, with a record that the part has been inspected.",
+							"es": "La carga debe quedar dentro de la capacidad de cada elemento, con registro de que se ha inspeccionado."
+						},
+						"column": "hoist",
+						"amounts": {
+							"plan": {
+								"loan_checked": 0,
+								"bigger": 0,
+								"loan_trust": 1,
+								"small": 1
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "sling",
+						"kind": "total",
+						"text": {
+							"en": "Each sling leg is within its rating at this angle",
+							"es": "Cada ramal está dentro de su capacidad con este ángulo"
+						},
+						"why": {
+							"en": "Divide half the load by the sine of the angle from horizontal. A flatter sling carries more.",
+							"es": "Divide la mitad de la carga por el seno del ángulo con la horizontal. Cuanto más abierta la eslinga, más carga."
+						},
+						"column": "sling",
+						"amounts": {
+							"plan": {
+								"a60_750": 0,
+								"a45_1000": 0,
+								"a45_750": 1,
+								"a30_1000": 1
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "area",
+						"kind": "total",
+						"text": {
+							"en": "Nobody can be under or beside the load path",
+							"es": "Nadie puede estar bajo el recorrido de la carga ni junto a él"
+						},
+						"why": {
+							"en": "A warning or a slow move leaves people in the path.",
+							"es": "Un aviso o ir despacio dejan a las personas en el recorrido."
+						},
+						"column": "area",
+						"amounts": {
+							"plan": {
+								"after": 0,
+								"barrier": 0,
+								"spotter": 1,
+								"slow": 1
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "lead",
+						"kind": "total",
+						"text": {
+							"en": "A competent person plans and directs it",
+							"es": "Lo planifica y dirige una persona competente"
+						},
+						"why": {
+							"en": "Experience of the floor or of delivery is not competence to plan a lift.",
+							"es": "Conocer la planta o repartir no es ser competente para planificar un izado."
+						},
+						"column": "lead",
+						"amounts": {
+							"plan": {
+								"competent": 0,
+								"contractor": 0,
+								"super": 1,
+								"driver": 1
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "stop",
+						"kind": "filled",
+						"text": {
+							"en": "A stop condition and who calls it",
+							"es": "Una condición de parada y quién la activa"
+						},
+						"why": {
+							"en": "A plan with no stop condition keeps going when something changes.",
+							"es": "Un plan sin condición de parada sigue adelante cuando algo cambia."
+						},
+						"column": "stop",
+						"min_length": 30
+					},
+					{
+						"id": "reason",
+						"kind": "filled",
+						"text": {
+							"en": "A written reason",
+							"es": "Un motivo escrito"
+						},
+						"why": {
+							"en": "Say which evidence the plan rests on.",
+							"es": "Di en qué evidencia se apoya el plan."
+						},
+						"column": "reason",
+						"min_length": 30
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "The load jerked",
+				"es": "La carga dio un tirón"
+			},
+			"brief": {
+				"en": "During the first raise of a few centimetres the load jerked and the hoist slipped before it held. The load is down again. The driver is waiting and the operator says it held in the end. What do you decide?",
+				"es": "Al levantar los primeros centímetros la carga dio un tirón y el polipasto patinó antes de sujetar. La carga está de nuevo en el suelo. El repartidor espera y el operador dice que al final aguantó. ¿Qué decides?"
+			},
+			"data": {},
+			"imperfect": {
+				"en": "Nobody knows why it slipped or what the jerk did to the slings and hook.",
+				"es": "Nadie sabe por qué patinó ni qué hizo el tirón a las eslingas y el gancho."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "quarantine",
+						"label": {
+							"en": "Stop; tag the hoist and slings out; designated people inspect and repair; load test where required; the authorised person releases them before any further lift",
+							"es": "Parar; etiquetar polipasto y eslingas fuera de servicio; las personas designadas inspeccionan y reparan; ensayo de carga cuando se exija; la persona autorizada los libera antes de otro izado"
+						},
+						"level": 2,
+						"why": {
+							"en": "Unsafe conditions are corrected before equipment goes back, by designated people (29 CFR 1910.179(l)(3)); damaged slings are removed at once (1910.184(d)).",
+							"es": "Las condiciones inseguras se corrigen antes de que el equipo vuelva, por personas designadas (29 CFR 1910.179(l)(3)); las eslingas dañadas se retiran de inmediato (1910.184(d))."
+						}
+					},
+					{
+						"id": "swap",
+						"label": {
+							"en": "Stop; quarantine both for inspection; replan with inspected equipment on another day, approved again by the authorised person",
+							"es": "Parar; poner ambos en cuarentena para inspección; replanificar con equipo inspeccionado otro día, con nueva aprobación de la persona autorizada"
+						},
+						"level": 2,
+						"why": {
+							"en": "Nothing suspect is used again, and a changed plan is approved again.",
+							"es": "No se vuelve a usar nada sospechoso, y el plan cambiado se aprueba de nuevo."
+						}
+					},
+					{
+						"id": "retry",
+						"label": {
+							"en": "Try again more slowly; it held in the end",
+							"es": "Probar otra vez más despacio; al final aguantó"
+						},
+						"level": 0,
+						"why": {
+							"en": "Holding once is not evidence. The next slip may be with the load high.",
+							"es": "Aguantar una vez no es evidencia. El siguiente patinazo puede ser con la carga en alto."
+						}
+					},
+					{
+						"id": "operator",
+						"label": {
+							"en": "Let the operator check it over and carry on",
+							"es": "Que el operador lo revise por encima y continuar"
+						},
+						"level": 0,
+						"why": {
+							"en": "A quick look is neither a designated inspection nor a release, and the delivery pressure stays on the person looking.",
+							"es": "Un vistazo no es una inspección designada ni una liberación, y la presión de la entrega recae en quien mira."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: a tall rack delivery",
+			"es": "Caso nuevo: entrega de una estantería alta"
+		},
+		"brief": {
+			"en": "A tall rack, 800 kg with 40 kg of slings and shackles, is to be lifted into place during a busy shift. Write what you want agreed before anyone lifts.",
+			"es": "Hay que elevar y colocar una estantería alta, de 800 kg con 40 kg de eslingas y grilletes, en un turno ocupado. Escribe qué quieres acordar antes de que nadie eleve."
+		},
+		"data": {},
+		"sheet": [
+			{
+				"en": "Kg in each leg: half the load divided by the sine of the angle from horizontal (sin 60° = 0.866, sin 45° = 0.707, sin 30° = 0.5).",
+				"es": "Kg en cada ramal: la mitad de la carga dividida por el seno del ángulo con la horizontal (sen 60° = 0,866; sen 45° = 0,707; sen 30° = 0,5)."
+			}
+		],
+		"imperfect": {
+			"en": "The supplier's drawing gives 800 kg for the empty rack; nobody has checked whether it arrives with shelves strapped on.",
+			"es": "El plano del proveedor da 800 kg para la estantería vacía; nadie ha comprobado si llega con baldas sujetas."
+		},
+		"task": {
+			"type": "register",
+			"register": "rack",
+			"criteria": [
+				{
+					"id": "weight",
+					"kind": "total",
+					"text": {
+						"en": "The weight is known from evidence",
+						"es": "El peso se conoce con evidencia"
+					},
+					"why": {
+						"en": "Every later figure rests on the weight. An estimate by eye or by the driver is not evidence.",
+						"es": "Todas las cifras posteriores dependen del peso. Una estimación a ojo o del repartidor no es evidencia."
+					},
+					"column": "weight",
+					"amounts": {
+						"plan": {
+							"plate": 0,
+							"weighed": 0,
+							"driver": 1,
+							"size": 1
+						}
+					},
+					"max": 0
+				},
+				{
+					"id": "hoist",
+					"kind": "total",
+					"text": {
+						"en": "The hoist has a readable rating, a current inspection and enough capacity",
+						"es": "El polipasto tiene capacidad legible, inspección vigente y capacidad suficiente"
+					},
+					"why": {
+						"en": "The load must stay within the rating of every part, with a record that the part has been inspected.",
+						"es": "La carga debe quedar dentro de la capacidad de cada elemento, con registro de que se ha inspeccionado."
+					},
+					"column": "hoist",
+					"amounts": {
+						"plan": {
+							"own_checked": 0,
+							"bigger": 0,
+							"loan_trust": 1,
+							"small": 1
+						}
+					},
+					"max": 0
+				},
+				{
+					"id": "sling",
+					"kind": "total",
+					"text": {
+						"en": "Each sling leg is within its rating at this angle",
+						"es": "Cada ramal está dentro de su capacidad con este ángulo"
+					},
+					"why": {
+						"en": "Divide half the load by the sine of the angle from horizontal. A flatter sling carries more.",
+						"es": "Divide la mitad de la carga por el seno del ángulo con la horizontal. Cuanto más abierta la eslinga, más carga."
+					},
+					"column": "sling",
+					"amounts": {
+						"plan": {
+							"a45_750": 0,
+							"a60_500": 0,
+							"a45_500": 1,
+							"a30_750": 1
+						}
+					},
+					"max": 0
+				},
+				{
+					"id": "area",
+					"kind": "total",
+					"text": {
+						"en": "Nobody can be under or beside the load path",
+						"es": "Nadie puede estar bajo el recorrido de la carga ni junto a él"
+					},
+					"why": {
+						"en": "A warning or a slow move leaves people in the path.",
+						"es": "Un aviso o ir despacio dejan a las personas en el recorrido."
+					},
+					"column": "area",
+					"amounts": {
+						"plan": {
+							"after": 0,
+							"barrier": 0,
+							"spotter": 1,
+							"slow": 1
+						}
+					},
+					"max": 0
+				},
+				{
+					"id": "lead",
+					"kind": "total",
+					"text": {
+						"en": "A competent person plans and directs it",
+						"es": "Lo planifica y dirige una persona competente"
+					},
+					"why": {
+						"en": "Experience of the floor or of delivery is not competence to plan a lift.",
+						"es": "Conocer la planta o repartir no es ser competente para planificar un izado."
+					},
+					"column": "lead",
+					"amounts": {
+						"plan": {
+							"competent": 0,
+							"contractor": 0,
+							"super": 1,
+							"driver": 1
+						}
+					},
+					"max": 0
+				},
+				{
+					"id": "stop",
+					"kind": "filled",
+					"text": {
+						"en": "A stop condition and who calls it",
+						"es": "Una condición de parada y quién la activa"
+					},
+					"why": {
+						"en": "A plan with no stop condition keeps going when something changes.",
+						"es": "Un plan sin condición de parada sigue adelante cuando algo cambia."
+					},
+					"column": "stop",
+					"min_length": 30
+				},
+				{
+					"id": "reason",
+					"kind": "filled",
+					"text": {
+						"en": "A written reason",
+						"es": "Un motivo escrito"
+					},
+					"why": {
+						"en": "Say which evidence the plan rests on.",
+						"es": "Di en qué evidencia se apoya el plan."
+					},
+					"column": "reason",
+					"min_length": 30
+				}
+			]
+		}
+	},
+	"registers": {
+		"machine": {
+			"id": "machine",
+			"title": {
+				"en": "Lift plan for the machine",
+				"es": "Plan de izado de la máquina"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "weight",
+					"kind": "choice",
+					"label": {
+						"en": "How the weight is known",
+						"es": "Cómo se conoce el peso"
+					},
+					"choices": [
+						{
+							"id": "plate",
+							"label": {
+								"en": "Maker's plate or drawing, confirmed with the supplier",
+								"es": "Placa o plano del fabricante, confirmado con el proveedor"
+							}
+						},
+						{
+							"id": "weighed",
+							"label": {
+								"en": "Weighed on a calibrated load cell by the lift planner",
+								"es": "Pesado con una célula de carga calibrada por quien planifica"
+							}
+						},
+						{
+							"id": "driver",
+							"label": {
+								"en": "The delivery driver's estimate",
+								"es": "La estimación del repartidor"
+							}
+						},
+						{
+							"id": "size",
+							"label": {
+								"en": "Judged from its size",
+								"es": "Calculado a ojo por su tamaño"
+							}
+						}
+					]
+				},
+				{
+					"id": "hoist",
+					"kind": "choice",
+					"label": {
+						"en": "Hoist",
+						"es": "Polipasto"
+					},
+					"choices": [
+						{
+							"id": "loan_checked",
+							"label": {
+								"en": "The borrowed hoist, rated 1500 kg: rating and inspection record checked, written up as a critical lift",
+								"es": "El polipasto prestado, de 1500 kg: capacidad y registro de inspección comprobados, tratado por escrito como izado crítico"
+							}
+						},
+						{
+							"id": "bigger",
+							"label": {
+								"en": "A 2000 kg hoist from your own register, inspection current",
+								"es": "Un polipasto de 2000 kg de tu propio registro, con inspección vigente"
+							}
+						},
+						{
+							"id": "loan_trust",
+							"label": {
+								"en": "The borrowed hoist on the lender's word",
+								"es": "El polipasto prestado, fiándose del dueño"
+							}
+						},
+						{
+							"id": "small",
+							"label": {
+								"en": "A 1000 kg hoist, inspection current",
+								"es": "Un polipasto de 1000 kg con inspección vigente"
+							}
+						}
+					]
+				},
+				{
+					"id": "sling",
+					"kind": "choice",
+					"label": {
+						"en": "Two-leg sling: angle from horizontal and rating of each leg",
+						"es": "Eslinga de dos ramales: ángulo con la horizontal y capacidad de cada ramal"
+					},
+					"choices": [
+						{
+							"id": "a60_750",
+							"label": {
+								"en": "60°, each leg rated 750 kg",
+								"es": "60°, cada ramal de 750 kg"
+							}
+						},
+						{
+							"id": "a45_1000",
+							"label": {
+								"en": "45°, each leg rated 1000 kg",
+								"es": "45°, cada ramal de 1000 kg"
+							}
+						},
+						{
+							"id": "a45_750",
+							"label": {
+								"en": "45°, each leg rated 750 kg",
+								"es": "45°, cada ramal de 750 kg"
+							}
+						},
+						{
+							"id": "a30_1000",
+							"label": {
+								"en": "30°, each leg rated 1000 kg",
+								"es": "30°, cada ramal de 1000 kg"
+							}
+						}
+					]
+				},
+				{
+					"id": "area",
+					"kind": "choice",
+					"label": {
+						"en": "People and route",
+						"es": "Personas y recorrido"
+					},
+					"choices": [
+						{
+							"id": "after",
+							"label": {
+								"en": "After the shift, floor cleared and route closed",
+								"es": "Después del turno, piso despejado y recorrido cerrado"
+							}
+						},
+						{
+							"id": "barrier",
+							"label": {
+								"en": "Mid-morning, both workstations stopped and emptied, barriers and a marshal keep everyone out",
+								"es": "A media mañana, los dos puestos parados y vacíos, barreras y un vigilante que impide el paso"
+							}
+						},
+						{
+							"id": "spotter",
+							"label": {
+								"en": "Mid-morning, workstations in use, a spotter calls warnings",
+								"es": "A media mañana, puestos en uso, un señalista avisa"
+							}
+						},
+						{
+							"id": "slow",
+							"label": {
+								"en": "Mid-morning, move slowly past people",
+								"es": "A media mañana, mover despacio junto a la gente"
+							}
+						}
+					]
+				},
+				{
+					"id": "lead",
+					"kind": "choice",
+					"label": {
+						"en": "Who plans and directs the lift",
+						"es": "Quién planifica y dirige la elevación"
+					},
+					"choices": [
+						{
+							"id": "competent",
+							"label": {
+								"en": "A competent lift planner, named, who writes and directs the plan",
+								"es": "Un planificador de izados competente, con nombre, que escribe y dirige el plan"
+							}
+						},
+						{
+							"id": "contractor",
+							"label": {
+								"en": "A lifting contractor with a written plan that the site's authorised person approves",
+								"es": "Una empresa de izado con plan escrito que aprueba la persona autorizada de la planta"
+							}
+						},
+						{
+							"id": "super",
+							"label": {
+								"en": "The shift supervisor, from experience",
+								"es": "El supervisor de turno, por experiencia"
+							}
+						},
+						{
+							"id": "driver",
+							"label": {
+								"en": "The delivery driver",
+								"es": "El repartidor"
+							}
+						}
+					]
+				},
+				{
+					"id": "stop",
+					"kind": "text",
+					"label": {
+						"en": "Stop condition: what halts the work, and who says so",
+						"es": "Condición de parada: qué detiene el trabajo y quién lo dice"
+					}
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "Your reason for this plan",
+						"es": "Tu motivo para este plan"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "plan",
+					"label": {
+						"en": "The plan",
+						"es": "El plan"
+					}
+				}
+			],
+			"answer": {
+				"cells": {}
+			}
+		},
+		"rack": {
+			"id": "rack",
+			"title": {
+				"en": "Lift plan for the rack",
+				"es": "Plan de izado de la estantería"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "weight",
+					"kind": "choice",
+					"label": {
+						"en": "How the weight is known",
+						"es": "Cómo se conoce el peso"
+					},
+					"choices": [
+						{
+							"id": "plate",
+							"label": {
+								"en": "Maker's plate or drawing, confirmed with the supplier",
+								"es": "Placa o plano del fabricante, confirmado con el proveedor"
+							}
+						},
+						{
+							"id": "weighed",
+							"label": {
+								"en": "Weighed on a calibrated load cell by the lift planner",
+								"es": "Pesado con una célula de carga calibrada por quien planifica"
+							}
+						},
+						{
+							"id": "driver",
+							"label": {
+								"en": "The delivery driver's estimate",
+								"es": "La estimación del repartidor"
+							}
+						},
+						{
+							"id": "size",
+							"label": {
+								"en": "Judged from its size",
+								"es": "Calculado a ojo por su tamaño"
+							}
+						}
+					]
+				},
+				{
+					"id": "hoist",
+					"kind": "choice",
+					"label": {
+						"en": "Hoist",
+						"es": "Polipasto"
+					},
+					"choices": [
+						{
+							"id": "own_checked",
+							"label": {
+								"en": "Your 1000 kg hoist: inspection current, written up as a critical lift",
+								"es": "Tu polipasto de 1000 kg: inspección vigente, tratado por escrito como izado crítico"
+							}
+						},
+						{
+							"id": "bigger",
+							"label": {
+								"en": "A 2000 kg hoist from your own register, inspection current",
+								"es": "Un polipasto de 2000 kg de tu propio registro, con inspección vigente"
+							}
+						},
+						{
+							"id": "loan_trust",
+							"label": {
+								"en": "A borrowed hoist with no record",
+								"es": "Un polipasto prestado sin registro"
+							}
+						},
+						{
+							"id": "small",
+							"label": {
+								"en": "A 500 kg hoist, inspection current",
+								"es": "Un polipasto de 500 kg con inspección vigente"
+							}
+						}
+					]
+				},
+				{
+					"id": "sling",
+					"kind": "choice",
+					"label": {
+						"en": "Two-leg sling: angle from horizontal and rating of each leg",
+						"es": "Eslinga de dos ramales: ángulo con la horizontal y capacidad de cada ramal"
+					},
+					"choices": [
+						{
+							"id": "a45_750",
+							"label": {
+								"en": "45°, each leg rated 750 kg",
+								"es": "45°, cada ramal de 750 kg"
+							}
+						},
+						{
+							"id": "a60_500",
+							"label": {
+								"en": "60°, each leg rated 500 kg",
+								"es": "60°, cada ramal de 500 kg"
+							}
+						},
+						{
+							"id": "a45_500",
+							"label": {
+								"en": "45°, each leg rated 500 kg",
+								"es": "45°, cada ramal de 500 kg"
+							}
+						},
+						{
+							"id": "a30_750",
+							"label": {
+								"en": "30°, each leg rated 750 kg",
+								"es": "30°, cada ramal de 750 kg"
+							}
+						}
+					]
+				},
+				{
+					"id": "area",
+					"kind": "choice",
+					"label": {
+						"en": "People and route",
+						"es": "Personas y recorrido"
+					},
+					"choices": [
+						{
+							"id": "after",
+							"label": {
+								"en": "After the shift, floor cleared and route closed",
+								"es": "Después del turno, piso despejado y recorrido cerrado"
+							}
+						},
+						{
+							"id": "barrier",
+							"label": {
+								"en": "Mid-morning, both workstations stopped and emptied, barriers and a marshal keep everyone out",
+								"es": "A media mañana, los dos puestos parados y vacíos, barreras y un vigilante que impide el paso"
+							}
+						},
+						{
+							"id": "spotter",
+							"label": {
+								"en": "Mid-morning, workstations in use, a spotter calls warnings",
+								"es": "A media mañana, puestos en uso, un señalista avisa"
+							}
+						},
+						{
+							"id": "slow",
+							"label": {
+								"en": "Mid-morning, move slowly past people",
+								"es": "A media mañana, mover despacio junto a la gente"
+							}
+						}
+					]
+				},
+				{
+					"id": "lead",
+					"kind": "choice",
+					"label": {
+						"en": "Who plans and directs the lift",
+						"es": "Quién planifica y dirige la elevación"
+					},
+					"choices": [
+						{
+							"id": "competent",
+							"label": {
+								"en": "A competent lift planner, named, who writes and directs the plan",
+								"es": "Un planificador de izados competente, con nombre, que escribe y dirige el plan"
+							}
+						},
+						{
+							"id": "contractor",
+							"label": {
+								"en": "A lifting contractor with a written plan that the site's authorised person approves",
+								"es": "Una empresa de izado con plan escrito que aprueba la persona autorizada de la planta"
+							}
+						},
+						{
+							"id": "super",
+							"label": {
+								"en": "The shift supervisor, from experience",
+								"es": "El supervisor de turno, por experiencia"
+							}
+						},
+						{
+							"id": "driver",
+							"label": {
+								"en": "The delivery driver",
+								"es": "El repartidor"
+							}
+						}
+					]
+				},
+				{
+					"id": "stop",
+					"kind": "text",
+					"label": {
+						"en": "Stop condition: what halts the work, and who says so",
+						"es": "Condición de parada: qué detiene el trabajo y quién lo dice"
+					}
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "Your reason for this plan",
+						"es": "Tu motivo para este plan"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "plan",
+					"label": {
+						"en": "The plan",
+						"es": "El plan"
+					}
+				}
+			],
+			"answer": {
+				"cells": {}
+			}
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "apply",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Both textbook tensions are right.",
+							"es": "Las dos tensiones del libro son correctas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.t1",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.t2",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Textbook and both machine angles are right.",
+							"es": "El libro y los dos ángulos de la máquina son correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.t1",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.t2",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.leg60",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.leg30",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "analyse",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Works out the share of the hoist's rating.",
+							"es": "Calcula la parte de la capacidad del polipasto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.pct",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also carries it into the hoist and sling choice.",
+							"es": "Además lo traslada a la elección de polipasto y eslinga."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.pct",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.hoist",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.sling",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "create",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The plan has evidence of weight, adequate equipment, a clear area and a competent person.",
+							"es": "El plan tiene evidencia del peso, equipo suficiente, zona despejada y persona competente."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:crit.weight",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.hoist",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.sling",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.area",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.lead",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The whole plan passes, with a stop condition and a reason.",
+							"es": "El plan completo es válido, con condición de parada y motivo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:crit.weight",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.hoist",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.sling",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.area",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.lead",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.stop",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.reason",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "evaluate",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Refuses to carry on with suspect equipment.",
+							"es": "Se niega a seguir con equipo sospechoso."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Refuses it, and planned with checked equipment.",
+							"es": "Se niega y había planificado con equipo comprobado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:decision_level",
+									"gte": 2
+								},
+								{
+									"metric": "s2:crit.hoist",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "create",
+					"when": {
+						"all": [
+							{
+								"metric": "crit.weight",
+								"eq": true
+							},
+							{
+								"metric": "crit.hoist",
+								"eq": true
+							},
+							{
+								"metric": "crit.sling",
+								"eq": true
+							},
+							{
+								"metric": "crit.area",
+								"eq": true
+							},
+							{
+								"metric": "crit.lead",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "half_each",
+			"title": {
+				"en": "Two legs means half the load each",
+				"es": "Dos ramales son la mitad de la carga cada uno"
+			},
+			"explain": {
+				"en": "That is true only with vertical legs. A sloped leg also pulls sideways, so it carries more.",
+				"es": "Solo es cierto con ramales verticales. Un ramal inclinado también tira de lado y soporta más."
+			},
+			"exposed_by": [
+				"s1",
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "s1:ok.leg60",
+						"eq": false
+					},
+					{
+						"metric": "s2:crit.sling",
+						"eq": false
+					},
+					{
+						"metric": "f1:crit.sling",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "rating_is_enough",
+			"title": {
+				"en": "The load is under the rating, so go",
+				"es": "La carga está por debajo de la capacidad: adelante"
+			},
+			"explain": {
+				"en": "Count everything on the hook, and ask for the rating and the inspection record. A high share of capacity calls for more planning.",
+				"es": "Cuenta todo lo que cuelga del gancho y pide la capacidad y el registro de inspección. Un porcentaje alto de la capacidad exige más planificación."
+			},
+			"exposed_by": [
+				"s1",
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "s1:ok.pct",
+						"eq": false
+					},
+					{
+						"metric": "s2:crit.hoist",
+						"eq": false
+					},
+					{
+						"metric": "f1:crit.hoist",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "warning_is_exclusion",
+			"title": {
+				"en": "A warning keeps people safe",
+				"es": "Un aviso mantiene a salvo a la gente"
+			},
+			"explain": {
+				"en": "Nobody may be in the load's path. Another time or a closed area does that; a call or a slow move does not.",
+				"es": "Nadie puede estar en el recorrido de la carga. Otro horario o una zona cerrada lo consiguen; una voz o ir despacio, no."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "s2:crit.area",
+						"eq": false
+					},
+					{
+						"metric": "f1:crit.area",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "held_once",
+			"title": {
+				"en": "It held, so it is fine",
+				"es": "Aguantó, así que está bien"
+			},
+			"explain": {
+				"en": "After a slip or a shock the equipment comes out of use until designated people inspect it and an authorised person releases it.",
+				"es": "Tras un patinazo o un golpe el equipo sale de uso hasta que las personas designadas lo inspeccionen y una persona autorizada lo libere."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "s3:ok.choice",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 75,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: what do we know about the machine's weight?",
+					"es": "Calentamiento: ¿qué sabemos del peso de la máquina?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenario 1: sling tension and share of capacity.",
+					"es": "Escenario 1: tensión de eslinga y parte de la capacidad."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Write the lift plan and swap with a partner.",
+					"es": "Escribir el plan de izado e intercambiarlo."
+				}
+			},
+			{
+				"minutes": 8,
+				"activity": {
+					"en": "The slip: who may release the hoist?",
+					"es": "El patinazo: ¿quién puede liberar el polipasto?"
+				}
+			},
+			{
+				"minutes": 12,
+				"activity": {
+					"en": "Unfamiliar case and debrief.",
+					"es": "Caso nuevo y puesta en común."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "What would make you stop a lift that had already been approved?",
+				"es": "¿Qué te haría parar un izado ya aprobado?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Moebs, W., Ling, S. J. and Sanny, J., University Physics Volume 1, OpenStax, Rice University, 2016, section 6.1, Example 6.1 'Different Tensions at Different Angles'",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Nebraska-Lincoln, Environmental Health and Safety, Safe Operating Procedure 'Hoists and Cranes', revised July 2013",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Wisconsin-Madison, Facilities Planning and Management knowledge base, article 161177 on crane and hoist safety, web page, undated, critical lifts and lift plans",
+				"status": "confirmed"
+			},
+			{
+				"cite": "SLAC National Accelerator Laboratory, 'Hoisting and Rigging: Lift Requirements', SLAC-I-730-0A21S-060-R006, 24 June 2025, sections 2 and 2.3",
+				"status": "confirmed"
+			},
+			{
+				"cite": "SafeWork NSW, Code of Practice: Managing the risks of plant in the workplace (2022 file), pages on plant that lifts or suspends loads; refers to clause 219 of the Work Health and Safety Regulation 2017",
+				"status": "confirmed"
+			},
+			{
+				"cite": "SafeWork NSW, 'Legislation', web page: the Work Health and Safety Regulation 2025 commenced on 22 August 2025 and its provisions are now called sections (the Regulation itself was not opened: the legislation site refused)",
+				"status": "confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Occupational health and safety management; lifting operations; statics",
+				"es": "Gestión de seguridad y salud; operaciones de izado; estática"
+			}
+		]
+	}
+}
