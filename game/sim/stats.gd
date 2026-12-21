@@ -183,6 +183,17 @@ static func payback(flows: Array) -> Dictionary:
 static func life_cycle_cost(costs: Array, rate: float, salvage: float=0.0) -> float:
 	return Appraisal.life_cycle_cost(costs,rate,salvage)
 
+## Cheapest age-replacement interval for a Weibull life (Vatn, NTNU PK6029, equation 4.10): MTTF / G(1+1/alpha) x
+## (c_pm / (c_u (alpha - 1)))^(1/alpha). NAN when alpha <= 1: with no ageing no calendar replacement pays.
+static func age_interval(mttf: float, alpha: float, c_pm: float, c_u: float) -> float:
+	if mttf<=0.0 or alpha<=1.0 or c_pm<=0.0 or c_u<=0.0: return NAN
+	var x: float=1.0/alpha # Lanczos (g=5) for G(1+x)
+	var sum: float=1.000000000190015
+	var coef: Array=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.001208650973866179,-0.000005395239384953]
+	for i in coef.size(): sum+=float(coef[i])/(x+i+1.0)
+	var gamma: float=sqrt(TAU)*pow(x+5.5,x+0.5)*exp(-(x+5.5))*sum
+	return mttf/gamma*pow(c_pm/(c_u*(alpha-1.0)),x)
+
 # ---- control charts (QU1) --------------------------------------------------------------------------------------------
 
 ## Individuals chart: mean +/- 3 x average moving range / 1.128 (d2 for n=2), values in time order.
@@ -235,7 +246,7 @@ static func gauge_rr(ss_operator: float, ss_interaction: float, ss_repeat: float
 # ---- by name, so module data can name its reference answer -----------------------------------------------------------
 
 ## Functions a module's data may call by name. Each takes one array of arguments.
-const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","life_cycle_cost","z_for_service","normal_cdf","ahp_weight","failure_cost","imr","xbar_r","capability","pooled_sd","gauge_rr","takt","percent","safety_distance"]
+const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","life_cycle_cost","z_for_service","normal_cdf","ahp_weight","failure_cost","imr","age_interval","xbar_r","capability","pooled_sd","gauge_rr","takt","percent","safety_distance"]
 
 ## {"value": float} or {"error": text}. Only scalar functions are reachable by name; use the typed functions for records.
 ## Analytic Hierarchy Process weights from a pairwise comparison matrix (geometric mean of each row, normalised), with
@@ -289,6 +300,7 @@ static func call_named(name: String, args: Array) -> Dictionary:
 			var h: Dictionary=ahp(args[0]) if args.size()==2 and args[0] is Array else {}
 			value=h.weights[int(args[1])] if h.has("weights") and int(args[1])>=0 and int(args[1])<h.weights.size() else NAN
 		"failure_cost": value=float(args[0])+float(args[1])*float(args[2]) if args.size()==3 else NAN # repair + hours x lost output per hour
+		"age_interval": value=age_interval(float(args[0]),float(args[1]),float(args[2]),float(args[3])) if args.size()==4 else NAN # [MTTF, Weibull alpha, planned cost, failure cost]
 		"imr": value=imr_limits(args[0]).get(str(args[1]),NAN) if args.size()==2 and args[0] is Array else NAN # [readings, key]
 		"xbar_r": value=xbar_r_limits(args[0],float(args[1]),float(args[2]),float(args[3])).get(str(args[4]),NAN) if args.size()==5 and args[0] is Array else NAN # [groups, A2, D3, D4, key]
 		"capability": value=capability(float(args[0]),float(args[1]),float(args[2]),float(args[3])).get(str(args[4]),NAN) if args.size()==5 else NAN # [mean, sd, LSL, USL, key]

@@ -41,33 +41,53 @@
 				"en": "Judge an inspection plan by missed failures against wasted inspection hours, and say how uncertain the P-F interval makes the answer.",
 				"es": "Juzgar un plan de inspección por fallos no detectados frente a horas de inspección desperdiciadas y decir cuánta incertidumbre pone el intervalo P-F en la respuesta."
 			}
+		},
+		{
+			"id": "create",
+			"bloom": "create",
+			"text": {
+				"en": "Write an inspection plan for equipment you have not seen: choose an interval for each item within the hours and the fixed rules, and say why and what would change it.",
+				"es": "Redactar un plan de inspección para equipos que no conoces: elegir un intervalo para cada elemento dentro de las horas y las reglas fijas, y decir por qué y qué lo cambiaría."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "API Recommended Practice 580, Risk-Based Inspection (edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Vatn, J. (Norwegian University of Science and Technology), Digital solutions for planning and optimization of maintenance, course compendium PK6029, 29 April 2024 edition, sections 5.2 (the PF model, pages 41-44) and 13.2 (risk based inspection)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://jvatn.folk.ntnu.no/eLearning/PK6029/KurskompendiumPK6029.pdf",
+			"jurisdiction": "Norway",
+			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Moubray, J., Reliability-centred Maintenance, on the P-F interval (edition and pages to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Institute of Asset Management, Asset Management: an anatomy, Version 4, July 2024, pages 77-78 (operations and maintenance decisions) and section 7.7.5, page 84",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://theiam.org/media/5615/iam-anatomy-version-4-final.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-21"
 		},
 		{
-			"cite": "ISO 31000, Risk management (edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Soedarsono, J. W., Wijaya, A., Aditiyawarman, T., Kaban, A. P. S., Riastuti, R., Ramdhani, R. T. and Ayende (Universitas Indonesia and PEM Akamigas), 'Development of risk-based inspection of 28-years-old subsea sales gas pipelines to support the energy demand', Eastern-European Journal of Enterprise Technologies 2 (3 (122)), 2023, pp. 17-27, doi:10.15587/1729-4061.2023.277256, sections 5.2 and 5.3, Tables 6-11",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://journals.uran.ua/eejet/article/download/277256/272802/641054",
+			"jurisdiction": "Indonesia",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
 		"covers": [
 			{
-				"en": "A risk score from likelihood and consequence, an interval from risk bands, the P-F interval and the rule of thumb of inspecting at half of it, and the trade of missed failures against inspection hours.",
-				"es": "Una puntuación de riesgo a partir de probabilidad y consecuencia, un intervalo a partir de bandas de riesgo, el intervalo P-F y la regla de inspeccionar a la mitad, y el equilibrio entre fallos no detectados y horas de inspección."
+				"en": "A risk score from likelihood and consequence, an interval from risk bands, the P-F interval and the rule of thumb of inspecting at half of it, the trade of missed failures against inspection hours, the product of generic failure frequency and damage factor from one published case, and writing a plan that keeps fixed rules.",
+				"es": "Una puntuación de riesgo a partir de probabilidad y consecuencia, un intervalo según bandas de riesgo, el intervalo P-F y la regla práctica de inspeccionar a la mitad, el balance entre fallos no detectados y horas de inspección, el producto de frecuencia genérica de fallo y factor de daño de un caso publicado, y redactar un plan que respete las reglas fijas."
 			}
 		],
 		"not_covered": [
 			{
-				"en": "Quantitative risk assessment, corrosion rates and remaining life, inspection method reliability, regulator-set intervals and how to build a risk matrix.",
-				"es": "Evaluación cuantitativa de riesgo, velocidades de corrosión y vida restante, fiabilidad del método de inspección, intervalos fijados por la autoridad y cómo construir una matriz de riesgo."
+				"en": "Working out damage factors, corrosion rates and remaining life, inspection method reliability, which intervals a regulator requires and how to build a risk matrix. A plan's written reasons are checked for presence only. No result here is an interval recommendation for real equipment.",
+				"es": "El cálculo de factores de daño, velocidades de corrosión y vida restante, la fiabilidad del método de inspección, qué intervalos exige un regulador y cómo construir una matriz de riesgo. De los motivos escritos solo se comprueba que existan. Ningún resultado de aquí es una recomendación de intervalo para equipos reales."
 			}
 		],
 		"simplifications": [
@@ -243,6 +263,113 @@
 			}
 		},
 		{
+			"id": "w1",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Published case: a subsea gas pipeline",
+				"es": "Caso publicado: una tubería submarina de gas"
+			},
+			"brief": {
+				"en": "Figures from a peer-reviewed study of a 28-year-old sales gas pipeline. Probability of failure is a generic frequency x a damage factor x a management factor. Work it out for two segments, then weigh each by what a failure would cost.",
+				"es": "Cifras de un estudio revisado por pares de una tubería de gas de 28 años. La probabilidad de fallo es una frecuencia genérica x un factor de daño x un factor de gestión. Calcúlala para dos segmentos y pondera cada uno por lo que costaría un fallo."
+			},
+			"sheet": [
+				{
+					"en": "Generic failure frequency: 0.0000306 failures a year. Management system factor: 1.",
+					"es": "Frecuencia genérica de fallo: 0,0000306 fallos al año. Factor del sistema de gestión: 1."
+				},
+				{
+					"en": "Segment 9: damage factor 3.41 (thickness down 34%). Consequence $640,056.",
+					"es": "Segmento 9: factor de daño 3,41 (espesor reducido un 34 %). Consecuencia 640.056 $."
+				},
+				{
+					"en": "Segment 1: damage factor 0.10. Consequence $105,628,767.",
+					"es": "Segmento 1: factor de daño 0,10. Consecuencia 105.628.767 $."
+				},
+				{
+					"en": "Give each probability in failures per 10,000 years (the yearly figure x 10,000).",
+					"es": "Da cada probabilidad en fallos por cada 10.000 años (la cifra anual x 10.000)."
+				}
+			],
+			"imperfect": {
+				"en": "The article's consequence tables do not agree with each other for every segment, so only segments 1 and 9 are used. The generic frequency is an industry average, not this pipeline's own record.",
+				"es": "Las tablas de consecuencias del artículo no coinciden entre sí en todos los segmentos, así que solo se usan el 1 y el 9. La frecuencia genérica es un promedio del sector, no el registro propio de esta tubería."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "pof9",
+						"label": {
+							"en": "Probability of failure, segment 9 (per 10,000 years)",
+							"es": "Probabilidad de fallo, segmento 9 (por 10.000 años)"
+						},
+						"expect": {
+							"value": 1.04
+						},
+						"tolerance": 0.006,
+						"why": {
+							"en": "0.0000306 x 3.41 x 1 = 0.000104 a year, that is 1.04 per 10,000 years.",
+							"es": "0,0000306 x 3,41 x 1 = 0,000104 al año, es decir 1,04 por cada 10.000 años."
+						},
+						"errors": [
+							{
+								"near": 3.41,
+								"tolerance": 0.01,
+								"misconception": "factor_is_probability",
+								"why": {
+									"en": "3.41 is the damage factor. It multiplies the generic frequency; it is not a probability.",
+									"es": "3,41 es el factor de daño. Multiplica la frecuencia genérica; no es una probabilidad."
+								}
+							}
+						]
+					},
+					{
+						"id": "risk1",
+						"label": {
+							"en": "Segment 1: yearly risk in dollars (probability x consequence)",
+							"es": "Segmento 1: riesgo anual en dólares (probabilidad x consecuencia)"
+						},
+						"expect": {
+							"value": 323
+						},
+						"tolerance": 4,
+						"why": {
+							"en": "0.0000306 x 0.10 = 0.00000306 a year; x $105,628,767 = about $323 a year.",
+							"es": "0,0000306 x 0,10 = 0,00000306 al año; x 105.628.767 $ = unos 323 $ al año."
+						},
+						"errors": [
+							{
+								"near": 67,
+								"tolerance": 2,
+								"misconception": "likelihood_only",
+								"why": {
+									"en": "About $67 is segment 9. Segment 1 is far less likely to fail but costs far more if it does.",
+									"es": "Unos 67 $ es el segmento 9. El segmento 1 es mucho menos probable que falle, pero cuesta mucho más si falla."
+								}
+							}
+						]
+					},
+					{
+						"id": "risk9",
+						"label": {
+							"en": "Segment 9: yearly risk in dollars",
+							"es": "Segmento 9: riesgo anual en dólares"
+						},
+						"expect": {
+							"value": 67
+						},
+						"tolerance": 2,
+						"why": {
+							"en": "0.000104 x $640,056 = about $67 a year. The likelier failure is the smaller money risk. The article rates both segments medium.",
+							"es": "0,000104 x 640.056 $ = unos 67 $ al año. El fallo más probable es el riesgo económico menor. El artículo califica ambos segmentos como medios."
+						}
+					}
+				]
+			}
+		},
+		{
 			"id": "s2",
 			"difficulty": 2,
 			"follow_up": false,
@@ -273,8 +400,8 @@
 				}
 			],
 			"imperfect": {
-				"en": "Five failures is a thin sample: the P-F interval ranged from 3 to 9 weeks. If the true value is 3 weeks, even the 3-week interval would miss some failures.",
-				"es": "Cinco fallos son una muestra escasa: el intervalo P-F fue de 3 a 9 semanas. Si el valor real es 3 semanas, incluso el intervalo de 3 semanas dejaría escapar algún fallo."
+				"en": "Five failures is a thin sample: the P-F interval ranged from 3 to 9 weeks. If a failure gives only 3 weeks, a 3-week interval just catches it, with no time left to act. Using each of the five values instead of the mean, the 8-week interval would miss about 28%, not 25%.",
+				"es": "Cinco fallos son una muestra pequeña: el intervalo P-F fue de 3 a 9 semanas. Si un fallo solo da 3 semanas, un intervalo de 3 semanas lo detecta por los pelos, sin tiempo para actuar. Usando cada uno de los cinco valores en vez de la media, el intervalo de 8 semanas no vería alrededor del 28 %, no el 25 %."
 			},
 			"data": {
 				"pf_weeks": [
@@ -372,6 +499,240 @@
 								}
 							}
 						]
+					}
+				]
+			}
+		},
+		{
+			"id": "c1",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Write the plan: a compressor house",
+				"es": "Redacta el plan: una sala de compresores"
+			},
+			"brief": {
+				"en": "Five items and 50 inspection hours a year. Enter likelihood and consequence, choose an interval for each, say why, and say what evidence would make you change it. More than one plan can pass.",
+				"es": "Cinco elementos y 50 horas de inspección al año. Introduce probabilidad y consecuencia, elige un intervalo para cada uno, di por qué y qué evidencia te haría cambiarlo. Puede valer más de un plan."
+			},
+			"sheet": [
+				{
+					"en": "Hours a year = 52 / interval in weeks x hours per inspection. You have 50 hours.",
+					"es": "Horas al año = 52 / intervalo en semanas x horas por inspección. Tienes 50 horas."
+				},
+				{
+					"en": "Relief valve: likelihood 2, consequence 5, 1 h. This site's written scheme, set by its competent person, requires a look at least every 26 weeks. You may not lengthen it.",
+					"es": "Válvula de alivio: probabilidad 2, consecuencia 5, 1 h. El esquema escrito de este sitio, fijado por su persona competente, exige revisarla al menos cada 26 semanas. No puedes alargarlo."
+				},
+				{
+					"en": "Ammonia compressor seal: likelihood 3, consequence 5 (a leak can injure people and stop the cold store), 2 h. P-F interval 8 weeks: the site rule for a leak that can hurt is at most half of it.",
+					"es": "Sello del compresor de amoníaco: probabilidad 3, consecuencia 5 (una fuga puede lesionar y parar la cámara fría), 2 h. Intervalo P-F de 8 semanas: la regla del sitio para una fuga que puede dañar es como máximo la mitad."
+				},
+				{
+					"en": "Cooling pump bearing: likelihood 4, consequence 2, 1.5 h, 4 developing failures a year, P-F 10 weeks, each one missed costs $2,500 extra in repair and spoiled product.",
+					"es": "Cojinete de la bomba: probabilidad 4, consecuencia 2, 1,5 h, 4 fallos en desarrollo al año, P-F de 10 semanas, cada uno no detectado cuesta 2.500 $ más en reparación y producto estropeado."
+				},
+				{
+					"en": "Conveyor gearbox: likelihood 2, consequence 4, 2 h, 1 developing failure a year, P-F 26 weeks, $12,000 extra if missed.",
+					"es": "Reductor: probabilidad 2, consecuencia 4, 2 h, 1 fallo en desarrollo al año, P-F de 26 semanas, 12.000 $ más si no se detecta."
+				},
+				{
+					"en": "Roof fan: likelihood 4, consequence 1, 1 h, 3 developing failures a year, P-F 5 weeks, $300 extra if missed.",
+					"es": "Extractor: probabilidad 4, consecuencia 1, 1 h, 3 fallos en desarrollo al año, P-F de 5 semanas, 300 $ más si no se detecta."
+				},
+				{
+					"en": "Failures missed a year = failures x (1 - P-F / interval) when the interval is longer than the P-F interval, otherwise none. Keep the expected extra cost of missed failures at $1,000 a year or less.",
+					"es": "Fallos no detectados al año = fallos x (1 - P-F / intervalo) si el intervalo es mayor que el P-F; si no, ninguno. Mantén el coste extra esperado por fallos no detectados en 1.000 $ al año o menos."
+				}
+			],
+			"imperfect": {
+				"en": "The P-F intervals are estimates from few failures and the model assumes every inspection sees a developing fault. A plan is a proposal: whether it works is shown only by what the next year finds.",
+				"es": "Los intervalos P-F son estimaciones con pocos fallos y el modelo supone que cada inspección ve el defecto. Un plan es una propuesta: si funciona solo lo demuestra lo que se encuentre el año siguiente."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan_c1",
+				"criteria": [
+					{
+						"id": "rules",
+						"kind": "total",
+						"text": {
+							"en": "The relief valve stays within its written scheme and the ammonia seal within half its P-F interval.",
+							"es": "La válvula de alivio cumple su esquema escrito y el sello de amoníaco no pasa de la mitad de su intervalo P-F."
+						},
+						"why": {
+							"en": "Those two limits protect people and are not yours to trade for hours or money. Shorten them if you like; never lengthen them.",
+							"es": "Esos dos límites protegen a las personas y no puedes cambiarlos por horas ni dinero. Acórtalos si quieres; nunca los alargues."
+						},
+						"column": "interval",
+						"max": 0,
+						"amounts": {
+							"valve": {
+								"w4": 0,
+								"w8": 0,
+								"w12": 0,
+								"w26": 0,
+								"w52": 1
+							},
+							"seal": {
+								"w4": 0,
+								"w8": 1,
+								"w12": 1,
+								"w26": 1,
+								"w52": 1
+							},
+							"pump": {
+								"w4": 0,
+								"w8": 0,
+								"w12": 0,
+								"w26": 0,
+								"w52": 0
+							},
+							"gearbox": {
+								"w4": 0,
+								"w8": 0,
+								"w12": 0,
+								"w26": 0,
+								"w52": 0
+							},
+							"fan": {
+								"w4": 0,
+								"w8": 0,
+								"w12": 0,
+								"w26": 0,
+								"w52": 0
+							}
+						}
+					},
+					{
+						"id": "hours",
+						"kind": "total",
+						"text": {
+							"en": "The inspections fit in 50 hours a year.",
+							"es": "Las inspecciones caben en 50 horas al año."
+						},
+						"why": {
+							"en": "Inspections you have no hours for will be skipped. Inspect the low-consequence items less often.",
+							"es": "Las inspecciones sin horas se saltarán. Inspecciona menos los elementos de baja consecuencia."
+						},
+						"column": "interval",
+						"max": 50,
+						"amounts": {
+							"valve": {
+								"w4": 13.0,
+								"w8": 6.5,
+								"w12": 4.33,
+								"w26": 2.0,
+								"w52": 1.0
+							},
+							"seal": {
+								"w4": 26.0,
+								"w8": 13.0,
+								"w12": 8.67,
+								"w26": 4.0,
+								"w52": 2.0
+							},
+							"pump": {
+								"w4": 19.5,
+								"w8": 9.75,
+								"w12": 6.5,
+								"w26": 3.0,
+								"w52": 1.5
+							},
+							"gearbox": {
+								"w4": 26.0,
+								"w8": 13.0,
+								"w12": 8.67,
+								"w26": 4.0,
+								"w52": 2.0
+							},
+							"fan": {
+								"w4": 13.0,
+								"w8": 6.5,
+								"w12": 4.33,
+								"w26": 2.0,
+								"w52": 1.0
+							}
+						}
+					},
+					{
+						"id": "missed",
+						"kind": "total",
+						"text": {
+							"en": "The expected extra cost of missed failures is $1,000 a year or less.",
+							"es": "El coste extra esperado por fallos no detectados es de 1.000 $ al año o menos."
+						},
+						"why": {
+							"en": "An interval longer than the P-F interval misses some failures. Compare what each miss costs, not only how likely it is.",
+							"es": "Un intervalo mayor que el P-F deja escapar algunos fallos. Compara lo que cuesta cada uno, no solo su probabilidad."
+						},
+						"column": "interval",
+						"max": 1000,
+						"amounts": {
+							"valve": {
+								"w4": 0,
+								"w8": 0,
+								"w12": 0,
+								"w26": 0,
+								"w52": 0
+							},
+							"seal": {
+								"w4": 0,
+								"w8": 0,
+								"w12": 0,
+								"w26": 0,
+								"w52": 0
+							},
+							"pump": {
+								"w4": 0,
+								"w8": 0,
+								"w12": 1667,
+								"w26": 6154,
+								"w52": 8077
+							},
+							"gearbox": {
+								"w4": 0,
+								"w8": 0,
+								"w12": 0,
+								"w26": 0,
+								"w52": 6000
+							},
+							"fan": {
+								"w4": 0,
+								"w8": 338,
+								"w12": 525,
+								"w26": 727,
+								"w52": 813
+							}
+						}
+					},
+					{
+						"id": "reasons",
+						"kind": "filled",
+						"text": {
+							"en": "Each interval has a written reason (the game checks that one is there; a person judges it).",
+							"es": "Cada intervalo tiene un motivo escrito (el juego comprueba que exista; lo juzga una persona)."
+						},
+						"why": {
+							"en": "Without a reason nobody can challenge the interval.",
+							"es": "Sin un motivo nadie puede discutir el intervalo."
+						},
+						"column": "reason",
+						"min_length": 10
+					},
+					{
+						"id": "recheck",
+						"kind": "filled",
+						"text": {
+							"en": "Each row says what evidence would change the interval.",
+							"es": "Cada fila dice qué evidencia cambiaría el intervalo."
+						},
+						"why": {
+							"en": "The inputs are uncertain. Say what you will watch and what would make you shorten or lengthen it.",
+							"es": "Los datos son inciertos. Di qué vigilarás y qué te haría acortarlo o alargarlo."
+						},
+						"column": "recheck",
+						"min_length": 10
 					}
 				]
 			}
@@ -552,8 +913,8 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Scores, hours a year and the saving all right.",
-							"es": "Puntuaciones, horas al año y ahorro correctos."
+							"en": "Scores, hours a year and saving right, and the published pipeline figures reproduced.",
+							"es": "Puntuaciones, horas al año y ahorro correctos, y se reproducen las cifras publicadas de la tubería."
 						},
 						"when": {
 							"all": [
@@ -575,6 +936,18 @@
 								},
 								{
 									"metric": "s1:ok.hours_saved",
+									"eq": true
+								},
+								{
+									"metric": "w1:ok.pof9",
+									"eq": true
+								},
+								{
+									"metric": "w1:ok.risk1",
+									"eq": true
+								},
+								{
+									"metric": "w1:ok.risk9",
 									"eq": true
 								}
 							]
@@ -703,6 +1076,85 @@
 						}
 					}
 				]
+			},
+			{
+				"id": "create",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The plan lengthens a protected interval or does not fit the hours.",
+							"es": "El plan alarga un intervalo protegido o no cabe en las horas."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Safe",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Protected intervals kept and the hours fit.",
+							"es": "Respeta los intervalos protegidos y caben las horas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "c1:crit.rules",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.hours",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Defensible",
+							"es": "Defendible"
+						},
+						"descriptor": {
+							"en": "Also keeps missed-failure cost low, with scores from the facts, a reason and what would change it on every row.",
+							"es": "Además mantiene bajo el coste de fallos no detectados, con puntuaciones según los datos, un motivo y qué lo cambiaría en cada fila."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "c1:crit.rules",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.hours",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.missed",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.reasons",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.recheck",
+									"eq": true
+								},
+								{
+									"metric": "c1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
 			}
 		]
 	},
@@ -794,10 +1246,80 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "factor_is_probability",
+			"title": {
+				"en": "A damage factor is a probability",
+				"es": "Un factor de daño es una probabilidad"
+			},
+			"explain": {
+				"en": "A damage factor scales a generic frequency. Only the product is a probability a year.",
+				"es": "Un factor de daño escala una frecuencia genérica. Solo el producto es una probabilidad anual."
+			},
+			"exposed_by": [
+				"w1"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "misconception.factor_is_probability",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "likelihood_only",
+			"title": {
+				"en": "The likeliest failure is the biggest risk",
+				"es": "El fallo más probable es el mayor riesgo"
+			},
+			"explain": {
+				"en": "Risk joins probability and consequence. A rare failure with a huge consequence can outrank a likely small one.",
+				"es": "El riesgo une probabilidad y consecuencia. Un fallo raro de enorme consecuencia puede pesar más que uno probable y pequeño."
+			},
+			"exposed_by": [
+				"w1"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "misconception.likelihood_only",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "save_hours_on_protection",
+			"title": {
+				"en": "A fixed interval can be stretched to save hours",
+				"es": "Un intervalo fijado puede alargarse para ahorrar horas"
+			},
+			"explain": {
+				"en": "A rule that protects people is applied first. Plan the rest of the hours around it.",
+				"es": "Una regla que protege a las personas se aplica primero. Planifica el resto de las horas a su alrededor."
+			},
+			"exposed_by": [
+				"c1"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "crit.hours",
+						"eq": true
+					},
+					{
+						"metric": "crit.rules",
+						"eq": false
+					}
+				]
+			}
 		}
 	],
 	"instructor": {
-		"session_minutes": 60,
+		"session_minutes": 90,
 		"plan": [
 			{
 				"minutes": 10,
@@ -816,8 +1338,22 @@
 			{
 				"minutes": 15,
 				"activity": {
+					"en": "The published pipeline: probability, then risk. Why do two methods give 20 and 10 years?",
+					"es": "La tubería publicada: probabilidad y después riesgo. ¿Por qué dos métodos dan 20 y 10 años?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
 					"en": "Scenario 2: the P-F rule, missed failures and the cost of the hours.",
 					"es": "Escenario 2: la regla P-F, los fallos no detectados y el coste de las horas."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Write the compressor-house plan in pairs, then challenge another pair's reasons.",
+					"es": "Redactar el plan de la sala de compresores en parejas y discutir los motivos de otra pareja."
 				}
 			},
 			{
@@ -828,7 +1364,7 @@
 				}
 			},
 			{
-				"minutes": 10,
+				"minutes": 5,
 				"activity": {
 					"en": "Debrief: what if the P-F interval is really 3 weeks?",
 					"es": "Puesta en común: ¿y si el intervalo P-F real es de 3 semanas?"
@@ -843,12 +1379,16 @@
 		],
 		"reading": [
 			{
-				"cite": "API RP 580 (edition to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Vatn, J. (Norwegian University of Science and Technology), Digital solutions for planning and optimization of maintenance, course compendium PK6029, 29 April 2024 edition, sections 5.2 (the PF model, pages 41-44) and 13.2 (risk based inspection)",
+				"status": "confirmed"
 			},
 			{
-				"cite": "Moubray, Reliability-centred Maintenance, the P-F chapter (to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Institute of Asset Management, Asset Management: an anatomy, Version 4, July 2024, pages 77-78 (operations and maintenance decisions) and section 7.7.5, page 84",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Soedarsono, J. W., Wijaya, A., Aditiyawarman, T., Kaban, A. P. S., Riastuti, R., Ramdhani, R. T. and Ayende (Universitas Indonesia and PEM Akamigas), 'Development of risk-based inspection of 28-years-old subsea sales gas pipelines to support the energy demand', Eastern-European Journal of Enterprise Technologies 2 (3 (122)), 2023, pp. 17-27, doi:10.15587/1729-4061.2023.277256, sections 5.2 and 5.3, Tables 6-11",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -857,5 +1397,276 @@
 				"es": "Gestión del mantenimiento; gestión de riesgos; integridad de activos"
 			}
 		]
+	},
+	"disagreements": [
+		{
+			"en": "How long the next interval should be. Soedarsono and others report 20 years for the same pipeline data using remaining thickness with the API 581 approach, and 10 years using the ASME B31.8S approach.",
+			"es": "Cuánto debe durar el siguiente intervalo. Soedarsono y otros obtienen 20 años con los mismos datos de la tubería usando el espesor restante con el enfoque API 581, y 10 años con el enfoque ASME B31.8S."
+		},
+		{
+			"en": "How short against the P-F interval. This module uses half. Vatn says only that it should be shorter than the average P-F interval, because the interval varies and an inspection can miss, and then finds it from a cost model.",
+			"es": "Cuánto más corto que el intervalo P-F. Este módulo usa la mitad. Vatn solo dice que debe ser más corto que el intervalo P-F medio, porque este varía y una inspección puede no ver el defecto, y luego lo calcula con un modelo de costes."
+		},
+		{
+			"en": "Whether published or maker's intervals can be trusted as they stand. The Institute of Asset Management says maker's recommendations are often generic and can be too cautious or miss the site's conditions; methods such as RBI are used to challenge them.",
+			"es": "Si se puede confiar sin más en los intervalos publicados o del fabricante. El Institute of Asset Management dice que las recomendaciones del fabricante suelen ser genéricas y pueden ser demasiado prudentes o ignorar las condiciones del sitio; métodos como RBI sirven para cuestionarlas."
+		}
+	],
+	"registers": {
+		"plan_c1": {
+			"id": "plan_c1",
+			"title": {
+				"en": "Inspection plan: compressor house",
+				"es": "Plan de inspección: sala de compresores"
+			},
+			"scales": {
+				"s5": {
+					"min": 1,
+					"max": 5,
+					"labels": {
+						"1": {
+							"en": "Very low",
+							"es": "Muy bajo"
+						},
+						"3": {
+							"en": "Moderate",
+							"es": "Moderado"
+						},
+						"5": {
+							"en": "Very high",
+							"es": "Muy alto"
+						}
+					}
+				}
+			},
+			"columns": [
+				{
+					"id": "likelihood",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Likelihood",
+						"es": "Probabilidad"
+					}
+				},
+				{
+					"id": "consequence",
+					"kind": "score",
+					"scale": "s5",
+					"label": {
+						"en": "Consequence",
+						"es": "Consecuencia"
+					}
+				},
+				{
+					"id": "risk",
+					"kind": "computed",
+					"op": "product",
+					"of": [
+						"likelihood",
+						"consequence"
+					],
+					"label": {
+						"en": "Risk",
+						"es": "Riesgo"
+					}
+				},
+				{
+					"id": "interval",
+					"kind": "choice",
+					"label": {
+						"en": "Inspect",
+						"es": "Inspeccionar"
+					},
+					"choices": [
+						{
+							"id": "w4",
+							"label": {
+								"en": "Every 4 weeks",
+								"es": "Cada 4 semanas"
+							}
+						},
+						{
+							"id": "w8",
+							"label": {
+								"en": "Every 8 weeks",
+								"es": "Cada 8 semanas"
+							}
+						},
+						{
+							"id": "w12",
+							"label": {
+								"en": "Every 12 weeks",
+								"es": "Cada 12 semanas"
+							}
+						},
+						{
+							"id": "w26",
+							"label": {
+								"en": "Every 26 weeks",
+								"es": "Cada 26 semanas"
+							}
+						},
+						{
+							"id": "w52",
+							"label": {
+								"en": "Every 52 weeks",
+								"es": "Cada 52 semanas"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 200,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				},
+				{
+					"id": "recheck",
+					"kind": "text",
+					"width": 200,
+					"label": {
+						"en": "What would change it?",
+						"es": "¿Qué lo cambiaría?"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "valve",
+					"label": {
+						"en": "Air receiver relief valve",
+						"es": "Válvula de alivio del depósito de aire"
+					}
+				},
+				{
+					"id": "seal",
+					"label": {
+						"en": "Ammonia compressor seal",
+						"es": "Sello del compresor de amoníaco"
+					}
+				},
+				{
+					"id": "pump",
+					"label": {
+						"en": "Cooling water pump bearing",
+						"es": "Cojinete de la bomba de refrigeración"
+					}
+				},
+				{
+					"id": "gearbox",
+					"label": {
+						"en": "Conveyor gearbox",
+						"es": "Reductor del transportador"
+					}
+				},
+				{
+					"id": "fan",
+					"label": {
+						"en": "Roof extract fan",
+						"es": "Extractor del techo"
+					}
+				}
+			],
+			"rank": {},
+			"answer": {
+				"cells": {
+					"valve.likelihood": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "The sheet gives this score.",
+							"es": "La ficha da esta puntuación."
+						}
+					},
+					"valve.consequence": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "The sheet gives this score.",
+							"es": "La ficha da esta puntuación."
+						}
+					},
+					"seal.likelihood": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "The sheet gives this score.",
+							"es": "La ficha da esta puntuación."
+						}
+					},
+					"seal.consequence": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "The sheet gives this score.",
+							"es": "La ficha da esta puntuación."
+						}
+					},
+					"pump.likelihood": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "The sheet gives this score.",
+							"es": "La ficha da esta puntuación."
+						}
+					},
+					"pump.consequence": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "The sheet gives this score.",
+							"es": "La ficha da esta puntuación."
+						}
+					},
+					"gearbox.likelihood": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "The sheet gives this score.",
+							"es": "La ficha da esta puntuación."
+						}
+					},
+					"gearbox.consequence": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "The sheet gives this score.",
+							"es": "La ficha da esta puntuación."
+						}
+					},
+					"fan.likelihood": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "The sheet gives this score.",
+							"es": "La ficha da esta puntuación."
+						}
+					},
+					"fan.consequence": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "The sheet gives this score.",
+							"es": "La ficha da esta puntuación."
+						}
+					}
+				}
+			}
+		}
 	}
 }
