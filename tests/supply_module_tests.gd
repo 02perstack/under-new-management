@@ -57,7 +57,33 @@ func cm5() -> void:
 	Rubric.record(p.wrong,"s5",plan.call(["t80","t80","t80"],""),10)
 	Walk.grade(self,"cm5-service-level.json",p)
 
+# HP5: no published worked example is asserted here; the module is recorded as partly done.
+func hp5() -> void:
+	var p: Dictionary=Walk.walk(self,"hp5-demand-driven-buffers.json",4)
+	var m: Dictionary=p.module
+	for row in [[15,40,70,55],[25,50,90,65]]:
+		check(row[0]<=row[1] and row[2]-row[0]==row[3],"HP5 s4: full order %d" % row[3])
+	check(15+26>40 and 25+26>50 and 26*20==520 and 26*10==260 and 55*20==1100 and 65*10==650,"HP5 s4: the smaller orders clear top of yellow and the costs add up")
+	var orders=func(picks: Array, reason: String) -> Dictionary:
+		var cells: Dictionary={}
+		for i in 3:
+			var row: String=["seal","filter","belt"][i]
+			cells[row+".order"]=picks[i]
+			cells[row+".reason"]=reason
+		return Module.check_task(m,"s4",{"state":{"cells":cells,"order":[]}},"en").metrics
+	var o_ok=func(r: Dictionary) -> bool: return r["ok.seal.order"] and r["ok.filter.order"] and r["ok.belt.order"] and r["crit.cash"] and r["crit.why"]
+	var grounds: String="Trigger and cash checked."
+	var one: Dictionary=orders.call(["full","part","none"],grounds)
+	check(o_ok.call(one) and o_ok.call(orders.call(["part","full","none"],grounds)),"HP5 create: two different order plans pass")
+	check(not o_ok.call(orders.call(["full","none","none"],grounds)) and not orders.call(["full","full","none"],grounds)["crit.cash"] and not o_ok.call(orders.call(["part","part","full"],grounds)),"HP5 create: skipping a due part, overspending or ordering an untriggered part fails")
+	Rubric.record(p.book,"s3",Module.check_task(m,"s3",{"choice":"buffer"},"en").metrics,10)
+	Rubric.record(p.wrong,"s3",Module.check_task(m,"s3",{"choice":"wait"},"en").metrics,10)
+	Rubric.record(p.book,"s4",one,10)
+	Rubric.record(p.wrong,"s4",orders.call(["none","none","full"],""),10)
+	Walk.grade(self,"hp5-demand-driven-buffers.json",p)
+
 func run() -> void:
+	hp5()
 	# SU1
 	var p1: Dictionary=Walk.walk(self,"su1-reorder-eoq.json",5)
 	var m1: Dictionary=p1.module
