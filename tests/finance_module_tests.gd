@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
 ## Method modules FI4 (break-even) and FI5 (capital budgeting), ACC-1900. Every expected number is rechecked here by the
-## shared statistics engine or by plain arithmetic, so the data and the formula cannot drift apart. Sources: "to be confirmed".
+## shared statistics engine or by plain arithmetic, so the data and the formula cannot drift apart. A module without three recorded sources stays labelled "sources not yet recorded".
 const Walk=preload("res://tests/module_walk.gd")
 const Stats=preload("res://game/sim/stats.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
@@ -18,7 +18,7 @@ func expect_of(m: Dictionary, sid: String, item_id: String) -> float:
 
 func run() -> void:
 	# FI4: contribution and break-even, by hand. 25 - 15 = 10; 20,000 / 10 = 2,000; 2,000 x 25 = 50,000.
-	var p4: Dictionary=Walk.walk(self,"fi4-break-even.json",3)
+	var p4: Dictionary=Walk.walk(self,"fi4-break-even.json",5)
 	var m4: Dictionary=p4.module
 	var cm: float=25.0-15.0
 	check(expect_of(m4,"s1","cm_unit")==cm and expect_of(m4,"s1","be_units")==20000.0/cm and expect_of(m4,"s1","be_revenue")==20000.0/cm*25.0 and near(expect_of(m4,"s1","cm_ratio"),cm/25.0*100.0,0.001),"FI4 s1: contribution 10, ratio 40%, break-even 2,000 units and $50,000")
@@ -29,6 +29,22 @@ func run() -> void:
 	check(expect_of(m4,"s3","profit_b_2600")==b_profit.call(2600.0) and a_profit.call(2600.0)>b_profit.call(2600.0),"FI4 s3: at 2,600 units B earns 3,600 and A is better")
 	check(expect_of(m4,"s3","adv_b_3500")==b_profit.call(3500.0)-a_profit.call(3500.0) and b_profit.call(3500.0)>a_profit.call(3500.0),"FI4 s3: at 3,500 units B is better by 3,000, so the decision flips with volume")
 	check(expect_of(m4,"f1","be_units")==30000.0/(120.0-45.0) and near(expect_of(m4,"f1","cm_ratio"),62.5,0.0001),"FI4 follow-up: 400 visits, 62.5%")
+	# Published worked example: OpenStax, Principles of Accounting vol. 2, section 3.2 (the birdbath): $80, 225 units, $22,500, 425 units for $16,000.
+	check(expect_of(m4,"s4","cm")==100.0-20.0 and expect_of(m4,"s4","be_units")==225.0 and 18000.0/80.0==225.0 and expect_of(m4,"s4","be_rev")==22500.0 and expect_of(m4,"s4","target")==425.0 and (18000.0+16000.0)/80.0==425.0,"FI4 published: 225 units, $22,500 and 425 units")
+	var lines=func(choices: Array, reason: String) -> Dictionary:
+		var cells: Dictionary={}
+		for i in 3:
+			var row: String=["bracket","housing","clip"][i]
+			cells[row+".line"]=choices[i]
+			cells[row+".reason"]=reason
+		return Module.check_task(m4,"s5",{"state":{"cells":cells,"order":[]}},"en").metrics
+	var l_ok=func(r: Dictionary) -> bool: return r["ok.bracket.line"] and r["crit.fixed"] and r["crit.floor"] and r["crit.why"]
+	var said: String="Holds up if demand is low."
+	var l_one: Dictionary=lines.call(["a","b","a"],said)
+	check(l_ok.call(l_one) and l_ok.call(lines.call(["a","b","b"],said)),"FI4 create: two different line plans pass")
+	check(not l_ok.call(lines.call(["b","b","a"],said)) and not lines.call(["a","a","a"],said)["crit.floor"] and not lines.call(["b","b","b"],said)["crit.fixed"],"FI4 create: a plan that loses at low demand or carries too much fixed cost fails")
+	Rubric.record(p4.book,"s5",l_one,10)
+	Rubric.record(p4.wrong,"s5",lines.call(["b","b","b"],""),10)
 	Walk.grade(self,"fi4-break-even.json",p4)
 
 	# FI5: one definition of NPV, IRR and payback (investment_appraisal.gd, through the statistics engine).
