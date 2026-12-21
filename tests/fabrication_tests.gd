@@ -52,13 +52,26 @@ func run() -> void:
 		await process_frame
 	await process_frame
 	assert(find_order_dialog(game)==null,"#1346 Escape closes the order dialog.")
-	assert(root.gui_get_focus_owner()==game.play_button and game.play_button.text=="Choose order","#1346 Escape returns focus to Choose order.")
-	game.play_button.pressed.emit()
+	assert(root.gui_get_focus_owner()==game.order_button and game.order_button.text=="Choose order","#1346 Escape returns focus to Choose order.")
+	assert(game.order_button.is_visible_in_tree() and not game.order_button.disabled and game.play_button.text.begins_with("Run"),"#1346 Choose order is its own button beside Run: "+game.play_button.text)
+	var order_place: Rect2=game.order_button.get_global_rect()
+	var run_place: Rect2=game.play_button.get_global_rect()
+	assert(not order_place.intersects(run_place) and not run_place.intersects(game.hud.speed_box.get_global_rect()),"#1346 the three controls do not overlap.")
+	game.order_button.pressed.emit()
 	await process_frame
 	dialog=find_order_dialog(game)
 	dialog.confirmed.emit()
 	await process_frame
 	assert(game.running and game.model.s.jobs.size()==1)
+	assert(game.order_button.disabled and game.order_button.text=="Choose order" and game.order_button.get_global_rect()==order_place and game.play_button.get_global_rect()==run_place,"#1346 during the shift the button keeps its label and place, and waits for the open order.")
+	assert(game.play_button.text=="Pause","Run says Pause during the shift: "+game.play_button.text)
+	game.pause_for_minimised()
+	assert(not game.running and game.status.text=="The shift paused because the window was minimised.","#1354 a minimised window pauses the shift and says why: "+game.status.text)
+	var held_minute: int=game.model.s.minute
+	for frame in 5: await process_frame
+	assert(game.model.s.minute==held_minute,"#1354 no time passes while it is paused.")
+	game.play_button.pressed.emit()
+	assert(game.running,"#1354 Resume starts the clock again.")
 	game.set_speed(8)
 	var deadline=Time.get_ticks_msec()+20000
 	while game.model.s.completed==0 and Time.get_ticks_msec()<deadline:

@@ -1551,7 +1551,7 @@ const HUD={
 	"CASH":"DINERO","SHIFT %d":"TURNO %d","%s · SHIFT %d":"%s · TURNO %d","ON TIME":"A TIEMPO","ON TIME · %d OPEN":"A TIEMPO · %d AB.",
 	"%d of %d delivered orders on time · %d open · %s cash":"%d de %d pedidos entregados a tiempo · %d abiertos · %s en caja",
 	"Monday":"Lunes","Tuesday":"Martes","Wednesday":"Miércoles","Thursday":"Jueves","Friday":"Viernes","Saturday":"Sábado","Sunday":"Domingo",
-	"Run":"Iniciar","Pause":"Pausa","Space":"Espacio","Choose order":"Elegir pedido",
+	"Run":"Iniciar","Pause":"Pausa","Space":"Espacio","Choose order":"Elegir pedido","Finish the open order first. You work on one order at a time.":"Termina primero el pedido abierto. Se trabaja en un pedido a la vez.","See the orders on offer and pick the next one.":"Mira los pedidos disponibles y elige el siguiente.","The shift paused because the window was minimised.":"El turno se pausó porque se minimizó la ventana.",
 	"Live floor":"Planta en vivo","Return to the live factory floor":"Volver a la planta en funcionamiento","Open the Build controls":"Abrir los controles de construcción",
 	"Manage":"Gestionar","Shift plan, products, fork a Ghost baseline and other tools.":"Plan de turno, productos, copia de referencia Fantasma y otras herramientas.",
 	"Menu":"Menú","Save, load, restart, field guide and view options":"Guardar, cargar, reiniciar, guía de campo y opciones de vista",

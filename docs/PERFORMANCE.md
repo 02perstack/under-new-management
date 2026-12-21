@@ -79,7 +79,7 @@ Report: the floor looked frozen for about 100 seconds at 12x while minutes kept 
 | Mature workshop, window minimised | 6.0 | 129 | 81 | **0** | 237 ms |
 | Same shift, window restored | 4.0 | 104 | 71 | 77 | 110 ms |
 
-- **Reproduced:** with the window minimised, the shift keeps running and the floor keeps asking to be drawn, but the engine presents no frame. A capture of the window then shows an old picture. It recovers when the window is restored.
+- **Reproduced:** with the window minimised, the shift keeps running and the floor keeps asking to be drawn, but the engine presents no frame. A capture of the window then shows an old picture. It recovers when the window is restored. **Since 21 December 2026 (owner decision, #1354) the shift pauses when the window is minimised and says why; the table above was measured before that.**
 - **Not reproduced:** a stall in a visible window. The longest gap was half a second.
 - **Not established:** that the playtest window was minimised or covered. That is a hypothesis; the original profile was not kept.
 - No drawing code was changed. `speed_tests.gd` now checks that a running floor is drawn repeatedly at 12x; the paused-floor redraw limit is unchanged and still tested.

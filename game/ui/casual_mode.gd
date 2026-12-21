@@ -612,7 +612,7 @@ func open_casual_orders() -> void:
 	update.call()
 	dialog.canceled.connect(dialog.queue_free)
 	# #1346: Escape or Not now hands the keyboard to Choose order, also when nothing held focus before the dialog.
-	dialog.canceled.connect(func(): main.play_button.grab_focus.call_deferred())
+	dialog.canceled.connect(func(): main.order_button.grab_focus.call_deferred())
 	dialog.close_requested.connect(dialog.queue_free)
 	dialog.confirmed.connect(func():
 		if picker.is_item_disabled(picker.selected) or dialog.get_ok_button().disabled or main.model.s.stations.is_empty(): return

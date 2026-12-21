@@ -196,6 +196,7 @@ var compare: Label
 var inspector: Label
 var event_label: Label
 var play_button: Button
+var order_button: Button
 var cap_button: Button
 var policy_button: Button
 var owner_pos = Vector2(4,7)
@@ -659,6 +660,7 @@ func make_toolbar() -> void:
 	floor_brand.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	mode_button=button_at("Enter Build",Rect2(250,32,108,42),func(): placement_tool.set_build_mode(not build_mode))
 	play_button=button_at("Run  [Space]",Rect2(368,32,134,42),toggle_run,true)
+	order_button=button_at("Choose order",Rect2(228,32,134,42),func(): casual_mode.open_casual_orders())
 	speed_picker=OptionButton.new()
 	speed_picker.position=Vector2(512,32)
 	speed_picker.size=Vector2(78,42)
@@ -1191,11 +1193,16 @@ func refresh() -> void:
 	if people_panel==null: hud_panels.make_people_panel()
 	hud_panels.refresh_people()
 	play_button.text=("%s  [%s]" % [L.t("Pause" if running else "Run"),L.t(OS.get_keycode_string(shell.shortcut("run")))])
-	if model.s.get("casual_factory",false):
-		if model.open_orders()==0: play_button.text=L.t("Choose order")
-		elif running: play_button.text=L.t("Pause")
-		else: play_button.text=L.t("Resume")
-	if model.s.get("casual_factory",false) and model.open_orders()==0: play_button.tooltip_text=L.t("Pick an order to work on, then start the shift clock.")
+	var casual: bool=model.s.get("casual_factory",false)
+	if casual and model.open_orders()>0: play_button.text=L.t("Pause" if running else "Resume")
+	# #1346: choosing an order is its own button. One order at a time, so it waits while an order is open.
+	order_button.disabled=model.open_orders()>0 or session_ended()
+	order_button.tooltip_text=L.t("Finish the open order first. You work on one order at a time." if order_button.disabled else "See the orders on offer and pick the next one.")
+	if order_button.disabled and order_button.has_focus(): play_button.grab_focus()
+	if order_button.visible!=casual:
+		order_button.visible=casual
+		if hud!=null: layout_floor_toolbar()
+	if casual and model.open_orders()==0: play_button.tooltip_text=L.t("Pick an order to work on, then start the shift clock.")
 	elif running: play_button.tooltip_text=L.t("Pause the shift clock so you can plan while no time passes.")
 	else: play_button.tooltip_text=L.t("Start the shift clock so the crew and machines begin working.")
 	cap_button.text=L.f("WIP limit: %d",model.s.cap)
@@ -2127,6 +2134,15 @@ func tick_budget_used(ticks: int, elapsed_usec: int) -> bool:
 func periodic_save_due(now_ms: int, paced: bool) -> bool:
 	return (ghost==null or ghost.s.minute==model.s.minute) and model.s.minute%AUTOSAVE_INTERVAL==0 and (not paced or now_ms-autosaved_ms>=AUTOSAVE_REAL_MS)
 
+## #1354: a minimised window draws nothing, so the shift waits. A skip to a set minute stops by itself and is left alone.
+func pause_for_minimised() -> void:
+	if not running or advance_until>=0: return
+	accumulator=0.0
+	running=false
+	save_game(3)
+	refresh()
+	show_pause_notice("The shift paused because the window was minimised.")
+
 func _process(delta) -> void:
 	floor_signals.watch_frame()
 	if not cost_pops.is_empty():
@@ -2142,6 +2158,8 @@ func _process(delta) -> void:
 	elif session_ended(): music_base="success" if shift_succeeded() else "results"
 	elif not running: music_base="planning"
 	workshop_audio.set_music_context(workshop_audio.choose_context(music_base,floor_pressure() if music_base=="shift" else {},delta))
+	# The headless display server always reports a minimised window.
+	if running and DisplayServer.get_name()!="headless" and get_window().mode==Window.MODE_MINIMIZED: pause_for_minimised()
 	if running:
 		accumulator+=MAX_TICKS_PER_FRAME*SECONDS_PER_TICK if advance_until>=0 else delta*speed
 	# Most frames advance no tick; the alert and sound snapshots are taken only when one is due.
