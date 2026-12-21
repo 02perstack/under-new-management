@@ -208,10 +208,29 @@ static func capability(mean_value: float, sd: float, lsl: float, usl: float) -> 
 	var cpl: float=(mean_value-lsl)/(3.0*sd)
 	return {"cp":(usl-lsl)/(6.0*sd),"cpu":cpu,"cpl":cpl,"cpk":minf(cpu,cpl)}
 
+# ---- gauge study (QU3) -----------------------------------------------------------------------------------------------
+
+## Pooled standard deviation of groups of equal size: variances weighted by degrees of freedom.
+static func pooled_sd(sds: Array) -> float:
+	if sds.is_empty() or sds.any(func(s): return float(s)<0.0): return NAN
+	return sqrt(mean(sds.map(func(s): return float(s)*float(s))))
+
+## Crossed parts x operators study with repeats, from the ANOVA sums of squares. Negative variance components are
+## set to zero. repeat_share is repeatability's share of the gauge variance.
+static func gauge_rr(ss_operator: float, ss_interaction: float, ss_repeat: float, parts: int, operators: int, repeats: int) -> Dictionary:
+	if parts<2 or operators<2 or repeats<2 or minf(ss_operator,minf(ss_interaction,ss_repeat))<0.0: return {"error":"Use two or more parts, operators and repeats."}
+	var ms_o: float=ss_operator/(operators-1)
+	var ms_i: float=ss_interaction/((operators-1)*(parts-1))
+	var ms_e: float=ss_repeat/(operators*parts*(repeats-1))
+	var var_i: float=maxf(0.0,(ms_i-ms_e)/repeats)
+	var var_o: float=maxf(0.0,(ms_o-ms_i)/(repeats*parts))
+	var rr2: float=ms_e+var_o+var_i
+	return {"repeatability":sqrt(ms_e),"reproducibility":sqrt(var_o+var_i),"rr":sqrt(rr2),"repeat_share":100.0*ms_e/rr2 if rr2>0.0 else NAN}
+
 # ---- by name, so module data can name its reference answer -----------------------------------------------------------
 
 ## Functions a module's data may call by name. Each takes one array of arguments.
-const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","z_for_service","normal_cdf","ahp_weight","failure_cost","imr","xbar_r","capability"]
+const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","z_for_service","normal_cdf","ahp_weight","failure_cost","imr","xbar_r","capability","pooled_sd","gauge_rr"]
 
 ## {"value": float} or {"error": text}. Only scalar functions are reachable by name; use the typed functions for records.
 ## Analytic Hierarchy Process weights from a pairwise comparison matrix (geometric mean of each row, normalised), with
@@ -259,5 +278,7 @@ static func call_named(name: String, args: Array) -> Dictionary:
 		"imr": value=imr_limits(args[0]).get(str(args[1]),NAN) if args.size()==2 and args[0] is Array else NAN # [readings, key]
 		"xbar_r": value=xbar_r_limits(args[0],float(args[1]),float(args[2]),float(args[3])).get(str(args[4]),NAN) if args.size()==5 and args[0] is Array else NAN # [groups, A2, D3, D4, key]
 		"capability": value=capability(float(args[0]),float(args[1]),float(args[2]),float(args[3])).get(str(args[4]),NAN) if args.size()==5 else NAN # [mean, sd, LSL, USL, key]
+		"pooled_sd": value=pooled_sd(args[0]) if args.size()==1 and args[0] is Array else NAN
+		"gauge_rr": value=gauge_rr(float(args[0]),float(args[1]),float(args[2]),int(args[3]),int(args[4]),int(args[5])).get(str(args[6]),NAN) if args.size()==7 else NAN # [SS operator, SS interaction, SS repeat, parts, operators, repeats, key]
 	if not ok(value): return {"error":"Those inputs do not fit %s." % name}
 	return {"value":float(value)}

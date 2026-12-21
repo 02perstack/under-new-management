@@ -185,6 +185,15 @@ func quality_modules() -> void:
 	# NIST/SEMATECH e-Handbook 6.1.6: LSL 8, USL 20, mean 16, s 2 gives Cp 1.0 and Cpk 0.6667.
 	var cap: Array=Module.scenario(qu2,"s1").task.items
 	check(is_equal_approx(Module.expected_value(cap[0]),1.0) and absf(Module.expected_value(cap[1])-0.6667)<0.0001,"QU2 computes the NIST 6.1.6 capability figures")
+	var parts: Callable=func(chosen: Array) -> Dictionary:
+		var out: Dictionary={}
+		for n in range(1,10): out["p%d" % n]="use" if n in chosen else "leave"
+		return out
+	var qu3: Dictionary=template("qu3-gauge-study",5,"s5",
+		{"column":"role","good":parts.call([1,2,4,7,8]),"other":parts.call([1,2,5,6,7,8]),
+		"bad":{"low":parts.call([3,4,5,7,8]),"high":parts.call([1,2,3,4,5]),"count":parts.call([1,2,7,8]),"time":parts.call([1,2,3,4,5,6,7,8]),"sound":parts.call([1,2,4,7,9])}})
+	# Koretsky (Oregon State, 2005): R&R 0.143 mil. NIST/SEMATECH 2.4.4.1: pooled 0.07871 ohm.cm.
+	check(absf(Module.expected_value(Module.scenario(qu3,"s4").task.items[2])-0.143)<0.0005 and absf(Module.expected_value(Module.scenario(qu3,"s1").task.items[1])-0.07871)<0.00002,"QU3 computes the published gauge study figures")
 
 ## Loads a module, plays it right to 100%, and judges its Create task. `plans.bad` maps a criterion id to choices that must fail it.
 func template(id: String, count: int, create: String, plans: Dictionary) -> Dictionary:

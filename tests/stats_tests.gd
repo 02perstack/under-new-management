@@ -77,6 +77,7 @@ func run() -> void:
 
 	quality()
 	capability()
+	gauge()
 
 	if failures.is_empty():
 		print("PASS: stats %d checks: ACC-1700" % checks)
@@ -107,3 +108,12 @@ func capability() -> void:
 	var overall: Dictionary=Stats.capability(0.74,6.11,-25,25)
 	check(near(within.cpk,1.71,0.005) and near(within.cpl,1.81,0.005) and near(overall.cpk,1.32,0.005),"Waterloo Pilot OD: Cpk 1.71 from the ranges, Ppk 1.32 from the overall deviation")
 	check(Stats.capability(1,0,0,2).has("error") and Stats.capability(1,1,2,2).has("error"),"zero spread or empty tolerance is refused")
+
+## #627. Printed figures: NIST/SEMATECH 2.4.4.1 (pooled repeatability) and Koretsky, Oregon State University, ASEE 2005
+## (video micrometer study: 3 samples, 4 operators, 3 readings).
+func gauge() -> void:
+	var sp: float=Stats.pooled_sd([0.1024,0.0943,0.0622,0.0702,0.0627,0.0622,0.0996,0.0533,0.0364,0.0768,0.1042,0.0868])
+	check(near(sp,0.07871,0.00002),"NIST 2.4.4.1: pooled repeatability 0.07871")
+	var study: Dictionary=Stats.gauge_rr(0.234,0.166,0.200,3,4,3)
+	check(near(study.repeatability,0.0912,0.0002) and near(study.reproducibility,0.110,0.0005) and near(study.rr,0.143,0.0005) and near(study.repeat_share,41.0,0.5),"Koretsky: repeatability 0.0912, reproducibility 0.110, R&R 0.143 mil, 41% repeatability")
+	check(Stats.gauge_rr(1,1,1,1,4,3).has("error") and not Stats.ok(Stats.pooled_sd([])),"a study with one part, or no groups, is refused")
