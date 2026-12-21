@@ -1470,7 +1470,7 @@ func open_credits() -> void:
 	show_page("credits","Credits")
 	var body=Label.new()
 	body.name="CreditsBody"
-	body.text="Under New Management: A Matter of Process\n\n"+L.t("Built with Godot Engine. See the accompanying licence and third-party notices.")
+	body.text=L.t("Under New Management: A Matter of Process")+"\n\n"+L.t("Built with Godot Engine. See the accompanying licence and third-party notices.")
 	body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	body.add_theme_color_override("font_color",UiTheme.INK)
