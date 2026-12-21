@@ -532,6 +532,30 @@ func labour(game) -> void:
 	var text: String=page(game)
 	for row in surge.rows:
 		check(text.contains("%s: %dm needed · %dm regular · %dm overtime · %dm short" % [row.role,row.needed,row.regular,row.overtime,row.gap]),"the %s row is shown" % row.role)
+	# #1302: the draft survives a page change and a save and load, goes stale when availability changes, and a stale one is refused.
+	check(People.draft(model).demand==1 and not People.draft(model).stale,"the chosen plan is kept as a current draft")
+	game.people_surface.demand=0
+	game.people_surface.show_skills()
+	await settle()
+	game.people_surface.show_roster()
+	await settle()
+	check(game.people_surface.demand==1 and page(game).contains("DRAFT kept at minute") and page(game).contains("still current"),"the draft comes back as it was left after a page change")
+	var reloaded=model.copy_model()
+	reloaded.s=load("res://game/sim/save_validation.gd").normalize(JSON.parse_string(JSON.stringify(model.s)))
+	check(People.draft(reloaded).demand==1 and not People.draft(reloaded).stale and People.valid_draft(reloaded.s),"the draft survives save and load and still validates")
+	var absent: Dictionary=model.s.workers[1]
+	absent.incident_absences=[[model.s.minute,People.next_shift_window(model)[1]]]
+	check(People.draft(model).stale,"an absence next shift marks the draft stale")
+	game.people_surface.show_roster()
+	await settle()
+	check(page(game).contains("STALE: availability changed"),"the page marks the stale draft")
+	var overtime_before: int=model.s.workers.map(func(worker): return People.overtime_minutes(worker,first+1)).reduce(func(a,b): return a+b,0)
+	check(People.apply_draft(model,People.labour_plan(model,game.people_surface.labour_demand())).begins_with("The draft is stale") and model.s.workers.map(func(worker): return People.overtime_minutes(worker,first+1)).reduce(func(a,b): return a+b,0)==overtime_before and not People.draft(model).is_empty(),"a stale draft is refused, books nothing and stays")
+	check(await click_link(game,"Discard the draft") and People.draft(model).is_empty(),"discard removes the draft")
+	absent.erase("incident_absences")
+	People.keep_draft(model,1)
+	game.people_surface.show_roster()
+	await settle()
 	check(await click_link(game,"Apply this labour plan"),"the surge plan is applied by mouse")
 	var planned: Array=surge.overtime.keys()
 	check(planned.all(func(index): return People.overtime_minutes(model.s.workers[index],first+1)>0),"overtime is approved for the next shift")

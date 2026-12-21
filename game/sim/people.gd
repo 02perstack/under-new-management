@@ -531,6 +531,41 @@ static func apply_labour_plan(model, plan: Dictionary) -> String:
 	if lines.is_empty(): return "Labour plan for shift %d applied with no overtime." % int(plan.shift)
 	return "Labour plan for shift %d applied: %s" % [int(plan.shift)," ".join(lines)]
 
+## #1302: one unsaved labour plan draft {demand, minute, stamp}, kept in the save. The stamp is each person's available minutes
+## next shift when it was made; a different stamp now means the facts underneath changed and the draft is stale.
+const DRAFT_KEY="labour_draft"
+
+static func availability_stamp(model) -> String:
+	var window: Array=next_shift_window(model)
+	return "|".join(model.s.workers.filter(func(worker): return not worker.has("departed")).map(func(worker): return "%s:%d" % [worker.name,available_minutes(model,worker,window)]))
+
+static func keep_draft(model, demand: int) -> void:
+	model.s[DRAFT_KEY]={"demand":demand,"minute":int(model.s.minute),"stamp":availability_stamp(model)}
+
+## {} when there is no draft, else the draft with `stale`.
+static func draft(model) -> Dictionary:
+	var held: Dictionary=model.s.get(DRAFT_KEY,{})
+	if held.is_empty(): return {}
+	var shown: Dictionary=held.duplicate()
+	shown.stale=held.stamp!=availability_stamp(model)
+	return shown
+
+static func discard_draft(model) -> void:
+	model.s.erase(DRAFT_KEY)
+
+## Applies the plan only while the draft's facts still hold; a stale draft books nothing and stays to be reviewed.
+static func apply_draft(model, plan: Dictionary) -> String:
+	var held: Dictionary=draft(model)
+	if not held.is_empty() and held.stale: return "The draft is stale: availability changed since it was made. Review the plan and keep it again."
+	var said: String=apply_labour_plan(model,plan)
+	if said.begins_with("Labour plan for shift"): discard_draft(model)
+	return said
+
+static func valid_draft(state: Dictionary) -> bool:
+	if not state.has(DRAFT_KEY): return true
+	var held=state[DRAFT_KEY]
+	return held is Dictionary and held.size()==3 and Units.whole(held.get("demand"),0,1) and Units.whole(held.get("minute"),0,int(state.minute)) and held.get("stamp") is String and held.stamp.length()<=2000
+
 ## Called from crew_wellbeing.gd:open_shift: overtime for REPEATED_OVERTIME shifts running ends in
 ## a tired start and lower morale on the new shift.
 static func open_shift_overtime(model) -> void:
