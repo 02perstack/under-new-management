@@ -234,6 +234,18 @@ func people_modules() -> void:
 			"printed":["o1",{"rash":"is","illness":"isnot","newplane":"is","oldplane":"isnot","water":"is","land":"isnot","exposed":"is","other":"isnot","some":"is","every":"isnot"},"side"],
 			"good":[{"contain.action":"hold","interact.action":"swap","revision.action":"drawing","gauge.action":"master"},{"contain.action":"quar","interact.action":"seat","revision.action":"swap","gauge.action":"master"}],
 			"bad":{"contain":{"contain.action":"ship"},"test":{"gauge.action":"retrain"},"hours":{"interact.action":"swap","revision.action":"swap"}}},
+		# Härgestam et al. 2013, BMJ Open 3(10) e003525: 319 call-outs, 45 closed loops, 14%. Ryan et al. 2025, WestJEM 26(6): 13 of 21 blood orders, 61.9%.
+		"crm1-crew-resource-management":{"figures":["o1",{"closed_share":14.1,"per_loop":7.1,"blood_closed":61.9}],
+			"good":[{"first.who":"lead","query.who":"deputy","crane.who":"sup","brief.who":"lead","first.how":"loop","query.how":"two","crane.how":"two","brief.how":"signed"},{"first.who":"sup","query.who":"lead","crane.who":"deputy","brief.who":"s2","first.how":"signed","query.how":"two","crane.how":"two","brief.how":"loop"}],
+			"bad":{"release":{"crane.who":"s2"},"check":{"crane.how":"assume"},"loop":{"brief.how":"once"},"load":{"query.who":"sup"}}},
+		# Tucker and Edmondson 2003, California Management Review 45(2): 194 failures, 166 problems, 86%.
+		"hp8-bad-news-up":{"figures":["o1",{"problems":166.0,"problem_share":85.6}],
+			"good":[{"first.action":"thank","parts.action":"hold","customer.action":"tell","feedback.action":"named","follow.action":"review"},{"first.action":"facts","parts.action":"split","customer.action":"tell","feedback.action":"board","follow.action":"review"}],
+			"bad":{"reporter":{"first.action":"blame"},"contain":{"parts.action":"ship"},"customer":{"customer.action":"silent"},"heard":{"feedback.action":"close"},"cause":{"follow.action":"warn"}}},
+		# Bevan and Hamblin 2009, JRSS A 172(1), Table 3: 3 services met the 75% in 8 minutes target in 2000-01 (of 32), 26 in 2004-05 (of 31).
+		"hp12-target-gaming":{"figures":["o1",{"more_met":23.0,"share_first":9.4,"share_last":83.9}],
+			"good":[{"safety.measure":"open_reports","delivery.measure":"orig","packing.measure":"net_good","press.measure":"demand","safety.guard":"confidential","delivery.guard":"log","packing.guard":"returns","press.guard":"wip"},{"safety.measure":"open_reports","delivery.measure":"both","packing.measure":"net_good","press.measure":"demand","safety.guard":"confidential","delivery.guard":"log","packing.guard":"returns","press.guard":"wip"}],
+			"bad":{"measure":{"safety.measure":"count_down"},"guard":{"packing.guard":"none"}}},
 	}
 	for id in cases:
 		var c: Dictionary=cases[id]
@@ -247,6 +259,11 @@ func people_modules() -> void:
 			for row in c.printed[1]: state[row+"."+c.printed[2]]=c.printed[1][row]
 			var marked: Dictionary=Module.check_task(m,c.printed[0],{"state":{"cells":state,"order":[]}},"en").metrics
 			check(c.printed[1].keys().all(func(r): return marked["ok."+r+"."+c.printed[2]]),id+": the published case is marked as printed")
+		if c.has("figures"):
+			var values: Dictionary={}
+			for k in c.figures[1]: values[k]=c.figures[1][k]
+			var marked: Dictionary=Module.check_task(m,c.figures[0],{"values":values},"en").metrics
+			check(c.figures[1].keys().all(func(k): return marked["ok."+k]),id+": the published figures are accepted")
 		var plan_for=func(cells: Dictionary) -> Dictionary:
 			var all: Dictionary=cells.duplicate()
 			for r in Reg.rows(Module.register_spec(m,"a1")): all[str(r.id)+".reason"]="This result would rule the cause out; if not seen it stays open."

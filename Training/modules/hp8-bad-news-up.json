@@ -27,21 +27,65 @@
 			}
 		},
 		{
+			"id": "pattern",
+			"bloom": "analyse",
+			"text": {
+				"en": "Split observed failures into problems and errors, and see which were only patched.",
+				"es": "Separar los fallos observados en problemas y errores, y ver cuáles solo se parchearon."
+			}
+		},
+		{
 			"id": "judge",
 			"bloom": "evaluate",
 			"text": {
 				"en": "Judge whether a closed concern shows a fix, and say what a count of reports does and does not show.",
 				"es": "Juzgar si una inquietud cerrada muestra una solución, y decir qué muestra y qué no muestra un conteo de reportes."
 			}
+		},
+		{
+			"id": "respond",
+			"bloom": "create",
+			"text": {
+				"en": "Plan the response to bad news so the customer is protected and the person who reported it is safe to report again.",
+				"es": "Planificar la respuesta a una mala noticia de modo que el cliente quede protegido y quien informó pueda volver a informar sin miedo."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "Edmondson, A. (1999), Psychological safety and learning behavior in work teams, Administrative Science Quarterly 44(2), 350-383 (edition and DOI to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Tucker, A. L. and Edmondson, A. C. (Harvard Business School), 'Why Hospitals Don't Learn from Failures: Organizational and Psychological Dynamics That Inhibit System Change', California Management Review 45(2), Winter 2003",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.utsouthwestern.edu/employees/leadership-programs/leadership-foundations/why-hospitals-dont-learn.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		},
 		{
-			"cite": "OSHA, Worker participation, safety-management guidance on prompt response, feedback and non-retaliation (page edition and access date to be confirmed)",
+			"cite": "Wilkinson, A., Barry, M. and Morrison, E. (Griffith University and New York University), 'Toward an integration of research on employee voice', Human Resource Management Review 30(1), 2020, 100677 (accepted version)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://eprints.whiterose.ac.uk/151421/1/Integratingvoice%20HRMR%2013.12.18.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Lainidi, O., Kheddache Jendeby, M., Montgomery, A., Mouratidis, C., Paitaridou, K., Cook, C., Johnson, J. and Karakasidou, E. (University of Leeds and others), 'An integrative systematic review of employee silence and voice in healthcare: what are we really measuring?', Frontiers in Psychiatry 14, 2023, 1111579",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10248453/",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "OSHA, Worker Participation, safety-management guidance (page shows no publication date)",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.osha.gov/safety-management/worker-participation",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Edmondson, A. (1999), Psychological safety and learning behavior in work teams, Administrative Science Quarterly 44(2), 350-383 (not opened by the author of this module)",
 			"status": "to be confirmed"
 		}
 	],
@@ -56,6 +100,10 @@
 			{
 				"en": "Measuring psychological safety with a validated instrument; causal claims about team learning; root-cause analysis; disciplinary procedure; how to fix each concern technically.",
 				"es": "Medir la seguridad psicológica con un instrumento validado; afirmaciones causales sobre el aprendizaje de equipos; análisis de causa raíz; procedimiento disciplinario; cómo arreglar técnicamente cada inquietud."
+			},
+			{
+				"en": "The published counts are from hospital nursing units, not a factory, so they show how to read a log, not what rate to expect. Closure rates say nothing about concerns nobody raised.",
+				"es": "Los recuentos publicados son de unidades de enfermería, no de una fábrica: enseñan a leer un registro, no qué tasa esperar. Las tasas de cierre no dicen nada de las inquietudes que nadie planteó."
 			}
 		],
 		"simplifications": [
@@ -67,8 +115,82 @@
 	},
 	"scenarios": [
 		{
-			"id": "s1",
+			"id": "o1",
 			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Published counts: what reached anyone?",
+				"es": "Recuentos publicados: ¿qué llegó a alguien?"
+			},
+			"brief": {
+				"en": "Tucker and Edmondson observed nurses and counted failures. A problem blocks the task; an error is an action that should not have been taken or was missed. Work out the split.",
+				"es": "Tucker y Edmondson observaron a enfermeras y contaron fallos. Un problema bloquea la tarea; un error es una acción que no debía hacerse o que faltó. Calcula el reparto."
+			},
+			"sheet": [
+				{
+					"en": "194 failures observed; 28 of them were errors and the rest problems.",
+					"es": "194 fallos observados; 28 fueron errores y el resto problemas."
+				},
+				{
+					"en": "Only 7% of the nurses' responses did anything beyond the quick fix, such as telling someone who could change the cause.",
+					"es": "Solo el 7% de las respuestas de las enfermeras hizo algo más que el arreglo rápido, como avisar a quien podía cambiar la causa."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The counts are what observers saw in 239 hours at nine hospitals chosen for good nursing, not a random sample.",
+				"es": "Los recuentos son lo que se vio en 239 horas en nueve hospitales elegidos por su buena enfermería, no una muestra aleatoria."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "problems",
+						"label": {
+							"en": "How many failures were problems",
+							"es": "Cuántos fallos fueron problemas"
+						},
+						"expect": {
+							"value": 166
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "194 failures less 28 errors: 166 problems.",
+							"es": "194 fallos menos 28 errores: 166 problemas."
+						}
+					},
+					{
+						"id": "problem_share",
+						"label": {
+							"en": "Problems as a share of failures (%)",
+							"es": "Problemas sobre el total de fallos (%)"
+						},
+						"expect": {
+							"value": 85.6
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "166 of 194: about 86%, as printed. Workers can see these, managers often cannot.",
+							"es": "166 de 194: un 86%, como está publicado. El trabajador los ve; la dirección a menudo no."
+						},
+						"errors": [
+							{
+								"near": 14.4,
+								"tolerance": 0.5,
+								"misconception": "fix_is_report",
+								"why": {
+									"en": "That is the share that were errors.",
+									"es": "Esa es la parte que fueron errores."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s1",
+			"difficulty": 2,
 			"follow_up": false,
 			"title": {
 				"en": "Two teams, two logs",
@@ -252,6 +374,530 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "a1",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Your response: a missed check and a delivery due",
+				"es": "Tu respuesta: un control omitido y una entrega pendiente"
+			},
+			"brief": {
+				"en": "An employee tells you that a quality check was missed on a batch promised for tomorrow. Choose what you do at each step.",
+				"es": "Una persona te dice que se omitió un control de calidad en un lote prometido para mañana. Elige qué haces en cada paso."
+			},
+			"sheet": [
+				{
+					"en": "The order is due tomorrow. Some pieces of the batch were checked before the gap; which ones is on the check sheet.",
+					"es": "El pedido vence mañana. Parte del lote se revisó antes del hueco; la hoja de control dice qué piezas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "You do not yet know how many pieces are affected or whether any is faulty.",
+				"es": "Aún no sabes cuántas piezas están afectadas ni si alguna es defectuosa."
+			},
+			"task": {
+				"type": "register",
+				"register": "respond_a1",
+				"criteria": [
+					{
+						"id": "reporter",
+						"kind": "total",
+						"text": {
+							"en": "The first response does not punish the report",
+							"es": "La primera respuesta no castiga el aviso"
+						},
+						"why": {
+							"en": "What happens to this person decides whether the next one speaks.",
+							"es": "Lo que le pase a esta persona decide si la siguiente hablará."
+						},
+						"column": "action",
+						"amounts": {
+							"first": {
+								"thank": 0,
+								"facts": 0,
+								"blame": 1,
+								"hold": 1,
+								"split": 1,
+								"ship": 1,
+								"tell": 1,
+								"silent": 1,
+								"named": 1,
+								"board": 1,
+								"close": 1,
+								"review": 1,
+								"warn": 1,
+								"immune": 1
+							},
+							"parts": {
+								"thank": 0,
+								"facts": 0,
+								"blame": 0,
+								"hold": 0,
+								"split": 0,
+								"ship": 0,
+								"tell": 0,
+								"silent": 0,
+								"named": 0,
+								"board": 0,
+								"close": 0,
+								"review": 0,
+								"warn": 0,
+								"immune": 0
+							},
+							"customer": {
+								"thank": 0,
+								"facts": 0,
+								"blame": 0,
+								"hold": 0,
+								"split": 0,
+								"ship": 0,
+								"tell": 0,
+								"silent": 0,
+								"named": 0,
+								"board": 0,
+								"close": 0,
+								"review": 0,
+								"warn": 0,
+								"immune": 0
+							},
+							"feedback": {
+								"thank": 0,
+								"facts": 0,
+								"blame": 0,
+								"hold": 0,
+								"split": 0,
+								"ship": 0,
+								"tell": 0,
+								"silent": 0,
+								"named": 0,
+								"board": 0,
+								"close": 0,
+								"review": 0,
+								"warn": 0,
+								"immune": 0
+							},
+							"follow": {
+								"thank": 0,
+								"facts": 0,
+								"blame": 0,
+								"hold": 0,
+								"split": 0,
+								"ship": 0,
+								"tell": 0,
+								"silent": 0,
+								"named": 0,
+								"board": 0,
+								"close": 0,
+								"review": 0,
+								"warn": 0,
+								"immune": 0
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "contain",
+						"kind": "total",
+						"text": {
+							"en": "No unchecked piece ships",
+							"es": "No sale ninguna pieza sin revisar"
+						},
+						"why": {
+							"en": "The promised date does not replace the missed check.",
+							"es": "La fecha prometida no sustituye al control omitido."
+						},
+						"column": "action",
+						"amounts": {
+							"first": {
+								"thank": 0,
+								"facts": 0,
+								"blame": 0,
+								"hold": 0,
+								"split": 0,
+								"ship": 0,
+								"tell": 0,
+								"silent": 0,
+								"named": 0,
+								"board": 0,
+								"close": 0,
+								"review": 0,
+								"warn": 0,
+								"immune": 0
+							},
+							"parts": {
+								"thank": 1,
+								"facts": 1,
+								"blame": 1,
+								"hold": 0,
+								"split": 0,
+								"ship": 1,
+								"tell": 1,
+								"silent": 1,
+								"named": 1,
+								"board": 1,
+								"close": 1,
+								"review": 1,
+								"warn": 1,
+								"immune": 1
+							},
+							"customer": {
+								"thank": 0,
+								"facts": 0,
+								"blame": 0,
+								"hold": 0,
+								"split": 0,
+								"ship": 0,
+								"tell": 0,
+								"silent": 0,
+								"named": 0,
+								"board": 0,
+								"close": 0,
+								"review": 0,
+								"warn": 0,
+								"immune": 0
+							},
+							"feedback": {
+								"thank": 0,
+								"facts": 0,
+								"blame": 0,
+								"hold": 0,
+								"split": 0,
+								"ship": 0,
+								"tell": 0,
+								"silent": 0,
+								"named": 0,
+								"board": 0,
+								"close": 0,
+								"review": 0,
+								"warn": 0,
+								"immune": 0
+							},
+							"follow": {
+								"thank": 0,
+								"facts": 0,
+								"blame": 0,
+								"hold": 0,
+								"split": 0,
+								"ship": 0,
+								"tell": 0,
+								"silent": 0,
+								"named": 0,
+								"board": 0,
+								"close": 0,
+								"review": 0,
+								"warn": 0,
+								"immune": 0
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "customer",
+						"kind": "total",
+						"text": {
+							"en": "The customer hears what is known in time to act",
+							"es": "El cliente sabe lo que hay a tiempo de actuar"
+						},
+						"why": {
+							"en": "A late surprise costs the customer their own plan.",
+							"es": "Una sorpresa tardía le cuesta al cliente su propio plan."
+						},
+						"column": "action",
+						"amounts": {
+							"first": {
+								"thank": 0,
+								"facts": 0,
+								"blame": 0,
+								"hold": 0,
+								"split": 0,
+								"ship": 0,
+								"tell": 0,
+								"silent": 0,
+								"named": 0,
+								"board": 0,
+								"close": 0,
+								"review": 0,
+								"warn": 0,
+								"immune": 0
+							},
+							"parts": {
+								"thank": 0,
+								"facts": 0,
+								"blame": 0,
+								"hold": 0,
+								"split": 0,
+								"ship": 0,
+								"tell": 0,
+								"silent": 0,
+								"named": 0,
+								"board": 0,
+								"close": 0,
+								"review": 0,
+								"warn": 0,
+								"immune": 0
+							},
+							"customer": {
+								"thank": 1,
+								"facts": 1,
+								"blame": 1,
+								"hold": 1,
+								"split": 1,
+								"ship": 1,
+								"tell": 0,
+								"silent": 1,
+								"named": 1,
+								"board": 1,
+								"close": 1,
+								"review": 1,
+								"warn": 1,
+								"immune": 1
+							},
+							"feedback": {
+								"thank": 0,
+								"facts": 0,
+								"blame": 0,
+								"hold": 0,
+								"split": 0,
+								"ship": 0,
+								"tell": 0,
+								"silent": 0,
+								"named": 0,
+								"board": 0,
+								"close": 0,
+								"review": 0,
+								"warn": 0,
+								"immune": 0
+							},
+							"follow": {
+								"thank": 0,
+								"facts": 0,
+								"blame": 0,
+								"hold": 0,
+								"split": 0,
+								"ship": 0,
+								"tell": 0,
+								"silent": 0,
+								"named": 0,
+								"board": 0,
+								"close": 0,
+								"review": 0,
+								"warn": 0,
+								"immune": 0
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "heard",
+						"kind": "total",
+						"text": {
+							"en": "People hear what was done",
+							"es": "La gente sabe qué se hizo"
+						},
+						"why": {
+							"en": "A closed entry nobody hears about looks like nothing happened.",
+							"es": "Una anotación cerrada de la que nadie sabe parece que no pasó nada."
+						},
+						"column": "action",
+						"amounts": {
+							"first": {
+								"thank": 0,
+								"facts": 0,
+								"blame": 0,
+								"hold": 0,
+								"split": 0,
+								"ship": 0,
+								"tell": 0,
+								"silent": 0,
+								"named": 0,
+								"board": 0,
+								"close": 0,
+								"review": 0,
+								"warn": 0,
+								"immune": 0
+							},
+							"parts": {
+								"thank": 0,
+								"facts": 0,
+								"blame": 0,
+								"hold": 0,
+								"split": 0,
+								"ship": 0,
+								"tell": 0,
+								"silent": 0,
+								"named": 0,
+								"board": 0,
+								"close": 0,
+								"review": 0,
+								"warn": 0,
+								"immune": 0
+							},
+							"customer": {
+								"thank": 0,
+								"facts": 0,
+								"blame": 0,
+								"hold": 0,
+								"split": 0,
+								"ship": 0,
+								"tell": 0,
+								"silent": 0,
+								"named": 0,
+								"board": 0,
+								"close": 0,
+								"review": 0,
+								"warn": 0,
+								"immune": 0
+							},
+							"feedback": {
+								"thank": 1,
+								"facts": 1,
+								"blame": 1,
+								"hold": 1,
+								"split": 1,
+								"ship": 1,
+								"tell": 1,
+								"silent": 1,
+								"named": 0,
+								"board": 0,
+								"close": 1,
+								"review": 1,
+								"warn": 1,
+								"immune": 1
+							},
+							"follow": {
+								"thank": 0,
+								"facts": 0,
+								"blame": 0,
+								"hold": 0,
+								"split": 0,
+								"ship": 0,
+								"tell": 0,
+								"silent": 0,
+								"named": 0,
+								"board": 0,
+								"close": 0,
+								"review": 0,
+								"warn": 0,
+								"immune": 0
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "cause",
+						"kind": "total",
+						"text": {
+							"en": "The cause is reviewed, apart from conduct, with no blanket promise",
+							"es": "Se revisa la causa, separada de la conducta, sin promesas generales"
+						},
+						"why": {
+							"en": "A warning stops reports; a promise of total immunity is one you may not be able to keep.",
+							"es": "Una advertencia frena los avisos; prometer inmunidad total es algo que quizá no puedas cumplir."
+						},
+						"column": "action",
+						"amounts": {
+							"first": {
+								"thank": 0,
+								"facts": 0,
+								"blame": 0,
+								"hold": 0,
+								"split": 0,
+								"ship": 0,
+								"tell": 0,
+								"silent": 0,
+								"named": 0,
+								"board": 0,
+								"close": 0,
+								"review": 0,
+								"warn": 0,
+								"immune": 0
+							},
+							"parts": {
+								"thank": 0,
+								"facts": 0,
+								"blame": 0,
+								"hold": 0,
+								"split": 0,
+								"ship": 0,
+								"tell": 0,
+								"silent": 0,
+								"named": 0,
+								"board": 0,
+								"close": 0,
+								"review": 0,
+								"warn": 0,
+								"immune": 0
+							},
+							"customer": {
+								"thank": 0,
+								"facts": 0,
+								"blame": 0,
+								"hold": 0,
+								"split": 0,
+								"ship": 0,
+								"tell": 0,
+								"silent": 0,
+								"named": 0,
+								"board": 0,
+								"close": 0,
+								"review": 0,
+								"warn": 0,
+								"immune": 0
+							},
+							"feedback": {
+								"thank": 0,
+								"facts": 0,
+								"blame": 0,
+								"hold": 0,
+								"split": 0,
+								"ship": 0,
+								"tell": 0,
+								"silent": 0,
+								"named": 0,
+								"board": 0,
+								"close": 0,
+								"review": 0,
+								"warn": 0,
+								"immune": 0
+							},
+							"follow": {
+								"thank": 1,
+								"facts": 1,
+								"blame": 1,
+								"hold": 1,
+								"split": 1,
+								"ship": 1,
+								"tell": 1,
+								"silent": 1,
+								"named": 1,
+								"board": 1,
+								"close": 1,
+								"review": 0,
+								"warn": 1,
+								"immune": 1
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "reason",
+						"kind": "filled",
+						"text": {
+							"en": "Every row says why and how you will know",
+							"es": "Cada fila dice por qué y cómo lo sabrás"
+						},
+						"why": {
+							"en": "A response nobody can check is a wish.",
+							"es": "Una respuesta que nadie puede comprobar es un deseo."
+						},
+						"column": "reason",
+						"min_length": 30
+					}
+				]
+			}
 		}
 	],
 	"follow_up_case": {
@@ -263,8 +909,8 @@
 			"es": "Caso nuevo: una inquietud que se repite"
 		},
 		"brief": {
-			"en": "A crew reports 10 concerns about a hoist in one month. Seven are marked closed. Two of those seven come back as the same concern within a month. Work out the reported closure rate, then the share of closures that came back. Say whether the repeats mean the crew stopped reporting.",
-			"es": "Una cuadrilla reporta 10 inquietudes sobre un polipasto en un mes. Siete están marcadas como cerradas. Dos de esas siete vuelven como la misma inquietud en un mes. Calcula el cierre reportado y luego la proporción de cierres que volvieron. Di si las repeticiones significan que la cuadrilla dejó de reportar."
+			"en": "A crew reports 10 concerns about a hoist in one month. Seven are marked closed. Two of those seven come back as the same concern within a month. Work out the reported closure rate, then the share of closures that came back.",
+			"es": "Una cuadrilla reporta 10 inquietudes sobre un polipasto en un mes. Siete están marcadas como cerradas. Dos de esas siete vuelven como la misma inquietud en un mes. Calcula el cierre reportado y luego la proporción de cierres que volvieron."
 		},
 		"data": {},
 		"imperfect": {
@@ -396,6 +1042,65 @@
 				]
 			},
 			{
+				"id": "pattern",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The counts are not split.",
+							"es": "No separa los recuentos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The number of problems is right.",
+							"es": "El número de problemas es correcto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "o1:ok.problems",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The number and share of problems are right.",
+							"es": "El número y la proporción de problemas son correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "o1:ok.problems",
+									"eq": true
+								},
+								{
+									"metric": "o1:ok.problem_share",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
 				"id": "judge",
 				"weight": 2,
 				"levels": [
@@ -447,6 +1152,85 @@
 								},
 								{
 									"metric": "s2:ok.choice",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "respond",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The reporter is punished or unchecked pieces ship.",
+							"es": "Se castiga a quien informa o salen piezas sin revisar."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The report is received safely and the pieces are contained.",
+							"es": "El aviso se recibe sin castigo y las piezas quedan contenidas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:crit.reporter",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.contain",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The customer, the team and the cause are handled too, with reasons.",
+							"es": "Además se atiende al cliente, al equipo y a la causa, con razones."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:crit.reporter",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.contain",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.customer",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.heard",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.cause",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.reason",
 									"eq": true
 								}
 							]
@@ -518,6 +1302,54 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "fix_is_report",
+			"title": {
+				"en": "A quick fix is as good as a report",
+				"es": "Un arreglo rápido vale tanto como avisar"
+			},
+			"explain": {
+				"en": "A patch keeps the line moving and leaves the cause for the next shift.",
+				"es": "El parche mantiene la línea y deja la causa para el turno siguiente."
+			},
+			"exposed_by": [
+				"o1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.fix_is_report",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "punish_reporter",
+			"title": {
+				"en": "The person who says it should answer for it on the spot",
+				"es": "Quien lo dice debe responder en el acto"
+			},
+			"explain": {
+				"en": "Blame at the moment of reporting teaches others to stay quiet.",
+				"es": "Culpar en el momento del aviso enseña a los demás a callar."
+			},
+			"exposed_by": [
+				"a1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "crit.reporter",
+						"eq": false
+					},
+					{
+						"metric": "crit.cause",
+						"eq": false
+					}
+				]
+			}
 		}
 	],
 	"instructor": {
@@ -533,15 +1365,15 @@
 			{
 				"minutes": 20,
 				"activity": {
-					"en": "Scenario 1 in pairs: reported closure, then verified closure for the same two logs.",
-					"es": "Escenario 1 en parejas: cierre reportado, luego cierre verificado para los mismos dos registros."
+					"en": "Published counts, then scenario 1 in pairs: reported and verified closure.",
+					"es": "Recuentos publicados y escenario 1 en parejas: cierre reportado y verificado."
 				}
 			},
 			{
 				"minutes": 20,
 				"activity": {
-					"en": "Scenario 2: write the message to the plant manager; compare the four options.",
-					"es": "Escenario 2: escribir el mensaje al gerente de planta; comparar las cuatro opciones."
+					"en": "Scenario 2, then each pair writes the response plan and swaps it for critique.",
+					"es": "Escenario 2; luego cada pareja escribe el plan de respuesta y lo intercambia para criticarlo."
 				}
 			},
 			{
@@ -560,11 +1392,23 @@
 		],
 		"reading": [
 			{
-				"cite": "Edmondson, A. (1999), Psychological safety and learning behavior in work teams (edition to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Tucker, A. L. and Edmondson, A. C. (Harvard Business School), 'Why Hospitals Don't Learn from Failures: Organizational and Psychological Dynamics That Inhibit System Change', California Management Review 45(2), Winter 2003",
+				"status": "confirmed"
 			},
 			{
-				"cite": "OSHA, Worker participation, safety-management guidance (page edition to be confirmed)",
+				"cite": "Wilkinson, A., Barry, M. and Morrison, E. (Griffith University and New York University), 'Toward an integration of research on employee voice', Human Resource Management Review 30(1), 2020, 100677 (accepted version)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Lainidi, O., Kheddache Jendeby, M., Montgomery, A., Mouratidis, C., Paitaridou, K., Cook, C., Johnson, J. and Karakasidou, E. (University of Leeds and others), 'An integrative systematic review of employee silence and voice in healthcare: what are we really measuring?', Frontiers in Psychiatry 14, 2023, 1111579",
+				"status": "confirmed"
+			},
+			{
+				"cite": "OSHA, Worker Participation, safety-management guidance (page shows no publication date)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Edmondson, A. (1999), Psychological safety and learning behavior in work teams, Administrative Science Quarterly 44(2), 350-383 (not opened by the author of this module)",
 				"status": "to be confirmed"
 			}
 		],
@@ -574,5 +1418,182 @@
 				"es": "Desempeño humano; aprendizaje organizacional; cultura de seguridad"
 			}
 		]
+	},
+	"disagreements": [
+		{
+			"en": "What voice is for. Wilkinson, Barry and Morrison show that organisational behaviour research treats speaking up as a voluntary act meant to help the organisation, while employment relations research treats it as workers pursuing interests that can differ from the employer's.",
+			"es": "Para qué sirve la voz. Wilkinson, Barry y Morrison muestran que la investigación en comportamiento organizativo trata el hablar como un acto voluntario para ayudar a la organización, y la de relaciones laborales como la defensa de intereses del trabajador que pueden diferir de los de la empresa."
+		},
+		{
+			"en": "Why people do not pass it on. Tucker and Edmondson saw nurses fix the problem and move on, partly to look competent. Lainidi's review lists fear of retaliation and damaged relationships, and finds that studies measure silence and voice in very different ways.",
+			"es": "Por qué no se comunica. Tucker y Edmondson vieron a enfermeras arreglar el problema y seguir, en parte para parecer competentes. La revisión de Lainidi cita el miedo a represalias y a dañar relaciones, y encuentra que los estudios miden el silencio y la voz de formas muy distintas."
+		}
+	],
+	"registers": {
+		"respond_a1": {
+			"id": "respond_a1",
+			"title": {
+				"en": "Response to a missed quality check",
+				"es": "Respuesta a un control de calidad omitido"
+			},
+			"columns": [
+				{
+					"id": "action",
+					"kind": "choice",
+					"label": {
+						"en": "Action",
+						"es": "Acción"
+					},
+					"choices": [
+						{
+							"id": "thank",
+							"label": {
+								"en": "Thank them in private and ask what they saw, when and on which pieces",
+								"es": "Darle las gracias en privado y preguntar qué vio, cuándo y en qué piezas"
+							}
+						},
+						{
+							"id": "facts",
+							"label": {
+								"en": "Take the facts down in private and say what happens next",
+								"es": "Anotar los hechos en privado y explicar qué pasará ahora"
+							}
+						},
+						{
+							"id": "blame",
+							"label": {
+								"en": "Ask in front of the team why the check was missed",
+								"es": "Preguntar delante del equipo por qué se omitió el control"
+							}
+						},
+						{
+							"id": "hold",
+							"label": {
+								"en": "Hold the batch and check the affected pieces before anything ships",
+								"es": "Retener el lote y revisar las piezas afectadas antes de enviar nada"
+							}
+						},
+						{
+							"id": "split",
+							"label": {
+								"en": "Ship only pieces already checked, hold the rest until checked",
+								"es": "Enviar solo las piezas ya revisadas y retener el resto hasta revisarlo"
+							}
+						},
+						{
+							"id": "ship",
+							"label": {
+								"en": "Ship on time and check samples afterwards",
+								"es": "Enviar a tiempo y revisar muestras después"
+							}
+						},
+						{
+							"id": "tell",
+							"label": {
+								"en": "Tell the customer today what is known and give a date for the rest",
+								"es": "Decir hoy al cliente lo que se sabe y dar fecha para el resto"
+							}
+						},
+						{
+							"id": "silent",
+							"label": {
+								"en": "Say nothing to the customer unless they ask",
+								"es": "No decir nada al cliente salvo que pregunte"
+							}
+						},
+						{
+							"id": "named",
+							"label": {
+								"en": "Tell the reporter by a set date what was done and what is still open",
+								"es": "Decir a quien informó, en una fecha fijada, qué se hizo y qué sigue abierto"
+							}
+						},
+						{
+							"id": "board",
+							"label": {
+								"en": "Post the action, owner and date for the team, naming the reporter only if they agree",
+								"es": "Publicar al equipo la acción, el responsable y la fecha, nombrando a quien informó solo si quiere"
+							}
+						},
+						{
+							"id": "close",
+							"label": {
+								"en": "Close the log entry",
+								"es": "Cerrar la anotación del registro"
+							}
+						},
+						{
+							"id": "review",
+							"label": {
+								"en": "Review what let the check be missed, kept apart from any conduct question",
+								"es": "Revisar qué permitió omitir el control, separado de cualquier cuestión de conducta"
+							}
+						},
+						{
+							"id": "warn",
+							"label": {
+								"en": "Give the reporter a written warning today",
+								"es": "Dar hoy a quien informó una advertencia por escrito"
+							}
+						},
+						{
+							"id": "immune",
+							"label": {
+								"en": "Promise that nothing about this can ever be held against anyone",
+								"es": "Prometer que nada de esto podrá usarse jamás contra nadie"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "Why, and how you will know it was done",
+						"es": "Por qué y cómo sabrás que se hizo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "first",
+					"label": {
+						"en": "Your first response to the person",
+						"es": "Tu primera respuesta a la persona"
+					}
+				},
+				{
+					"id": "parts",
+					"label": {
+						"en": "The pieces",
+						"es": "Las piezas"
+					}
+				},
+				{
+					"id": "customer",
+					"label": {
+						"en": "The customer",
+						"es": "El cliente"
+					}
+				},
+				{
+					"id": "feedback",
+					"label": {
+						"en": "What the team hears back",
+						"es": "Lo que el equipo recibe de vuelta"
+					}
+				},
+				{
+					"id": "follow",
+					"label": {
+						"en": "Afterwards",
+						"es": "Después"
+					}
+				}
+			],
+			"answer": {
+				"cells": {}
+			}
+		}
 	}
 }
