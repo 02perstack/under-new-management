@@ -57,6 +57,46 @@ func right_response(m: Dictionary, sid: String) -> Dictionary:
 	state.order=Reg.sorted_order(spec,state) if not spec.get("rank",{}).is_empty() else Reg.rows(spec).map(func(r): return str(r.id))
 	return {"state":state}
 
+## Plant hazard rebuild: #497 machine guarding (SA24). Two different safe plans and one unsafe one.
+const PLANS_1={
+	"sa24-machine-guarding":{"good":[{"feed":"redesign","guard":"fixed","restart":"auth","reports":"reopen","order":"date"},{"feed":"method","guard":"interlock","restart":"auth","reports":"reopen","order":"date"}],"unsafe":{"feed":"method","guard":"loose","restart":"word","reports":"reopen","order":"push"},"fails":"crit.guard"},
+}
+
+func plant_hazards_1() -> void:
+	for id in PLANS_1:
+		var m: Dictionary=load_module(id)
+		if m.is_empty(): continue
+		check(Module.sourced(m) and Module.review_label(m,"en")==Walk.label_of(m) and not Module.is_reviewed(m) and m.title.en.ends_with("(draft, not reviewed)") and m.title.es.ends_with("(borrador, sin revisar)"),id+": sourced, unreviewed and titled as a draft")
+		check(Module.spanish_gaps(m).is_empty() and m.disagreements.size()>=2 and JSON.stringify(m.scope).contains("Not reviewed by a qualified person"),id+": Spanish, disagreements and scope")
+		check(["New South Wales","federal OSHA"].all(func(j): return m.sources.any(func(x): return x.type in ["law","regulator"] and x.jurisdiction.contains(j))),id+": regulator or law text for NSW and federal OSHA")
+		if id=="sa24-machine-guarding":
+			# OSHA Machine Guarding eTool, press safety distance chart, as printed: Ts .190 s -> 12 in, Ts .317 s -> 20 in (Ds = 63 in/s x Ts).
+			var items: Array=Module.scenario(m,"s2").task.items
+			check(roundi(Module.expected_value(items[0]))==12 and roundi(Module.expected_value(items[1]))==20,"SA24: OSHA's printed chart figures")
+			check(Module.check_task(m,"s2",{"values":{"now":12}},"en").metrics["misconception.old_stop_time"],"SA24: the old stopping time is named")
+		var plan: Dictionary=PLANS_1[id]
+		var all: Dictionary={}
+		for s in m.scenarios+[m.follow_up_case]:
+			if not s.task.has("criteria"): all[str(s.id)]=right_response(m,str(s.id))
+		var respond:=func(choices: Dictionary) -> Dictionary:
+			var cells: Dictionary={}
+			for row in choices:
+				cells[row+".do"]=choices[row]
+				cells[row+".proof"]="The responsible person records and confirms this."
+			return {"state":{"cells":cells,"order":choices.keys()}}
+		check(plan.good[0]!=plan.good[1],id+": the two safe plans really differ")
+		for choices in plan.good:
+			all["s4"]=respond.call(choices)
+			var metrics: Dictionary=Module.check_task(m,"s4",all.s4,"en").metrics
+			check(metrics.keys().filter(func(k): return k.begins_with("crit.")).all(func(k): return metrics[k]),id+": a safe plan passes every criterion "+str(metrics))
+		for sid in all:
+			var r: Dictionary=Module.check_task(m,sid,all[sid],"en")
+			check(r.items.all(func(i): return i.ok) and r.metrics.get("complete",false),id+"/"+sid+": the answer key is accepted")
+		var done: Dictionary=Rubric.evaluate(m,play(m,all),"en")
+		check(done.status=="passed" and done.pct>=99.0 and Rubric.misconceptions(m,play(m,all),"en").is_empty(),id+": right work passes: "+str(done.status)+" "+str(done.pct))
+		all["s4"]=respond.call(plan.unsafe)
+		check(not Module.check_task(m,"s4",all.s4,"en").metrics[plan.fails] and Rubric.evaluate(m,play(m,all),"en").status=="not_passed" and not Rubric.misconceptions(m,play(m,all),"en").is_empty(),id+": the unsafe plan fails and is named")
+
 func play(m: Dictionary, responses: Dictionary) -> Dictionary:
 	var book: Dictionary=Rubric.new_book()
 	var minute: int=1
@@ -67,6 +107,7 @@ func play(m: Dictionary, responses: Dictionary) -> Dictionary:
 	return book
 
 func run() -> void:
+	plant_hazards_1()
 	var source: String=FileAccess.get_file_as_string("res://tests/safety_method_modules_tests.gd")
 	for id in IDS:
 		var m: Dictionary=load_module(id)
