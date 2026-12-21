@@ -55,20 +55,20 @@ Each asks the player to pick from written options (`Training/cases/method-cases.
 
 ## Plant hazard cases
 
-**Owner decision, 21 December 2026:** the rebuild in decision B includes these eight cases. Each becomes a method module; none has been rebuilt yet.
+**Owner decision, 21 December 2026:** the rebuild in decision B includes these eight cases. Each now has a method module, built the same day and labelled research-based, not reviewed. The grades below are for the old fixed-choice cases, which are still in the game.
 
-Fixed responses to one authored situation each (`Training/plant-hazards/plant-hazard-cases.json`, `tests/plant_hazard_cases_tests.gd`). Their sources are law, regulator and code documents, none from a university or professional institute, so point 2 is partial. The screen labels them draft, not reviewed. `sa1-hierarchy-of-controls`, `sa2-risk-matrix` and `sa3-job-safety-analysis` teach general methods; none is a module for one of these hazards. The draft files beside this one hold cases outside this grading.
+Fixed responses to one authored situation each (`Training/plant-hazards/plant-hazard-cases.json`, `tests/plant_hazard_cases_tests.gd`). Their sources are law, regulator and code documents, none from a university or professional institute, so point 2 is partial. The screen labels them draft, not reviewed. `sa1-hierarchy-of-controls`, `sa2-risk-matrix` and `sa3-job-safety-analysis` teach general methods; the module for each hazard is named in the table. The draft files beside this one hold cases outside this grading.
 
 | Item | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Owner choice | Evidence | Module that covers it | Biggest gap |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| machine-guarding (#497) | partial | partial | not established | gap | gap | partial | partial | gap | gap | partial | Rebuild as a module | `plant-hazard-cases.json` | no module yet | One case with three fixed responses; the player writes no risk assessment. |
-| stored-energy (#498) | partial | partial | not established | gap | gap | partial | partial | gap | gap | partial | Rebuild as a module | `plant-hazard-cases.json` | no module yet | The player chooses a response but never plans the isolation decision. |
-| electrical-hazard (#499) | partial | partial | not established | gap | gap | partial | partial | gap | gap | partial | Rebuild as a module | `plant-hazard-cases.json` | no module yet | The floor models the hazard only in part (`sim_gap` in the file). |
-| mobile-plant-and-people (#500) | partial | partial | not established | gap | gap | partial | partial | gap | gap | partial | Rebuild as a module | `plant-hazard-cases.json` | no module yet | The player draws no traffic plan. |
-| work-at-height (#501) | partial | partial | not established | gap | gap | partial | partial | gap | gap | partial | Rebuild as a module | `plant-hazard-cases.json` | no module yet | Not simulated on the floor (`sim_gap`); two sources. |
-| confined-space (#502) | partial | partial | not established | gap | gap | partial | partial | gap | gap | partial | Rebuild as a module | `plant-hazard-cases.json` | no module yet | Not simulated on the floor (`sim_gap`); two sources. |
-| hot-work (#503) | partial | partial | not established | gap | gap | partial | partial | gap | gap | partial | Rebuild as a module | `plant-hazard-cases.json` | no module yet | Two sources, neither from a university or professional institute. |
-| heavy-lift (#504) | partial | partial | not established | gap | gap | partial | partial | gap | gap | partial | Rebuild as a module | `plant-hazard-cases.json` | no module yet | The player makes no lift plan. |
+| machine-guarding (#497) | partial | partial | not established | gap | gap | partial | partial | gap | gap | partial | Rebuild as a module | `plant-hazard-cases.json` | `sa24-machine-guarding` | One case with three fixed responses; the player writes no risk assessment. |
+| stored-energy (#498) | partial | partial | not established | gap | gap | partial | partial | gap | gap | partial | Rebuild as a module | `plant-hazard-cases.json` | `sa7-energy-isolation` | The player chooses a response but never plans the isolation decision. |
+| electrical-hazard (#499) | partial | partial | not established | gap | gap | partial | partial | gap | gap | partial | Rebuild as a module | `plant-hazard-cases.json` | `sa25-electrical-safety` | The floor models the hazard only in part (`sim_gap` in the file). |
+| mobile-plant-and-people (#500) | partial | partial | not established | gap | gap | partial | partial | gap | gap | partial | Rebuild as a module | `plant-hazard-cases.json` | `wa11-mobile-plant-and-people` | The player draws no traffic plan. |
+| work-at-height (#501) | partial | partial | not established | gap | gap | partial | partial | gap | gap | partial | Rebuild as a module | `plant-hazard-cases.json` | `sa26-work-at-height` | Not simulated on the floor (`sim_gap`); two sources. |
+| confined-space (#502) | partial | partial | not established | gap | gap | partial | partial | gap | gap | partial | Rebuild as a module | `plant-hazard-cases.json` | `sa27-confined-space` | Not simulated on the floor (`sim_gap`); two sources. |
+| hot-work (#503) | partial | partial | not established | gap | gap | partial | partial | gap | gap | partial | Rebuild as a module | `plant-hazard-cases.json` | `sa8-permit-to-work` | Two sources, neither from a university or professional institute. |
+| heavy-lift (#504) | partial | partial | not established | gap | gap | partial | partial | gap | gap | partial | Rebuild as a module | `plant-hazard-cases.json` | `sa28-lifting-operations` | The player makes no lift plan. |
 
 ## Role days
 

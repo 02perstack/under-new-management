@@ -157,7 +157,7 @@ func run() -> void:
 	condition_and_run_to_failure()
 	finish()
 
-## MA2 (ACC-NEW-570): worked example from Vatn (NTNU), course compendium PK6029 (29 April 2024), Example 4.1, and a Create plan.
+## MA2 (ACC-3633): worked example from Vatn (NTNU), course compendium PK6029 (29 April 2024), Example 4.1, and a Create plan.
 func _ma2(rcm: Dictionary) -> void:
 	check(rcm.tier=="A" and rcm.scenarios.size()==5 and Module.sourced(rcm) and rcm.disagreements.size()>=2,"MA2: five scenarios, three recorded university or institute sources, disagreements")
 	for level in ["apply","analyse","evaluate","create"]: check(rcm.outcomes.any(func(o): return o.bloom==level),"MA2: an outcome at "+level)
@@ -252,7 +252,7 @@ func _rcm_plan(m: Dictionary, tasks: Dictionary, words: String="It does its job;
 			if words!="": state.cells[row+"."+col]=words
 	return Module.check_task(m,"c1",{"state":state},"en")
 
-## MA4 (ACC-NEW-572): published case from Soedarsono and others, Eastern-European Journal of Enterprise Technologies
+## MA4 (ACC-3634): published case from Soedarsono and others, Eastern-European Journal of Enterprise Technologies
 ## 2(3) 2023, Tables 9 and 11 (segments 1 and 9), and a Create inspection plan.
 func _ma4(ri4: Dictionary) -> void:
 	check(ri4.tier=="B" and ri4.scenarios.size()==4 and Module.sourced(ri4) and ri4.disagreements.size()>=2,"MA4: four scenarios, three recorded university or institute sources, disagreements")
