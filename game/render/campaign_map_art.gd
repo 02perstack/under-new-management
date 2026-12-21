@@ -1,4 +1,5 @@
 extends Control
+const L=preload("res://game/ui/localization.gd")
 
 signal site_selected(index: int)
 
@@ -35,7 +36,7 @@ func _ready() -> void:
 		target.toggle_mode=true
 		target.button_pressed=index==selected_site
 		target.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
-		target.accessibility_name=site_names[index] if index<site_names.size() else "Site %d" % (index+1)
+		target.accessibility_name=site_names[index] if index<site_names.size() else L.f("Site %d",[index+1])
 		target.tooltip_text=target.accessibility_name
 		for state in ["normal","hover","pressed","hover_pressed"]:
 			target.add_theme_stylebox_override(state,clear_style)

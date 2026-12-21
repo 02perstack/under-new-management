@@ -117,7 +117,7 @@ func open_workshop_library():
 		var index: int=picker.get_item_metadata(row)
 		var note: Dictionary=TeachingNotes.for_scenario(str(cases[index][1])+".json")
 		var notes_text: String="" if note.is_empty() else "\n"+L.f("Objective: %s",note.objective)+"\n"+L.f("Watch for: %s",note.watch_for)
-		briefing.text=cases[index][2]+"\n"+Library.summary(cards[index])+notes_text+"\nStarting replaces the current unsaved shift."
+		briefing.text=cases[index][2]+"\n"+Library.summary(cards[index])+notes_text+L.t("\nStarting replaces the current unsaved shift.")
 	picker.item_selected.connect(describe)
 	var fill=func(_changed=null):
 		picker.clear()
@@ -144,7 +144,7 @@ func open_workshop_library():
 				return
 			var confirm=ConfirmationDialog.new()
 			confirm.title="Install data-only scenario pack"
-			confirm.dialog_text="Install %s (%d scenarios)? An existing pack with the same ID will be replaced. The active shift is retained." % [parsed.pack.name,parsed.pack.scenarios.size()]
+			confirm.dialog_text=L.f("Install %s (%d scenarios)? An existing pack with the same ID will be replaced. The active shift is retained.",[parsed.pack.name,parsed.pack.scenarios.size()])
 			dialog.add_child(confirm)
 			confirm.confirmed.connect(func():
 				var saved: Dictionary=ContentPack.install(result.text)
@@ -563,7 +563,7 @@ func open_casual_orders() -> void:
 		else:
 			var latest: Dictionary=main.model.s.jobs.back()
 			if latest.finished>=0:
-				details.text+="\nLast delivery: %s." % ("on time" if latest.finished<=latest.due else "late")
+				details.text+=L.f("\nLast delivery: %s.",[L.t("on time" if latest.finished<=latest.due else "late")])
 		if offer.name=="Priority brackets": details.text+="\n"+L.t("A late delivery closes priority work until you rebuild your streak.")
 		if not delivered.is_empty():
 			details.text+="\n"+receipt(delivered.back())
@@ -592,7 +592,7 @@ func open_casual_orders() -> void:
 		if not upgrade.disabled:
 			var remaining=int(main.model.s.cash)-main.model.equipment_upgrade_cost(station)
 			upgrade.text+="\n"+L.f("Cash after purchase %s",L.money(remaining))
-		upgrade.tooltip_text="Processing is 15%% faster per tier. %s pauses during commissioning." % main.model.station_name(station)
+		upgrade.tooltip_text=L.f("Processing is 15%% faster per tier. %s pauses during commissioning.",[L.t(main.model.station_name(station))])
 		replay.visible=complete
 		rating.visible=ScenarioStarsUi.Stars.finished(main.model)
 		if rating.visible:
@@ -611,6 +611,8 @@ func open_casual_orders() -> void:
 	main.refresh()
 	update.call()
 	dialog.canceled.connect(dialog.queue_free)
+	# #1346: Escape or Not now hands the keyboard to Choose order, also when nothing held focus before the dialog.
+	dialog.canceled.connect(func(): main.play_button.grab_focus.call_deferred())
 	dialog.close_requested.connect(dialog.queue_free)
 	dialog.confirmed.connect(func():
 		if picker.is_item_disabled(picker.selected) or dialog.get_ok_button().disabled or main.model.s.stations.is_empty(): return

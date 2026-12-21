@@ -165,7 +165,7 @@ func show_prompt(title: String, text: String, key: String) -> void:
 	evidence_button.show()
 	note_button.show()
 	evidence_button.text="Inspect kit order"
-	note_button.tooltip_text="Pause to record your "+key+"."
+	note_button.tooltip_text=L.f("Pause to record your %s.",[L.t(key)])
 
 ## #434: the case's guidance at its level. Level 3 shows only the hints the learner asked for.
 func show_ladder() -> void:

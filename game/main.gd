@@ -567,7 +567,7 @@ func layout_floor_toolbar() -> void:
 	for toggle in [orders_toggle,station_toggle,receiving_button,warehouse_button,shipping_button,safety_button]:
 		toggle.add_theme_font_size_override("font_size",(18 if compact else 14)+text_extra)
 	var cursor_key: String=OS.get_keycode_string(shell.floor_shortcut())
-	floor_cursor_button.text="Floor cursor [%s]" % cursor_key
+	floor_cursor_button.text=L.f("Floor cursor [%s]",[cursor_key])
 	floor_cursor_button.add_theme_font_size_override("font_size",(23 if compact else 14)+text_extra)
 	if build_mode and build_kind<0 and pending_paste.is_empty() and not placement_tool.selecting_region: build_hint.text=placement_tool.choose_machine_hint()
 	for index in build_tools.size():
@@ -2026,7 +2026,7 @@ func import_portable_save() -> void:
 			return
 		var dialog=ConfirmationDialog.new()
 		dialog.title="Import portable save"
-		dialog.dialog_text="Open %s at minute %d? This replaces the unsaved shift. Existing save slots stay available." % [data.get("name","Unnamed shift"),data.current.minute]
+		dialog.dialog_text=L.f("Open %s at minute %d? This replaces the unsaved shift. Existing save slots stay available.",[data.get("name",L.t("Unnamed shift")),data.current.minute])
 		dialog.ok_button_text="Open imported shift"
 		add_child(dialog)
 		dialog.confirmed.connect(func():

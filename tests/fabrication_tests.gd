@@ -42,6 +42,20 @@ func run() -> void:
 	assert(more_body.visible,"More details shows the picker and details.")
 	dialog.find_child("MoreDetails",true,false).button_pressed=false
 	assert(dialog.get_cancel_button().text=="Not now","The cancel button says Not now, not: "+dialog.get_cancel_button().text)
+	assert("$" in headline.text and dialog.find_child("ContractPicker",true,false).get_item_text(0).get_slice("   /   ",0) in headline.text,"#1346 the headline names the order and its reward: "+headline.text)
+	for down in [true,false]:
+		var escape=InputEventKey.new()
+		escape.keycode=KEY_ESCAPE
+		escape.pressed=down
+		Input.parse_input_event(escape)
+		Input.flush_buffered_events()
+		await process_frame
+	await process_frame
+	assert(find_order_dialog(game)==null,"#1346 Escape closes the order dialog.")
+	assert(root.gui_get_focus_owner()==game.play_button and game.play_button.text=="Choose order","#1346 Escape returns focus to Choose order.")
+	game.play_button.pressed.emit()
+	await process_frame
+	dialog=find_order_dialog(game)
 	dialog.confirmed.emit()
 	await process_frame
 	assert(game.running and game.model.s.jobs.size()==1)

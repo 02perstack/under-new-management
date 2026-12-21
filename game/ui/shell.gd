@@ -972,7 +972,7 @@ func open_campaign() -> void:
 	menu_box.add_child(brief)
 	var difficulty=OptionButton.new()
 	difficulty.name="Difficulty"
-	for difficulty_name in ["Supported","Standard","Hard"]: difficulty.add_item("Difficulty · "+difficulty_name)
+	for difficulty_name in ["Supported","Standard","Hard"]: difficulty.add_item(L.f("Difficulty · %s",[L.t(difficulty_name)]))
 	difficulty.select(game.next_difficulty)
 	difficulty.item_selected.connect(func(index): game.next_difficulty=index)
 	menu_box.add_child(difficulty)
@@ -998,7 +998,7 @@ func select_campaign_site(index: int) -> void:
 		menu_box.get_node("Brief").text+="\n"+campaign_origin_progress(index)
 	menu_box.get_node("Difficulty").visible=index<3
 	menu_box.get_node("CompanyFields").visible=index<3
-	menu_box.get_node("Launch").text="Start "+choices[index][0]+(" campaign" if index<3 else "")
+	menu_box.get_node("Launch").text=L.f("Start %s campaign" if index<3 else "Start %s",[L.t(choices[index][0])])
 	message.text=""
 	update_tab_order()
 
