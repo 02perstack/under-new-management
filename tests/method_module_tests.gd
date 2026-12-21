@@ -2,6 +2,7 @@ extends "res://tests/test_case.gd"
 ## Case builder (ACC-1703): a method module is data. It loads, is checked against the college-level standard's shape, marks the
 ## player's work into evidence, never claims a review that did not happen, and exports an instructor pack in two languages.
 const Module=preload("res://game/sim/method_module.gd")
+const Reg=preload("res://game/sim/register_builder.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
 
 func issue_of(m: Dictionary, edit: Callable) -> String:
@@ -12,6 +13,7 @@ func issue_of(m: Dictionary, edit: Callable) -> String:
 func run() -> void:
 	check(Module.list().has("framework-example"),"modules are found in Training/modules")
 	catalogue_ids()
+	human_performance()
 	no_module_cap()
 	for id in Module.list(): # a module no other suite names must still open in the player
 		var any: Dictionary=Module.load_file(Module.DIR+id+".json")
@@ -109,6 +111,62 @@ func run() -> void:
 	else:
 		print("FAIL: method module %d of %d checks failed" % [failures.size(),checks])
 		quit(1)
+
+## #971-#974: the human performance modules. Each published case is asserted as printed, the right work passes, two
+## different plans pass the Create task and leaving a fatal hazard to rules or reminders does not.
+func human_performance() -> void:
+	var cases: Dictionary={
+		# Hallowell and Spencer 2024, Professional Safety, the model's direct-control examples.
+		"hp4-critical-control-verification":{"good":[{"roof":"rail","shredder":"lockout","truck":"barrier"},{"truck":"barrier","shredder":"lockout","roof":"rail"}],"unsafe":{"roof":"training","shredder":"lockout","truck":"barrier"},"case":{"lockout.direct":"yes","guard.direct":"yes","fall.direct":"yes","train.direct":"no","sign.direct":"no","rules.direct":"no"}},
+	}
+	var walk=load("res://tests/module_walk.gd")
+	var Rubric=load("res://game/sim/rubric_engine.gd")
+	for id in cases:
+		var m: Dictionary=Module.load_file(Module.DIR+id+".json").get("module",{})
+		check(not m.is_empty() and Module.sourced(m) and Module.review_label(m,"en")==walk.label_of(m) and not Module.is_reviewed(m) and m.disagreements.size()>=2,id+": loads, three recorded sources, disagreements, not reviewed")
+		if m.is_empty(): continue
+		check(Module.spanish_gaps(m).is_empty(),id+": Spanish for every text "+str(Module.spanish_gaps(m)))
+		var printed: Dictionary=Module.check_task(m,"o1",{"state":{"cells":cases[id].case,"order":[]}},"en").metrics
+		check(cases[id].case.keys().all(func(k): return printed["ok."+k]),id+": the published case is marked as printed")
+		var responses: Dictionary={}
+		for s in m.scenarios+[m.follow_up_case]: responses[str(s.id)]=careful(m,s,cases[id].good[0])
+		var good: Dictionary=Rubric.evaluate(m,book_of(m,responses),"en")
+		check(good.status=="passed" and is_equal_approx(good.pct,100.0),id+": the right work passes at 100%: "+str(good.status)+" "+str(good.pct))
+		check(Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": right work shows no misconception "+str(Rubric.misconceptions(m,book_of(m,responses),"en")))
+		var other: Dictionary=Module.check_task(m,"a1",careful(m,Module.scenario(m,"a1"),cases[id].good[1]),"en").metrics
+		check(other.keys().filter(func(k): return k.begins_with("crit.")).all(func(k): return other[k]),id+": a second plan passes too")
+		responses.a1=careful(m,Module.scenario(m,"a1"),cases[id].unsafe)
+		check(Rubric.evaluate(m,book_of(m,responses),"en").status=="not_passed" and not Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": the unsafe plan fails and is named")
+
+## A careful player's answer to one scenario; `plan` is the choice per row of a Create task.
+func careful(m: Dictionary, s: Dictionary, plan: Dictionary) -> Dictionary:
+	match str(s.task.type):
+		"decision":
+			var best: Array=s.task.options.duplicate()
+			best.sort_custom(func(a,b): return int(a.level)>int(b.level))
+			return {"choice":best[0].id}
+		"calculation":
+			var values: Dictionary={}
+			for item in s.task.items: values[item.id]=Module.expected_value(item)
+			return {"values":values}
+	var spec: Dictionary=Module.register_spec(m,str(s.id))
+	var cells: Dictionary={}
+	for r in Reg.rows(spec):
+		for c in Reg.columns(spec):
+			var key: String=Reg.key(str(r.id),str(c.id))
+			var answer: Array=spec.answer.cells.get(key,{}).get("accept",[])
+			if str(c.kind)=="text": cells[key]="The shift supervisor checks this every week and records what was found."
+			elif not answer.is_empty(): cells[key]=answer[0]
+			else: cells[key]=plan[str(r.id)]
+	var state: Dictionary={"cells":cells,"order":[]}
+	state.order=Reg.rows(spec).map(func(r): return str(r.id)) if spec.get("rank",{}).is_empty() else Reg.sorted_order(spec,state)
+	return {"state":state}
+
+func book_of(m: Dictionary, responses: Dictionary) -> Dictionary:
+	var Rubric=load("res://game/sim/rubric_engine.gd")
+	var book: Dictionary=Rubric.new_book()
+	for sid in responses: Rubric.record(book,sid,Module.check_task(m,sid,responses[sid],"en").metrics,1)
+	return book
 
 ## #991: a Create task needs no maintenance cost model: a budget (total) and a load limit with precedence (group_total) are
 ## judged from the player's own register. Line-balance figures: three elements of 40, 35 and 30 s against a 75 s takt.
