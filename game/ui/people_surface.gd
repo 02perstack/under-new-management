@@ -548,7 +548,7 @@ func show_capacity() -> void:
 	for index in months.size():
 		var row: Dictionary=months[index]
 		var text: String="Month %d: forecast %d + safety %d + backlog %d vs stock %d + capacity %d: short %d" % [index+1,row.forecast,row.safety,row.backlog_in,row.opening,row.capacity,row.shortage]
-		if row.has("actual"): text+=" · actual %d (error %+d) · fulfilled %d · backlog %d" % [row.actual,row.actual-row.forecast,row.fulfilled,row.backlog_out]
+		if row.has("actual"): text+=L.f(" · actual %d (error %+d) · fulfilled %d · backlog %d",[row.actual,row.actual-row.forecast,row.fulfilled,row.backlog_out])
 		lines.append(L.dynamic(text))
 	var measured: Dictionary=CapacityPlan.errors(months)
 	if not measured.errors.is_empty():

@@ -66,7 +66,7 @@ static func open_lot_controls(model_now: Callable,set_status: Callable,screen: N
 		set_status.call("No physical lots are recorded for "+key+".")
 		return
 	var dialog=ConfirmationDialog.new()
-	dialog.title=key+" stock lots"
+	dialog.title=L.f("%s stock lots",[key])
 	dialog.ok_button_text="Put away"
 	dialog.add_button("Release inspected",true,"release")
 	var return_button=dialog.add_button("Return to supplier",false,"return")
@@ -76,7 +76,7 @@ static func open_lot_controls(model_now: Callable,set_status: Callable,screen: N
 	picker.get_popup().max_size=Vector2i(550,300)
 	body.add_child(picker)
 	for lot in record.lots:
-		picker.add_item("Lot %d · %s · %d of %d units" % [lot.id+1,lot.stage,lot.remaining,lot.quantity],lot.id)
+		picker.add_item(L.f("Lot %d · %s · %d of %d units",[lot.id+1,L.t(str(lot.stage)),lot.remaining,lot.quantity]),lot.id)
 	picker.select(picker.item_count-1)
 	var update_return=func(index: int):
 		var credit: int=ItemInventory.return_credit(record,record.lots[picker.get_item_id(index)])

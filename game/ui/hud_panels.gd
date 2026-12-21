@@ -874,9 +874,9 @@ func refresh_station_details() -> void:
 		main.upgrade_button.tooltip_text=L.f("%s %s",[main.tool_tip("Upgrade equipment"),L.show(main.upgrade_button.text)])
 		if not main.model.shift_ended() and main.model.station_level(st)<3 and main.model.s.cash<main.model.equipment_upgrade_cost(st):
 			main.upgrade_button.tooltip_text+=L.t(". More cash is needed before upgrading.")
-		if commissioning_left>0: main.upgrade_button.text="Commissioning · %dm" % commissioning_left
+		if commissioning_left>0: main.upgrade_button.text=L.f("Commissioning · %dm",[commissioning_left])
 		var waiting: int=main.model.floor_jobs().filter(func(job): return job.status=="Waiting" and job.stage==st.kind).size()
-		main.station_queue_button.text="Work queue · %d waiting" % waiting
+		main.station_queue_button.text=L.f("Work queue · %d waiting",[waiting])
 		var state_word: String=Status.state_text(issue if Status.STATES.has(issue) else activity)
 		if not issue.is_empty(): state_word+=" · "+Status.severity_text(Status.severity_for(issue))
 		main.inspector.text=L.f("%s\n%s · %d processing minutes",[L.t(main.model.station_name(st)),state_word,st.worked])
@@ -885,11 +885,11 @@ func refresh_station_details() -> void:
 		if not safety_hold.is_empty(): main.inspector.text+="\n"+safety_hold.hazard
 		if main.model.s.has("supply"):
 			if st.get("service_left",0)>0:
-				main.inspector.text+="\n%s · %s left" % ["Repair" if st.get("broken",false) else "Maintenance",L.duration(int(st.service_left))]
+				main.inspector.text+=L.f("\n%s · %s left",[L.t("Repair" if st.get("broken",false) else "Maintenance"),L.duration(int(st.service_left))])
 			elif st.get("broken",false):
-				main.inspector.text+="\nRequires a spare part"
+				main.inspector.text+=L.t("\nRequires a spare part")
 			else:
-				main.inspector.text+="\nWear %dm · slows at %dm" % [st.get("wear",0),Model.SERVICE_INTERVAL]
+				main.inspector.text+=L.f("\nWear %dm · slows at %dm",[st.get("wear",0),Model.SERVICE_INTERVAL])
 		# PX-064: the measured cause, and whether this machine is the constraint.
 		var cause: Array[String]=main.inventory_surface.inspector_lines(main.selected_station)
 		if not cause.is_empty():
@@ -928,7 +928,7 @@ func open_shift_priorities() -> void:
 	var content=VBoxContainer.new()
 	dialog.add_child(content)
 	var summary=Label.new()
-	summary.text="%d on time   ·   %d late   ·   %d open\nSelect an order to see the cause and its production history." % [main.model.on_time(),main.model.s.late,main.model.open_orders()]
+	summary.text=L.f("%d on time   ·   %d late   ·   %d open\nSelect an order to see the cause and its production history.",[main.model.on_time(),main.model.s.late,main.model.open_orders()])
 	content.add_child(summary)
 	var scroll=ScrollContainer.new()
 	scroll.follow_focus=true
@@ -984,7 +984,7 @@ func open_station_buffer() -> void:
 	var body=VBoxContainer.new()
 	dialog.add_child(body)
 	var info=Label.new()
-	info.text=main.model.station_buffer_summary(index)+"\n0 keeps unrestricted output. A full buffer stops the machine.\n"+ConceptIndex.label("buffer")
+	info.text=main.model.station_buffer_summary(index)+L.t("\n0 keeps unrestricted output. A full buffer stops the machine.\n")+ConceptIndex.label("buffer")
 	body.add_child(info)
 	var capacity=SpinBox.new()
 	capacity.max_value=8
@@ -1023,7 +1023,7 @@ func open_release_rule() -> void:
 func show_clearance() -> void:
 	main.report_dialogs.clear_report_links()
 	main.running=false
-	main.report_text.text="Factory clearance\n\n"+main.model.clearance_summary()
+	main.report_text.text=L.t("Factory clearance\n\n")+L.dynamic(main.model.clearance_summary())
 	for index in main.model.s.get("links",[]).size():
 		var link: Dictionary=main.model.s.links[index]
 		main.report_text.text+="\n\n%s → %s\n%s" % [str(link.from),str(link.to),main.model.link_diagnostic(index)]
@@ -1068,13 +1068,13 @@ func show_vehicle_feed() -> void:
 func inspect_queue(kind: int) -> void:
 	main.report_dialogs.clear_report_links()
 	main.session_panels.set_report_style("WORK QUEUE")
-	main.report_text.text="%s queue" % Model.TYPES[kind]
+	main.report_text.text=L.f("%s queue",[L.t(Model.TYPES[kind])])
 	for job in main.model.s.jobs:
 		if job.status=="Waiting" and job.stage==kind:
 			var id: int=job.id
 			main.report_dialogs.report_navigation_link("#%02d %s · %s waiting" % [id+1,L.job(job.name),L.duration(int(job.wait))],func(): inspect_queue(kind),func(): main.report_dialogs.inspect_order(id,kind))
 			main.report_links.get_child(-1).tooltip_text=main.model.reason(job)
-	if main.report_links.get_child_count()==0: main.report_text.text+="\nNo orders waiting."
+	if main.report_links.get_child_count()==0: main.report_text.text+=L.t("\nNo orders waiting.")
 	main.report_dialogs.open_detail_report()
 
 

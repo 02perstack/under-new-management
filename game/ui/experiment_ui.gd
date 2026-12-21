@@ -251,7 +251,7 @@ func open_tooling_project() -> void:
 	var measured: Dictionary=station.get("changeover_observation",{})
 	var trial: Dictionary=station.get("tooling_trial",{})
 	var dialog=ConfirmationDialog.new()
-	dialog.title="Quick-change tooling · "+main.model.station_name(station)
+	dialog.title=L.f("Quick-change tooling · %s",[L.t(main.model.station_name(station))])
 	dialog.dialog_text=L.show("Observed baseline: %d changes, %dm total.\nInstallation costs $360 and takes the machine offline for 12m.\nFollow-up measures changeovers from the next shift." % [measured.get("count",0),measured.get("minutes",0)])
 	if not trial.is_empty():
 		dialog.dialog_text+=L.f("\nGhost tested %dm from minute %d: %+d on-time deliveries, %s closing cash.",[trial.minutes,trial.start,trial.on_time_delta,L.signed_money(int(trial.cash_delta))])
@@ -286,7 +286,7 @@ func run_tooling_trial(index: int) -> void:
 	var live_model=main.model
 	var station: Dictionary=main.model.s.stations[index]
 	var setup={"cases":Experiment.configured_cases({}),"trial":{"minutes":minutes,
-		"title":"Quick-change tooling · "+main.model.station_name(station),"hypothesis":"Shorter setups can recover the installation time and cost."}}
+		"title":L.f("Quick-change tooling · %s",[L.t(main.model.station_name(station))]),"hypothesis":"Shorter setups can recover the installation time and cost."}}
 	main.business_panel.hide()
 	run_experiment(plan,main.model,setup,func(outcome: Dictionary):
 		if main.model!=live_model or index>=main.model.s.stations.size() or not is_same(station,main.model.s.stations[index]): return
@@ -334,7 +334,7 @@ func run_experiment(source_plan=null, source_baseline=null, replay: Dictionary={
 	dialog.confirmed.connect(func(): cancelled[0]=true)
 	dialog.canceled.connect(func(): cancelled[0]=true)
 	main.add_child(dialog)
-	dialog.dialog_text="Preparing %d paired trials…" % cases.size()
+	dialog.dialog_text=L.f("Preparing %d paired trials…",[cases.size()])
 	dialog.popup_centered(Vector2i(400,110))
 	await main.get_tree().process_frame
 	var slice_started=Time.get_ticks_usec()
@@ -345,7 +345,7 @@ func run_experiment(source_plan=null, source_baseline=null, replay: Dictionary={
 			pair.plan.tick()
 			pair.baseline.tick()
 			if Time.get_ticks_usec()-slice_started>=6000 or (index==0 and step==0):
-				dialog.dialog_text="Trial %d of %d · minute %d of %d" % [index+1,cases.size(),step+1,minutes]
+				dialog.dialog_text=L.f("Trial %d of %d · minute %d of %d",[index+1,cases.size(),step+1,minutes])
 				await main.get_tree().process_frame
 				slice_started=Time.get_ticks_usec()
 		if cancelled[0]: break

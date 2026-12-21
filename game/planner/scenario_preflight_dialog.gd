@@ -118,9 +118,9 @@ func select_issue(index: int) -> void:
 	var issue: Dictionary=list.get_item_metadata(index)
 	var tile: Vector2i=issue.tile
 	detail.text=issue.text
-	if tile!=Checks.NO_TILE: detail.text+="\nTile (%d, %d)" % [tile.x,tile.y]
+	if tile!=Checks.NO_TILE: detail.text+=L.f("\nTile (%d, %d)",[tile.x,tile.y])
 	if issue.action=="source" and tile!=Checks.NO_TILE:
-		detail.text+=" · The matching floor tile will be highlighted. Crew settings are in the scenario text."
+		detail.text+=L.t(" · The matching floor tile will be highlighted. Crew settings are in the scenario text.")
 	action.text=editor.preflight_action_label(issue)
 	action.disabled=false
 

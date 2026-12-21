@@ -4,6 +4,7 @@ extends RefCounted
 ## the method modules: this screen only turns typed text into the data ProjectRecord.step expects.
 
 const R=preload("res://game/sim/project_record.gd")
+const L=preload("res://game/ui/localization.gd")
 const NAMES={"pdca":"PDCA","dmaic":"DMAIC","a3":"A3","8d":"8D","standard":"Standard work change"}
 
 static func lines(model) -> Array[String]:
@@ -15,10 +16,10 @@ static func lines(model) -> Array[String]:
 static func card(p: Dictionary) -> String:
 	var m=R.method(p.method)
 	var text: String=R.summary(p)
-	if not p.closed: text+="\nNext step: %s" % m.STEPS[p.steps.size()]
-	else: text+="\nCriteria: "+" / ".join(m.CRITERIA)
-	if p.method=="standard" and p.closed: text+="\n"+m.review_text(p)
-	for e in p.evidence: text+="\nEvidence (%s): %s" % [e.kind,e.ref]
+	if not p.closed: text+=L.f("\nNext step: %s",[L.t(str(m.STEPS[p.steps.size()]))])
+	else: text+=L.f("\nCriteria: %s",[" / ".join(m.CRITERIA.map(func(c): return L.t(str(c))))])
+	if p.method=="standard" and p.closed: text+="\n"+L.dynamic(m.review_text(p))
+	for e in p.evidence: text+=L.f("\nEvidence (%s): %s",[L.t(str(e.kind)),e.ref])
 	return text
 
 ## The card plus every recorded step, so the starting point and the measured result stay readable.
@@ -29,7 +30,7 @@ static func detail(p: Dictionary) -> String:
 		for key in entry.data:
 			var value: String=R.method("standard").measured_text(R.txt(R.step_data(p,"baseline"),"kind"),entry.data[key]) if p.method=="standard" and key=="measured" else shown(entry.data[key])
 			parts.append("%s: %s" % [str(key).replace("_"," "),value])
-		text+="\n\n%s (minute %d)\n%s" % [entry.step,int(entry.minute),"\n".join(parts)]
+		text+=L.f("\n\n%s (minute %d)\n%s",[L.t(str(entry.step)),int(entry.minute),"\n".join(parts)])
 	return text
 
 static func shown(value) -> String:

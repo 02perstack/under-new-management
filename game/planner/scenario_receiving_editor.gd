@@ -243,7 +243,7 @@ func refresh_discrepancy() -> void:
 	if variance<0: text=L.f("Short delivery by %d units.",-variance)
 	elif variance>0: text=L.f("Over delivery by %d units.",variance)
 	if actual.value>capacity.value:
-		text+=" Delivered quantity exceeds the dock capacity of %d units." % int(capacity.value)
+		text+=L.f(" Delivered quantity exceeds the dock capacity of %d units.",[int(capacity.value)])
 	discrepancy.text=text
 
 func apply():
