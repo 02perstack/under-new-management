@@ -4603,6 +4603,7 @@ const PRODUCTION={
 	"Variance":"Desviación",
 	"Positive variance means overspend.":"Una desviación positiva significa un exceso de gasto.",
 	"Next shift or later":"Próximo turno o posterior",
+	"Built with Godot Engine. See the accompanying licence and third-party notices.":"Creado con Godot Engine. Consulta la licencia adjunta y los avisos de terceros.",
 	"Previous worker":"Persona anterior","Next worker":"Persona siguiente","Shift %d":"Turno %d","First Shift":"Primer turno","Sandbox":"Práctica libre","Workshop":"Taller",
 	"Backup kept":"Copia de seguridad guardada","No backup yet":"Aún sin copia de seguridad","Recovered from backup":"Recuperado de la copia de seguridad",
 	"Minute %d · %s":"Minuto %d · %s",

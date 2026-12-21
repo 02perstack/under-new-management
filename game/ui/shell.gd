@@ -336,9 +336,9 @@ func open_title() -> void:
 		small.add_theme_font_size_override("font_size",maxi(13,theme.default_font_size-6))
 
 ## save_description in the player's language, part by part ("Shift 1" fills Spanish "Turno %d").
-func describe_save(data: Dictionary) -> String:
+func describe_save(data: Dictionary, include_shift: bool=true) -> String:
 	var lines: Array[String]=[]
-	for line in save_description(data).split("\n"):
+	for line in save_description(data,include_shift).split("\n"):
 		var parts: Array[String]=[]
 		for part in line.split(" · "):
 			var number=RegEx.create_from_string("^(.*?)(\\d+)$").search(part)
@@ -359,11 +359,25 @@ func continue_card(data: Dictionary) -> Control:
 	var row=HBoxContainer.new()
 	row.add_theme_constant_override("separation",12)
 	card.add_child(row)
-	var picture=SaveThumbnail.node(data.get("current",{}))
-	picture.custom_minimum_size=Vector2(112,72)
-	row.add_child(picture)
+	var state: Dictionary=data.get("current",{})
+	var bookmark=VBoxContainer.new()
+	bookmark.add_theme_constant_override("separation",2)
+	bookmark.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	row.add_child(bookmark)
+	var picture=SaveThumbnail.node(state)
+	picture.custom_minimum_size=Vector2(112,48)
+	bookmark.add_child(picture)
+	# The shift stays visible even when the save's name fills the summary or the floor is empty.
+	var shift=Label.new()
+	shift.name="SaveShift"
+	shift.text=L.f("Shift %d",int(state.get("business",{}).get("shift",1)))
+	shift.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	shift.add_theme_font_size_override("font_size",maxi(13,theme.default_font_size-3))
+	shift.add_theme_color_override("font_color",UiTheme.CREAM)
+	bookmark.add_child(shift)
 	var note=Label.new()
-	note.text=describe_save(data)
+	note.name="SaveSummary"
+	note.text=describe_save(data,false)
 	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	# #1351: a long save name must not grow the card past the title's fold; hover shows the rest.
 	# A set max_lines_visible reserves that many lines, so cap only when the wrapped text is longer.
@@ -705,6 +719,8 @@ func show_page(id: String, title: String, note: String="") -> void:
 	style_menu_buttons(surface,edge)
 	message.text=note
 	Nodes.clear_children(menu_box)
+	# Keep the title utilities in view even when a translated save summary needs four lines.
+	menu_box.add_theme_constant_override("separation",5 if id==TITLE else 7)
 	if id==TITLE:
 		var emblem=Skyline.new()
 		emblem.name="ScreenIllustration"
@@ -1083,7 +1099,7 @@ func enter_session() -> void:
 const BACKUP_STATUS={"recovered":"Recovered from backup","kept":"Backup kept","none":"No backup yet"}
 
 ## One description of a save for Continue and Load: name, mode, place, shift and minute, then save time and backup status.
-func save_description(data: Dictionary) -> String:
+func save_description(data: Dictionary, include_shift: bool=true) -> String:
 	var state: Dictionary=data.get("current",{})
 	var business: Dictionary=state.get("business",{})
 	var mode: String={"campaign":"Campaign","sandbox":"Sandbox","workplace":"Workshop"}.get(state.get("mode",""),"Friday Rush" if state.get("friday",false) else "First Shift")
@@ -1093,7 +1109,7 @@ func save_description(data: Dictionary) -> String:
 	parts.append(mode)
 	if mode=="Workshop": parts.append(str(state.get("workplace",{}).get("name","")))
 	elif mode=="Campaign": parts.append(Model.SECTORS[clampi(int(business.get("sector",0)),0,Model.SECTORS.size()-1)])
-	parts.append("Shift %d" % business.get("shift",1))
+	if include_shift: parts.append("Shift %d" % business.get("shift",1))
 	parts.append("Minute %d" % (state.get("minute",0)-business.get("shift_start",0)))
 	var status: String=BACKUP_STATUS.get(data.get("backup","none"),BACKUP_STATUS.none)
 	return " · ".join(parts)+"\n"+(str(data.saved_at).replace("T"," ")+" · " if data.has("saved_at") else "")+status
@@ -1451,7 +1467,14 @@ func open_problem_report() -> void:
 	dialog.popup_centered(Vector2i(680,480))
 
 func open_credits() -> void:
-	show_page("credits","Credits","Under New Management: A Matter of Process\nBuilt with Godot Engine. See the accompanying licence and third-party notices.")
+	show_page("credits","Credits")
+	var body=Label.new()
+	body.name="CreditsBody"
+	body.text="Under New Management: A Matter of Process\n\n"+L.t("Built with Godot Engine. See the accompanying licence and third-party notices.")
+	body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	body.add_theme_color_override("font_color",UiTheme.INK)
+	menu_box.add_child(body)
 
 
 

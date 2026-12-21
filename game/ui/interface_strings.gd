@@ -161,6 +161,7 @@ const TEXTS=[
 	"Try another layout",
 	"Under New Management:\nA Matter of Process",
 	"Under New Management: A Matter of Process",
+	"Under New Management: A Matter of Process\n\n",
 	"Units left after hold and rejection go to available stock.",
 	"Use the arrow keys to move around the factory and Enter to inspect or place a machine.",
 	"Verify controls",
