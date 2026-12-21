@@ -564,6 +564,8 @@ func show_capacity() -> void:
 func show_roster() -> void:
 	begin("ROSTER BOARD","roster")
 	var window: Array=People.next_shift_window(model())
+	var held: Dictionary=People.draft(model())
+	if not held.is_empty(): demand=int(held.demand) # #1302: the draft is offered back as it was left, also after a load
 	var lines: Array=[L.f("ROSTER BOARD · next shift minutes %d–%d",[int(window[0]),int(window[1])])]
 	var panels=main.session_panels
 	var table=GridContainer.new()
@@ -613,10 +615,15 @@ func show_roster() -> void:
 		lines.append("")
 		lines.append(L.t("PEAK · OVERTIME, A TEMPORARY WORKER OR DECLINING WORK"))
 		for option in peak.options: lines.append("  "+peak_line(option))
+	if not held.is_empty():
+		lines.append("  "+L.f("DRAFT kept at minute %d · %s",[int(held.minute),L.t("STALE: availability changed since it was made") if held.stale else L.t("still current")]))
+		if held.stale: link(L.t("Keep this draft again"),func(): People.keep_draft(model(),demand); show_roster())
+		link(L.t("Discard the draft"),func(): People.discard_draft(model()); show_roster())
 	link(L.f("Plan for: %s",L.t(DEMANDS[(demand+1)%DEMANDS.size()].name)),func():
 		demand=(demand+1)%DEMANDS.size()
+		People.keep_draft(model(),demand)
 		show_roster())
-	link(L.t("Apply this labour plan"),func(): act(People.apply_labour_plan(model(),People.labour_plan(model(),labour_demand())),show_roster))
+	link(L.t("Apply this labour plan"),func(): act(People.apply_draft(model(),People.labour_plan(model(),labour_demand())),show_roster))
 	if not peak.has("error"):
 		for option in peak.options:
 			if option.get("unavailable",false): continue

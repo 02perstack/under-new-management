@@ -82,8 +82,12 @@ static func show_board(game) -> void:
 			if model.s.cash<FUNDING_COST: missing.append("Raise $%d more cash" % ceili(FUNDING_COST-model.s.cash))
 			lines.append("Next step · "+". ".join(missing)+".")
 	game.report_navigation_link(L.t("Case files: problems to solve"),func(): show_board(game),func(): MethodCasesUi.show_list(game))
+	game.report_navigation_link(L.t("Company history"),func(): show_board(game),func(): show_history(game))
 	var finale: String=Model.Chapters.finale_summary(model)
 	if not finale.is_empty(): lines.append(finale)
+	var ambition: Array[String]=ambition_lines(model)
+	if not ambition.is_empty(): lines.append("\n".join(ambition))
+	ambition_links(game)
 	lines.append_array(chapter_lines(game))
 	var customer_history: String=model.customer_delivery_summary()
 	if not customer_history.is_empty():
@@ -92,6 +96,62 @@ static func show_board(game) -> void:
 	var review: String=model.expansion_review_summary()
 	if not review.is_empty() and business.project==0: lines.append(review)
 	game.report_text.text=L.show("\n\n".join(lines))
+	game.open_detail_report()
+
+## #1306: the company ambition and the measures the period review reads for it.
+static func ambition_lines(model) -> Array[String]:
+	var lines: Array[String]=[]
+	var id: String=Model.Hoshin.ambition(model)
+	if id=="": return lines
+	var spec: Dictionary=Model.Hoshin.AMBITIONS[id]
+	lines.append(L.f("COMPANY AMBITION · %s · held %d shifts",[L.t(spec.title),Model.Hoshin.shifts_held(model)]))
+	lines.append(L.f("Drawback: %s",L.t(spec.drawback)))
+	for row in Model.Hoshin.ambition_review(model):
+		var unit: String="%" if row.percent else ""
+		lines.append(L.f("· %s: %s",[L.t(MEASURE_NAMES[row.measure]),("%d%s" % [row.value,unit]) if row.data else L.t("no data yet")]))
+	return lines
+
+const MEASURE_NAMES={"throughput":"Orders delivered","schedule_attainment":"On-time delivery","first_pass_yield":"First-pass yield","open_incidents":"Open safety incidents","culture:commitments":"Commitments kept","culture:absences":"Sick absences"}
+
+static func ambition_links(game) -> void:
+	var model=game.model
+	if not model.s.has("business"): return
+	for id in Model.Hoshin.AMBITIONS:
+		if id==Model.Hoshin.ambition(model): continue
+		var chosen: String=id
+		var cost: String=L.t("Changing restarts the count of shifts held.") if Model.Hoshin.ambition(model)!="" else ""
+		game.report_link(L.f("Choose ambition: %s",L.t(Model.Hoshin.AMBITIONS[id].title))+(" · "+cost if not cost.is_empty() else ""),func():
+			game.set_status(L.dynamic(Model.Hoshin.choose_ambition(model,chosen)))
+			show_board(game))
+
+## #1304: the company story, setbacks beside achievements, each row linking to the page that holds its record.
+static func history_lines(model) -> Array[String]:
+	var lines: Array[String]=[]
+	for row in Model.Chapters.history(model):
+		var what: String
+		match row.kind:
+			"milestone": what=L.f("%s %s · %d on time · cash $%d",[L.t(row.name),L.t(row.state),row.on_time,row.cash])
+			"project": what=L.f("Project %s · %s",[row.name,L.t(row.state)])
+			"inherited": what=L.t(row.name)
+			_: what=L.f("%s %s a commitment",[row.name,L.t("kept" if row.state=="kept" else "broke")])
+		lines.append(L.f("Shift %d · %s · %s",[row.shift,L.t(row.tag),what]))
+	return lines
+
+static func show_history(game) -> void:
+	game.clear_report_links()
+	game.session_panels.set_report_style("COMPANY HISTORY")
+	var lines: Array[String]=history_lines(game.model)
+	if lines.is_empty(): lines.append(L.t("No history yet. Entries appear as chapters close, projects are planned and commitments are kept or broken."))
+	game.report_text.text="\n".join(lines)
+	var linked: Array[String]=[]
+	for row in Model.Chapters.history(game.model):
+		if row.link in linked: continue
+		linked.append(row.link)
+		match row.link:
+			"capital": navigation_button(game,L.t("Open the Capital plan"),game.finance_surface.show_capital)
+			"daily": navigation_button(game,L.t("Open Daily management"),game.finance_surface.show_daily)
+			"inherited": navigation_button(game,L.t("Open the inherited opening"),game.operations_desk.show_inherited)
+			_: navigation_button(game,L.t("Open campaign progress"),func(): show_board(game))
 	game.open_detail_report()
 
 ## #441: the whole path, where the player stands on it, what this shift's record shows and the next step.

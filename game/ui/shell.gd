@@ -1225,6 +1225,9 @@ func open_display_settings() -> void:
 			game.model.set_factory_finish((finish+1)%game.Model.FACTORY_FINISHES)
 			game.queue_redraw()
 			open_display_settings())
+	if session_open: add_action(L.t("Photo mode: hide the interface and pause (Enter saves, Escape leaves)"),func():
+		close_menu()
+		game.floor_camera.enter_photo_mode())
 	add_settings_section("Readability and motion")
 	add_action(L.f("Motion: %s",L.t("Reduced" if game.reduced_motion else "Smooth")),func(): game.toggle_motion(); open_display_settings())
 	add_action(L.f("Grid contrast: %s",L.t("High" if game.strong_grid else "Normal")),func(): game.toggle_grid_contrast(); open_display_settings())

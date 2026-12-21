@@ -53,6 +53,8 @@ func run() -> void:
 	assert(game.shell.session_open and not game.shell.is_open())
 	var business: Dictionary=game.model.s.business
 	assert(business.has("chapters"))
+	game.CampaignProgressUI.show_history(game)
+	assert(game.report_text.text.contains("No history yet"),"the history page opens, empty for a new company")
 	business.erase("chapters") # Exercise the legacy contract ending as well.
 	business.sector=2
 	game.model.s.minute=game.model.shift_start()+game.Model.SHIFT_LENGTH

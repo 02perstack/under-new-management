@@ -1539,6 +1539,7 @@ func append_campaign_results(lines: Array[String]) -> void:
 			business.project,"Commissioning checks ready." if blocker.is_empty() else blocker])
 	elif business.sector<Model.SECTORS.size()-1:
 		lines.append("Next sector: "+Model.SECTORS[business.sector+1]+". Fund expansion from Business when trust and cash allow.")
+	lines.append_array(CampaignProgressUI.ambition_lines(main.model))
 	var proceed=report_link("Continue to next shift",func():
 		main.report_panel.hide()
 		main.business_action("next_business_shift")

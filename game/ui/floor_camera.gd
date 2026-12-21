@@ -16,6 +16,7 @@ const DEFAULT_ZOOM = 1.25
 const VIEW_SETTINGS_PATH="user://view_settings.cfg"
 const L = preload("res://game/ui/localization.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
+const Company=preload("res://game/sim/company.gd")
 const GamepadInput=preload("res://game/ui/gamepad_input.gd")
 const ZOOM_ANCHOR=Vector2(720,470)
 
@@ -44,6 +45,49 @@ var panning: bool=false
 func _init(host) -> void:
 	main=host
 
+
+## #1305: photo mode hides the interface and stops the clock; Enter saves the floor as a picture, Escape leaves.
+## Only visibility and `running` change, never the model. The caption is a label, so it is part of the picture.
+const PHOTO_DIR="user://photos"
+var photo_hidden: Array[Control]=[]
+var photo_caption_label: Label
+
+static func photo_caption(state: Dictionary) -> String:
+	var name: String=Company.name_of(state)
+	return "%s · %s · %s" % [name if not name.is_empty() else L.t("Unnamed company"),L.f("Shift %d",int(state.get("business",{}).get("shift",1))),L.dynamic(str(state.get("workplace",{}).get("name","")))]
+
+func enter_photo_mode() -> void:
+	if main.shell.is_open() or photo_hidden.size()>0: return
+	main.running=false
+	for node in main.get_children():
+		if node is Control and node.visible: photo_hidden.append(node)
+	for node in photo_hidden: node.hide()
+	photo_caption_label=Label.new()
+	photo_caption_label.text=photo_caption(main.model.s)
+	photo_caption_label.position=Vector2(24,main.size.y-40)
+	main.add_child(photo_caption_label)
+	main.queue_redraw()
+
+func leave_photo_mode() -> void:
+	for node in photo_hidden:
+		if is_instance_valid(node): node.show()
+	photo_hidden.clear()
+	if photo_caption_label!=null: photo_caption_label.queue_free()
+	photo_caption_label=null
+	main.refresh()
+
+## Writes the image to the user folder and returns the file path, or "" when there is no picture to save.
+static func save_photo(image: Image, stamp: String) -> String:
+	if image==null or image.is_empty(): return ""
+	DirAccess.make_dir_recursive_absolute(PHOTO_DIR)
+	var path: String="%s/factory_%s.png" % [PHOTO_DIR,stamp]
+	return path if image.save_png(path)==OK else ""
+
+func take_photo() -> void:
+	await RenderingServer.frame_post_draw
+	var path: String=save_photo(main.get_viewport().get_texture().get_image(),Time.get_datetime_string_from_system().replace(":","-"))
+	leave_photo_mode()
+	main.set_status(L.f("Photo saved to %s",ProjectSettings.globalize_path(path)) if not path.is_empty() else L.t("The photo could not be saved."))
 
 func centre_floor(cell: Vector2i, target: Vector2=Vector2(720,490)) -> void:
 	main.pan+=target-iso(Vector2(cell))
@@ -530,6 +574,10 @@ func keep_floor_cursor_in_view() -> void:
 
 func _unhandled_key_input(event) -> void:
 	if not event.pressed or event.echo: return
+	if photo_hidden.size()>0:
+		if event.keycode==KEY_ENTER: take_photo()
+		elif event.keycode==KEY_ESCAPE: leave_photo_mode()
+		return
 	if main.blueprint_panel.visible: return
 	if main.shell.is_open():
 		if event.keycode==KEY_ESCAPE: main.shell.close_menu()

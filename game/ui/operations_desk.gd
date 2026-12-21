@@ -35,6 +35,8 @@ const Outage=preload("res://game/sim/utility_interruption.gd")
 const NameAfter=preload("res://game/sim/name_after_cases.gd")
 const Kaizen=preload("res://game/sim/kaizen_event.gd")
 const Gemba=preload("res://game/sim/gemba_walk.gd")
+const Inherited=preload("res://game/sim/inherited_opening.gd")
+const Delegation=preload("res://game/sim/delegation.gd")
 const Trend=preload("res://game/sim/performance_trend.gd")
 const Sites=preload("res://game/sim/site_market.gd")
 const EnvRollup=preload("res://game/sim/environment_rollup.gd")
@@ -168,9 +170,21 @@ func open_desk() -> void:
 	begin("SAFETY AND QUALITY DESK","desk")
 	var count: Dictionary=summary()
 	var lines: Array=[L.f("SAFETY AND QUALITY DESK · minute %d",int(s().minute))]
-	lines.append(L.f("%d open safety report(s) · %d machine(s) stopped · %d hazard area(s) · %d preflight warning(s)",[count.open_reports,count.stops,count.areas,count.warnings]))
-	lines.append(L.f("%d order(s) waiting at a gate · %d open nonconformance(s) · %d gauge(s) out of calibration",[count.sampled,count.ncrs,count.out_of_calibration]))
-	lines.append(L.f("%d open work order(s) · %d disruption(s) to follow",[count.work_orders,count.disruptions]))
+	var groups: Dictionary={
+		"safety":L.f("%d open safety report(s) · %d machine(s) stopped · %d hazard area(s) · %d preflight warning(s)",[count.open_reports,count.stops,count.areas,count.warnings]),
+		"quality":L.f("%d order(s) waiting at a gate · %d open nonconformance(s) · %d gauge(s) out of calibration",[count.sampled,count.ncrs,count.out_of_calibration]),
+		"maintenance":L.f("%d open work order(s) · %d disruption(s) to follow",[count.work_orders,count.disruptions])}
+	var viewing: String=Delegation.responsibility(model())
+	for group in (Delegation.RESPONSIBILITIES[viewing].desk if viewing!="" else ["safety","quality","maintenance"]): lines.append(groups[group])
+	if viewing!="":
+		lines.append(L.f("VIEWING AS %s · horizon: %s",[L.t(Delegation.RESPONSIBILITIES[viewing].title),L.t(Delegation.RESPONSIBILITIES[viewing].horizon)]))
+		for action in Delegation.ACTIONS:
+			var to: String=Delegation.escalation(model(),action)
+			if not to.is_empty(): lines.append("  "+L.f("%s is outside this responsibility: escalate to %s",[L.t(action.replace("_"," ")),L.dynamic(to)]))
+	for id in Delegation.RESPONSIBILITIES:
+		if id!=viewing:
+			var chosen: String=id
+			link(L.f("View the desk as: %s",L.t(Delegation.RESPONSIBILITIES[id].title)),func(): act(Delegation.choose_responsibility(model(),chosen),open_desk))
 	var stops: Array=stopped_machines()
 	if not stops.is_empty():
 		lines.append("")
@@ -194,6 +208,7 @@ func open_desk() -> void:
 	if not NameAfter.active(model()).is_empty(): link(L.t("Problems to solve on this floor"),show_name_after_cases)
 	if s().has(Kaizen.KEY): link(L.t("Kaizen event"),show_kaizen)
 	if s().has(Gemba.KEY): link(L.t("Gemba walk"),show_gemba)
+	if s().has(Inherited.KEY): link(L.t("Inherited opening"),show_inherited)
 	back_links()
 	finish(lines)
 
@@ -1065,6 +1080,20 @@ func show_kaizen() -> void:
 		link(L.t("Update the standard and audit"),func(): act(Kaizen.standardise(model(),owner_name()),back))
 		link(L.t("Report out to the team"),func(): act(Kaizen.report_out(model()),back))
 	elif b.follow.is_empty(): link(L.t("Follow up a shift later"),func(): act(Kaizen.follow_up(model()),back))
+	back_links()
+	finish(lines)
+
+## #1307: the inherited unfinished improvement, promised order and workaround, and the two ways to take the workaround away.
+func show_inherited() -> void:
+	begin("INHERITED OPENING","inherited")
+	var book: Dictionary=s()[Inherited.KEY]
+	var lines: Array=[L.f("Unfinished improvement: %s",L.dynamic(book.improvement)),L.f("Promised order: %s",s().jobs[int(book.order)].name),
+		L.f("Workaround: %s",L.dynamic(book.workaround)) if book.present else L.t("The workaround is gone.")]
+	if book.inspected: lines.append(L.f("Cause: %s",L.dynamic(book.cause)))
+	if book.present:
+		if not book.inspected: link(L.t("Inspect the workaround"),func(): act(Inherited.inspect(model()),show_inherited))
+		link(L.t("Remove the workaround"),func(): act(Inherited.remove(model()),show_inherited))
+	for row in Inherited.TEXT.keys().filter(func(event): return book.history.any(func(entry): return entry.event==event)): lines.append("· "+L.t(Inherited.TEXT[row]))
 	back_links()
 	finish(lines)
 

@@ -189,6 +189,9 @@ static func parse(text: String) -> Dictionary:
 	if data.has("commitment"):
 		var commitment_error: String=apply_commitment(model,data.commitment)
 		if not commitment_error.is_empty(): return {"error":commitment_error}
+	if data.has("inherited"):
+		var inherited_error: String=Model.InheritedOpening.configure(model,data.inherited)
+		if not inherited_error.is_empty(): return {"error":"Inherited opening: "+inherited_error}
 	var safety_operations_error: String=apply_safety_operations(model,data)
 	if not safety_operations_error.is_empty(): return {"error":safety_operations_error}
 	if not model.warehouse_layout_valid():

@@ -20,6 +20,7 @@ func load_scenario(file: String):
 func run() -> void:
 	kaizen()
 	gemba()
+	inherited()
 	await desk()
 	if failures.is_empty(): print("PASS: kaizen and gemba %d checks: ACC-600 ACC-601 team and time-box, measured before and after, sustain follow-up; observation, role-play labelled, ledger check and revisit." % checks)
 	quit(1 if not failures.is_empty() else 0)
@@ -134,3 +135,30 @@ func desk() -> void:
 	game.operations_desk.open_desk()
 	check(press.call("Gemba walk") and press.call("Start at the customer promise") and press.call("Go to the waiting order"),"the Gemba notebook starts at the customer promise")
 	check(game.report_text.text.contains("FACT") and game.report_text.text.contains("Priority harness"),"the notebook records the observation as a fact")
+	game.model=load_scenario("inherited-opening.json")
+	game.ghost=game.model.copy_model()
+	game.refresh()
+	game.operations_desk.open_desk()
+	check(press.call("Inherited opening") and press.call("Inspect the workaround") and game.report_text.text.contains("guide rail wanders") and press.call("Remove the workaround"),"the desk inspects and then removes the workaround")
+	check(game.report_text.text.contains("The workaround is gone.") and game.report_text.text.contains("cause was handled first"),"the page records the informed removal")
+	game.operations_desk.open_desk()
+	check(press.call("View the desk as: Maintenance") and game.report_text.text.contains("VIEWING AS Maintenance · horizon: The next three shifts") and game.report_text.text.contains("is outside this responsibility"),"the desk can be viewed by responsibility, with a horizon and escalation")
+	check(game.report_text.text.find("open work order")<game.report_text.text.find("open safety report"),"the maintenance view lists work orders before safety reports")
+
+## #1307: an inherited shop. Removing the workaround blind brings back a long stop; inspecting first reveals the cause and costs a short one.
+func inherited() -> void:
+	var I=load("res://game/sim/inherited_opening.gd")
+	var blind=load_scenario("inherited-opening.json")
+	check(blind.s.has(I.KEY) and blind.s.stations[0].get("outages",[]).is_empty() and blind.s.jobs.size()==2,"the inherited shop opens with its promised order and no stop")
+	var informed=blind.copy_model()
+	var said: String=I.remove(blind)
+	var down: Array=blind.s.stations[0].outages
+	check(said.contains("problem it prevented is back") and down.size()==1 and down[0][1]-down[0][0]==I.BLIND_STOP and blind.s.inherited.history.back().event=="blind","removing it without looking costs a long stop")
+	check(I.inspect(informed).contains("guide rail wanders") and I.inspect(informed).contains("clamp") and not informed.s.inherited.history.any(func(row): return row.event=="blind"),"inspecting first shows the cause")
+	check(I.remove(informed).contains("planned 10 minute stop") and informed.s.stations[0].outages[0][1]-informed.s.stations[0].outages[0][0]==I.PLANNED_STOP and informed.s.inherited.history.map(func(row): return row.event)==["opening","inspected","informed"],"removing it after inspecting costs a short planned stop")
+	check(I.remove(informed).contains("no workaround") and I.valid_state(JSON.parse_string(JSON.stringify(informed.s))) and I.valid_state(blind.s),"a second removal is refused and both paths survive a save round-trip")
+	var rows: Array=Model.Chapters.history(blind).filter(func(row): return row.kind=="inherited")
+	check(rows.map(func(row): return row.tag)==["open","setback"] and Model.Chapters.history(informed).filter(func(row): return row.kind=="inherited").map(func(row): return row.tag)==["open","achieved","achieved"],"the history page shows which path happened")
+	var bad: Dictionary=JSON.parse_string(JSON.stringify(blind.s))
+	bad.inherited.history.append({"shift":1,"minute":0,"event":"praised"})
+	check(not I.valid_state(bad),"an unknown event in a save is rejected")
