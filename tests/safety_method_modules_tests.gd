@@ -66,6 +66,64 @@ func play(m: Dictionary, responses: Dictionary) -> Dictionary:
 		minute+=5
 	return book
 
+## SA25 electrical safety (#499): a plant hazard case rebuilt as a module.
+const PLANS_3={
+	"sa25-electrical-safety":{"sids":["s2","f1"],"decision":"s3","good":[{"now":"remove","who":"electrician","dead":"tested","back":"repair","trace":"system"},{"now":"quarantine","who":"competent","dead":"nowork","back":"replace","trace":"sweep"}],"unsafe":{"now":["tape","note"],"who":["operator","handy"],"dead":["switch","light"],"back":["works","verbal"],"trace":["blame","none"]}},
+}
+
+func plan_3(choices: Dictionary) -> Dictionary:
+	var cells: Dictionary={"plan.stop":"The authorised person stops the work if anything differs from the plan.","plan.reason":"It rests on recorded evidence and keeps people away from the hazard."}
+	for column in choices: cells["plan."+column]=choices[column]
+	return {"state":{"cells":cells,"order":["plan"]}}
+
+func plant_hazards_3() -> void:
+	for id in PLANS_3:
+		var plan: Dictionary=PLANS_3[id]
+		var m: Dictionary=load_module(id)
+		if m.is_empty(): continue
+		check(Module.module_issue(m)=="" and m.tier=="B" and not Module.is_reviewed(m) and m.title.en.contains("draft, not reviewed") and m.title.es.contains("borrador, sin revisar"),id+": valid tier B draft")
+		check(Module.spanish_gaps(m).is_empty() and Module.sourced(m) and m.disagreements.size()>=2,id+": Spanish, sources and disagreements "+str(Module.spanish_gaps(m).slice(0,3)))
+		check(["Australia, New South Wales","United States (federal OSHA)"].all(func(j): return m.sources.any(func(x): return x.jurisdiction==j and x.type in ["law","regulator"])),id+": regulator or law text for both places")
+		check(JSON.stringify(m.scope).contains("Not reviewed by a qualified person") and JSON.stringify(m.scope).contains("not a "),id+": says it is not a procedure and not reviewed")
+		var right: Dictionary={}
+		for s in m.scenarios+[m.follow_up_case]:
+			var sid: String=str(s.id)
+			if sid in plan.sids: right[sid]=plan_3((plan.get("rack",plan.good) if sid=="f1" else plan.good)[0])
+			elif s.task.type=="decision": right[sid]={"choice":s.task.options[0].id}
+			else:
+				var values: Dictionary={}
+				for item in s.task.items: values[item.id]=Module.expected_value(item)
+				right[sid]={"values":values}
+		var done: Dictionary=Rubric.evaluate(m,play(m,right),"en")
+		check(done.status=="passed" and done.pct>=99.0 and Rubric.misconceptions(m,play(m,right),"en").is_empty(),id+": right work passes: "+str(done.status)+" "+str(done.pct))
+		for sid in plan.sids:
+			var good: Array=plan.get("rack",plan.good) if sid=="f1" else plan.good
+			check(good[0].keys().all(func(k): return good[0][k]!=good[1][k]),id+"/"+sid+": two plans that differ in every choice")
+			for choices in good:
+				var metrics: Dictionary=Module.check_task(m,sid,plan_3(choices),"en").metrics
+				check(metrics.keys().filter(func(k): return k.begins_with("crit.")).all(func(k): return metrics[k]),id+"/"+sid+": a safe plan passes "+str(metrics))
+			# Every unsafe choice on its own fails the plan, and fails the module: nothing else makes it up.
+			for column in plan.unsafe:
+				var options: Array=m.registers[Module.scenario(m,sid).task.register].columns.filter(func(c): return c.id==column)[0].choices.map(func(x): return x.id)
+				var bad: Array=options.filter(func(x): return x!=good[0][column] and x!=good[1][column])
+				for choice in bad:
+					var unsafe: Dictionary=good[0].duplicate()
+					unsafe[column]=choice
+					var all: Dictionary=right.duplicate()
+					all[sid]=plan_3(unsafe)
+					check(not Module.check_task(m,sid,all[sid],"en").metrics["crit."+column],id+"/"+sid+": "+column+" "+choice+" is refused")
+					if column!="trace": check(Rubric.evaluate(m,play(m,all),"en").status=="not_passed",id+"/"+sid+": "+choice+" does not pass the module")
+		# A return to use without evidence never passes.
+		for option in Module.scenario(m,plan.decision).task.options:
+			if int(option.level)==0:
+				var again: Dictionary=right.duplicate()
+				again[plan.decision]={"choice":option.id}
+				check(Rubric.evaluate(m,play(m,again),"en").status=="not_passed",id+": "+str(option.id)+" fails")
+	# Published worked examples. OpenStax University Physics Vol. 2, section 10.6: 120 V, 200 kOhm gives 0.6 mA; 10.0 kOhm gives 12 mA.
+	var sa25: Dictionary=load_module("sa25-electrical-safety")
+	check(Module.check_task(sa25,"s1",{"values":{"dry":0.6,"wet":12.0}},"en").metrics["ok.dry"] and Module.check_task(sa25,"s1",{"values":{"wet":12.0}},"en").metrics["ok.wet"],"SA25: the textbook's currents")
+	check(Module.check_task(sa25,"s1",{"values":{"proof":3}},"en").metrics["misconception.works_is_proof"],"SA25: the trail read as proof is named")
+
 func run() -> void:
 	var source: String=FileAccess.get_file_as_string("res://tests/safety_method_modules_tests.gd")
 	for id in IDS:
@@ -104,6 +162,7 @@ func run() -> void:
 			check(id.begins_with("sa2") or not Rubric.misconceptions(m,play(m,all),"en").is_empty(),id+": the unsafe plan is named in the debrief")
 		# Every misconception is exposed by a scenario that can really detect it.
 		for x in m.misconceptions: check(not x.exposed_by.is_empty(),id+": "+x.id+" has a scenario built to expose it")
+	plant_hazards_3()
 	for banned in ["rand"+"f","rand"+"i","Random"+"Number"]: check(not source.contains(banned),"no random call: "+banned)
 
 	var sa1: Dictionary=load_module(IDS[0])

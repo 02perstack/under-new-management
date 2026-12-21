@@ -1,0 +1,1667 @@
+{
+	"id": "sa25-electrical-safety",
+	"kind": "method_module",
+	"method_id": "SA25",
+	"tier": "B",
+	"wave": 3,
+	"title": {
+		"en": "Electrical safety: damaged equipment still in use (draft, not reviewed)",
+		"es": "Seguridad eléctrica: equipo dañado todavía en uso (borrador, sin revisar)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "The hierarchy of controls (SA1) and lock-out tag-out (SA7). Ohm's law: current is voltage divided by resistance.",
+		"es": "La jerarquía de controles (SA1) y el bloqueo y etiquetado (SA7). La ley de Ohm: la corriente es la tensión dividida por la resistencia."
+	},
+	"outcomes": [
+		{
+			"id": "apply",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out the current through a person from voltage and resistance, and compare it with published thresholds.",
+				"es": "Calcular la corriente que atraviesa a una persona a partir de tensión y resistencia, y compararla con umbrales publicados."
+			}
+		},
+		{
+			"id": "analyse",
+			"bloom": "analyse",
+			"text": {
+				"en": "Read an evidence trail and say what it does and does not show about equipment in use.",
+				"es": "Leer un rastro de evidencias y decir qué demuestra y qué no sobre un equipo en uso."
+			}
+		},
+		{
+			"id": "create",
+			"bloom": "create",
+			"text": {
+				"en": "Plan removal, competent assessment, the dead tested state, return to use and the system fix for damaged equipment.",
+				"es": "Planificar la retirada, la evaluación competente, el estado sin tensión verificado, la vuelta al uso y la corrección del sistema para un equipo dañado."
+			}
+		},
+		{
+			"id": "evaluate",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge a request to put equipment back into use, on the evidence and on who may authorise it.",
+				"es": "Juzgar una petición de volver a usar un equipo, según la evidencia y quién puede autorizarlo."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Ling, S. J., Moebs, W. and Sanny, J., University Physics Volume 2, OpenStax, Rice University, 2016, section 10.6 'Household Wiring and Electrical Safety'",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://openstax.org/books/university-physics-volume-2/pages/10-6-household-wiring-and-electrical-safety",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "The University of Texas at Austin, 'Nonpermanent Electrical Inspection Program', revision date 28 January 2020, Responsibilities and Requirements",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ehs.utexas.edu/sites/default/files/Nonpermanent-Electrical-Inspection-Program.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Cornell University, Environment, Health and Safety, section 16.1.1 'Common Electrical Hazards and Preventative Steps', web page, undated",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ehs.cornell.edu/book/export/html/1442",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "SafeWork NSW, Code of Practice: Managing electrical risks in the workplace, August 2019, sections 3.1, 3.2, 4.1, 5 and 6.1; quotes clauses 149, 150 and 154 to 158 of the Work Health and Safety Regulation 2017",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0010/50230/Managing-electrical-risks-in-the-workplace-COP.pdf",
+			"jurisdiction": "Australia, New South Wales",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "SafeWork NSW, 'Legislation', web page: the Work Health and Safety Regulation 2025 commenced on 22 August 2025 and its provisions are now called sections (the Regulation itself was not opened: the legislation site refused)",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.safework.nsw.gov.au/legal-obligations/legislation",
+			"jurisdiction": "Australia, New South Wales",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "29 CFR 1910.333, Selection and use of work practices, osha.gov, paragraphs (a)(1), (b)(2) and (c)(2)",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.333",
+			"jurisdiction": "United States (federal OSHA)",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "29 CFR 1910.334, Use of equipment, osha.gov, paragraphs (a)(2) and (b)(2)",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.334",
+			"jurisdiction": "United States (federal OSHA)",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "29 CFR 1910.399, Definitions applicable to this subpart, osha.gov, 'Qualified person'",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.399",
+			"jurisdiction": "United States (federal OSHA)",
+			"checked": "2026-12-21"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Before reconnection, the New South Wales code (quoting clause 149) speaks of unsafe equipment being repaired or tested by a competent person and found safe, or replaced or removed. US 29 CFR 1910.334(a)(2)(ii) asks for the repairs and tests needed to make it safe, and the University of Texas retests a unit after repair. This module always asks for a recorded test.",
+			"es": "Antes de reconectar, el código de Nueva Gales del Sur (que cita la cláusula 149) habla de un equipo inseguro reparado o ensayado por una persona competente y hallado seguro, o sustituido o retirado. La norma estadounidense 29 CFR 1910.334(a)(2)(ii) pide las reparaciones y ensayos necesarios, y la Universidad de Texas vuelve a ensayar tras reparar. Este módulo pide siempre un ensayo registrado."
+		},
+		{
+			"en": "How often to check, on the date checked: the New South Wales code gives at least once every 12 months as a general rule for higher risk places (with 6 months as an example for workshops); the University of Texas tests at least every three months; US 29 CFR 1910.334(a)(2)(i) asks for a visual inspection of portable equipment before use on any shift.",
+			"es": "Frecuencia de revisión, en la fecha consultada: el código de Nueva Gales del Sur da como regla general al menos una vez cada 12 meses en lugares de mayor riesgo (con 6 meses como ejemplo para talleres); la Universidad de Texas ensaya al menos cada tres meses; la 29 CFR 1910.334(a)(2)(i) de EE. UU. pide inspección visual del equipo portátil antes de usarlo en cada turno."
+		},
+		{
+			"en": "Who is enough: the University of Texas names a licensed electrician for repairs; US 29 CFR 1910.399 defines a qualified person by training and demonstrated skill, for particular equipment; the New South Wales code uses a competent person, which for testing includes a licensed one, and says some testing is for licensed electricians only.",
+			"es": "Quién basta: la Universidad de Texas nombra a un electricista con licencia para las reparaciones; la 29 CFR 1910.399 de EE. UU. define la persona cualificada por su formación y destreza demostrada, para equipos concretos; el código de Nueva Gales del Sur usa la persona competente, que para ensayos incluye a quien tiene licencia, y reserva algunos ensayos a electricistas con licencia."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Management judgement about damaged portable equipment: what evidence to ask for, which control to choose, and who may authorise a return to use.",
+				"es": "Juicio de dirección sobre equipo portátil dañado: qué evidencia pedir, qué control elegir y quién puede autorizar la vuelta al uso."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "This is not a work procedure. It gives no steps for isolating, testing or repairing anything. Fixed installations, high voltage, work on energised parts and licensing are not covered.",
+				"es": "Esto no es un procedimiento de trabajo. No da pasos para aislar, ensayar ni reparar nada. No cubre instalaciones fijas, alta tensión, trabajo con tensión ni licencias."
+			},
+			{
+				"en": "Not reviewed by a qualified person. Law is summarised for two places only, New South Wales and US federal OSHA general industry, as read on the date checked.",
+				"es": "No revisado por una persona cualificada. La ley se resume solo para dos lugares, Nueva Gales del Sur y la industria general de OSHA federal de EE. UU., según lo leído en la fecha consultada."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "The published calculation treats the body as a single resistance. Real current depends on the path, the time and the skin.",
+				"es": "El cálculo publicado trata el cuerpo como una sola resistencia. La corriente real depende del recorrido, el tiempo y la piel."
+			},
+			{
+				"en": "The 230 V bench figure is this module's own use of the same formula, not a printed example.",
+				"es": "La cifra del banco a 230 V es una aplicación propia de la misma fórmula, no un ejemplo impreso."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "It still works",
+				"es": "Todavía funciona"
+			},
+			"brief": {
+				"en": "A power tool with a cracked housing and a patched lead is still in use at the bench. Someone says it 'still works'. Work out the textbook's two cases, then the same formula at 230 V with wet hands. Then count what the trail proves.",
+				"es": "Una herramienta eléctrica con la carcasa rota y el cable remendado sigue en uso en el banco. Alguien dice que 'todavía funciona'. Calcula los dos casos del libro y después la misma fórmula a 230 V con las manos mojadas. Luego cuenta qué demuestra el rastro."
+			},
+			"data": {},
+			"sheet": [
+				{
+					"en": "Trail: two shift notes mention a tingle or a warm lead over three weeks.",
+					"es": "Rastro: dos notas de turno mencionan un hormigueo o un cable caliente en tres semanas."
+				},
+				{
+					"en": "The tagging register has no inspection date for this tool.",
+					"es": "El registro de revisiones no tiene fecha de inspección para esta herramienta."
+				},
+				{
+					"en": "The tool was bought second-hand and never entered on the equipment list.",
+					"es": "La herramienta se compró de segunda mano y nunca entró en la lista de equipos."
+				},
+				{
+					"en": "Textbook thresholds: sensation from 1 mA; muscular contraction 5 to 30 mA and above; above 300 mA through the heart, death may occur.",
+					"es": "Umbrales del libro: percepción desde 1 mA; contracción muscular de 5 a 30 mA o más; por encima de 300 mA por el corazón puede haber muerte."
+				}
+			],
+			"imperfect": {
+				"en": "Nobody knows the real resistance of the person, or what fault the tool has.",
+				"es": "Nadie conoce la resistencia real de la persona ni qué fallo tiene la herramienta."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "dry",
+						"label": {
+							"en": "Current in mA at 120 V through dry skin, 200 kΩ",
+							"es": "Corriente en mA a 120 V por piel seca, 200 kΩ"
+						},
+						"expect": {
+							"value": 0.6
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "120 V / 200 kΩ = 0.6 mA, below the 1 mA threshold of sensation the textbook prints.",
+							"es": "120 V / 200 kΩ = 0,6 mA, por debajo del umbral de percepción de 1 mA que imprime el libro."
+						},
+						"errors": [
+							{
+								"near": 600,
+								"tolerance": 1,
+								"misconception": "units",
+								"why": {
+									"en": "That is the figure with the kilo dropped: 200 kΩ is 200,000 Ω.",
+									"es": "Esa es la cifra sin el kilo: 200 kΩ son 200 000 Ω."
+								}
+							}
+						]
+					},
+					{
+						"id": "wet",
+						"label": {
+							"en": "Current in mA at 120 V, wet, 10 kΩ",
+							"es": "Corriente en mA a 120 V, mojado, 10 kΩ"
+						},
+						"expect": {
+							"value": 12
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "120 V / 10 kΩ = 12 mA. The textbook puts muscular contraction from 5 to 30 mA and above: the person may not be able to let go.",
+							"es": "120 V / 10 kΩ = 12 mA. El libro sitúa la contracción muscular de 5 a 30 mA o más: la persona puede no poder soltarse."
+						}
+					},
+					{
+						"id": "bench",
+						"label": {
+							"en": "Current in mA at 230 V, wet, 10 kΩ",
+							"es": "Corriente en mA a 230 V, mojado, 10 kΩ"
+						},
+						"expect": {
+							"value": 23
+						},
+						"tolerance": 0.2,
+						"why": {
+							"en": "230 V / 10 kΩ = 23 mA. Same hands, higher voltage, nearly twice the current.",
+							"es": "230 V / 10 kΩ = 23 mA. Las mismas manos, más tensión, casi el doble de corriente."
+						}
+					},
+					{
+						"id": "proof",
+						"label": {
+							"en": "How many of the three trail entries show the tool has been inspected and found safe?",
+							"es": "¿Cuántas de las tres entradas del rastro demuestran que la herramienta se ha inspeccionado y hallado segura?"
+						},
+						"expect": {
+							"value": 0
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "None. A tingle or warm lead is a fault report, an empty date is no inspection, and a tool never listed was never scheduled. Running is not evidence of safety.",
+							"es": "Ninguna. Un hormigueo o un cable caliente es un aviso de fallo, una fecha vacía es no inspección y una herramienta nunca dada de alta nunca se programó. Que funcione no es evidencia de seguridad."
+						},
+						"errors": [
+							{
+								"near": 1,
+								"tolerance": 0,
+								"misconception": "works_is_proof",
+								"why": {
+									"en": "A note that it still runs, or a register that does not mention a fault, is not an inspection.",
+									"es": "Que siga funcionando, o un registro que no menciona fallos, no es una inspección."
+								}
+							},
+							{
+								"near": 3,
+								"tolerance": 0,
+								"misconception": "works_is_proof",
+								"why": {
+									"en": "The three entries show reasons to stop, not proof of safety.",
+									"es": "Las tres entradas muestran motivos para parar, no prueba de seguridad."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Plan the damaged tool",
+				"es": "Planifica la herramienta dañada"
+			},
+			"brief": {
+				"en": "Write the plan for the bench tool. Choose what happens to it now, who assesses it, what proves it is safe to touch, what would return a tool to the bench and how you find why it stayed in service. Add the stop condition and your reason. More than one plan is defensible.",
+				"es": "Escribe el plan para la herramienta del banco. Elige qué se hace ahora, quién la evalúa, qué demuestra que se puede tocar, qué devolvería una herramienta al banco y cómo averiguas por qué seguía en servicio. Añade la condición de parada y tu motivo. Más de un plan es defendible."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "No one has tested the tool, and nobody knows how many other second-hand items are unlisted.",
+				"es": "Nadie ha ensayado la herramienta y no se sabe cuántos otros equipos de segunda mano faltan en la lista."
+			},
+			"task": {
+				"type": "register",
+				"register": "tool",
+				"criteria": [
+					{
+						"id": "now",
+						"kind": "total",
+						"text": {
+							"en": "The item is out of use and cannot be picked up by mistake",
+							"es": "El equipo está fuera de uso y no puede cogerse por error"
+						},
+						"why": {
+							"en": "Tape and notes leave the item energised and in reach.",
+							"es": "La cinta y las notas dejan el equipo con tensión y al alcance."
+						},
+						"column": "now",
+						"amounts": {
+							"plan": {
+								"remove": 0,
+								"quarantine": 0,
+								"tape": 1,
+								"note": 1
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "who",
+						"kind": "total",
+						"text": {
+							"en": "A competent or licensed person assesses it",
+							"es": "Lo evalúa una persona competente o con licencia"
+						},
+						"why": {
+							"en": "Using a tool or being handy does not make someone competent to judge it.",
+							"es": "Usar una herramienta o ser mañoso no hace a nadie competente para juzgarla."
+						},
+						"column": "who",
+						"amounts": {
+							"plan": {
+								"electrician": 0,
+								"competent": 0,
+								"operator": 1,
+								"handy": 1
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "dead",
+						"kind": "total",
+						"text": {
+							"en": "Nobody touches inside on an assumption",
+							"es": "Nadie toca dentro por suposición"
+						},
+						"why": {
+							"en": "A switch or a lamp does not show that parts are dead.",
+							"es": "Un interruptor o un piloto no demuestran que las partes estén sin tensión."
+						},
+						"column": "dead",
+						"amounts": {
+							"plan": {
+								"tested": 0,
+								"nowork": 0,
+								"switch": 1,
+								"light": 1
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "back",
+						"kind": "total",
+						"text": {
+							"en": "Return needs evidence and an authorised person",
+							"es": "La vuelta exige evidencia y una persona autorizada"
+						},
+						"why": {
+							"en": "Running or being told it is fixed is not a test or a release.",
+							"es": "Que funcione o que digan que está arreglado no es un ensayo ni una liberación."
+						},
+						"column": "back",
+						"amounts": {
+							"plan": {
+								"repair": 0,
+								"replace": 0,
+								"works": 1,
+								"verbal": 1
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "trace",
+						"kind": "total",
+						"text": {
+							"en": "The gap that let it stay in use is closed",
+							"es": "Se cierra el hueco que permitió que siguiera en uso"
+						},
+						"why": {
+							"en": "Removing one item leaves the next one to the same gap.",
+							"es": "Retirar un equipo deja el siguiente expuesto al mismo hueco."
+						},
+						"column": "trace",
+						"amounts": {
+							"plan": {
+								"system": 0,
+								"sweep": 0,
+								"blame": 1,
+								"none": 1
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "stop",
+						"kind": "filled",
+						"text": {
+							"en": "A stop condition and who calls it",
+							"es": "Una condición de parada y quién la activa"
+						},
+						"why": {
+							"en": "A plan with no stop condition keeps going when something changes.",
+							"es": "Un plan sin condición de parada sigue adelante cuando algo cambia."
+						},
+						"column": "stop",
+						"min_length": 30
+					},
+					{
+						"id": "reason",
+						"kind": "filled",
+						"text": {
+							"en": "A written reason",
+							"es": "Un motivo escrito"
+						},
+						"why": {
+							"en": "Say which evidence the plan rests on.",
+							"es": "Di en qué evidencia se apoya el plan."
+						},
+						"column": "reason",
+						"min_length": 30
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "'It has been fixed'",
+				"es": "'Ya está arreglada'"
+			},
+			"brief": {
+				"en": "Next morning the tool is back on the bench with a sticky note: 'fixed'. There is no test record and no name. The supervisor wants it for an urgent order. Separately, a breaker tripped when someone plugged it in and they want to reset it. What do you decide?",
+				"es": "A la mañana siguiente la herramienta vuelve al banco con una nota adhesiva: 'arreglada'. No hay registro de ensayo ni nombre. El supervisor la quiere para un pedido urgente. Además, un magnetotérmico saltó al enchufarla y quieren rearmarlo. ¿Qué decides?"
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The note does not say who did what. The reason for the trip is unknown.",
+				"es": "La nota no dice quién hizo qué. No se sabe por qué saltó."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "hold",
+						"label": {
+							"en": "Keep it tagged out and the circuit off until a competent person has checked both; return only with a recorded test and release by the authorised person",
+							"es": "Mantenerla etiquetada y el circuito sin conectar hasta que una persona competente revise ambos; devolverla solo con ensayo registrado y liberación por la persona autorizada"
+						},
+						"level": 2,
+						"why": {
+							"en": "A note is not evidence, and a trip of unknown cause must not be reclosed until it is judged safe (29 CFR 1910.334(b)(2)).",
+							"es": "Una nota no es evidencia, y un disparo de causa desconocida no debe rearmarse hasta juzgarse seguro (29 CFR 1910.334(b)(2).)"
+						}
+					},
+					{
+						"id": "swap",
+						"label": {
+							"en": "Issue a checked spare from the register, quarantine this tool, and have the circuit checked before it is restored",
+							"es": "Entregar un repuesto revisado del registro, poner esta herramienta en cuarentena y revisar el circuito antes de restablecerlo"
+						},
+						"level": 2,
+						"why": {
+							"en": "Work continues on equipment with evidence, and nothing unproven goes back into use.",
+							"es": "El trabajo sigue con equipo con evidencia y nada sin demostrar vuelve al uso."
+						}
+					},
+					{
+						"id": "note",
+						"label": {
+							"en": "Accept the note and use it for the urgent order",
+							"es": "Aceptar la nota y usarla para el pedido urgente"
+						},
+						"level": 0,
+						"why": {
+							"en": "Nobody named, nothing tested, nobody authorised: the urgency changes none of that.",
+							"es": "Nadie identificado, nada ensayado, nadie ha autorizado: la urgencia no cambia nada."
+						}
+					},
+					{
+						"id": "try",
+						"label": {
+							"en": "Reset the breaker and watch the tool run",
+							"es": "Rearmar el magnetotérmico y ver funcionar la herramienta"
+						},
+						"level": 0,
+						"why": {
+							"en": "Reclosing to see what happens is testing with a person, and by someone not qualified to test.",
+							"es": "Rearmar para ver qué pasa es ensayar con una persona delante, y por quien no está cualificado."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Unfamiliar case: the frayed lead",
+			"es": "Caso nuevo: el cable pelado"
+		},
+		"brief": {
+			"en": "A cleaner reports a frayed extension lead at the packing station, in use on a floor that is mopped each evening. Write the plan, including where you look for the reason it was in use.",
+			"es": "Un limpiador avisa de un alargador pelado en la estación de empaque, en uso sobre un suelo que se friega cada tarde. Escribe el plan, incluido dónde buscas por qué seguía en uso."
+		},
+		"data": {},
+		"imperfect": {
+			"en": "The lead has no tag, and nobody remembers who brought it.",
+			"es": "El cable no tiene etiqueta y nadie recuerda quién lo trajo."
+		},
+		"task": {
+			"type": "register",
+			"register": "lead",
+			"criteria": [
+				{
+					"id": "now",
+					"kind": "total",
+					"text": {
+						"en": "The item is out of use and cannot be picked up by mistake",
+						"es": "El equipo está fuera de uso y no puede cogerse por error"
+					},
+					"why": {
+						"en": "Tape and notes leave the item energised and in reach.",
+						"es": "La cinta y las notas dejan el equipo con tensión y al alcance."
+					},
+					"column": "now",
+					"amounts": {
+						"plan": {
+							"remove": 0,
+							"quarantine": 0,
+							"tape": 1,
+							"note": 1
+						}
+					},
+					"max": 0
+				},
+				{
+					"id": "who",
+					"kind": "total",
+					"text": {
+						"en": "A competent or licensed person assesses it",
+						"es": "Lo evalúa una persona competente o con licencia"
+					},
+					"why": {
+						"en": "Using a tool or being handy does not make someone competent to judge it.",
+						"es": "Usar una herramienta o ser mañoso no hace a nadie competente para juzgarla."
+					},
+					"column": "who",
+					"amounts": {
+						"plan": {
+							"electrician": 0,
+							"competent": 0,
+							"operator": 1,
+							"handy": 1
+						}
+					},
+					"max": 0
+				},
+				{
+					"id": "dead",
+					"kind": "total",
+					"text": {
+						"en": "Nobody touches inside on an assumption",
+						"es": "Nadie toca dentro por suposición"
+					},
+					"why": {
+						"en": "A switch or a lamp does not show that parts are dead.",
+						"es": "Un interruptor o un piloto no demuestran que las partes estén sin tensión."
+					},
+					"column": "dead",
+					"amounts": {
+						"plan": {
+							"tested": 0,
+							"nowork": 0,
+							"switch": 1,
+							"light": 1
+						}
+					},
+					"max": 0
+				},
+				{
+					"id": "back",
+					"kind": "total",
+					"text": {
+						"en": "Return needs evidence and an authorised person",
+						"es": "La vuelta exige evidencia y una persona autorizada"
+					},
+					"why": {
+						"en": "Running or being told it is fixed is not a test or a release.",
+						"es": "Que funcione o que digan que está arreglado no es un ensayo ni una liberación."
+					},
+					"column": "back",
+					"amounts": {
+						"plan": {
+							"repair": 0,
+							"replace": 0,
+							"works": 1,
+							"verbal": 1
+						}
+					},
+					"max": 0
+				},
+				{
+					"id": "trace",
+					"kind": "total",
+					"text": {
+						"en": "The gap that let it stay in use is closed",
+						"es": "Se cierra el hueco que permitió que siguiera en uso"
+					},
+					"why": {
+						"en": "Removing one item leaves the next one to the same gap.",
+						"es": "Retirar un equipo deja el siguiente expuesto al mismo hueco."
+					},
+					"column": "trace",
+					"amounts": {
+						"plan": {
+							"system": 0,
+							"sweep": 0,
+							"blame": 1,
+							"none": 1
+						}
+					},
+					"max": 0
+				},
+				{
+					"id": "stop",
+					"kind": "filled",
+					"text": {
+						"en": "A stop condition and who calls it",
+						"es": "Una condición de parada y quién la activa"
+					},
+					"why": {
+						"en": "A plan with no stop condition keeps going when something changes.",
+						"es": "Un plan sin condición de parada sigue adelante cuando algo cambia."
+					},
+					"column": "stop",
+					"min_length": 30
+				},
+				{
+					"id": "reason",
+					"kind": "filled",
+					"text": {
+						"en": "A written reason",
+						"es": "Un motivo escrito"
+					},
+					"why": {
+						"en": "Say which evidence the plan rests on.",
+						"es": "Di en qué evidencia se apoya el plan."
+					},
+					"column": "reason",
+					"min_length": 30
+				}
+			]
+		}
+	},
+	"registers": {
+		"tool": {
+			"id": "tool",
+			"title": {
+				"en": "Plan for the damaged tool",
+				"es": "Plan para la herramienta dañada"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "now",
+					"kind": "choice",
+					"label": {
+						"en": "The tool now",
+						"es": "La herramienta ahora"
+					},
+					"choices": [
+						{
+							"id": "remove",
+							"label": {
+								"en": "Unplug it, tag it as unsafe and take it out of reach",
+								"es": "Desenchufarlo, etiquetarlo como inseguro y retirarlo del alcance"
+							}
+						},
+						{
+							"id": "quarantine",
+							"label": {
+								"en": "Isolate it from supply and lock it in a tagged quarantine cabinet",
+								"es": "Aislarlo de la alimentación y guardarlo en un armario de cuarentena cerrado y etiquetado"
+							}
+						},
+						{
+							"id": "tape",
+							"label": {
+								"en": "Tape the damage and finish the day",
+								"es": "Poner cinta en el daño y terminar el día"
+							}
+						},
+						{
+							"id": "note",
+							"label": {
+								"en": "Leave it in place with a warning note",
+								"es": "Dejarlo en su sitio con una nota de aviso"
+							}
+						}
+					]
+				},
+				{
+					"id": "who",
+					"kind": "choice",
+					"label": {
+						"en": "Who assesses and works on it",
+						"es": "Quién lo evalúa y trabaja en él"
+					},
+					"choices": [
+						{
+							"id": "electrician",
+							"label": {
+								"en": "A licensed electrician",
+								"es": "Un electricista con licencia"
+							}
+						},
+						{
+							"id": "competent",
+							"label": {
+								"en": "A competent person for this equipment, named and authorised in writing",
+								"es": "Una persona competente en este equipo, designada y autorizada por escrito"
+							}
+						},
+						{
+							"id": "operator",
+							"label": {
+								"en": "The operator who has used it for weeks",
+								"es": "El operario que lo usa desde hace semanas"
+							}
+						},
+						{
+							"id": "handy",
+							"label": {
+								"en": "Whoever is handy with tools",
+								"es": "Quien sea mañoso con las herramientas"
+							}
+						}
+					]
+				},
+				{
+					"id": "dead",
+					"kind": "choice",
+					"label": {
+						"en": "Evidence asked for before anyone touches inside",
+						"es": "Evidencia pedida antes de que nadie toque dentro"
+					},
+					"choices": [
+						{
+							"id": "tested",
+							"label": {
+								"en": "Disconnected, secured against reconnection and tested dead by a competent or qualified person with a proven tester",
+								"es": "Desconectado, asegurado contra la reconexión y verificado sin tensión por una persona competente o cualificada con un comprobador verificado"
+							}
+						},
+						{
+							"id": "nowork",
+							"label": {
+								"en": "Nothing is opened here: it stays disconnected and goes out whole to the person who tests it",
+								"es": "Aquí no se abre nada: queda desconectado y sale entero hacia quien lo ensaya"
+							}
+						},
+						{
+							"id": "switch",
+							"label": {
+								"en": "The switch is off",
+								"es": "El interruptor está apagado"
+							}
+						},
+						{
+							"id": "light",
+							"label": {
+								"en": "The indicator lamp is out",
+								"es": "El piloto está apagado"
+							}
+						}
+					]
+				},
+				{
+					"id": "back",
+					"kind": "choice",
+					"label": {
+						"en": "What returns a tool to the bench",
+						"es": "Qué devuelve un equipo al banco"
+					},
+					"choices": [
+						{
+							"id": "repair",
+							"label": {
+								"en": "Repair, then a recorded test, then release by the authorised person",
+								"es": "Reparación, después un ensayo registrado y después la liberación por la persona autorizada"
+							}
+						},
+						{
+							"id": "replace",
+							"label": {
+								"en": "Destroy the old one and issue a replacement entered in the register with its inspection",
+								"es": "Inutilizar el antiguo y entregar un sustituto dado de alta en el registro con su inspección"
+							}
+						},
+						{
+							"id": "works",
+							"label": {
+								"en": "It runs, so it goes back",
+								"es": "Funciona, así que vuelve"
+							}
+						},
+						{
+							"id": "verbal",
+							"label": {
+								"en": "Someone says it has been fixed",
+								"es": "Alguien dice que ya está arreglado"
+							}
+						}
+					]
+				},
+				{
+					"id": "trace",
+					"kind": "choice",
+					"label": {
+						"en": "Why it was still in use",
+						"es": "Por qué seguía en uso"
+					},
+					"choices": [
+						{
+							"id": "system",
+							"label": {
+								"en": "Trace intake, register and fault reporting, and check other items bought the same way",
+								"es": "Rastrear el alta, el registro y el aviso de fallos, y revisar otros equipos comprados igual"
+							}
+						},
+						{
+							"id": "sweep",
+							"label": {
+								"en": "Inspect every unrecorded portable item and add it to the register",
+								"es": "Inspeccionar todo equipo portátil sin registrar y darlo de alta"
+							}
+						},
+						{
+							"id": "blame",
+							"label": {
+								"en": "Remind the operator to report faults",
+								"es": "Recordar al operario que avise de los fallos"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing: the item has been dealt with",
+								"es": "Nada: el equipo ya está resuelto"
+							}
+						}
+					]
+				},
+				{
+					"id": "stop",
+					"kind": "text",
+					"label": {
+						"en": "Stop condition: what halts the work, and who says so",
+						"es": "Condición de parada: qué detiene el trabajo y quién lo dice"
+					}
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "Your reason for this plan",
+						"es": "Tu motivo para este plan"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "plan",
+					"label": {
+						"en": "The plan",
+						"es": "El plan"
+					}
+				}
+			],
+			"answer": {
+				"cells": {}
+			}
+		},
+		"lead": {
+			"id": "lead",
+			"title": {
+				"en": "Plan for the frayed lead",
+				"es": "Plan para el cable pelado"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "now",
+					"kind": "choice",
+					"label": {
+						"en": "The lead now",
+						"es": "El cable ahora"
+					},
+					"choices": [
+						{
+							"id": "remove",
+							"label": {
+								"en": "Unplug it, tag it as unsafe and take it out of reach",
+								"es": "Desenchufarlo, etiquetarlo como inseguro y retirarlo del alcance"
+							}
+						},
+						{
+							"id": "quarantine",
+							"label": {
+								"en": "Isolate it from supply and lock it in a tagged quarantine cabinet",
+								"es": "Aislarlo de la alimentación y guardarlo en un armario de cuarentena cerrado y etiquetado"
+							}
+						},
+						{
+							"id": "tape",
+							"label": {
+								"en": "Tape the damage and finish the day",
+								"es": "Poner cinta en el daño y terminar el día"
+							}
+						},
+						{
+							"id": "note",
+							"label": {
+								"en": "Leave it in place with a warning note",
+								"es": "Dejarlo en su sitio con una nota de aviso"
+							}
+						}
+					]
+				},
+				{
+					"id": "who",
+					"kind": "choice",
+					"label": {
+						"en": "Who assesses and works on it",
+						"es": "Quién lo evalúa y trabaja en él"
+					},
+					"choices": [
+						{
+							"id": "electrician",
+							"label": {
+								"en": "A licensed electrician",
+								"es": "Un electricista con licencia"
+							}
+						},
+						{
+							"id": "competent",
+							"label": {
+								"en": "A competent person for this equipment, named and authorised in writing",
+								"es": "Una persona competente en este equipo, designada y autorizada por escrito"
+							}
+						},
+						{
+							"id": "operator",
+							"label": {
+								"en": "The operator who has used it for weeks",
+								"es": "El operario que lo usa desde hace semanas"
+							}
+						},
+						{
+							"id": "handy",
+							"label": {
+								"en": "Whoever is handy with tools",
+								"es": "Quien sea mañoso con las herramientas"
+							}
+						}
+					]
+				},
+				{
+					"id": "dead",
+					"kind": "choice",
+					"label": {
+						"en": "Evidence asked for before anyone touches inside",
+						"es": "Evidencia pedida antes de que nadie toque dentro"
+					},
+					"choices": [
+						{
+							"id": "tested",
+							"label": {
+								"en": "Disconnected, secured against reconnection and tested dead by a competent or qualified person with a proven tester",
+								"es": "Desconectado, asegurado contra la reconexión y verificado sin tensión por una persona competente o cualificada con un comprobador verificado"
+							}
+						},
+						{
+							"id": "nowork",
+							"label": {
+								"en": "Nothing is opened here: it stays disconnected and goes out whole to the person who tests it",
+								"es": "Aquí no se abre nada: queda desconectado y sale entero hacia quien lo ensaya"
+							}
+						},
+						{
+							"id": "switch",
+							"label": {
+								"en": "The switch is off",
+								"es": "El interruptor está apagado"
+							}
+						},
+						{
+							"id": "light",
+							"label": {
+								"en": "The indicator lamp is out",
+								"es": "El piloto está apagado"
+							}
+						}
+					]
+				},
+				{
+					"id": "back",
+					"kind": "choice",
+					"label": {
+						"en": "What returns a tool to the bench",
+						"es": "Qué devuelve un equipo al banco"
+					},
+					"choices": [
+						{
+							"id": "repair",
+							"label": {
+								"en": "Repair, then a recorded test, then release by the authorised person",
+								"es": "Reparación, después un ensayo registrado y después la liberación por la persona autorizada"
+							}
+						},
+						{
+							"id": "replace",
+							"label": {
+								"en": "Destroy the old one and issue a replacement entered in the register with its inspection",
+								"es": "Inutilizar el antiguo y entregar un sustituto dado de alta en el registro con su inspección"
+							}
+						},
+						{
+							"id": "works",
+							"label": {
+								"en": "It runs, so it goes back",
+								"es": "Funciona, así que vuelve"
+							}
+						},
+						{
+							"id": "verbal",
+							"label": {
+								"en": "Someone says it has been fixed",
+								"es": "Alguien dice que ya está arreglado"
+							}
+						}
+					]
+				},
+				{
+					"id": "trace",
+					"kind": "choice",
+					"label": {
+						"en": "Why it was still in use",
+						"es": "Por qué seguía en uso"
+					},
+					"choices": [
+						{
+							"id": "system",
+							"label": {
+								"en": "Trace intake, register and fault reporting, and check other items bought the same way",
+								"es": "Rastrear el alta, el registro y el aviso de fallos, y revisar otros equipos comprados igual"
+							}
+						},
+						{
+							"id": "sweep",
+							"label": {
+								"en": "Inspect every unrecorded portable item and add it to the register",
+								"es": "Inspeccionar todo equipo portátil sin registrar y darlo de alta"
+							}
+						},
+						{
+							"id": "blame",
+							"label": {
+								"en": "Remind the operator to report faults",
+								"es": "Recordar al operario que avise de los fallos"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing: the item has been dealt with",
+								"es": "Nada: el equipo ya está resuelto"
+							}
+						}
+					]
+				},
+				{
+					"id": "stop",
+					"kind": "text",
+					"label": {
+						"en": "Stop condition: what halts the work, and who says so",
+						"es": "Condición de parada: qué detiene el trabajo y quién lo dice"
+					}
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "Your reason for this plan",
+						"es": "Tu motivo para este plan"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "plan",
+					"label": {
+						"en": "The plan",
+						"es": "El plan"
+					}
+				}
+			],
+			"answer": {
+				"cells": {}
+			}
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "apply",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Both textbook currents are right.",
+							"es": "Las dos corrientes del libro son correctas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.dry",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.wet",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "All three currents are right.",
+							"es": "Las tres corrientes son correctas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.dry",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.wet",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.bench",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "analyse",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Sees that nothing in the trail shows the tool is safe.",
+							"es": "Ve que nada en el rastro demuestra que la herramienta sea segura."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.proof",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also traces why it stayed in service.",
+							"es": "Además rastrea por qué seguía en servicio."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.proof",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.trace",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "create",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The plan keeps the tool out of use, with a competent person, evidence before touching and a proper return.",
+							"es": "El plan mantiene la herramienta fuera de uso, con persona competente, evidencia antes de tocar y una vuelta adecuada."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:crit.now",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.who",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.dead",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.back",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The whole plan passes, with a stop condition and a reason.",
+							"es": "El plan completo es válido, con condición de parada y motivo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:crit.now",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.who",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.dead",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.back",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.trace",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.stop",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.reason",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "evaluate",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Refuses a return to use without evidence.",
+							"es": "Rechaza volver al uso sin evidencia."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Refuses it, and plans the same return rule.",
+							"es": "Lo rechaza y planifica la misma regla de vuelta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:decision_level",
+									"gte": 2
+								},
+								{
+									"metric": "s2:crit.back",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "create",
+					"when": {
+						"all": [
+							{
+								"metric": "crit.now",
+								"eq": true
+							},
+							{
+								"metric": "crit.who",
+								"eq": true
+							},
+							{
+								"metric": "crit.dead",
+								"eq": true
+							},
+							{
+								"metric": "crit.back",
+								"eq": true
+							},
+							{
+								"metric": "crit.trace",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "works_is_proof",
+			"title": {
+				"en": "If it still works it is safe",
+				"es": "Si funciona, es segura"
+			},
+			"explain": {
+				"en": "A tool can run with a damaged housing or lead. Only inspection and testing by a competent person show its state.",
+				"es": "Una herramienta puede funcionar con la carcasa o el cable dañados. Solo la inspección y el ensayo por una persona competente muestran su estado."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "s1:ok.proof",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "tape_is_repair",
+			"title": {
+				"en": "Tape or a note makes it usable",
+				"es": "La cinta o una nota la hacen utilizable"
+			},
+			"explain": {
+				"en": "Damaged equipment comes out of use until it is repaired and tested, or replaced.",
+				"es": "El equipo dañado sale de uso hasta repararse y ensayarse, o sustituirse."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "s2:crit.now",
+						"eq": false
+					},
+					{
+						"metric": "f1:crit.now",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "off_is_dead",
+			"title": {
+				"en": "Switched off means dead",
+				"es": "Apagado significa sin tensión"
+			},
+			"explain": {
+				"en": "A switch or lamp does not show that parts are dead. Testing by a competent or qualified person does.",
+				"es": "Un interruptor o un piloto no demuestran que las partes estén sin tensión. El ensayo por una persona competente o cualificada sí."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "s2:crit.dead",
+						"eq": false
+					},
+					{
+						"metric": "f1:crit.dead",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "item_not_system",
+			"title": {
+				"en": "Removing the item is the whole fix",
+				"es": "Retirar el equipo lo arregla todo"
+			},
+			"explain": {
+				"en": "The tool stayed in use because intake, register and reporting missed it. Close that gap too.",
+				"es": "La herramienta siguió en uso porque fallaron el alta, el registro y el aviso. Cierra también ese hueco."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "s2:crit.trace",
+						"eq": false
+					},
+					{
+						"metric": "f1:crit.trace",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "note_is_release",
+			"title": {
+				"en": "Someone saying it is fixed releases it",
+				"es": "Que alguien diga que está arreglada la libera"
+			},
+			"explain": {
+				"en": "Return to use needs a recorded test and a named, authorised person.",
+				"es": "Volver al uso exige un ensayo registrado y una persona autorizada con nombre."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "s3:ok.choice",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 75,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: what does 'it still works' prove?",
+					"es": "Calentamiento: ¿qué demuestra 'todavía funciona'?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenario 1: current and the evidence trail.",
+					"es": "Escenario 1: corriente y rastro de evidencias."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Write the plan and swap with a partner.",
+					"es": "Escribir el plan e intercambiarlo con un compañero."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "The return-to-use decision.",
+					"es": "La decisión de volver al uso."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Unfamiliar case and debrief.",
+					"es": "Caso nuevo y puesta en común."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Who in your workplace may release a repaired tool, and what must they see first?",
+				"es": "¿Quién puede liberar en tu trabajo una herramienta reparada y qué debe ver antes?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Ling, S. J., Moebs, W. and Sanny, J., University Physics Volume 2, OpenStax, Rice University, 2016, section 10.6 'Household Wiring and Electrical Safety'",
+				"status": "confirmed"
+			},
+			{
+				"cite": "The University of Texas at Austin, 'Nonpermanent Electrical Inspection Program', revision date 28 January 2020, Responsibilities and Requirements",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Cornell University, Environment, Health and Safety, section 16.1.1 'Common Electrical Hazards and Preventative Steps', web page, undated",
+				"status": "confirmed"
+			},
+			{
+				"cite": "SafeWork NSW, Code of Practice: Managing electrical risks in the workplace, August 2019, sections 3.1, 3.2, 4.1, 5 and 6.1; quotes clauses 149, 150 and 154 to 158 of the Work Health and Safety Regulation 2017",
+				"status": "confirmed"
+			},
+			{
+				"cite": "SafeWork NSW, 'Legislation', web page: the Work Health and Safety Regulation 2025 commenced on 22 August 2025 and its provisions are now called sections (the Regulation itself was not opened: the legislation site refused)",
+				"status": "confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Occupational health and safety management; electrical risk; inspection and records",
+				"es": "Gestión de seguridad y salud; riesgo eléctrico; inspección y registros"
+			}
+		]
+	}
+}
