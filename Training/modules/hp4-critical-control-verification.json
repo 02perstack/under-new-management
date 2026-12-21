@@ -53,10 +53,10 @@
 	],
 	"sources": [
 		{
-			"cite": "Selleck, R., Hassall, M. and Cattani, M. (Edith Cowan University and University of Queensland), 'Determining the Effectiveness of Critical Controls in Construction Projects', preprint (not peer reviewed), 13 July 2022, doi:10.20944/preprints202207.0197.v1",
+			"cite": "Selleck, R., Hassall, M. and Cattani, M. (Edith Cowan University and University of Queensland), 'Determining the Reliability of Critical Controls in Construction Projects', Safety 8(3), 2022, article 64, doi:10.3390/safety8030064",
 			"status": "confirmed",
 			"type": "university",
-			"url": "https://www.preprints.org/frontend/manuscript/8b6c75f4e21b62d6e39dac747f4a28fa/download_pub",
+			"url": "https://www.mdpi.com/2313-576X/8/3/64",
 			"jurisdiction": "Australia",
 			"checked": "2026-12-21"
 		},
@@ -79,8 +79,8 @@
 	],
 	"disagreements": [
 		{
-			"en": "What counts as a critical control. Hallowell and Spencer's direct control must target the high-energy source and still work after a human error, so training, signs and rules do not count. Selleck, Hassall and Cattani assess administrative and procedural critical controls too and rate them about as effective as engineered ones in their data.",
-			"es": "Qué cuenta como control crítico. El control directo de Hallowell y Spencer debe actuar sobre la fuente de alta energía y seguir funcionando tras un error humano, así que la formación, las señales y las normas no cuentan. Selleck, Hassall y Cattani evalúan también controles críticos administrativos y de procedimiento y en sus datos los califican casi tan eficaces como los de ingeniería."
+			"en": "What counts as a critical control. Hallowell and Spencer's direct control must target the high-energy source and still work after a human error, so training, signs and rules do not count. Selleck, Hassall and Cattani assess procedural and other administrative critical controls too. In their data, procedural and engineering controls were about equally effective when in place (45.5% and 47.6%), but engineering controls were in place more often.",
+			"es": "Qué cuenta como control crítico. El control directo de Hallowell y Spencer debe actuar sobre la fuente de alta energía y seguir funcionando tras un error humano, así que la formación, las señales y las normas no cuentan. Selleck, Hassall y Cattani evalúan también controles críticos de procedimiento y otros administrativos. En sus datos, los de procedimiento y los de ingeniería, cuando estaban puestos, fueron casi igual de eficaces (45,5 % y 47,6 %), pero los de ingeniería estaban puestos más a menudo."
 		},
 		{
 			"en": "How to verify. Selleck and colleagues measure whether a control was in place and, when in place, adequate, from incident reports. The IChemE guidance uses planned audits and checks before anything has gone wrong.",
@@ -110,8 +110,8 @@
 				"es": "El requisito de rendimiento viene dado, no se elige. El método deja de servir cuando los controles críticos aún no están identificados."
 			},
 			{
-				"en": "Selleck and colleagues define implementation and effectiveness ratios from incident reports; this module does not compute them. Their paper is a preprint that was not peer reviewed.",
-				"es": "Selleck y sus colegas definen ratios de implantación y eficacia a partir de informes de incidentes; este módulo no los calcula. Su artículo es una versión preliminar sin revisión por pares."
+				"en": "Selleck and colleagues define implementation and effectiveness ratios from incident reports; this module does not compute them.",
+				"es": "Selleck y sus colegas definen ratios de implantación y eficacia a partir de informes de incidentes; este módulo no los calcula."
 			}
 		]
 	},
@@ -1616,7 +1616,7 @@
 		],
 		"reading": [
 			{
-				"cite": "Selleck, R., Hassall, M. and Cattani, M. (Edith Cowan University and University of Queensland), 'Determining the Effectiveness of Critical Controls in Construction Projects', preprint (not peer reviewed), 13 July 2022, doi:10.20944/preprints202207.0197.v1",
+				"cite": "Selleck, R., Hassall, M. and Cattani, M. (Edith Cowan University and University of Queensland), 'Determining the Reliability of Critical Controls in Construction Projects', Safety 8(3), 2022, article 64, doi:10.3390/safety8030064",
 				"status": "confirmed"
 			},
 			{
