@@ -66,9 +66,10 @@ func play(m: Dictionary, responses: Dictionary) -> Dictionary:
 		minute+=5
 	return book
 
-## SA25 electrical safety (#499): a plant hazard case rebuilt as a module.
+## SA25 electrical safety (#499) and SA28 lifting operations (#504): the plant hazard cases rebuilt as modules.
 const PLANS_3={
 	"sa25-electrical-safety":{"sids":["s2","f1"],"decision":"s3","good":[{"now":"remove","who":"electrician","dead":"tested","back":"repair","trace":"system"},{"now":"quarantine","who":"competent","dead":"nowork","back":"replace","trace":"sweep"}],"unsafe":{"now":["tape","note"],"who":["operator","handy"],"dead":["switch","light"],"back":["works","verbal"],"trace":["blame","none"]}},
+	"sa28-lifting-operations":{"sids":["s2","f1"],"decision":"s3","good":[{"weight":"plate","hoist":"loan_checked","sling":"a60_750","area":"after","lead":"competent"},{"weight":"weighed","hoist":"bigger","sling":"a45_1000","area":"barrier","lead":"contractor"}],"rack":[{"weight":"plate","hoist":"own_checked","sling":"a45_750","area":"after","lead":"competent"},{"weight":"weighed","hoist":"bigger","sling":"a60_500","area":"barrier","lead":"contractor"}],"unsafe":{"weight":["driver","size"],"hoist":["loan_trust","small"],"sling":["a45_750","a30_1000"],"area":["spotter","slow"],"lead":["super","driver"]}},
 }
 
 func plan_3(choices: Dictionary) -> Dictionary:
@@ -123,6 +124,13 @@ func plant_hazards_3() -> void:
 	var sa25: Dictionary=load_module("sa25-electrical-safety")
 	check(Module.check_task(sa25,"s1",{"values":{"dry":0.6,"wet":12.0}},"en").metrics["ok.dry"] and Module.check_task(sa25,"s1",{"values":{"wet":12.0}},"en").metrics["ok.wet"],"SA25: the textbook's currents")
 	check(Module.check_task(sa25,"s1",{"values":{"proof":3}},"en").metrics["misconception.works_is_proof"],"SA25: the trail read as proof is named")
+	# OpenStax University Physics Vol. 1, Example 6.1: 15.0 kg light, wires at 30 and 45 degrees, T1 = 108 N, T2 = 132 N.
+	var Stats=load("res://game/sim/stats.gd")
+	check(roundi(Stats.sling_leg(15.0*9.80,30,45))==108 and roundi(Stats.sling_leg(15.0*9.80,45,30))==132,"SA28: the printed tensions")
+	check(is_nan(Stats.sling_leg(100,0,45)) and is_nan(Stats.sling_leg(100,95,45)),"SA28: impossible angles are refused")
+	var sa28: Dictionary=load_module("sa28-lifting-operations")
+	check(Module.check_task(sa28,"s1",{"values":{"leg60":600.0}},"en").metrics["misconception.half_each"],"SA28: half each is named")
+	check(Module.check_task(sa28,"s1",{"values":{"pct":80.0}},"en").metrics["misconception.rating_is_enough"],"SA28: forgetting the slings is named")
 
 func run() -> void:
 	var source: String=FileAccess.get_file_as_string("res://tests/safety_method_modules_tests.gd")

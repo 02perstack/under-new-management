@@ -235,7 +235,12 @@ static func gauge_rr(ss_operator: float, ss_interaction: float, ss_repeat: float
 # ---- by name, so module data can name its reference answer -----------------------------------------------------------
 
 ## Functions a module's data may call by name. Each takes one array of arguments.
-const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","life_cycle_cost","z_for_service","normal_cdf","ahp_weight","failure_cost","imr","xbar_r","capability","pooled_sd","gauge_rr","takt"]
+const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","life_cycle_cost","z_for_service","normal_cdf","ahp_weight","failure_cost","imr","xbar_r","capability","pooled_sd","gauge_rr","takt","sling_leg"]
+
+## Tension in one of two sling legs (or wires) holding a load, angles in degrees from horizontal; in the load's own unit.
+static func sling_leg(load_value: float, angle: float, other: float) -> float:
+	if load_value<0.0 or angle<=0.0 or other<=0.0 or angle>90.0 or other>90.0 or angle+other>=180.0: return NAN
+	return load_value*cos(deg_to_rad(other))/sin(deg_to_rad(angle+other))
 
 ## {"value": float} or {"error": text}. Only scalar functions are reachable by name; use the typed functions for records.
 ## Analytic Hierarchy Process weights from a pairwise comparison matrix (geometric mean of each row, normalised), with
@@ -286,6 +291,7 @@ static func call_named(name: String, args: Array) -> Dictionary:
 		"capability": value=capability(float(args[0]),float(args[1]),float(args[2]),float(args[3])).get(str(args[4]),NAN) if args.size()==5 else NAN # [mean, sd, LSL, USL, key]
 		"pooled_sd": value=pooled_sd(args[0]) if args.size()==1 and args[0] is Array else NAN
 		"gauge_rr": value=gauge_rr(float(args[0]),float(args[1]),float(args[2]),int(args[3]),int(args[4]),int(args[5])).get(str(args[6]),NAN) if args.size()==7 else NAN # [SS operator, SS interaction, SS repeat, parts, operators, repeats, key]
+		"sling_leg": value=sling_leg(float(args[0]),float(args[1]),float(args[2])) if args.size()==3 else NAN # [load, this leg's angle, other leg's angle], degrees from horizontal
 		"takt": value=StandardWork.takt(float(args[0]),float(args[1])).get("takt",NAN) if args.size()==2 else NAN # [available time, units], in the time's unit
 	if not ok(value): return {"error":"Those inputs do not fit %s." % name}
 	return {"value":float(value)}
