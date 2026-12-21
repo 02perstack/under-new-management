@@ -50,6 +50,7 @@ static func walk(t, file: String, tier_scenarios: int, slips_in_calculations: bo
 				seen[e.misconception]=s.id
 	for mc in m.misconceptions:
 		if not slips_in_calculations: break
+		if mc.exposed_by.all(func(x): return Module.scenario(m,x).task.type!="calculation"): continue # a register or decision slip, checked by the module's own suite
 		t.check(seen.has(mc.id) and seen[mc.id] in mc.exposed_by,"%s: misconception '%s' is exposed by a scenario that detects it" % [file,mc.id])
 	return {"module":m,"book":book,"wrong":wrong_book}
 

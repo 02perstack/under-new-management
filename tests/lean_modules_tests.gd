@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## Wave 1 lean method modules LE13 (takt and line balancing), LE4 (standard work), LE16 (OEE) and LE2 (the eight wastes),
-## ACC-1950 to ACC-1953. Every expected number is rechecked against the game's own formulas (standard_work.gd, maintenance.gd)
-## or by hand in this file. Nothing scored uses a random number. Sources: "to be confirmed".
+## ACC-1950 to ACC-1953. Every expected number is rechecked against the game's own formulas (standard_work.gd, maintenance.gd),
+## by hand or against a printed figure from a named source. Nothing scored uses a random number.
 const Walk=preload("res://tests/module_walk.gd")
 const Module=preload("res://game/sim/method_module.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
@@ -19,19 +19,48 @@ func scenario_of(m: Dictionary, sid: String) -> Dictionary:
 
 func want(m: Dictionary, sid: String, item_id: String) -> float:
 	for item in scenario_of(m,sid).task.items:
-		if item.id==item_id: return float(item.expect.value)
+		if item.id==item_id: return float(Module.expected_value(item))
 	return NAN
 
 func seq_of(m: Dictionary, sid: String) -> Array:
 	return scenario_of(m,sid).data.sequence.map(func(e): return {"name":e.name,"kind":e.kind,"from":e.from,"to":e.to,"unattended":e.kind=="machine"})
+
+## Plays one Create scenario with a plan and returns the metrics; reasons are filled in.
+func plan(m: Dictionary, sid: String, column: String, choices: Dictionary) -> Dictionary:
+	var cells: Dictionary={}
+	for row in choices:
+		cells[Reg.key(row,column)]=str(choices[row])
+		cells[Reg.key(row,"reason")]="Chosen to fit the limit and the order"
+	return Module.check_task(m,sid,{"state":{"cells":cells,"order":[]}},"en").metrics
+
+## Two different plans pass every criterion, each bad plan fails the one named.
+func create(m: Dictionary, sid: String, column: String, goods: Array, bads: Array, misconception: String, played: Dictionary) -> void:
+	# The walk only records calculations, so the Create scenario is recorded here.
+	Rubric.record(played.book,sid,plan(m,sid,column,goods[0]),10)
+	Rubric.record(played.wrong,sid,Module.check_task(m,sid,{"state":{"cells":{},"order":[]}},"en").metrics,10)
+	var slipped: Dictionary=Rubric.new_book()
+	Rubric.record(slipped,sid,plan(m,sid,column,bads[0][1]),1)
+	check(Rubric.misconceptions(m,slipped,"en").any(func(x): return x.id==misconception),"%s %s: the slip names '%s'" % [m.id,sid,misconception])
+	for good in goods:
+		var r: Dictionary=plan(m,sid,column,good)
+		check(r.keys().filter(func(k): return str(k).begins_with("crit.")).all(func(k): return r[k]),"%s %s: a workable plan passes: %s" % [m.id,sid,str(r)])
+	check(goods[0]!=goods[1],m.id+": two different plans")
+	for bad in bads:
+		check(plan(m,sid,column,bad[1]).get("crit."+bad[0],true)==false,"%s %s: an unsafe or infeasible plan fails %s" % [m.id,sid,bad[0]])
+	check(Module.sourced(m) and m.disagreements.size()>=2,m.id+" has three confirmed sources and two disagreements")
 
 func run() -> void:
 	var source: String=FileAccess.get_file_as_string("res://tests/lean_modules_tests.gd")
 	for banned in ["rand"+"f","rand"+"i","Random"+"Number"]: check(not source.contains(banned),"no random call: "+banned)
 
 	# LE13: takt and line balancing, checked against standard_work.gd
-	var p13: Dictionary=Walk.walk(self,"le13-takt-line-balancing.json",3)
+	var p13: Dictionary=Walk.walk(self,"le13-takt-line-balancing.json",4)
 	var m13: Dictionary=p13.module
+	# Printed figure: Lean Enterprise Institute, Lexicon, "Takt Time": 480 minutes / 240 widgets = 2 minutes.
+	check(near(want(m13,"s1","lei_takt"),2.0),"LE13: the Lean Enterprise Institute takt example gives 2 minutes")
+	var one: Dictionary={"a":1,"b":1,"c":2,"d":2,"e":3,"f":3,"g":4,"h":4}
+	var two: Dictionary={"a":1,"c":1,"e":1,"b":2,"g":2,"d":3,"f":4,"h":4}
+	create(m13,"s4","station",[one,two],[["takt",one.merged({"b":2,"d":1},true)],["takt",one.merged({"f":2},true)],["four",one.merged({"h":5},true)]],"sum_only",p13)
 	var t1: Dictionary=Standard.takt(440,220)
 	check(near(t1.takt*60.0,want(m13,"s1","takt_s")) and near(Standard.takt(480,220).takt*60.0,130.909,0.001),"LE13 s1: takt 440 min / 220 units = 2.0 min = 120 s (130.9 s if breaks are wrongly kept)")
 	var e1: Array=scenario_of(m13,"s1").data.elements_s

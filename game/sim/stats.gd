@@ -7,6 +7,7 @@ extends RefCounted
 ## sign of int(flow), so a flow under $1 counts as zero. Use whole dollars or scale to cents.)
 const Appraisal=preload("res://game/sim/investment_appraisal.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
+const StandardWork=preload("res://game/sim/standard_work.gd")
 
 static func ok(value) -> bool:
 	return not (value is float and is_nan(value))
@@ -230,7 +231,7 @@ static func gauge_rr(ss_operator: float, ss_interaction: float, ss_repeat: float
 # ---- by name, so module data can name its reference answer -----------------------------------------------------------
 
 ## Functions a module's data may call by name. Each takes one array of arguments.
-const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","z_for_service","normal_cdf","ahp_weight","failure_cost","imr","xbar_r","capability","pooled_sd","gauge_rr"]
+const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","z_for_service","normal_cdf","ahp_weight","failure_cost","imr","xbar_r","capability","pooled_sd","gauge_rr","takt"]
 
 ## {"value": float} or {"error": text}. Only scalar functions are reachable by name; use the typed functions for records.
 ## Analytic Hierarchy Process weights from a pairwise comparison matrix (geometric mean of each row, normalised), with
@@ -280,5 +281,6 @@ static func call_named(name: String, args: Array) -> Dictionary:
 		"capability": value=capability(float(args[0]),float(args[1]),float(args[2]),float(args[3])).get(str(args[4]),NAN) if args.size()==5 else NAN # [mean, sd, LSL, USL, key]
 		"pooled_sd": value=pooled_sd(args[0]) if args.size()==1 and args[0] is Array else NAN
 		"gauge_rr": value=gauge_rr(float(args[0]),float(args[1]),float(args[2]),int(args[3]),int(args[4]),int(args[5])).get(str(args[6]),NAN) if args.size()==7 else NAN # [SS operator, SS interaction, SS repeat, parts, operators, repeats, key]
+		"takt": value=StandardWork.takt(float(args[0]),float(args[1])).get("takt",NAN) if args.size()==2 else NAN # [available time, units], in the time's unit
 	if not ok(value): return {"error":"Those inputs do not fit %s." % name}
 	return {"value":float(value)}
