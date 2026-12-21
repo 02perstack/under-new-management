@@ -15,7 +15,12 @@ const MAX_FLOW=100000000
 const SEARCH_LOW=-0.99
 const SEARCH_HIGH=10.0
 
+static func finite(flows: Array) -> bool:
+	return flows.all(func(flow): return is_finite(float(flow)))
+
+## NAN for a rate of -100% or below, or a rate or flow that is not a finite number.
 static func npv(flows: Array, rate: float) -> float:
+	if not is_finite(rate) or rate<=-1.0 or not finite(flows): return NAN
 	var total: float=0.0
 	for t in flows.size(): total+=float(flows[t])/pow(1.0+rate,t)
 	return total
@@ -23,6 +28,7 @@ static func npv(flows: Array, rate: float) -> float:
 ## {status: ok|none|ambiguous, rate}. Needs exactly one sign change; more is ambiguous (several roots may exist),
 ## none is no root. Bounded bisection on [-99%, 1000%].
 static func irr(flows: Array) -> Dictionary:
+	if not finite(flows): return {"status":"none","rate":0.0}
 	var changes: int=0
 	var last: int=0
 	for flow in flows:
@@ -42,12 +48,22 @@ static func irr(flows: Array) -> Dictionary:
 
 ## Year of recovery (-1 when never) and the interpolated figure that assumes even flow inside the year.
 static func payback(flows: Array) -> Dictionary:
+	if not finite(flows): return {"year":-1,"uniform_years":-1.0}
 	var sum: int=0
 	for t in flows.size():
 		var before: int=sum
 		sum+=int(flows[t])
 		if t>0 and before<0 and sum>=0: return {"year":t,"uniform_years":float(t-1)+float(-before)/float(flows[t])}
 	return {"year":-1,"uniform_years":-1.0}
+
+## Present cost of owning one option: the same npv over costs given as positive amounts (year 0 first, then year ends),
+## less any salvage money received at the end of the last year. Lower is better. Compare options (repair or replace, make
+## or buy) only over the same years of the same service: repeat a short-lived option's costs until the lengths match.
+static func life_cycle_cost(costs: Array, rate: float, salvage: float=0.0) -> float:
+	if costs.is_empty() or not is_finite(salvage): return NAN
+	var flows: Array=costs.duplicate()
+	flows[-1]=float(flows[-1])-salvage
+	return npv(flows,rate)
 
 static func flows_for(model, option_id: String, receipts: Array) -> Array:
 	var row: Dictionary=Capital.option(Capital.options(model),option_id)

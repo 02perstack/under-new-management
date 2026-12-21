@@ -2,7 +2,7 @@ extends RefCounted
 ## STAT: shared, pure statistics for method modules. No state, no random numbers, no save data. Every function is
 ## checked against a hand-checkable textbook-style worked example in tests/stats_tests.gd.
 ## Invalid input returns NAN (a scalar) or {"error": text} (a record). Check with ok(). Never save a NAN.
-## Money formulas are not repeated here: npv, irr and payback call investment_appraisal.gd, oee calls maintenance.gd,
+## Money formulas are not repeated here: npv, irr, payback and life-cycle cost call investment_appraisal.gd, oee calls maintenance.gd,
 ## so one definition serves the game and the lessons. (investment_appraisal.gd takes whole-dollar flows; irr reads the
 ## sign of int(flow), so a flow under $1 counts as zero. Use whole dollars or scale to cents.)
 const Appraisal=preload("res://game/sim/investment_appraisal.gd")
@@ -178,10 +178,14 @@ static func irr(flows: Array) -> Dictionary:
 static func payback(flows: Array) -> Dictionary:
 	return Appraisal.payback(flows)
 
+## Present cost over one service horizon, salvage as a credit. See investment_appraisal.gd.
+static func life_cycle_cost(costs: Array, rate: float, salvage: float=0.0) -> float:
+	return Appraisal.life_cycle_cost(costs,rate,salvage)
+
 # ---- by name, so module data can name its reference answer -----------------------------------------------------------
 
 ## Functions a module's data may call by name. Each takes one array of arguments.
-const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","z_for_service","normal_cdf","ahp_weight","failure_cost"]
+const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","life_cycle_cost","z_for_service","normal_cdf","ahp_weight","failure_cost"]
 
 ## {"value": float} or {"error": text}. Only scalar functions are reachable by name; use the typed functions for records.
 ## Analytic Hierarchy Process weights from a pairwise comparison matrix (geometric mean of each row, normalised), with
@@ -220,6 +224,7 @@ static func call_named(name: String, args: Array) -> Dictionary:
 		"availability": value=availability(float(args[0]),float(args[1])) if args.size()==2 else NAN
 		"eoq": value=eoq(float(args[0]),float(args[1]),float(args[2])) if args.size()==3 else NAN
 		"npv": value=npv(args[0],float(args[1])) if args.size()==2 and args[0] is Array else NAN
+		"life_cycle_cost": value=life_cycle_cost(args[0],float(args[1]),float(args[2]) if args.size()==3 else 0.0) if args.size() in [2,3] and args[0] is Array else NAN
 		"z_for_service": value=z_for_service(float(args[0])) if args.size()==1 else NAN
 		"normal_cdf": value=normal_cdf(float(args[0])) if args.size()==1 else NAN
 		"ahp_weight": # [matrix, criterion index from 0]
