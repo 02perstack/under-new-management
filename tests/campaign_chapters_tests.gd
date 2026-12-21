@@ -5,6 +5,7 @@ const Chapters=preload("res://game/sim/campaign_chapters.gd")
 const Save=preload("res://game/sim/save_validation.gd")
 const Capital=preload("res://game/sim/capital_plan.gd")
 const Daily=preload("res://game/sim/daily_management.gd")
+const Culture=preload("res://game/sim/culture.gd")
 var failures: Array[String]=[]
 var checks: int=0
 
@@ -64,6 +65,7 @@ func _initialize() -> void:
 	verify_close_before_bridge_repayment()
 	verify_build15()
 	verify_unlock_history()
+	verify_history()
 	print("Chapters build 15A: %d checks, %d failures." % [checks,failures.size()])
 	if failures.is_empty(): print("PASS: distinct chapter briefs and mastery, conditional finale, persistence, and legacy compatibility; chapter responsibilities, milestones and replay, a finale shaped by earlier choices, constraint-led unlocks, and recoverable default play with closure only in Hard.")
 	quit(1 if not failures.is_empty() else 0)
@@ -304,3 +306,27 @@ func verify_unlock_history() -> void:
 	check(Chapters.finale_conditions(finale)[0].effect.contains("40m"),"later mastery does not rewrite the scheduled outage")
 	finale.s.business.chapters.current.outage_minutes=0
 	check(Chapters.finale_conditions(finale)[0].effect.contains("no outage was scheduled"),"no machine, no claimed outage")
+
+## #1304: the history reads kept records, shows setbacks beside achievements, and is empty for a company with none.
+func verify_history() -> void:
+	var fresh=Model.new()
+	fresh.start_business(1,1,true)
+	check(Chapters.history(fresh).is_empty(),"a company with no history has no rows")
+	var model=Model.new()
+	model.start_business(1,1,true)
+	deliver_chapter(model)
+	model.next_business_shift()
+	Culture.record(model,"Mara","kept")
+	Culture.record(model,"Ines","broken")
+	model.s.capital={"projects":[{"id":"CP-001","owner":"Mara","state":"stopped","planned_shift":1,"spent":120}],"next":2}
+	var rows: Array=Chapters.history(model)
+	var tags: Array=rows.map(func(row): return row.kind+":"+row.tag)
+	check("milestone:achieved" in tags and "project:setback" in tags and "commitment:setback" in tags and "commitment:achieved" in tags,"achievements and setbacks both appear: "+str(tags))
+	var shifts: Array=rows.map(func(row): return row.shift)
+	var sorted_shifts: Array=shifts.duplicate()
+	sorted_shifts.sort()
+	check(shifts==sorted_shifts and rows.all(func(row): return row.link in ["campaign","capital","daily"]),"rows are dated in order and each links to its record")
+	var restored: Dictionary=JSON.parse_string(JSON.stringify(model.s))
+	var again=Model.new()
+	again.s=restored
+	check(JSON.stringify(Chapters.history(again))==JSON.stringify(rows),"the history is the same after save and load")

@@ -82,6 +82,7 @@ static func show_board(game) -> void:
 			if model.s.cash<FUNDING_COST: missing.append("Raise $%d more cash" % ceili(FUNDING_COST-model.s.cash))
 			lines.append("Next step · "+". ".join(missing)+".")
 	game.report_navigation_link(L.t("Case files: problems to solve"),func(): show_board(game),func(): MethodCasesUi.show_list(game))
+	game.report_navigation_link(L.t("Company history"),func(): show_board(game),func(): show_history(game))
 	var finale: String=Model.Chapters.finale_summary(model)
 	if not finale.is_empty(): lines.append(finale)
 	lines.append_array(chapter_lines(game))
@@ -92,6 +93,34 @@ static func show_board(game) -> void:
 	var review: String=model.expansion_review_summary()
 	if not review.is_empty() and business.project==0: lines.append(review)
 	game.report_text.text=L.show("\n\n".join(lines))
+	game.open_detail_report()
+
+## #1304: the company story, setbacks beside achievements, each row linking to the page that holds its record.
+static func history_lines(model) -> Array[String]:
+	var lines: Array[String]=[]
+	for row in Model.Chapters.history(model):
+		var what: String
+		match row.kind:
+			"milestone": what=L.f("%s %s · %d on time · cash $%d",[L.t(row.name),L.t(row.state),row.on_time,row.cash])
+			"project": what=L.f("Project %s · %s",[row.name,L.t(row.state)])
+			_: what=L.f("%s %s a commitment",[row.name,L.t("kept" if row.state=="kept" else "broke")])
+		lines.append(L.f("Shift %d · %s · %s",[row.shift,L.t(row.tag),what]))
+	return lines
+
+static func show_history(game) -> void:
+	game.clear_report_links()
+	game.session_panels.set_report_style("COMPANY HISTORY")
+	var lines: Array[String]=history_lines(game.model)
+	if lines.is_empty(): lines.append(L.t("No history yet. Entries appear as chapters close, projects are planned and commitments are kept or broken."))
+	game.report_text.text="\n".join(lines)
+	var linked: Array[String]=[]
+	for row in Model.Chapters.history(game.model):
+		if row.link in linked: continue
+		linked.append(row.link)
+		match row.link:
+			"capital": navigation_button(game,L.t("Open the Capital plan"),game.finance_surface.show_capital)
+			"daily": navigation_button(game,L.t("Open Daily management"),game.finance_surface.show_daily)
+			_: navigation_button(game,L.t("Open campaign progress"),func(): show_board(game))
 	game.open_detail_report()
 
 ## #441: the whole path, where the player stands on it, what this shift's record shows and the next step.

@@ -372,6 +372,22 @@ static func map_milestones(model) -> Array:
 			(" · customers "+", ".join(entry.customers)) if not entry.customers.is_empty() else ""])
 	return lines
 
+## #1304: the company story as dated rows read from records already kept (milestones, capital projects, crew commitments).
+## {shift, kind, name, tag: achieved|setback|open, state, link: campaign|capital|daily, on_time, cash}. Nothing is stored or invented.
+static func history(model) -> Array:
+	var rows: Array=[]
+	for entry in model.s.get("business",{}).get("chapters",{}).get("milestones",[]):
+		rows.append({"shift":int(entry.shift),"kind":"milestone","name":chapter(model.s.business,entry.kind)[0],"tag":"achieved","state":"mastered" if entry.mastered else "complete","link":"campaign","on_time":int(entry.on_time),"cash":int(entry.cash)})
+	for project in model.s.get("capital",{}).get("projects",[]):
+		var state: String=str(project.state)
+		rows.append({"shift":int(project.get("planned_shift",1)),"kind":"project","name":"%s %s" % [project.id,project.owner],"tag":"setback" if state=="stopped" else ("achieved" if state in ["proven","reviewed"] else "open"),"state":state,"link":"capital","on_time":0,"cash":int(project.get("spent",0))})
+	for event in model.s.get("culture",{}).get("events",[]):
+		if event.kind in ["kept","broken"]:
+			rows.append({"shift":int(event.shift),"kind":"commitment","name":str(event.who),"tag":"achieved" if event.kind=="kept" else "setback","state":str(event.kind),"link":"daily","on_time":0,"cash":0})
+	for index in rows.size(): rows[index].order=index
+	rows.sort_custom(func(a,b): return int(a.shift)<int(b.shift) or (int(a.shift)==int(b.shift) and int(a.order)<int(b.order)))
+	return rows
+
 ## Completed chapters open for replay next shift; earned progress (best results, finale) is kept.
 static func replayable(model) -> Array:
 	if not enabled(model): return []
