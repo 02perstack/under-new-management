@@ -1,0 +1,1620 @@
+{
+	"id": "wa11-mobile-plant-and-people",
+	"kind": "method_module",
+	"method_id": "WA11",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Mobile plant and people: the crossing (draft, not reviewed)",
+		"es": "Equipos móviles y personas: el cruce (borrador, sin revisar)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "The hierarchy of controls (SA1). No forklift experience needed.",
+		"es": "La jerarquía de controles (SA1). No hace falta experiencia con carretillas."
+	},
+	"outcomes": [
+		{
+			"id": "apply",
+			"bloom": "apply",
+			"text": {
+				"en": "Place proposals for a shared crossing on the hierarchy of controls and work out what a driver could not see in a published case.",
+				"es": "Situar en la jerarquía de controles las propuestas para un cruce compartido y calcular qué no podía ver un conductor en un caso publicado."
+			}
+		},
+		{
+			"id": "analyse",
+			"bloom": "analyse",
+			"text": {
+				"en": "Choose the evidence that shows where and when people and trucks meet.",
+				"es": "Elegir la evidencia que muestra dónde y cuándo se encuentran personas y carretillas."
+			}
+		},
+		{
+			"id": "evaluate",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge whether work at the crossing may carry on, and on what terms.",
+				"es": "Juzgar si el trabajo en el cruce puede seguir, y en qué condiciones."
+			}
+		},
+		{
+			"id": "create",
+			"bloom": "create",
+			"text": {
+				"en": "Write a traffic plan that separates people from trucks, within a budget, with a check and a sign-off for each action.",
+				"es": "Redactar un plan de circulación que separe personas y carretillas, dentro de un presupuesto, con comprobación y firma para cada acción."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Kyriacou Morosinotto, G., 'Physical Hazards: Mobile Plant', chapter 29, OHS Body of Knowledge, Safety Institute of Australia (now Australian Institute of Health and Safety), April 2012, section 6",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.ohsbok.org.au/wp-content/uploads/2019/07/29-Mobile-Plant.pdf",
+			"jurisdiction": "Australia",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Ferris State University, 'Industrial Vehicles: Pedestrian and Vehicle Safety; Safe Loading Dock Operations', revision 2, 14 February 2020, sections 6 to 8 and 10",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.ferris.edu/administration/adminandfinance/sherm/Safety/pdfs-docs/FSUIndustrialVehicle.pdf",
+			"jurisdiction": "United States (Michigan)",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Michigan State University, Occupational and Environmental Medicine, MIFACE Investigation Report 08MI010, 'Manufacturing Traffic Supervisor Dies When Struck By Forklift', 3 June 2009",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://oem.msu.edu/images/MiFACE/08MI010.pdf",
+			"jurisdiction": "United States (Michigan)",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "SafeWork NSW, Code of practice: Managing the risks of plant in the workplace (2022 copy), sections 2.3, 3.8 and 4.4",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0019/52156/Code-of-practice_Managing-the-risks-of-plant-in-the-workplace_2022.pdf",
+			"jurisdiction": "New South Wales",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "29 CFR 1910.178, Powered industrial trucks, paragraphs (l), (m) and (n), read on osha.gov",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.178",
+			"jurisdiction": "United States (federal OSHA)",
+			"checked": "2026-12-21"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Levels of control. The New South Wales plant code lists isolation, such as a barrier, as its own level between substitution and engineering. The AIHS chapter has five levels and no isolation step, and puts traffic management under both engineering and administration.",
+			"es": "Niveles de control. El código de equipos de Nueva Gales del Sur incluye el aislamiento, como una barrera, como nivel propio entre sustitución e ingeniería. El capítulo del AIHS tiene cinco niveles sin aislamiento y pone la gestión del tráfico en ingeniería y en administración."
+		},
+		{
+			"en": "Warning or separation. On the date checked, the New South Wales code required a warning device where plant may collide with pedestrians. The federal OSHA travel rules read here ask the driver to slow and sound the horn where vision is blocked. Ferris State requires routes for people and vehicles to be separated and marked. This module treats a warning as an extra, not as separation.",
+			"es": "Aviso o separación. En la fecha consultada, el código de Nueva Gales del Sur exigía un dispositivo de aviso cuando el equipo puede chocar con peatones. Las normas federales de OSHA leídas aquí piden reducir y tocar la bocina donde no se ve. Ferris State exige rutas separadas y señalizadas. Este módulo trata el aviso como un extra, no como separación."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Reading near-miss and booking evidence, ranking controls for a shared crossing, deciding whether work carries on, and writing a traffic plan a manager can sign off.",
+				"es": "Leer avisos de casi accidente y citas, ordenar controles para un cruce compartido, decidir si el trabajo sigue y redactar un plan de circulación que un responsable pueda firmar."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "How to drive, train or certify a forklift operator, racking inspection, road traffic outside the site, and barrier design. This is not a work procedure. Not reviewed by a qualified person; no legal advice is given and country-specific law beyond the cited texts is not in scope.",
+				"es": "Cómo conducir, formar o certificar a un carretillero, la inspección de estanterías, el tráfico fuera del centro y el diseño de barreras. No es un procedimiento de trabajo. No revisado por una persona cualificada; no es asesoramiento legal y la ley de cada país más allá de los textos citados queda fuera de alcance."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Costs and the budget are invented for practice. The published case is a fatal collision; its height figures are printed in the report, and the report itself rounds them.",
+				"es": "Los costes y el presupuesto son inventados para practicar. El caso publicado es un atropello mortal; las alturas están impresas en el informe, que las redondea."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "The crossing where it keeps nearly happening",
+				"es": "El cruce donde casi pasa una y otra vez"
+			},
+			"brief": {
+				"en": "A forklift route and a walkway cross. A third near miss is reported this month, always when deliveries arrive together. Six proposals are on the table. Give the level of control of each.",
+				"es": "Una ruta de carretillas y un pasillo peatonal se cruzan. Es el tercer casi accidente del mes, siempre cuando llegan entregas a la vez. Hay seis propuestas. Indique el nivel de control de cada una."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has measured how many people cross, and the proposals come with no drawing.",
+				"es": "Nadie ha medido cuántas personas cruzan y las propuestas no traen plano."
+			},
+			"task": {
+				"type": "register",
+				"register": "levels"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "A published case: the load that hid a person",
+				"es": "Un caso publicado: la carga que ocultó a una persona"
+			},
+			"brief": {
+				"en": "Report 08MI010: a clamp truck carried a paper roll forward through a doorway into a storage room. A supervisor on foot, outside the walkway, was struck and died. Work out the heights the investigator compared.",
+				"es": "Informe 08MI010: una carretilla con pinza llevaba una bobina hacia delante por una puerta a un almacén. Un supervisor a pie, fuera del pasillo peatonal, fue atropellado y murió. Calcule las alturas que comparó el investigador."
+			},
+			"data": {},
+			"sheet": [
+				{
+					"en": "Roll: 59 1/2 in tall. Carried between 6 in and 12 in above the floor. The person was 5 ft 6 in. 1 ft = 12 in.",
+					"es": "Bobina: 59,5 pulgadas de alto. Llevada entre 6 y 12 pulgadas del suelo. La persona medía 5 pies 6 pulgadas. 1 pie = 12 pulgadas."
+				},
+				{
+					"en": "The site rule said to drive in the direction with the best visibility. Operators said they were told they could drive forward if they could see over the load.",
+					"es": "La norma decía circular en el sentido de mejor visibilidad. Los conductores dijeron que se les había indicado que podían ir hacia delante si veían por encima de la carga."
+				},
+				{
+					"en": "The walkway ran round the edge of the room, so people had a reason to cut across.",
+					"es": "El pasillo rodeaba el borde de la sala, así que había motivo para atajar."
+				}
+			],
+			"imperfect": {
+				"en": "The collision was not witnessed. The carry height is a range, not a measurement.",
+				"es": "Nadie presenció el choque. La altura de transporte es un intervalo, no una medida."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "low",
+						"label": {
+							"en": "Top of the load, carried 6 in above the floor (in, whole inches)",
+							"es": "Parte alta de la carga, a 6 pulgadas del suelo (pulgadas enteras)"
+						},
+						"expect": {
+							"value": 66
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "59.5 in of roll plus 6 in is 65.5 in; the report prints 66.",
+							"es": "59,5 pulgadas de bobina más 6 son 65,5; el informe imprime 66."
+						},
+						"errors": [
+							{
+								"near": 59.5,
+								"tolerance": 0.6,
+								"misconception": "forgets_lift",
+								"why": {
+									"en": "That is the roll alone. It was carried above the floor.",
+									"es": "Esa es solo la bobina. Se llevaba levantada."
+								}
+							}
+						]
+					},
+					{
+						"id": "high",
+						"label": {
+							"en": "Top of the load, carried 12 in above the floor (in, whole inches)",
+							"es": "Parte alta de la carga, a 12 pulgadas del suelo (pulgadas enteras)"
+						},
+						"expect": {
+							"value": 72
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "59.5 plus 12 is 71.5 in; the report prints 72.",
+							"es": "59,5 más 12 son 71,5; el informe imprime 72."
+						}
+					},
+					{
+						"id": "over",
+						"label": {
+							"en": "How far above a 5 ft 6 in person the higher position reaches (in)",
+							"es": "Cuánto supera la posición alta a una persona de 5 pies 6 pulgadas (pulgadas)"
+						},
+						"expect": {
+							"value": 6
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "5 ft 6 in is 66 in; 72 minus 66 is 6 in. A whole person can stand behind the load.",
+							"es": "5 pies 6 pulgadas son 66; 72 menos 66 son 6. Una persona entera cabe detrás de la carga."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "What to ask for first",
+				"es": "Qué pedir primero"
+			},
+			"brief": {
+				"en": "Before choosing a fix, decide which of these would show you where and when people and trucks meet.",
+				"es": "Antes de elegir, decida cuáles mostrarían dónde y cuándo se encuentran personas y carretillas."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The near-miss reports are short and some have no time written.",
+				"es": "Los avisos son breves y algunos no tienen hora."
+			},
+			"task": {
+				"type": "register",
+				"register": "evidence"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "This morning, before the plan is built",
+				"es": "Esta mañana, antes de que exista el plan"
+			},
+			"brief": {
+				"en": "The third near miss was yesterday. Two trucks are booked into the same window today. The barrier cannot be built for three weeks. What do you authorise?",
+				"es": "El tercer casi accidente fue ayer. Hoy hay dos camiones citados a la misma hora. La barrera tardará tres semanas. ¿Qué autoriza?"
+			},
+			"data": {},
+			"imperfect": {
+				"en": "You do not know whether the second supplier can move at this notice.",
+				"es": "No sabe si el segundo proveedor puede cambiar con tan poco aviso."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "hold",
+						"label": {
+							"en": "Do not let trucks and walkers share the crossing: close the walkway with a physical barrier and sign another route, hold the second truck outside, and reopen only when the warehouse manager has walked it",
+							"es": "No dejar que compartan el cruce: cerrar el pasillo con una barrera física y señalar otra ruta, dejar fuera el segundo camión y reabrir solo cuando el responsable de almacén lo haya recorrido"
+						},
+						"level": 2,
+						"why": {
+							"en": "The meeting point is removed today, and a named person decides when it reopens.",
+							"es": "Se elimina hoy el punto de encuentro y una persona concreta decide cuándo se reabre."
+						}
+					},
+					{
+						"id": "slots",
+						"label": {
+							"en": "Move one delivery and leave the crossing as it is",
+							"es": "Mover una entrega y dejar el cruce como está"
+						},
+						"level": 1,
+						"why": {
+							"en": "It thins the traffic but the two still meet, and it rests on one phone call.",
+							"es": "Reduce el tráfico, pero aún se encuentran y depende de una llamada."
+						}
+					},
+					{
+						"id": "marshal",
+						"label": {
+							"en": "Give everyone a vest and a five-minute talk and carry on",
+							"es": "Dar chalecos y una charla de cinco minutos y seguir"
+						},
+						"level": 0,
+						"why": {
+							"en": "Nothing separates people from trucks. A talk asks people to make up for the layout.",
+							"es": "Nada separa a las personas de las carretillas. Una charla pide que la gente compense la distribución."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "a1",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Your traffic plan",
+				"es": "Su plan de circulación"
+			},
+			"brief": {
+				"en": "Choose one action for each concern. Keep the whole plan within 14 thousand. Say what would show each action works and who may sign it off.",
+				"es": "Elija una acción para cada problema. El plan no puede pasar de 14 mil. Diga qué demostraría que cada acción funciona y quién puede autorizarla."
+			},
+			"data": {},
+			"sheet": [
+				{
+					"en": "Costs in thousands: move the break-room route 6, barrier with gated crossing 5, separate booking windows 0, one truck at a time 1, drive trailing with supervisor checks 1, cap load height 2, reminder 0, vests 1, louder alarm 1.",
+					"es": "Costes en miles: desviar el camino 6, barrera con cruce 5, ventanas de cita separadas 0, un camión a la vez 1, marcha atrás con control 1, limitar altura 2, recordatorio 0, chalecos 1, alarma más fuerte 1."
+				}
+			],
+			"imperfect": {
+				"en": "Costs are estimates. The layout drawing is out of date.",
+				"es": "Los costes son estimaciones. El plano está anticuado."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "separate",
+						"kind": "total",
+						"text": {
+							"en": "Walkers and trucks are physically apart or never meet",
+							"es": "Quien va a pie y las carretillas están separados físicamente o nunca se encuentran"
+						},
+						"why": {
+							"en": "A reminder, a vest or an alarm leaves the two in the same space.",
+							"es": "Un recordatorio, un chaleco o una alarma los deja en el mismo espacio."
+						},
+						"column": "action",
+						"amounts": {
+							"meet": {
+								"reroute": 0,
+								"fence": 0,
+								"rebook": 1,
+								"cap": 1,
+								"trail": 1,
+								"low": 1,
+								"remind": 1,
+								"vest": 1,
+								"beeper": 1
+							},
+							"cut": {
+								"reroute": 0,
+								"fence": 0,
+								"rebook": 1,
+								"cap": 1,
+								"trail": 1,
+								"low": 1,
+								"remind": 1,
+								"vest": 1,
+								"beeper": 1
+							},
+							"stack": {
+								"reroute": 0,
+								"fence": 0,
+								"rebook": 0,
+								"cap": 0,
+								"trail": 0,
+								"low": 0,
+								"remind": 0,
+								"vest": 0,
+								"beeper": 0
+							},
+							"sight": {
+								"reroute": 0,
+								"fence": 0,
+								"rebook": 0,
+								"cap": 0,
+								"trail": 0,
+								"low": 0,
+								"remind": 0,
+								"vest": 0,
+								"beeper": 0
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "fit",
+						"kind": "total",
+						"text": {
+							"en": "Each action answers its own concern",
+							"es": "Cada acción responde a su propio problema"
+						},
+						"why": {
+							"en": "An action aimed elsewhere leaves this concern open.",
+							"es": "Una acción dirigida a otra cosa deja este problema abierto."
+						},
+						"column": "action",
+						"amounts": {
+							"meet": {
+								"reroute": 0,
+								"fence": 0,
+								"rebook": 1,
+								"cap": 1,
+								"trail": 1,
+								"low": 1,
+								"remind": 1,
+								"vest": 1,
+								"beeper": 1
+							},
+							"stack": {
+								"reroute": 1,
+								"fence": 1,
+								"rebook": 0,
+								"cap": 0,
+								"trail": 1,
+								"low": 1,
+								"remind": 1,
+								"vest": 1,
+								"beeper": 1
+							},
+							"cut": {
+								"reroute": 0,
+								"fence": 0,
+								"rebook": 1,
+								"cap": 1,
+								"trail": 1,
+								"low": 1,
+								"remind": 1,
+								"vest": 1,
+								"beeper": 1
+							},
+							"sight": {
+								"reroute": 1,
+								"fence": 1,
+								"rebook": 1,
+								"cap": 1,
+								"trail": 0,
+								"low": 0,
+								"remind": 1,
+								"vest": 1,
+								"beeper": 1
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "budget",
+						"kind": "total",
+						"text": {
+							"en": "The plan costs no more than 14 thousand",
+							"es": "El plan no cuesta más de 14 mil"
+						},
+						"why": {
+							"en": "Money is limited; spend it where it separates people from trucks.",
+							"es": "El dinero es limitado; gástelo en separar a las personas de las carretillas."
+						},
+						"column": "action",
+						"amounts": {
+							"meet": {
+								"reroute": 6,
+								"fence": 5,
+								"rebook": 0,
+								"cap": 1,
+								"trail": 1,
+								"low": 2,
+								"remind": 0,
+								"vest": 1,
+								"beeper": 1
+							},
+							"stack": {
+								"reroute": 6,
+								"fence": 5,
+								"rebook": 0,
+								"cap": 1,
+								"trail": 1,
+								"low": 2,
+								"remind": 0,
+								"vest": 1,
+								"beeper": 1
+							},
+							"cut": {
+								"reroute": 6,
+								"fence": 5,
+								"rebook": 0,
+								"cap": 1,
+								"trail": 1,
+								"low": 2,
+								"remind": 0,
+								"vest": 1,
+								"beeper": 1
+							},
+							"sight": {
+								"reroute": 6,
+								"fence": 5,
+								"rebook": 0,
+								"cap": 1,
+								"trail": 1,
+								"low": 2,
+								"remind": 0,
+								"vest": 1,
+								"beeper": 1
+							}
+						},
+						"max": 14
+					},
+					{
+						"id": "check",
+						"kind": "filled",
+						"text": {
+							"en": "Every action says what would show it works",
+							"es": "Cada acción dice qué demostraría que funciona"
+						},
+						"why": {
+							"en": "An action marked done is not evidence.",
+							"es": "Una acción marcada como hecha no es evidencia."
+						},
+						"column": "check",
+						"min_length": 20
+					},
+					{
+						"id": "owner",
+						"kind": "filled",
+						"text": {
+							"en": "Every action names who may sign it off",
+							"es": "Cada acción nombra quién puede autorizarla"
+						},
+						"why": {
+							"en": "A change nobody authorises tends not to hold.",
+							"es": "Un cambio que nadie autoriza no suele mantenerse."
+						},
+						"column": "owner",
+						"min_length": 8
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "A new loading bay",
+			"es": "Un nuevo muelle de carga"
+		},
+		"brief": {
+			"en": "A new bay opens beside the main entrance. Mark each line of the draft plan before it is busy.",
+			"es": "Se abre un muelle junto a la entrada principal. Marque cada línea del borrador antes de que se llene."
+		},
+		"data": {},
+		"imperfect": {
+			"en": "No trucks have used the bay yet, so there are no near-miss reports.",
+			"es": "Aún no lo ha usado ningún camión, así que no hay avisos."
+		},
+		"task": {
+			"type": "register",
+			"register": "bay"
+		}
+	},
+	"registers": {
+		"levels": {
+			"id": "levels",
+			"title": {
+				"en": "Proposals for the crossing",
+				"es": "Propuestas para el cruce"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "level",
+					"kind": "choice",
+					"label": {
+						"en": "Level of control",
+						"es": "Nivel de control"
+					},
+					"choices": [
+						{
+							"id": "eliminate",
+							"label": {
+								"en": "Eliminate: nobody and no truck meet",
+								"es": "Eliminar: personas y carretillas no se encuentran"
+							}
+						},
+						{
+							"id": "substitute",
+							"label": {
+								"en": "Substitute: a less dangerous way to move goods",
+								"es": "Sustituir: una forma menos peligrosa de mover"
+							}
+						},
+						{
+							"id": "isolate",
+							"label": {
+								"en": "Isolate: a physical barrier between them",
+								"es": "Aislar: una barrera física entre ambos"
+							}
+						},
+						{
+							"id": "engineer",
+							"label": {
+								"en": "Engineering: a device on the truck or site",
+								"es": "Ingeniería: un dispositivo en la carretilla o el lugar"
+							}
+						},
+						{
+							"id": "admin",
+							"label": {
+								"en": "Administrative: timing, rules, training",
+								"es": "Administrativo: horarios, normas, formación"
+							}
+						},
+						{
+							"id": "ppe",
+							"label": {
+								"en": "Protective equipment",
+								"es": "Equipo de protección"
+							}
+						}
+					]
+				},
+				{
+					"id": "note",
+					"kind": "text",
+					"label": {
+						"en": "Note",
+						"es": "Nota"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "door",
+					"label": {
+						"en": "Move the break-room door so walkers never enter the truck route",
+						"es": "Mover la puerta de la sala de descanso para que nadie a pie entre en la ruta"
+					}
+				},
+				{
+					"id": "conveyor",
+					"label": {
+						"en": "Replace the truck run to the line with a conveyor",
+						"es": "Sustituir el recorrido de la carretilla a la línea por una cinta"
+					}
+				},
+				{
+					"id": "barrier",
+					"label": {
+						"en": "Concrete barrier and one gated crossing",
+						"es": "Barrera de hormigón y un solo cruce con puerta"
+					}
+				},
+				{
+					"id": "light",
+					"label": {
+						"en": "A light and sensor alarm at the crossing",
+						"es": "Una luz y una alarma con sensor en el cruce"
+					}
+				},
+				{
+					"id": "slots",
+					"label": {
+						"en": "Book the two deliveries into different windows",
+						"es": "Citar las dos entregas en ventanas distintas"
+					}
+				},
+				{
+					"id": "vest",
+					"label": {
+						"en": "High-visibility vests for walkers",
+						"es": "Chalecos de alta visibilidad para quien va a pie"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"door.level": {
+						"accept": [
+							"eliminate"
+						],
+						"why": {
+							"en": "Walkers no longer use the route at all, so there is no meeting point left.",
+							"es": "Las personas a pie ya no usan la ruta, así que no queda punto de encuentro."
+						}
+					},
+					"conveyor.level": {
+						"accept": [
+							"substitute"
+						],
+						"why": {
+							"en": "The New South Wales plant code gives a conveyor replacing forklifts as substitution. It brings its own risks to manage.",
+							"es": "El código de equipos de Nueva Gales del Sur pone como sustitución una cinta en lugar de carretillas. Trae sus propios riesgos."
+						}
+					},
+					"barrier.level": {
+						"accept": [
+							"isolate"
+						],
+						"why": {
+							"en": "The barrier keeps people and trucks apart; the gate is where they still meet and must be managed.",
+							"es": "La barrera separa a personas y carretillas; en la puerta aún se encuentran y hay que gestionarlo."
+						},
+						"errors": {
+							"admin": {
+								"en": "A barrier is physical. It does not depend on someone following a rule.",
+								"es": "Una barrera es física. No depende de que alguien cumpla una norma."
+							}
+						}
+					},
+					"light.level": {
+						"accept": [
+							"engineer"
+						],
+						"why": {
+							"en": "A device warns, but the two still share the space and someone must react.",
+							"es": "Un dispositivo avisa, pero siguen compartiendo el espacio y alguien debe reaccionar."
+						}
+					},
+					"slots.level": {
+						"accept": [
+							"admin"
+						],
+						"why": {
+							"en": "Fewer trucks at once lowers exposure. It rests on suppliers and a booking rule, and the meeting point stays.",
+							"es": "Menos camiones a la vez reduce la exposición. Depende de proveedores y de una regla de citas, y el punto de encuentro sigue."
+						},
+						"errors": {
+							"eliminate": {
+								"en": "Staggering thins the traffic. The route and the walkway still cross.",
+								"es": "Escalonar reduce el tráfico. La ruta y el pasillo siguen cruzándose."
+							}
+						}
+					},
+					"vest.level": {
+						"accept": [
+							"ppe"
+						],
+						"why": {
+							"en": "A vest helps a driver notice a person. It stops no truck.",
+							"es": "Un chaleco ayuda a que te vean. No detiene ninguna carretilla."
+						},
+						"errors": {
+							"engineer": {
+								"en": "Worn equipment is protective equipment, the last level.",
+								"es": "Lo que se lleva puesto es equipo de protección, el último nivel."
+							}
+						}
+					}
+				}
+			}
+		},
+		"evidence": {
+			"id": "evidence",
+			"title": {
+				"en": "What to ask for",
+				"es": "Qué pedir"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "use",
+					"kind": "choice",
+					"label": {
+						"en": "Use",
+						"es": "Uso"
+					},
+					"choices": [
+						{
+							"id": "ask",
+							"label": {
+								"en": "Ask for it before deciding",
+								"es": "Pedirlo antes de decidir"
+							}
+						},
+						{
+							"id": "not",
+							"label": {
+								"en": "Does not settle the question",
+								"es": "No resuelve la cuestión"
+							}
+						}
+					]
+				},
+				{
+					"id": "note",
+					"kind": "text",
+					"label": {
+						"en": "What it would show",
+						"es": "Qué mostraría"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "times",
+					"label": {
+						"en": "Near-miss reports sorted by time of day",
+						"es": "Avisos de casi accidente ordenados por hora"
+					}
+				},
+				{
+					"id": "bookings",
+					"label": {
+						"en": "The delivery booking sheet for those mornings",
+						"es": "La hoja de citas de entrega de esas mañanas"
+					}
+				},
+				{
+					"id": "watch",
+					"label": {
+						"en": "Watching where people really walk in the busy 20 minutes",
+						"es": "Observar por dónde camina de verdad la gente en esos 20 minutos"
+					}
+				},
+				{
+					"id": "sight",
+					"label": {
+						"en": "What a driver can see with the usual load raised",
+						"es": "Qué ve un conductor con la carga habitual levantada"
+					}
+				},
+				{
+					"id": "quiet",
+					"label": {
+						"en": "A supervisor saying the crossing has always been fine",
+						"es": "Un supervisor que dice que el cruce siempre ha ido bien"
+					}
+				},
+				{
+					"id": "certs",
+					"label": {
+						"en": "A folder of signed safety reminders",
+						"es": "Una carpeta de recordatorios de seguridad firmados"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"times.use": {
+						"accept": [
+							"ask"
+						],
+						"why": {
+							"en": "It shows whether exposure clusters, as the case says it does.",
+							"es": "Muestra si la exposición se concentra, como dice el caso."
+						}
+					},
+					"bookings.use": {
+						"accept": [
+							"ask"
+						],
+						"why": {
+							"en": "It links the cluster to two deliveries in one window.",
+							"es": "Relaciona la concentración con dos entregas en una ventana."
+						}
+					},
+					"watch.use": {
+						"accept": [
+							"ask"
+						],
+						"why": {
+							"en": "The walkway on the drawing may not be the path people take. The shortest path wins.",
+							"es": "El pasillo del plano puede no ser el camino real. Gana el más corto."
+						}
+					},
+					"sight.use": {
+						"accept": [
+							"ask"
+						],
+						"why": {
+							"en": "A load can hide a walker even when the driver thinks the view is good enough.",
+							"es": "Una carga puede ocultar a una persona aunque el conductor crea que ve bastante."
+						}
+					},
+					"quiet.use": {
+						"accept": [
+							"not"
+						],
+						"why": {
+							"en": "Three near misses this month say otherwise. Memory is not a record.",
+							"es": "Tres casi accidentes este mes dicen otra cosa. La memoria no es un registro."
+						},
+						"errors": {
+							"ask": {
+								"en": "An opinion that nothing happens is not evidence about the crossing.",
+								"es": "Opinar que no pasa nada no es evidencia sobre el cruce."
+							}
+						}
+					},
+					"certs.use": {
+						"accept": [
+							"not"
+						],
+						"why": {
+							"en": "A signature shows a message was given, not that people and trucks are apart.",
+							"es": "Una firma muestra que se dio un mensaje, no que personas y carretillas estén separadas."
+						},
+						"errors": {
+							"ask": {
+								"en": "Signed reminders do not show where people and trucks meet.",
+								"es": "Los recordatorios firmados no muestran dónde se encuentran."
+							}
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Your plan for the crossing",
+				"es": "Su plan para el cruce"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "action",
+					"kind": "choice",
+					"label": {
+						"en": "Action",
+						"es": "Acción"
+					},
+					"choices": [
+						{
+							"id": "reroute",
+							"label": {
+								"en": "Move the break-room route away from the trucks",
+								"es": "Desviar el camino a la sala de descanso lejos de las carretillas"
+							}
+						},
+						{
+							"id": "fence",
+							"label": {
+								"en": "Barrier with one gated crossing",
+								"es": "Barrera con un solo cruce con puerta"
+							}
+						},
+						{
+							"id": "rebook",
+							"label": {
+								"en": "Book deliveries in separate windows",
+								"es": "Citar las entregas en ventanas separadas"
+							}
+						},
+						{
+							"id": "cap",
+							"label": {
+								"en": "One truck in the yard at a time, the next waits outside",
+								"es": "Un camión en el patio a la vez; el siguiente espera fuera"
+							}
+						},
+						{
+							"id": "trail",
+							"label": {
+								"en": "Drive trailing any load that blocks the view, checked by the supervisor",
+								"es": "Circular marcha atrás si la carga tapa la vista, con control del supervisor"
+							}
+						},
+						{
+							"id": "low",
+							"label": {
+								"en": "Cap load height so the driver sees ahead, checked at the dock",
+								"es": "Limitar la altura de carga para que se vea, comprobado en el muelle"
+							}
+						},
+						{
+							"id": "remind",
+							"label": {
+								"en": "Remind everyone to be careful",
+								"es": "Recordar a todos que tengan cuidado"
+							}
+						},
+						{
+							"id": "vest",
+							"label": {
+								"en": "Issue high-visibility vests",
+								"es": "Repartir chalecos de alta visibilidad"
+							}
+						},
+						{
+							"id": "beeper",
+							"label": {
+								"en": "Fit a louder reversing alarm",
+								"es": "Poner una alarma de marcha atrás más fuerte"
+							}
+						}
+					]
+				},
+				{
+					"id": "check",
+					"kind": "text",
+					"label": {
+						"en": "What would show it works",
+						"es": "Qué demostraría que funciona"
+					}
+				},
+				{
+					"id": "owner",
+					"kind": "text",
+					"label": {
+						"en": "Who may sign it off",
+						"es": "Quién puede autorizarlo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "meet",
+					"label": {
+						"en": "People on foot cross the forklift route",
+						"es": "Personas a pie cruzan la ruta de carretillas"
+					}
+				},
+				{
+					"id": "stack",
+					"label": {
+						"en": "Two deliveries arrive in the same window",
+						"es": "Dos entregas llegan en la misma ventana"
+					}
+				},
+				{
+					"id": "cut",
+					"label": {
+						"en": "The shortest way to the break room crosses the route",
+						"es": "El camino más corto a la sala de descanso cruza la ruta"
+					}
+				},
+				{
+					"id": "sight",
+					"label": {
+						"en": "Some loads block the driver's view",
+						"es": "Algunas cargas tapan la vista del conductor"
+					}
+				}
+			],
+			"answer": {
+				"cells": {}
+			}
+		},
+		"bay": {
+			"id": "bay",
+			"title": {
+				"en": "Draft plan for the new bay",
+				"es": "Borrador del plan del nuevo muelle"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "verdict",
+					"kind": "choice",
+					"label": {
+						"en": "Verdict",
+						"es": "Dictamen"
+					},
+					"choices": [
+						{
+							"id": "accept",
+							"label": {
+								"en": "Accept",
+								"es": "Aceptar"
+							}
+						},
+						{
+							"id": "back",
+							"label": {
+								"en": "Send back",
+								"es": "Devolver"
+							}
+						}
+					]
+				},
+				{
+					"id": "note",
+					"kind": "text",
+					"label": {
+						"en": "Reason",
+						"es": "Motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "paint",
+					"label": {
+						"en": "Visitors cross the bay apron on a painted line",
+						"es": "Las visitas cruzan el patio del muelle por una línea pintada"
+					}
+				},
+				{
+					"id": "fenced",
+					"label": {
+						"en": "A fenced walkway from the main door with one gated crossing",
+						"es": "Un pasillo vallado desde la entrada principal con un cruce con puerta"
+					}
+				},
+				{
+					"id": "same",
+					"label": {
+						"en": "Book both morning trucks in the same window to save dock staff time",
+						"es": "Citar los dos camiones de la mañana a la misma hora para ahorrar personal"
+					}
+				},
+				{
+					"id": "walk",
+					"label": {
+						"en": "Watch the foot and truck routes at the busy time before opening",
+						"es": "Observar las rutas a pie y de carretillas en la hora punta antes de abrir"
+					}
+				},
+				{
+					"id": "alarm",
+					"label": {
+						"en": "Rely on the reversing alarm to keep visitors clear",
+						"es": "Confiar en la alarma de marcha atrás para apartar a las visitas"
+					}
+				},
+				{
+					"id": "view",
+					"label": {
+						"en": "Loads that block the view are moved with the load trailing",
+						"es": "Las cargas que tapan la vista se mueven circulando marcha atrás"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"paint.verdict": {
+						"accept": [
+							"back"
+						],
+						"why": {
+							"en": "Paint separates nobody. The entrance brings people who do not know the site.",
+							"es": "La pintura no separa a nadie. La entrada trae personas que no conocen el sitio."
+						}
+					},
+					"fenced.verdict": {
+						"accept": [
+							"accept"
+						],
+						"why": {
+							"en": "The barrier separates, and the one meeting point can be seen and managed.",
+							"es": "La barrera separa y el único punto de encuentro se puede ver y gestionar."
+						}
+					},
+					"same.verdict": {
+						"accept": [
+							"back"
+						],
+						"why": {
+							"en": "It builds the timing cluster the first crossing suffered from.",
+							"es": "Crea la concentración horaria que sufrió el primer cruce."
+						}
+					},
+					"walk.verdict": {
+						"accept": [
+							"accept"
+						],
+						"why": {
+							"en": "Find the meeting point and the cluster before the near miss does.",
+							"es": "Encuentre el punto de encuentro y la concentración antes que el casi accidente."
+						}
+					},
+					"alarm.verdict": {
+						"accept": [
+							"back"
+						],
+						"why": {
+							"en": "A warning asks people to get out of the way; it does not separate them.",
+							"es": "Un aviso pide que la gente se aparte; no los separa."
+						}
+					},
+					"view.verdict": {
+						"accept": [
+							"accept"
+						],
+						"why": {
+							"en": "On 21 December 2026, 29 CFR 1910.178 asked that a load blocking the view forward be carried trailing.",
+							"es": "El 21 de diciembre de 2026, 29 CFR 1910.178 pedía llevar marcha atrás la carga que tapa la vista."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "apply",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "En parte"
+						},
+						"descriptor": {
+							"en": "Most proposals placed on the right level.",
+							"es": "La mayoría de propuestas en el nivel correcto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 60
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Logrado"
+						},
+						"descriptor": {
+							"en": "Every proposal placed and the heights from the published case right.",
+							"es": "Todas las propuestas bien y las alturas del caso correctas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s2:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "analyse",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "En parte"
+						},
+						"descriptor": {
+							"en": "Most evidence sorted rightly.",
+							"es": "La mayoría de la evidencia bien clasificada."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 60
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Logrado"
+						},
+						"descriptor": {
+							"en": "All of it sorted rightly.",
+							"es": "Toda bien clasificada."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "evaluate",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "En parte"
+						},
+						"descriptor": {
+							"en": "Reduces exposure today.",
+							"es": "Reduce la exposición hoy."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Logrado"
+						},
+						"descriptor": {
+							"en": "Removes the meeting point today and names who reopens it.",
+							"es": "Elimina hoy el punto de encuentro y nombra quién reabre."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "create",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "En parte"
+						},
+						"descriptor": {
+							"en": "A plan of your own that separates walkers from trucks.",
+							"es": "Un plan propio que separa a las personas de las carretillas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:complete",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.separate",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Logrado"
+						},
+						"descriptor": {
+							"en": "Also every action fits, within budget, with a check and a sign-off.",
+							"es": "Además cada acción encaja, dentro del presupuesto, con comprobación y firma."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:complete",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.separate",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.fit",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.budget",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.check",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.owner",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "apply",
+					"when": {
+						"all": [
+							{
+								"metric": "cells_pct",
+								"gte": 80
+							},
+							{
+								"metric": "complete",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "warning_separates",
+			"title": {
+				"en": "A warning or a vest separates people from trucks",
+				"es": "Un aviso o un chaleco separa a las personas"
+			},
+			"explain": {
+				"en": "They ask someone to notice and react. A barrier or a different route works when nobody is looking.",
+				"es": "Piden que alguien lo note y reaccione. Una barrera o una ruta distinta funciona aunque nadie mire."
+			},
+			"exposed_by": [
+				"a1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "crit.separate",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "timing_removes",
+			"title": {
+				"en": "Staggering deliveries removes the hazard",
+				"es": "Escalonar las entregas elimina el peligro"
+			},
+			"explain": {
+				"en": "It lowers how often they meet. The meeting point is still there.",
+				"es": "Baja la frecuencia del encuentro. El punto de encuentro sigue."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.slots.level",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "see_over",
+			"title": {
+				"en": "If the driver can see over the load, forward is fine",
+				"es": "Si se ve por encima de la carga, se puede ir hacia delante"
+			},
+			"explain": {
+				"en": "Work out the heights: a load carried low can still hide a person, and the floor in front.",
+				"es": "Calcule las alturas: una carga baja aún puede ocultar a una persona y el suelo de delante."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.over",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 75,
+		"plan": [
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "The crossing and the levels of control.",
+					"es": "El cruce y los niveles de control."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "The published case and the evidence list.",
+					"es": "El caso publicado y la lista de evidencia."
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "The decision and the traffic plan; swap plans.",
+					"es": "La decisión y el plan; intercambien planes."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Unfamiliar case and debrief.",
+					"es": "Caso nuevo y puesta en común."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Who at your site may close a walkway, and who may open it again?",
+				"es": "¿Quién en su centro puede cerrar un pasillo y quién puede reabrirlo?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Workplace traffic management; hierarchy of controls",
+				"es": "Gestión del tráfico en el trabajo; jerarquía de controles"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Kyriacou Morosinotto, G., 'Physical Hazards: Mobile Plant', chapter 29, OHS Body of Knowledge, Safety Institute of Australia (now Australian Institute of Health and Safety), April 2012, section 6",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Ferris State University, 'Industrial Vehicles: Pedestrian and Vehicle Safety; Safe Loading Dock Operations', revision 2, 14 February 2020, sections 6 to 8 and 10",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Michigan State University, Occupational and Environmental Medicine, MIFACE Investigation Report 08MI010, 'Manufacturing Traffic Supervisor Dies When Struck By Forklift', 3 June 2009",
+				"status": "confirmed"
+			},
+			{
+				"cite": "SafeWork NSW, Code of practice: Managing the risks of plant in the workplace (2022 copy), sections 2.3, 3.8 and 4.4",
+				"status": "confirmed"
+			},
+			{
+				"cite": "29 CFR 1910.178, Powered industrial trucks, paragraphs (l), (m) and (n), read on osha.gov",
+				"status": "confirmed"
+			}
+		]
+	}
+}
