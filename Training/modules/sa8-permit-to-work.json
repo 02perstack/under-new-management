@@ -1,0 +1,1829 @@
+{
+	"id": "sa8-permit-to-work",
+	"kind": "method_module",
+	"method_id": "SA8",
+	"tier": "B",
+	"wave": 1,
+	"title": {
+		"en": "Permit to work: hot work (draft, not reviewed)",
+		"es": "Permiso de trabajo: trabajo en caliente (borrador, sin revisar)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "The hierarchy of controls and what a hazard is.",
+		"es": "La jerarquía de controles y qué es un peligro."
+	},
+	"outcomes": [
+		{
+			"id": "apply",
+			"bloom": "apply",
+			"text": {
+				"en": "Check a hot work request against printed distances and watch times.",
+				"es": "Comprobar una solicitud de trabajo en caliente con las distancias y tiempos publicados."
+			}
+		},
+		{
+			"id": "analyse",
+			"bloom": "analyse",
+			"text": {
+				"en": "Find the clash between two jobs that have separate permits.",
+				"es": "Hallar el choque entre dos trabajos con permisos separados."
+			}
+		},
+		{
+			"id": "evaluate",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Decide whether to move the hot work, control it where it is, or refuse it.",
+				"es": "Decidir si trasladar el trabajo en caliente, controlarlo donde está o rechazarlo."
+			}
+		},
+		{
+			"id": "create",
+			"bloom": "create",
+			"text": {
+				"en": "Set what a permit requires from issue to handover to close.",
+				"es": "Fijar lo que exige un permiso desde la emisión hasta el relevo y el cierre."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Carnegie Mellon University, Environmental Health and Safety, 'Hot Work Guidelines', revision 2, October 2025, sections 4 to 8",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.cmu.edu/ehs/Fire-Safety/documents/hot-work-guidelines-2025.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Western Sydney University, Work Health and Safety, 'Hot Works' web page, undated: permit, fire watch, detectors",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.westernsydney.edu.au/whs/health-and-safety-topics/hot-works",
+			"jurisdiction": "New South Wales, Australia",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "AIChE Center for Chemical Process Safety, Process Safety Beacon, 'Simultaneous Operations (SIMOPS)', August 2023",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.aiche.org/sites/default/files/202308beaconenglish.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "SafeWork NSW, Code of practice: Welding processes, commenced 2014, amended August 2019, section 3.4 Fire and explosion, with the Regulation clauses it prints (the Work Health and Safety Regulation 2025 text refused access and was not read)",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0014/52160/Code-of-practice_Welding-processes_2022.pdf",
+			"jurisdiction": "New South Wales, Australia",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "SafeWork NSW, safety alert 'Hot work', 14 September 2018",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.safework.nsw.gov.au/safety-alerts/safety-alerts/hot-work",
+			"jurisdiction": "New South Wales, Australia",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "US Occupational Safety and Health Administration, 29 CFR 1910.252(a) Welding, cutting and brazing: fire prevention and protection, read on osha.gov",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.252",
+			"jurisdiction": "United States (federal OSHA)",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "US Occupational Safety and Health Administration, 29 CFR 1910.146(f)(15) and (d)(11): hot work permits and employers working at the same time in a permit space, read on osha.gov",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.146",
+			"jurisdiction": "United States (federal OSHA)",
+			"checked": "2026-12-21"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Fire watch after the work. OSHA: at least half an hour where a watch is required. Carnegie Mellon: at least 30 minutes, optional in its approved workshop areas. Western Sydney: at least 30 minutes, then checks every 10 to 15 minutes for a further 60. The SafeWork NSW alert asks for a fire watch but prints no time. (Read 21 December 2026.)",
+			"es": "Vigilancia tras el trabajo. OSHA: al menos media hora cuando se exige vigilante. Carnegie Mellon: al menos 30 minutos, opcional en sus talleres aprobados. Western Sydney: al menos 30 minutos y luego revisiones cada 10 a 15 minutos durante otros 60. El aviso de SafeWork NSW pide un vigilante pero no fija tiempo. (Leído el 21 de diciembre de 2026.)"
+		},
+		{
+			"en": "A written permit. The SafeWork NSW alert requires a permit system before any hot work; its welding code says procedures should include a hot work permit. OSHA requires inspection and authorisation, preferably as a written permit.",
+			"es": "Permiso escrito. El aviso de SafeWork NSW exige un sistema de permisos antes de todo trabajo en caliente; su código de soldadura dice que los procedimientos deberían incluir un permiso. OSHA exige inspección y autorización, preferiblemente como permiso escrito."
+		},
+		{
+			"en": "Who authorises. OSHA: the individual management makes responsible for authorising cutting and welding. Carnegie Mellon and Western Sydney: a central safety unit issues the permit. The NSW alert: the persons in control of the site and those in the work sign off.",
+			"es": "Quién autoriza. OSHA: la persona a la que la dirección encarga autorizar el corte y la soldadura. Carnegie Mellon y Western Sydney: un servicio central de seguridad emite el permiso. El aviso de NSW: firman los responsables del lugar y quienes intervienen."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Deciding on a hot work request; what evidence to ask for; who may authorise; clashes between jobs; handing over and closing a permit.",
+				"es": "Decidir sobre una solicitud de trabajo en caliente; qué pruebas pedir; quién puede autorizar; choques entre trabajos; relevo y cierre del permiso."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Not a work procedure. It gives no entry, rescue, testing or hot work instructions; those come from a competent person, your permit system and the law that applies to you.",
+				"es": "No es un procedimiento de trabajo. No da instrucciones de entrada, rescate, medición ni trabajo en caliente; eso lo aportan una persona competente, tu sistema de permisos y la ley que te aplique."
+			},
+			{
+				"en": "Not reviewed by a qualified person. Figures from law and codes are as read on 21 December 2026, for New South Wales and US federal OSHA (general industry) only, and are not legal advice.",
+				"es": "No revisado por una persona cualificada (Not reviewed by a qualified person). Las cifras de leyes y códigos son las leídas el 21 de diciembre de 2026, solo para Nueva Gales del Sur y la OSHA federal de EE. UU. (industria general), y no son asesoramiento legal."
+			},
+			{
+				"en": "Permits for other work (electrical, excavation, breaking into lines), total fire bans and fire system isolation.",
+				"es": "Permisos para otros trabajos (eléctricos, excavación, apertura de tuberías), prohibiciones de fuego y anulación de sistemas contra incendios."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "There is no published calculation: the worked figures are the printed distance and watch times, and the site layout is made up.",
+				"es": "No hay un cálculo publicado: las cifras resueltas son la distancia y los tiempos publicados, y la disposición de la planta es inventada."
+			},
+			{
+				"en": "The plan is a list to include or leave out; a real permit form holds much more.",
+				"es": "El plan es una lista de incluir o dejar fuera; un permiso real contiene mucho más."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Welding near stored material",
+				"es": "Soldadura cerca de material almacenado"
+			},
+			"brief": {
+				"en": "A repair needs welding beside a rack of packaging and a pallet of solvent. The welder says it is a quick job. What do you decide?",
+				"es": "Una reparación exige soldar junto a un estante de embalajes y un palé de disolvente. El soldador dice que es un trabajo rápido. ¿Qué decides?"
+			},
+			"sheet": [
+				{
+					"en": "Packaging and solvent are within a few metres of the repair.",
+					"es": "Hay embalajes y disolvente a pocos metros de la reparación."
+				},
+				{
+					"en": "The repair could be done in the workshop bay.",
+					"es": "La reparación se podría hacer en el taller."
+				},
+				{
+					"en": "No hot work permit or fire watch has been arranged.",
+					"es": "No hay permiso de trabajo en caliente ni vigilante de incendios."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has measured the distances or looked behind the rack.",
+				"es": "Nadie ha medido las distancias ni mirado detrás del estante."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "quick",
+						"label": {
+							"en": "Let it go ahead as a quick job, with an extinguisher carried over",
+							"es": "Dejar que siga como trabajo rápido, llevando un extintor"
+						},
+						"level": 0,
+						"why": {
+							"en": "A short job is not a controlled one. Fuel and ignition share the same space, with no permit and no fire watch.",
+							"es": "Un trabajo corto no es un trabajo controlado. Combustible e ignición comparten sitio, sin permiso ni vigilante."
+						}
+					},
+					{
+						"id": "move",
+						"label": {
+							"en": "Move the work to the workshop bay, under its hot work rules",
+							"es": "Trasladar el trabajo al taller, con sus normas de trabajo en caliente"
+						},
+						"level": 2,
+						"why": {
+							"en": "Moving the work takes the ignition source away from the fuel. The part has to be moved and the order waits.",
+							"es": "Trasladar el trabajo aleja la ignición del combustible. Hay que mover la pieza y la orden espera."
+						}
+					},
+					{
+						"id": "clear",
+						"label": {
+							"en": "Clear the area, then have the named authoriser issue a permit with a fire watch",
+							"es": "Despejar el área y que la persona autorizada emita un permiso con vigilante de incendios"
+						},
+						"level": 2,
+						"why": {
+							"en": "Defensible only if the area really is cleared and watched. Clearing takes time.",
+							"es": "Solo es defendible si el área queda de verdad despejada y vigilada. Despejar lleva tiempo."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Check the permit request against printed distances and times",
+				"es": "Comprueba la solicitud con las distancias y tiempos publicados"
+			},
+			"brief": {
+				"en": "The welder hands you a permit request with the distances to what is stored nearby. Work out what the printed figures say.",
+				"es": "El soldador te entrega una solicitud de permiso con las distancias a lo almacenado. Calcula lo que dicen las cifras publicadas."
+			},
+			"sheet": [
+				{
+					"en": "Printed figures, OSHA 29 CFR 1910.252(a): a fire watch where more than a minor fire might develop, for example combustibles closer than 35 feet (10.7 m); it continues for at least a half hour after the work.",
+					"es": "Cifras publicadas, OSHA 29 CFR 1910.252(a): vigilante donde pueda desarrollarse algo más que un fuego menor, por ejemplo con combustibles a menos de 35 pies (10,7 m); sigue al menos media hora tras el trabajo."
+				},
+				{
+					"en": "Printed figures, Western Sydney University: watch for at least 30 minutes after work stops, then check every 10 to 15 minutes for a further 60.",
+					"es": "Cifras publicadas, Western Sydney University: vigilar al menos 30 minutos al parar y revisar cada 10 a 15 minutos otros 60."
+				},
+				{
+					"en": "Cardboard 3 m; solvent pallet 6 m; opening in the floor 9 m; timber pallets 10 m; paper bales 14 m.",
+					"es": "Cartón 3 m; palé de disolvente 6 m; hueco en el suelo 9 m; palés de madera 10 m; balas de papel 14 m."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Distances were paced, not measured, and nobody has checked the other side of the wall.",
+				"es": "Las distancias se midieron a pasos, y nadie ha revisado el otro lado de la pared."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "near",
+						"label": {
+							"en": "How many items are closer than 35 feet (10.7 m) to the welding point?",
+							"es": "¿Cuántos elementos están a menos de 35 pies (10,7 m) del punto de soldadura?"
+						},
+						"expect": {
+							"value": 4
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "Cardboard 3 m, solvent 6 m, floor opening 9 m and timber pallets 10 m. The paper bales at 14 m are further, but if sparks can easily ignite them they still call for a fire watch.",
+							"es": "Cartón 3 m, disolvente 6 m, hueco del suelo 9 m y palés de madera 10 m. Las balas de papel a 14 m están más lejos, pero si las chispas pueden prenderlas también exigen vigilante."
+						},
+						"errors": [
+							{
+								"near": 2,
+								"tolerance": 0,
+								"misconception": "only_touching",
+								"why": {
+									"en": "OSHA's figure is 35 feet (10.7 m), much further than what looks close.",
+									"es": "La cifra de OSHA es 35 pies (10,7 m), mucho más de lo que parece cerca."
+								}
+							}
+						]
+					},
+					{
+						"id": "shift",
+						"label": {
+							"en": "How many metres further must the solvent (now at 6 m) go to be 10.7 m away?",
+							"es": "¿Cuántos metros más debe alejarse el disolvente (ahora a 6 m) para estar a 10,7 m?"
+						},
+						"expect": {
+							"value": 4.7
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "10.7 - 6 = 4.7 m.",
+							"es": "10,7 - 6 = 4,7 m."
+						}
+					},
+					{
+						"id": "after",
+						"label": {
+							"en": "OSHA: minimum minutes of fire watch after welding ends",
+							"es": "OSHA: minutos mínimos de vigilancia al terminar de soldar"
+						},
+						"expect": {
+							"value": 30
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "At least a half hour.",
+							"es": "Al menos media hora."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0,
+								"misconception": "out_when_arc_stops",
+								"why": {
+									"en": "The watch does not end with the arc. OSHA prints at least a half hour after completion.",
+									"es": "La vigilancia no termina con el arco. OSHA fija al menos media hora al acabar."
+								}
+							}
+						]
+					},
+					{
+						"id": "wsu",
+						"label": {
+							"en": "Western Sydney University: minutes after work stops until its watching and checking end",
+							"es": "Western Sydney University: minutos desde que para el trabajo hasta que terminan vigilancia y revisiones"
+						},
+						"expect": {
+							"value": 90
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "30 minutes of watch, then checks every 10 to 15 minutes for a further 60: 90 minutes.",
+							"es": "30 minutos de vigilancia y revisiones cada 10 a 15 minutos otros 60: 90 minutos."
+						},
+						"errors": [
+							{
+								"near": 60,
+								"tolerance": 0,
+								"misconception": "out_when_arc_stops",
+								"why": {
+									"en": "The 60 minutes of checks come after the 30 minutes of watch: 90 in all.",
+									"es": "Los 60 minutos de revisiones van después de los 30 de vigilancia: 90 en total."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "The clash between two permits",
+				"es": "El choque entre dos permisos"
+			},
+			"brief": {
+				"en": "Four other jobs are booked for the same morning. For each, say how it may sit with the welding. A published case: in the incident behind an AIChE Beacon (CSB report 2021-01-I-TN), one crew's permit did not account for what another crew was doing nearby.",
+				"es": "Hay otros cuatro trabajos reservados la misma mañana. Di cómo puede convivir cada uno con la soldadura. Un caso publicado: en el incidente de un boletín Beacon de AIChE (informe CSB 2021-01-I-TN), el permiso de una cuadrilla no tuvo en cuenta lo que hacía otra al lado."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "Each job has its own permit or booking, written by different people who have not met.",
+				"es": "Cada trabajo tiene su permiso o reserva, escrito por personas que no se han reunido."
+			},
+			"task": {
+				"type": "register",
+				"register": "pairs"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Issue, hand over and close the permit",
+				"es": "Emite, releva y cierra el permiso"
+			},
+			"brief": {
+				"en": "The repair must be done today, a solvent transfer is booked in the same area, and the shift changes at 2 pm. Choose what your permit requires, with a reason on every line. Choose one way to keep fuel from ignition and one time for the transfer.",
+				"es": "La reparación debe hacerse hoy, hay un trasvase de disolvente en la misma zona y el turno cambia a las 14:00. Elige lo que exige tu permiso, con un motivo en cada línea. Elige una sola forma de separar combustible e ignición y un solo momento para el trasvase."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The welder has not said how long the work takes, so it may run past the shift change.",
+				"es": "El soldador no ha dicho cuánto tardará: puede pasar del cambio de turno."
+			},
+			"task": {
+				"type": "register",
+				"register": "permit",
+				"criteria": [
+					{
+						"id": "fuel",
+						"kind": "total",
+						"text": {
+							"en": "Ignition and fuel are separated, in one way only",
+							"es": "La ignición y el combustible quedan separados, de una sola forma"
+						},
+						"why": {
+							"en": "Move the work, or clear and shield where it is. An extinguisher separates nothing.",
+							"es": "Traslada el trabajo, o despeja y protege donde está. Un extintor no separa nada."
+						},
+						"column": "use",
+						"amounts": {
+							"move": {
+								"in": 1,
+								"out": 0
+							},
+							"clear": {
+								"in": 1,
+								"out": 0
+							},
+							"extinguisher": {
+								"in": 0,
+								"out": 0
+							},
+							"authorise": {
+								"in": 0,
+								"out": 0
+							},
+							"selfsign": {
+								"in": 0,
+								"out": 0
+							},
+							"watch": {
+								"in": 0,
+								"out": 0
+							},
+							"passby": {
+								"in": 0,
+								"out": 0
+							},
+							"decantlater": {
+								"in": 0,
+								"out": 0
+							},
+							"decantbefore": {
+								"in": 0,
+								"out": 0
+							},
+							"decantbeside": {
+								"in": 0,
+								"out": 0
+							},
+							"handover": {
+								"in": 0,
+								"out": 0
+							},
+							"rollover": {
+								"in": 0,
+								"out": 0
+							},
+							"close": {
+								"in": 0,
+								"out": 0
+							},
+							"closeearly": {
+								"in": 0,
+								"out": 0
+							}
+						},
+						"min": 1,
+						"max": 1
+					},
+					{
+						"id": "authorise",
+						"kind": "total",
+						"text": {
+							"en": "A named person who may authorise has inspected and signed",
+							"es": "Ha inspeccionado y firmado una persona autorizada con nombre"
+						},
+						"why": {
+							"en": "The person doing the work does not approve it.",
+							"es": "Quien hace el trabajo no lo aprueba."
+						},
+						"column": "use",
+						"amounts": {
+							"move": {
+								"in": 0,
+								"out": 0
+							},
+							"clear": {
+								"in": 0,
+								"out": 0
+							},
+							"extinguisher": {
+								"in": 0,
+								"out": 0
+							},
+							"authorise": {
+								"in": 1,
+								"out": 0
+							},
+							"selfsign": {
+								"in": 0,
+								"out": 0
+							},
+							"watch": {
+								"in": 0,
+								"out": 0
+							},
+							"passby": {
+								"in": 0,
+								"out": 0
+							},
+							"decantlater": {
+								"in": 0,
+								"out": 0
+							},
+							"decantbefore": {
+								"in": 0,
+								"out": 0
+							},
+							"decantbeside": {
+								"in": 0,
+								"out": 0
+							},
+							"handover": {
+								"in": 0,
+								"out": 0
+							},
+							"rollover": {
+								"in": 0,
+								"out": 0
+							},
+							"close": {
+								"in": 0,
+								"out": 0
+							},
+							"closeearly": {
+								"in": 0,
+								"out": 0
+							}
+						},
+						"min": 1
+					},
+					{
+						"id": "watch",
+						"kind": "total",
+						"text": {
+							"en": "A trained fire watch is in the plan",
+							"es": "El plan tiene un vigilante de incendios formado"
+						},
+						"why": {
+							"en": "Smouldering material can start a fire after the welder has left.",
+							"es": "El material en ascuas puede prender después de que se vaya el soldador."
+						},
+						"column": "use",
+						"amounts": {
+							"move": {
+								"in": 0,
+								"out": 0
+							},
+							"clear": {
+								"in": 0,
+								"out": 0
+							},
+							"extinguisher": {
+								"in": 0,
+								"out": 0
+							},
+							"authorise": {
+								"in": 0,
+								"out": 0
+							},
+							"selfsign": {
+								"in": 0,
+								"out": 0
+							},
+							"watch": {
+								"in": 1,
+								"out": 0
+							},
+							"passby": {
+								"in": 0,
+								"out": 0
+							},
+							"decantlater": {
+								"in": 0,
+								"out": 0
+							},
+							"decantbefore": {
+								"in": 0,
+								"out": 0
+							},
+							"decantbeside": {
+								"in": 0,
+								"out": 0
+							},
+							"handover": {
+								"in": 0,
+								"out": 0
+							},
+							"rollover": {
+								"in": 0,
+								"out": 0
+							},
+							"close": {
+								"in": 0,
+								"out": 0
+							},
+							"closeearly": {
+								"in": 0,
+								"out": 0
+							}
+						},
+						"min": 1
+					},
+					{
+						"id": "clash",
+						"kind": "total",
+						"text": {
+							"en": "The solvent transfer and the welding never happen together",
+							"es": "El trasvase de disolvente y la soldadura nunca coinciden"
+						},
+						"why": {
+							"en": "Flammable vapour and a welding arc must not share a time and place.",
+							"es": "El vapor inflamable y un arco de soldadura no deben compartir tiempo y lugar."
+						},
+						"column": "use",
+						"amounts": {
+							"move": {
+								"in": 0,
+								"out": 0
+							},
+							"clear": {
+								"in": 0,
+								"out": 0
+							},
+							"extinguisher": {
+								"in": 0,
+								"out": 0
+							},
+							"authorise": {
+								"in": 0,
+								"out": 0
+							},
+							"selfsign": {
+								"in": 0,
+								"out": 0
+							},
+							"watch": {
+								"in": 0,
+								"out": 0
+							},
+							"passby": {
+								"in": 0,
+								"out": 0
+							},
+							"decantlater": {
+								"in": 1,
+								"out": 0
+							},
+							"decantbefore": {
+								"in": 1,
+								"out": 0
+							},
+							"decantbeside": {
+								"in": 0,
+								"out": 0
+							},
+							"handover": {
+								"in": 0,
+								"out": 0
+							},
+							"rollover": {
+								"in": 0,
+								"out": 0
+							},
+							"close": {
+								"in": 0,
+								"out": 0
+							},
+							"closeearly": {
+								"in": 0,
+								"out": 0
+							}
+						},
+						"min": 1,
+						"max": 1
+					},
+					{
+						"id": "handover",
+						"kind": "total",
+						"text": {
+							"en": "The permit is handed over or the work stops",
+							"es": "El permiso se releva o el trabajo para"
+						},
+						"why": {
+							"en": "The next shift cannot control a job it was never told about.",
+							"es": "El turno siguiente no puede controlar un trabajo del que no sabe nada."
+						},
+						"column": "use",
+						"amounts": {
+							"move": {
+								"in": 0,
+								"out": 0
+							},
+							"clear": {
+								"in": 0,
+								"out": 0
+							},
+							"extinguisher": {
+								"in": 0,
+								"out": 0
+							},
+							"authorise": {
+								"in": 0,
+								"out": 0
+							},
+							"selfsign": {
+								"in": 0,
+								"out": 0
+							},
+							"watch": {
+								"in": 0,
+								"out": 0
+							},
+							"passby": {
+								"in": 0,
+								"out": 0
+							},
+							"decantlater": {
+								"in": 0,
+								"out": 0
+							},
+							"decantbefore": {
+								"in": 0,
+								"out": 0
+							},
+							"decantbeside": {
+								"in": 0,
+								"out": 0
+							},
+							"handover": {
+								"in": 1,
+								"out": 0
+							},
+							"rollover": {
+								"in": 0,
+								"out": 0
+							},
+							"close": {
+								"in": 0,
+								"out": 0
+							},
+							"closeearly": {
+								"in": 0,
+								"out": 0
+							}
+						},
+						"min": 1
+					},
+					{
+						"id": "closeout",
+						"kind": "total",
+						"text": {
+							"en": "The permit is closed after the watch and a check",
+							"es": "El permiso se cierra tras la vigilancia y una revisión"
+						},
+						"why": {
+							"en": "Closing is evidence that the area was left safe.",
+							"es": "El cierre es la prueba de que el área quedó segura."
+						},
+						"column": "use",
+						"amounts": {
+							"move": {
+								"in": 0,
+								"out": 0
+							},
+							"clear": {
+								"in": 0,
+								"out": 0
+							},
+							"extinguisher": {
+								"in": 0,
+								"out": 0
+							},
+							"authorise": {
+								"in": 0,
+								"out": 0
+							},
+							"selfsign": {
+								"in": 0,
+								"out": 0
+							},
+							"watch": {
+								"in": 0,
+								"out": 0
+							},
+							"passby": {
+								"in": 0,
+								"out": 0
+							},
+							"decantlater": {
+								"in": 0,
+								"out": 0
+							},
+							"decantbefore": {
+								"in": 0,
+								"out": 0
+							},
+							"decantbeside": {
+								"in": 0,
+								"out": 0
+							},
+							"handover": {
+								"in": 0,
+								"out": 0
+							},
+							"rollover": {
+								"in": 0,
+								"out": 0
+							},
+							"close": {
+								"in": 1,
+								"out": 0
+							},
+							"closeearly": {
+								"in": 0,
+								"out": 0
+							}
+						},
+						"min": 1
+					},
+					{
+						"id": "weak",
+						"kind": "total",
+						"text": {
+							"en": "No weak substitute is in the plan",
+							"es": "El plan no incluye ningún sustituto débil"
+						},
+						"why": {
+							"en": "A weak step beside a strong one invites people to use the weak one.",
+							"es": "Un paso débil junto a uno fuerte invita a usar el débil."
+						},
+						"column": "use",
+						"amounts": {
+							"move": {
+								"in": 0,
+								"out": 0
+							},
+							"clear": {
+								"in": 0,
+								"out": 0
+							},
+							"extinguisher": {
+								"in": 1,
+								"out": 0
+							},
+							"authorise": {
+								"in": 0,
+								"out": 0
+							},
+							"selfsign": {
+								"in": 1,
+								"out": 0
+							},
+							"watch": {
+								"in": 0,
+								"out": 0
+							},
+							"passby": {
+								"in": 1,
+								"out": 0
+							},
+							"decantlater": {
+								"in": 0,
+								"out": 0
+							},
+							"decantbefore": {
+								"in": 0,
+								"out": 0
+							},
+							"decantbeside": {
+								"in": 1,
+								"out": 0
+							},
+							"handover": {
+								"in": 0,
+								"out": 0
+							},
+							"rollover": {
+								"in": 1,
+								"out": 0
+							},
+							"close": {
+								"in": 0,
+								"out": 0
+							},
+							"closeearly": {
+								"in": 1,
+								"out": 0
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "reasons",
+						"kind": "filled",
+						"text": {
+							"en": "Every line has your reason",
+							"es": "Cada línea lleva tu motivo"
+						},
+						"why": {
+							"en": "Write why you include it or leave it out. The words are for a person to judge.",
+							"es": "Escribe por qué la incluyes o la dejas fuera. Las palabras las juzga una persona."
+						},
+						"column": "reason",
+						"min_length": 20
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "Grinding near the dock",
+			"es": "Amolado cerca del muelle"
+		},
+		"brief": {
+			"en": "Someone wants to cut a bracket with a grinder near cardboard stock at the loading dock. Judge each proposal.",
+			"es": "Alguien quiere cortar un soporte con una amoladora cerca de cartón en el muelle de carga. Juzga cada propuesta."
+		},
+		"data": {},
+		"imperfect": {
+			"en": "Nobody has said what else is happening at the dock this hour.",
+			"es": "Nadie ha dicho qué más pasa en el muelle a esa hora."
+		},
+		"task": {
+			"type": "register",
+			"register": "dock"
+		}
+	},
+	"registers": {
+		"pairs": {
+			"id": "pairs",
+			"title": {
+				"en": "Two jobs at once",
+				"es": "Dos trabajos a la vez"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "verdict",
+					"kind": "choice",
+					"label": {
+						"en": "With the welding, this job…",
+						"es": "Junto a la soldadura, este trabajo…"
+					},
+					"choices": [
+						{
+							"id": "apart",
+							"label": {
+								"en": "Must not run at the same time and place",
+								"es": "No puede coincidir en tiempo y lugar"
+							}
+						},
+						{
+							"id": "review",
+							"label": {
+								"en": "May run only after the permit issuers review how they affect each other",
+								"es": "Puede coincidir solo tras revisar los emisores cómo se afectan"
+							}
+						},
+						{
+							"id": "free",
+							"label": {
+								"en": "Needs no thought",
+								"es": "No hace falta pensarlo"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "decant",
+					"label": {
+						"en": "Solvent transfer, 6 m from the welding",
+						"es": "Trasvase de disolvente a 6 m de la soldadura"
+					}
+				},
+				{
+					"id": "spray",
+					"label": {
+						"en": "Spray painting in the next bay, with the door open",
+						"es": "Pintura a pistola en la zona contigua, con la puerta abierta"
+					}
+				},
+				{
+					"id": "below",
+					"label": {
+						"en": "Two people working on the floor below an uncovered opening",
+						"es": "Dos personas trabajando en la planta de abajo, bajo un hueco sin tapar"
+					}
+				},
+				{
+					"id": "lamps",
+					"label": {
+						"en": "An electrician changing lamps at the far end, using the same exit route",
+						"es": "Un electricista cambiando lámparas al fondo, con la misma salida"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"decant.verdict": {
+						"accept": [
+							"apart"
+						],
+						"why": {
+							"en": "AIChE's example of conflicting work is draining flammables beside welding. OSHA bars welding in explosive atmospheres.",
+							"es": "El ejemplo de AIChE de trabajos en conflicto es drenar inflamables junto a soldar. OSHA prohíbe soldar en atmósferas explosivas."
+						}
+					},
+					"spray.verdict": {
+						"accept": [
+							"apart"
+						],
+						"why": {
+							"en": "Spray and vapour can drift to the ignition source.",
+							"es": "El aerosol y el vapor pueden llegar a la fuente de ignición."
+						}
+					},
+					"below.verdict": {
+						"accept": [
+							"apart",
+							"review"
+						],
+						"why": {
+							"en": "Sparks pass through openings. Cover the opening and review both permits, or separate the jobs.",
+							"es": "Las chispas pasan por los huecos. Tapa el hueco y revisa ambos permisos, o separa los trabajos."
+						}
+					},
+					"lamps.verdict": {
+						"accept": [
+							"review"
+						],
+						"why": {
+							"en": "Work that does not conflict can still share an exit or need other protection. The issuers look before saying yes.",
+							"es": "Un trabajo sin conflicto puede compartir salida o exigir otra protección. Los emisores lo miran antes de aceptar."
+						}
+					}
+				}
+			}
+		},
+		"permit": {
+			"id": "permit",
+			"title": {
+				"en": "What the permit requires",
+				"es": "Lo que exige el permiso"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "use",
+					"kind": "choice",
+					"label": {
+						"en": "In your plan?",
+						"es": "¿En tu plan?"
+					},
+					"choices": [
+						{
+							"id": "in",
+							"label": {
+								"en": "Include",
+								"es": "Incluir"
+							}
+						},
+						{
+							"id": "out",
+							"label": {
+								"en": "Leave out",
+								"es": "Dejar fuera"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "move",
+					"label": {
+						"en": "Take the part to the workshop bay, an area management has approved for hot work",
+						"es": "Llevar la pieza al taller, un área que la dirección ha aprobado para trabajo en caliente"
+					}
+				},
+				{
+					"id": "clear",
+					"label": {
+						"en": "Weld at the rack: remove or shield everything combustible within 35 feet (10.7 m)",
+						"es": "Soldar junto al estante: retirar o proteger todo lo combustible en 35 pies (10,7 m)"
+					}
+				},
+				{
+					"id": "extinguisher",
+					"label": {
+						"en": "Weld at the rack with an extinguisher carried over",
+						"es": "Soldar junto al estante llevando un extintor"
+					}
+				},
+				{
+					"id": "authorise",
+					"label": {
+						"en": "The person management has named to authorise hot work inspects the area and signs the permit",
+						"es": "La persona que la dirección designó para autorizar el trabajo en caliente inspecciona y firma el permiso"
+					}
+				},
+				{
+					"id": "selfsign",
+					"label": {
+						"en": "The welder signs their own permit",
+						"es": "El soldador firma su propio permiso"
+					}
+				},
+				{
+					"id": "watch",
+					"label": {
+						"en": "A trained fire watch during the work and for at least 30 minutes after",
+						"es": "Un vigilante de incendios formado durante el trabajo y al menos 30 minutos después"
+					}
+				},
+				{
+					"id": "passby",
+					"label": {
+						"en": "Colleagues nearby keep an eye out",
+						"es": "Los compañeros cercanos echan un ojo"
+					}
+				},
+				{
+					"id": "decantlater",
+					"label": {
+						"en": "Do the solvent transfer after the permit is closed",
+						"es": "Trasvasar el disolvente cuando el permiso esté cerrado"
+					}
+				},
+				{
+					"id": "decantbefore",
+					"label": {
+						"en": "Finish the solvent transfer and remove the drums before the permit is issued",
+						"es": "Terminar el trasvase y retirar los bidones antes de emitir el permiso"
+					}
+				},
+				{
+					"id": "decantbeside",
+					"label": {
+						"en": "Run the solvent transfer beside the welding to save time",
+						"es": "Trasvasar el disolvente junto a la soldadura para ganar tiempo"
+					}
+				},
+				{
+					"id": "handover",
+					"label": {
+						"en": "At shift change, the incoming supervisor and watch are briefed, check the area and sign; otherwise the work stops",
+						"es": "En el cambio de turno, el supervisor y el vigilante entrantes reciben el relevo, comprueban el área y firman; si no, se para"
+					}
+				},
+				{
+					"id": "rollover",
+					"label": {
+						"en": "The permit stays open into the next shift",
+						"es": "El permiso sigue abierto en el turno siguiente"
+					}
+				},
+				{
+					"id": "close",
+					"label": {
+						"en": "Close the permit only after the watch has ended and the area has been checked",
+						"es": "Cerrar el permiso solo cuando acabe la vigilancia y se haya revisado el área"
+					}
+				},
+				{
+					"id": "closeearly",
+					"label": {
+						"en": "Close the permit when the welding stops, to free the bay",
+						"es": "Cerrar el permiso al terminar de soldar, para liberar la zona"
+					}
+				}
+			],
+			"answer": {
+				"cells": {}
+			}
+		},
+		"dock": {
+			"id": "dock",
+			"title": {
+				"en": "Grinding near the dock: judge each proposal",
+				"es": "Amolado junto al muelle: juzga cada propuesta"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "verdict",
+					"kind": "choice",
+					"label": {
+						"en": "Your verdict",
+						"es": "Tu veredicto"
+					},
+					"choices": [
+						{
+							"id": "yes",
+							"label": {
+								"en": "Acceptable",
+								"es": "Aceptable"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "Not acceptable",
+								"es": "No aceptable"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "now",
+					"label": {
+						"en": "Cut it where it is now; it takes two minutes",
+						"es": "Cortarlo donde está; son dos minutos"
+					}
+				},
+				{
+					"id": "bay",
+					"label": {
+						"en": "Take the bracket to the approved workshop bay",
+						"es": "Llevar el soporte al taller aprobado"
+					}
+				},
+				{
+					"id": "permit",
+					"label": {
+						"en": "If it cannot move: clear the cardboard, then a named authoriser issues a permit with a fire watch",
+						"es": "Si no se puede mover: retirar el cartón y que la persona autorizada emita un permiso con vigilante"
+					}
+				},
+				{
+					"id": "mate",
+					"label": {
+						"en": "The person grinding also acts as fire watch and leaves when the cutting stops",
+						"es": "Quien amola hace además de vigilante y se va al terminar de cortar"
+					}
+				},
+				{
+					"id": "gas",
+					"label": {
+						"en": "Carry on while the forklift gas cylinder is changed a few metres away",
+						"es": "Seguir mientras cambian la botella de gas de la carretilla a pocos metros"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"now.verdict": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "A grinder is hot work. Duration does not remove the sparks or the cardboard.",
+							"es": "La amoladora es trabajo en caliente. La duración no quita las chispas ni el cartón."
+						}
+					},
+					"bay.verdict": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "First ask whether the hot work has to happen here at all.",
+							"es": "Primero pregunta si el trabajo en caliente tiene que hacerse aquí."
+						}
+					},
+					"permit.verdict": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "Fuel is removed, someone who may authorise has looked, and the area is watched.",
+							"es": "Se retira el combustible, alguien autorizado ha mirado y el área queda vigilada."
+						}
+					},
+					"mate.verdict": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "Sparks can fly out of the grinder's view, and the watch continues after the work.",
+							"es": "Las chispas pueden salir de su vista, y la vigilancia sigue después del trabajo."
+						}
+					},
+					"gas.verdict": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "A second job can bring the fuel. Separate the two in time or place.",
+							"es": "Un segundo trabajo puede traer el combustible. Sepáralos en tiempo o lugar."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "apply",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Most printed figures applied correctly.",
+							"es": "La mayoría de cifras publicadas bien aplicadas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:items_pct",
+									"gte": 60
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Every figure applied correctly.",
+							"es": "Todas las cifras bien aplicadas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "analyse",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Keeps the flammable jobs apart from the welding.",
+							"es": "Separa de la soldadura los trabajos con inflamables."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.decant.verdict",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.spray.verdict",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also judges the work below and the far-end work.",
+							"es": "Además juzga el trabajo de abajo y el del fondo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "evaluate",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Refuses the quick job.",
+							"es": "Rechaza el trabajo rápido."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.choice",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also judges the dock proposals.",
+							"es": "Además juzga las propuestas del muelle."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.choice",
+									"eq": true
+								},
+								{
+									"metric": "f1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "create",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Separation, authorisation, fire watch and no job clash, with nothing weak.",
+							"es": "Separación, autorización, vigilante y sin choque de trabajos, sin nada débil."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.fuel",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.authorise",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.watch",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.clash",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.weak",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also: handover, close and a reason on every line.",
+							"es": "Además: relevo, cierre y un motivo en cada línea."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.fuel",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.authorise",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.watch",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.clash",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.handover",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.closeout",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.weak",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.reasons",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "evaluate",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.now.verdict",
+								"eq": true
+							},
+							{
+								"metric": "ok.mate.verdict",
+								"eq": true
+							},
+							{
+								"metric": "cells_pct",
+								"gte": 80
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "quick_is_safe",
+			"title": {
+				"en": "A quick job needs no permit",
+				"es": "Un trabajo rápido no necesita permiso"
+			},
+			"explain": {
+				"en": "A spark takes no longer on a short job.",
+				"es": "Una chispa no tarda más en un trabajo corto."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.choice",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "out_when_arc_stops",
+			"title": {
+				"en": "The risk ends when the work ends",
+				"es": "El riesgo termina al acabar el trabajo"
+			},
+			"explain": {
+				"en": "The fire watch runs on after the work, for the time your rules print.",
+				"es": "La vigilancia sigue tras el trabajo, el tiempo que fijen tus normas."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.out_when_arc_stops",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "only_touching",
+			"title": {
+				"en": "Only what is beside the work can burn",
+				"es": "Solo arde lo que está al lado"
+			},
+			"explain": {
+				"en": "Sparks travel. OSHA prints 35 feet (10.7 m), and further for things that light easily.",
+				"es": "Las chispas viajan. OSHA fija 35 pies (10,7 m), y más para lo que prende con facilidad."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.only_touching",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "one_permit_at_a_time",
+			"title": {
+				"en": "Each permit can be judged alone",
+				"es": "Cada permiso se puede juzgar solo"
+			},
+			"explain": {
+				"en": "Two safe permits can make one unsafe area. Put the live permits for an area side by side.",
+				"es": "Dos permisos seguros pueden formar un área insegura. Pon juntos los permisos activos de la zona."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.decant.verdict",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "permit_is_paper",
+			"title": {
+				"en": "Once signed, the permit looks after itself",
+				"es": "Una vez firmado, el permiso se cuida solo"
+			},
+			"explain": {
+				"en": "A permit is handed over, checked and closed by named people.",
+				"es": "Un permiso lo relevan, revisan y cierran personas con nombre."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "crit.weak",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 55,
+		"plan": [
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Read the case and decide.",
+					"es": "Leer el caso y decidir."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Printed distances and watch times.",
+					"es": "Distancias y tiempos publicados."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Find the clash between jobs.",
+					"es": "Hallar el choque entre trabajos."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Write and compare permits.",
+					"es": "Escribir y comparar permisos."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Dock case and debrief.",
+					"es": "Caso del muelle y puesta en común."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Where on your site would someone see two live permits for the same area together?",
+				"es": "¿Dónde en tu planta vería alguien juntos dos permisos activos de la misma zona?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Carnegie Mellon University, Environmental Health and Safety, 'Hot Work Guidelines', revision 2, October 2025, sections 4 to 8",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Western Sydney University, Work Health and Safety, 'Hot Works' web page, undated: permit, fire watch, detectors",
+				"status": "confirmed"
+			},
+			{
+				"cite": "AIChE Center for Chemical Process Safety, Process Safety Beacon, 'Simultaneous Operations (SIMOPS)', August 2023",
+				"status": "confirmed"
+			},
+			{
+				"cite": "SafeWork NSW, Code of practice: Welding processes, commenced 2014, amended August 2019, section 3.4 Fire and explosion, with the Regulation clauses it prints (the Work Health and Safety Regulation 2025 text refused access and was not read)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "SafeWork NSW, safety alert 'Hot work', 14 September 2018",
+				"status": "confirmed"
+			},
+			{
+				"cite": "US Occupational Safety and Health Administration, 29 CFR 1910.252(a) Welding, cutting and brazing: fire prevention and protection, read on osha.gov",
+				"status": "confirmed"
+			},
+			{
+				"cite": "US Occupational Safety and Health Administration, 29 CFR 1910.146(f)(15) and (d)(11): hot work permits and employers working at the same time in a permit space, read on osha.gov",
+				"status": "confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Occupational health and safety management",
+				"es": "Gestión de seguridad y salud en el trabajo"
+			}
+		]
+	}
+}

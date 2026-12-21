@@ -15,6 +15,7 @@ const IDS=["sa1-hierarchy-of-controls","sa2-risk-matrix","sa3-job-safety-analysi
 ## Each plan lists the lines included in the register; every other line is left out. `needed` are lines no safe plan may drop.
 const PLANS_4={
 	"sa27-confined-space":{"sid":"s3","good":[["isolate","tests","vent","standby","siterescue","permit","keepdate"],["isolate","tests","vent","standby","hiredrescue","permit","movedate"]],"needed":["isolate","tests","vent","standby","siterescue","permit"],"weak":["valve","sniff","sharedstandby","call","email"]},
+	"sa8-permit-to-work":{"sid":"s4","good":[["move","authorise","watch","decantlater","handover","close"],["clear","authorise","watch","decantbefore","handover","close"]],"needed":["move","authorise","watch","decantlater","handover","close"],"weak":["extinguisher","selfsign","passby","decantbeside","rollover","closeearly"]},
 }
 
 func plant_hazards_4() -> void:
@@ -58,13 +59,21 @@ func plant_hazards_4() -> void:
 		check(Rubric.evaluate(m,play(m,unsafe),"en").status=="not_passed",id+": the deadline shortcut does not pass")
 		check(Module.export_markdown(m,"es").contains(Module.review_label(m,"es")),id+": instructor export")
 	# Printed limits, as printed. 29 CFR 1910.146(b): 19.5 and 23.5 percent oxygen, 10 percent LFL; SafeWork NSW Confined
-	# spaces code: 5 per cent and 10 per cent LEL.
-	# Readings are made up; there is no published calculation.
+	# spaces code: 5 per cent and 10 per cent LEL. 29 CFR 1910.252(a)(2): 35 feet (10.7 m), a half hour. Western Sydney
+	# University Hot Works page: 30 minutes, then a further 60. Readings and layout are made up; there is no published calculation.
 	var confined: Dictionary=load_module("sa27-confined-space")
 	var printed: String=JSON.stringify(Module.scenario(confined,"s2").sheet)
 	for figure in ["19.5%","23.5%","10% of its lower flammable limit","5% of its lower explosive limit"]: check(printed.contains(figure),"SA27 prints "+figure)
 	var slip: Dictionary=Module.check_task(confined,"s2",{"values":{"osha":2,"nsw":2,"out":1}},"en")
 	check(slip.metrics["ok.osha"] and slip.metrics["ok.out"] and slip.metrics["misconception.one_limit_everywhere"],"SA27: the 10 percent figure used for New South Wales is named")
+	var hot: Dictionary=load_module("sa8-permit-to-work")
+	printed=JSON.stringify(Module.scenario(hot,"s2").sheet)
+	for figure in ["35 feet (10.7 m)","half hour","30 minutes","further 60"]: check(printed.contains(figure),"SA8 prints "+figure)
+	slip=Module.check_task(hot,"s2",{"values":{"near":4,"shift":4.7,"after":0,"wsu":90}},"en")
+	check(slip.metrics["ok.near"] and slip.metrics["ok.shift"] and slip.metrics["ok.wsu"] and slip.metrics["misconception.out_when_arc_stops"],"SA8: ending the watch with the arc is named")
+	var clash: Dictionary=right_response(hot,"s3")
+	clash.state.cells["decant.verdict"]="free"
+	check(Rubric.misconceptions(hot,play(hot,{"s3":clash}),"en").any(func(x): return x.id=="one_permit_at_a_time"),"SA8: missing the clash is named")
 
 func load_module(id: String) -> Dictionary:
 	var r: Dictionary=Module.load_file(Module.DIR+id+".json")
