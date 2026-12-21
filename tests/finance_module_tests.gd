@@ -48,7 +48,7 @@ func run() -> void:
 	Walk.grade(self,"fi4-break-even.json",p4)
 
 	# FI5: one definition of NPV, IRR and payback (investment_appraisal.gd, through the statistics engine).
-	var p5: Dictionary=Walk.walk(self,"fi5-capital-budgeting.json",3)
+	var p5: Dictionary=Walk.walk(self,"fi5-capital-budgeting.json",5)
 	var m5: Dictionary=p5.module
 	var flows1: Array=[-100000,40000,40000,40000,40000]
 	check(near(Stats.payback(flows1).uniform_years,expect_of(m5,"s1","payback"),0.005) and near(Stats.npv(flows1,0.10),expect_of(m5,"s1","npv"),1.0) and Stats.irr(flows1).status=="ok" and near(Stats.irr(flows1).rate*100.0,expect_of(m5,"s1","irr"),0.01),"FI5 s1: payback 2.5, NPV 26,795, IRR 21.86% match the appraisal engine")
@@ -62,6 +62,30 @@ func run() -> void:
 	check(near(Stats.npv(flows3,0.0),0.0,0.001) and near(Stats.npv(flows3,0.60),0.0,0.001) and expect_of(m5,"s3","n_irr")==2.0 and expect_of(m5,"s3","irr_high")==60.0,"FI5 s3: NPV is zero at exactly 0% and 60%: two IRRs")
 	var flows_f: Array=[-80000,30000,30000,30000,30000]
 	check(near(Stats.payback(flows_f).uniform_years,expect_of(m5,"f1","payback"),0.005) and near(Stats.npv(flows_f,0.12),expect_of(m5,"f1","npv"),1.0) and near(Stats.irr(flows_f).rate*100.0,expect_of(m5,"f1","irr"),0.01),"FI5 follow-up: 2.67 years, NPV 11,120, IRR 18.45%")
+	# Published worked examples: OpenStax, Principles of Accounting vol. 2, section 11.2 (payback 5.33 years) and 11.4 (NPV printed as
+	# $16,640 from a rounded table factor, $16,631 exactly; IRR 8%).
+	var pub5: Dictionary={}
+	for sc in Walk.scenarios_of(m5):
+		if sc.id=="s4": pub5=sc.data
+	check(near(Stats.payback(pub5.flows_1).uniform_years,5.33,0.005) and near(expect_of(m5,"s4","payback"),5.33,0.001),"FI5 published: payback 5.33 years")
+	check(near(Stats.npv(pub5.flows_2,0.10),16640,10.0) and near(expect_of(m5,"s4","npv"),Stats.npv(pub5.flows_2,0.10),1.0),"FI5 published: NPV 16,640 (16,631 exactly)")
+	check(near(Stats.irr(pub5.flows_3).rate*100.0,8.0,0.001) and expect_of(m5,"s4","irr")==8.0,"FI5 published: IRR 8%")
+	for pair in [[[-30000,8000,8000,8000,8000],-4641],[[-100000,20000,30000,40000,80000],27669],[[-60000,25000,25000,25000],2171],[[-80000,30000,30000,30000,30000],15096]]:
+		check(near(Stats.npv(pair[0],0.10),pair[1],1.0),"FI5 s5: the plan's NPV %d matches the engine" % pair[1])
+	var cplan=func(picks: Array, reason: String) -> Dictionary:
+		var cells: Dictionary={}
+		for i in 4:
+			var row: String=["guard","press","table","oven"][i]
+			cells[row+".decide"]=picks[i]
+			cells[row+".reason"]=reason
+		return Module.check_task(m5,"s5",{"state":{"cells":cells,"order":[]}},"en").metrics
+	var c_ok=func(r: Dictionary) -> bool: return r["ok.guard.decide"] and r["crit.capital"] and r["crit.value"] and r["crit.why"]
+	var grounds: String="Checked against the sheet."
+	var c_one: Dictionary=cplan.call(["fund","fund","no","no"],grounds)
+	check(c_ok.call(c_one) and c_ok.call(cplan.call(["fund","fund","fund","no"],grounds)),"FI5 create: two different plans pass")
+	check(not c_ok.call(cplan.call(["no","fund","no","fund"],grounds)) and not cplan.call(["fund","fund","no","fund"],grounds)["crit.capital"] and not cplan.call(["fund","no","fund","fund"],grounds)["crit.value"],"FI5 create: dropping the guard, overspending or adding too little value fails")
+	Rubric.record(p5.book,"s5",c_one,10)
+	Rubric.record(p5.wrong,"s5",cplan.call(["no","no","fund","no"],""),10)
 	Walk.grade(self,"fi5-capital-budgeting.json",p5)
 
 	# Both modules are listed and share no second finance model.
