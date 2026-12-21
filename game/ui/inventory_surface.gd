@@ -1466,15 +1466,29 @@ func plan_jobs(_resources: Dictionary, people: Array) -> Dictionary:
 func capacity_plan() -> Dictionary:
 	var resources: Dictionary={}
 	for index in main.model.s.stations.size(): resources["m%d" % index]={"kind":"machine","name":station_label(index)}
-	var people: Array=[]
-	for worker in main.model.s.workers:
-		if not worker.has("departed"): people.append({"id":worker.name,"qualifications":worker.get("skills",[]).map(func(kind): return Model.TYPES[int(kind)])})
-	var built: Dictionary=plan_jobs(resources,people)
 	var end: int=main.model.shift_start()+Model.SHIFT_LENGTH*(1+maxi(0,(minute()-main.model.shift_start())/Model.SHIFT_LENGTH))
 	var shifts: Array=[[minute(),end],[end+Model.SHIFT_LENGTH,end+Model.SHIFT_LENGTH*2]]
+	var people: Array=[]
+	for worker in main.model.s.workers:
+		if worker.has("departed"): continue
+		var person: Dictionary={"id":worker.name,"qualifications":worker.get("skills",[]).map(func(kind): return Model.TYPES[int(kind)])}
+		if ["availability","weekly_availability","personal_leave","incident_absences"].any(func(key): return worker.has(key)): person.available=own_windows(worker,shifts)
+		people.append(person)
+	var built: Dictionary=plan_jobs(resources,people)
 	var plan: Dictionary=Rules.schedule(built.jobs,resources,people,shifts) if not built.jobs.is_empty() else {"jobs":[],"busy":{}}
 	plan.skipped=built.skipped
 	return plan
+
+## The minutes inside `shifts` when this worker is rostered and not on leave or a planned absence.
+## shortcut: breaks, training and protected time are not taken out; add them if the plan must be minute-exact.
+func own_windows(worker: Dictionary, shifts: Array) -> Array:
+	var windows: Array=[]
+	for shift in shifts:
+		for at in range(int(shift[0]),int(shift[1])):
+			if not main.model.roster_window_active(worker,at) or main.model.window_active(worker.get("personal_leave",[]),at) or main.model.window_active(worker.get("incident_absences",[]),at): continue
+			if not windows.is_empty() and windows[-1][1]==at: windows[-1][1]=at+1
+			else: windows.append([at,at+1])
+	return windows
 
 ## What this floor delivers by shift close with its current layout, crew and settings: the simulation run forward
 ## on a copy. Authored scenarios keep it hidden because it would reveal their scheduled events.
@@ -1535,6 +1549,7 @@ func show_rules() -> void:
 		if int(row.late)>0: lines.append("  "+L.dynamic(row.text))
 		else: lines.append("  "+L.f("%s: earliest minute %d, due %d",[row.id,int(row.finish),int(live_job(row.id).get("due",0))]))
 	for reason in plan.get("skipped",[]): lines.append("  "+reason)
+	for id in plan.get("unplaced",[]): lines.append("  "+L.f("%s: no one qualified is available long enough in the shifts ahead.",[id]))
 	lines.append("")
 	lines.append_array(likely_lines())
 	main.report_dialogs.report_link(L.t("Constraint and flow"),show_flow)

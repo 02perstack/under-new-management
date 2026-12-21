@@ -73,6 +73,7 @@ func run() -> void:
 
 	# By name, for module data.
 	check(near(Stats.call_named("eoq",[1000,10,0.5]).value,200.0) and near(Stats.call_named("mtbf",[runs]).value,1400.0/3.0) and near(Stats.call_named("npv",[flows,0.1]).value,0.0,0.001),"module data can name a statistic")
+	check(near(Stats.call_named("life_cycle_cost",[[5000,4000,4000,4000],0.1]).value,14947.408,0.001) and near(Stats.call_named("life_cycle_cost",[[100],0.1,40]).value,60.0) and Stats.call_named("life_cycle_cost",[[100],-1.0]).has("error"),"life-cycle cost by name")
 	check(Stats.call_named("eval",[1]).has("error") and Stats.call_named("eoq",[1,2]).has("error") and Stats.call_named("eoq",[1,2,0]).has("error"),"unknown names and bad arguments are refused")
 
 	if failures.is_empty():

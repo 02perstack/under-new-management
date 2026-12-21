@@ -13,6 +13,7 @@ func run() -> void:
 	check(Module.list().has("framework-example"),"modules are found in Training/modules")
 	catalogue_ids()
 	no_module_cap()
+	no_college_claim("res://Training")
 	for id in Module.list(): # a module no other suite names must still open in the player
 		var any: Dictionary=Module.load_file(Module.DIR+id+".json")
 		check(any.has("module"),"%s loads: %s" % [id,any.get("error","")])
@@ -112,6 +113,14 @@ func run() -> void:
 
 ## #991: a Create task needs no maintenance cost model: a budget (total) and a load limit with precedence (group_total) are
 ## judged from the player's own register. Line-balance figures: three elements of 40, 35 and 30 s against a 75 s takt.
+## #991: nothing the player reads in a module or case calls itself college level (docs/planning/method-floor-grades.md).
+func no_college_claim(folder: String) -> void:
+	for sub in DirAccess.get_directories_at(folder): no_college_claim(folder+"/"+sub)
+	for file in DirAccess.get_files_at(folder):
+		if not file.ends_with(".json"): continue
+		var text: String=FileAccess.get_file_as_string(folder+"/"+file).to_lower()
+		check(not ["college level","college-level","university level","university-level","nivel universitario"].any(func(claim): return text.contains(claim)),"no college-level claim: "+folder+"/"+file)
+
 func free_criteria(example: Dictionary) -> void:
 	var m: Dictionary=example.duplicate(true)
 	m.registers["plan"]={"id":"plan","title":"Plan","columns":[{"id":"station","kind":"choice","label":"Station","choices":[{"id":"one","label":"1"},{"id":"two","label":"2"}]},{"id":"cost","kind":"number","label":"Cost"}],"rows":[{"id":"a","label":"A"},{"id":"b","label":"B"},{"id":"c","label":"C"}]}

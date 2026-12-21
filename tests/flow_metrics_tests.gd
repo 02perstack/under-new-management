@@ -6,6 +6,8 @@ const Model=preload("res://game/sim/simulation.gd")
 func _initialize() -> void:
 	timed_open_wip()
 	wip_history()
+	published_littles_law()
+	task_adapter()
 	var model=Model.new()
 	model.start_business(1)
 	model.s.business.shift_start=220
@@ -53,6 +55,52 @@ func _initialize() -> void:
 	assert(Flow.valid_observation(model.s,222))
 	print("PASS: shift-window flow counts, carry-in deliveries, sample coverage, reset and Ghost isolation.")
 	quit()
+
+## Published: J.D.C. Little and S.C. Graves, "Little's Law", ch. 5 of Building Intuition (Springer, 2008), doughnut
+## shop: an average queue of 10 customers and 3 min in and out give 200 customers an hour (L = lambda x W). Here the
+## arrivals are 4, 3, 3 a minute, each staying 3 minutes, all waiting, measured over one hour.
+func published_littles_law() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	var start: int=220
+	model.s.business.shift_start=start
+	var template: Dictionary=model.s.jobs[0]
+	var arrivals: Array=[]
+	for at in range(start-2,start+61):
+		for n in (4 if posmod(at-start+2,3)==0 else 3):
+			var order: Dictionary=template.duplicate(true)
+			order.merge({"status":"Backlog","started":at,"finished":-1,"wait":3},true)
+			arrivals.append(order)
+	model.s.jobs=arrivals
+	for minute in range(start+1,start+61):
+		model.s.minute=minute
+		for order in arrivals:
+			if order.started+3<=minute: order.merge({"status":"Delivered","finished":order.started+3},true)
+			elif order.started<=minute: order.status="Waiting"
+		Flow.observe(model)
+	var before: String=var_to_str(model.s)
+	var flow: Dictionary=Flow.capture(model)
+	assert(is_equal_approx(flow.deliveries_per_hour,200.0),"throughput: "+str(flow.deliveries_per_hour))
+	assert(is_equal_approx(flow.release_to_delivery_mean,3.0),"lead time: "+str(flow.release_to_delivery_mean))
+	assert(is_equal_approx(flow.average_wip,10.0),"WIP: "+str(flow.average_wip))
+	assert(is_equal_approx(flow.average_queue,10.0) and is_equal_approx(flow.queue_wait_mean,3.0),"queue: "+str(flow.average_queue))
+	Flow.describe(model)
+	Flow.wip_series(model,model.s.minute)
+	Flow.floor_counts(model)
+	assert(var_to_str(model.s)==before,"reading the measures leaves the simulation state unchanged")
+
+## A reserved task queues until it starts; only credited minutes of a timed task count as processing.
+func task_adapter() -> void:
+	var task: Dictionary={"id":0,"reserved_at":0,"actual_start":5,"actual_finish":15,"pauses":[],"worked_minutes":6}
+	var waiting: Dictionary={"id":1,"reserved_at":11,"actual_start":-1,"actual_finish":-1,"pauses":[],"worked_minutes":0}
+	var tasks: Array=[task,waiting]
+	var before: String=var_to_str(tasks)
+	var rows: Dictionary={}
+	for row in Flow.timed_flow(Flow.batches_from_tasks(tasks),15).batches: rows[row.id]=row
+	assert(rows["task 1"]=={"id":"task 1","open":false,"elapsed":15,"processing":6,"queue":5,"handling":0,"other":4},str(rows))
+	assert(rows["task 2"].open and rows["task 2"].queue==4 and rows["task 2"].processing==0,"an unstarted reservation is open queue time: "+str(rows))
+	assert(var_to_str(tasks)==before)
+	assert(Flow.timed_flow([{"id":"Bad","started":8,"finished":3,"intervals":[]}],20).has("error"),"a batch finished before it started is refused, not counted as negative time")
 
 ## ACC-169 PX-067 (model only): processing, queue, handling and other time reconcile at the
 ## horizon for finished and open batches; open batches are counted and identified.
