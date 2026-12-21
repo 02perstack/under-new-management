@@ -118,6 +118,8 @@ func human_performance() -> void:
 	var cases: Dictionary={
 		# Hallowell and Spencer 2024, Professional Safety, the model's direct-control examples.
 		"hp4-critical-control-verification":{"good":[{"roof":"rail","shredder":"lockout","truck":"barrier"},{"truck":"barrier","shredder":"lockout","roof":"rail"}],"unsafe":{"roof":"training","shredder":"lockout","truck":"barrier"},"case":{"lockout.direct":"yes","guard.direct":"yes","fall.direct":"yes","train.direct":"no","sign.direct":"no","rules.direct":"no"}},
+		# Hallowell and Spencer 2024, example cases 1 to 3: Capacity, PSIF, Exposure.
+		"hp3-precursor-severity":{"good":[{"barrier":"barrier","jam":"lock","wrap":"wrap"},{"barrier":"barrier","jam":"lock","wrap":"trend"}],"unsafe":{"barrier":"brief","jam":"lock","wrap":"wrap"},"case":{"c1.class":"capacity","c2.class":"psif","c3.class":"exposure"}},
 	}
 	var walk=load("res://tests/module_walk.gd")
 	var Rubric=load("res://game/sim/rubric_engine.gd")
