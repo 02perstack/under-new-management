@@ -207,9 +207,10 @@ func run() -> void:
 		print("FAIL: safety method modules %d of %d checks failed" % [failures.size(),checks])
 		quit(1)
 
-## Plant hazard rebuild (#500): WA11. Two different safe plans per Create task and one unsafe one.
+## Plant hazard rebuild (#500, #501): WA11 and SA26. Two different safe plans per Create task and one unsafe one.
 const PLANS_2={
 	"wa11-mobile-plant-and-people":{"sid":"a1","good":[{"meet":"reroute","stack":"rebook","cut":"fence","sight":"trail"},{"meet":"fence","stack":"cap","cut":"reroute","sight":"low"}],"unsafe":{"meet":"remind","stack":"rebook","cut":"fence","sight":"trail"},"crit":"separate"},
+	"sa26-work-at-height":{"sid":"a1","good":[{"lamp":"lower","filter":"rail","gauge":"remote"},{"lamp":"mewp","filter":"ground","gauge":"deck"}],"unsafe":{"lamp":"ladder","filter":"rail","gauge":"remote"},"crit":"higher"},
 }
 
 func plant_plan(m: Dictionary, sid: String, actions: Dictionary) -> Dictionary:
@@ -250,3 +251,7 @@ func plant_hazards_2() -> void:
 	var wa: Dictionary=load_module("wa11-mobile-plant-and-people")
 	check(Module.check_task(wa,"s2",{"values":{"low":66,"high":72,"over":6}},"en").items.all(func(i): return i.ok),"WA11: the report's printed heights")
 	check(Module.check_task(wa,"s2",{"values":{"low":59.5}},"en").metrics.get("misconception.forgets_lift",false),"WA11: leaving out the carry height is explained")
+	# SA26 published sum: Yale fall clearance sample, 6 + 3 1/2 + 6 + 3 = 18 1/2 ft, and 14 1/2 ft with a retractable line.
+	var ht: Dictionary=load_module("sa26-work-at-height")
+	check(Module.check_task(ht,"s2",{"values":{"lanyard":18.5,"retract":14.5,"short":2.5}},"en").items.all(func(i): return i.ok),"SA26: the printed clearance figures")
+	check(Module.check_task(ht,"s2",{"values":{"lanyard":6}},"en").metrics.get("misconception.lanyard_is_distance",false),"SA26: counting only the lanyard is named")

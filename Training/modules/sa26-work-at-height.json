@@ -1,0 +1,1610 @@
+{
+	"id": "sa26-work-at-height",
+	"kind": "method_module",
+	"method_id": "SA26",
+	"tier": "B",
+	"wave": 3,
+	"title": {
+		"en": "Work at height: the five-minute request (draft, not reviewed)",
+		"es": "Trabajo en altura: la petición de cinco minutos (borrador, sin revisar)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "The hierarchy of controls (SA1) and job safety analysis (SA3). Simple addition.",
+		"es": "La jerarquía de controles (SA1) y el análisis de seguridad del trabajo (SA3). Sumas sencillas."
+	},
+	"outcomes": [
+		{
+			"id": "apply",
+			"bloom": "apply",
+			"text": {
+				"en": "Order ways of reaching overhead work from avoiding it to arresting a fall, and add up the fall clearance in a published example.",
+				"es": "Ordenar las formas de hacer un trabajo en altura desde evitarlo hasta detener la caída, y sumar la distancia libre de un ejemplo publicado."
+			}
+		},
+		{
+			"id": "analyse",
+			"bloom": "analyse",
+			"text": {
+				"en": "Say which of two jurisdictions' rules asks for action on the same edge.",
+				"es": "Decir qué norma de dos jurisdicciones pide actuar ante el mismo borde."
+			}
+		},
+		{
+			"id": "evaluate",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge a rushed request and decide what to authorise and who may restart.",
+				"es": "Juzgar una petición urgente y decidir qué autorizar y quién puede reanudar."
+			}
+		},
+		{
+			"id": "create",
+			"bloom": "create",
+			"text": {
+				"en": "Plan three overhead tasks within a budget, with evidence required and who may authorise.",
+				"es": "Planificar tres tareas en altura dentro de un presupuesto, con evidencia exigida y quién autoriza."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Adams, N., 'Gravitational Hazards', chapter 27, The Core Body of Knowledge for the Generalist OHS Professional, 2nd edition, Australian Institute of Health and Safety, 2019, sections 4.5 and 5.2 and 'Fall arrest/restraint'",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.ohsbok.org.au/wp-content/uploads/2019/11/27-Gravitational-hazards.pdf",
+			"jurisdiction": "Australia",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Yale University Environmental Health and Safety, 'Active Fall Protection Reminders', web resource 1104, copy dated 3 November 2025, items 1 to 9 and the fall distance sample calculations",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ehs.yale.edu/resource/download/1104",
+			"jurisdiction": "United States (Connecticut)",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Florida State University Environmental Health and Safety, safety manual, 'Fall Protection' program, purpose, hazard elimination and rescue plan sections",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.safety.fsu.edu/safety_manual/Fall%20Protection.pdf",
+			"jurisdiction": "United States (Florida)",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "SafeWork NSW, Code of practice: Managing the risk of falls at workplaces, August 2019, introduction, management of risk of fall, portable ladders and emergency procedures",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0018/50076/Managing-the-risk-of-falls-at-workplaces-COP.pdf",
+			"jurisdiction": "New South Wales",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "29 CFR 1910.28, Duty to have fall protection and falling object protection, paragraphs (a) and (b), read on osha.gov",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.28",
+			"jurisdiction": "United States (federal OSHA)",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "29 CFR 1910.140, Personal fall protection systems, paragraphs (c) and (d), read on osha.gov",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.140",
+			"jurisdiction": "United States (federal OSHA)",
+			"checked": "2026-12-21"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "The height that starts the duty, on 21 December 2026. US federal OSHA: 4 ft (1.2 m) at an unprotected edge in general industry (1910.28); Florida State reports 6 ft for construction. New South Wales code: no minimum height, any fall reasonably likely to injure; 2 m only adds a written method statement for high-risk construction work. The AIHS chapter notes that Australian states have used triggers from 1.8 m to 3 m.",
+			"es": "La altura que activa el deber, a 21 de diciembre de 2026. OSHA federal: 1,2 m (4 pies) en un borde sin proteger en industria general (1910.28); Florida State indica 6 pies en construcción. Código de Nueva Gales del Sur: sin altura mínima, toda caída que razonablemente pueda lesionar; 2 m solo añade un método escrito en obras de alto riesgo. El capítulo del AIHS señala umbrales estatales de 1,8 a 3 m."
+		},
+		{
+			"en": "Safety margin. Yale's list calls 2 ft the minimum safety factor; its own sample calculation adds 3 ft. This module uses the sample's 3 ft.",
+			"es": "Margen de seguridad. La lista de Yale dice que 2 pies es el mínimo; su propio ejemplo suma 3 pies. Este módulo usa los 3 del ejemplo."
+		},
+		{
+			"en": "Ladders. 29 CFR 1910.28 leaves portable ladders out of that section. The New South Wales code limits ladder work to light duty, and the AIHS chapter reads it as treating ladders mainly as a way to get up and down.",
+			"es": "Escaleras. 29 CFR 1910.28 deja las escaleras portátiles fuera de esa sección. El código de Nueva Gales del Sur limita el trabajo en escalera a tareas ligeras, y el capítulo del AIHS entiende que las trata sobre todo como acceso."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Deciding whether anyone needs to go up, choosing between prevention, restraint and arrest, checking a clearance figure, and saying who may authorise or restart.",
+				"es": "Decidir si alguien tiene que subir, elegir entre prevenir, sujetar y detener, comprobar una distancia libre y decir quién puede autorizar o reanudar."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "How to set up a ladder, scaffold or platform, fit a harness, choose an anchor or carry out a rescue. This is not a work or rigging procedure, and the clearance sum must not be used to set up real equipment. Not reviewed by a qualified person; no legal advice is given and country-specific law beyond the cited texts is not in scope.",
+				"es": "Cómo montar una escalera, andamio o plataforma, colocar un arnés, elegir un anclaje o realizar un rescate. No es un procedimiento de trabajo ni de aparejo, y la suma no debe usarse para equipos reales. No revisado por una persona cualificada; no es asesoramiento legal y la ley de cada país más allá de los textos citados queda fuera de alcance."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Costs, budget and the 16 ft of space below are invented. Real clearance depends on the equipment maker's figures and on swing.",
+				"es": "Los costes, el presupuesto y los 16 pies de espacio son inventados. La distancia real depende de los datos del fabricante y del efecto péndulo."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "A quick job overhead",
+				"es": "Un trabajo rápido en altura"
+			},
+			"brief": {
+				"en": "A supervisor asks for a light fitting above the line to be changed 'in five minutes'. There is no planned access and a ladder leans nearby. The fitting could wait for the next planned stop. Say what each proposal does about a fall.",
+				"es": "Un supervisor pide cambiar 'en cinco minutos' una luminaria sobre la línea. No hay acceso planificado y hay una escalera apoyada. Puede esperar a la próxima parada. Diga qué hace cada propuesta frente a una caída."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has measured the height or checked whether the fitting can be lowered.",
+				"es": "Nadie ha medido la altura ni comprobado si la luminaria se puede bajar."
+			},
+			"task": {
+				"type": "register",
+				"register": "levels"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "A published sum: is there room to fall?",
+				"es": "Una suma publicada: ¿hay espacio para caer?"
+			},
+			"brief": {
+				"en": "A contractor offers a harness instead of a platform. Use Yale's sample calculation to see how much space below the anchor each system needs, then compare it with this site.",
+				"es": "Un contratista ofrece arnés en vez de plataforma. Use el cálculo de ejemplo de Yale para ver cuánto espacio bajo el anclaje necesita cada sistema y compárelo con este sitio."
+			},
+			"data": {},
+			"sheet": [
+				{
+					"en": "Lanyard case: lanyard 6 ft, most deceleration 3 1/2 ft, average worker 6 ft, safety factor 3 ft.",
+					"es": "Caso con cabo: cabo 6 pies, frenado máximo 3,5, persona media 6, margen 3."
+				},
+				{
+					"en": "Retractable case: free fall 2 ft, deceleration 3 1/2 ft, worker 6 ft, safety factor 3 ft.",
+					"es": "Caso retráctil: caída libre 2 pies, frenado 3,5, persona 6, margen 3."
+				},
+				{
+					"en": "Space below the anchor at this site: 16 ft.",
+					"es": "Espacio bajo el anclaje aquí: 16 pies."
+				},
+				{
+					"en": "On 21 December 2026, 29 CFR 1910.140 capped free fall at 6 ft and deceleration distance at 3.5 ft, and asked for prompt rescue.",
+					"es": "El 21 de diciembre de 2026, 29 CFR 1910.140 limitaba la caída libre a 6 pies y el frenado a 3,5, y exigía rescate rápido."
+				}
+			],
+			"imperfect": {
+				"en": "The 16 ft of space below the anchor comes from a drawing nobody has checked on site.",
+				"es": "Los 16 pies bajo el anclaje salen de un plano que nadie ha comprobado."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "lanyard",
+						"label": {
+							"en": "Clearance needed with the 6 ft shock-absorbing lanyard (ft)",
+							"es": "Distancia necesaria con el cabo de 6 pies con absorbedor (pies)"
+						},
+						"expect": {
+							"value": 18.5
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "6 + 3.5 + 6 + 3 = 18.5 ft.",
+							"es": "6 + 3,5 + 6 + 3 = 18,5 pies."
+						},
+						"errors": [
+							{
+								"near": 15.5,
+								"tolerance": 0.05,
+								"misconception": "lanyard_is_distance",
+								"why": {
+									"en": "The safety factor is missing.",
+									"es": "Falta el margen de seguridad."
+								}
+							},
+							{
+								"near": 12.5,
+								"tolerance": 0.05,
+								"misconception": "lanyard_is_distance",
+								"why": {
+									"en": "The worker's height is missing: feet hang below the harness.",
+									"es": "Falta la altura de la persona: los pies cuelgan bajo el arnés."
+								}
+							},
+							{
+								"near": 6,
+								"tolerance": 0.05,
+								"misconception": "lanyard_is_distance",
+								"why": {
+									"en": "The lanyard length is only the first part of the fall.",
+									"es": "La longitud del cabo es solo la primera parte de la caída."
+								}
+							}
+						]
+					},
+					{
+						"id": "retract",
+						"label": {
+							"en": "Clearance needed with the retractable lifeline (ft)",
+							"es": "Distancia necesaria con la línea retráctil (pies)"
+						},
+						"expect": {
+							"value": 14.5
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "2 + 3.5 + 6 + 3 = 14.5 ft.",
+							"es": "2 + 3,5 + 6 + 3 = 14,5 pies."
+						}
+					},
+					{
+						"id": "short",
+						"label": {
+							"en": "How much space is missing for the lanyard at this site (ft)",
+							"es": "Cuánto espacio falta para el cabo en este sitio (pies)"
+						},
+						"expect": {
+							"value": 2.5
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "18.5 needed less 16 available is 2.5 ft short. The person could hit the line.",
+							"es": "18,5 menos 16 disponibles: faltan 2,5 pies. La persona podría golpear la línea."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "The same edge, two rule books",
+				"es": "El mismo borde, dos normas"
+			},
+			"brief": {
+				"en": "Your group has a plant in New South Wales and one in the United States. For each edge, say whether each rule asks you to act.",
+				"es": "Su grupo tiene una planta en Nueva Gales del Sur y otra en Estados Unidos. Para cada borde, diga si cada norma le pide actuar."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The descriptions leave out what is below some edges.",
+				"es": "Las descripciones no dicen qué hay debajo de algunos bordes."
+			},
+			"task": {
+				"type": "register",
+				"register": "when"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "The ladder is already up",
+				"es": "La escalera ya está puesta"
+			},
+			"brief": {
+				"en": "You arrive to find a person about to climb the leaning ladder. The line manager says it will be quicker than arguing. What do you decide?",
+				"es": "Al llegar, alguien va a subir por la escalera apoyada. El jefe de línea dice que será más rápido que discutir. ¿Qué decide?"
+			},
+			"data": {},
+			"imperfect": {
+				"en": "You cannot tell yet whether the fitting is a fault that affects safety.",
+				"es": "Aún no sabe si la avería afecta a la seguridad."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "stop",
+						"label": {
+							"en": "Stop it now, make the area below safe, and raise a work request: lower the fitting or use a railed platform at the planned stop, restarting only when the named supervisor has seen the access in place",
+							"es": "Pararlo ya, asegurar la zona de abajo y abrir una orden: bajar la luminaria o usar plataforma con barandillas en la parada prevista, reanudando solo cuando el supervisor designado haya visto el acceso puesto"
+						},
+						"level": 2,
+						"why": {
+							"en": "It removes today's exposure, chooses a higher control and names who may restart.",
+							"es": "Elimina la exposición de hoy, elige un control superior y nombra quién puede reanudar."
+						}
+					},
+					{
+						"id": "harness",
+						"label": {
+							"en": "Stop, and allow it later today with a harness once an anchor and rescue plan are confirmed by a competent person",
+							"es": "Parar y permitirlo hoy más tarde con arnés cuando una persona competente confirme anclaje y plan de rescate"
+						},
+						"level": 1,
+						"why": {
+							"en": "Better than the ladder, but arrest is chosen while the facts show the work can be avoided or prevented.",
+							"es": "Mejor que la escalera, pero elige detener la caída cuando los datos muestran que se puede evitar o impedir."
+						}
+					},
+					{
+						"id": "hold",
+						"label": {
+							"en": "Let it go ahead with someone holding the ladder",
+							"es": "Dejar que siga con alguien sujetando la escalera"
+						},
+						"level": 0,
+						"why": {
+							"en": "Nothing prevents the fall and nobody has authorised the access.",
+							"es": "Nada impide la caída y nadie ha autorizado el acceso."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "a1",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Three overhead tasks",
+				"es": "Tres tareas en altura"
+			},
+			"brief": {
+				"en": "Choose a way for each task within 13 thousand. Say what must be seen before work starts and who may authorise it.",
+				"es": "Elija una forma para cada tarea sin pasar de 13 mil. Diga qué debe comprobarse antes y quién puede autorizarla."
+			},
+			"data": {},
+			"sheet": [
+				{
+					"en": "The light can be lowered, or reached from a platform at the planned stop. The filter unit can be moved to the ground, or the edge can take a temporary guardrail. The gauge can have a remote readout, or a fixed railed platform.",
+					"es": "La luminaria se puede bajar o alcanzar con plataforma en la parada. El equipo de filtro se puede bajar al suelo, o el borde admite barandilla temporal. El medidor admite indicador remoto o plataforma fija."
+				},
+				{
+					"en": "Costs in thousands: lower fitting 4, platform 2, move unit 6, temporary guardrail 3, remote readout 3, fixed platform 5, ladder 0, harness 1, reminder 0.",
+					"es": "Costes en miles: bajar luminaria 4, plataforma 2, trasladar equipo 6, barandilla temporal 3, indicador remoto 3, plataforma fija 5, escalera 0, arnés 1, recordatorio 0."
+				}
+			],
+			"imperfect": {
+				"en": "Costs are estimates and nobody has surveyed the roof.",
+				"es": "Los costes son estimaciones y nadie ha inspeccionado la cubierta."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "higher",
+						"kind": "total",
+						"text": {
+							"en": "No task uses a ladder, an unplanned harness or a reminder where the fall can be avoided or prevented",
+							"es": "Ninguna tarea usa escalera, arnés sin plan o recordatorio cuando la caída se puede evitar o impedir"
+						},
+						"why": {
+							"en": "For each of these tasks the facts show a way to avoid the work at height or prevent the fall.",
+							"es": "Para cada tarea los datos muestran cómo evitar el trabajo en altura o impedir la caída."
+						},
+						"column": "action",
+						"amounts": {
+							"lamp": {
+								"lower": 0,
+								"mewp": 0,
+								"ground": 0,
+								"rail": 0,
+								"remote": 0,
+								"deck": 0,
+								"ladder": 1,
+								"harness": 1,
+								"care": 1
+							},
+							"filter": {
+								"lower": 0,
+								"mewp": 0,
+								"ground": 0,
+								"rail": 0,
+								"remote": 0,
+								"deck": 0,
+								"ladder": 1,
+								"harness": 1,
+								"care": 1
+							},
+							"gauge": {
+								"lower": 0,
+								"mewp": 0,
+								"ground": 0,
+								"rail": 0,
+								"remote": 0,
+								"deck": 0,
+								"ladder": 1,
+								"harness": 1,
+								"care": 1
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "fit",
+						"kind": "total",
+						"text": {
+							"en": "Each choice suits its own task",
+							"es": "Cada elección corresponde a su tarea"
+						},
+						"why": {
+							"en": "An action built for another task leaves this one open.",
+							"es": "Una acción pensada para otra tarea deja esta abierta."
+						},
+						"column": "action",
+						"amounts": {
+							"lamp": {
+								"lower": 0,
+								"mewp": 0,
+								"ground": 1,
+								"rail": 1,
+								"remote": 1,
+								"deck": 1,
+								"ladder": 1,
+								"harness": 1,
+								"care": 1
+							},
+							"filter": {
+								"lower": 1,
+								"mewp": 1,
+								"ground": 0,
+								"rail": 0,
+								"remote": 1,
+								"deck": 1,
+								"ladder": 1,
+								"harness": 1,
+								"care": 1
+							},
+							"gauge": {
+								"lower": 1,
+								"mewp": 1,
+								"ground": 1,
+								"rail": 1,
+								"remote": 0,
+								"deck": 0,
+								"ladder": 1,
+								"harness": 1,
+								"care": 1
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "budget",
+						"kind": "total",
+						"text": {
+							"en": "The plan costs no more than 13 thousand",
+							"es": "El plan no cuesta más de 13 mil"
+						},
+						"why": {
+							"en": "Spend where the exposure repeats.",
+							"es": "Gaste donde la exposición se repite."
+						},
+						"column": "action",
+						"amounts": {
+							"lamp": {
+								"lower": 4,
+								"mewp": 2,
+								"ground": 6,
+								"rail": 3,
+								"remote": 3,
+								"deck": 5,
+								"ladder": 0,
+								"harness": 1,
+								"care": 0
+							},
+							"filter": {
+								"lower": 4,
+								"mewp": 2,
+								"ground": 6,
+								"rail": 3,
+								"remote": 3,
+								"deck": 5,
+								"ladder": 0,
+								"harness": 1,
+								"care": 0
+							},
+							"gauge": {
+								"lower": 4,
+								"mewp": 2,
+								"ground": 6,
+								"rail": 3,
+								"remote": 3,
+								"deck": 5,
+								"ladder": 0,
+								"harness": 1,
+								"care": 0
+							}
+						},
+						"max": 13
+					},
+					{
+						"id": "check",
+						"kind": "filled",
+						"text": {
+							"en": "Every task says what must be seen before work starts",
+							"es": "Cada tarea dice qué hay que comprobar antes"
+						},
+						"why": {
+							"en": "Work starts on evidence, not on a plan on paper.",
+							"es": "El trabajo empieza con evidencia, no con un papel."
+						},
+						"column": "check",
+						"min_length": 20
+					},
+					{
+						"id": "owner",
+						"kind": "filled",
+						"text": {
+							"en": "Every task names who may authorise it",
+							"es": "Cada tarea nombra quién puede autorizarla"
+						},
+						"why": {
+							"en": "Somebody must be able to refuse.",
+							"es": "Alguien tiene que poder negarse."
+						},
+						"column": "owner",
+						"min_length": 8
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "Gutter clean-out",
+			"es": "Limpieza de canaleta"
+		},
+		"brief": {
+			"en": "Maintenance asks to clear a roof gutter before rain. Accept or send back each proposal before anyone talks about method.",
+			"es": "Mantenimiento pide limpiar una canaleta antes de la lluvia. Acepte o devuelva cada propuesta antes de hablar del método."
+		},
+		"data": {},
+		"imperfect": {
+			"en": "The roof has not been surveyed and the forecast may change.",
+			"es": "La cubierta no está inspeccionada y el pronóstico puede cambiar."
+		},
+		"task": {
+			"type": "register",
+			"register": "gutter"
+		}
+	},
+	"registers": {
+		"levels": {
+			"id": "levels",
+			"title": {
+				"en": "Ways to get the light fitting changed",
+				"es": "Formas de cambiar la luminaria"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "level",
+					"kind": "choice",
+					"label": {
+						"en": "What it does",
+						"es": "Qué hace"
+					},
+					"choices": [
+						{
+							"id": "avoid",
+							"label": {
+								"en": "Avoid: nobody has to go up",
+								"es": "Evitar: nadie tiene que subir"
+							}
+						},
+						{
+							"id": "prevent",
+							"label": {
+								"en": "Prevent: platform or guardrail stops a fall",
+								"es": "Prevenir: plataforma o barandilla impide caer"
+							}
+						},
+						{
+							"id": "restraint",
+							"label": {
+								"en": "Restraint or positioning: tied so the edge is out of reach, or held in place",
+								"es": "Sujeción o posicionamiento: atado sin llegar al borde, o sostenido"
+							}
+						},
+						{
+							"id": "arrest",
+							"label": {
+								"en": "Arrest: the fall happens and is stopped",
+								"es": "Detención: se cae y el sistema detiene"
+							}
+						},
+						{
+							"id": "admin",
+							"label": {
+								"en": "Administrative only: rules, care, a helper",
+								"es": "Solo administrativo: normas, cuidado, un ayudante"
+							}
+						}
+					]
+				},
+				{
+					"id": "note",
+					"kind": "text",
+					"label": {
+						"en": "Note",
+						"es": "Nota"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "lower",
+					"label": {
+						"en": "Lower the fitting on a chain and change it from the floor",
+						"es": "Bajar la luminaria con una cadena y cambiarla desde el suelo"
+					}
+				},
+				{
+					"id": "platform",
+					"label": {
+						"en": "A mobile work platform with guardrails at the next planned stop",
+						"es": "Plataforma móvil con barandillas en la próxima parada"
+					}
+				},
+				{
+					"id": "tether",
+					"label": {
+						"en": "A harness on a short line so the person cannot reach the edge",
+						"es": "Arnés con cabo corto que impide llegar al borde"
+					}
+				},
+				{
+					"id": "lanyard",
+					"label": {
+						"en": "A harness and shock-absorbing lanyard at an anchor overhead",
+						"es": "Arnés y cabo con absorbedor en un anclaje elevado"
+					}
+				},
+				{
+					"id": "held",
+					"label": {
+						"en": "The leaning ladder, with a second person holding it",
+						"es": "La escalera apoyada, con otra persona sujetándola"
+					}
+				},
+				{
+					"id": "care",
+					"label": {
+						"en": "Tell the person to be careful because it is five minutes",
+						"es": "Decir que tenga cuidado porque son cinco minutos"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"lower.level": {
+						"accept": [
+							"avoid"
+						],
+						"why": {
+							"en": "The work is done on the ground. The New South Wales code asks for this first, where reasonably practicable.",
+							"es": "El trabajo se hace en el suelo. El código de Nueva Gales del Sur pide esto primero, cuando sea razonablemente posible."
+						}
+					},
+					"platform.level": {
+						"accept": [
+							"prevent"
+						],
+						"why": {
+							"en": "Guardrails stop the fall before it starts and protect anyone on the platform.",
+							"es": "Las barandillas impiden la caída y protegen a quien esté en la plataforma."
+						}
+					},
+					"tether.level": {
+						"accept": [
+							"restraint"
+						],
+						"why": {
+							"en": "The line stops the person reaching the edge. It depends on length, anchor and use.",
+							"es": "El cabo impide llegar al borde. Depende de la longitud, el anclaje y el uso."
+						},
+						"errors": {
+							"arrest": {
+								"en": "A restraint stops you reaching the edge; arrest stops you after you go over.",
+								"es": "La sujeción impide llegar al borde; la detención frena después de caer."
+							}
+						}
+					},
+					"lanyard.level": {
+						"accept": [
+							"arrest"
+						],
+						"why": {
+							"en": "The person can still fall. It needs clear space below and a rescue plan.",
+							"es": "La persona aún puede caer. Necesita espacio libre debajo y un plan de rescate."
+						},
+						"errors": {
+							"prevent": {
+								"en": "A lanyard does not prevent a fall. It limits how it ends.",
+								"es": "Un cabo no impide la caída. Limita cómo termina."
+							}
+						}
+					},
+					"held.level": {
+						"accept": [
+							"admin"
+						],
+						"why": {
+							"en": "A helper does not stop the person on the ladder falling from it.",
+							"es": "Un ayudante no impide que quien está en la escalera caiga."
+						},
+						"errors": {
+							"prevent": {
+								"en": "Holding a ladder steadies its feet. It puts no barrier round the person.",
+								"es": "Sujetar la escalera fija su base. No pone ninguna barrera."
+							}
+						}
+					},
+					"care.level": {
+						"accept": [
+							"admin"
+						],
+						"why": {
+							"en": "Short does not mean low risk.",
+							"es": "Corto no significa poco riesgo."
+						}
+					}
+				}
+			}
+		},
+		"when": {
+			"id": "when",
+			"title": {
+				"en": "Which rule asks for action?",
+				"es": "¿Qué norma pide actuar?"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "osha",
+					"kind": "choice",
+					"label": {
+						"en": "US 29 CFR 1910.28 edge rule applies",
+						"es": "Se aplica la regla de borde de 29 CFR 1910.28"
+					},
+					"choices": [
+						{
+							"id": "yes",
+							"label": {
+								"en": "Yes",
+								"es": "Sí"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "No",
+								"es": "No"
+							}
+						}
+					]
+				},
+				{
+					"id": "nsw",
+					"kind": "choice",
+					"label": {
+						"en": "NSW: the fall risk must be managed",
+						"es": "NSW: hay que gestionar el riesgo de caída"
+					},
+					"choices": [
+						{
+							"id": "yes",
+							"label": {
+								"en": "Yes",
+								"es": "Sí"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "No",
+								"es": "No"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "low",
+					"label": {
+						"en": "General industry: platform edge 3 ft (0.9 m) above a concrete floor; a fall is likely to injure",
+						"es": "Industria general: borde de plataforma a 0,9 m (3 pies) sobre hormigón; una caída probablemente lesione"
+					}
+				},
+				{
+					"id": "four",
+					"label": {
+						"en": "General industry: mezzanine edge 4 ft (1.2 m) above the floor",
+						"es": "Industria general: borde de entreplanta a 1,2 m (4 pies)"
+					}
+				},
+				{
+					"id": "ten",
+					"label": {
+						"en": "General industry: unguarded roof edge 10 ft (3 m) up",
+						"es": "Industria general: borde de cubierta sin proteger a 3 m (10 pies)"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"low.osha": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "On 21 December 2026 the 1910.28 unprotected edge rule started at 4 ft (1.2 m).",
+							"es": "El 21 de diciembre de 2026 la regla de borde de 1910.28 empezaba en 4 pies (1,2 m)."
+						},
+						"errors": {
+							"yes": {
+								"en": "Below 4 ft that edge rule does not apply. Other duties may.",
+								"es": "Por debajo de 4 pies no se aplica esa regla de borde. Puede haber otros deberes."
+							}
+						}
+					},
+					"low.nsw": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "The New South Wales code gives no minimum height: a fall reasonably likely to injure must be managed.",
+							"es": "El código de Nueva Gales del Sur no fija altura mínima: hay que gestionar toda caída que razonablemente pueda lesionar."
+						},
+						"errors": {
+							"no": {
+								"en": "No height threshold starts the duty in New South Wales.",
+								"es": "En Nueva Gales del Sur no hay altura mínima para el deber."
+							}
+						}
+					},
+					"four.osha": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "4 ft or more: guardrail, safety net or personal fall protection.",
+							"es": "4 pies o más: barandilla, red o protección individual."
+						}
+					},
+					"four.nsw": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "A fall from there is likely to injure.",
+							"es": "Una caída desde ahí probablemente lesione."
+						}
+					},
+					"ten.osha": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "Well above 4 ft.",
+							"es": "Muy por encima de 4 pies."
+						}
+					},
+					"ten.nsw": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "It must be managed; if it is construction work above 2 m, a written safe work method statement is also needed.",
+							"es": "Hay que gestionarlo; si es construcción por encima de 2 m, además se exige un método de trabajo seguro escrito."
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Three overhead tasks",
+				"es": "Tres tareas en altura"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "action",
+					"kind": "choice",
+					"label": {
+						"en": "Way of doing it",
+						"es": "Forma de hacerlo"
+					},
+					"choices": [
+						{
+							"id": "lower",
+							"label": {
+								"en": "Lower the fitting, work from the floor",
+								"es": "Bajar la luminaria y trabajar desde el suelo"
+							}
+						},
+						{
+							"id": "mewp",
+							"label": {
+								"en": "Work platform with guardrails at the planned stop",
+								"es": "Plataforma con barandillas en la parada prevista"
+							}
+						},
+						{
+							"id": "ground",
+							"label": {
+								"en": "Move the filter unit to ground level",
+								"es": "Trasladar el equipo de filtro al suelo"
+							}
+						},
+						{
+							"id": "rail",
+							"label": {
+								"en": "Temporary guardrail along the roof edge",
+								"es": "Barandilla temporal en el borde de la cubierta"
+							}
+						},
+						{
+							"id": "remote",
+							"label": {
+								"en": "Fit a remote readout at floor level",
+								"es": "Poner un indicador remoto a nivel del suelo"
+							}
+						},
+						{
+							"id": "deck",
+							"label": {
+								"en": "Fixed platform with guardrails and stair",
+								"es": "Plataforma fija con barandillas y escalera"
+							}
+						},
+						{
+							"id": "ladder",
+							"label": {
+								"en": "Use a ladder today",
+								"es": "Usar hoy una escalera"
+							}
+						},
+						{
+							"id": "harness",
+							"label": {
+								"en": "Harness and lanyard, rescue to be worked out later",
+								"es": "Arnés y cabo; el rescate se verá después"
+							}
+						},
+						{
+							"id": "care",
+							"label": {
+								"en": "Remind the person to be careful",
+								"es": "Recordar que tenga cuidado"
+							}
+						}
+					]
+				},
+				{
+					"id": "check",
+					"kind": "text",
+					"label": {
+						"en": "What must be seen before work starts",
+						"es": "Qué hay que comprobar antes de empezar"
+					}
+				},
+				{
+					"id": "owner",
+					"kind": "text",
+					"label": {
+						"en": "Who may authorise it",
+						"es": "Quién puede autorizarlo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "lamp",
+					"label": {
+						"en": "Change the light above the line",
+						"es": "Cambiar la luminaria sobre la línea"
+					}
+				},
+				{
+					"id": "filter",
+					"label": {
+						"en": "Change a filter on a roof unit 1 m from an open edge, every month",
+						"es": "Cambiar cada mes un filtro en un equipo a 1 m de un borde abierto de la cubierta"
+					}
+				},
+				{
+					"id": "gauge",
+					"label": {
+						"en": "Read a tank gauge 3 m up, every shift",
+						"es": "Leer cada turno un medidor a 3 m de altura en un depósito"
+					}
+				}
+			],
+			"answer": {
+				"cells": {}
+			}
+		},
+		"gutter": {
+			"id": "gutter",
+			"title": {
+				"en": "Proposals for the gutter",
+				"es": "Propuestas para la canaleta"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "verdict",
+					"kind": "choice",
+					"label": {
+						"en": "Verdict",
+						"es": "Dictamen"
+					},
+					"choices": [
+						{
+							"id": "accept",
+							"label": {
+								"en": "Accept",
+								"es": "Aceptar"
+							}
+						},
+						{
+							"id": "back",
+							"label": {
+								"en": "Send back",
+								"es": "Devolver"
+							}
+						}
+					]
+				},
+				{
+					"id": "note",
+					"kind": "text",
+					"label": {
+						"en": "Reason",
+						"es": "Motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "pole",
+					"label": {
+						"en": "Clear it from the ground with a long vacuum pole",
+						"es": "Limpiarla desde el suelo con una pértiga de aspiración"
+					}
+				},
+				{
+					"id": "lift",
+					"label": {
+						"en": "A work platform with guardrails on firm ground, operated by a trained person",
+						"es": "Plataforma con barandillas sobre suelo firme, manejada por persona formada"
+					}
+				},
+				{
+					"id": "lean",
+					"label": {
+						"en": "A ladder leaned on the gutter and moved along",
+						"es": "Una escalera apoyada en la canaleta que se va moviendo"
+					}
+				},
+				{
+					"id": "bracket",
+					"label": {
+						"en": "A harness clipped to a gutter bracket",
+						"es": "Un arnés enganchado a un soporte de la canaleta"
+					}
+				},
+				{
+					"id": "edge",
+					"label": {
+						"en": "Temporary guardrail at the roof edge, fitted before anyone goes near",
+						"es": "Barandilla temporal en el borde, puesta antes de acercarse"
+					}
+				},
+				{
+					"id": "rain",
+					"label": {
+						"en": "Go up today without a plan because rain is coming",
+						"es": "Subir hoy sin plan porque viene lluvia"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"pole.verdict": {
+						"accept": [
+							"accept"
+						],
+						"why": {
+							"en": "Nobody goes up.",
+							"es": "Nadie sube."
+						}
+					},
+					"lift.verdict": {
+						"accept": [
+							"accept"
+						],
+						"why": {
+							"en": "Guardrails prevent the fall and a trained person runs the platform.",
+							"es": "Las barandillas impiden la caída y una persona formada maneja la plataforma."
+						}
+					},
+					"lean.verdict": {
+						"accept": [
+							"back"
+						],
+						"why": {
+							"en": "It loads the gutter and invites overreaching.",
+							"es": "Carga la canaleta e invita a estirarse de más."
+						}
+					},
+					"bracket.verdict": {
+						"accept": [
+							"back"
+						],
+						"why": {
+							"en": "A gutter bracket is not an anchor. 29 CFR 1910.140 set 5,000 lb per person, or a qualified person's design, on 21 December 2026.",
+							"es": "Un soporte de canaleta no es un anclaje. El 21 de diciembre de 2026, 29 CFR 1910.140 fijaba 5.000 libras por persona, o el diseño de una persona cualificada."
+						}
+					},
+					"edge.verdict": {
+						"accept": [
+							"accept"
+						],
+						"why": {
+							"en": "The barrier is in place before the exposure.",
+							"es": "La barrera está antes de la exposición."
+						}
+					},
+					"rain.verdict": {
+						"accept": [
+							"back"
+						],
+						"why": {
+							"en": "A deadline is not a control. Postpone or clear it another way.",
+							"es": "Un plazo no es un control. Aplazar o limpiar de otra forma."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"outcomes": [
+			{
+				"id": "apply",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "En parte"
+						},
+						"descriptor": {
+							"en": "Most proposals placed rightly.",
+							"es": "La mayoría de propuestas bien situadas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 60
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Logrado"
+						},
+						"descriptor": {
+							"en": "All placed and the published sums right.",
+							"es": "Todas bien y las sumas publicadas correctas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s2:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "analyse",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "En parte"
+						},
+						"descriptor": {
+							"en": "Most edges judged rightly under both rules.",
+							"es": "La mayoría de bordes bien juzgados."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 60
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Logrado"
+						},
+						"descriptor": {
+							"en": "Every edge right under both rules.",
+							"es": "Todos los bordes bien."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "evaluate",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "En parte"
+						},
+						"descriptor": {
+							"en": "Stops the ladder climb.",
+							"es": "Detiene la subida a la escalera."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Logrado"
+						},
+						"descriptor": {
+							"en": "Stops it, picks a higher control and names who restarts.",
+							"es": "La detiene, elige un control superior y nombra quién reanuda."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "create",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "En parte"
+						},
+						"descriptor": {
+							"en": "A plan with no ladder, unplanned harness or reminder.",
+							"es": "Un plan sin escalera, arnés sin plan ni recordatorio."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:complete",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.higher",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Logrado"
+						},
+						"descriptor": {
+							"en": "Also every choice suits its task, within budget, with a check and an authoriser.",
+							"es": "Además cada elección corresponde a su tarea, dentro del presupuesto, con comprobación y responsable."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:complete",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.higher",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.fit",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.budget",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.check",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.owner",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "apply",
+					"when": {
+						"all": [
+							{
+								"metric": "cells_pct",
+								"gte": 80
+							},
+							{
+								"metric": "complete",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "short_is_safe",
+			"title": {
+				"en": "A short job can use whatever is nearby",
+				"es": "Un trabajo corto se puede hacer con lo que haya"
+			},
+			"explain": {
+				"en": "The fall does not get shorter because the task does.",
+				"es": "La caída no es menor porque la tarea sea corta."
+			},
+			"exposed_by": [
+				"a1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "crit.higher",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "lanyard_is_distance",
+			"title": {
+				"en": "A harness needs only the lanyard's length of space",
+				"es": "Un arnés solo necesita el largo del cabo"
+			},
+			"explain": {
+				"en": "Add the deceleration, the person and a margin. Under a low anchor the floor may come first.",
+				"es": "Sume el frenado, la persona y un margen. Con un anclaje bajo el suelo puede llegar antes."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.lanyard",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "one_height",
+			"title": {
+				"en": "There is one legal height for everyone",
+				"es": "Hay una sola altura legal para todos"
+			},
+			"explain": {
+				"en": "It depends on the jurisdiction and the kind of work.",
+				"es": "Depende de la jurisdicción y del tipo de trabajo."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.low.nsw",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 75,
+		"plan": [
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "The request and the order of controls.",
+					"es": "La petición y el orden de los controles."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "The published clearance sum and the two rule books.",
+					"es": "La suma publicada y las dos normas."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "The decision and the three-task plan; swap plans.",
+					"es": "La decisión y el plan de tres tareas; intercambien planes."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Unfamiliar case and debrief.",
+					"es": "Caso nuevo y puesta en común."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Who at your site can refuse a five-minute job, and what backs them up?",
+				"es": "¿Quién en su centro puede negarse a un trabajo de cinco minutos y qué le respalda?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Falls from height; hierarchy of controls; authorisation of work",
+				"es": "Caídas de altura; jerarquía de controles; autorización de trabajos"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Adams, N., 'Gravitational Hazards', chapter 27, The Core Body of Knowledge for the Generalist OHS Professional, 2nd edition, Australian Institute of Health and Safety, 2019, sections 4.5 and 5.2 and 'Fall arrest/restraint'",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Yale University Environmental Health and Safety, 'Active Fall Protection Reminders', web resource 1104, copy dated 3 November 2025, items 1 to 9 and the fall distance sample calculations",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Florida State University Environmental Health and Safety, safety manual, 'Fall Protection' program, purpose, hazard elimination and rescue plan sections",
+				"status": "confirmed"
+			},
+			{
+				"cite": "SafeWork NSW, Code of practice: Managing the risk of falls at workplaces, August 2019, introduction, management of risk of fall, portable ladders and emergency procedures",
+				"status": "confirmed"
+			},
+			{
+				"cite": "29 CFR 1910.28, Duty to have fall protection and falling object protection, paragraphs (a) and (b), read on osha.gov",
+				"status": "confirmed"
+			},
+			{
+				"cite": "29 CFR 1910.140, Personal fall protection systems, paragraphs (c) and (d), read on osha.gov",
+				"status": "confirmed"
+			}
+		]
+	}
+}
