@@ -648,6 +648,13 @@ func rules(game) -> void:
 	check(press(game,"Change assignment rule (now Least loaded)"),"change assignment again")
 	check(surface.decisions_now().assignee=="Mara" and surface.decisions_now().next==due.next,"most skilled picks the Cutting specialist")
 	check(s.scheduling_rules.release.kind=="material_ready" and s.scheduling_rules.dispatch=="due" and s.scheduling_rules.assignment=="most_skilled","the rules are game state (saved with the game)")
+	# #1260: a paced release on the rules page shows blocked and starved minutes, and a too-fast pitch is called a mistake.
+	s.scheduling_rules.release={"kind":"all","limit":0}
+	check(press(game,"Change release policy (now push)") and press(game,"Change release policy (now kanban 2 cards)") and press(game,"Change release policy (now heijunka pitch 4)"),"cycle the release policy to paced")
+	check(s.scheduling_rules.policy.kind=="paced" and int(s.scheduling_rules.policy.pitch)==4,"the paced policy keeps its pitch in the saved rules: "+str(s.scheduling_rules.policy))
+	check(page(game).contains("Cut: blocked") and page(game).contains("Bend: blocked") and page(game).contains("Pack: blocked") and page(game).contains("starved") and page(game).contains("Pitch 4 min against the slowest station 6 min") and page(game).contains("The pitch is faster than the slowest station"),"a pitch of 4 against a 6 minute station is shown as too fast with blocked and starved minutes:\n"+page(game))
+	check(press(game,"Change pitch (now 4 min)") and int(s.scheduling_rules.policy.pitch)==6 and not page(game).contains("The pitch is faster than the slowest station"),"a pitch of 6 matches the slowest station and the warning goes")
+	s.scheduling_rules.erase("policy")
 	# MF-014: late in the shift, the plan names a shift, a resource and a material dependency.
 	s.minute=210
 	surface.reschedule(2,270)

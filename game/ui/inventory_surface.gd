@@ -50,6 +50,7 @@ const Vsm=preload("res://game/sim/value_stream.gd")
 const StandardWork=preload("res://game/sim/standard_work.gd")
 const L=preload("res://game/ui/localization.gd")
 
+const PITCHES=[2,4,6,8]
 const RELEASE_NAMES={"all":"Release all backlog","wip_cap":"WIP cap","material_ready":"Material ready only"}
 const DISPATCH_NAMES={"fifo":"First in, first out","due":"Earliest due date","shortest":"Shortest work first"}
 const ASSIGNMENT_NAMES={"first_qualified":"First qualified","least_loaded":"Least loaded","most_skilled":"Most skilled"}
@@ -1345,7 +1346,7 @@ func set_rule(part: String, value: String, limit: int=0) -> String:
 	var next: Dictionary=rules().duplicate(true)
 	match part:
 		"release": next.release={"kind":value,"limit":limit if value=="wip_cap" else 0}
-		"policy": next.policy={"kind":value,"cards":limit if value=="kanban" else 0,"pitch":limit if value=="heijunka" else 0}
+		"policy": next.policy={"kind":value,"cards":limit if value=="kanban" else 0,"pitch":limit if value in ["heijunka","paced"] else 0}
 		"dispatch": next.dispatch=value
 		"assignment": next.assignment=value
 	var issue: String=Rules.rules_issue(next)
@@ -1450,6 +1451,13 @@ func show_rules() -> void:
 	lines.append("  "+L.t("Paired run, 6 A then 6 B, 4 min each, 2 min changeover (teaching fixture, not your orders):"))
 	for row in Policy.compare(Policy.demo_orders(),Policy.demo_policies(policy),Policy.DEMO_SETUP,"A"):
 		lines.append("  "+L.f("%s: WIP %.1f, lead %.1f min, service %d%%, changeovers %d, done at %d",[L.t(Policy.label(row.policy)),row.wip,row.lead,int(row.service*100),row.changeovers,row.makespan]))
+	if policy.kind=="paced":
+		var run: Dictionary=Policy.paced_run(Policy.DEMO_LINE,Policy.DEMO_COUNT,int(policy.pitch))
+		lines.append("  "+L.f("Paced line, %d orders through Cut 3 · Bend 6 · Pack 4 min (teaching fixture, not your orders):",[Policy.DEMO_COUNT]))
+		lines.append("  "+L.f("Pitch %d min against the slowest station %d min · last order out at %d · waiting to start %d min in all",[int(run.pitch),int(run.slowest),int(run.makespan),int(run.head_wait)]))
+		for station in run.stations: lines.append("    "+L.f("%s: blocked %d min · starved %d min",[L.t(station.name),int(station.blocked),int(station.starved)]))
+		if run.too_fast: lines.append("  "+L.t("The pitch is faster than the slowest station: orders pile up in front of it and output does not rise."))
+		main.report_dialogs.report_link(L.f("Change pitch (now %d min)",int(policy.pitch)),func(): act(set_rule("policy","paced",PITCHES[(PITCHES.find(int(policy.pitch))+1)%PITCHES.size()]),show_rules))
 	main.report_dialogs.report_link(L.f("Change release policy (now %s)",L.t(Policy.label(policy))),func(): act(set_rule("policy",cycle(Policy.KINDS,policy.kind),2 if policy.kind=="push" else 4),show_rules))
 	main.report_dialogs.report_link(L.f("Change dispatch rule (now %s)",L.t(DISPATCH_NAMES[current.dispatch])),func(): act(set_rule("dispatch",cycle(Rules.DISPATCH_RULES,current.dispatch)),show_rules))
 	main.report_dialogs.report_link(L.f("Change assignment rule (now %s)",L.t(ASSIGNMENT_NAMES[current.assignment])),func(): act(set_rule("assignment",cycle(Rules.ASSIGNMENT_RULES,current.assignment)),show_rules))

@@ -4,9 +4,10 @@ extends RefCounted
 ##   kanban   at most `cards` orders hold a card; a card returns only when downstream consumes the
 ##            finished order (max(finish, due)), so the WIP cap is physical, not a rate.
 ##   heijunka one order per `pitch` minutes, the family furthest behind its share of the volume first.
+##   paced    one order per `pitch` minutes in arrival order; paced_run reports each station's blocked and starved minutes (#1260).
 ## Stored as the optional "policy" entry of state.scheduling_rules; saves without it are push.
 
-const KINDS=["push","kanban","heijunka"]
+const KINDS=["push","kanban","heijunka","paced"]
 const HOLDING=["queued","running","finished"]
 const MAX_CARDS=1000
 const MAX_STEPS=100000
@@ -15,10 +16,11 @@ static func default_policy() -> Dictionary:
 	return {"kind":"push","cards":0,"pitch":0}
 
 static func policy_issue(policy) -> String:
-	if not policy is Dictionary or policy.size()!=3 or policy.get("kind") not in KINDS: return "Release policy is push, kanban or heijunka with cards and pitch."
+	if not policy is Dictionary or policy.size()!=3 or policy.get("kind") not in KINDS: return "Release policy is push, kanban, heijunka or paced with cards and pitch."
 	if not Units.whole(policy.get("cards"),0,MAX_CARDS) or not Units.whole(policy.get("pitch"),0,MAX_CARDS): return "Cards and pitch are whole numbers of 0–1,000."
 	if policy.kind=="kanban" and int(policy.cards)<1: return "Kanban needs at least one card per loop."
 	if policy.kind=="heijunka" and int(policy.pitch)<1: return "Heijunka needs a pitch of at least 1 minute."
+	if policy.kind=="paced" and int(policy.pitch)<1: return "Paced release needs a pitch of at least 1 minute."
 	return ""
 
 const Units=preload("res://game/sim/units.gd")
@@ -30,10 +32,11 @@ static func release_ids(backlog: Array, orders: Array, policy: Dictionary, now: 
 		"kanban":
 			var held: int=orders.filter(func(order): return order.status in HOLDING).size()
 			return backlog.slice(0,maxi(0,int(policy.cards)-held)).map(func(order): return order.id)
-		"heijunka":
+		"heijunka", "paced":
 			var last: int=-1
 			for order in orders: last=maxi(last,int(order.get("released_at",-1)))
 			if backlog.is_empty() or (last>=0 and now>=0 and now-last<int(policy.pitch)): return []
+			if policy.kind=="paced": return [backlog[0].id]
 			var total: Dictionary={}
 			var out: Dictionary={}
 			for order in orders:
@@ -110,7 +113,35 @@ static func label(policy: Dictionary) -> String:
 	match policy.get("kind","push"):
 		"kanban": return "kanban %d cards" % int(policy.cards)
 		"heijunka": return "heijunka pitch %d" % int(policy.pitch)
+		"paced": return "paced pitch %d" % int(policy.pitch)
 	return "push"
+
+## A line of stations with no buffer between them, fed one order per `pitch` minutes. A finished order waits in its station
+## until the next one is free (blocked); a station with nothing to work on is starved. Orders that cannot start at the first
+## station when released wait at the release point (head_wait). Stations: {name, minutes}. A pitch under the slowest
+## station is too_fast: the first station blocks, the later ones starve and the head wait grows without limit (#1260).
+static func paced_run(stations: Array, count: int, pitch: int) -> Dictionary:
+	var n: int=stations.size()
+	if n<1 or count<1 or pitch<1: return {"error":"A paced run needs stations, orders and a pitch of at least 1 minute."}
+	var rows: Array=stations.map(func(station): return {"name":station.name,"minutes":int(station.minutes),"blocked":0,"starved":0})
+	var departed: Array=[]
+	for _i in n: departed.append(0)
+	var head_wait: int=0
+	var slowest: int=0
+	for row in rows: slowest=maxi(slowest,int(row.minutes))
+	for k in count:
+		var arrive: int=k*pitch
+		var previous: Array=departed.duplicate()
+		for i in n:
+			var start: int=maxi(arrive,int(previous[i]))
+			if i==0: head_wait+=start-arrive
+			rows[i].starved+=maxi(0,start-int(previous[i]))
+			var finish: int=start+int(rows[i].minutes)
+			var leave: int=finish if i==n-1 else maxi(finish,int(previous[i+1]))
+			rows[i].blocked+=leave-finish
+			departed[i]=leave
+			arrive=leave
+	return {"pitch":pitch,"slowest":slowest,"too_fast":pitch<slowest,"stations":rows,"makespan":int(departed[n-1]),"head_wait":head_wait,"orders":count}
 
 ## Teaching fixture shown on the rules page: six A then six B, 4 min each, 2 min changeover, all on hand at minute 0.
 const DEMO_SETUP=2
@@ -118,6 +149,9 @@ static func demo_orders() -> Array:
 	var rows: Array=[]
 	for i in 12: rows.append({"id":"%s%d" % ["A" if i<6 else "B",i%6+1],"family":"A" if i<6 else "B","arrival":0,"work":4,"due":0})
 	return rows
+
+const DEMO_LINE=[{"name":"Cut","minutes":3},{"name":"Bend","minutes":6},{"name":"Pack","minutes":4}]
+const DEMO_COUNT=8
 
 static func demo_policies(current: Dictionary) -> Array:
 	return [default_policy(),{"kind":"kanban","cards":maxi(1,int(current.get("cards",2))),"pitch":0},{"kind":"heijunka","cards":0,"pitch":maxi(1,int(current.get("pitch",4)))}]

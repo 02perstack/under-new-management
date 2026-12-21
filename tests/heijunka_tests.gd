@@ -51,6 +51,17 @@ func _initialize() -> void:
 	var matched: Dictionary=Policy.simulate(Policy.demo_orders(),level(6),2,"A")
 	var fast: Dictionary=Policy.simulate(Policy.demo_orders(),level(1),2,"A")
 	check(matched.max_held==1 and matched.makespan==72 and fast.max_held>matched.max_held and fast.wip>matched.wip,"pitch trades queue against responsiveness: %s" % [[matched.max_held,fast.max_held]])
+	# #1260: paced release is one order per pitch in arrival order; a pitch under the slowest station blocks the first and starves the last.
+	var paced: Dictionary={"kind":"paced","cards":0,"pitch":6}
+	var line: Array=[{"name":"Cut","minutes":3},{"name":"Bend","minutes":6},{"name":"Pack","minutes":4}]
+	var waiting: Array=Policy.demo_orders().map(func(o): return o.merged({"status":"backlog","released_at":-1}))
+	check(Policy.release_ids(waiting,waiting,paced,0)==["A1"] and Policy.release_ids(waiting,waiting.map(func(o): return o.merged({"released_at":10},true)),paced,12).is_empty(),"paced releases the first arrived order, then waits out the pitch")
+	check(Policy.policy_issue({"kind":"paced","cards":0,"pitch":0}).contains("pitch") and Policy.policy_issue(paced).is_empty(),"a paced policy needs a pitch")
+	var matched_line: Dictionary=Policy.paced_run(line,4,6)
+	var rushed: Dictionary=Policy.paced_run(line,4,2)
+	check(not matched_line.too_fast and matched_line.head_wait==0 and matched_line.stations.all(func(s): return s.blocked==0),"a pitch equal to the slowest station causes no blocking or queue: %s" % [matched_line])
+	check(rushed.too_fast and rushed.stations[0].blocked>0 and rushed.head_wait>0 and rushed.makespan==matched_line.makespan and matched_line.stations[2].starved>0,"a pitch faster than the slowest station blocks the first station and queues orders for no extra output: %s" % [rushed])
+	check(Policy.paced_run(line,0,6).has("error") and Policy.paced_run([],4,6).has("error") and Policy.paced_run(line,4,0).has("error"),"a paced run needs stations, orders and a pitch")
 	# Exploits: pitch 0 or huge cannot be used to look good.
 	for bad in [0,-3,"4",1001,null]:
 		var rules: Dictionary=Scheduling.default_rules()
