@@ -87,8 +87,10 @@ static func decide(orders: Array, people: Array, rules: Dictionary, now: int=-1)
 # ---------------------------------------------------------------- capacity-aware schedule (MF-014)
 ## jobs:      [{id, due, release, ops [{id, minutes, uses [resource ids], qualification, material {item, ready_at}}]}]
 ## resources: {id: {kind: machine|tool|dock|packing, name}}
-## people:    [{id, qualifications}]
-## shifts:    [[start, end], ...] working windows; an operation does not span a window.
+## people:    [{id, qualifications, available [[start, end], ...]}]; "available" is optional and holds the person's own
+##            working windows (their shift less leave). Without it they work every shift.
+## shifts:    [[start, end], ...] working windows in time order; an operation does not span a window.
+## "unplaced" lists jobs no qualified person is available long enough to finish.
 
 static func shift_fit(shifts: Array, start: int, minutes: int) -> int:
 	for window in shifts:
@@ -96,7 +98,42 @@ static func shift_fit(shifts: Array, start: int, minutes: int) -> int:
 		if begin+minutes<=int(window[1]): return begin
 	return -1
 
+static func ordered_windows(windows) -> bool:
+	if not windows is Array: return false
+	var previous: int=-MAX_MINUTE
+	for window in windows:
+		if not window is Array or window.size()!=2 or int(window[0])<previous or int(window[1])<int(window[0]): return false
+		previous=int(window[1])
+	return true
+
+## Why the inputs cannot be scheduled ("" when they can). A job may visit the same process twice, so operation ids repeat.
+static func input_issue(jobs: Array, people: Array, shifts: Array) -> String:
+	if not ordered_windows(shifts): return "Shift windows must be in time order and must not overlap."
+	var seen: Dictionary={}
+	for person in people:
+		if seen.has(person.id): return "Two people share the id %s." % person.id
+		seen[person.id]=true
+		if not ordered_windows(person.get("available",[])): return "%s: available windows must be in time order and must not overlap." % person.id
+	seen.clear()
+	for job in jobs:
+		if seen.has(job.id): return "Two jobs share the id %s." % job.id
+		seen[job.id]=true
+		for op in job.ops:
+			if int(op.minutes)<1: return "%s/%s needs a duration of at least 1 minute." % [job.id,op.id]
+	return ""
+
+## The first minute from `start` when the person can do the whole operation inside one shift window (-1 never).
+static func person_fit(shifts: Array, person: Dictionary, start: int, minutes: int) -> int:
+	if not person.has("available"): return shift_fit(shifts,start,minutes)
+	for window in shifts:
+		var at: int=shift_fit(person.available,maxi(start,int(window[0])),minutes)
+		if at>=0 and at+minutes<=int(window[1]): return at
+	return -1
+
 static func schedule(jobs: Array, resources: Dictionary, people: Array, shifts: Array) -> Dictionary:
+	var issue: String=input_issue(jobs,people,shifts)
+	if not issue.is_empty(): return {"error":issue}
+	var unplaced: Array=[]
 	var free: Dictionary={}
 	for id in resources: free[id]=0
 	var person_free: Dictionary={}
@@ -107,6 +144,7 @@ static func schedule(jobs: Array, resources: Dictionary, people: Array, shifts: 
 		var clock: int=int(job.get("release",0))
 		var ops: Array=[]
 		var constraint: Dictionary={}
+		var placed: bool=true
 		for op in job.ops:
 			var base: int=clock
 			var waits: Array=[]
@@ -116,18 +154,40 @@ static func schedule(jobs: Array, resources: Dictionary, people: Array, shifts: 
 			for id in op.get("uses",[]):
 				if not resources.has(id): return {"error":"%s/%s uses unknown resource %s." % [job.id,op.id,id]}
 				if int(free[id])>base: waits.append({"kind":"resource","name":"%s %s" % [resources[id].kind,resources[id].get("name",id)],"minutes":int(free[id])-base,"resource":id})
-			var person: String=""
-			var qualification: String=op.get("qualification","")
-			if not qualification.is_empty():
-				for candidate in people:
-					if qualification in candidate.qualifications and (person.is_empty() or int(person_free[candidate.id])<int(person_free[person])): person=candidate.id
-				if person.is_empty(): return {"error":"No one is qualified for %s on %s." % [qualification,job.id]}
-				if int(person_free[person])>base: waits.append({"kind":"resource","name":"people %s" % qualification,"minutes":int(person_free[person])-base,"resource":"people:"+qualification})
 			var ready: int=base
 			for wait in waits: ready=maxi(ready,base+int(wait.minutes))
-			var start: int=shift_fit(shifts,ready,int(op.minutes))
+			var minutes: int=int(op.minutes)
+			var person: String=""
+			var start: int=-1
+			var qualification: String=op.get("qualification","")
+			if qualification.is_empty(): start=shift_fit(shifts,ready,minutes)
+			else:
+				var qualified: bool=false
+				var dated: bool=false
+				for candidate in people:
+					if qualification not in candidate.qualifications: continue
+					qualified=true
+					dated=dated or candidate.has("available")
+					var at: int=person_fit(shifts,candidate,maxi(ready,int(person_free[candidate.id])),minutes)
+					if at>=0 and (person.is_empty() or at<start or (at==start and int(person_free[candidate.id])<int(person_free[person]))):
+						person=candidate.id
+						start=at
+				if not qualified: return {"error":"No one is qualified for %s on %s." % [qualification,job.id]}
+				if person.is_empty() and dated and shift_fit(shifts,ready,minutes)>=0:
+					unplaced.append(job.id)
+					placed=false
+					break
 			if start<0: return {"error":"%s/%s does not fit in any shift window." % [job.id,op.id]}
-			if start>ready: waits.append({"kind":"shift","name":"next shift at minute %d" % start,"minutes":start-ready})
+			var opens: int=ready
+			if not person.is_empty():
+				var free_at: int=maxi(ready,int(person_free[person]))
+				opens=shift_fit(shifts,free_at,minutes)
+				# Waiting for the person: still busy, or away when the shift is open.
+				var held: int=maxi(0,int(person_free[person])-base)+start-opens
+				if held>0: waits.append({"kind":"resource","name":"people %s" % qualification,"minutes":held,"resource":"people:"+qualification})
+				ready=free_at
+			else: opens=start
+			if opens>ready: waits.append({"kind":"shift","name":"next shift at minute %d" % opens,"minutes":opens-ready})
 			var finish: int=start+int(op.minutes)
 			for id in op.get("uses",[]):
 				free[id]=finish
@@ -137,13 +197,14 @@ static func schedule(jobs: Array, resources: Dictionary, people: Array, shifts: 
 				if constraint.is_empty() or int(wait.minutes)>int(constraint.minutes): constraint=wait.merged({"op":op.id})
 			ops.append({"id":op.id,"start":start,"finish":finish,"person":person,"waits":waits})
 			clock=finish
+		if not placed: continue
 		var late: int=maxi(0,clock-int(job.due))
 		var text: String="%s finishes at minute %d on time." % [job.id,clock]
 		if late>0 and not constraint.is_empty():
 			text="%s finishes at minute %d, %d min late; %s constraint: %s, %d min." % [job.id,clock,late,constraint.kind,constraint.name,int(constraint.minutes)]
 		elif late>0: text="%s finishes at minute %d, %d min late; its own work is longer than the time allowed." % [job.id,clock,late]
 		rows.append({"id":job.id,"finish":clock,"late":late,"ops":ops,"constraint":constraint,"text":text})
-	return {"jobs":rows,"busy":busy}
+	return {"jobs":rows,"busy":busy,"unplaced":unplaced}
 
 static func find_job(plan: Dictionary, id: String) -> Dictionary:
 	for row in plan.get("jobs",[]):

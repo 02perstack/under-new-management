@@ -687,6 +687,11 @@ func rules(game) -> void:
 	for row in plan.jobs: check(page(game).contains(L.dynamic(row.text)),"plan row shown: "+row.text)
 	var job4: Array=plan.jobs.filter(func(row): return row.id=="Job 4")
 	check(not job4.is_empty() and job4[0].constraint.kind=="material" and job4[0].constraint.name=="BAR@1","Job 4 waits for its bar delivery: "+str(job4))
+	# #985: the plan reads each person's own availability. With everyone on leave for two shifts no operation is placed.
+	for worker in s.workers: worker.personal_leave=[[0,100000]]
+	var away: Dictionary=surface.capacity_plan()
+	check(not away.has("error") and away.jobs.is_empty() and away.unplaced.has("Job 4"),"people on leave are not scheduled: "+str(away))
+	for worker in s.workers: worker.erase("personal_leave")
 	proved.append("ACC-208 each rule changes only its decision; capacity plan names shift, resource and material")
 
 # ---------------------------------------------------------------- Spanish
