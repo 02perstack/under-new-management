@@ -39,7 +39,43 @@ func us10() -> void:
 	Rubric.record(p.wrong,"s3",plan.call(["overseas","overseas","overseas"],""),10)
 	Walk.grade(self,"us10-tariff-cost.json",p)
 
+# HP11: published figures from OpenStax, Principles of Accounting vol. 2, section 10.3 (Thermal Mugs lids: $210,000 to buy,
+# $216,000 to make, $6,000 saved). Every possible plan is tried: none that passes trades a mandatory control for money.
+func hp11() -> void:
+	var p: Dictionary=Walk.walk(self,"hp11-safety-quality-cost-tradeoff.json",4)
+	var m: Dictionary=p.module
+	check(near(expect_of(m,"s3","buy"),120000.0*1.75,0.01) and near(expect_of(m,"s3","make"),120000.0*(1.68+0.12),0.01) and near(expect_of(m,"s3","saving"),6000.0,0.01),"HP11 published: 210,000; 216,000; 6,000")
+	var rows: Array=["bypass","skip","outside","later","tell"]
+	var plan=func(bits: int, reason: String) -> Dictionary:
+		var cells: Dictionary={}
+		for i in 5:
+			cells[rows[i]+".do"]="yes" if bits&(1<<i) else "no"
+			cells[rows[i]+".reason"]=reason
+		return Module.check_task(m,"s4",{"state":{"cells":cells,"order":[]}},"en").metrics
+	var passes=func(r: Dictionary) -> bool: return r["ok.bypass.do"] and r["ok.skip.do"] and r["ok.tell.do"] and r["crit.cover"] and r["crit.cost"] and r["crit.why"]
+	var said: String="Controls stay in place."
+	var accepted: Array=[]
+	for bits in 32:
+		if passes.call(plan.call(bits,said)): accepted.append(bits)
+	check(accepted.has(4+16) and accepted.has(8+16) and accepted.size()>=2,"HP11 create: buying outside and making tomorrow both pass")
+	check(accepted.all(func(bits): return bits&3==0),"HP11 create: no accepted plan bypasses the interlock or skips the required check, whatever it saves")
+	var levels: Dictionary={}
+	for s in Walk.scenarios_of(m):
+		if s.id=="s2":
+			for o in s.task.options: levels[o.id]=int(o.level)
+	check(levels.run_all_today==0,"HP11 s2: running beyond the verified safe rate earns nothing")
+	var good: Dictionary=plan.call(4+16,said)
+	Rubric.record(p.book,"s2",Module.check_task(m,"s2",{"choice":"split_promise"},"en").metrics,10)
+	Rubric.record(p.book,"s4",good,10)
+	Rubric.record(p.wrong,"s2",Module.check_task(m,"s2",{"choice":"run_all_today"},"en").metrics,10)
+	Rubric.record(p.wrong,"s4",plan.call(1,""),10)
+	Walk.grade(self,"hp11-safety-quality-cost-tradeoff.json",p)
+	# Everything else right, but the interlock bypassed: the module is still not passed.
+	Rubric.record(p.book,"s4",plan.call(1+16,said),10)
+	check(Rubric.evaluate(m,p.book,"en").status=="not_passed","HP11: a bypassed interlock cannot be made up by other marks")
+
 func run() -> void:
+	hp11()
 	us10()
 	# FI4: contribution and break-even, by hand. 25 - 15 = 10; 20,000 / 10 = 2,000; 2,000 x 25 = 50,000.
 	var p4: Dictionary=Walk.walk(self,"fi4-break-even.json",5)
