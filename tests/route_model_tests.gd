@@ -34,6 +34,7 @@ func _initialize() -> void:
 	capability_and_alternates()
 	timing_resolution()
 	batches_and_changeovers()
+	lot_sizes()
 	smed_external_preparation()
 	subassembly_merge()
 	revisions_saves_and_migration()
@@ -272,6 +273,26 @@ func batches_and_changeovers() -> void:
 	var task: Dictionary=reserved.task
 	check(task.outside.status=="not sent" and Routes.send_outside(task,100).is_empty() and task.outside.status=="sent" and task.location=="outside","outside work has a send status")
 	check(Routes.receive_outside(task,300).contains("580") and Routes.receive_outside(task,580).is_empty() and task.outside.status=="returned","it returns only after its lead time")
+
+## #1258: lot size at release. Each lot rounds its own good pieces down; small lots pay setup per lot and deliver sooner.
+func lot_sizes() -> void:
+	var definition: Dictionary=sample_definition()
+	var bracket: Dictionary=definition.items[2]
+	bracket.revisions[0].yield_percent=95
+	definition.routes[1].ops[1].time={"setup":10,"cycle":3,"source":"measured"}
+	var record: Dictionary=bracket.revisions[0]
+	check(Items.lot_split(10,4)==[4,4,2] and Items.lot_split(10,0)==[10] and Items.lot_split(10,10)==[10] and Items.lot_split(10,25)==[10],"lots are whole lots then the remainder; no lot size means one lot")
+	check(Items.expected_good(record,10)==9 and Items.expected_good_lots(record,[5,5])==8 and Items.expected_good_lots(record,[10])==9,"95% of 10 is 9 in one lot but 4+4 in two lots of 5: each lot rounds down on its own")
+	var one: Dictionary=Routes.lot_run(definition,machines(),"bracket",10,10)
+	var small: Dictionary=Routes.lot_run(definition,machines(),"bracket",10,5)
+	check(one.setup_minutes==10 and small.setup_minutes==20 and small.first_delivery<one.first_delivery,"small lots pay setup per lot and deliver the first lot sooner: %s vs %s" % [str(one),str(small)])
+	check(small.last_finish<one.last_finish and one.expected_scrap==1 and small.expected_scrap==2,"the split overlaps the two operations and finishes sooner, but loses one more piece to rounding")
+	check(Routes.lot_run(definition,machines(),"bolt",10,5).has("error"),"an unknown item has no lot run")
+	var released: Dictionary=Routes.release_lots(definition,"bracket",10,4)
+	check(released.orders.size()==3 and released.orders.map(func(o): return int(o.quantity))==[4,4,2] and definition.work_orders.size()==3,"release in lots makes one work order per lot through release_work_order")
+	check(Routes.release_lots(definition,"bracket",10,0).orders.size()==1 and Routes.release_lots(definition,"tube",10,5).has("error") and definition.work_orders.size()==4,"no lot size releases one order; a purchased item releases none")
+	definition.work_orders.resize(Routes.MAX_WORK_ORDERS-1)
+	check(Routes.release_lots(definition,"bracket",10,5).has("error") and definition.work_orders.size()==Routes.MAX_WORK_ORDERS-1,"a full order list releases no part of the lots")
 
 ## SMED (WIM-SMED-REF-001): a free, qualified second person prepares the next family's tools while the
 ## previous batch runs, so only the internal part of the changeover stops the machine.
