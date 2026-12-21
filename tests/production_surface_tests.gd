@@ -61,6 +61,7 @@ func run() -> void:
 	await revisions(game,surface)
 	await capability(game,surface)
 	routes_and_checks(game,surface)
+	lot_preview(surface)
 	await batches_and_outside(game,surface)
 	await merge_and_timeline(game,surface)
 	packing(surface)
@@ -485,6 +486,13 @@ func batches_and_outside(game, surface):
 	var returned_text: String=surface.outside_text(surface.task(task_id))
 	check(returned_text.contains("returned late at %dm, due 500m" % due_back)==(due_back>500) and (due_back<=500 or not returned_text.contains("returned from")),"a return after the due time says so: "+returned_text)
 	proved.append("ACC-1268 outside fee at dispatch, comparison and late return; ACC-174 split vs long batch, grouping vs due dates, machine/labour/elapsed, chosen plan, Zinc Works send/return over 480m")
+
+# #1258: the release preview names setup, first delivery, finish and scrap for one lot against a split.
+func lot_preview(surface) -> void:
+	var lines: Array[String]=surface.lot_lines("bracket",8,4)
+	check(lines.size()==3 and lines[0].contains("1 lot(s) of up to 8") and lines[1].contains("2 lot(s) of up to 4") and lines[2].contains("The split gives up: setup +10m"),"the release preview compares one lot with lots of 4 and names what the split gives up: "+str(lines))
+	check(surface.lot_lines("bracket",8,0).size()==2 and surface.lot_lines("tube",8,4).size()==1,"one lot shows no split line; a purchased item shows its error")
+	proved.append("#1258 lot size preview")
 
 # ---------------------------------------------------------------- ACC-175/177 merge and timeline (HF-06, MF-011, PX-066)
 

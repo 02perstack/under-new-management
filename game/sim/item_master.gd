@@ -160,6 +160,20 @@ static func geometry_after(record: Dictionary, completed_ops: Array) -> Dictiona
 static func expected_good(record: Dictionary, quantity: int) -> int:
 	return int(floor(quantity*float(record.yield_percent)/100.0+0.000001))
 
+## Lot sizes for a quantity: whole lots of `lot`, then the remainder; one lot when `lot` is not below the quantity (#1258).
+static func lot_split(quantity: int, lot: int) -> Array:
+	var lots: Array=[]
+	if lot<1 or lot>=quantity: return [quantity]
+	for _i in quantity/lot: lots.append(lot)
+	if quantity%lot>0: lots.append(quantity%lot)
+	return lots
+
+## Good pieces over split lots. Each lot rounds down on its own, so lots never add up to more than the whole run (#1258).
+static func expected_good_lots(record: Dictionary, lots: Array) -> int:
+	var good: int=0
+	for lot in lots: good+=expected_good(record,int(lot))
+	return good
+
 ## Whether a box (any axis order unless `fixed`) fits inside an opening or interior of three lengths.
 static func fits(box: Array, space: Array, fixed: bool=false) -> bool:
 	var a: Array=box.duplicate()

@@ -352,6 +352,61 @@ static func release_work_order(definition: Dictionary, item_id: String, quantity
 	definition.work_orders.append(order_entry)
 	return order_entry
 
+## Releases `quantity` pieces as work orders of `lot` pieces each (one order when `lot` covers the quantity), through
+## release_work_order. Returns the orders, or an error with nothing released (#1258).
+static func release_lots(definition: Dictionary, item_id: String, quantity: int, lot: int, parent: int=-1, operators: Array=[], minute: int=0, stock=null) -> Dictionary:
+	if not Units.whole(quantity,1,10000): return {"error":"Release 1–10,000 pieces."}
+	var lots: Array=Items.lot_split(quantity,lot)
+	if definition.work_orders.size()+lots.size()>MAX_WORK_ORDERS: return {"error":"The work order list is full."}
+	var orders: Array=[]
+	for size in lots:
+		var order_entry: Dictionary=release_work_order(definition,item_id,int(size),parent,operators,minute,stock)
+		if order_entry.has("error"): return order_entry if orders.is_empty() else {"error":order_entry.error,"orders":orders}
+		orders.append(order_entry)
+	return {"orders":orders}
+
+## One run of `quantity` pieces in lots of `lot` through the default revision's route from `minute`: lots queue behind one
+## another on each operation's machine, so a small lot finishes its first piece sooner and pays setup more often (#1258).
+## Returns lots, setup_minutes, first_delivery, last_finish, expected_good and expected_scrap. Outside work adds only its lead time.
+static func lot_run(definition: Dictionary, machines: Array, item_id: String, quantity: int, lot: int, minute: int=0, operators=null) -> Dictionary:
+	var item: Dictionary=Items.find(definition.items,item_id)
+	if item.is_empty(): return {"error":"Unknown item %s." % item_id}
+	var record: Dictionary=Items.revision(item,int(item.default_revision))
+	var route: Dictionary=find_route(definition,str(record.get("route","")))
+	if route.is_empty(): return {"error":"%s revision %d has no route." % [item.name,int(record.revision)]}
+	var lots: Array=Items.lot_split(quantity,lot)
+	var ops: Dictionary=op_index(route)
+	var geometry: Dictionary={"dims_cm":record.dims_cm,"mass_kg":record.mass_kg}
+	var chosen: Dictionary={}
+	for op_id in order(route):
+		var op: Dictionary=ops[op_id]
+		if op.has("outside"): continue
+		var pick: Dictionary=eligible(machines,op,geometry,int(lots.max()),operators)
+		if pick.machine.is_empty(): return {"error":str(pick.reason)}
+		chosen[op_id]=pick.machine
+	var free: Dictionary={}
+	var setup: int=0
+	var first: int=-1
+	var clock: int=minute
+	for size in lots:
+		clock=minute
+		for op_id in order(route):
+			var op: Dictionary=ops[op_id]
+			if op.has("outside"):
+				clock+=int(op.outside.get("lead_minutes",0))
+				continue
+			var machine: Dictionary={}
+			for entry in machines:
+				if entry.id==chosen[op_id]: machine=entry
+			var timing: Dictionary=occupancy(op,machine,int(size)) # every lot is its own batch, so each pays its setup
+			if timing.has("error"): return timing
+			clock=maxi(clock,int(free.get(machine.id,minute)))+int(timing.machine_minutes)
+			free[machine.id]=clock
+			setup+=int(timing.setup_minutes)
+		if first<0: first=clock
+	var good: int=Items.expected_good_lots(record,lots)
+	return {"lots":lots,"setup_minutes":setup,"first_delivery":first,"last_finish":clock,"expected_good":good,"expected_scrap":quantity-good}
+
 # ---------------------------------------------------------------- engineering change (MF-035)
 
 const MAX_CHANGES=64

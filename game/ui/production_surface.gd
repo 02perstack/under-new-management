@@ -887,6 +887,27 @@ func release(item_id: String, quantity: int, due: int=-1) -> Dictionary:
 	order.due=due if due>=0 else minute()+DEFAULT_LEAD
 	return order
 
+## Release in lots: one work order per lot through the same release (#1258).
+func release_lots(item_id: String, quantity: int, lot: int, due: int=-1) -> Dictionary:
+	if main.model.is_business() and has_definition(): add_placed_machines(definition().machines)
+	var result: Dictionary=Routes.release_lots(definition(),item_id,quantity,lot,-1,operators(),minute(),bill_stock())
+	if result.has("error"): return {"error":L.dynamic(result.error)}
+	for order in result.orders: order.due=due if due>=0 else minute()+DEFAULT_LEAD
+	return result
+
+## One lot against the chosen lot size: setup, first delivery, finish and expected scrap, and what the split gives up (#1258).
+func lot_lines(item_id: String, quantity: int, lot: int) -> Array[String]:
+	var lines: Array[String]=[]
+	var runs: Array=[]
+	for size in [quantity,lot]:
+		var run: Dictionary=Routes.lot_run(definition(),machines(),item_id,quantity,int(size),minute(),operators())
+		if run.has("error"): return [L.dynamic(run.error)]
+		runs.append(run)
+		lines.append(L.f("%d lot(s) of up to %d · setup %dm · first delivery at %dm · all done at %dm · expected scrap %d of %d",[run.lots.size(),int(run.lots[0]),int(run.setup_minutes),int(run.first_delivery),int(run.last_finish),int(run.expected_scrap),quantity]))
+	if runs[1].lots.size()>1:
+		lines.append(L.f("The split gives up: setup %+dm · first delivery %+dm · all done %+dm · expected scrap %+d",[int(runs[1].setup_minutes)-int(runs[0].setup_minutes),int(runs[1].first_delivery)-int(runs[0].first_delivery),int(runs[1].last_finish)-int(runs[0].last_finish),int(runs[1].expected_scrap)-int(runs[0].expected_scrap)]))
+	return lines
+
 # ---------------------------------------------------------------- clipboard pages
 
 func open(focus_station: int=-1) -> void:
@@ -1025,7 +1046,23 @@ func open_release(item_id: String, focus_station: int) -> void:
 	due.value=minute()+DEFAULT_LEAD
 	due.prefix=L.t("Due at minute")
 	body.add_child(due)
+	var lot=SpinBox.new()
+	lot.min_value=0
+	lot.max_value=10000
+	lot.prefix=L.t("Lot size (0 = one lot)")
+	body.add_child(lot)
+	var preview=Label.new()
+	body.add_child(preview)
+	var refresh=func(_value: float=0.0): preview.text="\n".join(lot_lines(item_id,int(quantity.value),int(lot.value)))
+	quantity.value_changed.connect(refresh)
+	lot.value_changed.connect(refresh)
 	dialog.confirmed.connect(func():
+		if int(lot.value)>0 and int(lot.value)<int(quantity.value):
+			var split: Dictionary=release_lots(item_id,int(quantity.value),int(lot.value),int(due.value))
+			main.set_status(split.error if split.has("error") else L.f("Released %d work orders for %s.",[split.orders.size(),item_name(item_id)]))
+			dialog.queue_free()
+			show_page(focus_station)
+			return
 		var order: Dictionary=release(item_id,int(quantity.value),int(due.value))
 		main.set_status(order.error if order.has("error") else L.f("Released WO %d for %s rev %d.",[int(order.id)+1,item_name(item_id),int(order.revision)]))
 		dialog.queue_free()
