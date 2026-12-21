@@ -168,7 +168,7 @@ func run() -> void:
 	Hazards.apply_control(game2,int(top.id),"interlock")
 	check(Hazards.residual(game2.s.hazards.areas[0])==15 and Hazards.residual(game2.s.hazards.areas[1])==100,"SA2: acting on the top-ranked hazard lowers its exposure; the unranked one is unchanged")
 
-	# SA2 published case (Krisper 2021, III, problem U): scores 6 and 4 and the plane's 200 litres a year are the printed figures.
+	# SA2 published case (Krisper 2021 preprint, not peer reviewed, III, problem U): scores 6 and 4 and the plane's 200 litres a year are the printed figures.
 	var leaks: Dictionary=Module.check_task(sa2,"k1",{"values":{"car_score":6,"plane_score":4,"car_litres":26,"plane_litres":200,"first_leak":200}},"en")
 	check(leaks.items.all(func(i): return i.ok),"SA2 published leaks: the matrix says 6 and 4, the litres say 26 and 200")
 	check(Module.check_task(sa2,"k1",{"values":{"first_leak":26}},"en").metrics["misconception.trusts_score"],"SA2: trusting the higher score is named")

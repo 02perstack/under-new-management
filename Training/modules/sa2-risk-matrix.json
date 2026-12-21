@@ -53,9 +53,17 @@
 	],
 	"sources": [
 		{
-			"cite": "Krisper, M. (Graz University of Technology), 'Problems with Risk Matrices Using Ordinal Scales', preprint arXiv:2103.05440v1, 2021, sections II and III",
+			"cite": "Duijm, N. J. (Technical University of Denmark), 'Recommendations on the use and design of risk matrices', Safety Science 76, 2015, pp. 21-31, accepted author version, sections 4 and 7",
 			"status": "confirmed",
 			"type": "university",
+			"url": "https://backend.orbit.dtu.dk/ws/files/107807316/Recommendations_on_the_use_and_design_of_risk_matrices_Accepted_Corrected.pdf",
+			"jurisdiction": "Denmark",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Krisper, M. (Graz University of Technology), 'Problems with Risk Matrices Using Ordinal Scales', preprint arXiv:2103.05440v1, 2021, sections II and III (not peer reviewed; source of the published leak example)",
+			"status": "confirmed",
+			"type": "preprint",
 			"url": "https://arxiv.org/pdf/2103.05440",
 			"jurisdiction": "Austria",
 			"checked": "2026-12-21"
@@ -69,7 +77,7 @@
 			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Nicholls, C. and Carroll, J., 'Is there value in a one size fits all approach to risk matrices?', IChemE Symposium Series 162, Hazards 27, 2017",
+			"cite": "Nicholls, C. and Carroll, J. (Risk and Hazard Management Consultants, RAS Ltd), 'Is there value in a one size fits all approach to risk matrices?', IChemE Symposium Series 162, Hazards 27, 2017",
 			"status": "confirmed",
 			"type": "professional institute",
 			"url": "https://www.icheme.org/media/15553/poster-14.pdf",
@@ -79,12 +87,12 @@
 	],
 	"disagreements": [
 		{
-			"en": "Whether to use a matrix at all. Krisper argues for dropping risk matrices and quantifying with ranges. The IChemE paper finds them useful if the matrix is built for its purpose. Goerlandt and Reniers keep the diagram but want the strength of the evidence shown beside each rating.",
-			"es": "Si usar una matriz. Krisper defiende abandonar las matrices y cuantificar con intervalos. El artículo de IChemE las considera útiles si se diseñan para su fin. Goerlandt y Reniers mantienen el diagrama pero quieren que se muestre la solidez de la evidencia junto a cada puntuación."
+			"en": "Whether to use a matrix at all. Krisper's preprint argues for dropping risk matrices and quantifying with ranges. Duijm prefers a quantified assessment where people agree on one, but says trying to stop matrix use is futile. The IChemE paper finds them useful if the matrix is built for its purpose. Goerlandt and Reniers keep the diagram but want the strength of the evidence shown beside each rating.",
+			"es": "Si usar una matriz. El prepublicado de Krisper defiende abandonar las matrices y cuantificar con intervalos. Duijm prefiere una evaluación cuantificada cuando hay acuerdo sobre ella, pero dice que intentar frenar el uso de matrices es inútil. El artículo de IChemE las considera útiles si se diseñan para su fin. Goerlandt y Reniers mantienen el diagrama pero quieren que se muestre la solidez de la evidencia junto a cada puntuación."
 		},
 		{
-			"en": "Multiplying scores. Krisper says ordinal scores have no defined product. The IChemE paper describes severity times frequency and scored indexes as common, and an index as one way to separate ties.",
-			"es": "Multiplicar puntuaciones. Krisper dice que las puntuaciones ordinales no tienen producto definido. El artículo de IChemE describe gravedad por frecuencia y los índices puntuados como habituales, y un índice como una forma de deshacer empates."
+			"en": "Multiplying scores. Krisper says ordinal scores have no defined product. Duijm says multiplying the category numbers suits categories that are roughly evenly spaced, and adding suits categories that each grow by a constant factor. The IChemE paper says risk is often presented as severity multiplied by frequency, and offers an index of summed component scores only as one way to separate ties.",
+			"es": "Multiplicar puntuaciones. Krisper dice que las puntuaciones ordinales no tienen producto definido. Duijm dice que multiplicar los números de categoría sirve cuando las categorías tienen un espaciado más o menos uniforme, y sumar cuando cada una crece por un factor constante. El artículo de IChemE dice que el riesgo suele presentarse como gravedad multiplicada por frecuencia, y ofrece un índice de puntuaciones de componentes sumadas solo como una forma de deshacer empates."
 		}
 	],
 	"scope": {
@@ -114,8 +122,8 @@
 				"es": "El método deja de servir cuando las puntuaciones se tratan como mediciones, las escalas difieren entre evaluadores o un número compara peligros distintos."
 			},
 			{
-				"en": "The two oil leaks are Krisper's published example of a ranking turned upside down. The paper prints about 100 litres a year for the car, which does not follow from its own half litre a week; the module uses 26. The plan task uses an invented site.",
-				"es": "Las dos fugas son el ejemplo publicado por Krisper de un orden invertido. El artículo imprime unos 100 litros al año para el coche, lo que no sale de su propio medio litro semanal; el módulo usa 26. La tarea del plan usa una planta inventada."
+				"en": "The two oil leaks are Krisper's published example of a ranking turned upside down, from a preprint that has not been peer reviewed. The paper prints about 100 litres a year for the car, which does not follow from its own half litre a week; the module uses 26. The plan task uses an invented site.",
+				"es": "Las dos fugas son el ejemplo publicado por Krisper de un orden invertido, de un prepublicado sin revisión por pares. El artículo imprime unos 100 litros al año para el coche, lo que no sale de su propio medio litro semanal; el módulo usa 26. La tarea del plan usa una planta inventada."
 			}
 		]
 	},
@@ -1545,7 +1553,11 @@
 		],
 		"reading": [
 			{
-				"cite": "Krisper, M. (Graz University of Technology), 'Problems with Risk Matrices Using Ordinal Scales', preprint arXiv:2103.05440v1, 2021, sections II and III",
+				"cite": "Duijm, N. J. (Technical University of Denmark), 'Recommendations on the use and design of risk matrices', Safety Science 76, 2015, pp. 21-31, accepted author version, sections 4 and 7",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Krisper, M. (Graz University of Technology), 'Problems with Risk Matrices Using Ordinal Scales', preprint arXiv:2103.05440v1, 2021, sections II and III (not peer reviewed; source of the published leak example)",
 				"status": "confirmed"
 			},
 			{
@@ -1553,7 +1565,7 @@
 				"status": "confirmed"
 			},
 			{
-				"cite": "Nicholls, C. and Carroll, J., 'Is there value in a one size fits all approach to risk matrices?', IChemE Symposium Series 162, Hazards 27, 2017",
+				"cite": "Nicholls, C. and Carroll, J. (Risk and Hazard Management Consultants, RAS Ltd), 'Is there value in a one size fits all approach to risk matrices?', IChemE Symposium Series 162, Hazards 27, 2017",
 				"status": "confirmed"
 			}
 		],
