@@ -479,6 +479,12 @@ func verifier(record: Dictionary) -> String:
 
 # ---------------------------------------------------------------- roster board (PX-042, MF-037, PX-046)
 
+const PEAK_NAMES={"overtime":"Overtime","temporary":"Temporary worker","decline":"Decline work"}
+
+func peak_line(option: Dictionary) -> String:
+	if option.get("unavailable",false): return L.f("%s: not available",L.t(PEAK_NAMES[option.kind]))
+	return L.f("%s: wage cost %s · %dm overtime · %dm short · %dm declined · %d tired",[L.t(PEAK_NAMES[option.kind]),L.money_cents(int(option.cost_cents)/100.0),int(option.overtime_minutes),int(option.short_minutes),int(option.declined_minutes),int(option.tired)])
+
 func labour_demand() -> Dictionary:
 	var row: Dictionary=DEMANDS[demand]
 	var wanted: Dictionary={}
@@ -589,10 +595,20 @@ func show_roster() -> void:
 		lines.append("  "+L.f("%s: %dm needed · %dm regular · %dm overtime · %dm short · qualified %s",[L.t(row.role),int(row.needed),int(row.regular),int(row.overtime),int(row.gap),
 			", ".join(row.qualified) if not row.qualified.is_empty() else L.t("nobody")]))
 	for line in plan.consequences: lines.append("  ! "+L.dynamic(line))
+	var peak: Dictionary=People.peak_options(model(),labour_demand())
+	if not peak.has("error"):
+		lines.append("")
+		lines.append(L.t("PEAK · OVERTIME, A TEMPORARY WORKER OR DECLINING WORK"))
+		for option in peak.options: lines.append("  "+peak_line(option))
 	link(L.f("Plan for: %s",L.t(DEMANDS[(demand+1)%DEMANDS.size()].name)),func():
 		demand=(demand+1)%DEMANDS.size()
 		show_roster())
 	link(L.t("Apply this labour plan"),func(): act(People.apply_labour_plan(model(),People.labour_plan(model(),labour_demand())),show_roster))
+	if not peak.has("error"):
+		for option in peak.options:
+			if option.get("unavailable",false): continue
+			var kind: String=option.kind
+			link(L.f("Run the next shift on: %s",L.t(PEAK_NAMES[kind])),func(): act(People.choose_peak(model(),labour_demand(),kind),show_roster))
 	var crew: Array=present_crew()
 	if not crew.is_empty():
 		var index: int=crew.back()

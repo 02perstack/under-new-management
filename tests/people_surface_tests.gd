@@ -532,6 +532,7 @@ func labour(game) -> void:
 	var text: String=page(game)
 	for row in surge.rows:
 		check(text.contains("%s: %dm needed · %dm regular · %dm overtime · %dm short" % [row.role,row.needed,row.regular,row.overtime,row.gap]),"the %s row is shown" % row.role)
+	check(text.contains("PEAK · OVERTIME, A TEMPORARY WORKER OR DECLINING WORK") and text.contains("Overtime: wage cost") and text.contains("Temporary worker: wage cost") and text.contains("Decline work: wage cost"),"#1289 the labour plan page compares overtime, a temporary worker and declining work")
 	check(await click_link(game,"Apply this labour plan"),"the surge plan is applied by mouse")
 	var planned: Array=surge.overtime.keys()
 	check(planned.all(func(index): return People.overtime_minutes(model.s.workers[index],first+1)>0),"overtime is approved for the next shift")

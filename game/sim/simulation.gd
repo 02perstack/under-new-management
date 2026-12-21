@@ -914,6 +914,7 @@ func wage_per_minute(at_minute: int=-1) -> float:
 	var wages: float=0.0
 	for worker in s.workers:
 		if worker.has("departed") or gone_home(worker) or window_active(worker.get("personal_leave",[]),at_minute): continue
+		if worker.has("temporary") and not window_active(worker.availability,at_minute): continue # paid only for the shift it covers
 		if (not worker.has("weekly_availability") or roster_window_active(worker,at_minute)) and not unpaid_calendar_break_active(worker,at_minute):
 			wages+=worker_wage(worker)
 	return wages

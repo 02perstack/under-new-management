@@ -319,6 +319,7 @@ static func close_shift(model) -> void:
 ## New shift: overnight recovery and departures that are now due.
 static func open_shift(model, rested: bool=true) -> void:
 	RoomAbilities.open_shift(model)
+	People.end_temporary(model)
 	if not enabled(model): return
 	ensure(model)
 	var shift: int=int(model.s.business.get("shift",1))

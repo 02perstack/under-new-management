@@ -15,6 +15,8 @@ const TEMPLATES=[
 	"%s is authorised for %s at %s.",
 	"Authorisation withdrawn by %s.",
 	"Consulted protected time for %s with representative %s.",
+	"%s joined for shift %d at $%d/hr.",
+	"Declined %d minutes of peak work for shift %d.",
 	"%s goes home for the night after the job in hand.",
 	"The floor runs unattended until the morning.",
 	"The unattended night is over. The morning report is ready.",
