@@ -277,6 +277,10 @@ const REPEATED_OVERTIME=2
 const OVERTIME_FATIGUE=150
 const OVERTIME_MORALE=4
 const ONBOARDING_PERCENT=50
+const TEMP_WAGE=0.9 # $ a minute: half as much again as the new-hire rate, paid only for the booked shift
+const TEMP_LIMIT=2 # temporary workers a shift, each booked for one shift
+const TEMP_ROLES=["operators","handlers"] # shortcut: temporary workers have no licences or training, so only these roles; upgrade with a temp qualification record
+const MAX_TEMPORARY=8
 const TIRED_PERCENT=80
 const MAX_OVERTIME_LOG=8
 const MAX_RESERVED=16
@@ -400,7 +404,8 @@ static func available_minutes(model, worker: Dictionary, window: Array) -> int:
 
 ## A labour plan for the next shift. demand: {role: minutes}. Maximum coverage (max-flow) from
 ## regular hours (onboarding counts at 50%, tired people at 80%), then from overtime within the limit.
-static func labour_plan(model, demand: Dictionary) -> Dictionary:
+## Temporary cover is opt-in (temporary=true) and never part of the default plan; overtime can be switched off to price the options apart.
+static func labour_plan(model, demand: Dictionary, temporary: bool=false, overtime: bool=true) -> Dictionary:
 	var window: Array=next_shift_window(model)
 	var next_shift: int=current_shift(model)+1
 	var capacity: Dictionary={}
@@ -413,7 +418,7 @@ static func labour_plan(model, demand: Dictionary) -> Dictionary:
 		if new_starter: minutes=minutes*ONBOARDING_PERCENT/100
 		if int(worker.get("wellbeing",{}).get("fatigue",0))>=CrewWellbeing.TIRED: minutes=minutes*TIRED_PERCENT/100
 		capacity[index]=minutes
-		overtime_room[index]=0 if new_starter else maxi(0,OVERTIME_LIMIT-overtime_minutes(worker,next_shift))
+		overtime_room[index]=0 if new_starter or not overtime else maxi(0,OVERTIME_LIMIT-overtime_minutes(worker,next_shift))
 	var roles: Array=LABOUR_ROLES.filter(func(role): return int(demand.get(role,0))>0)
 	var qualified: Dictionary={}
 	for role in roles:
@@ -430,12 +435,22 @@ static func labour_plan(model, demand: Dictionary) -> Dictionary:
 	augment_labour(roles,qualified,flow,left,room)
 	for index in room: room[index]=int(room[index])+int(overtime_room[index])
 	augment_labour(roles,qualified,flow,left,room)
+	# Temporary cover fills what regular hours and overtime leave, for the roles a temporary worker can do.
+	var temp_minutes: Dictionary={}
+	var temp_room: int=maxi(0,TEMP_LIMIT*model.SHIFT_LENGTH-temporary_minutes(model,next_shift)) if temporary else 0
+	for role in roles:
+		if role not in TEMP_ROLES or temp_room<=0: continue
+		var take: int=mini(int(left[role]),temp_room)
+		if take<=0: continue
+		temp_minutes[role]=take
+		left[role]=int(left[role])-take
+		temp_room-=take
 	var regular_left: Dictionary=capacity.duplicate()
 	var rows: Array=[]
 	var assignments: Array=[]
 	var planned_overtime: Dictionary={}
 	for role in roles:
-		var row: Dictionary={"role":role,"needed":int(demand[role]),"regular":0,"overtime":0,"gap":int(left[role]),"qualified":qualified[role].map(func(index): return str(model.s.workers[index].name))}
+		var row: Dictionary={"role":role,"needed":int(demand[role]),"regular":0,"overtime":0,"temporary":int(temp_minutes.get(role,0)),"gap":int(left[role]),"qualified":qualified[role].map(func(index): return str(model.s.workers[index].name))}
 		var extra: Array=[]
 		for index in qualified[role]:
 			var used: int=int(flow[role].get(index,0))
@@ -456,6 +471,9 @@ static func labour_plan(model, demand: Dictionary) -> Dictionary:
 		var streak: int=overtime_streak(worker,current_shift(model))+1
 		if streak>=REPEATED_OVERTIME:
 			consequences.append("%s: overtime for %d shifts running. The shift after starts %d%% more tired and morale falls %d." % [worker.name,streak,OVERTIME_FATIGUE/10,OVERTIME_MORALE])
+	var temp_total: int=0
+	for role in temp_minutes: temp_total+=int(temp_minutes[role])
+	if temp_total>0: consequences.append("Temporary cover: %dm for shift %d at $%d in wages. Those workers leave when shift %d closes." % [temp_total,next_shift,roundi(temp_total*TEMP_WAGE),next_shift])
 	for row in rows:
 		if row.qualified.size()<=1:
 			consequences.append("Training gap: %s covers %s alone. An absence next shift leaves it uncovered." % [row.qualified[0] if not row.qualified.is_empty() else "nobody",row.role])
@@ -466,7 +484,34 @@ static func labour_plan(model, demand: Dictionary) -> Dictionary:
 			consequences.append("%s is onboarding: counted at %d%% and kept off handling, maintenance and supervision." % [worker.name,ONBOARDING_PERCENT])
 		if restriction_active(model,worker): consequences.append("%s is on restricted duties: no %s." % [worker.name,", ".join(worker.restricted_duties.roles)])
 	return {"window":window,"shift":next_shift,"rows":rows,"assignments":assignments,"overtime":planned_overtime,
+		"temporary":temp_minutes,"temporary_cost":roundi(temp_total*TEMP_WAGE),"demand":demand.duplicate(),
 		"within_coverage":rows.all(func(row): return row.gap==0),"consequences":consequences}
+
+## The three ways to meet a peak, each priced from the same demand: overtime, a temporary worker, or declining the work.
+static func labour_options(model, demand: Dictionary) -> Array:
+	var late: Array=[]
+	for option in [{"name":"overtime","temporary":false,"overtime":true},{"name":"temporary","temporary":true,"overtime":false},{"name":"decline","temporary":false,"overtime":false}]:
+		var plan: Dictionary=labour_plan(model,demand,option.temporary,option.overtime)
+		var short: int=0
+		for row in plan.rows: short+=int(row.gap)
+		late.append({"name":option.name,"plan":plan,"short":short})
+	return late
+
+## Temporary cover booked for one shift (minutes, all roles).
+static func temporary_minutes(model, shift: int) -> int:
+	var total: int=0
+	for entry in model.s.business.get("temporary",[]):
+		if int(entry.shift)==shift: total+=int(entry.minutes)
+	return total
+
+## Temporary workers are booked for one shift and leave when it closes: their booking is dropped when the next shift opens.
+static func release_temporary(model) -> void:
+	var shift: int=current_shift(model)
+	var bookings: Array=model.s.business.get("temporary",[])
+	var kept: Array=bookings.filter(func(entry): return int(entry.shift)>=shift)
+	if kept.size()==bookings.size(): return
+	model.s.business.temporary=kept
+	model.log_event("Temporary cover for shift %d has left at the close of the shift." % (shift-1))
 
 ## Edmonds-Karp augmenting paths from roles (left: unmet minutes) to workers (room: free minutes).
 ## flow[role][worker] is updated in place; BFS order follows roles and worker ids, so ties are stable.
@@ -526,8 +571,21 @@ static func apply_labour_plan(model, plan: Dictionary) -> String:
 	for index in plan.overtime:
 		var result: String=approve_overtime(trial,int(index),int(plan.overtime[index]),int(plan.shift))
 		if not result.contains(" approved"): return "The plan is out of date: %s Make a new plan." % result
+	var temp_minutes: Dictionary=plan.get("temporary",{})
+	var booking: int=0
+	for role in temp_minutes: booking+=int(temp_minutes[role])
+	if booking>0:
+		if temporary_minutes(model,int(plan.shift))+booking>TEMP_LIMIT*model.SHIFT_LENGTH: return "The plan is out of date: temporary cover is already booked for shift %d. Make a new plan." % int(plan.shift)
+		if model.s.cash<int(plan.temporary_cost): return "Temporary cover needs $%d in cash." % int(plan.temporary_cost)
 	for index in plan.overtime:
 		lines.append(approve_overtime(model,int(index),int(plan.overtime[index]),int(plan.shift)))
+	if booking>0:
+		var bookings: Array=model.s.business.get("temporary",[])
+		for role in temp_minutes:
+			bookings.append({"shift":int(plan.shift),"role":role,"minutes":int(temp_minutes[role]),"cost":roundi(int(temp_minutes[role])*TEMP_WAGE)})
+		model.s.business.temporary=bookings
+		model.spend(float(plan.temporary_cost),"labor")
+		lines.append("Temporary cover booked: %dm for $%d." % [booking,int(plan.temporary_cost)])
 	if lines.is_empty(): return "Labour plan for shift %d applied with no overtime." % int(plan.shift)
 	return "Labour plan for shift %d applied: %s" % [int(plan.shift)," ".join(lines)]
 
@@ -664,6 +722,16 @@ static func valid_labour(worker: Dictionary, _state: Dictionary) -> bool:
 		for entry in reserved:
 			if not entry is Dictionary or not Units.whole(entry.get("start"),0,2147483647) or not Units.whole(entry.get("end"),int(entry.get("start",0))+1,2147483647): return false
 			if not entry.get("reason") is String or entry.reason.strip_edges().is_empty() or entry.reason.length()>60: return false
+	return true
+
+static func valid_temporary(state: Dictionary) -> bool:
+	var business=state.get("business",{})
+	if not business is Dictionary: return false
+	var bookings=business.get("temporary",[])
+	if not bookings is Array or bookings.size()>MAX_TEMPORARY: return false
+	for entry in bookings:
+		if not entry is Dictionary or not Units.whole(entry.get("shift"),1,2147483647) or not Units.whole(entry.get("minutes"),1,2147483647) or not Units.whole(entry.get("cost"),0,2147483647): return false
+		if not entry.get("role") is String or entry.role not in TEMP_ROLES: return false
 	return true
 
 static func valid_walks(state: Dictionary) -> bool:

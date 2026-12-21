@@ -178,6 +178,12 @@ const TEMPLATES=[
 ## o = a name or label shown exactly as written, t = text translated in turn, l = a ", " list of such text, n = a number.
 ## A pack translates the English template like any other message.
 const MESSAGES={
+	"Temporary cover: %dm for shift %d at $%d in wages. Those workers leave when shift %d closes.":"nnnn",
+	"Temporary cover for shift %d has left at the close of the shift.":"n",
+	"Temporary cover booked: %dm for $%d.":"nn",
+	"The plan is out of date: temporary cover is already booked for shift %d. Make a new plan.":"n",
+	"Temporary cover needs $%d in cash.":"n",
+	"The temporary labour record is invalid.":"",
 	"Picking strategy set to %s.":"t",
 	"Picked %s: %d travel minutes, %d units expire this shift.":"tnn",
 	"%s joined for $%d and earns $36/hr.":"on",

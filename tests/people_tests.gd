@@ -52,6 +52,7 @@ func _initialize() -> void:
 	optimal_labour_allocation()
 	inclusive_recruitment()
 	consulted_adjustment()
+	temporary_labour_option()
 	print("People build 16A: %d checks, %d failures." % [checks,failures.size()])
 	if failures.is_empty():
 		print("PASS: staffing costs, paid breaks, dispatch exclusion, Ghost isolation, recruitment cap and worker observations; ACC-252 next-shift coverage gaps and ACC-253 labour plans (%d checks)." % checks)
@@ -141,6 +142,42 @@ func stale_labour_plan() -> void:
 	var message: String=People.apply_labour_plan(model,plan)
 	check(People.overtime_minutes(model.s.workers[0],int(plan.shift))==first_before and People.overtime_minutes(model.s.workers[1],int(plan.shift))==second_before,"Labour: stale plan refuses without partial booking")
 	check(not message.contains(" applied:"),"Labour: refusal is not reported as an applied plan")
+
+## #1289: a temporary worker is one of three priced options for a peak (overtime, temporary, declining work).
+## It is booked for one shift, charged once when applied and gone when that shift closes.
+func temporary_labour_option() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	model.s.release_paused=true
+	var full: Dictionary=People.labour_plan(model,{"operators":1100})
+	var covered: int=1100-int(full.rows[0].gap)
+	var demand: Dictionary={"operators":covered+50}
+	var cash: float=model.s.cash
+	var options: Array=People.labour_options(model,demand)
+	check(is_equal_approx(model.s.cash,cash),"Temporary: pricing the three options charges no wages")
+	var by_name: Dictionary={}
+	for option in options: by_name[option.name]=option
+	check(by_name.overtime.short==50 and by_name.overtime.plan.temporary.is_empty(),"Temporary: overtime alone leaves 50m short")
+	var temp: Dictionary=by_name.temporary.plan
+	var beyond_regular: int=int(demand.operators)-int(temp.rows[0].regular)
+	check(temp.within_coverage and temp.temporary=={"operators":beyond_regular} and temp.overtime.is_empty() and beyond_regular<=2*model.SHIFT_LENGTH,"Temporary: temporary workers cover the %dm beyond regular hours, with no overtime: %s" % [beyond_regular,str(temp.rows)])
+	check(int(temp.temporary_cost)==roundi(beyond_regular*People.TEMP_WAGE) and " ".join(temp.consequences).contains("leave when shift 2 closes"),"Temporary: premium wage cost and departure are priced")
+	check(int(by_name.decline.short)>50 and by_name.decline.plan.temporary.is_empty() and by_name.decline.plan.overtime.is_empty(),"Temporary: declining the work leaves more late work than overtime")
+	var over: Dictionary=People.labour_plan(model,{"operators":covered+500},true,true)
+	check(not over.within_coverage and People.apply_labour_plan(model,over).begins_with("The plan leaves"),"Temporary: a plan beyond two temporary workers is refused")
+	var wage: int=roundi(beyond_regular*People.TEMP_WAGE)
+	check(People.apply_labour_plan(model,temp).contains("Temporary cover booked: %dm for $%d." % [beyond_regular,wage]),"Temporary: the booked plan is applied")
+	check(is_equal_approx(model.s.cash,cash-wage) and People.temporary_minutes(model,2)==beyond_regular,"Temporary: cost is charged once, for shift 2")
+	check(valid(model),"Temporary: the booking is a valid save")
+	model.s.business.shift=2
+	People.release_temporary(model)
+	check(People.temporary_minutes(model,2)==beyond_regular,"Temporary: cover is still on shift 2 while it runs")
+	model.s.business.shift=3
+	People.release_temporary(model)
+	check(People.temporary_minutes(model,2)==0 and model.s.business.temporary.is_empty(),"Temporary: cover leaves when shift 2 closes")
+	var crafted: Dictionary=JSON.parse_string(JSON.stringify(model.s))
+	crafted.business.temporary=[{"shift":3,"role":"supervisors","minutes":10,"cost":6}]
+	check(not Save.check_state(Save.normalize(crafted)),"Temporary: a crafted booking for supervisors is rejected")
 
 func labour_plan_across_roles() -> void:
 	var model=Model.new()

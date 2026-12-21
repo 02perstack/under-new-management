@@ -9653,7 +9653,7 @@
     "dependencies": [
       "MF-037"
     ],
-    "notes": "Proved by: people.gd:labour_plan, people.gd:covers, people.gd:approve_overtime, people.gd:apply_labour_plan, people.gd:set_restricted, people.gd:open_shift_overtime, crew_wellbeing.gd:open_shift, people.gd:valid_labour, people_tests.gd:labour_plan_across_roles",
+    "notes": "Proved by: people.gd:labour_plan, people.gd:covers, people.gd:approve_overtime, people.gd:apply_labour_plan, people.gd:set_restricted, people.gd:open_shift_overtime, crew_wellbeing.gd:open_shift, people.gd:valid_labour, people_tests.gd:labour_plan_across_roles. #1289 temporary option beside overtime and declining work: people.gd:labour_options, people.gd:release_temporary, people.gd:valid_temporary, people_tests.gd:temporary_labour_option, people_surface.gd:show_roster (OPTIONS FOR THE PEAK). Not done: temporary workers have no roster, floor presence or skills, and lateness is counted in minutes only.",
     "next_action": "Model proven headless by people_tests.gd; surface and close in 17B, then check the player journey on the final candidate."
   },
   {

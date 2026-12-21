@@ -1781,6 +1781,12 @@ const PATTERNS=[
 
 ## #83/#999: Spanish for the composed messages in EventText.MESSAGES (moved from PATTERNS; keyed by English template).
 const EVENTS={
+	"Temporary cover: %dm for shift %d at $%d in wages. Those workers leave when shift %d closes.":"Cobertura temporal: %d min para el turno %d a $%d en salarios. Esas personas se van al cerrar el turno %d.",
+	"Temporary cover for shift %d has left at the close of the shift.":"La cobertura temporal del turno %d terminó al cerrar el turno.",
+	"Temporary cover booked: %dm for $%d.":"Cobertura temporal reservada: %d min por $%d.",
+	"The plan is out of date: temporary cover is already booked for shift %d. Make a new plan.":"El plan está desactualizado: la cobertura temporal ya está reservada para el turno %d. Haz un plan nuevo.",
+	"Temporary cover needs $%d in cash.":"La cobertura temporal necesita $%d en caja.",
+	"The temporary labour record is invalid.":"El registro de personal temporal no es válido.",
 	"Shipment %s is for order %02d.":"El envío %s es para el pedido %02d.",
 	"Delivered late. Invoiced %s at %s of its price, payable at %dm.":"Entregado con retraso. Facturado %s al %s del precio, cobro en el minuto %d.",
 	"Shipment %s delivered: %d of %d units. Invoiced %s at %s of its price.":"Envío %s entregado: %d de %d unidades. Facturado %s al %s del precio.",
@@ -4713,6 +4719,12 @@ const PRODUCTION={
 	"AUDIT TRAIL · %s · %d record(s)":"REGISTRO DE AUDITORÍA · %s · %d registro(s)",
 	"Alternative route: %d segment(s) around the narrowest point":"Ruta alternativa: %d tramo(s) evitando el punto más estrecho",
 	"Apply this labour plan":"Aplicar este plan de personal",
+	"OPTIONS FOR THE PEAK":"OPCIONES PARA EL PICO",
+	"%s: %dm short · %dm overtime · %dm temporary · $%d temporary wages":"%s: faltan %d min · %d min extra · %d min temporales · $%d en salarios temporales",
+	"Overtime":"Horas extra",
+	"Temporary worker":"Trabajador temporal",
+	"Decline the work":"Rechazar el trabajo",
+	"Book temporary cover for shift %d ($%d)":"Reservar cobertura temporal para el turno %d ($%d)",
 	"Appoint %s":"Designar: %s",
 	"Assembly release on hold":"Liberación de montaje retenida",
 	"At %s:":"En %s:",

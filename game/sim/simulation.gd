@@ -1821,6 +1821,7 @@ func next_business_shift() -> String:
 	business.shift+=1
 	business.shift_start=s.minute
 	Wellbeing.open_shift(self)
+	Crew.release_temporary(self)
 	business.erase("night")
 	business.defects=0
 	business.lead_spend=0
@@ -4304,6 +4305,7 @@ func state_problem() -> String:
 	var broken: String=broken_system(s)
 	if not broken.is_empty(): return "The %s record is invalid." % broken
 	if not s.workers.all(func(worker): return Crew.valid_labour(worker,s)): return "A worker's labour record is invalid."
+	if not Crew.valid_temporary(s): return "The temporary labour record is invalid."
 	if not valid_layout(): return "The factory layout is invalid."
 	if s.has("supply"):
 		for i in MATERIALS.size():

@@ -49,6 +49,7 @@ const MAX_REPORT_ORDERS=12
 const CASE_LEAD=5
 ## Labour demand next shift, in minutes per person on the crew qualified for the role: a standard shift
 ## and a surge. A role nobody on this site is qualified for has no demand (the site does not staff it).
+const OPTION_NAMES={"overtime":"Overtime","temporary":"Temporary worker","decline":"Decline the work"}
 const DEMANDS=[{"name":"Standard shift","operators":110,"handlers":60,"quality":40,"maintenance":60,"supervisors":30},
 	{"name":"Surge","operators":260,"handlers":90,"quality":60,"maintenance":90,"supervisors":40}]
 ## Manual tasks at a machine. The two bracket totes weigh the same; the second is repeated from the floor with a twist.
@@ -593,6 +594,19 @@ func show_roster() -> void:
 		demand=(demand+1)%DEMANDS.size()
 		show_roster())
 	link(L.t("Apply this labour plan"),func(): act(People.apply_labour_plan(model(),People.labour_plan(model(),labour_demand())),show_roster))
+	lines.append("")
+	lines.append(L.t("OPTIONS FOR THE PEAK"))
+	var temp_plan: Dictionary={}
+	for option in People.labour_options(model(),labour_demand()):
+		var priced: Dictionary=option.plan
+		var overtime_total: int=0
+		for index in priced.overtime: overtime_total+=int(priced.overtime[index])
+		var temp_total: int=0
+		for role in priced.temporary: temp_total+=int(priced.temporary[role])
+		lines.append("  "+L.f("%s: %dm short · %dm overtime · %dm temporary · $%d temporary wages",[L.t(OPTION_NAMES[option.name]),int(option.short),overtime_total,temp_total,int(priced.temporary_cost)]))
+		if option.name=="temporary": temp_plan=priced
+	if not temp_plan.is_empty() and temp_plan.within_coverage and not temp_plan.temporary.is_empty():
+		link(L.f("Book temporary cover for shift %d ($%d)",[int(temp_plan.shift),int(temp_plan.temporary_cost)]),func(): act(People.apply_labour_plan(model(),People.labour_plan(model(),labour_demand(),true,false)),show_roster))
 	var crew: Array=present_crew()
 	if not crew.is_empty():
 		var index: int=crew.back()
