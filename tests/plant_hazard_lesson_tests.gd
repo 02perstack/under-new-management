@@ -5,6 +5,9 @@ const Ui=preload("res://game/ui/plant_hazard_ui.gd")
 const CasesUi=preload("res://game/ui/method_cases_ui.gd")
 const L=preload("res://game/ui/localization.gd")
 
+## Modules with three university or institute sources recorded. Pinned by name, so losing a source shows up here.
+const SOURCED=["cm5-service-level","fi4-break-even","fi5-capital-budgeting","hop27-human-performance","hp11-safety-quality-cost-tradeoff","hp27-safety-ii-resilience","hp3-precursor-severity","hp4-critical-control-verification","hp5-demand-driven-buffers","le13-takt-line-balancing","le16-oee","le2-eight-wastes","le4-standard-work","ma1-asset-criticality","qu1-control-charts","qu2-process-capability","qu3-gauge-study","sa1-hierarchy-of-controls","sa2-risk-matrix","sa3-job-safety-analysis","sa4-human-performance-learning","su1-reorder-eoq","su2-abc-xyz","su3-demand-forecasting","su4-forecast-accuracy","us10-tariff-cost"]
+
 func link(game, text: String) -> Button:
 	for button in game.report_links.get_children():
 		if button.text==text: return button
@@ -73,7 +76,7 @@ func run() -> void:
 		var loaded: Dictionary=Module.load_file(Module.DIR+id+".json")
 		if loaded.has("error") or Module.is_reviewed(loaded.module): continue
 		labelled+=1
-		var sourced: bool=id in ["ma1-asset-criticality","sa1-hierarchy-of-controls","sa2-risk-matrix","sa3-job-safety-analysis","sa4-human-performance-learning","hp4-critical-control-verification","hp3-precursor-severity","hop27-human-performance","hp27-safety-ii-resilience"] # three university or institute sources recorded (ACC-3401, #600-#602, #971-#974, #980)
+		var sourced: bool=id in SOURCED
 		var en: String="Research-based, not reviewed by a qualified person" if sourced else "Draft, not reviewed by a qualified person; sources not yet recorded"
 		var es: String="Basado en investigación, no revisado por una persona cualificada" if sourced else "Borrador, no revisado por una persona cualificada; fuentes aún sin registrar"
 		check(Module.review_label(loaded.module,"en")==en and Module.review_label(loaded.module,"es")==es,id+" shows the draft label its sources earn, in both languages")

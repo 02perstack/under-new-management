@@ -190,7 +190,7 @@ func malformed_inputs() -> void:
 		var bad: Dictionary=job.duplicate(true)
 		bad.ops[0].minutes=minutes
 		check(run.call([bad],inputs.people,inputs.shifts)=="X/a needs a duration of at least 1 minute.","a duration of %d is refused" % minutes)
-	check(run.call([job,job],inputs.people,inputs.shifts)=="Two jobs share the id X.","a repeated job id is refused")
+	check(run.call([job,job],inputs.people,inputs.shifts)=="Two orders share the id X.","a repeated job id is refused")
 	check(run.call([job],inputs.people+[{"id":"Ana","qualifications":["bend"]}],inputs.shifts)=="Two people share the id Ana.","a repeated person is refused")
 	for shifts in [[[0,240],[200,400]],[[480,720],[0,240]],[[240,0]]]:
 		check(run.call([job],inputs.people,shifts).contains("time order"),"overlapping or unsorted shifts are refused: "+str(shifts))

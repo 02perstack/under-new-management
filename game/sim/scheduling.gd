@@ -116,7 +116,7 @@ static func input_issue(jobs: Array, people: Array, shifts: Array) -> String:
 		if not ordered_windows(person.get("available",[])): return "%s: available windows must be in time order and must not overlap." % person.id
 	seen.clear()
 	for job in jobs:
-		if seen.has(job.id): return "Two jobs share the id %s." % job.id
+		if seen.has(job.id): return "Two orders share the id %s." % job.id
 		seen[job.id]=true
 		for op in job.ops:
 			if int(op.minutes)<1: return "%s/%s needs a duration of at least 1 minute." % [job.id,op.id]
