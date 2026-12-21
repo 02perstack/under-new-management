@@ -634,9 +634,7 @@ func act(task_id: int, action: String, detail: String="") -> String:
 			if record.has("outside") and record.outside.status=="not sent" and fee>0 and float(main.model.s.cash)<fee/100.0: return L.t("Not enough cash for the outside fee.")
 			issue=Routes.send_outside(record,minute())
 			# The fee posts once, at dispatch: send only works on an unsent task and the ledger refuses a repeated ref.
-			if issue.is_empty() and fee>0:
-				Ledger.move(main.model,fee/100.0,"materials","cash","outside_fee","outside:%d" % int(record.id))
-				main.model.s.finance.expenses+=fee/100.0
+			if issue.is_empty() and fee>0: main.model.post_outside_fee(fee,int(record.id))
 		"receive":
 			issue=Routes.receive_outside(record,minute())
 			if issue.is_empty(): issue=finish(record,order,true)

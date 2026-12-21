@@ -954,6 +954,11 @@ func spend(amount: float, category: String="") -> void:
 	if s.has("finance") and s.finance.has("shift") and category in ["labor","upkeep","carrying","site_items"]:
 		s.finance.shift[category]=s.finance.shift.get(category,0)+amount
 
+## The outside-processing fee, posted once at dispatch (the ledger refuses a repeated ref).
+func post_outside_fee(fee_cents: int, task_id: int) -> void:
+	Ledger.move(self,fee_cents/100.0,"materials","cash","outside_fee","outside:%d" % task_id)
+	if s.has("finance"): s.finance.expenses+=fee_cents/100.0
+
 ## Spending that is capitalised: it posts at once (no accrual lag), so the asset account never trails the work using it.
 func spend_to(amount: int, account: String, ref: String="") -> void:
 	if s.has("finance"): s.finance.expenses+=amount
