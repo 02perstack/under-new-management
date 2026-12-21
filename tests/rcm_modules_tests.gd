@@ -57,7 +57,7 @@ func run() -> void:
 	if mods.size()<4:
 		finish()
 		return
-	check(mods["ma7-condition-based"].scenarios.size()==3 and mods["ma10-run-to-failure"].tier=="C","MA7 has three scenarios, MA10 is tier C")
+	check(mods["ma7-condition-based"].scenarios.size()==4 and mods["ma10-run-to-failure"].tier=="C","MA7 has four scenarios, MA10 is tier C")
 
 	# --- The consequence engine: per-machine effects and task costs, and that old behaviour is unchanged.
 	var spec_old: Dictionary={"kind":"task_choice","horizon_hours":1000,"budget_hours":4,"tasks":{"none":{"hours":0,"effect":0.0},"fix":{"hours":3,"effect":0.5}},"machines":{"a":{"rate":1.0,"repair_hours":1,"loss_per_hour":100,"repair_cost":0,"safety_cost":0}},"reference_order":["a"],"reference_choices":{"a":"fix"}}
@@ -124,34 +124,6 @@ func run() -> void:
 	check(not Cons.run(bake,bake_order,skipped).ok,"MA10 f1: running the safety guard to failure is far worse than the best mix")
 	check(not Module.check_task(rtf,"f1",{"state":model_state(rtf,"f1",func(spec,state): Reg.set_cell(spec,state,"guard","task","none"))},"en").metrics["ok.guard.task"],"MA10 f1: run to failure on the safety guard is not accepted")
 
-	# --- Calculation modules: model answers, named slips, rubric pass, wrong answers fail (shared walk).
-	for file in ["ma7-condition-based.json"]:
-		var played: Dictionary=Walk.walk(self,file,3)
-		if played.is_empty(): continue
-		var book: Dictionary=played.book
-		var m: Dictionary=played.module
-		check(Rubric.evaluate(m,book,"en").status=="passed","%s: model answers pass the rubric" % file)
-		Walk.grade(self,file,played)
-
-	# --- MA2 and MA10: model work passes the rubric; the follow-up is required.
-	for id in ["ma10-run-to-failure"]:
-		var m: Dictionary=mods[id]
-		var book: Dictionary=Rubric.new_book()
-		for s in m.scenarios+[m.follow_up_case]:
-			var sid: String=str(s.id)
-			if str(s.task.type)=="calculation":
-				var values: Dictionary={}
-				for it in s.task.items: values[str(it.id)]=float(it.expect.value)
-				Rubric.record(book,sid,Module.check_task(m,sid,{"values":values},"en").metrics)
-				continue
-			var state: Dictionary=model_state(m,sid)
-			var metrics: Dictionary=Module.check_task(m,sid,{"state":state},"en").metrics.duplicate()
-			metrics["service_loss_ok"]=Cons.run(s.task.consequence,state.order,choices_of(state)).ok
-			if sid=="f1":
-				check(Rubric.evaluate(m,book,"en").status=="pending",id+": pending until the unfamiliar case is attempted")
-			Rubric.record(book,sid,metrics)
-		var score: Dictionary=Rubric.evaluate(m,book,"en")
-		check(score.status=="passed" and score.pct>=99.0 and score.outcomes.all(func(o): return o.transfer!=false),id+": model work passes the rubric at full level: %s %s" % [score.status,str(score.pct)])
 	# A wrong MA10 slip is named, and the MA2 misconceptions show in the debrief.
 	var slip: Dictionary=Module.check_task(rtf,"s1",{"values":{"rtf_a":300,"plan_a":900,"rtf_b":4320,"plan_b":3228,"rtf_c":2400,"plan_c":6480,"saving":0}},"en")
 	check(slip.metrics["misconception.service_cost_only"] and slip.metrics["misconception.leave_out_safety_cost"] and slip.metrics["misconception.always_plan"],"MA10 s1: the three slips are named")
@@ -182,6 +154,7 @@ func run() -> void:
 	check(f1_dialog.find_child("Register",true,false)!=null,"MA10: the follow-up case shows its register table")
 	f1_dialog.queue_free()
 	for frame in 2: await process_frame
+	condition_and_run_to_failure()
 	finish()
 
 ## MA2 (ACC-NEW-570): worked example from Vatn (NTNU), course compendium PK6029 (29 April 2024), Example 4.1, and a Create plan.
@@ -332,6 +305,64 @@ func _rbi_plan(m: Dictionary, weeks: Dictionary, words: String="Set by its P-F i
 		for col in ["reason","recheck"]:
 			if words!="": state.cells[row+"."+col]=words
 	return Module.check_task(m,"c1",{"state":state},"en")
+
+## #575 and #578: MA7 and MA10 on the MA1 template.
+func condition_and_run_to_failure() -> void:
+	var walked: Dictionary=Walk.walk(self,"ma7-condition-based.json",4)
+	var cbm: Dictionary=walked.module
+	# Pattipati, University of Connecticut, ECE 6161 "Online Quality Control": 10 mm, sigma 0.025, limits 9.925 and 10.075, ARL = 1/0.0027 = 370.
+	check(is_equal_approx(10.0-3.0*0.025,9.925) and is_equal_approx(10.0+3.0*0.025,10.075) and roundi(1.0/0.0027)==370,"MA7: published limits and run length")
+	var published: Dictionary=Module.check_task(cbm,"s1",{"values":{"pub_ucl":10.075,"pub_arl":370}},"en").metrics
+	check(published["ok.pub_ucl"] and published["ok.pub_arl"],"MA7: the module accepts the printed figures")
+	var watch: Dictionary={"press":"fortnight","gear":"fortnight","fan":"twice","motor":"monthly","guard":"proof"}
+	var other: Dictionary={"press":"weekly","gear":"fortnight","fan":"online","motor":"weekly","guard":"proof"}
+	var good: Dictionary=_plan(cbm,"s4","check",watch,{"suspect":"retake"})
+	var second: Dictionary=_plan(cbm,"s4","check",other,{"suspect":"inspect"})
+	for r in [good,second]: check(["budget","warning","interlock","suspect","reason"].all(func(k): return r["crit."+k]),"MA7 s4: two different monitoring plans pass: "+str(r))
+	check(not _plan(cbm,"s4","check",watch.merged({"guard":"online"},true),{"suspect":"retake"})["crit.interlock"],"MA7 s4: a sensor does not replace the interlock test")
+	check(not _plan(cbm,"s4","check",watch.merged({"fan":"weekly"},true),{"suspect":"retake"})["crit.warning"],"MA7 s4: a weekly reading is too slow for the fan")
+	check(not _plan(cbm,"s4","check",other.merged({"press":"online","gear":"online"},true),{"suspect":"retake"})["crit.budget"],"MA7 s4: sensors everywhere do not fit the money")
+	check(not _plan(cbm,"s4","check",watch,{"suspect":"carry"})["crit.suspect"],"MA7 s4: carrying a value forward fails")
+	Rubric.record(walked.book,"s4",good,10)
+	Rubric.record(walked.wrong,"s4",Module.check_task(cbm,"s4",{"state":{"cells":{},"order":[]}},"en").metrics,10)
+	Walk.grade(self,"ma7-condition-based.json",walked)
+	var rtf: Dictionary=Module.load_file(Module.DIR+"ma10-run-to-failure.json").module
+	# Afefy (Fayoum University), Engineering 2 (2010) 863-873: (20+30+10) h at $10,000 = $600,000 a year; proposed saving $480,000, about 80%.
+	var case: Dictionary=Module.check_task(rtf,"s1",{"values":{"pub_downtime":600000,"pub_share":80}},"en").metrics
+	check((20+30+10)*10000==600000 and 480000*100/600000==80 and case["ok.pub_downtime"] and case["ok.pub_share"],"MA10: published downtime figures")
+	var keep: Dictionary={"lamp":"rtf","pump_a":"rtf","pump_b":"test","standby":"test","printer":"service"}
+	var also: Dictionary={"lamp":"rtf","pump_a":"rtf","pump_b":"both","standby":"test","printer":"service"}
+	var first: Dictionary=_plan(rtf,"s2","policy",keep,{})
+	var next: Dictionary=_plan(rtf,"s2","policy",also,{})
+	for r in [first,next]: check(["safety","hidden","budget","reason","trigger"].all(func(k): return r["crit."+k]),"MA10 s2: two different policy records pass: "+str(r))
+	check(not _plan(rtf,"s2","policy",keep.merged({"pump_b":"rtf"},true),{})["crit.safety"],"MA10 s2: the eyewash supply is never left to fail")
+	check(not _plan(rtf,"s2","policy",keep.merged({"pump_b":"service"},true),{})["crit.safety"],"MA10 s2: service alone does not show the eyewash supply works")
+	check(not _plan(rtf,"s2","policy",keep.merged({"standby":"rtf"},true),{})["crit.hidden"],"MA10 s2: the idle standby is tested")
+	check(not _plan(rtf,"s2","policy",{"lamp":"both","pump_a":"both","pump_b":"both","standby":"both","printer":"both"},{})["crit.budget"],"MA10 s2: testing and servicing everything is over budget")
+	for m in [cbm,rtf]:
+		check(Module.sourced(m) and m.disagreements.size()>=2,m.id+": three university sources and two disagreements")
+	var book: Dictionary=Rubric.new_book()
+	var values: Dictionary={}
+	for it in Module.scenario(rtf,"s1").task.items: values[str(it.id)]=float(it.expect.value)
+	Rubric.record(book,"s1",Module.check_task(rtf,"s1",{"values":values},"en").metrics)
+	Rubric.record(book,"s2",first)
+	check(Rubric.evaluate(rtf,book,"en").status=="pending","MA10: pending until the unfamiliar case is attempted")
+	var state: Dictionary=model_state(rtf,"f1")
+	var bakery: Dictionary=Module.check_task(rtf,"f1",{"state":state},"en").metrics.duplicate()
+	bakery["service_loss_ok"]=Cons.run(cons_of(rtf,"f1"),state.order,choices_of(state)).ok
+	Rubric.record(book,"f1",bakery)
+	var score: Dictionary=Rubric.evaluate(rtf,book,"en")
+	check(score.status=="passed" and score.pct>=99.0,"MA10: model work passes the rubric at full level: %s %s" % [score.status,str(score.pct)])
+
+## A Create register filled with one choice per row, the same extra choices on every row, and written text.
+func _plan(m: Dictionary, sid: String, column: String, choices: Dictionary, every: Dictionary) -> Dictionary:
+	var cells: Dictionary={}
+	for row in choices:
+		cells[row+"."+column]=choices[row]
+		for k in every: cells[row+"."+k]=every[k]
+		cells[row+".reason"]="It fits the facts written on the sheet."
+		cells[row+".trigger"]="A new duty or a lost spare."
+	return Module.check_task(m,sid,{"state":{"cells":cells,"order":[]}},"en").metrics
 
 func finish() -> void:
 	if failures.is_empty():

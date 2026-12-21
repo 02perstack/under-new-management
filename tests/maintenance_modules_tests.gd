@@ -31,7 +31,7 @@ func model_state(m: Dictionary, sid: String, edit: Callable=Callable()) -> Dicti
 		if value is float: value=int(value) # JSON numbers load as floats; score cells take whole numbers
 		Reg.set_cell(spec,state,parts[0],parts[1],value)
 	var task: Dictionary=Module.scenario(m,sid).task
-	if task.has("consequence"): # a Create task: the reference plan with a reason for every row
+	if task.has("criteria") and task.has("consequence"): # a Create task: the reference plan with a reason for every row
 		for row in task.consequence.reference_choices:
 			Reg.set_cell(spec,state,row,"task",task.consequence.reference_choices[row])
 			Reg.set_cell(spec,state,row,"reason","A reason a person can check.")
