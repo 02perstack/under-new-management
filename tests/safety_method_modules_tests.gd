@@ -20,7 +20,7 @@ func load_module(id: String) -> Dictionary:
 const PLANS={
 	"sa1-hierarchy-of-controls":{"sid":"s4","column":"control","text":["check","reason"],"good":[{"crossing":"engineer","lifting":"engineer","noise":"engineer","wet":"admin"},{"crossing":"eliminate","lifting":"admin","noise":"engineer","wet":"engineer"}],"unsafe":{"crossing":"admin","lifting":"engineer","noise":"engineer","wet":"engineer"}},
 	"sa2-risk-matrix":{"sid":"s4","column":"control","text":["evidence"],"score":{"mixer.sev":5,"dock.sev":5,"fumes.sev":3,"cuts.sev":2,"mixer.lik":2,"dock.lik":3,"fumes.lik":3,"cuts.lik":4},"good":[{"mixer":"engineer","dock":"engineer","fumes":"eliminate","cuts":"engineer"},{"mixer":"eliminate","dock":"engineer","fumes":"admin","cuts":"engineer"}],"unsafe":{"mixer":"admin","dock":"engineer","fumes":"eliminate","cuts":"engineer"}},
-	"sa4-human-performance-learning":{"sid":"a1","column":"action","text":["proof","owner"],"good":[{"alarm":"fix","cabin":"remove","board":"indicator","cut":"assess"},{"cabin":"remove","alarm":"fix","cut":"assess","board":"indicator"}],"unsafe":{"alarm":"remind","cabin":"remove","board":"indicator","cut":"assess"}},
+	"sa4-human-performance-learning":{"sid":"a1","column":"action","text":["proof","owner"],"good":[{"alarm":"fix","cabin":"remove","board":"indicator","cut":"assess"},{"alarm":"fix","cabin":"close","board":"indicator","cut":"assess"}],"unsafe":{"alarm":"remind","cabin":"remove","board":"indicator","cut":"assess"}},
 	"sa3-job-safety-analysis":{"sid":"s4","column":"control","text":["step","check"],"good":[{"meet":"separate","lift":"trolley","stack":"trolley"},{"meet":"retime","lift":"deliver","stack":"rule"}],"unsafe":{"meet":"rule","lift":"trolley","stack":"trolley"}},
 }
 
@@ -93,6 +93,7 @@ func run() -> void:
 		# The Create task: two different plans pass; leaving a fatal hazard to rules or protective equipment does not.
 		if PLANS.has(id):
 			var plan: Dictionary=PLANS[id]
+			check(plan.good[0]!=plan.good[1],id+": the two safe plans really differ")
 			for controls in plan.good:
 				var metrics: Dictionary=Module.check_task(m,plan.sid,plan_response(m,id,controls),"en").metrics
 				check(metrics.keys().filter(func(k): return k.begins_with("crit.")).all(func(k): return metrics[k]),id+": a safe, affordable plan passes every criterion "+str(metrics))

@@ -106,8 +106,8 @@
 				"es": "Los turnos y retrasos vienen dados como cifras. El jugador no observa turnos; el texto del caso hace de observación."
 			},
 			{
-				"en": "The record is judged through one decision in the follow-up case. The game does not yet hold a written record format.",
-				"es": "El registro se evalúa con una decisión en el caso de seguimiento. El juego aún no tiene un formato de registro escrito."
+				"en": "The game checks that every heading of the record is filled in and that no control is weakened. It does not judge whether what you wrote is good.",
+				"es": "El juego comprueba que cada apartado del registro esté relleno y que no se debilite ningún control. No juzga si lo que has escrito es bueno."
 			},
 			{
 				"en": "The ten-shift counts in the first task are given totals, not a shift-by-shift record: no published record was found, so the learner cannot derive them.",
@@ -304,22 +304,26 @@
 							"monitor": {
 								"stop": 0,
 								"log": 1,
-								"go": 1
+								"go": 1,
+								"less": 0
 							},
 							"anticipate": {
 								"stop": 0,
 								"log": 1,
-								"go": 1
+								"go": 1,
+								"less": 0
 							},
 							"respond": {
 								"stop": 0,
 								"log": 1,
-								"go": 1
+								"go": 1,
+								"less": 0
 							},
 							"learn": {
 								"stop": 0,
 								"log": 1,
-								"go": 1
+								"go": 1,
+								"less": 0
 							}
 						},
 						"max": 0
@@ -1045,6 +1049,13 @@
 							"label": {
 								"en": "Treat it as normal practice",
 								"es": "Tratarlo como práctica normal"
+							}
+						},
+						{
+							"id": "less",
+							"label": {
+								"en": "Do less: cut output to what the controls allow and tell the planner",
+								"es": "Hacer menos: bajar la producción a lo que permiten los controles y avisar a planificación"
 							}
 						}
 					]

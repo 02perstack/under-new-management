@@ -246,7 +246,9 @@
 								"barrier": 1,
 								"training": 1,
 								"sign": 1,
-								"vest": 1
+								"vest": 1,
+								"platform": 0,
+								"gate": 1
 							},
 							"shredder": {
 								"rail": 1,
@@ -254,7 +256,9 @@
 								"barrier": 1,
 								"training": 1,
 								"sign": 1,
-								"vest": 1
+								"vest": 1,
+								"platform": 1,
+								"gate": 1
 							},
 							"truck": {
 								"rail": 1,
@@ -262,7 +266,9 @@
 								"barrier": 0,
 								"training": 1,
 								"sign": 1,
-								"vest": 1
+								"vest": 1,
+								"platform": 1,
+								"gate": 0
 							}
 						},
 						"max": 0
@@ -286,7 +292,9 @@
 								"barrier": 1,
 								"training": 1,
 								"sign": 1,
-								"vest": 1
+								"vest": 1,
+								"platform": 0,
+								"gate": 1
 							},
 							"shredder": {
 								"rail": 1,
@@ -294,7 +302,9 @@
 								"barrier": 1,
 								"training": 1,
 								"sign": 1,
-								"vest": 1
+								"vest": 1,
+								"platform": 1,
+								"gate": 1
 							},
 							"truck": {
 								"rail": 1,
@@ -302,7 +312,9 @@
 								"barrier": 0,
 								"training": 1,
 								"sign": 1,
-								"vest": 1
+								"vest": 1,
+								"platform": 1,
+								"gate": 0
 							}
 						},
 						"max": 0
@@ -1095,6 +1107,20 @@
 							"label": {
 								"en": "High-visibility vest",
 								"es": "Chaleco reflectante"
+							}
+						},
+						{
+							"id": "platform",
+							"label": {
+								"en": "Do the work from a raised platform with rails, off the roof",
+								"es": "Hacer el trabajo desde una plataforma elevada con barandillas, sin pisar el tejado"
+							}
+						},
+						{
+							"id": "gate",
+							"label": {
+								"en": "Locked gate: no one on foot while forklifts run",
+								"es": "Puerta cerrada: nadie a pie mientras circulan carretillas"
 							}
 						}
 					]

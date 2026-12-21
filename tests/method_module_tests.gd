@@ -117,13 +117,13 @@ func run() -> void:
 func human_performance() -> void:
 	var cases: Dictionary={
 		# Hallowell and Spencer 2024, Professional Safety, the model's direct-control examples.
-		"hp4-critical-control-verification":{"good":[{"roof":"rail","shredder":"lockout","truck":"barrier"},{"truck":"barrier","shredder":"lockout","roof":"rail"}],"unsafe":{"roof":"training","shredder":"lockout","truck":"barrier"},"case":{"lockout.direct":"yes","guard.direct":"yes","fall.direct":"yes","train.direct":"no","sign.direct":"no","rules.direct":"no"}},
+		"hp4-critical-control-verification":{"good":[{"roof":"rail","shredder":"lockout","truck":"barrier"},{"roof":"platform","shredder":"lockout","truck":"gate"}],"unsafe":{"roof":"training","shredder":"lockout","truck":"barrier"},"case":{"lockout.direct":"yes","guard.direct":"yes","fall.direct":"yes","train.direct":"no","sign.direct":"no","rules.direct":"no"}},
 		# Hallowell and Spencer 2024, example cases 1 to 3: Capacity, PSIF, Exposure.
 		"hp3-precursor-severity":{"good":[{"barrier":"barrier","jam":"lock","wrap":"wrap"},{"barrier":"barrier","jam":"lock","wrap":"trend"}],"unsafe":{"barrier":"brief","jam":"lock","wrap":"wrap"},"case":{"c1.class":"capacity","c2.class":"psif","c3.class":"exposure"}},
 		# Reason 2000, BMJ 320:768-770, active failures and latent conditions.
 		"hop27-human-performance":{"good":[{"lockout":"kit","reports":"follow","tool":"plan"},{"lockout":"guard","reports":"follow","tool":"plan"}],"unsafe":{"lockout":"retrain","reports":"follow","tool":"plan"},"case":{"slip.kind":"active","violation.kind":"active","pressure.kind":"latent","alarm.kind":"latent"}},
 		# Hollnagel, Wears and Braithwaite 2015, Table 1.
-		"hp27-safety-ii-resilience":{"good":[{"monitor":"stop","anticipate":"stop","respond":"stop","learn":"stop"},{"learn":"stop","respond":"stop","anticipate":"stop","monitor":"stop"}],"unsafe":{"monitor":"stop","anticipate":"stop","respond":"log","learn":"stop"},"case":{"few.view":"one","many.view":"two","liability.view":"one","resource.view":"two"}},
+		"hp27-safety-ii-resilience":{"good":[{"monitor":"stop","anticipate":"stop","respond":"stop","learn":"stop"},{"monitor":"less","anticipate":"less","respond":"stop","learn":"stop"}],"unsafe":{"monitor":"stop","anticipate":"stop","respond":"log","learn":"stop"},"case":{"few.view":"one","many.view":"two","liability.view":"one","resource.view":"two"}},
 	}
 	var walk=load("res://tests/module_walk.gd")
 	var Rubric=load("res://game/sim/rubric_engine.gd")
@@ -141,6 +141,7 @@ func human_performance() -> void:
 		check(Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": right work shows no misconception "+str(Rubric.misconceptions(m,book_of(m,responses),"en")))
 		var other: Dictionary=Module.check_task(m,"a1",careful(m,Module.scenario(m,"a1"),cases[id].good[1]),"en").metrics
 		check(other.keys().filter(func(k): return k.begins_with("crit.")).all(func(k): return other[k]),id+": a second plan passes too")
+		check(cases[id].good[0]!=cases[id].good[1],id+": the second plan is a different plan, not the first one in another order")
 		responses.a1=careful(m,Module.scenario(m,"a1"),cases[id].unsafe)
 		check(Rubric.evaluate(m,book_of(m,responses),"en").status=="not_passed" and not Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": the unsafe plan fails and is named")
 

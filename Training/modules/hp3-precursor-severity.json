@@ -100,8 +100,8 @@
 				"es": "Proporciones de lesiones o probabilidades, que este módulo no usa. Identificación de peligros y la matriz de riesgo (ver el módulo de matriz de riesgo). Métodos de investigación. Obligaciones legales de notificación, que dependen de la jurisdicción."
 			},
 			{
-				"en": "Not reviewed by a subject expert. No SIF framework is cited here; the framework is pending. Country-specific law is out of scope.",
-				"es": "No revisado por un experto en la materia. No se cita aquí ningún marco SIF; el marco está pendiente. La ley de cada país queda fuera de alcance."
+				"en": "Not reviewed by a subject expert. Country-specific law is out of scope.",
+				"es": "No revisado por una persona experta en la materia. La legislación de cada país queda fuera."
 			}
 		],
 		"simplifications": [
