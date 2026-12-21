@@ -69,11 +69,11 @@
 			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Ahlstedt, A. (Tallinn University of Technology), 'Improving inventory management in a small manufacturing company: a case study', bachelor's thesis, 2019, sections 1.2.2 and 2.2",
+			"cite": "Stojanović, M. and Regodić, D. (University of Singidunum), 'The Significance of the Integrated Multicriteria ABC-XYZ Method for the Inventory Management Process', Acta Polytechnica Hungarica 14(5), 2017, section 2 and section 3, Table 6",
 			"status": "confirmed",
 			"type": "university",
-			"url": "https://digikogu.taltech.ee/en/Download/e78ebada-429a-41cb-a2bb-6658a0a2edbd",
-			"jurisdiction": "Estonia",
+			"url": "https://acta.uni-obuda.hu/Stojanovic_Regodic_76.pdf",
+			"jurisdiction": "Serbia",
 			"checked": "2026-12-21"
 		}
 	],
@@ -94,6 +94,10 @@
 			{
 				"en": "Class limits are fixed here; real stores tune them. Twelve months of demand is a short history.",
 				"es": "Los límites se fijan aquí; los almacenes reales los ajustan. Doce meses de demanda es poca historia."
+			},
+			{
+				"en": "The published XYZ case gives each item's average and standard deviation, not its monthly figures.",
+				"es": "El caso XYZ publicado da el promedio y la desviación estándar de cada artículo, no sus cifras mensuales."
 			}
 		]
 	},
@@ -236,98 +240,131 @@
 			"difficulty": 2,
 			"follow_up": false,
 			"title": {
-				"en": "A published case: yearly spending",
-				"es": "Un caso publicado: gasto anual"
+				"en": "A published case: how much demand varies",
+				"es": "Un caso publicado: cuánto varía la demanda"
 			},
 			"brief": {
-				"en": "A university thesis studied a small food maker's raw materials. Work out the yearly spending on each of these four (yearly usage x cost per unit), in the currency of the study.",
-				"es": "Una tesis universitaria estudió las materias primas de un pequeño fabricante de alimentos. Calcula el gasto anual en cada una de estas cuatro (uso anual x costo por unidad), en la moneda del estudio."
+				"en": "A 2017 journal study classed 44 laptop-range items from 12 months of sales. Work out the coefficient of variation of these four (standard deviation / average), in percent.",
+				"es": "Un estudio de 2017 en una revista clasificó 44 artículos de la gama de portátiles con 12 meses de ventas. Calcula el coeficiente de variación de estos cuatro (desviación estándar / promedio), en porcentaje."
 			},
 			"data": {
-				"usage": {
-					"cs1": 6815,
-					"cn1": 5444,
-					"ocm": 3094,
-					"cb1": 2931
+				"mean": {
+					"i38": 68.58,
+					"i19": 34.08,
+					"i44": 9.58,
+					"i16": 5.58
 				},
-				"unit_cost": {
-					"cs1": 3.98,
-					"cn1": 8.4,
-					"ocm": 3.31,
-					"cb1": 10.3
+				"sd": {
+					"i38": 17.217,
+					"i19": 11.594,
+					"i44": 6.251,
+					"i16": 6.304
 				}
 			},
 			"sheet": [
 				{
-					"en": "CS-1: 6,815 used a year at 3.98. CN-1: 5,444 at 8.40. OCM: 3,094 at 3.31. CB-1: 2,931 at 10.30.",
-					"es": "CS-1: 6,815 al año a 3.98. CN-1: 5,444 a 8.40. OCM: 3,094 a 3.31. CB-1: 2,931 a 10.30."
+					"en": "Item 38: average 68.58 a month, standard deviation 17.217. Item 19: average 34.08 a month, standard deviation 11.594. Item 44: average 9.58 a month, standard deviation 6.251. Item 16: average 5.58 a month, standard deviation 6.304.",
+					"es": "Artículo 38: promedio 68.58 al mes, desviación estándar 17.217. Artículo 19: promedio 34.08 al mes, desviación estándar 11.594. Artículo 44: promedio 9.58 al mes, desviación estándar 6.251. Artículo 16: promedio 5.58 al mes, desviación estándar 6.304."
 				}
 			],
 			"imperfect": {
-				"en": "The most used item is not the one that costs the most money, and one year of usage from a young firm is a short record.",
-				"es": "El artículo más usado no es el que más dinero cuesta, y un año de consumo de una empresa joven es un registro corto."
+				"en": "The study prints the average and the spread of each item, not its twelve monthly figures, so you cannot recheck them.",
+				"es": "El estudio publica el promedio y la dispersión de cada artículo, no sus doce cifras mensuales, así que no puedes volver a comprobarlos."
 			},
 			"task": {
 				"type": "calculation",
 				"items": [
 					{
-						"id": "cs1",
-						"label": "Yearly spending on CS-1",
+						"id": "i38",
+						"label": "CV of item 38 (%)",
 						"expect": {
-							"value": 27123.7
+							"value": 25.1
 						},
 						"why": {
-							"en": "6,815 x 3.98 = 27,123.70.",
-							"es": "6,815 x 3.98 = 27,123.70."
+							"en": "17.217 / 68.58 = 25.1%. The study classes it X (below 50%). This lesson's X limit is 25%, so here it would just be Y.",
+							"es": "17.217 / 68.58 = 25.1%. El estudio lo clasifica X (menos de 50%). El límite X de esta lección es 25%, así que aquí sería Y por muy poco."
 						},
-						"tolerance": 1,
+						"tolerance": 0.5,
 						"errors": [
 							{
-								"near": 6815,
-								"tolerance": 1,
-								"misconception": "abc_by_price",
+								"near": 17.217,
+								"tolerance": 0.01,
+								"misconception": "cv_confused",
 								"why": {
-									"en": "6,815 is the number of units. Multiply by the cost of each.",
-									"es": "6,815 es la cantidad de unidades. Multiplica por el costo de cada una."
+									"en": "17.217 is the spread alone. Divide it by the average, 68.58.",
+									"es": "17.217 es solo la dispersión. Divídela entre el promedio, 68.58."
 								}
 							}
 						]
 					},
 					{
-						"id": "cn1",
-						"label": "Yearly spending on CN-1",
+						"id": "i19",
+						"label": "CV of item 19 (%)",
 						"expect": {
-							"value": 45729.6
+							"value": 34.0
 						},
 						"why": {
-							"en": "5,444 x 8.40 = 45,729.60: the biggest of the four, though CS-1 is used more.",
-							"es": "5,444 x 8.40 = 45,729.60: el mayor de los cuatro, aunque CS-1 se usa más."
+							"en": "11.594 / 34.08 = 34.0%. The study classes it X; with this lesson's limits it is Y.",
+							"es": "11.594 / 34.08 = 34.0%. El estudio lo clasifica X; con los límites de esta lección es Y."
 						},
-						"tolerance": 1
+						"tolerance": 0.5,
+						"errors": [
+							{
+								"near": 11.594,
+								"tolerance": 0.01,
+								"misconception": "cv_confused",
+								"why": {
+									"en": "11.594 is the spread alone. Divide it by the average, 34.08.",
+									"es": "11.594 es solo la dispersión. Divídela entre el promedio, 34.08."
+								}
+							}
+						]
 					},
 					{
-						"id": "ocm",
-						"label": "Yearly spending on OCM",
+						"id": "i44",
+						"label": "CV of item 44 (%)",
 						"expect": {
-							"value": 10241.14
+							"value": 65.3
 						},
 						"why": {
-							"en": "3,094 x 3.31 = 10,241.14.",
-							"es": "3,094 x 3.31 = 10,241.14."
+							"en": "6.251 / 9.58 = 65.3%. The study classes it Y (0.5 to 1); with this lesson's limits it is Z.",
+							"es": "6.251 / 9.58 = 65.3%. El estudio lo clasifica Y (de 0.5 a 1); con los límites de esta lección es Z."
 						},
-						"tolerance": 1
+						"tolerance": 0.5,
+						"errors": [
+							{
+								"near": 6.251,
+								"tolerance": 0.01,
+								"misconception": "cv_confused",
+								"why": {
+									"en": "6.251 is the spread alone. Divide it by the average, 9.58.",
+									"es": "6.251 es solo la dispersión. Divídela entre el promedio, 9.58."
+								}
+							}
+						]
 					},
 					{
-						"id": "cb1",
-						"label": "Yearly spending on CB-1",
+						"id": "i16",
+						"label": "CV of item 16 (%)",
 						"expect": {
-							"value": 30189.3
+							"value": 113.0
 						},
 						"why": {
-							"en": "2,931 x 10.30 = 30,189.30: fewer units than OCM, three times the money.",
-							"es": "2,931 x 10.30 = 30,189.30: menos unidades que OCM, el triple de dinero."
+							"en": "6.304 / 5.58 = 113.0%. Above 100%: Z in the study and in this lesson.",
+							"es": "6.304 / 5.58 = 113.0%. Más de 100%: Z en el estudio y en esta lección."
 						},
-						"tolerance": 1
+						"tolerance": 0.5,
+						"errors": [
+							{
+								"near": 6.304,
+								"tolerance": 0.01,
+								"misconception": "cv_confused",
+								"why": {
+									"en": "6.304 is the spread alone. Divide it by the average, 5.58.",
+									"es": "6.304 es solo la dispersión. Divídela entre el promedio, 5.58."
+								}
+							}
+						]
 					}
 				]
 			}
@@ -1514,10 +1551,6 @@
 								{
 									"metric": "s1:rank_ok",
 									"eq": true
-								},
-								{
-									"metric": "s3:ok.cn1",
-									"eq": true
 								}
 							]
 						}
@@ -1592,6 +1625,22 @@
 								},
 								{
 									"metric": "s2:ok.c.xyz",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.i38",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.i19",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.i44",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.i16",
 									"eq": true
 								}
 							]
@@ -1780,8 +1829,7 @@
 			},
 			"exposed_by": [
 				"s1",
-				"f1",
-				"s3"
+				"f1"
 			],
 			"detect": {
 				"any": [
@@ -1803,7 +1851,8 @@
 				"es": "El CV divide la dispersión entre el promedio: un artículo grande y estable es X y uno pequeño errático puede ser Z. No depende del valor."
 			},
 			"exposed_by": [
-				"s2"
+				"s2",
+				"s3"
 			],
 			"detect": {
 				"any": [
@@ -1868,8 +1917,8 @@
 			{
 				"minutes": 10,
 				"activity": {
-					"en": "The published case: yearly spending, and why the thesis moved its limits.",
-					"es": "El caso publicado: gasto anual y por qué la tesis movió sus límites."
+					"en": "The published case: the variation of four items, and why the limits change the class.",
+					"es": "El caso publicado: la variación de cuatro artículos y por qué los límites cambian la clase."
 				}
 			},
 			{
@@ -1903,7 +1952,7 @@
 				"status": "confirmed"
 			},
 			{
-				"cite": "Ahlstedt, A. (Tallinn University of Technology), 'Improving inventory management in a small manufacturing company: a case study', bachelor's thesis, 2019, sections 1.2.2 and 2.2",
+				"cite": "Stojanović, M. and Regodić, D. (University of Singidunum), 'The Significance of the Integrated Multicriteria ABC-XYZ Method for the Inventory Management Process', Acta Polytechnica Hungarica 14(5), 2017, section 2 and section 3, Table 6",
 				"status": "confirmed"
 			}
 		],
@@ -1916,12 +1965,12 @@
 	},
 	"disagreements": [
 		{
-			"en": "Where the limits go. The MIT lecture calls ABC classes arbitrary. The Tallinn thesis found demand so uneven that it widened X to a variation of 50% and Y to 100%; this lesson uses 25% and 50%. The limits are a choice to write down, not a fact.",
-			"es": "Dónde van los límites. La clase del MIT llama arbitrarias a las clases ABC. La tesis de Tallin encontró una demanda tan irregular que amplió X hasta una variación de 50 % e Y hasta 100 %; esta lección usa 25 % y 50 %. Los límites son una decisión que hay que escribir, no un hecho."
+			"en": "Where the limits go. The MIT lecture calls ABC classes arbitrary. Stojanović and Regodić take X as a variation below 50%, Y to 100% and Z above that; this lesson uses 25% and 50%. The limits are a choice to write down, not a fact.",
+			"es": "Dónde van los límites. La clase del MIT llama arbitrarias a las clases ABC. Stojanović y Regodić toman X como una variación menor de 50%, Y hasta 100% y Z por encima; esta lección usa 25% y 50%. Los límites son una decisión que se anota, no un hecho."
 		},
 		{
-			"en": "What should set the class. The thesis classes by yearly spending and notes that lead time could move an item up. King sets protection by product group, weighing strategic importance and margin as well as money volume.",
-			"es": "Qué debe fijar la clase. La tesis clasifica por gasto anual y señala que el plazo de entrega podría subir un artículo. King fija la protección por grupo de productos, y pondera la importancia estratégica y el margen además del volumen en dinero."
+			"en": "What should set the class. Stojanović and Regodić set ABC by a weighted score of yearly spending, lead time and criticality. King sets protection by product group, weighing strategic importance and margin as well as money volume.",
+			"es": "Qué debe fijar la clase. Stojanović y Regodić fijan el ABC con una puntuación ponderada de gasto anual, plazo de entrega y criticidad. King fija la protección por grupo de producto, pesando importancia estratégica y margen además del dinero."
 		}
 	]
 }

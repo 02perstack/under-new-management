@@ -243,11 +243,12 @@ func run() -> void:
 		run_sum+=v
 		classes.append("A" if run_sum/total<=0.80+1e-9 else ("B" if run_sum/total<=0.95+1e-9 else "C"))
 	check(near(total,100000.0,0.01) and classes==["A","A","B","B","C","C","C","C"],"SU2 s1: running shares 50, 80, 90, 95, ... give A A B B C C C C")
-	# Published figures: Ahlstedt (Tallinn University of Technology, 2019), table 2, annual spend = annual usage x cost per part.
-	var spend: Dictionary={"cs1":27123.70,"cn1":45729.60,"ocm":10241.14,"cb1":30189.30}
+	# Published figures: Stojanovic and Regodic, Acta Polytechnica Hungarica 14(5), 2017, table 6: mean, standard deviation, variation coefficient.
+	var printed: Dictionary={"i38":0.25,"i19":0.34,"i44":0.65,"i16":1.13}
 	var pd: Dictionary=scenario_of(m2,"s3").data
-	for id in spend:
-		check(near(float(pd.usage[id])*float(pd.unit_cost[id]),spend[id],0.005) and near(expect_of(m2,"s3",id),spend[id],0.005),"SU2 published: spend on %s" % id)
+	for id in printed:
+		var cv: float=float(pd.sd[id])/float(pd.mean[id])
+		check(near(cv,printed[id],0.005) and near(expect_of(m2,"s3",id),100.0*cv,0.05),"SU2 published: CV of item %s" % id)
 	var rules=func(picks: Array, reason: String) -> Dictionary:
 		var cells: Dictionary={}
 		for i in 4:
