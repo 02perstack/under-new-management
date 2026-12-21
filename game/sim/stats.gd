@@ -7,6 +7,7 @@ extends RefCounted
 ## sign of int(flow), so a flow under $1 counts as zero. Use whole dollars or scale to cents.)
 const Appraisal=preload("res://game/sim/investment_appraisal.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
+const StandardWork=preload("res://game/sim/standard_work.gd")
 
 static func ok(value) -> bool:
 	return not (value is float and is_nan(value))
@@ -182,10 +183,59 @@ static func payback(flows: Array) -> Dictionary:
 static func life_cycle_cost(costs: Array, rate: float, salvage: float=0.0) -> float:
 	return Appraisal.life_cycle_cost(costs,rate,salvage)
 
+# ---- control charts (QU1) --------------------------------------------------------------------------------------------
+
+## Individuals chart: mean +/- 3 x average moving range / 1.128 (d2 for n=2), values in time order.
+static func imr_limits(values: Array) -> Dictionary:
+	if values.size()<2: return {"error":"Give at least two readings in time order."}
+	var ranges: Array=[]
+	for i in range(1,values.size()): ranges.append(absf(float(values[i])-float(values[i-1])))
+	var m: float=mean(values)
+	var mr: float=mean(ranges)
+	return {"mean":m,"mrbar":mr,"ucl":m+3.0*mr/1.128,"lcl":m-3.0*mr/1.128}
+
+## Mean and range charts for equal subgroups. The caller gives the table constants A2, D3, D4 for the subgroup size.
+static func xbar_r_limits(groups: Array, a2: float, d3: float, d4: float) -> Dictionary:
+	if groups.is_empty() or groups.any(func(g): return not g is Array or g.size()<2 or g.size()!=groups[0].size()): return {"error":"Give equal subgroups of two or more."}
+	var means: Array=groups.map(func(g): return mean(g))
+	var ranges: Array=groups.map(func(g): return float(g.max())-float(g.min()))
+	var x: float=mean(means)
+	var r: float=mean(ranges)
+	return {"grand_mean":x,"rbar":r,"ucl_x":x+a2*r,"lcl_x":x-a2*r,"ucl_r":d4*r,"lcl_r":d3*r}
+
+# ---- process capability (QU2) ----------------------------------------------------------------------------------------
+
+## Cp, Cpu, Cpl and Cpk from a mean, a standard deviation and two specification limits. With the within-subgroup sd
+## these are Cp/Cpk; with the overall sd the same formulas give Pp/Ppk.
+static func capability(mean_value: float, sd: float, lsl: float, usl: float) -> Dictionary:
+	if sd<=0.0 or usl<=lsl: return {"error":"Use a standard deviation above zero and an upper limit above the lower one."}
+	var cpu: float=(usl-mean_value)/(3.0*sd)
+	var cpl: float=(mean_value-lsl)/(3.0*sd)
+	return {"cp":(usl-lsl)/(6.0*sd),"cpu":cpu,"cpl":cpl,"cpk":minf(cpu,cpl)}
+
+# ---- gauge study (QU3) -----------------------------------------------------------------------------------------------
+
+## Pooled standard deviation of groups of equal size: variances weighted by degrees of freedom.
+static func pooled_sd(sds: Array) -> float:
+	if sds.is_empty() or sds.any(func(s): return float(s)<0.0): return NAN
+	return sqrt(mean(sds.map(func(s): return float(s)*float(s))))
+
+## Crossed parts x operators study with repeats, from the ANOVA sums of squares. Negative variance components are
+## set to zero. repeat_share is repeatability's share of the gauge variance.
+static func gauge_rr(ss_operator: float, ss_interaction: float, ss_repeat: float, parts: int, operators: int, repeats: int) -> Dictionary:
+	if parts<2 or operators<2 or repeats<2 or minf(ss_operator,minf(ss_interaction,ss_repeat))<0.0: return {"error":"Use two or more parts, operators and repeats."}
+	var ms_o: float=ss_operator/(operators-1)
+	var ms_i: float=ss_interaction/((operators-1)*(parts-1))
+	var ms_e: float=ss_repeat/(operators*parts*(repeats-1))
+	var var_i: float=maxf(0.0,(ms_i-ms_e)/repeats)
+	var var_o: float=maxf(0.0,(ms_o-ms_i)/(repeats*parts))
+	var rr2: float=ms_e+var_o+var_i
+	return {"repeatability":sqrt(ms_e),"reproducibility":sqrt(var_o+var_i),"rr":sqrt(rr2),"repeat_share":100.0*ms_e/rr2 if rr2>0.0 else NAN}
+
 # ---- by name, so module data can name its reference answer -----------------------------------------------------------
 
 ## Functions a module's data may call by name. Each takes one array of arguments.
-const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","life_cycle_cost","z_for_service","normal_cdf","ahp_weight","failure_cost"]
+const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","life_cycle_cost","z_for_service","normal_cdf","ahp_weight","failure_cost","imr","xbar_r","capability","pooled_sd","gauge_rr","takt"]
 
 ## {"value": float} or {"error": text}. Only scalar functions are reachable by name; use the typed functions for records.
 ## Analytic Hierarchy Process weights from a pairwise comparison matrix (geometric mean of each row, normalised), with
@@ -231,5 +281,11 @@ static func call_named(name: String, args: Array) -> Dictionary:
 			var h: Dictionary=ahp(args[0]) if args.size()==2 and args[0] is Array else {}
 			value=h.weights[int(args[1])] if h.has("weights") and int(args[1])>=0 and int(args[1])<h.weights.size() else NAN
 		"failure_cost": value=float(args[0])+float(args[1])*float(args[2]) if args.size()==3 else NAN # repair + hours x lost output per hour
+		"imr": value=imr_limits(args[0]).get(str(args[1]),NAN) if args.size()==2 and args[0] is Array else NAN # [readings, key]
+		"xbar_r": value=xbar_r_limits(args[0],float(args[1]),float(args[2]),float(args[3])).get(str(args[4]),NAN) if args.size()==5 and args[0] is Array else NAN # [groups, A2, D3, D4, key]
+		"capability": value=capability(float(args[0]),float(args[1]),float(args[2]),float(args[3])).get(str(args[4]),NAN) if args.size()==5 else NAN # [mean, sd, LSL, USL, key]
+		"pooled_sd": value=pooled_sd(args[0]) if args.size()==1 and args[0] is Array else NAN
+		"gauge_rr": value=gauge_rr(float(args[0]),float(args[1]),float(args[2]),int(args[3]),int(args[4]),int(args[5])).get(str(args[6]),NAN) if args.size()==7 else NAN # [SS operator, SS interaction, SS repeat, parts, operators, repeats, key]
+		"takt": value=StandardWork.takt(float(args[0]),float(args[1])).get("takt",NAN) if args.size()==2 else NAN # [available time, units], in the time's unit
 	if not ok(value): return {"error":"Those inputs do not fit %s." % name}
 	return {"value":float(value)}

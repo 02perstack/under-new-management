@@ -33,12 +33,40 @@
 				"en": "Rank the waste by minutes lost before deciding what to fix.",
 				"es": "Ordenar el desperdicio por minutos perdidos antes de decidir qué arreglar."
 			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Plan which wastes to remove with limited time, and justify it.",
+				"es": "Planificar qué desperdicios eliminar con tiempo limitado, y justificarlo."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "Lean production textbook on the wastes (title and edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Lean Enterprise Institute, Lean Lexicon online, entry 'Seven Wastes', undated, read December 2026",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.lean.org/lexicon-terms/seven-wastes/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Cutcher-Gershenfeld, J. (Massachusetts Institute of Technology), Lean Thinking, ESD.60 Lean/Six Sigma Systems, module 1.1, Summer 2004, MIT OpenCourseWare, seven wastes exercise",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ocw.mit.edu/courses/esd-60-lean-six-sigma-processes-summer-2004/f7f840bd1685a22f07f980feb522f237_1_1leanthinking.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Roenigk, D. (UNC School of Government), Process Improvement Tools, course handout, file dated 2025, section 'The 8 Wastes'",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.sog.unc.edu/sites/default/files/course_materials/ProcessToolsHandouts2025_1.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
@@ -82,6 +110,134 @@
 			"task": {
 				"type": "register",
 				"register": "walk"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Choose what to fix",
+				"es": "Elige qué arreglar"
+			},
+			"brief": {
+				"en": "The improvement team has 12 hours this week. Choose which of the six observations to fix so that at least 100 minutes a shift come back, and write why. Waste left in place keeps customers waiting and operators walking; hours spent on a small one are gone.",
+				"es": "El equipo de mejora tiene 12 horas esta semana. Elige cuáles de las seis observaciones arreglar para recuperar al menos 100 minutos por turno y escribe el motivo. El desperdicio que se queda hace esperar al cliente y caminar al operario; las horas gastadas en uno pequeño no vuelven."
+			},
+			"sheet": [
+				{
+					"en": "Minutes and hours to fix are in each row.",
+					"es": "Los minutos y las horas de arreglo están en cada fila."
+				},
+				{
+					"en": "The team has 12 hours. The goal is 100 minutes a shift.",
+					"es": "El equipo tiene 12 horas. La meta son 100 minutos por turno."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "One walk on one shift; the hours are the team's own guess.",
+				"es": "Un solo recorrido en un turno; las horas son una estimación del propio equipo."
+			},
+			"task": {
+				"type": "register",
+				"register": "fixes",
+				"criteria": [
+					{
+						"id": "recover",
+						"kind": "total",
+						"column": "action",
+						"min": 100,
+						"amounts": {
+							"r1": {
+								"fix": 25,
+								"leave": 0
+							},
+							"r2": {
+								"fix": 30,
+								"leave": 0
+							},
+							"r3": {
+								"fix": 40,
+								"leave": 0
+							},
+							"r4": {
+								"fix": 60,
+								"leave": 0
+							},
+							"r5": {
+								"fix": 18,
+								"leave": 0
+							},
+							"r6": {
+								"fix": 20,
+								"leave": 0
+							}
+						},
+						"text": {
+							"en": "At least 100 minutes a shift come back.",
+							"es": "Se recuperan al menos 100 minutos por turno."
+						},
+						"why": {
+							"en": "Less than that misses the goal.",
+							"es": "Menos que eso no llega a la meta."
+						}
+					},
+					{
+						"id": "hours",
+						"kind": "total",
+						"column": "action",
+						"max": 12,
+						"amounts": {
+							"r1": {
+								"fix": 16,
+								"leave": 0
+							},
+							"r2": {
+								"fix": 2,
+								"leave": 0
+							},
+							"r3": {
+								"fix": 1,
+								"leave": 0
+							},
+							"r4": {
+								"fix": 8,
+								"leave": 0
+							},
+							"r5": {
+								"fix": 6,
+								"leave": 0
+							},
+							"r6": {
+								"fix": 1,
+								"leave": 0
+							}
+						},
+						"text": {
+							"en": "The fixes take at most 12 hours.",
+							"es": "Los arreglos ocupan como mucho 12 horas."
+						},
+						"why": {
+							"en": "The team has no more time than that.",
+							"es": "El equipo no tiene más tiempo."
+						}
+					},
+					{
+						"id": "reasons",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 12,
+						"text": {
+							"en": "Every row has a written reason.",
+							"es": "Cada fila tiene un motivo escrito."
+						},
+						"why": {
+							"en": "A choice with no written reason cannot be checked or defended by anyone else.",
+							"es": "Una elección sin motivo escrito no la puede comprobar ni defender nadie más."
+						}
+					}
+				]
 			}
 		}
 	],
@@ -418,6 +574,91 @@
 					}
 				}
 			}
+		},
+		"fixes": {
+			"id": "fixes",
+			"title": {
+				"en": "Your fix list",
+				"es": "Tu lista de arreglos"
+			},
+			"rows": [
+				{
+					"id": "r1",
+					"label": {
+						"en": "Forklift carries pallets between building 1 and building 2, 25 min a shift (16 h to fix)",
+						"es": "El montacargas lleva tarimas entre el edificio 1 y el 2, 25 min por turno (16 h para arreglarlo)"
+					}
+				},
+				{
+					"id": "r2",
+					"label": {
+						"en": "Operator walks to the far shelf for screws, 30 min a shift (2 h to fix)",
+						"es": "El operario camina al estante lejano por tornillos, 30 min por turno (2 h para arreglarlo)"
+					}
+				},
+				{
+					"id": "r3",
+					"label": {
+						"en": "Press runs 300 brackets for an order of 220; the extra 80 take 40 min of press time (1 h to fix)",
+						"es": "La prensa hace 300 soportes para un pedido de 220; los 80 extra usan 40 min de prensa (1 h para arreglarlo)"
+					}
+				},
+				{
+					"id": "r4",
+					"label": {
+						"en": "Four operators wait 15 min each for the changeover crew (8 h to fix)",
+						"es": "Cuatro operarios esperan 15 min cada uno al equipo de cambio (8 h para arreglarlo)"
+					}
+				},
+				{
+					"id": "r5",
+					"label": {
+						"en": "18 brackets are repainted, 1 min each (6 h to fix)",
+						"es": "18 soportes se repintan, 1 min cada uno (6 h para arreglarlo)"
+					}
+				},
+				{
+					"id": "r6",
+					"label": {
+						"en": "Three pallets of finished brackets sit in the aisle and are moved around twice a shift, 20 min (1 h to fix)",
+						"es": "Tres tarimas de soportes terminados están en el pasillo y se mueven dos veces por turno, 20 min (1 h para arreglarlo)"
+					}
+				}
+			],
+			"columns": [
+				{
+					"id": "action",
+					"kind": "choice",
+					"label": {
+						"en": "Decision",
+						"es": "Decisión"
+					},
+					"choices": [
+						{
+							"id": "fix",
+							"label": {
+								"en": "Fix now",
+								"es": "Arreglar ahora"
+							}
+						},
+						{
+							"id": "leave",
+							"label": {
+								"en": "Leave for later",
+								"es": "Dejar para después"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			]
 		}
 	},
 	"rubric": {
@@ -535,6 +776,73 @@
 						}
 					}
 				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "No fix list that fits the hours and the goal.",
+							"es": "Sin lista que quepa en las horas y llegue a la meta."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Workable",
+							"es": "Viable"
+						},
+						"descriptor": {
+							"en": "Reaches the goal within the hours.",
+							"es": "Llega a la meta dentro de las horas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:crit.recover",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.hours",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Defensible",
+							"es": "Defendible"
+						},
+						"descriptor": {
+							"en": "Also records why each one was chosen or left.",
+							"es": "Además deja escrito por qué eligió o dejó cada uno."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:crit.recover",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.hours",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.reasons",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
 			}
 		],
 		"follow_up": {
@@ -629,10 +937,32 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "easiest_first",
+			"title": {
+				"en": "Start with whatever is easy",
+				"es": "Empezar por lo fácil"
+			},
+			"explain": {
+				"en": "Easy fixes matter only if together they reach the goal. Weigh minutes against hours.",
+				"es": "Los arreglos fáciles valen solo si juntos llegan a la meta. Compara minutos con horas."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "crit.recover",
+						"eq": false
+					}
+				]
+			}
 		}
 	],
 	"instructor": {
-		"session_minutes": 45,
+		"session_minutes": 60,
 		"plan": [
 			{
 				"minutes": 10,
@@ -651,6 +981,13 @@
 			{
 				"minutes": 15,
 				"activity": {
+					"en": "Scenario 2: choose the fixes within the team's hours and compare.",
+					"es": "Escenario 2: elegir los arreglos dentro de las horas del equipo y comparar."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
 					"en": "Unfamiliar office case and debrief.",
 					"es": "Caso nuevo de oficina y revisión."
 				}
@@ -664,8 +1001,16 @@
 		],
 		"reading": [
 			{
-				"cite": "Lean production textbook chapter on the wastes (title and edition to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Lean Enterprise Institute, Lean Lexicon online, entry 'Seven Wastes', undated, read December 2026",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Cutcher-Gershenfeld, J. (Massachusetts Institute of Technology), Lean Thinking, ESD.60 Lean/Six Sigma Systems, module 1.1, Summer 2004, MIT OpenCourseWare, seven wastes exercise",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Roenigk, D. (UNC School of Government), Process Improvement Tools, course handout, file dated 2025, section 'The 8 Wastes'",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -674,5 +1019,15 @@
 				"es": "Gestión de operaciones; producción esbelta"
 			}
 		]
-	}
+	},
+	"disagreements": [
+		{
+			"en": "Seven wastes or eight. The Lean Enterprise Institute and the MIT lecture list Ohno's seven. The UNC handout adds unused human talent as an eighth. This module uses eight; a site that counts seven loses nothing but the name.",
+			"es": "Siete desperdicios u ocho. El Lean Enterprise Institute y la clase del MIT enumeran los siete de Ohno. El material de la UNC añade como octavo el talento sin usar. Este módulo usa ocho; una planta que cuenta siete solo pierde el nombre."
+		},
+		{
+			"en": "What lean is for. Lists of wastes put removal first. The MIT lecture warns that a definition about removing waste alone is often read as cost cutting, whatever it does to the value delivered.",
+			"es": "Para qué sirve lean. Las listas de desperdicios ponen la eliminación primero. La clase del MIT advierte que una definición centrada solo en eliminar desperdicio suele leerse como recorte de costes, sin mirar el valor entregado."
+		}
+	]
 }

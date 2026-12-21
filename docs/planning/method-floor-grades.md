@@ -55,6 +55,8 @@ Each asks the player to pick from written options (`Training/cases/method-cases.
 
 ## Plant hazard cases
 
+**Owner decision, 21 December 2026:** the rebuild in decision B includes these eight cases. Each becomes a method module; none has been rebuilt yet.
+
 Fixed responses to one authored situation each (`Training/plant-hazards/plant-hazard-cases.json`, `tests/plant_hazard_cases_tests.gd`). Their sources are law, regulator and code documents, none from a university or professional institute, so point 2 is partial. The screen labels them draft, not reviewed. `sa1-hierarchy-of-controls`, `sa2-risk-matrix` and `sa3-job-safety-analysis` teach general methods; none is a module for one of these hazards. The draft files beside this one hold cases outside this grading.
 
 | Item | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Owner choice | Evidence | Module that covers it | Biggest gap |

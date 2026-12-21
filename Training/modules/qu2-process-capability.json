@@ -53,8 +53,36 @@
 	],
 	"sources": [
 		{
-			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.1.6, process capability, https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm (web page read 2026-12-15; edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Leavengood, S. and Reeb, J. E. (Oregon State University), Statistical Process Control, Part 9: Process Capability Analysis, Oregon State University Extension EM 9111, May 2015, sections Capability indices and Estimating defect rates",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://extension.oregonstate.edu/sites/extd8/files/documents/em9111.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Steiner, S., Abraham, B. and MacKay, J. (University of Waterloo), Understanding Process Capability Indices, Institute for Improvement of Quality and Productivity, sections 2 to 4 (Pilot OD example), undated",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://sas.uwaterloo.ca/~shsteine/papers/cap.pdf",
+			"jurisdiction": "Canada",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Hardt, D. and Boning, D. (Massachusetts Institute of Technology), 2.830J Control of Manufacturing Processes, Spring 2008, Lecture 8: Process Capability and Alternative SPC Methods, MIT OpenCourseWare",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.ocw.mit.edu/courses/2-830j-control-of-manufacturing-processes-sma-6303-spring-2008/cb5692efa21913d47ae6d639da04edbf_lecture8.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.1.6, What is process capability?",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
@@ -123,7 +151,14 @@
 							"es": "Cp"
 						},
 						"expect": {
-							"value": 1.0
+							"stat": "capability",
+							"args": [
+								16,
+								2,
+								8,
+								20,
+								"cp"
+							]
 						},
 						"tolerance": 0.005,
 						"why": {
@@ -149,7 +184,14 @@
 							"es": "Cpk"
 						},
 						"expect": {
-							"value": 0.6667
+							"stat": "capability",
+							"args": [
+								16,
+								2,
+								8,
+								20,
+								"cpk"
+							]
 						},
 						"tolerance": 0.005,
 						"why": {
@@ -184,7 +226,14 @@
 							"es": "Cpu"
 						},
 						"expect": {
-							"value": 0.6667
+							"stat": "capability",
+							"args": [
+								16,
+								2,
+								8,
+								20,
+								"cpu"
+							]
 						},
 						"tolerance": 0.005,
 						"why": {
@@ -199,7 +248,14 @@
 							"es": "Cpl"
 						},
 						"expect": {
-							"value": 1.3333
+							"stat": "capability",
+							"args": [
+								16,
+								2,
+								8,
+								20,
+								"cpl"
+							]
 						},
 						"tolerance": 0.005,
 						"why": {
@@ -247,7 +303,14 @@
 							"es": "Cp"
 						},
 						"expect": {
-							"value": 1.3333
+							"stat": "capability",
+							"args": [
+								10.1,
+								0.05,
+								9.8,
+								10.2,
+								"cp"
+							]
 						},
 						"tolerance": 0.005,
 						"why": {
@@ -273,7 +336,14 @@
 							"es": "Cpk"
 						},
 						"expect": {
-							"value": 0.6667
+							"stat": "capability",
+							"args": [
+								10.1,
+								0.05,
+								9.8,
+								10.2,
+								"cpk"
+							]
 						},
 						"tolerance": 0.005,
 						"why": {
@@ -308,7 +378,14 @@
 							"es": "Cpk si la media pasa a 10,0 mm"
 						},
 						"expect": {
-							"value": 1.3333
+							"stat": "capability",
+							"args": [
+								10.0,
+								0.05,
+								9.8,
+								10.2,
+								"cpk"
+							]
 						},
 						"tolerance": 0.005,
 						"why": {
@@ -323,7 +400,14 @@
 							"es": "Cpk si la desviación se reduce a la mitad"
 						},
 						"expect": {
-							"value": 1.3333
+							"stat": "capability",
+							"args": [
+								10.1,
+								0.025,
+								9.8,
+								10.2,
+								"cpk"
+							]
 						},
 						"tolerance": 0.005,
 						"why": {
@@ -375,7 +459,14 @@
 							"es": "Cpk (interna)"
 						},
 						"expect": {
-							"value": 1.3333
+							"stat": "capability",
+							"args": [
+								10.0,
+								0.05,
+								9.8,
+								10.2,
+								"cpk"
+							]
 						},
 						"tolerance": 0.005,
 						"why": {
@@ -401,7 +492,14 @@
 							"es": "Ppk (global)"
 						},
 						"expect": {
-							"value": 0.6667
+							"stat": "capability",
+							"args": [
+								10.0,
+								0.1,
+								9.8,
+								10.2,
+								"cpk"
+							]
 						},
 						"tolerance": 0.005,
 						"why": {
@@ -466,6 +564,234 @@
 				"type": "register",
 				"register": "report"
 			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 5,
+			"follow_up": false,
+			"title": {
+				"en": "Thirteen engineering days",
+				"es": "Trece días de ingeniería"
+			},
+			"brief": {
+				"en": "Four characteristics need attention and there are only 13 engineering days this month. Plan the work and write why. An uncontrolled brake pin reaches people; rejects and rework reach cash; a wrong index reaches the customer.",
+				"es": "Cuatro características necesitan atención y solo hay 13 días de ingeniería este mes. Planifica el trabajo y escribe por qué. Un pasador de freno sin control llega a las personas; el rechazo y el retrabajo llegan a la caja; un índice erróneo llega al cliente."
+			},
+			"sheet": [
+				{
+					"en": "Days needed: move the mean 2, reduce the spread 8, find special causes 5, improve the gauge 3.",
+					"es": "Días necesarios: mover la media 2, reducir la dispersión 8, buscar causas especiales 5, mejorar el instrumento 3."
+				},
+				{
+					"en": "The brake pin is unsafe to leave unstable. Capability cannot be judged on it until the chart is stable.",
+					"es": "El pasador de freno no puede quedar inestable. Su capacidad no se puede juzgar hasta que el gráfico sea estable."
+				},
+				{
+					"en": "Do at least two characteristics.",
+					"es": "Trabaja al menos en dos características."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The day estimates are guesses, and none of the projects is certain to work.",
+				"es": "Las estimaciones de días son conjeturas y ningún proyecto tiene el éxito asegurado."
+			},
+			"task": {
+				"type": "register",
+				"register": "budget",
+				"criteria": [
+					{
+						"id": "brake",
+						"kind": "total",
+						"column": "work",
+						"max": 0,
+						"amounts": {
+							"press": {
+								"centre": 0,
+								"tighten": 0,
+								"chart": 0,
+								"gauge": 0,
+								"none": 0
+							},
+							"seal": {
+								"centre": 0,
+								"tighten": 0,
+								"chart": 0,
+								"gauge": 0,
+								"none": 0
+							},
+							"brake": {
+								"centre": 1,
+								"tighten": 1,
+								"chart": 0,
+								"gauge": 1,
+								"none": 1
+							},
+							"paint": {
+								"centre": 0,
+								"tighten": 0,
+								"chart": 0,
+								"gauge": 0,
+								"none": 0
+							}
+						},
+						"text": {
+							"en": "The safety pin's special causes are found first.",
+							"es": "Primero se buscan las causas especiales del pasador de seguridad."
+						},
+						"why": {
+							"en": "Moving or narrowing an unstable process is guesswork, and this one can hurt someone.",
+							"es": "Mover o estrechar un proceso inestable es adivinar, y este puede herir a alguien."
+						}
+					},
+					{
+						"id": "fits",
+						"kind": "total",
+						"column": "work",
+						"max": 0,
+						"amounts": {
+							"press": {
+								"centre": 0,
+								"tighten": 1,
+								"chart": 1,
+								"gauge": 1,
+								"none": 0
+							},
+							"seal": {
+								"centre": 1,
+								"tighten": 0,
+								"chart": 1,
+								"gauge": 1,
+								"none": 0
+							},
+							"brake": {
+								"centre": 0,
+								"tighten": 0,
+								"chart": 0,
+								"gauge": 0,
+								"none": 0
+							},
+							"paint": {
+								"centre": 1,
+								"tighten": 1,
+								"chart": 1,
+								"gauge": 0,
+								"none": 0
+							}
+						},
+						"text": {
+							"en": "No work that cannot help that line.",
+							"es": "Ningún trabajo que no pueda ayudar a esa línea."
+						},
+						"why": {
+							"en": "Centring a centred process changes nothing, and a gauge that cannot see the variation comes before changing the process.",
+							"es": "Centrar un proceso ya centrado no cambia nada, y un instrumento que no ve la variación va antes que cambiar el proceso."
+						}
+					},
+					{
+						"id": "days",
+						"kind": "total",
+						"column": "work",
+						"max": 13,
+						"amounts": {
+							"press": {
+								"centre": 2,
+								"tighten": 8,
+								"chart": 5,
+								"gauge": 3,
+								"none": 0
+							},
+							"seal": {
+								"centre": 2,
+								"tighten": 8,
+								"chart": 5,
+								"gauge": 3,
+								"none": 0
+							},
+							"brake": {
+								"centre": 2,
+								"tighten": 8,
+								"chart": 5,
+								"gauge": 3,
+								"none": 0
+							},
+							"paint": {
+								"centre": 2,
+								"tighten": 8,
+								"chart": 5,
+								"gauge": 3,
+								"none": 0
+							}
+						},
+						"text": {
+							"en": "The plan fits 13 engineering days.",
+							"es": "El plan cabe en 13 días de ingeniería."
+						},
+						"why": {
+							"en": "Work that does not fit the month is not planned, only wished.",
+							"es": "El trabajo que no cabe en el mes no está planificado, solo deseado."
+						}
+					},
+					{
+						"id": "two",
+						"kind": "total",
+						"column": "work",
+						"min": 2,
+						"amounts": {
+							"press": {
+								"centre": 1,
+								"tighten": 1,
+								"chart": 1,
+								"gauge": 1,
+								"none": 0
+							},
+							"seal": {
+								"centre": 1,
+								"tighten": 1,
+								"chart": 1,
+								"gauge": 1,
+								"none": 0
+							},
+							"brake": {
+								"centre": 1,
+								"tighten": 1,
+								"chart": 1,
+								"gauge": 1,
+								"none": 0
+							},
+							"paint": {
+								"centre": 1,
+								"tighten": 1,
+								"chart": 1,
+								"gauge": 1,
+								"none": 0
+							}
+						},
+						"text": {
+							"en": "At least two characteristics are worked on.",
+							"es": "Se trabaja al menos en dos características."
+						},
+						"why": {
+							"en": "The sheet asks for two; the other lines keep losing money meanwhile.",
+							"es": "La hoja pide dos; mientras tanto las demás líneas siguen perdiendo dinero."
+						}
+					},
+					{
+						"id": "reasons",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 12,
+						"text": {
+							"en": "Every row has a written reason.",
+							"es": "Cada fila tiene un motivo escrito."
+						},
+						"why": {
+							"en": "A choice with no written reason cannot be checked or defended by anyone else.",
+							"es": "Una elección sin motivo escrito no la puede comprobar ni defender nadie más."
+						}
+					}
+				]
+			}
 		}
 	],
 	"follow_up_case": {
@@ -505,7 +831,14 @@
 						"es": "Cp"
 					},
 					"expect": {
-						"value": 1.3889
+						"stat": "capability",
+						"args": [
+							502,
+							1.2,
+							495,
+							505,
+							"cp"
+						]
 					},
 					"tolerance": 0.005,
 					"why": {
@@ -531,7 +864,14 @@
 						"es": "Cpk"
 					},
 					"expect": {
-						"value": 0.8333
+						"stat": "capability",
+						"args": [
+							502,
+							1.2,
+							495,
+							505,
+							"cpk"
+						]
 					},
 					"tolerance": 0.005,
 					"why": {
@@ -566,7 +906,14 @@
 						"es": "Cpk si la media es 500 mL"
 					},
 					"expect": {
-						"value": 1.3889
+						"stat": "capability",
+						"args": [
+							500,
+							1.2,
+							495,
+							505,
+							"cpk"
+						]
 					},
 					"tolerance": 0.005,
 					"why": {
@@ -794,6 +1141,98 @@
 					}
 				}
 			}
+		},
+		"budget": {
+			"id": "budget",
+			"title": {
+				"en": "Your improvement plan",
+				"es": "Tu plan de mejora"
+			},
+			"rows": [
+				{
+					"id": "press",
+					"label": {
+						"en": "Press fit: stable, Cp 2.0, Cpk 0.67",
+						"es": "Ajuste a presión: estable, Cp 2,0, Cpk 0,67"
+					}
+				},
+				{
+					"id": "seal",
+					"label": {
+						"en": "Seal width: stable, centred, Cp 0.9",
+						"es": "Ancho de junta: estable, centrado, Cp 0,9"
+					}
+				},
+				{
+					"id": "brake",
+					"label": {
+						"en": "Brake pin (safety): points outside the chart limits",
+						"es": "Pasador de freno (seguridad): puntos fuera de los límites"
+					}
+				},
+				{
+					"id": "paint",
+					"label": {
+						"en": "Paint film: stable, gauge too coarse",
+						"es": "Película de pintura: estable, instrumento demasiado basto"
+					}
+				}
+			],
+			"columns": [
+				{
+					"id": "work",
+					"kind": "choice",
+					"label": {
+						"en": "Work this month",
+						"es": "Trabajo este mes"
+					},
+					"choices": [
+						{
+							"id": "centre",
+							"label": {
+								"en": "Move the mean",
+								"es": "Mover la media"
+							}
+						},
+						{
+							"id": "tighten",
+							"label": {
+								"en": "Reduce the spread",
+								"es": "Reducir la dispersión"
+							}
+						},
+						{
+							"id": "chart",
+							"label": {
+								"en": "Find the special causes",
+								"es": "Buscar las causas especiales"
+							}
+						},
+						{
+							"id": "gauge",
+							"label": {
+								"en": "Improve the gauge",
+								"es": "Mejorar el instrumento"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "No work now",
+								"es": "Sin trabajo ahora"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			]
 		}
 	},
 	"rubric": {
@@ -1046,8 +1485,8 @@
 							"es": "Aún no"
 						},
 						"descriptor": {
-							"en": "No usable report.",
-							"es": "Sin informe útil."
+							"en": "No safe plan.",
+							"es": "Sin plan seguro."
 						}
 					},
 					{
@@ -1057,17 +1496,17 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Right next step for centring and spread.",
-							"es": "Paso correcto en centrado y dispersión."
+							"en": "A plan that protects the safety pin and only proposes work that can help.",
+							"es": "Un plan que protege el pasador de seguridad y solo propone trabajo que puede ayudar."
 						},
 						"when": {
 							"all": [
 								{
-									"metric": "s4:ok.c.next",
+									"metric": "s5:crit.brake",
 									"eq": true
 								},
 								{
-									"metric": "s4:ok.d.next",
+									"metric": "s5:crit.fits",
 									"eq": true
 								}
 							]
@@ -1080,11 +1519,31 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Right next step for every line.",
-							"es": "Paso correcto en todas las líneas."
+							"en": "Also fits the days, works two lines, records why, and reports the five lines correctly.",
+							"es": "Además cabe en los días, trabaja dos líneas, deja escrito el motivo e informa bien las cinco líneas."
 						},
 						"when": {
 							"all": [
+								{
+									"metric": "s5:crit.brake",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.fits",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.days",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.two",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.reasons",
+									"eq": true
+								},
 								{
 									"metric": "s4:ok.a.next",
 									"eq": true
@@ -1231,7 +1690,7 @@
 		}
 	],
 	"instructor": {
-		"session_minutes": 100,
+		"session_minutes": 120,
 		"plan": [
 			{
 				"minutes": 10,
@@ -1269,6 +1728,13 @@
 				}
 			},
 			{
+				"minutes": 20,
+				"activity": {
+					"en": "Scenario 5: each pair writes an improvement plan within the days and defends it.",
+					"es": "Escenario 5: cada pareja escribe un plan de mejora dentro de los días y lo defiende."
+				}
+			},
+			{
 				"minutes": 10,
 				"activity": {
 					"en": "Unfamiliar follow-up alone.",
@@ -1288,8 +1754,20 @@
 		],
 		"reading": [
 			{
-				"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.1.6, https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm (web page read 2026-12-15; edition to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Leavengood, S. and Reeb, J. E. (Oregon State University), Statistical Process Control, Part 9: Process Capability Analysis, Oregon State University Extension EM 9111, May 2015, sections Capability indices and Estimating defect rates",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Steiner, S., Abraham, B. and MacKay, J. (University of Waterloo), Understanding Process Capability Indices, Institute for Improvement of Quality and Productivity, sections 2 to 4 (Pilot OD example), undated",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Hardt, D. and Boning, D. (Massachusetts Institute of Technology), 2.830J Control of Manufacturing Processes, Spring 2008, Lecture 8: Process Capability and Alternative SPC Methods, MIT OpenCourseWare",
+				"status": "confirmed"
+			},
+			{
+				"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.1.6, What is process capability?",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -1298,5 +1776,15 @@
 				"es": "Gestión de la calidad; capacidad de proceso; tolerancias de diseño"
 			}
 		]
-	}
+	},
+	"disagreements": [
+		{
+			"en": "Which index to report. The Oregon State handout and the MIT lecture teach Cp and Cpk. Steiner, Abraham and MacKay at Waterloo argue that Ppk, from the overall standard deviation, is the better figure to report, and advise against reporting Cp and Pp.",
+			"es": "Qué índice informar. La guía de Oregon State y la clase del MIT enseñan Cp y Cpk. Steiner, Abraham y MacKay, de Waterloo, sostienen que conviene informar Ppk, calculado con la desviación estándar global, y desaconsejan informar Cp y Pp."
+		},
+		{
+			"en": "What value is enough. The Oregon State handout calls below 1.0 bad and notes that some customers ask for 1.33. The Waterloo paper quotes an automotive standard with 1.33 for Cpk and 1.67 for Ppk, and proposes Ppk above 1.33 as a default. Use the figure your customer's contract states.",
+			"es": "Qué valor basta. La guía de Oregon State considera malo lo inferior a 1,0 y señala que algunos clientes piden 1,33. El artículo de Waterloo cita una norma del automóvil con 1,33 para Cpk y 1,67 para Ppk, y propone Ppk por encima de 1,33 por defecto. Usa la cifra que fije el contrato de tu cliente."
+		}
+	]
 }
