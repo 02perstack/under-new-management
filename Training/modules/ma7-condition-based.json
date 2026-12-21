@@ -41,39 +41,67 @@
 				"en": "Choose the limit with the lowest total cost of false alarms and late catches, and judge when a standard rule such as 3 standard deviations is not the best.",
 				"es": "Elegir el límite con el menor coste total de falsas alarmas y detecciones tardías, y juzgar cuándo una regla estándar como 3 desviaciones típicas no es la mejor."
 			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Write a monitoring plan for a line: how each item is checked, how often, and what happens when a reading is missing or suspect, within a budget and without dropping a required safety test.",
+				"es": "Redactar un plan de vigilancia para una línea: cómo se comprueba cada elemento, con qué frecuencia y qué se hace cuando una lectura falta o es dudosa, dentro de un presupuesto y sin eliminar una prueba de seguridad obligatoria."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "ISO 17359, Condition monitoring and diagnostics of machines: general guidelines (edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Assis, R. and Marques, P. C. (Lusófona University and Polytechnic Institute of Lisbon), A Dynamic Methodology for Setting Up Inspection Time Intervals in Conditional Preventive Maintenance, Applied Sciences 11(18), article 8715, 2021, sections 2.1, 2.2 and 3",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.mdpi.com/2076-3417/11/18/8715",
+			"jurisdiction": "Portugal",
+			"checked": "2026-12-21"
 		},
 		{
-			"cite": "ISO 13379-1, Condition monitoring and diagnostics of machines: data interpretation (edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Willetts, R., Starr, A., Doyle, A. and Barnes, J. (University of Manchester and WM Engineering), Generating adaptive alarms for condition monitoring data, International Journal of COMADEM, 2005, pages 26-36, the introduction and the sections on alarm levels and classical statistics",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://uhra.herts.ac.uk/id/eprint/646/1/902340.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-21"
 		},
 		{
-			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods (sections to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Pattipati, K. R. (University of Connecticut), Online Quality Control, course notes for ECE 6161, 2013, the slides on control chart design issues and average run length",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://cyberlab.engr.uconn.edu/wp-content/uploads/sites/2576/2018/09/ECE6161_Online_Quality_Control.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Quatrini, E., Costantino, F., Di Gravio, G. and Patriarca, R. (Sapienza University of Rome), Condition-Based Maintenance: An Extensive Literature Review, Machines 8(2), article 31, 2020, sections 1 and 4",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.mdpi.com/2075-1702/8/2/31",
+			"jurisdiction": "Italy",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
 		"covers": [
 			{
-				"en": "A statistical alarm limit from a healthy baseline, false alarms against late catches, the warning time a repair needs, and choosing a limit by total cost.",
-				"es": "Un límite de alarma estadístico a partir de una línea base sana, falsas alarmas frente a detecciones tardías, el tiempo de aviso que necesita una reparación y la elección del límite por coste total."
+				"en": "A statistical alarm limit from a healthy baseline, false alarms against late catches, the warning time a repair needs, choosing a limit by total cost, and a monitoring plan whose reading interval fits inside the warning a fault gives.",
+				"es": "Un límite de alarma estadístico a partir de una línea base sana, falsas alarmas frente a detecciones tardías, el tiempo de aviso que necesita una reparación, la elección del límite por coste total y un plan de vigilancia cuyo intervalo de lectura quepa en el aviso que da un fallo."
 			}
 		],
 		"not_covered": [
 			{
-				"en": "Choosing the sensor, spectrum analysis and diagnosis, trend fitting and remaining-useful-life models, sampling intervals set from the P-F curve, and alarm levels from standards such as ISO 10816.",
-				"es": "Elegir el sensor, análisis de espectro y diagnóstico, ajuste de tendencias y modelos de vida útil restante, intervalos de muestreo fijados con la curva P-F y niveles de alarma de normas como ISO 10816."
+				"en": "Choosing the sensor, spectrum analysis and diagnosis, trend fitting and remaining-useful-life models, inspection calendars from a failure distribution, alarm levels taken from machine standards, and which safety tests the law requires.",
+				"es": "Elegir el sensor, análisis de espectro y diagnóstico, ajuste de tendencias y modelos de vida útil restante, calendarios de inspección a partir de una distribución de fallos, niveles de alarma tomados de normas de máquinas y qué pruebas de seguridad exige la ley."
 			}
 		],
 		"simplifications": [
 			{
-				"en": "Healthy readings are treated as independent and roughly normal. A late catch means the first reading over the limit leaves less than the warning time needed. Only a handful of failures are used, so the counts are rough. Everything is computed on the module's own numbers, not on the factory simulation, which has wear but no sensor readings.",
-				"es": "Las lecturas sanas se tratan como independientes y aproximadamente normales. Una detección tardía significa que la primera lectura sobre el límite deja menos del tiempo de aviso necesario. Solo se usan unos pocos fallos, así que los recuentos son aproximados. Todo se calcula con los números del propio módulo, no con la simulación de la fábrica, que tiene desgaste pero no lecturas de sensores."
+				"en": "Healthy readings are treated as independent and roughly normal. A late catch means the first reading over the limit leaves less than the warning time needed. Only a handful of failures are used, so the counts are rough, and a limit chosen on past failures has not been tested on new ones. An expected false alarm is a signal to check, not always a stop; the cases price each one as a stop. The warning time of each fault in the plan is given as known; in a plant it is an estimate. Everything is computed on the module's own numbers, not on the factory simulation, which has wear but no sensor readings.",
+				"es": "Las lecturas sanas se tratan como independientes y aproximadamente normales. Una detección tardía significa que la primera lectura sobre el límite deja menos del tiempo de aviso necesario. Solo se usan unos pocos fallos, así que los recuentos son aproximados, y un límite elegido con fallos pasados no se ha probado con fallos nuevos. Una falsa alarma esperada es una señal que hay que comprobar, no siempre una parada; los casos cuentan cada una como una parada. El tiempo de aviso de cada fallo del plan se da por conocido; en una planta es una estimación. Todo se calcula con los números del propio módulo, no con la simulación de la fábrica, que tiene desgaste pero no lecturas de sensores."
 			}
 		]
 	},
@@ -87,10 +115,14 @@
 				"es": "Un primer límite para un cojinete de prensa"
 			},
 			"brief": {
-				"en": "A vibration sensor reads a press bearing once a week. Work out the healthy baseline, set an alarm limit at the mean plus 3 standard deviations, count what a tighter limit would do to healthy readings, and see how much warning your limit gives on the one bearing that failed.",
-				"es": "Un sensor de vibración lee un cojinete de prensa una vez por semana. Calcula la línea base sana, fija un límite de alarma en la media más 3 desviaciones típicas, cuenta qué haría un límite más ajustado con las lecturas sanas y mira cuánto aviso da tu límite en el único cojinete que falló."
+				"en": "Start with a published example: a limit on a casting hole and how often it raises a false alarm. Then read a press bearing's weekly vibration: work out the healthy baseline, set an alarm limit at the mean plus 3 standard deviations, count what a tighter limit would do to healthy readings, and see how much warning your limit gives on the one bearing that failed.",
+				"es": "Empieza con un ejemplo publicado: un límite sobre el taladro de una pieza fundida y cada cuánto da una falsa alarma. Después lee la vibración semanal de un cojinete de prensa: calcula la línea base sana, fija un límite de alarma en la media más 3 desviaciones típicas, cuenta qué haría un límite más ajustado con las lecturas sanas y mira cuánto aviso da tu límite en el único cojinete que falló."
 			},
 			"sheet": [
+				{
+					"en": "Published example (Pattipati, University of Connecticut, ECE 6161 notes): a casting hole has a nominal diameter of 10 mm and a standard deviation of 0.025 mm; one casting is read every 2 hours; the limits are 3 standard deviations each side. A healthy reading falls outside them with probability 0.0027, and the average number of readings between false alarms is 1 divided by that probability.",
+					"es": "Ejemplo publicado (Pattipati, Universidad de Connecticut, apuntes ECE 6161): el taladro de una pieza fundida tiene un diámetro nominal de 10 mm y una desviación típica de 0,025 mm; se mide una pieza cada 2 horas; los límites están a 3 desviaciones típicas a cada lado. Una lectura sana cae fuera con probabilidad 0,0027, y el número medio de lecturas entre falsas alarmas es 1 dividido entre esa probabilidad."
+				},
 				{
 					"en": "Healthy readings (mm/s): 2.1, 2.4, 2.2, 2.6, 2.3, 2.5, 2.2, 2.4, 2.3, 2.5",
 					"es": "Lecturas sanas (mm/s): 2,1, 2,4, 2,2, 2,6, 2,3, 2,5, 2,2, 2,4, 2,3, 2,5"
@@ -138,6 +170,36 @@
 			"task": {
 				"type": "calculation",
 				"items": [
+					{
+						"id": "pub_ucl",
+						"label": {
+							"en": "Published example: upper limit (mm)",
+							"es": "Ejemplo publicado: límite superior (mm)"
+						},
+						"expect": {
+							"value": 10.075
+						},
+						"why": {
+							"en": "10 + 3 x 0.025 = 10.075 mm; the lower limit is 9.925.",
+							"es": "10 + 3 x 0,025 = 10,075 mm; el límite inferior es 9,925."
+						},
+						"tolerance": 0.0005
+					},
+					{
+						"id": "pub_arl",
+						"label": {
+							"en": "Published example: average readings between false alarms",
+							"es": "Ejemplo publicado: lecturas medias entre falsas alarmas"
+						},
+						"expect": {
+							"value": 370
+						},
+						"why": {
+							"en": "1 / 0.0027 = 370 readings. At one reading every 2 hours that is about one false alarm a month of round-the-clock running. A healthy machine will still raise alarms.",
+							"es": "1 / 0,0027 = 370 lecturas. Con una lectura cada 2 horas es más o menos una falsa alarma al mes de marcha continua. Una máquina sana seguirá dando alarmas."
+						},
+						"tolerance": 1
+					},
 					{
 						"id": "base_mean",
 						"label": {
@@ -258,8 +320,8 @@
 				}
 			],
 			"imperfect": {
-				"en": "One healthy reading (3.6) was taken on the day a worn die was fitted, so it may not be a normal reading. Bearing U4 failed fast: weekly readings cannot give 2 weeks of warning for it at any limit.",
-				"es": "Una lectura sana (3,6) se tomó el día que se montó una matriz desgastada, así que puede no ser normal. El cojinete U4 falló rápido: con lecturas semanales no se pueden dar 2 semanas de aviso a ningún límite."
+				"en": "One healthy reading (3.6) was taken on the day a worn die was fitted, so it may not be a normal reading. Bearing U4 failed fast: at a limit of 2.8 mm/s or higher, weekly readings give it only 1 week of warning.",
+				"es": "Una lectura sana (3,6) se tomó el día que se montó una matriz desgastada, así que puede no ser normal. El cojinete U4 falló rápido: con un límite de 2,8 mm/s o más, las lecturas semanales solo le dan 1 semana de aviso."
 			},
 			"data": {
 				"baseline": [
@@ -414,8 +476,8 @@
 							"value": 3.5
 						},
 						"why": {
-							"en": "3.5 costs $12,400, 3.0 costs $13,200, and 4.0 costs $36,000 (three late catches, no false alarms). With so few failures, 3.0 and 3.5 are close; 4.0 is clearly worse.",
-							"es": "3,5 cuesta 12.400 $, 3,0 cuesta 13.200 $ y 4,0 cuesta 36.000 $ (tres detecciones tardías, ninguna falsa alarma). Con tan pocos fallos, 3,0 y 3,5 están cerca; 4,0 es claramente peor."
+							"en": "3.5 costs $12,400, 3.0 costs $13,200, and 4.0 costs $36,000 (three late catches, no false alarms). This compares only those three. A limit of 3.6 would score $12,000 on this same data, which shows how a limit tuned to past readings can flatter itself: test it on failures it has not seen.",
+							"es": "3,5 cuesta 12.400 $, 3,0 cuesta 13.200 $ y 4,0 cuesta 36.000 $ (tres detecciones tardías, ninguna falsa alarma). Esto compara solo esos tres. Un límite de 3,6 sacaría 12.000 $ con estos mismos datos, lo que muestra cómo un límite ajustado a lecturas pasadas puede parecer mejor de lo que es: pruébalo con fallos que no haya visto."
 						},
 						"tolerance": 0.01,
 						"errors": [
@@ -442,8 +504,8 @@
 				"es": "Aceite del reductor: ¿son correctas 3 desviaciones típicas?"
 			},
 			"brief": {
-				"en": "Ten gearboxes are sampled weekly for iron in the oil. Set limits at 2 and 3 standard deviations above the baseline, work out the false alarms a year from the normal tail, the late catches from the four recorded failures, and the cost of each rule. Decide which rule to use.",
-				"es": "Diez reductores se muestrean cada semana para medir el hierro en el aceite. Fija límites a 2 y 3 desviaciones típicas sobre la línea base, calcula las falsas alarmas al año con la cola normal, las detecciones tardías con los cuatro fallos registrados y el coste de cada regla. Decide qué regla usar."
+				"en": "Ten gearboxes are sampled weekly for iron in the oil. Set limits at 2 and 3 standard deviations above the baseline, work out the expected false alarms a year from one tail of the normal curve, the late catches from the four recorded failures, and the cost of each rule. Decide which rule to use.",
+				"es": "Diez reductores se muestrean cada semana para medir el hierro en el aceite. Fija límites a 2 y 3 desviaciones típicas sobre la línea base, calcula las falsas alarmas esperadas al año con una cola de la curva normal, las detecciones tardías con los cuatro fallos registrados y el coste de cada regla. Decide qué regla usar."
 			},
 			"sheet": [
 				{
@@ -575,15 +637,15 @@
 					{
 						"id": "fa_k2",
 						"label": {
-							"en": "False alarms a year at 2 standard deviations",
-							"es": "Falsas alarmas al año con 2 desviaciones típicas"
+							"en": "Expected false alarms a year at 2 standard deviations",
+							"es": "Falsas alarmas esperadas al año con 2 desviaciones típicas"
 						},
 						"expect": {
 							"value": 11.83
 						},
 						"why": {
-							"en": "520 readings x 0.02275 = 11.83. A 2-sigma limit alarms on healthy gearboxes about once a month.",
-							"es": "520 lecturas x 0,02275 = 11,83. Un límite de 2 sigma alarma reductores sanos casi una vez al mes."
+							"en": "520 readings x 0.02275 = 11.83. Only high iron counts, so one tail is used. A 2-sigma limit flags a healthy gearbox about once a month; each flag is a check, priced here as a stop.",
+							"es": "520 lecturas x 0,02275 = 11,83. Solo importa el hierro alto, así que se usa una cola. Un límite de 2 sigma señala un reductor sano casi una vez al mes; cada señal es una comprobación, contada aquí como parada."
 						},
 						"tolerance": 0.1
 					},
@@ -660,6 +722,275 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Write the monitoring plan for the line",
+				"es": "Redacta el plan de vigilancia de la línea"
+			},
+			"brief": {
+				"en": "Plan how five items on one line are watched for four weeks at a time. Choose a check and a response to missing or suspect data for each, and write your reason. Production needs warning early enough to plan the stop, finance gives $700 every four weeks, and the operators depend on the guard interlock.",
+				"es": "Planifica cómo se vigilan cinco elementos de una línea en periodos de cuatro semanas. Elige para cada uno una comprobación y una respuesta a datos ausentes o dudosos, y escribe tu motivo. Producción necesita aviso a tiempo para planificar la parada, finanzas da 700 $ cada cuatro semanas y los operarios dependen del enclavamiento del resguardo."
+			},
+			"sheet": [
+				{
+					"en": "A fault is caught in time only if the gap between readings is no longer than the time from first detectable sign to failure, minus the time needed to act (Assis and Marques call these P-F and M-F). A permanent sensor has no gap.",
+					"es": "Un fallo se detecta a tiempo solo si el intervalo entre lecturas no supera el tiempo desde la primera señal detectable hasta el fallo, menos el tiempo necesario para actuar (Assis y Marques los llaman P-F y M-F). Un sensor fijo no tiene intervalo."
+				},
+				{
+					"en": "Sign to failure / time to act: press bearing 4 weeks / 2 weeks. Gearbox 6 weeks / 2 weeks plus 1 week for the lab result. Fan bearing 2.5 weeks / 2 weeks. Conveyor motor 8 weeks / 2 weeks. The guard interlock gives no sign: a failed one is found only by testing it.",
+					"es": "De la señal al fallo / tiempo para actuar: cojinete de prensa 4 semanas / 2 semanas. Reductor 6 semanas / 2 semanas más 1 semana para el resultado del laboratorio. Cojinete del ventilador 2,5 semanas / 2 semanas. Motor de cinta 8 semanas / 2 semanas. El enclavamiento del resguardo no da señal: si falla, solo se descubre probándolo."
+				},
+				{
+					"en": "Cost every four weeks for readings every 4 weeks, every 2 weeks, weekly, twice a week, permanent sensor: press $30, 60, 120, 240, 300. Gearbox $60, 120, 240, 480, 500. Fan $30, 60, 120, 240, 300. Motor $15, 30, 60, 120, 200. Guard $30, 60, 120, 240, 300. A functional test costs $60 for any item.",
+					"es": "Coste cada cuatro semanas para lecturas cada 4 semanas, cada 2 semanas, semanal, dos veces por semana y sensor fijo: prensa 30, 60, 120, 240 y 300 $. Reductor 60, 120, 240, 480 y 500 $. Ventilador 30, 60, 120, 240 y 300 $. Motor 15, 30, 60, 120 y 200 $. Resguardo 30, 60, 120, 240 y 300 $. Una prueba funcional cuesta 60 $ en cualquier elemento."
+				},
+				{
+					"en": "If the guard interlock fails unnoticed, an operator can reach running rollers. No monitoring reading replaces its scheduled functional test. Only the supervisor may authorise a stop or change an alarm limit.",
+					"es": "Si el enclavamiento del resguardo falla sin que se note, un operario puede alcanzar los rodillos en marcha. Ninguna lectura de vigilancia sustituye su prueba funcional programada. Solo el encargado puede autorizar una parada o cambiar un límite de alarma."
+				}
+			],
+			"imperfect": {
+				"en": "The warning times are estimates from a few past failures. This week the gearbox sample came from the drain, not the running position, and one motor reading is missing.",
+				"es": "Los tiempos de aviso son estimaciones de unos pocos fallos pasados. Esta semana la muestra del reductor se tomó del drenaje y no en la posición de marcha, y falta una lectura del motor."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "budget",
+						"kind": "total",
+						"column": "check",
+						"max": 700,
+						"amounts": {
+							"press": {
+								"monthly": 30,
+								"fortnight": 60,
+								"weekly": 120,
+								"twice": 240,
+								"online": 300,
+								"proof": 60
+							},
+							"gear": {
+								"monthly": 60,
+								"fortnight": 120,
+								"weekly": 240,
+								"twice": 480,
+								"online": 500,
+								"proof": 60
+							},
+							"fan": {
+								"monthly": 30,
+								"fortnight": 60,
+								"weekly": 120,
+								"twice": 240,
+								"online": 300,
+								"proof": 60
+							},
+							"motor": {
+								"monthly": 15,
+								"fortnight": 30,
+								"weekly": 60,
+								"twice": 120,
+								"online": 200,
+								"proof": 60
+							},
+							"guard": {
+								"monthly": 30,
+								"fortnight": 60,
+								"weekly": 120,
+								"twice": 240,
+								"online": 300,
+								"proof": 60
+							}
+						},
+						"text": {
+							"en": "The plan costs no more than $700 every four weeks.",
+							"es": "El plan no cuesta más de 700 $ cada cuatro semanas."
+						},
+						"why": {
+							"en": "Readings nobody has paid for are not taken. Spend where the warning is short, not everywhere.",
+							"es": "Las lecturas que nadie paga no se hacen. Gasta donde el aviso es corto, no en todas partes."
+						}
+					},
+					{
+						"id": "warning",
+						"kind": "total",
+						"column": "check",
+						"max": 0,
+						"amounts": {
+							"press": {
+								"monthly": 1,
+								"fortnight": 0,
+								"weekly": 0,
+								"twice": 0,
+								"online": 0,
+								"proof": 1
+							},
+							"gear": {
+								"monthly": 1,
+								"fortnight": 0,
+								"weekly": 0,
+								"twice": 0,
+								"online": 0,
+								"proof": 1
+							},
+							"fan": {
+								"monthly": 1,
+								"fortnight": 1,
+								"weekly": 1,
+								"twice": 0,
+								"online": 0,
+								"proof": 1
+							},
+							"motor": {
+								"monthly": 0,
+								"fortnight": 0,
+								"weekly": 0,
+								"twice": 0,
+								"online": 0,
+								"proof": 1
+							},
+							"guard": {
+								"monthly": 0,
+								"fortnight": 0,
+								"weekly": 0,
+								"twice": 0,
+								"online": 0,
+								"proof": 0
+							}
+						},
+						"text": {
+							"en": "Every wearing item is read often enough to act in time.",
+							"es": "Cada elemento con desgaste se lee lo bastante a menudo para actuar a tiempo."
+						},
+						"why": {
+							"en": "A gap longer than sign-to-failure minus time to act can miss the fault until it is too late: press 2 weeks, gearbox 3, fan 0.5, motor 6. A functional test does not measure wear.",
+							"es": "Un intervalo mayor que el tiempo de la señal al fallo menos el tiempo para actuar puede dejar el fallo sin ver hasta que es tarde: prensa 2 semanas, reductor 3, ventilador 0,5, motor 6. Una prueba funcional no mide el desgaste."
+						}
+					},
+					{
+						"id": "interlock",
+						"kind": "total",
+						"column": "check",
+						"max": 0,
+						"amounts": {
+							"press": {
+								"monthly": 0,
+								"fortnight": 0,
+								"weekly": 0,
+								"twice": 0,
+								"online": 0,
+								"proof": 0
+							},
+							"gear": {
+								"monthly": 0,
+								"fortnight": 0,
+								"weekly": 0,
+								"twice": 0,
+								"online": 0,
+								"proof": 0
+							},
+							"fan": {
+								"monthly": 0,
+								"fortnight": 0,
+								"weekly": 0,
+								"twice": 0,
+								"online": 0,
+								"proof": 0
+							},
+							"motor": {
+								"monthly": 0,
+								"fortnight": 0,
+								"weekly": 0,
+								"twice": 0,
+								"online": 0,
+								"proof": 0
+							},
+							"guard": {
+								"monthly": 1,
+								"fortnight": 1,
+								"weekly": 1,
+								"twice": 1,
+								"online": 1,
+								"proof": 0
+							}
+						},
+						"text": {
+							"en": "The guard interlock keeps its scheduled functional test.",
+							"es": "El enclavamiento del resguardo mantiene su prueba funcional programada."
+						},
+						"why": {
+							"en": "Its failure is hidden and can injure someone. No saving and no sensor reading replaces the required test.",
+							"es": "Su fallo está oculto y puede lesionar a alguien. Ningún ahorro ni lectura de sensor sustituye la prueba obligatoria."
+						}
+					},
+					{
+						"id": "suspect",
+						"kind": "total",
+						"column": "suspect",
+						"max": 0,
+						"amounts": {
+							"press": {
+								"retake": 0,
+								"inspect": 0,
+								"carry": 1,
+								"raise": 1
+							},
+							"gear": {
+								"retake": 0,
+								"inspect": 0,
+								"carry": 1,
+								"raise": 1
+							},
+							"fan": {
+								"retake": 0,
+								"inspect": 0,
+								"carry": 1,
+								"raise": 1
+							},
+							"motor": {
+								"retake": 0,
+								"inspect": 0,
+								"carry": 1,
+								"raise": 1
+							},
+							"guard": {
+								"retake": 0,
+								"inspect": 0,
+								"carry": 1,
+								"raise": 1
+							}
+						},
+						"text": {
+							"en": "Missing or suspect data leads to a new reading or an authorised inspection.",
+							"es": "Un dato ausente o dudoso lleva a una lectura nueva o a una inspección autorizada."
+						},
+						"why": {
+							"en": "Carrying an old value forward hides the change you are looking for, and raising a limit to silence it removes the warning.",
+							"es": "Arrastrar un valor antiguo oculta el cambio que buscas, y subir un límite para silenciarlo elimina el aviso."
+						}
+					},
+					{
+						"id": "reason",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 20,
+						"text": {
+							"en": "Every row has a written reason with its evidence.",
+							"es": "Cada fila tiene un motivo escrito con su evidencia."
+						},
+						"why": {
+							"en": "A plan nobody can check cannot be corrected when a fault gets past it.",
+							"es": "Un plan que nadie puede revisar no se puede corregir cuando se le escapa un fallo."
+						}
+					}
+				]
+			}
 		}
 	],
 	"follow_up_case": {
@@ -685,8 +1016,8 @@
 			}
 		],
 		"imperfect": {
-			"en": "Eight readings and one failure. A hot day raises every reading by a degree or two.",
-			"es": "Ocho lecturas y un fallo. Un día caluroso sube todas las lecturas uno o dos grados."
+			"en": "Eight readings and one failure. A hot day raises every reading by a degree or two. One failed motor checks your arithmetic; it cannot show that the limit will work on the next one.",
+			"es": "Ocho lecturas y un fallo. Un día caluroso sube todas las lecturas uno o dos grados. Un motor que falló comprueba tus cuentas; no demuestra que el límite funcione con el siguiente."
 		},
 		"task": {
 			"type": "calculation",
@@ -992,6 +1323,81 @@
 						}
 					}
 				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No safe plan that gives warning in time.",
+							"es": "Ningún plan seguro que avise a tiempo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Warning in time and the safety test kept.",
+							"es": "Aviso a tiempo y prueba de seguridad mantenida."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.warning",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.interlock",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also within budget, with a response to suspect data and written evidence.",
+							"es": "Además dentro del presupuesto, con respuesta a los datos dudosos y evidencia escrita."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.warning",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.interlock",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.budget",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.suspect",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.reason",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
 			}
 		]
 	},
@@ -1061,10 +1467,76 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "interval_longer_than_warning",
+			"title": {
+				"en": "A monthly round is frequent enough for everything",
+				"es": "Una ronda mensual basta para todo"
+			},
+			"explain": {
+				"en": "The reading gap must fit inside the time from first sign to failure minus the time to act. It differs from fault to fault.",
+				"es": "El intervalo de lectura debe caber en el tiempo de la primera señal al fallo menos el tiempo para actuar. Cambia de un fallo a otro."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "crit.warning",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "monitoring_replaces_safety_test",
+			"title": {
+				"en": "Condition monitoring replaces a safety test",
+				"es": "La vigilancia de condición sustituye una prueba de seguridad"
+			},
+			"explain": {
+				"en": "A hidden failure in a protective device gives no trend to read. Its functional test stays.",
+				"es": "Un fallo oculto en un dispositivo de protección no da ninguna tendencia que leer. Su prueba funcional se mantiene."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "crit.interlock",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "silence_the_data",
+			"title": {
+				"en": "A suspect reading can be ignored",
+				"es": "Una lectura dudosa se puede ignorar"
+			},
+			"explain": {
+				"en": "Retake it or inspect. Keeping the old value or moving the limit removes the evidence.",
+				"es": "Repítela o inspecciona. Conservar el valor antiguo o mover el límite elimina la evidencia."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "crit.suspect",
+						"eq": false
+					}
+				]
+			}
 		}
 	],
 	"instructor": {
-		"session_minutes": 150,
+		"session_minutes": 180,
 		"plan": [
 			{
 				"minutes": 15,
@@ -1095,6 +1567,13 @@
 				}
 			},
 			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenario 4: write the monitoring plan, then compare two plans that both pass.",
+					"es": "Escenario 4: redactar el plan de vigilancia y comparar dos planes que aprueben."
+				}
+			},
+			{
 				"minutes": 25,
 				"activity": {
 					"en": "Unfamiliar motor temperature alone.",
@@ -1121,16 +1600,28 @@
 			{
 				"en": "A late catch costs $15,000 here and might cost a life elsewhere. How does the limit change?",
 				"es": "Una detección tardía cuesta 15.000 $ aquí y podría costar una vida en otro sitio. ¿Cómo cambia el límite?"
+			},
+			{
+				"en": "Your plan passed. Which warning time, if wrong by a week, would break it first?",
+				"es": "Tu plan aprobó. ¿Qué tiempo de aviso, si estuviera mal en una semana, lo rompería primero?"
 			}
 		],
 		"reading": [
 			{
-				"cite": "ISO 17359 (edition to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Assis, R. and Marques, P. C. (Lusófona University and Polytechnic Institute of Lisbon), A Dynamic Methodology for Setting Up Inspection Time Intervals in Conditional Preventive Maintenance, Applied Sciences 11(18), article 8715, 2021, sections 2.1, 2.2 and 3",
+				"status": "confirmed"
 			},
 			{
-				"cite": "ISO 13379-1 (edition to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Willetts, R., Starr, A., Doyle, A. and Barnes, J. (University of Manchester and WM Engineering), Generating adaptive alarms for condition monitoring data, International Journal of COMADEM, 2005, pages 26-36, the introduction and the sections on alarm levels and classical statistics",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Pattipati, K. R. (University of Connecticut), Online Quality Control, course notes for ECE 6161, 2013, the slides on control chart design issues and average run length",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Quatrini, E., Costantino, F., Di Gravio, G. and Patriarca, R. (Sapienza University of Rome), Condition-Based Maintenance: An Extensive Literature Review, Machines 8(2), article 31, 2020, sections 1 and 4",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -1139,5 +1630,161 @@
 				"es": "Gestión del mantenimiento; ingeniería de fiabilidad; estadística aplicada"
 			}
 		]
+	},
+	"disagreements": [
+		{
+			"en": "How many levels to set. Willetts and co-authors describe two: with no history, a warning at the mean plus 2 standard deviations and an alarm at the mean plus 3, then tuned over time. Pattipati's notes start from 3-standard-deviation control limits and add 2-standard-deviation warning limits that only call for more data. This module prices a single limit, and a plant must write down what each level makes someone do.",
+			"es": "Cuántos niveles fijar. Willetts y sus coautores describen dos: sin historial, un aviso en la media más 2 desviaciones típicas y una alarma en la media más 3, que luego se ajustan. Los apuntes de Pattipati parten de límites de control de 3 desviaciones típicas y añaden límites de aviso de 2 que solo piden más datos. Este módulo pone precio a un solo límite, y cada planta debe dejar escrito qué obliga a hacer cada nivel."
+		},
+		{
+			"en": "Whether a limit can stay fixed. Quatrini and co-authors report that fixed thresholds are common in the literature and that linking them to costs, downtime and reliability deserves study. Willetts and co-authors argue that two apparently identical machines do not wear alike, so levels need regular retuning. Assis and Marques recalculate the inspection calendar after each inspection that finds nothing.",
+			"es": "Si un límite puede quedarse fijo. Quatrini y sus coautores indican que los umbrales fijos son habituales en la literatura y que merece estudiarse cómo ligarlos a costes, paradas y fiabilidad. Willetts y sus coautores sostienen que dos máquinas aparentemente iguales no se desgastan igual, así que hay que reajustar los niveles con regularidad. Assis y Marques recalculan el calendario de inspecciones tras cada inspección que no encuentra nada."
+		}
+	],
+	"registers": {
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Your monitoring plan",
+				"es": "Tu plan de vigilancia"
+			},
+			"columns": [
+				{
+					"id": "check",
+					"kind": "choice",
+					"label": {
+						"en": "How it is checked",
+						"es": "Cómo se comprueba"
+					},
+					"choices": [
+						{
+							"id": "monthly",
+							"label": {
+								"en": "Reading every 4 weeks",
+								"es": "Lectura cada 4 semanas"
+							}
+						},
+						{
+							"id": "fortnight",
+							"label": {
+								"en": "Reading every 2 weeks",
+								"es": "Lectura cada 2 semanas"
+							}
+						},
+						{
+							"id": "weekly",
+							"label": {
+								"en": "Reading every week",
+								"es": "Lectura semanal"
+							}
+						},
+						{
+							"id": "twice",
+							"label": {
+								"en": "Reading twice a week",
+								"es": "Lectura dos veces por semana"
+							}
+						},
+						{
+							"id": "online",
+							"label": {
+								"en": "Permanent sensor",
+								"es": "Sensor fijo"
+							}
+						},
+						{
+							"id": "proof",
+							"label": {
+								"en": "Scheduled functional test at its set interval",
+								"es": "Prueba funcional programada en su intervalo fijado"
+							}
+						}
+					]
+				},
+				{
+					"id": "suspect",
+					"kind": "choice",
+					"label": {
+						"en": "If a reading or result is missing or suspect",
+						"es": "Si una lectura o resultado falta o es dudoso"
+					},
+					"choices": [
+						{
+							"id": "retake",
+							"label": {
+								"en": "Retake the same day and tell the planner",
+								"es": "Repetir el mismo día y avisar al planificador"
+							}
+						},
+						{
+							"id": "inspect",
+							"label": {
+								"en": "Ask the supervisor to authorise a stop and inspect",
+								"es": "Pedir al encargado que autorice una parada e inspeccionar"
+							}
+						},
+						{
+							"id": "carry",
+							"label": {
+								"en": "Carry the last good value forward",
+								"es": "Arrastrar el último valor bueno"
+							}
+						},
+						{
+							"id": "raise",
+							"label": {
+								"en": "Raise the limit until it stops alarming",
+								"es": "Subir el límite hasta que deje de avisar"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "Your reason and evidence",
+						"es": "Tu motivo y evidencia"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "press",
+					"label": {
+						"en": "Press bearing (vibration)",
+						"es": "Cojinete de prensa (vibración)"
+					}
+				},
+				{
+					"id": "gear",
+					"label": {
+						"en": "Gearbox (iron in oil, lab result)",
+						"es": "Reductor (hierro en aceite, resultado de laboratorio)"
+					}
+				},
+				{
+					"id": "fan",
+					"label": {
+						"en": "Extraction fan bearing (fast-developing fault)",
+						"es": "Cojinete del ventilador de extracción (fallo rápido)"
+					}
+				},
+				{
+					"id": "motor",
+					"label": {
+						"en": "Conveyor motor (winding temperature)",
+						"es": "Motor de cinta (temperatura del bobinado)"
+					}
+				},
+				{
+					"id": "guard",
+					"label": {
+						"en": "Roller guard interlock (hidden failure)",
+						"es": "Enclavamiento del resguardo de rodillos (fallo oculto)"
+					}
+				}
+			]
+		}
 	}
 }
