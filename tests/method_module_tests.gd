@@ -238,6 +238,10 @@ func people_modules() -> void:
 		"crm1-crew-resource-management":{"figures":["o1",{"closed_share":14.1,"per_loop":7.1,"blood_closed":61.9}],
 			"good":[{"first.who":"lead","query.who":"deputy","crane.who":"sup","brief.who":"lead","first.how":"loop","query.how":"two","crane.how":"two","brief.how":"signed"},{"first.who":"sup","query.who":"lead","crane.who":"deputy","brief.who":"s2","first.how":"signed","query.how":"two","crane.how":"two","brief.how":"loop"}],
 			"bad":{"release":{"crane.who":"s2"},"check":{"crane.how":"assume"},"loop":{"brief.how":"once"},"load":{"query.who":"sup"}}},
+		# Tucker and Edmondson 2003, California Management Review 45(2): 194 failures, 166 problems, 86%.
+		"hp8-bad-news-up":{"figures":["o1",{"problems":166.0,"problem_share":85.6}],
+			"good":[{"first.action":"thank","parts.action":"hold","customer.action":"tell","feedback.action":"named","follow.action":"review"},{"first.action":"facts","parts.action":"split","customer.action":"tell","feedback.action":"board","follow.action":"review"}],
+			"bad":{"reporter":{"first.action":"blame"},"contain":{"parts.action":"ship"},"customer":{"customer.action":"silent"},"heard":{"feedback.action":"close"},"cause":{"follow.action":"warn"}}},
 	}
 	for id in cases:
 		var c: Dictionary=cases[id]
