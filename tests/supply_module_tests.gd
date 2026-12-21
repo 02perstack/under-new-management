@@ -33,6 +33,30 @@ func replay_ok(m: Dictionary, sid: String) -> bool:
 		last_held=r.avg_on_hand
 	return true
 
+## CM5: published case is Caplice, MIT ESD.260J Lecture 11 (2006), slides 18 and 24: safety stock 330, 423 and 601 units at 90, 95 and 99%,
+## priced at the lecture's own v=$250 and r=10% (slide 18).
+func cm5() -> void:
+	var p: Dictionary=Walk.walk(self,"cm5-service-level.json",5)
+	var m: Dictionary=p.module
+	check(near(expect_of(m,"s4","cost95"),423*250*0.1,0.1) and near(expect_of(m,"s4","extra99"),(601-423)*250*0.1,0.1) and near(Stats.reorder_policy(250,1316.0/sqrt(52.0),2,0,0.99).safety_stock,601,2.0),"CM5 published: $10,575 at 95% and $4,450 more for 99%")
+	var plan=func(targets: Array, reason: String) -> Dictionary:
+		var cells: Dictionary={}
+		for i in 3:
+			var row: String=["fault","order","billing"][i]
+			cells[row+".target"]=targets[i]
+			cells[row+".reason"]=reason
+		return Module.check_task(m,"s5",{"state":{"cells":cells,"order":[]}},"en").metrics
+	var passes=func(r: Dictionary) -> bool: return r["ok.fault.target"] and r["crit.budget"] and r["crit.misses"] and r["crit.why"]
+	var why: String="Keeps the safety queue covered."
+	var one: Dictionary=plan.call(["t95","t95","t80"],why)
+	check(passes.call(one) and passes.call(plan.call(["t95","t80","t95"],why)),"CM5 create: two different promise sets pass")
+	check(not passes.call(plan.call(["t90","t95","t95"],why)) and not plan.call(["t95","t95","t95"],why)["crit.budget"] and not plan.call(["t95","t80","t80"],why)["crit.misses"],"CM5 create: an unsafe, unaffordable or too-weak set fails")
+	Rubric.record(p.book,"s3",Module.check_task(m,"s3",{"choice":"cohort_with_plan"},"en").metrics,10)
+	Rubric.record(p.wrong,"s3",Module.check_task(m,"s3",{"choice":"closed_only"},"en").metrics,10)
+	Rubric.record(p.book,"s5",one,10)
+	Rubric.record(p.wrong,"s5",plan.call(["t80","t80","t80"],""),10)
+	Walk.grade(self,"cm5-service-level.json",p)
+
 func run() -> void:
 	# SU1
 	var p1: Dictionary=Walk.walk(self,"su1-reorder-eoq.json",5)
@@ -70,6 +94,8 @@ func run() -> void:
 	Rubric.record(p1.book,"s5",one,10)
 	Rubric.record(p1.wrong,"s5",plan.call(["s90","s90","s90"],""),10)
 	Walk.grade(self,"su1-reorder-eoq.json",p1)
+
+	cm5()
 
 	# SU3
 	var p3: Dictionary=Walk.walk(self,"su3-demand-forecasting.json",3)
