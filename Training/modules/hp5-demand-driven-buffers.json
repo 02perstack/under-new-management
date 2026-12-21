@@ -41,16 +41,40 @@
 				"en": "Judge a buffer against conventional MRP under the same seeded demand, stating what each one reacts to and what it cannot see.",
 				"es": "Juzgar un colchón frente a MRP convencional con la misma demanda, diciendo a qué reacciona cada uno y qué no puede ver."
 			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Write this period's order plan for several buffered parts within the cash available, with a reason for each.",
+				"es": "Redactar el plan de pedidos del periodo para varias piezas con colchón dentro del efectivo disponible, con un motivo para cada una."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "Demand Driven Institute, DDMRP conceptual overview, https://www.demanddriveninstitute.com/ddmrp (conceptual overview verified; detailed method edition, rights and parameter validation pending)",
-			"status": "to be confirmed"
+			"cite": "Demand Driven Institute, 'DDMRP' conceptual overview page (the method's own institute)",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.demanddriveninstitute.com/ddmrp",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Operations planning textbook, chapter on material requirements planning and buffer or safety stock (title and edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Smith, C. and Melbye, J., 'Second, let's explore the solution' (what Demand Driven MRP is), article hosted by ASCM Twin Cities",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://twincities.ascm.org/images/downloads/General/cddp_article_2_explore_the_solution.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Adarsh, A. (Malardalen University), 'Demand Driven Material Requirements Planning', master's thesis, sections 3.11 and 4",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.diva-portal.org/smash/get/diva2%3A1509015/FULLTEXT01.pdf",
+			"jurisdiction": "Sweden",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
@@ -295,9 +319,188 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Write the order plan",
+				"es": "Redacta el plan de pedidos"
+			},
+			"brief": {
+				"en": "Choose an order for each of three parts and say why. Only $1,400 is available this period. When cash is short, this workshop allows a smaller order that lifts net flow just above top of yellow (26 seals for $520, 26 filters for $260); note what you will check next period.",
+				"es": "Elige un pedido para cada una de tres piezas y di por qué. Este periodo solo hay $1,400. Cuando falta efectivo, este taller permite un pedido menor que suba el flujo neto justo sobre el tope de amarillo (26 sellos por $520, 26 filtros por $260); anota qué revisarás el periodo siguiente."
+			},
+			"data": {
+				"cash": 1400
+			},
+			"imperfect": {
+				"en": "Qualified demand is an estimate, and a smaller order will trigger again sooner.",
+				"es": "La demanda calificada es una estimación, y un pedido menor volverá a dispararse antes."
+			},
+			"task": {
+				"type": "register",
+				"register": "orders",
+				"criteria": [
+					{
+						"id": "cash",
+						"kind": "total",
+						"column": "order",
+						"amounts": {
+							"seal": {
+								"none": 0,
+								"part": 520,
+								"full": 1100
+							},
+							"filter": {
+								"none": 0,
+								"part": 260,
+								"full": 650
+							},
+							"belt": {
+								"none": 0,
+								"part": 300,
+								"full": 600
+							}
+						},
+						"max": 1400,
+						"text": {
+							"en": "Orders cost no more than $1,400",
+							"es": "Los pedidos no cuestan más de $1,400"
+						},
+						"why": {
+							"en": "An order the business cannot pay for is not a plan.",
+							"es": "Un pedido que el negocio no puede pagar no es un plan."
+						}
+					},
+					{
+						"id": "why",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 15,
+						"text": {
+							"en": "Every row has a written reason",
+							"es": "Cada fila tiene un motivo escrito"
+						},
+						"why": {
+							"en": "The buyer next period needs to know why each part was ordered or left.",
+							"es": "El comprador del periodo siguiente necesita saber por qué se pidió o no cada pieza."
+						}
+					}
+				]
+			}
 		}
 	],
-	"registers": {},
+	"registers": {
+		"orders": {
+			"id": "orders",
+			"title": {
+				"en": "Order plan",
+				"es": "Plan de pedidos"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "order",
+					"kind": "choice",
+					"label": {
+						"en": "Order",
+						"es": "Pedido"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "No order",
+								"es": "Sin pedido"
+							}
+						},
+						{
+							"id": "part",
+							"label": {
+								"en": "Smaller order that lifts net flow just above top of yellow",
+								"es": "Pedido menor que sube el flujo neto justo sobre el tope de amarillo"
+							}
+						},
+						{
+							"id": "full",
+							"label": {
+								"en": "Order up to top of green",
+								"es": "Pedir hasta el tope de verde"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 220,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "seal",
+					"label": {
+						"en": "Pump seal ($20 each): net flow 15, top of yellow 40, top of green 70",
+						"es": "Sello de bomba ($20 c/u): flujo neto 15, tope de amarillo 40, tope de verde 70"
+					}
+				},
+				{
+					"id": "filter",
+					"label": {
+						"en": "Filter ($10 each): net flow 25, top of yellow 50, top of green 90",
+						"es": "Filtro ($10 c/u): flujo neto 25, tope de amarillo 50, tope de verde 90"
+					}
+				},
+				{
+					"id": "belt",
+					"label": {
+						"en": "Belt ($30 each): net flow 80, top of yellow 40, top of green 70",
+						"es": "Banda ($30 c/u): flujo neto 80, tope de amarillo 40, tope de verde 70"
+					}
+				}
+			],
+			"rank": {},
+			"answer": {
+				"cells": {
+					"seal.order": {
+						"accept": [
+							"part",
+							"full"
+						],
+						"why": {
+							"en": "Its net flow is at or below top of yellow, so an order is due now.",
+							"es": "Su flujo neto está en o por debajo del tope de amarillo, así que toca pedir ahora."
+						}
+					},
+					"filter.order": {
+						"accept": [
+							"part",
+							"full"
+						],
+						"why": {
+							"en": "Its net flow is at or below top of yellow, so an order is due now.",
+							"es": "Su flujo neto está en o por debajo del tope de amarillo, así que toca pedir ahora."
+						}
+					},
+					"belt.order": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Its net flow is above top of yellow, so the buffer does not trigger.",
+							"es": "Su flujo neto está sobre el tope de amarillo, así que el colchón no se dispara."
+						}
+					}
+				}
+			}
+		}
+	},
 	"rubric": {
 		"outcomes": [
 			{
@@ -480,6 +683,89 @@
 						}
 					}
 				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "A due part is left out or the cash is exceeded.",
+							"es": "Deja fuera una pieza pendiente o excede el efectivo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Orders both due parts, leaves the third and stays within the cash.",
+							"es": "Pide las dos piezas pendientes, deja la tercera y no excede el efectivo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.seal.order",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.filter.order",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.belt.order",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.cash",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The same, with a reason for every part.",
+							"es": "Lo mismo, con un motivo para cada pieza."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.seal.order",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.filter.order",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.belt.order",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.cash",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.why",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
 			}
 		],
 		"pass": {
@@ -577,7 +863,7 @@
 		}
 	],
 	"instructor": {
-		"session_minutes": 60,
+		"session_minutes": 75,
 		"plan": [
 			{
 				"minutes": 10,
@@ -608,6 +894,13 @@
 				}
 			},
 			{
+				"minutes": 15,
+				"activity": {
+					"en": "Write the order plan within the cash and defend it.",
+					"es": "Redactar el plan de pedidos dentro del efectivo y defenderlo."
+				}
+			},
+			{
 				"minutes": 10,
 				"activity": {
 					"en": "Unfamiliar spare-part case alone, then debrief.",
@@ -627,8 +920,16 @@
 		],
 		"reading": [
 			{
-				"cite": "Demand Driven Institute, DDMRP conceptual overview (edition and rights to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Demand Driven Institute, 'DDMRP' conceptual overview page (the method's own institute)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Smith, C. and Melbye, J., 'Second, let's explore the solution' (what Demand Driven MRP is), article hosted by ASCM Twin Cities",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Adarsh, A. (Malardalen University), 'Demand Driven Material Requirements Planning', master's thesis, sections 3.11 and 4",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -707,5 +1008,15 @@
 				}
 			]
 		}
-	}
+	},
+	"disagreements": [
+		{
+			"en": "How far the method is proven. The article by DDMRP's authors says it handles surprise demand spikes that defeat kanban. The Malardalen thesis notes that the range that counts as a spike depends on each company's judgement and can over- or under-state the swing.",
+			"es": "Cuánto está probado el método. El artículo de autores de DDMRP dice que maneja picos de demanda inesperados que superan al kanban. La tesis de Malardalen señala que el rango que cuenta como pico depende del criterio de cada empresa y puede exagerar o subestimar la variación."
+		},
+		{
+			"en": "Whether buffers settle the stock argument. The same article says adding and removing safety stock in MRP feeds the bullwhip effect. The thesis says buffer profiles rest on subjective factors and that planned zones and stock on hand have been seen to differ.",
+			"es": "Si los colchones zanjan la discusión sobre existencias. El mismo artículo dice que poner y quitar existencia de seguridad en MRP alimenta el efecto látigo. La tesis dice que los perfiles de colchón dependen de factores subjetivos y que se han visto diferencias entre las zonas planeadas y las existencias reales."
+		}
+	]
 }

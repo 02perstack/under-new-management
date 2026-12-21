@@ -33,12 +33,48 @@
 				"en": "Show that a low MAPE can hide a one-sided bias, and say which forecast to fix first.",
 				"es": "Mostrar que un MAPE bajo puede ocultar un sesgo unilateral y decir qué pronóstico corregir primero."
 			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge from a published run of errors whether the forecast is biased and which way.",
+				"es": "Juzgar con una serie publicada de errores si el pronóstico está sesgado y en qué sentido."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Write a forecast review plan that fits the planner's time, acts on biased forecasts and gives reasons.",
+				"es": "Redactar un plan de revisión de pronósticos que quepa en el tiempo del planificador, actúe sobre los sesgados y dé motivos."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "Forecasting or operations management textbook, forecast error measures (title and edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Hyndman, R. J. and Athanasopoulos, G. (Monash University), Forecasting: Principles and Practice, 3rd edition (OTexts), section 5.8 'Evaluating point forecast accuracy'",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://otexts.com/fpp3/accuracy.html",
+			"jurisdiction": "Australia",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Caplice, C. (Massachusetts Institute of Technology), ESD.260J Logistics Systems, Fall 2006, Lecture 4 'Demand forecasting II' (MIT OpenCourseWare)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ocw.mit.edu/courses/esd-260j-logistics-systems-fall-2006/f2396de71c17e2d45d69aa506eda27ce_lect4.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "OpenStax (Rice University), Principles of Data Science, section 5.4 'Forecast evaluation methods', Example 5.9",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://openstax.org/books/principles-data-science/pages/5-4-forecast-evaluation-methods",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
@@ -252,6 +288,197 @@
 								}
 							}
 						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "A published run: a share index",
+				"es": "Una serie publicada: un índice bursátil"
+			},
+			"brief": {
+				"en": "A textbook smoothed a share index over 11 years (2013 to 2023); the actual values and forecasts are in the data. Work out the MAE (the MAD), the MAPE (%) and the bias (average of forecast minus actual).",
+				"es": "Un libro suavizó un índice bursátil durante 11 años (2013 a 2023); los valores reales y los pronósticos están en los datos. Calcula el MAE (la MAD), el MAPE (%) y el sesgo (promedio de pronóstico menos real)."
+			},
+			"data": {
+				"actuals": [
+					1848.36,
+					2058.9,
+					2043.94,
+					2238.83,
+					2673.61,
+					2506.85,
+					3230.78,
+					3756.07,
+					4766.18,
+					3839.5,
+					4769.83
+				],
+				"forecasts": [
+					1848.36,
+					1848.36,
+					2006.27,
+					2034.52,
+					2187.75,
+					2552.15,
+					2518.17,
+					3052.63,
+					3580.21,
+					4469.69,
+					3997.05
+				]
+			},
+			"imperfect": {
+				"en": "The first forecast was set equal to the first value, so it adds an error of zero that flatters every measure.",
+				"es": "El primer pronóstico se igualó al primer valor, así que añade un error cero que favorece a todas las medidas."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "mae",
+						"label": "MAE (index points)",
+						"expect": {
+							"value": 453.52
+						},
+						"why": {
+							"en": "The absolute errors add up to 4,988.67; divided by 11 = 453.52.",
+							"es": "Los errores absolutos suman 4,988.67; entre 11 = 453.52."
+						},
+						"tolerance": 0.6
+					},
+					{
+						"id": "mape",
+						"label": "MAPE (%)",
+						"expect": {
+							"value": 12.7
+						},
+						"why": {
+							"en": "Each absolute error over its actual, averaged: 0.127, that is 12.7%.",
+							"es": "Cada error absoluto entre su valor real, promediado: 0.127, es decir 12.7 %."
+						},
+						"tolerance": 0.1,
+						"errors": [
+							{
+								"near": 0.127,
+								"tolerance": 0.002,
+								"misconception": "fraction_vs_percent",
+								"why": {
+									"en": "0.127 is the fraction. As a percent it is 12.7.",
+									"es": "0.127 es la fracción. En porcentaje es 12.7."
+								}
+							}
+						]
+					},
+					{
+						"id": "bias",
+						"label": "Bias (index points, forecast minus actual)",
+						"expect": {
+							"value": -330.7
+						},
+						"why": {
+							"en": "The signed errors add to -3,637.69 (forecast minus actual); divided by 11 = -330.7: the forecasts ran low as the index rose.",
+							"es": "Los errores con signo suman -3,637.69 (pronóstico menos real); entre 11 = -330.7: el pronóstico quedó corto al subir el índice."
+						},
+						"tolerance": 1
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Write the review plan",
+				"es": "Redacta el plan de revisión"
+			},
+			"brief": {
+				"en": "Choose what to do with four forecasts this month, with a reason for each. A review takes 2 hours and a rebuild 6. You have at most 8 hours.",
+				"es": "Elige qué hacer con cuatro pronósticos este mes, con un motivo para cada uno. Una revisión lleva 2 horas y rehacer 6. Tienes como máximo 8 horas."
+			},
+			"data": {
+				"hours_limit": 8
+			},
+			"sheet": [
+				{
+					"en": "Valve seals: MAPE 6%, tracking signal +7.0. A missing seal stops a pressure line.",
+					"es": "Juntas de válvula: MAPE 6 %, señal de rastreo +7.0. Sin junta se para una línea a presión."
+				},
+				{
+					"en": "Conveyor chain: MAPE 9%, tracking signal -5.5.",
+					"es": "Cadena transportadora: MAPE 9 %, señal -5.5."
+				},
+				{
+					"en": "Gloves: MAPE 22%, tracking signal +1.0.",
+					"es": "Guantes: MAPE 22 %, señal +1.0."
+				},
+				{
+					"en": "Spare motor: MAPE 40%, tracking signal +2.0; only 3 sold in a year.",
+					"es": "Motor de repuesto: MAPE 40 %, señal +2.0; solo 3 vendidos en un año."
+				}
+			],
+			"imperfect": {
+				"en": "The figures cover different numbers of months, and a promotion may be hiding in the chain's data.",
+				"es": "Las cifras cubren distinto número de meses, y en los datos de la cadena puede esconderse una promoción."
+			},
+			"task": {
+				"type": "register",
+				"register": "rplan",
+				"criteria": [
+					{
+						"id": "hours",
+						"kind": "total",
+						"column": "action",
+						"amounts": {
+							"valve": {
+								"keep": 0,
+								"review": 2,
+								"rebuild": 6
+							},
+							"chain": {
+								"keep": 0,
+								"review": 2,
+								"rebuild": 6
+							},
+							"glove": {
+								"keep": 0,
+								"review": 2,
+								"rebuild": 6
+							},
+							"motor": {
+								"keep": 0,
+								"review": 2,
+								"rebuild": 6
+							}
+						},
+						"max": 8,
+						"text": {
+							"en": "No more than 8 hours of work",
+							"es": "Como máximo 8 horas de trabajo"
+						},
+						"why": {
+							"en": "The planner has no more time; work beyond it will not happen.",
+							"es": "El planificador no tiene más tiempo; lo que pase de ahí no se hará."
+						}
+					},
+					{
+						"id": "why",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 15,
+						"text": {
+							"en": "Every row has a written reason",
+							"es": "Cada fila tiene un motivo escrito"
+						},
+						"why": {
+							"en": "A reviewer must see why a forecast was left alone or changed.",
+							"es": "Quien revise debe ver por qué se dejó o cambió un pronóstico."
+						}
 					}
 				]
 			}
@@ -471,6 +698,152 @@
 						}
 					}
 				]
+			},
+			{
+				"id": "judge",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Bias not read.",
+							"es": "No leyó el sesgo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Size of the error right.",
+							"es": "Tamaño del error correcto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.mae",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.mape",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Error size and direction of bias right.",
+							"es": "Tamaño del error y sentido del sesgo correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.mae",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.mape",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.bias",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Biased forecasts left, or no time to do the work.",
+							"es": "Sesgados sin tocar, o sin tiempo para el trabajo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Both biased forecasts acted on within the hours.",
+							"es": "Actuó sobre los dos sesgados dentro de las horas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.valve.action",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.chain.action",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.hours",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The same, keeping the sound one and giving every reason.",
+							"es": "Lo mismo, manteniendo el sano y con todos los motivos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.valve.action",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.chain.action",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.hours",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.glove.action",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.why",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
 			}
 		],
 		"follow_up": {
@@ -507,7 +880,8 @@
 				"es": "Indica la unidad: el MAPE suele darse en porcentaje. 0.0645 y 6.45% son el mismo valor; mezclarlos causa errores reales en informes."
 			},
 			"exposed_by": [
-				"s1"
+				"s1",
+				"s3"
 			],
 			"detect": {
 				"any": [
@@ -564,7 +938,7 @@
 		}
 	],
 	"instructor": {
-		"session_minutes": 60,
+		"session_minutes": 85,
 		"plan": [
 			{
 				"minutes": 10,
@@ -588,6 +962,20 @@
 				}
 			},
 			{
+				"minutes": 10,
+				"activity": {
+					"en": "The published index run: error size and which way it leans.",
+					"es": "La serie publicada del índice: tamaño del error y hacia dónde se inclina."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Write the review plan and defend it.",
+					"es": "Redactar el plan de revisión y defenderlo."
+				}
+			},
+			{
 				"minutes": 15,
 				"activity": {
 					"en": "Unfamiliar zero-demand case, then debrief.",
@@ -603,8 +991,16 @@
 		],
 		"reading": [
 			{
-				"cite": "Forecast error measures in a forecasting or operations textbook (edition to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Hyndman, R. J. and Athanasopoulos, G. (Monash University), Forecasting: Principles and Practice, 3rd edition (OTexts), section 5.8 'Evaluating point forecast accuracy'",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Caplice, C. (Massachusetts Institute of Technology), ESD.260J Logistics Systems, Fall 2006, Lecture 4 'Demand forecasting II' (MIT OpenCourseWare)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "OpenStax (Rice University), Principles of Data Science, section 5.4 'Forecast evaluation methods', Example 5.9",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -613,5 +1009,141 @@
 				"es": "Gestión de operaciones; planificación de la demanda; estadística aplicada"
 			}
 		]
+	},
+	"disagreements": [
+		{
+			"en": "Which way the error points. All three sources take actual minus forecast, so positive means the forecast was too low. This module, like the game's statistics, takes forecast minus actual, so positive means too high. Always say which one you used.",
+			"es": "Hacia dónde apunta el error. Las tres fuentes toman real menos pronóstico: positivo significa que se pronosticó de menos. Este módulo, como la estadística del juego, toma pronóstico menos real: positivo significa de más. Di siempre cuál usaste."
+		},
+		{
+			"en": "What the tracking signal is and when to act. This module divides the sum of errors by the MAD and looks twice beyond 4. Caplice divides a smoothed error by the MAD and acts beyond about 0.4, or divides the sum of errors by the root mean squared error and acts beyond about 4. Hyndman and Athanasopoulos compare accuracy on held-back data and scaled errors instead.",
+			"es": "Qué es la señal de rastreo y cuándo actuar. Este módulo divide la suma de errores entre la MAD y revisa si pasa de 4. Caplice divide un error suavizado entre la MAD y actúa por encima de 0.4, o divide la suma de errores entre la raíz del error cuadrático medio y actúa por encima de 4. Hyndman y Athanasopoulos comparan la precisión con datos reservados y errores escalados."
+		}
+	],
+	"registers": {
+		"rplan": {
+			"id": "rplan",
+			"title": {
+				"en": "Forecast review plan",
+				"es": "Plan de revisión de pronósticos"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "action",
+					"kind": "choice",
+					"label": {
+						"en": "Action this month",
+						"es": "Acción este mes"
+					},
+					"choices": [
+						{
+							"id": "keep",
+							"label": {
+								"en": "Keep and watch",
+								"es": "Mantener y vigilar"
+							}
+						},
+						{
+							"id": "review",
+							"label": {
+								"en": "Review the method",
+								"es": "Revisar el método"
+							}
+						},
+						{
+							"id": "rebuild",
+							"label": {
+								"en": "Rebuild the forecast",
+								"es": "Rehacer el pronóstico"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 220,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "valve",
+					"label": {
+						"en": "Valve seals",
+						"es": "Juntas de válvula"
+					}
+				},
+				{
+					"id": "chain",
+					"label": {
+						"en": "Conveyor chain",
+						"es": "Cadena transportadora"
+					}
+				},
+				{
+					"id": "glove",
+					"label": {
+						"en": "Gloves",
+						"es": "Guantes"
+					}
+				},
+				{
+					"id": "motor",
+					"label": {
+						"en": "Spare motor",
+						"es": "Motor de repuesto"
+					}
+				}
+			],
+			"rank": {},
+			"answer": {
+				"cells": {
+					"valve.action": {
+						"accept": [
+							"review",
+							"rebuild"
+						],
+						"why": {
+							"en": "Its tracking signal of 7 is far outside 4: the error is all one way.",
+							"es": "Su señal de rastreo de 7 está muy fuera de 4: el error va siempre en un sentido."
+						}
+					},
+					"chain.action": {
+						"accept": [
+							"review",
+							"rebuild"
+						],
+						"why": {
+							"en": "-5.5 is outside 4: the forecast runs low and the line risks running out.",
+							"es": "-5.5 está fuera de 4: el pronóstico se queda corto y la línea puede quedarse sin piezas."
+						}
+					},
+					"glove.action": {
+						"accept": [
+							"keep"
+						],
+						"why": {
+							"en": "A signal of 1 shows no one-sided error. The high MAPE is noise on a cheap item.",
+							"es": "Una señal de 1 no muestra error en un sentido. El MAPE alto es ruido en un artículo barato."
+						}
+					},
+					"motor.action": {
+						"accept": [
+							"keep",
+							"review"
+						],
+						"why": {
+							"en": "2 is inside the limit; with so few sales a look is reasonable but not required.",
+							"es": "2 está dentro del límite; con tan pocas ventas revisarlo es razonable pero no obligatorio."
+						}
+					}
+				}
+			}
+		}
 	}
 }

@@ -41,12 +41,40 @@
         "en": "Judge which service level and which figure to promise a customer, given the cost and the data.",
         "es": "Juzgar qué nivel de servicio y qué cifra prometer a un cliente, dados el costo y los datos."
       }
+    },
+    {
+      "id": "plan",
+      "bloom": "create",
+      "text": {
+        "en": "Write a set of service promises that fits a staffing budget and a limit on missed cases, with a reason for each.",
+        "es": "Redactar un conjunto de compromisos de servicio que quepa en un presupuesto de personal y en un límite de casos incumplidos, con un motivo para cada uno."
+      }
     }
   ],
   "sources": [
     {
-      "cite": "Customer service or operations management text on service level agreements and their cost (title and edition to be confirmed). No source on main yet; the worked figures are the author's own case, not a published example.",
-      "status": "to be confirmed"
+      "cite": "Caplice, C. (Massachusetts Institute of Technology), ESD.260J Logistics Systems, Fall 2006, Lecture 11 'Inventory management: probabilistic demand' (MIT OpenCourseWare), slides 9-24",
+      "status": "confirmed",
+      "type": "university",
+      "url": "https://ocw.mit.edu/courses/esd-260j-logistics-systems-fall-2006/8b53c45fd26ffff706d815131e8d177e_lect11.pdf",
+      "jurisdiction": "United States",
+      "checked": "2026-12-21"
+    },
+    {
+      "cite": "King, P. L., 'Crack the code: understanding safety stock and mastering its equations', APICS magazine, July/August 2011, pp. 33-36",
+      "status": "confirmed",
+      "type": "professional institute",
+      "url": "https://web.mit.edu/2.810/www/files/readings/King_SafetyStock.pdf",
+      "jurisdiction": "United States",
+      "checked": "2026-12-21"
+    },
+    {
+      "cite": "Chopra, S. (Northwestern University), Reinhardt, G. (DePaul) and Dada, M. (Purdue), 'The effect of lead time uncertainty on safety stocks', author manuscript, 2003, sections 1-2 and 4",
+      "status": "confirmed",
+      "type": "university",
+      "url": "https://www.kellogg.northwestern.edu/faculty/chopra/htm/research/lead-timejuly31-2003.pdf",
+      "jurisdiction": "United States",
+      "checked": "2026-12-21"
     }
   ],
   "scope": {
@@ -66,6 +94,10 @@
       {
         "en": "Each extra agent clears the same number of extra cases. Real staffing is lumpy and skills differ. The targets are given, not negotiated.",
         "es": "Cada agente extra atiende el mismo número de casos extra. El personal real no es divisible y las habilidades difieren. Las metas se dan, no se negocian."
+      },
+      {
+        "en": "The published case is a warehouse stock item; the other cases are a support desk. Both buy a higher share with more buffer (stock or people), but the stock formulas do not apply to a desk queue.",
+        "es": "El caso publicado es un artículo de almacén; los demás son una mesa de atención. Ambos compran una parte mayor con más colchón (existencias o personas), pero las fórmulas de almacén no sirven para una cola de atención."
       }
     ]
   },
@@ -280,6 +312,82 @@
       }
     },
     {
+      "id": "s4",
+      "difficulty": 2,
+      "follow_up": false,
+      "title": {
+        "en": "A published case: the price of more service",
+        "es": "Un caso publicado: el precio de más servicio"
+      },
+      "brief": {
+        "en": "A stock item from an MIT lecture. Safety stock needed: 330 units for a 90% cycle service level, 423 for 95% and 601 for 99%. A unit costs $250 and holding it for a year costs 10% of that. Work out the yearly holding cost of the buffer at 95%, the extra yearly cost of going from 95% to 99%, and that extra cost per point of service.",
+        "es": "Un artículo de almacén de una clase del MIT. Existencia de seguridad necesaria: 330 unidades para un nivel por ciclo de 90 %, 423 para 95 % y 601 para 99 %. Una unidad cuesta $250 y mantenerla un año cuesta 10 % de eso. Calcula el costo anual de mantener el colchón al 95 %, el costo anual adicional de pasar de 95 % a 99 % y ese adicional por punto de servicio."
+      },
+      "data": {
+        "safety_90": 330,
+        "safety_95": 423,
+        "safety_99": 601,
+        "unit_cost": 250,
+        "holding_rate": 0.1
+      },
+      "imperfect": {
+        "en": "The safety stock figures rest on a normal forecast error from one year of data.",
+        "es": "Las existencias de seguridad suponen un error de pronóstico normal con datos de un año."
+      },
+      "task": {
+        "type": "calculation",
+        "items": [
+          {
+            "id": "cost95",
+            "label": "Yearly holding cost of the buffer at 95% ($)",
+            "expect": {
+              "value": 10575
+            },
+            "why": {
+              "en": "423 units x $25 = $10,575 a year.",
+              "es": "423 unidades x $25 = $10,575 al año."
+            },
+            "tolerance": 1
+          },
+          {
+            "id": "extra99",
+            "label": "Extra yearly cost of 99% over 95% ($)",
+            "expect": {
+              "value": 4450
+            },
+            "why": {
+              "en": "(601 - 423) x $25 = $4,450. The last four points cost far more each than the five before them.",
+              "es": "(601 - 423) x $25 = $4,450. Cada uno de los últimos cuatro puntos cuesta mucho más que cada uno de los cinco anteriores."
+            },
+            "tolerance": 1,
+            "errors": [
+              {
+                "near": 1860,
+                "tolerance": 10,
+                "misconception": "cost_is_linear",
+                "why": {
+                  "en": "1,860 assumes each point costs what it did between 90% and 95% ($465). Near 100% each point costs more: use the 99% figure.",
+                  "es": "1,860 supone que cada punto cuesta lo mismo que entre 90 % y 95 % ($465). Cerca de 100 % cada punto cuesta más: usa la cifra de 99 %."
+                }
+              }
+            ]
+          },
+          {
+            "id": "per_point",
+            "label": "Extra cost per point, 95% to 99% ($)",
+            "expect": {
+              "value": 1112.5
+            },
+            "why": {
+              "en": "$4,450 over 4 points = $1,112.50, against $465 a point from 90% to 95%.",
+              "es": "$4,450 entre 4 puntos = $1,112.50, frente a $465 por punto de 90 % a 95 %."
+            },
+            "tolerance": 1
+          }
+        ]
+      }
+    },
+    {
       "id": "s3",
       "difficulty": 3,
       "follow_up": false,
@@ -358,6 +466,129 @@
           }
         ]
       }
+    },
+    {
+      "id": "s5",
+      "difficulty": 3,
+      "follow_up": false,
+      "title": {
+        "en": "Write the service promises",
+        "es": "Redacta los compromisos de servicio"
+      },
+      "brief": {
+        "en": "Choose what share of cases each queue promises to handle in time, and say why. Extra staff may cost at most $12,000 a month, you accept at most 75 missed cases a month across the three queues, and safety fault reports must be promised at 95%.",
+        "es": "Elige qué parte de casos a tiempo promete cada cola y di por qué. El personal adicional puede costar como máximo $12,000 al mes, se aceptan como máximo 75 casos incumplidos al mes entre las tres colas, y los avisos de seguridad deben prometerse al 95 %."
+      },
+      "data": {
+        "staff_budget": 12000,
+        "miss_limit": 75,
+        "agent_cost": 3000,
+        "cases_per_agent": 25
+      },
+      "sheet": [
+        {
+          "en": "One extra agent costs $3,000 a month, clears 25 more cases a month in time and works one queue only. Agents are whole people.",
+          "es": "Un agente adicional cuesta $3,000 al mes, resuelve 25 casos más al mes a tiempo y atiende una sola cola. Los agentes son personas enteras."
+        },
+        {
+          "en": "Safety fault reports: 200 cases a month, 160 on time now.",
+          "es": "Avisos de seguridad: 200 casos al mes, 160 a tiempo hoy."
+        },
+        {
+          "en": "Order questions: 300 cases a month, 240 on time now.",
+          "es": "Consultas de pedidos: 300 casos al mes, 240 a tiempo hoy."
+        },
+        {
+          "en": "Billing questions: 100 cases a month, 80 on time now.",
+          "es": "Consultas de facturación: 100 casos al mes, 80 a tiempo hoy."
+        }
+      ],
+      "imperfect": {
+        "en": "The volumes are last month's. A new product could change the mix, and the 25 cases per agent is an estimate.",
+        "es": "Los volúmenes son del mes pasado. Un producto nuevo puede cambiar la mezcla, y los 25 casos por agente son una estimación."
+      },
+      "task": {
+        "type": "register",
+        "register": "promises",
+        "criteria": [
+          {
+            "id": "budget",
+            "kind": "total",
+            "column": "target",
+            "amounts": {
+              "fault": {
+                "t80": 0,
+                "t90": 3000,
+                "t95": 6000
+              },
+              "order": {
+                "t80": 0,
+                "t90": 6000,
+                "t95": 6000
+              },
+              "billing": {
+                "t80": 0,
+                "t90": 3000,
+                "t95": 3000
+              }
+            },
+            "max": 12000,
+            "text": {
+              "en": "Extra staff cost no more than $12,000 a month",
+              "es": "El personal adicional cuesta como máximo $12,000 al mes"
+            },
+            "why": {
+              "en": "A promise with no one paid to keep it falls on the people already at the desk.",
+              "es": "Un compromiso sin nadie pagado para cumplirlo recae en quienes ya están en la mesa."
+            }
+          },
+          {
+            "id": "misses",
+            "kind": "total",
+            "column": "target",
+            "amounts": {
+              "fault": {
+                "t80": 40,
+                "t90": 20,
+                "t95": 10
+              },
+              "order": {
+                "t80": 60,
+                "t90": 30,
+                "t95": 15
+              },
+              "billing": {
+                "t80": 20,
+                "t90": 10,
+                "t95": 5
+              }
+            },
+            "max": 75,
+            "text": {
+              "en": "No more than 75 expected missed cases a month",
+              "es": "Como máximo 75 casos incumplidos esperados al mes"
+            },
+            "why": {
+              "en": "Every miss is a customer waiting and, for faults, a machine in doubt.",
+              "es": "Cada incumplimiento es un cliente esperando y, en los fallos, una máquina en duda."
+            }
+          },
+          {
+            "id": "why",
+            "kind": "filled",
+            "column": "reason",
+            "min_length": 15,
+            "text": {
+              "en": "Every row has a written reason",
+              "es": "Cada fila tiene un motivo escrito"
+            },
+            "why": {
+              "en": "A promise needs a reason that the finance and operations managers can check.",
+              "es": "Un compromiso necesita un motivo que finanzas y operaciones puedan comprobar."
+            }
+          }
+        ]
+      }
     }
   ],
   "follow_up_case": {
@@ -430,28 +661,58 @@
         "levels": [
           {
             "level": 0,
-            "name": {"en": "Not yet", "es": "Aún no"},
-            "descriptor": {"en": "Did not measure the service level.", "es": "No midió el nivel de servicio."}
+            "name": {
+              "en": "Not yet",
+              "es": "Aún no"
+            },
+            "descriptor": {
+              "en": "Did not measure the service level.",
+              "es": "No midió el nivel de servicio."
+            }
           },
           {
             "level": 1,
-            "name": {"en": "Partly", "es": "Parcial"},
-            "descriptor": {"en": "Response and resolution percentages right.", "es": "Porcentajes de respuesta y resolución correctos."},
+            "name": {
+              "en": "Partly",
+              "es": "Parcial"
+            },
+            "descriptor": {
+              "en": "Response and resolution percentages right.",
+              "es": "Porcentajes de respuesta y resolución correctos."
+            },
             "when": {
               "all": [
-                {"metric": "s1:ok.response_pct", "eq": true},
-                {"metric": "s1:ok.resolution_pct", "eq": true}
+                {
+                  "metric": "s1:ok.response_pct",
+                  "eq": true
+                },
+                {
+                  "metric": "s1:ok.resolution_pct",
+                  "eq": true
+                }
               ]
             }
           },
           {
             "level": 2,
-            "name": {"en": "Secure", "es": "Seguro"},
-            "descriptor": {"en": "Open cases counted as misses, and the same method on a new case.", "es": "Casos abiertos contados como incumplimientos y el mismo método en un caso nuevo."},
+            "name": {
+              "en": "Secure",
+              "es": "Seguro"
+            },
+            "descriptor": {
+              "en": "Open cases counted as misses, and the same method on a new case.",
+              "es": "Casos abiertos contados como incumplimientos y el mismo método en un caso nuevo."
+            },
             "when": {
               "all": [
-                {"metric": "s1:ok.resolution_pct", "eq": true},
-                {"metric": "s1:ok.resolution_misses", "eq": true}
+                {
+                  "metric": "s1:ok.resolution_pct",
+                  "eq": true
+                },
+                {
+                  "metric": "s1:ok.resolution_misses",
+                  "eq": true
+                }
               ]
             }
           }
@@ -463,30 +724,70 @@
         "levels": [
           {
             "level": 0,
-            "name": {"en": "Not yet", "es": "Aún no"},
-            "descriptor": {"en": "Did not cost the higher service level.", "es": "No costeó el nivel de servicio más alto."}
+            "name": {
+              "en": "Not yet",
+              "es": "Aún no"
+            },
+            "descriptor": {
+              "en": "Did not cost the higher service level.",
+              "es": "No costeó el nivel de servicio más alto."
+            }
           },
           {
             "level": 1,
-            "name": {"en": "Partly", "es": "Parcial"},
-            "descriptor": {"en": "Cases needed and whole agents right.", "es": "Casos necesarios y agentes enteros correctos."},
+            "name": {
+              "en": "Partly",
+              "es": "Parcial"
+            },
+            "descriptor": {
+              "en": "Cases needed and whole agents right.",
+              "es": "Casos necesarios y agentes enteros correctos."
+            },
             "when": {
               "all": [
-                {"metric": "s2:ok.cases_needed", "eq": true},
-                {"metric": "s2:ok.agents_needed", "eq": true}
+                {
+                  "metric": "s2:ok.cases_needed",
+                  "eq": true
+                },
+                {
+                  "metric": "s2:ok.agents_needed",
+                  "eq": true
+                }
               ]
             }
           },
           {
             "level": 2,
-            "name": {"en": "Secure", "es": "Seguro"},
-            "descriptor": {"en": "Also the monthly cost and the cost per point.", "es": "También el costo mensual y el costo por punto."},
+            "name": {
+              "en": "Secure",
+              "es": "Seguro"
+            },
+            "descriptor": {
+              "en": "Also the monthly cost and the cost per point.",
+              "es": "También el costo mensual y el costo por punto."
+            },
             "when": {
               "all": [
-                {"metric": "s2:ok.cases_needed", "eq": true},
-                {"metric": "s2:ok.agents_needed", "eq": true},
-                {"metric": "s2:ok.extra_cost", "eq": true},
-                {"metric": "s2:ok.cost_per_point", "eq": true}
+                {
+                  "metric": "s2:ok.cases_needed",
+                  "eq": true
+                },
+                {
+                  "metric": "s2:ok.agents_needed",
+                  "eq": true
+                },
+                {
+                  "metric": "s2:ok.extra_cost",
+                  "eq": true
+                },
+                {
+                  "metric": "s2:ok.cost_per_point",
+                  "eq": true
+                },
+                {
+                  "metric": "s4:ok.extra99",
+                  "eq": true
+                }
               ]
             }
           }
@@ -498,16 +799,106 @@
         "levels": [
           {
             "level": 0,
-            "name": {"en": "Not yet", "es": "Aún no"},
-            "descriptor": {"en": "Promised a figure that hides open cases or the cost.", "es": "Prometió una cifra que oculta los casos abiertos o el costo."}
+            "name": {
+              "en": "Not yet",
+              "es": "Aún no"
+            },
+            "descriptor": {
+              "en": "Promised a figure that hides open cases or the cost.",
+              "es": "Prometió una cifra que oculta los casos abiertos o el costo."
+            }
           },
           {
             "level": 1,
-            "name": {"en": "Secure", "es": "Seguro"},
-            "descriptor": {"en": "Reported the cohort figure and costed the step before promising it.", "es": "Reportó la cifra de la cohorte y costeó el paso antes de prometerlo."},
+            "name": {
+              "en": "Secure",
+              "es": "Seguro"
+            },
+            "descriptor": {
+              "en": "Reported the cohort figure and costed the step before promising it.",
+              "es": "Reportó la cifra de la cohorte y costeó el paso antes de prometerlo."
+            },
             "when": {
               "all": [
-                {"metric": "s3:ok.choice", "eq": true}
+                {
+                  "metric": "s3:ok.choice",
+                  "eq": true
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "plan",
+        "weight": 1,
+        "levels": [
+          {
+            "level": 0,
+            "name": {
+              "en": "Not yet",
+              "es": "Aún no"
+            },
+            "descriptor": {
+              "en": "No plan that works.",
+              "es": "Sin un plan que funcione."
+            }
+          },
+          {
+            "level": 1,
+            "name": {
+              "en": "Partly",
+              "es": "Parcial"
+            },
+            "descriptor": {
+              "en": "Safety queue at 95%, within budget and the miss limit.",
+              "es": "Cola de seguridad al 95 %, dentro del presupuesto y del límite de incumplimientos."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "s5:ok.fault.target",
+                  "eq": true
+                },
+                {
+                  "metric": "s5:crit.budget",
+                  "eq": true
+                },
+                {
+                  "metric": "s5:crit.misses",
+                  "eq": true
+                }
+              ]
+            }
+          },
+          {
+            "level": 2,
+            "name": {
+              "en": "Secure",
+              "es": "Seguro"
+            },
+            "descriptor": {
+              "en": "The same, with a written reason for every queue.",
+              "es": "Lo mismo, con un motivo escrito para cada cola."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "s5:ok.fault.target",
+                  "eq": true
+                },
+                {
+                  "metric": "s5:crit.budget",
+                  "eq": true
+                },
+                {
+                  "metric": "s5:crit.misses",
+                  "eq": true
+                },
+                {
+                  "metric": "s5:crit.why",
+                  "eq": true
+                }
               ]
             }
           }
@@ -522,8 +913,14 @@
           "id": "measure",
           "when": {
             "all": [
-              {"metric": "ok.level_pct", "eq": true},
-              {"metric": "ok.needed_count", "eq": true}
+              {
+                "metric": "ok.level_pct",
+                "eq": true
+              },
+              {
+                "metric": "ok.needed_count",
+                "eq": true
+              }
             ]
           }
         }
@@ -541,10 +938,16 @@
         "en": "Dividing by closed cases only makes the service look better. Cases still open past the target are misses in the cohort.",
         "es": "Dividir solo entre los casos cerrados hace ver mejor el servicio. Los casos abiertos más allá de la meta son incumplimientos en la cohorte."
       },
-      "exposed_by": ["s1", "s3"],
+      "exposed_by": [
+        "s1",
+        "s3"
+      ],
       "detect": {
         "any": [
-          {"metric": "misconception.closed_cases_only", "eq": true}
+          {
+            "metric": "misconception.closed_cases_only",
+            "eq": true
+          }
         ]
       }
     },
@@ -558,16 +961,43 @@
         "en": "Staff come in whole people. A part agent does not clear the last cases, so round up.",
         "es": "El personal se contrata en personas enteras. Un agente parcial no atiende los últimos casos, así que se redondea hacia arriba."
       },
-      "exposed_by": ["s2"],
+      "exposed_by": [
+        "s2"
+      ],
       "detect": {
         "any": [
-          {"metric": "misconception.round_capacity_down", "eq": true}
+          {
+            "metric": "misconception.round_capacity_down",
+            "eq": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "cost_is_linear",
+      "title": {
+        "en": "Every point of service level costs the same",
+        "es": "Cada punto de nivel de servicio cuesta lo mismo"
+      },
+      "explain": {
+        "en": "The buffer grows faster than the service level near 100 percent, so the last points are the dearest.",
+        "es": "El colchón crece más deprisa que el nivel de servicio cerca del 100 %, así que los últimos puntos son los más caros."
+      },
+      "exposed_by": [
+        "s4"
+      ],
+      "detect": {
+        "any": [
+          {
+            "metric": "misconception.cost_is_linear",
+            "eq": true
+          }
         ]
       }
     }
   ],
   "instructor": {
-    "session_minutes": 60,
+    "session_minutes": 85,
     "plan": [
       {
         "minutes": 5,
@@ -591,10 +1021,24 @@
         }
       },
       {
+        "minutes": 10,
+        "activity": {
+          "en": "The published MIT stock case: what the last points of service cost.",
+          "es": "El caso publicado del MIT: lo que cuestan los últimos puntos de servicio."
+        }
+      },
+      {
         "minutes": 15,
         "activity": {
           "en": "Scenario 3: which figure the desk promises, and why.",
           "es": "Escenario 3: qué cifra promete la mesa y por qué."
+        }
+      },
+      {
+        "minutes": 15,
+        "activity": {
+          "en": "Write the service promises and defend them.",
+          "es": "Redactar los compromisos de servicio y defenderlos."
         }
       },
       {
@@ -613,8 +1057,16 @@
     ],
     "reading": [
       {
-        "cite": "Customer service or operations management text on service level agreements (title and edition to be confirmed)",
-        "status": "to be confirmed"
+        "cite": "Caplice, C. (Massachusetts Institute of Technology), ESD.260J Logistics Systems, Fall 2006, Lecture 11 'Inventory management: probabilistic demand' (MIT OpenCourseWare), slides 9-24",
+        "status": "confirmed"
+      },
+      {
+        "cite": "King, P. L., 'Crack the code: understanding safety stock and mastering its equations', APICS magazine, July/August 2011, pp. 33-36",
+        "status": "confirmed"
+      },
+      {
+        "cite": "Chopra, S. (Northwestern University), Reinhardt, G. (DePaul) and Dada, M. (Purdue), 'The effect of lead time uncertainty on safety stocks', author manuscript, 2003, sections 1-2 and 4",
+        "status": "confirmed"
       }
     ],
     "course_topics": [
@@ -623,5 +1075,104 @@
         "es": "Operaciones de servicio al cliente; acuerdos de nivel de servicio; costo de personal"
       }
     ]
+  },
+  "disagreements": [
+    {
+      "en": "Whether the share of units supplied is higher or lower than the chance of getting through a cycle. Caplice says the fill rate is usually much higher for the same safety stock. King says that holds when demand and lead time are stable, and reverses when they vary a lot.",
+      "es": "Si la parte de unidades servidas es mayor o menor que la probabilidad de superar un ciclo. Caplice dice que la tasa de surtido suele ser mucho mayor con la misma existencia de seguridad. King dice que eso vale con demanda y plazo estables, y se invierte cuando varían mucho."
+    },
+    {
+      "en": "What target is normal. King calls 90 to 98 percent typical for cycle service. Chopra and others argue that many firms really run at 50 to 70 percent, because that already gives a high fill rate.",
+      "es": "Qué objetivo es normal. King considera habitual un 90 a 98 % por ciclo. Chopra y otros sostienen que muchas empresas trabajan en realidad entre 50 y 70 %, porque eso ya da una tasa de surtido alta."
+    }
+  ],
+  "registers": {
+    "promises": {
+      "id": "promises",
+      "title": {
+        "en": "Service promises",
+        "es": "Compromisos de servicio"
+      },
+      "scales": {},
+      "columns": [
+        {
+          "id": "target",
+          "kind": "choice",
+          "label": {
+            "en": "Promised share on time",
+            "es": "Parte a tiempo prometida"
+          },
+          "choices": [
+            {
+              "id": "t80",
+              "label": {
+                "en": "80% (current)",
+                "es": "80 % (actual)"
+              }
+            },
+            {
+              "id": "t90",
+              "label": {
+                "en": "90%",
+                "es": "90 %"
+              }
+            },
+            {
+              "id": "t95",
+              "label": {
+                "en": "95%",
+                "es": "95 %"
+              }
+            }
+          ]
+        },
+        {
+          "id": "reason",
+          "kind": "text",
+          "width": 220,
+          "label": {
+            "en": "Your reason",
+            "es": "Tu motivo"
+          }
+        }
+      ],
+      "rows": [
+        {
+          "id": "fault",
+          "label": {
+            "en": "Safety fault reports",
+            "es": "Avisos de fallos de seguridad"
+          }
+        },
+        {
+          "id": "order",
+          "label": {
+            "en": "Order questions",
+            "es": "Consultas de pedidos"
+          }
+        },
+        {
+          "id": "billing",
+          "label": {
+            "en": "Billing questions",
+            "es": "Consultas de facturación"
+          }
+        }
+      ],
+      "rank": {},
+      "answer": {
+        "cells": {
+          "fault.target": {
+            "accept": [
+              "t95"
+            ],
+            "why": {
+              "en": "The desk's rule puts safety fault reports at 95%: a missed one can leave a faulty machine running near people.",
+              "es": "La regla de la mesa pone los avisos de seguridad en 95 %: uno incumplido puede dejar una máquina averiada funcionando cerca de personas."
+            }
+          }
+        }
+      }
+    }
   }
 }
