@@ -1491,7 +1491,7 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "s1:ok.c3.hold",
+						"metric": "ok.c3.hold",
 						"eq": false
 					}
 				]
@@ -1513,7 +1513,7 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "s2:ok.h2.hold",
+						"metric": "ok.h2.hold",
 						"eq": false
 					}
 				]
@@ -1535,7 +1535,7 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "f1:ok.l2.evidence",
+						"metric": "ok.l2.evidence",
 						"eq": false
 					}
 				]
