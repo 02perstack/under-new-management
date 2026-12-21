@@ -19704,5 +19704,22 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3585",
+    "description": "The manager sees picks per item against travel minutes, previews moving a busy item to a nearer zone (current and proposed travel, minutes saved) and applies it through move, with the displaced lot paying the longer walk (#1264)",
+    "release": "v1",
+    "owner": "Receiving and inventory",
+    "acceptance": "picking_strategy_tests.gd counts picks from the movement log, checks the preview, a swap whose displaced lot pays more, and that the ledger still reconciles.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/picking_strategy_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
   }
 ]

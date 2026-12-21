@@ -6,6 +6,11 @@ extends RefCounted
 ## {n} inserts capture n unchanged, {tn} translates it, {ln} translates a ", " separated list.
 
 const UI={
+	# #1264: slotting.
+	"SLOTTING":"UBICACIÓN",
+	"%s: %d picks · %s to %s: %d min a pick now, %d proposed · saves %d min":"%s: %d surtidos · %s a %s: %d min por surtido ahora, %d propuestos · ahorra %d min",
+	"Displaces %s to %s: %d min a pick now, %d after · adds %d min":"Desplaza %s a %s: %d min por surtido ahora, %d después · suma %d min",
+	"Move %s to %s":"Mover %s a %s","Moved %s to %s.":"Se movió %s a %s.","No picks have been made yet.":"Aún no se han hecho surtidos.",
 	# #1265: one truck or two.
 	"ONE TRUCK OR TWO · %s":"UN CAMIÓN O DOS · %s","Combined":"Combinado","Separate":"Separado",
 	"%s: not possible · %s":"%s: no es posible · %s",

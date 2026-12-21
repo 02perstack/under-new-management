@@ -294,6 +294,71 @@ static func reserve(ledger: Dictionary, ref: String, key: String, quantity: int,
 	ledger.reservations.append(reservation)
 	return {"reservation":reservation}
 
+# ---------------------------------------------------------------- slotting (#1264)
+
+## Picks per stock key, counted from the movement log: stock leaving a zone for an order, a work order or a shipment.
+static func picks_per_item(ledger: Dictionary) -> Dictionary:
+	var counts: Dictionary={}
+	for entry in ledger.moves:
+		if entry.kind not in ["pick","issue","ship"]: continue
+		var key: String=str(lot(ledger,int(entry.lot)).get("item",""))
+		if not key.is_empty(): counts[key]=int(counts.get(key,0))+1
+	return counts
+
+## Where the item's free stock sits now: the zone holding most of it.
+static func home_zone(ledger: Dictionary, item: String) -> String:
+	var by_zone: Dictionary={}
+	for record in ledger.lots:
+		if record.item==item and record.state in ["available","finished"] and int(record.quantity)>0: by_zone[record.zone]=int(by_zone.get(record.zone,0))+int(record.quantity)
+	var best: String=""
+	for id in by_zone:
+		if best.is_empty() or by_zone[id]>by_zone[best]: best=id
+	return best
+
+## What moving `item` to `to_zone` does to picking travel toward `out_zone`, and what the lot it displaces pays.
+## The displaced lot goes to the zone the item leaves. Nothing changes in the ledger.
+static func slotting_preview(ledger: Dictionary, item: String, to_zone: String, out_zone: String) -> Dictionary:
+	var from: String=home_zone(ledger,item)
+	if from.is_empty() or from==to_zone or zone(ledger,to_zone).is_empty() or zone(ledger,out_zone).is_empty(): return {"error":"Choose a stocked item, a different zone and an outbound zone."}
+	if not takes(zone(ledger,to_zone),item): return {"error":"%s does not take %s." % [to_zone,item]}
+	var moving: int=0
+	var moved_lots: Array=[]
+	for record in ledger.lots:
+		if record.item==item and record.zone==from and record.state in ["available","finished"] and int(record.quantity)>0:
+			moving+=int(record.quantity)
+			moved_lots.append(record.id)
+	var counts: Dictionary=picks_per_item(ledger)
+	var picks: int=int(counts.get(item,0))
+	var now: int=travel_minutes(ledger,from,out_zone,"pick")
+	var after: int=travel_minutes(ledger,to_zone,out_zone,"pick")
+	var result: Dictionary={"item":item,"from":from,"to":to_zone,"picks":picks,"travel_now":now,"travel_new":after,"minutes_saved":picks*(now-after),"lots":moved_lots,"displaced":{},"minutes_added":0}
+	if moving>free_space(ledger,to_zone,item):
+		var need: int=moving-free_space(ledger,to_zone,item)
+		for record in ledger.lots:
+			if record.zone==to_zone and record.item!=item and record.state in ["available","finished"] and int(record.quantity)>=need and free_space(ledger,from,record.item)>=int(record.quantity):
+				var other: int=int(counts.get(record.item,0))
+				var back: int=travel_minutes(ledger,from,out_zone,"pick")
+				var here: int=travel_minutes(ledger,to_zone,out_zone,"pick")
+				result.displaced={"item":record.item,"lot":int(record.id),"quantity":int(record.quantity),"picks":other,"travel_now":here,"travel_new":back}
+				result.minutes_added=other*(back-here)
+				break
+		if result.displaced.is_empty(): return {"error":"%s has no room for %d units of %s, and no lot that can move to %s first." % [to_zone,moving,item,from]}
+	result.net=int(result.minutes_saved)-int(result.minutes_added)
+	return result
+
+## Applies a slotting preview through `move`: the displaced lot goes first, then the item's lots.
+static func slot_item(ledger: Dictionary, item: String, to_zone: String, out_zone: String, minute: int) -> Dictionary:
+	var plan: Dictionary=slotting_preview(ledger,item,to_zone,out_zone)
+	if plan.has("error"): return plan
+	if not plan.displaced.is_empty():
+		var out: Dictionary=move(ledger,int(plan.displaced.lot),int(plan.displaced.quantity),plan.from,minute)
+		if out.has("error"): return out
+	for id in plan.lots:
+		var record: Dictionary=lot(ledger,int(id))
+		var result: Dictionary=move(ledger,int(id),int(record.quantity),to_zone,minute)
+		if result.has("error"): return result
+	return plan
+
 # ---------------------------------------------------------------- outbound picks (#1261)
 
 ## Dated units that have expired, or will have, by the end of the picking shift without being picked.

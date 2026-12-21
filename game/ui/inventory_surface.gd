@@ -608,6 +608,41 @@ func pick_result_lines() -> Array[String]:
 	else: lines.append(L.t("Every short-dated unit left before its date. The extra walking paid for that."))
 	return lines
 
+## The busiest picked item against the zone nearest the outbound zone, with what the swap costs the lot it displaces (#1264).
+func slotting_plan() -> Dictionary:
+	var out: String=Ledger.first_zone(ledger(),"outbound")
+	var counts: Dictionary=Ledger.picks_per_item(ledger())
+	if out.is_empty() or counts.is_empty(): return {}
+	var busiest: String=str(counts.keys()[0])
+	for key in counts:
+		if int(counts[key])>int(counts[busiest]): busiest=str(key)
+	var nearest: String=""
+	for record in ledger().zones:
+		if record.kind=="outbound": continue
+		if nearest.is_empty() or Ledger.travel_minutes(ledger(),record.id,out,"pick")<Ledger.travel_minutes(ledger(),nearest,out,"pick"): nearest=str(record.id)
+	var plan: Dictionary=Ledger.slotting_preview(ledger(),busiest,nearest,out)
+	plan.out=out
+	return plan
+
+func slot_busiest() -> String:
+	var plan: Dictionary=slotting_plan()
+	if plan.is_empty(): return done("No picks have been made yet.")
+	var result: Dictionary=Ledger.slot_item(ledger(),str(plan.get("item","")),str(plan.get("to","")),str(plan.out),minute())
+	if result.has("error"): return done(result.error)
+	return logged("Moved %s to %s." % [result.item,result.to])
+
+func slotting_block(lines: Array[String], reopen: Callable) -> void:
+	var plan: Dictionary=slotting_plan()
+	if plan.is_empty(): return
+	lines.append("")
+	lines.append(L.t("SLOTTING"))
+	if plan.has("error"):
+		lines.append("  "+L.dynamic(str(plan.error)))
+		return
+	lines.append("  "+L.f("%s: %d picks · %s to %s: %d min a pick now, %d proposed · saves %d min",[plan.item,int(plan.picks),plan.from,plan.to,int(plan.travel_now),int(plan.travel_new),int(plan.minutes_saved)]))
+	if not plan.displaced.is_empty(): lines.append("  "+L.f("Displaces %s to %s: %d min a pick now, %d after · adds %d min",[plan.displaced.item,plan.from,int(plan.displaced.travel_now),int(plan.displaced.travel_new),int(plan.minutes_added)]))
+	main.report_dialogs.report_link(L.f("Move %s to %s",[plan.item,plan.to]),func(): act(slot_busiest(),reopen))
+
 func pick_block(lines: Array[String], reopen: Callable) -> void:
 	if wave().is_empty(): return
 	lines.append("")
@@ -866,6 +901,7 @@ func show_ledger(focus_zone: String="") -> void:
 			lines.append("  "+discrepancy_line(entry))
 			main.report_dialogs.report_link(L.f("Investigate %s in %s…",[key,zone_id]),func(): show_discrepancy(zone_id,key))
 	pick_block(lines,reopen)
+	slotting_block(lines,reopen)
 	lines.append("")
 	lines.append(L.t("ITEMS"))
 	for key in book.items:
