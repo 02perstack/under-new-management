@@ -235,7 +235,7 @@ static func gauge_rr(ss_operator: float, ss_interaction: float, ss_repeat: float
 # ---- by name, so module data can name its reference answer -----------------------------------------------------------
 
 ## Functions a module's data may call by name. Each takes one array of arguments.
-const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","life_cycle_cost","z_for_service","normal_cdf","ahp_weight","failure_cost","imr","xbar_r","capability","pooled_sd","gauge_rr","takt"]
+const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","life_cycle_cost","z_for_service","normal_cdf","ahp_weight","failure_cost","imr","xbar_r","capability","pooled_sd","gauge_rr","takt","percent","safety_distance"]
 
 ## {"value": float} or {"error": text}. Only scalar functions are reachable by name; use the typed functions for records.
 ## Analytic Hierarchy Process weights from a pairwise comparison matrix (geometric mean of each row, normalised), with
@@ -262,6 +262,14 @@ static func ahp(matrix: Array) -> Dictionary:
 	var ci: float=(lambda_max-n)/(n-1)
 	return {"weights":weights,"lambda_max":lambda_max,"ci":ci,"cr":ci/ri[n] if ri[n]>0 else 0.0}
 
+## A part as a percentage of a whole.
+static func percent(part: float, whole: float) -> float:
+	return 100.0*part/whole if whole>0.0 else NAN
+
+## Minimum distance to a sensing safeguard: approach speed x stopping time (29 CFR 1910.217: Ds = 63 in/s x Ts).
+static func safety_distance(speed: float, stop_time: float) -> float:
+	return speed*stop_time if speed>0.0 and stop_time>0.0 else NAN
+
 static func call_named(name: String, args: Array) -> Dictionary:
 	if not name in NAMED: return {"error":"Unknown statistic: %s" % name}
 	var value=null
@@ -286,6 +294,8 @@ static func call_named(name: String, args: Array) -> Dictionary:
 		"capability": value=capability(float(args[0]),float(args[1]),float(args[2]),float(args[3])).get(str(args[4]),NAN) if args.size()==5 else NAN # [mean, sd, LSL, USL, key]
 		"pooled_sd": value=pooled_sd(args[0]) if args.size()==1 and args[0] is Array else NAN
 		"gauge_rr": value=gauge_rr(float(args[0]),float(args[1]),float(args[2]),int(args[3]),int(args[4]),int(args[5])).get(str(args[6]),NAN) if args.size()==7 else NAN # [SS operator, SS interaction, SS repeat, parts, operators, repeats, key]
+		"percent": value=percent(float(args[0]),float(args[1])) if args.size()==2 else NAN
+		"safety_distance": value=safety_distance(float(args[0]),float(args[1])) if args.size()==2 else NAN
 		"takt": value=StandardWork.takt(float(args[0]),float(args[1])).get("takt",NAN) if args.size()==2 else NAN # [available time, units], in the time's unit
 	if not ok(value): return {"error":"Those inputs do not fit %s." % name}
 	return {"value":float(value)}
