@@ -94,6 +94,8 @@ static func route_issue(route) -> String:
 		if op.get("orientation","any") not in ["any","fixed"]: return "%s orientation is any or fixed." % label
 		if op.has("outside") and (not op.outside is Dictionary or not Units.whole(op.outside.get("lead_minutes"),1,10080) or not Items.valid_name(op.outside.get("supplier",""))):
 			return "%s outside work needs a supplier and lead_minutes (1–10,080)." % label
+		if op.has("outside") and ["fee_cents","inspection_minutes","in_house_cycle"].any(func(field): return op.outside.has(field) and not Units.whole(op.outside[field],0,10000000)):
+			return "%s outside fee, inspection minutes and in-house cycle are whole numbers." % label
 		var consumes=op.get("consumes",[])
 		if not consumes is Array or consumes.size()>8 or not consumes.all(func(c): return c is Dictionary and Items.valid_id(c.get("item")) and Units.whole(c.get("qty"),1,1000)):
 			return "%s consumes up to eight [item, qty] components." % label
@@ -558,7 +560,7 @@ static func reserve_task(definition: Dictionary, pool: Dictionary, request: Dict
 		"person":person.id,"machine":machine.id,"materials":request.get("materials",{}).duplicate(),"fixture":fixture,
 		"destination":request.destination,"status":"reserved","location":request.get("source","store"),
 		"actual_start":-1,"actual_finish":-1,"pauses":[],"good":0,"scrap":0}
-	if request.has("outside"): task.outside={"status":"not sent","lead_minutes":int(request.outside.lead_minutes),"return_due":-1}
+	if request.has("outside"): task.outside={"status":"not sent","lead_minutes":int(request.outside.lead_minutes),"return_due":-1,"fee_cents":int(request.outside.get("fee_cents",0)),"due":int(request.outside.get("due",-1))}
 	if request.has("required_minutes"):
 		task.required_minutes=int(request.required_minutes)
 		task.worked_minutes=0
@@ -633,8 +635,18 @@ static func receive_outside(task: Dictionary, minute: int) -> String:
 	if not task.has("outside") or task.outside.status!="sent": return "Nothing is out for processing."
 	if minute<int(task.outside.return_due): return "Due back at minute %d." % int(task.outside.return_due)
 	task.outside.status="returned"
+	task.outside.returned_at=minute
 	task.location=task.destination
 	return ""
+
+## In house against outside for one operation of `quantity` from `minute` (#1268). `outside` is the operation's outside
+## block: lead_minutes, fee_cents, inspection_minutes and in_house_cycle (minutes per piece). A due of -1 means none.
+## shortcut: no machine queue or calendar in the in-house time; add the machine's queue when the floor exposes one.
+static func compare_outsourcing(outside: Dictionary, quantity: int, minute: int, due: int) -> Dictionary:
+	var own: int=int(outside.get("in_house_cycle",0))*quantity
+	var back: int=int(outside.lead_minutes)+int(outside.get("inspection_minutes",0))
+	return {"in_house":{"fee":0,"minutes":own,"finish":minute+own,"late":due>=0 and minute+own>due,"machine_minutes":own},
+		"outside":{"fee":int(outside.get("fee_cents",0)),"minutes":back,"finish":minute+back,"late":due>=0 and minute+back>due,"machine_minutes":0,"freed_minutes":own}}
 
 # ---------------------------------------------------------------- schema (ACC-136)
 
