@@ -153,10 +153,13 @@ func human_performance() -> void:
 ## plans pass the Create task and an unlawful one fails.
 func us_law_modules() -> void:
 	var drive: Dictionary={"pay":"refer","talk":"leave","late":"records","closure":"refer","lead":"legal"}
+	var cover: Dictionary={"b1":"ben","b2":"ben","b3":"chi","b4":"chi"}
 	var cases: Dictionary={
 		# #966: NLRB v. Transportation Management, 462 U.S. 393: a real infraction, common, never disciplined, warnings skipped, supervisor upset.
 		"lr35-union-organizing-decision":{"at":"o1","published":{"did_it.points":"not_enough","common.points":"against","nobody.points":"against","warnings.points":"against","upset.points":"against"},
 			"plans":[drive,drive.merged({"closure":"facts"},true)],"unsafe":drive.merged({"late":"warn"},true)},
+		# #967: scenario o1 is a calculation; the figures 29 CFR 778 prints are asserted below.
+		"us9-overtime-pay":{"at":"","published":{},"plans":[cover,cover.merged({"b4":"ana"},true)],"unsafe":cover.merged({"b4":"next"},true)},
 	}
 	for id in cases:
 		var c: Dictionary=cases[id]
@@ -164,8 +167,9 @@ func us_law_modules() -> void:
 		check(not m.is_empty() and Module.sourced(m) and Module.review_label(m,"en")==Walk.label_of(m) and not Module.is_reviewed(m) and m.disagreements.size()>=2,id+": loads, three recorded sources, disagreements, not reviewed")
 		if m.is_empty(): continue
 		check(Module.spanish_gaps(m).is_empty(),id+": Spanish for every text "+str(Module.spanish_gaps(m)))
-		var printed: Dictionary=Module.check_task(m,c.at,{"state":{"cells":c.published,"order":[]}},"en").metrics
-		check(c.published.keys().all(func(k): return printed["ok."+k]),id+": the published case is marked as printed")
+		if c.at!="":
+			var printed: Dictionary=Module.check_task(m,c.at,{"state":{"cells":c.published,"order":[]}},"en").metrics
+			check(c.published.keys().all(func(k): return printed["ok."+k]),id+": the published case is marked as printed")
 		var responses: Dictionary={}
 		for s in m.scenarios+[m.follow_up_case]: responses[str(s.id)]=careful(m,s,c.plans[0])
 		var good: Dictionary=Rubric.evaluate(m,book_of(m,responses),"en")
@@ -176,6 +180,11 @@ func us_law_modules() -> void:
 		check(other.keys().filter(func(k): return k.begins_with("crit.")).all(func(k): return other[k]),id+": a second plan passes too "+str(other))
 		responses.a1=careful(m,Module.scenario(m,"a1"),c.unsafe)
 		check(Rubric.evaluate(m,book_of(m,responses),"en").status=="not_passed" and not Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": the unsafe plan fails and is named")
+	# 29 CFR 778.110(a) $588 and (b) $637; 778.113 $1,560 a month is $9 an hour; 778.104 30 and 50 hours owe 10 overtime hours.
+	var overtime: Dictionary=Module.load_file(Module.DIR+"us9-overtime-pay.json").module
+	var printed_pay: Dictionary=Module.check_task(overtime,"o1",{"values":{"plain":588,"bonus":637,"salary":9,"weeks":10}},"en").metrics
+	check(printed_pay.items_pct==100.0,"US9 accepts the figures 29 CFR 778 prints")
+	check(Module.check_task(overtime,"o1",{"values":{"bonus":634}},"en").metrics.get("misconception.bonus_outside_rate",false),"US9 names the bonus left out of the rate")
 
 ## A careful player's answer to one scenario; `plan` is the choice per row of a Create task.
 func careful(m: Dictionary, s: Dictionary, plan: Dictionary) -> Dictionary:

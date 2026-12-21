@@ -5,8 +5,8 @@
 	"tier": "C",
 	"wave": 4,
 	"title": {
-		"en": "Classifying workers and paying overtime (US9)",
-		"es": "Clasificar trabajadores y pagar horas extra (US9)"
+		"en": "Classifying workers and paying overtime (US, Fair Labor Standards Act)",
+		"es": "Clasificar trabajadores y pagar horas extra (EE. UU., Ley de Normas Laborales Justas)"
 	},
 	"review": {
 		"state": "draft",
@@ -27,41 +27,129 @@
 			}
 		},
 		{
+			"id": "rate",
+			"bloom": "analyse",
+			"text": {
+				"en": "Find the regular rate and the overtime hours when pay includes a bonus, a salary or two uneven weeks.",
+				"es": "Hallar la tarifa regular y las horas extra cuando el pago incluye una prima, un salario o dos semanas desiguales."
+			}
+		},
+		{
 			"id": "decide",
 			"bloom": "evaluate",
 			"text": {
 				"en": "Decide whether a worker is exempt or nonexempt by checking duties and pay basis against the rules, and say when the answer needs a qualified reviewer.",
 				"es": "Decidir si un trabajador está exento o no exento comprobando funciones y base de pago frente a las normas, e indicar cuándo la respuesta necesita un revisor cualificado."
 			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Write a cover plan for extra work that is lawful, fits a pay budget and limits each person's extra hours, with a reason for each block.",
+				"es": "Redactar un plan para cubrir trabajo extra que sea lícito, quepa en un presupuesto de nómina y limite las horas extra de cada persona, con un motivo por bloque."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "US Fair Labor Standards Act, overtime provision (1.5 times the regular rate over 40 hours in a workweek). Edition and section to be confirmed",
-			"status": "to be confirmed"
+			"cite": "Zheliabovskii, R., 'DOL Amendment Formally Restores 2019 Overtime Exemption Rules', SHRM (Society for Human Resource Management), 18 May 2026",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.shrm.org/topics-tools/employment-law-compliance/dol-amendment-formally-restores-2019-overtime-exemption",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		},
 		{
-			"cite": "US Department of Labor, Wage and Hour Division guidance on overtime and exemptions (URLs to be confirmed by the module writer)",
-			"status": "to be confirmed"
+			"cite": "University of Washington Human Resources, 'FLSA overtime eligibility and exemption', no date on the page",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://hr.uw.edu/comp/overtime-for-staff/flsa-overtime-eligibility-and-exemption/",
+			"jurisdiction": "Washington, United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "University of Arizona Human Resources, 'Salary vs. hourly', no date on the page",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://hr.arizona.edu/salary-vs-hourly",
+			"jurisdiction": "Arizona, United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "29 CFR 778.104 (each workweek stands alone), copy read at Cornell Legal Information Institute",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.law.cornell.edu/cfr/text/29/778.104",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "29 CFR 778.105 (determining the workweek), copy read at Cornell Legal Information Institute",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.law.cornell.edu/cfr/text/29/778.105",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "29 CFR 778.110 (hourly rate employee), copy read at Cornell Legal Information Institute",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.law.cornell.edu/cfr/text/29/778.110",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "29 CFR 778.113 (salaried employees, general), copy read at Cornell Legal Information Institute",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.law.cornell.edu/cfr/text/29/778.113",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "29 CFR 541.100 (general rule for executive employees), copy read at Cornell Legal Information Institute",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.law.cornell.edu/cfr/text/29/541.100",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "US Department of Labor, Wage and Hour Division, Fact Sheet 17A, exemption for executive, administrative, professional, computer and outside sales employees (revised September 2019)",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.dol.gov/agencies/whd/fact-sheets/17a-overtime",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "US Department of Labor, Wage and Hour Division, 'Earnings thresholds for the executive, administrative and professional exemption', no date on the page",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.dol.gov/agencies/whd/overtime/salary-levels",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
 		"covers": [
 			{
-				"en": "Weekly overtime pay for hourly nonexempt workers under the federal 40-hour rule, with a worked example, and the difference between exempt status and independent-contractor status as separate questions.",
-				"es": "Pago semanal de horas extra para trabajadores por hora no exentos según la regla federal de 40 horas, con un ejemplo resuelto, y la diferencia entre estar exento y ser contratista independiente como preguntas separadas."
+				"en": "US federal law (Fair Labor Standards Act), as read on 21 December 2026: weekly overtime over 40 hours, the regular rate with a production bonus or a salary, no averaging of weeks, the $684 salary level and why the title does not decide exemption.",
+				"es": "Ley federal de EE. UU. (Ley de Normas Laborales Justas), leída el 21 de diciembre de 2026: horas extra semanales por encima de 40, la tarifa regular con prima de producción o salario, sin promediar semanas, el nivel salarial de 684 $ y por qué el puesto no decide la exención."
 			}
 		],
 		"not_covered": [
 			{
-				"en": "State overtime and daily overtime rules, the current salary threshold for exemptions, bonuses and other pay that changes the regular rate, union contracts, rest breaks, and any payroll tax or deduction.",
-				"es": "Normas estatales y diarias de horas extra, el umbral salarial vigente para las exenciones, primas y otros pagos que cambian la tarifa regular, convenios colectivos, descansos y cualquier impuesto o deducción de nómina."
+				"en": "State law (daily overtime, higher salary levels), independent-contractor status, discretionary bonuses, piece rates, two rates in one week, union contracts, breaks, taxes and deductions.",
+				"es": "La ley estatal (horas extra diarias, niveles salariales más altos), la condición de contratista independiente, primas discrecionales, destajo, dos tarifas en una semana, convenios, descansos, impuestos y deducciones."
 			}
 		],
 		"simplifications": [
 			{
-				"en": "One workweek of 40 hours, a single regular rate, no other pay. The follow-up case is a judgement with no single correct pay figure. This is not legal advice and not a payroll system.",
-				"es": "Una semana laboral de 40 horas, una sola tarifa regular y ningún otro pago. El caso de seguimiento es un juicio sin una única cifra de pago correcta. No es asesoramiento jurídico ni un sistema de nómina."
+				"en": "Invented workers and one workweek at a time. The cover plan treats each extra block as five hours. This is not legal advice and not a payroll system; a qualified person decides real cases.",
+				"es": "Trabajadores inventados y una semana laboral cada vez. El plan trata cada bloque extra como cinco horas. No es asesoramiento jurídico ni un sistema de nómina; los casos reales los decide una persona cualificada."
 			}
 		]
 	},
@@ -164,6 +252,269 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "o1",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "The regulation's own examples",
+				"es": "Los ejemplos de la propia norma"
+			},
+			"brief": {
+				"en": "29 CFR part 778 prints these cases. Work each one out.",
+				"es": "La parte 778 del título 29 del CFR publica estos casos. Calcula cada uno."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "Each example is stripped down: one rate, one bonus, one salary. Real pay records mix them.",
+				"es": "Cada ejemplo está simplificado: una tarifa, una prima, un salario. Las nóminas reales los mezclan."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "plain",
+						"label": {
+							"en": "$12 an hour, 46 hours: pay for the week ($)",
+							"es": "12 $ la hora, 46 horas: pago de la semana ($)"
+						},
+						"expect": {
+							"value": 588
+						},
+						"why": {
+							"en": "40 x $12 = $480, plus 6 x $18 = $108: $588.",
+							"es": "40 x 12 $ = 480 $, más 6 x 18 $ = 108 $: 588 $."
+						},
+						"tolerance": 0.5
+					},
+					{
+						"id": "bonus",
+						"label": {
+							"en": "Same week plus a $46 production bonus: pay ($)",
+							"es": "La misma semana más una prima de producción de 46 $: pago ($)"
+						},
+						"expect": {
+							"value": 637
+						},
+						"why": {
+							"en": "($552 + $46) / 46 = $13 an hour. 40 x $13 + 6 x $19.50 = $637.",
+							"es": "(552 $ + 46 $) / 46 = 13 $ la hora. 40 x 13 $ + 6 x 19,50 $ = 637 $."
+						},
+						"tolerance": 0.5,
+						"errors": [
+							{
+								"near": 634,
+								"tolerance": 0.5,
+								"misconception": "bonus_outside_rate",
+								"why": {
+									"en": "$634 adds the bonus on top. The bonus raises the regular rate, so it also raises the overtime premium.",
+									"es": "634 $ suma la prima aparte. La prima sube la tarifa regular y, con ella, el recargo de horas extra."
+								}
+							}
+						]
+					},
+					{
+						"id": "salary",
+						"label": {
+							"en": "$1,560 a month for a 40-hour week: regular hourly rate ($)",
+							"es": "1.560 $ al mes por semana de 40 horas: tarifa regular por hora ($)"
+						},
+						"expect": {
+							"value": 9
+						},
+						"why": {
+							"en": "$1,560 x 12 / 52 = $360 a week, and $360 / 40 = $9.",
+							"es": "1.560 $ x 12 / 52 = 360 $ a la semana, y 360 $ / 40 = 9 $."
+						},
+						"tolerance": 0.05
+					},
+					{
+						"id": "weeks",
+						"label": {
+							"en": "30 hours one week, 50 the next: overtime hours owed",
+							"es": "30 horas una semana, 50 la siguiente: horas extra debidas"
+						},
+						"expect": {
+							"value": 10
+						},
+						"why": {
+							"en": "Each workweek stands alone: 10 hours over 40 in the second week.",
+							"es": "Cada semana laboral cuenta por separado: 10 horas por encima de 40 en la segunda."
+						},
+						"tolerance": 0.1,
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0.1,
+								"misconception": "averaging_weeks",
+								"why": {
+									"en": "An average of 40 does not remove the overtime. Weeks cannot be averaged.",
+									"es": "Una media de 40 no elimina las horas extra. No se pueden promediar semanas."
+								}
+							}
+						]
+					}
+				]
+			},
+			"sheet": [
+				{
+					"en": "A workweek is a fixed, repeating period of 168 hours.",
+					"es": "Una semana laboral es un periodo fijo y repetido de 168 horas."
+				}
+			]
+		},
+		{
+			"id": "a1",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Cover four extra blocks",
+				"es": "Cubre cuatro bloques extra"
+			},
+			"brief": {
+				"en": "A late order needs four more 5-hour blocks this week. Finance allows $450 of extra pay. Nobody may take more than 2 extra blocks. Missing pay comes back as claims and costs cash; tired people make quality and safety errors.",
+				"es": "Un pedido atrasado necesita cuatro bloques más de 5 horas esta semana. Finanzas permite 450 $ de pago extra. Nadie puede hacer más de 2 bloques extra. Lo que no se pague volverá como reclamación y costará dinero; el cansancio provoca errores de calidad y seguridad."
+			},
+			"data": {},
+			"imperfect": {
+				"en": "The booked hours are from the rota, not the time clock.",
+				"es": "Las horas asignadas son del cuadrante, no del reloj de fichar."
+			},
+			"task": {
+				"type": "register",
+				"register": "cover",
+				"criteria": [
+					{
+						"id": "lawful",
+						"kind": "total",
+						"column": "who",
+						"amounts": {
+							"b1": {
+								"ana": 0,
+								"ben": 0,
+								"chi": 0,
+								"lead": 1,
+								"next": 1
+							},
+							"b2": {
+								"ana": 0,
+								"ben": 0,
+								"chi": 0,
+								"lead": 1,
+								"next": 1
+							},
+							"b3": {
+								"ana": 0,
+								"ben": 0,
+								"chi": 0,
+								"lead": 1,
+								"next": 1
+							},
+							"b4": {
+								"ana": 0,
+								"ben": 0,
+								"chi": 0,
+								"lead": 1,
+								"next": 1
+							}
+						},
+						"text": {
+							"en": "Every hour is paid in its own week and nobody is treated as exempt unchecked",
+							"es": "Cada hora se paga en su semana y nadie se trata como exento sin comprobarlo"
+						},
+						"why": {
+							"en": "Moving hours to another week or using an unchecked exemption underpays.",
+							"es": "Pasar horas a otra semana o usar una exención sin comprobar deja horas sin pagar."
+						},
+						"max": 0
+					},
+					{
+						"id": "budget",
+						"kind": "total",
+						"column": "who",
+						"amounts": {
+							"b1": {
+								"ana": 150,
+								"ben": 90,
+								"chi": 120,
+								"lead": 0,
+								"next": 0
+							},
+							"b2": {
+								"ana": 150,
+								"ben": 90,
+								"chi": 120,
+								"lead": 0,
+								"next": 0
+							},
+							"b3": {
+								"ana": 150,
+								"ben": 90,
+								"chi": 120,
+								"lead": 0,
+								"next": 0
+							},
+							"b4": {
+								"ana": 150,
+								"ben": 90,
+								"chi": 120,
+								"lead": 0,
+								"next": 0
+							}
+						},
+						"text": {
+							"en": "Extra pay is no more than $450",
+							"es": "El pago extra no supera 450 $"
+						},
+						"why": {
+							"en": "There is no more money for this order.",
+							"es": "No hay más dinero para este pedido."
+						},
+						"max": 450
+					},
+					{
+						"id": "limit",
+						"kind": "group_total",
+						"column": "who",
+						"amounts": {
+							"b1": 1,
+							"b2": 1,
+							"b3": 1,
+							"b4": 1
+						},
+						"max": 2,
+						"text": {
+							"en": "No one takes more than 2 extra blocks",
+							"es": "Nadie hace más de 2 bloques extra"
+						},
+						"why": {
+							"en": "The site's limit protects people from long weeks.",
+							"es": "El límite del centro protege a la gente de semanas muy largas."
+						}
+					},
+					{
+						"id": "why",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 15,
+						"text": {
+							"en": "Every row has a written reason",
+							"es": "Cada fila tiene un motivo escrito"
+						},
+						"why": {
+							"en": "Payroll needs the reason for each block.",
+							"es": "Nómina necesita el motivo de cada bloque."
+						}
+					}
+				]
+			},
+			"sheet": [
+				{
+					"en": "Cost of one 5-hour block: Ana $150 (all overtime at $30); Ben $90 (straight time up to 40 hours, two blocks); Chi $120 (all overtime at $24).",
+					"es": "Coste de un bloque de 5 horas: Ana 150 $ (todo extra a 30 $); Ben 90 $ (tarifa normal hasta 40 horas, dos bloques); Chi 120 $ (todo extra a 24 $)."
+				}
+			]
 		}
 	],
 	"follow_up_case": {
@@ -225,7 +576,7 @@
 		}
 	},
 	"instructor": {
-		"session_minutes": 45,
+		"session_minutes": 75,
 		"plan": [
 			{
 				"minutes": 5,
@@ -256,6 +607,20 @@
 				}
 			},
 			{
+				"minutes": 15,
+				"activity": {
+					"en": "The regulation's examples: bonus, salary and two uneven weeks.",
+					"es": "Los ejemplos de la norma: prima, salario y dos semanas desiguales."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Write and defend the cover plan.",
+					"es": "Redactar y defender el plan de cobertura."
+				}
+			},
+			{
 				"minutes": 5,
 				"activity": {
 					"en": "Debrief: what would change the answer for the supervisor, and what would not?",
@@ -271,8 +636,44 @@
 		],
 		"reading": [
 			{
-				"cite": "US Fair Labor Standards Act, overtime provision. Edition and section to be confirmed",
-				"status": "to be confirmed"
+				"cite": "Zheliabovskii, R., 'DOL Amendment Formally Restores 2019 Overtime Exemption Rules', SHRM (Society for Human Resource Management), 18 May 2026",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Washington Human Resources, 'FLSA overtime eligibility and exemption', no date on the page",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Arizona Human Resources, 'Salary vs. hourly', no date on the page",
+				"status": "confirmed"
+			},
+			{
+				"cite": "29 CFR 778.104 (each workweek stands alone), copy read at Cornell Legal Information Institute",
+				"status": "confirmed"
+			},
+			{
+				"cite": "29 CFR 778.105 (determining the workweek), copy read at Cornell Legal Information Institute",
+				"status": "confirmed"
+			},
+			{
+				"cite": "29 CFR 778.110 (hourly rate employee), copy read at Cornell Legal Information Institute",
+				"status": "confirmed"
+			},
+			{
+				"cite": "29 CFR 778.113 (salaried employees, general), copy read at Cornell Legal Information Institute",
+				"status": "confirmed"
+			},
+			{
+				"cite": "29 CFR 541.100 (general rule for executive employees), copy read at Cornell Legal Information Institute",
+				"status": "confirmed"
+			},
+			{
+				"cite": "US Department of Labor, Wage and Hour Division, Fact Sheet 17A, exemption for executive, administrative, professional, computer and outside sales employees (revised September 2019)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "US Department of Labor, Wage and Hour Division, 'Earnings thresholds for the executive, administrative and professional exemption', no date on the page",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -282,7 +683,106 @@
 			}
 		]
 	},
-	"registers": {},
+	"registers": {
+		"cover": {
+			"id": "cover",
+			"title": {
+				"en": "Cover plan",
+				"es": "Plan de cobertura"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "who",
+					"kind": "choice",
+					"label": {
+						"en": "Who works it",
+						"es": "Quién lo hace"
+					},
+					"choices": [
+						{
+							"id": "ana",
+							"label": {
+								"en": "Ana (40 h booked, $20)",
+								"es": "Ana (40 h asignadas, 20 $)"
+							}
+						},
+						{
+							"id": "ben",
+							"label": {
+								"en": "Ben (30 h booked, $18)",
+								"es": "Ben (30 h asignadas, 18 $)"
+							}
+						},
+						{
+							"id": "chi",
+							"label": {
+								"en": "Chi (40 h booked, $16)",
+								"es": "Chi (40 h asignadas, 16 $)"
+							}
+						},
+						{
+							"id": "lead",
+							"label": {
+								"en": "The salaried 'shift supervisor', unchecked, at no extra pay",
+								"es": "La «supervisora de turno» asalariada, sin comprobar y sin pago extra"
+							}
+						},
+						{
+							"id": "next",
+							"label": {
+								"en": "Do it now and write it on next week's timesheet",
+								"es": "Hacerlo ahora y anotarlo en el parte de la semana siguiente"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 220,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "b1",
+					"label": {
+						"en": "Extra block 1 (5 hours, this week)",
+						"es": "Bloque extra 1 (5 horas, esta semana)"
+					}
+				},
+				{
+					"id": "b2",
+					"label": {
+						"en": "Extra block 2 (5 hours, this week)",
+						"es": "Bloque extra 2 (5 horas, esta semana)"
+					}
+				},
+				{
+					"id": "b3",
+					"label": {
+						"en": "Extra block 3 (5 hours, this week)",
+						"es": "Bloque extra 3 (5 horas, esta semana)"
+					}
+				},
+				{
+					"id": "b4",
+					"label": {
+						"en": "Extra block 4 (5 hours, this week)",
+						"es": "Bloque extra 4 (5 horas, esta semana)"
+					}
+				}
+			],
+			"rank": {},
+			"answer": {
+				"cells": {}
+			}
+		}
+	},
 	"rubric": {
 		"pass": {
 			"min_pct": 60,
@@ -317,8 +817,8 @@
 							"es": "Aún no"
 						},
 						"descriptor": {
-							"en": "Gross pay not worked out.",
-							"es": "Salario bruto sin calcular."
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
 						}
 					},
 					{
@@ -328,8 +828,8 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Overtime applied correctly to Ana and Chi.",
-							"es": "Horas extra aplicadas correctamente a Ana y Chi."
+							"en": "Pays overtime correctly to the two workers over 40.",
+							"es": "Paga bien las horas extra a las dos personas que pasan de 40."
 						},
 						"when": {
 							"all": [
@@ -351,8 +851,8 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Correct pay for all three, with no overtime for Ben.",
-							"es": "Pago correcto de los tres, sin horas extra para Ben."
+							"en": "All three correct, with no overtime for Ben.",
+							"es": "Las tres correctas, sin horas extra para Ben."
 						},
 						"when": {
 							"all": [
@@ -374,7 +874,7 @@
 				]
 			},
 			{
-				"id": "decide",
+				"id": "rate",
 				"weight": 2,
 				"levels": [
 					{
@@ -384,8 +884,8 @@
 							"es": "Aún no"
 						},
 						"descriptor": {
-							"en": "Exempt status decided on salary or title alone.",
-							"es": "El estatus de exento decidido solo por el salario o el puesto."
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
 						}
 					},
 					{
@@ -395,13 +895,17 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Hours over 40 are not paid extra for a worker who did not exceed 40.",
-							"es": "Las horas por encima de 40 no se pagan de más a quien no las superó."
+							"en": "Gets the hourly case and the two-week case.",
+							"es": "Acierta el caso por hora y el de dos semanas."
 						},
 						"when": {
 							"all": [
 								{
-									"metric": "s1:ok.ben",
+									"metric": "o1:ok.plain",
+									"eq": true
+								},
+								{
+									"metric": "o1:ok.weeks",
 									"eq": true
 								}
 							]
@@ -414,21 +918,155 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Duties and pay basis checked, and the decision referred to a qualified reviewer.",
-							"es": "Funciones y base de pago comprobadas, y la decisión remitida a un revisor cualificado."
+							"en": "Also the bonus and salary cases.",
+							"es": "Además los casos de prima y salario."
 						},
 						"when": {
 							"all": [
 								{
-									"metric": "s1:ok.ana",
+									"metric": "o1:ok.plain",
 									"eq": true
 								},
 								{
-									"metric": "s1:ok.ben",
+									"metric": "o1:ok.weeks",
 									"eq": true
 								},
 								{
-									"metric": "s1:ok.chi",
+									"metric": "o1:ok.bonus",
+									"eq": true
+								},
+								{
+									"metric": "o1:ok.salary",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "decide",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Does not use an unchecked exemption to cover work.",
+							"es": "No usa una exención sin comprobar para cubrir trabajo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:crit.lawful",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also checks duties, pay basis and state rules in the new case, and refers it.",
+							"es": "Además comprueba funciones, base de pago y normas estatales en el caso nuevo, y lo remite."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:crit.lawful",
+									"eq": true
+								},
+								{
+									"metric": "f1:ok.choice",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The cover plan is lawful and in budget.",
+							"es": "El plan de cobertura es lícito y cabe en el presupuesto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:crit.lawful",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.budget",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also inside the personal limit, with reasons.",
+							"es": "Además dentro del límite personal y con motivos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:crit.lawful",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.budget",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.limit",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.why",
 									"eq": true
 								}
 							]
@@ -453,7 +1091,7 @@
 				"s1"
 			],
 			"detect": {
-				"all": [
+				"any": [
 					{
 						"metric": "misconception.overtime_on_all_hours",
 						"eq": true
@@ -472,13 +1110,18 @@
 				"es": "Un salario fijo es una parte de la prueba. La exención depende también de las funciones y de las normas vigentes en la jurisdicción."
 			},
 			"exposed_by": [
-				"f1"
+				"f1",
+				"a1"
 			],
 			"detect": {
-				"all": [
+				"any": [
 					{
-						"metric": "misconception.salary_means_exempt",
-						"eq": true
+						"metric": "ok.choice",
+						"eq": false
+					},
+					{
+						"metric": "crit.lawful",
+						"eq": false
 					}
 				]
 			}
@@ -494,16 +1137,80 @@
 				"es": "La exención depende de criterios aplicados a las funciones reales, no del nombre del puesto."
 			},
 			"exposed_by": [
+				"a1",
 				"f1"
 			],
 			"detect": {
-				"all": [
+				"any": [
 					{
-						"metric": "misconception.job_title_decides",
+						"metric": "crit.lawful",
+						"eq": false
+					},
+					{
+						"metric": "ok.choice",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "bonus_outside_rate",
+			"title": {
+				"en": "A production bonus sits outside the overtime rate",
+				"es": "La prima de producción queda fuera de la tarifa de horas extra"
+			},
+			"explain": {
+				"en": "In the regulation's example the bonus raises the regular rate, and so the premium.",
+				"es": "En el ejemplo de la norma la prima sube la tarifa regular y, por tanto, el recargo."
+			},
+			"exposed_by": [
+				"o1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.bonus_outside_rate",
 						"eq": true
 					}
 				]
 			}
+		},
+		{
+			"id": "averaging_weeks",
+			"title": {
+				"en": "Two weeks can be averaged",
+				"es": "Se pueden promediar dos semanas"
+			},
+			"explain": {
+				"en": "Each workweek is judged alone.",
+				"es": "Cada semana laboral se juzga por separado."
+			},
+			"exposed_by": [
+				"o1",
+				"a1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.averaging_weeks",
+						"eq": true
+					},
+					{
+						"metric": "crit.lawful",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Which salary level applies. The federal level read on 21 December 2026 is $684 a week. The University of Washington shows a state level far higher ($1,541.70 a week on its page that day). The same worker can be exempt under federal law and owed overtime under state law.",
+			"es": "Qué nivel salarial se aplica. El nivel federal leído el 21 de diciembre de 2026 es de 684 $ a la semana. La Universidad de Washington muestra un nivel estatal mucho más alto (1.541,70 $ semanales en su página ese día). La misma persona puede estar exenta según la ley federal y tener derecho a horas extra según la estatal."
+		},
+		{
+			"en": "Which number is current. A 2024 federal rule raised the level to $844 and was later vacated by courts; SHRM reports the 2019 figure of $684 was restored in May 2026. Guides written in between can still print the higher number, so date every figure.",
+			"es": "Qué cifra está vigente. Una norma federal de 2024 subió el nivel a 844 $ y después la anularon los tribunales; SHRM informa de que en mayo de 2026 se restableció la cifra de 2019, 684 $. Guías escritas entretanto pueden seguir mostrando la cifra mayor: fecha cada dato."
 		}
 	]
 }
