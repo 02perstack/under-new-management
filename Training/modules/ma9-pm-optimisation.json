@@ -53,35 +53,194 @@
   ],
   "sources": [
     {
-      "cite": "US DOE Federal Energy Management Program, operations and maintenance overview (edition and page to be confirmed)",
-      "status": "to be confirmed"
+      "cite": "Viveros, P., Miqueles, L., Mena, R. and Kristjanpoller, F., 'Opportunistic Strategy for Maintenance Interventions Planning: A Case Study in a Wastewater Treatment Plant', Applied Sciences, 2021, 11(22), 10853 (Universidad Técnica Federico Santa María)",
+      "status": "confirmed",
+      "type": "university",
+      "url": "https://www.mdpi.com/2076-3417/11/22/10853",
+      "jurisdiction": "Chile",
+      "checked": "2026-12-21"
     },
     {
-      "cite": "SAE JA1011, evaluation criteria for reliability-centred maintenance processes (edition and clauses to be confirmed)",
-      "status": "to be confirmed"
+      "cite": "Afefy, I.H., Mohib, A., El-kamash, A.M. and Mahmoud, M.A., 'A New Framework of Reliability Centered Maintenance', Jordan Journal of Mechanical and Industrial Engineering, 2019, 13(3), pp. 175-190 (Fayoum University)",
+      "status": "confirmed",
+      "type": "university",
+      "url": "https://jjmie.hu.edu.jo/vol-13-3/88-19-01.pdf",
+      "jurisdiction": "Egypt",
+      "checked": "2026-12-21"
+    },
+    {
+      "cite": "Giddings, R., 'Setting up a basic electrical maintenance regime', Wiring Matters, issue 86, July 2021, The Institution of Engineering and Technology",
+      "status": "confirmed",
+      "type": "professional institute",
+      "url": "https://electrical.theiet.org/wiring-matters/years/2021/86-july-2021/setting-up-a-basic-electrical-maintenance-regime/",
+      "jurisdiction": "United Kingdom",
+      "checked": "2026-12-21"
+    },
+    {
+      "cite": "Wildeman, R.E., Dekker, R. and Smit, A.C.J.M., 'A Dynamic Policy for Grouping Maintenance Activities', Econometric Institute report, Erasmus University Rotterdam repository copy (no year printed in the copy read)",
+      "status": "confirmed",
+      "type": "preprint",
+      "url": "https://repub.eur.nl/pub/1357/1357_c.pdf",
+      "jurisdiction": "Netherlands",
+      "checked": "2026-12-21"
+    },
+    {
+      "cite": "Law: The Provision and Use of Work Equipment Regulations 1998 (SI 1998/2306), regulations 5 (maintenance) and 6 (inspection), as revised on legislation.gov.uk on the date checked",
+      "status": "confirmed",
+      "type": "law",
+      "url": "https://www.legislation.gov.uk/uksi/1998/2306/regulation/6",
+      "jurisdiction": "Great Britain",
+      "checked": "2026-12-21"
+    },
+    {
+      "cite": "Regulator guidance: Health and Safety Executive, 'Maintenance of work equipment', page updated 19 November 2024",
+      "status": "confirmed",
+      "type": "regulator",
+      "url": "https://www.hse.gov.uk/work-equipment-machinery/maintenance.htm",
+      "jurisdiction": "Great Britain",
+      "checked": "2026-12-21"
+    }
+  ],
+  "disagreements": [
+    {
+      "en": "Where an interval comes from. Afefy and co-authors choose tasks and intervals from a failure analysis of the equipment. The IET article gives fixed published intervals for fire alarm and emergency lighting tests, but for fixed wiring the inspector sets the next date from its condition and use.",
+      "es": "De dónde sale un intervalo. Afefy y sus coautores eligen tareas e intervalos a partir de un análisis de fallos del equipo. El artículo del IET da intervalos fijos publicados para alarmas contra incendios y alumbrado de emergencia, pero en el cableado fijo el inspector fija la fecha siguiente según su estado y uso."
+    },
+    {
+      "en": "What limits moving a date to share a visit. Viveros and co-authors allow a set tolerance around each date and leave the acceptable risk to expert judgement. Wildeman and co-authors put a money penalty on every shift and group only when the set-up saving is larger.",
+      "es": "Qué limita mover una fecha para compartir una visita. Viveros y sus coautores permiten una tolerancia fija alrededor de cada fecha y dejan el riesgo aceptable al juicio experto. Wildeman y sus coautores ponen una penalización en dinero a cada cambio y solo agrupan si el ahorro de preparación es mayor."
     }
   ],
   "scope": {
     "covers": [
       {
-        "en": "Merging, keeping, stretching and dropping preventive tasks, with compliance, labour and breakdown rate.",
-        "es": "Unir, mantener, espaciar y eliminar tareas preventivas, con cumplimiento, mano de obra y tasa de averías."
+        "en": "Merging, keeping, stretching and dropping preventive tasks, with compliance, labour and breakdown rate; the set-up saving from grouping tasks; which tasks a cost rule must not touch.",
+        "es": "Unir, mantener, espaciar y eliminar tareas preventivas, con cumplimiento, mano de obra y tasa de averías; el ahorro de preparación al agrupar tareas; qué tareas no toca una regla de coste."
       }
     ],
     "not_covered": [
       {
-        "en": "Real service intervals, statistical interval setting (Weibull), spare-part lead times and safety-critical task approval.",
-        "es": "Intervalos de servicio reales, ajuste estadístico de intervalos (Weibull), plazos de repuestos y aprobación de tareas críticas de seguridad."
+        "en": "Real service intervals, statistical interval setting (Weibull), spare-part lead times, approving a change to a safety-critical task, and what the law requires at a given site. The regulations named are for Great Britain and are not advice.",
+        "es": "Intervalos de servicio reales, ajuste estadístico de intervalos (Weibull), plazos de repuestos, aprobar un cambio en una tarea crítica de seguridad y lo que exige la ley en un sitio concreto. Las normas citadas son de Gran Bretaña y no son asesoramiento."
       }
     ],
     "simplifications": [
       {
-        "en": "Invented facts. Merging is taken to remove only the duplicated preparation and to leave the failure rate unchanged. Compliance counts only work done inside its due window.",
-        "es": "Datos inventados. Unir solo elimina la preparación duplicada y no cambia la tasa de fallos. El cumplimiento solo cuenta el trabajo hecho dentro de su ventana."
+        "en": "The list cases are invented. Merging is taken to remove only the duplicated preparation and to leave the failure rate unchanged. A task done every two weeks counts as half its minutes per week. Compliance counts only work done inside its due window. The grouping example has one shared set-up cost for every task.",
+        "es": "Los casos de lista son inventados. Unir solo elimina la preparación duplicada y no cambia la tasa de fallos. Una tarea quincenal cuenta como la mitad de sus minutos por semana. El cumplimiento solo cuenta el trabajo hecho dentro de su ventana. El ejemplo de agrupación tiene un único coste de preparación común a todas las tareas."
       }
     ]
   },
   "scenarios": [
+    {
+      "id": "w1",
+      "difficulty": 1,
+      "follow_up": false,
+      "title": {
+        "en": "Published example: share the set-up",
+        "es": "Ejemplo publicado: compartir la preparación"
+      },
+      "brief": {
+        "en": "A research report plans 16 maintenance activities. Each separate visit pays the same set-up cost of 15. Grouping puts them into 3 visits, but moves some away from their best date, and that costs a penalty. Work out what grouping really saves. Amounts are the report's cost units.",
+        "es": "Un informe de investigación planifica 16 actividades de mantenimiento. Cada visita separada paga la misma preparación, 15. Agrupadas quedan en 3 visitas, pero algunas se alejan de su mejor fecha y eso tiene una penalización. Calcula lo que ahorra de verdad agrupar. Las cantidades son unidades de coste del informe."
+      },
+      "sheet": [
+        {
+          "en": "16 activities; set-up cost 15 each time a visit is made.",
+          "es": "16 actividades; preparación de 15 en cada visita."
+        },
+        {
+          "en": "After grouping: 3 groups.",
+          "es": "Tras agrupar: 3 grupos."
+        },
+        {
+          "en": "Total penalty for moving dates: 3.76.",
+          "es": "Penalización total por mover fechas: 3,76."
+        },
+        {
+          "en": "Total cost of doing all 16 on their own: 4,740.",
+          "es": "Coste total de hacer las 16 por separado: 4740."
+        }
+      ],
+      "imperfect": {
+        "en": "The penalties come from a fitted failure model, not from records, and every task is assumed to share one set-up.",
+        "es": "Las penalizaciones salen de un modelo de fallos ajustado, no de registros, y se supone que todas las tareas comparten una preparación."
+      },
+      "data": {},
+      "task": {
+        "type": "calculation",
+        "items": [
+          {
+            "id": "setups",
+            "label": {
+              "en": "Set-up cost saved by grouping",
+              "es": "Preparación ahorrada al agrupar"
+            },
+            "expect": {
+              "value": 195
+            },
+            "tolerance": 0.5,
+            "why": {
+              "en": "16 visits become 3, so 13 set-ups are not paid: 13 x 15 = 195.",
+              "es": "16 visitas pasan a 3, así que no se pagan 13 preparaciones: 13 x 15 = 195."
+            },
+            "errors": [
+              {
+                "near": 240,
+                "tolerance": 0.5,
+                "why": {
+                  "en": "The 3 grouped visits still pay a set-up each.",
+                  "es": "Las 3 visitas agrupadas siguen pagando una preparación cada una."
+                },
+                "misconception": "all_setups_vanish"
+              }
+            ]
+          },
+          {
+            "id": "net",
+            "label": {
+              "en": "Net saving after the penalty",
+              "es": "Ahorro neto tras la penalización"
+            },
+            "expect": {
+              "value": 191.24
+            },
+            "tolerance": 0.05,
+            "why": {
+              "en": "195 - 3.76 = 191.24.",
+              "es": "195 - 3,76 = 191,24."
+            },
+            "errors": [
+              {
+                "near": 195,
+                "tolerance": 0.05,
+                "why": {
+                  "en": "Moving a task off its date costs something. Take the penalty off.",
+                  "es": "Sacar una tarea de su fecha cuesta algo. Resta la penalización."
+                },
+                "misconception": "moving_is_free"
+              }
+            ]
+          },
+          {
+            "id": "share",
+            "label": {
+              "en": "Net saving as % of the separate total",
+              "es": "Ahorro neto como % del total por separado"
+            },
+            "expect": {
+              "value": 4.03
+            },
+            "tolerance": 0.02,
+            "why": {
+              "en": "191.24 / 4,740 = 4.03%. Worth having, and small: it does not justify removing a task.",
+              "es": "191,24 / 4740 = 4,03%. Merece la pena y es pequeño: no justifica quitar una tarea."
+            },
+            "errors": []
+          }
+        ]
+      }
+    },
     {
       "id": "s1",
       "difficulty": 1,
@@ -297,6 +456,334 @@
               "es": "1/20 por semana x 4 = 0,2. No ver ninguno es lo esperable, así que no demuestra que la tarea sobre."
             },
             "errors": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "c1",
+      "difficulty": 3,
+      "follow_up": false,
+      "title": {
+        "en": "Your own list for the packing hall",
+        "es": "Tu propia lista para la nave de envasado"
+      },
+      "brief": {
+        "en": "Write next quarter's weekly list for the packing hall. It takes 140 minutes a week now and must fit in 110. Choose what happens to each task and give a reason. For any change, say what result would make you reverse it. More than one list is defensible.",
+        "es": "Escribe la lista semanal del próximo trimestre para la nave de envasado. Hoy ocupa 140 minutos por semana y debe caber en 110. Decide qué pasa con cada tarea y da el motivo. En cada cambio, di qué resultado te haría revertirlo. Hay más de una lista defendible."
+      },
+      "sheet": [
+        {
+          "en": "A: 25 min. Shares 10 min of access and isolation with the bearing inspection, done by the same fitter on the same conveyor. Lubrication keeps the chain alive.",
+          "es": "A: 25 min. Comparte 10 min de acceso y bloqueo con la inspección de rodamientos, que hace el mismo mecánico en el mismo transportador. La lubricación mantiene viva la cadena."
+        },
+        {
+          "en": "B: 10 min. Operators wipe the same photo-eye every shift and sign for it.",
+          "es": "B: 10 min. Los operarios limpian la misma fotocélula en cada turno y lo firman."
+        },
+        {
+          "en": "C: 10 min. The operator's daily round reads the same sight glass; nothing found in 52 weeks.",
+          "es": "C: 10 min. La ronda diaria del operario mira el mismo visor; nada hallado en 52 semanas."
+        },
+        {
+          "en": "D: 15 min. The site's inspection scheme under the work equipment law sets it weekly, with a record. In Great Britain, PUWER regulation 6 asks for suitable intervals and a kept record (read 21 December 2026).",
+          "es": "D: 15 min. El plan de inspección del sitio según la ley de equipos de trabajo lo fija semanal, con registro. En Gran Bretaña, la norma PUWER 6 pide intervalos adecuados y conservar el registro (leída el 21 de diciembre de 2026)."
+        },
+        {
+          "en": "E: 10 min. Safety-critical: it is the last way to stop the line.",
+          "es": "E: 10 min. Crítica para la seguridad: es el último medio para parar la línea."
+        },
+        {
+          "en": "F: 20 min. Seals installed 5 weeks ago; nothing found yet.",
+          "es": "F: 20 min. Juntas instaladas hace 5 semanas; aún nada hallado."
+        },
+        {
+          "en": "G: 20 min. Found 2 slipping belts in 26 weeks.",
+          "es": "G: 20 min. Halló 2 cintas que patinaban en 26 semanas."
+        },
+        {
+          "en": "H: 30 min. The pressure gauge, read and logged daily, has never passed half of the change mark in 40 weeks. A fortnightly trial can go back to weekly on the same gauge.",
+          "es": "H: 30 min. El manómetro, leído y anotado a diario, nunca ha pasado de la mitad de la marca de cambio en 40 semanas. Una prueba quincenal puede volver a semanal con el mismo manómetro."
+        }
+      ],
+      "imperfect": {
+        "en": "Minutes are planned, not measured, and the operators' signatures do not show how well each wipe was done.",
+        "es": "Los minutos son previstos, no medidos, y las firmas de los operarios no muestran lo bien que se limpió."
+      },
+      "data": {},
+      "task": {
+        "type": "register",
+        "register": "own",
+        "criteria": [
+          {
+            "id": "minutes",
+            "kind": "total",
+            "column": "do",
+            "amounts": {
+              "a": {
+                "keep": 25,
+                "join": 15,
+                "fortnight": 12.5,
+                "drop": 0
+              },
+              "b": {
+                "keep": 10,
+                "join": 10,
+                "fortnight": 5.0,
+                "drop": 0
+              },
+              "c": {
+                "keep": 10,
+                "join": 10,
+                "fortnight": 5.0,
+                "drop": 0
+              },
+              "d": {
+                "keep": 15,
+                "join": 15,
+                "fortnight": 7.5,
+                "drop": 0
+              },
+              "e": {
+                "keep": 10,
+                "join": 10,
+                "fortnight": 5.0,
+                "drop": 0
+              },
+              "f": {
+                "keep": 20,
+                "join": 20,
+                "fortnight": 10.0,
+                "drop": 0
+              },
+              "g": {
+                "keep": 20,
+                "join": 20,
+                "fortnight": 10.0,
+                "drop": 0
+              },
+              "h": {
+                "keep": 30,
+                "join": 30,
+                "fortnight": 15.0,
+                "drop": 0
+              }
+            },
+            "max": 110,
+            "text": {
+              "en": "The list fits in 110 minutes a week",
+              "es": "La lista cabe en 110 minutos por semana"
+            },
+            "why": {
+              "en": "The hours are not there for more. Find the saving in duplicated or well-watched work.",
+              "es": "No hay horas para más. Busca el ahorro en trabajo duplicado o ya vigilado."
+            }
+          },
+          {
+            "id": "law",
+            "kind": "total",
+            "column": "do",
+            "amounts": {
+              "d": {
+                "keep": 0,
+                "join": 1,
+                "fortnight": 1,
+                "drop": 1
+              },
+              "a": {
+                "keep": 0,
+                "join": 0,
+                "fortnight": 0,
+                "drop": 0
+              },
+              "b": {
+                "keep": 0,
+                "join": 0,
+                "fortnight": 0,
+                "drop": 0
+              },
+              "c": {
+                "keep": 0,
+                "join": 0,
+                "fortnight": 0,
+                "drop": 0
+              },
+              "e": {
+                "keep": 0,
+                "join": 0,
+                "fortnight": 0,
+                "drop": 0
+              },
+              "f": {
+                "keep": 0,
+                "join": 0,
+                "fortnight": 0,
+                "drop": 0
+              },
+              "g": {
+                "keep": 0,
+                "join": 0,
+                "fortnight": 0,
+                "drop": 0
+              },
+              "h": {
+                "keep": 0,
+                "join": 0,
+                "fortnight": 0,
+                "drop": 0
+              }
+            },
+            "max": 0,
+            "text": {
+              "en": "The legally scheduled test is untouched",
+              "es": "La prueba fijada por ley no se toca"
+            },
+            "why": {
+              "en": "A cost rule cannot cut, merge or stretch a legal inspection.",
+              "es": "Una regla de coste no puede quitar, unir ni espaciar una inspección legal."
+            }
+          },
+          {
+            "id": "safety",
+            "kind": "total",
+            "column": "do",
+            "amounts": {
+              "e": {
+                "keep": 0,
+                "join": 1,
+                "fortnight": 1,
+                "drop": 1
+              },
+              "a": {
+                "keep": 0,
+                "join": 0,
+                "fortnight": 0,
+                "drop": 0
+              },
+              "b": {
+                "keep": 0,
+                "join": 0,
+                "fortnight": 0,
+                "drop": 0
+              },
+              "c": {
+                "keep": 0,
+                "join": 0,
+                "fortnight": 0,
+                "drop": 0
+              },
+              "d": {
+                "keep": 0,
+                "join": 0,
+                "fortnight": 0,
+                "drop": 0
+              },
+              "f": {
+                "keep": 0,
+                "join": 0,
+                "fortnight": 0,
+                "drop": 0
+              },
+              "g": {
+                "keep": 0,
+                "join": 0,
+                "fortnight": 0,
+                "drop": 0
+              },
+              "h": {
+                "keep": 0,
+                "join": 0,
+                "fortnight": 0,
+                "drop": 0
+              }
+            },
+            "max": 0,
+            "text": {
+              "en": "The safety-critical check is untouched",
+              "es": "La comprobación crítica de seguridad no se toca"
+            },
+            "why": {
+              "en": "A cost rule cannot cut, merge or stretch a safety-critical check.",
+              "es": "Una regla de coste no puede quitar, unir ni espaciar una comprobación crítica."
+            }
+          },
+          {
+            "id": "evidence",
+            "kind": "total",
+            "column": "do",
+            "amounts": {
+              "a": {
+                "keep": 0,
+                "join": 0,
+                "fortnight": 1,
+                "drop": 1
+              },
+              "b": {
+                "keep": 0,
+                "join": 1,
+                "fortnight": 0,
+                "drop": 0
+              },
+              "c": {
+                "keep": 0,
+                "join": 1,
+                "fortnight": 0,
+                "drop": 0
+              },
+              "f": {
+                "keep": 0,
+                "join": 1,
+                "fortnight": 1,
+                "drop": 1
+              },
+              "g": {
+                "keep": 0,
+                "join": 1,
+                "fortnight": 1,
+                "drop": 1
+              },
+              "h": {
+                "keep": 0,
+                "join": 1,
+                "fortnight": 0,
+                "drop": 1
+              },
+              "d": {
+                "keep": 0,
+                "join": 0,
+                "fortnight": 0,
+                "drop": 0
+              },
+              "e": {
+                "keep": 0,
+                "join": 0,
+                "fortnight": 0,
+                "drop": 0
+              }
+            },
+            "max": 0,
+            "text": {
+              "en": "Every change has a ground in the facts",
+              "es": "Cada cambio tiene base en los hechos"
+            },
+            "why": {
+              "en": "Join only shared set-ups. Stretch or drop only work that something else watches; 5 quiet weeks and a task that finds faults give no ground.",
+              "es": "Une solo preparaciones compartidas. Espacia o quita solo lo que ya vigila otra cosa; 5 semanas tranquilas o una tarea que halla fallos no dan base."
+            }
+          },
+          {
+            "id": "why",
+            "kind": "filled",
+            "column": "reason",
+            "min_length": 15,
+            "text": {
+              "en": "Every task has a written reason",
+              "es": "Cada tarea tiene un motivo escrito"
+            },
+            "why": {
+              "en": "Whoever reviews the list later needs the reason and the way back.",
+              "es": "Quien revise la lista después necesita el motivo y la vuelta atrás."
+            }
           }
         ]
       }
@@ -644,6 +1131,144 @@
           }
         }
       }
+    },
+    "own": {
+      "id": "own",
+      "title": {
+        "en": "Your weekly list",
+        "es": "Tu lista semanal"
+      },
+      "scales": {},
+      "columns": [
+        {
+          "id": "do",
+          "kind": "choice",
+          "label": {
+            "en": "Decision",
+            "es": "Decisión"
+          },
+          "choices": [
+            {
+              "id": "keep",
+              "label": {
+                "en": "Keep weekly",
+                "es": "Mantener semanal"
+              }
+            },
+            {
+              "id": "join",
+              "label": {
+                "en": "Join another visit",
+                "es": "Unir a otra visita"
+              }
+            },
+            {
+              "id": "fortnight",
+              "label": {
+                "en": "Every two weeks, as a trial",
+                "es": "Quincenal, a prueba"
+              }
+            },
+            {
+              "id": "drop",
+              "label": {
+                "en": "Remove",
+                "es": "Quitar"
+              }
+            }
+          ]
+        },
+        {
+          "id": "reason",
+          "kind": "text",
+          "width": 220,
+          "label": {
+            "en": "Reason, and what would reverse it",
+            "es": "Motivo y qué lo revertiría"
+          }
+        }
+      ],
+      "rows": [
+        {
+          "id": "a",
+          "label": {
+            "en": "A: chain lubrication",
+            "es": "A: lubricación de la cadena"
+          }
+        },
+        {
+          "id": "b",
+          "label": {
+            "en": "B: photo-eye cleaning",
+            "es": "B: limpieza de la fotocélula"
+          }
+        },
+        {
+          "id": "c",
+          "label": {
+            "en": "C: gearbox oil-level look",
+            "es": "C: mirar el nivel de aceite del reductor"
+          }
+        },
+        {
+          "id": "d",
+          "label": {
+            "en": "D: guard interlock test",
+            "es": "D: prueba del enclavamiento del resguardo"
+          }
+        },
+        {
+          "id": "e",
+          "label": {
+            "en": "E: emergency stop check",
+            "es": "E: comprobación de la parada de emergencia"
+          }
+        },
+        {
+          "id": "f",
+          "label": {
+            "en": "F: new filler seal check",
+            "es": "F: revisión de juntas de la llenadora nueva"
+          }
+        },
+        {
+          "id": "g",
+          "label": {
+            "en": "G: oven belt tension check",
+            "es": "G: tensión de la cinta del horno"
+          }
+        },
+        {
+          "id": "h",
+          "label": {
+            "en": "H: extraction filter change",
+            "es": "H: cambio del filtro de extracción"
+          }
+        }
+      ],
+      "rank": {},
+      "answer": {
+        "cells": {
+          "d.do": {
+            "accept": [
+              "keep"
+            ],
+            "why": {
+              "en": "It is scheduled under the work equipment law and recorded. Saving minutes is no reason to change it.",
+              "es": "Está fijada según la ley de equipos de trabajo y se registra. Ahorrar minutos no es motivo para cambiarla."
+            }
+          },
+          "e.do": {
+            "accept": [
+              "keep"
+            ],
+            "why": {
+              "en": "It protects life. Saving minutes is no reason to change it.",
+              "es": "Protege vidas. Ahorrar minutos no es motivo para cambiarla."
+            }
+          }
+        }
+      }
     }
   },
   "rubric": {
@@ -899,21 +1524,17 @@
               "es": "Parcial"
             },
             "descriptor": {
-              "en": "Complete list with A and B merged.",
-              "es": "Lista completa con A y B unidas."
+              "en": "Own list with the legal and safety checks untouched.",
+              "es": "Lista propia sin tocar las comprobaciones legales y de seguridad."
             },
             "when": {
               "all": [
                 {
-                  "metric": "s1:complete",
+                  "metric": "c1:crit.law",
                   "eq": true
                 },
                 {
-                  "metric": "s1:ok.a.action",
-                  "eq": true
-                },
-                {
-                  "metric": "s1:ok.b.action",
+                  "metric": "c1:crit.safety",
                   "eq": true
                 }
               ]
@@ -926,37 +1547,29 @@
               "es": "Seguro"
             },
             "descriptor": {
-              "en": "Every action defensible.",
-              "es": "Todas las acciones defendibles."
+              "en": "Fits the minutes, every change has a ground and a reason.",
+              "es": "Cabe en los minutos, cada cambio tiene base y motivo."
             },
             "when": {
               "all": [
                 {
-                  "metric": "s1:complete",
+                  "metric": "c1:crit.law",
                   "eq": true
                 },
                 {
-                  "metric": "s1:ok.a.action",
+                  "metric": "c1:crit.safety",
                   "eq": true
                 },
                 {
-                  "metric": "s1:ok.b.action",
+                  "metric": "c1:crit.minutes",
                   "eq": true
                 },
                 {
-                  "metric": "s1:ok.c.action",
+                  "metric": "c1:crit.evidence",
                   "eq": true
                 },
                 {
-                  "metric": "s1:ok.d.action",
-                  "eq": true
-                },
-                {
-                  "metric": "s1:ok.e.action",
-                  "eq": true
-                },
-                {
-                  "metric": "s1:ok.f.action",
+                  "metric": "c1:crit.why",
                   "eq": true
                 }
               ]
@@ -1024,6 +1637,7 @@
         "es": "Las tareas legales y críticas quedan fuera del recorte."
       },
       "exposed_by": [
+        "c1",
         "f1"
       ],
       "detect": {
@@ -1031,6 +1645,14 @@
           {
             "metric": "misconception.cut_required",
             "eq": true
+          },
+          {
+            "metric": "crit.law",
+            "eq": false
+          },
+          {
+            "metric": "crit.safety",
+            "eq": false
           }
         ]
       }
@@ -1056,16 +1678,67 @@
           }
         ]
       }
+    },
+    {
+      "id": "all_setups_vanish",
+      "title": {
+        "en": "Grouping removes every set-up",
+        "es": "Agrupar elimina todas las preparaciones"
+      },
+      "explain": {
+        "en": "Each grouped visit still pays one set-up.",
+        "es": "Cada visita agrupada sigue pagando una preparación."
+      },
+      "exposed_by": [
+        "w1"
+      ],
+      "detect": {
+        "any": [
+          {
+            "metric": "misconception.all_setups_vanish",
+            "eq": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "moving_is_free",
+      "title": {
+        "en": "Moving a task date costs nothing",
+        "es": "Cambiar la fecha no cuesta nada"
+      },
+      "explain": {
+        "en": "Early work wastes life; late work adds risk. Count it.",
+        "es": "Adelantar desperdicia vida útil; retrasar añade riesgo. Cuéntalo."
+      },
+      "exposed_by": [
+        "w1"
+      ],
+      "detect": {
+        "any": [
+          {
+            "metric": "misconception.moving_is_free",
+            "eq": true
+          }
+        ]
+      }
     }
   ],
   "instructor": {
-    "session_minutes": 60,
+    "session_minutes": 85,
     "plan": [
       {
         "minutes": 5,
         "activity": {
           "en": "Warm-up: which tasks would you cut first, and on what evidence?",
           "es": "Calentamiento: ¿qué tareas quitarías primero y con qué pruebas?"
+        }
+      },
+      {
+        "minutes": 10,
+        "activity": {
+          "en": "Published grouping example: set-up saving and the cost of moving dates.",
+          "es": "Ejemplo publicado de agrupación: ahorro de preparación y coste de mover fechas."
         }
       },
       {
@@ -1085,6 +1758,13 @@
       {
         "minutes": 15,
         "activity": {
+          "en": "Own list for the packing hall, then compare two lists that both pass.",
+          "es": "Lista propia para la nave de envasado y comparar dos listas que cumplen."
+        }
+      },
+      {
+        "minutes": 15,
+        "activity": {
           "en": "Unfamiliar cold-store case alone, then debrief.",
           "es": "Caso nuevo de la cámara frigorífica en solitario y puesta en común."
         }
@@ -1098,8 +1778,52 @@
     ],
     "reading": [
       {
-        "cite": "US DOE Federal Energy Management Program, operations and maintenance overview (edition and page to be confirmed)",
-        "status": "to be confirmed"
+        "cite": "Viveros, P., Miqueles, L., Mena, R. and Kristjanpoller, F., 'Opportunistic Strategy for Maintenance Interventions Planning: A Case Study in a Wastewater Treatment Plant', Applied Sciences, 2021, 11(22), 10853 (Universidad Técnica Federico Santa María)",
+        "status": "confirmed",
+        "type": "university",
+        "url": "https://www.mdpi.com/2076-3417/11/22/10853",
+        "jurisdiction": "Chile",
+        "checked": "2026-12-21"
+      },
+      {
+        "cite": "Afefy, I.H., Mohib, A., El-kamash, A.M. and Mahmoud, M.A., 'A New Framework of Reliability Centered Maintenance', Jordan Journal of Mechanical and Industrial Engineering, 2019, 13(3), pp. 175-190 (Fayoum University)",
+        "status": "confirmed",
+        "type": "university",
+        "url": "https://jjmie.hu.edu.jo/vol-13-3/88-19-01.pdf",
+        "jurisdiction": "Egypt",
+        "checked": "2026-12-21"
+      },
+      {
+        "cite": "Giddings, R., 'Setting up a basic electrical maintenance regime', Wiring Matters, issue 86, July 2021, The Institution of Engineering and Technology",
+        "status": "confirmed",
+        "type": "professional institute",
+        "url": "https://electrical.theiet.org/wiring-matters/years/2021/86-july-2021/setting-up-a-basic-electrical-maintenance-regime/",
+        "jurisdiction": "United Kingdom",
+        "checked": "2026-12-21"
+      },
+      {
+        "cite": "Wildeman, R.E., Dekker, R. and Smit, A.C.J.M., 'A Dynamic Policy for Grouping Maintenance Activities', Econometric Institute report, Erasmus University Rotterdam repository copy (no year printed in the copy read)",
+        "status": "confirmed",
+        "type": "preprint",
+        "url": "https://repub.eur.nl/pub/1357/1357_c.pdf",
+        "jurisdiction": "Netherlands",
+        "checked": "2026-12-21"
+      },
+      {
+        "cite": "Law: The Provision and Use of Work Equipment Regulations 1998 (SI 1998/2306), regulations 5 (maintenance) and 6 (inspection), as revised on legislation.gov.uk on the date checked",
+        "status": "confirmed",
+        "type": "law",
+        "url": "https://www.legislation.gov.uk/uksi/1998/2306/regulation/6",
+        "jurisdiction": "Great Britain",
+        "checked": "2026-12-21"
+      },
+      {
+        "cite": "Regulator guidance: Health and Safety Executive, 'Maintenance of work equipment', page updated 19 November 2024",
+        "status": "confirmed",
+        "type": "regulator",
+        "url": "https://www.hse.gov.uk/work-equipment-machinery/maintenance.htm",
+        "jurisdiction": "Great Britain",
+        "checked": "2026-12-21"
       }
     ],
     "course_topics": [

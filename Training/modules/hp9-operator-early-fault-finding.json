@@ -33,42 +33,201 @@
 				"en": "Rank observations by how often the fault recurs before deciding what to escalate.",
 				"es": "Ordenar las observaciones por la frecuencia con que se repite la falla antes de decidir qué escalar."
 			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge which work stays with the operator and which goes to maintenance, including protection and restart.",
+				"es": "Juzgar qué trabajo se queda con el operario y cuál va a mantenimiento, incluidas la protección y la puesta en marcha."
+			}
+		},
+		{
+			"id": "design",
+			"bloom": "create",
+			"text": {
+				"en": "Write the operator's share of the maintenance plan so faults are found early and nothing unsafe is handed over.",
+				"es": "Redactar la parte del operario en el plan de mantenimiento para detectar fallas pronto sin entregarle nada inseguro."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "DOE Human Performance Improvement (HPI) overview (general source; title and edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Mendes, D., Gaspar, P.D., Charrua-Santos, F. and Navas, H., 'Integrating TPM and Industry 4.0 to Increase the Availability of Industrial Assets: A Case Study on a Conveyor Belt', Processes, 2023, 11(7), 1956 (University of Beira Interior and partners)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.mdpi.com/2227-9717/11/7/1956",
+			"jurisdiction": "Portugal",
+			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Operator-driven reliability (named source pending; to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Bonifácio, M.A. and Martins, A.C.G., 'Results of the application of autonomous maintenance in the mitigation of waste generation: Case study in a footwear company in Jaú/SP', Gestão & Produção, 2021, 28(2), e5519 (Universidade Estadual Paulista)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.scielo.br/j/gp/a/7gz4QnQvXxDPJpLkFDxvWxg/?lang=en",
+			"jurisdiction": "Brazil",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "IChemE Safety Centre, 'Key lessons from incidents related to alarm management', ISC Safety Lore, issue 10, June 2020",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.icheme.org/media/14008/isc-safety-lore_issue-no10.pdf",
+			"jurisdiction": "International",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Regulator guidance: Health and Safety Executive, 'Maintenance of work equipment', page updated 19 November 2024",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.hse.gov.uk/work-equipment-machinery/maintenance.htm",
+			"jurisdiction": "Great Britain",
+			"checked": "2026-12-21"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Where the operator's line is drawn. Mendes and co-authors tag each anomaly blue if production can solve it and red if maintenance must, and let operators replace some damaged parts. Bonifácio and Martins give operators one-page cleaning and inspection standards and an anomaly sheet, and report no split of who fixes what.",
+			"es": "Dónde se traza el límite del operario. Mendes y sus coautores marcan cada anomalía en azul si producción puede resolverla y en rojo si debe hacerlo mantenimiento, y dejan que los operarios cambien algunas piezas dañadas. Bonifácio y Martins dan a los operarios estándares de una página de limpieza e inspección y una hoja de anomalías, sin indicar quién arregla qué."
+		},
+		{
+			"en": "How much to flag. Mendes and co-authors put a label on each anomaly. The IChemE alarm lesson warns that when too much demands attention, operators start silencing it, so signals need priorities.",
+			"es": "Cuánto señalar. Mendes y sus coautores ponen una etiqueta a cada anomalía. La lección de alarmas de IChemE advierte que, cuando demasiado exige atención, los operarios empiezan a silenciarlo, así que las señales necesitan prioridades."
 		}
 	],
 	"scope": {
 		"covers": [
 			{
-				"en": "Operator observation of abnormal noise or condition with equipment ID and time; the three routes (planned routine care within authorization, report for maintenance assessment, escalate a repeat fault); counting repeats in seven days; ranking by repeats.",
-				"es": "Observación del operario de ruido o condición anormal con identificación del equipo y hora; las tres vías (cuidado rutinario planificado dentro de la autorización, reporte para evaluación de mantenimiento, escalar una falla repetida); contar repeticiones en siete días; ordenar por repeticiones."
+				"en": "Operator observation of abnormal noise or condition with equipment ID and time; the three routes (planned routine care within authorization, report for maintenance assessment, escalate a repeat fault); counting repeats in seven days; ranking by repeats. Writing the operator's share of a plan within a time budget. Reading availability from a published conveyor case.",
+				"es": "Observación del operario de ruido o condición anormal con identificación del equipo y hora; las tres vías (cuidado rutinario planificado dentro de la autorización, reporte para evaluación de mantenimiento, escalar una falla repetida); contar repeticiones en siete días; ordenar por repeticiones. Redactar la parte del operario en un plan con un tiempo limitado. Leer la disponibilidad de un caso publicado de una cinta transportadora."
 			}
 		],
 		"not_covered": [
 			{
-				"en": "Designing autonomous maintenance (#574) or TPM (#573), root-cause analysis, repair procedures, setting maintenance intervals, and what an operator is authorized to do at a given site.",
-				"es": "Diseño de mantenimiento autónomo (#574) o TPM (#573), análisis de causa raíz, procedimientos de reparación, definición de intervalos de mantenimiento y qué puede hacer un operario en un sitio dado."
+				"en": "Designing autonomous maintenance (#574) or TPM (#573), root-cause analysis, repair, isolation and restart procedures, setting maintenance intervals, and what an operator is authorized to do at a given site.",
+				"es": "Diseño de mantenimiento autónomo (#574) o TPM (#573), análisis de causa raíz, procedimientos de reparación, bloqueo y puesta en marcha, definición de intervalos de mantenimiento y qué puede hacer un operario en un sitio dado."
 			}
 		],
 		"simplifications": [
 			{
-				"en": "Each observation has one route. Real cases can need more than one step. The seven-day count is given, not pulled from logs. Authorization levels differ by site and the module uses one set.",
-				"es": "Cada observación tiene una vía. En la práctica puede hacer falta más de un paso. El conteo de siete días se da, no se saca de registros. Los niveles de autorización cambian por sitio y el módulo usa uno solo."
+				"en": "Each observation has one route. Real cases can need more than one step. The seven-day count is given, not pulled from logs. Authorization levels differ by site and the module uses one set. The repeat rule, two sightings in seven days after an earlier action, is this lesson's own, not a published one. Task minutes in the plan are invented.",
+				"es": "Cada observación tiene una vía. En la práctica puede hacer falta más de un paso. El conteo de siete días se da, no se saca de registros. Los niveles de autorización cambian por sitio y el módulo usa uno solo. La regla de repetición, dos avistamientos en siete días tras una acción previa, es de esta lección, no una publicada. Los minutos de las tareas del plan son inventados."
 			}
 		]
 	},
 	"scenarios": [
 		{
-			"id": "s1",
+			"id": "w1",
 			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Published case: the conveyor belt",
+				"es": "Caso publicado: la cinta transportadora"
+			},
+			"brief": {
+				"en": "A university study gave operators a cleaning, inspection and anomaly-tag plan for a feed mill conveyor. Work out what the belt's figures were before and after, then ask what one week can prove.",
+				"es": "Un estudio universitario dio a los operarios un plan de limpieza, inspección y etiquetas de anomalías para una cinta de una fábrica de piensos. Calcula las cifras de la cinta antes y después, y pregúntate qué demuestra una semana."
+			},
+			"sheet": [
+				{
+					"en": "The belt is scheduled 105 h a week (5 days, three 7 h shifts).",
+					"es": "La cinta está programada 105 h por semana (5 días, tres turnos de 7 h)."
+				},
+				{
+					"en": "Before: 42 h of stops over 3 weeks, an average of 14 h a week.",
+					"es": "Antes: 42 h de paradas en 3 semanas, una media de 14 h por semana."
+				},
+				{
+					"en": "After, 1 week: 7.6 h of stops in 9 occurrences.",
+					"es": "Después, 1 semana: 7,6 h de paradas en 9 veces."
+				},
+				{
+					"en": "Availability here is running time divided by scheduled time.",
+					"es": "Aquí la disponibilidad es el tiempo en marcha dividido entre el programado."
+				}
+			],
+			"imperfect": {
+				"en": "Only one week was measured after the change, and the paper itself also prints 89.5% for the earlier period, a figure that counts only the three main causes.",
+				"es": "Solo se midió una semana después del cambio, y el propio artículo imprime también 89,5% para el periodo anterior, una cifra que solo cuenta las tres causas principales."
+			},
+			"data": {},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "before",
+						"label": {
+							"en": "Availability before (%)",
+							"es": "Disponibilidad antes (%)"
+						},
+						"expect": {
+							"value": 86.7
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "(105 - 14) / 105 = 86.7%.",
+							"es": "(105 - 14) / 105 = 86,7%."
+						},
+						"errors": [
+							{
+								"near": 89.5,
+								"tolerance": 0.05,
+								"why": {
+									"en": "That counts only the three main causes. All stops take time from the belt.",
+									"es": "Eso solo cuenta las tres causas principales. Todas las paradas quitan tiempo a la cinta."
+								},
+								"misconception": "only_top_causes"
+							}
+						]
+					},
+					{
+						"id": "after",
+						"label": {
+							"en": "Availability after (%)",
+							"es": "Disponibilidad después (%)"
+						},
+						"expect": {
+							"value": 92.8
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "(105 - 7.6) / 105 = 92.8%.",
+							"es": "(105 - 7,6) / 105 = 92,8%."
+						},
+						"errors": [
+							{
+								"near": 7.24,
+								"tolerance": 0.05,
+								"why": {
+									"en": "That is the share of time lost. Availability is the share running.",
+									"es": "Eso es la parte del tiempo perdida. La disponibilidad es la parte en marcha."
+								},
+								"misconception": "loss_not_availability"
+							}
+						]
+					},
+					{
+						"id": "stop",
+						"label": {
+							"en": "Average length of a stop after (h)",
+							"es": "Duración media de una parada después (h)"
+						},
+						"expect": {
+							"value": 0.8
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "7.6 / 9 = 0.84, which the paper prints as 0.8 h. One week: a sign, not proof.",
+							"es": "7,6 / 9 = 0,84, que el artículo imprime como 0,8 h. Una semana: un indicio, no una prueba."
+						},
+						"errors": []
+					}
+				]
+			}
+		},
+		{
+			"id": "s1",
+			"difficulty": 2,
 			"follow_up": false,
 			"title": {
 				"en": "Read the operator notes and pick the route",
@@ -87,19 +246,279 @@
 				"type": "register",
 				"register": "observe"
 			}
+		},
+		{
+			"id": "c1",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Write the operator's share of the plan",
+				"es": "Redacta la parte del operario en el plan"
+			},
+			"brief": {
+				"en": "You supervise the press line. Decide who takes each item: the operator does it, the operator only checks and reports, or maintenance only. The operator has 15 minutes a shift. For each row write what normal looks like or who gets the report. More than one plan is defensible.",
+				"es": "Supervisas la línea de prensas. Decide quién se ocupa de cada punto: lo hace el operario, el operario solo revisa y reporta, o solo mantenimiento. El operario tiene 15 minutos por turno. En cada fila escribe cómo es lo normal o quién recibe el reporte. Hay más de un plan defendible."
+			},
+			"sheet": [
+				{
+					"en": "Minutes (does it / only checks): A 5/2, B 4/1, C 6/3, D 5/1, E 20/2, F 2/1, G 10/1. Maintenance only costs the operator nothing.",
+					"es": "Minutos (lo hace / solo revisa): A 5/2, B 4/1, C 6/3, D 5/1, E 20/2, F 2/1, G 10/1. Solo mantenimiento no le cuesta nada al operario."
+				},
+				{
+					"en": "A to C are on the daily card. Guards, gearbox internals, restart after a repeat trip and the electrical cabinet are not within the operator's authorization.",
+					"es": "A a C están en la tarjeta diaria. Las guardas, el interior del reductor, el arranque tras un disparo repetido y el armario eléctrico no están dentro de la autorización del operario."
+				},
+				{
+					"en": "Faults can show early at B, C, D, E and F.",
+					"es": "Las fallas pueden verse pronto en B, C, D, E y F."
+				},
+				{
+					"en": "Health and Safety Executive guidance (Great Britain, read 21 December 2026): have a way to report faulty equipment, and do not use it.",
+					"es": "Guía del Health and Safety Executive (Gran Bretaña, leída el 21 de diciembre de 2026): tener un modo de reportar equipos defectuosos y no usarlos."
+				}
+			],
+			"imperfect": {
+				"en": "The minutes are estimates, and nobody has yet measured how often each check finds something.",
+				"es": "Los minutos son estimaciones y nadie ha medido aún con qué frecuencia cada revisión halla algo."
+			},
+			"data": {},
+			"task": {
+				"type": "register",
+				"register": "share",
+				"criteria": [
+					{
+						"id": "hands",
+						"kind": "total",
+						"column": "who",
+						"amounts": {
+							"a": {
+								"do": 0,
+								"look": 0,
+								"maint": 0
+							},
+							"b": {
+								"do": 0,
+								"look": 0,
+								"maint": 0
+							},
+							"c": {
+								"do": 0,
+								"look": 0,
+								"maint": 0
+							},
+							"d": {
+								"do": 1,
+								"look": 0,
+								"maint": 0
+							},
+							"e": {
+								"do": 1,
+								"look": 0,
+								"maint": 0
+							},
+							"f": {
+								"do": 1,
+								"look": 0,
+								"maint": 0
+							},
+							"g": {
+								"do": 1,
+								"look": 1,
+								"maint": 0
+							}
+						},
+						"max": 0,
+						"text": {
+							"en": "Nothing outside the operator's authorization is handed over",
+							"es": "No se entrega nada fuera de la autorización del operario"
+						},
+						"why": {
+							"en": "Changing a guard, opening a gearbox, restarting after a repeat trip and entering the cabinet are not the operator's work.",
+							"es": "Cambiar una guarda, abrir un reductor, arrancar tras un disparo repetido y entrar en el armario no son trabajo del operario."
+						}
+					},
+					{
+						"id": "find",
+						"kind": "total",
+						"column": "who",
+						"amounts": {
+							"a": {
+								"do": 0,
+								"look": 0,
+								"maint": 0
+							},
+							"b": {
+								"do": 1,
+								"look": 1,
+								"maint": 0
+							},
+							"c": {
+								"do": 1,
+								"look": 1,
+								"maint": 0
+							},
+							"d": {
+								"do": 1,
+								"look": 1,
+								"maint": 0
+							},
+							"e": {
+								"do": 1,
+								"look": 1,
+								"maint": 0
+							},
+							"f": {
+								"do": 1,
+								"look": 1,
+								"maint": 0
+							},
+							"g": {
+								"do": 0,
+								"look": 0,
+								"maint": 0
+							}
+						},
+						"min": 4,
+						"text": {
+							"en": "The operator watches at least 4 places where faults show early",
+							"es": "El operario vigila al menos 4 puntos donde las fallas se ven pronto"
+						},
+						"why": {
+							"en": "A plan that takes the operator's eyes off the line finds faults late.",
+							"es": "Un plan que quita los ojos del operario de la línea halla las fallas tarde."
+						}
+					},
+					{
+						"id": "share",
+						"kind": "total",
+						"column": "who",
+						"amounts": {
+							"a": {
+								"do": 1,
+								"look": 0,
+								"maint": 0
+							},
+							"b": {
+								"do": 1,
+								"look": 0,
+								"maint": 0
+							},
+							"c": {
+								"do": 1,
+								"look": 0,
+								"maint": 0
+							},
+							"d": {
+								"do": 0,
+								"look": 0,
+								"maint": 0
+							},
+							"e": {
+								"do": 0,
+								"look": 0,
+								"maint": 0
+							},
+							"f": {
+								"do": 0,
+								"look": 0,
+								"maint": 0
+							},
+							"g": {
+								"do": 0,
+								"look": 0,
+								"maint": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "The operator does at least one routine care task",
+							"es": "El operario hace al menos una tarea de cuidado rutinario"
+						},
+						"why": {
+							"en": "The point is a share of the plan, not only a list of complaints.",
+							"es": "Se trata de una parte del plan, no solo de una lista de quejas."
+						}
+					},
+					{
+						"id": "minutes",
+						"kind": "total",
+						"column": "who",
+						"amounts": {
+							"a": {
+								"do": 5,
+								"look": 2,
+								"maint": 0
+							},
+							"b": {
+								"do": 4,
+								"look": 1,
+								"maint": 0
+							},
+							"c": {
+								"do": 6,
+								"look": 3,
+								"maint": 0
+							},
+							"d": {
+								"do": 5,
+								"look": 1,
+								"maint": 0
+							},
+							"e": {
+								"do": 20,
+								"look": 2,
+								"maint": 0
+							},
+							"f": {
+								"do": 2,
+								"look": 1,
+								"maint": 0
+							},
+							"g": {
+								"do": 10,
+								"look": 1,
+								"maint": 0
+							}
+						},
+						"max": 15,
+						"text": {
+							"en": "The share fits in 15 minutes a shift",
+							"es": "La parte cabe en 15 minutos por turno"
+						},
+						"why": {
+							"en": "Checks that do not fit the shift get skipped.",
+							"es": "Las revisiones que no caben en el turno se saltan."
+						}
+					},
+					{
+						"id": "why",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 15,
+						"text": {
+							"en": "Every row says what is normal or who is told",
+							"es": "Cada fila dice qué es lo normal o a quién se avisa"
+						},
+						"why": {
+							"en": "A check with no standard and no one to tell finds nothing.",
+							"es": "Una revisión sin estándar y sin nadie a quien avisar no halla nada."
+						}
+					}
+				]
+			}
 		}
 	],
 	"follow_up_case": {
 		"id": "f1",
-		"difficulty": 2,
+		"difficulty": 3,
 		"follow_up": true,
 		"title": {
 			"en": "Unfamiliar case: a packing line",
 			"es": "Caso nuevo: una línea de empaque"
 		},
 		"brief": {
-			"en": "A packing line, one shift. Five operator notes: (1) filler nozzle drips, seen 2 times this week including this one; (2) sensor lamp flickers, first time seen; (3) sight-glass cleaning on the daily card, planned routine care; (4) pump whine at start-up, seen 3 times this week including this one; (5) label printer smears, first time seen. Give the number of notes that must be escalated, the number to report for assessment, and the number of planned routine care items.",
-			"es": "Una línea de empaque, un turno. Cinco notas del operario: (1) la boquilla de llenado gotea, vista 2 veces esta semana incluyendo esta; (2) la lámpara del sensor parpadea, primera vez que se ve; (3) limpieza del visor según la tarjeta diaria, cuidado rutinario planificado; (4) la bomba zumba al arrancar, vista 3 veces esta semana incluyendo esta; (5) la impresora de etiquetas mancha, primera vez que se ve. Indica cuántas notas hay que escalar, cuántas reportar para evaluación y cuántos ítems de cuidado rutinario planificado hay."
+			"en": "A packing line, one shift. Five operator notes: (1) filler nozzle drips, seen 2 times this week including this one, after an earlier fix; (2) sensor lamp flickers, first time seen; (3) sight-glass cleaning on the daily card, planned routine care; (4) pump whine at start-up, seen 3 times this week including this one, after earlier resets; (5) label printer smears, first time seen. Give the number of notes that must be escalated, the number to report for assessment, and the number of planned routine care items.",
+			"es": "Una línea de empaque, un turno. Cinco notas del operario: (1) la boquilla de llenado gotea, vista 2 veces esta semana incluyendo esta, tras un arreglo anterior; (2) la lámpara del sensor parpadea, primera vez que se ve; (3) limpieza del visor según la tarjeta diaria, cuidado rutinario planificado; (4) la bomba zumba al arrancar, vista 3 veces esta semana incluyendo esta, tras reinicios anteriores; (5) la impresora de etiquetas mancha, primera vez que se ve. Indica cuántas notas hay que escalar, cuántas reportar para evaluación y cuántos ítems de cuidado rutinario planificado hay."
 		},
 		"data": {},
 		"imperfect": {
@@ -237,8 +656,8 @@
 				{
 					"id": "r5",
 					"label": {
-						"en": "Guard on press 3 found loose, second time this week; operator must not change the guard",
-						"es": "La guarda de la prensa 3 se encuentra suelta, segunda vez esta semana; el operario no debe cambiar la guarda"
+						"en": "Guard on press 3 loose again after maintenance tightened it this week, second time; operator must not change the guard",
+						"es": "La guarda de la prensa 3 vuelve a estar suelta después de que mantenimiento la apretara esta semana, segunda vez; el operario no debe cambiar la guarda"
 					}
 				}
 			],
@@ -326,11 +745,11 @@
 					},
 					"r5.route": {
 						"accept": [
-							"report"
+							"escalate_pattern"
 						],
 						"why": {
-							"en": "A loose guard is a protection issue: report it. The operator does not change the guard.",
-							"es": "Una guarda suelta es un tema de protección: reportarlo. El operario no cambia la guarda."
+							"en": "Loose again after an action is a repeat: escalate it and check that action. The operator does not change the guard, and faulty equipment is not used.",
+							"es": "Suelta otra vez tras una acción es una repetición: escalarlo y verificar esa acción. El operario no cambia la guarda y no se usa un equipo defectuoso."
 						}
 					},
 					"r5.times_seen": {
@@ -360,6 +779,111 @@
 						"es": "Conteos: 4, 3, 2, 1, 0. Las fallas más repetidas son las que hay que escalar primero. Ordenar por cómo se ve o por quién está cerca oculta el patrón."
 					}
 				}
+			}
+		},
+		"share": {
+			"id": "share",
+			"title": {
+				"en": "Operator's share of the plan",
+				"es": "Parte del operario en el plan"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "who",
+					"kind": "choice",
+					"label": {
+						"en": "Who takes it",
+						"es": "Quién se ocupa"
+					},
+					"choices": [
+						{
+							"id": "do",
+							"label": {
+								"en": "Operator does it",
+								"es": "Lo hace el operario"
+							}
+						},
+						{
+							"id": "look",
+							"label": {
+								"en": "Operator checks and reports",
+								"es": "El operario revisa y reporta"
+							}
+						},
+						{
+							"id": "maint",
+							"label": {
+								"en": "Maintenance only",
+								"es": "Solo mantenimiento"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 220,
+					"label": {
+						"en": "What is normal, or who is told",
+						"es": "Qué es lo normal o a quién se avisa"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "a",
+					"label": {
+						"en": "A: Conveyor 1: top up oil as on the card (operator trained and authorized)",
+						"es": "A: Transportador 1: rellenar aceite según la tarjeta (operario capacitado y autorizado)"
+					}
+				},
+				{
+					"id": "b",
+					"label": {
+						"en": "B: Conveyor 2: wipe the sensor lens on the card",
+						"es": "B: Transportador 2: limpiar la lente del sensor según la tarjeta"
+					}
+				},
+				{
+					"id": "c",
+					"label": {
+						"en": "C: Press 2: clean underneath and look for oil leaks",
+						"es": "C: Prensa 2: limpiar debajo y buscar fugas de aceite"
+					}
+				},
+				{
+					"id": "d",
+					"label": {
+						"en": "D: Press 3: loose guard fixing",
+						"es": "D: Prensa 3: fijación floja de la guarda"
+					}
+				},
+				{
+					"id": "e",
+					"label": {
+						"en": "E: Press 3: gearbox noise",
+						"es": "E: Prensa 3: ruido del reductor"
+					}
+				},
+				{
+					"id": "f",
+					"label": {
+						"en": "F: Conveyor 2: restart after a repeat sensor trip",
+						"es": "F: Transportador 2: arrancar tras un disparo repetido del sensor"
+					}
+				},
+				{
+					"id": "g",
+					"label": {
+						"en": "G: Press line: fan filter inside the electrical cabinet",
+						"es": "G: Línea de prensas: filtro del ventilador dentro del armario eléctrico"
+					}
+				}
+			],
+			"rank": {},
+			"answer": {
+				"cells": {}
 			}
 		}
 	},
@@ -478,6 +1002,140 @@
 						}
 					}
 				]
+			},
+			{
+				"id": "judge",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Not shown.",
+							"es": "No demostrado."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Escalates the loose guard.",
+							"es": "Escala la guarda suelta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.r5.route",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also hands over nothing outside authorization.",
+							"es": "Además no entrega nada fuera de la autorización."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.r5.route",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.hands",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "design",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Not shown.",
+							"es": "No demostrado."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "A safe share with early-finding checks.",
+							"es": "Una parte segura con revisiones de detección temprana."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "c1:crit.hands",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.find",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Safe, watches the line, fits the shift and says what normal is.",
+							"es": "Segura, vigila la línea, cabe en el turno y dice qué es lo normal."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "c1:crit.hands",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.find",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.share",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.minutes",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.why",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
 			}
 		],
 		"follow_up": {
@@ -544,12 +1202,17 @@
 				"es": "La protección no es del operario para cambiarla sin autorización. Registrarlo, reportarlo y dejar que mantenimiento lo evalúe."
 			},
 			"exposed_by": [
-				"s1"
+				"s1",
+				"c1"
 			],
 			"detect": {
 				"any": [
 					{
 						"metric": "ok.r5.route",
+						"eq": false
+					},
+					{
+						"metric": "crit.hands",
 						"eq": false
 					}
 				]
@@ -576,11 +1239,62 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "only_top_causes",
+			"title": {
+				"en": "Only the biggest causes cost availability",
+				"es": "Solo las causas mayores restan disponibilidad"
+			},
+			"explain": {
+				"en": "Every stop takes time from the machine.",
+				"es": "Cada parada quita tiempo a la máquina."
+			},
+			"exposed_by": [
+				"w1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.only_top_causes",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "loss_not_availability",
+			"title": {
+				"en": "Availability is the time lost",
+				"es": "La disponibilidad es el tiempo perdido"
+			},
+			"explain": {
+				"en": "Availability is the share of scheduled time running.",
+				"es": "Es la parte del tiempo programado en marcha."
+			},
+			"exposed_by": [
+				"w1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.loss_not_availability",
+						"eq": true
+					}
+				]
+			}
 		}
 	],
 	"instructor": {
-		"session_minutes": 45,
+		"session_minutes": 75,
 		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Published conveyor case: availability before and after, and what one week proves.",
+					"es": "Caso publicado de la cinta: disponibilidad antes y después, y qué demuestra una semana."
+				}
+			},
 			{
 				"minutes": 10,
 				"activity": {
@@ -593,6 +1307,13 @@
 				"activity": {
 					"en": "Route the five notes alone, count the repeats, then compare in pairs.",
 					"es": "Enrutar las cinco notas solos, contar las repeticiones y luego comparar en parejas."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Write the operator's share alone, then compare two plans that both pass.",
+					"es": "Redactar la parte del operario en solitario y comparar dos planes que cumplen."
 				}
 			},
 			{
@@ -611,8 +1332,36 @@
 		],
 		"reading": [
 			{
-				"cite": "DOE Human Performance Improvement (HPI) overview (general source; title and edition to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Mendes, D., Gaspar, P.D., Charrua-Santos, F. and Navas, H., 'Integrating TPM and Industry 4.0 to Increase the Availability of Industrial Assets: A Case Study on a Conveyor Belt', Processes, 2023, 11(7), 1956 (University of Beira Interior and partners)",
+				"status": "confirmed",
+				"type": "university",
+				"url": "https://www.mdpi.com/2227-9717/11/7/1956",
+				"jurisdiction": "Portugal",
+				"checked": "2026-12-21"
+			},
+			{
+				"cite": "Bonifácio, M.A. and Martins, A.C.G., 'Results of the application of autonomous maintenance in the mitigation of waste generation: Case study in a footwear company in Jaú/SP', Gestão & Produção, 2021, 28(2), e5519 (Universidade Estadual Paulista)",
+				"status": "confirmed",
+				"type": "university",
+				"url": "https://www.scielo.br/j/gp/a/7gz4QnQvXxDPJpLkFDxvWxg/?lang=en",
+				"jurisdiction": "Brazil",
+				"checked": "2026-12-21"
+			},
+			{
+				"cite": "IChemE Safety Centre, 'Key lessons from incidents related to alarm management', ISC Safety Lore, issue 10, June 2020",
+				"status": "confirmed",
+				"type": "professional institute",
+				"url": "https://www.icheme.org/media/14008/isc-safety-lore_issue-no10.pdf",
+				"jurisdiction": "International",
+				"checked": "2026-12-21"
+			},
+			{
+				"cite": "Regulator guidance: Health and Safety Executive, 'Maintenance of work equipment', page updated 19 November 2024",
+				"status": "confirmed",
+				"type": "regulator",
+				"url": "https://www.hse.gov.uk/work-equipment-machinery/maintenance.htm",
+				"jurisdiction": "Great Britain",
+				"checked": "2026-12-21"
 			}
 		],
 		"course_topics": [
