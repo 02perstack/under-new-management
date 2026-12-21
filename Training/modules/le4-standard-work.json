@@ -53,9 +53,9 @@
 	],
 	"sources": [
 		{
-			"cite": "Dolak, J. and Lathrop, B. (Massachusetts Institute of Technology), Standardized Work, ESD.60 Lean/Six Sigma Systems, module 6.1, Summer 2004, MIT OpenCourseWare",
+			"cite": "Dolak, J. and Lathrop, B. (MIT students, class of 2006), student team slides, Standardized Work, ESD.60 Lean/Six Sigma Systems, module 6.1, Summer 2004, MIT OpenCourseWare",
 			"status": "confirmed",
-			"type": "university",
+			"type": "student work",
 			"url": "https://ocw.mit.edu/courses/esd-60-lean-six-sigma-processes-summer-2004/4168688e690d7438800d06b6b87f9015_6_1standard_work.pdf",
 			"jurisdiction": "United States",
 			"checked": "2026-12-21"
@@ -77,11 +77,19 @@
 			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Ducharme, C. and Ruddick, T. (Massachusetts Institute of Technology), Takt Time, ESD.60 Lean/Six Sigma Systems, module 8.1, Summer 2004, MIT OpenCourseWare",
+			"cite": "Ducharme, C. and Ruddick, T. (MIT students, class of 2006), student team slides, Takt Time, ESD.60 Lean/Six Sigma Systems, module 8.1, Summer 2004, MIT OpenCourseWare",
 			"status": "confirmed",
-			"type": "university",
+			"type": "student work",
 			"url": "https://ocw.mit.edu/courses/esd-60-lean-six-sigma-processes-summer-2004/2bbe680419d50f9eecc5a1d45a463399_8_1assembly_op.pdf",
 			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Santos, D. M. C. dos, Santos, B. K. dos and Santos, C. G. dos (Universidade Federal de Santa Maria), 'Implementation of a standard work routine using Lean Manufacturing tools: A case study', Gestão & Produção 28(1), 2021, e4823, sections on takt time and standardized work",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.scielo.br/j/gp/a/gLtv5zDQkq6m65GxD5D97mh/?lang=en",
+			"jurisdiction": "Brazil",
 			"checked": "2026-12-21"
 		}
 	],
@@ -267,8 +275,8 @@
 					{
 						"id": "mit_takt",
 						"label": {
-							"en": "Check on the MIT lecture example: 8 operating hours, 4 units of daily demand. Takt (hours)",
-							"es": "Comprobación con el ejemplo de la clase del MIT: 8 horas de operación, 4 unidades de demanda diaria. Takt (horas)"
+							"en": "Check on the MIT student-team example: 8 operating hours, 4 units of daily demand. Takt (hours)",
+							"es": "Comprobación con el ejemplo de un equipo de estudiantes del MIT: 8 horas de operación, 4 unidades de demanda diaria. Takt (horas)"
 						},
 						"expect": {
 							"stat": "takt",
@@ -1339,7 +1347,7 @@
 		],
 		"reading": [
 			{
-				"cite": "Dolak, J. and Lathrop, B. (Massachusetts Institute of Technology), Standardized Work, ESD.60 Lean/Six Sigma Systems, module 6.1, Summer 2004, MIT OpenCourseWare",
+				"cite": "Dolak, J. and Lathrop, B. (MIT students, class of 2006), student team slides, Standardized Work, ESD.60 Lean/Six Sigma Systems, module 6.1, Summer 2004, MIT OpenCourseWare",
 				"status": "confirmed"
 			},
 			{
@@ -1351,7 +1359,11 @@
 				"status": "confirmed"
 			},
 			{
-				"cite": "Ducharme, C. and Ruddick, T. (Massachusetts Institute of Technology), Takt Time, ESD.60 Lean/Six Sigma Systems, module 8.1, Summer 2004, MIT OpenCourseWare",
+				"cite": "Ducharme, C. and Ruddick, T. (MIT students, class of 2006), student team slides, Takt Time, ESD.60 Lean/Six Sigma Systems, module 8.1, Summer 2004, MIT OpenCourseWare",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Santos, D. M. C. dos, Santos, B. K. dos and Santos, C. G. dos (Universidade Federal de Santa Maria), 'Implementation of a standard work routine using Lean Manufacturing tools: A case study', Gestão & Produção 28(1), 2021, e4823, sections on takt time and standardized work",
 				"status": "confirmed"
 			}
 		],
@@ -1364,12 +1376,12 @@
 	},
 	"disagreements": [
 		{
-			"en": "What paces the line. The Lean Enterprise Institute defines takt from customer demand alone. The MIT lecture also allows an operational takt set from forecast demand, which is shorter or longer than the customer's. Write down which demand you used.",
-			"es": "Qué marca el ritmo de la línea. El Lean Enterprise Institute define el takt solo a partir de la demanda del cliente. La clase del MIT admite además un takt operativo calculado con la demanda prevista, más corto o más largo que el del cliente. Deja escrito qué demanda usaste."
+			"en": "What paces the line. The Lean Enterprise Institute defines takt from customer demand alone. Slides by an MIT student team also allow an operational takt set from forecast demand, which is shorter or longer than the customer's. Write down which demand you used.",
+			"es": "Qué marca el ritmo de la línea. El Lean Enterprise Institute define el takt solo a partir de la demanda del cliente. Las diapositivas de un equipo de estudiantes del MIT admiten además un takt operativo calculado con la demanda prevista, más corto o más largo que el del cliente. Deja escrito qué demanda usaste."
 		},
 		{
-			"en": "What the standard contains. The Lean Enterprise Institute names three elements: takt time, work sequence and standard inventory. The MIT lecture puts takt time and measured cycle time together as the first element, so the standard also records how long the work really takes.",
-			"es": "Qué contiene el estándar. El Lean Enterprise Institute nombra tres elementos: takt, secuencia de trabajo e inventario estándar. La clase del MIT une el takt y el tiempo de ciclo medido como primer elemento, de modo que el estándar anota también cuánto tarda de verdad el trabajo."
+			"en": "What the standard contains. The Lean Enterprise Institute names three elements: takt time, work sequence and standard inventory. The student slides on standardized work put takt time and measured cycle time together as the first element, so the standard also records how long the work really takes.",
+			"es": "Qué contiene el estándar. El Lean Enterprise Institute nombra tres elementos: takt, secuencia de trabajo e inventario estándar. Las diapositivas de estudiantes sobre trabajo estandarizado unen el takt y el tiempo de ciclo medido como primer elemento, de modo que el estándar anota también cuánto tarda de verdad el trabajo."
 		}
 	],
 	"registers": {

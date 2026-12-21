@@ -45,7 +45,7 @@
 	],
 	"sources": [
 		{
-			"cite": "Lean Enterprise Institute, Lean Lexicon online, entry 'Seven Wastes', undated, read December 2026",
+			"cite": "Lean Enterprise Institute, Lean Lexicon online, entry '7 Wastes', undated, read December 2026",
 			"status": "confirmed",
 			"type": "professional institute",
 			"url": "https://www.lean.org/lexicon-terms/seven-wastes/",
@@ -61,7 +61,7 @@
 			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Roenigk, D. (UNC School of Government), Process Improvement Tools, course handout, file dated 2025, section 'The 8 Wastes'",
+			"cite": "Roenigk, D. (UNC School of Government), Process Improvement Tools, course handout, undated (file name says 2025), section 'The 8 Wastes'",
 			"status": "confirmed",
 			"type": "university",
 			"url": "https://www.sog.unc.edu/sites/default/files/course_materials/ProcessToolsHandouts2025_1.pdf",
@@ -1001,7 +1001,7 @@
 		],
 		"reading": [
 			{
-				"cite": "Lean Enterprise Institute, Lean Lexicon online, entry 'Seven Wastes', undated, read December 2026",
+				"cite": "Lean Enterprise Institute, Lean Lexicon online, entry '7 Wastes', undated, read December 2026",
 				"status": "confirmed"
 			},
 			{
@@ -1009,7 +1009,7 @@
 				"status": "confirmed"
 			},
 			{
-				"cite": "Roenigk, D. (UNC School of Government), Process Improvement Tools, course handout, file dated 2025, section 'The 8 Wastes'",
+				"cite": "Roenigk, D. (UNC School of Government), Process Improvement Tools, course handout, undated (file name says 2025), section 'The 8 Wastes'",
 				"status": "confirmed"
 			}
 		],

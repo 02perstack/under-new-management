@@ -61,9 +61,9 @@
 			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Ducharme, C. and Ruddick, T. (Massachusetts Institute of Technology), Takt Time, ESD.60 Lean/Six Sigma Systems, module 8.1, Summer 2004, MIT OpenCourseWare",
+			"cite": "Ducharme, C. and Ruddick, T. (MIT students, class of 2006), student team slides, Takt Time, ESD.60 Lean/Six Sigma Systems, module 8.1, Summer 2004, MIT OpenCourseWare",
 			"status": "confirmed",
-			"type": "university",
+			"type": "student work",
 			"url": "https://ocw.mit.edu/courses/esd-60-lean-six-sigma-processes-summer-2004/2bbe680419d50f9eecc5a1d45a463399_8_1assembly_op.pdf",
 			"jurisdiction": "United States",
 			"checked": "2026-12-21"
@@ -74,6 +74,14 @@
 			"type": "university",
 			"url": "https://peer.asee.org/47876.pdf",
 			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Reginato, G., Anzanello, M. J., Kahmann, A. and Schmidt, L. (Universidade Federal do Rio Grande do Sul), 'Mixed assembly line balancing method in scenarios with different mix of products', Gestão & Produção 23(2), 2016, pp. 294-307, sections on cycle time, minimum number of stations and balancing efficiency",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.scielo.br/j/gp/a/6TKpNZzdy8Tnc67QgdDsPfF/?lang=en",
+			"jurisdiction": "Brazil",
 			"checked": "2026-12-21"
 		}
 	],
@@ -1305,11 +1313,15 @@
 				"status": "confirmed"
 			},
 			{
-				"cite": "Ducharme, C. and Ruddick, T. (Massachusetts Institute of Technology), Takt Time, ESD.60 Lean/Six Sigma Systems, module 8.1, Summer 2004, MIT OpenCourseWare",
+				"cite": "Ducharme, C. and Ruddick, T. (MIT students, class of 2006), student team slides, Takt Time, ESD.60 Lean/Six Sigma Systems, module 8.1, Summer 2004, MIT OpenCourseWare",
 				"status": "confirmed"
 			},
 			{
 				"cite": "Chattopadhyay, S. (Cleveland State University), Productivity Improvement Through Assembly Line Balancing, ASEE Annual Conference 2024, paper 42332, sections on formulas and the Largest Candidate Rule",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Reginato, G., Anzanello, M. J., Kahmann, A. and Schmidt, L. (Universidade Federal do Rio Grande do Sul), 'Mixed assembly line balancing method in scenarios with different mix of products', Gestão & Produção 23(2), 2016, pp. 294-307, sections on cycle time, minimum number of stations and balancing efficiency",
 				"status": "confirmed"
 			}
 		],
@@ -1322,12 +1334,12 @@
 	},
 	"disagreements": [
 		{
-			"en": "What paces the line. The Lean Enterprise Institute defines takt from customer demand alone. The MIT lecture also allows an operational takt set from forecast demand, which is shorter or longer than the customer's. Write down which demand you used.",
-			"es": "Qué marca el ritmo de la línea. El Lean Enterprise Institute define el takt solo a partir de la demanda del cliente. La clase del MIT admite además un takt operativo calculado con la demanda prevista, más corto o más largo que el del cliente. Deja escrito qué demanda usaste."
+			"en": "What paces the line. The Lean Enterprise Institute defines takt from customer demand alone. Slides by an MIT student team also allow an operational takt set from forecast demand, which is shorter or longer than the customer's. Write down which demand you used.",
+			"es": "Qué marca el ritmo de la línea. El Lean Enterprise Institute define el takt solo a partir de la demanda del cliente. Las diapositivas de un equipo de estudiantes del MIT admiten además un takt operativo calculado con la demanda prevista, más corto o más largo que el del cliente. Deja escrito qué demanda usaste."
 		},
 		{
-			"en": "What 'cycle time' means. Chattopadhyay calls available time divided by units the cycle time and measures balance delay against it. The MIT lecture keeps that figure as takt and says cycle time is the actual time to make one unit. This module measures efficiency against the slowest station, the actual cycle.",
-			"es": "Qué significa «tiempo de ciclo». Chattopadhyay llama tiempo de ciclo al tiempo disponible entre las unidades y mide el retraso de equilibrado contra él. La clase del MIT llama takt a esa cifra y dice que el tiempo de ciclo es el tiempo real de fabricar una unidad. Este módulo mide la eficiencia contra la estación más lenta, el ciclo real."
+			"en": "What 'cycle time' means. Chattopadhyay calls available time divided by units the cycle time and measures balance delay against it. The student slides keep that figure as takt and say cycle time is the actual time to make one unit. This module measures efficiency against the slowest station, the actual cycle.",
+			"es": "Qué significa «tiempo de ciclo». Chattopadhyay llama tiempo de ciclo al tiempo disponible entre las unidades y mide el retraso de equilibrado contra él. Las diapositivas de los estudiantes llaman takt a esa cifra y dicen que el tiempo de ciclo es el tiempo real de fabricar una unidad. Este módulo mide la eficiencia contra la estación más lenta, el ciclo real."
 		}
 	],
 	"registers": {
