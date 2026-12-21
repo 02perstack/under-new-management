@@ -135,7 +135,7 @@ func run() -> void:
 	Walk.grade(self,"su3-demand-forecasting.json",p3)
 
 	# SU4
-	var p4: Dictionary=Walk.walk(self,"su4-forecast-accuracy.json",2)
+	var p4: Dictionary=Walk.walk(self,"su4-forecast-accuracy.json",4)
 	var m4: Dictionary=p4.module
 	var s41: Dictionary=scenario_of(m4,"s1").data
 	var e1: Dictionary=Stats.forecast_error(s41.actuals,s41.forecasts)
@@ -148,6 +148,25 @@ func run() -> void:
 	var sf: Dictionary=scenario_of(m4,"f1").data
 	var ef: Dictionary=Stats.forecast_error(sf.actuals,sf.forecasts)
 	check(near(ef.mape*100.0,expect_of(m4,"f1","mape"),0.005) and near(ef.bias,expect_of(m4,"f1","bias"),0.0001) and ef.skipped==1,"SU4 follow-up: the zero month is skipped in MAPE (9.52%) and kept in bias (+5)")
+	# Published worked example: OpenStax, Principles of Data Science, section 5.4, Example 5.9: MAE 453.52, MAPE 0.127.
+	var pub4: Dictionary=scenario_of(m4,"s3").data
+	var eo: Dictionary=Stats.forecast_error(pub4.actuals,pub4.forecasts)
+	check(near(eo.mad,453.52,0.01) and near(eo.mape,0.127,0.001),"SU4 published: MAE 453.52 and MAPE 12.7%")
+	check(near(expect_of(m4,"s3","mae"),453.52,0.001) and near(expect_of(m4,"s3","mape"),eo.mape*100.0,0.1) and near(expect_of(m4,"s3","bias"),eo.bias,0.1),"SU4 s3 figures come from the printed data")
+	var rplan=func(actions: Array, reason: String) -> Dictionary:
+		var cells: Dictionary={}
+		for i in 4:
+			var row: String=["valve","chain","glove","motor"][i]
+			cells[row+".action"]=actions[i]
+			cells[row+".reason"]=reason
+		return Module.check_task(m4,"s4",{"state":{"cells":cells,"order":[]}},"en").metrics
+	var r_ok=func(r: Dictionary) -> bool: return r["ok.valve.action"] and r["ok.chain.action"] and r["ok.glove.action"] and r["crit.hours"] and r["crit.why"]
+	var said: String="The tracking signal shows it."
+	var r_one: Dictionary=rplan.call(["review","review","keep","keep"],said)
+	check(r_ok.call(r_one) and r_ok.call(rplan.call(["rebuild","review","keep","keep"],said)),"SU4 create: two different plans pass")
+	check(not r_ok.call(rplan.call(["keep","review","review","review"],said)) and not rplan.call(["rebuild","rebuild","keep","keep"],said)["crit.hours"],"SU4 create: a missed bias or too much work fails")
+	Rubric.record(p4.book,"s4",r_one,10)
+	Rubric.record(p4.wrong,"s4",rplan.call(["keep","keep","rebuild","rebuild"],""),10)
 	Walk.grade(self,"su4-forecast-accuracy.json",p4)
 
 	# SU2: registers.
