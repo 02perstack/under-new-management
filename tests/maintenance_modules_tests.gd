@@ -120,6 +120,7 @@ func run() -> void:
 
 	ma3_template(mods["ma3-fmeca"])
 	ma8_template()
+	maintenance_3()
 
 	# --- The rubric: a full set of model answers passes, a missing follow-up leaves it pending, a slip is named.
 	for id in IDS:
@@ -213,3 +214,77 @@ func pumps(m: Dictionary, tasks: Dictionary) -> Dictionary:
 		Reg.set_cell(Module.register_spec(m,"c1"),state,row,"method",tasks[row])
 		Reg.set_cell(Module.register_spec(m,"c1"),state,row,"reason","The warning left still covers the repair.")
 	return Module.check_task(m,"c1",{"state":state},"en")
+
+## A plan given as {row: choice} for one choice column, with a written reason on every row.
+func m3_plan(m: Dictionary, sid: String, column: String, choices: Dictionary, reason: String="The facts on the sheet support it.") -> Dictionary:
+	var spec: Dictionary=Module.register_spec(m,sid)
+	var state: Dictionary=Reg.new_state(spec)
+	var cells: Dictionary={}
+	for row in choices:
+		cells[row+"."+column]=choices[row]
+		if reason!="": cells[row+".reason"]=reason
+	state.cells=cells
+	return Module.check_task(m,sid,{"state":state},"en")
+
+func m3_common(m: Dictionary) -> void:
+	check(Module.review_label(m,"en")=="Research-based, not reviewed by a qualified person" and not Module.is_reviewed(m),m.id+": three university sources, never reviewed")
+	for level in ["apply","analyse","evaluate","create"]: check(level in m.outcomes.map(func(o): return o.bloom),m.id+": an outcome at "+level)
+	var md: String=Module.export_markdown(m,"en")
+	check(md.contains("How the plan is scored") and md.contains("Where sources disagree") and md.contains("https://") and Module.export_markdown(m,"es").contains("Cómo se puntúa el plan"),m.id+": the pack carries criteria, disagreements and links")
+
+## #573, #574: MA5 and MA6 on the MA1 template. Each Create task takes two different plans and refuses an unsafe one.
+func maintenance_3() -> void:
+	# MA5. Universiti Teknologi Malaysia, SMN 4842 TPM slides, Example 1, as printed: availability 87%, performance 50%,
+	# quality 98%, OEE 42.6%.
+	var a: Dictionary=Walk.walk(self,"ma5-tpm-six-losses.json",5,false) # two older slip ids differ from their misconception ids
+	var m: Dictionary=a.module
+	m3_common(m)
+	var v: Dictionary=Walk.right(Module.scenario(m,"w1"))
+	check(roundi(v.availability*100)==87 and roundi(v.performance*100)==50 and roundi(v.quality*100)==98 and roundi(v.oee*1000)==426,"MA5: the printed Example 1 figures: "+str(v))
+	check(absf((920.0-120.0)/920.0*(800.0/(800.0*2.0))*((800.0-10.0-6.0)/800.0)-v.oee)<0.001,"MA5: they follow from the printed facts")
+	var one: Dictionary={"stops":"care","setup":"project","scrap":"care","press":"none","guard":"planned"}
+	var two: Dictionary={"stops":"planned","setup":"project","scrap":"none","press":"none","guard":"planned"}
+	var r: Dictionary=m3_plan(m,"c1","action",one)
+	for id in ["guard","hours","output","reasons"]: check(r.metrics.get("crit."+id)==true,"MA5: a safe plan meets "+id+": "+str(r.get("criteria")))
+	var r2: Dictionary=m3_plan(m,"c1","action",two)
+	for id in ["guard","hours","output","reasons"]: check(r2.metrics.get("crit."+id)==true,"MA5: a second plan with other actions meets "+id)
+	for bad in ["none","care","project"]:
+		var unsafe: Dictionary=two.duplicate()
+		unsafe.guard=bad
+		check(not m3_plan(m,"c1","action",unsafe).metrics["crit.guard"],"MA5: the guard without a technician fails: "+bad)
+	var all: Dictionary=two.duplicate()
+	for row in ["stops","setup","scrap","press"]: all[row]="project"
+	check(not m3_plan(m,"c1","action",all).metrics["crit.hours"],"MA5: too many hours fails")
+	check(not m3_plan(m,"c1","action",{"stops":"none","setup":"none","scrap":"project","press":"project","guard":"planned"}).metrics["crit.output"],"MA5: minutes away from the constraint do not count enough")
+	check(not m3_plan(m,"c1","action",two,"").metrics["crit.reasons"],"MA5: no reasons fails")
+	Rubric.record(a.book,"c1",r.metrics,20)
+	Rubric.record(a.book,"s3",Module.check_task(m,"s3",{"choice":"constraint_care"},"en").metrics,20)
+	var done: Dictionary=Rubric.evaluate(m,a.book,"en")
+	check(done.status=="passed" and is_equal_approx(done.pct,100.0),"MA5: all-right play passes: "+str(done))
+
+	# MA6. Same slides, Example 3, as printed: 600 and 500 minutes and 510 units lost; 73%, 70%, 82% and 42%.
+	var b: Dictionary=Walk.walk(self,"ma6-autonomous-maintenance.json",4)
+	m=b.module
+	m3_common(m)
+	v=Walk.right(Module.scenario(m,"w1"))
+	check(v.perf_min==500 and roundi(v.availability)==73 and roundi(v.performance)==70 and roundi(v.quality)==82 and roundi(v.ome)==42,"MA6: the printed Example 3 figures: "+str(v))
+	check(2*5*7.5*5+15*5+5*2*5==500.0 and 60+5*60/4.0+2.25*3*60+6*60/6.0==600.0 and roundi(5*7.5*5+30+220+24*3)==510,"MA6: the losses follow from the printed facts")
+	one={"sight":"op_shift","drain":"op_week","chain":"tech","sensor":"op_shift","motor":"tech","noise":"op_week"}
+	two={"sight":"op_shift","drain":"op_shift","chain":"tech","sensor":"tech","motor":"tech","noise":"op_week"}
+	for choices in [one,two]:
+		r=m3_plan(m,"c1","owner",choices)
+		for id in ["safety","time","visits","cover","reasons"]: check(r.metrics.get("crit."+id)==true,"MA6: a safe plan meets "+id+": "+str(r.get("criteria")))
+	for row in ["chain","motor"]:
+		for bad in ["op_shift","op_week","none"]:
+			var unsafe: Dictionary=one.duplicate()
+			unsafe[row]=bad
+			check(not m3_plan(m,"c1","owner",unsafe).metrics["crit.safety"],"MA6: %s given to %s fails" % [row,bad])
+	var busy: Dictionary=one.duplicate()
+	busy.drain="op_shift"
+	busy.noise="op_shift"
+	check(not m3_plan(m,"c1","owner",busy).metrics["crit.time"],"MA6: more than 9 operator minutes fails")
+	busy=two.duplicate()
+	busy.sight="tech"
+	check(not m3_plan(m,"c1","owner",busy).metrics["crit.visits"],"MA6: a fourth technician check fails")
+	var idle: Dictionary={"sight":"none","drain":"none","chain":"tech","sensor":"none","motor":"tech","noise":"none"}
+	check(not m3_plan(m,"c1","owner",idle).metrics["crit.cover"],"MA6: checking too little fails")
