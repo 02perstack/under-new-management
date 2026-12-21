@@ -69,26 +69,34 @@
 			"checked": "2026-12-21"
 		},
 		{
-			"cite": "KPMG LLP, trade and tariff update presented to ISM Twin Cities (Institute for Supply Management), January 2022, customs valuation slides",
+			"cite": "Penn Wharton Budget Model (University of Pennsylvania), 'Effective Tariff Rates and Revenues', updated 14 October 2026",
 			"status": "confirmed",
-			"type": "professional institute",
-			"url": "https://twincities.ismworld.org/globalassets/chapters---ism-twin-cities/documents/pdm-presentation-and-videos/january-2022-kpmg-trade-and-tariff-update---ism-twin-cities-1-22.pdf",
+			"type": "university",
+			"url": "https://budgetmodel.wharton.upenn.edu/p/2026-10-14-effective-tariff-rates-and-revenues-updated-october-14-2026/",
 			"jurisdiction": "United States",
 			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Law: 19 U.S.C. 1401a, value (text published by Cornell Legal Information Institute)",
+			"cite": "Law: 19 U.S.C. 1401a, value, subsection (b)(4) (U.S. Government Publishing Office, govinfo annual edition)",
 			"status": "confirmed",
 			"type": "law",
-			"url": "https://www.law.cornell.edu/uscode/text/19/1401a",
+			"url": "https://www.govinfo.gov/link/uscode/19/1401a",
 			"jurisdiction": "United States",
 			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Law: 19 CFR 152.103, transaction value (text published by Cornell Legal Information Institute)",
+			"cite": "Law: 19 CFR 152.103, transaction value, example 4 (U.S. Government Publishing Office, govinfo, edition of 1 April 2025)",
 			"status": "confirmed",
 			"type": "law",
-			"url": "https://www.law.cornell.edu/cfr/text/19/152.103",
+			"url": "https://www.govinfo.gov/link/cfr/19/152?sectionnum=103&year=mostrecent",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "U.S. Customs and Border Protection, 'How is Customs Value Determined?', page last modified 9 December 2026",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.cbp.gov/trade/basic-import-export/customs-value",
 			"jurisdiction": "United States",
 			"checked": "2026-12-21"
 		},
@@ -118,6 +126,10 @@
 			{
 				"en": "One item, one stipulated rate, freight assumed outside customs value. Real valuation may add freight or other charges to customs value. The rate is illustrative, not a looked-up rate. Legal claims need review by a qualified person for the jurisdiction.",
 				"es": "Un artículo, una tasa estipulada, flete supuesto fuera del valor aduanero. La valoración real puede sumar el flete u otros cargos al valor aduanero. La tasa es ilustrativa, no consultada. Las afirmaciones legales requieren revisión de una persona calificada para la jurisdicción."
+			},
+			{
+				"en": "US tariff rates and measures change often, and nothing here is a current rate: every rate in this lesson is invented or a published illustration. A Penn Wharton note of 14 October 2026 reports that the Supreme Court struck down one set of tariffs on 20 February 2026, that a temporary 10% tariff ran until 24 July 2026, and that new tariffs of 10% or 12.5% on imports from 60 economies followed. Look up the rate for your goods, their origin and the entry date before you rely on any figure.",
+				"es": "Las tasas y medidas arancelarias de EE. UU. cambian a menudo, y nada aquí es una tasa vigente: toda tasa de esta lección es inventada o una ilustración publicada. Una nota de Penn Wharton del 14 de octubre de 2026 informa de que la Corte Suprema anuló un conjunto de aranceles el 20 de febrero de 2026, de que un arancel temporal del 10 % rigió hasta el 24 de julio de 2026 y de que siguieron nuevos aranceles del 10 % o el 12.5 % a las importaciones de 60 economías. Consulta la tasa de tu mercancía, su origen y la fecha de entrada antes de confiar en cualquier cifra."
 			}
 		]
 	},
@@ -853,15 +865,19 @@
 				"status": "confirmed"
 			},
 			{
-				"cite": "KPMG LLP, trade and tariff update presented to ISM Twin Cities (Institute for Supply Management), January 2022, customs valuation slides",
+				"cite": "Penn Wharton Budget Model (University of Pennsylvania), 'Effective Tariff Rates and Revenues', updated 14 October 2026",
 				"status": "confirmed"
 			},
 			{
-				"cite": "Law: 19 U.S.C. 1401a, value (text published by Cornell Legal Information Institute)",
+				"cite": "Law: 19 U.S.C. 1401a, value, subsection (b)(4) (U.S. Government Publishing Office, govinfo annual edition)",
 				"status": "confirmed"
 			},
 			{
-				"cite": "Law: 19 CFR 152.103, transaction value (text published by Cornell Legal Information Institute)",
+				"cite": "Law: 19 CFR 152.103, transaction value, example 4 (U.S. Government Publishing Office, govinfo, edition of 1 April 2025)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "U.S. Customs and Border Protection, 'How is Customs Value Determined?', page last modified 9 December 2026",
 				"status": "confirmed"
 			},
 			{
@@ -878,8 +894,8 @@
 	},
 	"disagreements": [
 		{
-			"en": "What duty is charged on. US law leaves international freight and insurance out of the transaction value. The US trade agency notes that many countries charge duty on a value that includes them. The base depends on where the goods are going.",
-			"es": "Sobre qué se cobra el arancel. La ley de EE. UU. deja el flete y el seguro internacionales fuera del valor de transacción. La agencia de comercio de EE. UU. señala que muchos países cobran sobre un valor que los incluye. La base depende del destino de la mercancía."
+			"en": "What duty is charged on. US law, read on 2026-12-21, leaves international freight and insurance out of the transaction value, and the US customs agency warns against deducting estimated shipping costs without records. The US trade agency notes that many countries charge duty on a value that includes them. The base depends on where the goods are going.",
+			"es": "Sobre qué se cobra el arancel. La ley de EE. UU., leída el 2026-12-21, deja el flete y el seguro internacionales fuera del valor de transacción, y la agencia de aduanas advierte que no se descuenten costos de envío estimados sin registros. La agencia de comercio de EE. UU. señala que muchos países cobran sobre un valor que los incluye. La base depende del destino de la mercancía."
 		},
 		{
 			"en": "What a landed cost includes. Caltech counts value, shipping, duties, insurance and overhead. Allon and Van Mieghem argue that the working capital tied up in a distant source belongs in it too.",
