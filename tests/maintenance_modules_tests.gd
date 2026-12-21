@@ -31,10 +31,16 @@ func model_state(m: Dictionary, sid: String, edit: Callable=Callable()) -> Dicti
 		if value is float: value=int(value) # JSON numbers load as floats; score cells take whole numbers
 		Reg.set_cell(spec,state,parts[0],parts[1],value)
 	var task: Dictionary=Module.scenario(m,sid).task
-	if task.has("criteria"): # a Create task: the reference plan with a reason for every row
+	if task.has("consequence"): # a Create task: the reference plan with a reason for every row
 		for row in task.consequence.reference_choices:
 			Reg.set_cell(spec,state,row,"task",task.consequence.reference_choices[row])
 			Reg.set_cell(spec,state,row,"reason","A reason a person can check.")
+	elif task.has("criteria"): # MA12 c1: an accepted plan, with a reason and a doubt for every machine
+		var choices: Dictionary={"filler":"none","labeller":"check","packer":"kit"}
+		for row in choices:
+			Reg.set_cell(spec,state,row,"action",choices[row])
+			Reg.set_cell(spec,state,row,"reason","A reason a person can check.")
+			Reg.set_cell(spec,state,row,"doubt","Only a few failures are behind it.")
 	if edit.is_valid(): edit.call(spec,state)
 	state.order=Reg.sorted_order(spec,state)
 	return state
@@ -44,15 +50,13 @@ func run() -> void:
 	for id in IDS:
 		mods[id]=load_module(id)
 		var m: Dictionary=mods[id]
-		var sourced: bool=Module.sourced(m) # which label each file has earned; MA1 and MA3 have three sources recorded
-		if id!="ma12-mtbf-mttr": check(sourced,id+": three university sources recorded")
+		check(Module.sourced(m),id+": three university sources recorded")
 		var english: String=Walk.label_of(m)
 		check(Module.review_label(m,"en")==english and not Module.is_reviewed(m),id+": labelled, never reviewed")
 		check(Module.spanish_gaps(m).is_empty(),id+": every text has Spanish: "+str(Module.spanish_gaps(m).slice(0,3)))
-		if not sourced: check(m.sources.all(func(s): return s.status=="to be confirmed"),id+": no source claims to be confirmed")
 		var md: String=Module.export_markdown(m,"en")
 		check(md.contains("## Session plan") and md.contains("## Misconceptions") and md.contains(english),id+": instructor pack exports")
-		check(Module.export_markdown(m,"es").contains("Basado en investigación, no revisado" if sourced else "Borrador, no revisado por una persona cualificada; fuentes aún sin registrar"),id+": Spanish instructor pack")
+		check(Module.export_markdown(m,"es").contains("Basado en investigación, no revisado"),id+": Spanish instructor pack")
 
 	# --- MA12: worked examples against the statistics engine.
 	var a: Dictionary=mods["ma12-mtbf-mttr"]
@@ -121,6 +125,8 @@ func run() -> void:
 	ma3_template(mods["ma3-fmeca"])
 	ma8_template()
 	maintenance_3()
+	availability_modules()
+	task_review_modules()
 
 	# --- The rubric: a full set of model answers passes, a missing follow-up leaves it pending, a slip is named.
 	for id in IDS:
@@ -288,3 +294,160 @@ func maintenance_3() -> void:
 	check(not m3_plan(m,"c1","owner",busy).metrics["crit.visits"],"MA6: a fourth technician check fails")
 	var idle: Dictionary={"sight":"none","drain":"none","chain":"tech","sensor":"none","motor":"tech","noise":"none"}
 	check(not m3_plan(m,"c1","owner",idle).metrics["crit.cover"],"MA6: checking too little fails")
+
+## MA11 (#579) and MA12 (#580).
+func availability_modules() -> void:
+	# --- MA11 reliability block diagrams.
+	var b: Dictionary=Module.load_file(Module.DIR+"ma11-reliability-block-diagrams.json").get("module",{})
+	check(not b.is_empty() and Module.sourced(b) and not Module.is_reviewed(b) and Module.spanish_gaps(b).is_empty(),"MA11 loads, sourced, never reviewed, in both languages")
+	var printed: Dictionary={}
+	for item in Module.scenario(b,"w1").task.items: printed[item.id]=float(Module.expected_value(item))
+	# Vatn (NTNU), PK6032 Appendix F, Figure F.4 example: 1 in series with 2 and 3 in parallel, 0.99, 0.9, 0.9 gives 0.9801.
+	check(printed.ntnu==0.9801 and is_equal_approx(0.99*(1.0-0.1*0.1),0.9801),"MA11: NTNU Appendix F prints 0.9801")
+	# University College Cork CS6423 lecture 19, Numerical Comparison (1) and (2): 0.98990001, 0.890109, 0.987923968.
+	var single: float=0.99*0.9*0.999
+	check(is_equal_approx(single,printed.one) and printed.one==0.890109,"MA11: Cork, one computer 0.890109")
+	check(absf(1.0-pow(1.0-single,2)-printed.way_a)<0.000000001 and printed.way_a==0.987923968,"MA11: Cork, two computers 0.987923968")
+	check(absf((1.0-pow(0.01,2))*(1.0-pow(0.1,2))*(1.0-pow(0.001,2))-printed.way_b)<0.00000001 and printed.way_b==0.98990001,"MA11: Cork, a spare at every part 0.98990001")
+	var draw: Dictionary=Module.scenario(b,"s1").task
+	check(draw.type=="diagram","MA11: the player draws the blocks")
+	var links: Array=[["in","conveyor"],["conveyor","pump1"],["conveyor","pump2"],["pump1","capper"],["pump2","capper"],["capper","air"],["air","out"]]
+	check(Module.check_task(b,"s1",{"links":links},"en").metrics["ok.diagram"],"MA11: the line with the air supply last is accepted")
+	var other: Array=[["in","air"],["air","conveyor"],["conveyor","pump1"],["conveyor","pump2"],["pump1","capper"],["pump2","capper"],["capper","out"]]
+	check(Module.check_task(b,"s1",{"links":other},"en").metrics["ok.diagram"],"MA11: the air supply first is accepted too")
+	var chain: Array=[["in","conveyor"],["conveyor","pump1"],["pump1","pump2"],["pump2","capper"],["capper","air"],["air","out"]]
+	check(not Module.check_task(b,"s1",{"links":chain},"en").metrics["ok.diagram"],"MA11: the pumps drawn in series are refused")
+	check(Module.check_task(b,"s2",{"values":{"beta":0.99}},"en").metrics["misconception.ignore_common_cause"],"MA11: ignoring the common cause is named")
+	var buy: Callable=func(chosen: Array, reason: String="It earns more hours than it costs.") -> Dictionary:
+		var state: Dictionary=Reg.new_state(Module.register_spec(b,"c1"))
+		for row in ["pump","capper","air","conveyor"]:
+			state.cells[row+".buy"]="standby" if row in chosen else "none"
+			state.cells[row+".reason"]=reason
+		return Module.check_task(b,"c1",{"state":state},"en").metrics
+	for chosen in [["pump","air"],["pump","conveyor"]]:
+		var got: Dictionary=buy.call(chosen)
+		check(["cost","hours","value","reasons"].all(func(c): return got["crit."+c]),"MA11: the plan %s passes" % str(chosen))
+	check(not buy.call(["pump","capper"])["crit.cost"],"MA11: a plan over budget fails")
+	check(not buy.call(["pump"])["crit.hours"],"MA11: a plan that wins too few hours fails")
+	check(not buy.call(["pump","air"],"")["crit.reasons"],"MA11: a plan with no reasons fails")
+	var line: float=0.99*0.95*0.95*0.99
+	check(absf((line/0.95*0.9975-line)*6000.0-265.0)<1.0 and absf((line/0.99*0.9999-line)*6000.0-53.0)<1.0,"MA11: the running hours in the plan table are the block diagram's")
+	full_marks(b,{"s1":{"links":links},"c1":buy})
+	# --- MA12 MTBF with units still running.
+	var a: Dictionary=Module.load_file(Module.DIR+"ma12-mtbf-mttr.json").get("module",{})
+	check(not a.is_empty() and Module.sourced(a) and not Module.is_reviewed(a) and Module.spanish_gaps(a).is_empty(),"MA12 loads, sourced, never reviewed, in both languages")
+	# Breneman, ASQ Reliability Division "Reliability Testing" slides, Example 1 prints 55.7 days, Example 2 prints 62.4 days.
+	var gyro: Dictionary={}
+	for item in Module.scenario(a,"w1").task.items: gyro[item.id]=float(Module.expected_value(item))
+	check(absf(gyro.test1-55.7)<0.000001,"MA12: example 1, 501.3 / 9 = 55.7 days: %f" % gyro.test1)
+	check(absf(gyro.test2-62.4)<=0.05+0.000001,"MA12: example 2, 624.5 / 10 = 62.4 days: %f" % gyro.test2)
+	var values: Dictionary={"filler":[[500,700],[1200,1200,1200],2400.0],"labeller":[[300,350,420,430],[500],500.0],"packer":[[200],[900,900,900],2900.0]}
+	for row in values:
+		var runs: Array=values[row][0].map(func(h): return {"hours":h,"failed":true})+values[row][1].map(func(h): return {"hours":h,"failed":false})
+		check(is_equal_approx(Stats.reliability(runs).mtbf,values[row][2]),"MA12 c1: MTBF of the %s" % row)
+	var act: Callable=func(actions: Dictionary, doubt: String="Only a few failures are behind it.") -> Dictionary:
+		var state: Dictionary=Reg.new_state(Module.register_spec(a,"c1"))
+		for row in values:
+			state.cells[row+".mtbf"]=int(values[row][2])
+			state.cells[row+".action"]=actions.get(row,"none")
+			state.cells[row+".reason"]="It saves the most hours for the money."
+			state.cells[row+".doubt"]=doubt
+		return Module.check_task(a,"c1",{"state":state},"en").metrics
+	for plan in [{"filler":"kit","labeller":"check","packer":"check"},{"labeller":"check","packer":"kit"}]:
+		var got: Dictionary=act.call(plan)
+		check(["budget","saved","reasons","doubts"].all(func(c): return got["crit."+c]) and got.cells_pct==100.0,"MA12: the plan %s passes" % str(plan))
+	check(not act.call({"filler":"kit","labeller":"check","packer":"kit"})["crit.budget"],"MA12: a plan over budget fails")
+	check(not act.call({"filler":"kit","labeller":"check"})["crit.saved"],"MA12: a plan that saves too little fails")
+	check(not act.call({"labeller":"check","packer":"kit"},"")["crit.doubts"],"MA12: a plan that states no doubt fails")
+	full_marks(a,{"c1":func(_x): return act.call({"labeller":"check","packer":"kit"})})
+
+## Model answers in every scenario pass the rubric at full level, and the unfamiliar case is required.
+func full_marks(m: Dictionary, special: Dictionary) -> void:
+	var book: Dictionary=Rubric.new_book()
+	for s in m.scenarios+[m.follow_up_case]:
+		var metrics: Dictionary
+		if str(s.task.type)=="calculation":
+			var values: Dictionary={}
+			for item in s.task.items: values[str(item.id)]=Module.expected_value(item)
+			metrics=Module.check_task(m,str(s.id),{"values":values},"en").metrics
+		elif str(s.task.type)=="diagram": metrics=Module.check_task(m,str(s.id),special[s.id],"en").metrics
+		else: metrics=special[s.id].call(["pump","air"])
+		if s.follow_up: check(Rubric.evaluate(m,book,"en").status=="pending",m.id+": pending until the unfamiliar case")
+		Rubric.record(book,str(s.id),metrics)
+	var score: Dictionary=Rubric.evaluate(m,book,"en")
+	check(score.status=="passed" and score.pct>=99.0,"%s: model answers pass at full level: %s %s" % [m.id,score.status,str(score.pct)])
+
+## MA9 (#577) and HP9 (#979).
+func task_review_modules() -> void:
+	# MA9 (#577): grouping example as printed by Wildeman, Dekker and Smit (Econometric Institute report): 13 x 15 = 195,
+	# penalty 3.76, total savings 191.24, about 4.03% of 4740. HP9 (#979): Mendes et al. (2023), Processes 11(7) 1956:
+	# 14 h of 105 h stopped = 86.7%; after, 7.6 h = 92.8%, average repair 0.8 h.
+	for spec in [
+		["ma9-pm-optimisation",{"setups":195.0,"net":191.24,"share":4.03},"own",
+			[{"a":"join","b":"drop","c":"drop","d":"keep","e":"keep","f":"keep","g":"keep","h":"keep"},
+			{"a":"join","b":"fortnight","c":"fortnight","d":"keep","e":"keep","f":"keep","g":"keep","h":"fortnight"}],
+			{"law":{"d":"fortnight"},"safety":{"e":"drop"},"evidence":{"f":"drop"},"minutes":{"a":"keep","b":"keep","c":"keep"}},"do"],
+		["hp9-operator-early-fault-finding",{"before":86.7,"after":92.8,"stop":0.8},"share",
+			[{"a":"do","b":"look","c":"look","d":"look","e":"look","f":"look","g":"maint"},
+			{"a":"maint","b":"do","c":"do","d":"look","e":"look","f":"maint","g":"maint"}],
+			{"hands":{"d":"do"},"find":{"d":"maint","e":"maint"},"share":{"a":"look"},"minutes":{"c":"do","b":"do"}},"who"]]:
+		var id: String=spec[0]
+		var m: Dictionary=Module.load_file(Module.DIR+id+".json").get("module",{})
+		check(not m.is_empty(),id+" loads")
+		if m.is_empty(): continue
+		check(Module.review_label(m,"en")=="Research-based, not reviewed by a qualified person" and not Module.is_reviewed(m),id+": three university or institute sources, never reviewed")
+		check(Module.spanish_gaps(m).is_empty(),id+": Spanish: "+str(Module.spanish_gaps(m).slice(0,3)))
+		var bloom: Array=m.outcomes.map(func(o): return o.bloom)
+		for level in ["apply","analyse","evaluate","create"]: check(level in bloom,id+": an outcome at "+level)
+		var items: Dictionary={}
+		for item in Module.scenario(m,"w1").task.items: items[str(item.id)]=float(item.expect.value)
+		check(items==spec[1],id+": the printed published figures "+str(items))
+		check(Module.check_task(m,"w1",{"values":spec[1]},"en").metrics.items_pct==100.0,id+": they are accepted")
+
+		var plan=func(choices: Dictionary, reason: String="Checked against the normal reading, else tell maintenance.") -> Dictionary:
+			var state: Dictionary=Reg.new_state(Module.register_spec(m,"c1"))
+			for row in choices:
+				state.cells[row+"."+spec[5]]=choices[row]
+				state.cells[row+".reason"]=reason
+			return Module.check_task(m,"c1",{"state":state},"en").metrics
+		var passes=func(r: Dictionary) -> bool:
+			return m.scenarios.back().task.criteria.all(func(c): return r["crit."+str(c.id)])
+		check(spec[3][0]!=spec[3][1],id+": the two plans are different choices")
+		for good in spec[3]: check(passes.call(plan.call(good)),id+": a defensible plan passes "+str(good))
+		for broken in spec[4]:
+			var bad: Dictionary=spec[3][0].duplicate()
+			bad.merge(spec[4][broken],true)
+			check(not plan.call(bad)["crit."+broken],id+": "+broken+" fails for "+str(spec[4][broken]))
+		check(not plan.call(spec[3][0],"")["crit.why"],id+": no reasons fails")
+
+		# All-right play passes the rubric; wrong play does not; the pack exports.
+		var book: Dictionary=Rubric.new_book()
+		var wrong: Dictionary=Rubric.new_book()
+		for s in Walk.scenarios_of(m):
+			if s.task.type=="calculation":
+				var values: Dictionary=Walk.right(s)
+				Rubric.record(book,s.id,Module.check_task(m,s.id,{"values":values},"en").metrics,10)
+				for item in s.task.items:
+					for e in item.get("errors",[]).filter(func(x): return x.has("misconception")):
+						var slip: Dictionary=values.duplicate()
+						slip[item.id]=float(e.near)
+						check(Module.check_task(m,s.id,{"values":slip},"en").metrics.get("misconception."+str(e.misconception),false),"%s %s: slip %s is named" % [id,s.id,e.misconception])
+				var bad_values: Dictionary={}
+				for k in values: bad_values[k]=values[k]*3.0+7.0
+				Rubric.record(wrong,s.id,Module.check_task(m,s.id,{"values":bad_values},"en").metrics,10)
+			elif s.id!="c1":
+				var register: Dictionary=Module.register_spec(m,s.id)
+				var state: Dictionary=Reg.new_state(register)
+				for k in register.answer.cells:
+					var value=register.answer.cells[k].accept[0]
+					state.cells[k]=int(value) if value is float else value
+				state.order=Reg.sorted_order(register,state)
+				Rubric.record(book,s.id,Module.check_task(m,s.id,{"state":state},"en").metrics,10)
+		for s in Walk.scenarios_of(m):
+			if s.task.type=="register": Rubric.record(wrong,s.id,Module.check_task(m,s.id,{"state":Reg.new_state(Module.register_spec(m,s.id))},"en").metrics,10)
+		var state: Dictionary=Reg.new_state(Module.register_spec(m,"c1"))
+		for row in spec[3][0]:
+			state.cells[row+"."+spec[5]]=spec[3][0][row]
+			state.cells[row+".reason"]="Checked against the normal reading, else tell maintenance."
+		Rubric.record(book,"c1",Module.check_task(m,"c1",{"state":state},"en").metrics,10)
+		Walk.grade(self,id,{"module":m,"book":book,"wrong":wrong})

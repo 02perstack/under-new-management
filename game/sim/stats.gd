@@ -273,6 +273,11 @@ static func ahp(matrix: Array) -> Dictionary:
 	var ci: float=(lambda_max-n)/(n-1)
 	return {"weights":weights,"lambda_max":lambda_max,"ci":ci,"cr":ci/ri[n] if ri[n]>0 else 0.0}
 
+## Tension in one of two sling legs (or wires) holding a load, angles in degrees from horizontal; in the load's own unit.
+static func sling_leg(load_value: float, angle: float, other: float) -> float:
+	if load_value<0.0 or angle<=0.0 or other<=0.0 or angle>90.0 or other>90.0 or angle+other>=180.0: return NAN
+	return load_value*cos(deg_to_rad(other))/sin(deg_to_rad(angle+other))
+
 ## A part as a percentage of a whole.
 static func percent(part: float, whole: float) -> float:
 	return 100.0*part/whole if whole>0.0 else NAN
