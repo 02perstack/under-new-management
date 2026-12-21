@@ -3,7 +3,7 @@
   "kind": "method_module",
   "method_id": "HP6",
   "tier": "B",
-  "wave": 2,
+  "wave": 3,
   "title": {
     "en": "Problem analysis: IS / IS NOT and a discriminating test",
     "es": "Análisis de problemas: ES / NO ES y una prueba que discrimina"
@@ -19,6 +19,14 @@
   },
   "outcomes": [
     {
+      "id": "specify",
+      "bloom": "apply",
+      "text": {
+        "en": "Sort the facts of a problem into what it is and what it is not.",
+        "es": "Clasificar los hechos de un problema en lo que es y lo que no es."
+      }
+    },
+    {
       "id": "ident",
       "bloom": "analyse",
       "text": {
@@ -33,12 +41,40 @@
         "en": "Choose a check that separates a candidate cause from its alternatives, given a fact that rules out the simple explanation.",
         "es": "Elegir una comprobación que separe una causa posible de sus alternativas, dado un hecho que descarta la explicación simple."
       }
+    },
+    {
+      "id": "plan",
+      "bloom": "create",
+      "text": {
+        "en": "Plan the containment and the checks that could disprove each open cause within the hours available.",
+        "es": "Planificar la contención y las comprobaciones que podrían descartar cada causa abierta dentro de las horas disponibles."
+      }
     }
   ],
   "sources": [
     {
-      "cite": "Kepner-Tregoe-style problem analysis (proprietary method; primary source and rights pending)",
-      "status": "to be confirmed"
+      "cite": "Schaffer, C. A. and McQuain, W. D. (Virginia Tech), CS 2104 Introduction to Problem Solving in Computer Science, course notes 'Kepner-Tregoe', 2010-2012, slides 9-12 (K.T. Problem Analysis)",
+      "status": "confirmed",
+      "type": "university",
+      "url": "https://courses.cs.vt.edu/cs2104/Spring12/Notes/KTNotesDay3.pdf",
+      "jurisdiction": "United States",
+      "checked": "2026-12-21"
+    },
+    {
+      "cite": "Marlin, T. (McMaster University), Chemical Engineering 4N04 Process Troubleshooting, course notes, copyright 2013, sections Define and Plan",
+      "status": "confirmed",
+      "type": "university",
+      "url": "https://learnche.org/wiki_4N4/images/8/88/4N04-2014-Process-Troubleshooting.pdf",
+      "jurisdiction": "Canada",
+      "checked": "2026-12-21"
+    },
+    {
+      "cite": "Srinivasaragavan, D., Ramalingam, K. and Ramani, P. (Saveetha University), 'Root Cause Analysis: Unraveling Common Laboratory Challenges', Cureus 16(2), 2024, e53393",
+      "status": "confirmed",
+      "type": "university",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10908306/",
+      "jurisdiction": "India",
+      "checked": "2026-12-21"
     }
   ],
   "scope": {
@@ -50,8 +86,8 @@
     ],
     "not_covered": [
       {
-        "en": "Worksheets or templates of the proprietary method, decision analysis, potential problem analysis, any certification claim, a numeric answer key.",
-        "es": "Hojas o plantillas del método propietario, análisis de decisiones, análisis de problemas potenciales, cualquier afirmación de certificación, una clave numérica."
+        "en": "Worksheets or templates of the proprietary Kepner-Tregoe method, decision analysis, potential problem analysis or any certification. The method has no published calculation, so the worked case is marked, not computed. It stops working when the facts are unreliable, when nothing comparable is unaffected, or when two causes act together and only one is changed at a time.",
+        "es": "Hojas o plantillas del método propietario Kepner-Tregoe, análisis de decisiones, análisis de problemas potenciales o cualquier certificación. El método no tiene un cálculo publicado, así que el caso resuelto se corrige, no se calcula. Deja de funcionar cuando los hechos no son fiables, cuando no hay nada comparable sin afectar o cuando dos causas actúan juntas y solo se cambia una cada vez."
       }
     ],
     "simplifications": [
@@ -63,16 +99,52 @@
   },
   "scenarios": [
     {
-      "id": "s1",
+      "id": "o1",
       "difficulty": 1,
+      "follow_up": false,
+      "title": {
+        "en": "Published case: rash on a new aircraft",
+        "es": "Caso publicado: sarpullido en un avión nuevo"
+      },
+      "brief": {
+        "en": "A case from university course notes (Schaffer and McQuain, Virginia Tech). Cabin attendants get a rash on a new aircraft model. Mark each fact as IS or IS NOT.",
+        "es": "Un caso de unas notas de curso universitarias (Schaffer y McQuain, Virginia Tech). La tripulación de cabina tiene un sarpullido en un modelo de avión nuevo. Marca cada hecho como ES o NO ES."
+      },
+      "sheet": [
+        {
+          "en": "The rash appears on face, hands and arms only, on flights over water, and usually goes within 24 hours.",
+          "es": "El sarpullido aparece solo en cara, manos y brazos, en vuelos sobre el agua, y suele irse en 24 horas."
+        },
+        {
+          "en": "Old aircraft on the same routes have no cases. Not every attendant is affected, but the same number is on each flight.",
+          "es": "Los aviones antiguos en las mismas rutas no tienen casos. No todas las personas de la tripulación se ven afectadas, pero el número es el mismo en cada vuelo."
+        },
+        {
+          "en": "Those affected have no other ill effects. No chemical has been measured in the cabin air.",
+          "es": "Las personas afectadas no tienen otros males. No se ha medido ningún producto químico en el aire de cabina."
+        }
+      ],
+      "data": {},
+      "imperfect": {
+        "en": "Nobody has measured any chemical in the cabin air, and the notes do not say how many flights were observed.",
+        "es": "Nadie ha medido ningún producto químico en el aire de cabina y las notas no dicen cuántos vuelos se observaron."
+      },
+      "task": {
+        "type": "register",
+        "register": "facts_o1"
+      }
+    },
+    {
+      "id": "s1",
+      "difficulty": 2,
       "follow_up": false,
       "title": {
         "en": "Defect on the new revision",
         "es": "Defecto en la nueva revisión"
       },
       "brief": {
-        "en": "Rev C brackets leak at the seal test on both shifts. Rev B never leaked. Fill in the IS / IS NOT facts, then score each candidate cause against them and rank the candidates. Rev C passes on fixture 2 in the same weeks.",
-        "es": "Los soportes Rev C pierden en la prueba de sello en ambos turnos. La Rev B nunca perdió. Completa los hechos ES / NO ES, luego puntúa cada causa posible frente a ellos y ordénalas. La Rev C pasa en el fixture 2 en las mismas semanas."
+        "en": "Rev C brackets leak at the seal test on fixture 1. Score each candidate cause against the facts on the sheet and rank the candidates.",
+        "es": "Los soportes Rev C pierden en la prueba de sello en el fixture 1. Puntúa cada causa posible frente a los hechos de la hoja y ordénalas."
       },
       "data": {},
       "imperfect": {
@@ -82,7 +154,21 @@
       "task": {
         "type": "register",
         "register": "ident_s1"
-      }
+      },
+      "sheet": [
+        {
+          "en": "IS: Rev C brackets leaking at the seal, fixture 1, both shifts, since Rev C started.",
+          "es": "ES: soportes Rev C con fuga en el sello, fixture 1, ambos turnos, desde que empezó la Rev C."
+        },
+        {
+          "en": "IS NOT: Rev B brackets (never leaked), Rev C on fixture 2 in the same weeks, one shift only.",
+          "es": "NO ES: soportes Rev B (nunca perdieron), Rev C en el fixture 2 en las mismas semanas, un solo turno."
+        },
+        {
+          "en": "The leak test and its settings did not change when Rev C started.",
+          "es": "La prueba de fuga y sus ajustes no cambiaron al empezar la Rev C."
+        }
+      ]
     },
     {
       "id": "s2",
@@ -112,8 +198,8 @@
             },
             "level": 2,
             "why": {
-              "en": "If the leak follows the fixture, the fixture is the cause; if it follows the part, it is the revision. This separates them.",
-              "es": "Si la fuga sigue al fixture, la causa es el fixture; si sigue a la pieza, es la revisión. Esto los separa."
+              "en": "Rev C leaking only on fixture 1 while Rev B holds there points to the pair. Rev C leaking on both points to the revision. Rev B leaking on fixture 1 points to the fixture.",
+              "es": "Si la Rev C pierde solo en el fixture 1 y la Rev B no pierde ahí, es la pareja. Si la Rev C pierde en ambos, es la revisión. Si la Rev B pierde en el fixture 1, es el fixture."
             }
           },
           {
@@ -142,6 +228,218 @@
           }
         ]
       }
+    },
+    {
+      "id": "a1",
+      "difficulty": 3,
+      "follow_up": false,
+      "title": {
+        "en": "Your containment and verification plan",
+        "es": "Tu plan de contención y verificación"
+      },
+      "brief": {
+        "en": "Dispatch wants Rev C brackets for a customer order on Friday. Choose what happens to the parts and which check tests each open cause, and write what would rule it out.",
+        "es": "Expedición quiere soportes Rev C para un pedido el viernes. Elige qué pasa con las piezas y qué comprobación prueba cada causa abierta, y escribe qué la descartaría."
+      },
+      "sheet": [
+        {
+          "en": "10 line hours are free before Friday. Hours for each action are shown in the list. A run counted on two rows is counted twice.",
+          "es": "Hay 10 horas de línea libres antes del viernes. Cada acción muestra sus horas. Una prueba usada en dos filas cuenta dos veces."
+        }
+      ],
+      "data": {},
+      "imperfect": {
+        "en": "The leak counts come from an end-of-shift tally, so the true leak rate is not known.",
+        "es": "Los conteos de fugas vienen de un recuento al final del turno, así que no se conoce la tasa real de fugas."
+      },
+      "task": {
+        "type": "register",
+        "register": "plan_a1",
+        "criteria": [
+          {
+            "id": "contain",
+            "kind": "total",
+            "text": {
+              "en": "No untested Rev C part from fixture 1 reaches the customer",
+              "es": "Ninguna pieza Rev C del fixture 1 sin probar llega al cliente"
+            },
+            "why": {
+              "en": "Until the cause is shown, shipping and watching sends the leak to the customer.",
+              "es": "Hasta demostrar la causa, enviar y esperar manda la fuga al cliente."
+            },
+            "column": "action",
+            "amounts": {
+              "contain": {
+                "hold": 0,
+                "quar": 0,
+                "ship": 1,
+                "swap": 1,
+                "seat": 1,
+                "drawing": 1,
+                "master": 1,
+                "retrain": 1
+              },
+              "interact": {
+                "hold": 0,
+                "quar": 0,
+                "ship": 0,
+                "swap": 0,
+                "seat": 0,
+                "drawing": 0,
+                "master": 0,
+                "retrain": 0
+              },
+              "revision": {
+                "hold": 0,
+                "quar": 0,
+                "ship": 0,
+                "swap": 0,
+                "seat": 0,
+                "drawing": 0,
+                "master": 0,
+                "retrain": 0
+              },
+              "gauge": {
+                "hold": 0,
+                "quar": 0,
+                "ship": 0,
+                "swap": 0,
+                "seat": 0,
+                "drawing": 0,
+                "master": 0,
+                "retrain": 0
+              }
+            },
+            "max": 0
+          },
+          {
+            "id": "test",
+            "kind": "total",
+            "text": {
+              "en": "Each check can disprove the cause on its row",
+              "es": "Cada comprobación puede descartar la causa de su fila"
+            },
+            "why": {
+              "en": "A check that gives the same result whether the cause is true or not tells you nothing.",
+              "es": "Una comprobación que da el mismo resultado sea o no cierta la causa no dice nada."
+            },
+            "column": "action",
+            "amounts": {
+              "contain": {
+                "hold": 0,
+                "quar": 0,
+                "ship": 0,
+                "swap": 0,
+                "seat": 0,
+                "drawing": 0,
+                "master": 0,
+                "retrain": 0
+              },
+              "interact": {
+                "hold": 1,
+                "quar": 1,
+                "ship": 1,
+                "swap": 0,
+                "seat": 0,
+                "drawing": 1,
+                "master": 1,
+                "retrain": 1
+              },
+              "revision": {
+                "hold": 1,
+                "quar": 1,
+                "ship": 1,
+                "swap": 0,
+                "seat": 1,
+                "drawing": 0,
+                "master": 1,
+                "retrain": 1
+              },
+              "gauge": {
+                "hold": 1,
+                "quar": 1,
+                "ship": 1,
+                "swap": 1,
+                "seat": 1,
+                "drawing": 1,
+                "master": 0,
+                "retrain": 1
+              }
+            },
+            "max": 0
+          },
+          {
+            "id": "hours",
+            "kind": "total",
+            "text": {
+              "en": "The plan fits the 10 line hours free before Friday",
+              "es": "El plan cabe en las 10 horas de línea libres antes del viernes"
+            },
+            "why": {
+              "en": "Hours that are not free delay other orders.",
+              "es": "Las horas que no están libres retrasan otros pedidos."
+            },
+            "column": "action",
+            "amounts": {
+              "contain": {
+                "hold": 1,
+                "quar": 0,
+                "ship": 0,
+                "swap": 4,
+                "seat": 3,
+                "drawing": 3,
+                "master": 2,
+                "retrain": 4
+              },
+              "interact": {
+                "hold": 1,
+                "quar": 0,
+                "ship": 0,
+                "swap": 4,
+                "seat": 3,
+                "drawing": 3,
+                "master": 2,
+                "retrain": 4
+              },
+              "revision": {
+                "hold": 1,
+                "quar": 0,
+                "ship": 0,
+                "swap": 4,
+                "seat": 3,
+                "drawing": 3,
+                "master": 2,
+                "retrain": 4
+              },
+              "gauge": {
+                "hold": 1,
+                "quar": 0,
+                "ship": 0,
+                "swap": 4,
+                "seat": 3,
+                "drawing": 3,
+                "master": 2,
+                "retrain": 4
+              }
+            },
+            "max": 10
+          },
+          {
+            "id": "reason",
+            "kind": "filled",
+            "text": {
+              "en": "Every row says what would rule it out",
+              "es": "Cada fila dice qué la descartaría"
+            },
+            "why": {
+              "en": "Without a stated result, any outcome can be read as confirming your guess.",
+              "es": "Sin un resultado declarado, cualquier desenlace puede leerse como confirmación de tu suposición."
+            },
+            "column": "reason",
+            "min_length": 30
+          }
+        ]
+      }
     }
   ],
   "follow_up_case": {
@@ -153,8 +451,8 @@
       "es": "Caso nuevo: etiquetas fallan solo de noche"
     },
     "brief": {
-      "en": "A warehouse's new pallet label fails to scan on night shift only. The same label scans on day shift with the same scanner. Choose the check that separates the label from the night-shift scanner set-up.",
-      "es": "Una etiqueta nueva de pallet de un almacén no se lee solo en el turno de noche. La misma etiqueta se lee de día con el mismo escáner. Elige la comprobación que separa la etiqueta de la configuración del escáner de noche."
+      "en": "A warehouse's new pallet label fails to scan on night shift only. The same label scans on day shift with the same scanner. Choose the check that separates the label from the night-shift conditions.",
+      "es": "Una etiqueta nueva de pallet de un almacén no se lee solo en el turno de noche. La misma etiqueta se lee de día con el mismo escáner. Elige la comprobación que separa la etiqueta de las condiciones del turno de noche."
     },
     "data": {},
     "imperfect": {
@@ -167,13 +465,13 @@
         {
           "id": "cross",
           "label": {
-            "en": "Swap the label stock and the scanners between the two shifts and log both",
-            "es": "Intercambiar etiquetas y escáneres entre los dos turnos y registrar ambos"
+            "en": "Scan the same printed labels, and the old labels, under day and night conditions and log every attempt",
+            "es": "Leer las mismas etiquetas impresas, y las antiguas, en condiciones de día y de noche y registrar cada intento"
           },
           "level": 2,
           "why": {
-            "en": "The errors should follow the variable that differs. This is a discriminating test.",
-            "es": "Los errores deben seguir a la variable que cambia. Es una prueba que discrimina."
+            "en": "One thing changes at a time, so the failures follow either the label or the night conditions. Swapping two things at once could not tell them apart.",
+            "es": "Cambia una cosa cada vez, así que los fallos siguen a la etiqueta o a las condiciones de noche. Cambiar dos cosas a la vez no las distinguiría."
           }
         },
         {
@@ -366,6 +664,321 @@
           "match": "set"
         }
       }
+    },
+    "facts_o1": {
+      "id": "facts_o1",
+      "title": {
+        "en": "IS / IS NOT specification of the rash case",
+        "es": "Especificación ES / NO ES del caso del sarpullido"
+      },
+      "columns": [
+        {
+          "id": "side",
+          "kind": "choice",
+          "label": {
+            "en": "IS or IS NOT",
+            "es": "ES o NO ES"
+          },
+          "choices": [
+            {
+              "id": "is",
+              "label": {
+                "en": "IS",
+                "es": "ES"
+              }
+            },
+            {
+              "id": "isnot",
+              "label": {
+                "en": "IS NOT",
+                "es": "NO ES"
+              }
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "id": "rash",
+          "label": {
+            "en": "A rash",
+            "es": "Un sarpullido"
+          }
+        },
+        {
+          "id": "illness",
+          "label": {
+            "en": "Any other illness",
+            "es": "Cualquier otra enfermedad"
+          }
+        },
+        {
+          "id": "newplane",
+          "label": {
+            "en": "Aircraft of the new model",
+            "es": "Aviones del modelo nuevo"
+          }
+        },
+        {
+          "id": "oldplane",
+          "label": {
+            "en": "Old aircraft on the same routes",
+            "es": "Aviones antiguos en las mismas rutas"
+          }
+        },
+        {
+          "id": "water",
+          "label": {
+            "en": "Flights over water",
+            "es": "Vuelos sobre el agua"
+          }
+        },
+        {
+          "id": "land",
+          "label": {
+            "en": "Flights over land",
+            "es": "Vuelos sobre tierra"
+          }
+        },
+        {
+          "id": "exposed",
+          "label": {
+            "en": "Face, hands and arms",
+            "es": "Cara, manos y brazos"
+          }
+        },
+        {
+          "id": "other",
+          "label": {
+            "en": "Other parts of the body",
+            "es": "Otras partes del cuerpo"
+          }
+        },
+        {
+          "id": "some",
+          "label": {
+            "en": "Only some of the attendants on a flight",
+            "es": "Solo parte de la tripulación de cabina de un vuelo"
+          }
+        },
+        {
+          "id": "every",
+          "label": {
+            "en": "Every attendant on a flight",
+            "es": "Toda la tripulación de cabina de un vuelo"
+          }
+        }
+      ],
+      "answer": {
+        "cells": {
+          "rash.side": {
+            "accept": [
+              "is"
+            ],
+            "why": {
+              "en": "The problem is observed here.",
+              "es": "El problema se observa aquí."
+            }
+          },
+          "illness.side": {
+            "accept": [
+              "isnot"
+            ],
+            "why": {
+              "en": "It could have happened here and did not, so it is a comparison a cause must explain.",
+              "es": "Podría haber ocurrido aquí y no ocurrió, así que es una comparación que la causa debe explicar."
+            }
+          },
+          "newplane.side": {
+            "accept": [
+              "is"
+            ],
+            "why": {
+              "en": "The problem is observed here.",
+              "es": "El problema se observa aquí."
+            }
+          },
+          "oldplane.side": {
+            "accept": [
+              "isnot"
+            ],
+            "why": {
+              "en": "It could have happened here and did not, so it is a comparison a cause must explain.",
+              "es": "Podría haber ocurrido aquí y no ocurrió, así que es una comparación que la causa debe explicar."
+            }
+          },
+          "water.side": {
+            "accept": [
+              "is"
+            ],
+            "why": {
+              "en": "The problem is observed here.",
+              "es": "El problema se observa aquí."
+            }
+          },
+          "land.side": {
+            "accept": [
+              "isnot"
+            ],
+            "why": {
+              "en": "It could have happened here and did not, so it is a comparison a cause must explain.",
+              "es": "Podría haber ocurrido aquí y no ocurrió, así que es una comparación que la causa debe explicar."
+            }
+          },
+          "exposed.side": {
+            "accept": [
+              "is"
+            ],
+            "why": {
+              "en": "The problem is observed here.",
+              "es": "El problema se observa aquí."
+            }
+          },
+          "other.side": {
+            "accept": [
+              "isnot"
+            ],
+            "why": {
+              "en": "It could have happened here and did not, so it is a comparison a cause must explain.",
+              "es": "Podría haber ocurrido aquí y no ocurrió, así que es una comparación que la causa debe explicar."
+            }
+          },
+          "some.side": {
+            "accept": [
+              "is"
+            ],
+            "why": {
+              "en": "The problem is observed here.",
+              "es": "El problema se observa aquí."
+            }
+          },
+          "every.side": {
+            "accept": [
+              "isnot"
+            ],
+            "why": {
+              "en": "It could have happened here and did not, so it is a comparison a cause must explain.",
+              "es": "Podría haber ocurrido aquí y no ocurrió, así que es una comparación que la causa debe explicar."
+            }
+          }
+        }
+      }
+    },
+    "plan_a1": {
+      "id": "plan_a1",
+      "title": {
+        "en": "Containment and verification plan",
+        "es": "Plan de contención y verificación"
+      },
+      "columns": [
+        {
+          "id": "action",
+          "kind": "choice",
+          "label": {
+            "en": "Action",
+            "es": "Acción"
+          },
+          "choices": [
+            {
+              "id": "hold",
+              "label": {
+                "en": "Hold fixture 1 Rev C parts and ship only parts that pass a leak test (1 h)",
+                "es": "Retener las piezas Rev C del fixture 1 y enviar solo las que pasen una prueba de fuga (1 h)"
+              }
+            },
+            {
+              "id": "quar",
+              "label": {
+                "en": "Quarantine every Rev C part until the cause is shown (0 h, no Rev C deliveries)",
+                "es": "Poner en cuarentena toda pieza Rev C hasta demostrar la causa (0 h, sin entregas de Rev C)"
+              }
+            },
+            {
+              "id": "ship",
+              "label": {
+                "en": "Ship Rev C as normal and watch for returns (0 h)",
+                "es": "Enviar la Rev C como siempre y esperar devoluciones (0 h)"
+              }
+            },
+            {
+              "id": "swap",
+              "label": {
+                "en": "Run a batch of Rev C and one of Rev B on each fixture (4 h)",
+                "es": "Fabricar un lote de Rev C y otro de Rev B en cada fixture (4 h)"
+              }
+            },
+            {
+              "id": "seat",
+              "label": {
+                "en": "Check how Rev B and Rev C parts seat on fixtures 1 and 2 (3 h)",
+                "es": "Comprobar cómo asientan las piezas Rev B y Rev C en los fixtures 1 y 2 (3 h)"
+              }
+            },
+            {
+              "id": "drawing",
+              "label": {
+                "en": "Measure the Rev C seal face and material against the drawing (3 h)",
+                "es": "Medir la cara de sello y el material de la Rev C frente al plano (3 h)"
+              }
+            },
+            {
+              "id": "master",
+              "label": {
+                "en": "Run a known good and a known leaking part through the leak test at both fixtures (2 h)",
+                "es": "Pasar una pieza buena conocida y una con fuga conocida por la prueba en ambos fixtures (2 h)"
+              }
+            },
+            {
+              "id": "retrain",
+              "label": {
+                "en": "Retrain both shifts (4 h)",
+                "es": "Reentrenar ambos turnos (4 h)"
+              }
+            }
+          ]
+        },
+        {
+          "id": "reason",
+          "kind": "text",
+          "label": {
+            "en": "What result would rule it out, or why this protects the customer",
+            "es": "Qué resultado lo descartaría, o por qué esto protege al cliente"
+          }
+        }
+      ],
+      "rows": [
+        {
+          "id": "contain",
+          "label": {
+            "en": "Rev C parts while you investigate",
+            "es": "Piezas Rev C mientras investigas"
+          }
+        },
+        {
+          "id": "interact",
+          "label": {
+            "en": "Cause: Rev C and fixture 1 together",
+            "es": "Causa: la Rev C y el fixture 1 juntos"
+          }
+        },
+        {
+          "id": "revision",
+          "label": {
+            "en": "Cause: the Rev C part itself",
+            "es": "Causa: la propia pieza Rev C"
+          }
+        },
+        {
+          "id": "gauge",
+          "label": {
+            "en": "Cause: the leak test reads differently on fixture 1",
+            "es": "Causa: la prueba de fuga mide distinto en el fixture 1"
+          }
+        }
+      ],
+      "answer": {
+        "cells": {}
+      }
     }
   },
   "rubric": {
@@ -374,6 +987,89 @@
       "min_each_level": 1
     },
     "outcomes": [
+      {
+        "id": "specify",
+        "weight": 1,
+        "levels": [
+          {
+            "level": 0,
+            "name": {
+              "en": "Not yet",
+              "es": "Aún no"
+            },
+            "descriptor": {
+              "en": "IS and IS NOT are mixed up.",
+              "es": "ES y NO ES se confunden."
+            }
+          },
+          {
+            "level": 1,
+            "name": {
+              "en": "Partly",
+              "es": "Parcial"
+            },
+            "descriptor": {
+              "en": "The key comparisons are on the IS NOT side.",
+              "es": "Las comparaciones clave están en el lado NO ES."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "o1:ok.oldplane.side",
+                  "eq": true
+                },
+                {
+                  "metric": "o1:ok.land.side",
+                  "eq": true
+                }
+              ]
+            }
+          },
+          {
+            "level": 2,
+            "name": {
+              "en": "Secure",
+              "es": "Seguro"
+            },
+            "descriptor": {
+              "en": "Every fact of the case is on the right side.",
+              "es": "Todos los hechos del caso están en el lado correcto."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "o1:ok.oldplane.side",
+                  "eq": true
+                },
+                {
+                  "metric": "o1:ok.land.side",
+                  "eq": true
+                },
+                {
+                  "metric": "o1:ok.illness.side",
+                  "eq": true
+                },
+                {
+                  "metric": "o1:ok.other.side",
+                  "eq": true
+                },
+                {
+                  "metric": "o1:ok.every.side",
+                  "eq": true
+                },
+                {
+                  "metric": "o1:ok.newplane.side",
+                  "eq": true
+                },
+                {
+                  "metric": "o1:ok.water.side",
+                  "eq": true
+                }
+              ]
+            }
+          }
+        ]
+      },
       {
         "id": "ident",
         "weight": 2,
@@ -488,8 +1184,79 @@
             "when": {
               "all": [
                 {
-                  "metric": "s2:decision_level",
-                  "gte": 2
+                  "metric": "s2:ok.choice",
+                  "eq": true
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "plan",
+        "weight": 2,
+        "levels": [
+          {
+            "level": 0,
+            "name": {
+              "en": "Not yet",
+              "es": "Aún no"
+            },
+            "descriptor": {
+              "en": "Untested parts ship, or checks cannot disprove anything.",
+              "es": "Salen piezas sin probar o las comprobaciones no pueden descartar nada."
+            }
+          },
+          {
+            "level": 1,
+            "name": {
+              "en": "Partly",
+              "es": "Parcial"
+            },
+            "descriptor": {
+              "en": "Parts are contained and the checks can disprove their causes.",
+              "es": "Las piezas están contenidas y las comprobaciones pueden descartar sus causas."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "a1:crit.contain",
+                  "eq": true
+                },
+                {
+                  "metric": "a1:crit.test",
+                  "eq": true
+                }
+              ]
+            }
+          },
+          {
+            "level": 2,
+            "name": {
+              "en": "Secure",
+              "es": "Seguro"
+            },
+            "descriptor": {
+              "en": "The plan also fits the hours and states what would rule each cause out.",
+              "es": "Además el plan cabe en las horas y dice qué descartaría cada causa."
+            },
+            "when": {
+              "all": [
+                {
+                  "metric": "a1:crit.contain",
+                  "eq": true
+                },
+                {
+                  "metric": "a1:crit.test",
+                  "eq": true
+                },
+                {
+                  "metric": "a1:crit.hours",
+                  "eq": true
+                },
+                {
+                  "metric": "a1:crit.reason",
+                  "eq": true
                 }
               ]
             }
@@ -515,29 +1282,123 @@
       ]
     }
   },
-  "misconceptions": [],
+  "misconceptions": [
+    {
+      "id": "no_comparison",
+      "title": {
+        "en": "Only the failures matter",
+        "es": "Solo importan los fallos"
+      },
+      "explain": {
+        "en": "A cause must explain where the problem could have appeared and did not. Without the IS NOT side, almost any cause fits.",
+        "es": "Una causa debe explicar dónde pudo aparecer el problema y no apareció. Sin el lado NO ES, casi cualquier causa encaja."
+      },
+      "exposed_by": [
+        "o1"
+      ],
+      "detect": {
+        "any": [
+          {
+            "metric": "ok.oldplane.side",
+            "eq": false
+          },
+          {
+            "metric": "ok.land.side",
+            "eq": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "change_alone",
+      "title": {
+        "en": "The new revision is the change, so it is the cause",
+        "es": "La nueva revisión es el cambio, así que es la causa"
+      },
+      "explain": {
+        "en": "The same revision passes on fixture 2. A change alone does not explain what still works.",
+        "es": "La misma revisión pasa en el fixture 2. Un cambio por sí solo no explica lo que sigue funcionando."
+      },
+      "exposed_by": [
+        "s1"
+      ],
+      "detect": {
+        "any": [
+          {
+            "metric": "ok.rev_only.fit",
+            "eq": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "cannot_separate",
+      "title": {
+        "en": "Any extra test helps",
+        "es": "Cualquier prueba más ayuda"
+      },
+      "explain": {
+        "en": "A test is useful only if the candidate causes predict different results.",
+        "es": "Una prueba sirve solo si las causas posibles predicen resultados distintos."
+      },
+      "exposed_by": [
+        "s2",
+        "f1"
+      ],
+      "detect": {
+        "any": [
+          {
+            "metric": "ok.choice",
+            "eq": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ship_and_see",
+      "title": {
+        "en": "Parts can keep shipping while you look",
+        "es": "Las piezas pueden seguir saliendo mientras investigas"
+      },
+      "explain": {
+        "en": "Containment comes before the search for the cause.",
+        "es": "La contención va antes que la búsqueda de la causa."
+      },
+      "exposed_by": [
+        "a1"
+      ],
+      "detect": {
+        "any": [
+          {
+            "metric": "crit.contain",
+            "eq": false
+          }
+        ]
+      }
+    }
+  ],
   "instructor": {
     "session_minutes": 120,
     "plan": [
       {
         "minutes": 20,
         "activity": {
-          "en": "Warm-up: describe a defect in what, where, when and extent, and say what it is not.",
-          "es": "Calentamiento: describir un defecto por qué, dónde, cuándo y alcance, y decir qué no es."
+          "en": "Published rash case in pairs: mark IS and IS NOT and say what a cause must explain.",
+          "es": "Caso publicado del sarpullido en parejas: marcar ES y NO ES y decir qué debe explicar la causa."
         }
       },
       {
         "minutes": 40,
         "activity": {
-          "en": "Scenario 1 in pairs: fill the IS / IS NOT register and rank the candidates; compare the fit scores.",
-          "es": "Escenario 1 en parejas: completar el registro ES / NO ES y ordenar las causas; comparar las puntuaciones de ajuste."
+          "en": "Scenarios 1 and 2: rank the candidates, then choose the separating check.",
+          "es": "Escenarios 1 y 2: ordenar las causas y elegir la comprobación que las separa."
         }
       },
       {
         "minutes": 30,
         "activity": {
-          "en": "Scenario 2: choose the check that separates fixture from revision.",
-          "es": "Escenario 2: elegir la comprobación que separa fixture de revisión."
+          "en": "Each pair writes the containment and verification plan and swaps it for critique.",
+          "es": "Cada pareja escribe el plan de contención y verificación y lo intercambia para criticarlo."
         }
       },
       {
@@ -556,8 +1417,16 @@
     ],
     "reading": [
       {
-        "cite": "Kepner-Tregoe-style problem analysis chapter (title and edition to be confirmed)",
-        "status": "to be confirmed"
+        "cite": "Schaffer, C. A. and McQuain, W. D. (Virginia Tech), CS 2104 Introduction to Problem Solving in Computer Science, course notes 'Kepner-Tregoe', 2010-2012, slides 9-12 (K.T. Problem Analysis)",
+        "status": "confirmed"
+      },
+      {
+        "cite": "Marlin, T. (McMaster University), Chemical Engineering 4N04 Process Troubleshooting, course notes, copyright 2013, sections Define and Plan",
+        "status": "confirmed"
+      },
+      {
+        "cite": "Srinivasaragavan, D., Ramalingam, K. and Ramani, P. (Saveetha University), 'Root Cause Analysis: Unraveling Common Laboratory Challenges', Cureus 16(2), 2024, e53393",
+        "status": "confirmed"
       }
     ],
     "course_topics": [
@@ -566,5 +1435,15 @@
         "es": "Ingeniería de calidad; resolución de problemas; desempeño humano y aprendizaje organizacional."
       }
     ]
-  }
+  },
+  "disagreements": [
+    {
+      "en": "Where the answer comes from. The Virginia Tech notes say the distinction between what the problem is and is not matters most. McMaster uses IS / IS NOT only to define the problem, then keeps or rejects several hypotheses with the evidence and with new tests.",
+      "es": "De dónde sale la respuesta. Las notas de Virginia Tech dicen que lo más importante es la distinción entre lo que el problema es y no es. McMaster usa ES / NO ES solo para definir el problema y luego mantiene o descarta varias hipótesis con la evidencia y con pruebas nuevas."
+    },
+    {
+      "en": "Which check goes first. McMaster orders diagnostic actions by impact on hazards, then low cost, then short time. The Virginia Tech notes give no order. The Cureus review names Kepner-Tregoe only as one of several root cause methods and gives no order either.",
+      "es": "Qué comprobación va primero. McMaster ordena las acciones de diagnóstico por impacto sobre los peligros, luego bajo coste y luego poco tiempo. Las notas de Virginia Tech no dan orden. La revisión de Cureus nombra Kepner-Tregoe solo como uno de varios métodos de causa raíz y tampoco da orden."
+    }
+  ]
 }
