@@ -41,23 +41,57 @@
 				"en": "Judge when a single MTBF is a fair summary and when failures that bunch together (wear-out) mean it is not.",
 				"es": "Juzgar cuándo un único MTBF es un buen resumen y cuándo las fallas agrupadas (desgaste) indican que no lo es."
 			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Write an intervention plan from failure logs, within a budget, with a reason and a stated doubt for each machine.",
+				"es": "Escribir un plan de intervención a partir de registros de fallos, dentro de un presupuesto, con un motivo y una duda declarada para cada máquina."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, reliability chapter (edition and page to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Breneman, J., 'Introduction to Reliability - Reliability Testing', course slides on the ASQ Reliability Division site (file in the August 2024 folder), MTTF estimates, examples 1 to 3 and 7",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://asqrrd.org/wp-content/uploads/2024/08/ASQRRD-IntrotoReliability-Reliability-Testing_update.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		},
 		{
-			"cite": "ISO 14224, collection and exchange of reliability and maintenance data for equipment (edition and clauses to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Malaiya, Y. K. (Colorado State University), CS 530 Fault Tolerant Computing, 'Reliability Analysis', 12 February 2020, mean times, failures with repair and the constant failure rate assumption",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.cs.colostate.edu/~cs530dl/s20/7reliability_a.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Lindqvist, B. (Norwegian University of Science and Technology), TMA4275 Lifetime Analysis, 'Slides 5: Censoring and Kaplan-Meier estimator' (2014 course folder), censoring types and independent censoring",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://folk.ntnu.no/bo/TMA4275/2014v/TMA4275-Slides5-2014.pdf",
+			"jurisdiction": "Norway",
+			"checked": "2026-12-21"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "What MTBF counts. The Colorado State notes define it as the time between two failures including the repair, so MTBF = MTTF + MTTR and availability = MTTF / (MTTF + MTTR). The ASQ Reliability Division slides divide operating time by failures, with no repair time in it. This module follows the second: operating hours per failure, and availability = MTBF / (MTBF + MTTR). Say which you use before comparing two figures.",
+			"es": "Qué cuenta el MTBF. Los apuntes de Colorado State lo definen como el tiempo entre dos fallos incluida la reparación, así que MTBF = MTTF + MTTR y disponibilidad = MTTF / (MTTF + MTTR). Las diapositivas de la división de fiabilidad de ASQ dividen el tiempo en marcha entre los fallos, sin tiempo de reparación. Este módulo sigue lo segundo: horas en marcha por fallo, y disponibilidad = MTBF / (MTBF + MTTR). Di cuál usas antes de comparar dos cifras."
+		},
+		{
+			"en": "How much to assume. The Colorado State notes assume a constant failure rate throughout, while noting that failures rise again with wear-out. The NTNU slides estimate survival from censored records without assuming any shape. When failures bunch, do not trust one MTBF.",
+			"es": "Cuánto suponer. Los apuntes de Colorado State suponen siempre una tasa de fallos constante, aunque señalan que los fallos vuelven a subir con el desgaste. Las diapositivas de la NTNU estiman la supervivencia a partir de registros censurados sin suponer ninguna forma. Si los fallos se agrupan, no te fíes de un solo MTBF."
 		}
 	],
 	"scope": {
 		"covers": [
 			{
-				"en": "MTBF with units still running, failure rate per 1000 hours, MTTR, inherent availability, expected downtime hours and cost per year.",
-				"es": "MTBF con unidades en marcha, tasa de fallos por 1000 horas, MTTR, disponibilidad inherente, horas de parada esperadas y coste al año."
+				"en": "MTBF with units still running, failure rate per 1000 hours, MTTR, inherent availability, expected downtime hours and cost per year, and an intervention plan that states its doubts.",
+				"es": "MTBF con unidades en marcha, tasa de fallos por 1000 horas, MTTR, disponibilidad inherente, horas y coste de parada esperados al año, y un plan de intervención que declara sus dudas."
 			}
 		],
 		"not_covered": [
@@ -68,8 +102,8 @@
 		],
 		"simplifications": [
 			{
-				"en": "The failure rate is treated as constant, so MTBF is total hours divided by failures. Repairs are taken as the average repair time. Where failures bunch together the number is only a rough guide.",
-				"es": "La tasa de fallos se trata como constante, así que el MTBF es horas totales entre fallos. Las reparaciones se toman con el tiempo medio. Si las fallas se agrupan, la cifra es solo una guía aproximada."
+				"en": "The failure rate is treated as constant, so MTBF is total hours divided by failures. Hours are operating hours, not calendar hours. A unit still running counts only if it was left running or taken out for a reason unrelated to being about to fail. Repairs are taken as the average repair time, and availability is the long-run figure. Where failures bunch together the number is only a rough guide.",
+				"es": "La tasa de fallos se trata como constante, así que el MTBF son las horas totales entre los fallos. Las horas son horas en marcha, no de calendario. Una unidad en marcha cuenta solo si siguió funcionando o se retiró por un motivo que no tenga que ver con estar a punto de fallar. Las reparaciones se toman como el tiempo medio y la disponibilidad es la cifra a largo plazo. Si los fallos se agrupan, el número es solo orientativo."
 			}
 		]
 	},
@@ -196,6 +230,268 @@
 							"es": "3 fallos en 4695 horas son 0.639 por 1000 horas, la inversa del MTBF."
 						},
 						"tolerance": 0.01
+					}
+				]
+			}
+		},
+		{
+			"id": "w1",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Check the method on a published test",
+				"es": "Comprueba el método con un ensayo publicado"
+			},
+			"brief": {
+				"en": "Before you trust your own figures, reproduce a published test of 20 rate gyroscopes. Failed units are not replaced. These are not repaired, so the source calls the result MTTF (mean time to failure); the arithmetic is the same as your MTBF.",
+				"es": "Antes de fiarte de tus cifras, reproduce un ensayo publicado de 20 giróscopos. Las unidades falladas no se sustituyen. No se reparan, así que la fuente llama al resultado MTTF (tiempo medio hasta el fallo); la cuenta es la misma que la de tu MTBF."
+			},
+			"sheet": [
+				{
+					"en": "Test 1: 20 units run for 30 days. 9 fail, on days 27.4, 13.5, 10.5, 20.0, 23.6, 29.1, 27.7, 5.1 and 14.4.",
+					"es": "Ensayo 1: 20 unidades durante 30 días. Fallan 9, los días 27,4, 13,5, 10,5, 20,0, 23,6, 29,1, 27,7, 5,1 y 14,4."
+				},
+				{
+					"en": "Test 2: the same test goes on until a tenth unit fails, at 41.2 days, and then stops.",
+					"es": "Ensayo 2: el mismo ensayo sigue hasta que falla una décima unidad, a los 41,2 días, y entonces se detiene."
+				}
+			],
+			"imperfect": {
+				"en": "The source says none of the failures came from a manufacturing fault or wear. On your plant you would have to check that.",
+				"es": "La fuente dice que ningún fallo vino de un defecto de fabricación ni del desgaste. En tu planta habría que comprobarlo."
+			},
+			"data": {},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "test1",
+						"label": {
+							"en": "Test 1: mean time to failure (days)",
+							"es": "Ensayo 1: tiempo medio hasta el fallo (días)"
+						},
+						"expect": {
+							"stat": "mtbf",
+							"args": [
+								[
+									{
+										"hours": 27.4,
+										"failed": true
+									},
+									{
+										"hours": 13.5,
+										"failed": true
+									},
+									{
+										"hours": 10.5,
+										"failed": true
+									},
+									{
+										"hours": 20.0,
+										"failed": true
+									},
+									{
+										"hours": 23.6,
+										"failed": true
+									},
+									{
+										"hours": 29.1,
+										"failed": true
+									},
+									{
+										"hours": 27.7,
+										"failed": true
+									},
+									{
+										"hours": 5.1,
+										"failed": true
+									},
+									{
+										"hours": 14.4,
+										"failed": true
+									},
+									{
+										"hours": 30,
+										"failed": false
+									},
+									{
+										"hours": 30,
+										"failed": false
+									},
+									{
+										"hours": 30,
+										"failed": false
+									},
+									{
+										"hours": 30,
+										"failed": false
+									},
+									{
+										"hours": 30,
+										"failed": false
+									},
+									{
+										"hours": 30,
+										"failed": false
+									},
+									{
+										"hours": 30,
+										"failed": false
+									},
+									{
+										"hours": 30,
+										"failed": false
+									},
+									{
+										"hours": 30,
+										"failed": false
+									},
+									{
+										"hours": 30,
+										"failed": false
+									},
+									{
+										"hours": 30,
+										"failed": false
+									}
+								]
+							]
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "(171.3 + 11 x 30) / 9 = 501.3 / 9 = 55.7 days.",
+							"es": "(171,3 + 11 x 30) / 9 = 501,3 / 9 = 55,7 días."
+						},
+						"errors": [
+							{
+								"near": 19.03,
+								"tolerance": 0.05,
+								"why": {
+									"en": "That averages the 9 failed units only and drops the 330 days the other 11 ran.",
+									"es": "Eso hace la media de las 9 falladas y deja fuera los 330 días de las otras 11."
+								},
+								"misconception": "average_failed_only"
+							},
+							{
+								"near": 25.07,
+								"tolerance": 0.05,
+								"why": {
+									"en": "That divides by the 20 units. Divide by the 9 failures.",
+									"es": "Eso divide entre las 20 unidades. Divide entre los 9 fallos."
+								},
+								"misconception": "divide_by_units"
+							}
+						]
+					},
+					{
+						"id": "test2",
+						"label": {
+							"en": "Test 2: mean time to failure (days)",
+							"es": "Ensayo 2: tiempo medio hasta el fallo (días)"
+						},
+						"expect": {
+							"stat": "mtbf",
+							"args": [
+								[
+									{
+										"hours": 27.4,
+										"failed": true
+									},
+									{
+										"hours": 13.5,
+										"failed": true
+									},
+									{
+										"hours": 10.5,
+										"failed": true
+									},
+									{
+										"hours": 20.0,
+										"failed": true
+									},
+									{
+										"hours": 23.6,
+										"failed": true
+									},
+									{
+										"hours": 29.1,
+										"failed": true
+									},
+									{
+										"hours": 27.7,
+										"failed": true
+									},
+									{
+										"hours": 5.1,
+										"failed": true
+									},
+									{
+										"hours": 14.4,
+										"failed": true
+									},
+									{
+										"hours": 41.2,
+										"failed": true
+									},
+									{
+										"hours": 41.2,
+										"failed": false
+									},
+									{
+										"hours": 41.2,
+										"failed": false
+									},
+									{
+										"hours": 41.2,
+										"failed": false
+									},
+									{
+										"hours": 41.2,
+										"failed": false
+									},
+									{
+										"hours": 41.2,
+										"failed": false
+									},
+									{
+										"hours": 41.2,
+										"failed": false
+									},
+									{
+										"hours": 41.2,
+										"failed": false
+									},
+									{
+										"hours": 41.2,
+										"failed": false
+									},
+									{
+										"hours": 41.2,
+										"failed": false
+									},
+									{
+										"hours": 41.2,
+										"failed": false
+									}
+								]
+							]
+						},
+						"tolerance": 0.06,
+						"why": {
+							"en": "(212.5 + 10 x 41.2) / 10 = 624.5 / 10 = 62.4 days.",
+							"es": "(212,5 + 10 x 41,2) / 10 = 624,5 / 10 = 62,4 días."
+						},
+						"errors": [
+							{
+								"near": 21.25,
+								"tolerance": 0.06,
+								"why": {
+									"en": "That averages the 10 failed units only.",
+									"es": "Eso hace la media de las 10 falladas."
+								},
+								"misconception": "average_failed_only"
+							}
+						]
 					}
 				]
 			}
@@ -452,10 +748,154 @@
 							"value": 300
 						},
 						"why": {
-							"en": "1000 - 700 = 300 h. Four failures bunched in 300 hours suggest wear-out. MTBF assumes a constant rate, so treat 855 h as rough and plan a wear check.",
-							"es": "1000 - 700 = 300 h. Cuatro fallos agrupados en 300 horas sugieren desgaste. El MTBF supone una tasa constante, así que toma 855 h como aproximado y planifica una revisión de desgaste."
+							"en": "1000 - 700 = 300 h. Four failures bunched in 300 hours hint at wear-out. A range is a hint, not a test of randomness, so treat 855 h as rough and plan a wear check.",
+							"es": "1000 - 700 = 300 h. Cuatro fallos agrupados en 300 horas sugieren desgaste. Un rango es un indicio, no una prueba de aleatoriedad: toma 855 h como orientativo y planifica una revisión de desgaste."
 						},
 						"tolerance": 1.0
+					}
+				]
+			}
+		},
+		{
+			"id": "c1",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Write the plan for three machines",
+				"es": "Escribe el plan para tres máquinas"
+			},
+			"brief": {
+				"en": "Three machines have very different failure histories. Work out each MTBF, then choose an action for each within the budget. Write your reason, and what could make your number wrong. Sales promises dates on these machines, the crew does the extra work and finance pays for the parts.",
+				"es": "Tres máquinas tienen historiales de fallos muy distintos. Calcula cada MTBF y elige una acción para cada una dentro del presupuesto. Escribe tu motivo y qué podría hacer erróneo tu número. Ventas promete fechas con estas máquinas, el equipo hace el trabajo extra y finanzas paga las piezas."
+			},
+			"sheet": [
+				{
+					"en": "Filler: failed at 500 h and 700 h; three more units still running at 1200 h each. Average repair 16 h.",
+					"es": "Llenadora: fallos a las 500 h y 700 h; otras tres unidades siguen en marcha con 1200 h cada una. Reparación media 16 h."
+				},
+				{
+					"en": "Labeller: failed at 300, 350, 420 and 430 h; one unit still running at 500 h. Average repair 3 h.",
+					"es": "Etiquetadora: fallos a las 300, 350, 420 y 430 h; una unidad sigue en marcha con 500 h. Reparación media 3 h."
+				},
+				{
+					"en": "Case packer: failed once, at 200 h; three units still running at 900 h each. Average repair 30 h.",
+					"es": "Encajadora: un fallo, a las 200 h; tres unidades siguen en marcha con 900 h cada una. Reparación media 30 h."
+				},
+				{
+					"en": "Budget $8,000. The plan must save at least 60 downtime hours a year.",
+					"es": "Presupuesto 8.000 $. El plan debe ahorrar al menos 60 horas de parada al año."
+				},
+				{
+					"en": "Filler: repair kit $4,000 saves about 27 h a year; wear check $3,000 saves about 13 h.",
+					"es": "Llenadora: el kit de reparación cuesta 4000 $ y ahorra unas 27 h al año; la revisión de desgaste cuesta 3000 $ y ahorra unas 13 h."
+				},
+				{
+					"en": "Labeller: repair kit $2,000 saves about 16 h a year; wear check $1,500 saves about 24 h.",
+					"es": "Etiquetadora: el kit de reparación cuesta 2000 $ y ahorra unas 16 h al año; la revisión de desgaste cuesta 1500 $ y ahorra unas 24 h."
+				},
+				{
+					"en": "Case packer: repair kit $5,000 saves about 41 h a year; wear check $2,500 saves about 10 h.",
+					"es": "Encajadora: el kit de reparación cuesta 5000 $ y ahorra unas 41 h al año; la revisión de desgaste cuesta 2500 $ y ahorra unas 10 h."
+				}
+			],
+			"imperfect": {
+				"en": "The savings are the maintenance lead's estimates. The case packer's figure rests on one failure, and nobody noted why the running units were still running.",
+				"es": "Los ahorros son estimaciones del responsable de mantenimiento. La cifra de la encajadora se apoya en un solo fallo, y nadie anotó por qué las unidades en marcha seguían así."
+			},
+			"data": {},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "budget",
+						"kind": "total",
+						"column": "action",
+						"amounts": {
+							"filler": {
+								"none": 0,
+								"kit": 4000,
+								"check": 3000
+							},
+							"labeller": {
+								"none": 0,
+								"kit": 2000,
+								"check": 1500
+							},
+							"packer": {
+								"none": 0,
+								"kit": 5000,
+								"check": 2500
+							}
+						},
+						"text": {
+							"en": "The plan costs at most $8,000.",
+							"es": "El plan cuesta como mucho 8.000 $."
+						},
+						"why": {
+							"en": "There is no more money than that this year.",
+							"es": "No hay más dinero que ese este año."
+						},
+						"max": 8000
+					},
+					{
+						"id": "saved",
+						"kind": "total",
+						"column": "action",
+						"amounts": {
+							"filler": {
+								"none": 0,
+								"kit": 27,
+								"check": 13
+							},
+							"labeller": {
+								"none": 0,
+								"kit": 16,
+								"check": 24
+							},
+							"packer": {
+								"none": 0,
+								"kit": 41,
+								"check": 10
+							}
+						},
+						"text": {
+							"en": "The plan saves at least 60 downtime hours a year.",
+							"es": "El plan ahorra al menos 60 horas de parada al año."
+						},
+						"why": {
+							"en": "With less than 60 hours the promised dates still slip.",
+							"es": "Con menos de 60 horas las fechas prometidas siguen incumpliéndose."
+						},
+						"min": 60
+					},
+					{
+						"id": "reasons",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 12,
+						"text": {
+							"en": "Every machine has a written reason.",
+							"es": "Cada máquina tiene un motivo escrito."
+						},
+						"why": {
+							"en": "A choice with no written reason cannot be checked or defended by anyone else.",
+							"es": "Una elección sin motivo escrito no la puede comprobar ni defender nadie más."
+						}
+					},
+					{
+						"id": "doubts",
+						"kind": "filled",
+						"column": "doubt",
+						"min_length": 12,
+						"text": {
+							"en": "Every machine says what could make its number wrong.",
+							"es": "Cada máquina dice qué podría hacer erróneo su número."
+						},
+						"why": {
+							"en": "A figure from a few failures presented as certain misleads whoever plans from it.",
+							"es": "Una cifra de pocos fallos presentada como segura engaña a quien planifica con ella."
+						}
 					}
 				]
 			}
@@ -463,7 +903,7 @@
 	],
 	"follow_up_case": {
 		"id": "f1",
-		"difficulty": 3,
+		"difficulty": 4,
 		"follow_up": true,
 		"title": {
 			"en": "Unfamiliar case: the packing machines",
@@ -546,6 +986,135 @@
 					"tolerance": 0.001
 				}
 			]
+		}
+	},
+	"registers": {
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Your intervention plan",
+				"es": "Tu plan de intervención"
+			},
+			"columns": [
+				{
+					"id": "mtbf",
+					"kind": "number",
+					"label": {
+						"en": "MTBF you worked out (h)",
+						"es": "MTBF que has calculado (h)"
+					}
+				},
+				{
+					"id": "action",
+					"kind": "choice",
+					"label": {
+						"en": "Action",
+						"es": "Acción"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "No change",
+								"es": "Sin cambios"
+							}
+						},
+						{
+							"id": "kit",
+							"label": {
+								"en": "Stock a repair kit",
+								"es": "Tener un kit de reparación"
+							}
+						},
+						{
+							"id": "check",
+							"label": {
+								"en": "Planned wear check",
+								"es": "Revisión de desgaste planificada"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				},
+				{
+					"id": "doubt",
+					"kind": "text",
+					"label": {
+						"en": "What could make the number wrong",
+						"es": "Qué podría hacer erróneo el número"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "filler",
+					"label": {
+						"en": "Filler",
+						"es": "Llenadora"
+					}
+				},
+				{
+					"id": "labeller",
+					"label": {
+						"en": "Labeller",
+						"es": "Etiquetadora"
+					}
+				},
+				{
+					"id": "packer",
+					"label": {
+						"en": "Case packer",
+						"es": "Encajadora"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"filler.mtbf": {
+						"accept": [
+							{
+								"min": 2399,
+								"max": 2401
+							}
+						],
+						"why": {
+							"en": "All operating hours, running units included, divided by the failures: 2400 h.",
+							"es": "Todas las horas en marcha, incluidas las unidades que siguen, entre los fallos: 2400 h."
+						}
+					},
+					"labeller.mtbf": {
+						"accept": [
+							{
+								"min": 499,
+								"max": 501
+							}
+						],
+						"why": {
+							"en": "All operating hours, running units included, divided by the failures: 500 h.",
+							"es": "Todas las horas en marcha, incluidas las unidades que siguen, entre los fallos: 500 h."
+						}
+					},
+					"packer.mtbf": {
+						"accept": [
+							{
+								"min": 2899,
+								"max": 2901
+							}
+						],
+						"why": {
+							"en": "All operating hours, running units included, divided by the failures: 2900 h.",
+							"es": "Todas las horas en marcha, incluidas las unidades que siguen, entre los fallos: 2900 h."
+						}
+					}
+				}
+			}
 		}
 	},
 	"rubric": {
@@ -775,6 +1344,93 @@
 						}
 					}
 				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No usable plan.",
+							"es": "Sin un plan utilizable."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "All three MTBF right.",
+							"es": "Los tres MTBF correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "c1:ok.filler.mtbf",
+									"eq": true
+								},
+								{
+									"metric": "c1:ok.labeller.mtbf",
+									"eq": true
+								},
+								{
+									"metric": "c1:ok.packer.mtbf",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "MTBF right and a plan that meets every criterion.",
+							"es": "MTBF correctos y un plan que cumple todos los criterios."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "c1:ok.filler.mtbf",
+									"eq": true
+								},
+								{
+									"metric": "c1:ok.labeller.mtbf",
+									"eq": true
+								},
+								{
+									"metric": "c1:ok.packer.mtbf",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.budget",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.saved",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.reasons",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.doubts",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
 			}
 		]
 	},
@@ -791,6 +1447,7 @@
 			},
 			"exposed_by": [
 				"s1",
+				"w1",
 				"s2",
 				"f1"
 			],
@@ -815,6 +1472,7 @@
 			},
 			"exposed_by": [
 				"s1",
+				"w1",
 				"s2",
 				"f1"
 			],
@@ -851,7 +1509,7 @@
 		}
 	],
 	"instructor": {
-		"session_minutes": 60,
+		"session_minutes": 75,
 		"plan": [
 			{
 				"minutes": 10,
@@ -868,10 +1526,24 @@
 				}
 			},
 			{
+				"minutes": 5,
+				"activity": {
+					"en": "Published gyroscope test: reproduce both figures.",
+					"es": "Ensayo publicado de giróscopos: reproducir las dos cifras."
+				}
+			},
+			{
 				"minutes": 15,
 				"activity": {
 					"en": "Scenario 2: downtime and money for two lines; discuss wear-out.",
 					"es": "Escenario 2: parada y dinero de dos líneas; debatir el desgaste."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Write the three-machine plan and defend one doubt to a partner.",
+					"es": "Escribir el plan de las tres máquinas y defender una duda ante un compañero."
 				}
 			},
 			{
@@ -894,8 +1566,16 @@
 		],
 		"reading": [
 			{
-				"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, reliability chapter (source to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "Breneman, J., 'Introduction to Reliability - Reliability Testing', course slides on the ASQ Reliability Division site (file in the August 2024 folder), MTTF estimates, examples 1 to 3 and 7",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Malaiya, Y. K. (Colorado State University), CS 530 Fault Tolerant Computing, 'Reliability Analysis', 12 February 2020, mean times, failures with repair and the constant failure rate assumption",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Lindqvist, B. (Norwegian University of Science and Technology), TMA4275 Lifetime Analysis, 'Slides 5: Censoring and Kaplan-Meier estimator' (2014 course folder), censoring types and independent censoring",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
