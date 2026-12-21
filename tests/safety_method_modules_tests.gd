@@ -57,9 +57,10 @@ func right_response(m: Dictionary, sid: String) -> Dictionary:
 	state.order=Reg.sorted_order(spec,state) if not spec.get("rank",{}).is_empty() else Reg.rows(spec).map(func(r): return str(r.id))
 	return {"state":state}
 
-## Plant hazard rebuild: #497 machine guarding (SA24). Two different safe plans and one unsafe one.
+## Plant hazard rebuild: #497 machine guarding (SA24) and #498 energy isolation (SA7). Two different safe plans and one unsafe one.
 const PLANS_1={
 	"sa24-machine-guarding":{"good":[{"feed":"redesign","guard":"fixed","restart":"auth","reports":"reopen","order":"date"},{"feed":"method","guard":"interlock","restart":"auth","reports":"reopen","order":"date"}],"unsafe":{"feed":"method","guard":"loose","restart":"word","reports":"reopen","order":"push"},"fails":"crit.guard"},
+	"sa7-energy-isolation":{"good":[{"who":"own","hold":"locks","check":"try","restart":"auth","fault":"cause"},{"who":"borrow","hold":"box","check":"try","restart":"auth","fault":"cause"}],"unsafe":{"who":"helper","hold":"paused","check":"screen","restart":"prod","fault":"reset"},"fails":"crit.held"},
 }
 
 func plant_hazards_1() -> void:
@@ -74,6 +75,10 @@ func plant_hazards_1() -> void:
 			var items: Array=Module.scenario(m,"s2").task.items
 			check(roundi(Module.expected_value(items[0]))==12 and roundi(Module.expected_value(items[1]))==20,"SA24: OSHA's printed chart figures")
 			check(Module.check_task(m,"s2",{"values":{"now":12}},"en").metrics["misconception.old_stop_time"],"SA24: the old stopping time is named")
+		else:
+			# Bulzacchelli et al. 2008, Am J Ind Med 51:728-734, as printed: 592 incidents; 58.8%, 5.2% and 1.2%.
+			var items: Array=Module.scenario(m,"s2").task.items
+			check(absf(Module.expected_value(items[0])-58.8)<0.05 and absf(Module.expected_value(items[1])-5.2)<0.05 and absf(Module.expected_value(items[2])-1.2)<0.05,"SA7: the published shares")
 		var plan: Dictionary=PLANS_1[id]
 		var all: Dictionary={}
 		for s in m.scenarios+[m.follow_up_case]:
