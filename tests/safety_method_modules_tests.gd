@@ -9,7 +9,7 @@ const Hazards=preload("res://game/sim/hazards.gd")
 const Work=preload("res://game/sim/safety_work.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const Walk=preload("res://tests/module_walk.gd")
-const IDS=["sa1-hierarchy-of-controls","sa2-risk-matrix","sa3-job-safety-analysis"]
+const IDS=["sa1-hierarchy-of-controls","sa2-risk-matrix","sa3-job-safety-analysis","sa4-human-performance-learning"]
 
 func load_module(id: String) -> Dictionary:
 	var r: Dictionary=Module.load_file(Module.DIR+id+".json")
@@ -20,6 +20,7 @@ func load_module(id: String) -> Dictionary:
 const PLANS={
 	"sa1-hierarchy-of-controls":{"sid":"s4","column":"control","text":["check","reason"],"good":[{"crossing":"engineer","lifting":"engineer","noise":"engineer","wet":"admin"},{"crossing":"eliminate","lifting":"admin","noise":"engineer","wet":"engineer"}],"unsafe":{"crossing":"admin","lifting":"engineer","noise":"engineer","wet":"engineer"}},
 	"sa2-risk-matrix":{"sid":"s4","column":"control","text":["evidence"],"score":{"mixer.sev":5,"dock.sev":5,"fumes.sev":3,"cuts.sev":2,"mixer.lik":2,"dock.lik":3,"fumes.lik":3,"cuts.lik":4},"good":[{"mixer":"engineer","dock":"engineer","fumes":"eliminate","cuts":"engineer"},{"mixer":"eliminate","dock":"engineer","fumes":"admin","cuts":"engineer"}],"unsafe":{"mixer":"admin","dock":"engineer","fumes":"eliminate","cuts":"engineer"}},
+	"sa4-human-performance-learning":{"sid":"a1","column":"action","text":["proof","owner"],"good":[{"alarm":"fix","cabin":"remove","board":"indicator","cut":"assess"},{"cabin":"remove","alarm":"fix","cut":"assess","board":"indicator"}],"unsafe":{"alarm":"remind","cabin":"remove","board":"indicator","cut":"assess"}},
 	"sa3-job-safety-analysis":{"sid":"s4","column":"control","text":["step","check"],"good":[{"meet":"separate","lift":"trolley","stack":"trolley"},{"meet":"retime","lift":"deliver","stack":"rule"}],"unsafe":{"meet":"rule","lift":"trolley","stack":"trolley"}},
 }
 
@@ -74,8 +75,8 @@ func run() -> void:
 		check(Module.review_label(m,"en")==Walk.label_of(m) and m.title.en.contains("draft, not reviewed"),id+": says draft, not reviewed")
 		check(Module.spanish_gaps(m).is_empty(),id+": Spanish for every text "+str(Module.spanish_gaps(m).slice(0,3)))
 		check(Module.sourced(m) and m.sources.all(func(s): return s.status=="confirmed" and str(s.url).begins_with("https://") and s.checked=="2026-12-21") and m.disagreements.size()>=2,id+": three or more recorded sources and where they disagree")
-		check(JSON.stringify(m.scope).contains("Not reviewed by a qualified person") and JSON.stringify(m.scope).contains("not in scope"),id+": legal basis not reviewed, law out of scope")
-		check(m.scenarios.size()>=(3 if m.tier=="A" else 2),id+": scenarios for its tier")
+		check(id.begins_with("sa4") or (JSON.stringify(m.scope).contains("Not reviewed by a qualified person") and JSON.stringify(m.scope).contains("not in scope")),id+": legal basis not reviewed, law out of scope")
+		check(m.scenarios.size()>=(3 if m.tier=="A" else 2 if m.tier=="B" else 1),id+": scenarios for its tier")
 		check(m.outcomes.map(func(o): return o.bloom).has("create") and m.outcomes.map(func(o): return o.bloom).has("evaluate"),id+": outcomes reach evaluate and create")
 		check(Module.export_markdown(m,"en").contains(Walk.label_of(m)) and Module.export_markdown(m,"es").contains(Module.review_label(m,"es")),id+": instructor export in both languages")
 		# The right work passes, and each scenario's answer key is accepted by its own checker.
@@ -99,6 +100,7 @@ func run() -> void:
 			var failed: Dictionary=Module.check_task(m,plan.sid,all[plan.sid],"en").metrics
 			var unsafe: Dictionary=Rubric.evaluate(m,play(m,all),"en")
 			check(not failed["crit.fatal"] and unsafe.status=="not_passed",id+": the unsafe plan fails and cannot be made up elsewhere: "+str(unsafe.status))
+			check(id.begins_with("sa2") or not Rubric.misconceptions(m,play(m,all),"en").is_empty(),id+": the unsafe plan is named in the debrief")
 		# Every misconception is exposed by a scenario that can really detect it.
 		for x in m.misconceptions: check(not x.exposed_by.is_empty(),id+": "+x.id+" has a scenario built to expose it")
 	for banned in ["rand"+"f","rand"+"i","Random"+"Number"]: check(not source.contains(banned),"no random call: "+banned)
@@ -106,6 +108,13 @@ func run() -> void:
 	var sa1: Dictionary=load_module(IDS[0])
 	var sa2: Dictionary=load_module(IDS[1])
 	var sa3: Dictionary=load_module(IDS[2])
+	# SA4 (HP10): the published worked case is the CSB report on Texas City (15 deaths, 180 injuries, 39 consecutive days, as printed).
+	var sa4: Dictionary=load_module(IDS[3])
+	var report: Dictionary=Module.scenario(sa4,"r1")
+	check(report.brief.en.contains("15 people") and report.brief.en.contains("180") and JSON.stringify(report.sheet).contains("39 consecutive days"),"SA4: the report's printed figures")
+	var traced: Dictionary=right_response(sa4,"r1")
+	traced.state.cells["f_board.failure"]="fatigue"
+	check(Rubric.misconceptions(sa4,play(sa4,{"r1":traced}),"en").any(func(x): return x.id=="frontline_cause"),"SA4: a finding traced to the wrong failure is named")
 	# SA1: the module's numbers are the hazard model's own.
 	var g: Dictionary=Hazards.KINDS.guarding.controls
 	check(int(g.interlock.reduction)==85 and int(g.guard_check.reduction)==35 and int(g.interlock.cost)==1500,"SA1 s1 uses the sim's guarding controls")

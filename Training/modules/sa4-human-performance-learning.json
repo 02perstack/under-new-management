@@ -41,16 +41,58 @@
 				"en": "Compare executive follow-up options for a critical concern: an owner, an independent review, limits on operation and feedback to the person who raised it.",
 				"es": "Comparar opciones de seguimiento de la dirección ante una preocupación crítica: un responsable, una revisión competente, límites a la operación y una respuesta a quien la planteó."
 			}
+		},
+		{
+			"id": "create",
+			"bloom": "create",
+			"text": {
+				"en": "Write a follow-up plan for a site you have not seen: an action, the evidence that would show it worked and who owns it.",
+				"es": "Redactar un plan de seguimiento para una planta que no conoces: una acción, la evidencia de que funcionó y su responsable."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "Source to be confirmed: U.S. Chemical Safety Board public findings on organizational and safety deficiencies at all levels of the BP Texas City refinery (2005). https://www.csb.gov/u-s-chemical-safety-board-concludes-organizational-and-safety-deficiencies-at-all-levels-of-the-bp-corporation-caused-march-2005-texas-city-disaster-that-killed-15-injured-180/ Wording and edition to be checked by a subject expert.",
-			"status": "to be confirmed"
+			"cite": "Hopkins, A. (Australian National University), 'Thinking About Process Safety Indicators', Working Paper 53, National Research Centre for OHS Regulation, May 2007",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://static1.squarespace.com/static/536316c1e4b03715f2388918/t/5602010ae4b0ceaec9081a62/1442971914428/WP+53+Thinking+About+Process+Safety+Indicators.pdf",
+			"jurisdiction": "Australia",
+			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Source to be confirmed: a reference on process-safety leading and lagging indicators and on reporting culture. Not yet chosen.",
-			"status": "to be confirmed"
+			"cite": "IChemE Safety Centre, Lead Process Safety Metrics: supplementary guide, risk-based audit programme, August 2023",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.icheme.org/media/22670/lead-process-safety-metrics-supplementary-guide-risk-based-audit-programme.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Reason, J. (University of Manchester), 'Human error: models and management', BMJ 320, 2000, pp. 768-770",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://qi.elft.nhs.uk/wp-content/uploads/2026/02/r_03-james-reason-2000-human-error.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "US Chemical Safety and Hazard Investigation Board, Investigation Digest: The 20th Anniversary of the 2005 Fatal BP America Refinery Explosion in Texas City, TX, March 2025",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.csb.gov/assets/1/6/CSB_BPTC_Investigation_Digest_v3_(004).pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Leading against lagging indicators. Hopkins finds the line between them unclear and says what matters is that the events counted concern process hazards and happen often enough to show a trend, even if they are lagging. The IChemE Safety Centre guidance puts its weight on leading measures that check critical controls.",
+			"es": "Indicadores adelantados frente a atrasados. Hopkins ve poco clara la frontera y dice que lo importante es que los sucesos contados sean de peligros de proceso y ocurran lo bastante para mostrar tendencia, aunque sean atrasados. La guía del IChemE Safety Centre pone el peso en medidas adelantadas que comprueban controles críticos."
+		},
+		{
+			"en": "Tying safety figures to pay. The investigation and inquiry after Texas City led to calls for process safety measures in incentives; Hopkins warns that once money depends on a measure, people may manage the measure and not the hazard, above all with activity counts.",
+			"es": "Ligar cifras de seguridad a la paga. La investigación tras Texas City llevó a pedir medidas de seguridad de procesos en los incentivos; Hopkins advierte que, cuando hay dinero detrás de una medida, se puede gestionar la medida y no el peligro, sobre todo con recuentos de actividad."
 		}
 	],
 	"scope": {
@@ -68,8 +110,8 @@
 		],
 		"simplifications": [
 			{
-				"en": "The three cases are original learning cases written for the game. They are not reconstructions of real events, and the figures are invented for teaching.",
-				"es": "Los tres casos son casos didácticos originales escritos para el juego. No son reconstrucciones de hechos reales y las cifras son inventadas con fines didácticos."
+				"en": "The report-reading task summarises a real published US report (CSB, Texas City, 2005) in the game's own words, with one pay figure as quoted by Hopkins. Read the report before teaching from the summary. The other cases are invented.",
+				"es": "La tarea de lectura resume con palabras propias un informe real publicado en EE. UU. (CSB, Texas City, 2005), con una cifra de paga citada por Hopkins. Lee el informe antes de enseñar con el resumen. Los demás casos son inventados."
 			},
 			{
 				"en": "Each case is scored on the one best option. The rubric sees the choice, not the reasoning; the instructor judges the reasoning in discussion.",
@@ -138,6 +180,54 @@
 			}
 		},
 		{
+			"id": "r1",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Read a public investigation",
+				"es": "Lee una investigación pública"
+			},
+			"brief": {
+				"en": "The US Chemical Safety Board investigated the 2005 BP Texas City refinery explosion, which killed 15 people and injured 180. For each finding, choose the management failure behind it and the fact that supports it.",
+				"es": "La Junta de Seguridad Química de EE. UU. investigó la explosión de 2005 en la refinería de BP en Texas City, con 15 muertos y 180 heridos. Para cada hallazgo elige el fallo de gestión que hay detrás y el hecho que lo sostiene."
+			},
+			"sheet": [
+				{
+					"en": "Siting: all the deaths and many serious injuries were in or around contractor trailers placed near process areas for convenient access.",
+					"es": "Ubicación: todas las muertes y muchas lesiones graves fueron en o junto a remolques de contratistas puestos cerca del proceso por comodidad."
+				},
+				{
+					"en": "Measures: companies typically relied on personal injury indicators rather than ones that could help prevent catastrophic failures.",
+					"es": "Medidas: las empresas solían basarse en indicadores de lesiones personales y no en los que ayudan a evitar fallos catastróficos."
+				},
+				{
+					"en": "Hours: some employees in key roles had worked 12-hour shifts for up to 39 consecutive days.",
+					"es": "Horas: parte del personal en puestos clave había hecho turnos de 12 horas hasta 39 días consecutivos."
+				},
+				{
+					"en": "Leaders: budgets were cut despite serious deficiencies; turnarounds, safety committee meetings, fire drills and training were affected.",
+					"es": "Dirección: se recortó el presupuesto pese a deficiencias graves; afectó a paradas, comités, simulacros y formación."
+				},
+				{
+					"en": "Change: budget cuts, staff reductions and reorganisation were not put through a management of change review.",
+					"es": "Cambios: recortes, reducciones de plantilla y reorganización no pasaron una revisión de gestión del cambio."
+				},
+				{
+					"en": "Pay (CSB, as quoted by Hopkins): 50% of the site bonus came from cost leadership and 10% from safety, measured as recordable injuries.",
+					"es": "Paga (CSB, citado por Hopkins): el 50 % de la prima venía del liderazgo en costes y el 10 % de la seguridad, medida como lesiones registrables."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "This is a short summary of a long report, written 20 years on. It omits the sequence of events on purpose.",
+				"es": "Es un resumen breve de un informe largo, escrito 20 años después. Omite a propósito la secuencia de los hechos."
+			},
+			"task": {
+				"type": "register",
+				"register": "report"
+			}
+		},
+		{
 			"id": "s2",
 			"difficulty": 2,
 			"follow_up": false,
@@ -146,8 +236,8 @@
 				"es": "Evidencia incompleta de un ingeniero de turno"
 			},
 			"brief": {
-				"en": "A shift engineer reports that a scheduled safety-system test was skipped twice and asks for the step to be reinstated. The site manager replies that the reporter is overly cautious and the safety figures are clean. The engineer has two shift logs, not the full test record. Choose the response.",
-				"es": "Un ingeniero de turno informa de que una prueba programada de un sistema de seguridad se omitió dos veces y pide que se restablezca el paso. El director de planta responde que el informante es demasiado cauto y que las cifras de seguridad son buenas. El ingeniero tiene dos registros de turno, no el registro completo de la prueba. Elija la respuesta."
+				"en": "A shift engineer reports that a scheduled safety-system test was skipped twice and asks for the step to be reinstated. The site manager replies that the reporter is overly cautious and the safety figures are clean. The engineer has two shift logs, not the full test record. Decide what happens to the step and what the engineer is told.",
+				"es": "Un ingeniero de turno informa de que una prueba programada de un sistema de seguridad se omitió dos veces y pide que se restablezca el paso. El director de planta responde que el informante es demasiado cauto y que las cifras de seguridad son buenas. El ingeniero tiene dos registros de turno, no el registro completo de la prueba. Decida qué pasa con el paso y qué se le dice al ingeniero."
 			},
 			"data": {},
 			"imperfect": {
@@ -155,43 +245,160 @@
 				"es": "Dos registros de turno no son el registro completo de la prueba, y el ingeniero podría no haber visto una prueba de recuperación hecha en otro turno."
 			},
 			"task": {
-				"type": "decision",
-				"options": [
+				"type": "register",
+				"register": "skipped"
+			}
+		},
+		{
+			"id": "a1",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Apply the findings to another site",
+				"es": "Aplica los hallazgos a otra planta"
+			},
+			"brief": {
+				"en": "You advise the manager of a different plant. Choose one action for each concern, say what evidence would show it worked and who owns it. Output and the maintenance budget are under pressure.",
+				"es": "Asesoras al responsable de otra planta. Elige una acción para cada preocupación, di qué evidencia mostraría que funcionó y quién responde. La producción y el presupuesto de mantenimiento están bajo presión."
+			},
+			"sheet": [
+				{
+					"en": "The override log shows 37 overrides of one high-pressure alarm in a month.",
+					"es": "El registro muestra 37 anulaciones de una alarma de alta presión en un mes."
+				},
+				{
+					"en": "The contractor cabin was placed there to save walking time.",
+					"es": "La caseta se puso ahí para ahorrar paseos."
+				},
+				{
+					"en": "Finance wants the control-room cut in next quarter's budget.",
+					"es": "Finanzas quiere el recorte de la sala de control en el presupuesto del próximo trimestre."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The log does not say who approved each override, and no one has checked the cabin's distance.",
+				"es": "El registro no dice quién aprobó cada anulación y nadie ha comprobado la distancia de la caseta."
+			},
+			"task": {
+				"type": "register",
+				"register": "follow",
+				"criteria": [
 					{
-						"id": "close_report",
-						"label": {
-							"en": "Thank the engineer, note that the figures are clean, and close the report.",
-							"es": "Agradecer al ingeniero, anotar que las cifras son buenas y cerrar el informe."
+						"id": "fatal",
+						"kind": "total",
+						"text": {
+							"en": "Neither concern that can kill is answered with a reminder or a report",
+							"es": "Ninguna preocupación que pueda matar se responde con un recordatorio o un informe"
 						},
-						"level": 0,
 						"why": {
-							"en": "Incomplete evidence is a reason to investigate, not a reason to drop the concern. Closing the report silences the one person who saw the gap.",
-							"es": "La evidencia incompleta es motivo para investigar, no para descartar la preocupación. Cerrar el informe silencia a la única persona que vio el hueco."
-						}
+							"en": "Where the exposure can be removed or the failed barrier restored, training and dashboards leave it in place.",
+							"es": "Si se puede quitar la exposición o restablecer la barrera, formar o informar la dejan ahí."
+						},
+						"column": "action",
+						"amounts": {
+							"alarm": {
+								"remove": 1,
+								"fix": 0,
+								"indicator": 1,
+								"assess": 1,
+								"remind": 1
+							},
+							"cabin": {
+								"remove": 0,
+								"fix": 1,
+								"indicator": 1,
+								"assess": 1,
+								"remind": 1
+							},
+							"board": {
+								"remove": 0,
+								"fix": 0,
+								"indicator": 0,
+								"assess": 0,
+								"remind": 0
+							},
+							"cut": {
+								"remove": 0,
+								"fix": 0,
+								"indicator": 0,
+								"assess": 0,
+								"remind": 0
+							}
+						},
+						"max": 0
 					},
 					{
-						"id": "review_keep_running",
-						"label": {
-							"en": "Ask for the full test records and review them, but keep the test schedule as it is until then.",
-							"es": "Pedir los registros completos de la prueba y revisarlos, pero mantener el calendario de pruebas como está hasta entonces."
+						"id": "fit",
+						"kind": "total",
+						"text": {
+							"en": "Each action answers its own concern",
+							"es": "Cada acción responde a su preocupación"
 						},
-						"level": 1,
 						"why": {
-							"en": "Asking for the records is right. Leaving a possibly skipped safety test unaddressed while you wait is not.",
-							"es": "Pedir los registros es correcto. Dejar sin atender una posible omisión de una prueba de seguridad mientras se espera no lo es."
-						}
+							"en": "An action aimed at another concern leaves this one open.",
+							"es": "Una acción dirigida a otra deja esta abierta."
+						},
+						"column": "action",
+						"amounts": {
+							"alarm": {
+								"remove": 1,
+								"fix": 0,
+								"indicator": 1,
+								"assess": 1,
+								"remind": 1
+							},
+							"cabin": {
+								"remove": 0,
+								"fix": 1,
+								"indicator": 1,
+								"assess": 1,
+								"remind": 1
+							},
+							"board": {
+								"remove": 1,
+								"fix": 1,
+								"indicator": 0,
+								"assess": 1,
+								"remind": 1
+							},
+							"cut": {
+								"remove": 1,
+								"fix": 1,
+								"indicator": 1,
+								"assess": 0,
+								"remind": 1
+							}
+						},
+						"max": 0
 					},
 					{
-						"id": "pause_and_protect",
-						"label": {
-							"en": "Thank the engineer, pause the affected step until a competent person has reviewed the records, and make clear the engineer will not be blamed for raising it.",
-							"es": "Agradecer al ingeniero, detener el paso afectado hasta que una persona competente revise los registros y dejar claro que no será culpado por plantearlo."
+						"id": "proof",
+						"kind": "filled",
+						"text": {
+							"en": "Every action names the evidence that will show it worked",
+							"es": "Cada acción indica la evidencia de que funcionó"
 						},
-						"level": 2,
 						"why": {
-							"en": "The concern gets a competent review and a limit on operation while the evidence is incomplete, and the reporter stays willing to speak up.",
-							"es": "La preocupación recibe una revisión competente y un límite a la operación mientras la evidencia está incompleta, y quien informa sigue dispuesto a hablar."
-						}
+							"en": "An action marked done is not evidence that the control works.",
+							"es": "Una acción marcada como hecha no prueba que el control funcione."
+						},
+						"column": "proof",
+						"min_length": 20
+					},
+					{
+						"id": "owner",
+						"kind": "filled",
+						"text": {
+							"en": "Every action has an owner and a date",
+							"es": "Cada acción tiene responsable y fecha"
+						},
+						"why": {
+							"en": "An action with no owner tends to stay open.",
+							"es": "Una acción sin responsable suele quedarse abierta."
+						},
+						"column": "owner",
+						"min_length": 10
 					}
 				]
 			}
@@ -256,13 +463,514 @@
 			]
 		}
 	},
-	"registers": {},
+	"registers": {
+		"report": {
+			"id": "report",
+			"title": {
+				"en": "Finding, management failure, evidence",
+				"es": "Hallazgo, fallo de gestión, evidencia"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "failure",
+					"kind": "choice",
+					"label": {
+						"en": "Management failure",
+						"es": "Fallo de gestión"
+					},
+					"choices": [
+						{
+							"id": "siting",
+							"label": {
+								"en": "People placed where a release would reach them",
+								"es": "Personas situadas donde alcanzaría un escape"
+							}
+						},
+						{
+							"id": "measures",
+							"label": {
+								"en": "The wrong measures watched",
+								"es": "Se vigilaban las medidas equivocadas"
+							}
+						},
+						{
+							"id": "fatigue",
+							"label": {
+								"en": "Working hours let fatigue build up",
+								"es": "Las jornadas dejaban acumular fatiga"
+							}
+						},
+						{
+							"id": "oversight",
+							"label": {
+								"en": "Leaders cut spending without acting on known deficiencies",
+								"es": "La dirección recortó gasto sin actuar sobre deficiencias conocidas"
+							}
+						},
+						{
+							"id": "change",
+							"label": {
+								"en": "Changes to money, people or structure were not assessed",
+								"es": "No se evaluaron cambios de dinero, personal u organización"
+							}
+						},
+						{
+							"id": "reward",
+							"label": {
+								"en": "Pay rewarded cost and injury figures, not process safety",
+								"es": "La paga premiaba coste y lesiones, no la seguridad de procesos"
+							}
+						}
+					]
+				},
+				{
+					"id": "evidence",
+					"kind": "choice",
+					"label": {
+						"en": "Evidence from the report",
+						"es": "Evidencia del informe"
+					},
+					"choices": [
+						{
+							"id": "trailers",
+							"label": {
+								"en": "Every death was in or around contractor trailers near the unit",
+								"es": "Todas las muertes fueron en o junto a remolques de contratistas cercanos a la unidad"
+							}
+						},
+						{
+							"id": "injuries",
+							"label": {
+								"en": "Companies typically tracked slips, trips and falls",
+								"es": "Las empresas solían seguir resbalones, tropiezos y caídas"
+							}
+						},
+						{
+							"id": "shifts",
+							"label": {
+								"en": "Some key staff worked 12-hour shifts for up to 39 days in a row",
+								"es": "Parte del personal clave hizo turnos de 12 horas hasta 39 días seguidos"
+							}
+						},
+						{
+							"id": "cuts",
+							"label": {
+								"en": "Budget cuts hit turnarounds, safety meetings, drills and training",
+								"es": "Los recortes afectaron a paradas de mantenimiento, reuniones, simulacros y formación"
+							}
+						},
+						{
+							"id": "moc",
+							"label": {
+								"en": "No change review for budget cuts, staff reductions or reorganisation",
+								"es": "Sin revisión de cambios para recortes, reducciones de plantilla o reorganización"
+							}
+						},
+						{
+							"id": "bonus",
+							"label": {
+								"en": "Half the site bonus rested on cost, a tenth on recordable injuries",
+								"es": "La mitad de la prima dependía del coste y una décima de las lesiones registrables"
+							}
+						}
+					]
+				},
+				{
+					"id": "note",
+					"kind": "text",
+					"label": {
+						"en": "Why",
+						"es": "Por qué"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "f_siting",
+					"label": {
+						"en": "Finding: occupied trailers stood close to a hazardous unit",
+						"es": "Hallazgo: había remolques ocupados junto a una unidad peligrosa"
+					}
+				},
+				{
+					"id": "f_measures",
+					"label": {
+						"en": "Finding: the industry lacked a way to measure process safety",
+						"es": "Hallazgo: el sector carecía de forma de medir la seguridad de procesos"
+					}
+				},
+				{
+					"id": "f_fatigue",
+					"label": {
+						"en": "Finding: fatigue likely contributed",
+						"es": "Hallazgo: la fatiga probablemente contribuyó"
+					}
+				},
+				{
+					"id": "f_board",
+					"label": {
+						"en": "Finding: the chief executive and board did not oversee safety effectively",
+						"es": "Hallazgo: el director y el consejo no supervisaron la seguridad con eficacia"
+					}
+				},
+				{
+					"id": "f_change",
+					"label": {
+						"en": "Finding: organisational changes impaired process safety",
+						"es": "Hallazgo: cambios organizativos deterioraron la seguridad de procesos"
+					}
+				},
+				{
+					"id": "f_pay",
+					"label": {
+						"en": "Finding: the incentive system left process safety out",
+						"es": "Hallazgo: el sistema de incentivos dejaba fuera la seguridad de procesos"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"f_siting.failure": {
+						"accept": [
+							"siting"
+						],
+						"why": {
+							"en": "Read what the finding says management did or did not do.",
+							"es": "Lee qué dice el hallazgo que hizo o no hizo la dirección."
+						}
+					},
+					"f_siting.evidence": {
+						"accept": [
+							"trailers"
+						],
+						"why": {
+							"en": "The evidence must be a fact from the report that shows this finding, not another one.",
+							"es": "La evidencia debe ser un hecho del informe que muestre este hallazgo y no otro."
+						}
+					},
+					"f_measures.failure": {
+						"accept": [
+							"measures"
+						],
+						"why": {
+							"en": "Read what the finding says management did or did not do.",
+							"es": "Lee qué dice el hallazgo que hizo o no hizo la dirección."
+						}
+					},
+					"f_measures.evidence": {
+						"accept": [
+							"injuries"
+						],
+						"why": {
+							"en": "The evidence must be a fact from the report that shows this finding, not another one.",
+							"es": "La evidencia debe ser un hecho del informe que muestre este hallazgo y no otro."
+						}
+					},
+					"f_fatigue.failure": {
+						"accept": [
+							"fatigue"
+						],
+						"why": {
+							"en": "Read what the finding says management did or did not do.",
+							"es": "Lee qué dice el hallazgo que hizo o no hizo la dirección."
+						}
+					},
+					"f_fatigue.evidence": {
+						"accept": [
+							"shifts"
+						],
+						"why": {
+							"en": "The evidence must be a fact from the report that shows this finding, not another one.",
+							"es": "La evidencia debe ser un hecho del informe que muestre este hallazgo y no otro."
+						}
+					},
+					"f_board.failure": {
+						"accept": [
+							"oversight"
+						],
+						"why": {
+							"en": "Read what the finding says management did or did not do.",
+							"es": "Lee qué dice el hallazgo que hizo o no hizo la dirección."
+						}
+					},
+					"f_board.evidence": {
+						"accept": [
+							"cuts"
+						],
+						"why": {
+							"en": "The evidence must be a fact from the report that shows this finding, not another one.",
+							"es": "La evidencia debe ser un hecho del informe que muestre este hallazgo y no otro."
+						}
+					},
+					"f_change.failure": {
+						"accept": [
+							"change",
+							"oversight"
+						],
+						"why": {
+							"en": "The finding is that changes were not assessed; calling it weak oversight can also be defended.",
+							"es": "El hallazgo es que no se evaluaron los cambios; también puede defenderse como supervisión débil."
+						}
+					},
+					"f_change.evidence": {
+						"accept": [
+							"moc"
+						],
+						"why": {
+							"en": "The evidence must be a fact from the report that shows this finding, not another one.",
+							"es": "La evidencia debe ser un hecho del informe que muestre este hallazgo y no otro."
+						}
+					},
+					"f_pay.failure": {
+						"accept": [
+							"reward"
+						],
+						"why": {
+							"en": "Read what the finding says management did or did not do.",
+							"es": "Lee qué dice el hallazgo que hizo o no hizo la dirección."
+						}
+					},
+					"f_pay.evidence": {
+						"accept": [
+							"bonus"
+						],
+						"why": {
+							"en": "The evidence must be a fact from the report that shows this finding, not another one.",
+							"es": "La evidencia debe ser un hecho del informe que muestre este hallazgo y no otro."
+						}
+					}
+				}
+			}
+		},
+		"follow": {
+			"id": "follow",
+			"title": {
+				"en": "Your follow-up plan",
+				"es": "Tu plan de seguimiento"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "action",
+					"kind": "choice",
+					"label": {
+						"en": "Action",
+						"es": "Acción"
+					},
+					"choices": [
+						{
+							"id": "remove",
+							"label": {
+								"en": "Move the occupied cabin away from the unit (removes the exposure)",
+								"es": "Alejar la caseta ocupada de la unidad (quita la exposición)"
+							}
+						},
+						{
+							"id": "fix",
+							"label": {
+								"en": "Restore the alarm and stop the unit while it is bypassed (engineering and limit)",
+								"es": "Restablecer la alarma y parar la unidad mientras esté anulada (ingeniería y límite)"
+							}
+						},
+						{
+							"id": "indicator",
+							"label": {
+								"en": "Report overrides and overdue tests to the board with the injury figure",
+								"es": "Informar al consejo de anulaciones y pruebas atrasadas junto a las lesiones"
+							}
+						},
+						{
+							"id": "assess",
+							"label": {
+								"en": "Review the planned staff cut as a change before it happens",
+								"es": "Revisar el recorte de plantilla como un cambio antes de hacerlo"
+							}
+						},
+						{
+							"id": "remind",
+							"label": {
+								"en": "Send a reminder and retrain the operators",
+								"es": "Enviar un recordatorio y volver a formar a los operarios"
+							}
+						}
+					]
+				},
+				{
+					"id": "proof",
+					"kind": "text",
+					"label": {
+						"en": "What evidence will show it worked",
+						"es": "Qué evidencia mostrará que funcionó"
+					}
+				},
+				{
+					"id": "owner",
+					"kind": "text",
+					"label": {
+						"en": "Who owns it, and by when",
+						"es": "Quién responde y para cuándo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "alarm",
+					"label": {
+						"en": "A high-pressure alarm is often overridden (a release can kill)",
+						"es": "Una alarma de alta presión se anula a menudo (un escape puede matar)"
+					}
+				},
+				{
+					"id": "cabin",
+					"label": {
+						"en": "A contractor cabin stands beside that unit (people can be killed)",
+						"es": "Una caseta de contratistas está junto a esa unidad (puede haber muertos)"
+					}
+				},
+				{
+					"id": "board",
+					"label": {
+						"en": "The board sees only 400 days without a recordable injury",
+						"es": "El consejo solo ve 400 días sin lesión registrable"
+					}
+				},
+				{
+					"id": "cut",
+					"label": {
+						"en": "A staff cut is planned for the control room",
+						"es": "Se planea recortar personal en la sala de control"
+					}
+				}
+			],
+			"answer": {
+				"cells": {}
+			}
+		},
+		"skipped": {
+			"id": "skipped",
+			"title": {
+				"en": "The skipped test",
+				"es": "La prueba omitida"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "action",
+					"kind": "choice",
+					"label": {
+						"en": "What you do",
+						"es": "Qué haces"
+					},
+					"choices": [
+						{
+							"id": "close",
+							"label": {
+								"en": "Close the report: the figures are clean",
+								"es": "Cerrar el informe: las cifras están limpias"
+							}
+						},
+						{
+							"id": "review",
+							"label": {
+								"en": "Get the full records; change nothing until they arrive",
+								"es": "Pedir los registros completos; no cambiar nada hasta tenerlos"
+							}
+						},
+						{
+							"id": "pause",
+							"label": {
+								"en": "Pause the affected step until a competent person has reviewed the records",
+								"es": "Detener el paso afectado hasta que una persona competente revise los registros"
+							}
+						},
+						{
+							"id": "thank",
+							"label": {
+								"en": "Thank the engineer and make clear that raising it brings no blame",
+								"es": "Agradecer al ingeniero y dejar claro que plantearlo no trae culpa"
+							}
+						},
+						{
+							"id": "caution",
+							"label": {
+								"en": "Ask the engineer to be sure before raising such things",
+								"es": "Pedir al ingeniero que se asegure antes de plantear estas cosas"
+							}
+						}
+					]
+				},
+				{
+					"id": "note",
+					"kind": "text",
+					"label": {
+						"en": "Why",
+						"es": "Por qué"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "step",
+					"label": {
+						"en": "The skipped test step",
+						"es": "El paso de la prueba omitida"
+					}
+				},
+				{
+					"id": "reporter",
+					"label": {
+						"en": "The engineer who raised it",
+						"es": "El ingeniero que lo planteó"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"step.action": {
+						"accept": [
+							"pause"
+						],
+						"why": {
+							"en": "Partial evidence of a skipped safety test is a reason to hold the step while the records are found, not to carry on.",
+							"es": "Una prueba de seguridad posiblemente omitida es motivo para detener el paso mientras se buscan los registros, no para seguir."
+						}
+					},
+					"reporter.action": {
+						"accept": [
+							"thank"
+						],
+						"why": {
+							"en": "Without reports there is no way to see recurring traps; a reporter who is doubted stops reporting.",
+							"es": "Sin avisos no se ven las trampas que se repiten; quien es puesto en duda deja de avisar."
+						}
+					}
+				}
+			}
+		}
+	},
 	"rubric": {
 		"pass": {
 			"min_pct": 60,
 			"min_each_level": 1
 		},
-		"follow_up": {"scenario": "f1"},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "accountability",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.choice",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		},
 		"outcomes": [
 			{
 				"id": "metrics",
@@ -270,14 +978,33 @@
 				"levels": [
 					{
 						"level": 0,
-						"name": {"en": "Not yet", "es": "Aún no"},
-						"descriptor": {"en": "No evidence at this level.", "es": "Sin evidencia en este nivel."}
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
 					},
 					{
 						"level": 1,
-						"name": {"en": "Partly", "es": "Parcial"},
-						"descriptor": {"en": "Sees that a clean injury figure does not show that controls work.", "es": "Ve que una cifra limpia de lesiones no demuestra que los controles funcionen."},
-						"when": {"all": [{"metric": "s1:ok.choice", "eq": true}]}
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Sees that a clean injury figure does not show that controls work.",
+							"es": "Ve que una cifra limpia de lesiones no demuestra que los controles funcionen."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.choice",
+									"eq": true
+								}
+							]
+						}
 					}
 				]
 			},
@@ -287,20 +1014,64 @@
 				"levels": [
 					{
 						"level": 0,
-						"name": {"en": "Not yet", "es": "Aún no"},
-						"descriptor": {"en": "No evidence at this level.", "es": "Sin evidencia en este nivel."}
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
 					},
 					{
 						"level": 1,
-						"name": {"en": "Partly", "es": "Parcial"},
-						"descriptor": {"en": "Works out what evidence is missing before judging the report.", "es": "Identifica qué evidencia falta antes de juzgar el informe."},
-						"when": {"all": [{"metric": "s2:complete", "eq": true}]}
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Most findings of the report traced to a management failure.",
+							"es": "La mayoría de hallazgos del informe ligados a un fallo de gestión."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "r1:complete",
+									"eq": true
+								},
+								{
+									"metric": "r1:cells_pct",
+									"gte": 60
+								}
+							]
+						}
 					},
 					{
 						"level": 2,
-						"name": {"en": "Secure", "es": "Seguro"},
-						"descriptor": {"en": "Acts on the concern while the evidence is still incomplete.", "es": "Actúa sobre la preocupación mientras la evidencia sigue incompleta."},
-						"when": {"all": [{"metric": "s2:ok.choice", "eq": true}]}
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "80% or more of failures and evidence right, and the incomplete report handled.",
+							"es": "80 % o más de fallos y evidencias correctos, y bien tratado el informe incompleto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "r1:complete",
+									"eq": true
+								},
+								{
+									"metric": "r1:cells_pct",
+									"gte": 80
+								},
+								{
+									"metric": "s2:ok.step.action",
+									"eq": true
+								}
+							]
+						}
 					}
 				]
 			},
@@ -310,20 +1081,131 @@
 				"levels": [
 					{
 						"level": 0,
-						"name": {"en": "Not yet", "es": "Aún no"},
-						"descriptor": {"en": "No evidence at this level.", "es": "Sin evidencia en este nivel."}
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
 					},
 					{
 						"level": 1,
-						"name": {"en": "Partly", "es": "Parcial"},
-						"descriptor": {"en": "Answers the executive question for the first case.", "es": "Responde a la cuestión de la dirección en el primer caso."},
-						"when": {"all": [{"metric": "s1:complete", "eq": true}]}
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Answers the executive question for the first case.",
+							"es": "Responde a la cuestión de la dirección en el primer caso."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:complete",
+									"eq": true
+								}
+							]
+						}
 					},
 					{
 						"level": 2,
-						"name": {"en": "Secure", "es": "Seguro"},
-						"descriptor": {"en": "Names a competent owner, limits unsafe operation and protects the person who raised the concern, in both cases.", "es": "Nombra un responsable competente, limita la operación insegura y protege a quien planteó la preocupación, en ambos casos."},
-						"when": {"all": [{"metric": "s1:ok.choice", "eq": true}, {"metric": "s2:ok.choice", "eq": true}]}
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Names a competent owner, limits unsafe operation and protects the person who raised the concern, in both cases.",
+							"es": "Nombra un responsable competente, limita la operación insegura y protege a quien planteó la preocupación, en ambos casos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.choice",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.step.action",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "create",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "A plan that answers both concerns that can kill with more than reminders or reports.",
+							"es": "Un plan que responde a las dos preocupaciones mortales con más que recordatorios o informes."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:complete",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.fatal",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also: each action fits, with evidence and an owner.",
+							"es": "Además: cada acción encaja, con evidencia y responsable."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:complete",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.fatal",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.fit",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.proof",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.owner",
+									"eq": true
+								}
+							]
+						}
 					}
 				]
 			}
@@ -340,9 +1222,17 @@
 				"en": "Injury counts look backwards. A critical control can fail for months with no injury. Ask what the open concern is before you trust the board.",
 				"es": "Los recuentos de lesiones miran hacia atrás. Un control crítico puede fallar durante meses sin lesiones. Pregunte cuál es la preocupación abierta antes de fiarse del panel."
 			},
-			"exposed_by": ["s1"],
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
 			"detect": {
-				"any": [{"metric": "s1:decision_level", "eq": 0}]
+				"any": [
+					{
+						"metric": "decision_level",
+						"eq": 0
+					}
+				]
 			}
 		},
 		{
@@ -355,41 +1245,82 @@
 				"en": "Missing records are a reason to find them, and to pause the risky step while you do. Closing the report because the proof is partial lets the gap stay open.",
 				"es": "Los registros que faltan son motivo para buscarlos, y para detener el paso arriesgado mientras tanto. Cerrar el informe porque la prueba es parcial deja abierto el hueco."
 			},
-			"exposed_by": ["s2"],
+			"exposed_by": [
+				"s2"
+			],
 			"detect": {
-				"any": [{"metric": "s2:decision_level", "eq": 0}]
+				"any": [
+					{
+						"metric": "ok.step.action",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "frontline_cause",
+			"title": {
+				"en": "A report's lesson is what the front line did wrong",
+				"es": "La lección de un informe es lo que hizo mal la primera línea"
+			},
+			"explain": {
+				"en": "Errors have causes further back: decisions on money, staffing, layout and measures. Read each finding for the management failure and the fact that shows it.",
+				"es": "Los errores tienen causas más atrás: decisiones sobre dinero, personal, distribución y medidas. Lee cada hallazgo buscando el fallo de gestión y el hecho que lo muestra."
+			},
+			"exposed_by": [
+				"r1",
+				"a1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.f_board.failure",
+						"eq": false
+					},
+					{
+						"metric": "crit.fatal",
+						"eq": false
+					}
+				]
 			}
 		}
 	],
 	"instructor": {
-		"session_minutes": 60,
+		"session_minutes": 90,
 		"plan": [
 			{
 				"minutes": 10,
 				"activity": {
-					"en": "Warm-up: why a clean injury count says little about whether controls work.",
-					"es": "Calentamiento: por qué un recuento limpio de lesiones dice poco sobre si funcionan los controles."
+					"en": "Warm-up: what a clean injury count does not say.",
+					"es": "Calentamiento: lo que no dice un recuento limpio de lesiones."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Read the Texas City summary and trace each finding to a failure and evidence.",
+					"es": "Leer el resumen de Texas City y ligar cada hallazgo a un fallo y una evidencia."
 				}
 			},
 			{
 				"minutes": 20,
 				"activity": {
-					"en": "Scenarios 1 and 2 in pairs: choose a response and give the reason in one sentence each.",
-					"es": "Escenarios 1 y 2 en parejas: elegir una respuesta y dar la razón en una frase cada una."
+					"en": "Scenarios 1 and 2 in pairs.",
+					"es": "Escenarios 1 y 2 en parejas."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Write the follow-up plan and challenge another pair's evidence.",
+					"es": "Escribir el plan de seguimiento y cuestionar la evidencia de otra pareja."
 				}
 			},
 			{
 				"minutes": 15,
 				"activity": {
-					"en": "Debrief on executive accountability: owner, review, limits on operation and feedback to the reporter. No casualty scoring.",
-					"es": "Puesta en común sobre la responsabilidad de la dirección: responsable, revisión, límites a la operación y respuesta a quien informa. Sin puntuar víctimas."
-				}
-			},
-			{
-				"minutes": 15,
-				"activity": {
-					"en": "Unfamiliar case alone, then debrief on what the bonus rewards.",
-					"es": "Caso nuevo en solitario y puesta en común sobre lo que premia la prima."
+					"en": "Unfamiliar case alone, then debrief.",
+					"es": "Caso nuevo en solitario y puesta en común."
 				}
 			}
 		],
@@ -405,8 +1336,20 @@
 		],
 		"reading": [
 			{
-				"cite": "Source to be confirmed: the U.S. Chemical Safety Board public findings on the 2005 Texas City refinery disaster (organizational deficiencies). Edition not chosen.",
-				"status": "to be confirmed"
+				"cite": "Hopkins, A. (Australian National University), 'Thinking About Process Safety Indicators', Working Paper 53, National Research Centre for OHS Regulation, May 2007",
+				"status": "confirmed"
+			},
+			{
+				"cite": "IChemE Safety Centre, Lead Process Safety Metrics: supplementary guide, risk-based audit programme, August 2023",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Reason, J. (University of Manchester), 'Human error: models and management', BMJ 320, 2000, pp. 768-770",
+				"status": "confirmed"
+			},
+			{
+				"cite": "US Chemical Safety and Hazard Investigation Board, Investigation Digest: The 20th Anniversary of the 2005 Fatal BP America Refinery Explosion in Texas City, TX, March 2025",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
