@@ -19721,5 +19721,248 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3586",
+    "description": "A manager can release a product in lots: the release preview compares one lot with a chosen lot size on setup minutes, first delivery, finish and expected scrap, and each lot rounds its good pieces down on its own (#1258)",
+    "release": "v1",
+    "owner": "Production and routing",
+    "acceptance": "route_model_tests.gd checks lot splitting, the per-lot rounding of expected good units (10 pieces at 95% is 9 in one lot and 8 in two lots of 5), setup and first delivery for two lot sizes and release in lots through release_work_order; production_surface_tests.gd checks the release preview.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/item_master.gd",
+      "game/sim/route_model.gd",
+      "game/ui/production_surface.gd"
+    ],
+    "tests": [
+      "tests/route_model_tests.gd",
+      "tests/production_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3587",
+    "description": "A manager can pace release to a pitch in minutes: the rules page shows each station's blocked and starved minutes for a paced line and calls a pitch faster than the slowest station a mistake (#1260)",
+    "release": "v1",
+    "owner": "Production and routing",
+    "acceptance": "heijunka_tests.gd checks the paced release rule, its pitch validation and a matched pitch against a too-fast pitch (first station blocks, orders queue, output unchanged); inventory_surface_tests.gd checks the rules page shows blocked and starved minutes and the too-fast warning.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/release_policy.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/heijunka_tests.gd",
+      "tests/inventory_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3588",
+    "description": "A manager compares running an operation in house against sending it outside (fee, return and inspection time, machine minutes freed), the fee posts once at dispatch and a late return shows it missed the due time (#1268)",
+    "release": "v1",
+    "owner": "Production and routing",
+    "acceptance": "production_surface_tests.gd checks the comparison figures, the fee posting once through the ledger at dispatch, no second charge, save validation while the work is out and a late return.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/route_model.gd",
+      "game/ui/production_surface.gd"
+    ],
+    "tests": [
+      "tests/production_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3589",
+    "description": "A manager proposes price, lead time and a weekly minimum to a supplier from the purchasing desk; the supplier accepts, counters or declines by a stated rule, agreed terms apply to new orders only and a missed minimum is charged once per week (#1269)",
+    "release": "v1",
+    "owner": "Purchasing and supply",
+    "acceptance": "sweep_proof_tests.gd checks decline, counter and accept, that an earlier order keeps its price and arrival, a shortfall charged once and save validation; operations_desk_tests.gd drives the proposals on the purchasing page.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/supplier_performance.gd",
+      "game/sim/simulation.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/sweep_proof_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3590",
+    "description": "A workforce manager compares overtime, a single-shift temporary worker at a premium wage and declining work for a demand peak (wage cost, overtime, shortfall, declined minutes, fatigue) on the labour plan page, and the next shift runs on the choice; the temporary worker leaves when the shift closes (#1289)",
+    "release": "v1",
+    "owner": "People and workforce",
+    "acceptance": "people_tests.gd checks the three options, the temporary worker cost, coverage and wage window, charged overtime and departure at shift close; people_surface_tests.gd checks the comparison on the labour plan page.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/people.gd",
+      "game/sim/crew_wellbeing.gd",
+      "game/sim/simulation.gd",
+      "game/sim/event_text.gd",
+      "game/ui/people_surface.gd"
+    ],
+    "tests": [
+      "tests/people_tests.gd",
+      "tests/people_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3591",
+    "description": "A worker proposes an improvement from a recorded delay or blockage that names them; the manager funds it now, schedules it for the next shift or declines with a reason; the time is protected, the trial is measured with StandardChange and its result, including no improvement, is credited to that worker (#1290)",
+    "release": "v1",
+    "owner": "People and workforce",
+    "acceptance": "crew_wellbeing_tests.gd checks raising from a recorded delay, fund, schedule and decline with a reason, protected time, a no-gain and a gain result credited to the worker and save validation; people_surface_tests.gd drives the roster page.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/crew_wellbeing.gd",
+      "game/sim/event_text.gd",
+      "game/ui/people_surface.gd"
+    ],
+    "tests": [
+      "tests/crew_wellbeing_tests.gd",
+      "tests/people_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3592",
+    "description": "The player opens a read-only company history page of dated entries from milestones, capital projects and crew commitments, with setbacks beside achievements and a link to each source page (#1304)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "campaign_chapters_tests.gd checks a company with no history, one with a stopped project and a broken commitment beside a milestone, ordering, links and save and load.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/campaign_chapters.gd",
+      "game/ui/campaign_progress_ui.gd"
+    ],
+    "tests": [
+      "tests/campaign_chapters_tests.gd",
+      "tests/campaign_map_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3593",
+    "description": "The player enters photo mode from display settings, which hides the interface and pauses the clock, and saves the floor as a PNG in the user folder with a caption of company name, shift and scenario, without changing the model (#1305)",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "acceptance": "run_camera_tests.gd checks the interface hides and returns, the caption, the file written to the user folder, no file without an image, and a model identical before and after.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_camera.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/run_camera_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3594",
+    "description": "The player commits to one of three authored company ambitions, which orders the customer bids that lead and sets the measures shown at period review, each with a stated drawback and a visible restart of the count of shifts held when changed, with no stat bonus and no change to accounting (#1306)",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "hoshin_tests.gd checks bid order and review measures per ambition, identical accounting for two ambitions, the restart on change, refusals and save validation.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hoshin.gd",
+      "game/ui/campaign_progress_ui.gd",
+      "game/ui/hud_panels.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/hoshin_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3595",
+    "description": "The player takes over an authored inherited shop with an unfinished improvement, a promised order and a workaround whose cause is only revealed by inspecting it: removing it blind stops the machine for a long time, removing it after inspecting costs a short planned stop, and the company history shows which path happened (#1307)",
+    "release": "v1",
+    "owner": "Ghost and Workshops",
+    "acceptance": "kaizen_gemba_tests.gd loads the inherited scenario, checks both removal paths, the cause shown on inspection, save validation, the desk page and the history rows.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inherited_opening.gd",
+      "game/sim/scenario_io.gd",
+      "game/sim/simulation.gd",
+      "game/sim/campaign_chapters.gd",
+      "game/ui/operations_desk.gd",
+      "Training/inherited-opening.json"
+    ],
+    "tests": [
+      "tests/kaizen_gemba_tests.gd",
+      "tests/pass_marks_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3596",
+    "description": "The machine investigation card names the order at the machine, what blocks it, who owns the next step under the delegation roles and the one action that person may take within their limit or escalation to the owner, with the order link returning to the same machine (#1301)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "delegation_tests.gd checks next_step for an idle, blocked, broken and lead-stopped machine without widening authority; investigation_path_tests.gd checks the card text, no step for an idle machine and Back to the same machine.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/delegation.gd",
+      "game/ui/investigation.gd"
+    ],
+    "tests": [
+      "tests/delegation_tests.gd",
+      "tests/investigation_path_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3597",
+    "description": "The labour plan page keeps one durable draft of the chosen demand across page changes and save and load, marks it stale when anyone's availability next shift changed since it was made, and applies or discards it, refusing a stale draft (#1302)",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "acceptance": "people_surface_tests.gd checks the draft after a page change, after save and load, stale on an absence, refused when stale, discarded, and applied when current.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/people.gd",
+      "game/sim/simulation.gd",
+      "game/ui/people_surface.gd"
+    ],
+    "tests": [
+      "tests/people_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3598",
+    "description": "The manager switches the safety and quality desk between supervisor, maintenance and general manager views, which reorder the desk's exceptions, show a horizon and name who to escalate out-of-scope actions to, while granting and refusing nothing (#1299)",
+    "release": "v1",
+    "owner": "Roles (window B)",
+    "acceptance": "delegation_tests.gd checks every attempted action keeps its answer after each switch, roles and cash are untouched, the views differ, escalation names the acting holder and the setting validates; kaizen_gemba_tests.gd checks the desk page.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/delegation.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/delegation_tests.gd",
+      "tests/kaizen_gemba_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
   }
 ]
