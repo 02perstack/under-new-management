@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## Method modules SU1 (reorder point, safety stock, EOQ), SU2 (ABC and XYZ), SU3 (demand forecasting) and SU4 (forecast
 ## accuracy and bias), ACC-1901. Expected numbers are rechecked by the shared statistics engine; the stock-out replays stored
-## in the scenarios are rerun here. Nothing scored uses a random number. Sources: "to be confirmed".
+## in the scenarios are rerun here. Nothing scored uses a random number. A module without three recorded sources stays labelled "sources not yet recorded".
 const Walk=preload("res://tests/module_walk.gd")
 const Stats=preload("res://game/sim/stats.gd")
 const Trial=preload("res://game/sim/reorder_trial.gd")
@@ -35,7 +35,7 @@ func replay_ok(m: Dictionary, sid: String) -> bool:
 
 func run() -> void:
 	# SU1
-	var p1: Dictionary=Walk.walk(self,"su1-reorder-eoq.json",3)
+	var p1: Dictionary=Walk.walk(self,"su1-reorder-eoq.json",5)
 	var m1: Dictionary=p1.module
 	check(near(Stats.eoq(12000,50,2),expect_of(m1,"s1","eoq"),0.05) and near(Stats.eoq(12000,50,2),774.5967,0.001),"SU1 s1: EOQ sqrt(2 x 12,000 x 50 / 2) = 774.6")
 	var q: float=Stats.eoq(12000,50,2)
@@ -47,6 +47,28 @@ func run() -> void:
 	check(replay_ok(m1,"s2") and replay_ok(m1,"s3"),"SU1: the stored 60-day replays match the replay engine: more buffer, fewer stock-outs, more stock held")
 	check(Trial.run([5],[1],10,5,0).stockout_units==5 and Trial.run([],[1],1,1,1).has("error") and Trial.run([5],[1],10,5,0)==Trial.run([5],[1],10,5,0),"the replay is deterministic and refuses bad input")
 	check(near(Stats.eoq(5000,30,0.25*12.0),expect_of(m1,"f1","eoq"),0.05) and near(5000.0/Stats.eoq(5000,30,3),expect_of(m1,"f1","orders"),0.05),"SU1 follow-up: EOQ 316.2 and 15.8 orders a year")
+	# Published worked case: Caplice, MIT ESD.260J Lecture 11 (2006), slides 18 and 24: EOQ 228; safety stock 217, 330, 423 and 601 at 80, 90, 95 and 99%
+	# (the slides round z to two decimals, hence the tolerance).
+	check(near(Stats.eoq(13000,50,25),228,0.5),"SU1 published: EOQ 228")
+	for pair in [[0.80,217],[0.90,330],[0.95,423],[0.99,601]]:
+		var mit: Dictionary=Stats.reorder_policy(13000.0/52.0,1316.0/sqrt(52.0),2,0,pair[0])
+		check(near(mit.safety_stock,pair[1],2.0),"SU1 published: safety stock %d at %.2f" % [pair[1],pair[0]])
+	check(near(expect_of(m1,"s4","safety95"),423,0.1) and near(expect_of(m1,"s4","safety99"),601,0.1) and near(expect_of(m1,"s4","rop95"),500+423,0.1),"SU1 s4 asks for the printed figures")
+	check(near(expect_of(m1,"f1","rop"),Stats.reorder_policy(5000.0/52.0,20,2,0,0.95).reorder_point,0.1),"SU1 follow-up reorder point 238.8")
+	var plan=func(levels: Array, reason: String) -> Dictionary:
+		var cells: Dictionary={}
+		for i in 3:
+			var row: String=["seal","bearing","film"][i]
+			cells[row+".service"]=levels[i]
+			cells[row+".reason"]=reason
+		return Module.check_task(m1,"s5",{"state":{"cells":cells,"order":[]}},"en").metrics
+	var passes=func(r: Dictionary) -> bool: return r["ok.seal.service"] and r["crit.budget"] and r["crit.stockouts"] and r["crit.why"]
+	var why: String="Needed to keep the line running."
+	var one: Dictionary=plan.call(["s99","s95","s95"],why)
+	check(passes.call(one) and passes.call(plan.call(["s99","s90","s99"],why)),"SU1 create: two different policies pass")
+	check(not passes.call(plan.call(["s95","s99","s95"],why)) and not plan.call(["s99","s99","s99"],why)["crit.budget"] and not plan.call(["s99","s90","s90"],why)["crit.stockouts"] and not plan.call(["s99","s95","s95"],"ok")["crit.why"],"SU1 create: an unsafe, unaffordable, short or unexplained policy fails")
+	Rubric.record(p1.book,"s5",one,10)
+	Rubric.record(p1.wrong,"s5",plan.call(["s90","s90","s90"],""),10)
 	Walk.grade(self,"su1-reorder-eoq.json",p1)
 
 	# SU3
