@@ -16,7 +16,31 @@ func expect_of(m: Dictionary, sid: String, item_id: String) -> float:
 				if item.id==item_id: return float(item.expect.value)
 	return NAN
 
+# US10: published figures from 19 CFR 152.103 (example 4: $2,200, freight and insurance excluded) and trade.gov "Determine
+# total export price" ($13,500, $675, $2,693.25). Every duty rate in the lesson's own case is invented.
+func us10() -> void:
+	var p: Dictionary=Walk.walk(self,"us10-tariff-cost.json",3)
+	var m: Dictionary=p.module
+	check(expect_of(m,"s2","tv")==1850.0+350.0 and expect_of(m,"s2","cif")==10000.0+1000.0+2500.0 and near(expect_of(m,"s2","duty"),0.05*13500.0,0.001) and near(expect_of(m,"s2","vat"),0.19*(13500.0+675.0),0.001),"US10 published: 2,200; 13,500; 675; 2,693.25")
+	check(near(4000.0*1.10+600.0,5000.0,0.001) and near(6000.0*1.15+900.0,7800.0,0.001) and near(2500.0*1.12+400.0,3200.0,0.001),"US10 s3: overseas landed figures 5,000, 7,800 and 3,200")
+	var plan=func(picks: Array, reason: String) -> Dictionary:
+		var cells: Dictionary={}
+		for i in 3:
+			var row: String=["gasket","casting","sensor"][i]
+			cells[row+".source"]=picks[i]
+			cells[row+".reason"]=reason
+		return Module.check_task(m,"s3",{"state":{"cells":cells,"order":[]}},"en").metrics
+	var ok=func(r: Dictionary) -> bool: return r["ok.sensor.source"] and r["crit.budget"] and r["crit.home"] and r["crit.why"]
+	var said: String="Landed cost and proof."
+	var one: Dictionary=plan.call(["home","overseas","home"],said)
+	check(ok.call(one) and ok.call(plan.call(["overseas","home","home"],said)),"US10 create: two different sourcing plans pass")
+	check(not ok.call(plan.call(["home","overseas","overseas"],said)) and not plan.call(["home","home","home"],said)["crit.budget"] and not plan.call(["overseas","overseas","home"],said)["crit.home"],"US10 create: unproven origin, overspend or too little home purchase fails")
+	Rubric.record(p.book,"s3",one,10)
+	Rubric.record(p.wrong,"s3",plan.call(["overseas","overseas","overseas"],""),10)
+	Walk.grade(self,"us10-tariff-cost.json",p)
+
 func run() -> void:
+	us10()
 	# FI4: contribution and break-even, by hand. 25 - 15 = 10; 20,000 / 10 = 2,000; 2,000 x 25 = 50,000.
 	var p4: Dictionary=Walk.walk(self,"fi4-break-even.json",5)
 	var m4: Dictionary=p4.module

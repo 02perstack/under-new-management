@@ -27,22 +27,78 @@
 			}
 		},
 		{
+			"id": "base",
+			"bloom": "analyse",
+			"text": {
+				"en": "Separate what belongs in the value duty is charged on from what does not.",
+				"es": "Separar lo que entra en el valor sobre el que se cobra el arancel de lo que no."
+			}
+		},
+		{
 			"id": "compare",
 			"bloom": "evaluate",
 			"text": {
 				"en": "Compare two quotes on landed cost and say what the number does not settle (origin, classification, entry date, contract responsibility).",
 				"es": "Comparar dos cotizaciones por costo puesto en destino y decir qué no resuelve la cifra (origen, clasificación, fecha de entrada, responsabilidad contractual)."
 			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Write a sourcing plan that fits the budget, meets a home-purchase requirement and uses no unproven origin, with a reason for each part.",
+				"es": "Redactar un plan de compras que quepa en el presupuesto, cumpla un mínimo de compra nacional y no use un origen sin probar, con un motivo para cada pieza."
+			}
 		}
 	],
 	"sources": [
 		{
-			"cite": "US Customs and Border Protection help articles linked in issue #968 (content, edition and date to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "California Institute of Technology, Office of Research Policy, 'Imports' (export compliance: landed cost, classification, Incoterms)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://researchpolicy.caltech.edu/research-security/export-compliance/shipments/imports",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Named textbook on purchasing and international trade (title and edition to be confirmed)",
-			"status": "to be confirmed"
+			"cite": "Allon, G. and Van Mieghem, J. A. (Northwestern University), 'The Mexico-China sourcing game: teaching global dual sourcing', INFORMS Transactions on Education 10(3), 2010, pp. 105-112 (author copy hosted by Wharton)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://faculty.wharton.upenn.edu/wp-content/uploads/2016/10/17-Allon-The-Mexico-China-Sourcing-Game-Teaching-Global-Dual-Sourcing.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "KPMG LLP, trade and tariff update presented to ISM Twin Cities (Institute for Supply Management), January 2022, customs valuation slides",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://twincities.ismworld.org/globalassets/chapters---ism-twin-cities/documents/pdm-presentation-and-videos/january-2022-kpmg-trade-and-tariff-update---ism-twin-cities-1-22.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Law: 19 U.S.C. 1401a, value (text published by Cornell Legal Information Institute)",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.law.cornell.edu/uscode/text/19/1401a",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Law: 19 CFR 152.103, transaction value (text published by Cornell Legal Information Institute)",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.law.cornell.edu/cfr/text/19/152.103",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "US International Trade Administration, 'Determine total export price' (trade.gov)",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.trade.gov/determine-total-export-price",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
 		}
 	],
 	"scope": {
@@ -140,11 +196,227 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Two published examples",
+				"es": "Dos ejemplos publicados"
+			},
+			"brief": {
+				"en": "(1) An example in US customs regulation: toys normally sell for $2,200, but the seller owes the buyer $350, so the buyer pays $1,850 for the toys plus $150 for ocean freight and insurance. Find the transaction value. (2) A US trade agency illustration for another country's import: invoice $10,000, insurance $1,000, freight $2,500, duty 5% and VAT 19%, both on the figures the page gives. Find the value including insurance and freight, the duty and the VAT. These rates are the page's illustration, not rates to use.",
+				"es": "(1) Un ejemplo del reglamento aduanero de EE. UU.: unos juguetes se venden normalmente a $2,200, pero el vendedor debe $350 al comprador, así que el comprador paga $1,850 por los juguetes más $150 de flete marítimo y seguro. Halla el valor de transacción. (2) Una ilustración de la agencia de comercio de EE. UU. para una importación a otro país: factura $10,000, seguro $1,000, flete $2,500, arancel 5 % e IVA 19 %, sobre las bases que da la página. Halla el valor con seguro y flete, el arancel y el IVA. Estas tasas son ilustración de la página, no tasas para usar."
+			},
+			"data": {
+				"paid_for_toys": 1850,
+				"debt_offset": 350,
+				"freight_and_insurance": 150,
+				"invoice": 10000,
+				"insurance": 1000,
+				"freight": 2500,
+				"illustrative_duty_pct": 5,
+				"illustrative_vat_pct": 19
+			},
+			"imperfect": {
+				"en": "Published examples state the facts cleanly. A real invoice may not show what part of the price is freight.",
+				"es": "Los ejemplos publicados dan los hechos limpios. Una factura real puede no mostrar qué parte del precio es flete."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "tv",
+						"label": "Transaction value of the toys ($)",
+						"expect": {
+							"value": 2200
+						},
+						"why": {
+							"en": "$1,850 paid plus the $350 debt offset = $2,200. Ocean freight and insurance are left out.",
+							"es": "$1,850 pagados más los $350 compensados = $2,200. El flete marítimo y el seguro quedan fuera."
+						},
+						"tolerance": 0.5,
+						"errors": [
+							{
+								"near": 2350,
+								"tolerance": 0.5,
+								"misconception": "freight_in_customs_value",
+								"why": {
+									"en": "2,350 adds the freight and insurance, which this US example excludes.",
+									"es": "2,350 suma el flete y el seguro, que este ejemplo de EE. UU. excluye."
+								}
+							},
+							{
+								"near": 1850,
+								"tolerance": 0.5,
+								"misconception": "invoice_is_value",
+								"why": {
+									"en": "1,850 is only the cash paid. The debt the buyer set off is part of the price.",
+									"es": "1,850 es solo el efectivo pagado. La deuda compensada forma parte del precio."
+								}
+							}
+						]
+					},
+					{
+						"id": "cif",
+						"label": "Value with insurance and freight ($)",
+						"expect": {
+							"value": 13500
+						},
+						"why": {
+							"en": "10,000 + 1,000 + 2,500 = 13,500.",
+							"es": "10,000 + 1,000 + 2,500 = 13,500."
+						},
+						"tolerance": 0.5
+					},
+					{
+						"id": "duty",
+						"label": "Illustrative duty ($)",
+						"expect": {
+							"value": 675
+						},
+						"why": {
+							"en": "5% of 13,500 = 675.",
+							"es": "5 % de 13,500 = 675."
+						},
+						"tolerance": 0.5
+					},
+					{
+						"id": "vat",
+						"label": "Illustrative VAT ($)",
+						"expect": {
+							"value": 2693.25
+						},
+						"why": {
+							"en": "19% of 13,500 + 675 = 2,693.25.",
+							"es": "19 % de 13,500 + 675 = 2,693.25."
+						},
+						"tolerance": 0.5
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Write the sourcing plan",
+				"es": "Redacta el plan de compras"
+			},
+			"brief": {
+				"en": "Choose a supplier for each part and say why. Landed spend may be at most $18,200. A fictional contract clause needs at least $9,000 of it from home suppliers. Do not rely on an origin you cannot show. All duty rates here are invented for the exercise.",
+				"es": "Elige un proveedor para cada pieza y di por qué. El gasto puesto en destino puede ser como máximo $18,200. Una cláusula contractual ficticia exige que al menos $9,000 sean de proveedores nacionales. No te apoyes en un origen que no puedas demostrar. Todas las tasas de arancel son inventadas para el ejercicio."
+			},
+			"data": {
+				"budget": 18200,
+				"home_minimum": 9000,
+				"fictional_rate_pct": {
+					"gasket": 10,
+					"casting": 15,
+					"sensor": 12
+				}
+			},
+			"sheet": [
+				{
+					"en": "Gaskets: home $5,600. Overseas: value $4,000, fictional duty 10%, freight $600; origin documents on file.",
+					"es": "Juntas: nacional $5,600. Extranjero: valor $4,000, arancel ficticio 10 %, flete $600; documentos de origen archivados."
+				},
+				{
+					"en": "Castings: home $9,000. Overseas: value $6,000, fictional duty 15%, freight $900; origin documents on file.",
+					"es": "Piezas fundidas: nacional $9,000. Extranjero: valor $6,000, arancel ficticio 15 %, flete $900; documentos de origen archivados."
+				},
+				{
+					"en": "Sensors: home $4,000. Overseas: value $2,500, fictional duty 12%, freight $400; no origin documents.",
+					"es": "Sensores: nacional $4,000. Extranjero: valor $2,500, arancel ficticio 12 %, flete $400; sin documentos de origen."
+				}
+			],
+			"imperfect": {
+				"en": "Freight is a quote and classification has not been confirmed by a customs specialist.",
+				"es": "El flete es una cotización y ningún especialista aduanero ha confirmado la clasificación."
+			},
+			"task": {
+				"type": "register",
+				"register": "sourcing",
+				"criteria": [
+					{
+						"id": "budget",
+						"kind": "total",
+						"column": "source",
+						"amounts": {
+							"gasket": {
+								"home": 5600,
+								"overseas": 5000
+							},
+							"casting": {
+								"home": 9000,
+								"overseas": 7800
+							},
+							"sensor": {
+								"home": 4000,
+								"overseas": 3200
+							}
+						},
+						"max": 18200,
+						"text": {
+							"en": "Landed spend is no more than $18,200",
+							"es": "El gasto en destino no pasa de $18,200"
+						},
+						"why": {
+							"en": "The landed figure, duty and freight included, is what finance has to pay.",
+							"es": "El costo en destino, con arancel y flete, es lo que finanzas tiene que pagar."
+						}
+					},
+					{
+						"id": "home",
+						"kind": "total",
+						"column": "source",
+						"amounts": {
+							"gasket": {
+								"home": 5600,
+								"overseas": 0
+							},
+							"casting": {
+								"home": 9000,
+								"overseas": 0
+							},
+							"sensor": {
+								"home": 4000,
+								"overseas": 0
+							}
+						},
+						"min": 9000,
+						"text": {
+							"en": "At least $9,000 is bought from home suppliers",
+							"es": "Al menos $9,000 se compran a proveedores nacionales"
+						},
+						"why": {
+							"en": "The contract clause binds the sale, so missing it can cost the whole order.",
+							"es": "La cláusula condiciona la venta, así que incumplirla puede costar todo el pedido."
+						}
+					},
+					{
+						"id": "why",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 15,
+						"text": {
+							"en": "Every row has a written reason",
+							"es": "Cada fila tiene un motivo escrito"
+						},
+						"why": {
+							"en": "The reason is what an auditor or the next buyer will read.",
+							"es": "El motivo es lo que leerá un auditor o el siguiente comprador."
+						}
+					}
+				]
+			}
 		}
 	],
 	"follow_up_case": {
 		"id": "f1",
-		"difficulty": 2,
+		"difficulty": 3,
 		"follow_up": true,
 		"title": {
 			"en": "Unfamiliar case: a different rate and freight",
@@ -260,6 +532,69 @@
 				]
 			},
 			{
+				"id": "base",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Freight or the offset debt handled wrongly.",
+							"es": "Trata mal el flete o la deuda compensada."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Transaction value right.",
+							"es": "Valor de transacción correcto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.tv",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Transaction value right and the other country's base built correctly.",
+							"es": "Valor de transacción correcto y la base del otro país bien formada."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.tv",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.cif",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.duty",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
 				"id": "compare",
 				"weight": 2,
 				"levels": [
@@ -317,6 +652,81 @@
 						}
 					}
 				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Uses the unproven origin or breaks a limit.",
+							"es": "Usa el origen sin probar o rompe un límite."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Within budget, meets the home minimum and avoids the unproven origin.",
+							"es": "Dentro del presupuesto, cumple el mínimo nacional y evita el origen sin probar."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.sensor.source",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.budget",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.home",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The same, with a reason for every part.",
+							"es": "Lo mismo, con un motivo para cada pieza."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.sensor.source",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.budget",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.home",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.why",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
 			}
 		],
 		"follow_up": {
@@ -352,7 +762,10 @@
 				"en": "Whether freight is part of customs value depends on the valuation rules and the terms of sale. Here it is outside by assumption; check the real rule before you rely on it.",
 				"es": "Que el flete forme parte del valor aduanero depende de las reglas de valoración y de los términos de venta. Aquí queda fuera por supuesto; revisa la regla real antes de confiar en ella."
 			},
-			"exposed_by": ["s1"],
+			"exposed_by": [
+				"s1",
+				"s2"
+			],
 			"detect": {
 				"any": [
 					{
@@ -361,10 +774,32 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "invoice_is_value",
+			"title": {
+				"en": "The cash on the invoice is always the customs value",
+				"es": "El efectivo de la factura es siempre el valor en aduana"
+			},
+			"explain": {
+				"en": "The price paid includes indirect payments such as a debt set off against it.",
+				"es": "El precio pagado incluye pagos indirectos, como una deuda compensada."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.invoice_is_value",
+						"eq": true
+					}
+				]
+			}
 		}
 	],
 	"instructor": {
-		"session_minutes": 40,
+		"session_minutes": 70,
 		"plan": [
 			{
 				"minutes": 10,
@@ -378,6 +813,20 @@
 				"activity": {
 					"en": "Scenario 1 alone: duty and landed outlay, then the two-quote decision.",
 					"es": "Escenario 1 en solitario: arancel y costo puesto en destino, luego la decisión entre dos cotizaciones."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "The two published examples: what is in the value and what is not.",
+					"es": "Los dos ejemplos publicados: qué entra en el valor y qué no."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Write the sourcing plan and defend it.",
+					"es": "Redactar el plan de compras y defenderlo."
 				}
 			},
 			{
@@ -396,8 +845,28 @@
 		],
 		"reading": [
 			{
-				"cite": "Named textbook on purchasing and international trade, landed cost and duty (title and edition to be confirmed)",
-				"status": "to be confirmed"
+				"cite": "California Institute of Technology, Office of Research Policy, 'Imports' (export compliance: landed cost, classification, Incoterms)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Allon, G. and Van Mieghem, J. A. (Northwestern University), 'The Mexico-China sourcing game: teaching global dual sourcing', INFORMS Transactions on Education 10(3), 2010, pp. 105-112 (author copy hosted by Wharton)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "KPMG LLP, trade and tariff update presented to ISM Twin Cities (Institute for Supply Management), January 2022, customs valuation slides",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Law: 19 U.S.C. 1401a, value (text published by Cornell Legal Information Institute)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Law: 19 CFR 152.103, transaction value (text published by Cornell Legal Information Institute)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "US International Trade Administration, 'Determine total export price' (trade.gov)",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
@@ -406,5 +875,97 @@
 				"es": "Compras; comercio internacional; costo total de propiedad"
 			}
 		]
+	},
+	"disagreements": [
+		{
+			"en": "What duty is charged on. US law leaves international freight and insurance out of the transaction value. The US trade agency notes that many countries charge duty on a value that includes them. The base depends on where the goods are going.",
+			"es": "Sobre qué se cobra el arancel. La ley de EE. UU. deja el flete y el seguro internacionales fuera del valor de transacción. La agencia de comercio de EE. UU. señala que muchos países cobran sobre un valor que los incluye. La base depende del destino de la mercancía."
+		},
+		{
+			"en": "What a landed cost includes. Caltech counts value, shipping, duties, insurance and overhead. Allon and Van Mieghem argue that the working capital tied up in a distant source belongs in it too.",
+			"es": "Qué incluye un costo puesto en destino. Caltech cuenta valor, envío, aranceles, seguro y gastos generales. Allon y Van Mieghem sostienen que el capital de trabajo inmovilizado en una fuente lejana también debe entrar."
+		}
+	],
+	"registers": {
+		"sourcing": {
+			"id": "sourcing",
+			"title": {
+				"en": "Sourcing plan",
+				"es": "Plan de compras"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "source",
+					"kind": "choice",
+					"label": {
+						"en": "Supplier",
+						"es": "Proveedor"
+					},
+					"choices": [
+						{
+							"id": "home",
+							"label": {
+								"en": "Home supplier",
+								"es": "Proveedor nacional"
+							}
+						},
+						{
+							"id": "overseas",
+							"label": {
+								"en": "Overseas supplier",
+								"es": "Proveedor extranjero"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 220,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "gasket",
+					"label": {
+						"en": "Gaskets",
+						"es": "Juntas"
+					}
+				},
+				{
+					"id": "casting",
+					"label": {
+						"en": "Castings",
+						"es": "Piezas fundidas"
+					}
+				},
+				{
+					"id": "sensor",
+					"label": {
+						"en": "Sensors",
+						"es": "Sensores"
+					}
+				}
+			],
+			"rank": {},
+			"answer": {
+				"cells": {
+					"sensor.source": {
+						"accept": [
+							"home"
+						],
+						"why": {
+							"en": "The overseas sensor has no origin evidence, so its duty and its landed figure cannot be relied on.",
+							"es": "El sensor extranjero no tiene prueba de origen, así que ni su arancel ni su costo en destino son fiables."
+						}
+					}
+				}
+			}
+		}
 	}
 }
