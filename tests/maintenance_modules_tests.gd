@@ -7,6 +7,7 @@ const Rubric=preload("res://game/sim/rubric_engine.gd")
 const Reg=preload("res://game/sim/register_builder.gd")
 const Stats=preload("res://game/sim/stats.gd")
 const Cons=preload("res://game/sim/module_consequence.gd")
+const Walk=preload("res://tests/module_walk.gd")
 const IDS=["ma12-mtbf-mttr","ma1-asset-criticality","ma3-fmeca"]
 
 func load_module(id: String) -> Dictionary:
@@ -43,8 +44,9 @@ func run() -> void:
 	for id in IDS:
 		mods[id]=load_module(id)
 		var m: Dictionary=mods[id]
-		var sourced: bool=id=="ma1-asset-criticality" # three university sources recorded (ACC-3401)
-		var english: String="Research-based, not reviewed by a qualified person" if sourced else "Draft, not reviewed by a qualified person; sources not yet recorded"
+		var sourced: bool=Module.sourced(m) # which label each file has earned; MA1 and MA3 have three sources recorded
+		if id!="ma12-mtbf-mttr": check(sourced,id+": three university sources recorded")
+		var english: String=Walk.label_of(m)
 		check(Module.review_label(m,"en")==english and not Module.is_reviewed(m),id+": labelled, never reviewed")
 		check(Module.spanish_gaps(m).is_empty(),id+": every text has Spanish: "+str(Module.spanish_gaps(m).slice(0,3)))
 		if not sourced: check(m.sources.all(func(s): return s.status=="to be confirmed"),id+": no source claims to be confirmed")
@@ -116,6 +118,8 @@ func run() -> void:
 	var play_f: Dictionary=model_state(f,"s3",func(spec,state): Reg.set_cell(spec,state,"interlock","task","none"))
 	check(not Module.check_task(f,"s3",{"state":play_f},"en").metrics["ok.interlock.task"],"MA3 s3: 'no task' for the severity-10 mode is not accepted")
 
+	ma3_template(mods["ma3-fmeca"])
+
 	# --- The rubric: a full set of model answers passes, a missing follow-up leaves it pending, a slip is named.
 	for id in IDS:
 		var m: Dictionary=mods[id]
@@ -143,3 +147,31 @@ func run() -> void:
 		for failure in failures: printerr(failure)
 		print("FAIL: %d maintenance module checks failed." % failures.size())
 		quit(1)
+
+## MA3 to the template (#571). Published: Lundteigen (NTNU), TTK4175 chapter 8, Table 5, pressure transmitter:
+## occurrence x severity printed as 21, 12, 8 and 14. Modes A (4,4,4) and B (10,2,3) are this module's own.
+func ma3_template(m: Dictionary) -> void:
+	check("create" in m.outcomes.map(func(o): return o.bloom) and m.disagreements.size()>=2,"MA3: a create outcome and two disagreements")
+	var items: Array=Module.scenario(m,"w1").task.items
+	check(items.map(func(i): return int(Module.expected_value(i)))==[21,12,8,14,64,60,10],"MA3 w1: the published 21, 12, 8, 14, then 64 against 60")
+	check(Module.check_task(m,"w1",{"values":{"first":4}},"en").metrics["misconception.rpn_alone_decides"],"MA3 w1: acting on the bigger product is named")
+	var good: Dictionary={"lid":"replace","motor":"replace","oil":"replace","belt":"cbm","lift":"test","timer":"none"}
+	var other: Dictionary={"lid":"replace","motor":"replace","oil":"replace","belt":"replace","lift":"none","timer":"none"}
+	for plan in [good,other]:
+		var r: Dictionary=mixer(m,plan)
+		check(["hours","mandatory","value","reasons"].all(func(c): return r.metrics["crit."+c]),"MA3 c1: two different plans pass: "+str(plan)+" "+str(r.consequence))
+	var unsafe: Dictionary=good.duplicate()
+	unsafe["lid"]="none"
+	unsafe["timer"]="test"
+	check(not mixer(m,unsafe).metrics["crit.mandatory"],"MA3 c1: leaving the lid interlock with no task fails")
+	var greedy: Dictionary={}
+	for row in good: greedy[row]="replace"
+	check(not mixer(m,greedy).metrics["crit.hours"],"MA3 c1: 18 hours of tasks do not fit 12")
+	check(not mixer(m,good,"").metrics["crit.reasons"],"MA3 c1: no written reasons fails that criterion")
+
+func mixer(m: Dictionary, tasks: Dictionary, reason: String="It can kill, or it earns its hours.") -> Dictionary:
+	return Module.check_task(m,"c1",{"state":model_state(m,"c1",func(spec,state):
+		for row in tasks:
+			Reg.set_cell(spec,state,row,"task",tasks[row])
+			if reason=="": state.cells.erase(row+".reason")
+			else: Reg.set_cell(spec,state,row,"reason",reason))},"en")
