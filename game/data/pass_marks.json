@@ -35,6 +35,11 @@
     "orders": 3,
     "passive_on_time": 3
    },
+   "inherited-opening": {
+    "mark": null,
+    "orders": 2,
+    "passive_on_time": 2
+   },
    "picking-shift": {
     "mark": 83,
     "orders": 6,

@@ -2,6 +2,7 @@ extends RefCounted
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const CapitalPlan=preload("res://game/sim/capital_plan.gd")
 const Units=preload("res://game/sim/units.gd")
+const InheritedOpening=preload("res://game/sim/inherited_opening.gd")
 
 const SECTORS=["fabrication","electrical","industrial"]
 const FINALE="finale"
@@ -384,6 +385,9 @@ static func history(model) -> Array:
 	for event in model.s.get("culture",{}).get("events",[]):
 		if event.kind in ["kept","broken"]:
 			rows.append({"shift":int(event.shift),"kind":"commitment","name":str(event.who),"tag":"achieved" if event.kind=="kept" else "setback","state":str(event.kind),"link":"daily","on_time":0,"cash":0})
+	for entry in model.s.get("inherited",{}).get("history",[]):
+		var inherited_tags: Dictionary={"opening":"open","inspected":"achieved","blind":"setback","informed":"achieved"}
+		rows.append({"shift":int(entry.shift),"kind":"inherited","name":InheritedOpening.TEXT[entry.event],"tag":inherited_tags[entry.event],"state":str(entry.event),"link":"inherited","on_time":0,"cash":0})
 	for index in rows.size(): rows[index].order=index
 	rows.sort_custom(func(a,b): return int(a.shift)<int(b.shift) or (int(a.shift)==int(b.shift) and int(a.order)<int(b.order)))
 	return rows

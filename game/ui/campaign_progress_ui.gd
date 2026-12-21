@@ -132,6 +132,7 @@ static func history_lines(model) -> Array[String]:
 		match row.kind:
 			"milestone": what=L.f("%s %s · %d on time · cash $%d",[L.t(row.name),L.t(row.state),row.on_time,row.cash])
 			"project": what=L.f("Project %s · %s",[row.name,L.t(row.state)])
+			"inherited": what=L.t(row.name)
 			_: what=L.f("%s %s a commitment",[row.name,L.t("kept" if row.state=="kept" else "broke")])
 		lines.append(L.f("Shift %d · %s · %s",[row.shift,L.t(row.tag),what]))
 	return lines
@@ -149,6 +150,7 @@ static func show_history(game) -> void:
 		match row.link:
 			"capital": navigation_button(game,L.t("Open the Capital plan"),game.finance_surface.show_capital)
 			"daily": navigation_button(game,L.t("Open Daily management"),game.finance_surface.show_daily)
+			"inherited": navigation_button(game,L.t("Open the inherited opening"),game.operations_desk.show_inherited)
 			_: navigation_button(game,L.t("Open campaign progress"),func(): show_board(game))
 	game.open_detail_report()
 

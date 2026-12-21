@@ -83,6 +83,7 @@ const PokaYoke=preload("res://game/sim/poka_yoke.gd")
 const KaizenEvent=preload("res://game/sim/kaizen_event.gd")
 const GembaWalk=preload("res://game/sim/gemba_walk.gd")
 const Hoshin=preload("res://game/sim/hoshin.gd")
+const InheritedOpening=preload("res://game/sim/inherited_opening.gd")
 const MethodCases=preload("res://game/sim/method_cases.gd")
 const MethodModules=preload("res://game/sim/method_modules.gd")
 ## All state is JSON-safe. One tick = one simulated minute; no rendering dependencies.
@@ -4243,6 +4244,7 @@ static func systems() -> Array[Dictionary]:
 		{name="gemba walk",valid=func(st): return GembaWalk.valid_state(st)},
 		{name="mistake-proofing",valid=func(st): return PokaYoke.valid_state(st)},
 		{name="strategy deployment",valid=func(st): return Hoshin.valid_state(st)},
+		{name="inherited opening",valid=func(st): return InheritedOpening.valid_state(st)},
 		{name="method case files",valid=func(st): return MethodCases.valid_state(st)},
 		{name="receiving schedule",valid=func(st): return valid_schedule_impact(st)},
 		{name="workshop guide",valid=func(st): return WorkshopGuideState.valid(st,SHIFT_LENGTH)},
