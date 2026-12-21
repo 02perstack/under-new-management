@@ -12,8 +12,12 @@ static func scenarios_of(m: Dictionary) -> Array:
 ## Right answers for one calculation scenario, as the module's own expected values.
 static func right(s: Dictionary) -> Dictionary:
 	var values: Dictionary={}
-	for item in s.task.items: values[item.id]=float(item.expect.value)
+	for item in s.task.items: values[item.id]=float(Module.expected_value(item))
 	return values
+
+## The label a module has earned: "Research-based" only with three recorded university or institute sources.
+static func label_of(m: Dictionary) -> String:
+	return "Research-based, not reviewed by a qualified person" if Module.sourced(m) else "Draft, not reviewed by a qualified person; sources not yet recorded"
 
 static func walk(t, file: String, tier_scenarios: int, slips_in_calculations: bool=true) -> Dictionary:
 	var loaded: Dictionary=Module.load_file(Module.DIR+file)
@@ -21,9 +25,9 @@ static func walk(t, file: String, tier_scenarios: int, slips_in_calculations: bo
 	if not loaded.has("module"): return {}
 	var m: Dictionary=loaded.module
 	t.check(m.kind=="method_module" and m.scenarios.size()==tier_scenarios,file+" has "+str(tier_scenarios)+" scenarios plus a follow-up case")
-	t.check(Module.review_label(m,"en")=="Draft, not reviewed by a qualified person; sources not yet recorded" and not Module.is_reviewed(m),file+" is labelled draft, not reviewed")
+	t.check(Module.review_label(m,"en")==label_of(m) and not Module.is_reviewed(m),file+" is labelled not reviewed")
 	t.check(Module.spanish_gaps(m).is_empty(),file+" has every text in Spanish: "+str(Module.spanish_gaps(m)))
-	t.check(m.sources.all(func(x): return x.status=="to be confirmed"),file+" names no textbook it cannot confirm")
+	t.check(m.sources.all(func(x): return x.status=="to be confirmed" or (str(x.get("url","")).begins_with("https://") and x.has("type") and x.has("jurisdiction") and x.has("checked"))),file+" confirms a source only with its link, type, jurisdiction and checked date")
 	var book: Dictionary=Rubric.new_book()
 	var wrong_book: Dictionary=Rubric.new_book()
 	var seen: Dictionary={}
@@ -56,4 +60,4 @@ static func grade(t, file: String, played: Dictionary) -> void:
 	var bad: Dictionary=Rubric.evaluate(m,played.wrong,"en")
 	t.check(bad.status=="not_passed",file+": all-wrong play does not pass")
 	var md: String=Module.export_markdown(m,"en")
-	t.check(md.contains("**Draft, not reviewed by a qualified person; sources not yet recorded**") and md.contains("## Rubric") and md.contains("## Misconceptions"),file+": instructor export carries the draft label, rubric and misconceptions")
+	t.check(md.contains("**%s**" % label_of(m)) and md.contains("## Rubric") and md.contains("## Misconceptions"),file+": instructor export carries the review label, rubric and misconceptions")

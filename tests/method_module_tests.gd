@@ -87,6 +87,8 @@ func run() -> void:
 	check(r.metrics.decision_level==0 and not r.metrics["ok.choice"] and r.items[0].explain=="Ignores the failure rate.","a decision returns its level and the reason")
 	check(Module.check_task(copy,"s2",{"choice":"zzz"},"en").metrics.complete==false,"an unknown choice is not an answer")
 
+	free_criteria(m)
+
 	# Instructor export.
 	var md: String=Module.export_markdown(m,"en")
 	check(md.begins_with("# FRAMEWORK EXAMPLE") and md.contains("**Draft, not reviewed by a qualified person; sources not yet recorded**") and md.contains("Framework example: it shows how"),"export: title, draft label, framework-example note")
@@ -107,6 +109,29 @@ func run() -> void:
 	else:
 		print("FAIL: method module %d of %d checks failed" % [failures.size(),checks])
 		quit(1)
+
+## #991: a Create task needs no maintenance cost model: a budget (total) and a load limit with precedence (group_total) are
+## judged from the player's own register. Line-balance figures: three elements of 40, 35 and 30 s against a 75 s takt.
+func free_criteria(example: Dictionary) -> void:
+	var m: Dictionary=example.duplicate(true)
+	m.registers["plan"]={"id":"plan","title":"Plan","columns":[{"id":"station","kind":"choice","label":"Station","choices":[{"id":"one","label":"1"},{"id":"two","label":"2"}]},{"id":"cost","kind":"number","label":"Cost"}],"rows":[{"id":"a","label":"A"},{"id":"b","label":"B"},{"id":"c","label":"C"}]}
+	var load: Dictionary={"id":"load","kind":"group_total","column":"station","amounts":{"a":40,"b":35,"c":30},"max":75,"before":[["a","c"]],"text":"Fits takt","why":"A station over takt is late every cycle."}
+	var budget: Dictionary={"id":"budget","kind":"total","column":"cost","max":100,"min":10,"text":"Fits the budget","why":"The money is not there."}
+	m.scenarios[2].task={"type":"register","register":"plan","criteria":[load,budget]}
+	m.rubric.outcomes[0].levels[1].when={"all":[{"metric":"s3:crit.load","eq":true}]}
+	check(Module.module_issue(m)=="","total and group_total criteria need no consequence: "+Module.module_issue(m))
+	var judge=func(cells: Dictionary) -> Dictionary: return Module.check_task(m,"s3",{"state":{"cells":cells,"order":[]}},"en").metrics
+	var good: Dictionary=judge.call({"a.station":"one","b.station":"one","c.station":"two","a.cost":40,"b.cost":40,"c.cost":20})
+	check(good["crit.load"] and good["crit.budget"],"75 s at a 75 s takt and $100 of $100 pass exactly at the limit")
+	check(judge.call({"a.station":"one","b.station":"two","c.station":"two","a.cost":1,"b.cost":4,"c.cost":5})["crit.load"],"a second balance is accepted too")
+	check(not judge.call({"a.station":"one","b.station":"one","c.station":"one"})["crit.load"],"105 s on one station fails")
+	check(not judge.call({"a.station":"two","b.station":"one","c.station":"one"})["crit.load"],"a step placed before the one it depends on fails")
+	var over: Dictionary=judge.call({"a.station":"one","b.station":"one","a.cost":40,"b.cost":40,"c.cost":21})
+	check(not over["crit.load"] and not over["crit.budget"],"a row left out, or a dollar over, fails")
+	check(not judge.call({"a.cost":3,"b.cost":3,"c.cost":3})["crit.budget"],"a total under the minimum fails")
+	budget.merge({"column":"station","amounts":{"a":{"one":60,"two":10},"b":{"one":60,"two":10},"c":{"one":60,"two":10}}},true)
+	check(Module.module_issue(m)=="" and judge.call({"a.station":"one","b.station":"two","c.station":"two"})["crit.budget"] and not judge.call({"a.station":"one","b.station":"one","c.station":"two"})["crit.budget"],"a choice can carry its own cost per row: $80 fits, $130 does not")
+	check(issue_of(m,func(x): x.scenarios[2].task.criteria[0].amounts.erase("b")).contains("amount for every row") and issue_of(m,func(x): x.scenarios[2].task.criteria[1].amounts.a.erase("two")).contains("every row and choice") and issue_of(m,func(x): x.scenarios[2].task.criteria[0].kind="loss_within").contains("needs a consequence"),"a criterion with missing amounts or no model is refused")
 
 ## #1227: every shipped module carries the id and tier of its row in docs/planning/method-tiers.md, and no id twice.
 func catalogue_ids() -> void:
