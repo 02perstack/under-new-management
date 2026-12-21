@@ -50,14 +50,14 @@ func run() -> void:
 		if not loaded.has("module"): continue
 		var m: Dictionary=loaded.module
 		mods[id]=m
-		check(Module.review_label(m,"en")=="Draft, not reviewed by a qualified person; sources not yet recorded" and not Module.is_reviewed(m),id+": labelled draft, not reviewed")
+		check(Module.review_label(m,"en")==Walk.label_of(m) and not Module.is_reviewed(m),id+": labelled not reviewed, with the label its sources earn")
 		check(Module.spanish_gaps(m).is_empty(),id+": every text has Spanish: "+str(Module.spanish_gaps(m).slice(0,3)))
-		check(m.sources.all(func(s): return s.status=="to be confirmed"),id+": no source claims to be confirmed")
-		check(Module.export_markdown(m,"en").contains("## Session plan") and Module.export_markdown(m,"es").contains("Borrador, no revisado por una persona cualificada; fuentes aún sin registrar"),id+": instructor pack exports in both languages")
+		check(m.sources.all(func(s): return s.status=="to be confirmed" or (str(s.get("url","")).begins_with("https://") and s.has("type") and s.has("jurisdiction") and s.has("checked"))),id+": a confirmed source carries its link, type, jurisdiction and checked date")
+		check(Module.export_markdown(m,"en").contains("## Session plan") and Module.export_markdown(m,"es").contains(Module.review_label(m,"es")),id+": instructor pack exports in both languages")
 	if mods.size()<4:
 		finish()
 		return
-	check(mods["ma2-rcm"].tier=="A" and mods["ma2-rcm"].scenarios.size()==3 and mods["ma4-risk-based-inspection"].tier=="B" and mods["ma4-risk-based-inspection"].scenarios.size()==2 and mods["ma7-condition-based"].scenarios.size()==3 and mods["ma10-run-to-failure"].tier=="C","tier A has three scenarios, B two, C one plus the follow-up")
+	check(mods["ma4-risk-based-inspection"].tier=="B" and mods["ma4-risk-based-inspection"].scenarios.size()==2 and mods["ma7-condition-based"].scenarios.size()==3 and mods["ma10-run-to-failure"].tier=="C","MA4 has two scenarios, MA7 three, MA10 is tier C")
 
 	# --- The consequence engine: per-machine effects and task costs, and that old behaviour is unchanged.
 	var spec_old: Dictionary={"kind":"task_choice","horizon_hours":1000,"budget_hours":4,"tasks":{"none":{"hours":0,"effect":0.0},"fix":{"hours":3,"effect":0.5}},"machines":{"a":{"rate":1.0,"repair_hours":1,"loss_per_hour":100,"repair_cost":0,"safety_cost":0}},"reference_order":["a"],"reference_choices":{"a":"fix"}}
@@ -69,39 +69,7 @@ func run() -> void:
 	spec_old.machines.a["task_cost"]={"fix":30}
 	check(Cons.loss(spec_old,["a"],{"a":"fix"}).loss==80,"consequence: a task's own cost is added ($50 left + $30)")
 
-	# --- MA2 RCM
-	var rcm: Dictionary=mods["ma2-rcm"]
-	for s in rcm.scenarios+[rcm.follow_up_case]:
-		var sid: String=str(s.id)
-		var state: Dictionary=model_state(rcm,sid)
-		var r: Dictionary=Module.check_task(rcm,sid,{"state":state},"en")
-		check(r.metrics.cells_pct==100.0 and r.metrics.complete,"MA2 %s: the model table is all right" % sid)
-		var c: Dictionary=Cons.run(cons_of(rcm,sid),state.order,choices_of(state))
-		check(c.ok and c.mine==c.reference and c.none>c.reference*2,"MA2 %s: the reference plan matches itself and beats doing nothing by far: %s" % [sid,str(c)])
-	var s1c: Dictionary=Cons.run(cons_of(rcm,"s1"),["hose","guard","bearing","lamp"],cons_of(rcm,"s1").reference_choices)
-	# By hand: hose 1.44 failures x $1,900 x 0.4 = 1,094.4; light curtain 0.36 x $151,000 x 0.2 = 10,872; bearing 0.288 x $18,600 x 0.4 = 2,142.72; lamp 3.6 x $20 = 72.
-	check(s1c.reference==14181 and s1c.none==62525 and s1c.hours_used==5,"MA2 s1 by hand: reference month $14,181 (5 h), nothing $62,525: %s" % str(s1c))
-	var all_replace: Dictionary={}
-	for id in cons_of(rcm,"s3").machines: all_replace[id]="replace"
-	check(Cons.run(cons_of(rcm,"s1"),["hose","guard","bearing","lamp"],{"hose":"cbm","guard":"test","bearing":"cbm","lamp":"test"}).ok,"MA2 s1: a quick test on the lamp is still within tolerance, but it is not the accepted answer")
-	check(not Module.check_task(rcm,"s1",{"state":model_state(rcm,"s1",func(spec,state): Reg.set_cell(spec,state,"lamp","task","replace"))},"en").metrics["ok.lamp.task"],"MA2 s1: planned replacement of the lamp is not accepted")
-	# The packing line: a calendar replacement of the random contactor wastes 3 h and the emergency-stop test then no longer fits.
-	var line: Dictionary=cons_of(rcm,"s2")
-	var order2: Array=["chain","contactor","gearbox","estop","lamp"]
-	var calendar: Dictionary=Cons.run(line,order2,{"chain":"replace","contactor":"replace","gearbox":"cbm","estop":"test","lamp":"none"})
-	var good2: Dictionary=Cons.run(line,order2,line.reference_choices)
-	check(good2.mine==9192 and good2.none==37145 and good2.served==["chain","gearbox","estop"],"MA2 s2 by hand: reference $9,192 with chain, gearbox and e-stop served; nothing $37,145")
-	check(not calendar.served.has("estop") and calendar.mine>good2.mine*2 and not calendar.ok,"MA2 s2: replacing the random contactor on a calendar uses 3 h, the e-stop test no longer fits and the month costs $%d against $%d" % [calendar.mine,good2.mine])
-	check(Module.check_task(rcm,"s2",{"state":model_state(rcm,"s2",func(spec,state): Reg.set_cell(spec,state,"contactor","task","replace"))},"en").metrics["ok.contactor.task"]==false,"MA2 s2: a calendar replacement of the contactor is not accepted")
-	var tight: Dictionary=cons_of(rcm,"s3")
-	check(Cons.run(tight,["clutch","interlock","sensor","brake","hose"],tight.reference_choices).mine==14712 and Cons.run(tight,[],{}).none==41346,"MA2 s3 by hand: reference $14,712, nothing $41,346")
-	check(not Cons.run(tight,["clutch","interlock","sensor","brake","hose"],all_replace).ok,"MA2 s3: replacing everything on a 6 h budget leaves the hose and more unserved and costs far more")
-	var no_test: Dictionary=tight.reference_choices.duplicate()
-	no_test["interlock"]="none"
-	check(not Cons.run(tight,["clutch","interlock","sensor","brake","hose"],no_test).ok,"MA2 s3: leaving the severity-critical interlock without a test costs far more than the reference")
-	var ignored: Dictionary=model_state(rcm,"s3",func(spec,state): Reg.set_cell(spec,state,"interlock","task","none"))
-	var ri: Dictionary=Module.check_task(rcm,"s3",{"state":ignored},"en")
-	check(ri.metrics["ok.interlock.task"]==false and ri.items.any(func(i): return i.explain.contains("severity decides")),"MA2 s3: no task for the interlock is refused and says why")
+	_ma2(mods["ma2-rcm"])
 
 	# --- MA4 risk-based inspection: recompute from the data.
 	var ri4: Dictionary=mods["ma4-risk-based-inspection"]
@@ -183,7 +151,7 @@ func run() -> void:
 		Walk.grade(self,file,played)
 
 	# --- MA2 and MA10: model work passes the rubric; the follow-up is required.
-	for id in ["ma2-rcm","ma10-run-to-failure"]:
+	for id in ["ma10-run-to-failure"]:
 		var m: Dictionary=mods[id]
 		var book: Dictionary=Rubric.new_book()
 		for s in m.scenarios+[m.follow_up_case]:
@@ -204,14 +172,6 @@ func run() -> void:
 	# A wrong MA10 slip is named, and the MA2 misconceptions show in the debrief.
 	var slip: Dictionary=Module.check_task(rtf,"s1",{"values":{"rtf_a":300,"plan_a":900,"rtf_b":4320,"plan_b":3228,"rtf_c":2400,"plan_c":6480,"saving":0}},"en")
 	check(slip.metrics["misconception.service_cost_only"] and slip.metrics["misconception.leave_out_safety_cost"] and slip.metrics["misconception.always_plan"],"MA10 s1: the three slips are named")
-	var shaky: Dictionary=Rubric.new_book()
-	var bad_state: Dictionary=model_state(rcm,"s2",func(spec,state): Reg.set_cell(spec,state,"contactor","task","replace"))
-	Rubric.record(shaky,"s2",Module.check_task(rcm,"s2",{"state":bad_state},"en").metrics)
-	check(Rubric.misconceptions(rcm,shaky,"en").any(func(x): return x.id=="calendar_for_random"),"MA2: a calendar replacement of the random contactor shows as a misconception in the debrief")
-	var weak: Dictionary=Rubric.new_book()
-	var lamp_state: Dictionary=model_state(rcm,"s1",func(spec,state): Reg.set_cell(spec,state,"lamp","task","replace"))
-	Rubric.record(weak,"s1",Module.check_task(rcm,"s1",{"state":lamp_state},"en").metrics)
-	check(Rubric.misconceptions(rcm,weak,"en").any(func(x): return x.id=="pm_always"),"MA2: servicing the cheap lamp shows as 'preventive maintenance is always right'")
 
 	# --- The module player lists and opens all four (Case files > Method modules); a register scenario shows the register table.
 	L.install()
@@ -240,6 +200,101 @@ func run() -> void:
 	f1_dialog.queue_free()
 	for frame in 2: await process_frame
 	finish()
+
+## MA2 (ACC-NEW-570): worked example from Vatn (NTNU), course compendium PK6029 (29 April 2024), Example 4.1, and a Create plan.
+func _ma2(rcm: Dictionary) -> void:
+	check(rcm.tier=="A" and rcm.scenarios.size()==5 and Module.sourced(rcm) and rcm.disagreements.size()>=2,"MA2: five scenarios, three recorded university or institute sources, disagreements")
+	for level in ["apply","analyse","evaluate","create"]: check(rcm.outcomes.any(func(o): return o.bloom==level),"MA2: an outcome at "+level)
+	# Printed: the cost of one unplanned failure is 66,000 NOK (30,000 + 36,000) and the optimal interval 2.7 years.
+	var w: Dictionary=Module.scenario(rcm,"w1").task
+	check(is_equal_approx(Module.expected_value(w.items[0]),66000.0) and absf(Module.expected_value(w.items[1])-2.7)<0.05,"Vatn 4.1: 66,000 NOK and 2.7 years: %f %f" % [Module.expected_value(w.items[0]),Module.expected_value(w.items[1])])
+	check(is_nan(Stats.age_interval(5.0,1.0,15000.0,66000.0)),"a failure that does not age has no replacement interval")
+	var slipped: Dictionary=Module.check_task(rcm,"w1",{"values":{"cost":30000,"interval":5}},"en").metrics
+	check(slipped["misconception.repair_is_the_cost"] and slipped["misconception.replace_at_mean_life"],"MA2 w1: both slips are named")
+
+	# --- MA2 RCM
+	for s in rcm.scenarios+[rcm.follow_up_case]:
+		var sid: String=str(s.id)
+		if sid in ["w1","c1"]: continue
+		var state: Dictionary=model_state(rcm,sid)
+		var r: Dictionary=Module.check_task(rcm,sid,{"state":state},"en")
+		check(r.metrics.cells_pct==100.0 and r.metrics.complete,"MA2 %s: the model table is all right" % sid)
+		var c: Dictionary=Cons.run(cons_of(rcm,sid),state.order,choices_of(state))
+		check(c.ok and c.mine==c.reference and c.none>c.reference*2,"MA2 %s: the reference plan matches itself and beats doing nothing by far: %s" % [sid,str(c)])
+	var s1c: Dictionary=Cons.run(cons_of(rcm,"s1"),["hose","guard","bearing","lamp"],cons_of(rcm,"s1").reference_choices)
+	# By hand: hose 1.44 failures x $1,900 x 0.4 = 1,094.4; light curtain 0.36 x $151,000 x 0.2 = 10,872; bearing 0.288 x $18,600 x 0.4 = 2,142.72; lamp 3.6 x $20 = 72.
+	check(s1c.reference==14181 and s1c.none==62525 and s1c.hours_used==5,"MA2 s1 by hand: reference month $14,181 (5 h), nothing $62,525: %s" % str(s1c))
+	var all_replace: Dictionary={}
+	for id in cons_of(rcm,"s3").machines: all_replace[id]="replace"
+	check(Cons.run(cons_of(rcm,"s1"),["hose","guard","bearing","lamp"],{"hose":"cbm","guard":"test","bearing":"cbm","lamp":"test"}).ok,"MA2 s1: a quick test on the lamp is still within tolerance, but it is not the accepted answer")
+	check(not Module.check_task(rcm,"s1",{"state":model_state(rcm,"s1",func(spec,state): Reg.set_cell(spec,state,"lamp","task","replace"))},"en").metrics["ok.lamp.task"],"MA2 s1: planned replacement of the lamp is not accepted")
+	# The packing line: a calendar replacement of the random contactor wastes 3 h and the emergency-stop test then no longer fits.
+	var line: Dictionary=cons_of(rcm,"s2")
+	var order2: Array=["chain","contactor","gearbox","estop","lamp"]
+	var calendar: Dictionary=Cons.run(line,order2,{"chain":"replace","contactor":"replace","gearbox":"cbm","estop":"test","lamp":"none"})
+	var good2: Dictionary=Cons.run(line,order2,line.reference_choices)
+	check(good2.mine==9192 and good2.none==37145 and good2.served==["chain","gearbox","estop"],"MA2 s2 by hand: reference $9,192 with chain, gearbox and e-stop served; nothing $37,145")
+	check(not calendar.served.has("estop") and calendar.mine>good2.mine*2 and not calendar.ok,"MA2 s2: replacing the random contactor on a calendar uses 3 h, the e-stop test no longer fits and the month costs $%d against $%d" % [calendar.mine,good2.mine])
+	check(Module.check_task(rcm,"s2",{"state":model_state(rcm,"s2",func(spec,state): Reg.set_cell(spec,state,"contactor","task","replace"))},"en").metrics["ok.contactor.task"]==false,"MA2 s2: a calendar replacement of the contactor is not accepted")
+	var tight: Dictionary=cons_of(rcm,"s3")
+	check(Cons.run(tight,["clutch","interlock","sensor","brake","hose"],tight.reference_choices).mine==14712 and Cons.run(tight,[],{}).none==41346,"MA2 s3 by hand: reference $14,712, nothing $41,346")
+	check(not Cons.run(tight,["clutch","interlock","sensor","brake","hose"],all_replace).ok,"MA2 s3: replacing everything on a 6 h budget leaves the hose and more unserved and costs far more")
+	var no_test: Dictionary=tight.reference_choices.duplicate()
+	no_test["interlock"]="none"
+	check(not Cons.run(tight,["clutch","interlock","sensor","brake","hose"],no_test).ok,"MA2 s3: leaving the severity-critical interlock without a test costs far more than the reference")
+	var ignored: Dictionary=model_state(rcm,"s3",func(spec,state): Reg.set_cell(spec,state,"interlock","task","none"))
+	var ri: Dictionary=Module.check_task(rcm,"s3",{"state":ignored},"en")
+	check(ri.metrics["ok.interlock.task"]==false and ri.items.any(func(i): return i.explain.contains("severity decides")),"MA2 s3: no task for the interlock is refused and says why")
+
+	# The Create task: two different plans pass, and unsafe or infeasible ones fail.
+	var on_belt: Dictionary={"divert":"test","interlock":"test","switch":"restrict","seal":"none","belt":"cbm","board":"none"}
+	var on_seal: Dictionary=on_belt.duplicate()
+	on_seal["seal"]="cbm"
+	on_seal["belt"]="none"
+	for p in [on_belt,on_seal]:
+		var m1: Dictionary=_rcm_plan(rcm,p).metrics
+		for id in ["hours","mandatory","value","functions","failures","reasons"]: check(m1.get("crit."+id)==true,"MA2 c1: %s meets %s" % [str(p),id])
+	for bad in [["interlock","none"],["interlock","cbm"],["switch","test"],["switch","none"],["board","replace"]]:
+		var p: Dictionary=on_belt.duplicate()
+		p[bad[0]]=bad[1]
+		var mb: Dictionary=_rcm_plan(rcm,p).metrics
+		check(not (mb["crit.hours"] and mb["crit.mandatory"] and mb["crit.value"]),"MA2 c1: %s set to %s is refused" % bad)
+	check(not _rcm_plan(rcm,on_belt,"").metrics["crit.reasons"],"MA2 c1: a plan with no written reasons fails that criterion")
+
+	var book: Dictionary=Rubric.new_book()
+	for s in rcm.scenarios+[rcm.follow_up_case]:
+		var sid: String=str(s.id)
+		if sid=="c1":
+			Rubric.record(book,sid,_rcm_plan(rcm,on_belt).metrics)
+			continue
+		if sid=="w1":
+			Rubric.record(book,sid,Module.check_task(rcm,sid,{"values":Walk.right(s)},"en").metrics)
+			continue
+		var state: Dictionary=model_state(rcm,sid)
+		var metrics: Dictionary=Module.check_task(rcm,sid,{"state":state},"en").metrics.duplicate()
+		metrics["service_loss_ok"]=Cons.run(s.task.consequence,state.order,choices_of(state)).ok
+		if sid=="f1": check(Rubric.evaluate(rcm,book,"en").status=="pending","ma2-rcm: pending until the unfamiliar case is attempted")
+		Rubric.record(book,sid,metrics)
+	var score: Dictionary=Rubric.evaluate(rcm,book,"en")
+	check(score.status=="passed" and score.pct>=99.0 and score.outcomes.all(func(o): return o.transfer!=false),"ma2-rcm: model work passes the rubric at full level: %s %s" % [score.status,str(score.pct)])
+	var shaky: Dictionary=Rubric.new_book()
+	var bad_state: Dictionary=model_state(rcm,"s2",func(spec,state): Reg.set_cell(spec,state,"contactor","task","replace"))
+	Rubric.record(shaky,"s2",Module.check_task(rcm,"s2",{"state":bad_state},"en").metrics)
+	check(Rubric.misconceptions(rcm,shaky,"en").any(func(x): return x.id=="calendar_for_random"),"MA2: a calendar replacement of the random contactor shows as a misconception in the debrief")
+	var weak: Dictionary=Rubric.new_book()
+	var lamp_state: Dictionary=model_state(rcm,"s1",func(spec,state): Reg.set_cell(spec,state,"lamp","task","replace"))
+	Rubric.record(weak,"s1",Module.check_task(rcm,"s1",{"state":lamp_state},"en").metrics)
+	check(Rubric.misconceptions(rcm,weak,"en").any(func(x): return x.id=="pm_always"),"MA2: servicing the cheap lamp shows as 'preventive maintenance is always right'")
+
+func _rcm_plan(m: Dictionary, tasks: Dictionary, words: String="It does its job; checked on the work order.") -> Dictionary:
+	var spec: Dictionary=Module.register_spec(m,"c1")
+	var state: Dictionary=Reg.new_state(spec)
+	for k in spec.answer.cells: state.cells[k]=str(spec.answer.cells[k].accept[0])
+	for row in tasks:
+		state.cells[row+".task"]=tasks[row]
+		for col in ["function","failure","reason"]:
+			if words!="": state.cells[row+"."+col]=words
+	return Module.check_task(m,"c1",{"state":state},"en")
 
 func finish() -> void:
 	if failures.is_empty():
