@@ -57,7 +57,7 @@ func run() -> void:
 	if mods.size()<4:
 		finish()
 		return
-	check(mods["ma4-risk-based-inspection"].tier=="B" and mods["ma4-risk-based-inspection"].scenarios.size()==2 and mods["ma7-condition-based"].scenarios.size()==3 and mods["ma10-run-to-failure"].tier=="C","MA4 has two scenarios, MA7 three, MA10 is tier C")
+	check(mods["ma7-condition-based"].scenarios.size()==3 and mods["ma10-run-to-failure"].tier=="C","MA7 has three scenarios, MA10 is tier C")
 
 	# --- The consequence engine: per-machine effects and task costs, and that old behaviour is unchanged.
 	var spec_old: Dictionary={"kind":"task_choice","horizon_hours":1000,"budget_hours":4,"tasks":{"none":{"hours":0,"effect":0.0},"fix":{"hours":3,"effect":0.5}},"machines":{"a":{"rate":1.0,"repair_hours":1,"loss_per_hour":100,"repair_cost":0,"safety_cost":0}},"reference_order":["a"],"reference_choices":{"a":"fix"}}
@@ -70,24 +70,7 @@ func run() -> void:
 	check(Cons.loss(spec_old,["a"],{"a":"fix"}).loss==80,"consequence: a task's own cost is added ($50 left + $30)")
 
 	_ma2(mods["ma2-rcm"])
-
-	# --- MA4 risk-based inspection: recompute from the data.
-	var ri4: Dictionary=mods["ma4-risk-based-inspection"]
-	var d1: Dictionary=Module.scenario(ri4,"s1").data
-	var plan: float=0.0
-	var calendar_h: float=0.0
-	var bands: Callable=func(score: int) -> int: return 4 if score>=15 else (8 if score>=8 else 26)
-	for a in d1.assets:
-		var score: int=int(a.likelihood)*int(a.consequence)
-		plan+=float(d1.weeks_per_year)/bands.call(score)*float(a.hours)
-		calendar_h+=float(d1.weeks_per_year)/4.0*float(a.hours)
-	check(is_equal_approx(plan,47.5) and is_equal_approx(calendar_h,78.0) and is_equal_approx(calendar_h-plan,30.5),"MA4 s1: risk plan 47.5 h against a calendar of 78 h, saving 30.5 h")
-	var d2: Dictionary=Module.scenario(ri4,"s2").data
-	var pf: float=Stats.mean(d2.pf_weeks)
-	var missed: float=(1.0-pf/float(d2.current_weeks))*float(d2.failures_per_year)
-	var extra: float=(52.0/(pf/2.0)-52.0/float(d2.current_weeks))*float(d2.bearings)*0.5
-	check(pf==6.0 and is_equal_approx(pf/2.0,3.0) and is_equal_approx(missed,3.0) and absf(extra-54.1667)<0.001 and absf(missed*9000.0-extra*60.0-23750.0)<0.01,"MA4 s2: P-F 6 weeks, interval 3, 3 missed failures a year, 54.17 extra hours, net $23,750")
-	check(is_equal_approx((1.0-8.0/12.0)*9.0,3.0),"MA4 f1: a 12-week interval against an 8-week P-F interval misses 3 of 9")
+	_ma4(mods["ma4-risk-based-inspection"])
 
 	# --- MA7 condition-based maintenance: recompute from the data.
 	var cbm: Dictionary=mods["ma7-condition-based"]
@@ -142,8 +125,8 @@ func run() -> void:
 	check(not Module.check_task(rtf,"f1",{"state":model_state(rtf,"f1",func(spec,state): Reg.set_cell(spec,state,"guard","task","none"))},"en").metrics["ok.guard.task"],"MA10 f1: run to failure on the safety guard is not accepted")
 
 	# --- Calculation modules: model answers, named slips, rubric pass, wrong answers fail (shared walk).
-	for file in ["ma4-risk-based-inspection.json","ma7-condition-based.json"]:
-		var played: Dictionary=Walk.walk(self,file,2 if file.begins_with("ma4") else 3)
+	for file in ["ma7-condition-based.json"]:
+		var played: Dictionary=Walk.walk(self,file,3)
 		if played.is_empty(): continue
 		var book: Dictionary=played.book
 		var m: Dictionary=played.module
@@ -293,6 +276,60 @@ func _rcm_plan(m: Dictionary, tasks: Dictionary, words: String="It does its job;
 	for row in tasks:
 		state.cells[row+".task"]=tasks[row]
 		for col in ["function","failure","reason"]:
+			if words!="": state.cells[row+"."+col]=words
+	return Module.check_task(m,"c1",{"state":state},"en")
+
+## MA4 (ACC-NEW-572): published case from Soedarsono and others, Eastern-European Journal of Enterprise Technologies
+## 2(3) 2023, Tables 9 and 11 (segments 1 and 9), and a Create inspection plan.
+func _ma4(ri4: Dictionary) -> void:
+	check(ri4.tier=="B" and ri4.scenarios.size()==4 and Module.sourced(ri4) and ri4.disagreements.size()>=2,"MA4: four scenarios, three recorded university or institute sources, disagreements")
+	for level in ["apply","analyse","evaluate","create"]: check(ri4.outcomes.any(func(o): return o.bloom==level),"MA4: an outcome at "+level)
+	# Printed, Table 9: segment 9 PoF = 0.0000306 x 3.41 x 1 = 1.04E-4; segment 1 = 0.0000306 x 0.10 x 1 = 3.06E-6.
+	check(absf(0.0000306*3.41-1.04e-4)<0.005e-4 and absf(0.0000306*0.10-3.06e-6)<0.001e-6,"Soedarsono Table 9: both printed probabilities")
+	var w: Dictionary=Module.scenario(ri4,"w1").task
+	check(is_equal_approx(w.items[0].expect.value,1.04) and absf(w.items[1].expect.value-3.06e-6*105628767.0)<1.0 and absf(w.items[2].expect.value-1.04e-4*640056.0)<1.0,"MA4 w1: items follow the printed Tables 9 and 11")
+	# --- MA4 risk-based inspection: recompute from the data.
+	var d1: Dictionary=Module.scenario(ri4,"s1").data
+	var plan: float=0.0
+	var calendar_h: float=0.0
+	var bands: Callable=func(score: int) -> int: return 4 if score>=15 else (8 if score>=8 else 26)
+	for a in d1.assets:
+		var score: int=int(a.likelihood)*int(a.consequence)
+		plan+=float(d1.weeks_per_year)/bands.call(score)*float(a.hours)
+		calendar_h+=float(d1.weeks_per_year)/4.0*float(a.hours)
+	check(is_equal_approx(plan,47.5) and is_equal_approx(calendar_h,78.0) and is_equal_approx(calendar_h-plan,30.5),"MA4 s1: risk plan 47.5 h against a calendar of 78 h, saving 30.5 h")
+	var d2: Dictionary=Module.scenario(ri4,"s2").data
+	var pf: float=Stats.mean(d2.pf_weeks)
+	var missed: float=(1.0-pf/float(d2.current_weeks))*float(d2.failures_per_year)
+	var extra: float=(52.0/(pf/2.0)-52.0/float(d2.current_weeks))*float(d2.bearings)*0.5
+	check(pf==6.0 and is_equal_approx(pf/2.0,3.0) and is_equal_approx(missed,3.0) and absf(extra-54.1667)<0.001 and absf(missed*9000.0-extra*60.0-23750.0)<0.01,"MA4 s2: P-F 6 weeks, interval 3, 3 missed failures a year, 54.17 extra hours, net $23,750")
+	check(is_equal_approx((1.0-8.0/12.0)*9.0,3.0),"MA4 f1: a 12-week interval against an 8-week P-F interval misses 3 of 9")
+
+	var good: Dictionary={"valve":26,"seal":4,"pump":8,"gearbox":26,"fan":26}
+	var other: Dictionary={"valve":26,"seal":4,"pump":8,"gearbox":26,"fan":12}
+	for p in [good,other]:
+		var m1: Dictionary=_rbi_plan(ri4,p).metrics
+		for id in ["rules","hours","missed","reasons","recheck"]: check(m1.get("crit."+id)==true,"MA4 c1: %s meets %s" % [str(p),id])
+	for bad in [["seal",8,"rules"],["valve",52,"rules"],["pump",26,"missed"],["gearbox",4,"hours"]]:
+		var p: Dictionary=good.duplicate()
+		p[bad[0]]=bad[1]
+		if bad[2]=="hours": p["pump"]=4
+		check(not _rbi_plan(ri4,p).metrics["crit."+bad[2]],"MA4 c1: %s every %d weeks fails %s" % bad)
+	check(not _rbi_plan(ri4,good,"").metrics["crit.reasons"],"MA4 c1: a plan with no written reasons fails that criterion")
+	var played: Dictionary=Walk.walk(self,"ma4-risk-based-inspection.json",4)
+	if played.is_empty(): return
+	Rubric.record(played.book,"c1",_rbi_plan(ri4,good).metrics,10)
+	check(Rubric.evaluate(ri4,played.book,"en").status=="passed","ma4: model answers and a passing plan pass the rubric")
+	Rubric.record(played.wrong,"c1",_rbi_plan(ri4,{"valve":52,"seal":8,"pump":26,"gearbox":52,"fan":52},"").metrics,10)
+	Walk.grade(self,"ma4-risk-based-inspection.json",played)
+
+func _rbi_plan(m: Dictionary, weeks: Dictionary, words: String="Set by its P-F interval and risk.") -> Dictionary:
+	var spec: Dictionary=Module.register_spec(m,"c1")
+	var state: Dictionary=Reg.new_state(spec)
+	for k in spec.answer.cells: state.cells[k]=spec.answer.cells[k].accept[0]
+	for row in weeks:
+		state.cells[row+".interval"]="w%d" % weeks[row]
+		for col in ["reason","recheck"]:
 			if words!="": state.cells[row+"."+col]=words
 	return Module.check_task(m,"c1",{"state":state},"en")
 
