@@ -129,9 +129,9 @@ func run() -> void:
 	Walk.grade(self,"le16-oee.json",p16)
 
 	# LE2: the eight wastes (register and a follow-up calculation)
-	var p2: Dictionary=Walk.walk(self,"le2-eight-wastes.json",1,false)
+	var p2: Dictionary=Walk.walk(self,"le2-eight-wastes.json",2,false)
 	var m2: Dictionary=p2.module
-	check(m2.tier=="C" and m2.scenarios.size()==1 and m2.registers.walk.columns[0].choices.size()==8,"LE2 is a tier C lesson with one case and the eight wastes as choices")
+	check(m2.tier=="C" and m2.scenarios.size()==2 and m2.registers.walk.columns[0].choices.size()==8,"LE2 is a tier C lesson with a sorting case, a planning case and the eight wastes as choices")
 	var spec: Dictionary=Module.register_spec(m2,"s1")
 	var cells: Dictionary={}
 	var rows_minutes: Array=[]
@@ -149,6 +149,8 @@ func run() -> void:
 	var book: Dictionary=Rubric.new_book()
 	Rubric.record(book,"s1",good.metrics,1)
 	Rubric.record(book,"f1",follow.metrics,2)
+	var fixes: Dictionary={"r1":"leave","r2":"fix","r3":"fix","r4":"fix","r5":"leave","r6":"leave"}
+	create(m2,"s2","action",[fixes,fixes.merged({"r2":"leave","r6":"fix"},true)],[["recover",fixes.merged({"r4":"leave"},true)],["hours",fixes.merged({"r1":"fix"},true)]],"easiest_first",{"book":book,"wrong":Rubric.new_book()})
 	var score: Dictionary=Rubric.evaluate(m2,book,"en")
 	check(score.status=="passed" and score.pct>=99.0 and Rubric.misconceptions(m2,book,"en").is_empty(),"LE2: right work passes with no misconception")
 	# each slip is named by its row
@@ -165,8 +167,9 @@ func run() -> void:
 	var wb: Dictionary=Rubric.new_book()
 	Rubric.record(wb,"s1",Module.check_task(m2,"s1",{"state":{"cells":bad,"order":order.duplicate()}},"en").metrics,1)
 	Rubric.record(wb,"f1",Module.check_task(m2,"f1",{"values":{"waiting_min":1,"processing_min":1,"total_min":1}},"en").metrics,2)
+	Rubric.record(wb,"s2",Module.check_task(m2,"s2",{"state":{"cells":{},"order":[]}},"en").metrics,1)
 	check(Rubric.evaluate(m2,wb,"en").status=="not_passed","LE2: all-wrong sorting does not pass")
-	check(Module.export_markdown(m2,"en").contains("**Draft, not reviewed by a qualified person; sources not yet recorded**") and Module.spanish_gaps(m2).is_empty(),"LE2: instructor export and Spanish are complete")
+	check(Module.export_markdown(m2,"en").contains("**%s**" % Walk.label_of(m2)) and Module.spanish_gaps(m2).is_empty(),"LE2: instructor export and Spanish are complete")
 
 	for id in ["le13-takt-line-balancing","le4-standard-work","le16-oee","le2-eight-wastes"]:
 		check(Module.list().has(id),id+" is listed by Module.list(), so the module player opens it")
