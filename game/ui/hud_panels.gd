@@ -552,7 +552,10 @@ func open_customer_bids() -> void:
 	var content=VBoxContainer.new()
 	dialog.add_child(content)
 	var picker=OptionButton.new()
-	for offer in Model.BID_CUSTOMERS: picker.add_item(offer.name)
+	var order: Array=Model.Hoshin.offer_order(main.model)
+	var ambition: String=Model.Hoshin.ambition(main.model)
+	for index in order:
+		picker.add_item(Model.BID_CUSTOMERS[index].name+(L.t(" · fits your ambition") if ambition!="" and Model.Hoshin.offer_fits(ambition,Model.BID_CUSTOMERS[index]) else ""))
 	content.add_child(picker)
 	var flexible=CheckButton.new()
 	flexible.text="Quote 25m more lead time for a 5% discount"
@@ -562,15 +565,15 @@ func open_customer_bids() -> void:
 	details.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(details)
 	var update=func(index: int):
-		details.text=L.dynamic(main.model.bid_summary(index,flexible.button_pressed))
+		details.text=L.dynamic(main.model.bid_summary(order[index],flexible.button_pressed))
 	var agree=Button.new()
 	agree.text="Negotiate service agreement"
-	agree.pressed.connect(func(): dialog.queue_free(); open_agreement(picker.selected))
+	agree.pressed.connect(func(): dialog.queue_free(); open_agreement(order[picker.selected]))
 	content.add_child(agree)
 	picker.item_selected.connect(update)
 	flexible.toggled.connect(func(_enabled): update.call(picker.selected))
 	update.call(0)
-	dialog.confirmed.connect(func(): main.set_status(main.model.book_bid(picker.selected,flexible.button_pressed)); dialog.queue_free(); main.refresh())
+	dialog.confirmed.connect(func(): main.set_status(main.model.book_bid(order[picker.selected],flexible.button_pressed)); dialog.queue_free(); main.refresh())
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.close_requested.connect(dialog.queue_free)
 	dialog.popup_centered()

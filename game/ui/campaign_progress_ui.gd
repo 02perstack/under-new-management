@@ -85,6 +85,9 @@ static func show_board(game) -> void:
 	game.report_navigation_link(L.t("Company history"),func(): show_board(game),func(): show_history(game))
 	var finale: String=Model.Chapters.finale_summary(model)
 	if not finale.is_empty(): lines.append(finale)
+	var ambition: Array[String]=ambition_lines(model)
+	if not ambition.is_empty(): lines.append("\n".join(ambition))
+	ambition_links(game)
 	lines.append_array(chapter_lines(game))
 	var customer_history: String=model.customer_delivery_summary()
 	if not customer_history.is_empty():
@@ -94,6 +97,32 @@ static func show_board(game) -> void:
 	if not review.is_empty() and business.project==0: lines.append(review)
 	game.report_text.text=L.show("\n\n".join(lines))
 	game.open_detail_report()
+
+## #1306: the company ambition and the measures the period review reads for it.
+static func ambition_lines(model) -> Array[String]:
+	var lines: Array[String]=[]
+	var id: String=Model.Hoshin.ambition(model)
+	if id=="": return lines
+	var spec: Dictionary=Model.Hoshin.AMBITIONS[id]
+	lines.append(L.f("COMPANY AMBITION · %s · held %d shifts",[L.t(spec.title),Model.Hoshin.shifts_held(model)]))
+	lines.append(L.f("Drawback: %s",L.t(spec.drawback)))
+	for row in Model.Hoshin.ambition_review(model):
+		var unit: String="%" if row.percent else ""
+		lines.append(L.f("· %s: %s",[L.t(MEASURE_NAMES[row.measure]),("%d%s" % [row.value,unit]) if row.data else L.t("no data yet")]))
+	return lines
+
+const MEASURE_NAMES={"throughput":"Orders delivered","schedule_attainment":"On-time delivery","first_pass_yield":"First-pass yield","open_incidents":"Open safety incidents","culture:commitments":"Commitments kept","culture:absences":"Sick absences"}
+
+static func ambition_links(game) -> void:
+	var model=game.model
+	if not model.s.has("business"): return
+	for id in Model.Hoshin.AMBITIONS:
+		if id==Model.Hoshin.ambition(model): continue
+		var chosen: String=id
+		var cost: String=L.t("Changing restarts the count of shifts held.") if Model.Hoshin.ambition(model)!="" else ""
+		game.report_link(L.f("Choose ambition: %s",L.t(Model.Hoshin.AMBITIONS[id].title))+(" · "+cost if not cost.is_empty() else ""),func():
+			game.set_status(L.dynamic(Model.Hoshin.choose_ambition(model,chosen)))
+			show_board(game))
 
 ## #1304: the company story, setbacks beside achievements, each row linking to the page that holds its record.
 static func history_lines(model) -> Array[String]:
