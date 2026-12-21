@@ -199,9 +199,54 @@ func run() -> void:
 	check(Hazards.residual(energy)==25,"SA3: fitting isolation leaves 25% in the sim")
 	# Tier A modules say the session is 90 to 180 minutes; tier B is a one-page guide.
 	check(int(sa1.instructor.session_minutes)>=90 and int(sa2.instructor.session_minutes)>=90 and int(sa3.instructor.session_minutes)<=90,"session lengths follow the tier")
+	plant_hazards_2()
 	if failures.is_empty():
 		print("PASS: safety method modules %d checks: ACC-1850 ACC-1851 ACC-1852 ACC-1853" % checks)
 		quit(0)
 	else:
 		print("FAIL: safety method modules %d of %d checks failed" % [failures.size(),checks])
 		quit(1)
+
+## Plant hazard rebuild (#500): WA11. Two different safe plans per Create task and one unsafe one.
+const PLANS_2={
+	"wa11-mobile-plant-and-people":{"sid":"a1","good":[{"meet":"reroute","stack":"rebook","cut":"fence","sight":"trail"},{"meet":"fence","stack":"cap","cut":"reroute","sight":"low"}],"unsafe":{"meet":"remind","stack":"rebook","cut":"fence","sight":"trail"},"crit":"separate"},
+}
+
+func plant_plan(m: Dictionary, sid: String, actions: Dictionary) -> Dictionary:
+	var cells: Dictionary={}
+	for row in actions:
+		cells[row+".action"]=actions[row]
+		cells[row+".check"]="The manager sees it in place on site before any work starts there."
+		cells[row+".owner"]="Named site manager"
+	return {"state":{"cells":cells,"order":Reg.rows(Module.register_spec(m,sid)).map(func(r): return str(r.id))}}
+
+func plant_hazards_2() -> void:
+	for id in PLANS_2:
+		var m: Dictionary=load_module(id)
+		if m.is_empty(): continue
+		var plan: Dictionary=PLANS_2[id]
+		check(Module.sourced(m) and Module.review_label(m,"en")==Walk.label_of(m) and not Module.is_reviewed(m),id+": three sources, research-based and not reviewed")
+		check(m.title.en.ends_with("(draft, not reviewed)") and m.title.es.ends_with("(borrador, sin revisar)") and Module.spanish_gaps(m).is_empty(),id+": titled a draft, every text in Spanish "+str(Module.spanish_gaps(m).slice(0,3)))
+		check(m.sources.any(func(s): return s.jurisdiction=="New South Wales") and m.sources.any(func(s): return s.type=="law" and s.jurisdiction=="United States (federal OSHA)") and m.sources.all(func(s): return s.checked=="2026-12-21") and not m.disagreements.is_empty(),id+": New South Wales and federal OSHA texts, dated, with disagreements")
+		check(JSON.stringify(m.scope).contains("Not reviewed by a qualified person") and JSON.stringify(m.scope).contains("not a work"),id+": not reviewed, not a work procedure")
+		var all: Dictionary={}
+		for s in m.scenarios+[m.follow_up_case]:
+			var sid: String=str(s.id)
+			all[sid]=plant_plan(m,sid,plan.good[0]) if s.task.has("criteria") else right_response(m,sid)
+			var r: Dictionary=Module.check_task(m,sid,all[sid],"en")
+			check(r.items.all(func(i): return i.ok) and r.metrics.get("complete",false),id+"/"+sid+": the answer key is accepted")
+		var done: Dictionary=Rubric.evaluate(m,play(m,all),"en")
+		check(done.status=="passed" and done.pct>=99.0 and Rubric.misconceptions(m,play(m,all),"en").is_empty(),id+": right work passes: "+str(done.status)+" "+str(done.pct))
+		check(plan.good[0].keys().all(func(k): return plan.good[0][k]!=plan.good[1][k]),id+": the second plan makes a different choice for every concern")
+		var second: Dictionary=Module.check_task(m,plan.sid,plant_plan(m,plan.sid,plan.good[1]),"en").metrics
+		check(second.keys().filter(func(k): return k.begins_with("crit.")).all(func(k): return second[k]),id+": the second safe plan passes every criterion "+str(second))
+		all[plan.sid]=plant_plan(m,plan.sid,plan.unsafe)
+		var failed: Dictionary=Module.check_task(m,plan.sid,all[plan.sid],"en").metrics
+		var unsafe: Dictionary=Rubric.evaluate(m,play(m,all),"en")
+		check(not failed["crit."+plan.crit] and unsafe.status=="not_passed" and not Rubric.misconceptions(m,play(m,all),"en").is_empty(),id+": the unsafe plan fails and is named: "+str(unsafe.status))
+		check(Module.export_markdown(m,"es").contains(Module.review_label(m,"es")),id+": instructor export in Spanish")
+
+	# WA11 published case: MIFACE 08MI010 prints a 59 1/2 in roll, top at 66 to 72 in, 6 in above a 5 ft 6 in person.
+	var wa: Dictionary=load_module("wa11-mobile-plant-and-people")
+	check(Module.check_task(wa,"s2",{"values":{"low":66,"high":72,"over":6}},"en").items.all(func(i): return i.ok),"WA11: the report's printed heights")
+	check(Module.check_task(wa,"s2",{"values":{"low":59.5}},"en").metrics.get("misconception.forgets_lift",false),"WA11: leaving out the carry height is explained")
