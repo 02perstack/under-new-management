@@ -53,8 +53,38 @@
 	],
 	"sources": [
 		{
-			"cite": "Source to be confirmed: OSHA worker participation guidance (https://www.osha.gov/safety-management/worker-participation) for the reporting principle. A serious-injury-and-fatality (SIF) specific framework is pending. Edition not chosen.",
-			"status": "to be confirmed"
+			"cite": "Hallowell, M. R. and Spencer, C., 'Defining and Classifying Potential Serious Injuries and Fatalities', Professional Safety (American Society of Safety Professionals), February 2024",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://assp.org/docs/default-source/psj-articles/f1hallowellspencer_0224.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Hopkins, A. (Australian National University), 'Thinking About Process Safety Indicators', Working Paper 53, National Research Centre for OHS Regulation, May 2007",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://static1.squarespace.com/static/536316c1e4b03715f2388918/t/5602010ae4b0ceaec9081a62/1442971914428/WP+53+Thinking+About+Process+Safety+Indicators.pdf",
+			"jurisdiction": "Australia",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Reason, J. (University of Manchester), 'Human error: models and management', BMJ 320, 2000, pp. 768-770",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://qi.elft.nhs.uk/wp-content/uploads/2026/02/r_03-james-reason-2000-human-error.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-21"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "What to count before a serious injury. Hallowell and Spencer count situations with high energy and no direct control. Hopkins counts precursor failures of the safety system wherever the harm itself is too rare to show a rate. Reason asks for near misses and free lessons to find recurring traps.",
+			"es": "Qué contar antes de una lesión grave. Hallowell y Spencer cuentan situaciones con alta energía y sin control directo. Hopkins cuenta fallos precursores del sistema de seguridad cuando el daño es demasiado raro para mostrar una tasa. Reason pide casi accidentes y lecciones gratuitas para encontrar trampas que se repiten."
+		},
+		{
+			"en": "How much experts agree. Hallowell and Spencer report that 20 professionals using their own methods agreed only 64% on average about which cases had serious potential, where 50% is a coin toss. A 1 to 5 severity rating like this module's first task is one such judgement method.",
+			"es": "Cuánto coinciden los expertos. Hallowell y Spencer informan de que 20 profesionales con sus propios métodos coincidieron de media solo un 64 % sobre qué casos tenían potencial grave, siendo 50 % como lanzar una moneda. Una puntuación de 1 a 5 como la de la primera tarea es uno de esos métodos de juicio."
 		}
 	],
 	"scope": {
@@ -70,8 +100,8 @@
 				"es": "Proporciones de lesiones o probabilidades, que este módulo no usa. Identificación de peligros y la matriz de riesgo (ver el módulo de matriz de riesgo). Métodos de investigación. Obligaciones legales de notificación, que dependen de la jurisdicción."
 			},
 			{
-				"en": "Not reviewed by a subject expert. No SIF framework is cited here; the framework is pending. Country-specific law is out of scope.",
-				"es": "No revisado por un experto en la materia. No se cita aquí ningún marco SIF; el marco está pendiente. La ley de cada país queda fuera de alcance."
+				"en": "Not reviewed by a subject expert. Country-specific law is out of scope.",
+				"es": "No revisado por una persona experta en la materia. La legislación de cada país queda fuera."
 			}
 		],
 		"simplifications": [
@@ -82,6 +112,10 @@
 			{
 				"en": "The method stops working when the potential severity cannot be judged from the facts, or when the exposure count is unknown and the decision is close.",
 				"es": "El método deja de servir cuando la gravedad potencial no puede juzgarse con los hechos, o cuando se desconoce el número de expuestos y la decisión es dudosa."
+			},
+			{
+				"en": "The game's 1 to 5 severity scale is a teaching scale and differs from the published model, which asks about energy and direct controls.",
+				"es": "La escala de 1 a 5 del juego es didáctica y difiere del modelo publicado, que pregunta por la energía y los controles directos."
 			}
 		]
 	},
@@ -97,11 +131,26 @@
 					"min": 1,
 					"max": 5,
 					"labels": {
-						"1": {"en": "Negligible", "es": "Despreciable"},
-						"2": {"en": "Minor", "es": "Leve"},
-						"3": {"en": "Moderate", "es": "Moderada"},
-						"4": {"en": "Serious", "es": "Grave"},
-						"5": {"en": "Serious and credible", "es": "Grave y creíble"}
+						"1": {
+							"en": "Negligible",
+							"es": "Despreciable"
+						},
+						"2": {
+							"en": "Minor",
+							"es": "Leve"
+						},
+						"3": {
+							"en": "Moderate",
+							"es": "Moderada"
+						},
+						"4": {
+							"en": "Serious",
+							"es": "Grave"
+						},
+						"5": {
+							"en": "Serious and credible",
+							"es": "Grave y creíble"
+						}
 					}
 				}
 			},
@@ -110,19 +159,49 @@
 					"id": "sev",
 					"kind": "score",
 					"scale": "sev",
-					"label": {"en": "Potential severity", "es": "Gravedad potencial"}
+					"label": {
+						"en": "Potential severity",
+						"es": "Gravedad potencial"
+					}
 				},
 				{
 					"id": "note",
 					"kind": "text",
-					"label": {"en": "Why", "es": "Por qué"}
+					"label": {
+						"en": "Why",
+						"es": "Por qué"
+					}
 				}
 			],
 			"rows": [
-				{"id": "e1", "label": {"en": "Pallet wrap tore; packaging damaged; nobody near", "es": "Se rompió el film del palé; embalaje dañado; nadie cerca"}},
-				{"id": "e2", "label": {"en": "Overhead load ran past a slow-down sensor that was offline", "es": "Una carga aérea pasó un sensor de desaceleración que estaba fuera de servicio"}},
-				{"id": "e3", "label": {"en": "Guard interlock bypassed to clear a jam; hand stayed clear by chance", "es": "Enclavamiento de protección anulado para despejar un atasco; la mano se mantuvo alejada por casualidad"}},
-				{"id": "e4", "label": {"en": "Scrap bin tipped over in the aisle; contained at once", "es": "Un contenedor de chatarra volcó en el pasillo; se contuvo de inmediato"}}
+				{
+					"id": "e1",
+					"label": {
+						"en": "Pallet wrap tore; packaging damaged; nobody near",
+						"es": "Se rompió el film del palé; embalaje dañado; nadie cerca"
+					}
+				},
+				{
+					"id": "e2",
+					"label": {
+						"en": "Overhead load ran past a slow-down sensor that was offline",
+						"es": "Una carga aérea pasó un sensor de desaceleración que estaba fuera de servicio"
+					}
+				},
+				{
+					"id": "e3",
+					"label": {
+						"en": "Guard interlock bypassed to clear a jam; hand stayed clear by chance",
+						"es": "Enclavamiento de protección anulado para despejar un atasco; la mano se mantuvo alejada por casualidad"
+					}
+				},
+				{
+					"id": "e4",
+					"label": {
+						"en": "Scrap bin tipped over in the aisle; contained at once",
+						"es": "Un contenedor de chatarra volcó en el pasillo; se contuvo de inmediato"
+					}
+				}
 			],
 			"rank": {
 				"by": "sev",
@@ -135,26 +214,58 @@
 			"answer": {
 				"cells": {
 					"e1.sev": {
-						"accept": [2],
-						"why": {"en": "Damage with no one exposed is minor: 2.", "es": "Daño sin personas expuestas es leve: 2."}
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Damage with no one exposed is minor: 2.",
+							"es": "Daño sin personas expuestas es leve: 2."
+						}
 					},
 					"e2.sev": {
-						"accept": [4, 5],
-						"why": {"en": "A critical safeguard offline over a live load is a credible serious exposure.", "es": "Una salvaguarda crítica fuera de servicio sobre una carga en movimiento es una exposición grave y creíble."}
+						"accept": [
+							4,
+							5
+						],
+						"why": {
+							"en": "A critical safeguard offline over a live load is a credible serious exposure.",
+							"es": "Una salvaguarda crítica fuera de servicio sobre una carga en movimiento es una exposición grave y creíble."
+						}
 					},
 					"e3.sev": {
-						"accept": [4, 5],
-						"why": {"en": "Bypassing an interlock is a serious credible exposure. Escaping harm by luck does not lower the rating.", "es": "Anular un enclavamiento es una exposición grave y creíble. Escapar del daño por suerte no baja la puntuación."}
+						"accept": [
+							4,
+							5
+						],
+						"why": {
+							"en": "Bypassing an interlock is a serious credible exposure. Escaping harm by luck does not lower the rating.",
+							"es": "Anular un enclavamiento es una exposición grave y creíble. Escapar del daño por suerte no baja la puntuación."
+						}
 					},
 					"e4.sev": {
-						"accept": [1],
-						"why": {"en": "Contained at once, no one exposed: negligible.", "es": "Contenido de inmediato, sin personas expuestas: despreciable."}
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Contained at once, no one exposed: negligible.",
+							"es": "Contenido de inmediato, sin personas expuestas: despreciable."
+						}
 					}
 				},
 				"rank": {
 					"accept": [
-						["e2", "e3", "e1", "e4"],
-						["e3", "e2", "e1", "e4"]
+						[
+							"e2",
+							"e3",
+							"e1",
+							"e4"
+						],
+						[
+							"e3",
+							"e2",
+							"e1",
+							"e4"
+						]
 					],
 					"top": 4,
 					"match": "order",
@@ -163,6 +274,213 @@
 						"es": "De mayor a menor gravedad potencial: e2 y e3 (en cualquier orden), luego e1 y e4."
 					}
 				}
+			}
+		},
+		"scl": {
+			"id": "scl",
+			"title": {
+				"en": "Three published cases",
+				"es": "Tres casos publicados"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "class",
+					"kind": "choice",
+					"label": {
+						"en": "Classification",
+						"es": "Clasificación"
+					},
+					"choices": [
+						{
+							"id": "capacity",
+							"label": {
+								"en": "Capacity: high-energy incident, direct control present",
+								"es": "Capacidad: incidente de alta energía con control directo"
+							}
+						},
+						{
+							"id": "psif",
+							"label": {
+								"en": "PSIF: high-energy incident, no direct control, no serious injury",
+								"es": "PSIF: incidente de alta energía sin control directo ni lesión grave"
+							}
+						},
+						{
+							"id": "exposure",
+							"label": {
+								"en": "Exposure: high energy, no direct control, no incident yet",
+								"es": "Exposición: alta energía sin control directo y aún sin incidente"
+							}
+						},
+						{
+							"id": "success",
+							"label": {
+								"en": "Success: direct control present, no incident",
+								"es": "Éxito: control directo presente y sin incidente"
+							}
+						}
+					]
+				},
+				{
+					"id": "note",
+					"kind": "text",
+					"label": {
+						"en": "Why",
+						"es": "Por qué"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "c1",
+					"label": {
+						"en": "A worker at 25 ft trips and is caught by a working fall arrest system; a sprained wrist, treated on site",
+						"es": "A 25 pies de altura, alguien tropieza y lo detiene un sistema anticaídas que funciona; esguince de muñeca atendido allí"
+					}
+				},
+				{
+					"id": "c2",
+					"label": {
+						"en": "A ladder slides out at 10 ft with no fall control; a bruised leg and three days off",
+						"es": "A 10 pies una escalera resbala sin protección contra caídas; golpe en la pierna y tres días de baja"
+					}
+				},
+				{
+					"id": "c3",
+					"label": {
+						"en": "A 7-ton door is being lowered on a badly placed jack, workers within 4 ft; an observer stops it in time",
+						"es": "Se baja una puerta de 7 toneladas sobre un gato mal colocado, con personas a menos de 4 pies; un observador lo detiene a tiempo"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"c1.class": {
+						"accept": [
+							"capacity"
+						],
+						"why": {
+							"en": "Ask in order: was high energy present, was there a high-energy incident, was there a serious injury, was a direct control present.",
+							"es": "Pregunta por orden: ¿había alta energía?, ¿hubo un incidente de alta energía?, ¿hubo lesión grave?, ¿había un control directo?"
+						}
+					},
+					"c2.class": {
+						"accept": [
+							"psif"
+						],
+						"why": {
+							"en": "Ask in order: was high energy present, was there a high-energy incident, was there a serious injury, was a direct control present.",
+							"es": "Pregunta por orden: ¿había alta energía?, ¿hubo un incidente de alta energía?, ¿hubo lesión grave?, ¿había un control directo?"
+						}
+					},
+					"c3.class": {
+						"accept": [
+							"exposure"
+						],
+						"why": {
+							"en": "Ask in order: was high energy present, was there a high-energy incident, was there a serious injury, was a direct control present.",
+							"es": "Pregunta por orden: ¿había alta energía?, ¿hubo un incidente de alta energía?, ¿hubo lesión grave?, ¿había un control directo?"
+						}
+					}
+				}
+			}
+		},
+		"verified": {
+			"id": "verified",
+			"title": {
+				"en": "Your actions for this month's events",
+				"es": "Tus acciones para los sucesos del mes"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "action",
+					"kind": "choice",
+					"label": {
+						"en": "Action",
+						"es": "Acción"
+					},
+					"choices": [
+						{
+							"id": "barrier",
+							"label": {
+								"en": "Restore the fixed barrier and hold the zone until checked",
+								"es": "Reponer la barrera fija y retener la zona hasta comprobarla"
+							}
+						},
+						{
+							"id": "lock",
+							"label": {
+								"en": "Physical lockout before anyone reaches in",
+								"es": "Bloqueo físico antes de que nadie meta la mano"
+							}
+						},
+						{
+							"id": "trend",
+							"label": {
+								"en": "Log it and watch the trend",
+								"es": "Registrarlo y vigilar la tendencia"
+							}
+						},
+						{
+							"id": "brief",
+							"label": {
+								"en": "Toolbox talk",
+								"es": "Charla de cinco minutos"
+							}
+						},
+						{
+							"id": "wrap",
+							"label": {
+								"en": "Change the pallet wrapping method",
+								"es": "Cambiar la forma de envolver los palés"
+							}
+						}
+					]
+				},
+				{
+					"id": "check",
+					"kind": "text",
+					"label": {
+						"en": "What would show it works",
+						"es": "Qué mostraría que funciona"
+					}
+				},
+				{
+					"id": "owner",
+					"kind": "text",
+					"label": {
+						"en": "Who owns it",
+						"es": "Quién responde"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "barrier",
+					"label": {
+						"en": "Trucks ran with the pedestrian barrier down (can kill)",
+						"es": "Las carretillas circularon sin la barrera (puede matar)"
+					}
+				},
+				{
+					"id": "jam",
+					"label": {
+						"en": "A hand in an energised conveyor (can kill)",
+						"es": "Una mano en una cinta con energía (puede matar)"
+					}
+				},
+				{
+					"id": "wrap",
+					"label": {
+						"en": "Frequent torn wrap, minor damage",
+						"es": "Film roto a menudo, daño menor"
+					}
+				}
+			],
+			"answer": {
+				"cells": {}
 			}
 		}
 	},
@@ -190,6 +508,38 @@
 			}
 		},
 		{
+			"id": "o1",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Published cases: classify three",
+				"es": "Casos publicados: clasifica tres"
+			},
+			"brief": {
+				"en": "Hallowell and Spencer classify events by the energy and the direct control, not by the injury that happened. Classify their three example cases.",
+				"es": "Hallowell y Spencer clasifican los sucesos por la energía y el control directo, no por la lesión ocurrida. Clasifica sus tres casos de ejemplo."
+			},
+			"sheet": [
+				{
+					"en": "Their high-energy threshold is about 500 foot-pounds; a fall of more than 4 ft, or a suspended 7-ton load, is over it.",
+					"es": "Su umbral de alta energía es de unas 500 libras-pie; una caída de más de 4 pies, o una carga suspendida de 7 toneladas, lo supera."
+				},
+				{
+					"en": "A direct control targets the energy, works when installed, verified and used, and still works after a human error.",
+					"es": "Un control directo actúa sobre la energía, funciona si está puesto, verificado y usado, y sigue funcionando tras un error humano."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The model was built by and for US electric utilities; its threshold is their choice.",
+				"es": "El modelo lo crearon eléctricas de EE. UU. para ellas; el umbral es su elección."
+			},
+			"task": {
+				"type": "register",
+				"register": "scl"
+			}
+		},
+		{
 			"id": "s2",
 			"difficulty": 2,
 			"follow_up": false,
@@ -211,21 +561,179 @@
 				"options": [
 					{
 						"id": "restrict_verify",
-						"label": {"en": "Stop the press until the guard is back and checked; record both bypasses as precursors", "es": "Parar la prensa hasta que la protección esté reparada y comprobada; registrar ambas anulaciones como precursores"},
+						"label": {
+							"en": "Stop the press until the guard is back and checked; record both bypasses as precursors",
+							"es": "Parar la prensa hasta que la protección esté reparada y comprobada; registrar ambas anulaciones como precursores"
+						},
 						"level": 2,
-						"why": {"en": "Serious credible exposure outranks a rare, minor-looking event. Restrict the operation until the safeguard is verified.", "es": "Una exposición grave y creíble pesa más que un suceso raro y aparentemente leve. Restringe la operación hasta verificar la salvaguarda."}
+						"why": {
+							"en": "Serious credible exposure outranks a rare, minor-looking event. Restrict the operation until the safeguard is verified.",
+							"es": "Una exposición grave y creíble pesa más que un suceso raro y aparentemente leve. Restringe la operación hasta verificar la salvaguarda."
+						}
 					},
 					{
 						"id": "check_each_shift",
-						"label": {"en": "Keep running, with a supervisor checking the guard each shift", "es": "Seguir produciendo, con un supervisor que revise la protección cada turno"},
+						"label": {
+							"en": "Keep running, with a supervisor checking the guard each shift",
+							"es": "Seguir produciendo, con un supervisor que revise la protección cada turno"
+						},
 						"level": 1,
-						"why": {"en": "A check that depends on someone remembering every shift leaves the serious exposure in place.", "es": "Una revisión que depende de que alguien la recuerde cada turno deja la exposición grave en su sitio."}
+						"why": {
+							"en": "A check that depends on someone remembering every shift leaves the serious exposure in place.",
+							"es": "Una revisión que depende de que alguien la recuerde cada turno deja la exposición grave en su sitio."
+						}
 					},
 					{
 						"id": "log_and_monitor",
-						"label": {"en": "Log the two bypasses and keep running; no one was hurt", "es": "Registrar las dos anulaciones y seguir produciendo; nadie resultó herido"},
+						"label": {
+							"en": "Log the two bypasses and keep running; no one was hurt",
+							"es": "Registrar las dos anulaciones y seguir produciendo; nadie resultó herido"
+						},
 						"level": 0,
-						"why": {"en": "No injury is not the test. Counting the event as minor because it was rare ignores the credible serious outcome.", "es": "Que nadie resultara herido no es la prueba. Tratar el suceso como leve por ser raro ignora el resultado grave y creíble."}
+						"why": {
+							"en": "No injury is not the test. Counting the event as minor because it was rare ignores the credible serious outcome.",
+							"es": "Que nadie resultara herido no es la prueba. Tratar el suceso como leve por ser raro ignora el resultado grave y creíble."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "a1",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Your actions for this month's events",
+				"es": "Tus acciones para los sucesos del mes"
+			},
+			"brief": {
+				"en": "Nobody was seriously hurt this month. For each event pick the action, say what would show it works and who owns it. Dispatch is behind and every stop costs orders.",
+				"es": "Este mes nadie resultó herido de gravedad. Para cada suceso elige la acción, di qué mostraría que funciona y quién responde. Expedición va con retraso y cada parada cuesta pedidos."
+			},
+			"sheet": [
+				{
+					"en": "The pedestrian barrier was down for two days while trucks ran.",
+					"es": "La barrera peatonal estuvo caída dos días con las carretillas en marcha."
+				},
+				{
+					"en": "A jam was cleared by reaching into an energised conveyor.",
+					"es": "Se quitó un atasco metiendo la mano en una cinta con energía."
+				},
+				{
+					"en": "Pallet wrap tore six times; packaging damaged, nobody near.",
+					"es": "El film de palés se rompió seis veces; embalaje dañado y nadie cerca."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The counts come from a voluntary log, so quiet weeks may be unreported weeks.",
+				"es": "Los recuentos vienen de un registro voluntario: las semanas tranquilas pueden ser semanas sin avisos."
+			},
+			"task": {
+				"type": "register",
+				"register": "verified",
+				"criteria": [
+					{
+						"id": "fatal",
+						"kind": "total",
+						"text": {
+							"en": "No hazard that can kill is left to rules, reminders or protective equipment",
+							"es": "Ningún peligro mortal se deja en normas, recordatorios o equipo de protección"
+						},
+						"why": {
+							"en": "A control that removes or separates is offered. A rule, a reminder or worn equipment depends on everyone, every time.",
+							"es": "Se ofrece un control que elimina o separa. Una norma, un recordatorio o un equipo puesto dependen de todos, siempre."
+						},
+						"column": "action",
+						"amounts": {
+							"barrier": {
+								"barrier": 0,
+								"lock": 1,
+								"trend": 1,
+								"brief": 1,
+								"wrap": 1
+							},
+							"jam": {
+								"barrier": 1,
+								"lock": 0,
+								"trend": 1,
+								"brief": 1,
+								"wrap": 1
+							},
+							"wrap": {
+								"barrier": 0,
+								"lock": 0,
+								"trend": 0,
+								"brief": 0,
+								"wrap": 0
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "fit",
+						"kind": "total",
+						"text": {
+							"en": "Each action answers its own concern",
+							"es": "Cada acción responde a su preocupación"
+						},
+						"why": {
+							"en": "An action aimed elsewhere leaves this concern open.",
+							"es": "Una acción dirigida a otra cosa deja esta preocupación abierta."
+						},
+						"column": "action",
+						"amounts": {
+							"barrier": {
+								"barrier": 0,
+								"lock": 1,
+								"trend": 1,
+								"brief": 1,
+								"wrap": 1
+							},
+							"jam": {
+								"barrier": 1,
+								"lock": 0,
+								"trend": 1,
+								"brief": 1,
+								"wrap": 1
+							},
+							"wrap": {
+								"barrier": 1,
+								"lock": 1,
+								"trend": 0,
+								"brief": 1,
+								"wrap": 0
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "check",
+						"kind": "filled",
+						"text": {
+							"en": "Every action says what would show it works",
+							"es": "Cada acción dice qué mostraría que funciona"
+						},
+						"why": {
+							"en": "An action marked done is not evidence.",
+							"es": "Una acción marcada como hecha no es evidencia."
+						},
+						"column": "check",
+						"min_length": 20
+					},
+					{
+						"id": "owner",
+						"kind": "filled",
+						"text": {
+							"en": "Every action has an owner",
+							"es": "Cada acción tiene responsable"
+						},
+						"why": {
+							"en": "An action nobody owns tends to stay open.",
+							"es": "Una acción sin responsable suele quedarse abierta."
+						},
+						"column": "owner",
+						"min_length": 8
 					}
 				]
 			}
@@ -253,38 +761,68 @@
 			"items": [
 				{
 					"id": "exposed_total",
-					"label": {"en": "People exposed across all three events", "es": "Personas expuestas en los tres sucesos"},
-					"expect": {"value": 16},
+					"label": {
+						"en": "People exposed across all three events",
+						"es": "Personas expuestas en los tres sucesos"
+					},
+					"expect": {
+						"value": 16
+					},
 					"tolerance": 0,
-					"why": {"en": "4 + 10 + 2 = 16. Total exposure is a count, and it does not show which exposure is serious.", "es": "4 + 10 + 2 = 16. La exposición total es un recuento, y no muestra qué exposición es grave."}
+					"why": {
+						"en": "4 + 10 + 2 = 16. Total exposure is a count, and it does not show which exposure is serious.",
+						"es": "4 + 10 + 2 = 16. La exposición total es un recuento, y no muestra qué exposición es grave."
+					}
 				},
 				{
 					"id": "exposed_unavailable",
-					"label": {"en": "People exposed while the critical safeguard was unavailable", "es": "Personas expuestas mientras la salvaguarda crítica no estaba disponible"},
-					"expect": {"value": 6},
+					"label": {
+						"en": "People exposed while the critical safeguard was unavailable",
+						"es": "Personas expuestas mientras la salvaguarda crítica no estaba disponible"
+					},
+					"expect": {
+						"value": 6
+					},
 					"tolerance": 0,
-					"why": {"en": "E1 and E3 had the safeguard unavailable: 4 + 2 = 6. E2 had it working, so its 10 people are not counted here.", "es": "E1 y E3 tenían la salvaguarda no disponible: 4 + 2 = 6. E2 la tenía funcionando, así que sus 10 personas no cuentan aquí."},
+					"why": {
+						"en": "E1 and E3 had the safeguard unavailable: 4 + 2 = 6. E2 had it working, so its 10 people are not counted here.",
+						"es": "E1 y E3 tenían la salvaguarda no disponible: 4 + 2 = 6. E2 la tenía funcionando, así que sus 10 personas no cuentan aquí."
+					},
 					"errors": [
 						{
 							"near": 16,
 							"tolerance": 0,
 							"misconception": "count_all_exposed",
-							"why": {"en": "That is the total. Exposure only matters for this question when the critical safeguard was unavailable.", "es": "Ese es el total. La exposición solo importa aquí cuando la salvaguarda crítica no estaba disponible."}
+							"why": {
+								"en": "That is the total. Exposure only matters for this question when the critical safeguard was unavailable.",
+								"es": "Ese es el total. La exposición solo importa aquí cuando la salvaguarda crítica no estaba disponible."
+							}
 						}
 					]
 				},
 				{
 					"id": "share_critical",
-					"label": {"en": "Share of events with a critical safeguard unavailable (%)", "es": "Porcentaje de sucesos con una salvaguarda crítica no disponible (%)"},
-					"expect": {"value": 66.7},
+					"label": {
+						"en": "Share of events with a critical safeguard unavailable (%)",
+						"es": "Porcentaje de sucesos con una salvaguarda crítica no disponible (%)"
+					},
+					"expect": {
+						"value": 66.7
+					},
 					"tolerance": 0.5,
-					"why": {"en": "Two of three events: 2 / 3 = 66.7 %. The one with the safeguard working is the 33.3 % that is not.", "es": "Dos de tres sucesos: 2 / 3 = 66,7 %. El que tenía la salvaguarda funcionando es el 33,3 % restante."},
+					"why": {
+						"en": "Two of three events: 2 / 3 = 66.7 %. The one with the safeguard working is the 33.3 % that is not.",
+						"es": "Dos de tres sucesos: 2 / 3 = 66,7 %. El que tenía la salvaguarda funcionando es el 33,3 % restante."
+					},
 					"errors": [
 						{
 							"near": 33.3,
 							"tolerance": 0.5,
 							"misconception": "share_inverted",
-							"why": {"en": "That is the share with the safeguard available. The question asks for unavailable.", "es": "Ese es el porcentaje con la salvaguarda disponible. La pregunta pide el no disponible."}
+							"why": {
+								"en": "That is the share with the safeguard available. The question asks for unavailable.",
+								"es": "Ese es el porcentaje con la salvaguarda disponible. La pregunta pide el no disponible."
+							}
 						}
 					]
 				}
@@ -294,17 +832,74 @@
 	"misconceptions": [
 		{
 			"id": "count_all_exposed",
-			"title": {"en": "Counting every exposed person the same, whatever the safeguard", "es": "Contar a todas las personas expuestas igual, sea cual sea la salvaguarda"},
-			"explain": {"en": "Exposure with a working safeguard is not the same as exposure without one. The serious question is who is exposed while the safeguard is unavailable.", "es": "La exposición con la salvaguarda funcionando no es lo mismo que sin ella. La pregunta grave es quién está expuesto mientras la salvaguarda no está disponible."},
-			"exposed_by": ["f1"],
-			"detect": {"any": [{"metric": "misconception.count_all_exposed", "eq": true}]}
+			"title": {
+				"en": "Counting every exposed person the same, whatever the safeguard",
+				"es": "Contar a todas las personas expuestas igual, sea cual sea la salvaguarda"
+			},
+			"explain": {
+				"en": "Exposure with a working safeguard is not the same as exposure without one. The serious question is who is exposed while the safeguard is unavailable.",
+				"es": "La exposición con la salvaguarda funcionando no es lo mismo que sin ella. La pregunta grave es quién está expuesto mientras la salvaguarda no está disponible."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.count_all_exposed",
+						"eq": true
+					}
+				]
+			}
 		},
 		{
 			"id": "share_inverted",
-			"title": {"en": "Reading the safeguard share backwards", "es": "Leer al revés el porcentaje de salvaguardas"},
-			"explain": {"en": "A share can be read for the wrong state. Check which state the question names before you divide.", "es": "Un porcentaje puede leerse para el estado equivocado. Comprueba qué estado pide la pregunta antes de dividir."},
-			"exposed_by": ["f1"],
-			"detect": {"any": [{"metric": "misconception.share_inverted", "eq": true}]}
+			"title": {
+				"en": "Reading the safeguard share backwards",
+				"es": "Leer al revés el porcentaje de salvaguardas"
+			},
+			"explain": {
+				"en": "A share can be read for the wrong state. Check which state the question names before you divide.",
+				"es": "Un porcentaje puede leerse para el estado equivocado. Comprueba qué estado pide la pregunta antes de dividir."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.share_inverted",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "frequency_first",
+			"title": {
+				"en": "The frequent event is the one to fix first, and a near miss with no injury can wait",
+				"es": "El suceso frecuente es el primero que arreglar y un casi accidente sin lesión puede esperar"
+			},
+			"explain": {
+				"en": "Potential, not the injury that happened or how often, decides what goes first. A rare bypass with energy behind it comes before frequent minor damage.",
+				"es": "Decide el potencial, no la lesión ocurrida ni la frecuencia. Una anulación rara con energía detrás va antes que un daño menor frecuente."
+			},
+			"exposed_by": [
+				"o1",
+				"a1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "crit.fatal",
+						"eq": false
+					},
+					{
+						"metric": "ok.c2.class",
+						"eq": false
+					}
+				]
+			}
 		}
 	],
 	"rubric": {
@@ -317,18 +912,74 @@
 				"id": "classify",
 				"weight": 1,
 				"levels": [
-					{"level": 0, "name": {"en": "Not yet", "es": "Aún no"}, "descriptor": {"en": "No evidence at this level.", "es": "Sin evidencia en este nivel."}},
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
 					{
 						"level": 1,
-						"name": {"en": "Partly", "es": "Parcial"},
-						"descriptor": {"en": "Rates the two serious events correctly.", "es": "Puntúa bien los dos sucesos graves."},
-						"when": {"all": [{"metric": "s1:ok.e2.sev", "eq": true}, {"metric": "s1:ok.e3.sev", "eq": true}]}
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The two serious events rated as serious potential.",
+							"es": "Los dos sucesos graves puntuados con potencial grave."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.e2.sev",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.e3.sev",
+									"eq": true
+								}
+							]
+						}
 					},
 					{
 						"level": 2,
-						"name": {"en": "Secure", "es": "Seguro"},
-						"descriptor": {"en": "Rates all four events correctly.", "es": "Puntúa bien los cuatro sucesos."},
-						"when": {"all": [{"metric": "s1:ok.e1.sev", "eq": true}, {"metric": "s1:ok.e2.sev", "eq": true}, {"metric": "s1:ok.e3.sev", "eq": true}, {"metric": "s1:ok.e4.sev", "eq": true}]}
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "All four events and the three published cases classified.",
+							"es": "Los cuatro sucesos y los tres casos publicados clasificados."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.e1.sev",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.e2.sev",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.e3.sev",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.e4.sev",
+									"eq": true
+								},
+								{
+									"metric": "o1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
 					}
 				]
 			},
@@ -336,18 +987,58 @@
 				"id": "precursor",
 				"weight": 2,
 				"levels": [
-					{"level": 0, "name": {"en": "Not yet", "es": "Aún no"}, "descriptor": {"en": "No evidence at this level.", "es": "Sin evidencia en este nivel."}},
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
 					{
 						"level": 1,
-						"name": {"en": "Partly", "es": "Parcial"},
-						"descriptor": {"en": "Ranking follows the player's own scores.", "es": "El orden sigue las puntuaciones del jugador."},
-						"when": {"all": [{"metric": "s1:rank_consistent", "eq": true}]}
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Ranking follows the player's own scores.",
+							"es": "El orden sigue las puntuaciones del jugador."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:rank_consistent",
+									"eq": true
+								}
+							]
+						}
 					},
 					{
 						"level": 2,
-						"name": {"en": "Secure", "es": "Seguro"},
-						"descriptor": {"en": "Ranks correctly and reads the follow-up exposure right.", "es": "Ordena bien y lee bien la exposición del caso nuevo."},
-						"when": {"all": [{"metric": "s1:rank_ok", "eq": true}, {"metric": "s1:rank_consistent", "eq": true}]}
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Ranks correctly and reads the follow-up exposure right.",
+							"es": "Ordena bien y lee bien la exposición del caso nuevo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:rank_ok",
+									"eq": true
+								},
+								{
+									"metric": "s1:rank_consistent",
+									"eq": true
+								}
+							]
+						}
 					}
 				]
 			},
@@ -355,37 +1046,133 @@
 				"id": "prioritise",
 				"weight": 2,
 				"levels": [
-					{"level": 0, "name": {"en": "Not yet", "es": "Aún no"}, "descriptor": {"en": "No evidence at this level.", "es": "Sin evidencia en este nivel."}},
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
 					{
 						"level": 1,
-						"name": {"en": "Partly", "es": "Parcial"},
-						"descriptor": {"en": "Chooses to act on the serious exposure rather than on the rare event.", "es": "Elige actuar sobre la exposición grave y no sobre el suceso raro."},
-						"when": {"all": [{"metric": "s2:ok.choice", "eq": true}]}
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Chooses to act on the serious exposure rather than on the rare event.",
+							"es": "Elige actuar sobre la exposición grave y no sobre el suceso raro."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.choice",
+									"eq": true
+								}
+							]
+						}
 					},
 					{
 						"level": 2,
-						"name": {"en": "Secure", "es": "Seguro"},
-						"descriptor": {"en": "Also ranks the events by potential severity.", "es": "Además ordena los sucesos por gravedad potencial."},
-						"when": {"all": [{"metric": "s2:ok.choice", "eq": true}, {"metric": "s1:rank_ok", "eq": true}]}
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also ranks the events by potential severity.",
+							"es": "Además ordena los sucesos por gravedad potencial."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.choice",
+									"eq": true
+								},
+								{
+									"metric": "s1:rank_ok",
+									"eq": true
+								}
+							]
+						}
 					}
 				]
 			},
 			{
 				"id": "create",
-				"weight": 1,
+				"weight": 2,
 				"levels": [
-					{"level": 0, "name": {"en": "Not yet", "es": "Aún no"}, "descriptor": {"en": "No evidence at this level.", "es": "Sin evidencia en este nivel."}},
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No evidence at this level.",
+							"es": "Sin evidencia en este nivel."
+						}
+					},
 					{
 						"level": 1,
-						"name": {"en": "Partly", "es": "Parcial"},
-						"descriptor": {"en": "Proposes a restriction that is checked before restart.", "es": "Propone una restricción que se comprueba antes de reanudar."},
-						"when": {"all": [{"metric": "s2:ok.choice", "eq": true}]}
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "A plan of your own that leaves no hazard that can kill to rules, reminders or protective equipment.",
+							"es": "Un plan propio que no deja ningún peligro mortal en normas, recordatorios o equipo de protección."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:complete",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.fatal",
+									"eq": true
+								}
+							]
+						}
 					},
 					{
 						"level": 2,
-						"name": {"en": "Secure", "es": "Seguro"},
-						"descriptor": {"en": "Also names the top event as the one to verify.", "es": "Además nombra el suceso principal como el que hay que verificar."},
-						"when": {"all": [{"metric": "s2:ok.choice", "eq": true}, {"metric": "s1:ok.e2.sev", "eq": true}]}
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also: every action fits its concern, with a check and an owner written.",
+							"es": "Además: cada acción encaja con su preocupación, con comprobación y responsable escritos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "a1:complete",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.fatal",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.fit",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.check",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.owner",
+									"eq": true
+								}
+							]
+						}
 					}
 				]
 			}
@@ -396,27 +1183,93 @@
 			"outcomes": [
 				{
 					"id": "precursor",
-					"when": {"all": [{"metric": "ok.exposed_total", "eq": true}, {"metric": "ok.exposed_unavailable", "eq": true}]}
+					"when": {
+						"all": [
+							{
+								"metric": "ok.exposed_total",
+								"eq": true
+							},
+							{
+								"metric": "ok.exposed_unavailable",
+								"eq": true
+							}
+						]
+					}
 				}
 			]
 		}
 	},
 	"instructor": {
-		"session_minutes": 60,
+		"session_minutes": 75,
 		"plan": [
-			{"minutes": 15, "activity": {"en": "Warm-up: a near miss that hurt nobody. Why does a 'no one was hurt' label hide the serious exposure?", "es": "Calentamiento: un casi accidente que no hirió a nadie. ¿Por qué la etiqueta 'nadie resultó herido' oculta la exposición grave?"}},
-			{"minutes": 20, "activity": {"en": "Players rate the four events in the register and rank them, then compare ratings in pairs.", "es": "Los jugadores puntúan los cuatro sucesos en el registro y los ordenan; luego comparan puntuaciones en parejas."}},
-			{"minutes": 15, "activity": {"en": "The bypass decision: why a rare event can still need the top action.", "es": "La decisión sobre la anulación: por qué un suceso raro puede exigir la acción principal."}},
-			{"minutes": 10, "activity": {"en": "Debrief the follow-up case: where the uncertainty in E3 changes the answer, and where it does not.", "es": "Repaso del caso nuevo: dónde la incertidumbre de E3 cambia la respuesta y dónde no."}}
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: same injury, different potential.",
+					"es": "Calentamiento: misma lesión, distinto potencial."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 1: rate and rank.",
+					"es": "Escenario 1: puntuar y ordenar."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Classify the three published cases and compare.",
+					"es": "Clasificar los tres casos publicados y comparar."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Scenario 2: one action.",
+					"es": "Escenario 2: una acción."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Write the month's actions.",
+					"es": "Escribir las acciones del mes."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Unfamiliar case and debrief.",
+					"es": "Caso nuevo y puesta en común."
+				}
+			}
 		],
 		"discussion": [
-			{"en": "A near miss was rated 1 by one person and 5 by another. Which rating is right, and what evidence would settle it?", "es": "Un casi accidente fue puntuado 1 por una persona y 5 por otra. ¿Cuál es la correcta y qué evidencia la resolvería?"}
+			{
+				"en": "A near miss was rated 1 by one person and 5 by another. Which rating is right, and what evidence would settle it?",
+				"es": "Un casi accidente fue puntuado 1 por una persona y 5 por otra. ¿Cuál es la correcta y qué evidencia la resolvería?"
+			}
 		],
 		"reading": [
-			{"cite": "Source to be confirmed: OSHA worker participation guidance (https://www.osha.gov/safety-management/worker-participation). Edition not chosen.", "status": "to be confirmed"}
+			{
+				"cite": "Hallowell, M. R. and Spencer, C., 'Defining and Classifying Potential Serious Injuries and Fatalities', Professional Safety (American Society of Safety Professionals), February 2024",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Hopkins, A. (Australian National University), 'Thinking About Process Safety Indicators', Working Paper 53, National Research Centre for OHS Regulation, May 2007",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Reason, J. (University of Manchester), 'Human error: models and management', BMJ 320, 2000, pp. 768-770",
+				"status": "confirmed"
+			}
 		],
 		"course_topics": [
-			{"en": "Occupational health and safety management; precursor events; leading indicators; operations management", "es": "Gestión de la seguridad y salud en el trabajo; sucesos precursores; indicadores proactivos; gestión de operaciones"}
+			{
+				"en": "Occupational health and safety management; precursor events; leading indicators; operations management",
+				"es": "Gestión de la seguridad y salud en el trabajo; sucesos precursores; indicadores proactivos; gestión de operaciones"
+			}
 		]
 	}
 }

@@ -73,7 +73,7 @@ func run() -> void:
 		var loaded: Dictionary=Module.load_file(Module.DIR+id+".json")
 		if loaded.has("error") or Module.is_reviewed(loaded.module): continue
 		labelled+=1
-		var sourced: bool=id=="ma1-asset-criticality" # three university sources recorded (ACC-3401)
+		var sourced: bool=id in ["ma1-asset-criticality","sa1-hierarchy-of-controls","sa2-risk-matrix","sa3-job-safety-analysis","sa4-human-performance-learning","hp4-critical-control-verification","hp3-precursor-severity","hop27-human-performance","hp27-safety-ii-resilience"] # three university or institute sources recorded (ACC-3401, #600-#602, #971-#974, #980)
 		var en: String="Research-based, not reviewed by a qualified person" if sourced else "Draft, not reviewed by a qualified person; sources not yet recorded"
 		var es: String="Basado en investigación, no revisado por una persona cualificada" if sourced else "Borrador, no revisado por una persona cualificada; fuentes aún sin registrar"
 		check(Module.review_label(loaded.module,"en")==en and Module.review_label(loaded.module,"es")==es,id+" shows the draft label its sources earn, in both languages")

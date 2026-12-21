@@ -53,8 +53,46 @@
 	],
 	"sources": [
 		{
-			"cite": "Source to be confirmed: a standards-body or regulator statement of the hierarchy of controls (candidates: NIOSH hierarchy of controls; ISO 45001, clause on eliminating hazards and reducing risks). Edition not chosen.",
-			"status": "to be confirmed"
+			"cite": "Carnegie Mellon University, Environmental Health and Safety, 'Job Hazard Analysis', revision date 11 March 2024, sections 4 to 6",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.cmu.edu/ehs/Guidelines/ehs---job-hazard-analysis2.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Boston University, Occupational and Environmental Health and Safety, 'Job Hazards Analysis', web page, undated, steps 1 to 6",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.bu.edu/ehs/ehs-topics/safe-work-practices/jha/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "University of Maryland, Environmental Safety, Sustainability and Risk, 'Job Hazard Analysis (JHA)', web page, undated, review triggers",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://essr.umd.edu/who-we-are/occupational-safety-health/job-hazard-analysis-jha",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Occupational Safety and Health Administration, Job Hazard Analysis, OSHA 3071, 2002 (revised), grinding iron castings example and 'How do I correct or prevent hazards?'",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.osha.gov/sites/default/files/publications/osha3071.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Which controls come first. Boston University and OSHA 3071 list engineering, then administrative, then (at Boston) protective equipment; Carnegie Mellon puts engineering first and counts a less hazardous product in it. None of the three starts from a separate elimination level, which the hierarchy module (SA1) does.",
+			"es": "Qué controles van primero. La Universidad de Boston y OSHA 3071 enumeran ingeniería, luego administrativos y (Boston) equipo de protección; Carnegie Mellon antepone la ingeniería e incluye en ella un producto menos peligroso. Ninguna parte de un nivel de eliminación separado, como hace el módulo de jerarquía (SA1)."
+		},
+		{
+			"en": "Who does the analysis. Boston University names a safety representative or the worker doing the task. Carnegie Mellon asks for supervisors, safety staff and the people doing the work together, and OSHA says to involve employees in every phase.",
+			"es": "Quién hace el análisis. La Universidad de Boston nombra a un representante de seguridad o a quien hace la tarea. Carnegie Mellon pide supervisores, personal de seguridad y quienes hacen el trabajo juntos, y OSHA dice que se implique a los trabajadores en todas las fases."
 		}
 	],
 	"scope": {
@@ -82,6 +120,10 @@
 			{
 				"en": "Steps are given, not written. The player does not yet add or split steps. The method stops working for jobs that change every time.",
 				"es": "Los pasos vienen dados, no se escriben. El jugador aún no añade ni divide pasos. El método deja de servir en trabajos que cambian cada vez."
+			},
+			{
+				"en": "Job safety analysis has no calculation, so the worked case is OSHA's published example (grinding iron castings). This is a training record, not a work procedure or a permit, and whether your law asks for a specific document is not covered.",
+				"es": "El análisis de seguridad del trabajo no tiene cálculo, así que el caso resuelto es el ejemplo publicado de OSHA (amolar piezas de hierro). Es un registro de formación, no un procedimiento ni un permiso, y no se cubre si tu ley exige un documento concreto."
 			}
 		]
 	},
@@ -109,6 +151,38 @@
 			}
 		},
 		{
+			"id": "o1",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "A published case: grinding castings",
+				"es": "Un caso publicado: amolar piezas"
+			},
+			"brief": {
+				"en": "OSHA's booklet analyses grinding iron castings. Step 1: reach into the box, lift a 15-pound casting and carry it to the wheel, 20 to 30 an hour. For each hazard choose its type and the strongest level of control you would use, and name the control.",
+				"es": "El folleto de OSHA analiza el amolado de piezas de hierro. Paso 1: coger de la caja una pieza de 15 libras y llevarla a la muela, de 20 a 30 por hora. Para cada peligro elige su tipo y el nivel de control más fuerte que usarías, y nombra el control."
+			},
+			"sheet": [
+				{
+					"en": "Step 2: push the casting against the wheel to grind off the burr. Step 3: place it in the box on the left.",
+					"es": "Paso 2: apretar la pieza contra la muela para quitar la rebaba. Paso 3: dejarla en la caja de la izquierda."
+				},
+				{
+					"en": "Levels on this screen: 1 eliminate, 2 substitute, 3 engineering, 4 administrative.",
+					"es": "Niveles de esta pantalla: 1 eliminar, 2 sustituir, 3 ingeniería, 4 administrativo."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "OSHA says the example is for illustration only and may not include every step or hazard of your own job.",
+				"es": "OSHA dice que el ejemplo es solo ilustrativo y puede no incluir todos los pasos o peligros de tu tarea."
+			},
+			"task": {
+				"type": "register",
+				"register": "casting"
+			}
+		},
+		{
 			"id": "s2",
 			"difficulty": 2,
 			"follow_up": false,
@@ -128,6 +202,152 @@
 			"task": {
 				"type": "register",
 				"register": "solvent"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Write your own analysis",
+				"es": "Escribe tu propio análisis"
+			},
+			"brief": {
+				"en": "A temporary contractor will move boxed parts from receiving to a rack. The aisle layout changed last week. Write each step in your own words, choose its main control and say who verifies it and what stops the work. The fitters, the drivers and the planner depend on it.",
+				"es": "Un contratista temporal moverá piezas embaladas desde recepción hasta un estante. El pasillo cambió la semana pasada. Escribe cada paso con tus palabras, elige su control principal y di quién lo verifica y qué detiene el trabajo. De ello dependen mecánicos, carretilleros y planificación."
+			},
+			"sheet": [
+				{
+					"en": "The changed aisle now crosses the forklift route. The old signed analysis was written for the old layout.",
+					"es": "El pasillo cambiado ahora cruza el paso de las carretillas. El análisis firmado es del diseño antiguo."
+				},
+				{
+					"en": "Cartons weigh about 12 kg and arrive on floor pallets. No lifting figure here is a legal limit.",
+					"es": "Las cajas pesan unos 12 kg y llegan en palés en el suelo. Ninguna cifra aquí es un límite legal."
+				},
+				{
+					"en": "The contractor has not worked on this site. Ask the people who do the job before writing.",
+					"es": "El contratista no ha trabajado en esta planta. Pregunta a quienes hacen la tarea antes de escribir."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has watched the new layout in use yet, so a step may be missing.",
+				"es": "Nadie ha observado aún el nuevo diseño en uso: puede faltar un paso."
+			},
+			"task": {
+				"type": "register",
+				"register": "own",
+				"criteria": [
+					{
+						"id": "fatal",
+						"kind": "total",
+						"text": {
+							"en": "The meeting with a forklift is removed or separated",
+							"es": "El encuentro con la carretilla se elimina o se separa"
+						},
+						"why": {
+							"en": "A briefing, a painted line or a vest leaves a person and a truck in the same place.",
+							"es": "Una charla, una línea o un chaleco dejan a una persona y una máquina en el mismo sitio."
+						},
+						"column": "control",
+						"amounts": {
+							"meet": {
+								"separate": 0,
+								"retime": 0,
+								"trolley": 1,
+								"deliver": 1,
+								"rule": 1,
+								"ppe": 1
+							},
+							"lift": {
+								"separate": 0,
+								"retime": 0,
+								"trolley": 0,
+								"deliver": 0,
+								"rule": 0,
+								"ppe": 0
+							},
+							"stack": {
+								"separate": 0,
+								"retime": 0,
+								"trolley": 0,
+								"deliver": 0,
+								"rule": 0,
+								"ppe": 0
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "fit",
+						"kind": "total",
+						"text": {
+							"en": "Each control acts on its own part of the job",
+							"es": "Cada control actúa sobre su parte de la tarea"
+						},
+						"why": {
+							"en": "A control for another hazard leaves this one as it was.",
+							"es": "Un control de otro peligro deja este como estaba."
+						},
+						"column": "control",
+						"amounts": {
+							"meet": {
+								"separate": 0,
+								"retime": 0,
+								"trolley": 1,
+								"deliver": 1,
+								"rule": 1,
+								"ppe": 1
+							},
+							"lift": {
+								"separate": 1,
+								"retime": 1,
+								"trolley": 0,
+								"deliver": 0,
+								"rule": 1,
+								"ppe": 1
+							},
+							"stack": {
+								"separate": 1,
+								"retime": 1,
+								"trolley": 0,
+								"deliver": 0,
+								"rule": 0,
+								"ppe": 1
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "step",
+						"kind": "filled",
+						"text": {
+							"en": "Each step is written in your own words",
+							"es": "Cada paso está escrito con tus palabras"
+						},
+						"why": {
+							"en": "A copied or empty step hides what the person actually does.",
+							"es": "Un paso copiado o vacío oculta lo que se hace de verdad."
+						},
+						"column": "step",
+						"min_length": 20
+					},
+					{
+						"id": "check",
+						"kind": "filled",
+						"text": {
+							"en": "Each control has a verifier and a stop condition",
+							"es": "Cada control tiene quien lo verifica y cuándo parar"
+						},
+						"why": {
+							"en": "Without a named check and a stop condition, the form is only paper.",
+							"es": "Sin comprobación y condición de parada, el formulario es solo papel."
+						},
+						"column": "check",
+						"min_length": 30
+					}
+				]
 			}
 		}
 	],
@@ -912,6 +1132,299 @@
 					}
 				}
 			}
+		},
+		"casting": {
+			"id": "casting",
+			"title": {
+				"en": "OSHA's grinding example",
+				"es": "Ejemplo de amolado de OSHA"
+			},
+			"scales": {
+				"lv": {
+					"min": 1,
+					"max": 5,
+					"labels": {
+						"1": {
+							"en": "Eliminate",
+							"es": "Eliminar"
+						},
+						"2": {
+							"en": "Substitute",
+							"es": "Sustituir"
+						},
+						"3": {
+							"en": "Engineering",
+							"es": "Ingeniería"
+						},
+						"4": {
+							"en": "Administrative",
+							"es": "Administrativo"
+						},
+						"5": {
+							"en": "PPE",
+							"es": "EPI"
+						}
+					}
+				}
+			},
+			"columns": [
+				{
+					"id": "hazard",
+					"kind": "choice",
+					"choices": [
+						{
+							"id": "stored_energy",
+							"label": {
+								"en": "Stored energy",
+								"es": "Energía almacenada"
+							}
+						},
+						{
+							"id": "lifting",
+							"label": {
+								"en": "Manual lifting",
+								"es": "Levantamiento manual"
+							}
+						},
+						{
+							"id": "guarding",
+							"label": {
+								"en": "Machine guarding",
+								"es": "Protección de máquina"
+							}
+						},
+						{
+							"id": "spill",
+							"label": {
+								"en": "Spills and slips",
+								"es": "Derrames y resbalones"
+							}
+						},
+						{
+							"id": "hot_work",
+							"label": {
+								"en": "Hot work",
+								"es": "Trabajo en caliente"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "No significant hazard",
+								"es": "Sin peligro significativo"
+							}
+						}
+					],
+					"label": {
+						"en": "Hazard",
+						"es": "Peligro"
+					}
+				},
+				{
+					"id": "level",
+					"kind": "score",
+					"scale": "lv",
+					"label": {
+						"en": "Control level",
+						"es": "Nivel del control"
+					}
+				},
+				{
+					"id": "control",
+					"kind": "text",
+					"label": {
+						"en": "Control and who checks it",
+						"es": "Control y quién lo comprueba"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "drop",
+					"label": {
+						"en": "A casting can slip onto the foot",
+						"es": "Una pieza puede caer sobre el pie"
+					}
+				},
+				{
+					"id": "burr",
+					"label": {
+						"en": "The casting has sharp burrs",
+						"es": "La pieza tiene rebabas afiladas"
+					}
+				},
+				{
+					"id": "back",
+					"label": {
+						"en": "Reaching, twisting and lifting from the floor",
+						"es": "Estirarse, girar y levantar desde el suelo"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"drop.hazard": {
+						"accept": [
+							"lifting"
+						],
+						"why": {
+							"en": "Carrying a 15-pound casting is a manual lifting hazard.",
+							"es": "Llevar una pieza de 15 libras es un peligro de levantamiento manual."
+						}
+					},
+					"burr.hazard": {
+						"accept": [
+							"lifting",
+							"guarding"
+						],
+						"why": {
+							"en": "The cut comes from handling the casting; a case can be made for the machine side. Either is accepted.",
+							"es": "El corte viene de manipular la pieza; puede argumentarse por el lado de la máquina. Se acepta cualquiera."
+						}
+					},
+					"back.hazard": {
+						"accept": [
+							"lifting"
+						],
+						"why": {
+							"en": "A back strain from lifting is manual lifting.",
+							"es": "Una lesión lumbar al levantar es levantamiento manual."
+						}
+					},
+					"drop.level": {
+						"accept": [
+							3,
+							4
+						],
+						"why": {
+							"en": "OSHA lists a table beside the grinder and a lifting device (engineering) before shoes.",
+							"es": "OSHA propone una mesa junto a la amoladora y un dispositivo de elevación (ingeniería) antes que el calzado."
+						}
+					},
+					"burr.level": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "OSHA lists a clamp-like device first, then cut-resistant gloves.",
+							"es": "OSHA propone primero un dispositivo tipo pinza y luego guantes anticorte."
+						}
+					},
+					"back.level": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Raising the castings to waist height changes the workplace; training not to twist only adds to it.",
+							"es": "Subir las piezas a la altura de la cintura cambia el puesto; enseñar a no girar solo lo complementa."
+						}
+					}
+				}
+			}
+		},
+		"own": {
+			"id": "own",
+			"title": {
+				"en": "Your analysis: stock moves through the changed aisle",
+				"es": "Tu análisis: mover existencias por el pasillo cambiado"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "step",
+					"kind": "text",
+					"label": {
+						"en": "The step, in your words",
+						"es": "El paso, con tus palabras"
+					}
+				},
+				{
+					"id": "control",
+					"kind": "choice",
+					"label": {
+						"en": "Main control",
+						"es": "Control principal"
+					},
+					"choices": [
+						{
+							"id": "separate",
+							"label": {
+								"en": "Separate route with a fixed barrier (engineering)",
+								"es": "Recorrido separado con barrera fija (ingeniería)"
+							}
+						},
+						{
+							"id": "retime",
+							"label": {
+								"en": "Move the delivery to when the aisle is closed to others (eliminates the meeting)",
+								"es": "Entregar con el pasillo cerrado a otros (elimina el encuentro)"
+							}
+						},
+						{
+							"id": "trolley",
+							"label": {
+								"en": "Lifting trolley or bench at waist height (engineering)",
+								"es": "Carro elevador o banco a la altura de la cintura (ingeniería)"
+							}
+						},
+						{
+							"id": "deliver",
+							"label": {
+								"en": "Supplier places cartons on the rack level (eliminates the lift)",
+								"es": "El proveedor deja las cajas a la altura del estante (elimina el levantamiento)"
+							}
+						},
+						{
+							"id": "rule",
+							"label": {
+								"en": "A briefing and a painted line (administrative)",
+								"es": "Una charla y una línea pintada (administrativo)"
+							}
+						},
+						{
+							"id": "ppe",
+							"label": {
+								"en": "Vests and gloves (PPE)",
+								"es": "Chalecos y guantes (EPI)"
+							}
+						}
+					]
+				},
+				{
+					"id": "check",
+					"kind": "text",
+					"label": {
+						"en": "Who verifies it, and what stops the work",
+						"es": "Quién lo verifica y qué detiene el trabajo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "meet",
+					"label": {
+						"en": "The part of the job where a forklift and a person can meet (can kill)",
+						"es": "La parte de la tarea en la que una carretilla y una persona pueden encontrarse (puede matar)"
+					}
+				},
+				{
+					"id": "lift",
+					"label": {
+						"en": "The part where cartons are lifted",
+						"es": "La parte en la que se levantan cajas"
+					}
+				},
+				{
+					"id": "stack",
+					"label": {
+						"en": "The part where cartons are put on the rack",
+						"es": "La parte en la que se colocan cajas en el estante"
+					}
+				}
+			],
+			"answer": {
+				"cells": {}
+			}
 		}
 	},
 	"rubric": {
@@ -942,8 +1455,8 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Hazard named for most steps of the first job.",
-							"es": "Peligro nombrado en casi todos los pasos del primer trabajo."
+							"en": "Die change analysed with most hazards and levels right.",
+							"es": "Cambio de matriz analizado con la mayoría de peligros y niveles correctos."
 						},
 						"when": {
 							"all": [
@@ -965,8 +1478,8 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Every hazard right on the first job and 80% or more on the second.",
-							"es": "Todos los peligros correctos en el primer trabajo y 80 % o más en el segundo."
+							"en": "All of the die change right, and both the bench and the published case at 80% or more.",
+							"es": "Todo el cambio de matriz correcto, y el banco y el caso publicado al 80 % o más."
 						},
 						"when": {
 							"all": [
@@ -976,6 +1489,10 @@
 								},
 								{
 									"metric": "s2:cells_pct",
+									"gte": 80
+								},
+								{
+									"metric": "o1:cells_pct",
 									"gte": 80
 								}
 							]
@@ -1115,7 +1632,7 @@
 			},
 			{
 				"id": "create",
-				"weight": 1,
+				"weight": 2,
 				"levels": [
 					{
 						"level": 0,
@@ -1135,13 +1652,17 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Second analysis complete, with controls written in the notes for the instructor.",
-							"es": "Segundo análisis completo, con los controles escritos en las notas para el instructor."
+							"en": "Your own analysis removes or separates the fatal meeting.",
+							"es": "Tu análisis elimina o separa el encuentro mortal."
 						},
 						"when": {
 							"all": [
 								{
-									"metric": "s2:complete",
+									"metric": "s4:complete",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.fatal",
 									"eq": true
 								}
 							]
@@ -1154,18 +1675,30 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Second analysis complete and fully accepted.",
-							"es": "Segundo análisis completo y totalmente aceptado."
+							"en": "Also: every control fits its part, with your own steps, a verifier and a stop condition.",
+							"es": "Además: cada control encaja en su parte, con tus pasos, quien verifica y cuándo parar."
 						},
 						"when": {
 							"all": [
 								{
-									"metric": "s2:complete",
+									"metric": "s4:complete",
 									"eq": true
 								},
 								{
-									"metric": "s2:cells_pct",
-									"gte": 100
+									"metric": "s4:crit.fatal",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.fit",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.step",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.check",
+									"eq": true
 								}
 							]
 						}
@@ -1277,37 +1810,66 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "old_form",
+			"title": {
+				"en": "A signed analysis still covers a changed job",
+				"es": "Un análisis firmado sigue valiendo si cambia la tarea"
+			},
+			"explain": {
+				"en": "Review the analysis when the job, equipment, layout or people change, and after incidents and near misses.",
+				"es": "Revisa el análisis cuando cambien la tarea, el equipo, la disposición o las personas, y tras incidentes y casi accidentes."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "crit.fatal",
+						"eq": false
+					}
+				]
+			}
 		}
 	],
 	"instructor": {
-		"session_minutes": 60,
+		"session_minutes": 90,
 		"plan": [
 			{
 				"minutes": 10,
 				"activity": {
-					"en": "Why a written procedure and the real job differ.",
-					"es": "Por qué el procedimiento escrito y el trabajo real difieren."
+					"en": "Warm-up: the step that is left out.",
+					"es": "Calentamiento: el paso que se omite."
 				}
 			},
 			{
 				"minutes": 20,
 				"activity": {
-					"en": "Scenario 1 in pairs: find the step that injures.",
-					"es": "Escenario 1 en parejas: hallar el paso que lesiona."
+					"en": "Scenario 1 and the published grinding case.",
+					"es": "Escenario 1 y el caso publicado de amolado."
 				}
 			},
 			{
 				"minutes": 15,
 				"activity": {
-					"en": "Scenario 2: the step nobody wrote down.",
-					"es": "Escenario 2: el paso que nadie escribió."
+					"en": "Scenario 2: the written procedure against the work as done.",
+					"es": "Escenario 2: el procedimiento frente al trabajo real."
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Scenario 4: write your own analysis and swap.",
+					"es": "Escenario 4: escribir tu análisis e intercambiarlo."
 				}
 			},
 			{
 				"minutes": 15,
 				"activity": {
-					"en": "Unfamiliar case alone, then debrief.",
-					"es": "Caso nuevo en solitario y puesta en común."
+					"en": "Unfamiliar case and debrief.",
+					"es": "Caso nuevo y puesta en común."
 				}
 			}
 		],
@@ -1319,8 +1881,20 @@
 		],
 		"reading": [
 			{
-				"cite": "Source to be confirmed: an occupational health and safety management textbook chapter on risk control. Edition not chosen.",
-				"status": "to be confirmed"
+				"cite": "Carnegie Mellon University, Environmental Health and Safety, 'Job Hazard Analysis', revision date 11 March 2024, sections 4 to 6",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Boston University, Occupational and Environmental Health and Safety, 'Job Hazards Analysis', web page, undated, steps 1 to 6",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Maryland, Environmental Safety, Sustainability and Risk, 'Job Hazard Analysis (JHA)', web page, undated, review triggers",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Occupational Safety and Health Administration, Job Hazard Analysis, OSHA 3071, 2002 (revised), grinding iron castings example and 'How do I correct or prevent hazards?'",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [

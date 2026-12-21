@@ -53,8 +53,66 @@
 	],
 	"sources": [
 		{
-			"cite": "Source to be confirmed: a standards-body or regulator statement of the hierarchy of controls (candidates: NIOSH hierarchy of controls; ISO 45001, clause on eliminating hazards and reducing risks). Edition not chosen.",
-			"status": "to be confirmed"
+			"cite": "University of Texas at Austin, Environmental Health and Safety, 'Hierarchy of Controls', web page, undated (copyright 2026), sections on each level",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ehs.utexas.edu/working-safely/safety-programs/hierarchy-of-controls",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Rensselaer Polytechnic Institute, Environmental Health and Safety, 'Hierarchy of Controls', web page, undated (copyright 2026)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ehs.rpi.edu/hierarchy-controls",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Carnegie Mellon University, Environmental Health and Safety, 'Job Hazard Analysis', revision date 11 March 2024, sections 4 to 6",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.cmu.edu/ehs/Guidelines/ehs---job-hazard-analysis2.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "US National Institute for Occupational Safety and Health (CDC), 'About Hierarchy of Controls', 15 May 2024, updated 28 October 2026",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.cdc.gov/niosh/hierarchy-of-controls/about/index.html",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Management of Health and Safety at Work Regulations 1999 (SI 1999/3242), Schedule 1, general principles of prevention",
+			"status": "confirmed",
+			"type": "law",
+			"url": "https://www.legislation.gov.uk/uksi/1999/3242/schedule/1",
+			"jurisdiction": "Great Britain",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Occupational Safety and Health Administration, Job Hazard Analysis, OSHA 3071, 2002 (revised), grinding iron castings example and 'How do I correct or prevent hazards?'",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.osha.gov/sites/default/files/publications/osha3071.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-21"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Where the ladder starts. NIOSH, Texas and Rensselaer give five levels with elimination and substitution above engineering. OSHA 3071 and Carnegie Mellon's job hazard analysis guide start at engineering controls and call them most effective or first choice; Carnegie Mellon counts a less hazardous product as engineering. This module uses the five levels and accepts that another course may group them differently.",
+			"es": "Dónde empieza la escalera. NIOSH, Texas y Rensselaer dan cinco niveles, con eliminar y sustituir por encima de la ingeniería. OSHA 3071 y la guía de análisis de riesgos del trabajo de Carnegie Mellon empiezan en los controles de ingeniería y los llaman los más eficaces o la primera opción; Carnegie Mellon cuenta un producto menos peligroso como ingeniería. Este módulo usa los cinco niveles y admite que otro curso los agrupe de otra forma."
+		},
+		{
+			"en": "Law in Great Britain lists nine principles of prevention, not five levels: replacing the dangerous comes after combating risk at source and adapting work to the person, and collective protection goes ahead of individual protection.",
+			"es": "La ley de Gran Bretaña enumera nueve principios de prevención, no cinco niveles: sustituir lo peligroso va después de combatir el riesgo en el origen y de adaptar el trabajo a la persona, y la protección colectiva va antes que la individual."
+		},
+		{
+			"en": "When protective equipment is acceptable. Rensselaer: only when the other steps cannot fully control the hazard. NIOSH and Texas also provide it while higher controls are still being developed.",
+			"es": "Cuándo vale el equipo de protección. Rensselaer: solo cuando los demás pasos no controlan del todo el peligro. NIOSH y Texas también lo proporcionan mientras se desarrollan controles superiores."
 		}
 	],
 	"scope": {
@@ -82,6 +140,10 @@
 			{
 				"en": "The method stops working when controls interact (a guard that creates a new hazard) or when the exposure rate is unknown.",
 				"es": "El método deja de servir cuando los controles interactúan (una protección que crea otro peligro) o se desconoce la tasa de exposición."
+			},
+			{
+				"en": "The published case (OSHA 3071, grinding iron castings) has no calculation. The exposure figures elsewhere are the game's own simulated index, not from a source. The plan task uses invented costs.",
+				"es": "El caso publicado (OSHA 3071, amolado de piezas fundidas) no tiene cálculo. Las cifras de exposición del resto son el índice simulado del juego, no de una fuente. La tarea del plan usa costes inventados."
 			}
 		]
 	},
@@ -182,6 +244,38 @@
 						}
 					}
 				]
+			}
+		},
+		{
+			"id": "o1",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "A published case: grinding castings",
+				"es": "Un caso publicado: amolar piezas"
+			},
+			"brief": {
+				"en": "OSHA's booklet analyses one job: a worker lifts a 15-pound casting from a box beside the machine, carries it to the wheel and grinds 20 to 30 an hour. Give each control it lists a level in the hierarchy.",
+				"es": "El folleto de OSHA analiza una tarea: se saca de una caja junto a la máquina una pieza de 15 libras, se lleva a la muela y se amuelan de 20 a 30 por hora. Asigna a cada control que propone un nivel de la jerarquía."
+			},
+			"sheet": [
+				{
+					"en": "Job steps printed by OSHA: reach into the box and carry the casting to the wheel; push it against the wheel; place it in the box on the left.",
+					"es": "Pasos que imprime OSHA: coger la pieza de la caja y llevarla a la muela; apretarla contra la muela; dejarla en la caja de la izquierda."
+				},
+				{
+					"en": "Hazards printed for step 1: a dropped casting on the foot; sharp burrs that cut; a back strain from reaching, twisting and lifting from the floor.",
+					"es": "Peligros que imprime para el paso 1: una pieza caída sobre el pie; rebabas que cortan; una lesión lumbar por estirarse, girar y levantar desde el suelo."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "OSHA says its examples are for illustration only and may not include every hazard of your own work. Its booklet does not use five levels.",
+				"es": "OSHA dice que sus ejemplos son solo ilustrativos y pueden no incluir todos los peligros de tu trabajo. Su folleto no usa cinco niveles."
+			},
+			"task": {
+				"type": "register",
+				"register": "grind"
 			}
 		},
 		{
@@ -302,6 +396,156 @@
 			"task": {
 				"type": "register",
 				"register": "controls"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Write the control plan",
+				"es": "Escribe el plan de controles"
+			},
+			"brief": {
+				"en": "Choose one main control for each of four hazards, say who checks it and why that level. You have $8,000. The packers, the forklift drivers and the finance lead all read this plan: cost, output and injury all depend on it.",
+				"es": "Elige un control principal para cada uno de cuatro peligros, di quién lo comprueba y por qué ese nivel. Tienes $8.000. Lo leen el personal de embalaje, los carretilleros y finanzas: de él dependen coste, producción y lesiones."
+			},
+			"sheet": [
+				{
+					"en": "Crossing: eliminate, move the walking route so nobody crosses $5,000; engineering, barrier and gated crossing $2,500; administrative, painted walkway and a rule $200; PPE, high-visibility vests $150.",
+					"es": "Cruce: eliminar, cambiar el recorrido para que nadie cruce $5.000; ingeniería, barrera y paso con puerta $2.500; administrativo, pasillo pintado y una norma $200; EPI, chalecos reflectantes $150."
+				},
+				{
+					"en": "Lifting: eliminate, supplier delivers on raised racks $3,000; engineering, lift table $1,800; administrative, job rotation $0; PPE, grip gloves $100.",
+					"es": "Levantamiento: eliminar, el proveedor entrega en soportes elevados $3.000; ingeniería, mesa elevadora $1.800; administrativo, rotación $0; EPI, guantes de agarre $100."
+				},
+				{
+					"en": "Noise: eliminate, buy cartons already strapped $4,000; engineering, enclosure $1,200; administrative, rotation $0; PPE, hearing protection $300.",
+					"es": "Ruido: eliminar, comprar las cajas ya flejadas $4.000; ingeniería, cerramiento $1.200; administrativo, rotación $0; EPI, protección auditiva $300."
+				},
+				{
+					"en": "Wet floor: eliminate, a canopy that keeps the rain out $3,500; engineering, drainage matting $800; administrative, mop rota and signs $0; PPE, slip-resistant shoes $400.",
+					"es": "Suelo mojado: eliminar, una marquesina que impida la lluvia $3.500; ingeniería, rejilla con drenaje $800; administrativo, turnos de fregado y carteles $0; EPI, calzado antideslizante $400."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has measured the noise, and the prices are first estimates. Say what you would check before spending.",
+				"es": "Nadie ha medido el ruido y los precios son estimaciones iniciales. Di qué comprobarías antes de gastar."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "fatal",
+						"kind": "total",
+						"text": {
+							"en": "The hazard that can kill is not left to rules or protective equipment",
+							"es": "El peligro que puede matar no se deja en normas ni en equipo de protección"
+						},
+						"why": {
+							"en": "A higher control is offered for the crossing. A painted line or a vest only works while every driver and walker behaves, every time.",
+							"es": "Para el cruce se ofrece un control superior. Una línea pintada o un chaleco solo funcionan si todos se comportan bien, siempre."
+						},
+						"column": "control",
+						"amounts": {
+							"crossing": {
+								"eliminate": 0,
+								"engineer": 0,
+								"admin": 1,
+								"ppe": 1
+							},
+							"lifting": {
+								"eliminate": 0,
+								"engineer": 0,
+								"admin": 0,
+								"ppe": 0
+							},
+							"noise": {
+								"eliminate": 0,
+								"engineer": 0,
+								"admin": 0,
+								"ppe": 0
+							},
+							"wet": {
+								"eliminate": 0,
+								"engineer": 0,
+								"admin": 0,
+								"ppe": 0
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "budget",
+						"kind": "total",
+						"text": {
+							"en": "The plan costs $8,000 or less",
+							"es": "El plan cuesta $8.000 o menos"
+						},
+						"why": {
+							"en": "The money is not there; a plan that cannot be bought protects nobody.",
+							"es": "No hay ese dinero; un plan que no se puede pagar no protege a nadie."
+						},
+						"column": "control",
+						"amounts": {
+							"crossing": {
+								"eliminate": 5000,
+								"engineer": 2500,
+								"admin": 200,
+								"ppe": 150
+							},
+							"lifting": {
+								"eliminate": 3000,
+								"engineer": 1800,
+								"admin": 0,
+								"ppe": 100
+							},
+							"noise": {
+								"eliminate": 4000,
+								"engineer": 1200,
+								"admin": 0,
+								"ppe": 300
+							},
+							"wet": {
+								"eliminate": 3500,
+								"engineer": 800,
+								"admin": 0,
+								"ppe": 400
+							}
+						},
+						"max": 8000
+					},
+					{
+						"id": "check",
+						"kind": "filled",
+						"text": {
+							"en": "Every control has someone who checks it",
+							"es": "Cada control tiene quien lo compruebe"
+						},
+						"why": {
+							"en": "A control nobody checks is assumed, not known.",
+							"es": "Un control que nadie comprueba se supone, no se sabe."
+						},
+						"column": "check",
+						"min_length": 20
+					},
+					{
+						"id": "reason",
+						"kind": "filled",
+						"text": {
+							"en": "Every choice has a written reason",
+							"es": "Cada elección tiene un motivo escrito"
+						},
+						"why": {
+							"en": "Another person must be able to check why a higher level was not chosen.",
+							"es": "Otra persona debe poder comprobar por qué no se eligió un nivel superior."
+						},
+						"column": "reason",
+						"min_length": 30
+					}
+				]
 			}
 		}
 	],
@@ -592,6 +836,267 @@
 					}
 				}
 			}
+		},
+		"grind": {
+			"id": "grind",
+			"title": {
+				"en": "OSHA's grinding example: which level is each control?",
+				"es": "Ejemplo de amolado de OSHA: ¿de qué nivel es cada control?"
+			},
+			"scales": {
+				"lv": {
+					"min": 1,
+					"max": 5,
+					"labels": {
+						"1": {
+							"en": "Eliminate",
+							"es": "Eliminar"
+						},
+						"2": {
+							"en": "Substitute",
+							"es": "Sustituir"
+						},
+						"3": {
+							"en": "Engineering",
+							"es": "Ingeniería"
+						},
+						"4": {
+							"en": "Administrative",
+							"es": "Administrativo"
+						},
+						"5": {
+							"en": "PPE",
+							"es": "EPI"
+						}
+					}
+				}
+			},
+			"columns": [
+				{
+					"id": "level",
+					"kind": "score",
+					"label": {
+						"en": "Hierarchy level",
+						"es": "Nivel de la jerarquía"
+					},
+					"scale": "lv"
+				},
+				{
+					"id": "note",
+					"kind": "text",
+					"label": {
+						"en": "Why",
+						"es": "Por qué"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "table",
+					"label": {
+						"en": "Take castings out of the box onto a table beside the grinder",
+						"es": "Sacar las piezas de la caja y ponerlas en una mesa junto a la amoladora"
+					}
+				},
+				{
+					"id": "device",
+					"label": {
+						"en": "Use a device to pick up the castings",
+						"es": "Usar un dispositivo para coger las piezas"
+					}
+				},
+				{
+					"id": "shoes",
+					"label": {
+						"en": "Wear steel-toe shoes with arch protection",
+						"es": "Llevar calzado con puntera de acero y protección del arco"
+					}
+				},
+				{
+					"id": "gloves",
+					"label": {
+						"en": "Wear cut-resistant gloves with a good, tight grip",
+						"es": "Llevar guantes anticorte, ajustados y con buen agarre"
+					}
+				},
+				{
+					"id": "move",
+					"label": {
+						"en": "Move the castings off the floor, closer and at waist height",
+						"es": "Subir las piezas del suelo, más cerca y a la altura de la cintura"
+					}
+				},
+				{
+					"id": "train",
+					"label": {
+						"en": "Train workers not to twist while lifting",
+						"es": "Formar al personal para que no gire el cuerpo al levantar"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"table.level": {
+						"accept": [
+							3,
+							4
+						],
+						"why": {
+							"en": "A table changes the workplace so the casting is not held over the foot as long. Engineering (3) fits; a change in how the job is done (4) can be argued.",
+							"es": "Una mesa cambia el puesto para sostener menos tiempo la pieza sobre el pie. Encaja ingeniería (3); puede defenderse un cambio en la forma de trabajar (4)."
+						}
+					},
+					"device.level": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Equipment that takes the grip off the hand is an engineering control.",
+							"es": "Un equipo que quita el agarre a la mano es un control de ingeniería."
+						}
+					},
+					"shoes.level": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "Footwear is protective equipment: it leaves the drop in place.",
+							"es": "El calzado es equipo de protección: la caída sigue siendo posible."
+						}
+					},
+					"gloves.level": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "Gloves are protective equipment: the sharp burr is still there.",
+							"es": "Los guantes son equipo de protección: la rebaba cortante sigue ahí."
+						}
+					},
+					"move.level": {
+						"accept": [
+							3,
+							4
+						],
+						"why": {
+							"en": "Raising and moving the work changes the workplace (3); setting out where to put it is also a way of working (4).",
+							"es": "Subir y acercar el trabajo cambia el puesto (3); fijar dónde colocarlo es también una forma de trabajar (4)."
+						}
+					},
+					"train.level": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "Training changes how people work and relies on it being remembered: administrative.",
+							"es": "La formación cambia cómo se trabaja y depende de que se recuerde: administrativo."
+						},
+						"errors": {
+							"3": {
+								"en": "Training changes nothing physical, so it is not engineering.",
+								"es": "La formación no cambia nada físico: no es ingeniería."
+							}
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Control plan for the loading bay",
+				"es": "Plan de controles del muelle de carga"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "control",
+					"kind": "choice",
+					"label": {
+						"en": "Control you choose",
+						"es": "Control que eliges"
+					},
+					"choices": [
+						{
+							"id": "eliminate",
+							"label": {
+								"en": "Eliminate",
+								"es": "Eliminar"
+							}
+						},
+						{
+							"id": "engineer",
+							"label": {
+								"en": "Engineering",
+								"es": "Ingeniería"
+							}
+						},
+						{
+							"id": "admin",
+							"label": {
+								"en": "Administrative",
+								"es": "Administrativo"
+							}
+						},
+						{
+							"id": "ppe",
+							"label": {
+								"en": "PPE",
+								"es": "EPI"
+							}
+						}
+					]
+				},
+				{
+					"id": "check",
+					"kind": "text",
+					"label": {
+						"en": "Who checks it and how",
+						"es": "Quién lo comprueba y cómo"
+					}
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "Why this level",
+						"es": "Por qué este nivel"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "crossing",
+					"label": {
+						"en": "People cross the forklift route at the loading door (can kill)",
+						"es": "La gente cruza el paso de las carretillas en la puerta de carga (puede matar)"
+					}
+				},
+				{
+					"id": "lifting",
+					"label": {
+						"en": "Cartons lifted from floor pallets all shift",
+						"es": "Cajas levantadas desde palés en el suelo todo el turno"
+					}
+				},
+				{
+					"id": "noise",
+					"label": {
+						"en": "Noise at the strapping machine",
+						"es": "Ruido en la flejadora"
+					}
+				},
+				{
+					"id": "wet",
+					"label": {
+						"en": "Rain water tracked in from the dock: slippery floor",
+						"es": "Agua de lluvia que entra desde el muelle: suelo resbaladizo"
+					}
+				}
+			],
+			"answer": {
+				"cells": {}
+			}
 		}
 	},
 	"rubric": {
@@ -689,8 +1194,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Consistent",
-							"es": "Coherente"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Ranking follows the player's own levels.",
@@ -712,17 +1217,21 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Defensible",
-							"es": "Defendible"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "At least 80% of levels right and the order accepted.",
-							"es": "Al menos 80 % de niveles correctos y orden aceptado."
+							"en": "At least 80% of levels right in both registers and the order accepted.",
+							"es": "Al menos 80 % de niveles correctos en los dos registros y orden aceptado."
 						},
 						"when": {
 							"all": [
 								{
 									"metric": "s3:cells_pct",
+									"gte": 80
+								},
+								{
+									"metric": "o1:cells_pct",
 									"gte": 80
 								},
 								{
@@ -803,7 +1312,7 @@
 			},
 			{
 				"id": "create",
-				"weight": 1,
+				"weight": 2,
 				"levels": [
 					{
 						"level": 0,
@@ -823,13 +1332,17 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Every control placed at a level, with a note for the instructor to read.",
-							"es": "Todos los controles en un nivel, con una nota para que la lea el instructor."
+							"en": "A plan for the bay with no fatal hazard left to rules or protective equipment.",
+							"es": "Un plan del muelle sin ningún peligro mortal dejado en normas o equipo de protección."
 						},
 						"when": {
 							"all": [
 								{
-									"metric": "s3:complete",
+									"metric": "s4:complete",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.fatal",
 									"eq": true
 								}
 							]
@@ -842,17 +1355,29 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Every level right and the order defensible.",
-							"es": "Todos los niveles correctos y el orden defendible."
+							"en": "Also within budget, with a check and a reason for every choice.",
+							"es": "Además dentro del presupuesto, con comprobación y motivo en cada elección."
 						},
 						"when": {
 							"all": [
 								{
-									"metric": "s3:cells_pct",
-									"gte": 100
+									"metric": "s4:complete",
+									"eq": true
 								},
 								{
-									"metric": "s3:rank_ok",
+									"metric": "s4:crit.fatal",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.budget",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.check",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.reason",
 									"eq": true
 								}
 							]
@@ -961,10 +1486,32 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "fatal_rules_only",
+			"title": {
+				"en": "A fatal hazard can be managed with rules and vests",
+				"es": "Un peligro mortal se gestiona con normas y chalecos"
+			},
+			"explain": {
+				"en": "Where a control that removes or separates is available, rules and protective equipment alone are not an acceptable plan for a hazard that can kill.",
+				"es": "Si hay un control que elimina o separa, las normas y el equipo de protección no bastan para un peligro que puede matar."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "crit.fatal",
+						"eq": false
+					}
+				]
+			}
 		}
 	],
 	"instructor": {
-		"session_minutes": 90,
+		"session_minutes": 120,
 		"plan": [
 			{
 				"minutes": 15,
@@ -974,21 +1521,35 @@
 				}
 			},
 			{
-				"minutes": 25,
+				"minutes": 20,
 				"activity": {
-					"en": "Scenarios 1 and 2 in pairs: compute residual exposure and cost per point.",
-					"es": "Escenarios 1 y 2 en parejas: calcular exposición residual y coste por punto."
-				}
-			},
-			{
-				"minutes": 30,
-				"activity": {
-					"en": "Scenario 3: rank the six controls, then compare notes on why each level is not practicable.",
-					"es": "Escenario 3: ordenar los seis controles y comparar por qué cada nivel no es viable."
+					"en": "Scenario 1 and the published grinding case in pairs.",
+					"es": "Escenario 1 y el caso publicado de amolado en parejas."
 				}
 			},
 			{
 				"minutes": 20,
+				"activity": {
+					"en": "Scenario 2: residual exposure and cost per point.",
+					"es": "Escenario 2: exposición residual y coste por punto."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Scenario 3: rank the six controls and compare reasons.",
+					"es": "Escenario 3: ordenar los seis controles y comparar motivos."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Scenario 4: write the bay plan, then swap and challenge one another's plan.",
+					"es": "Escenario 4: escribir el plan del muelle, intercambiarlo y cuestionar el de otro."
+				}
+			},
+			{
+				"minutes": 15,
 				"activity": {
 					"en": "Unfamiliar case alone, then debrief.",
 					"es": "Caso nuevo en solitario y puesta en común."
@@ -1007,8 +1568,28 @@
 		],
 		"reading": [
 			{
-				"cite": "Source to be confirmed: an occupational health and safety management textbook chapter on risk control. Edition not chosen.",
-				"status": "to be confirmed"
+				"cite": "University of Texas at Austin, Environmental Health and Safety, 'Hierarchy of Controls', web page, undated (copyright 2026), sections on each level",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Rensselaer Polytechnic Institute, Environmental Health and Safety, 'Hierarchy of Controls', web page, undated (copyright 2026)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Carnegie Mellon University, Environmental Health and Safety, 'Job Hazard Analysis', revision date 11 March 2024, sections 4 to 6",
+				"status": "confirmed"
+			},
+			{
+				"cite": "US National Institute for Occupational Safety and Health (CDC), 'About Hierarchy of Controls', 15 May 2024, updated 28 October 2026",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Management of Health and Safety at Work Regulations 1999 (SI 1999/3242), Schedule 1, general principles of prevention",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Occupational Safety and Health Administration, Job Hazard Analysis, OSHA 3071, 2002 (revised), grinding iron castings example and 'How do I correct or prevent hazards?'",
+				"status": "confirmed"
 			}
 		],
 		"course_topics": [
