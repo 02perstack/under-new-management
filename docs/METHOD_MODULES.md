@@ -37,10 +37,35 @@ All are static functions in `stats.gd`. A bad input returns `NAN` (a number) or 
 - Reliability: `reliability(runs)` where each run is `{"hours", "failed"}`. A unit still running has `failed: false` and counts as exposure. Gives MTBF, failure rate, and the "plain average" so you can show why it misleads. `mttr`, `availability` (MTBF / (MTBF + MTTR)), `oee` (same formula as the game's floor).
 - Forecasting: `moving_average`, `exponential_smoothing`, `forecast_error` (bias, MAD, MAPE, tracking signal). Error is forecast minus actual, so positive bias means over-forecasting.
 - Inventory: `eoq`, `z_for_service`, `lead_time_demand_sd`, `reorder_policy` (safety stock and reorder point with demand and lead-time variation).
-- Money: `npv`, `irr`, `payback`. These call `investment_appraisal.gd`, so there is one definition. That file takes whole-dollar flows and has no tax or salvage; see its header.
+- Money: `npv`, `irr`, `payback`, `life_cycle_cost(costs, rate, salvage)` (present cost over one service horizon; salvage is a credit at the end). These call `investment_appraisal.gd`, so there is one definition. Appraisal decisions take whole-dollar flows and have no tax; see its header.
 - By name: `Stats.call_named("eoq", [1000, 10, 0.5])`. Module data uses this (see below).
 
 Each has a worked-example test in `tests/stats_tests.gd`. Textbook editions are **not confirmed**; the tests say "source to be confirmed". A person must check a named edition before a module claims one.
+
+## Approved sources
+
+Owner decision A, 17 December 2026 ([issue #990](https://github.com/02perstack/under-new-management/issues/990)): the candidate list in that issue's comments is approved **as citations only**. It is not a review of any module, and it gives no right to copy text, tables, scales or exercises (OpenStax pages carry non-commercial, share-alike terms). Where a list source is not enough, add university or professional institute sources under [REVIEW_POLICY.md](REVIEW_POLICY.md). Read a page yourself before a module marks it `confirmed`.
+
+"Edition" below is what the page itself stated on 21 December 2026. "Edition not checked" means the page was not opened or did not state one.
+
+| Family | Source | Edition / year | Link |
+|---|---|---|---|
+| Finance (FI4, FI5) | OpenStax, Principles of Accounting, Volume 2: Managerial Accounting | 2019, sections 3.2, 11.2, 11.4 (3.2 not opened) | [11.4](https://openstax.org/books/principles-managerial-accounting/pages/11-4-use-discounted-cash-flow-models-to-make-capital-investment-decisions) |
+| Forecasting (SU3, SU4) | Hyndman and Athanasopoulos, Forecasting: Principles and Practice | 3rd edition; year not checked | [otexts.com/fpp3](https://otexts.com/fpp3/) |
+| Inventory (SU1) | Fundamentals of Operations Management (open text) | edition not checked, authors not checked | [pressbooks](https://ecampusontario.pressbooks.pub/fundamentalsopsmgmt/) |
+| Inventory (SU2) | Journal article, a case-study convention, not a universal threshold | edition not checked | [doi:10.1080/16258312.2024.2399501](https://doi.org/10.1080/16258312.2024.2399501) |
+| Maintenance (MA1, MA3, MA12) | NASA GSFC-HDBK-8004, Guideline for Failure Modes and Effects Analysis and Risk Assessment | Baseline, 20 August 2024 | [standards.nasa.gov](https://standards.nasa.gov/standard/GSFC/GSFC-HDBK-8004) |
+| Maintenance, data | NIST/SEMATECH e-Handbook of Statistical Methods, section 8.4.5.1 and others | no edition stated | [8.4.5.1](https://www.itl.nist.gov/div898/handbook/apr/section4/apr451.htm), [contents](https://www.itl.nist.gov/div898/handbook/) |
+| Maintenance | US Department of Energy, Operations and Maintenance Challenges and Solutions | page last updated 30 October 2025 | [energy.gov](https://www.energy.gov/cmei/femp/operations-and-maintenance-challenges-and-solutions) |
+| Lean | Lean Enterprise Institute, Lean Lexicon | 6th edition, 2026 (catalogue page only, book not read) | [lean.org](https://www.lean.org/store/book/lean-lexicon-6th-edition/) |
+| Lean (OEE worked example) | Vorne Industries, "OEE Calculation" (industry source, not a standard) | no date stated | [oee.com](https://www.oee.com/calculating-oee/) |
+| Quality and data | ASQ, seven basic quality tools | edition not checked | [asq.org](https://asq.org/quality-resources/seven-basic-quality-tools) |
+| Safety | NIOSH, Hierarchy of Controls (US) | published 15 May 2024, updated 28 October 2026 | [cdc.gov](https://www.cdc.gov/niosh/hierarchy-of-controls/about/) |
+| Safety | OSHA 3071, Job Hazard Analysis (US) | 2002 | [osha.gov](https://www.osha.gov/publications/publication-products?publication_title=3071) |
+| Safety | Safe Work Australia, managing risks guidance (Australia) | edition not checked | [safeworkaustralia.gov.au](https://www.safeworkaustralia.gov.au/safety-topic/managing-health-and-safety/identify-assess-and-control-hazards/managing-risks) |
+| Safety (risk matrices) | Cox, article in Risk Analysis 28(2) | edition not checked | [doi:10.1111/j.1539-6924.2008.01030.x](https://doi.org/10.1111/j.1539-6924.2008.01030.x) |
+
+Government and regulator sources may be cited with their own `type`, but only university and professional institute sources count to a module's three. A module records where its sources differ in `disagreements` (both languages); the instructor pack prints them.
 
 ## Module file: the parts
 
