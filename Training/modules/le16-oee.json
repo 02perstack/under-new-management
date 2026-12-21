@@ -69,9 +69,17 @@
 			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Ylipää, T., Skoogh, A., Bokrantz, J. and Gopalakrishnan, M. (Chalmers University of Technology), 'Identification of maintenance improvement potential using OEE assessment', International Journal of Productivity and Performance Management 66(1), 2017, pp. 126-143, abstract (repository record)",
+			"cite": "Almashaqbeh, S. and Munive Hernandez, E. (The Hashemite University and University of Bradford), 'Evaluation and Improvement of a Plastic Production System Using Integrated OEE Methodology: A Case Study', Management Systems in Production Engineering 32(3), 2024, pp. 450-463",
 			"status": "confirmed",
 			"type": "university",
+			"url": "https://reference-global.com/2/v2/download/article/10.2478/mspe-2024-0042.pdf",
+			"jurisdiction": "Jordan",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Ylipää, T., Skoogh, A., Bokrantz, J. and Gopalakrishnan, M. (Chalmers University of Technology), 'Identification of maintenance improvement potential using OEE assessment', International Journal of Productivity and Performance Management 66(1), 2017, pp. 126-143, abstract (repository record)",
+			"status": "confirmed",
+			"type": "journal abstract",
 			"url": "https://research.chalmers.se/publication/246608",
 			"jurisdiction": "Sweden",
 			"checked": "2026-12-21"
@@ -1267,8 +1275,8 @@
 	},
 	"disagreements": [
 		{
-			"en": "Whether planned stops count. The Uppsala thesis reports that Nakajima's original definition did not consider planned downtime. A Chalmers journal study lists planned stop time among the losses it measured. This module takes planned stops out first, so say which you did before comparing two figures.",
-			"es": "Si cuentan las paradas planificadas. La tesis de Uppsala señala que la definición original de Nakajima no consideraba el tiempo de parada planificado. Un estudio de Chalmers en una revista incluye las paradas planificadas entre las pérdidas medidas. Este módulo las resta primero: di qué hiciste antes de comparar dos cifras."
+			"en": "Whether planned stops count. The Uppsala thesis reports that Nakajima's original definition did not consider planned downtime. A Chalmers journal study lists planned stop time among the losses it measured, and a 2024 study from the Hashemite University and Bradford counts planned and unplanned stops together in availability. This module takes planned stops out first, so say which you did before comparing two figures.",
+			"es": "Si cuentan las paradas planificadas. La tesis de Uppsala señala que la definición original de Nakajima no consideraba el tiempo de parada planificado. Un estudio de Chalmers en una revista incluye las paradas planificadas entre las pérdidas medidas, y un estudio de 2024 de la Universidad Hachemita y Bradford cuenta juntas las paradas planificadas y las no planificadas en la disponibilidad. Este módulo las resta primero: di qué hiciste antes de comparar dos cifras."
 		},
 		{
 			"en": "Which six losses. The Lean Enterprise Institute ends its list with scrap and rework. A review from the University of Zaragoza ends with process defects and reduced yield. The table in the Uppsala thesis ends with start-up discards and manufacturing rejects, so the same minutes can be filed under different names.",
