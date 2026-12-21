@@ -6,6 +6,7 @@ const ServiceAgreement=preload("res://game/sim/service_agreement.gd")
 const SalesPipeline=preload("res://game/sim/sales_pipeline.gd")
 const Units=preload("res://game/sim/units.gd")
 const Culture=preload("res://game/sim/culture.gd")
+const Projects=preload("res://game/sim/project_record.gd")
 const Teaching=preload("res://game/sim/teaching.gd")
 const DifficultConversation=preload("res://game/sim/difficult_conversation.gd")
 ## Living crew model: fatigue, ambitions, morale, working rapport, notice and retention.
@@ -319,6 +320,8 @@ static func close_shift(model) -> void:
 ## New shift: overnight recovery and departures that are now due.
 static func open_shift(model, rested: bool=true) -> void:
 	RoomAbilities.open_shift(model)
+	People.end_temporary(model)
+	start_scheduled_ideas(model)
 	if not enabled(model): return
 	ensure(model)
 	var shift: int=int(model.s.business.get("shift",1))
@@ -585,6 +588,131 @@ static func respond_request(model, index: int, approve: bool) -> String:
 	var args: Array=[worker.name,int(request.start),int(request.end)] if approve else [worker.name]
 	model.log_f(template,args)
 	return template % args
+
+## #1290: a worker's improvement idea, raised from a recorded delay or blockage that names them. The manager funds it
+## now, schedules it for the next shift or declines with a reason, through the same culture record and morale as a
+## time-off request. A funded idea protects the worker's time and runs as a StandardChange trial; the measured result is
+## credited to that worker, whether or not it improved anything. s.improvements: [{id, worker, event, text, status,
+## raised, project, start_shift, reason}] with status proposed, trial, scheduled, declined or measured.
+const IDEA_MINUTES=60
+const MAX_IDEAS=8
+const DELAY_WORDS=["blocked","waiting","waited","delayed","held up","stuck","queued","jam"]
+const IDEA_DEPARTMENT="fabrication"
+
+## Recent recorded events that name a worker and a delay or blockage and have no idea yet.
+static func idea_sources(model) -> Array:
+	var found: Array=[]
+	var taken: Array=model.s.get("improvements",[]).map(func(idea): return int(idea.event.id))
+	for event in model.s.get("event_history",[]):
+		var text: String=str(event.text)
+		if int(event.get("id",0)) in taken or not DELAY_WORDS.any(func(word): return text.containsn(word)): continue
+		for worker in model.s.workers:
+			if not departed(worker) and text.contains(str(worker.name)):
+				found.append({"event":int(event.id),"minute":int(event.minute),"text":text,"worker":str(worker.name)})
+				break
+	return found.slice(maxi(0,found.size()-3))
+
+static func raise_idea(model, event_id: int, text: String) -> String:
+	if not enabled(model): return "Improvement ideas are raised in a business campaign."
+	var ideas: Array=model.s.get("improvements",[])
+	if ideas.size()>=MAX_IDEAS: return "Answer or measure an idea before another is raised."
+	var source: Dictionary={}
+	for entry in idea_sources(model):
+		if int(entry.event)==event_id: source=entry
+	if source.is_empty(): return "Choose a recorded delay or blockage that names a worker."
+	if text.strip_edges().is_empty() or text.length()>80: return "Describe the idea in 1 to 80 characters."
+	ideas.append({"id":ideas.size(),"worker":source.worker,"event":{"id":event_id,"minute":int(source.minute),"text":str(source.text)},"text":text.strip_edges(),
+		"status":"proposed","raised":int(model.s.business.get("shift",1)),"project":-1})
+	model.s.improvements=ideas
+	model.log_f("%s proposes: %s.",[source.worker,text.strip_edges()])
+	return "%s proposes: %s." % [source.worker,text.strip_edges()]
+
+static func worker_index(model, name: String) -> int:
+	for index in model.s.workers.size():
+		if str(model.s.workers[index].name)==name and not departed(model.s.workers[index]): return index
+	return -1
+
+## answer: "fund" (time now), "schedule" (next shift) or "decline" (a reason of up to 60 characters).
+static func respond_idea(model, id: int, answer: String, reason: String="") -> String:
+	ensure(model)
+	var ideas: Array=model.s.get("improvements",[])
+	if id<0 or id>=ideas.size() or ideas[id].status!="proposed": return "That idea is not waiting for an answer."
+	var idea: Dictionary=ideas[id]
+	var index: int=worker_index(model,idea.worker)
+	if index<0: return "%s has left the company." % idea.worker
+	if model.shift_ended(): return "Answer the idea during an open shift."
+	if answer=="decline":
+		if reason.strip_edges().is_empty() or reason.length()>60: return "Give a reason of up to 60 characters."
+		idea.status="declined"
+		idea.reason=reason.strip_edges()
+		Culture.record(model,idea.worker,"declined",idea.text)
+		model.s.workers[index].wellbeing.morale=clampi(int(model.s.workers[index].wellbeing.morale)+REQUEST_DECLINED_MORALE,0,100)
+		model.log_f("Declined %s's idea: %s.",[idea.worker,idea.reason])
+		return "Declined %s's idea: %s." % [idea.worker,idea.reason]
+	if answer not in ["fund","schedule"]: return "Fund it, schedule it or decline it."
+	var start: int=int(model.s.minute) if answer=="fund" else int(People.next_shift_window(model)[0])
+	var worker: Dictionary=model.s.workers[index]
+	var held: int=worker.get("reserved_work",[]).size()
+	var reserved: String=People.reserve_work(model,index,start,start+IDEA_MINUTES,"Improvement idea trial")
+	if worker.get("reserved_work",[]).size()!=held+1: return reserved
+	if answer=="fund":
+		var started: String=start_trial(model,idea)
+		if not started.is_empty():
+			worker.reserved_work.pop_back()
+			return started
+	else:
+		idea.status="scheduled"
+		idea.start_shift=int(model.s.business.get("shift",1))+1
+	Culture.record(model,idea.worker,"approved",idea.text)
+	worker.wellbeing.morale=clampi(int(worker.wellbeing.morale)+REQUEST_APPROVED_MORALE,0,100)
+	var template: String="Funded %s's idea now: %dm protected." if answer=="fund" else "Scheduled %s's idea for shift %d: %dm protected."
+	var args: Array=[idea.worker,IDEA_MINUTES] if answer=="fund" else [idea.worker,int(idea.start_shift),IDEA_MINUTES]
+	model.log_f(template,args)
+	return template % args
+
+## Opens the StandardChange record in the worker's name and runs it to the trial; nothing stays open on a refusal.
+static func start_trial(model, idea: Dictionary) -> String:
+	var projects: Array=model.s.get(Projects.KEY,[])
+	var id: int=projects.size()
+	var opened: String=Projects.open(model,"standard","%s: %s" % [idea.worker,idea.text],str(idea.worker),{"idea":int(idea.id)})
+	if not opened.is_empty(): return opened
+	var steps: Array=[["baseline",{"kind":"lean_flow","department":IDEA_DEPARTMENT,"standard":idea.text,"change_owner":idea.worker,"effort":IDEA_MINUTES}],
+		["approve",{"approver":"Manager"}],["trial",{"note":idea.text}]]
+	for entry in steps:
+		var refused: String=Projects.step(model,id,entry[0],entry[1])
+		if not refused.is_empty():
+			model.s[Projects.KEY].pop_back()
+			return refused
+	idea.status="trial"
+	idea.project=id
+	return ""
+
+## Scheduled ideas begin as their shift opens; one that cannot start yet waits for the next shift.
+static func start_scheduled_ideas(model) -> void:
+	for idea in model.s.get("improvements",[]):
+		if idea.status=="scheduled" and int(idea.start_shift)<=int(model.s.business.get("shift",1)) and start_trial(model,idea).is_empty():
+			model.log_f("%s's idea trial has begun.",[idea.worker])
+
+## Adopts the trial, then reviews it in a later shift; the review is the measured result.
+static func measure_idea(model, id: int) -> String:
+	var ideas: Array=model.s.get("improvements",[])
+	if id<0 or id>=ideas.size() or ideas[id].status!="trial": return "That idea has no trial running."
+	var idea: Dictionary=ideas[id]
+	var project: Dictionary=model.s[Projects.KEY][int(idea.project)]
+	var next: String=Projects.method("standard").STEPS[project.steps.size()]
+	var refused: String=Projects.step(model,int(idea.project),next,{"note":"Kept up by %s" % idea.worker} if next=="adopt" else {"decision":"keep"})
+	if not refused.is_empty(): return refused
+	if not project.closed: return "Trial adopted. Review it in a later shift."
+	idea.status="measured"
+	model.log_f("%s's idea measured: %s.",[idea.worker,Projects.method("standard").verdict(project).verdict])
+	return "Measured: %s. Credit to %s." % [Projects.method("standard").verdict(project).verdict,idea.worker]
+
+## The credited result of a measured idea: {worker, verdict, improved}.
+static func idea_result(model, id: int) -> Dictionary:
+	var ideas: Array=model.s.get("improvements",[])
+	if id<0 or id>=ideas.size() or ideas[id].status!="measured": return {}
+	var verdict: Dictionary=Projects.method("standard").verdict(model.s[Projects.KEY][int(ideas[id].project)])
+	return {"worker":ideas[id].worker,"verdict":verdict.verdict,"improved":verdict.gain}
 
 static func close_requests(model, worker: Dictionary, reasons: Array[String]) -> int:
 	var request: Dictionary=worker.wellbeing.get("request",{})

@@ -32,6 +32,7 @@ const CONTAINERS=[{"name":"Carton","inner_cm":[50,40,30]},{"name":"Long skid","i
 const VAN={"name":"Delivery van","interior_cm":[180,200,400],"door_cm":[120,150]}
 const PLANS=["Release order","Group by family","Protect due dates","Split longest batch"]
 const DEFAULT_LEAD=120
+const Ledger=preload("res://game/sim/ledger.gd")
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
 const Resources=preload("res://game/sim/route_resources.gd")
 
@@ -531,7 +532,7 @@ func reserve(order_id: int, op_id: String) -> Dictionary:
 	var pool: Dictionary=resource_pool()
 	if op.has("outside"):
 		request.machine="outside"
-		request.outside={"lead_minutes":int(op.outside.lead_minutes)}
+		request.outside={"lead_minutes":int(op.outside.lead_minutes),"fee_cents":int(op.outside.get("fee_cents",0)),"due":int(order.get("due",-1))}
 		pool.machines.append({"id":"outside","name":str(op.outside.supplier)})
 		pool.destinations[destination_for("outside")]={"capacity":Routes.MAX_TASKS,"used":0}
 	else:
@@ -628,7 +629,14 @@ func act(task_id: int, action: String, detail: String="") -> String:
 		"start": issue=Routes.start_task(record,minute())
 		"pause": issue=Routes.pause_task(record,minute(),detail)
 		"resume": issue=Routes.resume_task(record,minute())
-		"send": issue=Routes.send_outside(record,minute())
+		"send":
+			var fee: int=int(record.get("outside",{}).get("fee_cents",0))
+			if record.has("outside") and record.outside.status=="not sent" and fee>0 and float(main.model.s.cash)<fee/100.0: return L.t("Not enough cash for the outside fee.")
+			issue=Routes.send_outside(record,minute())
+			# The fee posts once, at dispatch: send only works on an unsent task and the ledger refuses a repeated ref.
+			if issue.is_empty() and fee>0:
+				Ledger.move(main.model,fee/100.0,"materials","cash","outside_fee","outside:%d" % int(record.id))
+				main.model.s.finance.expenses+=fee/100.0
 		"receive":
 			issue=Routes.receive_outside(record,minute())
 			if issue.is_empty(): issue=finish(record,order,true)
@@ -725,7 +733,11 @@ func outside_text(record: Dictionary) -> String:
 	var outside: Dictionary=record.outside
 	match str(outside.status):
 		"not sent": return L.f("outside work not sent · %dm lead",int(outside.lead_minutes))
-		"sent": return L.f("sent outside · due back at %dm",int(outside.return_due))
+		"sent":
+			var text: String=L.f("sent outside · due back at %dm",int(outside.return_due))
+			if int(outside.get("due",-1))>=0 and int(outside.return_due)>int(outside.due): text+=" · "+L.f("misses the due time of %dm",int(outside.due))
+			return text
+	if int(outside.get("due",-1))>=0 and int(outside.get("returned_at",0))>int(outside.due): return L.f("returned late at %dm, due %dm",[int(outside.returned_at),int(outside.due)])
 	return L.t("returned from outside processing")
 
 # ---------------------------------------------------------------- revisions and release (HF-01, MF-009)
@@ -1021,6 +1033,20 @@ func open_release(item_id: String, focus_station: int) -> void:
 	)
 	Dialogs.present(main,dialog,Vector2i(360,140))
 
+## In house against outside for each unreserved outside operation that is ready (#1268).
+func outsourcing_lines(order: Dictionary) -> Array[String]:
+	var lines: Array[String]=[]
+	if order.status!="released": return lines
+	for op_id in Routes.ready_ops(order_route(order),order.done):
+		var op: Dictionary=op_record(order,op_id)
+		if not op.has("outside") or active_tasks().any(func(task_entry): return int(task_entry.work_order)==int(order.id) and task_entry.op==op_id): continue
+		var compared: Dictionary=Routes.compare_outsourcing(op.outside,int(order.quantity),minute(),int(order.get("due",-1)))
+		lines.append("")
+		lines.append(L.f("IN HOUSE OR OUTSIDE · %s",op.name))
+		lines.append("  "+L.f("In house: %dm on the machine · done at %dm · %s",[int(compared.in_house.minutes),int(compared.in_house.finish),L.t("late" if compared.in_house.late else "on time")]))
+		lines.append("  "+L.f("Outside at %s: fee %s · back and inspected in %dm · done at %dm · %s · frees %dm of machine time",[op.outside.supplier,L.money_cents(int(compared.outside.fee)/100.0),int(compared.outside.minutes),int(compared.outside.finish),L.t("late" if compared.outside.late else "on time"),int(compared.outside.freed_minutes)]))
+	return lines
+
 ## One work order's timeline, stepped an entry at a time, with reservation and task actions.
 ## production_surface.gd:show_timeline
 func show_timeline(order_id: int, focus_station: int=-1) -> void:
@@ -1039,6 +1065,7 @@ func show_timeline(order_id: int, focus_station: int=-1) -> void:
 	for index in entries.size():
 		var entry: Dictionary=entries[index]
 		lines.append(L.f("%s %s · %s · %s",["»" if index==step else " ",("%dm" % entry.minute) if entry.minute>=0 else "—",L.t(entry.phase),entry.text]))
+	lines.append_array(outsourcing_lines(order))
 	main.report_text.text="\n".join(lines)
 	var previous: Button=main.report_dialogs.report_link(L.t("Previous step"),func(): steps[order_id]=maxi(0,step-1); show_timeline(order_id,focus_station))
 	previous.disabled=step==0

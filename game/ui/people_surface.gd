@@ -479,6 +479,25 @@ func verifier(record: Dictionary) -> String:
 
 # ---------------------------------------------------------------- roster board (PX-042, MF-037, PX-046)
 
+const PEAK_NAMES={"overtime":"Overtime","temporary":"Temporary worker","decline":"Decline work"}
+
+const IDEA_DEFAULT="Remove the cause of this delay"
+const IDEA_DECLINE_REASON="Not a priority this shift"
+
+func idea_line(idea: Dictionary) -> String:
+	var head: String=L.f("%s proposes: %s",[idea.worker,L.dynamic(str(idea.text))])
+	match str(idea.status):
+		"proposed": return L.f("%s · after: %s · waiting for your answer",[head,idea.event.text])
+		"trial": return L.f("%s · trial running, %dm protected",[head,Wellbeing.IDEA_MINUTES])
+		"scheduled": return L.f("%s · scheduled for shift %d",[head,int(idea.start_shift)])
+		"declined": return L.f("%s · declined: %s",[head,L.dynamic(str(idea.reason))])
+	var result: Dictionary=Wellbeing.idea_result(model(),int(idea.id))
+	return L.f("%s · measured: %s · credit to %s",[head,L.t(str(result.verdict)),result.worker])
+
+func peak_line(option: Dictionary) -> String:
+	if option.get("unavailable",false): return L.f("%s: not available",L.t(PEAK_NAMES[option.kind]))
+	return L.f("%s: wage cost %s · %dm overtime · %dm short · %dm declined · %d tired",[L.t(PEAK_NAMES[option.kind]),L.money_cents(int(option.cost_cents)/100.0),int(option.overtime_minutes),int(option.short_minutes),int(option.declined_minutes),int(option.tired)])
+
 func labour_demand() -> Dictionary:
 	var row: Dictionary=DEMANDS[demand]
 	var wanted: Dictionary={}
@@ -589,15 +608,42 @@ func show_roster() -> void:
 		lines.append("  "+L.f("%s: %dm needed · %dm regular · %dm overtime · %dm short · qualified %s",[L.t(row.role),int(row.needed),int(row.regular),int(row.overtime),int(row.gap),
 			", ".join(row.qualified) if not row.qualified.is_empty() else L.t("nobody")]))
 	for line in plan.consequences: lines.append("  ! "+L.dynamic(line))
+	var peak: Dictionary=People.peak_options(model(),labour_demand())
+	if not peak.has("error"):
+		lines.append("")
+		lines.append(L.t("PEAK · OVERTIME, A TEMPORARY WORKER OR DECLINING WORK"))
+		for option in peak.options: lines.append("  "+peak_line(option))
 	link(L.f("Plan for: %s",L.t(DEMANDS[(demand+1)%DEMANDS.size()].name)),func():
 		demand=(demand+1)%DEMANDS.size()
 		show_roster())
 	link(L.t("Apply this labour plan"),func(): act(People.apply_labour_plan(model(),People.labour_plan(model(),labour_demand())),show_roster))
+	if not peak.has("error"):
+		for option in peak.options:
+			if option.get("unavailable",false): continue
+			var kind: String=option.kind
+			link(L.f("Run the next shift on: %s",L.t(PEAK_NAMES[kind])),func(): act(People.choose_peak(model(),labour_demand(),kind),show_roster))
 	var crew: Array=present_crew()
 	if not crew.is_empty():
 		var index: int=crew.back()
 		if not People.restriction_active(model(),model().s.workers[index]):
 			link(L.f("Restrict %s's duties: no handling for 2 shifts",worker_name(index)),func(): act(People.set_restricted(model(),index,["handlers"],2,"back strain"),show_roster))
+	lines.append("")
+	lines.append(L.t("IMPROVEMENT IDEAS"))
+	var ideas: Array=model().s.get("improvements",[])
+	for idea in ideas:
+		lines.append("  "+idea_line(idea))
+		var id: int=int(idea.id)
+		match str(idea.status):
+			"proposed":
+				link(L.f("Fund %s's idea now",idea.worker),func(): act(Wellbeing.respond_idea(model(),id,"fund"),show_roster))
+				link(L.f("Schedule %s's idea for next shift",idea.worker),func(): act(Wellbeing.respond_idea(model(),id,"schedule"),show_roster))
+				link(L.f("Decline %s's idea",idea.worker),func(): act(Wellbeing.respond_idea(model(),id,"decline",IDEA_DECLINE_REASON),show_roster))
+			"trial": link(L.f("Measure %s's trial",idea.worker),func(): act(Wellbeing.measure_idea(model(),id),show_roster))
+	for source in Wellbeing.idea_sources(model()):
+		var event: int=int(source.event)
+		lines.append("  "+L.f("Recorded: %s",source.text))
+		link(L.f("Ask %s for an idea",source.worker),func(): act(Wellbeing.raise_idea(model(),event,IDEA_DEFAULT),show_roster))
+	if ideas.is_empty() and Wellbeing.idea_sources(model()).is_empty(): lines.append("  "+L.t("No recorded delay names a worker yet."))
 	lines.append("")
 	lines.append(L.t("SIGN-OFF WINDOWS"))
 	var learners: int=0
