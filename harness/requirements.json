@@ -19964,5 +19964,24 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3599",
+    "description": "A manager can choose make to stock or make to order for a product family: the policy and stock target are saved in the inventory ledger, finished stock is built ahead to the target and held first for an accepted order, and the ledger page shows service, closing finished units and carrying cost per policy on one demand set (#1259)",
+    "release": "v1",
+    "owner": "Inventory and warehouse",
+    "acceptance": "warehouse_tests.gd checks family grouping, policy and target validation on save and load, build-ahead to the target, stock-first holding of the ordered item and the paired run on one demand set; inventory_surface_tests.gd checks the ledger page and its controls.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/sim/item_master.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/warehouse_tests.gd",
+      "tests/inventory_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person. The 25% a year carrying rate and 250 working shifts a year are placeholder game rules for the owner to tune. Holding stock for an accepted order is a sim function with no automatic call from order acceptance yet; the player builds ahead and ships from the ledger page."
   }
 ]
