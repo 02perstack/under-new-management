@@ -98,7 +98,7 @@ func run() -> void:
 	cm5()
 
 	# SU3
-	var p3: Dictionary=Walk.walk(self,"su3-demand-forecasting.json",3)
+	var p3: Dictionary=Walk.walk(self,"su3-demand-forecasting.json",5)
 	var m3: Dictionary=p3.module
 	var d1: Array=scenario_of(m3,"s1").data.actuals
 	check(near(Stats.moving_average(d1,3).next,expect_of(m3,"s1","ma3"),0.005) and near(Stats.exponential_smoothing(d1,0.3).next,expect_of(m3,"s1","ses"),0.005),"SU3 s1: 3-month average 112.0 and smoothing 109.63")
@@ -112,6 +112,26 @@ func run() -> void:
 	var raw_ma: float=Stats.moving_average(d3,3).next
 	check(near(Stats.moving_average(fixed,3).next,expect_of(m3,"s3","ma3_clean"),0.005) and near(raw_ma-Stats.moving_average(fixed,3).next,expect_of(m3,"s3","excess"),0.005) and near(raw_ma,167.333,0.001),"SU3 s3: raw 167.33, corrected 100.67, 66.7 extra units")
 	check(near(Stats.exponential_smoothing(scenario_of(m3,"f1").data.actuals,0.4).next,expect_of(m3,"f1","ses"),0.05),"SU3 follow-up: 58.3")
+	# Published worked example: Hyndman and Athanasopoulos, FPP3 section 8.1, Table 8.1 (Algerian exports; alpha 0.84, start 39.54).
+	var fpp: Dictionary=Stats.exponential_smoothing(scenario_of(m3,"s4").data.actuals,0.84,39.54)
+	check(near(fpp.forecasts[1],39.12,0.01) and near(fpp.forecasts[2],45.10,0.01) and near(fpp.forecasts[3],23.84,0.01) and near(fpp.forecasts[4],24.55,0.01) and near(fpp.next,25.00,0.01),"SU3 published: the printed forecasts 39.12, 45.10, 23.84, 24.55, 25.00")
+	check(near(expect_of(m3,"s4","f1961"),39.12,0.001) and near(expect_of(m3,"s4","f1962"),45.10,0.001) and near(expect_of(m3,"s4","f1965"),25.00,0.001),"SU3 s4 asks for the printed figures")
+	var fplan=func(methods: Array, data: Array, reason: String) -> Dictionary:
+		var cells: Dictionary={}
+		for i in 3:
+			var row: String=["filter","belt","pump"][i]
+			cells[row+".method"]=methods[i]
+			cells[row+".data"]=data[i]
+			cells[row+".reason"]=reason
+		return Module.check_task(m3,"s5",{"state":{"cells":cells,"order":[]}},"en").metrics
+	var f_ok=func(r: Dictionary) -> bool: return r["ok.pump.data"] and r["ok.filter.data"] and r["crit.hours"] and r["crit.errorcost"] and r["crit.why"]
+	var why3: String="Matches the pattern of demand."
+	var clean: Array=["raw","raw","corrected"]
+	var f_one: Dictionary=fplan.call(["ses","trend","ses"],clean,why3)
+	check(f_ok.call(f_one) and f_ok.call(fplan.call(["ma","trend","ma"],clean,why3)),"SU3 create: two different plans pass")
+	check(not f_ok.call(fplan.call(["ses","trend","ses"],["raw","raw","raw"],why3)) and not fplan.call(["trend","trend","ses"],clean,why3)["crit.hours"] and not fplan.call(["ses","ses","ses"],clean,why3)["crit.errorcost"],"SU3 create: an uncleaned, too slow or too costly plan fails")
+	Rubric.record(p3.book,"s5",f_one,10)
+	Rubric.record(p3.wrong,"s5",fplan.call(["ma","ma","ma"],["raw","raw","raw"],""),10)
 	Walk.grade(self,"su3-demand-forecasting.json",p3)
 
 	# SU4
