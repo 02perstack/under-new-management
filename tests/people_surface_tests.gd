@@ -556,6 +556,15 @@ func labour(game) -> void:
 	var restricted: String=model.s.workers[3].name
 	check(await click_link(game,"Restrict %s's duties: no handling for 2 shifts" % restricted),"restricted duties are set by mouse")
 	check(page(game).contains("%s · " % restricted) and page(game).contains("restricted: no handlers"),"MF-037 restricted duties show on the roster")
+	# #1290: a worker's idea from a recorded delay is raised, funded and shown with its protected time.
+	var asker: String=model.s.workers[0].name
+	model.log_event("%s waited 9m for a pallet at the brake" % asker)
+	game.people_surface.show_roster()
+	await settle()
+	check(page(game).contains("IMPROVEMENT IDEAS") and page(game).contains("Recorded: ") and await click_link(game,"Ask %s for an idea" % asker),"#1290 the roster offers an idea from a recorded delay")
+	check(page(game).contains("%s proposes: Remove the cause of this delay" % asker) and page(game).contains("waiting for your answer"),"#1290 the proposal names the worker and its delay")
+	model.s.completed=maxi(int(model.s.completed),1) # a baseline needs something delivered
+	check(await click_link(game,"Fund %s's idea now" % asker) and page(game).contains("trial running, 60m protected"),"#1290 funding protects the time and starts the trial")
 	proved.append("ACC-283 standard and surge plans within qualified coverage; repeated overtime visible the next shift and the shift after starts tired")
 
 # ---------------------------------------------------------------- ACC-284 floor walk
