@@ -93,6 +93,7 @@ func run() -> void:
 
 	free_criteria(m)
 	quality_modules()
+	people_modules()
 
 	# Instructor export.
 	var md: String=Module.export_markdown(m,"en")
@@ -177,6 +178,50 @@ func book_of(m: Dictionary, responses: Dictionary) -> Dictionary:
 	var book: Dictionary=Rubric.new_book()
 	for sid in responses: Rubric.record(book,sid,Module.check_task(m,sid,responses[sid],"en").metrics,1)
 	return book
+
+## #976 and later: the people modules. The published case is asserted as printed, right work passes, two different Create
+## plans pass and each unsafe or unworkable one is refused and named.
+func people_modules() -> void:
+	var Rubric=load("res://game/sim/rubric_engine.gd")
+	var cases: Dictionary={
+		# Schaffer and McQuain, Virginia Tech CS 2104 notes, "K.T. PA Example": the IS and IS NOT facts as printed.
+		"hp27-problem-analysis":{"notes":{"fixture":"yes","rev_only":"no","shift":"no","gauge":"no"},
+			"printed":["o1",{"rash":"is","illness":"isnot","newplane":"is","oldplane":"isnot","water":"is","land":"isnot","exposed":"is","other":"isnot","some":"is","every":"isnot"},"side"],
+			"good":[{"contain.action":"hold","interact.action":"swap","revision.action":"drawing","gauge.action":"master"},{"contain.action":"quar","interact.action":"seat","revision.action":"swap","gauge.action":"master"}],
+			"bad":{"contain":{"contain.action":"ship"},"test":{"gauge.action":"retrain"},"hours":{"interact.action":"swap","revision.action":"swap"}}},
+	}
+	for id in cases:
+		var c: Dictionary=cases[id]
+		var m: Dictionary=Module.load_file(Module.DIR+id+".json").get("module",{})
+		check(not m.is_empty() and Module.sourced(m) and Module.review_label(m,"en")==Walk.label_of(m) and not Module.is_reviewed(m) and m.disagreements.size()>=2,id+": loads, three recorded sources, disagreements, not reviewed")
+		if m.is_empty(): continue
+		check(Module.spanish_gaps(m).is_empty(),id+": Spanish for every text "+str(Module.spanish_gaps(m)))
+		check(["apply","analyse","evaluate","create"].all(func(b): return m.outcomes.any(func(o): return o.bloom==b)),id+": outcomes at all four levels")
+		if c.has("printed"):
+			var state: Dictionary={}
+			for row in c.printed[1]: state[row+"."+c.printed[2]]=c.printed[1][row]
+			var marked: Dictionary=Module.check_task(m,c.printed[0],{"state":{"cells":state,"order":[]}},"en").metrics
+			check(c.printed[1].keys().all(func(r): return marked["ok."+r+"."+c.printed[2]]),id+": the published case is marked as printed")
+		var plan_for=func(cells: Dictionary) -> Dictionary:
+			var all: Dictionary=cells.duplicate()
+			for r in Reg.rows(Module.register_spec(m,"a1")): all[str(r.id)+".reason"]="This result would rule the cause out; if not seen it stays open."
+			return {"state":{"cells":all,"order":[]}}
+		var responses: Dictionary={}
+		for s in m.scenarios+[m.follow_up_case]: responses[str(s.id)]=plan_for.call(c.good[0]) if s.id=="a1" else careful(m,s,c.get("notes",{})) # notes: unscored choice cells of a given register
+		var good: Dictionary=Rubric.evaluate(m,book_of(m,responses),"en")
+		check(good.status=="passed" and is_equal_approx(good.pct,100.0),id+": the right work passes at 100%: "+str(good.status)+" "+str(good.pct))
+		check(Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": right work shows no misconception "+str(Rubric.misconceptions(m,book_of(m,responses),"en")))
+		var other: Dictionary=Module.check_task(m,"a1",plan_for.call(c.good[1]),"en").metrics
+		check(other.keys().filter(func(k): return k.begins_with("crit.")).all(func(k): return other[k]) and c.good[0]!=c.good[1],id+": a second, different plan passes too "+str(other))
+		for criterion in c.bad:
+			var cells: Dictionary=c.good[0].duplicate()
+			cells.merge(c.bad[criterion],true)
+			responses.a1=plan_for.call(cells)
+			check(not Module.check_task(m,"a1",responses.a1,"en").metrics["crit."+criterion],"%s: a plan that breaks %s is refused" % [id,criterion])
+		var first: Dictionary=c.good[0].duplicate()
+		first.merge(c.bad.values()[0],true)
+		responses.a1=plan_for.call(first)
+		check(Rubric.evaluate(m,book_of(m,responses),"en").status=="not_passed" and not Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": the unsafe plan fails and is named")
 
 ## #991: a Create task needs no maintenance cost model: a budget (total) and a load limit with precedence (group_total) are
 ## judged from the player's own register. Line-balance figures: three elements of 40, 35 and 30 s against a 75 s takt.
