@@ -15,6 +15,7 @@ func run() -> void:
 	check(Module.list().has("framework-example"),"modules are found in Training/modules")
 	catalogue_ids()
 	human_performance()
+	us_law_modules()
 	no_module_cap()
 	no_college_claim("res://Training")
 	for id in Module.list(): # a module no other suite names must still open in the player
@@ -146,6 +147,34 @@ func human_performance() -> void:
 		check(other.keys().filter(func(k): return k.begins_with("crit.")).all(func(k): return other[k]),id+": a second plan passes too")
 		check(cases[id].good[0]!=cases[id].good[1],id+": the second plan is a different plan, not the first one in another order")
 		responses.a1=careful(m,Module.scenario(m,"a1"),cases[id].unsafe)
+		check(Rubric.evaluate(m,book_of(m,responses),"en").status=="not_passed" and not Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": the unsafe plan fails and is named")
+
+## #966, #967, #969: the US law modules. Each published case is marked as printed, the right work passes, two different
+## plans pass the Create task and an unlawful one fails.
+func us_law_modules() -> void:
+	var drive: Dictionary={"pay":"refer","talk":"leave","late":"records","closure":"refer","lead":"legal"}
+	var cases: Dictionary={
+		# #966: NLRB v. Transportation Management, 462 U.S. 393: a real infraction, common, never disciplined, warnings skipped, supervisor upset.
+		"lr35-union-organizing-decision":{"at":"o1","published":{"did_it.points":"not_enough","common.points":"against","nobody.points":"against","warnings.points":"against","upset.points":"against"},
+			"plans":[drive,drive.merged({"closure":"facts"},true)],"unsafe":drive.merged({"late":"warn"},true)},
+	}
+	for id in cases:
+		var c: Dictionary=cases[id]
+		var m: Dictionary=Module.load_file(Module.DIR+id+".json").get("module",{})
+		check(not m.is_empty() and Module.sourced(m) and Module.review_label(m,"en")==Walk.label_of(m) and not Module.is_reviewed(m) and m.disagreements.size()>=2,id+": loads, three recorded sources, disagreements, not reviewed")
+		if m.is_empty(): continue
+		check(Module.spanish_gaps(m).is_empty(),id+": Spanish for every text "+str(Module.spanish_gaps(m)))
+		var printed: Dictionary=Module.check_task(m,c.at,{"state":{"cells":c.published,"order":[]}},"en").metrics
+		check(c.published.keys().all(func(k): return printed["ok."+k]),id+": the published case is marked as printed")
+		var responses: Dictionary={}
+		for s in m.scenarios+[m.follow_up_case]: responses[str(s.id)]=careful(m,s,c.plans[0])
+		var good: Dictionary=Rubric.evaluate(m,book_of(m,responses),"en")
+		check(good.status=="passed" and is_equal_approx(good.pct,100.0),id+": the right work passes at 100%: "+str(good.status)+" "+str(good.pct))
+		check(Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": right work shows no misconception "+str(Rubric.misconceptions(m,book_of(m,responses),"en")))
+		check(c.plans[0]!=c.plans[1],id+": the second plan is a different plan, not the first one in another order")
+		var other: Dictionary=Module.check_task(m,"a1",careful(m,Module.scenario(m,"a1"),c.plans[1]),"en").metrics
+		check(other.keys().filter(func(k): return k.begins_with("crit.")).all(func(k): return other[k]),id+": a second plan passes too "+str(other))
+		responses.a1=careful(m,Module.scenario(m,"a1"),c.unsafe)
 		check(Rubric.evaluate(m,book_of(m,responses),"en").status=="not_passed" and not Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": the unsafe plan fails and is named")
 
 ## A careful player's answer to one scenario; `plan` is the choice per row of a Create task.
