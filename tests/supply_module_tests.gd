@@ -57,10 +57,12 @@ func cm5() -> void:
 	Rubric.record(p.wrong,"s5",plan.call(["t80","t80","t80"],""),10)
 	Walk.grade(self,"cm5-service-level.json",p)
 
-# HP5: no published worked example is asserted here; the module is recorded as partly done.
+## HP5: published buffer is Paredes Rodríguez et al., Ingeniería 27(1), 2022, Table II item 3 (36 a week, 3 weeks): yellow 108, green 72,
+## red 57. The tops of yellow (165) and green (237) are our sums of the printed zones.
 func hp5() -> void:
-	var p: Dictionary=Walk.walk(self,"hp5-demand-driven-buffers.json",4)
+	var p: Dictionary=Walk.walk(self,"hp5-demand-driven-buffers.json",5)
 	var m: Dictionary=p.module
+	check(expect_of(m,"p1","yellow")==108 and expect_of(m,"p1","green")==72 and expect_of(m,"p1","red")==57 and ceilf(36*3*0.3*1.75)==57 and expect_of(m,"p1","top_yellow")==57+108 and expect_of(m,"p1","top_green")==57+108+72,"HP5 published: zones 57, 108, 72; tops 165 and 237")
 	for row in [[15,40,70,55],[25,50,90,65]]:
 		check(row[0]<=row[1] and row[2]-row[0]==row[3],"HP5 s4: full order %d" % row[3])
 	check(15+26>40 and 25+26>50 and 26*20==520 and 26*10==260 and 55*20==1100 and 65*10==650,"HP5 s4: the smaller orders clear top of yellow and the costs add up")
