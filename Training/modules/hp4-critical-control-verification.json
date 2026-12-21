@@ -69,7 +69,7 @@
 			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Hallowell, M. R. and Spencer, C., 'Defining and Classifying Potential Serious Injuries and Fatalities', Professional Safety (American Society of Safety Professionals), February 2024",
+			"cite": "Hallowell, M. R. and Spencer, C., 'Defining and Classifying Potential Serious Injuries and Fatalities', Professional Safety (American Society of Safety Professionals), February 2024; adapted from a white paper of the Edison Electric Institute, an electric-company body whose model it presents and which the authors advise or work for",
 			"status": "confirmed",
 			"type": "professional institute",
 			"url": "https://assp.org/docs/default-source/psj-articles/f1hallowellspencer_0224.pdf",
@@ -162,8 +162,8 @@
 			],
 			"data": {},
 			"imperfect": {
-				"en": "The list comes from one industry body's model (US electric utilities). Other critical-control schemes count procedures.",
-				"es": "La lista viene del modelo de un sector (eléctricas de EE. UU.). Otros sistemas de controles críticos cuentan procedimientos."
+				"en": "The list comes from one industry body's model (North American electric companies). Other critical-control schemes count procedures.",
+				"es": "La lista viene del modelo de un sector (empresas eléctricas de Norteamérica). Otros sistemas de controles críticos cuentan procedimientos."
 			},
 			"task": {
 				"type": "register",
@@ -1491,7 +1491,7 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "s1:ok.c3.hold",
+						"metric": "ok.c3.hold",
 						"eq": false
 					}
 				]
@@ -1513,7 +1513,7 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "s2:ok.h2.hold",
+						"metric": "ok.h2.hold",
 						"eq": false
 					}
 				]
@@ -1535,7 +1535,7 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "f1:ok.l2.evidence",
+						"metric": "ok.l2.evidence",
 						"eq": false
 					}
 				]
@@ -1624,7 +1624,7 @@
 				"status": "confirmed"
 			},
 			{
-				"cite": "Hallowell, M. R. and Spencer, C., 'Defining and Classifying Potential Serious Injuries and Fatalities', Professional Safety (American Society of Safety Professionals), February 2024",
+				"cite": "Hallowell, M. R. and Spencer, C., 'Defining and Classifying Potential Serious Injuries and Fatalities', Professional Safety (American Society of Safety Professionals), February 2024; adapted from a white paper of the Edison Electric Institute, an electric-company body whose model it presents and which the authors advise or work for",
 				"status": "confirmed"
 			}
 		],

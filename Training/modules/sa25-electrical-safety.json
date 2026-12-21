@@ -1480,7 +1480,7 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "s1:ok.proof",
+						"metric": "ok.proof",
 						"eq": false
 					}
 				]
@@ -1503,11 +1503,7 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "s2:crit.now",
-						"eq": false
-					},
-					{
-						"metric": "f1:crit.now",
+						"metric": "crit.now",
 						"eq": false
 					}
 				]
@@ -1530,11 +1526,7 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "s2:crit.dead",
-						"eq": false
-					},
-					{
-						"metric": "f1:crit.dead",
+						"metric": "crit.dead",
 						"eq": false
 					}
 				]
@@ -1557,11 +1549,7 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "s2:crit.trace",
-						"eq": false
-					},
-					{
-						"metric": "f1:crit.trace",
+						"metric": "crit.trace",
 						"eq": false
 					}
 				]
@@ -1583,7 +1571,7 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "s3:ok.choice",
+						"metric": "ok.choice",
 						"eq": false
 					}
 				]

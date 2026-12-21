@@ -61,15 +61,23 @@
 			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Hollnagel, E., Wears, R. L. and Braithwaite, J. (University of Southern Denmark, University of Florida, Macquarie University), From Safety-I to Safety-II: A White Paper, 2015",
+			"cite": "Hollnagel, E., Wears, R. L. and Braithwaite, J. (University of Southern Denmark, University of Florida, Macquarie University), From Safety-I to Safety-II: A White Paper, self-published by the authors, 2015",
 			"status": "confirmed",
-			"type": "university",
+			"type": "white paper",
 			"url": "https://www.england.nhs.uk/signuptosafety/wp-content/uploads/sites/16/2015/10/safety-1-safety-2-whte-papr.pdf",
 			"jurisdiction": "Denmark, United States and Australia",
 			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Hallowell, M. R. and Spencer, C., 'Defining and Classifying Potential Serious Injuries and Fatalities', Professional Safety (American Society of Safety Professionals), February 2024",
+			"cite": "Verhagen, M. J., de Vos, M. S., Sujan, M. and Hamming, J. F. (Leiden University Medical Center and University of Oxford), 'The problem with making Safety-II work in healthcare', BMJ Quality & Safety 31, 2022, pp. 402-408, doi:10.1136/bmjqs-2021-014396",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://eprints.whiterose.ac.uk/id/eprint/238953/1/402.full.pdf",
+			"jurisdiction": "Netherlands and United Kingdom",
+			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Hallowell, M. R. and Spencer, C., 'Defining and Classifying Potential Serious Injuries and Fatalities', Professional Safety (American Society of Safety Professionals), February 2024; adapted from a white paper of the Edison Electric Institute, an electric-company body whose model it presents and which the authors advise or work for",
 			"status": "confirmed",
 			"type": "professional institute",
 			"url": "https://assp.org/docs/default-source/psj-articles/f1hallowellspencer_0224.pdf",
@@ -85,6 +93,10 @@
 		{
 			"en": "Variability: danger or resource. Hallowell and Spencer want controls that hold when a person errs. The white paper warns that constraining everyday variation can reduce the ability to succeed; Reason says high-reliability organisations harness it but watch it closely.",
 			"es": "Variabilidad: peligro o recurso. Hallowell y Spencer quieren controles que aguanten cuando alguien se equivoca. El libro blanco advierte que restringir la variación diaria puede reducir la capacidad de tener éxito; Reason dice que las organizaciones de alta fiabilidad la aprovechan pero la vigilan de cerca."
+		},
+		{
+			"en": "How far Safety-II is shown to work. Verhagen and others, writing on healthcare, see Safety-I and Safety-II as complementary, say standardisation and checklists are likely to work for repeatable activities, and find that studies testing Safety-II interventions seem scarce. The white paper presents everyday variation as the reason things go right.",
+			"es": "Hasta qué punto está demostrado que Safety-II funciona. Verhagen y otros, sobre la sanidad, ven Safety-I y Safety-II como complementarias, dicen que la estandarización y las listas de comprobación probablemente funcionen en actividades repetibles y que los estudios que ponen a prueba intervenciones de Safety-II parecen escasos. El libro blanco presenta la variación diaria como la razón de que las cosas salgan bien."
 		}
 	],
 	"scope": {
@@ -1285,11 +1297,15 @@
 				"status": "confirmed"
 			},
 			{
-				"cite": "Hollnagel, E., Wears, R. L. and Braithwaite, J. (University of Southern Denmark, University of Florida, Macquarie University), From Safety-I to Safety-II: A White Paper, 2015",
+				"cite": "Hollnagel, E., Wears, R. L. and Braithwaite, J. (University of Southern Denmark, University of Florida, Macquarie University), From Safety-I to Safety-II: A White Paper, self-published by the authors, 2015",
 				"status": "confirmed"
 			},
 			{
-				"cite": "Hallowell, M. R. and Spencer, C., 'Defining and Classifying Potential Serious Injuries and Fatalities', Professional Safety (American Society of Safety Professionals), February 2024",
+				"cite": "Verhagen, M. J., de Vos, M. S., Sujan, M. and Hamming, J. F. (Leiden University Medical Center and University of Oxford), 'The problem with making Safety-II work in healthcare', BMJ Quality & Safety 31, 2022, pp. 402-408, doi:10.1136/bmjqs-2021-014396",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Hallowell, M. R. and Spencer, C., 'Defining and Classifying Potential Serious Injuries and Fatalities', Professional Safety (American Society of Safety Professionals), February 2024; adapted from a white paper of the Edison Electric Institute, an electric-company body whose model it presents and which the authors advise or work for",
 				"status": "confirmed"
 			}
 		],

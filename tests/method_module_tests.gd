@@ -17,6 +17,7 @@ func run() -> void:
 	human_performance()
 	us_law_modules()
 	no_module_cap()
+	detector_names()
 	no_college_claim("res://Training")
 	for id in Module.list(): # a module no other suite names must still open in the player
 		var any: Dictionary=Module.load_file(Module.DIR+id+".json")
@@ -338,6 +339,13 @@ func catalogue_ids() -> void:
 		titles[title]=id
 
 ## #1227: a learner who has attempted 60 modules can still attempt the next one.
+## Detectors read one attempt's own metrics, so a "scenario:metric" name never fires.
+func detector_names() -> void:
+	for id in Module.list():
+		for x in Module.load_file(Module.DIR+id+".json").get("module",{}).get("misconceptions",[]):
+			for name in Rubric.metric_names(x.detect):
+				check(not ":" in name,"%s: misconception %s reads %s without a scenario prefix" % [id,x.id,name])
+
 func no_module_cap() -> void:
 	var Modules=load("res://game/sim/method_modules.gd")
 	var model=load("res://game/sim/simulation.gd").new()

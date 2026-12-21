@@ -61,7 +61,7 @@
 			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Boston University, Occupational and Environmental Health and Safety, 'Job Hazards Analysis', web page, undated, steps 1 to 6",
+			"cite": "Boston University, Occupational and Environmental Health and Safety, 'Job Hazards Analysis', web page, undated, the five bullets under Job Description",
 			"status": "confirmed",
 			"type": "university",
 			"url": "https://www.bu.edu/ehs/ehs-topics/safe-work-practices/jha/",
@@ -87,8 +87,8 @@
 	],
 	"disagreements": [
 		{
-			"en": "Which controls come first. Boston University and OSHA 3071 list engineering, then administrative, then (at Boston) protective equipment; Carnegie Mellon puts engineering first and counts a less hazardous product in it. None of the three starts from a separate elimination level, which the hierarchy module (SA1) does.",
-			"es": "Qué controles van primero. La Universidad de Boston y OSHA 3071 enumeran ingeniería, luego administrativos y (Boston) equipo de protección; Carnegie Mellon antepone la ingeniería e incluye en ella un producto menos peligroso. Ninguna parte de un nivel de eliminación separado, como hace el módulo de jerarquía (SA1)."
+			"en": "Which controls come first. Boston University and OSHA 3071 list engineering, then administrative, then protective equipment; Carnegie Mellon puts engineering first and counts a less hazardous product in it. None of the three starts from a separate elimination level, which the hierarchy module (SA1) does.",
+			"es": "Qué controles van primero. La Universidad de Boston y OSHA 3071 enumeran ingeniería, luego controles administrativos y luego equipo de protección; Carnegie Mellon antepone la ingeniería e incluye en ella un producto menos peligroso. Ninguna parte de un nivel de eliminación separado, como hace el módulo de jerarquía (SA1)."
 		},
 		{
 			"en": "Who does the analysis. Boston University names a safety representative or the worker doing the task. Carnegie Mellon asks for supervisors, safety staff and the people doing the work together, and OSHA says to involve employees in every phase.",
@@ -1297,8 +1297,8 @@
 							4
 						],
 						"why": {
-							"en": "OSHA lists a table beside the grinder and a lifting device (engineering) before shoes.",
-							"es": "OSHA propone una mesa junto a la amoladora y un dispositivo de elevación (ingeniería) antes que el calzado."
+							"en": "OSHA lists a table beside the grinder first, then steel-toe shoes, better gloves and a lifting device. The table and the device are engineering.",
+							"es": "OSHA propone primero una mesa junto a la amoladora, luego calzado con puntera de acero, mejores guantes y un dispositivo de elevación. La mesa y el dispositivo son ingeniería."
 						}
 					},
 					"burr.level": {
@@ -1885,7 +1885,7 @@
 				"status": "confirmed"
 			},
 			{
-				"cite": "Boston University, Occupational and Environmental Health and Safety, 'Job Hazards Analysis', web page, undated, steps 1 to 6",
+				"cite": "Boston University, Occupational and Environmental Health and Safety, 'Job Hazards Analysis', web page, undated, the five bullets under Job Description",
 				"status": "confirmed"
 			},
 			{
