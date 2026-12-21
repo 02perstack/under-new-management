@@ -17,6 +17,7 @@ func check(condition: bool, message: String) -> void:
 
 func _initialize() -> void:
 	delegation_with_backup()
+	next_step()
 	audit_trail()
 	recovery_cases()
 	scenario_cases()
@@ -36,6 +37,21 @@ func business():
 	model.start_business(1)
 	model.s.release_paused=true
 	return model
+
+## #1301: the owner of the next step at a stopped machine and the one action they may take.
+func next_step() -> void:
+	var model=business()
+	model.s.stations[0].broken=true
+	check(Delegation.next_step(model,0,"").is_empty() and Delegation.next_step(model,0,"Repair needed").who=="","an idle machine has no next step and a stopped one with nobody acting goes to the owner")
+	Delegation.appoint(model,"floor",1,2,model.SERVICE_COST*2)
+	var blocked: Dictionary=Delegation.next_step(model,0,"Output blocked")
+	check(blocked.who=="Jules" and blocked.action=="" and not blocked.allowed,"a blocked output names its owner and has no delegated action")
+	var repair: Dictionary=Delegation.next_step(model,0,"Repair needed")
+	check(repair.allowed and repair.action=="service" and repair.left==model.SERVICE_COST*2,"the floor lead may service a broken machine within the limit: "+str(repair))
+	model.s.stations[0].broken=false
+	check(Delegation.next_step(model,0,"Stopped by lead").action=="stop_work" and Delegation.next_step(model,0,"Stopped by lead").allowed,"a lead stop can be resumed by the floor lead")
+	var refused: Dictionary=Delegation.act(model,"dock","service",0)
+	check(not refused.ok and Delegation.next_step(model,0,"Stopped by lead").allowed,"next_step reads the rules and changes nothing: another role is still refused")
 
 ## PX-043: a qualified delegate, a spending limit and a fallback; the backup observes the same rules.
 func delegation_with_backup() -> void:

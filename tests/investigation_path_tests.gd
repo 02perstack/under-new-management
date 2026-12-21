@@ -15,6 +15,7 @@ extends SceneTree
 ## ACC-125 every investigation string has a Spanish entry and the Spanish journey shows no English
 ##         section headings.
 
+const Delegation=preload("res://game/sim/delegation.gd")
 const L=preload("res://game/ui/localization.gd")
 const Investigation=preload("res://game/ui/investigation.gd")
 
@@ -102,6 +103,7 @@ func run() -> void:
 		stage_stoppages(game)
 		await two_selections(game,locale)
 		await alert_responses(game,locale)
+		await next_step_card(game,locale)
 		await one_pattern(game,locale)
 		await back_restores(game,locale)
 		await alert_to_order_and_queue(game,locale)
@@ -146,6 +148,28 @@ func stage_stoppages(game) -> void:
 	game.selected_station=-1
 	game.set_floor_drawer("",false)
 	game.refresh()
+
+## #1301: the broken machine names who owns the next step, an idle machine does not, and the order link returns to the same machine.
+func next_step_card(game, locale: String) -> void:
+	game.inspector_history.clear()
+	game.investigate("machine",0)
+	await settle()
+	check(game.report_text.text.contains(L.f("Next step · no %s is acting. Escalate to the owner.",L.t("Floor lead"))),"[%s] a broken machine with no floor lead goes to the owner: %s" % [locale,game.report_text.text])
+	Delegation.appoint(game.model,"floor",1,2,500)
+	game.investigate("machine",0)
+	await settle()
+	check(game.report_text.text.contains(L.f("Next step owner · %s %s",[L.t("Floor lead"),"Jules"])),"[%s] the card names the floor lead" % locale)
+	check(game.report_text.text.contains("Jules") and game.report_text.text.contains("$"),"[%s] the card says what that person may do and the money left" % locale)
+	game.investigate("machine",2)
+	await settle()
+	check(not game.report_text.text.contains(L.f("Next step owner · %s %s",[L.t("Floor lead"),"Jules"])),"[%s] an idle machine has no next step" % locale)
+	game.investigate("machine",0)
+	await settle()
+	var order_link: Button=link_starting(game,L.f("Inspect affected %s #%02d",["",0]).get_slice(" ",0))
+	if order_link!=null:
+		await click(game,order_link)
+		await escape()
+		check(game.selected_station==0 and game.report_text.text.contains(L.t("MACHINE")),"[%s] Back from the order returns to the same machine" % locale)
 
 func categories_present(game) -> Array:
 	var seen: Array=[]

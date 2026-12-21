@@ -131,6 +131,20 @@ static func action_cost(model, action: String, target: int, minutes: int) -> int
 			return 0
 	return -1
 
+## #1301: who owns the next step at a stopped machine and the one delegated action they may take. Read-only; {} when the stop is not a floor matter.
+## {role, title, who, authority, action, allowed, cost, left}. `who` is "" when nobody holds the role now; then the stop goes to the owner.
+static func next_step(model, index: int, issue: String) -> Dictionary:
+	var actions: Dictionary={"Repair needed":"service","Stopped by lead":"stop_work","Output blocked":"","Assignment interrupted":""}
+	if not actions.has(issue) or index<0 or index>=model.s.stations.size(): return {}
+	var action: String=actions[issue]
+	var cover: Dictionary=acting(model,"floor")
+	var result: Dictionary={"role":"floor","title":ROLES.floor.title,"who":worker_name(model,int(cover.index)) if not cover.is_empty() else "","authority":str(cover.get("authority","")),"action":action,"allowed":false,"cost":0,"left":0}
+	if cover.is_empty() or action.is_empty() or action not in ROLES.floor.scope: return result
+	result.cost=action_cost(model,action,index,0)
+	result.left=remaining(model,"floor")
+	result.allowed=int(result.cost)>=0 and int(result.cost)<=int(result.left)
+	return result
+
 ## One delegated action. Returns {ok, text, record}; the record is in the audit trail either way.
 static func act(model, role: String, action: String, target: int=-1, minutes: int=0) -> Dictionary:
 	var entry: Dictionary=model.s.get(KEY,{}).get("roles",{}).get(role,{})

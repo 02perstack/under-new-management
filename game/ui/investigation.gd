@@ -10,6 +10,8 @@ extends RefCounted
 const L=preload("res://game/ui/localization.gd")
 const OperationsUI=preload("res://game/ui/operations_ui.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
+const Delegation=preload("res://game/sim/delegation.gd")
+const ACTION_NAMES={"service":"service the machine","stop_work":"resume or stop work"}
 
 ## Alert categories, most urgent first. Each row reads "! <Category> · <entity> · <issue>".
 const CATEGORIES=["Safety","Equipment","Staffing","Stock","Quality","Delivery"]
@@ -123,6 +125,14 @@ static func machine_card(game, index: int) -> Dictionary:
 	result.evidence.append(L.f("%d processing minutes",int(station.worked)))
 	result.evidence.append(L.f("%d waiting in queue",waiting.size()))
 	if model.s.has("supply"): result.evidence.append(L.f("Wear %dm · slows at %dm",[int(station.get("wear",0)),int(model.SERVICE_INTERVAL)]))
+	var step: Dictionary=Delegation.next_step(model,index,issue)
+	if not step.is_empty():
+		if step.who.is_empty(): result.evidence.append(L.f("Next step · no %s is acting. Escalate to the owner.",L.t(step.title)))
+		else:
+			result.evidence.append(L.f("Next step owner · %s %s",[L.t(step.title),step.who]))
+			if not step.action.is_empty():
+				var what: String=L.t(ACTION_NAMES[step.action])
+				result.evidence.append(L.f("%s may %s: $%d of $%d left",[step.who,what,int(step.cost),int(step.left)]) if step.allowed else L.f("%s may not %s: $%d needed, $%d left. Escalate to the owner.",[step.who,what,int(step.cost),int(step.left)]))
 	add_promise(game,result)
 	if affected>=0:
 		var job: Dictionary=model.s.jobs[affected]
