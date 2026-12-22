@@ -527,6 +527,10 @@ func open_casual_orders() -> void:
 		if shipped>=3:
 			next.text+="\n"+L.t("Priority work available · 42 min deadline" if reliable_run() else "Three on-time deliveries in a row bring back priority work.")
 		if shipped==0: next.text+="\n"+L.t("Accept an order to start the line. Follow the order to dispatch. Upgrade after delivery.")
+		# Stars can be full while the challenge's own goal is not, so say what is left and where to do it.
+		if shipped>=3 and not casual_goal_met(challenge):
+			var upgraded: bool=main.model.s.stations.any(func(station): return main.model.station_level(station)>=2)
+			next.text+="\n"+(L.t("Goal left: open More details and upgrade one machine to Mk 2.") if challenge=="First Workshop" and not upgraded else L.f("Goal still open: %s",[L.t(casual_goal(challenge))]))
 
 	if shipped==0:
 		# #1346: the first order dialog shows two buttons; what unlocks next and the owner book wait behind "More details".

@@ -6,6 +6,21 @@ extends RefCounted
 ## {n} inserts capture n unchanged, {tn} translates it, {ln} translates a ", " separated list.
 
 const UI={
+	"Relocate machine  ·  $100":"Trasladar máquina  ·  100 $","Relocate machine":"Trasladar máquina",
+	# #432, #1223: first shift, casual goals and market results
+	"3 / 5   Move a machine\nClick Assembly, press Relocate machine (the four-arrow icon), then pick the taped tile closer to Cutting.":"3 / 5   Mueve una máquina\nHaz clic en Montaje, pulsa Trasladar máquina (el icono de cuatro flechas) y elige la casilla marcada más cerca de Corte.",
+	"Click Assembly, press Relocate machine (the four-arrow icon), then pick the taped tile closer to Cutting.":"Haz clic en Montaje, pulsa Trasladar máquina (el icono de cuatro flechas) y elige la casilla marcada más cerca de Corte.",
+	"5 / 5   Compare the results\nBoth plans finished the first enclosure’s Assembly: at minute %d in your plan and minute %d in the copy you saved. The game calls that copy the Ghost. Open Business, then Review, for the full comparison.":"5 / 5   Compara los resultados\nLos dos planes han terminado el montaje de la primera carcasa: en el minuto %d en tu plan y en el minuto %d en la copia que guardaste. El juego llama Ghost a esa copia. Abre Negocio y luego Revisión para ver la comparación completa.",
+	"First Shift complete\nPress Run to finish the shift and see how many orders each plan delivers on time.":"Primer turno completado\nPulsa Iniciar para terminar el turno y ver cuántos pedidos entrega a tiempo cada plan.",
+	"First Shift complete. Press Run to see how many orders each plan delivers on time.":"Primer turno completado. Pulsa Iniciar para ver cuántos pedidos entrega a tiempo cada plan.",
+	"NO BUSINESS OPEN\nStart one from the title screen: Play, then Campaign.":"NINGÚN NEGOCIO ABIERTO\nEmpieza uno desde la pantalla de título: Jugar y luego Campaña.",
+	"Orders also need: %s. Place each one before you press Run, or press Run again to go on without.":"Los pedidos también necesitan: %s. Coloca cada máquina antes de pulsar Iniciar, o pulsa Iniciar otra vez para seguir sin ellas.",
+	"Goal left: open More details and upgrade one machine to Mk 2.":"Falta para el objetivo: abre Más detalles y mejora una máquina a Mk 2.",
+	"Goal still open: %s":"Objetivo pendiente: %s",
+	"Order what the next shift needs":"Pide lo que necesita el próximo turno",
+	"Set your price and stock, then press Run next shift further down the page.":"Fija tu precio y tus existencias y pulsa Ejecutar el siguiente turno, más abajo en la página.",
+	"Last shift: you won %d orders, delivered %d and have %s. The rivals' results are at the top of the page.":"Último turno: ganaste %d pedidos, entregaste %d y tienes %s. Los resultados de los rivales están al principio de la página.",
+	"Last round: you won %d orders, delivered %d and have %s. The full result is at the top of the page.":"Última ronda: ganaste %d pedidos, entregaste %d y tienes %s. El resultado completo está al principio de la página.",
 	"Supply lead time: %dm":"Plazo de suministro: %d min",
 	"%d machines · %d crew · %d orders":"%d máquinas · %d personas · %d pedidos",
 	"Opening cash: $%d":"Caja inicial: $%d",

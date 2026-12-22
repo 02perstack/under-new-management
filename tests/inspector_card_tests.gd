@@ -51,6 +51,10 @@ func run() -> void:
 			check(source.visible and not source.disabled,"%s shows only because its action is available" % button.name)
 			check(button.text==source.text or button.tooltip_text.begins_with(source.text.strip_edges()),"%s names its action on hover" % button.name)
 	check(not shown.any(func(button): return button.name=="InspectSafety"),"the safety stop action hides when there is no safety stop")
+	# A long line wraps: it used to push the card, and Close with it, off the right edge.
+	hud.worker_mood.text="Assembly · #02 Workshop module · Carrying to the next machine"
+	await settle(4)
+	check(card.get_global_rect().end.x<=1440.0,"a long work line keeps the card on the screen: "+str(card.get_global_rect()))
 	# A proxy runs the real action.
 	var ran: Array=[false]
 	var queue: Button=hud.machine_proxies.filter(func(button): return button.name=="InspectOrders").front()

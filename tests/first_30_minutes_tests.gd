@@ -121,6 +121,18 @@ func run() -> void:
 		var area: Rect2=game.alert_inbox.stack.get_global_rect()
 		check(area.position.y>=hud.speed_box.get_global_rect().end.y,"%s: notifications %s start below the speed buttons %s" % [window,area,hud.speed_box.get_global_rect()])
 
+	root.size=Vector2i(1440,900)
+
+	# An Empty site shop with only a cutter could run a whole shift without finishing an order.
+	game.launch_business(0)
+	await settle()
+	check(game.model.place(0,Vector2i(3,3)).is_empty() or game.model.s.stations.size()==1,"a cutter is on the floor")
+	game.toggle_run()
+	check(not game.running and game.build_mode and game.status.text.contains("Assembly") and game.status.text.contains("Inspection") and not game.status.text.contains("Cutting"),"Run names the machines the orders still need: "+game.status.text)
+	game.toggle_run()
+	check(game.running,"a second Run goes ahead without them")
+	game.running=false
+
 	game.queue_free()
 	if failures.is_empty():
 		print("PASS: first 30 minutes polish %d checks (#1223)." % checks)

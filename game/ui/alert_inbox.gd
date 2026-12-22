@@ -124,14 +124,16 @@ func toast_row(entry: Dictionary) -> Control:
 	row.add_theme_constant_override("separation",4)
 	panel.add_child(row)
 	var jump_link=Button.new()
-	jump_link.text=label(entry)
+	# The reason first: a narrow toast cut "At risk" off the end. The inbox keeps the category.
+	jump_link.text="! %s · %s" % [L.t(entry.issue),L.dynamic(str(entry.name))]+(" ×%d" % int(entry.count) if int(entry.count)>1 else "")
+	jump_link.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	jump_link.flat=true
 	jump_link.alignment=HORIZONTAL_ALIGNMENT_LEFT
 	jump_link.clip_text=true
 	jump_link.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	jump_link.add_theme_color_override("font_color",UiTheme.CREAM)
 	jump_link.add_theme_color_override("font_hover_color",UiTheme.FLOOR_GOLD)
-	jump_link.tooltip_text=L.t("Go to the cause: opens the investigation card and centres the floor on it.")
+	jump_link.tooltip_text=label(entry)+"\n"+L.t("Go to the cause: opens the investigation card and centres the floor on it.")
 	jump_link.pressed.connect(func(): jump(entry))
 	row.add_child(jump_link)
 	var close=Button.new()

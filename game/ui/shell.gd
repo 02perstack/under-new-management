@@ -567,12 +567,12 @@ func open_pause() -> void:
 func close_menu() -> void:
 	match screen:
 		LANDING: open_title()
-		"campaign","casual_start": open_door("Play")
+		"campaign","casual_start","market": open_door("Play")
 		"credits","door_Learn","door_Play","door_Train others","door_Create": open_title()
 		"seeded_challenge": open_casual_start()
 		"controls","display","audio": open_settings()
 		"settings","load": open_previous()
-		"market","market_standings": open_title()
+		"market_standings": MarketPanel.open(self)
 		PAUSE:
 			hide()
 			screen=""
@@ -898,6 +898,14 @@ func guide_comparison_ready() -> bool:
 	return game.model.s.minute>guide_edit_minute and game.model.s.minute==game.ghost.s.minute \
 		and game.model.s.jobs[0].stage>=game.Model.INSPECTION and game.ghost.s.jobs[0].stage>=game.Model.INSPECTION
 
+## When the first enclosure left Assembly: the comparison that shows the shorter handoff. Tiles walked would not, because the
+## faster plan is already carrying the next order.
+func assembly_minute(model) -> int:
+	if model==null: return 0
+	for line in model.s.jobs[0].get("trace",[]):
+		if str(line).contains(" reserved Inspection "): return int(str(line).get_slice("m ",0))
+	return int(model.s.minute)
+
 func station_layout(stations: Array) -> Array:
 	var placements: Array=[]
 	for station in stations:
@@ -927,10 +935,11 @@ func update_guide() -> void:
 	var instructions=[
 		"1 / 5   Look at a machine\nClick a machine on the floor to see how it is doing.",
 		"2 / 5   Save a copy\nSave a copy to compare against, so you can see what your change does.",
-		"3 / 5   Move a machine\nClick Assembly, press Move (the four-arrow icon), then pick the taped tile closer to Cutting.",
+		"3 / 5   Move a machine\nClick Assembly, press Relocate machine (the four-arrow icon), then pick the taped tile closer to Cutting.",
 		"4 / 5   Run both plans\nPress Run and watch the first enclosure move from Cutting through Assembly.",
-		L.f("5 / 5   Compare the results\nBoth plans finished the first enclosure’s Assembly. Tiles walked so far: %d in your plan, %d in the copy you saved. The game calls that copy the Ghost. Open Business, then Review, for the full comparison.",[game.model.s.travel,game.ghost.s.travel if game.ghost!=null else 0]),
-		"First Shift complete\nDid shorter travel improve delivery? Try another layout to see what changes."
+		L.f("5 / 5   Compare the results\nBoth plans finished the first enclosure’s Assembly: at minute %d in your plan and minute %d in the copy you saved. The game calls that copy the Ghost. Open Business, then Review, for the full comparison.",[assembly_minute(game.model),assembly_minute(game.ghost)]),
+		"First Shift complete\nDid shorter travel improve delivery? Try another layout to see what changes." if game.session_ended()
+			else "First Shift complete\nPress Run to finish the shift and see how many orders each plan delivers on time."
 	]
 	# #1218: a finished shift has no step left to ask for, after a run to the end or Continue.
 	var over: bool=guide_step<4 and game.session_ended()

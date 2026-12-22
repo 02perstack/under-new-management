@@ -37,6 +37,15 @@ func run() -> void:
 	assert(not Insights.before_next_shift(model).contains("spare"))
 	model.s.supply.stock=[999,999,999]
 	assert(Insights.before_next_shift(model)=="",Insights.before_next_shift(model))
+	# The report leads with ordering while something is short, and with Continue once nothing is.
+	game.ghost=null # the test ran the plan alone
+	model.s.supply.stock=[0,0,0]
+	game.show_report()
+	assert(game.session_panels.primary_action.text=="Order what the next shift needs",game.session_panels.primary_action.text)
+	assert(game.report_links.get_child(0).text=="Continue to next shift" and game.report_links.get_child(0).visible)
+	model.s.supply.stock=[999,999,999]
+	game.show_report()
+	assert(game.session_panels.primary_action.text=="Continue to next shift",game.session_panels.primary_action.text)
 	# The purchase message and the cash on screen change together.
 	game.hud_panels.open_inventory()
 	var shown: Label=game.hud.cash_value

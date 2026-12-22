@@ -47,6 +47,12 @@ static func open(shell, restart: bool=false, notice: String="", class_seed: int=
 	# In the page's note, not rows of their own: the shell keeps keyboard focus by row number.
 	var note: Array[String]=damage(store)
 	note.append(L.f("Step %d · the market asks for %d orders each shift.",[market.step+1,market.demand]))
+	# Said in the note because the tables are above the scroll once Run has the focus.
+	if market.step==0: note.append(L.t("Set your price and stock, then press Run next shift further down the page."))
+	elif not busy and not store.last.is_empty(): note.append(L.f("Last round: you won %d orders, delivered %d and have %s. The full result is at the top of the page.",[store.last.firms[STUDENT].orders,store.last.firms[STUDENT].sales,money(store.last.firms[STUDENT].cash)]))
+	elif not busy and market.report.has("firms"):
+		var mine: Dictionary=market.report.firms[STUDENT]
+		note.append(L.f("Last shift: you won %d orders, delivered %d and have %s. The rivals' results are at the top of the page.",[mine.orders,mine.sales,money(mine.cash)]))
 	if busy: note.append(L.f("Round %d is in progress. If the game closes before it ends, the market goes back to the end of shift %d.",[store.rounds+1,store.running.from]))
 	elif not store.save_problem.is_empty(): note.append(L.t("This market could not be saved on this computer. You can keep playing, but closing the game loses it."))
 	elif market.step>0: note.append(L.f("Saved after shift %d. Finished rounds: %d.",[market.step,store.rounds]))

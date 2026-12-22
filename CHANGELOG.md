@@ -7,6 +7,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 - From there you can replay the shift with another question, start another business, open free play or keep going. It is not a qualification.
 
 ## Clearer screens and answers (21 December)
+- Run warns once in a campaign when the floor lacks a machine the orders need, and the shift report puts ordering stock first when the next shift would run short.
+- The first-shift guide names the right button and says what to press next. Casual orders say what is left of the goal.
+- In the market, Back goes one page back and the last result shows beside Run.
 - Floor tools no longer show through an open desk, and machine and worker cards stay inside small windows (#62).
 - A refused action on any desk says what is in the way and what to do, and the message stays in sight while the desk is open (#69).
 - What is happening? now says how a finished shift went and links to the report or the late order. Customer work is called an order on the order and stock screens, and long times read in hours and minutes (#71).

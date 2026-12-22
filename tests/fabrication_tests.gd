@@ -118,6 +118,17 @@ func run() -> void:
 		game.model.tick()
 	assert(game.model.s.jobs[order_id].finished>=game.Model.SHIFT_LENGTH)
 	print("PASS: Casual shift rollover, open order save and resume, and delivery after the boundary.")
+	var levels: Array=game.model.s.stations.map(func(station): return game.model.station_level(station))
+	var delivered: int=game.model.s.completed
+	game.model.s.completed=3
+	for level in [1,2]:
+		for station in game.model.s.stations: station.equipment_level=level
+		game.open_casual_orders()
+		dialog=find_order_dialog(game)
+		assert(dialog.find_child("NextJob",true,false).text.contains("Goal left:")==(level==1),"Three deliveries say what is left of the goal until a machine is Mk 2.")
+		dialog.free()
+	game.model.s.completed=delivered
+	for station in game.model.s.stations: station.equipment_level=levels[0]
 	game.start_casual_factory("Lean Start")
 	assert(game.model.s.cash==1400 and game.model.s.supply.stock[0]==2)
 	assert(game.read_slot(3).current.workplace.name.ends_with("Lean Start"))

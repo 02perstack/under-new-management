@@ -150,7 +150,8 @@ func dims(value: Array) -> String:
 
 func bill_text(record: Dictionary) -> String:
 	if record.get("bom",[]).is_empty(): return L.t("no bill of materials")
-	return ", ".join(record.bom.map(func(line): return L.f("%s ×%d at %s",[item_name(line.item),int(line.qty),str(line.get("issue_op","start"))])))
+	var ops: Dictionary=Routes.op_index(Routes.find_route(definition(),str(record.get("route",""))))
+	return ", ".join(record.bom.map(func(line): return L.f("%s ×%d at %s",[item_name(line.item),int(line.qty),L.t(str(ops.get(line.get("issue_op","start"),{}).get("name",line.get("issue_op","start"))))])))
 
 ## Operations in route order with parallel predecessors, checks and rework, optional work,
 ## outside processing and merges. A route lists only the operations its part needs (HF-02).
@@ -1016,7 +1017,10 @@ func open_revision(item_id: String, focus_station: int) -> void:
 	var route=OptionButton.new()
 	route.name="route"
 	route.accessibility_name=caption.text
-	for id in routes: route.add_item(id)
+	for id in routes: route.add_item("%s: %s" % [id,route_text(Routes.find_route(definition(),id))]) # an id alone says nothing about the work
+	route.clip_text=true
+	route.fit_to_longest_item=false
+	route.custom_minimum_size.x=320
 	route.select(maxi(0,routes.find(record.route)))
 	grid.add_child(route)
 	grid.add_child(Control.new())

@@ -17,10 +17,10 @@ const BUBBLE_WIDTH=250.0
 const STEPS=[
 	{"target":"station:Cutting","say":"Click a machine to see how it is doing. Start with Cutting.","done":"Good. That card tells you how a machine is doing."},
 	{"target":"button:Fork baseline","say":"Save a copy to compare against, so you can see what your change does.","done":"Copy saved. Anything you change now is compared against it."},
-	{"target":"station:Assembly","say":"Click Assembly, press Move (the four-arrow icon), then pick the taped tile closer to Cutting.","done":"Moved. Shorter walks should help."},
+	{"target":"station:Assembly","say":"Click Assembly, press Relocate machine (the four-arrow icon), then pick the taped tile closer to Cutting.","done":"Moved. Shorter walks should help."},
 	{"target":"button:Run","say":"Press Run and watch both plans make the first enclosure.","done":"Both plans have run."},
 	{"target":"button:Business","say":"Open Business, then Review, to compare the two plans.","done":"That is the comparison. Well done."},
-	{"target":"none","say":"First Shift complete. Did shorter walking improve delivery? Try another layout to find out.","done":""},
+	{"target":"none","say":"First Shift complete. Press Run to see how many orders each plan delivers on time.","done":""},
 ]
 
 var main
@@ -65,6 +65,7 @@ func step() -> Dictionary:
 ## What the foreman says now: the confirmation first, then the step's instruction (translated).
 func speech() -> String:
 	if not active(): return ""
+	if main.shell.guide_step==5 and main.session_ended() and not confirming(): return L.t("First Shift complete. Did shorter walking improve delivery? Try another layout to find out.")
 	return L.t(confirm_text) if confirming() else L.t(step().say)
 
 ## The real HUD control a step points at: Run, the Business desk button, or the card's save-a-copy button
@@ -183,6 +184,11 @@ func draw_bubble(aim: Dictionary) -> void:
 	var spot: Vector2=Vector2(anchor.x+aim.rect.size.x*0.5+24.0,anchor.y-box_size.y*0.5) if aim.kind=="station" else Vector2(anchor.x-box_size.x*0.5,(aim.rect.end.y+30.0) if aim.kind=="button" else anchor.y)
 	spot=Vector2(clampf(spot.x,8.0,view.x-box_size.x-8.0),clampf(spot.y,8.0,view.y-box_size.y-8.0))
 	var box: Rect2=Rect2(spot,box_size)
+	# The machine card opens over that spot, so then the bubble hangs below the machine and its name.
+	var card: Control=main.hud.worker_card
+	if aim.kind=="station" and card.visible and card.get_global_rect().intersects(box):
+		aim={"kind":"button","rect":aim.rect.grow_side(SIDE_BOTTOM,36.0)}
+		box.position=Vector2(clampf(anchor.x-box_size.x*0.5,8.0,view.x-box_size.x-8.0),aim.rect.end.y+30.0)
 	# The tail points from the bubble at the marked target.
 	if aim.kind=="station":
 		var cy: float=box.get_center().y
