@@ -138,7 +138,12 @@ static func stack_id(stored: int, capacity: int) -> String:
 # ------------------------------------------------------------------ drawing
 
 ## Draws a footprint item with its first cell at `cell`. Returns false when no sprite exists.
+## True when the 3D floor already shows this as a model. Tinted pictures are previews, which have no model yet.
+static func modelled(canvas, tint: Color) -> bool:
+	return tint==Color.WHITE and "floor_3d" in canvas and canvas.floor_3d.on
+
 static func draw_item(canvas, id: String, cell: Vector2i, size: Vector2i, zoom: float, tint: Color=Color.WHITE) -> bool:
+	if modelled(canvas,tint): return true
 	var rec: Dictionary=sprite(id)
 	if rec.is_empty() or texture(id)==null: return false
 	var fp: Dictionary=SpriteArt.footprint_corners(canvas,cell,size)
@@ -149,7 +154,7 @@ static func draw_item(canvas, id: String, cell: Vector2i, size: Vector2i, zoom: 
 
 ## Draws a sprite with its anchor at a screen point (vehicles, crew, dock doors).
 static func draw_at(canvas, id: String, at: Vector2, zoom: float, mirror: bool, tint: Color=Color.WHITE) -> bool:
-	if "floor_3d" in canvas and canvas.floor_3d.on: return true  # its 3D model is already there
+	if modelled(canvas,tint): return true
 	var rec: Dictionary=sprite(id)
 	if rec.is_empty() or texture(id)==null: return false
 	var scale: float=base_scale()*zoom

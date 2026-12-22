@@ -9,6 +9,7 @@ const L=preload("res://game/ui/localization.gd")
 const SafetyWalk=preload("res://game/sim/safety_walk.gd")
 const EYE_HEIGHT=1.65
 const PACE=2.6    # metres a second
+const LOAD_MS=25.0
 const REACH=14.0  # how far ahead a machine or person can be picked, metres
 const PROMPT="W A S D or arrows walk · drag or Q and E look · click or Enter opens what you look at · Escape leaves"
 const WALK_PROMPT="Safety walk: look at a machine and press N to note a hazard."
@@ -17,7 +18,9 @@ var main
 var view: SubViewport
 var camera: Camera3D
 var scene: Node3D
-var on: bool=false
+var wanted: bool=false     # the player's setting
+var on: bool=false         # shown: the flat floor stays until every model it needs is loaded
+var loading: Array=[]
 var eyes: bool=false
 var at:=Vector2.ZERO       # first person: where you stand, in tiles
 var heading: float=0.0
@@ -36,14 +39,25 @@ func _init(host) -> void:
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	hide()
 
-func set_on(wanted: bool) -> void:
-	on=wanted and Scene.available()
+func set_on(setting: bool) -> void:
+	wanted=setting and Scene.available()
+	loading=Scene.missing(main.model) if wanted else []
+	show_floor(wanted and loading.is_empty())
+
+func show_floor(shown_now: bool) -> void:
+	on=shown_now
 	if not on: leave_eyes()
 	if on and view==null: build()
 	visible=on
 	shown=[]
 	main.floor_backdrop.queue_redraw()
 	main.queue_redraw()
+
+## Loads models for about `budget` milliseconds, so the game keeps moving meanwhile; the last one shows the 3D floor.
+func load_some(budget: float) -> void:
+	var until: float=Time.get_ticks_msec()+budget
+	while not loading.is_empty() and Time.get_ticks_msec()<until: Scene.load_model(loading.pop_back())
+	if loading.is_empty(): show_floor(true)
 
 func build() -> void:
 	view=SubViewport.new()
@@ -72,6 +86,7 @@ func make_label(align: int) -> Label:
 
 ## Called before every frame, beside the flat backdrop's own sync.
 func sync(delta: float) -> void:
+	if wanted and not on: load_some(LOAD_MS)
 	var covered: bool=main.shell.is_open() or is_instance_valid(main.view_3d)
 	visible=on and not covered
 	if aim!=null:
@@ -109,8 +124,10 @@ func place_camera() -> void:
 # ------------------------------------------------------------------ first person
 
 func enter_eyes() -> void:
-	if not on: set_on(true)
-	if not on: return
+	if not on:
+		set_on(true)
+		if not wanted: return
+		load_some(INF)
 	eyes=true
 	at=Vector2(main.owner_pos)
 	if not can_stand(Vector2i(at.round())): at=Vector2(free_tile())

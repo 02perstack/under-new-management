@@ -105,7 +105,7 @@ func screen() -> void:
 	await process_frame
 	var view=game.view_3d
 	check(view!=null and view.is_visible_in_tree(),"Lenses opens the 3D view")
-	check(view.scene.figures.size()==Scene.things(game.model).size(),"everything on the floor has a figure")
+	check(view.scene.figures.size()==Scene.things(game.model).size()+1,"everything on the floor, and you, have a figure")
 	var drawer: String=game.active_drawer
 	key(KEY_SPACE)
 	check(game.running,"Space runs the shift from the 3D view")
@@ -117,8 +117,8 @@ func screen() -> void:
 	var before: Vector3=view.scene.figures["crew:0"].node.position
 	for step in 30: game.model.tick()
 	view._process(0.0)
-	check(view.seen_minute==minute+30,"the 3D view follows the simulation's clock")
-	check(view.scene.figures.size()==Scene.things(game.model).size() and before.is_finite(),"figures come and go with the simulation")
+	check(int(view.scene.seen[0])==minute+30,"the 3D view follows the simulation's clock")
+	check(view.scene.figures.size()==Scene.things(game.model).size()+1 and before.is_finite(),"figures come and go with the simulation")
 	L.select_locale("es")
 	var english: Array=game.model.s.stations.filter(func(st): return game.floor_painter.station_title(st)==str(game.model.station_name(st)).to_upper()).map(func(st): return game.model.station_name(st))
 	check(english.is_empty(),"machine names on the floor are Spanish in Spanish: %s" % [english])

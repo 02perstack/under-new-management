@@ -118,7 +118,7 @@ func close() -> void:
 	main.view_3d=null
 	hide()
 	queue_free()
-	if not main.floor_3d.on: Scene.unload.call_deferred()
+	if not main.floor_3d.wanted: Scene.unload.call_deferred()
 	main.queue_redraw()
 	main.hud.rail_button("Lenses").grab_focus()
 

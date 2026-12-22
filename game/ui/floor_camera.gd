@@ -125,7 +125,7 @@ func save_view_settings() -> void:
 	var settings=ConfigFile.new()
 	settings.set_value("view","reduced_motion",main.reduced_motion)
 	settings.set_value("view","strong_grid",main.strong_grid)
-	settings.set_value("view","floor_3d",main.floor_3d.on)
+	settings.set_value("view","floor_3d",main.floor_3d.wanted)
 	if settings.save(VIEW_SETTINGS_PATH)!=OK:
 		main.set_status("View preference changed for this session. Could not save it.")
 

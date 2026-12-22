@@ -60,14 +60,17 @@ static func model_bytes(id: String) -> PackedByteArray:
 
 ## A new copy of a model; copies share their meshes. Null when the file is missing or damaged.
 static func make(id: String) -> Node3D:
-	if not _shapes.has(id):
-		var bytes: PackedByteArray=model_bytes(id)
-		var document:=GLTFDocument.new()
-		var state:=GLTFState.new()
-		_shapes[id]=document.generate_scene(state) if not bytes.is_empty() and document.append_from_buffer(bytes,"",state)==OK else null
-		if _shapes[id]!=null:
-			for part in _shapes[id].find_children("*","MeshInstance3D",true,false): part.mesh=combined(part.mesh)
+	load_model(id)
 	return _shapes[id].duplicate() if _shapes[id]!=null else null
+
+static func load_model(id: String) -> void:
+	if _shapes.has(id): return
+	var bytes: PackedByteArray=model_bytes(id)
+	var document:=GLTFDocument.new()
+	var state:=GLTFState.new()
+	_shapes[id]=document.generate_scene(state) if not bytes.is_empty() and document.append_from_buffer(bytes,"",state)==OK else null
+	if _shapes[id]!=null:
+		for part in _shapes[id].find_children("*","MeshInstance3D",true,false): part.mesh=combined(part.mesh)
 
 ## One surface for all matt paints and one for all metals, with the colours in the points: a person is drawn in 10 calls
 ## instead of 38. Glass and lit screens keep their own surface.
@@ -113,6 +116,13 @@ static func point_paint(metal: bool) -> StandardMaterial3D:
 		paint.roughness=0.35 if metal else 0.55
 		_paints[metal]=paint
 	return _paints[metal]
+
+## The models this floor needs that are not loaded yet.
+static func missing(model) -> Array:
+	var ids: Dictionary={"world_clad":true,"world_clerestory":true,"crew_office":true}
+	for row in things(model).values(): ids[row.id]=true
+	for piece in surroundings(model): ids[piece[0]]=true
+	return ids.keys().filter(func(id): return not _shapes.has(id))
 
 ## Frees the loaded models. They are kept while the view is open and dropped when it closes.
 static func unload() -> void:
@@ -407,7 +417,7 @@ func set_shadow_reach(metres: float) -> void:
 
 static func finish(id: String, metres: float) -> StandardMaterial3D:
 	var paint: StandardMaterial3D=load("%s/materials/%s/%s.tres" % [FOLDER,id,id]).duplicate()
-	if id=="slab": paint.albedo_color=Color("8f9da3")  # the warm sun would turn grey concrete to sand
+	if id=="slab": paint.albedo_color=Color("c2cbcf")  # the warm sun would turn grey concrete to sand
 	paint.uv1_triplanar=true
 	paint.uv1_world_triplanar=true
 	paint.uv1_scale=Vector3.ONE/metres
