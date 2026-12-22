@@ -20,6 +20,8 @@ const RESPONSE_MINUTES=480
 const REPAIR_MINUTES=12
 const REPLACE_MINUTES=30
 const MATERIAL_SHARE=0.35
+## Minutes a no-charge repair or replacement is promised in.
+const REPLACEMENT_LEAD=480
 
 static func find(records: Array, id: String) -> Dictionary:
 	for record in records:
@@ -150,7 +152,7 @@ static func disposition(plan: Dictionary, case_id: String, action: String, autho
 	return ""
 
 ## Credit the order at its unit price, or raise a no-charge repair or replacement order due `lead` minutes later.
-static func resolve(plan: Dictionary, case_id: String, kind: String, minute: int, lead: int=480) -> String:
+static func resolve(plan: Dictionary, case_id: String, kind: String, minute: int, lead: int=REPLACEMENT_LEAD) -> String:
 	var case: Dictionary=step(plan,case_id,"dispositioned")
 	if case.has("error"): return case.error
 	if kind not in RESOLUTIONS: return "Resolve a return with %s." % ", ".join(RESOLUTIONS)

@@ -884,6 +884,12 @@ func inspect_material_lot(id: int, order_id: int, queue_kind: int, return_action
 			)
 			Dialogs.present(main,dialog)
 		)
+	if held or parent_hold>=0 or lot.has("notices"):
+		var customers: Array=[]
+		main.inventory_surface.recall_customers(customers,"lot",id,func():
+			main.refresh()
+			inspect_material_lot(id,order_id,queue_kind,return_action))
+		main.report_text.text+="\n\n"+"\n".join(customers)
 	if main.inspector_history.has_entries(main):
 		report_link("Back to previous view",func(): main.inspector_history.back(main))
 	elif return_action.is_valid(): report_link("Back to previous view",return_action)

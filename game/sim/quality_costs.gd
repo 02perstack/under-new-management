@@ -37,6 +37,7 @@ static func rows(model) -> Array:
 			if entry.kind=="sort": add.call("internal","Order %02d sorted: price given up on scrapped pieces",[int(entry.order)+1],int(entry.cost)*100)
 	for job in s.jobs:
 		if job.has("returned_at"): add.call("external","Order %02d returned by the customer",[int(job.id)+1],int(job.price)*100)
+		if job.has("replaces"): add.call("external","Order %02d replaced at no charge",[int(job.replaces)+1],int(job.get("cost_cents",0)))
 	for case in s.get("outbound",{}).get("returns",[]):
 		if case.resolution.get("kind","")=="credit": add.call("external","Return %s credited",[case.id],int(case.resolution.amount)*100)
 	return found
