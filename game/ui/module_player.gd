@@ -302,11 +302,34 @@ static func show_summary(ctx: Dictionary) -> void:
 	if saved.attempts.is_empty(): return
 	var score: Dictionary=Rubric.evaluate(m,saved,lang())
 	label(L.t("Your progress"),summary,false)
+	var before: Dictionary=Rubric.started(m,saved,lang())
 	for o in score.outcomes:
 		var bloom: String=str(o.id)
 		for wanted in m.outcomes:
 			if str(wanted.id)==str(o.id): bloom=L.t(str(wanted.bloom).capitalize())
+		if o.evidence.is_empty() and not o.waiting_for.is_empty(): # untried work is not a poor result
+			label("%s: %s" % [bloom,L.t("Not tried yet.")],summary)
+			continue
 		label("%s: %s %d/%d. %s" % [bloom,o.name if o.name!="" else L.t("level"),o.level,o.max,o.descriptor],summary)
+		if before.has(o.id):
+			var was: Dictionary=before[o.id]
+			var change: String=L.t("That is better than before.") if o.level>was.level else (L.t("That is weaker than before.") if o.level<was.level else L.t("That is the same as before."))
+			label(L.f("First saved try: %s. Latest try: %s. %s",[was.name,o.name,change]),summary).name="Compare_"+str(o.id)
 	if score.pending: label(L.f("Scenarios still to do: %s",[", ".join(score.missing.map(func(sid): return Text.pick(Module.scenario(m,sid).title,lang())))]),summary)
 	else: label("%s: %s" % [L.t("Result"),L.t("passed") if score.status=="passed" else (L.t("not passed yet") if score.status=="not_passed" else L.t("the unfamiliar case is still to do"))],summary)
+	var weak: Dictionary=Rubric.weakest(m,saved)
+	if not weak.is_empty():
+		var goal: Dictionary=m.outcomes.filter(func(x): return str(x.id)==weak.id)[0]
+		label(L.f("Weakest so far: %s",[Text.pick(goal.text,lang())]),summary).name="Weakest"
+		var again:=Button.new()
+		again.name="Practise"
+		again.text=L.f("Practise again: %s",[Text.pick(Module.scenario(m,weak.scenario).title,lang())])
+		again.custom_minimum_size.y=TARGET
+		again.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+		again.pressed.connect(func():
+			ctx.scenario=weak.scenario
+			render(ctx)
+			ctx.body.get_parent().scroll_vertical=0
+			ctx.body.find_child("scenario_"+weak.scenario,true,false).grab_focus())
+		summary.add_child(again)
 	for x in Rubric.misconceptions(m,saved,lang()): label("%s: %s" % [x.title,x.explain],summary)

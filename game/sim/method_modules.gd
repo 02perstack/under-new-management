@@ -2,7 +2,7 @@ extends RefCounted
 ## Module player state (ACC-1860): the optional save section `method_modules` keeps the attempts a learner made on each
 ## method module, as rubric_engine.gd books: {module id: {"attempts": [{n, scenario, metrics, minute}]}}. The section stays
 ## small (save budget): only the metrics the module's rubric and misconceptions read are kept, at most MAX_ATTEMPTS per
-## module (oldest retries go first; the latest attempt of each scenario is always kept). The number of modules is bounded
+## module (oldest retries go first; the first and the latest attempt of each scenario are always kept). The number of modules is bounded
 ## by the files in Training/modules/ and nothing else, so a new module is never refused.
 ## Nothing here is random, and a module that is not in Training/modules/ makes a save invalid, so ids are never invented.
 const Module=preload("res://game/sim/method_module.gd")
@@ -40,13 +40,13 @@ static func attempt(model, module: Dictionary, scenario_id: String, response: Di
 	var refused: String=Rubric.record(saved,scenario_id,metrics,int(model.s.get("minute",0)))
 	if refused!="": return {"error":refused}
 	while saved.attempts.size()>MAX_ATTEMPTS:
-		var latest: Dictionary=Rubric.latest(saved)
+		var held: Array=Rubric.latest(saved).values()+Rubric.first(saved).attempts
 		var drop: int=-1
 		for i in saved.attempts.size():
-			if latest[str(saved.attempts[i].scenario)]!=saved.attempts[i]:
+			if not saved.attempts[i] in held:
 				drop=i
 				break
-		saved.attempts.remove_at(maxi(drop,0)) # every attempt is the latest of its scenario: drop the oldest
+		saved.attempts.remove_at(maxi(drop,0)) # every attempt is the first or latest of its scenario: drop the oldest (needs over 6 scenarios)
 	for i in saved.attempts.size(): saved.attempts[i].n=i+1
 	all[str(module.id)]=saved
 	model.s[KEY]=all

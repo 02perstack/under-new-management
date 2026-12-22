@@ -39,6 +39,16 @@ static func latest(book: Dictionary) -> Dictionary:
 	for a in book.attempts: out[str(a.scenario)]=a
 	return out
 
+## The same book with only the first attempt kept for each scenario, to score where the learner started.
+static func first(book: Dictionary) -> Dictionary:
+	var seen: Array=[]
+	var out: Dictionary=new_book()
+	for a in book.attempts:
+		if str(a.scenario) in seen: continue
+		seen.append(str(a.scenario))
+		out.attempts.append(a)
+	return out
+
 static func attempts_of(book: Dictionary, scenario: String) -> int:
 	return book.attempts.filter(func(a): return str(a.scenario)==scenario).size()
 
@@ -141,6 +151,41 @@ static func evaluate(module: Dictionary, book: Dictionary, lang: String="en") ->
 		status="passed" if pct>=float(rubric.get("pass",{}).get("min_pct",60)) and floor_ok and (not required or transferred) else "not_passed"
 	return {"outcomes":lines,"pct":pct,"pending":status=="pending","missing":missing,"status":status,
 		"follow_up":{"scenario":follow_id,"required":required,"attempted":attempted}}
+
+## Where the learner started: {outcome id: that outcome's line from evaluate(), scored on the first attempts only}. Only
+## outcomes that read a scenario tried more than once are listed: with one try there is nothing to compare.
+static func started(module: Dictionary, book: Dictionary, lang: String="en") -> Dictionary:
+	var out: Dictionary={}
+	var before: Array=evaluate(module,first(book),lang).outcomes
+	for i in before.size():
+		for l in module.rubric.outcomes[i].levels:
+			if metric_names(l.get("when",{})).any(func(n): return attempts_of(book,n.split(":")[0])>1): out[before[i].id]=before[i]
+	return out
+
+## The weakest outcome the learner has tried, and the scenario that holds it back: {id, scenario}, or {} when nothing
+## tried falls short. Work not yet attempted is not a weakness. Equal outcomes keep the module's order.
+static func weakest(module: Dictionary, book: Dictionary) -> Dictionary:
+	var last: Dictionary=latest(book)
+	var read=func(name: String): return last.get(name.get_slice(":",0),{}).get("metrics",{}).get(name.split(":",true,1)[-1],null)
+	var score: Dictionary=evaluate(module,book)
+	var found: Dictionary={}
+	var lowest: float=INF
+	for i in score.outcomes.size():
+		var line: Dictionary=score.outcomes[i]
+		var share: float=float(line.level)/maxf(1.0,line.max)
+		if share>=lowest: continue
+		var short: Array=[] # the tried scenarios that keep the next level from being reached
+		if line.level<line.max:
+			var next: Dictionary=module.rubric.outcomes[i].levels[line.level+1].when
+			var fails=func(leaf): return not leaf_holds(leaf,read.call(str(leaf.metric)))
+			var any: Array=next.get("any",[])
+			for leaf in next.get("all",[]).filter(fails)+(any if any.all(fails) else []):
+				if last.has(str(leaf.metric).get_slice(":",0)): short.append(str(leaf.metric).get_slice(":",0))
+		if line.transfer==false: short.append(str(score.follow_up.scenario))
+		if short.is_empty(): continue
+		lowest=share
+		found={"id":line.id,"scenario":short[0]}
+	return found
 
 ## Misconceptions the evidence shows, each once per scenario: [{id, title, explain, scenario, attempt}]. Looks at every attempt
 ## (not only the latest) so a corrected slip is still named for the debrief.
