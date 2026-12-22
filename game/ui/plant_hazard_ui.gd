@@ -93,6 +93,7 @@ static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases
 			sources.append("- %s · %s · %s\n  %s · %s" % ["jurisdiction","type","title","version","url"].map(func(key): return L.t(str(source.get(key,""))) if key in ["jurisdiction","type"] else str(source.get(key,""))))
 		lines.append(L.t("Sources (not legal advice)")+"\n"+"\n".join(sources))
 		game.report_link(L.t("Try another response"),func(): show_case(game,id,-1,from))
+	game.report_link(L.t("My notes"),func(): preload("res://game/ui/practice_journal_ui.gd").open(game,"hazard/"+id))
 	game.report_link(L.t("All hazard lessons"),func(): show_list(game,from))
 	game.report_text.text="\n\n".join(lines)
 	game.open_detail_report()

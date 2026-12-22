@@ -162,11 +162,21 @@ static func started(module: Dictionary, book: Dictionary, lang: String="en") -> 
 			if metric_names(l.get("when",{})).any(func(n): return attempts_of(book,n.split(":")[0])>1): out[before[i].id]=before[i]
 	return out
 
+## The scenarios already tried that keep an outcome from the level after `level`; [] when nothing tried holds it back.
+static func held_back(outcome: Dictionary, level: int, book: Dictionary) -> Array:
+	var out: Array=[]
+	if level+1>=outcome.levels.size(): return out
+	var last: Dictionary=latest(book)
+	var next: Dictionary=outcome.levels[level+1].when
+	var fails=func(leaf): return not leaf_holds(leaf,last.get(str(leaf.metric).get_slice(":",0),{}).get("metrics",{}).get(str(leaf.metric).split(":",true,1)[-1],null))
+	var any: Array=next.get("any",[])
+	for leaf in next.get("all",[]).filter(fails)+(any if any.all(fails) else []):
+		if last.has(str(leaf.metric).get_slice(":",0)): out.append(str(leaf.metric).get_slice(":",0))
+	return out
+
 ## The weakest outcome the learner has tried, and the scenario that holds it back: {id, scenario}, or {} when nothing
 ## tried falls short. Work not yet attempted is not a weakness. Equal outcomes keep the module's order.
 static func weakest(module: Dictionary, book: Dictionary) -> Dictionary:
-	var last: Dictionary=latest(book)
-	var read=func(name: String): return last.get(name.get_slice(":",0),{}).get("metrics",{}).get(name.split(":",true,1)[-1],null)
 	var score: Dictionary=evaluate(module,book)
 	var found: Dictionary={}
 	var lowest: float=INF
@@ -174,13 +184,7 @@ static func weakest(module: Dictionary, book: Dictionary) -> Dictionary:
 		var line: Dictionary=score.outcomes[i]
 		var share: float=float(line.level)/maxf(1.0,line.max)
 		if share>=lowest: continue
-		var short: Array=[] # the tried scenarios that keep the next level from being reached
-		if line.level<line.max:
-			var next: Dictionary=module.rubric.outcomes[i].levels[line.level+1].when
-			var fails=func(leaf): return not leaf_holds(leaf,read.call(str(leaf.metric)))
-			var any: Array=next.get("any",[])
-			for leaf in next.get("all",[]).filter(fails)+(any if any.all(fails) else []):
-				if last.has(str(leaf.metric).get_slice(":",0)): short.append(str(leaf.metric).get_slice(":",0))
+		var short: Array=held_back(module.rubric.outcomes[i],line.level,book)
 		if line.transfer==false: short.append(str(score.follow_up.scenario))
 		if short.is_empty(): continue
 		lowest=share

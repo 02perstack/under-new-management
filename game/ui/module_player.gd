@@ -15,6 +15,8 @@ const Dialogs=preload("res://game/ui/dialog_fit.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
+const Journal=preload("res://game/sim/practice_journal.gd")
+const JournalUi=preload("res://game/ui/practice_journal_ui.gd")
 const TARGET=44
 
 static func lang() -> String:
@@ -25,12 +27,15 @@ static func show_list(game) -> void:
 	game.clear_report_links()
 	game.session_panels.set_report_style("METHOD MODULES")
 	var lines: Array[String]=[L.t("Method modules: a scenario, the work itself, then feedback. Every module here is a draft that no subject expert has reviewed.")]
+	game.report_link(L.t("My practice journal"),func(): JournalUi.open(game))
+	var practised: Dictionary=Journal.read().practised
 	for id in Module.list():
 		var loaded: Dictionary=Module.load_file(Module.DIR+id+".json")
 		if loaded.has("error") or loaded.module.kind=="framework_example": continue # the example is for authors, not players
 		var m: Dictionary=loaded.module
 		var shown: String=Text.pick(m.title,lang())
-		lines.append("%s · %s" % [shown,status_line(game.model,m)])
+		var days: Array=practised.keys().filter(func(key): return key.begins_with(id+"/")).map(func(key): return practised[key])
+		lines.append("%s · %s%s" % [shown,status_line(game.model,m),"" if days.is_empty() else " · "+JournalUi.ago(days.max())])
 		game.report_link(shown,func(): open(game,id))
 	game.report_text.text="\n\n".join(lines)
 	game.open_detail_report()
@@ -76,18 +81,111 @@ static func clear(node: Node) -> void:
 		node.remove_child(c)
 		c.queue_free()
 
-## The data a scenario shows, as plain lines: lists of records become one line per record.
+## The name of a figure in the module's data ("fixed_cost" shows as Fixed cost). A short code such as A or H1 names a
+## machine, an item or a hazard, and stays as it is.
+static func data_name(key: String) -> String:
+	if key.length()<=2: return key.to_upper()
+	if key=="start": return L.t("Opening level") # "Start" is a button elsewhere
+	var words: String=key.replace("_"," ")
+	return L.t(words.left(1).to_upper()+words.substr(1))
+
+## One figure as text: numbers in the player's format, true and false as yes and no, a record as its named figures.
+static func data_value(value) -> String:
+	if value is bool: return L.t("yes") if value else L.t("no")
+	if value is int or value is float: return L.num(value)
+	if value is Array: return ("; " if value.any(func(x): return x is Array or x is Dictionary) else " · ").join(value.map(data_value))
+	if value is Dictionary: return ", ".join(value.keys().map(func(k): return "%s %s" % [data_name(str(k)),data_value(value[k])]))
+	return data_name(str(value))
+
+## The data a scenario shows, as plain lines: a list or a record gets one line per entry.
 static func data_lines(data: Dictionary) -> Array[String]:
 	var out: Array[String]=[]
 	for k in data:
 		var v=data[k]
-		if v is Array:
-			out.append(str(k).capitalize()+":")
-			for i in v.size():
-				if v[i] is Dictionary: out.append("  %d. %s" % [i+1,", ".join(v[i].keys().map(func(f): return "%s %s" % [f,L.num(v[i][f]) if v[i][f] is int or v[i][f] is float else str(v[i][f])]))])
-				else: out.append("  %d. %s" % [i+1,str(v[i])])
-		else: out.append("%s: %s" % [str(k).capitalize(),str(v)])
+		if v is Array or v is Dictionary:
+			out.append(data_name(str(k))+":")
+			if v is Array: for i in v.size(): out.append("  %d. %s" % [i+1,data_value(v[i])])
+			else: for name in v: out.append("  %s: %s" % [data_name(str(name)),data_value(v[name])])
+		else: out.append("%s: %s" % [data_name(str(k)),data_value(v)])
 	return out
+
+## V13: the title of a page, under the case files' ribbon.
+static func heading(ctx: Dictionary, text: String) -> Label:
+	var ribbon: Label=label(text,ctx.body)
+	ribbon.name="TaskRibbon"
+	ribbon.add_theme_font_override("font",UiTheme.heading_font())
+	ribbon.add_theme_color_override("font_color",UiTheme.CREAM)
+	var family: Array=ctx.game.session_panels.report_family("CASE FILE")
+	var band: StyleBoxFlat=UiTheme.panel_style(Color(family[0]),10,UiTheme.INK,0,0)
+	band.set_content_margin_all(10)
+	band.border_width_left=9
+	band.content_margin_left=20
+	band.border_color=Color(family[1])
+	ribbon.add_theme_stylebox_override("normal",band)
+	var focus: StyleBoxFlat=band.duplicate() # a focused label draws this instead of its band
+	focus.set_border_width_all(3)
+	focus.border_width_left=9
+	ribbon.add_theme_stylebox_override("focus",focus)
+	return ribbon
+
+static func button(text: String, node_name: String, parent: Control, pressed: Callable) -> Button:
+	var made:=Button.new()
+	made.name=node_name
+	made.text=text
+	made.custom_minimum_size.y=TARGET
+	made.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+	made.pressed.connect(pressed)
+	parent.add_child(made)
+	return made
+
+## Opens one scenario from the top, with the keyboard on it.
+static func go_to(ctx: Dictionary, scenario_id: String) -> void:
+	ctx.erase("check")
+	ctx.scenario=scenario_id
+	render(ctx)
+	ctx.body.get_parent().scroll_vertical=0
+	ctx.body.find_child("scenario_"+scenario_id,true,false).grab_focus()
+
+# ---- the check before a lesson (#542) --------------------------------------------------------------------------------
+# The module's own questions without feedback. The answers live in ctx.check until the page closes: no attempt, no score,
+# no practice day. The unfamiliar last case is left out, so it stays unfamiliar.
+
+static func check_question(ctx: Dictionary, at: int) -> void:
+	ctx.check.at=at
+	ctx.scenario=str(ctx.module.scenarios[at].id)
+	render(ctx)
+	read_from_top(ctx)
+
+## A new page starts at its title: a screen reader reads it, and Tab goes to the first answer.
+static func read_from_top(ctx: Dictionary) -> void:
+	var ribbon: Label=ctx.body.find_child("TaskRibbon",true,false)
+	ribbon.focus_mode=Control.FOCUS_ALL
+	ctx.body.get_parent().scroll_vertical=0
+	ribbon.grab_focus()
+
+static func answered(response: Dictionary) -> bool:
+	return str(response.get("choice",""))!="" or not response.get("values",{}).is_empty() or not response.get("links",[]).is_empty() or not response.get("state",{}).get("cells",{}).is_empty()
+
+static func check_answer(ctx: Dictionary, response: Dictionary) -> void:
+	if answered(response): Rubric.record(ctx.check.book,ctx.scenario,Module.check_task(ctx.module,ctx.scenario,response,lang()).metrics)
+	if ctx.check.at+1<ctx.module.scenarios.size(): check_question(ctx,ctx.check.at+1)
+	else: show_check(ctx)
+
+static func show_check(ctx: Dictionary) -> void:
+	var m: Dictionary=ctx.module
+	clear(ctx.body)
+	heading(ctx,L.t("What you can already do"))
+	label(L.t("This was not an attempt: nothing was saved and no score changed. It looks at one set of answers, so take it as a hint."),ctx.body)
+	var score: Dictionary=Rubric.evaluate(m,ctx.check.book,lang())
+	for i in score.outcomes.size():
+		var line: Dictionary=score.outcomes[i]
+		var goal: String=Text.pick(m.outcomes.filter(func(o): return str(o.id)==line.id)[0].text,lang())
+		var short: Array=Rubric.held_back(m.rubric.outcomes[i],line.level,ctx.check.book)
+		var found: String="You can already do this: %s" if line.level==line.max else ("Not checked: %s" if short.is_empty() else "Look at this part: %s")
+		label(L.f(found,[goal]),ctx.body).name="Known_"+line.id
+		if not short.is_empty(): button(L.f("Open: %s",[Text.pick(Module.scenario(m,short[0]).title,lang())]),"LookAt_"+line.id,ctx.body,func(): go_to(ctx,short[0]))
+	button(L.t("Go to the lesson"),"ToLesson",ctx.body,func(): go_to(ctx,str(m.scenarios[0].id)))
+	read_from_top(ctx)
 
 static func render(ctx: Dictionary) -> void:
 	var m: Dictionary=ctx.module
@@ -95,10 +193,12 @@ static func render(ctx: Dictionary) -> void:
 	var model=ctx.game.model
 	clear(body)
 	label("%s · %s %s" % [Module.review_label(m,lang()),L.t("Method"),m.get("method_id","")],body)
+	var checking: bool=ctx.has("check")
 	var nav:=HFlowContainer.new()
 	body.add_child(nav)
+	if checking: label(L.f("Check before the lesson, question %d of %d. Leave a question empty to skip it. You see no marks until the end, and nothing is saved.",[ctx.check.at+1,m.scenarios.size()]),body).name="CheckIntro"
 	var last: Dictionary=Rubric.latest(Modules.book(model,str(m.id)))
-	for s in m.scenarios+[m.follow_up_case]:
+	for s in [] if checking else m.scenarios+[m.follow_up_case]:
 		var b:=Button.new()
 		b.name="scenario_"+str(s.id)
 		b.text="%s%s" % [Text.pick(s.title,lang()),(" ✓" if last.has(str(s.id)) else "")]
@@ -110,19 +210,16 @@ static func render(ctx: Dictionary) -> void:
 			ctx.scenario=sid
 			render(ctx))
 		nav.add_child(b)
+	if not checking:
+		var aids:=HFlowContainer.new() # optional, so quiet
+		body.add_child(aids)
+		button(L.t("Check what you already know"),"CheckFirst",aids,func():
+			ctx.check={"book":Rubric.new_book(),"at":0}
+			check_question(ctx,0)).theme_type_variation="ChipButton"
+		button(L.t("My notes"),"MyNotes",aids,func(): JournalUi.open(body.get_window(),"module/"+str(m.id))).theme_type_variation="ChipButton"
 	var s: Dictionary=Module.scenario(m,ctx.scenario)
 	# V13: the case-file page. The task leads under the case files' ribbon, its facts sit on one card, then the work.
-	var ribbon: Label=label(Text.pick(s.title,lang()),body)
-	ribbon.name="TaskRibbon"
-	ribbon.add_theme_font_override("font",UiTheme.heading_font())
-	ribbon.add_theme_color_override("font_color",UiTheme.CREAM)
-	var family: Array=ctx.game.session_panels.report_family("CASE FILE")
-	var band: StyleBoxFlat=UiTheme.panel_style(Color(family[0]),10,UiTheme.INK,0,0)
-	band.set_content_margin_all(10)
-	band.border_width_left=9
-	band.content_margin_left=20
-	band.border_color=Color(family[1])
-	ribbon.add_theme_stylebox_override("normal",band)
+	heading(ctx,Text.pick(s.title,lang()))
 	var facts:=PanelContainer.new()
 	facts.name="TaskCard"
 	facts.theme_type_variation="NoteTint"
@@ -138,8 +235,17 @@ static func render(ctx: Dictionary) -> void:
 	feedback.name="Feedback"
 	var task: Dictionary=s.task
 	var submit:=func(response: Dictionary):
+		if checking:
+			check_answer(ctx,response)
+			return
 		var result: Dictionary=Modules.attempt(model,m,str(s.id),response,lang())
+		var unsaved: String=Journal.practise(str(m.id),str(s.id)) if not result.has("error") and answered(response) else ""
+		if unsaved!="": ctx.game.set_status(L.t(unsaved))
 		show_result(ctx,feedback,result)
+	var add_check:=func(answer: Callable):
+		var last_question: bool=checking and ctx.check.at+1==m.scenarios.size()
+		var check: Button=button(L.t("Check my answer" if not checking else ("See what I can already do" if last_question else "Next question")),"CheckButton",body,func(): submit.call(answer.call()))
+		check.size_flags_horizontal=Control.SIZE_FILL
 	match str(task.type):
 		"calculation","chart":
 			var boxes: Dictionary={}
@@ -154,17 +260,12 @@ static func render(ctx: Dictionary) -> void:
 				box.accessibility_name=Text.pick(item.label,lang())
 				row.add_child(box)
 				boxes[str(item.id)]=box
-			var check:=Button.new()
-			check.name="CheckButton"
-			check.text=L.t("Check my answer")
-			check.custom_minimum_size.y=TARGET
-			check.pressed.connect(func():
+			add_check.call(func():
 				var values: Dictionary={}
 				for id in boxes:
 					var text: String=boxes[id].text.strip_edges().replace(",",".")
 					if text.is_valid_float(): values[id]=float(text)
-				submit.call({"values":values}))
-			body.add_child(check)
+				return {"values":values})
 		"register":
 			if task.has("criteria"):
 				label(L.t("How your plan is scored"),body,false)
@@ -172,9 +273,11 @@ static func render(ctx: Dictionary) -> void:
 			var table:=RegisterTable.new()
 			table.name="Register"
 			body.add_child(table)
+			table.marks=not checking
 			table.setup(Module.register_spec(m,str(s.id)))
 			table.checked.connect(func(_r): submit.call({"state":table.state}))
-			if task.has("criteria"):
+			if checking: add_check.call(func(): return {"state":table.state})
+			elif task.has("criteria"):
 				var keep:=Button.new()
 				keep.name="SaveWork"
 				keep.text=L.t("Save my plan to a file")
@@ -186,12 +289,7 @@ static func render(ctx: Dictionary) -> void:
 			builder.name="Diagram"
 			body.add_child(builder)
 			builder.setup(task)
-			var check:=Button.new()
-			check.name="CheckButton"
-			check.text=L.t("Check my answer")
-			check.custom_minimum_size.y=TARGET
-			check.pressed.connect(func(): submit.call({"links":builder.links}))
-			body.add_child(check)
+			add_check.call(func(): return {"links":builder.links})
 		"decision":
 			var chosen:=[""]
 			var group:=ButtonGroup.new()
@@ -205,15 +303,13 @@ static func render(ctx: Dictionary) -> void:
 				var oid: String=str(o.id)
 				b.pressed.connect(func(): chosen[0]=oid)
 				body.add_child(b)
-			var check:=Button.new()
-			check.name="CheckButton"
-			check.text=L.t("Check my answer")
-			check.custom_minimum_size.y=TARGET
-			check.pressed.connect(func(): submit.call({"choice":chosen[0]}))
-			body.add_child(check)
+			add_check.call(func(): return {"choice":chosen[0]})
 	var submit_button: Button=body.find_child("CheckButton",true,false)
 	if submit_button!=null: submit_button.theme_type_variation="AccentButton"
 	body.add_child(feedback)
+	if checking:
+		if ctx.check.at+1<m.scenarios.size(): button(L.t("Stop and see my result"),"StopCheck",body,func(): show_check(ctx))
+		return
 	var summary:=VBoxContainer.new()
 	summary.name="Summary"
 	body.add_child(summary)
@@ -299,7 +395,7 @@ static func show_summary(ctx: Dictionary) -> void:
 	var summary: VBoxContainer=ctx.summary
 	clear(summary)
 	var saved: Dictionary=Modules.book(ctx.game.model,str(m.id))
-	if saved.attempts.is_empty(): return
+	if saved.attempts.is_empty(): return show_gaps(ctx)
 	var score: Dictionary=Rubric.evaluate(m,saved,lang())
 	label(L.t("Your progress"),summary,false)
 	var before: Dictionary=Rubric.started(m,saved,lang())
@@ -321,15 +417,23 @@ static func show_summary(ctx: Dictionary) -> void:
 	if not weak.is_empty():
 		var goal: Dictionary=m.outcomes.filter(func(x): return str(x.id)==weak.id)[0]
 		label(L.f("Weakest so far: %s",[Text.pick(goal.text,lang())]),summary).name="Weakest"
-		var again:=Button.new()
-		again.name="Practise"
-		again.text=L.f("Practise again: %s",[Text.pick(Module.scenario(m,weak.scenario).title,lang())])
-		again.custom_minimum_size.y=TARGET
-		again.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
-		again.pressed.connect(func():
-			ctx.scenario=weak.scenario
-			render(ctx)
-			ctx.body.get_parent().scroll_vertical=0
-			ctx.body.find_child("scenario_"+weak.scenario,true,false).grab_focus())
-		summary.add_child(again)
+		button(L.f("Practise again: %s",[Text.pick(Module.scenario(m,weak.scenario).title,lang())]),"Practise",summary,func(): go_to(ctx,weak.scenario))
 	for x in Rubric.misconceptions(m,saved,lang()): label("%s: %s" % [x.title,x.explain],summary)
+	show_gaps(ctx)
+
+## How long ago each skill was last practised on this device, in any factory, and the choice to do it again. A skill
+## practised today is left out. It says only when: not that the skill was kept or lost.
+static func show_gaps(ctx: Dictionary) -> void:
+	var m: Dictionary=ctx.module
+	var practised: Dictionary=Journal.read().practised
+	for o in m.rubric.outcomes:
+		var days: Dictionary={} # scenario: day, for the scenarios this skill is marked on
+		for l in o.levels:
+			for metric in Rubric.metric_names(l.get("when",{})):
+				var sid: String=metric.get_slice(":",0)
+				if practised.has("%s/%s" % [m.id,sid]): days[sid]=practised["%s/%s" % [m.id,sid]]
+		if days.is_empty() or days.values().max()==Journal.today(): continue
+		var oldest: String=days.find_key(days.values().min())
+		var goal: String=Text.pick(m.outcomes.filter(func(x): return str(x.id)==str(o.id))[0].text,lang())
+		label("%s %s." % [goal,JournalUi.ago(days.values().max())],ctx.summary).name="Gap_"+str(o.id)
+		button(L.f("Do it again: %s",[Text.pick(Module.scenario(m,oldest).title,lang())]),"Again_"+str(o.id),ctx.summary,func(): go_to(ctx,oldest))
