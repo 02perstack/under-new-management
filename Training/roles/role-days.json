@@ -6341,6 +6341,683 @@
         "en": "Comparable paired trials: {comparable_trials}. The same starting orders and matched disruption are evaluated on copied models. Delivery, cash and other measures stay available in the comparison record; no benefit or bottleneck shift is claimed until the results are inspected. The live floor was not changed.",
         "es": "Ensayos emparejados comparables: {comparable_trials}. Se evalúan los mismos pedidos iniciales y la misma interrupción en copias del modelo. La entrega, la caja y otras medidas permanecen en el registro comparativo; no se afirma una mejora ni un cambio de cuello de botella sin revisar los resultados. La planta real no se modificó."
       },
+      "play_question": {
+        "en": "You are the process engineer. You find out why work takes as long as it does, and you propose changes. The general manager pays, Jules leads the floor, and the crew has to live with what you change. What is really holding the orders up?",
+        "es": "Te ocupas de la ingeniería de procesos. Averiguas por qué el trabajo tarda lo que tarda y propones cambios. La gerencia general paga, Jules dirige la planta y el equipo tiene que vivir con lo que cambies. ¿Qué frena de verdad los pedidos?"
+      },
+      "play": {
+        "length": 439,
+        "overnight": true,
+        "station": 1,
+        "hazard_at": 245,
+        "measures": [
+          "kept_today",
+          "kept_tomorrow",
+          "first_look",
+          "order_minutes",
+          "order_work",
+          "assembly_wear",
+          "cutting_wear",
+          "layout_evidence",
+          "side_by_side",
+          "faster_machine",
+          "report_fair"
+        ],
+        "events": [
+          {
+            "at": 0,
+            "do": "project_open",
+            "method": "a3",
+            "title": "Why orders are late",
+            "owner": "Process engineer"
+          },
+          {
+            "at": 100,
+            "do": "supplier_order",
+            "material": 0,
+            "supplier": 0
+          },
+          {
+            "at": 100,
+            "do": "supplier_order",
+            "material": 0,
+            "supplier": 0
+          },
+          {
+            "at": 221,
+            "do": "service_idle",
+            "role": "floor",
+            "station": 1,
+            "free": true,
+            "wait": 60
+          }
+        ],
+        "setup": {
+          "business": 1,
+          "spares": 1,
+          "appoint": [
+            {
+              "role": "floor",
+              "holder": 1,
+              "backup": 2,
+              "limit": 900
+            }
+          ]
+        },
+        "view": {
+          "sees": [
+            "orders_out",
+            "steps_walked",
+            "assembly_wear"
+          ],
+          "labels": {
+            "orders_out": {
+              "en": "Orders finished today",
+              "es": "Pedidos terminados hoy"
+            },
+            "steps_walked": {
+              "en": "Steps the crew has walked today",
+              "es": "Pasos que el equipo ha andado hoy"
+            },
+            "assembly_wear": {
+              "en": "Minutes the assembly machine has worked since its last service",
+              "es": "Minutos de trabajo de la máquina de montaje desde su última revisión"
+            }
+          },
+          "hidden": [
+            {
+              "id": "cash",
+              "why": {
+                "en": "What the company can afford. You ask for an amount and say what it should bring.",
+                "es": "Lo que la empresa puede pagar. Tú pides una cantidad y dices qué debería aportar."
+              }
+            },
+            {
+              "id": "tomorrow",
+              "why": {
+                "en": "What tomorrow will really bring. A calculation is only as good as what you put into it.",
+                "es": "Lo que traerá de verdad el día de mañana. Un cálculo vale lo que valen los datos que le pones."
+              }
+            }
+          ]
+        }
+      },
+      "moments": [
+        {
+          "at": 20,
+          "prompt": {
+            "en": "Orders have been late for weeks. The general manager points at the assembly machine: \"That is the slow one. Work always piles up there. A faster one costs $500, and I am ready to sign.\" You have the morning to look into it. Where do you start?",
+            "es": "Los pedidos llevan semanas saliendo tarde. La gerencia general señala la máquina de montaje: «Esa es la lenta. Ahí siempre se acumula trabajo. Una más rápida cuesta 500 $, y puedo firmar ya». Tienes la mañana para mirarlo. ¿Por dónde empiezas?"
+          },
+          "options": [
+            {
+              "text": {
+                "en": "With the machine records: they show which machine works the most minutes",
+                "es": "Por los registros de las máquinas: muestran cuál trabaja más minutos"
+              },
+              "after": {
+                "en": "You asked for the records of all three machines.",
+                "es": "Pediste los registros de las tres máquinas."
+              },
+              "do": [
+                {
+                  "do": "note",
+                  "key": "first look",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "With Jules and Ren: they stand at that machine every day",
+                "es": "Por Jules y Ren: están todos los días en esa máquina"
+              },
+              "after": {
+                "en": "Ren laughed: \"The machine? I spend my day carrying things to it.\" Jules nodded. Neither could say how many minutes that takes.",
+                "es": "Ren se rio: «¿La máquina? Yo me paso el día llevándole cosas». Jules asintió. Nadie supo decir cuántos minutos son."
+              },
+              "do": [
+                {
+                  "do": "note",
+                  "key": "first look",
+                  "value": 3
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "With one order: follow it from the first cut to the last check, with a watch",
+                "es": "Por un pedido: seguirlo con un reloj desde el primer corte hasta la última comprobación"
+              },
+              "after": {
+                "en": "You took the first order of the day and walked along with it.",
+                "es": "Tomaste el primer pedido del día y lo acompañaste."
+              },
+              "do": [
+                {
+                  "do": "note",
+                  "key": "first look",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 95,
+          "prompt": {
+            "en": "The first orders are out.",
+            "es": "Los primeros pedidos han salido."
+          },
+          "also": [
+            {
+              "fact": "first_look",
+              "at_least": 1,
+              "at_most": 1,
+              "en": "The records say that the assembly machine has worked {assembly_wear} minutes so far today and the cutting machine {cutting_wear}. They say nothing about the time in between.",
+              "es": "Los registros dicen que la máquina de montaje ha trabajado hoy {assembly_wear} minutos y la de corte {cutting_wear}. No dicen nada del tiempo que hay en medio."
+            },
+            {
+              "fact": "first_look",
+              "at_least": 2,
+              "at_most": 2,
+              "en": "The order you followed took {order_minutes} minutes from start to finish. For only {order_work} of them was somebody working on it. The rest was carrying and waiting.",
+              "es": "El pedido que seguiste tardó {order_minutes} minutos de principio a fin. Solo en {order_work} de ellos había alguien trabajando en él. El resto fue llevarlo de un sitio a otro y esperar."
+            },
+            {
+              "fact": "first_look",
+              "at_least": 3,
+              "at_most": 3,
+              "en": "You have a remark from Ren, and no number yet.",
+              "es": "Tienes un comentario de Ren y todavía ningún número."
+            },
+            {
+              "fact": "first_look",
+              "at_least": 0,
+              "en": "Before anything on the floor is touched, you can work out a change on paper, with today's real orders, up to the end of tomorrow. There is time for one. Which do you work out?",
+              "es": "Antes de tocar nada en la planta puedes calcular un cambio sobre el papel, con los pedidos reales de hoy y hasta el final de mañana. Hay tiempo para uno. ¿Cuál calculas?"
+            }
+          ],
+          "options": [
+            {
+              "text": {
+                "en": "The faster assembly machine: it is the change on the table",
+                "es": "La máquina de montaje más rápida: es el cambio que está sobre la mesa"
+              },
+              "after": {
+                "en": "On paper, {trial_now} of tomorrow's orders are on time if nothing changes. With the faster machine it is {trial_new}.",
+                "es": "Sobre el papel, mañana salen a tiempo {trial_now} pedidos si nada cambia. Con la máquina más rápida, {trial_new}."
+              },
+              "do": [
+                {
+                  "do": "try_on_copy",
+                  "change": [
+                    {
+                      "do": "upgrade",
+                      "station": 1,
+                      "free": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "The three machines side by side, instead of spread over the hall",
+                "es": "Las tres máquinas juntas, en vez de repartidas por la nave"
+              },
+              "after": {
+                "en": "On paper, {trial_now} of tomorrow's orders are on time if nothing changes. With the machines side by side it is {trial_new}.",
+                "es": "Sobre el papel, mañana salen a tiempo {trial_now} pedidos si nada cambia. Con las máquinas juntas, {trial_new}."
+              },
+              "do": [
+                {
+                  "do": "try_on_copy",
+                  "change": [
+                    {
+                      "do": "move_machine",
+                      "station": 2,
+                      "cell": [
+                        6,
+                        4
+                      ],
+                      "free": true,
+                      "in": 0,
+                      "wait": 100
+                    },
+                    {
+                      "do": "move_machine",
+                      "station": 1,
+                      "cell": [
+                        4,
+                        4
+                      ],
+                      "free": true,
+                      "in": 0,
+                      "wait": 100
+                    },
+                    {
+                      "do": "move_machine",
+                      "station": 0,
+                      "cell": [
+                        2,
+                        4
+                      ],
+                      "free": true,
+                      "in": 0,
+                      "wait": 100
+                    }
+                  ]
+                },
+                {
+                  "do": "note",
+                  "key": "layout tried",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Fewer orders on the floor at once, two instead of four: that costs nothing",
+                "es": "Menos pedidos a la vez en la planta, dos en vez de cuatro: eso no cuesta nada"
+              },
+              "after": {
+                "en": "On paper, {trial_now} of tomorrow's orders are on time if nothing changes. With two at a time it is {trial_new}.",
+                "es": "Sobre el papel, mañana salen a tiempo {trial_now} pedidos si nada cambia. Con dos a la vez, {trial_new}."
+              },
+              "do": [
+                {
+                  "do": "try_on_copy",
+                  "cap": 2,
+                  "change": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 110,
+          "prompt": {
+            "en": "The general manager wants your proposal now. Four orders are waiting on the floor, and today is already late.",
+            "es": "La gerencia general quiere tu propuesta ya. Hay cuatro pedidos esperando en la planta y el día ya va con retraso."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Buy the faster machine for $500",
+                "es": "Comprar la máquina más rápida por 500 $"
+              },
+              "after": {
+                "en": "The general manager signed at once. The old machine makes way as soon as it is free.",
+                "es": "La gerencia general firmó enseguida. La máquina vieja dejará sitio en cuanto quede libre."
+              },
+              "do": [
+                {
+                  "do": "upgrade",
+                  "station": 1,
+                  "free": true,
+                  "in": 1,
+                  "wait": 60
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Move the three machines together this evening, for $300, so that today's work is not disturbed",
+                "es": "Juntar las tres máquinas esta tarde, por 300 $, sin estorbar el trabajo de hoy"
+              },
+              "when": {
+                "fact": "layout_evidence",
+                "at_least": 1
+              },
+              "after": {
+                "en": "The general manager looked at your numbers and agreed. Jules was glad that it could wait until the evening.",
+                "es": "La gerencia general miró tus números y aceptó. Jules se alegró de que pudiera esperar a la tarde."
+              },
+              "else": {
+                "en": "\"Move everything because somebody walks a lot? Bring me a number first.\" You had none for this. Nothing changes for now.",
+                "es": "«¿Moverlo todo porque alguien anda mucho? Primero tráeme un número.» Para esto no tenías ninguno. De momento no cambia nada."
+              },
+              "do": [
+                {
+                  "do": "move_machine",
+                  "station": 2,
+                  "cell": [
+                    6,
+                    4
+                  ],
+                  "free": true,
+                  "in": 95,
+                  "wait": 100
+                },
+                {
+                  "do": "move_machine",
+                  "station": 1,
+                  "cell": [
+                    4,
+                    4
+                  ],
+                  "free": true,
+                  "in": 95,
+                  "wait": 100
+                },
+                {
+                  "do": "move_machine",
+                  "station": 0,
+                  "cell": [
+                    2,
+                    4
+                  ],
+                  "free": true,
+                  "in": 95,
+                  "wait": 100
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Move the three machines together now, for $300, although orders are waiting",
+                "es": "Juntar las tres máquinas ahora, por 300 $, aunque haya pedidos esperando"
+              },
+              "when": {
+                "fact": "layout_evidence",
+                "at_least": 1
+              },
+              "after": {
+                "en": "The general manager looked at your numbers and agreed. Jules swallowed hard, and stopped the machines one after the other, each as it came free.",
+                "es": "La gerencia general miró tus números y aceptó. Jules tragó saliva y fue parando las máquinas una tras otra, cada una al quedar libre."
+              },
+              "else": {
+                "en": "\"Stop everything because somebody walks a lot? Bring me a number first.\" You had none for this. Nothing changes for now.",
+                "es": "«¿Pararlo todo porque alguien anda mucho? Primero tráeme un número.» Para esto no tenías ninguno. De momento no cambia nada."
+              },
+              "do": [
+                {
+                  "do": "move_machine",
+                  "station": 2,
+                  "cell": [
+                    6,
+                    4
+                  ],
+                  "free": true,
+                  "in": 1,
+                  "wait": 100
+                },
+                {
+                  "do": "move_machine",
+                  "station": 1,
+                  "cell": [
+                    4,
+                    4
+                  ],
+                  "free": true,
+                  "in": 1,
+                  "wait": 100
+                },
+                {
+                  "do": "move_machine",
+                  "station": 0,
+                  "cell": [
+                    2,
+                    4
+                  ],
+                  "free": true,
+                  "in": 1,
+                  "wait": 100
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 245,
+          "prompt": {
+            "en": "The next morning, the supply cable of the assembly machine lies right where people walk with their hands full.",
+            "es": "A la mañana siguiente, el cable de alimentación de la máquina de montaje está justo donde la gente pasa con las manos ocupadas."
+          },
+          "also": [
+            {
+              "fact": "side_by_side",
+              "at_least": 1,
+              "en": "It has been there since you moved the machine.",
+              "es": "Está ahí desde que moviste la máquina."
+            },
+            {
+              "fact": "faster_machine",
+              "at_least": 1,
+              "en": "It has been there since the new machine came.",
+              "es": "Está ahí desde que llegó la máquina nueva."
+            },
+            {
+              "fact": "kept_today",
+              "at_least": 0,
+              "en": "Ren steps over it. The electrician can come in ten minutes.",
+              "es": "Ren pasa por encima. La persona de electricidad puede venir en diez minutos."
+            }
+          ],
+          "options": [
+            {
+              "text": {
+                "en": "Tape it down and hang up a sign; the electrician can do it properly this evening",
+                "es": "Pegarlo al suelo y poner un cartel; por la tarde se arregla como es debido"
+              },
+              "after": {
+                "en": "The tape held for a while. People kept lifting their feet at the same spot.",
+                "es": "La cinta aguantó un rato. La gente seguía levantando los pies en el mismo sitio."
+              },
+              "do": [
+                {
+                  "do": "report",
+                  "worker": 2,
+                  "station": 1,
+                  "hazard": "Obstruction",
+                  "note": "Cable across the walkway, taped down"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Ask Jules to stop the machine until the cable is out of the way",
+                "es": "Pedir a Jules que pare la máquina hasta que el cable esté fuera del paso"
+              },
+              "after": {
+                "en": "Jules stopped it. The electrician hung the cable along the wall, Jules checked it, and the machine ran again.",
+                "es": "Jules la paró. La persona de electricidad llevó el cable por la pared, Jules lo comprobó y la máquina volvió a funcionar."
+              },
+              "do": [
+                {
+                  "do": "make_safe",
+                  "worker": 1,
+                  "station": 1,
+                  "hazard": "Obstruction",
+                  "note": "Cable across the walkway"
+                },
+                {
+                  "do": "lead_fix",
+                  "worker": 1,
+                  "station": 1,
+                  "in": 12
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Ask Ren to keep an eye on it: the morning is going well, and everybody can see the cable",
+                "es": "Pedir a Ren que esté pendiente: la mañana va bien y todo el mundo ve el cable"
+              },
+              "after": {
+                "en": "Ren shrugged and went on working.",
+                "es": "Ren se encogió de hombros y siguió trabajando."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 430,
+          "prompt": {
+            "en": "The second shift is nearly over. Yesterday {kept_today} of 8 orders were on time, today {kept_tomorrow} of 6. The general manager wants one line for the notice board by the entrance.",
+            "es": "El segundo turno casi ha terminado. Ayer salieron a tiempo {kept_today} de 8 pedidos; hoy, {kept_tomorrow} de 6. La gerencia general quiere una línea para el tablón de la entrada."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "The two results, short and clear, so that everybody understands them",
+                "es": "Los dos resultados, breves y claros, para que todo el mundo los entienda"
+              },
+              "after": {
+                "en": "The line went up on the board. Ren asked whether you knew that today was a quiet day. Nobody changed it.",
+                "es": "La línea se puso en el tablón. Ren preguntó si sabías que hoy era un día tranquilo. Nadie la cambió."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Nothing yet: one day proves nothing, so wait until a full week is over",
+                "es": "Nada todavía: un día no demuestra nada; mejor esperar a que pase una semana entera"
+              },
+              "after": {
+                "en": "The general manager was disappointed, but the board stayed empty. Ren asked whether all this had helped, and got no answer yet.",
+                "es": "La gerencia general se quedó con las ganas, pero el tablón siguió vacío. Ren preguntó si todo esto había servido de algo, y de momento no tuvo respuesta."
+              },
+              "do": [
+                {
+                  "do": "note",
+                  "key": "report",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Both results, and that today brought two orders fewer than yesterday",
+                "es": "Los dos resultados, y que hoy entraron dos pedidos menos que ayer"
+              },
+              "after": {
+                "en": "The general manager found it a little dull. Ren read it and nodded.",
+                "es": "A la gerencia general le pareció algo soso. Ren lo leyó y asintió."
+              },
+              "do": [
+                {
+                  "do": "note",
+                  "key": "report",
+                  "value": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "play_goals": [
+        {
+          "id": "tomorrow",
+          "fact": "kept_tomorrow",
+          "at_least": 5,
+          "text": {
+            "en": "At least 5 of the second day's 6 orders go out on time",
+            "es": "Al menos 5 de los 6 pedidos del segundo día salen a tiempo"
+          }
+        },
+        {
+          "id": "cable",
+          "fact": "unexposed",
+          "at_least": 1,
+          "text": {
+            "en": "Nobody works beside the loose cable",
+            "es": "Nadie trabaja junto al cable suelto"
+          }
+        },
+        {
+          "id": "report",
+          "fact": "report_fair",
+          "at_least": 1,
+          "text": {
+            "en": "The notice board claims no more than two unlike days can show",
+            "es": "El tablón no afirma más de lo que pueden mostrar dos días distintos"
+          }
+        }
+      ],
+      "play_debrief": {
+        "en": "On the first day {kept_today} of 8 orders went out on time, on the second {kept_tomorrow} of 6. Someone worked beside the loose cable for {exposed_minutes} minutes.",
+        "es": "El primer día salieron a tiempo {kept_today} de 8 pedidos; el segundo, {kept_tomorrow} de 6. Alguien trabajó junto al cable suelto durante {exposed_minutes} minutos."
+      },
+      "play_also": [
+        {
+          "fact": "faster_machine",
+          "at_least": 1,
+          "en": "\n\nThe new machine is faster, and the orders are not. It saves a few minutes on work that was never the longest part; the carrying stayed.",
+          "es": "\n\nLa máquina nueva es más rápida; los pedidos, no. Ahorra unos minutos en un trabajo que nunca fue la parte más larga; llevar las cosas de un sitio a otro sigue igual."
+        },
+        {
+          "fact": "side_by_side",
+          "at_least": 1,
+          "en": "\n\nWith the machines side by side, most of the carrying is gone.",
+          "es": "\n\nCon las máquinas juntas ha desaparecido casi todo el ir y venir."
+        },
+        {
+          "fact": "kept_tomorrow",
+          "at_most": 4,
+          "en": "Orders that are late today are still in front of tomorrow's orders. Whatever you change, and whenever, that pile has to be worked off first.",
+          "es": "Los pedidos que hoy van tarde siguen mañana por delante de los nuevos. Cambies lo que cambies, y cuando lo cambies, primero hay que sacar ese montón."
+        },
+        {
+          "fact": "kept_today",
+          "at_least": 0,
+          "en": "\n\nThe machine where work piles up is easy to see. Why it piles up is not. You find that out by following the work, not the machine. People at the machine often know it already, but a general manager who has to sign for a change can ask for a number.\n\nA calculation on a copy is cheap and disturbs nobody. It is not proof: it knows today's orders and nothing about cables. And two days are no fair comparison when one of them had fewer orders. Saying so costs a little shine, and waiting costs the crew an answer. Either way, people have a reason to believe the next number.",
+          "es": "\n\nLa máquina donde se acumula el trabajo se ve enseguida. Por qué se acumula, no. Eso se averigua siguiendo el trabajo, no la máquina. Quienes están en ella a menudo ya lo saben, pero una gerencia que tiene que firmar un cambio puede pedir un número.\n\nCalcular sobre una copia es barato y no molesta a nadie. No es una prueba: conoce los pedidos de hoy y no sabe nada de cables. Y dos días no se pueden comparar sin más cuando uno tuvo menos pedidos. Decirlo quita un poco de brillo, y esperar deja al equipo sin respuesta. En los dos casos, la gente tiene un motivo para creer el próximo número."
+        }
+      ],
+      "play_best": [
+        2,
+        1,
+        2,
+        1,
+        2
+      ],
+      "play_tradeoffs": [
+        {
+          "choice": {
+            "en": "Follow one order before you calculate anything",
+            "es": "Seguir un pedido antes de calcular nada"
+          },
+          "gain": {
+            "en": "You see the time that no record shows.",
+            "es": "Ves el tiempo que no aparece en ningún registro."
+          },
+          "cost": {
+            "en": "A morning on your feet, for a single order.",
+            "es": "Una mañana de pie, por un solo pedido."
+          }
+        },
+        {
+          "choice": {
+            "en": "Change the floor while orders are waiting",
+            "es": "Cambiar la planta con pedidos esperando"
+          },
+          "gain": {
+            "en": "Every order after that is quicker, and the pile gets smaller.",
+            "es": "Cada pedido posterior va más rápido y el montón baja."
+          },
+          "cost": {
+            "en": "The crew loses time on the worst day to lose it.",
+            "es": "El equipo pierde tiempo el peor día para perderlo."
+          }
+        },
+        {
+          "choice": {
+            "en": "Publish what weakens your own result",
+            "es": "Publicar lo que resta fuerza a tu propio resultado"
+          },
+          "gain": {
+            "en": "People trust the number.",
+            "es": "La gente se fía del número."
+          },
+          "cost": {
+            "en": "It makes a poorer story.",
+            "es": "Queda una historia menos lucida."
+          }
+        }
+      ],
       "tradeoffs": [
         {
           "choice": {
