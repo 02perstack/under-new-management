@@ -934,6 +934,10 @@ const TEMPLATES=[
 ## A pack translates the English template like any other message.
 const MESSAGES={
 	"Picking strategy set to %s.":"t",
+	"%s reserved %s for this batch.":"ot",
+	"%s reserved %s for this batch. First choice in the crew plan.":"ot",
+	"%s reserved %s for this batch. Covering for %s.":"oto",
+	"%d %s issued from inventory.":"nt",
 	"Dispatch rule %s instead of %s":"tt",
 	"WIP limit %d instead of %d":"nn",
 	"Best sector reached: %s.":"t",

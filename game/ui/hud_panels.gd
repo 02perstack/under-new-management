@@ -942,7 +942,7 @@ func open_shift_priorities() -> void:
 		var row=Button.new()
 		row.text="%s   #%02d %s" % [item.flag,item.id+1,item.name]
 		row.alignment=HORIZONTAL_ALIGNMENT_LEFT
-		row.tooltip_text=item.reason
+		row.tooltip_text=L.dynamic(item.reason)
 		var id: int=item.id
 		row.pressed.connect(func():
 			main.inspector_history.push(main,open_shift_priorities)

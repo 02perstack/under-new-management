@@ -14,6 +14,7 @@ static func case_files() -> Array[String]:
 	return out
 
 static func load_notes(case_file: String) -> Dictionary:
+	if not FileAccess.file_exists(DIR+"notes/"+case_file): return {}
 	var parsed=JSON.parse_string(FileAccess.get_file_as_string(DIR+"notes/"+case_file))
 	return parsed if parsed is Dictionary else {}
 

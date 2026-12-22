@@ -6,6 +6,7 @@ extends RefCounted
 ## {n} inserts capture n unchanged, {tn} translates it, {ln} translates a ", " separated list.
 
 const UI={
+	"%s reserved %s for this batch.":"%s reservó %s para este lote.","%s reserved %s for this batch. First choice in the crew plan.":"%s reservó %s para este lote. Es la primera opción del plan de plantilla.","%s reserved %s for this batch. Covering for %s.":"%s reservó %s para este lote. Sustituye a %s.","%d %s issued from inventory.":"Salieron del inventario: %d de %s.",
 	# #166: a saved market
 	"Round %d is in progress. If the game closes before it ends, the market goes back to the end of shift %d.":"La ronda %d está en curso. Si el juego se cierra antes de que termine, el mercado vuelve al final del turno %d.",
 	"This market could not be saved on this computer. You can keep playing, but closing the game loses it.":"Este mercado no se pudo guardar en este ordenador. Puedes seguir jugando, pero lo perderás si cierras el juego.",
@@ -3510,7 +3511,7 @@ const HUD={
 	"2 / 5   Save a copy\nSave a copy to compare against, so you can see what your change does.":"2 / 5   Guarda una copia\nGuarda una copia para comparar y ver qué hace tu cambio.",
 	"3 / 5   Move a machine\nClick Assembly, press Move (the four-arrow icon), then pick the taped tile closer to Cutting.":"3 / 5   Mueve una máquina\nHaz clic en Montaje, pulsa Mover (el icono de cuatro flechas) y elige la casilla marcada más cerca de Corte.",
 	"4 / 5   Run both plans\nPress Run and watch the first enclosure move from Cutting through Assembly.":"4 / 5   Ejecuta los dos planes\nPulsa Iniciar y mira cómo la primera carcasa pasa de Corte a Montaje.",
-	"5 / 5   Compare the results\nBoth plans finished the first enclosure’s Assembly. Tiles walked so far: %d in Plan, %d in Ghost. Open Business, then Review, for the full comparison.":"5 / 5   Compara los resultados\nLos dos planes han terminado el montaje de la primera carcasa. Casillas recorridas hasta ahora: %d en el plan y %d en Ghost. Abre Negocio y luego Revisión para ver la comparación completa.",
+	"5 / 5   Compare the results\nBoth plans finished the first enclosure’s Assembly. Tiles walked so far: %d in your plan, %d in the copy you saved. The game calls that copy the Ghost. Open Business, then Review, for the full comparison.":"5 / 5   Compara los resultados\nLos dos planes han terminado el montaje de la primera carcasa. Casillas recorridas hasta ahora: %d en tu plan y %d en la copia que guardaste. El juego llama Fantasma a esa copia. Abre Negocio y luego Revisión para ver la comparación completa.",
 	"First Shift complete\nDid shorter travel improve delivery? Try another layout to see what changes.":"Primer turno completado\n¿Caminar menos ha mejorado las entregas? Prueba otra distribución para ver qué cambia.",
 	"Ren: %d batches are queued for %s. Check machine and skill availability before releasing more work.":"Ren: hay %d lotes en cola para %s. Comprueba máquinas y cualificaciones antes de lanzar más trabajo.",
 	"Mara: %d orders are waiting for materials. Check stock and delivery dates.":"Mara: hay %d pedidos esperando material. Comprueba existencias y fechas de entrega.",

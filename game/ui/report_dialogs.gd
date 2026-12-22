@@ -1484,7 +1484,7 @@ func show_sandbox_decisions() -> void:
 	var minutes: int=maxi(SandboxReplay.MIN_MINUTES,int(main.model.s.minute)-int(main.opening_shift.get("minute",0)))
 	main.report_text.text=L.f("Change one decision and replay the opening for %dm. Everything else stays as it started.",minutes)
 	for decision in SandboxReplay.decisions(main.opening_shift):
-		report_link(decision.label,func():
+		report_link(L.dynamic(decision.label),func():
 			clear_report_links()
 			main.report_text.text="\n".join(SandboxReplay.lines(SandboxReplay.compare(main.opening_shift,decision,minutes)))
 			report_link("Change a different decision",show_sandbox_decisions)

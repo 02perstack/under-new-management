@@ -6,6 +6,10 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 - Campaign progress now lets you practise the stage you are on, or skip it by answering two questions. After the last stage comes a final challenge in a business you have not run, then an account of what was hard, what you now handle and what to practise next (#441).
 - From there you can replay the shift with another question, start another business, open free play or keep going. It is not a qualification.
 
+## A calmer first order (21 December)
+- The first order dialog asks one question with two answers, and stays on the screen when More details is open (#1346).
+- The job ticket waits folded while the guided shift is teaching, and the guide explains what the Ghost is (#432).
+
 ## New questions for a finished shift, and a market that keeps (21 December)
 - Replay a finished shift to get work right first time, or to keep promises when a supplier is late. The delay is stated before you start, and the report shows which orders were kept (#435).
 - The revised ETA has three questions of its own. Shifts that offer no different question now say why.

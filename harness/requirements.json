@@ -17067,7 +17067,7 @@
       "tests/first_delivery_feedback_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "No manual dispatch command was added: the line reports custody the simulation records. The first retained promise celebration (#430, #320), a guide prompt tying to the line, and the inspect who/what/when drill-down are not wired here; no human playtest."
+    "next_action": "The line reports custody the simulation records; the player's own dispatch command came later (ACC-2804). The first retained promise celebration (#430, #320), a guide prompt tying to the line, and the inspect who/what/when drill-down are not wired here; no human playtest."
   },
   {
     "id": "ACC-2137",
@@ -18669,10 +18669,12 @@
     "description": "During the guided first shift the guide is the one prompt: delivery risks wait in the alert inbox and later controls stay hidden until their step.",
     "release": "v1",
     "owner": "#432",
-    "acceptance": "In the guided shift, Crew, Orders, the floor shortcuts and Business are hidden at step 1; at the compare step a delivery risk is kept in Alerts and raises no pop-up; stoppage notices still pop up; a held risk pops up when the tutorial is closed, on a paused floor too.",
+    "acceptance": "In the guided shift, Crew, Orders, the floor shortcuts and Business are hidden at step 1; at the compare step a delivery risk is kept in Alerts and raises no pop-up; stoppage notices still pop up; a held risk pops up when the tutorial is closed, on a paused floor too. The job ticket waits folded during the guided steps unless the player opens it or follows an order, and opens when the guide ends; step 5 explains the word Ghost.",
     "status": "implemented",
     "sources": [
-      "game/ui/alert_inbox.gd"
+      "game/ui/alert_inbox.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/shell.gd"
     ],
     "tests": [
       "tests/guided_journey_tests.gd"
@@ -20073,7 +20075,7 @@
     "description": "Choose order is its own button beside Run in the casual factory, with a fixed label and place, disabled while an order is open; Escape or Not now on the order dialog returns the focus to it (#1346)",
     "release": "v1",
     "owner": "Interface",
-    "acceptance": "fabrication_tests.gd checks the button is separate from Run, does not overlap it, keeps its label and place during the shift and is disabled while an order is open; that a real Escape press closes the dialog and focus returns to it; and the headline and closed More details.",
+    "acceptance": "fabrication_tests.gd checks the button is separate from Run, does not overlap it, keeps its label and place during the shift and is disabled while an order is open; that a real Escape press closes the dialog and focus returns to it; and the headline and closed More details. The first order dialog shows only Accept order and Not now, with what unlocks next and My workshop under More details; Enter accepts; the dialog stays on the screen with the details open.",
     "status": "implemented",
     "sources": [
       "game/main.gd",
@@ -21354,5 +21356,23 @@
     ],
     "dependencies": [],
     "next_action": "Restarts were simulated by clearing memory and rereading the files, not by killing the process. Not tried in a Web build. Not played by a person."
+  },
+  {
+    "id": "ACC-3681",
+    "description": "With Spanish chosen, no main page shows a line of English (#1004)",
+    "release": "v1",
+    "owner": "Accessibility and language",
+    "acceptance": "spanish_screens_tests.gd opens every title, finance, production, operations, report and floor page that needs no selection, reads what the player would see, and fails on a line with English function words in it.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization_es.gd",
+      "game/sim/event_text.gd",
+      "game/ui/localization.gd"
+    ],
+    "tests": [
+      "tests/spanish_screens_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Pages that open only after something is selected or an event is running are not swept. No native speaker has checked the Spanish."
   }
 ]
