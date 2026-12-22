@@ -1,8 +1,10 @@
 extends "res://tests/test_case.gd"
 ## ACC-4331 to ACC-4334: the 3D floor lines up with the floor's own clicks and labels, first person walks the same floor,
 ## and the safety walk can be taken there.
+## ACC-4360 to ACC-4365: first person by touch and by controller. All input here is simulated; no phone or controller was used.
 const Scene=preload("res://game/render/workshop_3d_scene.gd")
 const SafetyWalk=preload("res://game/sim/safety_walk.gd")
+const L=preload("res://game/ui/localization.gd")
 
 var game
 var floor_3d
@@ -36,6 +38,11 @@ func run() -> void:
 	await first_person()
 	await training()
 	await other_floor()
+	root.size=Vector2i(1440,900)
+	await frames(4)
+	await by_touch()
+	await by_controller()
+	await sizes()
 	game.hud.lens_menu.id_pressed.emit(103)
 	await frames()
 	check(not floor_3d.on and not floor_3d.visible,"Lenses switches it off again")
@@ -147,3 +154,300 @@ func other_floor() -> void:
 	check(floor_3d.eyes and floor_3d.can_stand(Vector2i(floor_3d.at.round())),"a new shift puts you on its own floor in first person")
 	floor_3d.leave_eyes()
 	await frames()
+
+## Real input events, through the same door as a screen's or a controller's own.
+func send(event: InputEvent) -> void:
+	Input.parse_input_event(event)
+	await frames()
+
+func finger(index: int, at: Vector2, down: bool) -> void:
+	var event:=InputEventScreenTouch.new()
+	event.index=index
+	event.position=root.get_screen_transform()*at
+	event.pressed=down
+	await send(event)
+
+func drag(index: int, at: Vector2, by: Vector2) -> void:
+	var event:=InputEventScreenDrag.new()
+	event.index=index
+	event.position=root.get_screen_transform()*at
+	event.relative=root.get_screen_transform().basis_xform(by)
+	await send(event)
+
+func tap(at: Vector2, index: int=0) -> void:
+	await finger(index,at,true)
+	await finger(index,at,false)
+
+func push(axis: JoyAxis, value: float, device: int=0) -> void:
+	var event:=InputEventJoypadMotion.new()
+	event.device=device
+	event.axis=axis
+	event.axis_value=value
+	await send(event)
+
+func button(index: JoyButton) -> void:
+	for down in [true,false]:
+		var event:=InputEventJoypadButton.new()
+		event.button_index=index
+		event.pressed=down
+		await send(event)
+
+func middle(control: Control) -> Vector2: return control.get_global_rect().get_center()
+
+## Whether you walk by yourself during the next frames.
+func walks() -> bool:
+	var before: Vector2=floor_3d.at
+	await frames(8)
+	return floor_3d.at.distance_to(before)>0.0001
+
+func open_ground() -> void:
+	game.start_workplace_case(FileAccess.get_file_as_string("res://Training/mature-workshop.json"))
+	game.set_floor_drawer("",false)
+
+## The middle of the longest way ahead, so that a held walk does not end at a wall while it is measured.
+func clear_way() -> void:
+	var best: float=0.0
+	for cell in [Vector2i(floor_3d.at.round())]+game.model.s.workers.map(func(worker): return game.model.cell_vec(worker.cell)):
+		if not floor_3d.can_stand(cell): continue
+		for turn in 8:
+			floor_3d.at=Vector2(cell)
+			floor_3d.heading=turn*PI/4
+			for metre in 40: floor_3d.step(floor_3d.forward()*0.25)
+			if floor_3d.at.distance_to(Vector2(cell))>best:
+				best=floor_3d.at.distance_to(Vector2(cell))
+				set_meta("way",[Vector2(cell),floor_3d.heading])
+	floor_3d.at=get_meta("way")[0]
+	floor_3d.heading=get_meta("way")[1]
+	check(best>4.0,"setup: there is room to walk (%.1f tiles)" % best)
+
+func by_touch() -> void:
+	open_ground()
+	await frames()
+	check(not floor_3d.walk_pad.visible,"no on-screen controls outside first person")
+	# In: the Lenses button and its menu, with a finger.
+	var menu: PopupMenu=game.hud.lens_menu
+	await tap(middle(game.hud.rail_button("Lenses")))
+	check(menu.visible,"a finger opens the Lenses menu")
+	var line: float=(menu.size.y-16.0)/menu.item_count
+	for item in range(menu.item_count-1,-1,-1):  # rows differ in height, so feel for the right one
+		if floor_3d.eyes: break
+		if menu.get_item_id(item)==104: menu.set_focused_item(item)
+	await tap(Vector2(menu.position)+Vector2(menu.size.x*0.5,8.0+line*(menu.get_item_index(104)+0.5)))
+	check(floor_3d.eyes,"a finger opens first person from the Lenses menu")
+	if not floor_3d.eyes: floor_3d.enter_eyes()
+	await frames()
+	check(floor_3d.using=="touch" and floor_3d.walk_pad.visible and floor_3d.actions.visible,"touch shows the on-screen controls")
+	check(floor_3d.prompt.text.contains("Leave") and not floor_3d.prompt.text.contains("Escape"),"the prompt names the touch controls")
+	check(not floor_3d.hazard_button.visible,"Note hazard is only there during a safety walk")
+	for shown in floor_3d.arrows.values()+[floor_3d.open_button,floor_3d.leave_button]:
+		check(shown is Button and not (str(shown.accessibility_name)+shown.text).is_empty(),"every on-screen control is a button with a name")
+	clear_way()
+	# Two thumbs: one walks while the other looks.
+	var ahead: Vector2=middle(floor_3d.arrows[Vector2.UP])
+	var view:=Vector2(760,330)
+	await finger(0,ahead,true)
+	check(await walks(),"a thumb on the walking buttons walks")
+	var heading: float=floor_3d.heading
+	await finger(1,view,true)
+	await drag(1,view+Vector2(60,0),Vector2(60,0))
+	check(absf(wrapf(floor_3d.heading-heading,-PI,PI))>0.2,"a second finger looks round meanwhile")
+	floor_3d.heading=heading
+	check(await walks(),"and the first keeps walking")
+	await finger(1,view+Vector2(60,0),false)
+	check(await walks(),"lifting the second finger does not stop the first")
+	check(not game.report_panel.visible and game.active_drawer=="","looking round opens nothing")
+	await drag(0,middle(floor_3d.walk_pad),middle(floor_3d.walk_pad)-ahead)
+	check(not await walks(),"the middle of the pad is a dead zone")
+	await drag(0,ahead,ahead-middle(floor_3d.walk_pad))
+	await finger(0,ahead,false)
+	check(not await walks(),"lifting the thumb stops at once")
+	# The second finger presses a button while the first walks; the page stops the walk for good.
+	await finger(0,ahead,true)
+	floor_3d.looking_at={}
+	var cell: Vector2i=game.model.cell_vec(game.model.s.stations[2].cell)
+	floor_3d.at=Vector2(game.model.service_cell(2))
+	face(Vector2(cell))
+	await frames()
+	check(not floor_3d.open_button.disabled,"Open works when something is ahead")
+	await tap(middle(floor_3d.open_button),1)
+	check(game.report_panel.visible or game.active_drawer=="machine","a second finger on Open opens what you look at")
+	check(floor_3d.thumb==Vector2.ZERO and not await walks(),"an open page stops a held walk")
+	check(not floor_3d.walk_pad.visible,"and hides the on-screen controls")
+	await drag(0,ahead+Vector2(3,0),Vector2(3,0))
+	check(floor_3d.thumb==Vector2.ZERO,"the finger still held does not start it again")
+	game.report_panel.hide()
+	game.set_floor_drawer("",false)
+	await finger(0,ahead,false)
+	clear_way()
+	await finger(0,ahead,true)
+	check(await walks(),"after the page, a new touch walks again")
+	root.focus_exited.emit()
+	check(not await walks(),"losing the window stops a held walk")
+	root.focus_entered.emit()
+	check(not await walks(),"and coming back does not start it")
+	await finger(0,ahead,false)
+	# A cancelled touch, such as a system gesture, opens nothing.
+	floor_3d.at=Vector2(game.model.service_cell(2))
+	face(Vector2(cell))
+	await finger(0,view,true)
+	var cancelled:=InputEventScreenTouch.new()
+	cancelled.position=root.get_screen_transform()*view
+	cancelled.canceled=true
+	await send(cancelled)
+	check(not game.report_panel.visible and game.active_drawer=="","a cancelled touch opens nothing")
+	# A press that is no touch, such as a screen reader's, takes one short step.
+	clear_way()
+	var before: Vector2=floor_3d.at
+	floor_3d.arrows[Vector2.UP].pressed.emit()
+	check(before.distance_to(floor_3d.at)>0.1 and not await walks(),"an arrow pressed without a finger takes one step")
+	heading=floor_3d.heading
+	game.hud.camera_buttons[0].pressed.emit()
+	check(floor_3d.heading!=heading and game.wall_view.turn==0,"the camera buttons turn you, so looking needs no drag")
+	# The safety walk.
+	SafetyWalk.start(game.model)
+	await frames()
+	check(floor_3d.hazard_button.visible and floor_3d.prompt.text.contains("Note hazard"),"a safety walk shows Note hazard")
+	floor_3d.at=Vector2(game.model.service_cell(4))
+	for turn in 24:
+		floor_3d.heading=turn*PI/12
+		await frames()
+		if int(floor_3d.looking_at.get("station",-1))>=0: break
+	var machine: int=int(floor_3d.looking_at.get("station",-1))
+	await tap(middle(floor_3d.hazard_button))
+	var desk=game.operations_desk.safety_management
+	check(machine>=0 and game.report_panel.visible and desk.tabs[desk.tab].machine==machine,"Note hazard opens the note at the machine you look at")
+	game.report_panel.hide()
+	await frames()
+	game.toggle_motion()
+	clear_way()
+	ahead=middle(floor_3d.arrows[Vector2.UP])  # the order ticket can move the pad
+	await finger(0,ahead,true)
+	await finger(0,ahead,false)
+	check(game.reduced_motion and not await walks(),"with reduced motion nothing glides on either")
+	game.toggle_motion()
+	await tap(middle(floor_3d.leave_button))
+	check(not floor_3d.eyes and not floor_3d.walk_pad.visible,"Leave goes back to the floor")
+
+func by_controller() -> void:
+	open_ground()
+	await frames()
+	# In: Lenses again, with the buttons alone.
+	game.hud.rail_button("Lenses").grab_focus()
+	await button(JOY_BUTTON_A)
+	var menu: PopupMenu=game.hud.lens_menu
+	check(menu.visible,"A opens the Lenses menu")
+	await button(JOY_BUTTON_B)
+	check(not menu.visible,"B closes it")
+	await button(JOY_BUTTON_A)
+	for press in menu.item_count:
+		if menu.get_item_id(maxi(0,menu.get_focused_item()))==104: break
+		await button(JOY_BUTTON_DPAD_DOWN)
+	await button(JOY_BUTTON_A)
+	check(floor_3d.eyes and not menu.visible,"A on First person enters it")
+	if not floor_3d.eyes: floor_3d.enter_eyes()
+	await frames()
+	check(floor_3d.using=="pad" and floor_3d.prompt.text.contains("Left stick") and not floor_3d.walk_pad.visible,"the prompt names the controller, without on-screen controls")
+	clear_way()
+	var from: Vector2=floor_3d.at
+	await push(JOY_AXIS_LEFT_Y,-0.15)
+	check(not await walks(),"a stick resting off its middle does not walk")
+	await push(JOY_AXIS_LEFT_Y,-0.5)
+	floor_3d.at=from
+	floor_3d.walk(0.1)
+	var slow: float=from.distance_to(floor_3d.at)
+	await push(JOY_AXIS_LEFT_Y,-1.0)
+	floor_3d.at=from
+	floor_3d.walk(0.1)
+	check(slow>0.0 and from.distance_to(floor_3d.at)>slow*1.5,"half a push walks slower than a full one")
+	check(floor_3d.forward().dot(floor_3d.at-from)>0.0,"up on the left stick walks ahead")
+	await push(JOY_AXIS_LEFT_Y,0.05,1)
+	check(await walks(),"a second controller lying still does not interrupt")
+	var heading: float=floor_3d.heading
+	var pitch: float=floor_3d.pitch
+	await push(JOY_AXIS_RIGHT_X,0.6)
+	floor_3d.walk(0.1)
+	check(wrapf(floor_3d.heading-heading,-PI,PI)<0.0,"the right stick turns you right")
+	await push(JOY_AXIS_RIGHT_X,0.0)
+	await push(JOY_AXIS_RIGHT_Y,-0.8)
+	floor_3d.walk(0.1)
+	check(floor_3d.pitch>pitch,"and looks up")
+	await push(JOY_AXIS_RIGHT_Y,0.0)
+	floor_3d.heading=heading
+	floor_3d.pitch=-0.12
+	root.focus_exited.emit()
+	check(not await walks(),"losing the window stops a held stick")
+	root.focus_entered.emit()
+	floor_3d.at=Vector2(game.model.service_cell(2))
+	face(Vector2(game.model.cell_vec(game.model.s.stations[2].cell)))
+	await push(JOY_AXIS_LEFT_Y,-0.9)
+	floor_3d.at=Vector2(game.model.service_cell(2))
+	await frames()
+	await button(JOY_BUTTON_A)
+	check(game.report_panel.visible or game.active_drawer=="machine","A opens what you look at")
+	check(not await walks(),"an open page stops a held stick")
+	await button(JOY_BUTTON_B)
+	await frames()
+	check(floor_3d.eyes and not game.report_panel.visible and game.active_drawer=="","B closes the page first")
+	check(root.gui_get_focus_owner()==null,"then A is for what you look at again, not for a button")
+	await push(JOY_AXIS_LEFT_Y,0.0)
+	SafetyWalk.start(game.model)
+	floor_3d.at=Vector2(game.model.service_cell(4))
+	for turn in 24:
+		floor_3d.heading=turn*PI/12
+		await frames()
+		if int(floor_3d.looking_at.get("station",-1))>=0: break
+	check(floor_3d.prompt.text.contains("Y"),"the prompt names the button for a hazard")
+	await button(JOY_BUTTON_Y)
+	check(game.report_panel.visible and not game.keyboard_floor,"Y notes a hazard, and opens no floor cursor")
+	game.report_panel.hide()
+	await frames()
+	await button(JOY_BUTTON_B)
+	check(not floor_3d.eyes,"B leaves first person")
+	# Outside first person the stick still moves the floor cursor a tile at a time.
+	game.set_keyboard_floor(true)
+	game.hover=Vector2i(6,6)
+	await push(JOY_AXIS_LEFT_X,0.8)
+	check(game.hover==Vector2i(7,6),"outside first person the stick is the arrow keys it was")
+	await push(JOY_AXIS_LEFT_X,0.0)
+	game.set_keyboard_floor(false)
+	key(KEY_SHIFT)
+	check(floor_3d.using=="keys","a key press gives the keyboard's prompt back")
+
+## The on-screen controls keep clear of the prompt and the game's own buttons, in both languages.
+func sizes() -> void:
+	var was: Vector2i=root.size
+	SafetyWalk.start(game.model)
+	for language in ["en","es"]:
+		L.select_locale(language)
+		for size in [Vector2i(844,390),Vector2i(960,600),Vector2i(1440,900)]:
+			root.size=size
+			await frames(4)
+			game.refresh()
+			floor_3d.enter_eyes()
+			floor_3d.using="keys"
+			await frames(4)
+			check(floor_3d.walk_pad.visible==(size.x==844),"%s: without touch only a phone-sized window shows the on-screen controls" % size)
+			floor_3d.using="touch"
+			await frames(6)
+			var ours: Array=floor_3d.arrows.values()+floor_3d.actions.get_children()
+			var scale: float=root.get_screen_transform().get_scale().x
+			for part in ours:
+				check(minf(part.size.x,part.size.y)*scale>=43.5,"%s %s: a thumb can hit %s%s" % [size,language,part.tooltip_text,part.text])
+				check(Rect2(Vector2.ZERO,game.size).encloses(part.get_global_rect()),"%s %s: it is on the screen" % [size,language])
+			for label in [floor_3d.prompt,floor_3d.aim]: ours.append(label)
+			for part in ours:
+				for rect in game.hud.caption_obstacles():
+					check(not part.get_global_rect().intersects(rect),"%s %s: '%s' covers no HUD control" % [size,language,part.text])
+				for other in ours:
+					check(part==other or not part.get_global_rect().intersects(other.get_global_rect()),"%s %s: '%s' and '%s' stand apart" % [size,language,part.text,other.text])
+			for kind in ["keys","pad"]:
+				floor_3d.using=kind
+				await frames(3)
+				check(language=="en" or L.t(floor_3d.PROMPTS[kind])!=floor_3d.PROMPTS[kind],"the %s prompt is in Spanish" % kind)
+				for rect in game.hud.caption_obstacles():
+					check(not floor_3d.prompt.get_global_rect().intersects(rect),"%s %s: the %s prompt covers no HUD control" % [size,language,kind])
+				check(not floor_3d.prompt.get_global_rect().intersects(floor_3d.aim.get_global_rect()),"%s %s: the %s prompt leaves the name of what you look at clear" % [size,language,kind])
+			floor_3d.leave_eyes()
+	L.select_locale("en")
+	root.size=was
+	await frames(4)
