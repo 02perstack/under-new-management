@@ -3398,12 +3398,9 @@ func dismantle_station(index: int) -> String:
 	var station: Dictionary=s.stations[index]
 	if not s.get("safety_incidents",[]).is_empty(): return "This exercise uses fixed machine IDs for incident records. Relocate machines instead."
 	if station.has("planned_service"): return "Cancel pending maintenance before dismantling this station."
-	if station_records_from(index): return "Maintenance, safety or hazard records name this machine by position. Relocate it instead."
+	var tie: String=station_tie(index)
+	if not tie.is_empty(): return tie
 	if UtilityInterruption.open_outage(s): return "Restore the power outage before dismantling a machine."
-	if Crew.open_follow_up_at(s,index): return "Close the open follow-up on this machine before dismantling it."
-	var names_it: Callable=func(move): return [move.from,move.to].any(func(end): return end.kind=="station" and int(end.index)>=index)
-	var moves: Array=s.get("fleet",{}).get("moves",[])
-	if moves.any(func(move): return move.status!="Done" and names_it.call(move)): return "Wait for the vehicle loads to arrive before dismantling a machine."
 	if station.busy>=0 or station.has("blocked_job") or station_output_count(index)>0 or station.get("service_left",0)>0 or station.get("fixture_ready",0)>s.minute:
 		return "Wait for the station's current work to finish."
 	var credit: int=0 if station.get("broken",false) else int(station_invested(station)*0.4)
@@ -3411,11 +3408,11 @@ func dismantle_station(index: int) -> String:
 	var context: Dictionary=layout_context()
 	s.stations.remove_at(index)
 	# Finished loads name machines by position too; their trails go with the old numbering.
-	if s.has("fleet"): s.fleet.moves=moves.filter(func(move): return not names_it.call(move))
+	if s.has("fleet"): s.fleet.moves=s.fleet.moves.filter(func(move): return not move_names_from(move,index))
 	for worker in s.workers:
 		if worker.station>index: worker.station-=1
-	UtilityInterruption.drop_station(s,index)
 	var records: Dictionary=station_records()
+	UtilityInterruption.drop_station(s,index)
 	renumber_station_records(index,-1)
 	record_layout(before,-credit,index)
 	layout_history.back().merge({"context_before":context,"context_after":layout_context(),"records_before":records,"records_after":station_records()},true)
@@ -3426,10 +3423,20 @@ func dismantle_station(index: int) -> String:
 	log_event(message)
 	return message
 
-## Copies of the records that go with a dismantled machine, and the crew they name by position.
+## Why open records or work keep the machine at `index` in the list, or "".
+func station_tie(index: int) -> String:
+	if station_records_from(index): return "Maintenance, safety or hazard records name this machine by position. Relocate it instead."
+	if Crew.open_follow_up_at(s,index): return "Close the open follow-up on this machine before dismantling it."
+	if s.get("fleet",{}).get("moves",[]).any(func(move): return move.status!="Done" and move_names_from(move,index)): return "Wait for the vehicle loads to arrive before dismantling a machine."
+	return ""
+
+static func move_names_from(move: Dictionary, index: int) -> bool:
+	return [move.from,move.to].any(func(end): return end.kind=="station" and int(end.index)>=index)
+
+## Copies of the records that go with a machine that leaves the floor, and the crew they name by position.
 func station_records() -> Dictionary:
 	var kept: Dictionary={"crew":s.workers.map(func(worker): return worker.name)}
-	for key in ["floor_walks","safety_walk",SafetyAuthority.KEY,SafetyErgonomics.KEY]:
+	for key in ["floor_walks","safety_walk",SafetyAuthority.KEY,SafetyErgonomics.KEY,UtilityInterruption.KEY]:
 		if s.has(key): kept[key]=s[key].duplicate(true)
 	return kept
 
@@ -3510,7 +3517,10 @@ func apply_layout_history(edit: Dictionary, forward: bool) -> String:
 	if not routed_tasks().is_empty():
 		return "Wait for the station's current work to finish."
 	var going: Array=range((edit.after if forward else edit.before).size(),s.stations.size()) if edit.removed<0 else ([edit.removed] if forward else [])
-	if going.any(func(index): return Crew.open_follow_up_at(s,index)): return "Close the open follow-up on this machine before dismantling it."
+	for index in going:
+		var tie: String=station_tie(index)
+		if not tie.is_empty(): return tie
+		if UtilityInterruption.open_outage(s) and s[UtilityInterruption.KEY].circuits.values().any(func(fed): return fed.any(func(at): return int(at)>=index)): return "Restore the power outage before dismantling a machine."
 	var previous: Array=s.stations
 	var previous_context=layout_context()
 	if edit.has("context_before"): restore_layout_context(edit.context_after if forward else edit.context_before)
@@ -3519,14 +3529,16 @@ func apply_layout_history(edit: Dictionary, forward: bool) -> String:
 		s.stations=previous
 		restore_layout_context(previous_context)
 		return "The edit would block a worker, batch, or station access. Leave a clear path, or choose another tile."
-	if edit.removed<0:
-		for gone in range(previous.size()-1,s.stations.size()-1,-1):
+	var now: Dictionary=station_records()
+	if not going.is_empty():
+		going.reverse()
+		for gone in going:
+			# A dismantling brings its own circuits back above; a purchase has none stored.
+			if edit.removed<0: UtilityInterruption.drop_station(s,gone)
 			renumber_station_records(gone,-1)
-	elif forward:
-		renumber_station_records(edit.removed,-1)
+		edit.merge({"records_before":now,"records_after":station_records()},true)
 	else:
-		var now: Dictionary=station_records()
-		renumber_station_records(edit.removed,1)
+		if edit.removed>=0: renumber_station_records(edit.removed,1)
 		# The machine gets its own records back, unless that record or the crew changed after it went.
 		for key in edit.get("records_before",{}):
 			if key!="crew" and now.crew==edit.records_before.crew and now.get(key)==edit.records_after.get(key): s[key]=edit.records_before[key].duplicate(true)

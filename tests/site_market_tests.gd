@@ -31,6 +31,7 @@ func run() -> void:
 	both_sites_run()
 	save_rules()
 	a_dismantled_machine_leaves_a_game_that_saves()
+	an_undone_purchase_leaves_a_game_that_saves()
 	a_sent_crew_member_leaves_a_game_that_saves()
 	people_records_stay_with_their_floor()
 	await sites_desk()
@@ -273,6 +274,29 @@ func a_dismantled_machine_leaves_a_game_that_saves() -> void:
 	run_until(model,int(model.s.minute)+6)
 	check(People.review_walk_follow_up(model,0,"Aisle is clear",true).length()>0 and model.s.floor_walks[0].follow_up.status=="closed","the follow-up is closed")
 	check(not model.dismantle_station(last).begins_with("Close the open follow-up") and save_problem(model)=="","then it no longer holds the machine: "+save_problem(model))
+
+
+## Undoing a purchase takes a machine away too: its circuit follows it, and open work on it stops the undo.
+func an_undone_purchase_leaves_a_game_that_saves() -> void:
+	for record in ["circuit","outage","work order"]:
+		var model=Model.new()
+		model.start_business(0)
+		for kind in [0,1]: model.place(kind,Vector2i(3+model.s.stations.size()*2,4))
+		if record=="work order":
+			Model.Maintenance.configure(model,{})
+			Model.Maintenance.open_order(model,1,"planned")
+		else: Model.UtilityInterruption.define_circuit(model,"Main",[0,1])
+		if record=="outage": Model.UtilityInterruption.schedule(model,"Main",int(model.s.minute)+5,10)
+		check(save_problem(model)=="","setup: the game saves with a %s: %s" % [record,save_problem(model)])
+		var before: Dictionary=model.s.duplicate(true)
+		var said: String=model.undo_layout()
+		check(save_problem(model)=="","a purchase undone with a %s leaves a game that saves: %s" % [record,save_problem(model)])
+		if record!="circuit":
+			check(said.contains("Relocate it instead") if record=="work order" else said.contains("Restore the power outage"),"it says why the machine stays: "+said)
+			check(model.s==before,"and changes nothing")
+			continue
+		check(said=="Layout change undone." and model.s.utility_interruption.circuits.Main==[0],"the circuit lets go of the machine: "+said)
+		check(model.redo_layout()=="Layout change redone." and model.s.utility_interruption.circuits.Main==[0,1],"redo wires it up again")
 
 
 ## Records also name crew by position, and stay with the floor they were made on.
