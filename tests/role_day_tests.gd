@@ -41,7 +41,9 @@ func playable(id: String, role: Dictionary) -> void:
 		for option in role.moments[moment].options.size():
 			var misses=func(): return results.keys().any(func(picks): return picks[moment]==option and results[picks]<goals)
 			if not misses.call():
-				var picks: Array=worst.duplicate()
+				# Start from a day that misses a goal because of another moment; changing the same moment back would rebuild the best day.
+				var others: Array=results.keys().filter(func(row): return results[row]<goals and row[moment]==best[moment])
+				var picks: Array=(worst if others.is_empty() else others[0]).duplicate()
 				picks[moment]=option
 				if not results.has(picks): play.call(picks)
 			check(misses.call(),"%s: option %d of moment %d does not meet every goal by itself" % [id,option,moment])
@@ -160,6 +162,13 @@ func run() -> void:
 		if id=="systems_manager":
 			check(result.counts.capital_planned==1 and result.counts.refused==1,"not-ready capability launch remains blocked")
 		print(id,result.counts,result.goals.map(func(g): return g.met))
+	# #486, #494: what the owner and the chief executive are not told, and what nobody may do for them, comes from the simulation.
+	var pressed: Dictionary=RoleDay.play("chief_executive_officer",[0,1,2,0,1,2])
+	var listened: Dictionary=RoleDay.play("chief_executive_officer",[0,1,2,1,1,2])
+	check(pressed.counts.exposed_minutes>0 and not "\n".join(pressed.log).contains("guard") and pressed.debrief.contains("Jules knew"),"a crew under pressure keeps the loose guard to itself until the debrief")
+	check(listened.counts.exposed_minutes==0 and "\n".join(listened.log).contains("loose guard"),"an hour of listening brings the loose guard to light")
+	var waiting: Dictionary=RoleDay.play("small_business_owner",[1,0,2,1,1])
+	check(waiting.counts.loads_by_others==0 and waiting.log.any(func(line): return line.contains("had to wait")),"nobody orders material while only the owner may")
 	for id in roles: if roles[id].has("moments"): playable(id,roles[id])
 	for id in PILOTS: print(id,results[id].counts,results[id].goals.map(func(g): return g.met))
 	if failures.is_empty():
