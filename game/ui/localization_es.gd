@@ -9222,6 +9222,7 @@ const RITUALS={
 	"Recall drill on lot %s":"Simulacro de retirada del lote %s",
 	"Recall lot %s for a supplier failure":"Retirar el lote %s por fallo del proveedor",
 	"Lot %s recalled: affected stock is held.":"Lote %s retirado: las existencias afectadas quedan retenidas.",
+	"Supplier recall.":"Retirada de proveedor.",
 	"No fault found: held by the recall.":"Sin fallos: retenido por la retirada.",
 	"Recalled: every unit is credited and none goes back on sale.":"Retirado: se abonan todas las unidades y ninguna vuelve a la venta.",
 	"“Lot %s is on hold and may be in your order. We do not know the cause yet. Please set the goods aside and do not use them. We will write again when we know more.”":"«El lote %s está retenido y puede estar en su pedido. Todavía no conocemos la causa. Aparte la mercancía y no la use. Volveremos a escribir cuando sepamos más.»",

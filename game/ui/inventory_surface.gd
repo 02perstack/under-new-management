@@ -1065,7 +1065,9 @@ func recall_block(lines: Array, reopen: Callable) -> void:
 			[roundi(where.stock),roundi(where.wip),roundi(where.products),roundi(where.external),roundi(where.returned),roundi(where.sent_back),roundi(where.scrapped)]))
 		lines.append("    "+L.f("%d of %d received units accounted for · %d unaffected%s",[roundi(where.total),roundi(where.expected),int(where.unaffected),
 			" · "+L.t("mixed batches held whole") if where.mixed else ""]))
-		recall_customers(lines,"recall",id,reopen)
+		var customers: Array=[]
+		recall_customers(customers,"recall",id,reopen)
+		lines.append_array(customers.map(func(line): return "    "+line))
 		if entry.has("requalified"):
 			lines.append("    "+L.f("Supplier requalified by %s: %s",[entry.requalified.by,L.dynamic(entry.requalified.evidence)]))
 		elif entry.trigger=="supplier":
@@ -1142,10 +1144,10 @@ func recall_customers(lines: Array, kind: String, id: int, reopen: Callable) -> 
 		if Recall.notice_issue(main.model,kind,id,ref,false).is_empty():
 			main.report_dialogs.report_link(L.f("%s: wait for more facts",name),func(): recall_act(Recall.decide(main.model,kind,id,ref,false),L.f("%s: waiting. The customer has not been told.",name),reopen))
 		if Recall.remedy_issue(main.model,kind,id,ref).is_empty(): recall_remedies(kind,id,row,name,reopen)
-		if not row.customer.is_empty() and row.customer not in records and main.model.s.has("business"):
+		if not row.customer.is_empty() and row.customer not in records and main.model.is_business():
 			records.append(row.customer)
 			lines.append("    "+L.dynamic(main.model.customer_relationship_line(row.customer)))
-	if main.model.s.has("business"):
+	if main.model.is_business():
 		lines.append("  "+L.t("Telling a customer costs nothing and does not change its record. A refund gives the price back. A replacement is a normal order at no charge: it uses material and crew time, and arrives on time or late like any other."))
 
 ## Refund and replacement go through the return and shipping rules the site already has.

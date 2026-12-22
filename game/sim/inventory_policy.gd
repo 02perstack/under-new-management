@@ -639,7 +639,7 @@ static func replace_shipped(ledger: Dictionary, shipped_id: int, minute: int) ->
 	var left: int=int(old.quantity)-returned_from(ledger,shipped_id)-replaced_for(ledger,shipped_id)
 	for record in ledger.lots:
 		if left<1 or record.state!="finished" or record.item!=old.item or int(record.quantity)<1: continue
-		var sent: Dictionary=ship(ledger,int(record.id),mini(left,int(record.quantity)),"REPL-%d" % (ledger.moves.size()+1),minute,int(old.get("order",-1)))
+		var sent: Dictionary=ship(ledger,int(record.id),mini(left,int(record.quantity)),"REPL-%d" % (ledger.lots.filter(func(other): return other.has("replaces")).size()+1),minute,int(old.get("order",-1)))
 		if sent.has("lot"): sent.lot.replaces=shipped_id
 		return sent
 	return {"error":"No unaffected finished stock of %s is ready to replace them." % old.item}
