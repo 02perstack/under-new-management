@@ -717,7 +717,7 @@ const UI={
 	"Load %s is not in staging.":"La carga %s no está en la zona de expedición.",
 	"Load %s is already on a shipment.":"La carga %s ya está en un envío.",
 	"Shipment %s is not waiting to load.":"El envío %s no está esperando la carga.",
-	"Shipment %s misses the pickup at minute %d: the shared forklift is busy until minute %d, so loading would finish at minute %d.":"El envío %s pierde la recogida del minuto %d: la carretilla elevadora compartida está ocupada hasta el minuto %d, así que la carga terminaría en el minuto %d.",
+	"Shipment %s misses the pickup at minute %d: the shared forklift is busy until minute %d, so loading would finish at minute %d.":"El envío %s pierde la recogida del minuto %d: la carretilla compartida está ocupada hasta el minuto %d, así que la carga terminaría en el minuto %d.",
 	"Shipment %s misses the pickup at minute %d: loading would finish at minute %d.":"El envío %s pierde la recogida del minuto %d: la carga terminaría en el minuto %d.",
 	"Shipment %s is not loading.":"El envío %s no se está cargando.",
 	"Shipment %s finishes loading at minute %d.":"El envío %s termina de cargarse en el minuto %d.",

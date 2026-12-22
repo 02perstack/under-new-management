@@ -533,6 +533,7 @@ func start_rework(job: Dictionary) -> void:
 	job.stage=ASSEMBLY
 	if job.has("route"):
 		job.route_index=job.route.rfind(ASSEMBLY,maxi(0,int(job.route_index)-1)) # the last Assembly before the check that failed it
+		if int(job.route_index)<0: job.route_index=job.route.rfind(ASSEMBLY) # stopped at a gate before its first Assembly
 
 func order_bill(job: Dictionary) -> Array:
 	if job.has("bom"): return job.bom

@@ -9,7 +9,7 @@ func run() -> void:
 	assert(progress.save(game.shell.CASUAL_PROGRESS_PATH)==OK)
 	game.shell.open_casual_start()
 	var cards=game.shell.menu_box.find_children("*","Button",true,false)
-	assert(cards.any(func(card): return card.text.begins_with("First Workshop") and card.text.contains("Best finish: 135m.")))
+	assert(cards.any(func(card): return card.text.begins_with("First Workshop") and card.text.contains("Best finish: 2h 15m.")))
 	game.shell.record_casual_result("First Workshop",160)
 	assert(progress.load(game.shell.CASUAL_PROGRESS_PATH)==OK)
 	assert(progress.get_value("best_minutes","First Workshop")==135)

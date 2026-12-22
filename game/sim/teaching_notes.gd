@@ -9,7 +9,8 @@ const TEXTS=["title","prerequisite","assessment_can_claim","assessment_cannot_cl
 
 static func case_files() -> Array[String]:
 	var out: Array[String]=[]
-	for f in DirAccess.get_files_at(DIR): if f.ends_with(".json"): out.append(f)
+	# The campaign's own questions (#441) are played alone, not run by a facilitator.
+	for f in DirAccess.get_files_at(DIR): if f.ends_with(".json") and f!="programme-checks.json": out.append(f)
 	out.sort()
 	return out
 
