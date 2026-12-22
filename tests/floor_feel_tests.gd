@@ -218,13 +218,40 @@ func notices_and_toasts() -> void:
 	check(link.text.begins_with("! Safety stop\n") and link.text.contains(name),"the problem comes first and the name is whole: "+link.text)
 	check(link.autowrap_mode!=TextServer.AUTOWRAP_OFF and not link.clip_text and link.size.y>=44.0,"it wraps instead of cutting")
 	row.queue_free()
+	game.fork_baseline(true)
 	for panel in [game.debrief_board,game.product_panel]:
+		check(hud.ghost_button.visible and hud.happening_button.visible,"the shortcuts show on the open floor")
 		panel.show()
 		await settle()
-		check(inbox.under_desk and (inbox.stack==null or not inbox.stack.visible) and not hud.ghost_button.visible and not hud.happening_button.visible,"#62: notices and floor shortcuts leave %s clear" % panel.name)
+		check(inbox.under_desk and (inbox.stack==null or not inbox.stack.visible) and not hud.ghost_button.visible and not hud.happening_button.visible and not game.alerts_button.visible,"#62: notices and floor shortcuts leave %s clear" % panel.name)
 		panel.hide()
 		await settle()
-		check(not inbox.under_desk and hud.ghost_button.visible,"and come back after it")
+		check(not inbox.under_desk and hud.ghost_button.visible and game.alerts_button.visible,"and come back after it")
+	await shift_end()
+	mentor_and_time_off()
+
+func shift_end() -> void:
+	game.reset_shift(false)
+	game.shell.enter_session()
+	await settle()
+	var working: Color=game.floor_painter.floor_light()
+	check(game.play_button.text.begins_with("Run"),"a new shift offers Run: "+game.play_button.text)
+	while not game.session_ended(): game.model.tick()
+	game.refresh()
+	await settle()
+	check(game.floor_painter.floor_light()!=working and game.floor_painter.floor_light().a>0.0,"#62: an ended shift has evening light")
+	check(game.play_button.text.begins_with("Review") and game.play_button.theme_type_variation=="AccentButton","and its orange button says Review, not Run: "+game.play_button.text)
+	game.play_button.pressed.emit()
+	await settle()
+	check(game.report_panel.visible,"and opens the report")
+	game.report_panel.hide()
+	game.reset_shift(false)
+	await settle()
+	check(game.play_button.text.begins_with("Run") and game.floor_painter.floor_light()==working,"a restarted shift looks open again")
+
+func mentor_and_time_off() -> void:
+	var marks: Dictionary=game.floor_signals.WORKER_MARKS
+	check(marks["MENTOR"].glyph!=marks["TRAINING"].glyph,"#62: mentoring and training have different marks")
 
 func small_window_build() -> void:
 	for window in [Vector2i(640,360),Vector2i(960,600),Vector2i(1440,900)]:

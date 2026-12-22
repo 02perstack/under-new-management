@@ -1016,7 +1016,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	var captions=[host.play_button.text]
 	if host.shell!=null:
 		var key_name=L.t(OS.get_keycode_string(host.shell.shortcut("run")))
-		for action in ["Run","Pause"]: captions.append("%s  [%s]" % [L.t(action),key_name])
+		for action in ["Run","Pause","Review"]: captions.append("%s  [%s]" % [L.t(action),key_name])
 	for caption_text in captions:
 		run_width=maxf(run_width,host.play_button.get_theme_font("font").get_string_size(caption_text,HORIZONTAL_ALIGNMENT_LEFT,-1,body).x+56.0)
 	var speed_width: float=maxf(56.0,target) if compact else 44.0
@@ -1606,6 +1606,7 @@ func sync() -> void:
 	if caption_box!=null: caption_box.visible=not host.report_panel.visible and caption_rows.any(func(row): return int(row.shown)>=0)
 	var floor_cards: bool=not host.build_mode and not drawer_open and not desk_open()
 	host.rush_promise_button.visible=host.rush_promise_button.visible and not desk_open()
+	host.alerts_button.visible=not host.build_mode and not desk_open() and not host.alerts_button in yielded
 	# #62: a small window's second-row speed buttons would draw over the Business desk.
 	if speed_box!=null: speed_box.visible=not host.report_panel.visible and not (compact and desk_open())
 	# #317: the ticket carries the case title and targets; events show as fading notices.
@@ -2248,7 +2249,7 @@ func iconize() -> void:
 		else:
 			button.tooltip_text=keyed+"\n"+help
 			if "accessibility_name" in button: button.set("accessibility_name",name)
-	host.play_button.icon=hud_icon("Pause" if host.running else "Play",22,UiTheme.CREAM,UiTheme.CREAM)
+	host.play_button.icon=hud_icon("Investigate" if host.session_ended() else ("Pause" if host.running else "Play"),22,UiTheme.CREAM,UiTheme.CREAM)
 	if speed_chip!=null: UiTheme.set_accessible(speed_chip,L.f("Speed %d×",host.speed_picker.get_selected_id()))
 
 var figure_body: int=14

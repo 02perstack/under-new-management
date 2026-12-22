@@ -758,10 +758,15 @@ func daylight() -> Dictionary:
 	return {"phase":"day","alpha":0.0}
 
 
+## #62: an ended shift gets a warm evening light at any hour, so it never looks like the middle of one.
+func floor_light() -> Color:
+	var alpha: float=float(daylight().alpha)
+	return Color(0.36,0.13,0.20,0.24) if alpha<0.24 and main.session_ended() else Color(0.06,0.10,0.24,alpha)
+
+
 func draw_daylight() -> void:
-	var light: Dictionary=daylight()
-	if float(light.alpha)<=0.0: return
-	main.draw_rect(Rect2(Vector2.ZERO,main.size),Color(0.06,0.10,0.24,float(light.alpha)))
+	var light: Color=floor_light()
+	if light.a>0.0: main.draw_rect(Rect2(Vector2.ZERO,main.size),light)
 
 
 func draw_outbound_cart(point: Vector2) -> void:
