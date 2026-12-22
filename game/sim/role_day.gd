@@ -30,6 +30,7 @@ const Strategy=preload("res://game/sim/strategy_ledger.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
 const Handover=preload("res://game/sim/handover.gd")
 const FiveS=preload("res://game/sim/five_s.gd")
+const ServiceAgreement=preload("res://game/sim/service_agreement.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
@@ -42,9 +43,12 @@ const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","
 	"walk_find","stand_in_fix","sort_lot","warn_customers",
 	"clear_area","tell_customer",
 	"care_round","learn","away","invest","revise_target",
-	"kaizen_start","kaizen_follow","bench_check","customer_dates","note","add_plate","pause_machine","try_on_copy","move_machine","book_installer","install_machine","answer_variation"]
+	"kaizen_start","kaizen_follow","bench_check","customer_dates","note","add_plate","pause_machine","try_on_copy","move_machine","book_installer","install_machine","answer_variation",
+	"take_order","settle_date","buy_from","tell_customers","agree_terms","discount","custom_orders","release_cap","dispatch_rule"]
 const WARNED="Customer told that the order may arrive late."
 const PROMISED="Customer told that the order will arrive on time."
+## What customer service told a customer, as written on the order.
+const CALLS={"late":"Customer told that the order will be late.","door":"Customer told about the faulty door hinge."}
 const MAX_TICKS=60
 const MEASURING="Customer told that parts of this order are being measured."
 
@@ -93,6 +97,9 @@ static func facts() -> Dictionary:
 		"orders_out":func(m): return str(m.s.completed),
 		"bench_search":func(m): return str(Kaizen.search(m)),
 		"event_minutes":func(m): return str(maxi(0,Kaizen.remaining(m))),
+		"deliveries":func(m): return " | ".join(_delivery_rows(m)),
+		"refunds":func(m): return str(measures()["refund_count"].call(m)),
+		"extra_order":func(m): return _extra_order_line(m),
 		"learner_skills":func(m): return str(m.s.workers[0].skills.size()),
 		"spares":func(m): return str(m.s.supply.get("spares",0)),
 		"quality_held":func(m): return str(int(m.s.get("quality_hold",false))),
@@ -257,6 +264,37 @@ static func measures() -> Dictionary:
 		"check_agreed":func(m): return int(_noted(m,"result told")==2),
 		"faster_machine":func(m): return int(m.station_level(m.s.stations[1])>1),
 		"gain_held":func(m): return int(Kaizen.book(m).follow.get("held",false)),
+		"money_in_hand":func(m): return int(m.s.cash)+int(m.s.finance.receivables),
+		"custom_mix":func(m): return int(m.s.business.contract=="Custom"),
+		"extra_late":func(m): return int(not _extra_order(m).is_empty() and measures()["extra_on_time"].call(m)==0),
+		"promise_kept":func(m): return 1-int(measures()["extra_late"].call(m)),
+		"seller_clear":func(m): return int(int(Talk.state_for(m,3).clarity)>=15 and int(Talk.state_for(m,3).voice)>=50),
+		"doors_out":func(m): return _doors_out(m).size(),
+		"doors_few":func(m): return int(_doors_out(m).size()<=5),
+		"doors_untold":func(m): return _doors_out(m).filter(func(j): return int(j.id)>=2 and not j.has("returned_at") and not _told(j,CALLS["door"])).size(),
+		"doors_told":func(m): return int(measures()["doors_untold"].call(m)==0),
+		"late_untold":func(m): return m.s.jobs.filter(func(j): return (int(j.finished)>int(j.due) or (j.status!="Delivered" and int(j.due)<=int(m.s.minute))) and not _told(j,CALLS["late"])).size(),
+		"late_told":func(m): return int(measures()["late_untold"].call(m)==0),
+		"refund_count":func(m): return m.s.jobs.filter(func(j): return j.has("returned_at")).size(),
+		"refunds_few":func(m): return int(measures()["refund_count"].call(m)<=1),
+		"sheet_cost":func(m): return _sheet_cost(m),
+		"suppliers_tried":func(m): return Supplier.observed(m,0).values().filter(func(row): return int(row.arrived)>0).size(),
+		"economy_sheets":func(m): return int(Supplier.observed(m,0).get("Economy",{}).get("good_units",0)),
+		"economy_minutes":func(m): return int(Supplier.observed(m,0).get("Economy",{}).get("worst_lead",0)),
+		"called_back":func(m): return _called_back(m),
+		"nothing_called_back":func(m): return int(_called_back(m)==0),
+		"metal_budget_kept":func(m): return int(_sheet_cost(m)<=2050),
+		"extra_open":func(m): return int(_extra_order(m).is_empty()),
+		"extra_northline":func(m): return int(_extra_order(m).get("customer","")==m.BID_CUSTOMERS[0].name),
+		"extra_cedar":func(m): return int(_extra_order(m).get("customer","")==m.BID_CUSTOMERS[1].name),
+		"extra_due":func(m): return int(_extra_order(m).get("due",0)),
+		"extra_done":func(m): return int(_extra_order(m).get("done",0)),
+		"extra_left":func(m): return int(_extra_order(m).get("done",0)>0),
+		"extra_price":func(m): return int(_extra_order(m).get("price",0)),
+		"extra_on_time":func(m): return int(_extra_order(m).get("done",0)>0 and _extra_order(m).done<=_extra_order(m).due),
+		"regular_on_time":func(m): return _regular(m).filter(func(j): return j.status=="Delivered" and int(j.finished)<=int(j.due)).size(),
+		"cutter_failed":func(m): return int(m.s.stations[0].get("broken",false)),
+		"second_place":func(m): return int(int(m.s.business.shift)>1 and m.s.business.has("booked_bid")),
 	}
 
 ## The orders made from the first delivery, and whether every part of one had been measured before it left (#468).
@@ -346,6 +384,41 @@ static func _tomorrow_with(model, changes: Array, cap: int=0) -> int:
 static func _kept_in(model, shift: int) -> int:
 	var from: int=(shift-1)*model.SHIFT_LENGTH
 	return model.s.jobs.filter(func(j): return j.status=="Delivered" and int(j.finished)<=int(j.due) and int(j.due)>from+8 and int(j.due)<=from+model.SHIFT_LENGTH+8).size()
+
+## Orders that reached a customer after assembly with the old, unchecked setting.
+static func _doors_out(model) -> Array:
+	return model.s.jobs.filter(func(j): return j.status=="Delivered" and not j.get("setup_checked",false))
+
+static func _delivery_rows(model) -> Array:
+	var seen: Dictionary=Supplier.observed(model,0)
+	return seen.keys().filter(func(name): return seen[name].checked>0).map(func(name): return "%s · %d · %d / %d" % [name,seen[name].worst_lead,seen[name].good_units,seen[name].ordered_units])
+
+## Paid for sheet metal during the day, less what suppliers credited; the load already on its way at the start is not counted.
+static func _sheet_cost(model) -> int:
+	var bought: Array=model.s.supply.get("purchases",[]).slice(1)
+	return bought.reduce(func(total,p): return total+int(p.cost),0)-model.s.supply.get("lots",[]).reduce(func(total,lot): return total+int(lot.get("credited",0)),0)
+
+## Orders already made or in the making when the metal in them was put on hold.
+static func _called_back(model) -> int:
+	return model.s.jobs.filter(func(j): return j.get("trace",[]).any(func(line): return str(line).contains("placed on hold"))).size()
+
+## The one extra order a shift takes on top of the regular ones: promised for the next shift, or already on the floor.
+## Minutes count from the start of the shift it is made in; `done` is 0 until it has reached the customer.
+static func _extra_order(model) -> Dictionary:
+	for job in model.s.jobs:
+		if job.has("customer"): return {"customer":job.customer,"due":int(job.due)-model.shift_start(),"price":int(job.price),
+			"done":int(job.finished)-model.shift_start() if job.status=="Delivered" else 0}
+	var booked: Dictionary=model.s.business.get("booked_bid",{})
+	return {} if booked.is_empty() else {"customer":booked.name,"due":int(booked.due),"price":int(booked.price),"done":0}
+
+static func _extra_order_line(model) -> String:
+	var order: Dictionary=_extra_order(model)
+	return "" if order.is_empty() else "%s · %d · %s" % [order.customer,order.due,model.dollars(order.price)]
+
+## The current shift's own regular orders.
+static func _regular(model) -> Array:
+	var orders: Array=model.s.jobs.filter(func(j): return not j.has("customer"))
+	return orders.slice(8*(int(model.s.business.shift)-1))
 
 static func measured(model, role: Dictionary) -> Dictionary:
 	var values: Dictionary={}
@@ -809,6 +882,39 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 		"answer_variation":
 			var answered: String=Capital.answer_variation(model,str(d.project),str(d.choice),str(d.approver),str(d.reason))
 			return {"ok":answered.contains("variation answered"),"text":answered}
+		"take_order":
+			# `customer` -1 is the one the extra place has not gone to. With `if_open` a promise already made simply stands.
+			if d.get("if_open",false) and not _extra_order(model).is_empty(): return _empty_ok("")
+			var buyer: int=int(d.customer) if int(d.customer)>=0 else measures()["extra_northline"].call(model)
+			var taken: String=model.book_bid(buyer,bool(d.get("relaxed",false)))
+			return {"ok":taken.begins_with("Customer commitment"),"text":taken}
+		"settle_date":
+			# Before a promise the first customer takes the later date for less; after it, only the smaller change is left.
+			if _extra_order(model).is_empty(): return _apply(model,{"do":"take_order","customer":d.customer,"relaxed":true})
+			return _apply(model,{"do":"revise_commitment"})
+		"buy_from":
+			# The buyer's own limit, or Mara's, is checked by the delegation as for any purchase.
+			model.choose_supplier(int(d.material),int(d.supplier))
+			return Delegation.act(model,str(d.role),"purchase",int(d.material))
+		"tell_customers":
+			# About a fault: everyone who already has such an order. About a delay: everyone still waiting for today's.
+			for job in (_doors_out(model) if d.about=="door" else model.s.jobs.filter(func(j): return j.status!="Delivered")): model.trace_order(job,CALLS[d.about])
+			return _empty_ok("")
+		"agree_terms":
+			# Standing terms, and the first order under them for the next shift.
+			var agreed: String=ServiceAgreement.propose(model,int(d.customer),int(d.lead),int(model.BID_CUSTOMERS[int(d.customer)].term),int(d.percent))
+			if not agreed.contains(" accepts: "): return {"ok":false,"text":agreed}
+			return _apply(model,{"do":"take_order","customer":d.customer})
+		"discount":
+			var cheaper: Dictionary=model.s.jobs[int(d.order)]
+			if cheaper.status=="Delivered": return {"ok":false,"text":"This order has already been billed."}
+			cheaper.price=roundi(int(cheaper.price)*(100-int(d.percent))/100.0)
+			return _empty_ok("")
+		"custom_orders":
+			model.s.business.contract="Custom"
+			return _empty_ok("")
+		"release_cap": return _empty_ok(model.set_wip_cap(int(d.cap)))
+		"dispatch_rule": return _empty_ok(model.set_dispatch_policy(str(d.policy)))
 		"huddle": return Huddle.hold(model,d.participants.map(func(p): return int(p)),Huddle.keys(Huddle.board(model)),int(d.minutes),bool(d.listen))
 	return {"ok":false,"text":"Unknown decision."}
 
@@ -835,13 +941,22 @@ static func _clear_machine(model, d: Dictionary) -> bool:
 	return int(machine.busy)<0
 
 static func _setup(model, setup: Dictionary) -> void:
-	model.start_business(int(setup.business))
+	model.start_business(int(setup.business),int(setup.get("difficulty",1)))
 	if setup.has("cash"):
 		model.s.cash=float(setup.cash)
 		model.s.finance.opening_cash=model.s.cash
 		Ledger.open(model.s)
 		model.declare_opening_stock()
 		model.begin_shift_finances()
+	if setup.has("sheets"):
+		# The day opens with this much sheet metal, at list price, instead of the shop's usual shelf.
+		model.s.supply.stock[0]=int(setup.sheets)
+		model.s.supply.received[0]=int(setup.sheets)
+		Ledger.open(model.s)
+		model.declare_opening_stock()
+		model.begin_shift_finances()
+	if setup.has("cap"): model.set_wip_cap(int(setup.cap))
+	if setup.has("job_minutes"): for station in model.s.stations: station.process_minutes=int(setup.job_minutes)
 	for appointment in setup.get("appoint",[]):
 		Delegation.appoint(model,str(appointment.role),int(appointment.holder),int(appointment.backup),int(appointment.limit))
 	model.s.supply.spares=int(setup.get("spares",1))

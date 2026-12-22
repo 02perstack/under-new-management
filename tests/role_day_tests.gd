@@ -2,7 +2,7 @@ extends "res://tests/test_case.gd"
 ## #451 role days: a role is data over the one simulation. Checks the data of every role (sources cited, Spanish,
 ## review status never claimed), what a role sees and cannot see, that out-of-authority decisions are escalated
 ## and the three pilot days (#452 operator, #461 team leader, #488 plant manager) run on the real model.
-## The playable days (`moments`) are in role_day_floor_tests.gd, role_day_office_tests.gd and role_day_management_tests.gd.
+## The playable days (`moments`) are in role_day_<floor|planning|customers|office|management>_tests.gd.
 
 const RoleDay=preload("res://game/sim/role_day.gd")
 const PILOTS=["production_operator","team_leader","plant_manager"]

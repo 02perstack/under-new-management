@@ -7,7 +7,9 @@ const Ui=preload("res://game/ui/role_day_ui.gd")
 ## checks that no area is left out, so a new playable day needs nothing here.
 const SUITES={
 	"floor":["On the shop floor"],
-	"office":["Planning and engineering","Customers and suppliers","Money, people and environment"],
+	"planning":["Planning and engineering"],
+	"customers":["Customers and suppliers"],
+	"office":["Money, people and environment"],
 	"management":["Running the business"]}
 
 func play_areas(suite: String) -> void:
