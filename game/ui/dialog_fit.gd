@@ -34,7 +34,7 @@ static func added(node: Node) -> void:
 
 ## In a small window, dialogs, menus and tooltips get the text growth of the HUD and reports.
 static func grow(window: Window) -> void:
-	var size: int=UiTheme.body_size(window.get_tree().root.size)
+	var size: int=UiTheme.body_size(UiTheme.window_pixels(window.get_tree().root))
 	# A long menu takes the largest text that still shows its last row.
 	if window is PopupMenu and window.item_count>0: size=clampi(int((screen_size(window).y/window.item_count-6)/1.4),UiTheme.BODY_SIZE,size)
 	if window.theme==null or window.has_meta("text_growth"):

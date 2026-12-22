@@ -383,7 +383,7 @@ func continue_card(data: Dictionary) -> Control:
 	# A set max_lines_visible reserves that many lines, and an uncapped label that trims asks for no height at all,
 	# so do both only when the wrapped text is longer.
 	note.resized.connect(func():
-		var most: int=2 if UiTheme.window_scale(get_window().size)<0.75 else 4  # the buttons below must stay in view
+		var most: int=2 if UiTheme.window_scale(UiTheme.window_pixels(get_window()))<0.75 else 4  # the buttons below must stay in view
 		var long: bool=note.get_line_count()>most
 		note.max_lines_visible=most if long else -1
 		note.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS if long else TextServer.OVERRUN_NO_TRIMMING)
