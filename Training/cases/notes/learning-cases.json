@@ -73,7 +73,7 @@
       "objective": "Use waiting evidence by stage to name the limiting stage before changing anything.",
       "watch_for": "Learners who change the stage they already suspected without testing it against the waiting counts.",
       "questions": [
-        "Which stage holds the most waiting jobs?",
+        "Which stage holds the most waiting orders?",
         "What would you change, and what would you leave alone?"
       ],
       "example_answer": "The evidence names the stage with the longest waiting list, here Assembly, so I change only that stage and leave Cutting alone. I re-read the waiting counts afterwards to see whether the constraint has moved."
@@ -112,7 +112,7 @@
         "What did you expect to be late before running?",
         "What carried over from the earlier case and what did not?"
       ],
-      "example_answer": "I predicted the first missed promise and why, ran to it, listed waiting jobs by stage or receipt and named the limiting resource from the evidence. The method carried over; the specific stage did not, because here the limit was the dock, not a machine."
+      "example_answer": "I predicted the first missed promise and why, ran to it, listed waiting orders by stage or receipt and named the limiting resource from the evidence. The method carried over; the specific stage did not, because here the limit was the dock, not a machine."
     },
     "training_options": {
       "objective": "Compare paid training, supervised practice and other cover before committing a worker.",

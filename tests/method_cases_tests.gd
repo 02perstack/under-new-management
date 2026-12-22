@@ -126,7 +126,7 @@ func run() -> void:
 		link.pressed.emit()
 		check(game.report_text.text.contains("The faster machine that shipped nothing extra") and game.report_text.text.contains("Seventy to ninety"),"the list shows every case by problem")
 		for data in all.values(): check(not game.report_text.text.contains(str(data.method_name)),"the list names no method: "+str(data.method_name))
-		var open: Button=game.report_links.get_children().filter(func(b): return b.text=="Six days for a job that takes under an hour")[0]
+		var open: Button=game.report_links.get_children().filter(func(b): return b.text=="Six days for an order that takes under an hour")[0]
 		open.pressed.emit()
 		check(game.report_text.text.contains("2,880 minutes") and not game.report_text.text.contains("Value Stream Mapping"),"the case opens on the problem without the method name")
 		var steps := 0
@@ -141,7 +141,7 @@ func run() -> void:
 		var spanish_link: Button=game.report_links.get_children().filter(func(b): return b.text==L.t("Case files: problems to solve"))[0]
 		check(spanish_link.text!="Case files: problems to solve","the board link is translated")
 		spanish_link.pressed.emit()
-		check(game.report_text.text.contains("Seis días para un trabajo"),"the Spanish list is translated")
+		check(game.report_text.text.contains("Seis días para un pedido"),"the Spanish list is translated")
 		L.select_locale("en")
 	check(not game.model.s.has("hoshin"),"ACC-1101: passing another case leaves strategy deployment off")
 	for choice in pick("seventy_to_ninety",true): check(Cases.answer(game.model,"seventy_to_ninety",choice).is_empty(),"strategy case answered")

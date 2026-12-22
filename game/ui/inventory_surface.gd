@@ -712,7 +712,7 @@ func pick_block(lines: Array[String], reopen: Callable) -> void:
 	if wave().is_empty(): return
 	lines.append("")
 	lines.append(L.f("OUTBOUND PICKS · shift ends minute %d",int(wave().ends)))
-	for line in wave().picks: lines.append("  %s · %s" % [line.ref,amount(line.item,int(line.quantity))])
+	for line in wave().picks: lines.append("  %s · %s" % [L.show(line.ref),amount(line.item,int(line.quantity))])
 	if not wave().has("done") and minute()<int(wave().ends):
 		var preview: Dictionary=Ledger.pick_preview(ledger(),minute())
 		for policy in preview:
@@ -1169,7 +1169,7 @@ func ask(title: String, fields: Array, apply: Callable) -> ConfirmationDialog:
 		body.add_child(caption)
 		if field.has("options"):
 			var picker=OptionButton.new()
-			for option in field.options: picker.add_item(option)
+			for option in field.options: picker.add_item(L.show(option))
 			body.add_child(picker)
 			inputs.append(picker)
 		else:
@@ -1180,7 +1180,8 @@ func ask(title: String, fields: Array, apply: Callable) -> ConfirmationDialog:
 			body.add_child(spin)
 			inputs.append(spin)
 	dialog.confirmed.connect(func():
-		var values: Array=inputs.map(func(input): return input.get_item_text(input.selected) if input is OptionButton else int(input.value))
+		# The option as offered, not as shown: an order's reference is written another way on screen.
+		var values: Array=range(inputs.size()).map(func(index): return fields[index].options[inputs[index].selected] if inputs[index] is OptionButton else int(inputs[index].value))
 		dialog.queue_free()
 		apply.call(values)
 	)

@@ -498,5 +498,5 @@ func ticket_checks() -> void:
 	L.select_locale("es")
 	game.refresh()
 	await settle()
-	check(hud.ticket_toggle.text.contains("ORDEN DE TRABAJO"),"the ticket header reads in Spanish: "+hud.ticket_toggle.text)
+	check(hud.ticket_toggle.text.contains("FICHA DE PEDIDO"),"the ticket header reads in Spanish: "+hud.ticket_toggle.text)
 	L.select_locale("en")

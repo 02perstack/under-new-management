@@ -1693,7 +1693,7 @@ func sync_goals() -> void:
 	# #64: the scenario opens with what it practises.
 	var practised: Array=ConceptIndex.for_session(host.model)
 	if not practised.is_empty(): lines.append(L.f("Practising: %s",", ".join(practised)))
-	var header: String=L.t("JOB TICKET")
+	var header: String=L.t("ORDER TICKET")
 	if host.tracked_order>=0 and host.tracked_order<host.model.s.jobs.size():
 		var job: Dictionary=host.model.s.jobs[host.tracked_order]
 		# #432 Stage 57: the followed order says where it stands, through delivery and payment.

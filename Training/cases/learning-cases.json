@@ -76,7 +76,7 @@
   },
   "diagnosis": {
     "scenario": "wrong-bottleneck.json",
-    "method": "Use observed waiting jobs by stage to test the cause, then change the stage the evidence names.",
+    "method": "Use observed waiting orders by stage to test the cause, then change the stage the evidence names.",
     "expected_stage": 1,
     "stage_names": [
       "Cutting",
@@ -218,7 +218,7 @@
     "brief": "A different shop, different wording, no hints. Apply the diagnosis method from the earlier case without being told which stage to look at.",
     "steps": [
       "Write what you expect to be late and why before running.",
-      "Run to the first missed promise and list the jobs waiting by stage or by receipt.",
+      "Run to the first missed promise and list the orders waiting by stage or by receipt.",
       "Name the limiting resource from the evidence, then change only that.",
       "Say what the earlier case taught you that you reused, and what did not carry over."
     ],

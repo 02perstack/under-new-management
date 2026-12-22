@@ -266,7 +266,12 @@ static func happening(model) -> Dictionary:
 	var orders: int=model.s.jobs.reduce(func(count,job): return count+int(not job.has("component_for")),0)
 	# A finished shift answers how it went, not what is waiting.
 	if model.shift_ended() or (orders>0 and model.open_orders()==0 and not model.s.get("casual_factory",false)):
-		return {"text":L.f("The shift is over. %d of %d orders were delivered on time.",[model.on_time(),totals(model).due]),"station":-1,"job":-1}
+		var result: Dictionary=totals(model)
+		var late: Dictionary=worst_late(model)
+		var next: String=""
+		if not late.is_empty(): next=" "+L.f("Look into this late order first: %s.",L.job(late.name))
+		elif int(result.due)>0 and int(result.on_time)==int(result.due): next=" "+L.t("Every promise was kept. The shift report shows what to improve next.")
+		return {"text":L.f("The shift is over. %d of %d orders were delivered on time.",[model.on_time(),result.due])+next,"station":-1,"job":int(late.get("id",-1)),"over":true}
 	var queues: Dictionary={}
 	var waiting: Array=model.s.jobs.filter(func(job): return job.status in ["Waiting","Blocked output"])
 	if waiting.is_empty(): waiting=model.s.jobs.filter(func(job): return job.status=="Backlog" and not job.has("component_for"))
@@ -274,7 +279,7 @@ static func happening(model) -> Dictionary:
 	for job in waiting: queues.get_or_add(int(job.stage),[]).append(job)
 	if queues.is_empty():
 		var wip: int=model.FlowMetrics.floor_counts(model).wip
-		return {"text":L.f("Nothing is waiting in a queue. %d orders are in production.",wip),"station":-1,"job":-1}
+		return {"text":L.f("Nothing is waiting in a queue. Orders in production: %d.",wip),"station":-1,"job":-1}
 	var stage: int=-1
 	for kind in queues:
 		if stage<0 or queues[kind].size()>queues[stage].size(): stage=kind

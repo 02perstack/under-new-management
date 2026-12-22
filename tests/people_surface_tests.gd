@@ -360,7 +360,7 @@ func delegation(game) -> void:
 	model.s.delegation.roles.floor.erase("successor")
 	game.people_surface.show_delegation()
 	await settle()
-	check(await click_link(game,"Simulate Jules's absence (60m)"),"the holder's absence is simulated by mouse")
+	check(await click_link(game,"Simulate Jules's absence (1h 0m)"),"the holder's absence is simulated by mouse")
 	check(page(game).contains("acting now: Ren (backup for Jules)"),"the backup acts while the holder is away")
 	game.selected_station=1
 	game.people_surface.show_delegation()
@@ -544,7 +544,7 @@ func labour(game) -> void:
 	check(surge.within_coverage and not surge.overtime.is_empty(),"MF-037 the surge plan stays within qualified coverage and hours using overtime: "+str(surge.rows))
 	var text: String=page(game)
 	for row in surge.rows:
-		check(text.contains("%s: %dm needed · %dm regular · %dm overtime · %dm short" % [row.role,row.needed,row.regular,row.overtime,row.gap]),"the %s row is shown" % row.role)
+		check(text.contains("%s: %s needed · %s regular · %s overtime · %s short" % ([row.role]+[row.needed,row.regular,row.overtime,row.gap].map(func(minutes): return L.duration(int(minutes))))),"the %s row is shown" % row.role)
 	check(text.contains("PEAK · OVERTIME, A TEMPORARY WORKER OR DECLINING WORK") and text.contains("Overtime: wage cost") and text.contains("Temporary worker: wage cost") and text.contains("Decline work: wage cost"),"#1289 the labour plan page compares overtime, a temporary worker and declining work")
 	# #1302: the draft survives a page change and a save and load, goes stale when availability changes, and a stale one is refused.
 	check(People.draft(model).demand==1 and not People.draft(model).stale,"the chosen plan is kept as a current draft")
@@ -601,7 +601,7 @@ func labour(game) -> void:
 	check(page(game).contains("IMPROVEMENT IDEAS") and page(game).contains("Recorded: ") and await click_link(game,"Ask %s for an idea" % asker),"#1290 the roster offers an idea from a recorded delay")
 	check(page(game).contains("%s proposes: Remove the cause of this delay" % asker) and page(game).contains("waiting for your answer"),"#1290 the proposal names the worker and its delay")
 	model.s.completed=maxi(int(model.s.completed),1) # a baseline needs something delivered
-	check(await click_link(game,"Fund %s's idea now" % asker) and page(game).contains("trial running, 60m protected"),"#1290 funding protects the time and starts the trial")
+	check(await click_link(game,"Fund %s's idea now" % asker) and page(game).contains("trial running, 1h 0m protected"),"#1290 funding protects the time and starts the trial")
 	proved.append("ACC-283 standard and surge plans within qualified coverage; repeated overtime visible the next shift and the shift after starts tired")
 
 # ---------------------------------------------------------------- ACC-284 floor walk

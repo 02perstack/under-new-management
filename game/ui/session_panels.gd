@@ -344,7 +344,7 @@ static func employee_voice(model, person: Dictionary) -> String:
 	match state.get("ambition","steady"):
 		"mentor": return L.t("Who could use a hand learning my job?")
 		"broaden": return L.t("Could I learn another process this shift?")
-		"priorities": return L.t("Which job should I put first if the queue grows?")
+		"priorities": return L.t("Which order should I put first if the queue grows?")
 		"steady": return L.t("I'd like to keep this rhythm going.")
 	return L.f("Can I take more %s work today?",L.t(model.TYPES[int(str(state.ambition).get_slice(":",1))]))
 

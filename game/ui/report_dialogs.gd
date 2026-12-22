@@ -1794,7 +1794,8 @@ func show_happening() -> void:
 		main.selected_station=station
 		report_navigation_link(L.f("Inspect %s",L.t(main.model.station_name(main.model.s.stations[station]))),show_happening,func(): investigate("machine",station))
 	var job: int=reading.job
-	if job>=0: report_navigation_link(L.t("Inspect the first waiting order"),show_happening,func(): inspect_order(job))
+	if reading.has("over"): report_navigation_link(L.t("Shift report"),show_happening,main.show_report)
+	if job>=0: report_navigation_link(L.t("Inspect the late order" if reading.has("over") else "Inspect the first waiting order"),show_happening,func(): inspect_order(job))
 	for found in signs:
 		if found.entity.is_empty(): continue
 		var entity: String=found.entity

@@ -928,7 +928,7 @@ func open_route_builder(item_id: String, focus_station: int) -> void:
 	var kinds=OptionButton.new()
 	kinds.name="NewOperation"
 	kinds.accessibility_name=L.t("Operation to add")
-	for kind in Model.TYPES.size(): kinds.add_item("%s · %dm" % [L.t(Model.TYPES[kind]),Model.DURATIONS[kind]],kind)
+	for kind in Model.TYPES.size(): kinds.add_item(L.t(Model.TYPES[kind])+" · "+L.duration(Model.DURATIONS[kind]),kind)
 	kinds.select(kinds.get_item_index(Model.INSPECTION))
 	tools.add_child(kinds)
 	var builder=preload("res://game/ui/diagram_builder.gd").new()
