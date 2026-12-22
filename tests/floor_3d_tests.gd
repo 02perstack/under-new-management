@@ -128,3 +128,7 @@ func training() -> void:
 	check(game.report_panel.visible and desk.tabs[desk.tab].TITLE=="Safety walk" and desk.tabs[desk.tab].machine==4,"N opens the walk's note at the machine you look at")
 	game.report_panel.hide()
 	floor_3d.leave_eyes()
+	await frames()
+	key(KEY_F)
+	check(floor_3d.eyes,"F opens first person")
+	floor_3d.leave_eyes()

@@ -655,6 +655,7 @@ func _unhandled_key_input(event) -> void:
 		KEY_DOWN: main.pan.y-=20
 		KEY_HOME: main.pan=Vector2.ZERO; main.zoom=DEFAULT_ZOOM
 		KEY_W: cycle_walls()
+		KEY_F: main.floor_3d.enter_eyes()
 		KEY_Q: rotate_camera(-1)
 		KEY_E: rotate_camera(1)
 	main.queue_redraw()
