@@ -39,7 +39,8 @@ const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","
 	"hold_lot","scrap_lot","return_lot","read_meter",
 	"repair","hold_assembly","coach_setup",
 	"walk_find","stand_in_fix","sort_lot","warn_customers",
-	"clear_area","tell_customer"]
+	"clear_area","tell_customer",
+	"care_round","learn","away","invest","revise_target"]
 const WARNED="Customer told that the order may arrive late."
 const PROMISED="Customer told that the order will arrive on time."
 const MAX_TICKS=60
@@ -62,6 +63,9 @@ static func facts() -> Dictionary:
 		"product_revision":func(m): return str(m.s.get("business",{}).get("product_plan",{}).get("revision",0)),
 		"capital_projects":func(m): return str(m.s.get(Capital.KEY,{}).get("projects",[]).size()),
 		"board_targets":func(m): return str(m.s.get(Board.KEY,{}).get("quarters",[]).size()),
+		"board_number":func(m): return str(Board.target(m,0).get("on_time_percent","")),
+		"quarter_on_time":func(m): return "%d / %d" % [_kept(m),_kept(m)+_missed(m)],
+		"assembly_people":func(m): return str(measures()["assemblers"].call(m)),
 		"customer_terms":func(m): return str(m.s.get("business",{}).get("customer_terms",0)),
 		"development_goals":func(m): return str(m.s.workers.reduce(func(total,w): return total+w.get("development_goals",[]).size(),0)),
 		"reserved_windows":func(m): return str(m.s.workers.reduce(func(total,w): return total+w.get("reserved_work",[]).size(),0)),
@@ -198,6 +202,17 @@ static func measures() -> Dictionary:
 		"steps_learned":func(m): return Teaching.record_for(m,3,1).get("steps",{}).size(),
 		"sam_signed_off":func(m): return int(1 in m.s.workers[3].skills),
 		"machine_stopped":func(m): return int(Safety.reports(m.s).any(func(r): return r.stopped and not r.has("restart"))),
+		"promises_missed":func(m): return _missed(m),
+		"kept_share":func(m): return _kept(m)*100/maxi(1,_kept(m)+_missed(m)),
+		"board_target":func(m): return int(Board.target(m,0).get("on_time_percent",0)),
+		"target_met":func(m): return int(_kept(m)*100>=int(Board.target(m,0).get("on_time_percent",101))*(_kept(m)+_missed(m))),
+		"voice_1":func(m): return _crew_score(m,1,"voice"),
+		"voice_lowest":func(m): return range(m.s.workers.size()).map(func(i): return _crew_score(m,i,"voice")).min(),
+		"none_broken":func(m): return int(not m.s.stations.any(func(st): return st.get("broken",false))),
+		"tired_most":func(m): return m.s.workers.map(func(w): return int(w.wellbeing.fatigue)/10 if w.has("wellbeing") else 0).max(),
+		"rested":func(m): return int(m.s.workers.all(func(w): return int(w.get("wellbeing",{}).get("fatigue",0))<700)),
+		"proven":func(m): return m.s.workers.filter(func(w): return w.get("development_goals",[]).any(func(g): return g.has("reviewed_at"))).size(),
+		"loads_by_others":func(m): return m.s.get(Delegation.KEY,{}).get("audit",[]).filter(func(a): return a.action=="purchase" and a.result=="done").size(),
 	}
 
 ## The orders made from the first delivery, and whether every part of one had been measured before it left (#468).
@@ -254,6 +269,10 @@ static func _metal_first(model) -> bool:
 ## Orders delivered by their promised time on every shift so far; on_time starts again each morning.
 static func _kept(model) -> int:
 	return model.s.jobs.filter(func(job): return int(job.finished)>=0 and int(job.finished)<=int(job.due)).size()
+
+## Orders of every shift so far whose promised time has passed: delivered late, or still not out.
+static func _missed(model) -> int:
+	return model.s.jobs.filter(func(job): return int(job.due)<=int(model.s.minute) and not (int(job.finished)>=0 and int(job.finished)<=int(job.due))).size()
 
 static func _arrived(model, order: int) -> int:
 	var job: Dictionary=model.s.jobs[order]
@@ -646,6 +665,34 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 		"tell_customer":
 			model.trace_order(model.s.jobs[int(d.order)],PROMISED if d.on_time else WARNED)
 			return {"ok":true,"text":""}
+		"care_round":
+			# A standing routine, tried every minute of its `wait`: within the spending limit, the floor lead keeps a spare part in
+			# the store and looks after each idle machine worn past `wear` and each broken one. A refusal stands until the next shift.
+			var lead: Dictionary=model.s.get(Delegation.KEY,{}).get("roles",{}).get("floor",{})
+			if not lead.is_empty() and int(model.s.supply.spares)==0 and int(model.s.supply.get("spare_due",0))==0:
+				Delegation.reset_spend(model,lead)
+				if int(lead.spent)+model.SPARE_COST<=int(lead.limit) and model.buy_spare().contains("Arrival"): lead.spent=int(lead.spent)+model.SPARE_COST
+			for index in model.s.stations.size():
+				var worn: Dictionary=model.s.stations[index]
+				var broken: bool=worn.get("broken",false)
+				if int(worn.get("service_left",0))>0 or (broken and int(model.s.supply.spares)==0): continue
+				if not broken and (int(worn.get("wear",0))<int(d.wear) or not model.station_available(worn)): continue
+				if model.s.get(Delegation.KEY,{}).get("audit",[]).any(func(a): return a.action=="service" and a.result=="refused" and int(a.minute)>=model.shift_start()): break
+				Delegation.act(model,"floor","service",index)
+			return {"ok":false,"text":""}
+		"learn":
+			# Tried every minute of its `wait`: courses between jobs until the process is learned, then a goal that records the first
+			# finished operations. Somebody who already has that goal changes nothing, and nothing is said.
+			if int(d.kind) not in model.s.workers[int(d.worker)].skills: model.train(int(d.worker))
+			return {"ok":People.start_development_goal(model,int(d.worker),int(d.kind)).contains("set a goal"),"text":""}
+		"away":
+			# Someone is away for reasons of their own, and nothing is held against them.
+			model.s.workers[int(d.worker)].get_or_add("incident_absences",[]).append([int(d.start),int(d.end)])
+			return _empty_ok("")
+		"invest": return _empty_ok(Strategy.apply(model,str(d.option)))
+		"revise_target":
+			var moved: String=Board.commit(model,int(d.quarter),int(d.revenue),int(d.on_time_percent),true)
+			return {"ok":moved.contains("target revised"),"text":moved}
 		"huddle": return Huddle.hold(model,d.participants.map(func(p): return int(p)),Huddle.keys(Huddle.board(model)),int(d.minutes),bool(d.listen))
 	return {"ok":false,"text":"Unknown decision."}
 
