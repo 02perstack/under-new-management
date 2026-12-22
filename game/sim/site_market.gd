@@ -51,7 +51,7 @@ const BLOCKING_EFFECTS=["dock","wall","leveller"]
 ## Per-site state set aside whole while a site is parked. Limit: a floor system not listed here stays shared and
 ## is not checked by switch(); add its key here (and to the test) when a system binds to stations or workers.
 const FLOOR_KEYS=["stations","workers","site","site_items","site_item_next","site_base","links","shipping",
-	"equipment","five_s","hazards","maintenance","continuity","quality_gates","poka_yoke","outbound","utility_interruption",
+	"equipment","five_s","hazards","maintenance","continuity","public_crisis","quality_gates","poka_yoke","outbound","utility_interruption",
 	"safety_incidents","safety_reports","safety_authority","safety_ergonomics","safety_psychosocial","room_works","packaging","item_store_cell","crew_plan","roles",
 	"floor_walks","safety_walk","safety_drills","kaizen_event","inherited","crew_rapport",
 	"huddle","handover","leadership","delegation","process_audit"]

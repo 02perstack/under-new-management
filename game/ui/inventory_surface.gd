@@ -44,6 +44,7 @@ const Ledger=preload("res://game/sim/inventory_policy.gd")
 const LoadPlan=preload("res://game/sim/load_plan.gd")
 const Tracking=preload("res://game/sim/stock_tracking.gd")
 const Recall=preload("res://game/sim/recall_notice.gd")
+const PublicCrisis=preload("res://game/sim/public_crisis.gd")
 const OrderPath=preload("res://game/ui/order_path.gd")
 const Rules=preload("res://game/sim/scheduling.gd")
 const Policy=preload("res://game/sim/release_policy.gd")
@@ -1153,6 +1154,8 @@ func recall_customers(lines: Array, kind: String, id: int, reopen: Callable) -> 
 		if not row.customer.is_empty() and row.customer not in records and main.model.is_business():
 			records.append(row.customer)
 			lines.append("    "+L.dynamic(main.model.customer_relationship_line(row.customer)))
+	if {"kind":kind,"ref":id} in PublicCrisis.topics(main.model):
+		main.report_dialogs.report_link(L.t("A journalist asks about this lot"),func(): main.operations_desk.crisis.show_topic(kind,id))
 	if main.model.is_business():
 		lines.append("  "+L.t("Telling a customer costs nothing and does not change its record. A refund gives the price back. A replacement is a normal order at no charge: it uses material and crew time, and arrives on time or late like any other."))
 

@@ -376,7 +376,7 @@ static func book_extra_pickup(model) -> String:
 static func advance(model) -> void:
 	var config: Dictionary=model.s.shipping
 	if config.has("yard_gate"): advance_yard_truck(model)
-	var queue: Array=model.s.jobs.filter(func(job): return job.status=="Ready to dispatch" and not job.has("outbound_handed"))
+	var queue: Array=model.s.jobs.filter(func(job): return job.status=="Ready to dispatch" and not job.has("outbound_handed") and not model.PublicCrisis.on_slip(model.s,job))
 	queue.sort_custom(func(a,b): return a.id<b.id if a.due==b.due else a.due<b.due)
 	if model.s.minute in config.get("cancelled_pickups",[]):
 		model.log_f("Carrier pickup cancelled. Next planned departure at minute %d.",[next_pickup(config,model.s.minute+1)])

@@ -25,6 +25,7 @@ const Rooms=preload("res://game/sim/room_abilities.gd")
 const Units=preload("res://game/sim/units.gd")
 const Draws=preload("res://game/sim/draws.gd")
 const Parts=preload("res://game/sim/production_parts.gd")
+const PublicCrisis=preload("res://game/sim/public_crisis.gd")
 const Outage=preload("res://game/sim/utility_interruption.gd")
 const Quote=preload("res://game/sim/quote_model.gd")
 const Capital=preload("res://game/sim/capital_plan.gd")
@@ -747,6 +748,7 @@ static func recover(model, id: int, by: int) -> String:
 	for entry in book.get("events",[]):
 		if int(entry.id)==id: event=entry
 	if event.is_empty() or event.state!="ended": return "Recover after the disruption has ended."
+	if not PublicCrisis.caught_up(model.s,event): return "Enter the paper slips before recording the recovery."
 	if not Safety.has_authority(model,by): return "Recovery needs the acting floor lead, general manager or business lead."
 	var check: Dictionary=integrity(model,event)
 	event.state="recovered"
@@ -771,6 +773,7 @@ static func compare_responses(model, kind: String, start: int, duration: int, mi
 		for minute in minutes:
 			if sample.shift_ended(): break
 			sample.tick()
+			PublicCrisis.catch_up(sample)
 		var check: Dictionary=integrity(sample,event) if event.has("snapshot") else {}
 		result[response]={"completed":int(sample.s.completed)-completed,"released":int(sample.s.released)-released,
 			"on_time":sample.on_time()-on_time,"cost":int(event.cost),"cash":float(sample.s.cash)-cash,"integrity":check}
@@ -853,8 +856,9 @@ static func valid_continuity(state: Dictionary) -> bool:
 		if event.get("kind") not in DISRUPTIONS or event.get("response") not in RESPONSES or event.get("state") not in ["scheduled","active","ended","recovered"]: return false
 		if not Units.whole(event.get("start"),0,2147483647) or not Units.whole(event.get("end"),int(event.start)+1,2147483647) or not Units.whole(event.get("cost"),0,2147483647): return false
 		if not event.get("stations") is Array or not event.stations.all(func(index): return Units.whole(index,0,state.stations.size()-1)) or not event.get("supplier") is String: return false
-		var size: int=9+int(event.has("snapshot"))+int(event.has("recovered"))
+		var size: int=9+int(event.has("snapshot"))+int(event.has("recovered"))+int(event.has("slips"))+int(event.has("entry"))
 		if event.size()!=size or event.has("snapshot")!=(event.state!="scheduled") or event.has("recovered")!=(event.state=="recovered"): return false
+		if not PublicCrisis.valid_slips(state,event): return false
 		if event.has("snapshot") and (not event.snapshot is Dictionary or event.snapshot.size()!=10): return false
 		if event.has("recovered"):
 			var r=event.recovered
