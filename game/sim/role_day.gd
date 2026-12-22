@@ -32,7 +32,7 @@ const FiveS=preload("res://game/sim/five_s.gd")
 const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
 const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix",
-	"service_idle","kaizen_start","kaizen_follow","bench_check","repair_when_down","book_bid","customer_dates","move_machine","upgrade","note","try_on_copy","add_plate","pause_machine","book_installer","install_machine","answer_variation"]
+	"service_idle","kaizen_start","kaizen_follow","bench_check","repair_when_down","customer_dates","move_machine","upgrade","note","try_on_copy","add_plate","pause_machine","book_installer","install_machine","answer_variation"]
 const MAX_TICKS=60
 
 static func data() -> Dictionary:
@@ -93,7 +93,6 @@ static func measures() -> Dictionary:
 	return {
 		"trust_1":func(m): return _crew_score(m,1,"trust"),
 		"voice_2":func(m): return _crew_score(m,2,"voice"),
-		"finished":func(m): return int(m.s.completed),
 		"kept_today":func(m): return _kept(m,1),
 		"kept_tomorrow":func(m): return _kept(m,2),
 		"search":func(m): return Kaizen.search(m),
@@ -295,9 +294,6 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			# Waits for the breakdown, then starts the repair if there is a spare part.
 			if not model.s.stations[int(d.station)].get("broken",false): return {"ok":false,"text":""}
 			return Delegation.act(model,str(d.role),"service",int(d.station))
-		"book_bid":
-			var booked_bid: String=model.book_bid(int(d.index),bool(d.get("relaxed",false)))
-			return {"ok":booked_bid.begins_with("Customer commitment"),"text":booked_bid}
 		"customer_dates":
 			# Sales has agreed new due minutes with the customers named.
 			model.set_due_dates(model.s.jobs.map(func(job): return int(d.dues.get(str(job.id),job.due))))
