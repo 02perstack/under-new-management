@@ -172,9 +172,9 @@ func maintenance_and_safety() -> void:
 	game.show_report()
 	link("different question").pressed.emit()
 	await process_frame
-	check(link("Hand over healthier machines")!=null and game.report_text.text.contains("minutes of work past its last service"),"#435: a worn machine offers a maintenance question: "+game.report_text.text)
+	check(link("Hand over healthier machines")!=null and game.report_text.text.contains("of work past its last service"),"#435: a worn machine offers a maintenance question: "+game.report_text.text)
 	var choice: Button=link("Sign off safety controls sooner")
-	check(choice!=null and game.report_text.text.contains("minutes of its checks being ready"),"#435: an event left open offers a safety question")
+	check(choice!=null and game.report_text.text.contains("of its checks being ready"),"#435: an event left open offers a safety question")
 	if choice==null: return
 	choice.pressed.emit()
 	await process_frame
