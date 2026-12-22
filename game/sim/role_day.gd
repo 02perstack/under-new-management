@@ -30,7 +30,9 @@ const Strategy=preload("res://game/sim/strategy_ledger.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
 const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
-const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix"]
+const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix",
+	"take_order","settle_date","dispatch_rule",
+	"service_idle"]
 const MAX_TICKS=60
 
 static func data() -> Dictionary:
@@ -76,13 +78,43 @@ static func facts() -> Dictionary:
 		"broken":func(m): return ", ".join(m.s.stations.filter(func(st): return st.get("broken",false)).map(func(st): return m.station_name(st))),
 		"concerns":func(m): return str(Safety.indicators(m.s).concerns_raised),
 		"audit":func(m): return "\n".join(Delegation.audit_lines(m)),
+		"extra_order":func(m): return _extra_order_line(m),
 	}
 
 ## What a playable day measures beyond the shared counts: whole numbers read from the model. A role lists the ones it
 ## uses in `play.measures`; its texts show them as {name} and its goals name them as `fact`.
 static func measures() -> Dictionary:
 	return {
+		"extra_open":func(m): return int(_extra_order(m).is_empty()),
+		"extra_northline":func(m): return int(_extra_order(m).get("customer","")==m.BID_CUSTOMERS[0].name),
+		"extra_cedar":func(m): return int(_extra_order(m).get("customer","")==m.BID_CUSTOMERS[1].name),
+		"extra_due":func(m): return int(_extra_order(m).get("due",0)),
+		"extra_done":func(m): return int(_extra_order(m).get("done",0)),
+		"extra_left":func(m): return int(_extra_order(m).get("done",0)>0),
+		"extra_price":func(m): return int(_extra_order(m).get("price",0)),
+		"extra_on_time":func(m): return int(_extra_order(m).get("done",0)>0 and _extra_order(m).done<=_extra_order(m).due),
+		"regular_on_time":func(m): return _regular(m).filter(func(j): return j.status=="Delivered" and int(j.finished)<=int(j.due)).size(),
+		"cutter_failed":func(m): return int(m.s.stations[0].get("broken",false)),
+		"second_place":func(m): return int(int(m.s.business.shift)>1 and m.s.business.has("booked_bid")),
 	}
+
+## The one extra order a shift takes on top of the regular ones: promised for the next shift, or already on the floor.
+## Minutes count from the start of the shift it is made in; `done` is 0 until it has reached the customer.
+static func _extra_order(model) -> Dictionary:
+	for job in model.s.jobs:
+		if job.has("customer"): return {"customer":job.customer,"due":int(job.due)-model.shift_start(),"price":int(job.price),
+			"done":int(job.finished)-model.shift_start() if job.status=="Delivered" else 0}
+	var booked: Dictionary=model.s.business.get("booked_bid",{})
+	return {} if booked.is_empty() else {"customer":booked.name,"due":int(booked.due),"price":int(booked.price),"done":0}
+
+static func _extra_order_line(model) -> String:
+	var order: Dictionary=_extra_order(model)
+	return "" if order.is_empty() else "%s · %d · %s" % [order.customer,order.due,model.dollars(order.price)]
+
+## The current shift's own regular orders.
+static func _regular(model) -> Array:
+	var orders: Array=model.s.jobs.filter(func(j): return not j.has("customer"))
+	return orders.slice(8*(int(model.s.business.shift)-1))
 
 static func measured(model, role: Dictionary) -> Dictionary:
 	var values: Dictionary={}
@@ -350,6 +382,22 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 				Safety.record_evidence(model,int(r.id),lead,"Guard checked closed and secure")
 				last=Safety.authorise_restart(model,int(r.id),lead)
 			return {"ok":last.contains("authorised"),"text":last}
+		"take_order":
+			# `customer` -1 is the one the extra place has not gone to. With `if_open` a promise already made simply stands.
+			if d.get("if_open",false) and not _extra_order(model).is_empty(): return _empty_ok("")
+			var buyer: int=int(d.customer) if int(d.customer)>=0 else measures()["extra_northline"].call(model)
+			var taken: String=model.book_bid(buyer,bool(d.get("relaxed",false)))
+			return {"ok":taken.begins_with("Customer commitment"),"text":taken}
+		"settle_date":
+			# Before a promise the first customer takes the later date for less; after it, only the smaller change is left.
+			if _extra_order(model).is_empty(): return _apply(model,{"do":"take_order","customer":d.customer,"relaxed":true})
+			return _apply(model,{"do":"revise_commitment"})
+		"dispatch_rule": return _empty_ok(model.set_dispatch_policy(str(d.policy)))
+		"service_idle":
+			# A running machine is serviced between batches: until then the request waits, without filling the audit.
+			var machine: Dictionary=model.s.stations[int(d.station)]
+			if int(machine.get("service_left",0))>0 or (not machine.get("broken",false) and not model.station_available(machine)): return {"ok":false,"text":"Wait until the station is idle."}
+			return Delegation.act(model,str(d.role),"service",int(d.station))
 		"huddle": return Huddle.hold(model,d.participants.map(func(p): return int(p)),Huddle.keys(Huddle.board(model)),int(d.minutes),bool(d.listen))
 	return {"ok":false,"text":"Unknown decision."}
 
@@ -358,6 +406,16 @@ static func _setup(model, setup: Dictionary) -> void:
 	for appointment in setup.get("appoint",[]):
 		Delegation.appoint(model,str(appointment.role),int(appointment.holder),int(appointment.backup),int(appointment.limit))
 	model.s.supply.spares=int(setup.get("spares",1))
+	if setup.has("sheets"):
+		# The day opens with this much sheet metal, at list price, instead of the shop's usual shelf.
+		model.s.supply.stock[0]=int(setup.sheets)
+		model.s.supply.received[0]=int(setup.sheets)
+		Ledger.open(model.s)
+		model.declare_opening_stock()
+		model.begin_shift_finances()
+	if setup.has("cap"): model.set_wip_cap(int(setup.cap))
+	if setup.has("job_minutes"): for station in model.s.stations: station.process_minutes=int(setup.job_minutes)
+	for index in setup.get("wear",{}): model.s.stations[int(index)].wear=int(setup.wear[index])
 	for index in setup.get("broken",[]): model.s.stations[int(index)].broken=true
 	if setup.has("kaizen"): Kaizen.configure(model,setup.kaizen)
 	for absence in setup.get("absences",[]): model.s.workers[int(absence.worker)].incident_absences=[[0,int(absence.until)]]

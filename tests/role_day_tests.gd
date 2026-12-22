@@ -49,6 +49,19 @@ func playable(id: String, role: Dictionary) -> void:
 	check((spanish.debrief+"".join(spanish.log)).find("{")<0 and spanish.debrief!=RoleDay.play(id,best).debrief,id+" has a complete Spanish day")
 	print("%s: %d days played in %d ms, goals met %s" % [id,results.size(),Time.get_ticks_msec()-started,results])
 
+## The minutes Jules quotes to the sales representative are the simulation's own projection for that floor.
+func quoted_minutes(day: Dictionary) -> void:
+	var model=RoleDay.Model.new()
+	RoleDay._setup(model,day.play.setup)
+	model.s.stations[0].wear=0 # his figures count on a cutting machine that keeps running
+	while int(model.s.minute)<int(day.moments[1].at): model.tick()
+	var now: Dictionary=RoleDay.Quote.preview(model,0)
+	var later: Dictionary=RoleDay.Quote.preview(model,0,true)
+	var cedar: Dictionary=RoleDay.Quote.preview(model,1)
+	check([now.delivery,now.newly_late,cedar.delivery,cedar.on_time,later.delivery,later.newly_late]==[118,3,187,false,141,2],"sales: Jules quotes the projected minutes: %s" % [[now.delivery,now.newly_late,cedar.delivery,cedar.on_time,later.delivery,later.newly_late]])
+	var said: String=RoleDay.play("sales_representative",[2]).prompt
+	for minute in [now.delivery,cedar.delivery,later.delivery]: check(said.contains("minute %d" % minute),"sales: the prompt says minute %d" % minute)
+
 func run() -> void:
 	var roles: Dictionary=RoleDay.roles()
 	check(PILOTS.all(func(p): return roles.has(p)),"the file holds the three pilot roles")
@@ -161,6 +174,7 @@ func run() -> void:
 			check(result.counts.capital_planned==1 and result.counts.refused==1,"not-ready capability launch remains blocked")
 		print(id,result.counts,result.goals.map(func(g): return g.met))
 	for id in roles: if roles[id].has("moments"): playable(id,roles[id])
+	quoted_minutes(roles.sales_representative)
 	for id in PILOTS: print(id,results[id].counts,results[id].goals.map(func(g): return g.met))
 	if failures.is_empty():
 		print("PASS: role days %d checks: #451 pilot and draft roles run as data over the one simulation with sourced research, Spanish text and no claimed expert check." % checks)
