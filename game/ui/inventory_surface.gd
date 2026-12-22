@@ -41,6 +41,7 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const WRITE_OFF_REASONS=["Damaged","Unrecorded use","Lost or stolen","Cause unknown"]
 const Ledger=preload("res://game/sim/inventory_policy.gd")
+const LoadPlan=preload("res://game/sim/load_plan.gd")
 const Tracking=preload("res://game/sim/stock_tracking.gd")
 const Recall=preload("res://game/sim/recall_notice.gd")
 const OrderPath=preload("res://game/ui/order_path.gd")
@@ -510,10 +511,11 @@ func stock_order(order: Dictionary) -> String:
 	var result: Dictionary=Ledger.complete_work_order(ledger(),order,minute(),Ledger.first_zone(ledger(),"finished"))
 	return done(result.error) if result.has("error") else L.f("WO %d made %s as %s.",[int(order.id)+1,amount(result.lot.item,int(result.lot.quantity)),lot_name(int(result.lot.id))])
 
-## Floor orders a stock shipment may bill: unbilled in full, not started on the floor, and the order the shipment is for if one was named.
+## Floor orders a stock shipment may bill: unbilled in full, not started on the floor, not shipped by the outbound desk, and
+## the order the shipment is for if one was named.
 func billable_orders(item: String, shipment: String="") -> Array:
 	var named: Array=ledger().lots.filter(func(entry): return entry.state=="shipped" and entry.shipment==shipment and entry.item==item and entry.has("order")).map(func(entry): return int(entry.order))
-	return main.model.s.jobs.filter(func(job): return job.status!="Delivered" and not job.has("payment_due") and int(job.get("started",-1))<0 and job.get("ledger_item",item)==item and (named.is_empty() or int(job.id) in named))
+	return main.model.s.jobs.filter(func(job): return job.status!="Delivered" and not job.has("payment_due") and int(job.get("started",-1))<0 and job.get("ledger_item",item)==item and not LoadPlan.from_stock(main.model,str(job.get("outbound_order",""))) and (named.is_empty() or int(job.id) in named))
 
 func open_ship(lot_id: int, reopen: Callable) -> ConfirmationDialog:
 	var entry: Dictionary=Ledger.lot(ledger(),lot_id)
@@ -559,7 +561,9 @@ func grade_return(lot_id: int, saleable: int, repairable: int, rejected: int, by
 	var result: Dictionary=Ledger.grade_return(ledger(),lot_id,saleable,repairable,rejected,by,minute())
 	if result.has("error"): return done(result.error)
 	var recalled: bool=Ledger.under_recall(ledger(),lot_id)
-	var credit: int=main.model.credit_shipment_return(str(entry.shipment),str(entry.item),saleable+repairable+(rejected if recalled else 0)) if main.model.s.has("finance") else 0
+	var sold: Dictionary=entry
+	while sold.state!="shipped" and int(sold.parent)>=0: sold=Ledger.lot(ledger(),int(sold.parent))
+	var credit: int=main.model.credit_shipment_return(str(entry.shipment),str(entry.item),saleable+repairable+(rejected if recalled else 0),int(sold.get("order",-1))) if main.model.s.has("finance") else 0
 	return L.f("Graded: %d saleable, %d repairable, %d rejected. Credit %s.",[saleable,repairable,rejected,L.money(credit)])+(" "+L.t("Recalled: every unit is credited and none goes back on sale.") if recalled else "")
 
 func authoriser_field() -> Dictionary:
@@ -886,7 +890,8 @@ func lot_line(entry: Dictionary) -> String:
 	var supplier: String=" · %s %s" % [entry.supplier,entry.supplier_lot] if not str(entry.supplier).is_empty() else ""
 	var po: String=" · PO %d" % (int(entry.po)+1) if int(entry.po)>=0 else ""
 	var why: String=" · "+L.dynamic(str(entry.reason)) if entry.has("reason") and not str(entry.reason).is_empty() else ""
-	return "  %s · %s · %s · %s%s%s%s" % [lot_name(int(entry.id)),entry.item,amount(entry.item,int(entry.quantity)),state_word(entry.state)+" · "+where,supplier,po,why]
+	var packed: String=" · "+L.f("load %s",entry.load) if entry.has("load") else ""
+	return "  %s · %s · %s · %s%s%s%s%s" % [lot_name(int(entry.id)),entry.item,amount(entry.item,int(entry.quantity)),state_word(entry.state)+" · "+where,packed,supplier,po,why]
 
 # ---------------------------------------------------------------- clipboard pages
 
@@ -1183,7 +1188,7 @@ func lot_actions(entry: Dictionary, reopen: Callable) -> void:
 			else: main.report_dialogs.report_link(L.f("Inspect %s…",lot_name(id)),func(): open_inspect(id,reopen))
 		"returned":
 			if entry.origin=="customer_return": main.report_dialogs.report_link(L.f("Send %s to inspection…",lot_name(id)),func(): open_inspect_return(id,reopen))
-		"available","reserved","finished":
+		"available","reserved","finished" when not entry.has("load"):
 			main.report_dialogs.report_link(L.f("Move %s…",lot_name(id)),func(): open_move(id,reopen))
 			if entry.state=="available": main.report_dialogs.report_link(L.f("Hold %s…",lot_name(id)),func(): open_hold(id,reopen))
 			if entry.state=="finished": main.report_dialogs.report_link(L.f("Ship %s…",lot_name(id)),func(): open_ship(id,reopen))
@@ -1246,6 +1251,9 @@ func trace_lines(lot_id: int) -> Array[String]:
 func show_trace(lot_id: int, back: Callable=Callable()) -> void:
 	page_start("STOCK TERMINAL")
 	main.report_text.text="\n".join(trace_lines(lot_id))
+	for id in Ledger.descendants(ledger(),lot_id):
+		var load_id: String=str(Ledger.lot(ledger(),int(id)).get("load",""))
+		if not load_id.is_empty(): main.report_dialogs.report_link(L.f("Open load %s",load_id),func(): main.freight_surface.show_load(load_id))
 	main.report_dialogs.report_link(L.t("Back to the inventory ledger"),back if back.is_valid() else show_ledger)
 
 # ---------------------------------------------------------------- dialogs

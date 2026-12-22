@@ -485,6 +485,9 @@ func show_figures(index: int) -> void:
 	back_links()
 	finish(lines)
 
+func show_current_figure(path: String) -> void:
+	show_figure(Statements.week_of(maxi(int(model().s.minute)-1,0)),path)
+
 ## One figure's entries, the newest 20 on the page; the CSV holds them all.
 func show_figure(index: int, path: String) -> void:
 	begin("TRACE A FIGURE","figure")
@@ -498,6 +501,13 @@ func show_figure(index: int, path: String) -> void:
 		lines.append(L.f("  %d earlier entries, %s in all (export to list them)",[rows.size()-20,L.money_cents(earlier/100.0)]))
 	for row in rows.slice(-20):
 		lines.append(L.f("  minute %d · %s %s · %s · %s",[int(row.minute),L.dynamic(str(row.kind)),str(row.ref),L.money_cents(int(row.cents)/100.0),source(row)]))
+	# An entry of an order the outbound desk ships leads back to its loads, lots and trucks (#21).
+	var desk_orders: Array=[]
+	for row in rows.slice(-20):
+		var parts: PackedStringArray=str(row.ref).split(":")
+		var job: Dictionary=model().s.jobs[int(parts[1])] if parts.size()==3 and parts[0]=="order" and parts[1].is_valid_int() and int(parts[1])<model().s.jobs.size() else {}
+		if job.get("shipments",[]).any(func(bill): return bill.id==parts[2]) and job.has("outbound_order") and job.outbound_order not in desk_orders: desk_orders.append(job.outbound_order)
+	for order_id in desk_orders: link(L.f("Timeline for %s",order_id),func(): main.freight_surface.show_order(order_id))
 	link(L.t("Export these entries (CSV)"),func(): export_trace(index,path))
 	link(L.t("Choose another figure"),func(): show_figures(index))
 	back_links()

@@ -436,6 +436,8 @@ static func drop_finished_records(state: Dictionary, index: int) -> void:
 		elif int(duties[role].get("successor",{}).get("worker",-1))==index: duties[role].erase("successor")
 	for entry in state.get("delegation",{}).get("audit",[]):
 		if int(entry.actor_index)==index: entry.actor_index=-1
+	for truck in state.get("outbound",{}).get("shipments",[]):
+		if truck.state!="loading" and int(truck.get("handler",-1))==index: truck.erase("handler")
 	for entry in state.get("process_audit",{}).get("audits",[])+state.stations.filter(func(machine): return machine.has("instruction")).map(func(machine): return machine.instruction):
 		if int(entry.by)==index: entry.by=-1
 

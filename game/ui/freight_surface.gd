@@ -28,6 +28,7 @@ extends RefCounted
 const Packaging=preload("res://game/sim/packaging.gd")
 const LoadPlan=preload("res://game/sim/load_plan.gd")
 const Returns=preload("res://game/sim/returns.gd")
+const Ledger=preload("res://game/sim/inventory_policy.gd")
 const QuoteModel=preload("res://game/sim/quote_model.gd")
 const L=preload("res://game/ui/localization.gd")
 const ITEMS_KEY="production_definition"
@@ -66,10 +67,13 @@ func mark_ready(order_id: String, qty: int) -> String:
 	return done(LoadPlan.mark_ready(plan(),order_id,qty,minute()),L.f("Order %s: %d ready to pack.",[order_id,qty]))
 
 ## Pack `qty` units of an order at a station. The profile is the first that fits unless one is named; serial
-## items take serials <order>-<n> unless given. Returns the shown message, including rejected profiles.
+## items take serials <order>-<n> unless given. An order filled from stock takes finished lots of its own revision,
+## the oldest first unless `lots` names them (#21). Returns the shown message, including rejected profiles.
 func pack(order_id: String, qty: int, station_id: String, profile_id: String="", lots: Array=[], serials: Array=[]) -> String:
 	var order: Dictionary=Packaging.find(plan().orders,order_id)
 	if order.is_empty(): return L.dynamic("Unknown order %s." % order_id)
+	var stock: Dictionary=LoadPlan.stock_for(main.model,order,qty,lots) if LoadPlan.from_stock(main.model,order_id) else {}
+	if stock.has("error"): return L.dynamic(stock.error)
 	var line: Dictionary=Packaging.content_line(items(),str(order.item),qty,order_id,lots,serials)
 	if line.has("error"): return L.dynamic(line.error)
 	if serials.is_empty() and serial_item(str(order.item)):
@@ -84,6 +88,7 @@ func pack(order_id: String, qty: int, station_id: String, profile_id: String="",
 	var result: Dictionary=Packaging.pack(pk(),station_id,str(choice.profile),[line],minute())
 	if result.has("error"): return L.dynamic(result.error)
 	var unit_load: Dictionary=result.load
+	if stock.has("rows"): LoadPlan.take_stock(main.model,order,unit_load,stock.rows)
 	var text: String=L.f("Packed %s: %s at %s, ready at minute %d (%d min).",[unit_load.id,profile_name(unit_load.profile),station_name(unit_load.station),int(unit_load.ready_at),int(unit_load.ready_at)-int(unit_load.packed_at)])
 	if not choice.rejected.is_empty(): text+=" "+rejections(choice.rejected)
 	decisions.append("%03dm %s" % [minute(),text])
@@ -130,13 +135,13 @@ func book(carrier_id: String, slot: int, load_ids: Array) -> String:
 	return done("",L.f("Booked %s on %s: pickup minute %d, ETA minute %d, freight %s.",[result.shipment.id,carrier_name(carrier_id),slot,int(result.shipment.eta),L.money(int(result.shipment.freight_cost))]))
 
 func start_loading(shipment_id: String) -> String:
-	return done(LoadPlan.start_loading(plan(),pk(),shipment_id,minute()),L.f("Loading %s.",shipment_id))
+	return done(LoadPlan.load_truck(main.model,shipment_id),L.f("Loading %s.",shipment_id))
 
 func finish_loading(shipment_id: String) -> String:
 	return done(LoadPlan.finish_loading(plan(),pk(),shipment_id,minute()),L.f("%s loaded.",shipment_id))
 
 func release(shipment_id: String) -> String:
-	return done(LoadPlan.release(plan(),pk(),shipment_id,minute()),L.f("%s released and departed through the gate.",shipment_id))
+	return done(LoadPlan.depart(main.model,shipment_id),L.f("%s released and departed through the gate.",shipment_id))
 
 func options(shipment_id: String) -> Array:
 	return LoadPlan.missed_options(plan(),pk(),shipment_id,minute())
@@ -147,7 +152,9 @@ func rebook(shipment_id: String, kind: String) -> String:
 func deliver(shipment_id: String, signed_by: String, received: Dictionary={}, refused: bool=false) -> String:
 	var success: String=L.f("%s refused by the customer.",shipment_id) if refused else L.f("%s delivered; proof of delivery signed by %s.",[shipment_id,signed_by])
 	var refusal: String=LoadPlan.deliver(plan(),pk(),shipment_id,minute(),signed_by,received,refused)
-	if refusal.is_empty() and not refused: deliver_floor_orders(shipment_id)
+	if refusal.is_empty() and not refused:
+		LoadPlan.bill_delivery(main.model,shipment_id)
+		deliver_floor_orders(shipment_id)
 	return done(refusal,success)
 
 ## HC-18: floor orders handed to the desk close on the floor when a shipment carrying their desk order is delivered.
@@ -279,6 +286,7 @@ func shipment_lines(shipment: Dictionary) -> Array[String]:
 			if order not in orders: orders.append(order)
 	var lines: Array[String]=[L.f("%s · %s · pickup minute %d · ETA minute %d · freight %s · %s",[shipment.id,carrier_name(shipment.carrier),int(shipment.slot),int(shipment.eta),L.money(int(shipment.freight_cost)),L.t(shipment.state)])]
 	lines.append("  "+L.f("%d loads: %s · orders %s",[loads.size(),", ".join(loads.map(func(unit_load): return unit_load.id)),", ".join(orders)]))
+	if shipment.has("handler"): lines.append("  "+L.f("Loaded by %s",main.model.s.workers[int(shipment.handler)].name))
 	if str(shipment.state) in ["built","loading","loaded"]: lines.append_array(deck_lines(shipment,loads))
 	if not shipment.pod.is_empty():
 		var received: Array=[]
@@ -340,6 +348,43 @@ func promise_lines(order_id: String) -> Array[String]:
 		if shipment.state=="refused": lines.append("  "+L.f("%s refused at minute %d (signed %s): nothing received.",[shipment.id,int(shipment.pod.minute),shipment.pod.signed_by]))
 		else: lines.append("  "+L.f("%s proof of delivery minute %d (%s), signed %s: %d received.",[shipment.id,int(shipment.pod.minute),timing,shipment.pod.signed_by,got]))
 	lines.append("  "+L.f("Invoiced %s · paid %s · credited %s · balance %s",[L.money(int(status.invoiced)),L.money(int(status.paid)),L.money(int(status.credited)),balance_text(int(status.balance))]))
+	if LoadPlan.from_stock(main.model,order_id) and int(status.packed)<int(order.qty):
+		lines.append("  "+L.f("Finished units of %s not packed: %d",[order.item,free_stock(order)]))
+	return lines
+
+func free_stock(order: Dictionary) -> int:
+	return Ledger.quantity_in(Ledger.packable(main.model.s[Ledger.KEY],str(order.item),int(LoadPlan.floor_order(main.model,order.id).get("id",-1))))
+
+## Units of an order that can be packed now: its finished lots, or the units marked ready.
+func packable_units(order: Dictionary) -> int:
+	if LoadPlan.from_stock(main.model,order.id): return mini(int(order.qty)-LoadPlan.packed_from_stock(main.model,order.id),free_stock(order))
+	return int(order.ready)-int(LoadPlan.order_status(plan(),pk(),order.id).packed)
+
+func open_pack(order: Dictionary, reopen: Callable) -> ConfirmationDialog:
+	var units: int=packable_units(order)
+	var names: Array=pk().stations.map(func(station): return station.name)
+	return main.inventory_surface.ask(L.f("Pack %s",order.id),[{"name":L.t("Units"),"min":1,"max":units,"value":units},{"name":L.t("Packing station"),"options":names}],
+		func(values): act(pack(order.id,int(values[0]),str(pk().stations[names.find(values[1])].id)),reopen))
+
+func unbooked_loads() -> Array:
+	return pk().loads.filter(func(unit_load): return unit_load.state=="staged" and not plan().shipments.any(func(s): return unit_load.id in s.loads)).map(func(unit_load): return str(unit_load.id))
+
+## One staged load on the next pickup of a chosen carrier.
+func open_book(reopen: Callable) -> ConfirmationDialog:
+	var slots: Array=plan().carriers.map(func(carrier): return LoadPlan.first_slot(carrier,minute(),minute()))
+	var offered: Array=range(slots.size()).filter(func(index): return int(slots[index])>=0)
+	var names: Array=offered.map(func(index): return L.f("%s, pickup minute %d",[carrier_name(plan().carriers[index].id),int(slots[index])]))
+	return main.inventory_surface.ask(L.t("Book a truck"),[{"name":L.t("Staged load"),"options":unbooked_loads()},{"name":L.t("Carrier and pickup"),"options":names}],func(values):
+		var index: int=offered[names.find(values[1])]
+		act(book(str(plan().carriers[index].id),int(slots[index]),[values[0]]),reopen))
+
+## The floor order's invoices for this desk order, with the reference the statements use.
+func money_lines(order_id: String) -> Array[String]:
+	var lines: Array[String]=[]
+	var job: Dictionary=LoadPlan.floor_order(main.model,order_id)
+	for bill in job.get("shipments",[]):
+		var state: String=L.f("paid at minute %d",int(bill.paid_at)) if bill.has("paid_at") else L.f("payable at minute %d",int(bill.payment_due))
+		lines.append("  "+L.f("%s · %d units · invoiced %s at minute %d · %s · statement reference %s",[bill.id,int(bill.units),L.money(int(bill.amount)),int(bill.invoiced_at),state,"order:%d:%s" % [int(job.id),bill.id]]))
 	return lines
 
 ## A negative balance is a credit the customer is owed.
@@ -365,7 +410,7 @@ func shipping_option_line(name: String, option: Dictionary) -> String:
 
 ## The first two staged, unbooked loads on the first carrier: one truck against two (#1265).
 func shipping_choice() -> Dictionary:
-	var free: Array=pk().loads.filter(func(unit_load): return unit_load.state=="staged" and not plan().shipments.any(func(s): return unit_load.id in s.loads)).map(func(unit_load): return str(unit_load.id))
+	var free: Array=unbooked_loads()
 	if free.size()<2 or plan().carriers.is_empty(): return {}
 	var carrier: String=str(plan().carriers[0].id)
 	var result: Dictionary=LoadPlan.compare_shipping(plan(),pk(),carrier,[free[0]],[free[1]],minute())
@@ -427,7 +472,8 @@ func show_desk() -> void:
 		lines.append_array(promise_lines(order.id))
 		var id: String=order.id
 		var left: int=int(order.qty)-int(order.ready)
-		if left>0: main.report_dialogs.report_link(L.f("Mark %d of %s ready",[left,id]),func(): act(mark_ready(id,left),reopen))
+		if left>0 and not LoadPlan.from_stock(main.model,id): main.report_dialogs.report_link(L.f("Mark %d of %s ready",[left,id]),func(): act(mark_ready(id,left),reopen))
+		if packable_units(order)>0: main.report_dialogs.report_link(L.f("Pack %s…",id),func(): open_pack(order,reopen))
 		main.report_dialogs.report_link(L.f("Timeline for %s",id),func(): show_order(id))
 	lines.append("")
 	lines.append(L.t("LOADS"))
@@ -436,6 +482,7 @@ func show_desk() -> void:
 		var load_id: String=unit_load.id
 		main.report_dialogs.report_link(L.f("Open load %s",load_id),func(): show_load(load_id))
 		if unit_load.state=="packed": main.report_dialogs.report_link(L.f("Move %s to staging",load_id),func(): act(stage(load_id),reopen))
+	if not unbooked_loads().is_empty(): main.report_dialogs.report_link(L.t("Book a truck…"),func(): open_book(reopen))
 	var choice: Dictionary=shipping_choice()
 	if not choice.is_empty():
 		lines.append("")
@@ -459,6 +506,8 @@ func show_desk() -> void:
 			"built": main.report_dialogs.report_link(L.f("Start loading %s",ship_id),func(): act(start_loading(ship_id),reopen))
 			"loading": main.report_dialogs.report_link(L.f("Finish loading %s",ship_id),func(): act(finish_loading(ship_id),reopen))
 			"loaded": main.report_dialogs.report_link(L.f("Verify and release %s",ship_id),func(): act(release(ship_id),reopen))
+			"departed":
+				if minute()>=int(shipment.eta): main.report_dialogs.report_link(L.f("Record delivery of %s",ship_id),func(): act(deliver(ship_id,customer_name(customer_of(LoadPlan.shipment_loads(pk(),shipment)[0]))),reopen))
 			"missed":
 				for option in options(ship_id):
 					lines.append("  "+option_line(option,str(shipment.carrier)))
@@ -488,6 +537,12 @@ func show_load(load_id: String) -> void:
 	var reopen: Callable=func(): show_load(load_id)
 	if not unit_load.hold.is_empty(): main.report_dialogs.report_link(L.f("Relabel %s",load_id),func(): act(relabel(load_id),reopen))
 	main.report_dialogs.report_link(L.f("Verify the label on %s",load_id),func(): act(verify(load_id),reopen))
+	for record in Ledger.lots_in_load(main.model.s.get(Ledger.KEY,{}),load_id):
+		var lot_id: int=int(record.id)
+		main.report_dialogs.report_link(L.f("Trace %s",main.inventory_surface.lot_name(lot_id)),func(): main.inventory_surface.show_trace(lot_id))
+	for order in Packaging.orders_of(unit_load):
+		var order_id: String=order
+		main.report_dialogs.report_link(L.f("Timeline for %s",order_id),func(): show_order(order_id))
 	main.report_dialogs.report_link(L.t("Back to the outbound desk"),show_desk)
 	main.report_text.text="\n".join(lines)
 
@@ -496,6 +551,12 @@ func show_order(order_id: String) -> void:
 	main.session_panels.set_report_style("OUTBOUND DESK")
 	shown_state=main.model.s.hash()
 	var lines: Array[String]=promise_lines(order_id)
+	var money: Array[String]=money_lines(order_id)
+	lines.append_array(money)
+	if not money.is_empty(): main.report_dialogs.report_link(L.t("Trace this week's revenue"),func(): main.finance_surface.show_current_figure("income.revenue"))
+	for unit_load in pk().loads:
+		var load_id: String=unit_load.id
+		if order_id in Packaging.orders_of(unit_load): main.report_dialogs.report_link(L.f("Open load %s",load_id),func(): show_load(load_id))
 	lines.append("")
 	lines.append(L.t("TIMELINE"))
 	for entry in order_timeline(order_id): lines.append(L.f("minute %d · %s · %s",[int(entry.minute),entry.ref,L.dynamic(L.t(entry.event))]))

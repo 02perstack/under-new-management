@@ -140,7 +140,14 @@ func supplier_recall() -> void:
 
 	# Two replacements from the unaffected supplier lot; they cannot be billed.
 	make(book,1,2)
+	var free: Dictionary=book.lots.back()
 	book.items["module@2"].unit_value=400
+	free.order=1
+	check(Recall.replace(model,"recall",0,sold).has("error"),"stock held for another order is not sent as a replacement")
+	free.erase("order")
+	free.load="LOAD-9"
+	check(Recall.replace(model,"recall",0,sold).has("error"),"nor is stock already packed in a load")
+	free.erase("load")
 	var sent: Dictionary=Recall.replace(model,"recall",0,sold)
 	check(sent.has("lot") and int(sent.lot.quantity)==2 and Recall.costs(model,"recall",0).replacements==80000,"good stock replaces two: %s" % str(sent))
 	var row: Dictionary=Recall.row_for(model,"recall",0,sold)
