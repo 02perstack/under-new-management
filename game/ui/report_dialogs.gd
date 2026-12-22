@@ -43,6 +43,7 @@ const ItemInventory=preload("res://game/sim/item_inventory.gd")
 const RegionalNetwork=preload("res://game/sim/regional_network.gd")
 const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
 const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
+const PlayerCampaignUi=preload("res://game/ui/player_campaign_ui.gd")
 const ItemInventoryUI=preload("res://game/ui/item_inventory_ui.gd")
 const RegionalNetworkUI=preload("res://game/ui/regional_network_ui.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
@@ -1717,6 +1718,7 @@ func show_report() -> void:
 		report_link(L.t("Teaching notes by case"),show_teaching_notes)
 		SessionDebrief.add_link(main)
 	IndustryCampaign.append_report(main,lines)
+	PlayerCampaignUi.append_report(main,lines)
 	if main.session_ended():
 		var changes: Array[Dictionary]=GhostPromiseReview.changed_promises(main.model,main.ghost)
 		if not changes.is_empty():

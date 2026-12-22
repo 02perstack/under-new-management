@@ -441,6 +441,7 @@ func open_door(id: String) -> void:
 		"Create":
 			add_mode("Design a site (advanced)","Set the floor shape, machines and routes.",game.open_site_setup)
 			add_mode("Scenario packs (advanced)","Import a data-only pack in the workshop library.",game.open_workshop_library)
+			add_mode("Make a campaign","Put your own scenarios in an order and play them one after another.",game.open_campaign_builder)
 			add_mode("Brand pack","Show a training provider's name and logo.",func(): BrandPack.open(game))
 
 ## Case files and method modules live in the report panel and keep progress on the shift in play, so they open over the floor.

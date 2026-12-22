@@ -2,8 +2,11 @@ extends RefCounted
 
 const Units=preload("res://game/sim/units.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
+const PlayerCampaign=preload("res://game/sim/player_campaign.gd")
 const FORMAT="work-in-motion-content-pack"
-const VERSION=1
+## Version 1 is a list of scenarios. Version 2 (#207) adds the order a campaign plays them in.
+const VERSION=2
+const LIBRARY_VERSION=1
 const STORAGE_PATH="user://content-packs.json"
 const MAX_BYTES=2097152
 const MAX_PACKS=16
@@ -48,8 +51,9 @@ static func parse(text: String) -> Dictionary:
 	return validate_pack(json.data)
 
 static func validate_pack(value) -> Dictionary:
-	if not value is Dictionary or not only_keys(value,["format","version","id","name","scenarios"]): return {"error":"Expected a data-only content pack manifest."}
-	if value.get("format")!=FORMAT or not Units.whole(value.get("version"),VERSION,VERSION): return {"error":"Unsupported content pack format or version."}
+	if not value is Dictionary or not only_keys(value,["format","version","id","name","scenarios","campaign"]): return {"error":"Expected a data-only content pack manifest."}
+	if value.get("format")!=FORMAT or not Units.whole(value.get("version"),1,VERSION): return {"error":"Unsupported content pack format or version."}
+	if value.has("campaign")!=(int(value.version)==2): return {"error":"A version 2 pack holds a campaign, and a version 1 pack does not."}
 	if not valid_id(value.get("id")) or not valid_name(value.get("name")): return {"error":"Pack needs a safe lowercase identifier and a readable name."}
 	var entries=value.get("scenarios")
 	if not entries is Array or entries.is_empty() or entries.size()>MAX_SCENARIOS: return {"error":"A pack must contain 1–16 scenarios."}
@@ -62,6 +66,9 @@ static func validate_pack(value) -> Dictionary:
 		if not entry.get("scenario") is Dictionary or not data_only(entry.scenario): return {"error":"Scenario entries must contain data only; scripts, resources and paths are not accepted."}
 		var checked: Dictionary=Scenario.parse(JSON.stringify(entry.scenario))
 		if checked.has("error"): return {"error":"Scenario %s: %s" % [entry.id,checked.error]}
+	if value.has("campaign"):
+		var campaign_error: String=PlayerCampaign.problem(value.campaign,ids.keys())
+		if not campaign_error.is_empty(): return {"error":campaign_error}
 	return {"pack":value.duplicate(true)}
 
 static func load_installed() -> Dictionary:
@@ -76,7 +83,7 @@ static func load_installed() -> Dictionary:
 	var json=JSON.new()
 	if json.parse(text)!=OK or not json.data is Dictionary: return {"packs":[],"errors":["Installed content pack library is damaged."]}
 	var library: Dictionary=json.data
-	if not only_keys(library,["version","packs"]) or not Units.whole(library.get("version"),VERSION,VERSION) or not library.get("packs") is Array or library.packs.size()>MAX_PACKS:
+	if not only_keys(library,["version","packs"]) or not Units.whole(library.get("version"),LIBRARY_VERSION,LIBRARY_VERSION) or not library.get("packs") is Array or library.packs.size()>MAX_PACKS:
 		return {"packs":[],"errors":["Installed content pack library has an unsupported format."]}
 	var packs: Array=[]
 	var ids: Dictionary={}
@@ -116,7 +123,7 @@ static func remove(id: String) -> String:
 	return store(kept)
 
 static func store(packs: Array) -> String:
-	var contents: String=JSON.stringify({"version":VERSION,"packs":packs})
+	var contents: String=JSON.stringify({"version":LIBRARY_VERSION,"packs":packs})
 	if contents.to_utf8_buffer().size()>MAX_BYTES: return "Installed library would exceed the 2 MiB limit. Previous library retained."
 	var pending: String=STORAGE_PATH+".pending"
 	var file=FileAccess.open(pending,FileAccess.WRITE)
@@ -134,9 +141,9 @@ static func store(packs: Array) -> String:
 		return "Could not commit content pack library. Previous library retained."
 	return ""
 
-static func scenarios() -> Array[Dictionary]:
+static func scenarios(packs: Array=load_installed().packs) -> Array[Dictionary]:
 	var result: Array[Dictionary]=[]
-	for pack in load_installed().packs:
+	for pack in packs:
 		for entry in pack.scenarios:
 			result.append({"pack_id":pack.id,"id":entry.id,"name":entry.name,"scenario":entry.scenario.duplicate(true)})
 	return result

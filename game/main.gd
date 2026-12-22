@@ -160,6 +160,7 @@ const PlacementTool=preload("res://game/ui/placement_tool.gd")
 const ReportDialogs=preload("res://game/ui/report_dialogs.gd")
 const AlertInbox=preload("res://game/ui/alert_inbox.gd")
 const ExperimentUi=preload("res://game/ui/experiment_ui.gd")
+const PlayerCampaignUi=preload("res://game/ui/player_campaign_ui.gd")
 const HudPanels=preload("res://game/ui/hud_panels.gd")
 const CasualMode=preload("res://game/ui/casual_mode.gd")
 const FloorCallouts=preload("res://game/ui/floor_callouts.gd")
@@ -1305,6 +1306,8 @@ func refresh() -> void:
 	if model.is_workplace():
 		var customer_orders: int=model.s.jobs.filter(func(job): return not job.has("component_for")).size()
 		mission.text=L.f("%s · Shift %d\n%d customer order" if customer_orders==1 else "%s · Shift %d\n%d customer orders",[L.t(model.s.workplace.name),model.s.business.shift,customer_orders])
+		var place: String=PlayerCampaignUi.place(model)
+		if not place.is_empty(): mission.text=place+"\n"+mission.text
 	var rush_case: bool=report_dialogs.is_rush_workshop()
 	var promise: int=Investigation.pinned_promise(self)
 	rush_promise_button.visible=promise>=0 and not build_mode and active_drawer!="orders" and (hud==null or not hud.desk_open())
@@ -2551,6 +2554,8 @@ func open_station_buffer() -> void: hud_panels.open_station_buffer()
 func inspect_queue(kind: int) -> void: hud_panels.inspect_queue(kind)
 
 func open_workshop_library(): return casual_mode.open_workshop_library()
+
+func open_campaign_builder() -> void: casual_mode.open_campaign_builder()
 
 func start_workplace_case(source: String) -> String:
 	var result: Dictionary=ScenarioIo.parse(source)
