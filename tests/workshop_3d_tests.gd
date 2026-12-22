@@ -1,9 +1,11 @@
 extends "res://tests/test_case.gd"
-## ACC-4325 to ACC-4330: the 3D view shows what the simulation holds, changes nothing in it, and every model loads.
+## ACC-4325 to ACC-4330 and ACC-4340 to ACC-4345: the 3D view shows what the simulation holds, changes nothing in it, and every model loads.
 const Scene=preload("res://game/render/workshop_3d_scene.gd")
 const View=preload("res://game/ui/workshop_3d.gd")
 const MachineArt=preload("res://game/render/machine_art.gd")
 const L=preload("res://game/ui/localization.gd")
+const Hazards=preload("res://game/sim/hazards.gd")
+const SafetyWalk=preload("res://game/sim/safety_walk.gd")
 
 var game
 
@@ -20,6 +22,9 @@ func run() -> void:
 	await process_frame
 	game.shell.close_menu()
 	positions()
+	hazards()
+	past_an_item()
+	walk_page()
 	await every_case()
 	await screen()
 	await same_result()
@@ -86,6 +91,115 @@ func positions() -> void:
 			var at: Vector3=found["job:%d" % int(job.id)].at/size
 			check(Vector2i(roundi(at.x),roundi(at.z))==model.cell_vec(job.cell),"batch %d stands on its tile" % int(job.id))
 
+func large_workshop() -> Object:
+	game.start_workplace_case(FileAccess.get_file_as_string("res://Training/mature-workshop.json"))
+	game.model.s.erase("hazards")
+	return game.model
+
+## The box a drawn piece fills. Shapes are centred on their place; models stand on it.
+func box_of(piece: Array) -> AABB:
+	if not Scene.SHAPES.has(piece[0]):
+		var size: Vector3=Scene.size_of(piece[0])
+		return piece[1]*AABB(Vector3(-size.x*0.5,0,-size.z*0.5),size)
+	return piece[1]*Scene.shape(piece[0]).get_aabb()
+
+## Items left on the floor, hazard areas, fitted controls and the emergency route can be seen; nothing else is added.
+func hazards() -> void:
+	var model=large_workshop()
+	var size: float=Scene.tile_m(model)
+	check(Scene.safety_props(model).is_empty(),"a floor without recorded hazards shows none")
+	var free: Array=[]
+	for y in model.site_height(): for x in model.site_width(): if not model.blocked(Vector2i(x,y)): free.append(Vector2i(x,y))
+	for kind in Hazards.OBSTRUCTION_KINDS:
+		for high in [10,120,Hazards.MAX_HEIGHT_CM]:
+			model.s.erase("hazards")
+			Hazards.place(model,"Left here",kind,[free[7].x,free[7].y],high)
+			var whole: AABB=box_of(Scene.safety_props(model)[0])
+			for piece in Scene.safety_props(model): whole=whole.merge(box_of(piece))
+			check(absf(whole.end.y-high/100.0)<0.02 and absf(whole.position.y)<0.02,"a %s of %d cm is drawn that high (%.2f m)" % [kind,high,whole.end.y])
+			var tile:=Rect2((Vector2(free[7])-Vector2(0.5,0.5))*size,Vector2.ONE*size)
+			check(tile.encloses(Rect2(whole.position.x,whole.position.z,whole.size.x,whole.size.z)),"a %s stays on its tile" % kind)
+	for kind in Hazards.KINDS:
+		for rotation in 4:
+			model.s.erase("hazards")
+			model.s.stations[6].rotation=rotation
+			Hazards.add_area(model,6,kind,5)
+			var bare: Array=Scene.safety_props(model)
+			check(bare.is_empty()==(kind=="noise"),"%s %s" % [kind,"has nothing to see" if kind=="noise" else "can be seen"])
+			for control in Hazards.KINDS[kind].controls:
+				var spec: Dictionary=Hazards.KINDS[kind].controls[control]
+				model.s.hazards.areas[0].controls=[control]
+				var fitted: Array=Scene.safety_props(model)
+				if spec.type=="design": check(fitted!=bare and not fitted.is_empty(),"%s can be seen once fitted" % spec.title)
+				else: check(fitted.size()==bare.size(),"%s is a way of working, so no new object stands for it" % spec.title)
+				var middle: Vector2=(Vector2(model.cell_vec(model.s.stations[6].cell))+Vector2(model.service_cell(6)))*0.5*size
+				for piece in bare+fitted:
+					var box: AABB=box_of(piece)
+					check(Rect2(middle,Vector2.ZERO).grow(size*1.1).encloses(Rect2(box.position.x,box.position.z,box.size.x,box.size.z)),"%s stays at its machine, turn %d" % [kind,rotation])
+	model.s.stations[6].rotation=0
+	model.s.erase("hazards")
+	Hazards.mark_egress(model,[[free[0].x,free[0].y],[free[1].x,free[1].y]])
+	check(free[1]==free[0]+Vector2i.RIGHT and Scene.safety_props(model).size()==6,"the emergency route is lined on its outside only")
+	model.s.erase("hazards")
+	for kind in Hazards.KINDS: Hazards.add_area(model,Hazards.KINDS.keys().find(kind),kind,5)
+	Hazards.place(model,"Left here","pallet",[free[7].x,free[7].y],150)
+	var before: int=hash(var_to_str(model.s))
+	var seen: Array=Scene.safety_props(model)
+	check(hash(var_to_str(model.s))==before,"drawing hazards leaves the simulation as it was")
+	check(Scene.missing(model).has("kit_crate") or Scene._shapes.has("kit_crate"),"their models are loaded with the rest")
+	SafetyWalk.start(model)
+	check(Scene.safety_props(model)==seen,"a safety walk neither adds nor takes away anything on the floor")
+	var scene:=Scene.new()
+	root.add_child(scene)
+	scene.refresh(model,Callable())
+	var drawn: Node=scene.props
+	check(drawn.get_child_count()>0,"the hazards are drawn")
+	model.s.hazards.areas[0].exposure=900
+	model.s.hazards.areas[0].exposed["Someone"]=9
+	scene.refresh(model,Callable())
+	check(scene.props==drawn,"another minute of exposure rebuilds nothing")
+	Hazards.relocate(model,1,[free[9].x,free[9].y])
+	scene.refresh(model,Callable())
+	check(scene.props!=drawn,"moving the pallet draws it at its new place")
+	model.s.erase("hazards")
+	scene.refresh(model,Callable())
+	check(scene.props.get_child_count()==0,"cleared hazards are gone from the floor")
+	scene.free()
+
+## First person is stopped by a pallet, can always pass it, and is never held in it.
+func past_an_item() -> void:
+	var model=large_workshop()
+	var walker=game.floor_3d
+	var tile:=Vector2i(-1,-1)
+	for y in range(1,model.site_height()-1): for x in range(1,model.site_width()-1):
+		var around: Array=[Vector2i(x,y),Vector2i(x+1,y),Vector2i(x-1,y),Vector2i(x,y+1),Vector2i(x,y-1)]
+		if tile.x<0 and around.all(func(cell): return walker.can_stand(cell) and model.walking_step_allowed(Vector2i(x,y),cell)): tile=Vector2i(x,y)
+	check(tile.x>0,"setup: a tile with open floor around it")
+	Hazards.place(model,"Left here","pallet",[tile.x,tile.y],150)
+	var middle: Vector2=Scene.item_rect(Vector2(tile),Scene.tile_m(model)).get_center()
+	walker.at=Vector2(middle.x,tile.y+0.45)
+	for push in 100: walker.step(Vector2(0,-0.02))
+	check(walker.at.y>middle.y+0.2,"a pallet stops you")
+	for route in [[Vector2(-0.9,0.25),Vector2(0.02,0)],[Vector2(0.9,0.25),Vector2(-0.02,0)],[Vector2(-0.2,-0.9),Vector2(0,0.02)],[Vector2(-0.2,0.9),Vector2(0,-0.02)]]:
+		walker.at=Vector2(tile)+route[0]
+		for push in 90: walker.step(route[1])
+		check(walker.at.distance_to(Vector2(tile)+route[0]*Vector2(-1 if route[1].x!=0.0 else 1,-1 if route[1].y!=0.0 else 1))<0.05,"there is a way past it going %s" % route[1])
+	for way in [Vector2.LEFT,Vector2.DOWN]:
+		walker.at=middle
+		for push in 30: walker.step(way*0.02)
+		check(not Scene.item_rect(Vector2(tile),Scene.tile_m(model)).has_point(walker.at),"an item put down where you stand lets you out")
+
+func walk_page() -> void:
+	var model=large_workshop()
+	SafetyWalk.start(model)
+	game.operations_desk.safety_management.open_walk()
+	check(game.report_text.text.contains("ask the people who work there"),"the walk says that some hazards cannot be seen")
+	check(not game.report_text.text.contains("green lines"),"no route is explained where none is marked")
+	Hazards.mark_egress(model,[[0,4]])
+	game.operations_desk.safety_management.open_walk()
+	check(game.report_text.text.contains("green lines"),"the walk says how the emergency route is marked")
+	game.report_panel.hide()
+
 ## Every shipped case can be shown, for the start of its shift.
 func every_case() -> void:
 	var opened: int=0
@@ -94,6 +208,7 @@ func every_case() -> void:
 		opened+=1
 		for minute in 5: game.model.tick()
 		for row in Scene.things(game.model).values(): check(Scene.records().has(row.id) and row.at.is_finite() and row.scale>0.0,"%s: %s can be drawn" % [file,row.id])
+		for piece in Scene.safety_props(game.model): check(Scene.SHAPES.has(piece[0]) or Scene.records().has(piece[0]),"%s: %s is a known safety model or shape" % [file,piece[0]])
 		for piece in Scene.surroundings(game.model): check(Scene.records().has(piece[0]),"%s: %s is a known model" % [file,piece[0]])
 		await process_frame
 	check(opened>=1,"the shipped cases open (%d)" % opened)
