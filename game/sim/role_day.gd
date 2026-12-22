@@ -29,6 +29,7 @@ const Board=preload("res://game/sim/board_pack.gd")
 const Strategy=preload("res://game/sim/strategy_ledger.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
 const Handover=preload("res://game/sim/handover.gd")
+const FiveS=preload("res://game/sim/five_s.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
@@ -40,7 +41,8 @@ const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","
 	"repair","hold_assembly","coach_setup",
 	"walk_find","stand_in_fix","sort_lot","warn_customers",
 	"clear_area","tell_customer",
-	"care_round","learn","away","invest","revise_target"]
+	"care_round","learn","away","invest","revise_target",
+	"kaizen_start","kaizen_follow","bench_check","customer_dates","note","add_plate","pause_machine","try_on_copy","move_machine","book_installer","install_machine","answer_variation"]
 const WARNED="Customer told that the order may arrive late."
 const PROMISED="Customer told that the order will arrive on time."
 const MAX_TICKS=60
@@ -84,6 +86,13 @@ static func facts() -> Dictionary:
 		"dispatch_count":func(m): return str(m.s.jobs.filter(func(j): return j.has("dispatched_at")).size()),
 		"supplier_evidence":func(m): return "\n".join(Supplier.lines(m,Supplier.compare(m,0,2,0,16))),
 		"cash":func(m): return m.dollars(int(m.s.cash)),
+		"sheet_stock":func(m): return str(m.s.supply.stock[0]),
+		"assembly_wear":func(m): return str(m.s.stations[1].get("wear",0)),
+		"new_machine":func(m): return str(m.s.stations[3].worked if m.s.stations.size()>3 else 0),
+		"steps_walked":func(m): return str(m.s.travel),
+		"orders_out":func(m): return str(m.s.completed),
+		"bench_search":func(m): return str(Kaizen.search(m)),
+		"event_minutes":func(m): return str(maxi(0,Kaizen.remaining(m))),
 		"learner_skills":func(m): return str(m.s.workers[0].skills.size()),
 		"spares":func(m): return str(m.s.supply.get("spares",0)),
 		"quality_held":func(m): return str(int(m.s.get("quality_hold",false))),
@@ -213,6 +222,41 @@ static func measures() -> Dictionary:
 		"rested":func(m): return int(m.s.workers.all(func(w): return int(w.get("wellbeing",{}).get("fatigue",0))<700)),
 		"proven":func(m): return m.s.workers.filter(func(w): return w.get("development_goals",[]).any(func(g): return g.has("reviewed_at"))).size(),
 		"loads_by_others":func(m): return m.s.get(Delegation.KEY,{}).get("audit",[]).filter(func(a): return a.action=="purchase" and a.result=="done").size(),
+		"kept_today":func(m): return _kept_in(m,1),
+		"kept_tomorrow":func(m): return _kept_in(m,2),
+		"search":func(m): return Kaizen.search(m),
+		"minutes_saved":func(m): return int(m.s[FiveS.KEY].baseline)-Kaizen.search(m),
+		"bench_users":func(m): return Kaizen.book(m).team.filter(func(i): return m.ASSEMBLY in m.s.workers[i].skills).size(),
+		"places_marked":func(m): return Kaizen.area(m).items.filter(func(item): return item.placed).size(),
+		"event_left":func(m): return Kaizen.remaining(m),
+		"trials_worse":func(m): return Kaizen.book(m).trials.filter(func(t): return t.reverted).size(),
+		"promised":func(m): return int(Capacity.months(m).back().forecast) if not Capacity.months(m).is_empty() else 0,
+		"promise_gap":func(m): return absi(measures()["promised"].call(m)-_kept_in(m,2)),
+		"promise_true":func(m): return int(measures()["promised"].call(m)<=_kept_in(m,2) and measures()["promise_gap"].call(m)<=1),
+		"broken_promises":func(m): return maxi(0,measures()["promised"].call(m)-_kept_in(m,2)),
+		"pallets":func(m): return int(m.s.supply.purchase_count),
+		"mara_hour":func(m): return int(m.s.workers[0].get("reserved_work",[]).any(func(row): return str(row.reason).contains("given by Jules"))),
+		"pushed_aside":func(m): return int(int(m.s.jobs[7].due)==195 and int(m.s.jobs[6].due)==206),
+		"rush_kept":func(m): return int(m.s.jobs[7].status=="Delivered" and int(m.s.jobs[7].due)<=195 and int(m.s.jobs[7].finished)<=195),
+		"assembly_wear":func(m): return int(m.s.stations[1].get("wear",0)),
+		"assembly_failed":func(m): return int(m.s.get("event_history",[]).any(func(e): return str(e.text).begins_with("Assembly failed after"))),
+		"first_look":func(m): return _noted(m,"first look"),
+		"layout_evidence":func(m): return int(_noted(m,"first look")==2 or _noted(m,"layout tried")==1),
+		"report_fair":func(m): return _noted(m,"report"),
+		"order_minutes":func(m): return int(m.s.jobs[0].get("inspected_at",m.s.minute))-int(m.s.jobs[0].started),
+		"order_work":func(m): return m.DURATIONS.slice(0,m.CORE_STAGES).reduce(func(total,minutes): return total+int(minutes),0),
+		"cutting_wear":func(m): return int(m.s.stations[0].get("wear",0)),
+		"side_by_side":func(m): return int(m.s.stations[1].cell==[4,4]),
+		"new_design":func(m): return int(m.s.business.product_plan.module==1)+int(m.s.business.product_plan.get("simplified",false)),
+		"plates_added":func(m): return m.s.jobs.slice(0,8).filter(func(j): return int(j.product.module)==1).size(),
+		"stronger_out":func(m): return m.s.jobs.slice(8).filter(func(j): return int(j.product.module)==1 and j.status=="Delivered").size(),
+		"idea_kept":func(m): return _noted(m,"idea"),
+		"new_machine":func(m): return int(m.s.stations[3].worked) if m.s.stations.size()>3 else 0,
+		"near_machine":func(m): return int(_noted(m,"spot")>0),
+		"told_true":func(m): return int(_noted(m,"cost told")==1 and _noted(m,"result told")>0),
+		"check_agreed":func(m): return int(_noted(m,"result told")==2),
+		"faster_machine":func(m): return int(m.station_level(m.s.stations[1])>1),
+		"gain_held":func(m): return int(Kaizen.book(m).follow.get("held",false)),
 	}
 
 ## The orders made from the first delivery, and whether every part of one had been measured before it left (#468).
@@ -280,6 +324,28 @@ static func _arrived(model, order: int) -> int:
 
 static func _told(job: Dictionary, what: String) -> bool:
 	return job.get("trace",[]).any(func(line): return str(line).contains(what))
+
+## What the player wrote into the open project record under this name, 0 when nothing.
+static func _noted(model, key: String) -> int:
+	for project in model.s.get(Projects.KEY,[]):
+		for entry in project.evidence: if str(entry.ref).begins_with(key+"="): return int(str(entry.ref).get_slice("=",1))
+	return 0
+
+## Orders on time in the next shift if these changes were made now, played on a copy.
+static func _tomorrow_with(model, changes: Array, cap: int=0) -> int:
+	var copy=model.copy_model()
+	if cap>0: copy.set_wip_cap(cap)
+	var due: Array=changes
+	while int(copy.s.business.shift)<3:
+		due=due.filter(func(change): return not _apply(copy,change).ok)
+		copy.tick()
+		if copy.shift_ended() and not copy.next_business_shift().begins_with("New shift"): break
+	return _kept_in(copy,2)
+
+## Orders due in the given shift that were delivered by their due minute.
+static func _kept_in(model, shift: int) -> int:
+	var from: int=(shift-1)*model.SHIFT_LENGTH
+	return model.s.jobs.filter(func(j): return j.status=="Delivered" and int(j.finished)<=int(j.due) and int(j.due)>from+8 and int(j.due)<=from+model.SHIFT_LENGTH+8).size()
 
 static func measured(model, role: Dictionary) -> Dictionary:
 	var values: Dictionary={}
@@ -472,13 +538,13 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			return {"ok":not plan.get("rows",[]).is_empty(),"text":str(plan.get("rows",[]).size()),"labour_evidence":plan}
 		"product_revision":
 			var before: Array=model.s.jobs.duplicate(true)
-			var revised: String=model.set_product_plan(int(d.module),int(d.quantity))
+			var revised: String=model.set_product_plan(int(d.module),int(d.quantity),bool(d.get("simplified",false)))
 			return {"ok":revised.contains("saved for the next shift"),"text":revised,"executive_evidence":{"kind":"product","existing_orders_unchanged":before==model.s.jobs}}
 		"capital_compare":
 			var options: Dictionary=Capital.compare(model,str(d.first),str(d.second),int(d.budget))
 			return {"ok":not options.has("error"),"text":str(options.get("error","")),"executive_evidence":{"kind":"capital","result":options}}
 		"commission_plan":
-			var project: Dictionary=Capital.plan_project(model,str(d.option),str(d.owner))
+			var project: Dictionary=Capital.plan_project(model,str(d.option),str(d.owner),-1,int(d.get("stage",-1)))
 			return {"ok":not project.has("error"),"text":str(project.get("error",""))}
 		"commission_launch":
 			var launched: String=Capital.launch(model,str(d.project))
@@ -547,12 +613,11 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			# The lead owns each open report at the machine: check, correction, evidence, then an authorised restart.
 			var lead: int=int(d.worker)
 			var last: String=""
-			if not Safety.has_authority(model,lead): return {"ok":false,"text":"Restart needs the acting floor lead, general manager or business lead."}
 			for r in Safety.reports(model.s):
 				if int(r.station)!=int(d.station) or r.has("restart"): continue
-				Safety.investigate(model,int(r.id),lead,"Look at the guard and its fixings")
-				Safety.correct(model,int(r.id),"Guard refitted and fixed in place")
-				Safety.record_evidence(model,int(r.id),lead,"Guard checked closed and secure")
+				Safety.investigate(model,int(r.id),lead,str(d.get("look","Look at the guard and its fixings")))
+				Safety.correct(model,int(r.id),str(d.get("fix","Guard refitted and fixed in place")))
+				Safety.record_evidence(model,int(r.id),lead,str(d.get("proof","Guard checked closed and secure")))
 				last=Safety.authorise_restart(model,int(r.id),lead)
 			return {"ok":last.contains("authorised"),"text":last}
 		"promise":
@@ -592,6 +657,7 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			var placed: String=model.place(int(d.kind),Vector2i(int(d.cell[0]),int(d.cell[1])))
 			return {"ok":placed.begins_with("Layout updated"),"text":placed}
 		"upgrade":
+			if not _clear_machine(model,d): return {"ok":false,"text":"Wait until the machine is idle and available."}
 			var upgraded: String=model.upgrade_equipment(int(d.station))
 			return {"ok":upgraded.contains("commissioning"),"text":upgraded}
 		"emergency_loan":
@@ -693,6 +759,56 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 		"revise_target":
 			var moved: String=Board.commit(model,int(d.quarter),int(d.revenue),int(d.on_time_percent),true)
 			return {"ok":moved.contains("target revised"),"text":moved}
+		"kaizen_start":
+			# The team that joined stops together once its batches in hand are done, and its time comes off the floor.
+			var team: Array=Kaizen.book(model).team
+			if not _stand_by(model,team): return {"ok":false,"text":"Wait until the team is free."}
+			for index in team: People.reserve_work(model,index,int(model.s.minute),int(model.s.minute)+int(Kaizen.book(model).box),"improvement event")
+			return _empty_ok(Kaizen.open(model))
+		"kaizen_follow": return _empty_ok(Kaizen.follow_up(model))
+		"bench_check":
+			if not _stand_by(model,[d.worker]): return {"ok":false,"text":"Wait until the team is free."}
+			People.reserve_work(model,int(d.worker),int(model.s.minute),int(model.s.minute)+FiveS.AUDIT_MIN,"bench check")
+			return _empty_ok(FiveS.audit(model,Kaizen.AREA))
+		"customer_dates":
+			# Sales has agreed new due minutes with the customers named.
+			model.set_due_dates(model.s.jobs.map(func(job): return int(d.dues.get(str(job.id),job.due))))
+			return _empty_ok("")
+		"note": return _empty_ok(Projects.link(model,0,"measure","%s=%d" % [d.key,int(d.value)]))
+		"add_plate":
+			# The last waiting orders of today are changed to the separate extra plate; nobody asked the customer, so the price stays.
+			var plan: Dictionary=model.s.business.product_plan
+			model.s.business.product_plan=plan.merged({"module":1,"simplified":false},true)
+			for job in model.s.jobs.filter(func(j): return j.status=="Backlog").slice(-int(d.orders)):
+				var agreed: int=int(job.price)
+				model.configure_product(job)
+				job.price=agreed
+			model.s.business.product_plan=plan
+			return _empty_ok("")
+		"pause_machine":
+			# The batch in hand is finished; then nothing new starts here for this long.
+			model.s.stations[int(d.station)].trial_outage_until=int(model.s.minute)+int(d.minutes)
+			return _empty_ok("")
+		"try_on_copy":
+			# Nothing on the running floor changes; the two figures are for the choice's own `after` text.
+			return {"ok":true,"text":"","shown":{"trial_now":_tomorrow_with(model,[]),"trial_new":_tomorrow_with(model,d.change,int(d.get("cap",0)))}}
+		"move_machine":
+			if not _clear_machine(model,d): return {"ok":false,"text":"Wait until this station is idle before relocating it."}
+			var moved_to: String=model.place(int(model.s.stations[int(d.station)].kind),Vector2i(int(d.cell[0]),int(d.cell[1])),int(d.station))
+			return {"ok":moved_to.begins_with("Layout updated"),"text":moved_to}
+		"book_installer":
+			var booked: String=Capital.book_installer(model,str(d.project),int(d.worker),int(d.start))
+			return {"ok":booked.contains(" reserved "),"text":booked}
+		"install_machine":
+			# The machine stands once its fitter is done, on the spot the player settled earlier: `cells` holds one for each.
+			var planned: Dictionary=Capital.find(model,str(d.project))
+			if not planned.has("install") or Capital.install_open(planned): return {"ok":false,"text":"Wait until the installation is finished."}
+			var spot: Array=d.cells[_noted(model,"spot")]
+			var stands: String=model.place(int(planned.kind),Vector2i(int(spot[0]),int(spot[1])))
+			return {"ok":stands.begins_with("Layout updated"),"text":stands}
+		"answer_variation":
+			var answered: String=Capital.answer_variation(model,str(d.project),str(d.choice),str(d.approver),str(d.reason))
+			return {"ok":answered.contains("variation answered"),"text":answered}
 		"huddle": return Huddle.hold(model,d.participants.map(func(p): return int(p)),Huddle.keys(Huddle.board(model)),int(d.minutes),bool(d.listen))
 	return {"ok":false,"text":"Unknown decision."}
 
@@ -709,6 +825,14 @@ static func _stand_by(model, people: Array) -> bool:
 		if free: w.erase("trial_absence_until")
 		elif int(w.training)==0: w.trial_absence_until=int(model.s.minute)+2 # an absent person's lesson would stand still
 	return free
+
+## With `free`, no new batch goes to the machine until the one in hand is off it; true once it stands idle.
+static func _clear_machine(model, d: Dictionary) -> bool:
+	var machine: Dictionary=model.s.stations[int(d.station)]
+	if not d.get("free",false): return true
+	if int(machine.busy)<0 and int(machine.get("service_left",0))==0: machine.erase("trial_outage_until")
+	else: machine.trial_outage_until=int(model.s.minute)+2
+	return int(machine.busy)<0
 
 static func _setup(model, setup: Dictionary) -> void:
 	model.start_business(int(setup.business))
@@ -734,6 +858,7 @@ static func _setup(model, setup: Dictionary) -> void:
 		model.ensure_material_lots()
 		model.set_material_lot_hold(0,true)
 		model.scrap_held_stock(0)
+	if setup.has("five_s"): FiveS.configure(model,setup.five_s)
 	if setup.has("kaizen"): Kaizen.configure(model,setup.kaizen)
 	for absence in setup.get("absences",[]): model.s.workers[int(absence.worker)].incident_absences=[[0,int(absence.until)]]
 	if setup.has("supplier_profiles"): Supplier.configure(model,setup.supplier_profiles)
@@ -886,13 +1011,15 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 				next+=1
 				continue
 			var refused: Array[String]=[]
+			var shown: Dictionary={} # figures a decision worked out on copies, for its own `after` text
 			for d in option.get("do",[]):
 				if d.has("in"):
 					due.append(d.merged({"at":minute+int(d["in"])}))
 					continue
 				var result: Dictionary=_apply(model,d)
+				shown.merge(result.get("shown",{}),true)
 				if not result.ok and not str(result.text).is_empty(): refused.append(str(result.text))
-			log.append(say(option.after,option.get("also",[]),measured(model,role),spanish)) # read after the decision, so it shows what it did
+			log.append(say(option.after,option.get("also",[]),measured(model,role).merged(shown),spanish)) # read after the decision, so it shows what it did
 			log.append_array(refused)
 			if next==0 and not Safety.reports(model.s).is_empty(): told_at_once=1
 			next+=1
@@ -902,6 +1029,7 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 				var worker: int=int(model.s.stations[station].busy)
 				if open.any(func(r): return r.stopped): held+=1
 				elif worker>=0 and model.s.workers[worker].task=="Processing": exposed+=1
+			if bool(role.play.get("bench_search",false)): _search_slows_bench(model)
 			model.tick()
 			low_cash=minf(low_cash,float(model.s.cash))
 			if bool(role.play.get("overnight",false)) and model.shift_ended(): model.next_business_shift()
@@ -913,6 +1041,12 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 	return {"done":true,"counts":counts,"log":log,"debrief":debrief,"view":view(model,id,spanish,true),"valid":model.validate_state(),
 		"goals":role.play_goals.map(func(g): return {"text":text(g.text,spanish),"met":int(counts.get(g.fact,0))>=int(g.at_least)}),
 		"tradeoffs":role.get("play_tradeoffs",role.tradeoffs).map(func(t): return {"choice":text(t.choice,spanish),"gain":text(t.gain,spanish),"cost":text(t.cost,spanish)})}
+
+## Minutes spent looking for things at the bench are part of every Assembly job, as they are in a routed workplace.
+static func _search_slows_bench(model) -> void:
+	for station in model.s.stations.filter(func(st): return int(st.kind)==model.ASSEMBLY):
+		station.erase("control_minutes")
+		if Kaizen.search(model)>0: station.control_minutes=mini(60,Kaizen.search(model))
 
 ## Carries out what falls due this minute. What the floor refuses is tried again for `wait` minutes; after that its `else` text,
 ## or the reason, is told. Returns what is still to come.
