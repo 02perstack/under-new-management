@@ -1,6 +1,6 @@
 # Under New Management: A Matter of Process — master project brief
 
-> **Historical document.** This is the original design brief from early December 2026. Later owner decisions, recorded on GitHub issues and in [V1_RELEASE_CHECKLIST.md](V1_RELEASE_CHECKLIST.md), supersede it where they differ.
+> **Archived 22 December 2026.** This is the original design brief from early December 2026, kept for background. Later owner decisions, recorded on GitHub issues and in [V1_RELEASE_CHECKLIST.md](../V1_RELEASE_CHECKLIST.md), supersede it where they differ.
 
 Status: accepted direction plus explicitly labelled implementation proposals. The user authorised moving from planning into building on 13 November 2026 and chose Work in Motion as the name. Earlier builds and audits use Factory / Fork. On 5 December 2026 the owner selected Under New Management: A Matter of Process as the new public product name. Preserve historical names and identifiers where necessary for source provenance, links, packages and save compatibility. The naming decision is not a trademark clearance opinion.
 

@@ -1,6 +1,6 @@
 # Work in Motion manufacturing operations backlog
 
-> **Archived 2026-12-03.** Superseded by [BACKLOG.md](../BACKLOG.md) (development work) and [V1_RELEASE_CHECKLIST.md](../V1_RELEASE_CHECKLIST.md) (person checks). Kept for history; links to files that no longer exist are left as they were.
+> **Archived 2026-12-03.** Superseded by [BACKLOG.md](BACKLOG.md) (development work) and [V1_RELEASE_CHECKLIST.md](../V1_RELEASE_CHECKLIST.md) (person checks). Kept for history; links to files that no longer exist are left as they were.
 
 Baseline: r34. The biggest gap is physical flow outside the three core workstations. A purchase becomes usable stock when its timer expires. A finished job can progress to dispatch on a timed rule. The factory can display storage and handoff zones, but their capacities and inventory do not drive putaway and picking. The next simulation layer should make those transitions real work that a manager can see, delegate and improve.
 

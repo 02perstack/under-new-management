@@ -1,8 +1,12 @@
 # Self-hosting for training providers
 
-Owner decision, 15 December 2026 ([#1014](https://github.com/02perstack/under-new-management/issues/1014)): **training providers host the game themselves.** The project runs no hosted service, keeps no learner data and charges nothing ([#262](https://github.com/02perstack/under-new-management/issues/262)). This guide says what a provider runs, where learner data lives and what the provider is responsible for.
+**For training providers and their IT staff.** What you run, where learner data lives and what you are responsible for.
 
-Written from the source on `main`. It is not legal or security advice. Nothing here has been reviewed by a privacy professional or an independent security reviewer, and none of it has been tried at a real provider.
+**You host the game yourself.** The project runs no hosted service, keeps no learner data and charges nothing ([owner decision](https://github.com/02perstack/under-new-management/issues/1014), 15 December 2026).
+
+This guide describes the code on `main`. It is not legal or security advice. No privacy professional or independent security reviewer has checked it, and no provider is recorded as having used it. Try everything with test data first.
+
+**Contents:** [the browser edition](#1-serve-the-browser-edition) · [the class market](#2-run-the-class-market) · [learner saves](#3-keep-learner-saves-centrally) · [where data lives](#4-where-learner-data-lives) · [backups](#5-backups-and-restore) · [separating clients](#6-keep-client-organisations-apart) · [privacy duties](#7-your-privacy-duties)
 
 ## What you run
 

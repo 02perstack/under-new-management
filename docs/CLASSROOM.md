@@ -1,14 +1,17 @@
 # Classroom delivery
 
-Training providers host everything themselves; see [SELF_HOSTING.md](SELF_HOSTING.md) for the browser edition, central learner saves and backups.
+**For instructors and the IT person who helps them.** Two ways to run the game with a group:
 
-Two things an instructor can run. Neither has been tried on a real learning platform or in a real classroom.
+- **[A case in your learning platform](#a-case-in-a-learning-platform-scorm-12-145).** Each learner plays one case, and the platform receives a score and completion.
+- **[A class market](#a-class-market-on-your-own-computer-132).** Teams run competing firms from a browser, hosted on your computer.
 
-For a first class with new supervisors, start with the [75-minute introductory session](INTRO_SESSION.md) (draft, not reviewed).
+Both work in tests. Neither has been tried on a real learning platform or in a real classroom, so do a dry run first.
+
+New to the game? Start with the [training overview](TRAINING.md) or the draft [75-minute introductory session](INTRO_SESSION.md). To serve the whole game to a class or keep learner saves, see [self-hosting](SELF_HOSTING.md). The commands below run in a terminal, from the project folder.
 
 ## A case in a learning platform (SCORM 1.2, #145)
 
-Export the web build, then wrap one case around it:
+SCORM is a common package format for learning platforms. Export the [web build](DEPLOY.md#browser-build), then wrap one case around it:
 
 ```
 godot --headless --path . --export-release Web <web folder>/index.html
@@ -33,6 +36,12 @@ Open the package once on your platform before giving it to learners.
 
 ## A class market on your own computer (#132)
 
+Each team runs a firm and competes for the same customers. Students join from a browser and install nothing.
+
+![The market screen with customer markets, orders, sales and cost figures](media/market.png)
+
+That is the single-player market. Students see a simpler web page.
+
 ```
 UnderNewManagement.exe -- --market-host teams=6 rivals=2
 ```
@@ -53,7 +62,7 @@ From source: `godot --path . -- --market-host teams=6 rivals=2` (add `--headless
 The window shows the address students open, and your instructor code. Join as instructor with that code to see one join code per firm and role, and to run each round. Windows may ask to allow the app on your network: allow private networks only.
 
 - **Roles:** Sales sets price and customer markets; Operations buys the fixture and machine upgrade; Purchasing picks the supplier. Several students may share a code.
-- **Late orders** are paid 70% of their price (market rules 2, #1105), so cutting price to win volume you cannot deliver on time costs money.
+- **Late orders** are paid 70% of their price (#1105), so cutting price to win volume you cannot deliver on time costs money.
 - **A team that sends nothing** keeps its last price, markets and supplier.
 - **Rounds** run when you press the button. A 30-firm quarter takes about 6 minutes, and pages answer slowly meanwhile.
 - **Saving:** every accepted decision and every finished round. Start again with the same `folder` to continue; the saved teams, rivals, seed and round length are kept. A host stopped mid-round reopens at the last finished round. Use a new folder for a new class.
@@ -72,7 +81,7 @@ The host is off unless you start it, and stops when you close it.
 
 ### Running it for a class: security notes for providers
 
-Training providers host the market themselves. A project-internal review by an AI tool, not an independent one, is in [SECURITY_REVIEW_MARKET.md](SECURITY_REVIEW_MARKET.md). Before a class:
+Training providers host the market themselves. Its [security self-assessment](SECURITY_REVIEW_MARKET.md) was done by an AI tool and is not independent. Before a class:
 
 - **Network:** a private network you control. Never public or guest Wi-Fi, and never forward the port or put the host on the internet.
 - **Listen on one adapter:** add `bind=<this computer's LAN address>` so the host does not also listen on a VPN, hotspot or public adapter. Allow the app through the firewall for private networks only.

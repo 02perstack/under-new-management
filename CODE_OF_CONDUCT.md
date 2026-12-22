@@ -1,6 +1,6 @@
 # Code of conduct
 
-This is a short, plain code of conduct written for this project. It is not the Contributor Covenant text. The maintainer may adopt that standard text later.
+**For everyone who takes part.** This page says what is expected, what is not acceptable and how to report a problem.
 
 ## Our promise
 
@@ -23,10 +23,10 @@ This project is for players, educators, industry professionals, translators and 
 
 ## Where it applies
 
-Issues, pull requests, discussions, reviews and any other space that represents the project.
+Issues, pull requests, reviews and any other space that represents the project.
 
 ## Reporting and enforcement
 
-Report a problem privately to the maintainer through the repository's **Security** tab (private reporting) if it is enabled, or ask in a public issue for a private route without giving details. The maintainer may edit or remove comments, close issues, and block or ban anyone who breaks this code. The maintainer will keep reporters' details private and will not punish good-faith reports.
+Report a problem privately to the maintainer: open the repository's **Security** tab and choose **Report a vulnerability**. The form is meant for security, but it is the project's private channel and conduct reports are welcome there. The maintainer may edit or remove comments, close issues, and block or ban anyone who breaks this code. The maintainer will keep reporters' details private and will not punish good-faith reports.
 
 If the maintainer is the subject of a report, the reporter may take it to GitHub through its [reporting tools](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam).

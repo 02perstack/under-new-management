@@ -1,6 +1,6 @@
 # Integrated Windows candidate checklist
 
-> **Archived 2026-12-03.** Superseded by [BACKLOG.md](../BACKLOG.md) (development work) and [V1_RELEASE_CHECKLIST.md](../V1_RELEASE_CHECKLIST.md) (person checks). Kept for history; links to files that no longer exist are left as they were.
+> **Archived 2026-12-03.** Superseded by [BACKLOG.md](BACKLOG.md) (development work) and [V1_RELEASE_CHECKLIST.md](../V1_RELEASE_CHECKLIST.md) (person checks). Kept for history; links to files that no longer exist are left as they were.
 
 This consolidates DESIGN_BACKLOG, REVIEW_IMPLEMENTATION, PROJECT_BRIEF, RELEASE_CANDIDATE, the role audit, and the 100-game benchmark. Keep the existing isometric simulation, local saves, Ghost and workshop paths as the baseline. Check a requirement only after its acceptance test.
 

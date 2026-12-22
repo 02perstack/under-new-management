@@ -1,5 +1,9 @@
 # Security self-assessment: class market server (#1015)
 
+**For training providers and security reviewers.** What was checked in the [class market](CLASSROOM.md) server, what was fixed and which risks remain. It describes the code on 15 December 2026; line numbers refer to that version.
+
+**Result:** nine findings. Four were fixed and five were accepted as risks, with advice for the provider.
+
 **This is a project-internal review carried out by an AI tool (Claude Code, model Claude Opus 5.5) at the project owner's request (owner decision of 15 December 2026, recorded on #1015 and #563). It is not an independent review, not a penetration test and not a certification.** A provider who needs an independent review must arrange one.
 
 | | |

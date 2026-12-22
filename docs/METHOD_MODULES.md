@@ -1,10 +1,12 @@
 # Writing a method module
 
-This page is for the person who builds a Wave 1 method module (for example MA12 MTBF, MA1 criticality, SU1 reorder rules). It explains the four shared pieces and how to use them. Standard: [college-level standard](planning/college-level-standard.md) (draft). Review labels follow [REVIEW_POLICY.md](REVIEW_POLICY.md). How the older method floors, cases and role days measure against the standard: [grades](planning/method-floor-grades.md).
+**For lesson authors and subject experts.** A method module is a lesson in which the learner does the work, such as scoring machines or setting a reorder point, and the game marks it. This page explains the file format, the marking and the sources you may cite. If you want to use the lessons rather than write them, read the [training overview](TRAINING.md).
+
+Modules aim at a draft [college-level standard](planning/college-level-standard.md) that none meets yet. Review labels follow the [review policy](REVIEW_POLICY.md). An older [comparison](planning/method-floor-grades.md) grades the cases and role days against the same standard.
 
 A module is **one JSON file** in `Training/modules/`. You write data, not code. If you need a new formula, add it to the statistics library with a worked-example test.
 
-The format example is `Training/modules/framework-example.json`. It is marked **framework example**: it shows the format and teaches no method. Copy it to start. The other 20 files in `Training/modules/` (count on 2026-12-15) are authored draft modules: being in the folder does not mean a module is reachable in the game, reviewed by a subject expert or ready to teach.
+The format example is `Training/modules/framework-example.json`. It is marked **framework example**: it shows the format and teaches no method. Copy it to start. The other 53 files in `Training/modules/` (count on 22 December 2026) are draft lessons. Players can open them under **Learn → Method modules**. No subject expert has reviewed any of them.
 
 ## Copy MA1
 
@@ -153,11 +155,11 @@ var slips = Rubric.misconceptions(m, book, "en")    # to show in the debrief
 ## What exists and what does not
 
 - Done and tested: the four pieces above and the framework example.
-- Module player (ACC-1860, ACC-1861): `game/ui/module_player.gd` opens any module from Case files > Method modules. It shows the scenario data, takes numbers, a register or a decision, marks it and shows the rubric result and misconceptions. Attempts are saved in the optional section `method_modules` (`game/sim/method_modules.gd`): only the metrics the rubric reads, 12 attempts per module at most, validated on load. Old saves load unchanged.
-- Played modules (all draft, not reviewed): `ma12-mtbf-mttr` (tier B), `ma1-asset-criticality` and `ma3-fmeca` (tier A). A scenario may carry `sheet` (the facts to show, both languages) and a register task may carry `consequence` (`game/sim/module_consequence.gd`: expected loss from where planned-service hours or tasks go, on the module's own machines).
-- Not done: the attempt book is not linked to the learner record. It keeps the metrics a rubric reads, not the learner's words; a plan is kept only if the learner saves it to a file.
+- Module player: `game/ui/module_player.gd` opens any module from **Learn → Method modules**. It shows the scenario data, takes numbers, a register or a decision, marks it and shows the rubric result and misconceptions. Attempts are saved in the optional section `method_modules` (`game/sim/method_modules.gd`): only the metrics the rubric reads, 12 attempts per module at most, validated on load. Old saves load unchanged.
+- A scenario may carry `sheet` (the facts to show, both languages) and a register task may carry `consequence` (`game/sim/module_consequence.gd`: the expected loss that follows from where planned service goes, on the module's own machines).
+- The attempt book is not linked to the learner record. It keeps the metrics a rubric reads, not the learner's words; a plan is kept only if the learner saves it to a file.
 - The register table is placed in the module player; it has not been tried with a screen reader or a physical controller (it uses ordinary focus, so it should work).
 - A chart task is a list of numbers to enter, not a drawing surface.
-- No scenario variation by random draw. If a module needs variants, use `game/sim/draws.gd` (keyed hash draws); nothing scored may call a random function, and a test checks this for the four files.
-- `export_presets.cfg` includes `Training/*.json`. Check that a file in `Training/modules/` is really packed into an exported build before shipping the first module (not checked).
-- Labels follow docs/REVIEW_POLICY.md: tier 2 modules ship labelled "research-based, not reviewed by a qualified person" once their three sources are recorded and "draft, not reviewed by a qualified person; sources not yet recorded" until then; a module stays unreviewed until a named outside reviewer signs off.
+- No scenario variation by random draw. If a module needs variants, use `game/sim/draws.gd` (keyed hash draws); nothing scored may call a random function. A test checks this for the four shared files.
+- `export_presets.cfg` includes `Training/*.json`. Nobody has recorded a check that the modules open in an exported build.
+- A module stays unreviewed until a named outside reviewer signs off. See "Review label" above.

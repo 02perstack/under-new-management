@@ -1,43 +1,92 @@
 # Training with Under New Management
 
-What a trainer can use, and how far to trust it. Status words: **playable** (in the game now), **draft** (in the game, not reviewed by a subject expert), **planned** (not built).
+**For training managers, facilitators and educators.** This page says what you can run today, how to try it, how learners are assessed, and how far to trust the content.
 
-Nothing here has been trialled in a real classroom yet. Treat it as practice and discussion material, not certification.
+Under New Management is a free, open-source factory simulation. Learners run a shift, decide what to do about late orders, broken machines, people and cash, and see what each decision cost. The value is in the discussion afterwards: what they saw, what they decided and why.
 
-## Sessions
+## Before you decide
 
-| Tool | Status |
+| Question | Answer |
 | --- | --- |
-| Timed workshop with brief, predict, run, debrief and transfer | Playable |
-| Case files that name the method only after you pass | Playable |
-| Debrief page, team comparison and learner record | Playable |
-| Class market on the instructor's computer ([setup](CLASSROOM.md)) | Playable |
-| One case as a SCORM 1.2 package ([setup and limits](CLASSROOM.md)) | Playable |
-| Plant hazard lessons: 24 open to players, each with three recorded sources; eight older cases stay hidden because full method modules cover them ([#1224](https://github.com/02perstack/under-new-management/issues/1224)) | Draft, not reviewed |
-| A 75-minute introductory session an outside instructor can run ([plan](INTRO_SESSION.md)) | Draft; not yet run by anyone ([#436](https://github.com/02perstack/under-new-management/issues/436)) |
-| Cohort view and a practice record at a pass level, not a certificate ([draft pass marks](PASS_MARKS.md)) | Playable |
-| Progress across a programme inside a learning platform | Planned ([#102](https://github.com/02perstack/under-new-management/issues/102), [#145](https://github.com/02perstack/under-new-management/issues/145)) |
+| What does it cost? | Nothing. The game and its training material are free under the [MIT licence](../LICENSE). |
+| Can I download and install it? | Not yet. It is a development preview with no published download, so someone has to [run it from source](../README.md#play-it). |
+| Has it been used with real learners? | No classroom trial is recorded. Learning results have not been measured. |
+| Have experts checked the content? | No. The method and hazard lessons are drafts, labelled "not reviewed" in the game. The [review policy](REVIEW_POLICY.md) says what "reviewed" means here. |
+| Does it certify anyone? | No. Use it for practice and discussion. It is not a qualification, a competency check or a substitute for site safety training. |
+| What do learners need? | A desktop computer, a keyboard and a mouse. Development used Windows 11, and other systems are untested. [Minimum hardware is not established](LAUNCH_GUIDE.md#system-requirements-as-far-as-known). |
 
-## Method lessons (draft)
+## Try it in under an hour
 
-Score machines, build a register, set a reorder point or work out NPV. The game marks your work.
+1. Start the game and choose **Train others → Workshop scenarios → The Rush Order → Start selected case**.
+2. Before you change anything, write down what you think will happen to the rush order.
+3. Run the shift. Buy parts, train someone or move a machine, as you see fit.
+4. Open **Menu → Shift report**. It compares your shift with the **Ghost**, a copy of the same factory that got none of your decisions.
+5. Ask: which decision made the difference, what did it cost, and what would you try next?
 
-![A criticality register: five machines scored and ranked, all twenty entries marked correct](media/method-lesson.png)
+The [workshop pack](../Training/Workshop.md) has a brief, debrief questions and a marking guide for this case and others. It allows 30 to 45 minutes a case.
 
-## Compete for customers (playable)
+## What you can run today
 
-![The market screen with customer markets, orders, sales and cost figures](media/market.png)
+These work in the current source build and have automated tests. None has been tried in a real classroom.
 
-## Build your own site (playable)
+| Tool | What it does | Where |
+| --- | --- | --- |
+| Workshop scenarios | More than 40 single-shift cases on flow, quality, stock, dispatch, cash and cover | **Train others → Workshop scenarios** |
+| Timed workshop | One case with objectives and a countdown. Two are ready (20 and 15 minutes), and you can load your own session file | **Train others → Run a workshop** |
+| Case files | Eight problems, four decisions each. The game names the method only after the learner passes | **Learn → Case files** |
+| One-page debrief | A printable summary of a shift | The shift report |
+| Class market | Teams run competing firms from a browser on your network | [Classroom guide](CLASSROOM.md) |
+| Learning platform package | One case as a SCORM 1.2 package, which sends a score and completion to your platform | [Classroom guide](CLASSROOM.md) |
+| Your own sites and cases | Design a floor, or import a scenario file | **Create** |
+| Your name and logo | Show your organisation's brand in the game | **Create → Brand pack** |
 
 ![The build catalogue with cutting machines, their sizes, needs and prices](media/build-catalogue.png)
 
-## Spanish (playable, some text still being finished)
+## Draft lessons
 
-![A fabrication floor with the interface in Spanish](media/spanish.png)
+The lessons below are open in the game so that people can try them and comment. Each one shows its review label.
 
-## Planned for workers
+- **Method modules.** 53 lessons in which the learner does the work: scores machines, builds a register, sets a reorder point or works out a net present value. The game marks the entries, explains common mistakes and ends with an unfamiliar case. Topics are mainly maintenance, safety, human performance, lean, inventory, quality and finance. Open **Learn → Method modules**.
+- **Hazard lessons.** 24 short lessons on management decisions, from noise and heat to lone work and damaged racking. Each records at least three sources from universities or professional institutes. Open **Learn → Case files → Plant hazard lessons**.
+- **Role days.** One day in one job. The production operator's day can be played now; [39 more roles](ROLE_DAYS.md) exist only as data. Open **Learn → Role days**.
+- **Safety management.** Ten activities on the running floor, including an emergency drill, a hazard walk and rebuilding an event from its records. Open **Menu → Safety and quality desk → Safety management**.
 
-- **Job roles** ([#451](https://github.com/02perstack/under-new-management/issues/451)): production operator, new starter, apprentice, maintenance technician, quality inspector, storeperson, dispatch coordinator, safety representative and more. Forty roles exist in the engine as data; the production operator's day is playable under Learn ([ROLE_DAYS.md](ROLE_DAYS.md)).
-- **32 hazard situations** ([#496](https://github.com/02perstack/under-new-management/issues/496), [#505](https://github.com/02perstack/under-new-management/issues/505), [#514](https://github.com/02perstack/under-new-management/issues/514), [#523](https://github.com/02perstack/under-new-management/issues/523)): guarding, stored energy, mobile plant, heights, manual tasks, fatigue, pressure to skip a control and more. The first eight are taught by method modules and the other 24 open as draft hazard lessons.
-- **Safety games** ([#532](https://github.com/02perstack/under-new-management/issues/532)): hazard walk, rebuilding an event, a team exercise, controls on a budget and worker ideas, all under Safety management. Drafts, not reviewed.
+![A criticality register: five machines scored and ranked, all twenty entries marked correct](media/method-lesson.png)
+
+## Planning a session
+
+The [75-minute introductory session](INTRO_SESSION.md) is a complete draft plan for new supervisors. It includes preparation steps, timings, a fallback for a failed computer, debrief questions and record sheets. Nobody has run it yet, so treat the timings as a first guess.
+
+More material:
+
+- [Industry workshops](../Training/Industry-Workshops.md): food packaging, plastics moulding and high-assurance assembly.
+- [Transfer session](../Training/Transfer-Session.md): checks whether learners can use the same reasoning on a new case.
+
+For facilitator tools such as scoring and teaching notes, turn on **Settings → Trainer controls**. Turn it off on learners' machines while they play.
+
+## How learners are assessed
+
+The game keeps two results apart, because a good decision can still have a poor outcome:
+
+- **Game outcome:** what happened in the simulation, such as orders delivered on time. Luck can affect it.
+- **Process score:** how the learner reasoned. You rate nine criteria from 0 to 2, using evidence you saw.
+
+Each learner's record stays on their own computer until they export it. You can import those records into a cohort view, compare team results and print completion records. The game can also print a certificate at a pass level. That page is provisional. It records practice and is not an accreditation, and its [pass marks](PASS_MARKS.md) are drafts.
+
+## Privacy and hosting
+
+There are no accounts, no analytics and no project server. If you host the browser edition, a class market or learner saves, you run them on your own computers and you are responsible for the data. Read [self-hosting](SELF_HOSTING.md) and [privacy](PRIVACY.md) first.
+
+## Language
+
+English, with a Spanish pilot. Some screens still show English, and the Spanish has not yet been verified.
+
+## What is planned
+
+- A published download and a browser version ([#48](https://github.com/02perstack/under-new-management/issues/48), [#46](https://github.com/02perstack/under-new-management/issues/46)).
+- A first session run by an instructor who did not build the game ([#436](https://github.com/02perstack/under-new-management/issues/436)).
+- Assessing a cohort across a whole programme ([#102](https://github.com/02perstack/under-new-management/issues/102)).
+- More playable job roles ([#451](https://github.com/02perstack/under-new-management/issues/451)).
+- Review of lessons by outside experts ([#992](https://github.com/02perstack/under-new-management/issues/992)).
+
+The [roadmap](ROADMAP.md) has the wider picture. To offer a trial, a review or a correction, [open an issue](https://github.com/02perstack/under-new-management/issues/new/choose). Issues are public, so leave out names and employer details.

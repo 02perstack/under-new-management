@@ -2,9 +2,16 @@ cff-version: 1.2.0
 message: "If you use this game or simulator in teaching or research, please cite it."
 title: "Under New Management: A Matter of Process"
 type: software
+abstract: "A free, open-source factory management game and training simulator. Players run shifts, make operating decisions and compare the result with an unchanged copy of the same factory."
 authors:
   - given-names: Nathan
     family-names: Taylor
 repository-code: "https://github.com/02perstack/under-new-management"
 license: MIT
+keywords:
+  - serious games
+  - operations management
+  - simulation
+  - manufacturing
+  - management training
 version: build20-dev

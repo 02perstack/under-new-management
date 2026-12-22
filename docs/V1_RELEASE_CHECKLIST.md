@@ -1,39 +1,34 @@
-# v1 release checklist
+# Version 1 release checklist
 
-## Status, 2026-12-16 (what is done and what is left)
+**For the owner, and for anyone asking how close the first release is.** It lists what must be true before version 1.0.0 is published, who can confirm each item and what evidence exists.
 
-Plain status for the owner. The checklist items below are unchanged: nothing is ticked until evidence exists.
+**Where it stands:** the game is a development preview. Nothing has been published and no release gate has been passed. Automated checks run on every change to the game, but nearly every item below also needs a person to check a finished release candidate.
 
-**Done today**
-- Review policy approved and merged: `docs/REVIEW_POLICY.md` (tiers, cited sources, content ships before review).
-- Every open issue carries a review-tier label: mechanics, legal and safety, or other languages.
-- Merged to main: #1103, #1110 to #1123 (except those still open), #1126, #1132, #1138, #1151, #1158, #1161, #1162, #1165, #1166. #1165 changes how follow-up cases are graded.
-- Issue #1034 investigated. Per-turn time does not grow with history; save time does. Save-history log is in PR #1172 (open, not merged).
-- Issue #1041: customer-return route in PR #1169 (open, not merged); full Godot verify passed on its branch.
+- Current counts of implemented and open requirements are in [known limitations](KNOWN_LIMITATIONS.md). They count work, not acceptance.
+- Every open requirement must appear on this page; `harness/tests/test_release_gates.py` fails if one is missing.
+- Work is tracked in [GitHub issues](https://github.com/02perstack/under-new-management/issues). This page does not decide scope, and passing a check does not authorise a release. The owner decides that.
+- Older status notes are in the [archive](archive/release-status-2026-12-16.md).
 
-**Left for V1**
-- Sections 1 to 6 below, unchanged. Notably: one full `verify` on the integrated candidate, Windows and Web packages, owner and expert checks, and the publishing approval.
-- 646 open issues. 346 are human-gated. 100 are tier 2 legal and safety content (ships before review, labelled). 17 are tier 3 languages (labelled not reviewed).
-- Open PRs needing decisions: #1144 and #1146 (follow-up structure), #1137 (waiting for real shift data from issue 972), #1172 (save log, behind main).
-- Campaign test timeout: issue #1177, to fix the test rather than raise the limit.
+## What moved to version 2
 
-**Decided for V2, after launch (owner, 16 Dec 2026).** Labelled `v2-deferred` on the issues.
-- Publishing a V2 and a V3 release (#1048, #1049). These are later versions, not V1.
-- Screen reader support (#231). V1 claims keyboard and mouse only.
-- Languages other than English and Spanish (#83, #562, #999, #1002, #1006 to #1013). English and Spanish stay in V1, verified by the owner.
-- The rest of area templates (HF-22): route ports per area and the building, aisle, rack and bin hierarchy. Confirmed by the owner on 21 Dec 2026 (#1044). The part already built stays in V1.
+Decided by the owner on 16 December 2026, except where dated. These issues carry the label `v2-deferred`.
 
-**Candidates for V2, not yet decided.** Owner to confirm.
-- Multiplayer, online or cloud saves, and rival AI at product level (#100, #103).
-- V2 player profiles (#141 local learner record is separate and stays in V1 scope).
-- Physical controller and touch support (V1 claims keyboard and mouse only, per HC-30).
+- Later releases (#1048, #1049).
+- Screen reader support (#231). Version 1 claims keyboard and mouse only.
+- Languages other than English and Spanish (#83, #562, #999, #1002, #1006 to #1013, #1062).
+- The rest of area templates (HF-22): route ports per area, and the building, aisle, rack and bin hierarchy (21 December 2026, #1044). The part already built stays in version 1.
 
+Not yet decided: multiplayer, online or cloud saves and rival firms at product level (#100, #103); player profiles (the local learner record, #141, is separate and stays in version 1); and physical controller and touch support.
 
-Reconciled 2026-12-10 (#78) against `harness/requirements.json` (then 743 rows: 704 implemented, 39 open). Re-counted 2026-12-16 on main `c3da8e1`: 807 rows, 768 marked implemented, 39 open, all 39 open rows V1 and listed below. Re-counted 2026-12-21: 1087 rows, 1048 marked implemented, the same number open (39). These are counts of ledger rows marked implemented, not product or release completion. `harness/tests/test_release_gates.py` (`test_checklist_names_every_open_requirement`) fails if an open row is missing here. Native GitHub issues are the operational backlog ([BACKLOG.md](BACKLOG.md) is a historical reference); this checklist holds person checks, owner decisions and release gates, and does not decide scope. A source run does not authorise a release; the owner decides publishing.
+## How to read it
 
-**How to read it.** `[x]` means execution evidence is recorded. `owner-reported` means the owner said it was done on the stated date and no evidence record (report, log, signed review) is linked: it stays `[ ]` until one exists, and it is never counted as verified. `Source` is the requirement ID in the ledger; `Owner` is the ledger owner stream (or the owner personally for human checks); `Depends on` is the item that must come first. Evidence classes: *harness* (a `harness/evidence` report from `python -m harness verify`), *test* (a named suite), *human* (a signed review record naming reviewer, build digest and observations), *owner-reported* (no record). *needs human sign-off* means no record exists and only a person can make one.
+- `[x]` means there is recorded evidence. No item has it yet.
+- **owner-reported** means the owner said it was done, but no report, log or signed review is linked. It stays `[ ]` and never counts as verified.
+- **needs human sign-off** means no record exists and only a person can make one.
+- **Source** is the requirement ID ([what the prefixes mean](README.md#ids-you-will-meet)). **Owner** is the work stream, or the owner in person. **Depends on** is what must come first.
+- Evidence can be a harness report, a named test suite, or a signed human review that names the reviewer, the build and what they saw.
 
-CI links below are for main at `f090814` (before this reconciliation). They show the source and packaging jobs ran there, not that a frozen release candidate was accepted.
+The CI links below are dated examples, mostly for `main` at `f090814`. They show that the jobs ran there, not that a release candidate was accepted.
 
 `python -m harness release-check` is the machine gate. For each release it needs the required gate IDs exactly once, a typed evidence record per gate, exact artifact digests and an independent reviewer; a generic `passed: true` file certifies nothing. V1 eligibility is not publishing approval, and V2/V3 need an owner-approved freeze record of their predecessor (see `release_status()` in `harness/core.py`; test: `harness/tests/test_release_gates.py`).
 
@@ -97,7 +92,7 @@ Recorded answers (decisions, not acceptance):
 | Utility loss: power only in V1 | MF-029 | [#5](https://github.com/02perstack/under-new-management/issues/5#issuecomment-7395878541) | MF-029 reworded to power only (owner decision on #78) and marked implemented; air, extraction and waste routes are outside V1 |
 | Empty-workshop catalogue: retain balance, explain when each machine pays off | see decision | [#4](https://github.com/02perstack/under-new-management/issues/4#issuecomment-7396009067) | Verify the actual catalogue experience |
 | AUD-05 title-origin cancellation | AUD-05 | ledger: implemented | Exact candidate navigation needs acceptance |
-| Removed-module decisions and approved methods | see links | [BACKLOG.md](BACKLOG.md), [decision reconciliation](programme/decision-reconciliation.json) | Recorded scope, not new approval |
+| Removed-module decisions and approved methods | see links | [archived backlog](archive/BACKLOG.md), [decision reconciliation](programme/decision-reconciliation.json) | Recorded scope, not new approval |
 | Multiplayer, online/cloud saves, rival AI restored at product level | #100, #103 | [#100](https://github.com/02perstack/under-new-management/issues/100#issuecomment-7398208463), [#103](https://github.com/02perstack/under-new-management/issues/103#issuecomment-7398209011) | V1 allocation of each affected variant is not inferred; V2 player profiles deferred; local learner record ([#141](https://github.com/02perstack/under-new-management/issues/141#issuecomment-7443761986)) is separate |
 | V1 input claim is keyboard and mouse | HC-30 | [#10](https://github.com/02perstack/under-new-management/issues/10#issuecomment-7395881962) | Screen reader, controller, touch are separate claims |
 | V1 includes all open issues (owner, 15 Dec 2026) | HC-43, #78 | [#78](https://github.com/02perstack/under-new-management/issues/78) | Replaces the earlier 1.0/1.x/2 split proposed in `docs/planning/road-to-release.md`; release still needs every gate here |

@@ -1,6 +1,8 @@
-# Management-game benchmark: equivalent-task worksheet (#39)
+# Benchmark worksheet: the same tasks in four games
 
-Use this sheet for the hands-on benchmark the owner decided in [#39](https://github.com/02perstack/under-new-management/issues/39): the same player tasks in Under New Management and in the three approved games, **Factorio**, **Two Point Hospital** and **Production Line**. The desk-research records for each title are in the #39 comments. They describe design patterns, not timings or interface parity, and nothing on this sheet has been filled in yet.
+**For whoever runs the hands-on comparison.** It is a blank form. Nothing has been filled in yet, so it holds no results.
+
+Use this sheet for the hands-on benchmark the owner decided in [#39](https://github.com/02perstack/under-new-management/issues/39): the same player tasks in Under New Management and in the three approved games, **Factorio**, **Two Point Hospital** and **Production Line**. The desk-research records for each title are in the #39 comments. They describe design patterns, not timings. This project has no connection with those games or their owners.
 
 Rules:
 
