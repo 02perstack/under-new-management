@@ -3225,7 +3225,7 @@ const UI={
 	# Market screen (#166).
 	"Market":"Mercado",
 	"Sell against three computer rivals.":"Venda frente a tres rivales controlados por el ordenador.",
-	"Step %d · the market asks for %d orders each shift.":"Paso %d · el mercado pide %d pedidos cada turno.",
+	"Shift %d · the market asks for %d orders each shift.":"Turno %d · el mercado pide %d pedidos cada turno.",
 	"Last shift the market asked for %d orders and %d went to no firm. Orders still open are shown under Open.":"En el último turno el mercado pidió %d pedidos y %d no fueron a ninguna empresa. Los pedidos aún abiertos aparecen en Abiertos.",
 	"Total demand is fixed each shift: price moves orders between firms, it does not bring more customers. New orders and Share are demand won; Delivered is sales.":"La demanda total es fija en cada turno: el precio mueve pedidos entre empresas, no atrae más clientes. Pedidos nuevos y Cuota son demanda ganada; Entregados son ventas.",
 	"Your firm":"Su empresa",
@@ -4452,7 +4452,7 @@ const EVENTS={
 	"Replace the most worn %s":"Sustituir la máquina de %s más desgastada",
 	"Buy a second %s":"Comprar una segunda máquina de %s",
 	"Buy another %s":"Comprar otra máquina de %s",
-	"Lease a %s":"Arrendar una máquina de %s",
+	"Lease one %s machine":"Arrendar una máquina de %s",
 	"Order %d %s due at minute %d":"Pedido %d %s con vencimiento en el minuto %d",
 	"%s capacity for future orders":"capacidad de %s para pedidos futuros",
 	"Plan the window when %s is idle":"Planificar el hueco en que %s esté libre",
@@ -5371,7 +5371,7 @@ const POLISH={
 	"Industrial sector · Review the chapter promise":"Sector industrial · Revisa el compromiso del capítulo","Plan the %s expansion":"Planificar la ampliación a %s",
 	"Sign off supervised practice…":"Dar el visto bueno a la práctica supervisada…","Start supervised practice":"Iniciar práctica supervisada",
 	"Sign-off pending · learner unavailable":"Visto bueno pendiente · aprendiz no disponible",
-	"Place a %s machine. Choose a floor tile next.":"Coloca una máquina de %s. Elige después una casilla de la planta.",
+	"Place one %s machine. Choose a floor tile next.":"Coloca una máquina de %s. Elige después una casilla de la planta.",
 	"Placing %s (%d × %d tiles). Click a tile or press %s for the floor cursor; R rotates.":"Colocando %s (%d × %d casillas). Haz clic en una casilla o pulsa %s para el cursor de planta; R gira.",
 }
 
@@ -5524,6 +5524,7 @@ const INVESTIGATION={
 	"Preparation recorded.":"Preparación registrada.",
 	"Choose a drill scenario.":"Elige un escenario de simulacro.",
 	"The drill record is full.":"El registro de simulacros está lleno.",
+	"Drill run: 1 gap, response took %d seconds.":"Simulacro hecho: 1 carencia, la respuesta tardó %d segundos.",
 	"Drill run: %d gaps, response took %d seconds.":"Simulacro hecho: %d carencias, la respuesta tardó %d segundos.",
 	"No gaps found. Keep running drills.":"No se encontraron carencias. Sigue haciendo simulacros.",
 	"Each gap has a fix to make before the next drill.":"Cada carencia tiene una corrección que hacer antes del próximo simulacro.",
@@ -6238,6 +6239,7 @@ const PRODUCTION={
 	"scrapped":"desechado",
 	"short":"faltante",
 	"starved":"sin material",
+	"waiting for work":"esperando trabajo",
 	"wip":"en proceso",
 	"wrong":"equivocado",
 	# Additional strings (add-only)

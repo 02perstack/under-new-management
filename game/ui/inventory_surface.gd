@@ -59,7 +59,7 @@ const DISPATCH_NAMES={"fifo":"First in, first out","due":"Earliest due date","sh
 const ASSIGNMENT_NAMES={"first_qualified":"First qualified","least_loaded":"Least loaded","most_skilled":"Most skilled"}
 const STATE_NAMES={"available":"available","reserved":"reserved","in_transit":"in transit","blocked":"blocked","quarantined":"quarantined","expired":"expired",
 	"returned":"returned","wip":"WIP","consumed":"consumed","finished":"finished","shipped":"shipped","scrapped":"scrapped"}
-const CAUSE_NAMES={"capacity":"limited processing capacity","qualification":"qualification shortage","starved":"starved","blocked":"blocked","idle":"idle"}
+const CAUSE_NAMES={"capacity":"limited processing capacity","qualification":"qualification shortage","starved":"waiting for work","blocked":"blocked","idle":"idle"}
 const RUNNING=["Assigned","Automated transfer","Blocked output","In transit","Waiting"]
 const DONE=["Delivered","Consumed","Ready to dispatch","Component ready"]
 const SHIFT_MOVE=30

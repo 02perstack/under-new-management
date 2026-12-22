@@ -31,7 +31,7 @@ func run() -> void:
 	var second: Dictionary=Drills.debrief(m,"fire")
 	check(second.gaps.is_empty() and second.closed.size()==3 and second.seconds<first.seconds,"the debrief shows the gaps closed and a faster response")
 	check(Hazards.place(m,"Pallet","pallet",tile,100).contains("placed") and not Drills.route_clear(m),"a pallet on the route is seen by the drill")
-	check(Drills.run(m,"fire").contains("1 gaps") and Drills.debrief(m,"fire").gaps[0].gap=="route","blocked route reported as the gap")
+	check(Drills.run(m,"fire").contains("1 gap,") and Drills.debrief(m,"fire").gaps[0].gap=="route","blocked route reported as the gap")
 	# Debrief language: conditions and actions, no graphic harm.
 	var words: String=JSON.stringify(Drills.GAPS).to_lower()+JSON.stringify(Drills.SCENARIOS).to_lower()
 	for banned in ["blood","burn","dead","death","died","kill","injur","wound","fatal","screams"]: check(not words.contains(banned),"no graphic harm: "+banned)
