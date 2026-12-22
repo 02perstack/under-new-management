@@ -968,7 +968,8 @@ func update_guide() -> void:
 		game.hud.sync_goals()
 	guide_goal.text=L.f("Goal: all %d orders on time. So far: %d.",[GUIDE_DUES.size(),game.model.on_time()])
 	game.hud.gate_guide()
-	guide_card.visible=not visible and game.active_drawer!="orders" and not game.report_panel.visible and not game.business_panel.visible
+	var walking: bool=game.floor_3d!=null and game.floor_3d.walk_pad!=null and game.floor_3d.walk_pad.visible  # the card would lie on the walking buttons
+	guide_card.visible=not visible and not walking and game.active_drawer!="orders" and not game.report_panel.visible and not game.business_panel.visible
 
 func open_campaign() -> void:
 	show_page("campaign","Manufacturing district")

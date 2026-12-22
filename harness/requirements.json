@@ -24311,7 +24311,7 @@
       "tests/safety_management_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Automated checks only. Undoing a purchase and redoing it still loses what was recorded on that machine."
+    "next_action": "Automated checks only."
   },
   {
     "id": "ACC-4340",
@@ -25095,5 +25095,37 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks only. A truck on which every load is held still waits; the order can be packed again from good stock."
+  },
+  {
+    "id": "ACC-4464",
+    "description": "Turning a phone sideways, or resizing the window past that shape, redraws the whole picture in the right proportions",
+    "acceptance": "compact_layout_tests.gd: while the window resizes to 844 x 390 the canvas fit does not change; right after it the canvas widens to fill the window. Changing it during the resize left the picture squeezed or cropped until the next resize.",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "status": "implemented",
+    "sources": [
+      "game/ui/ui_theme.gd"
+    ],
+    "tests": [
+      "tests/compact_layout_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not tried on a real phone."
+  },
+  {
+    "id": "ACC-4465",
+    "description": "In first person on a phone the First Shift tutorial card does not cover the walking buttons",
+    "acceptance": "floor_3d_tests.gd: at 844 x 390 the tutorial card shows on the floor, is hidden while the on-screen walking buttons show, and is back after leaving first person.",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/floor_3d_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not tried on a real phone."
   }
 ]

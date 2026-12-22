@@ -550,10 +550,12 @@ static func phone_window(pixels: Vector2i) -> bool:
 	return window_scale(pixels)<0.5 and pixels.x*900>pixels.y*1440
 
 ## Sets how the canvas fits this window and returns the width it has beyond 1440.
+## Deferred, because a new fit set while the engine still applies a resize leaves the picture squeezed or cropped;
+## the change sends size_changed again, so everything is then laid out for it.
 static func fit_canvas(window: Window) -> float:
 	var phone: bool=phone_window(window_pixels(window))
 	var aspect: Window.ContentScaleAspect=Window.CONTENT_SCALE_ASPECT_EXPAND if phone else Window.CONTENT_SCALE_ASPECT_KEEP
-	if window.content_scale_aspect!=aspect: window.content_scale_aspect=aspect
+	if window.content_scale_aspect!=aspect: window.set_deferred("content_scale_aspect",aspect)
 	return maxf(0.0,window.get_visible_rect().size.x-1440.0) if phone else 0.0
 
 ## #326: below 90% scale the HUD switches to its compact layout, whose larger canvas sizes keep text and targets

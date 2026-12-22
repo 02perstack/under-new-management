@@ -25,6 +25,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 - When a shortcut key is already taken, the message names the action in your language.
 - Quotes, standard costs and capacity plans now count each step of a planned route at its own minutes. They used the current step's minutes for every step.
 - In first person, the flat floor's name tag for the selected machine no longer hangs in the air.
+- Turning a phone sideways, or resizing the window, no longer leaves the picture squeezed or cropped. In first person on a phone, the tutorial card no longer covers the walking buttons.
 - Outbound desk: when a recalled lot holds a loaded truck, take the held loads off and send the rest. The whole truck used to be stuck for good.
 
 ## Fixes to undo and first person (22 December)

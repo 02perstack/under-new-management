@@ -70,6 +70,11 @@ func run() -> void:
 	check(UiTheme.page_pixels(Vector2i(2532,1170),3.0)==Vector2i(844,390),"three device pixels make one page pixel on a phone")
 	check(not UiTheme.compact_window(Vector2i(2532,1170)) and UiTheme.compact_window(UiTheme.page_pixels(Vector2i(2532,1170),3.0)),"a phone held sideways gets the compact layout")
 	check(UiTheme.page_pixels(Vector2i(1440,900),1.0)==Vector2i(1440,900) and UiTheme.page_pixels(Vector2i(1440,900),0.8)==Vector2i(1440,900),"an ordinary screen or a zoomed-out page is measured as it is")
+	# The canvas fit may only change after the engine has finished the resize; during it the picture stays squeezed.
+	root.size=Vector2i(844,390)
+	check(root.content_scale_aspect==Window.CONTENT_SCALE_ASPECT_KEEP,"turning a phone sideways leaves the canvas fit alone while the window resizes")
+	await settle()
+	check(root.content_scale_aspect==Window.CONTENT_SCALE_ASPECT_EXPAND and game.extra_width>0.0,"and widens the canvas right after")
 	await check_window(Vector2i(844,390),true)
 	await check_window(Vector2i(1440,900),false)
 	if failures.is_empty():

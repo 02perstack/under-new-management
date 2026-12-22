@@ -43,6 +43,7 @@ func run() -> void:
 	await by_touch()
 	await by_controller()
 	await sizes()
+	await tutorial_steps_aside()
 	game.hud.lens_menu.id_pressed.emit(103)
 	await frames()
 	check(not floor_3d.on and not floor_3d.visible,"Lenses switches it off again")
@@ -415,6 +416,26 @@ func by_controller() -> void:
 	game.set_keyboard_floor(false)
 	key(KEY_SHIFT)
 	check(floor_3d.using=="keys","a key press gives the keyboard's prompt back")
+
+## On a phone the First Shift tutorial card lies where the walking buttons go.
+func tutorial_steps_aside() -> void:
+	var was: Vector2i=root.size
+	root.size=Vector2i(844,390)
+	game.shell.start_guide()
+	game.shell.close_menu()
+	await frames(6)
+	check(game.shell.guide_card.visible,"the tutorial card shows on the floor")
+	floor_3d.enter_eyes()
+	floor_3d.using="touch"
+	await frames(6)
+	check(floor_3d.walk_pad.visible and not game.shell.guide_card.visible,"it steps aside for the walking buttons")
+	floor_3d.leave_eyes()
+	await frames(6)
+	check(game.shell.guide_card.visible,"and is back after first person")
+	game.shell.stop_guide()
+	floor_3d.using="keys"
+	root.size=was
+	await frames()
 
 ## The on-screen controls keep clear of the prompt and the game's own buttons, in both languages.
 func sizes() -> void:
