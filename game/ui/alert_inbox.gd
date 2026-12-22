@@ -81,7 +81,7 @@ func label(entry: Dictionary) -> String:
 
 func rebuild() -> void:
 	var shown: Array[Dictionary]=toasts()
-	var wanted: bool=not shown.is_empty() and not main.build_mode and main.hud!=null and not main.hud.desk_open()
+	var wanted: bool=not shown.is_empty() and not main.build_mode and main.hud!=null and not main.hud.desk_open() and not beside_card()
 	var sig: String=str(wanted)+"|"+"|".join(shown.slice(0,MAX_TOASTS).map(func(entry): return label(entry)))+"|%d|%s" % [shown.size(),TranslationServer.get_locale()]
 	if sig==signature: return
 	signature=sig
@@ -93,6 +93,7 @@ func rebuild() -> void:
 		stack.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		main.hud.root.add_child(stack)
 	Nodes.clear_children(stack)
+	if main.hud.least_text>0: stack.reset_size()
 	stack.visible=wanted
 	stack.position=Vector2(STACK_RECT.position.x+main.extra_width,main.hud.strip_under+68.0)
 	stack.custom_minimum_size.x=STACK_RECT.size.x
@@ -106,15 +107,23 @@ func rebuild() -> void:
 		stack.add_child(more)
 
 
+## #62: a phone has no room for an open card, the notices and the floor. Alerts keeps their count meanwhile.
+func beside_card() -> bool: return main.extra_width>0.0 and main.hud.worker_card.visible
+
 ## #1214: the stack moves left of the inspector card where the two would meet (a small window widens the card).
 func place() -> void:
 	# #62: a desk opens and closes without a refresh; the notices leave with it and come back.
-	if main.hud.desk_open()!=under_desk:
+	if (main.hud.desk_open() or beside_card())!=under_desk:
 		under_desk=not under_desk
 		rebuild()
 	if stack==null or not stack.visible: return
+	# #62: a small window draws the notices larger, at the right edge where they cover less floor.
+	var words: Theme=UiTheme.text_theme(main.hud.least_text)
+	if stack.theme!=words:
+		stack.theme=words
+		stack.reset_size()
 	var card: Control=main.hud.worker_card
-	var x: float=STACK_RECT.position.x+main.extra_width
+	var x: float=STACK_RECT.position.x+main.extra_width if words==null else 1420.0+main.extra_width-stack.size.x
 	if card.visible: x=minf(x,card.position.x-stack.size.x-10.0)
 	if stack.position.x!=x: stack.position.x=x
 	# #1223: a resize moves the top strip and its speed buttons without changing the alerts.

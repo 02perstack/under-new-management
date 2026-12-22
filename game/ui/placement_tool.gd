@@ -50,6 +50,7 @@ func set_build_mode(enabled: bool, checkpoint: bool=true) -> void:
 	for tool in main.build_tools: tool.visible=enabled
 	if not enabled and main.build_catalogue!=null: main.build_catalogue.hide()
 	if entering: resume_plan()
+	if main.hud!=null and main.hud.compact: main.layout_floor_toolbar()  # #62: a small window gives Live floor a wider button
 	main.refresh()
 
 

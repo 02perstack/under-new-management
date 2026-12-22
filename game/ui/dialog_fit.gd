@@ -61,11 +61,23 @@ static func settle(ref: WeakRef) -> void:
 		fit(dialog)
 
 ## Only a dialog that runs past the screen is changed, so every dialog that already fits keeps its authored size.
-static func fit(dialog: AcceptDialog) -> void:
+static func fit(dialog: Window) -> void:
 	var screen: Vector2i=screen_size(dialog)
 	var limit: Vector2i=screen-Vector2i(MARGIN*2,MARGIN*3)
-	if dialog.size.y<=limit.y and dialog.size.x<=limit.x and dialog.position.y>=0 and dialog.position.y+dialog.size.y<=screen.y: return
+	# #62: a line wider than the screen wraps, or its dialog could never be made to fit. A larger window undoes it.
+	for label in dialog.find_children("*","Label",true,false):
+		if label.autowrap_mode!=TextServer.AUTOWRAP_OFF and not label.has_meta("wrapped_to_fit"): continue
+		var across: float=label.get_theme_font("font").get_multiline_string_size(label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,label.get_theme_font_size("font_size")).x
+		label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART if across>limit.x-MARGIN*2 else TextServer.AUTOWRAP_OFF
+		label.set_meta("wrapped_to_fit",true)
+	if dialog.size.y<=limit.y and dialog.size.x<=limit.x and Rect2i(Vector2i.ZERO,screen).encloses(Rect2i(dialog.position,dialog.size)): return
 	var need: Vector2i=Vector2i(dialog.get_contents_minimum_size().ceil())
+	# The blueprint library is one tall column: it takes the largest text that still shows its last button.
+	var words: int=dialog.theme.default_font_size if dialog is PopupPanel and dialog.theme!=null else 0
+	while words>UiTheme.BODY_SIZE and need.y>limit.y:
+		words-=1
+		dialog.theme=UiTheme.text_theme(words)
+		need=Vector2i(dialog.get_contents_minimum_size().ceil())
 	dialog.size=Vector2i(mini(maxi(dialog.size.x,need.x),limit.x),mini(maxi(need.y,120),limit.y))
 	dialog.position=(screen-dialog.size)/2
 	dialog.position.y=maxi(dialog.position.y,MARGIN*2)

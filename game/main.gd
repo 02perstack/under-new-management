@@ -610,6 +610,32 @@ func layout_floor_toolbar() -> void:
 		if plain!=null: plain.theme=UiTheme.text_theme(UiTheme.body_size(pixels))
 	SimpleMode.apply(self)
 	fit_button_text()
+	ask_to_turn.call_deferred(pixels)
+
+var turn_notice: AcceptDialog
+var turn_asked: bool=false
+
+## #62: a phone held upright shows the wide floor in a small strip. The game stops and asks for the phone to be turned;
+## the notice leaves by itself once it is, and a player who closes it is not asked again until the next launch.
+func ask_to_turn(pixels: Vector2i) -> void:
+	var upright: bool=UiTheme.window_scale(pixels)<0.5 and pixels.y>pixels.x
+	if is_instance_valid(turn_notice):
+		if not upright: turn_notice.queue_free()
+		return
+	if not upright or turn_asked: return
+	running=false
+	turn_notice=AcceptDialog.new()
+	turn_notice.title=""  # text this large does not fit in a title bar
+	turn_notice.dialog_text=L.t("The game is wider than this screen, so everything is small. Turn your phone sideways, or make the window wider.")
+	turn_notice.dialog_autowrap=true
+	turn_notice.get_label().custom_minimum_size.x=1180  # a wrapped label without a width makes the dialog a tall, thin column
+	turn_notice.ok_button_text=L.t("Close")
+	turn_notice.theme=UiTheme.text_theme(int(UiTheme.on_screen(14.0,pixels)))
+	turn_notice.add_theme_constant_override("buttons_min_width",400)
+	turn_notice.add_theme_constant_override("buttons_min_height",int(UiTheme.on_screen(44.0,pixels)))
+	turn_notice.confirmed.connect(func(): turn_asked=true; turn_notice.queue_free())
+	turn_notice.canceled.connect(func(): turn_asked=true)
+	DialogFit.present(self,turn_notice,Vector2i(1240,440))
 
 ## Large text in a small window (HC-30): a visible HUD button whose caption is wider than its box gets a
 ## smaller font, never below 12, until it fits. The size the layout chose is kept as the base, so a shorter
@@ -625,6 +651,8 @@ func fit_button_text() -> void:
 		if control.icon!=null and control.vertical_icon_alignment==VERTICAL_ALIGNMENT_CENTER: room-=control.icon.get_width()+control.get_theme_constant("h_separation")
 		var font: Font=control.get_theme_font("font")
 		var widest: String=Array(control.text.split("\n")).reduce(func(a,b): return a if a.length()>=b.length() else b,"")
+		# #62: in a small window a build tool wraps to its second line before its text shrinks.
+		if hud!=null and hud.compact and control.autowrap_mode!=TextServer.AUTOWRAP_OFF: widest=Array(widest.split(" ")).reduce(func(a,b): return a if a.length()>=b.length() else b,"")
 		var fitted: int=base
 		while fitted>12 and font.get_string_size(widest,HORIZONTAL_ALIGNMENT_LEFT,-1,fitted).x>room: fitted-=1
 		control.set_meta("fit_base",base)
@@ -1359,7 +1387,7 @@ func refresh_orders() -> void:
 		b.focus_mode=Control.FOCUS_ALL
 		b.custom_minimum_size=Vector2(228,53)
 		b.alignment=HORIZONTAL_ALIGNMENT_LEFT
-		b.add_theme_font_size_override("font_size",13)
+		hud.fit_order_row(b)
 		b.add_theme_stylebox_override("normal",box_style(Color("1a3036")))
 		b.add_theme_stylebox_override("focus",box_style(Color.TRANSPARENT,GOLD))
 		b.pressed.connect(func():

@@ -156,6 +156,117 @@ func check_report(window: Vector2i, locale: String) -> void:
 	game.ghost=null
 	L.select_locale("en")
 
+## #62: every word on the floor, its cards and the open drawer is drawn at a size that can be read.
+func check_words(name: String, window: Vector2i) -> void:
+	var small: Array=[]
+	var least: float=10.3 if UiTheme.phone_window(window) else 9.9
+	for label in game.ui.find_children("*","Label",true,false)+game.ui.find_children("*","Button",true,false):
+		if not label.is_visible_in_tree() or label.text.strip_edges().is_empty() or label.modulate.a==0.0: continue
+		var shown: float=label.get_theme_font_size("font_size")*UiTheme.window_scale(window)
+		if shown<least: small.append("'%s' %.1f" % [label.text.left(30),shown])
+	check(small.is_empty(),"%s: no text is drawn under %.1f pixels (%s)" % [name,least,str(small)])
+
+## #62: the floor's drawers, cards and wide dialogs in a small window: readable, inside the window, nothing covered.
+func check_small(window: Vector2i, locale: String) -> void:
+	L.select_locale(locale)
+	await resize(window)
+	game.layout_floor_toolbar()
+	game.launch_business(1)
+	for minute in 150: game.model.tick()
+	game.refresh()
+	await settle()
+	var name: String="%s %s" % [window,locale]
+	var view: Rect2=root.get_visible_rect()
+	var hud=game.hud
+	check_words(name+" floor",window)
+	for index in range(1,hud.chips.size()):
+		for label in hud.chips[index].find_children("*","Label",true,false):
+			if label.is_visible_in_tree(): check(label.get_theme_font("font").get_string_size(label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,label.get_theme_font_size("font_size")).x<=label.size.x+0.5,"%s: '%s' is whole on its chip" % [name,label.text])
+	for card in [func(): game.selected_worker=0; game.refresh(),func(): game.selected_station=0; game.open_floor_drawer("machine"),func(): game.inspected_order=0; game.refresh()]:
+		card.call()
+		await settle(8)
+		var box: Rect2=hud.worker_card.get_global_rect()
+		check(hud.worker_card.visible and view.encloses(box),"%s: the %s card is on the screen (%s)" % [name,hud.card_kind,box])
+		check(not hud.camera_box.visible or not box.intersects(hud.camera_box.get_global_rect()),"%s: the %s card leaves the camera buttons free (%s, %s)" % [name,hud.card_kind,box,hud.camera_box.get_global_rect()])
+		check_words(name+" "+hud.card_kind+" card",window)
+		# A phone has no room for the notices beside a card: they leave with it open and come back.
+		var notices: Control=game.alert_inbox.stack
+		if game.extra_width>0.0: check(not notices.is_visible_in_tree(),"%s: the notices make room for the %s card" % [name,hud.card_kind])
+		hud.close_inspector()
+		await settle()
+		check(notices.is_visible_in_tree(),"%s: the notices show with no card open" % name)
+	game.open_floor_drawer("orders")
+	await settle(6)
+	check_words(name+" order book",window)
+	var book: Rect2=game.orders_drawer[0].get_global_rect()
+	check(view.encloses(book) and book.position.x>=hud.rail[0].get_global_rect().end.x and book.position.y>=hud.top_buttons[0].get_global_rect().end.y,"%s: the order book stands clear of the rail and the top strip (%s)" % [name,book])
+	var parts: Array=game.orders_drawer.slice(1).filter(func(node): return node.modulate.a>0.0)
+	for part in parts:
+		check(book.encloses(part.get_global_rect()),"%s: %s is inside the order book (%s)" % [name,part.name,part.get_global_rect()])
+		for other in parts:
+			if other!=part: check(not part.get_global_rect().grow(-1.0).intersects(other.get_global_rect().grow(-1.0)),"%s: %s does not cover %s" % [name,part.name,other.name])
+	check(game.order_scroll.size.y>=2.0*game.order_box.get_child(0).size.y,"%s: at least two orders are in view (%.0f)" % [name,game.order_scroll.size.y])
+	check(not game.alerts_button.visible or game.alerts_button.get_global_rect().position.x>=book.end.x,"%s: Alerts stands beside the order book" % name)
+	game.set_floor_drawer("",false)
+	game.open_experiment()
+	await settle()
+	check(view.encloses(game.experiment_panel.get_global_rect()),"%s: the experiment desk is on the screen (%s)" % [name,game.experiment_panel.get_global_rect()])
+	game.experiment_panel.hide()
+	var plan: Window=game.find_children("*","AcceptDialog",true,false).filter(func(node): return node.has_method("open_plan")).front()
+	plan.open_plan()
+	game.blueprint_panel.open_blueprints()
+	for opened in [game.blueprint_panel,plan]:
+		if not opened.visible: opened.popup_centered()
+		await settle(8)
+		check(Rect2i(Vector2i.ZERO,Vector2i(view.size)).encloses(Rect2i(opened.position,opened.size)),"%s: %s is on the screen (%s, %s)" % [name,opened.title,opened.position,opened.size])
+		opened.hide()
+	game.placement_tool.set_build_mode(true)
+	await settle(6)
+	check_words(name+" build mode",window)
+	var strip: Rect2=hud.top_buttons[1].get_global_rect()
+	check(game.mode_button.size.y<=strip.size.y+0.5 and not game.mode_button.get_global_rect().grow(-1.0).intersects(strip),"%s: '%s' fits its place in the strip (%s)" % [name,game.mode_button.text,game.mode_button.get_global_rect()])
+	game.placement_tool.set_build_mode(false)
+	game.shell.start_guide()
+	await settle(6)
+	check(game.shell.guide_card.is_visible_in_tree(),"%s: the first-shift card shows" % name)
+	check_words(name+" guide",window)
+	game.shell.stop_guide()
+	L.select_locale("en")
+
+## #62: a phone held upright asks once to be turned: readable, whole, gone after turning, and never again once closed.
+func check_turn_notice() -> void:
+	for window in PHONES+DESKTOPS.filter(func(size): return size.x>size.y):
+		await resize(window)
+		check(not is_instance_valid(game.turn_notice),"%s: a wide window shows no notice" % window)
+	for locale in ["en","es"]:
+		L.select_locale(locale)
+		await resize(Vector2i(844,390))
+		check(not is_instance_valid(game.turn_notice),"%s: no notice with the phone held sideways" % locale)
+		game.running=true
+		await resize(Vector2i(390,844))
+		await settle(6)
+		var shown: bool=is_instance_valid(game.turn_notice) and game.turn_notice.visible
+		check(shown and not game.running,"%s: a phone held upright stops the game and asks to be turned" % locale)
+		if not shown: continue
+		var notice: AcceptDialog=game.turn_notice
+		var scale: float=UiTheme.window_scale(Vector2i(390,844))
+		var words: Label=notice.get_label()
+		check(notice.dialog_text.begins_with("The game is wider" if locale=="en" else "El juego es más ancho"),"%s: the notice is in the player's language" % locale)
+		check(words.get_theme_font_size("font_size")*scale>=13.5 and notice.get_ok_button().size.y*scale>=43.5,"%s: its text and button are large enough for a finger (%.1f, %.1f)" % [locale,words.get_theme_font_size("font_size")*scale,notice.get_ok_button().size.y*scale])
+		check(words.get_visible_line_count()==words.get_line_count() and Rect2(Vector2.ZERO,notice.size).encloses(words.get_rect()) and Rect2(Vector2.ZERO,notice.size).encloses(notice.get_ok_button().get_global_rect()),"%s: every line and its button are inside it" % locale)
+		check(Rect2i(0,0,1440,900).encloses(Rect2i(notice.position,notice.size)),"%s: it is whole on the screen (%s, %s)" % [locale,notice.position,notice.size])
+	await resize(Vector2i(844,390))
+	check(not is_instance_valid(game.turn_notice),"turning the phone closes the notice")
+	await resize(Vector2i(390,844))
+	await settle(6)
+	game.turn_notice.get_ok_button().pressed.emit()
+	await settle()
+	check(not is_instance_valid(game.turn_notice),"Close closes it")
+	for window in [Vector2i(844,390),Vector2i(390,844)]+DESKTOPS:
+		await resize(window)
+		check(not is_instance_valid(game.turn_notice),"%s: it is not asked again" % window)
+	L.select_locale("en")
+
 func run() -> void:
 	L.install()
 	L.select_locale("en")
@@ -164,6 +275,7 @@ func run() -> void:
 	root.add_child(game)
 	await settle()
 	game.shell.close_menu()
+	await check_turn_notice()
 	check(PHONES.all(UiTheme.phone_window) and not DESKTOPS.any(UiTheme.phone_window),"only a phone held sideways gets the wider canvas")
 	for window in PHONES+DESKTOPS:
 		game.launch_business(1)
@@ -175,6 +287,8 @@ func run() -> void:
 		for minute in 150: game.model.tick()
 		await check_report(window,"en")
 		await check_report(window,"es")
+	for window in [Vector2i(800,600),Vector2i(960,600),PHONES[0]]:
+		for locale in ["en","es"]: await check_small(window,locale)
 	# Turning the phone or resizing the window puts everything back where it was.
 	await resize(Vector2i(1440,900))
 	var home: Array=[game.origin,game.help_panel.position,game.save_panel.position,game.hud.minimap.position]
@@ -190,5 +304,5 @@ func run() -> void:
 		await settle(12)
 		check(game.build_catalogue.size.x<=root.get_visible_rect().size.x,"the build catalogue opened on a phone fits after a change to %s: %s" % [turned,game.build_catalogue.size])
 		game.build_catalogue.hide()
-	if failures.is_empty(): print("PASS: phone screen %d checks: ACC-4080, ACC-4081, ACC-4082, ACC-4324" % checks)
+	if failures.is_empty(): print("PASS: phone screen %d checks: ACC-4080, ACC-4081, ACC-4082, ACC-4220, ACC-4221, ACC-4222, ACC-4324" % checks)
 	quit(1 if not failures.is_empty() else 0)

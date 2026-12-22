@@ -42,6 +42,7 @@ func make_experiment_panel() -> void:
 	scroll.add_child(content)
 	var title=Label.new()
 	title.text="GHOST EXPERIMENT\nEnable one stress to isolate it or combine stresses.\nChoose how many minutes to run each pair."
+	title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(title)
 	main.experiment_name=LineEdit.new()
 	main.experiment_name.placeholder_text="Experiment name"
@@ -67,6 +68,7 @@ func make_experiment_panel() -> void:
 		var label=Label.new()
 		label.text=factor[1]
 		label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		row.add_child(label)
 		var field=SpinBox.new()
 		field.max_value=factor[2]

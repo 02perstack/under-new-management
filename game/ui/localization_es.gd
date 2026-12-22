@@ -3766,6 +3766,7 @@ const HUD={
 	"Window mode, text size, grid contrast and motion.":"Modo de ventana, tamaño del texto, contraste de la cuadrícula y movimiento.",
 	"Music, workshop sounds and alerts.":"Música, sonidos del taller y avisos.","Change the keys used on the floor.":"Cambia las teclas que se usan en la planta.",
 	"Window and performance":"Ventana y rendimiento","Readability and motion":"Legibilidad y movimiento",
+	"The game is wider than this screen, so everything is small. Turn your phone sideways, or make the window wider.":"El juego es más ancho que esta pantalla, por eso todo se ve pequeño. Pon el teléfono en horizontal o ensancha la ventana.",
 	"Display: %s":"Pantalla: %s","Fullscreen":"Pantalla completa","Windowed":"En ventana","Window size: %d × %d":"Tamaño de ventana: %d × %d",
 	"Frame limit: %s":"Límite de fotogramas: %s","Unlimited":"Sin límite","VSync: %s":"Sincronización vertical: %s","On":"Activada","Off":"Desactivada",
 	"Motion: %s":"Movimiento: %s","Reduced":"Reducido","Smooth":"Fluido","Grid contrast: %s":"Contraste de la cuadrícula: %s","High":"Alto","Normal":"Normal",

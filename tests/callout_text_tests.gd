@@ -33,6 +33,9 @@ func write_setting(on: bool) -> void:
 	config.set_value("accessibility","floor_text",on)
 	config.save("user://shell_settings.cfg")
 
+## #62: what a small window adds to every floor label, whatever the setting says; nothing at full size.
+func small_window(game) -> int: return maxi(0,game.hud.least_text-15)
+
 ## Starts a game with a stopped machine selected and returns the live callout measurements.
 func start(window: Vector2i, on_launch: bool):
 	root.size=window
@@ -46,7 +49,7 @@ func start(window: Vector2i, on_launch: bool):
 	check(error.is_empty(),"the scenario loads: "+error)
 	if game.shell.is_open(): game.shell.enter_session()
 	await settle()
-	check((game.floor_text_extra()>0)==on_launch,"the setting is %s at launch" % ("on" if on_launch else "off"))
+	check((game.floor_text_extra()>small_window(game))==on_launch,"the setting is %s at launch" % ("on" if on_launch else "off"))
 	for index in game.model.s.stations.size(): game.model.s.stations[index].stop_work=true
 	game.hud_panels.focus_station(0)
 	game.report_panel.hide()
@@ -86,7 +89,7 @@ func journey(window: Vector2i, on_launch: bool) -> void:
 	var second: Dictionary=measure(game,name+" toggled")
 	var large: Dictionary=first if on_launch else second
 	var small: Dictionary=second if on_launch else first
-	check(large.font>small.font and small.font==Status.CALLOUT_FONT,"%s: larger text uses a larger callout font (%d vs %d)" % [name,large.font,small.font])
+	check(large.font>small.font and small.font==Status.CALLOUT_FONT+small_window(game),"%s: larger text uses a larger callout font (%d vs %d)" % [name,large.font,small.font])
 	check(large.texts==small.texts,"%s: larger text shows the same callouts (%s vs %s)" % [name,str(large.texts),str(small.texts)])
 	check(large.width>small.width and large.height>small.height,"%s: the larger boxes grew with the text (%s vs %s)" % [name,str([large.width,large.height]),str([small.width,small.height])])
 	await toggle(game,on_launch)
