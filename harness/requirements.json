@@ -24778,7 +24778,7 @@
     "dependencies": [
       "ACC-4403"
     ],
-    "next_action": ""
+    "next_action": "Automated checks only."
   },
   {
     "id": "ACC-4406",
@@ -24872,7 +24872,7 @@
       "tests/material_plan_tests.gd"
     ],
     "dependencies": [],
-    "next_action": ""
+    "next_action": "Automated checks only."
   },
   {
     "id": "ACC-4422",
