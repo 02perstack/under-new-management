@@ -87,6 +87,7 @@ func run() -> void:
 	check(RoleDay.play(ID,[0,0,1]).counts.promise_broken==1,"ACC-4102: a promise that the hold cannot keep is broken")
 	gift()
 	defect()
+	fair()
 
 	game=load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -96,7 +97,7 @@ func run() -> void:
 	for id in dilemmas: for locale in ["en","es"]: await on_screen(id,dilemmas[id],locale)
 	L.select_locale("en")
 	for failure in failures: printerr(failure)
-	print(("PASS: dilemma %d checks: ACC-4102 ACC-4103 ACC-4260 ACC-4261 ACC-4262" % checks) if failures.is_empty() else ("FAIL: dilemma %d of %d checks failed" % [failures.size(),checks]))
+	print(("PASS: dilemma %d checks: ACC-4102 ACC-4103 ACC-4260 ACC-4261 ACC-4262 ACC-4263" % checks) if failures.is_empty() else ("FAIL: dilemma %d of %d checks failed" % [failures.size(),checks]))
 	quit(0 if failures.is_empty() else 1)
 
 func ends(id: String, picks: Array) -> Dictionary:
@@ -122,6 +123,17 @@ func defect() -> void:
 	check(silent.kept>told.kept and silent.bank>told.bank,"ACC-4262: the pressure is real: by the next evening silence has cost less: %s %s" % [silent,told])
 	check(told.doors_out<silent.doors_out,"ACC-4262: stopping before anyone is sure keeps doubtful cabinets in the building")
 	check(ends(DEFECT,[0,2,2,0]).doors_unaware==0,"ACC-4262: customers can still be told at the last moment")
+
+## #541 criterion 4: a written warning is wanted today. Machine wear, breakdowns, time off and trust decide what follows.
+func fair() -> void:
+	const FAIR="a-fair-process"
+	var checked: Dictionary=ends(FAIR,[0,0,0,0])
+	var warned: Dictionary=ends(FAIR,[2,0,0,0])
+	check(checked.assembly_failed==0 and warned.assembly_failed==1 and checked.kept>warned.kept,"ACC-4263: whoever looks first finds the worn machine; otherwise it breaks down: %s %s" % [checked,warned])
+	check(warned.trust_0>checked.trust_0 and warned.trust_1<checked.trust_1,"ACC-4263: the pressure is real: Mara trusts a quick warning, Jules does not: %s %s" % [checked,warned])
+	check(ends(FAIR,[0,1,0,0]).trust_1<checked.trust_1,"ACC-4263: a private reason passed on costs Jules's trust")
+	check(ends(FAIR,[1,2,0,0]).kept>ends(FAIR,[1,0,0,0]).kept,"ACC-4263: a later start for Jules costs orders on time")
+	check(ends(FAIR,[0,0,2,0]).trust_1<checked.trust_1 and checked.voice_2<50,"ACC-4263: measuring Ren alike costs Ren's openness; not doing it costs Jules's trust")
 
 ## One dilemma on the screen, always taking the first option.
 func on_screen(id: String, entry: Dictionary, locale: String) -> void:
