@@ -22665,5 +22665,111 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person who does the job."
+  },
+  {
+    "id": "ACC-3940",
+    "description": "#486 (#451): the small business owner is a playable three days",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "role_day_management_tests.gd: the shared loop plays the day through; the picks named in play_best meet every goal, other picks miss some, no single option meets every goal by itself, texts exist in English and Spanish, and every reached state is valid. Orders kept, the lowest bank balance, loads ordered by others and Mara's readiness to speak up are read from the simulation; nobody can order material while only the owner may.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/role_day.gd",
+      "Training/roles/role-days.json"
+    ],
+    "tests": [
+      "tests/role_day_management_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person who does the job."
+  },
+  {
+    "id": "ACC-3941",
+    "description": "#494 (#451): the chief executive is a playable quarter in four parts",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "role_day_management_tests.gd: the shared loop plays the day through; the picks named in play_best meet every goal, other picks miss some, no single option meets every goal by itself, texts exist in English and Spanish, and every reached state is valid. A crew member put under pressure does not report a loose guard and the player learns of it only in the debrief; after an hour of listening it is reported, the machine is stopped and checked. The number given to the board, the orders kept and broken machines are read from the simulation.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/role_day.gd",
+      "Training/roles/role-days.json"
+    ],
+    "tests": [
+      "tests/role_day_management_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person who does the job."
+  },
+  {
+    "id": "ACC-3942",
+    "description": "#491 (#451): the chief people officer is a playable four days",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "role_day_management_tests.gd: the shared loop plays the day through; the picks named in play_best meet every goal, other picks miss some, no single option meets every goal by itself, texts exist in English and Spanish, and every reached state is valid. Courses, the colleague's absence, tiredness, the first finished assemblies and readiness to speak up are read from the simulation. Without a second assembler one person ends exhausted and fewer orders leave on time; a name goes on the list only after three recorded assemblies.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/role_day.gd",
+      "Training/roles/role-days.json"
+    ],
+    "tests": [
+      "tests/role_day_management_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person who does the job."
+  },
+  {
+    "id": "ACC-4060",
+    "description": "#118: the maintenance policies are compared only while someone can repair a machine",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "acceptance": "operations_desk_tests.gd: with work orders on and no maintenance technician neither comparison is offered, the page says why, and compare_policies returns that reason instead of a floor without breakdowns. maintenance_horizon_tests.gd: a comparison over several shifts stops, with the reason, when the only technician leaves.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/maintenance.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/operations_desk_tests.gd",
+      "tests/maintenance_horizon_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; no person has reviewed it."
+  },
+  {
+    "id": "ACC-4061",
+    "description": "#133: the market league table names the rules its shifts were played under",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "market_save_tests.gd: a market saved under rules 2 is labelled with version 2; once a shift is played under version 3 the table says that the rules changed and that it must not be compared with a market under one version, also after another restart and in Spanish; a market under one version does not say so.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market.gd",
+      "game/sim/market_session.gd",
+      "game/ui/market_panel.gd"
+    ],
+    "tests": [
+      "tests/market_save_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; no person has reviewed it."
+  },
+  {
+    "id": "ACC-4062",
+    "description": "#451: the playable role days are tested in three suites side by side",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "role_day_floor_tests.gd, role_day_office_tests.gd and role_day_management_tests.gd play the days of their areas with the shared loop in role_day_case.gd; role_day_screen_tests.gd checks that every area of the business is played by exactly one existing suite.",
+    "status": "implemented",
+    "sources": [
+      "tests/role_day_case.gd"
+    ],
+    "tests": [
+      "tests/role_day_screen_tests.gd",
+      "tests/role_day_floor_tests.gd",
+      "tests/role_day_office_tests.gd",
+      "tests/role_day_management_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; no person has reviewed it."
   }
 ]

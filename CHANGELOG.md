@@ -2,6 +2,13 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Three jobs at the top of the business, and two tables that say what they compare (22 December)
+- You can now play three days as the owner of a small business: a machine to buy before customers pay, a spending limit for someone else, and a good customer to turn down.
+- You can now play a whole quarter as the chief executive: a number for the board, a small limit with late consequences, and news that may never reach you.
+- You can now play four days as the chief people officer: a colleague will be missing, only one person can stand in, and the reason was told to you in private.
+- The maintenance page compares policies only when there is a maintenance technician. Without one it no longer shows a floor that never breaks down, and says why.
+- The market league table names the rules version its shifts were played under, and says so when the rules changed during the market.
+
 ## Play a day in eighteen jobs (22 December)
 - Three more jobs can be played for a day (Learn > Role days): worker safety representative, team leader and shift supervisor. Each has five situations with no obvious answer, and the day turns out differently. No person who does these jobs has checked them yet.
 - Three more jobs can be played for a day (Learn > Role days): apprentice, maintenance technician and quality inspector. Each has five situations, and what you choose changes what happens later. No person who does these jobs has checked them yet.
