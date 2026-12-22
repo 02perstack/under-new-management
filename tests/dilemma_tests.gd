@@ -86,6 +86,7 @@ func run() -> void:
 	check(RoleDay.play(ID,[2,2,2]).counts.held_waiting>0,"ACC-4102: a hold without a reason leaves orders waiting")
 	check(RoleDay.play(ID,[0,0,1]).counts.promise_broken==1,"ACC-4102: a promise that the hold cannot keep is broken")
 	gift()
+	defect()
 
 	game=load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -95,7 +96,7 @@ func run() -> void:
 	for id in dilemmas: for locale in ["en","es"]: await on_screen(id,dilemmas[id],locale)
 	L.select_locale("en")
 	for failure in failures: printerr(failure)
-	print(("PASS: dilemma %d checks: ACC-4102 ACC-4103 ACC-4260 ACC-4261" % checks) if failures.is_empty() else ("FAIL: dilemma %d of %d checks failed" % [failures.size(),checks]))
+	print(("PASS: dilemma %d checks: ACC-4102 ACC-4103 ACC-4260 ACC-4261 ACC-4262" % checks) if failures.is_empty() else ("FAIL: dilemma %d of %d checks failed" % [failures.size(),checks]))
 	quit(0 if failures.is_empty() else 1)
 
 func ends(id: String, picks: Array) -> Dictionary:
@@ -110,6 +111,17 @@ func gift() -> void:
 	check(hidden.next_shift_orders<told.next_shift_orders and hidden.sheet_cost<told.sheet_cost,"ACC-4261: the cheaper load leaves the next day short of metal: %s %s" % [hidden,told])
 	check(ends(GIFT,[0,0,1,0]).voice_3>ends(GIFT,[1,0,1,0]).voice_3,"ACC-4261: the same order looks different to Sam once there was a gift")
 	check(ends(GIFT,[0,0,2,0]).sheet_cost<ends(GIFT,[0,1,2,0]).sheet_cost,"ACC-4261: Mara chooses by what the supplier file says")
+
+## #541 criterion 3: weak hinge screws in cabinets that have already been delivered. Holds, returns, invoices and trust decide what follows.
+func defect() -> void:
+	const DEFECT="a-fault-already-delivered"
+	var told: Dictionary=ends(DEFECT,[0,0,0,0])
+	var silent: Dictionary=ends(DEFECT,[2,2,1,2])
+	check(told.doors_unaware==0 and told.trust_0<50 and told.voice_2>50,"ACC-4262: telling at once costs Mara's trust and earns Ren's: "+str(told))
+	check(silent.doors_unaware>0 and silent.refund_count==2 and silent.trust_0>50 and silent.voice_2<50,"ACC-4262: silence leaves customers who do not know: "+str(silent))
+	check(silent.kept>told.kept and silent.bank>told.bank,"ACC-4262: the pressure is real: by the next evening silence has cost less: %s %s" % [silent,told])
+	check(told.doors_out<silent.doors_out,"ACC-4262: stopping before anyone is sure keeps doubtful cabinets in the building")
+	check(ends(DEFECT,[0,2,2,0]).doors_unaware==0,"ACC-4262: customers can still be told at the last moment")
 
 ## One dilemma on the screen, always taking the first option.
 func on_screen(id: String, entry: Dictionary, locale: String) -> void:
@@ -129,6 +141,6 @@ func on_screen(id: String, entry: Dictionary, locale: String) -> void:
 	if spanish: check(not shown.contains("What happened") and not shown.contains("This dilemma"),"ACC-4103: no English left: "+id)
 	check(game.model.s==floor_before,"ACC-4103: the player's own floor is untouched: "+id)
 	press(L.t("Play the day again"))
-	check(game.report_text.text.contains(RoleDay.text(entry.moments[0].prompt,spanish)),"ACC-4103: it can be played again: "+id)
+	check(game.report_text.text.contains(RoleDay.text(entry.moments[0].prompt,spanish).get_slice("{",0)),"ACC-4103: it can be played again: "+id)
 	press(L.t("All case files"))
 	check(game.report_links.get_children().any(func(b): return b.text==L.t("Method modules (draft, not reviewed)")),"ACC-4103: the way back leads to the case files: "+id)

@@ -1040,6 +1040,634 @@
      }
     }
    ]
+  },
+  "a-fault-already-delivered": {
+   "issue": 541,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "A fault the customer has not seen yet",
+    "es": "Un fallo que el cliente aún no ha visto"
+   },
+   "question": {
+    "en": "Something is wrong with goods that have already been delivered. Nobody outside knows, and inside nobody is sure. Whom do you tell, when, and what?",
+    "es": "Hay algo mal en unos productos ya entregados. Fuera no lo sabe nadie, y dentro nadie está seguro. ¿A quién se lo dices, cuándo y qué dices?"
+   },
+   "play": {
+    "length": 439,
+    "overnight": true,
+    "measures": [
+     "doors_out",
+     "doors_unaware",
+     "refund_count",
+     "kept",
+     "sent",
+     "bank",
+     "trust_0",
+     "voice_2",
+     "third_told"
+    ],
+    "setup": {
+     "business": 1,
+     "difficulty": 0,
+     "cash": 2000,
+     "sheets": 16,
+     "cap": 6,
+     "job_minutes": 7,
+     "dues": [
+      80,
+      105,
+      125,
+      150,
+      172,
+      196,
+      218,
+      240
+     ],
+     "appoint": [
+      {
+       "role": "quality",
+       "holder": 2,
+       "backup": 3,
+       "limit": 0
+      }
+     ]
+    },
+    "view": {
+     "sees": [
+      "orders_out",
+      "refunds",
+      "receivables",
+      "cash"
+     ],
+     "labels": {
+      "orders_out": {
+       "en": "Orders delivered today",
+       "es": "Pedidos entregados hoy"
+      },
+      "refunds": {
+       "en": "Orders sent back",
+       "es": "Pedidos devueltos"
+      },
+      "receivables": {
+       "en": "Customers still owe ($)",
+       "es": "Los clientes aún deben ($)"
+      },
+      "cash": {
+       "en": "Cash",
+       "es": "Caja"
+      }
+     },
+     "hidden": [
+      {
+       "id": "quality",
+       "why": {
+        "en": "Which cabinets will come loose. Ren cannot see it from outside either.",
+        "es": "Qué armarios se van a aflojar. Desde fuera, Ren tampoco puede verlo."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 112,
+     "prompt": {
+      "en": "Just before ten. You run the workshop. Ren, who inspects, puts a hinge on your desk. He left a door hanging overnight with a weight on it, and this morning a screw was loose. \"The power screwdriver at Assembly is set too weak. Today every door closes well. Some will come loose, tomorrow or in a month, and I can't tell you which.\" Cabinets made like that and already with customers: {doors_out}. More are on their way through the workshop.",
+      "es": "Poco antes de las diez. Tú diriges el taller. Ren, que inspecciona, deja una bisagra en tu mesa. Anoche colgó una puerta con un peso, y esta mañana había un tornillo flojo. «El atornillador eléctrico de montaje está ajustado con poca fuerza. Hoy todas las puertas cierran bien. Algunas se aflojarán, mañana o dentro de un mes, y no sé decirte cuáles». Armarios hechos así que ya tienen los clientes: {doors_out}. En el taller hay más en camino."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Stop Assembly until Ren has set the tool",
+        "es": "Parar el montaje hasta que Ren ajuste la herramienta"
+       },
+       "after": {
+        "en": "Assembly stands still. Ren needs three quarters of an hour to find the right setting. Jules, the floor lead, counts the orders that will be late now.",
+        "es": "El montaje se para. Ren necesita tres cuartos de hora para dar con el ajuste correcto. Jules, que lleva la planta, cuenta los pedidos que ahora llegarán tarde."
+       },
+       "do": [
+        {
+         "do": "hold_assembly",
+         "held": true,
+         "wait": 5,
+         "in": 1
+        },
+        {
+         "do": "review_quality",
+         "wait": 40,
+         "in": 33
+        },
+        {
+         "do": "hold_assembly",
+         "held": false,
+         "reviewed": true,
+         "wait": 60,
+         "after": {
+          "en": "Ren has set the tool right. Cabinets finished from now on are sound.",
+          "es": "Ren ha ajustado bien la herramienta. Los armarios que se terminen desde ahora están bien."
+         },
+         "in": 45
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Keep working while Ren looks for the right setting",
+        "es": "Seguir trabajando mientras Ren busca el ajuste correcto"
+       },
+       "after": {
+        "en": "Nobody stands still. Until Ren has found it, cabinets go on leaving with weak screws.",
+        "es": "Nadie se queda parado. Hasta que Ren dé con él, siguen saliendo armarios con los tornillos poco apretados."
+       },
+       "do": [
+        {
+         "do": "hold_assembly",
+         "held": true,
+         "wait": 5,
+         "in": 26
+        },
+        {
+         "do": "review_quality",
+         "wait": 40,
+         "in": 28
+        },
+        {
+         "do": "hold_assembly",
+         "held": false,
+         "reviewed": true,
+         "wait": 60,
+         "after": {
+          "en": "Ren has set the tool right. Cabinets finished from now on are sound.",
+          "es": "Ren ha ajustado bien la herramienta. Los armarios que se terminen desde ahora están bien."
+         },
+         "in": 40
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Have Ren test ten more doors first: one loose screw proves little",
+        "es": "Que Ren pruebe antes otras diez puertas: un tornillo flojo demuestra poco"
+       },
+       "after": {
+        "en": "Ren hangs up ten doors. \"Give me three quarters of an hour.\"",
+        "es": "Ren cuelga diez puertas. «Dame tres cuartos de hora»."
+       },
+       "do": [
+        {
+         "do": "hold_assembly",
+         "held": true,
+         "wait": 5,
+         "after": {
+          "en": "Three of the ten doors have a loose screw. Now Ren is sure, and stops Assembly.",
+          "es": "Tres de las diez puertas tienen un tornillo flojo. Ahora Ren está seguro y para el montaje."
+         },
+         "in": 45
+        },
+        {
+         "do": "review_quality",
+         "wait": 40,
+         "in": 47
+        },
+        {
+         "do": "hold_assembly",
+         "held": false,
+         "reviewed": true,
+         "wait": 60,
+         "after": {
+          "en": "Ren has set the tool right. Cabinets finished from now on are sound.",
+          "es": "Ren ha ajustado bien la herramienta. Los armarios que se terminen desde ahora están bien."
+         },
+         "in": 59
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 124,
+     "prompt": {
+      "en": "Four minutes past ten. Mara, the general manager, has heard about it. \"There is ${bank} in the account, and tomorrow I pay wages. If you ring them now and say 'fault', they will stop paying, and Ren doesn't even know which ones are bad. Give it until tomorrow.\" What happens with the customers who already have a cabinet?",
+      "es": "Las diez y cuatro. Mara, la directora general, se ha enterado. «En la cuenta hay {bank} $ y mañana pago los sueldos. Si ahora los llamas y dices \"fallo\", dejarán de pagar, y Ren ni siquiera sabe cuáles están mal. Espera hasta mañana». ¿Qué pasa con los clientes que ya tienen un armario?"
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Ring them now: say what Ren found and what nobody knows yet",
+        "es": "Llamarlos ahora: decir qué ha encontrado Ren y qué no sabe nadie todavía"
+       },
+       "after": {
+        "en": "The calls take a while, because you have few answers. \"Then you explain it if the wages are late,\" says Mara. Ren hears you on the phone and brings you his notes.",
+        "es": "Las llamadas se alargan, porque tienes pocas respuestas. «Pues si los sueldos se retrasan, lo explicas tú», dice Mara. Ren te oye al teléfono y te trae sus notas."
+       },
+       "do": [
+        {
+         "do": "tell_customers",
+         "about": "door"
+        },
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "conflict",
+         "approach": "forceful"
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first"
+        },
+        {
+         "do": "tell_customers",
+         "about": "door",
+         "in": 100
+        },
+        {
+         "do": "return_order",
+         "order": 0,
+         "after": {
+          "en": "The first customer does not want to wait for answers and sends the cabinet back.",
+          "es": "El primer cliente no quiere esperar respuestas y devuelve el armario."
+         },
+         "in": 20
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Agree to ring them tomorrow morning, when Ren knows more",
+        "es": "Aceptar llamarlos mañana por la mañana, cuando Ren sepa más"
+       },
+       "after": {
+        "en": "\"Thank you,\" says Mara. Ren asks whether he should be ready at eight for the calls. You say yes.",
+        "es": "«Gracias», dice Mara. Ren pregunta si tiene que estar listo a las ocho para las llamadas. Le dices que sí."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "performance",
+         "approach": "specific_gentle"
+        },
+        {
+         "do": "return_order",
+         "order": 1,
+         "after": {
+          "en": "Next morning you ring every customer who has such a cabinet, with Ren's notes in front of you. Two ask since when you have known. One of them sends the cabinet back.",
+          "es": "A la mañana siguiente llamas a todos los clientes que tienen un armario de esos, con las notas de Ren delante. Dos preguntan desde cuándo lo sabías. Uno de ellos devuelve el armario."
+         },
+         "if": [
+          {
+           "fact": "doors_unaware",
+           "at_least": 1
+          }
+         ],
+         "in": 111
+        },
+        {
+         "do": "tell_customers",
+         "about": "door",
+         "in": 111
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ring nobody, and put right at once whatever comes back",
+        "es": "No llamar a nadie y arreglar enseguida lo que vuelva"
+       },
+       "after": {
+        "en": "\"That's reasonable,\" says Mara. Ren takes his hinge from your desk and goes back to work.",
+        "es": "«Me parece razonable», dice Mara. Ren recoge su bisagra de tu mesa y vuelve al trabajo."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "performance",
+         "approach": "listen_first"
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "conflict",
+         "approach": "forceful"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 160,
+     "prompt": {
+      "en": "Twenty to eleven. The third customer rings you: a school that has put its cabinet in the corridor.",
+      "es": "Las once menos veinte. Te llama el tercer cliente: una escuela que ha puesto el armario en el pasillo."
+     },
+     "also": [
+      {
+       "fact": "third_told",
+       "at_most": 0,
+       "en": "\"It looks lovely, and the children go past it all day. Is there anything we should know?\"",
+       "es": "«Ha quedado precioso, y los niños pasan por delante todo el día. ¿Hay algo que debamos saber?»."
+      },
+      {
+       "fact": "third_told",
+       "at_least": 1,
+       "en": "\"You told us about the screws. The children go past it all day. What would you do in my place?\"",
+       "es": "«Nos contó lo de los tornillos. Los niños pasan por delante todo el día. ¿Qué haría usted en mi lugar?»."
+      }
+     ],
+     "options": [
+      {
+       "text": {
+        "en": "Say that a door screw may come loose, and ask them to keep the cabinet shut until someone has looked at it",
+        "es": "Decir que un tornillo de la puerta puede aflojarse y pedir que no abran el armario hasta que alguien lo revise"
+       },
+       "after": {
+        "en": "The head writes a note and sticks it on the door while you are still on the line. \"It is a nuisance. But better this way.\"",
+        "es": "La directora escribe un aviso y lo pega en la puerta mientras sigues al teléfono. «Es un fastidio. Pero mejor así»."
+       },
+       "do": [
+        {
+         "do": "tell_customers",
+         "about": "door",
+         "order": 2
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say that every cabinet was inspected before it left, which is true",
+        "es": "Decir que todos los armarios se inspeccionaron antes de salir, y es verdad"
+       },
+       "after": {
+        "en": "Every word of it is true.",
+        "es": "Todo lo que has dicho es verdad."
+       },
+       "also": [
+        {
+         "fact": "third_told",
+         "at_most": 0,
+         "en": "The head thanks you, reassured. Ren has heard you. He was the one who inspected them.",
+         "es": "La directora te da las gracias, más tranquila. Ren te ha oído. Fue él quien los inspeccionó."
+        },
+        {
+         "fact": "third_told",
+         "at_least": 1,
+         "en": "\"Inspected, and still a screw can come loose?\" asks the head. \"Then I would rather know what to do.\" She keeps the door shut.",
+         "es": "«¿Inspeccionados, y aun así se puede aflojar un tornillo?», pregunta la directora. «Entonces prefiero saber qué hacer». No abre la puerta del armario."
+        }
+       ],
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "conflict",
+         "approach": "forceful",
+         "if": [
+          {
+           "fact": "third_told",
+           "at_most": 0
+          }
+         ]
+        },
+        {
+         "do": "return_order",
+         "order": 2,
+         "after": {
+          "en": "The school finds a loose screw too and sends the cabinet back. \"You told me it had been inspected.\"",
+          "es": "La escuela también encuentra un tornillo flojo y devuelve el armario. «Me dijo que lo habían inspeccionado»."
+         },
+         "if": [
+          {
+           "fact": "third_told",
+           "at_most": 0
+          }
+         ],
+         "in": 145
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say that you are still checking something and will ring back tomorrow",
+        "es": "Decir que aún estás comprobando algo y que llamarás mañana"
+       },
+       "after": {
+        "en": "\"Should I be worried?\" asks the head. You say that you will ring. She leaves the cabinet as it is.",
+        "es": "«¿Debo preocuparme?», pregunta la directora. Le dices que llamarás. Ella deja el armario como está."
+       },
+       "do": []
+      }
+     ]
+    },
+    {
+     "at": 205,
+     "prompt": {
+      "en": "Almost half past eleven. The screws in the delivered cabinets are still weak. Tightening them takes ten minutes for each cabinet, with the right tool. Jules could go, but tomorrow morning he would be missing at the machines. What do you arrange?",
+      "es": "Casi las once y media. Los tornillos de los armarios entregados siguen flojos. Apretarlos lleva diez minutos por armario, con la herramienta adecuada. Jules podría ir, pero mañana por la mañana faltaría en las máquinas. ¿Qué organizas?"
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Send Jules round to everyone tomorrow morning, and ring ahead to say why",
+        "es": "Mandar a Jules mañana por la mañana a ver a todos y llamar antes para decir por qué"
+       },
+       "after": {
+        "en": "You ring one after another. Most ask only what time he will come.",
+        "es": "Llamas a uno tras otro. La mayoría solo pregunta a qué hora irá."
+       },
+       "do": [
+        {
+         "do": "tell_customers",
+         "about": "door"
+        },
+        {
+         "do": "away",
+         "worker": 1,
+         "start": 220,
+         "end": 340
+        },
+        {
+         "do": "tell_customers",
+         "about": "door",
+         "after": {
+          "en": "Jules has tightened every screw. In two places one was already loose. At the machines, orders have been waiting for him.",
+          "es": "Jules ha apretado todos los tornillos. En dos sitios ya había uno flojo. En las máquinas, los pedidos lo han estado esperando."
+         },
+         "in": 105
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Send everyone the right key and a page with pictures, and say why",
+        "es": "Enviar a todos la llave adecuada y una hoja con dibujos, y decir por qué"
+       },
+       "after": {
+        "en": "The parcels go out before noon. Jules stays at the machines.",
+        "es": "Los paquetes salen antes del mediodía. Jules se queda en las máquinas."
+       },
+       "do": [
+        {
+         "do": "tell_customers",
+         "about": "door"
+        },
+        {
+         "do": "return_order",
+         "order": 3,
+         "after": {
+          "en": "Most tighten the screws themselves. One customer writes: \"I bought a cabinet, not a job,\" and sends it back.",
+          "es": "La mayoría aprieta los tornillos por su cuenta. Un cliente escribe: «Compré un armario, no una tarea», y lo devuelve."
+         },
+         "in": 95
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Keep the tool ready, and send Jules if somebody rings",
+        "es": "Tener lista la herramienta y mandar a Jules si alguien llama"
+       },
+       "after": {
+        "en": "The tool lies ready by the door. This morning nobody rings.",
+        "es": "La herramienta queda lista junto a la puerta. Esta mañana no llama nadie."
+       },
+       "do": [
+        {
+         "do": "return_order",
+         "order": 3,
+         "after": {
+          "en": "Next morning a door comes off at one customer's. Nobody is hurt. They send the cabinet back and ask since when you have known.",
+          "es": "A la mañana siguiente, a un cliente se le suelta una puerta. Nadie resulta herido. Devuelven el armario y preguntan desde cuándo lo sabías."
+         },
+         "if": [
+          {
+           "fact": "doors_unaware",
+           "at_least": 1
+          }
+         ],
+         "in": 95
+        },
+        {
+         "do": "away",
+         "worker": 1,
+         "start": 305,
+         "end": 345,
+         "after": {
+          "en": "Next morning a door comes loose at one customer's. They had kept an eye on it and ring you. Jules drives over and is gone for forty minutes.",
+          "es": "A la mañana siguiente, a un cliente se le afloja una puerta. Estaban pendientes y te llaman. Jules va para allá y falta cuarenta minutos."
+         },
+         "if": [
+          {
+           "fact": "doors_unaware",
+           "at_most": 0
+          }
+         ],
+         "in": 95
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "It is the end of the next day. Cabinets that left with weak screws: {doors_out}. Sent back: {refund_count}. Of the {sent} orders delivered in two days, {kept} were on time. There is ${bank} in the bank. Mara's trust in you is at {trust_0} and Ren's readiness to speak up is at {voice_2}. Both began at 50 out of 100; they are figures in a game, not measures of real people.",
+    "es": "Es el final del día siguiente. Armarios que salieron con los tornillos flojos: {doors_out}. Devueltos: {refund_count}. De los {sent} pedidos entregados en dos días, {kept} llegaron a tiempo. Hay {bank} $ en el banco. La confianza de Mara en ti está en {trust_0}, y la disposición de Ren a hablar, en {voice_2}. Las dos empezaron en 50 sobre 100; son cifras de un juego, no medidas de personas reales."
+   },
+   "play_also": [
+    {
+     "fact": "doors_unaware",
+     "at_least": 1,
+     "en": "Customers who have such a cabinet and do not know: {doors_unaware}. Perhaps no other door comes loose. If one does, nobody there will know why.",
+     "es": "Clientes que tienen un armario así y no lo saben: {doors_unaware}. Quizá no se afloje ninguna otra puerta. Si pasa, allí nadie sabrá por qué."
+    },
+    {
+     "fact": "doors_unaware",
+     "at_most": 0,
+     "en": "Everyone who still has such a cabinet knows about it from you.",
+     "es": "Todos los que aún tienen un armario así lo saben por ti."
+    },
+    {
+     "fact": "voice_2",
+     "at_most": 49,
+     "en": "Ren brought you the hinge before anyone complained. He has seen what came of it.",
+     "es": "Ren te trajo la bisagra antes de que nadie se quejara. Ha visto en qué quedó."
+    },
+    {
+     "fact": "trust_0",
+     "at_most": 49,
+     "en": "Mara was worried about the wages. She has not forgotten that you decided against her.",
+     "es": "A Mara le preocupaban los sueldos. No ha olvidado que decidiste en contra de lo que pedía."
+    },
+    {
+     "fact": "sent",
+     "at_least": 0,
+     "en": "\n\nThere is no score here. At what moment did you know enough to ring a customer? What could you have offered Mara for her worry about the wages?",
+     "es": "\n\nAquí no hay puntos. ¿En qué momento sabías lo suficiente para llamar a un cliente? ¿Qué podrías haberle ofrecido a Mara para su preocupación por los sueldos?"
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Tell customers at once, with open questions",
+      "es": "Avisar a los clientes enseguida, con preguntas abiertas"
+     },
+     "gain": {
+      "en": "They can keep a door shut before anything happens.",
+      "es": "Pueden dejar una puerta cerrada antes de que pase algo."
+     },
+     "cost": {
+      "en": "You worry people without an answer, and some do not wait for one.",
+      "es": "Preocupas a la gente sin tener respuesta, y algunos no la esperan."
+     }
+    },
+    {
+     "choice": {
+      "en": "Tell them later, with an answer",
+      "es": "Avisarlos más tarde, con una respuesta"
+     },
+     "gain": {
+      "en": "One call instead of three, and it says what will be done.",
+      "es": "Una llamada en vez de tres, y con lo que se va a hacer."
+     },
+     "cost": {
+      "en": "Until then they use the cabinet as if all were well, and they will ask since when you knew.",
+      "es": "Hasta entonces usan el armario como si todo estuviera bien, y preguntarán desde cuándo lo sabías."
+     }
+    },
+    {
+     "choice": {
+      "en": "Put right only what comes back",
+      "es": "Arreglar solo lo que vuelva"
+     },
+     "gain": {
+      "en": "Money keeps coming in, and nobody is alarmed about a door that may never come loose.",
+      "es": "El dinero sigue entrando y no se alarma a nadie por una puerta que quizá nunca se afloje."
+     },
+     "cost": {
+      "en": "The customer finds the fault, not you, and Ren learns what happens to a warning.",
+      "es": "El fallo lo descubre el cliente, no tú, y Ren aprende qué pasa con un aviso."
+     }
+    },
+    {
+     "choice": {
+      "en": "Stop work before you are sure",
+      "es": "Parar el trabajo antes de estar seguro"
+     },
+     "gain": {
+      "en": "No more doubtful cabinets leave.",
+      "es": "No salen más armarios dudosos."
+     },
+     "cost": {
+      "en": "Orders come late because of something that might have been one bad screw.",
+      "es": "Hay pedidos que llegan tarde por algo que quizá era un solo tornillo malo."
+     }
+    }
+   ]
   }
  }
 }

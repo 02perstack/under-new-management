@@ -286,6 +286,7 @@ static func measures() -> Dictionary:
 		"doors_few":func(m): return int(_doors_out(m).size()<=5),
 		"doors_untold":func(m): return _doors_out(m).filter(func(j): return int(j.id)>=2 and not j.has("returned_at") and not _told(j,CALLS["door"])).size(),
 		"doors_unaware":func(m): return _doors_out(m).filter(func(j): return not j.has("returned_at") and not _told(j,CALLS["door"])).size(),
+		"third_told":func(m): return int(_told(m.s.jobs[2],CALLS["door"])),
 		"doors_told":func(m): return int(measures()["doors_untold"].call(m)==0),
 		"late_untold":func(m): return m.s.jobs.filter(func(j): return (int(j.finished)>int(j.due) or (j.status!="Delivered" and int(j.due)<=int(m.s.minute))) and not _told(j,CALLS["late"])).size(),
 		"late_told":func(m): return int(measures()["late_untold"].call(m)==0),
