@@ -35,6 +35,7 @@ func run() -> void:
 	root.add_child(game)
 	await process_frame
 	game.launch_business(1)
+	game.shell.close_menu()
 	await frames()
 	await there_and_back()
 	await movement()
