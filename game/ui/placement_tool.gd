@@ -218,6 +218,7 @@ func begin_catalogue_build(spec: Array) -> void:
 	update_placement()
 	main.build_hint.text=L.f("Placing %s (%d × %d tiles). Click a tile or press %s for the floor cursor; R rotates.",[spec[0],main.build_footprint.x,main.build_footprint.y,OS.get_keycode_string(main.shell.floor_shortcut())])
 	main.set_status(main.build_hint.text)
+	main.refresh() # begin_build() refreshed before the machine was in hand, which left the picture shelf over the floor
 
 
 func site_tool_active() -> bool:

@@ -27,6 +27,7 @@ func run() -> void:
 	game.layout_floor_toolbar()
 	shelf.cards.get_child(0).pressed.emit()
 	check(game.build_kind==0 and not game.pending_template.is_empty(),"a card arms that machine")
+	check(not shelf.visible and not game.build_tools[0].visible,"the shelf and family buttons leave the floor as soon as a card is chosen")
 	var shift:=InputEventKey.new()
 	shift.keycode=KEY_SHIFT
 	shift.pressed=true

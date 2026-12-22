@@ -80,7 +80,7 @@ const TEXTS=[
 	"Maintenance · waiting",
 	"Material lots\nSelect stock or a lot already issued to orders.",
 	"Move lot %d",
-	"NO BUSINESS OPEN\nStart a business from New game on the title screen.",
+	"NO BUSINESS OPEN\nStart one from the title screen: Play, then Campaign.",
 	"Next",
 	"Next action, owner, and review date",
 	"No matching terms.",

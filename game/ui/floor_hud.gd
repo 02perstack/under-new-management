@@ -747,12 +747,14 @@ func make_worker_card() -> void:
 	worker_profile.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	stack.add_child(worker_profile)
 	worker_energy=Label.new()
+	worker_energy.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	stack.add_child(worker_energy)
 	worker_energy_bar=ProgressBar.new()
 	worker_energy_bar.show_percentage=false
 	worker_energy_bar.custom_minimum_size.y=12
 	stack.add_child(worker_energy_bar)
 	worker_mood=Label.new()
+	worker_mood.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART # "process · order · task" is longer than the card
 	stack.add_child(worker_mood)
 	worker_mood_bar=ProgressBar.new()
 	worker_mood_bar.show_percentage=false
