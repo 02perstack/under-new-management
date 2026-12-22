@@ -1546,7 +1546,7 @@ func append_campaign_results(lines: Array[String]) -> void:
 		main.business_action("next_business_shift")
 		if main.model.shift_ended(): main.report_panel.show()
 	)
-	main.session_panels.pin_report_action(proceed)
+	next_shift_link=proceed
 	report_navigation_link("Review campaign progress",show_report,func(): CampaignProgressUI.show_board(main))
 
 
@@ -1578,8 +1578,12 @@ func append_campaign_cash_recovery(lines: Array[String], recovery: String) -> vo
 	report_link("Return to title",main.shell.open_title)
 
 
+## "Continue to next shift" on the report being built, or null when the campaign cannot go on.
+var next_shift_link: Button
+
 func show_report() -> void:
 	clear_report_links()
+	next_shift_link=null
 	main.session_panels.set_report_style("SHIFT REPORT")
 	main.session_panels.set_report_totals(main.model.on_time(),main.model.s.late,main.model.open_orders())
 	main.product_panel.hide()
@@ -1723,9 +1727,11 @@ func show_report() -> void:
 	report_navigation_link(L.t("How these numbers are worked out"),show_report,show_arithmetic)
 	var head: Array[String]=[Insights.headline(main.model)]
 	var warning: String=Insights.before_next_shift(main.model)
+	var order_link: Button=null
 	if not warning.is_empty():
 		head.append(warning)
-		report_navigation_link("Open materials and purchasing",show_report,main.hud_panels.open_inventory)
+		report_navigation_link("Order what the next shift needs",show_report,main.hud_panels.open_inventory)
+		order_link=main.report_links.get_child(-1)
 	if main.session_ended():
 		head.append(Insights.promises(Insights.attempt(main.model)))
 		main.report_replay.visible=not main.model.s.has("business") or not main.opening_shift.is_empty()
@@ -1740,6 +1746,9 @@ func show_report() -> void:
 	if not traded.is_empty(): head.append(traded)
 	if not main.session_ended(): head.append(Insights.suggestion(main.model))
 	ReplayQuestion.add_link(main)
+	# A next shift without materials ships nothing on time, so then ordering is the big button and Continue the first link.
+	if next_shift_link!=null and order_link!=null: main.report_links.move_child(next_shift_link,0)
+	if next_shift_link!=null: main.session_panels.pin_report_action(order_link if order_link!=null else next_shift_link)
 	var not_offered: String=ReplayQuestion.why_not(main)
 	if not not_offered.is_empty(): lines.append(not_offered)
 	head=ReplayQuestion.report_lines(main)+head
