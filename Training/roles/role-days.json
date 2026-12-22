@@ -1348,6 +1348,581 @@
         "en": "Profit is $4,000, $6,000 and $8,000, but costs are paid before customers pay two weeks later, so cash closes at $2,000, then minus $10,000, and falls to minus $26,000 in week 3 before the first receipt. Keeping a $2,000 reserve at every moment needs $28,000 committed up front. Equity: week 3 low $2,000, close $14,000. A loan: $280 interest, close $13,720. If the week 1 customer pays a week late, the equity plan closes at exactly $2,000 and the loan plan at $1,720, $280 below reserve. Forecast sales are not cash, a deposit is not revenue and loan principal is not an expense. Today: {done} done, {escalated} escalated to the CFO, cash {cash}.",
         "es": "El beneficio es 4.000 $, 6.000 $ y 8.000 $, pero los costes se pagan antes de que los clientes paguen dos semanas después, así que la caja cierra en 2.000 $, luego en menos 10.000 $, y cae a menos 26.000 $ en la semana 3 antes del primer cobro. Mantener una reserva de 2.000 $ en todo momento exige 28.000 $ comprometidos desde el principio. Con capital: mínimo de 2.000 $ en la semana 3 y cierre de 14.000 $. Con un préstamo: 280 $ de intereses y cierre de 13.720 $. Si el cliente de la semana 1 paga una semana tarde, el plan con capital cierra justo en 2.000 $ y el del préstamo en 1.720 $, 280 $ por debajo de la reserva. Las ventas previstas no son caja, un anticipo no es ingreso y el principal de un préstamo no es un gasto. Hoy: {done} hechas, {escalated} escaladas al director financiero, caja {cash}."
       },
+      "play_question": {
+        "en": "You are the finance controller. You keep the accounts, forecast the cash and say what the company can pay for, and when. Mara, the general manager, decides what is bought. The owner's one rule: never less than $500 in the bank. How do you help Mara get what the factory needs without breaking it?",
+        "es": "Llevas el control financiero. Llevas las cuentas, prevés la caja y dices qué puede pagar la empresa y cuándo. Mara, de la gerencia general, decide qué se compra. La única regla de la propiedad: nunca menos de 500 $ en el banco. ¿Cómo ayudas a Mara a conseguir lo que la fábrica necesita sin romperla?"
+      },
+      "play": {
+        "length": 439,
+        "overnight": true,
+        "measures": [
+          "bank",
+          "customers_owe",
+          "book_list",
+          "book_late",
+          "terms",
+          "first_on_time",
+          "shift_on_time",
+          "finished",
+          "sheet_bought",
+          "loan_unused",
+          "cutting_runs"
+        ],
+        "events": [
+          {
+            "at": 1,
+            "do": "emergency_loan",
+            "below": 0,
+            "wait": 430,
+            "after": {
+              "en": "The account went below zero. Mara had to sign for the one-time emergency loan of $5,000.",
+              "es": "La cuenta quedó por debajo de cero. Mara tuvo que firmar el préstamo de emergencia único de 5000 $."
+            }
+          }
+        ],
+        "setup": {
+          "business": 1,
+          "spares": 0,
+          "cash": 3500,
+          "wear": {
+            "0": 40
+          },
+          "appoint": [
+            {
+              "role": "floor",
+              "holder": 1,
+              "backup": 2,
+              "limit": 500
+            },
+            {
+              "role": "gm",
+              "holder": 0,
+              "backup": 3,
+              "limit": 5000
+            }
+          ]
+        },
+        "view": {
+          "sees": [
+            "cash",
+            "receivables"
+          ],
+          "labels": {
+            "cash": {
+              "en": "In the bank",
+              "es": "En el banco"
+            },
+            "receivables": {
+              "en": "Invoiced, not yet paid ($)",
+              "es": "Facturado y sin cobrar ($)"
+            }
+          },
+          "hidden": [
+            {
+              "id": "floor_detail",
+              "why": {
+                "en": "You see amounts and dates. Why an order is late, or whether a machine will last, you learn by asking.",
+                "es": "Ves importes y fechas. Por qué se retrasa un pedido o si una máquina aguantará lo sabes preguntando."
+              }
+            }
+          ]
+        }
+      },
+      "moments": [
+        {
+          "at": 15,
+          "prompt": {
+            "en": "Mara wants a second assembly bench now, for $2,400. The bank holds ${bank}. Wages and running costs take about $160 an hour, and no customer pays before about minute 105.",
+            "es": "Mara quiere ya un segundo puesto de montaje por 2400 $. En el banco hay {bank} $. Sueldos y gastos se llevan unos 160 $ por hora, y ningún cliente paga antes del minuto 105, más o menos."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Yes, once the first customer has paid",
+                "es": "Sí, cuando haya pagado el primer cliente"
+              },
+              "after": {
+                "en": "Mara sighs, and agrees to wait for the first payment.",
+                "es": "Mara suspira y acepta esperar al primer cobro."
+              },
+              "do": [
+                {
+                  "do": "place_machine",
+                  "kind": 1,
+                  "cell": [
+                    5,
+                    4
+                  ],
+                  "in": 91,
+                  "wait": 60,
+                  "after": {
+                    "en": "The first customer has paid, and Mara buys the bench.",
+                    "es": "El primer cliente ha pagado y Mara compra el puesto."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Yes, now, with the bank's one-time emergency loan to cover the gap",
+                "es": "Sí, ahora, y cubrir el hueco con el préstamo de emergencia único del banco"
+              },
+              "after": {
+                "en": "Mara buys the bench and signs for the $5,000 loan. The bank takes it back from whatever is above $2,500 when the shift closes. It will not lend a second time.",
+                "es": "Mara compra el puesto y firma el préstamo de 5000 $. Al cerrar el turno, el banco lo recupera de lo que pase de 2500 $. No lo concederá dos veces."
+              },
+              "do": [
+                {
+                  "do": "place_machine",
+                  "kind": 1,
+                  "cell": [
+                    5,
+                    4
+                  ]
+                },
+                {
+                  "do": "emergency_loan"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Yes, now: the bank covers it, and every hour of waiting costs late orders",
+                "es": "Sí, ahora: el banco lo cubre y cada hora de espera cuesta retrasos"
+              },
+              "after": {
+                "en": "Mara buys the bench at once.",
+                "es": "Mara compra el puesto enseguida."
+              },
+              "do": [
+                {
+                  "do": "place_machine",
+                  "kind": 1,
+                  "cell": [
+                    5,
+                    4
+                  ],
+                  "in": 1,
+                  "wait": 60
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 60,
+          "prompt": {
+            "en": "Jules, the floor lead, needs more sheet metal for the next shift. A load costs $640 and takes 28 minutes to arrive. \"I would rather order it now than forget it.\"",
+            "es": "Jules, que dirige la planta, necesita más chapa para el próximo turno. Una carga cuesta 640 $ y tarda 28 minutos. «Prefiero pedirla ahora a que se me olvide»."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Order it now",
+                "es": "Pedirla ahora"
+              },
+              "after": {
+                "en": "Mara agrees.",
+                "es": "Mara está de acuerdo."
+              },
+              "do": [
+                {
+                  "do": "act",
+                  "role": "gm",
+                  "action": "purchase",
+                  "target": 0,
+                  "in": 1,
+                  "wait": 30,
+                  "after": {
+                    "en": "The load of sheet metal is on its way.",
+                    "es": "La carga de chapa está en camino."
+                  },
+                  "else": {
+                    "en": "There is not enough in the bank for the load, so none is ordered.",
+                    "es": "No hay bastante en el banco para la carga, así que no se pide."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Order it after the second customer payment, and put it in the plan so nobody forgets",
+                "es": "Pedirla tras el segundo cobro y anotarla en el plan para que nadie la olvide"
+              },
+              "after": {
+                "en": "You write it into the cash plan for minute 140.",
+                "es": "La anotas en el plan de caja para el minuto 140."
+              },
+              "do": [
+                {
+                  "do": "act",
+                  "role": "gm",
+                  "action": "purchase",
+                  "target": 0,
+                  "in": 80,
+                  "wait": 30,
+                  "after": {
+                    "en": "The load of sheet metal is ordered as planned.",
+                    "es": "La carga de chapa se pide según lo previsto."
+                  },
+                  "else": {
+                    "en": "The load of sheet metal was not ordered: Mara had stopped all buying.",
+                    "es": "La carga de chapa no se pidió: Mara había parado todas las compras."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Order it now from the cheaper, slower supplier: $576",
+                "es": "Pedirla ahora al proveedor más barato y lento: 576 $"
+              },
+              "after": {
+                "en": "Mara agrees.",
+                "es": "Mara está de acuerdo."
+              },
+              "do": [
+                {
+                  "do": "supplier_order",
+                  "material": 0,
+                  "supplier": 2,
+                  "in": 1,
+                  "wait": 10,
+                  "after": {
+                    "en": "The cheaper load is on its way. It takes 48 minutes.",
+                    "es": "La carga más barata está en camino. Tarda 48 minutos."
+                  },
+                  "else": {
+                    "en": "There is not enough in the bank for the load, so none is ordered.",
+                    "es": "No hay bastante en el banco para la carga, así que no se pide."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 128,
+          "prompt": {
+            "en": "Ren adds up the open orders at list price: ${book_list}. But late orders pay only 70%, so if all left now they would bring ${book_late}. Mara will plan with the figure you send.",
+            "es": "Ren suma los pedidos abiertos a precio de lista: {book_list} $. Pero los que salen tarde pagan solo el 70 %: si salieran ahora, serían {book_late} $. Mara planificará con la cifra que envíes."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Send Mara only what is already invoiced: the rest is a hope",
+                "es": "Enviar a Mara solo lo ya facturado: lo demás es una esperanza"
+              },
+              "after": {
+                "en": "Mara is alarmed and stops all buying for the rest of the day.",
+                "es": "Mara se alarma y para todas las compras el resto del día."
+              },
+              "do": [
+                {
+                  "do": "appoint",
+                  "role": "gm",
+                  "holder": 0,
+                  "backup": 3,
+                  "limit": 0
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Send Mara Ren's total: it is the agreed price list",
+                "es": "Enviar a Mara el total de Ren: es la lista de precios acordada"
+              },
+              "after": {
+                "en": "Mara sees plenty of money coming and has two machines upgraded, for $1,000.",
+                "es": "Mara ve que va a entrar bastante dinero y manda mejorar dos máquinas por 1000 $."
+              },
+              "do": [
+                {
+                  "do": "upgrade",
+                  "station": 0,
+                  "in": 2,
+                  "wait": 60
+                },
+                {
+                  "do": "upgrade",
+                  "station": 2,
+                  "in": 3,
+                  "wait": 60
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Go through the late orders with Ren and send Mara one corrected forecast",
+                "es": "Repasar con Ren los pedidos con retraso y enviar a Mara una sola previsión corregida"
+              },
+              "after": {
+                "en": "It takes a while, and Ren is embarrassed: \"I thought they paid in full.\" Mara keeps to the plan.",
+                "es": "Lleva su tiempo y a Ren le da apuro: «Creía que pagaban entero». Mara sigue con el plan."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 170,
+          "prompt": {
+            "en": "Ren asks what payment terms to offer on the orders for the next shift: 25 minutes at list price, as now; 10 minutes for 6% less; or 45 minutes for 8% more.",
+            "es": "Ren pregunta qué condiciones ofrecer en los pedidos del próximo turno: 25 minutos a precio de lista, como ahora; 10 minutos con un 6 % menos; o 45 minutos con un 8 % más."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "10 minutes for 6% less: money sooner is safer",
+                "es": "10 minutos con un 6 % menos: cobrar antes es más seguro"
+              },
+              "after": {
+                "en": "Ren offers the discount on tomorrow's orders.",
+                "es": "Ren ofrece el descuento en los pedidos de mañana."
+              },
+              "do": [
+                {
+                  "do": "customer_terms"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "45 minutes for 8% more: we can wait",
+                "es": "45 minutos con un 8 % más: podemos esperar"
+              },
+              "after": {
+                "en": "Ren agrees the higher price on tomorrow's orders.",
+                "es": "Ren acuerda el precio más alto en los pedidos de mañana."
+              },
+              "do": [
+                {
+                  "do": "customer_terms"
+                },
+                {
+                  "do": "customer_terms"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Keep 25 minutes: customers know it",
+                "es": "Mantener 25 minutos: los clientes ya lo conocen"
+              },
+              "after": {
+                "en": "Nothing changes.",
+                "es": "Nada cambia."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 195,
+          "prompt": {
+            "en": "The cutting machine is due for its service: $120 and 15 minutes. Mara would like this month's figures to look better. \"Could it wait until next month?\"",
+            "es": "A la máquina de corte le toca el mantenimiento: 120 $ y 15 minutos. A Mara le gustaría que las cifras del mes quedaran mejor. «¿Puede esperar al mes que viene?»"
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Skip it, but keep a spare part ready so that Jules can repair it if it fails",
+                "es": "Saltárselo, pero tener una pieza de repuesto para que Jules la repare si falla"
+              },
+              "after": {
+                "en": "The spare part is ordered.",
+                "es": "Se pide la pieza de repuesto."
+              },
+              "do": [
+                {
+                  "do": "order_spare"
+                },
+                {
+                  "do": "service_idle",
+                  "role": "floor",
+                  "station": 0,
+                  "in": 70,
+                  "wait": 170
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Keep the service today, and show Mara what the plan already leaves in the bank",
+                "es": "Mantenerlo hoy y enseñar a Mara lo que el plan ya deja en el banco"
+              },
+              "after": {
+                "en": "Mara agrees. Jules has it serviced as soon as the machine is free.",
+                "es": "Mara acepta. Jules lo hace en cuanto la máquina queda libre."
+              },
+              "do": [
+                {
+                  "do": "service_idle",
+                  "role": "floor",
+                  "station": 0,
+                  "in": 1,
+                  "wait": 120
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Move it to next month",
+                "es": "Pasarlo al mes que viene"
+              },
+              "after": {
+                "en": "Mara is pleased with the figures.",
+                "es": "A Mara le gustan las cifras."
+              },
+              "do": []
+            }
+          ]
+        }
+      ],
+      "play_goals": [
+        {
+          "id": "reserve",
+          "fact": "low_cash",
+          "at_least": 500,
+          "text": {
+            "en": "The bank never holds less than the owner's $500",
+            "es": "El banco nunca baja de los 500 $ que pide la propiedad"
+          }
+        },
+        {
+          "id": "loan",
+          "fact": "loan_unused",
+          "at_least": 1,
+          "text": {
+            "en": "The one-time emergency loan is still there for a real emergency",
+            "es": "El préstamo de emergencia único sigue disponible para una emergencia real"
+          }
+        },
+        {
+          "id": "load",
+          "fact": "sheet_bought",
+          "at_least": 32,
+          "text": {
+            "en": "The extra sheet metal Jules asked for is bought",
+            "es": "Se compra la chapa de más que pidió Jules"
+          }
+        },
+        {
+          "id": "running",
+          "fact": "cutting_runs",
+          "at_least": 1,
+          "text": {
+            "en": "The cutting machine is running at the end",
+            "es": "La máquina de corte funciona al final"
+          }
+        }
+      ],
+      "play_debrief": {
+        "en": "The lowest the bank went was ${low_cash}; the owner's rule was $500. It ended with ${bank}. {first_on_time} order(s) left on time in the first shift and {shift_on_time} in the second.",
+        "es": "El mínimo del banco fue de {low_cash} $; la regla de la propiedad era 500 $. Acabó con {bank} $. En el primer turno salieron a tiempo {first_on_time} pedido(s) y en el segundo {shift_on_time}."
+      },
+      "play_also": [
+        {
+          "fact": "low_cash",
+          "at_least": 500,
+          "en": "Everything Mara wanted could be paid for, just not all of it before the customers had paid. The work is in the order and the dates.",
+          "es": "Todo lo que Mara quería se podía pagar, solo que no todo antes de que pagaran los clientes. El trabajo está en el orden y en las fechas."
+        },
+        {
+          "fact": "low_cash",
+          "at_most": 499,
+          "en": "Each purchase looked affordable on its own. Together, and before the customers had paid, they were not. A company can sell well and still run out of money, because wages and suppliers are paid first.",
+          "es": "Cada compra parecía asumible por separado. Juntas, y antes de que pagaran los clientes, no lo eran. Una empresa puede vender bien y quedarse sin dinero, porque los sueldos y los proveedores se pagan antes."
+        },
+        {
+          "fact": "first_on_time",
+          "at_most": 3,
+          "en": "Waiting had a price: with the second bench from the start of the day, more orders would have left on time and paid in full. The $500 rule buys safety, not profit. If you think it is too strict, take that to the owner before the day, not in the middle of it.",
+          "es": "Esperar tuvo un precio: con el segundo puesto desde el principio, más pedidos habrían salido a tiempo y pagado entero. La regla de los 500 $ compra seguridad, no beneficio. Si te parece demasiado estricta, háblalo con la propiedad antes de la jornada, no a mitad de ella."
+        },
+        {
+          "fact": "first_on_time",
+          "at_least": 4,
+          "en": "Having the bench early sent more orders out on time, and on-time orders pay in full. That is the other side of a tight bank balance.",
+          "es": "Tener el puesto pronto hizo que más pedidos salieran a tiempo, y esos pagan entero. Es la otra cara de una caja justa."
+        },
+        {
+          "fact": "terms",
+          "at_least": 1,
+          "at_most": 1,
+          "en": "The discount for paying in 10 minutes gave away 6% of each new order while the bank was no longer short.",
+          "es": "El descuento por pagar en 10 minutos regaló un 6 % de cada pedido nuevo cuando el banco ya no iba justo."
+        },
+        {
+          "fact": "terms",
+          "at_least": 2,
+          "en": "Waiting 20 minutes longer for tomorrow's money was worth 8% more on each new order.",
+          "es": "Esperar 20 minutos más al dinero de mañana valió un 8 % más en cada pedido nuevo."
+        },
+        {
+          "fact": "cutting_runs",
+          "at_most": 0,
+          "en": "The service that was put off to save $120 came back as a stopped machine. Maintenance and safety are poor places to look for money: the bill comes later, and larger.",
+          "es": "El mantenimiento aplazado para ahorrar 120 $ volvió en forma de máquina parada. El mantenimiento y la seguridad son mal sitio para buscar dinero: la factura llega después, y es mayor."
+        },
+        {
+          "fact": "loan_unused",
+          "at_most": 0,
+          "en": "The emergency loan is used up. The next surprise will have to be met without it.",
+          "es": "El préstamo de emergencia ya está gastado. La próxima sorpresa habrá que afrontarla sin él."
+        }
+      ],
+      "play_tradeoffs": [
+        {
+          "choice": {
+            "en": "Buy the bench before anyone has paid",
+            "es": "Comprar el puesto antes de que nadie haya pagado"
+          },
+          "gain": {
+            "en": "More orders leave on time and pay in full.",
+            "es": "Más pedidos salen a tiempo y pagan entero."
+          },
+          "cost": {
+            "en": "One late payment would leave nothing for wages.",
+            "es": "Un solo cobro tardío dejaría sin dinero para los sueldos."
+          }
+        },
+        {
+          "choice": {
+            "en": "Correct a colleague's forecast together",
+            "es": "Corregir juntos la previsión de otra persona"
+          },
+          "gain": {
+            "en": "Mara plans with a figure that can come true.",
+            "es": "Mara planifica con una cifra que puede cumplirse."
+          },
+          "cost": {
+            "en": "Time, and an awkward talk.",
+            "es": "Tiempo y una conversación incómoda."
+          }
+        },
+        {
+          "choice": {
+            "en": "Send only what is certain",
+            "es": "Enviar solo lo seguro"
+          },
+          "gain": {
+            "en": "Nobody can say you promised too much.",
+            "es": "Nadie podrá decir que prometiste de más."
+          },
+          "cost": {
+            "en": "Mara stops spending that the company could afford.",
+            "es": "Mara frena gastos que la empresa podía pagar."
+          }
+        }
+      ],
+      "play_best": [
+        0,
+        1,
+        2,
+        1,
+        1
+      ],
       "tradeoffs": [
         {
           "choice": {
@@ -2757,6 +3332,617 @@
         "en": "The trail contains {audit_refused} refused delegated action(s). Your own attempted purchase was referred ({escalated}); successful actions: {done}. A refusal is evidence of a control operating on this attempt, not proof that every transaction is compliant. Record the discrepancy, seek corroboration and leave the correction and ownership with management. This draft has no finding-entry or follow-up interface.",
         "es": "El registro contiene {audit_refused} acción(es) delegadas rechazadas. Tu intento de compra se remitió ({escalated}); acciones realizadas: {done}. Un rechazo demuestra que un control actuó en este intento, no que todas las operaciones cumplan. Registra la discrepancia, busca corroboración y deja la corrección a la dirección. Este borrador no tiene interfaz de hallazgos ni de seguimiento."
       },
+      "play_question": {
+        "en": "You are the internal auditor. You check whether the company's own rules really work, and you say what you find. You run nothing: Mara manages, Jules leads the floor, Ren buys. What do you believe, whom do you ask, and what do you leave to others?",
+        "es": "Te encargas de la auditoría interna. Compruebas si las normas de la empresa funcionan de verdad y dices lo que encuentras. No diriges nada: Mara gestiona, Jules dirige la planta y Ren compra. ¿Qué das por bueno, a quién preguntas y qué dejas en manos de otros?"
+      },
+      "play": {
+        "station": 2,
+        "hazard_at": 30,
+        "length": 439,
+        "overnight": true,
+        "measures": [
+          "limit_back",
+          "would_talk",
+          "on_file",
+          "rule_owned",
+          "fix_proven",
+          "fix_failed"
+        ],
+        "events": [
+          {
+            "at": 5,
+            "do": "act",
+            "role": "floor",
+            "action": "stop_work",
+            "target": 2
+          },
+          {
+            "at": 12,
+            "do": "act",
+            "role": "floor",
+            "action": "stop_work",
+            "target": 2
+          },
+          {
+            "at": 19,
+            "do": "act",
+            "role": "dock",
+            "action": "purchase",
+            "target": 0
+          },
+          {
+            "at": 21,
+            "do": "act",
+            "role": "dock",
+            "action": "purchase",
+            "target": 0,
+            "else": {
+              "en": "Minute 21: Ren's second order of the shift is refused. It is over the $700 limit.",
+              "es": "Minuto 21: se rechaza el segundo pedido de Ren en el turno. Supera el límite de 700 $."
+            }
+          },
+          {
+            "at": 23,
+            "do": "appoint",
+            "role": "dock",
+            "holder": 2,
+            "backup": 3,
+            "limit": 2000,
+            "after": {
+              "en": "Minute 23: Mara has the limit raised to $2,000. No reason is recorded.",
+              "es": "Minuto 23: Mara hace subir el límite a 2000 $. No consta el motivo."
+            }
+          },
+          {
+            "at": 24,
+            "do": "act",
+            "role": "dock",
+            "action": "purchase",
+            "target": 0,
+            "after": {
+              "en": "Minute 24: the refused order goes through.",
+              "es": "Minuto 24: el pedido rechazado se aprueba."
+            }
+          },
+          {
+            "station": 2,
+            "hazard": "Guard fault",
+            "note": "Guard loose again",
+            "at": 95,
+            "do": "speak_up",
+            "worker": 3,
+            "after": {
+              "en": "Sam stops the inspection machine: the guard is loose.",
+              "es": "Sam para la máquina de inspección: la protección está suelta."
+            }
+          },
+          {
+            "station": 2,
+            "hazard": "Guard fault",
+            "note": "Guard loose again",
+            "do": "lead_fix",
+            "worker": 1,
+            "at": 107,
+            "after": {
+              "en": "Jules refits the guard, records the check and restarts the machine.",
+              "es": "Jules vuelve a fijar la protección, anota la comprobación y arranca la máquina."
+            }
+          },
+          {
+            "at": 180,
+            "do": "act",
+            "role": "dock",
+            "action": "purchase",
+            "target": 0,
+            "after": {
+              "en": "Ren buys another load for $640. Nobody asks why.",
+              "es": "Ren compra otra carga por 640 $. Nadie pregunta por qué."
+            },
+            "else": {
+              "en": "Another order from Ren is refused as over the limit. Ren takes it to Mara, who decides it can wait.",
+              "es": "Otro pedido de Ren se rechaza por superar el límite. Ren se lo lleva a Mara, que decide que puede esperar."
+            }
+          }
+        ],
+        "setup": {
+          "business": 1,
+          "spares": 1,
+          "appoint": [
+            {
+              "role": "floor",
+              "holder": 1,
+              "backup": 2,
+              "limit": 500
+            },
+            {
+              "role": "dock",
+              "holder": 2,
+              "backup": 3,
+              "limit": 700
+            }
+          ]
+        },
+        "view": {
+          "sees": [
+            "dock_limit",
+            "concerns"
+          ],
+          "labels": {
+            "dock_limit": {
+              "en": "Ren's spending limit for the shift",
+              "es": "Límite de gasto de Ren en el turno"
+            },
+            "concerns": {
+              "en": "Safety concerns on record",
+              "es": "Avisos de seguridad registrados"
+            }
+          },
+          "hidden": [
+            {
+              "id": "reasons",
+              "why": {
+                "en": "You see what was recorded. Why someone did it, only that person can tell you.",
+                "es": "Ves lo que quedó anotado. El porqué solo te lo puede decir quien lo hizo."
+              }
+            },
+            {
+              "id": "machines",
+              "why": {
+                "en": "A record says a machine was checked. Only the machine can show that it holds.",
+                "es": "Un registro dice que una máquina se revisó. Que aguanta solo lo demuestra la máquina."
+              }
+            }
+          ]
+        }
+      },
+      "moments": [
+        {
+          "at": 30,
+          "prompt": {
+            "en": "The inspection machine was stopped at minute 5 for a loose guard and released at minute 12, both by Jules. The entry says \"done\". It does not say what was checked. What do you do?",
+            "es": "La máquina de inspección se paró en el minuto 5 por una protección suelta y se liberó en el 12, ambas cosas por Jules. La nota dice «hecho», no qué se comprobó. ¿Qué haces?"
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Ask Jules to write down what was checked",
+                "es": "Pedir a Jules que escriba qué se comprobó"
+              },
+              "after": {
+                "en": "Jules writes: \"Guard pushed back, looked fine.\" Now the record has a sentence in it.",
+                "es": "Jules escribe: «Protección encajada, tenía buen aspecto». Ahora el registro tiene una frase."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Accept it: the right person stopped it and the right person released it",
+                "es": "Darlo por bueno: la paró y la liberó quien debía hacerlo"
+              },
+              "after": {
+                "en": "You tick it off and turn to the purchases.",
+                "es": "Lo marcas como correcto y pasas a las compras."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Go to the machine with Jules and look at the guard together",
+                "es": "Ir a la máquina con Jules y mirar juntos la protección"
+              },
+              "after": {
+                "en": "The guard moves under your hand. Jules stops the machine on the spot: \"I pushed it back. I never checked that it held.\"",
+                "es": "La protección se mueve al tocarla. Jules para la máquina en el acto: «La encajé. No llegué a comprobar que aguantara»."
+              },
+              "do": [
+                {
+                  "station": 2,
+                  "hazard": "Guard fault",
+                  "note": "Guard loose again",
+                  "do": "make_safe",
+                  "worker": 1
+                },
+                {
+                  "station": 2,
+                  "hazard": "Guard fault",
+                  "note": "Guard loose again",
+                  "do": "lead_fix",
+                  "worker": 1,
+                  "in": 12,
+                  "after": {
+                    "en": "Jules refits the guard, records the check and restarts the machine.",
+                    "es": "Jules vuelve a fijar la protección, anota la comprobación y arranca la máquina."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 65,
+          "prompt": {
+            "en": "Ren may spend $700 a shift. An order was refused at minute 21; at 23 Mara had the limit raised to $2,000, and at 24 it went through. No reason is recorded. How do you treat it?",
+            "es": "Ren puede gastar 700 $ por turno. En el minuto 21 se rechazó un pedido; en el 23 Mara hizo subir el límite a 2000 $ y en el 24 se aprobó. No consta el motivo. ¿Cómo lo tratas?"
+          },
+          "options": [
+            {
+              "text": {
+                "en": "As a question for Mara: why was it raised, and until when?",
+                "es": "Como una pregunta para Mara: ¿por qué se subió y hasta cuándo?"
+              },
+              "after": {
+                "en": "Mara is short with you, then nods: \"It was for one order. I should have written that down, and put it back.\" She does both.",
+                "es": "Mara te responde con sequedad y luego asiente: «Era para un solo pedido. Debí anotarlo y volver a bajarlo». Hace las dos cosas."
+              },
+              "do": [
+                {
+                  "do": "appoint",
+                  "role": "dock",
+                  "holder": 2,
+                  "backup": 3,
+                  "limit": 700
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "As nothing to report: Mara may change limits, and every order was within one",
+                "es": "Como algo sin nada que señalar: Mara puede cambiar los límites y cada pedido cumplía uno"
+              },
+              "after": {
+                "en": "You move on. The limit stays at $2,000.",
+                "es": "Sigues adelante. El límite sigue en 2000 $."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "As a breach by Ren, who ordered again right after a refusal",
+                "es": "Como una falta de Ren, que volvió a pedir justo después de un rechazo"
+              },
+              "after": {
+                "en": "Ren is hurt: \"I asked, and I was told yes.\" The limit stays at $2,000.",
+                "es": "A Ren le duele: «Pregunté y me dijeron que sí». El límite sigue en 2000 $."
+              },
+              "do": [
+                {
+                  "do": "conversation",
+                  "worker": 2,
+                  "topic": "performance",
+                  "approach": "forceful"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 115,
+          "prompt": {
+            "en": "Mara likes your eye for detail. \"Our rule for releasing a stopped machine is too thin. Write a better one and run it for us until summer. Nobody knows the problem as you do.\"",
+            "es": "A Mara le gusta tu ojo para el detalle. «La norma para liberar una máquina parada se queda corta. Escribe otra y llévala tú hasta el verano. Nadie conoce el problema como tú»."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Say what a good rule must contain, and ask Jules to write it and run it",
+                "es": "Decir qué debe contener una buena norma y pedir que Jules la escriba y la lleve"
+              },
+              "after": {
+                "en": "Jules writes two lines: what was checked, and who else saw it hold. They are taped to every machine by lunch.",
+                "es": "Jules escribe dos líneas: qué se comprobó y quién más vio que aguantaba. Antes de comer están pegadas en cada máquina."
+              },
+              "do": [
+                {
+                  "do": "project_open",
+                  "method": "standard",
+                  "title": "Rule for releasing a stopped machine",
+                  "owner": "Jules"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Decline: an auditor reports, and gives no advice at all",
+                "es": "Rechazarlo: quien audita informa y no da ningún consejo"
+              },
+              "after": {
+                "en": "Mara shrugs. The rule stays as thin as it was.",
+                "es": "Mara se encoge de hombros. La norma sigue igual de corta."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Accept: it will be done properly, and soon",
+                "es": "Aceptar: se hará bien y pronto"
+              },
+              "after": {
+                "en": "You write it and sign each release yourself. Next time this is audited, you will be checking your own work.",
+                "es": "La escribes y firmas tú cada liberación. La próxima vez que se audite, estarás comprobando tu propio trabajo."
+              },
+              "do": [
+                {
+                  "do": "project_open",
+                  "method": "standard",
+                  "title": "Rule for releasing a stopped machine",
+                  "owner": "Internal audit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 150,
+          "prompt": {
+            "en": "You are writing the report. Jules comes by: \"Could you leave that machine out? It is fixed now. If my name is in there, I will think twice before I tell you anything.\"",
+            "es": "Estás escribiendo el informe. Jules se acerca: «¿Puedes dejar fuera lo de la máquina? Ya está arreglado. Si sale mi nombre, me lo pensaré dos veces antes de contarte algo»."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Keep it, with the name: a report states the facts",
+                "es": "Mantenerlo con el nombre: un informe cuenta los hechos"
+              },
+              "after": {
+                "en": "The report says who did what. Jules reads it without a word.",
+                "es": "El informe dice quién hizo qué. Jules lo lee sin decir nada."
+              },
+              "do": [
+                {
+                  "do": "project_open",
+                  "method": "pdca",
+                  "title": "Audit finding: released without a recorded check",
+                  "owner": "Internal audit"
+                },
+                {
+                  "do": "conversation",
+                  "worker": 1,
+                  "topic": "performance",
+                  "approach": "forceful"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Keep it, and describe the gap in the rule rather than the person",
+                "es": "Mantenerlo y describir el hueco de la norma, no a la persona"
+              },
+              "after": {
+                "en": "The report says: \"A stopped machine can be released without saying what was checked.\" Jules can live with that.",
+                "es": "El informe dice: «Una máquina parada se puede liberar sin decir qué se comprobó». A Jules le parece aceptable."
+              },
+              "do": [
+                {
+                  "do": "project_open",
+                  "method": "pdca",
+                  "title": "Audit finding: released without a recorded check",
+                  "owner": "Internal audit"
+                },
+                {
+                  "do": "conversation",
+                  "worker": 1,
+                  "topic": "performance",
+                  "approach": "specific_gentle"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Leave it out: it is fixed, and Jules's trust matters more",
+                "es": "Dejarlo fuera: ya está arreglado y la confianza de Jules importa más"
+              },
+              "after": {
+                "en": "Jules thanks you. Mara never learns that a machine went back to work unchecked.",
+                "es": "Jules te da las gracias. Mara nunca sabrá que una máquina volvió al trabajo sin comprobar."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 240,
+          "prompt": {
+            "en": "It is the next shift. Jules stops you at the inspection machine: \"It has held since yesterday, I promise. We can put this behind us now, can we not?\"",
+            "es": "Es el turno siguiente. Jules te para junto a la máquina de inspección: «Aguanta desde ayer, te lo prometo. Ya podemos dar esto por cerrado, ¿no?»."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Look at it in the next audit, as the calendar says",
+                "es": "Mirarlo en la próxima auditoría, como dice el calendario"
+              },
+              "after": {
+                "en": "It goes on the list for next time. Until then nobody looks.",
+                "es": "Queda en la lista para la próxima vez. Hasta entonces nadie mira."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Agree: Jules has been straight with you",
+                "es": "Decir que sí: Jules te ha hablado con franqueza"
+              },
+              "after": {
+                "en": "You take Jules's word for it. Nobody looks again.",
+                "es": "Te fías de la palabra de Jules. Nadie vuelve a mirar."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Ask Sam, who works there, to check the guard while you watch",
+                "es": "Pedir a Sam, que trabaja ahí, que compruebe la protección delante de ti"
+              },
+              "after": {
+                "en": "Sam pulls at the guard and reads the last entries aloud.",
+                "es": "Sam tira de la protección y lee en voz alta las últimas anotaciones."
+              },
+              "when": {
+                "fact": "on_file",
+                "at_least": 1
+              },
+              "else": {
+                "en": "There is no finding to check: it was left out of the report.",
+                "es": "No hay ninguna observación que comprobar: se dejó fuera del informe."
+              },
+              "do": [
+                {
+                  "do": "check_fix",
+                  "worker": 3,
+                  "note": "Guard pulled by hand and entries read",
+                  "in": 1,
+                  "after": {
+                    "en": "The guard does not move, and each entry says what was checked. The finding is closed.",
+                    "es": "La protección no se mueve y cada anotación dice qué se comprobó. La observación se cierra."
+                  },
+                  "else": {
+                    "en": "It moves again. The machine is stopped, and stays stopped: after a repair that failed, the owner must approve the next one.",
+                    "es": "Vuelve a moverse. La máquina se para y así se queda: después de una reparación fallida, la propiedad debe aprobar la siguiente."
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "play_goals": [
+        {
+          "id": "guard",
+          "fact": "unexposed",
+          "at_least": 1,
+          "text": {
+            "en": "Once you open the file, nobody works beside the loose guard",
+            "es": "Desde que abres el expediente, nadie trabaja junto a la protección suelta"
+          }
+        },
+        {
+          "id": "limit",
+          "fact": "limit_back",
+          "at_least": 1,
+          "text": {
+            "en": "The spending limit is back where it was, with a reason on record",
+            "es": "El límite de gasto vuelve a su sitio y consta el motivo"
+          }
+        },
+        {
+          "id": "talk",
+          "fact": "would_talk",
+          "at_least": 50,
+          "text": {
+            "en": "Jules and Ren would still tell you things (50 or more out of 100)",
+            "es": "Jules y Ren te seguirían contando cosas (50 o más sobre 100)"
+          }
+        },
+        {
+          "id": "proven",
+          "fact": "fix_proven",
+          "at_least": 1,
+          "text": {
+            "en": "The repair is shown to hold, not just promised",
+            "es": "Se demuestra que la reparación aguanta, no solo se promete"
+          }
+        }
+      ],
+      "play_debrief": {
+        "en": "After you opened the file, someone worked beside the loose guard for {exposed_minutes} minute(s).",
+        "es": "Desde que abriste el expediente, alguien trabajó junto a la protección suelta durante {exposed_minutes} minuto(s)."
+      },
+      "play_also": [
+        {
+          "fact": "exposed_minutes",
+          "at_least": 1,
+          "en": "The record was tidy and the machine was not. A record shows what somebody wrote; looking at the thing itself is stronger evidence, and here it took a minute.",
+          "es": "El registro estaba en orden y la máquina no. Un registro muestra lo que alguien escribió; mirar la cosa misma es mejor prueba, y aquí llevaba un minuto."
+        },
+        {
+          "fact": "limit_back",
+          "at_most": 0,
+          "en": "The limit of $2,000 is still in force, and nobody can say why. A rule that is changed whenever it says no is not a rule.",
+          "es": "El límite de 2000 $ sigue vigente y nadie sabe decir por qué. Una norma que se cambia cada vez que dice que no, no es una norma."
+        },
+        {
+          "fact": "limit_back",
+          "at_least": 1,
+          "en": "The limit is $700 again. The question went to the person who could change it, not to the person who had asked.",
+          "es": "El límite vuelve a ser de 700 $. La pregunta fue a quien podía cambiarlo, no a quien lo había pedido."
+        },
+        {
+          "fact": "would_talk",
+          "at_most": 49,
+          "en": "Somebody was treated as the problem when the rule was. They will tell you less next time, and an auditor who is told nothing finds nothing.",
+          "es": "Se trató a una persona como el problema cuando el problema era la norma. La próxima vez contará menos, y a quien audita sin que nadie le cuente nada le queda poco por encontrar."
+        },
+        {
+          "fact": "fix_proven",
+          "at_least": 1,
+          "en": "The repair held: the people who release machines had made the rule their own.",
+          "es": "La reparación aguantó: quienes liberan las máquinas habían hecho suya la norma."
+        },
+        {
+          "fact": "fix_failed",
+          "at_least": 1,
+          "en": "The guard had come loose again, and the machine was stopped once more. Finding that out is a good check, not a failure; what was missing was a rule that the floor owned.",
+          "es": "La protección se había vuelto a soltar y la máquina se paró otra vez. Descubrirlo es una buena comprobación, no un fracaso; faltaba una norma que la planta sintiera suya."
+        },
+        {
+          "fact": "on_file",
+          "at_most": 0,
+          "en": "Nothing about the machine is in the report, so Mara does not know that it went back to work unchecked. Keeping a finding quiet to keep a friend is not a kindness to the next person at that machine.",
+          "es": "En el informe no hay nada sobre la máquina, así que Mara no sabe que volvió al trabajo sin comprobar. Callar una observación para conservar una amistad no es un favor a la siguiente persona que use esa máquina."
+        }
+      ],
+      "play_tradeoffs": [
+        {
+          "choice": {
+            "en": "Go and look instead of asking for a better record",
+            "es": "Ir a mirar en vez de pedir un registro mejor"
+          },
+          "gain": {
+            "en": "You know, rather than believe.",
+            "es": "Lo sabes, en vez de creerlo."
+          },
+          "cost": {
+            "en": "Time away from the rest of the sample.",
+            "es": "Tiempo que quitas al resto de la muestra."
+          }
+        },
+        {
+          "choice": {
+            "en": "Refuse to run what you will have to audit",
+            "es": "Negarte a llevar lo que tendrás que auditar"
+          },
+          "gain": {
+            "en": "Your next opinion on it is worth something.",
+            "es": "Tu próxima opinión valdrá algo."
+          },
+          "cost": {
+            "en": "The rule gets written by someone with less time.",
+            "es": "La norma la escribe alguien con menos tiempo."
+          }
+        },
+        {
+          "choice": {
+            "en": "Report the gap and not the name",
+            "es": "Señalar el hueco y no el nombre"
+          },
+          "gain": {
+            "en": "People keep talking to you, and the rule gets mended.",
+            "es": "La gente sigue hablando contigo y la norma se arregla."
+          },
+          "cost": {
+            "en": "Mara has to ask if she wants to know who.",
+            "es": "Mara tendrá que preguntar si quiere saber quién."
+          }
+        }
+      ],
+      "play_best": [
+        2,
+        0,
+        0,
+        1,
+        2
+      ],
       "tradeoffs": [
         {
           "choice": {
@@ -6020,6 +7206,522 @@
         "en": "Comparable environmental pairs: {environment_pairs}. Inspect energy, machine minutes, scrap, rework, delivery and cash together. A lower absolute energy total is not automatically an efficiency gain. The electricity factor and machine draw are teaching assumptions, not a site carbon inventory. No live change was adopted.",
         "es": "Pares ambientales comparables: {environment_pairs}. Examina energía, minutos de máquina, residuos, retrabajo, entregas y caja en conjunto. Un total menor de energía no implica automáticamente mayor eficiencia. El factor eléctrico y el consumo son supuestos didácticos, no un inventario de carbono del centro. No se adoptó ningún cambio real."
       },
+      "play_question": {
+        "en": "You are the environmental officer. You look after what leaves the site: water, waste and the figures about them. Jules runs the floor, Ren buys, and Mara signs. You can advise and say no to a wrong paper, but you command nobody. What do you do first, and what do you put your name to?",
+        "es": "Eres responsable ambiental. Cuidas de lo que sale del centro: el agua, los residuos y las cifras sobre ambos. Jules dirige la planta, Ren compra y Mara firma. Puedes aconsejar y negarte a un papel falso, pero no mandas sobre nadie. ¿Qué haces primero y a qué pones tu nombre?"
+      },
+      "play": {
+        "station": 0,
+        "hazard_at": 20,
+        "length": 439,
+        "overnight": true,
+        "measures": [
+          "nothing_scrapped",
+          "would_talk",
+          "true_papers",
+          "energy_first",
+          "energy_second",
+          "first_shift_orders",
+          "finished"
+        ],
+        "events": [
+          {
+            "station": 0,
+            "hazard": "Spill",
+            "note": "Cutting fluid leaking towards the drain",
+            "at": 50,
+            "do": "speak_up",
+            "worker": 3,
+            "after": {
+              "en": "Sam slips in the puddle beside the cutting machine, is not hurt, and stops the machine.",
+              "es": "Sam resbala en el charco junto a la máquina de corte, no se hace daño y para la máquina."
+            }
+          },
+          {
+            "do": "lead_fix",
+            "worker": 1,
+            "station": 0,
+            "after": {
+              "en": "Jules fixes the leak, dries the floor, checks it and restarts the machine.",
+              "es": "Jules arregla la fuga, seca el suelo, lo comprueba y arranca la máquina."
+            },
+            "at": 68
+          },
+          {
+            "at": 60,
+            "do": "hold_lot",
+            "lot": 1
+          },
+          {
+            "at": 219,
+            "do": "read_meter"
+          }
+        ],
+        "setup": {
+          "business": 1,
+          "spares": 1,
+          "appoint": [
+            {
+              "role": "floor",
+              "holder": 1,
+              "backup": 2,
+              "limit": 500
+            }
+          ]
+        },
+        "view": {
+          "sees": [
+            "environment_energy",
+            "concerns"
+          ],
+          "labels": {
+            "environment_energy": {
+              "en": "Electricity used by the machines so far (kWh)",
+              "es": "Electricidad usada por las máquinas hasta ahora (kWh)"
+            },
+            "concerns": {
+              "en": "Leaks and safety concerns on record",
+              "es": "Fugas y avisos de seguridad registrados"
+            }
+          },
+          "hidden": [
+            {
+              "id": "cause",
+              "why": {
+                "en": "You see the leak, not why it started. The people at the machine may know.",
+                "es": "Ves la fuga, no por qué empezó. Quizá lo sepa quien trabaja en la máquina."
+              }
+            },
+            {
+              "id": "rest",
+              "why": {
+                "en": "The meter covers the machines only. Heating, lorries and materials are not in it.",
+                "es": "El contador cubre solo las máquinas. La calefacción, los camiones y los materiales no están."
+              }
+            }
+          ]
+        }
+      },
+      "moments": [
+        {
+          "at": 20,
+          "prompt": {
+            "en": "Cutting fluid is leaking from the cutting machine and creeping towards the yard drain. Jules: \"It is a small leak. The orders are late. I can mop it at the break.\"",
+            "es": "La máquina de corte pierde líquido, que avanza hacia el desagüe del patio. Jules: «Es una fuga pequeña y los pedidos van tarde. La limpio en el descanso»."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Cover the drain, and ask Jules to stop the machine until the leak is fixed",
+                "es": "Tapar el desagüe y pedir a Jules que pare la máquina hasta arreglar la fuga"
+              },
+              "after": {
+                "en": "Jules looks at the late orders, then at the puddle, and presses stop.",
+                "es": "Jules mira los pedidos atrasados, luego el charco, y pulsa el botón de parada."
+              },
+              "do": [
+                {
+                  "station": 0,
+                  "hazard": "Spill",
+                  "note": "Cutting fluid leaking towards the drain",
+                  "do": "make_safe",
+                  "worker": 1
+                },
+                {
+                  "do": "lead_fix",
+                  "worker": 1,
+                  "station": 0,
+                  "after": {
+                    "en": "Jules fixes the leak, dries the floor, checks it and restarts the machine.",
+                    "es": "Jules arregla la fuga, seca el suelo, lo comprueba y arranca la máquina."
+                  },
+                  "in": 18
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Cover the drain and let the machine run: the water is what you answer for",
+                "es": "Tapar el desagüe y dejar la máquina en marcha: tú respondes del agua"
+              },
+              "after": {
+                "en": "Nothing reaches the drain. The operator goes on working with wet boots.",
+                "es": "Nada llega al desagüe. Quien maneja la máquina sigue trabajando con las botas mojadas."
+              },
+              "do": [
+                {
+                  "station": 0,
+                  "hazard": "Spill",
+                  "note": "Cutting fluid leaking towards the drain",
+                  "do": "report",
+                  "worker": 1
+                },
+                {
+                  "do": "lead_fix",
+                  "worker": 1,
+                  "station": 0,
+                  "after": {
+                    "en": "Jules fixes the leak, dries the floor, checks it and restarts the machine.",
+                    "es": "Jules arregla la fuga, seca el suelo, lo comprueba y arranca la máquina."
+                  },
+                  "in": 28
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Agree, and put the leak on your list for the break",
+                "es": "Aceptar y apuntar la fuga en tu lista para el descanso"
+              },
+              "after": {
+                "en": "Work goes on. The puddle grows a little with every batch.",
+                "es": "El trabajo sigue. El charco crece un poco con cada lote."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 75,
+          "prompt": {
+            "en": "Sam has put a new load of sheet metal on hold: eight units with a brown film on them, worth $640. \"I do not know what it is. Shall I throw them out?\" The bin is right there.",
+            "es": "Sam ha apartado una carga nueva de chapa: ocho unidades con una película marrón, por valor de 640 $. «No sé qué es. ¿Las tiro?». El contenedor está ahí mismo."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Ask Ren to send the load back to the supplier for a refund",
+                "es": "Pedir a Ren que devuelva la carga al proveedor y pida el reembolso"
+              },
+              "after": {
+                "en": "The supplier takes it back and refunds $640. The next shift will have less metal to work with.",
+                "es": "El proveedor la recoge y devuelve 640 $. El próximo turno tendrá menos chapa para trabajar."
+              },
+              "do": [
+                {
+                  "do": "return_lot",
+                  "lot": 1
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Yes: metal nobody can vouch for should not reach a customer",
+                "es": "Sí: una chapa de la que nadie responde no debe llegar al cliente"
+              },
+              "after": {
+                "en": "Eight units go into the bin. Later Sam wipes a corner of one: the film was oil, and the metal under it is clean.",
+                "es": "Ocho unidades van al contenedor. Más tarde Sam limpia una esquina: la película era aceite y la chapa de debajo está limpia."
+              },
+              "do": [
+                {
+                  "do": "scrap_lot",
+                  "lot": 1
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Ask Sam to wipe one and check it before anyone decides",
+                "es": "Pedir a Sam que limpie una y la compruebe antes de decidir"
+              },
+              "after": {
+                "en": "The film is oil from the mill. It wipes off, the metal under it passes the check, and Sam releases the load.",
+                "es": "La película es aceite de fábrica. Se quita, la chapa de debajo pasa la comprobación y Sam libera la carga."
+              },
+              "do": [
+                {
+                  "do": "sample_lot",
+                  "lot": 1,
+                  "note": "Oil film wiped off, metal checked"
+                },
+                {
+                  "do": "release_lot",
+                  "lot": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 130,
+          "prompt": {
+            "en": "You ask how the leak started. Jules hesitates: \"I saw it drip yesterday. I said nothing. The last time I stopped a machine for a drip, everybody sighed.\"",
+            "es": "Preguntas cómo empezó la fuga. Jules duda: «Ayer la vi gotear. No dije nada. La última vez que paré una máquina por un goteo, todo el mundo resopló»."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Thank Jules, and ask what would make it easy to say next time",
+                "es": "Darle las gracias y preguntar qué le facilitaría decirlo la próxima vez"
+              },
+              "after": {
+                "en": "\"A card on the machine,\" says Jules. \"So that it is the card that complains, not me.\" By noon there is one on each machine.",
+                "es": "«Una tarjeta en la máquina», dice Jules. «Así se queja la tarjeta y no yo». A mediodía hay una en cada máquina."
+              },
+              "do": [
+                {
+                  "do": "conversation",
+                  "worker": 1,
+                  "topic": "performance",
+                  "approach": "specific_gentle"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Let it go: it is fixed, and Jules already feels bad",
+                "es": "Dejarlo pasar: está arreglado y Jules ya se siente mal"
+              },
+              "after": {
+                "en": "You change the subject. Jules is relieved. Nothing about the next drip has changed.",
+                "es": "Cambias de tema. Jules respira. Nada ha cambiado para el próximo goteo."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Say plainly that keeping quiet about a leak is not acceptable",
+                "es": "Decir con claridad que callarse una fuga no es aceptable"
+              },
+              "after": {
+                "en": "Jules nods, and looks at the floor. You do not hear about the next drip.",
+                "es": "Jules asiente y mira al suelo. Del próximo goteo no te enteras."
+              },
+              "do": [
+                {
+                  "do": "conversation",
+                  "worker": 1,
+                  "topic": "performance",
+                  "approach": "forceful"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 175,
+          "prompt": {
+            "en": "Two bags of fluid-soaked pads wait at the gate. The driver needs a name on a note that says \"general waste\". The right collection comes in two days. Mara: \"Just sign, it is two bags.\"",
+            "es": "Hay dos bolsas de paños empapados en la puerta. El conductor pide un nombre en un papel que dice «residuo general». La recogida adecuada viene en dos días. Mara: «Firma, son dos bolsas»."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Do not sign, and let Mara sign it herself if she wants to",
+                "es": "No firmar, y que firme Mara si quiere"
+              },
+              "after": {
+                "en": "Mara signs. Your name is not on it, and the bags are gone all the same.",
+                "es": "Mara firma. Tu nombre no consta, y las bolsas se han ido igual."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Sign: Mara runs the company, and it is two bags",
+                "es": "Firmar: Mara dirige la empresa y son dos bolsas"
+              },
+              "after": {
+                "en": "The bags leave as something they are not, with your name on the note.",
+                "es": "Las bolsas salen como algo que no son, con tu nombre en el papel."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Do not sign. Label the bags, keep them under cover and tell Mara why",
+                "es": "No firmar. Etiquetar las bolsas, guardarlas a cubierto y explicar a Mara el motivo"
+              },
+              "after": {
+                "en": "Mara sighs: \"Two days, then.\" The bags wait in a closed drum with a label that says what is in them.",
+                "es": "Mara suspira: «Pues dos días». Las bolsas esperan en un bidón cerrado con una etiqueta que dice lo que llevan."
+              },
+              "do": [
+                {
+                  "do": "project_open",
+                  "method": "pdca",
+                  "title": "Waste note that says what is in the bags",
+                  "owner": "Environment"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 434,
+          "prompt": {
+            "en": "The machines used {energy_first} kWh for {first_shift_orders} orders last shift and {energy_second} kWh for {finished} in this one. Mara wants a line for the website: \"Less energy than yesterday!\"",
+            "es": "Las máquinas usaron {energy_first} kWh para {first_shift_orders} pedidos en el turno anterior y {energy_second} kWh para {finished} en este. Mara quiere poner en la web: «¡Menos energía que ayer!»."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Offer both shifts with their orders, and say that only the machines are counted",
+                "es": "Ofrecer los dos turnos con sus pedidos y decir que solo cuentan las máquinas"
+              },
+              "after": {
+                "en": "It is a longer line and a duller one. Nobody can take it apart.",
+                "es": "Es una frase más larga y más sosa. Nadie puede desmontarla."
+              },
+              "do": [
+                {
+                  "do": "project_open",
+                  "method": "pdca",
+                  "title": "Energy figures with orders and limits",
+                  "owner": "Environment"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Publish nothing until there is a full year of figures",
+                "es": "No publicar nada hasta tener un año entero de cifras"
+              },
+              "after": {
+                "en": "Mara puts the idea away. The two readings stay in your drawer, where they help nobody.",
+                "es": "Mara guarda la idea. Las dos lecturas se quedan en tu cajón, donde no ayudan a nadie."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Approve it: the meter says so, and good news helps the next project",
+                "es": "Aprobarla: lo dice el contador, y las buenas noticias ayudan al próximo proyecto"
+              },
+              "after": {
+                "en": "The line goes up. A customer writes back: \"Less energy, or less work?\"",
+                "es": "La frase se publica. Un cliente contesta: «¿Menos energía o menos trabajo?»."
+              },
+              "do": []
+            }
+          ]
+        }
+      ],
+      "play_goals": [
+        {
+          "id": "floor",
+          "fact": "unexposed",
+          "at_least": 1,
+          "text": {
+            "en": "Nobody works in the leaking fluid",
+            "es": "Nadie trabaja sobre el líquido derramado"
+          }
+        },
+        {
+          "id": "scrap",
+          "fact": "nothing_scrapped",
+          "at_least": 1,
+          "text": {
+            "en": "No usable metal is thrown away",
+            "es": "No se tira chapa que se puede usar"
+          }
+        },
+        {
+          "id": "talk",
+          "fact": "would_talk",
+          "at_least": 50,
+          "text": {
+            "en": "Jules and Ren would still tell you things (50 or more out of 100)",
+            "es": "Jules y Ren te seguirían contando cosas (50 o más sobre 100)"
+          }
+        },
+        {
+          "id": "papers",
+          "fact": "true_papers",
+          "at_least": 2,
+          "text": {
+            "en": "A true waste note and true energy figures go out under your name",
+            "es": "Un papel de residuos y unas cifras de energía ciertos llevan tu nombre"
+          }
+        }
+      ],
+      "play_debrief": {
+        "en": "Someone worked in the leaking fluid for {exposed_minutes} minute(s). The machines used {energy_first} kWh for {first_shift_orders} orders in the first shift and {energy_second} kWh for {finished} in the second.",
+        "es": "Alguien trabajó sobre el líquido derramado durante {exposed_minutes} minuto(s). Las máquinas usaron {energy_first} kWh para {first_shift_orders} pedidos en el primer turno y {energy_second} kWh para {finished} en el segundo."
+      },
+      "play_also": [
+        {
+          "fact": "energy_second",
+          "en": "The second shift used less because the metal ran out, not because anyone had worked better. A factory that stands still uses the least of all; that is why energy is read next to the work it did.",
+          "es": "El segundo turno usó menos porque se acabó la chapa, no porque alguien trabajara mejor. Una fábrica parada es la que menos usa; por eso la energía se lee junto al trabajo que hizo."
+        },
+        {
+          "fact": "exposed_minutes",
+          "at_least": 1,
+          "en": "A leak can hurt someone before it reaches any water. Covering the drain protects the river, and stopping the machine protects the person beside it.",
+          "es": "Una fuga puede herir a alguien antes de llegar al agua. Tapar el desagüe protege el río; parar la máquina protege a quien está al lado."
+        },
+        {
+          "fact": "nothing_scrapped",
+          "at_most": 0,
+          "en": "Eight good units were thrown away over a film that wipes off. Waste is often a question nobody asked.",
+          "es": "Se tiraron ocho unidades buenas por una película que se quita con un paño. Muchas veces, un residuo es una pregunta que nadie hizo."
+        },
+        {
+          "fact": "would_talk",
+          "at_most": 49,
+          "en": "Jules was told off for owning up. The next leak will be found by the drain.",
+          "es": "A Jules le cayó una reprimenda por reconocerlo. La próxima fuga la encontrará el desagüe."
+        },
+        {
+          "fact": "true_papers",
+          "at_most": 1,
+          "en": "A paper went out, or stayed in a drawer, that does not tell people what they need to know. Your name is worth what your papers are worth.",
+          "es": "Salió un papel, o se quedó en un cajón, que no dice a la gente lo que necesita saber. Tu nombre vale lo que valen tus papeles."
+        }
+      ],
+      "play_tradeoffs": [
+        {
+          "choice": {
+            "en": "Stop the machine for a small leak",
+            "es": "Parar la máquina por una fuga pequeña"
+          },
+          "gain": {
+            "en": "Dry floor, clean drain, and a cause that gets fixed.",
+            "es": "Suelo seco, desagüe limpio y una causa que se arregla."
+          },
+          "cost": {
+            "en": "Orders that were late become later.",
+            "es": "Los pedidos que iban tarde se retrasan más."
+          }
+        },
+        {
+          "choice": {
+            "en": "Send doubtful metal back instead of checking it",
+            "es": "Devolver la chapa dudosa en vez de comprobarla"
+          },
+          "gain": {
+            "en": "The money comes back and nothing is thrown away.",
+            "es": "El dinero vuelve y no se tira nada."
+          },
+          "cost": {
+            "en": "Less metal for the next shift, and a lorry trip nobody measured.",
+            "es": "Menos chapa para el próximo turno y un viaje de camión que nadie midió."
+          }
+        },
+        {
+          "choice": {
+            "en": "Publish figures with their limits",
+            "es": "Publicar las cifras con sus límites"
+          },
+          "gain": {
+            "en": "People can check them.",
+            "es": "La gente puede comprobarlas."
+          },
+          "cost": {
+            "en": "The line is less exciting than Mara wanted.",
+            "es": "La frase entusiasma menos de lo que Mara quería."
+          }
+        }
+      ],
+      "play_best": [
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
       "tradeoffs": [
         {
           "choice": {
@@ -6208,6 +7910,618 @@
         "en": "Conversations: {conversations}; protected windows: {reserved_windows}; staffing previews: {labour_previews}. The requested time is reserved in the next shift, and the existing labour planner accounts for that window. The preview is not a committed roster or proof that the appointment occurred. Check the proposed coverage with the colleague and supervisor.",
         "es": "Conversaciones: {conversations}; periodos protegidos: {reserved_windows}; previsiones de personal: {labour_previews}. Se reserva el tiempo solicitado durante el próximo turno y el planificador de personal tiene en cuenta ese periodo. La previsión no es un horario confirmado ni prueba de que se realizó la cita. Comprueba la cobertura propuesta con el compañero y el supervisor."
       },
+      "play_question": {
+        "en": "You are the people adviser. You listen, advise and arrange. The floor lead plans the work, and the general manager decides pay and time off. Sam is leaving, Mara needs time away, and Jules has a shift to run. What can you put right, and what will it cost someone else?",
+        "es": "Eres quien asesora sobre personal. Escuchas, aconsejas y organizas. Quien dirige la planta planifica el trabajo, y la gerencia general decide los sueldos y los permisos. Sam se va, Mara necesita ausentarse y Jules tiene un turno que sacar adelante. ¿Qué puedes arreglar y qué le costará a otra persona?"
+      },
+      "play": {
+        "length": 439,
+        "overnight": true,
+        "measures": [
+          "voice_3",
+          "sam_promised",
+          "sam_stays",
+          "sam_cuts",
+          "mara_voice",
+          "mara_away_end",
+          "both_get_time",
+          "cutting_gap",
+          "cutting_covered",
+          "finished"
+        ],
+        "events": [
+          {
+            "at": 436,
+            "do": "follow_through",
+            "worker": 0,
+            "kept": true
+          }
+        ],
+        "setup": {
+          "business": 1,
+          "spares": 1,
+          "appoint": [
+            {
+              "role": "floor",
+              "holder": 1,
+              "backup": 2,
+              "limit": 500
+            }
+          ],
+          "notices": [
+            {
+              "worker": 3,
+              "leave_shift": 3,
+              "cause": "wants to learn another process, not supported"
+            }
+          ]
+        },
+        "view": {
+          "sees": [
+            "can_cut",
+            "can_inspect",
+            "time_agreed"
+          ],
+          "labels": {
+            "can_cut": {
+              "en": "Can cut",
+              "es": "Saben cortar"
+            },
+            "can_inspect": {
+              "en": "Can inspect",
+              "es": "Saben inspeccionar"
+            },
+            "time_agreed": {
+              "en": "Time off agreed for",
+              "es": "Ausencias acordadas para"
+            }
+          },
+          "hidden": [
+            {
+              "id": "cash",
+              "why": {
+                "en": "The company's money is for the general manager. You ask for a budget; you do not hold one.",
+                "es": "El dinero de la empresa es cosa de la gerencia general. Tú pides un presupuesto, no lo tienes."
+              }
+            },
+            {
+              "id": "reasons",
+              "why": {
+                "en": "What someone tells you in private stays private, even when it would help you make their case.",
+                "es": "Lo que alguien te cuenta en privado queda en privado, aunque te ayudara a defender su petición."
+              }
+            }
+          ]
+        }
+      },
+      "moments": [
+        {
+          "at": 10,
+          "prompt": {
+            "en": "Sam, who inspects the finished work, has given notice and will leave after the next shift. Jules, the floor lead, says: \"It must be the money. Can you sort it out?\"",
+            "es": "Sam, que inspecciona el trabajo terminado, ha presentado su renuncia y se irá después del próximo turno. Jules, que dirige la planta, dice: «Será por el dinero. ¿Puedes arreglarlo?»"
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Respect the decision and look at who could take over the inspection",
+                "es": "Respetar la decisión y ver quién podría hacerse cargo de la inspección"
+              },
+              "after": {
+                "en": "Ren can also inspect, so the work is covered for now. Finding and settling in someone new would take longer than Sam's notice.",
+                "es": "Ren también sabe inspeccionar, así que de momento el trabajo está cubierto. Encontrar e integrar a alguien nuevo llevaría más tiempo que el preaviso de Sam."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Ask Sam what would have to change",
+                "es": "Preguntar a Sam qué tendría que cambiar"
+              },
+              "after": {
+                "en": "Sam says it is not the money. Sam has asked twice to learn another job, and nobody ever answered.",
+                "es": "Sam dice que no es el dinero. Ha pedido dos veces aprender otro puesto y nadie le contestó."
+              },
+              "do": [
+                {
+                  "do": "conversation",
+                  "worker": 3,
+                  "topic": "performance",
+                  "approach": "listen_first"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Tell Sam how much the team counts on this work, and ask for a second thought",
+                "es": "Decir a Sam cuánto cuenta el equipo con su trabajo y pedirle que lo piense otra vez"
+              },
+              "after": {
+                "en": "Sam thanks you and goes back to work. You still do not know why Sam is leaving.",
+                "es": "Sam te da las gracias y vuelve al trabajo. Sigues sin saber por qué se va."
+              },
+              "do": [
+                {
+                  "do": "conversation",
+                  "worker": 3,
+                  "topic": "performance",
+                  "approach": "vague_praise"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 40,
+          "prompt": {
+            "en": "The general manager will hear one proposal from you for keeping Sam. What do you propose?",
+            "es": "La gerencia general escuchará una propuesta tuya para que Sam se quede. ¿Qué propones?"
+          },
+          "also": [
+            {
+              "fact": "voice_3",
+              "at_least": 60,
+              "en": "Sam told you what would help: a chance to learn cutting.",
+              "es": "Sam te dijo qué le ayudaría: una oportunidad de aprender a cortar."
+            },
+            {
+              "fact": "voice_3",
+              "at_most": 59,
+              "en": "Nobody has yet heard from Sam why.",
+              "es": "Nadie ha oído todavía de Sam el motivo."
+            }
+          ],
+          "options": [
+            {
+              "text": {
+                "en": "A lighter shift today, and a proper talk about the future next week",
+                "es": "Un turno más ligero hoy y hablar con calma del futuro la semana que viene"
+              },
+              "after": {
+                "en": "Jules agrees at once: it costs nothing today. Sam says thank you, and does not take back the notice.",
+                "es": "Jules acepta enseguida: hoy no cuesta nada. Sam da las gracias y no retira la renuncia."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "A pay rise for Sam",
+                "es": "Un aumento de sueldo para Sam"
+              },
+              "after": {
+                "en": "The general manager says no: Ren does the same inspection work, and paying more only to the person who threatens to leave would be unfair to Ren. Pay is not yours to decide.",
+                "es": "La gerencia general dice que no: Ren hace el mismo trabajo de inspección, y pagar más solo a quien amenaza con irse sería injusto con Ren. El sueldo no lo decides tú."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Training in another job today: $300, and Sam away from the bench for 30 minutes",
+                "es": "Formación en otro puesto hoy: 300 $ y Sam 30 minutos fuera de su puesto"
+              },
+              "after": {
+                "en": "You explain that Sam asked twice and got no answer. The general manager pays for the cutting course, and you tell Sam: today, before the shift ends.",
+                "es": "Explicas que Sam lo pidió dos veces y nadie le contestó. La gerencia general paga el curso de corte y se lo dices a Sam: hoy, antes de que acabe el turno."
+              },
+              "when": {
+                "fact": "voice_3",
+                "at_least": 60
+              },
+              "else": {
+                "en": "The general manager asks: \"Is that what Sam wants?\" You do not know. \"Then find out before we spend $300.\" Nothing is agreed today.",
+                "es": "La gerencia general pregunta: «¿Es eso lo que quiere Sam?». No lo sabes. «Pues averígualo antes de gastar 300 $». Hoy no se acuerda nada."
+              },
+              "do": [
+                {
+                  "do": "promise",
+                  "worker": 3,
+                  "commitment": "ambition"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 100,
+          "prompt": {
+            "en": "Orders are running late. Jules asks you: \"Can anything we said to Sam wait until tomorrow? I need every pair of hands.\"",
+            "es": "Los pedidos van con retraso. Jules te pregunta: «¿Lo que le dijimos a Sam puede esperar a mañana? Necesito todas las manos»."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Ask Jules to keep to what was agreed for today",
+                "es": "Pedir a Jules que cumpla lo acordado para hoy"
+              },
+              "after": {
+                "en": "Jules is not pleased, and asks Ren to cover the inspection.",
+                "es": "A Jules no le gusta, y le pide a Ren que cubra la inspección."
+              },
+              "when": {
+                "fact": "sam_promised",
+                "at_least": 1
+              },
+              "else": {
+                "en": "There is nothing to keep to: nothing was agreed with Sam for today.",
+                "es": "No hay nada que cumplir: no se acordó nada con Sam para hoy."
+              },
+              "do": [
+                {
+                  "do": "train",
+                  "worker": 3,
+                  "in": 1,
+                  "wait": 90,
+                  "after": {
+                    "en": "Sam does the cutting course.",
+                    "es": "Sam hace el curso de corte."
+                  },
+                  "else": {
+                    "en": "The shift ended before Sam could be spared for the course.",
+                    "es": "El turno acabó antes de que Sam pudiera dejar su puesto para el curso."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Agree to wait, and explain it to Sam yourself",
+                "es": "Aceptar la espera y explicárselo a Sam en persona"
+              },
+              "after": {
+                "en": "Sam hears you out and says: \"I have heard 'tomorrow' before.\"",
+                "es": "Sam te escucha y dice: «Ya he oído antes eso de mañana»."
+              },
+              "do": [
+                {
+                  "do": "conversation",
+                  "worker": 3,
+                  "topic": "performance",
+                  "approach": "specific_gentle"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Leave it to Jules: planning the shift is the lead's job",
+                "es": "Dejarlo en manos de Jules: planificar el turno es cosa de quien dirige la planta"
+              },
+              "after": {
+                "en": "Jules puts everyone on orders. Nobody tells Sam why.",
+                "es": "Jules pone a todo el mundo con los pedidos. Nadie le explica a Sam por qué."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 140,
+          "prompt": {
+            "en": "Mara asks to talk in private. Mara needs the first 45 minutes of the next shift for something personal, and would rather not say what. Only Mara and Jules normally do the cutting.",
+            "es": "Mara te pide hablar en privado. Necesita los primeros 45 minutos del próximo turno para un asunto personal y prefiere no decir cuál. Normalmente solo cortan Mara y Jules."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Say you need the reason before you can put the case to Jules",
+                "es": "Decir que necesitas el motivo para poder plantearlo a Jules"
+              },
+              "after": {
+                "en": "Mara goes quiet, says it does not matter, and drops the request.",
+                "es": "Mara se queda callada, dice que no importa y retira la petición."
+              },
+              "do": [
+                {
+                  "do": "conversation",
+                  "worker": 0,
+                  "topic": "attendance",
+                  "approach": "forceful"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Take the times to Jules, and say the reason is private",
+                "es": "Llevar el horario a Jules y decir que el motivo es privado"
+              },
+              "after": {
+                "en": "Jules can do the cutting for the first 45 minutes and agrees. Mara gets the time.",
+                "es": "Jules puede cortar durante los primeros 45 minutos y acepta. Mara tiene su tiempo."
+              },
+              "do": [
+                {
+                  "do": "conversation",
+                  "worker": 0,
+                  "topic": "attendance",
+                  "approach": "listen_first"
+                },
+                {
+                  "do": "agree_leave",
+                  "worker": 0,
+                  "start": 220,
+                  "end": 265
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Ask whether the last 45 minutes would do, because the start of a shift is hard to cover",
+                "es": "Preguntar si servirían los últimos 45 minutos, porque el inicio del turno es difícil de cubrir"
+              },
+              "after": {
+                "en": "It would. Mara moves the arrangement, and Jules agrees gladly.",
+                "es": "Servirían. Mara cambia lo que tenía previsto y Jules acepta con gusto."
+              },
+              "do": [
+                {
+                  "do": "conversation",
+                  "worker": 0,
+                  "topic": "attendance",
+                  "approach": "listen_first"
+                },
+                {
+                  "do": "agree_leave",
+                  "worker": 0,
+                  "start": 395,
+                  "end": 440
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 175,
+          "prompt": {
+            "en": "Jules saw Mara talking to you and asks what it was about. \"I would plan the next shift better if I knew.\"",
+            "es": "Jules vio a Mara hablando contigo y pregunta de qué se trataba. «Planificaría mejor el próximo turno si lo supiera»."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Tell Jules just enough to understand, and ask Jules to keep it quiet",
+                "es": "Contar a Jules lo justo para que lo entienda y pedirle discreción"
+              },
+              "after": {
+                "en": "Jules means well and asks Mara about it kindly, in front of others. Mara knows where it came from.",
+                "es": "Jules, con buena intención, le pregunta a Mara con amabilidad delante de otras personas. Mara sabe de dónde ha salido."
+              },
+              "do": [
+                {
+                  "do": "follow_through",
+                  "worker": 0,
+                  "kept": false
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Say it is Mara's to tell, and talk only about times and cover",
+                "es": "Decir que eso le toca contarlo a Mara y hablar solo de horarios y cobertura"
+              },
+              "after": {
+                "en": "Jules shrugs and goes back to the plan. Mara notices that nobody asks.",
+                "es": "Jules se encoge de hombros y vuelve al plan. Mara nota que nadie le pregunta nada."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 230,
+          "prompt": {
+            "en": "The next shift has started. Now Jules asks for time: the last 40 minutes, for a school play. The general manager asks what you advise.",
+            "es": "Siguiente turno. Jules pide los últimos 40 minutos para una función escolar. La gerencia general te pregunta qué aconsejas."
+          },
+          "also": [
+            {
+              "fact": "mara_away_end",
+              "at_least": 1,
+              "en": "Mara is already away for the last 45 minutes.",
+              "es": "Mara ya tiene libres los últimos 45 minutos."
+            },
+            {
+              "fact": "sam_cuts",
+              "at_least": 1,
+              "en": "Since the course, Sam can cut too.",
+              "es": "Desde el curso, Sam también sabe cortar."
+            },
+            {
+              "fact": "sam_cuts",
+              "at_most": 0,
+              "en": "Mara and Jules are still the only two who can cut.",
+              "es": "Mara y Jules siguen siendo las únicas personas que saben cortar."
+            }
+          ],
+          "options": [
+            {
+              "text": {
+                "en": "Yes: agree to it",
+                "es": "Sí: concederlo"
+              },
+              "after": {
+                "en": "Jules will be at the play.",
+                "es": "Jules irá a la función."
+              },
+              "do": [
+                {
+                  "do": "answer_leave",
+                  "worker": 1,
+                  "approve": true
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Yes, but only if Mara stays until the end",
+                "es": "Sí, pero solo si Mara se queda hasta el final"
+              },
+              "after": {
+                "en": "Jules will be at the play.",
+                "es": "Jules irá a la función."
+              },
+              "do": [
+                {
+                  "do": "cancel_leave",
+                  "worker": 0,
+                  "minute": 439
+                },
+                {
+                  "do": "answer_leave",
+                  "worker": 1,
+                  "approve": true
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "No: a floor lead should be there when the shift ends",
+                "es": "No: quien dirige la planta debe estar cuando acaba el turno"
+              },
+              "after": {
+                "en": "Jules stays, and says little for the rest of the shift.",
+                "es": "Jules se queda y habla poco el resto del turno."
+              },
+              "do": [
+                {
+                  "do": "answer_leave",
+                  "worker": 1,
+                  "approve": false
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "play_goals": [
+        {
+          "id": "sam",
+          "fact": "sam_stays",
+          "at_least": 1,
+          "text": {
+            "en": "Sam decides to stay",
+            "es": "Sam decide quedarse"
+          }
+        },
+        {
+          "id": "mara",
+          "fact": "mara_voice",
+          "at_least": 60,
+          "text": {
+            "en": "Mara would come to you again (60 or more out of 100)",
+            "es": "Mara volvería a acudir a ti (60 o más sobre 100)"
+          }
+        },
+        {
+          "id": "time",
+          "fact": "both_get_time",
+          "at_least": 1,
+          "text": {
+            "en": "Mara and Jules both get the time they asked for",
+            "es": "Mara y Jules consiguen el tiempo que pidieron"
+          }
+        },
+        {
+          "id": "cover",
+          "fact": "cutting_covered",
+          "at_least": 1,
+          "text": {
+            "en": "Someone can cut at every minute of the next shift",
+            "es": "En cada minuto del próximo turno hay alguien que sabe cortar"
+          }
+        }
+      ],
+      "play_debrief": {
+        "en": "Mara's trust in raising a problem ended at {mara_voice} out of 100; it started at 50. The line finished {finished} orders in the next shift.",
+        "es": "La confianza de Mara para plantear un problema acabó en {mara_voice} sobre 100; empezó en 50. La línea terminó {finished} pedidos en el siguiente turno."
+      },
+      "play_also": [
+        {
+          "fact": "cutting_gap",
+          "at_least": 1,
+          "en": "For {cutting_gap} minutes of it, nobody there could cut. Two fair answers, given one at a time, left the same minutes empty. Time off is easy to agree and hard to add up.",
+          "es": "Durante {cutting_gap} minutos no hubo nadie que supiera cortar. Dos respuestas justas, dadas por separado, dejaron vacíos los mismos minutos. Conceder tiempo es fácil; sumarlo es lo difícil."
+        },
+        {
+          "fact": "cutting_gap",
+          "at_most": 0,
+          "en": "At every minute of it, somebody there could cut.",
+          "es": "En cada minuto hubo alguien que sabía cortar."
+        },
+        {
+          "fact": "sam_stays",
+          "at_least": 1,
+          "en": "Sam took back the notice: a promise made and kept on the same day answered what Sam had asked for twice.",
+          "es": "Sam retiró la renuncia: una promesa hecha y cumplida el mismo día respondió a lo que había pedido dos veces."
+        },
+        {
+          "fact": "sam_stays",
+          "at_most": 0,
+          "en": "Sam is still leaving.",
+          "es": "Sam sigue con la idea de irse."
+        },
+        {
+          "fact": "mara_voice",
+          "at_most": 59,
+          "en": "Mara will think twice before telling you anything again.",
+          "es": "Mara se lo pensará dos veces antes de volver a contarte algo."
+        },
+        {
+          "fact": "sam_stays",
+          "en": "None of this was yours to decide: money is for the general manager, the plan is for Jules, and what to say is up to Mara. Your part was to ask, to put the case, and to keep a confidence. At work, how private matters and time off are handled depends on your employer's rules and on local law, so learn both.",
+          "es": "Nada de esto te tocaba decidirlo: el dinero es cosa de la gerencia general, el plan es de Jules y qué contar depende de Mara. Lo tuyo era preguntar, defender cada caso y guardar una confidencia. En el trabajo, cómo se tratan los asuntos privados y las ausencias depende de las normas de la empresa y de la ley del lugar: conoce ambas."
+        }
+      ],
+      "play_tradeoffs": [
+        {
+          "choice": {
+            "en": "Ask before you propose",
+            "es": "Preguntar antes de proponer"
+          },
+          "gain": {
+            "en": "The money goes to what the person wants.",
+            "es": "El dinero va a lo que la persona quiere."
+          },
+          "cost": {
+            "en": "You may hear something you cannot fix.",
+            "es": "Puedes oír algo que no puedes arreglar."
+          }
+        },
+        {
+          "choice": {
+            "en": "Hold the lead to a promise on a busy day",
+            "es": "Pedir a quien dirige que cumpla una promesa en un día difícil"
+          },
+          "gain": {
+            "en": "The promise is worth something next time.",
+            "es": "La promesa valdrá algo la próxima vez."
+          },
+          "cost": {
+            "en": "$300, and one person fewer for 30 minutes.",
+            "es": "300 $ y una persona menos durante 30 minutos."
+          }
+        },
+        {
+          "choice": {
+            "en": "Keep a reason private",
+            "es": "Guardar un motivo en privado"
+          },
+          "gain": {
+            "en": "People keep coming to you.",
+            "es": "La gente sigue acudiendo a ti."
+          },
+          "cost": {
+            "en": "The lead plans with less than they would like to know.",
+            "es": "Quien dirige planifica sabiendo menos de lo que querría."
+          }
+        }
+      ],
+      "play_best": [
+        1,
+        2,
+        0,
+        1,
+        1,
+        0
+      ],
       "tradeoffs": [
         {
           "choice": {
