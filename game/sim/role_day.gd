@@ -83,7 +83,19 @@ static func facts() -> Dictionary:
 ## uses in `play.measures`; its texts show them as {name} and its goals name them as `fact`.
 static func measures() -> Dictionary:
 	return {
+		"dock_minutes":func(m): return m.s.supply.receiving.receipts.reduce(func(total,load): return total+int(load.checked_at)-int(load.arrival),0),
+		"dock_prompt":func(m): return int(m.s.supply.receiving.receipts.size()>=2 and int(measures()["dock_minutes"].call(m))<=34),
+		"harness_on_time":func(m): return _arrived(m,0),
+		"brackets_on_time":func(m): return _arrived(m,1),
+		"pump_on_time":func(m): return _arrived(m,2),
+		"concerns":func(m): return Safety.indicators(m.s).concerns_raised,
+		"express_loads":func(m): return (m.s.supply.incoming+m.s.supply.receiving.receipts+[m.s.supply.receiving.dock]).filter(func(load): return load.get("supplier","")=="Express").size(),
+		"no_express":func(m): return int(measures()["express_loads"].call(m)==0),
 	}
+
+static func _arrived(model, order: int) -> int:
+	var job: Dictionary=model.s.jobs[order]
+	return int(job.status=="Delivered" and int(job.finished)<=int(job.due))
 
 static func measured(model, role: Dictionary) -> Dictionary:
 	var values: Dictionary={}
