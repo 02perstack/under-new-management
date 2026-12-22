@@ -55,6 +55,8 @@ func run() -> void:
 	await keyboard_checks(game)
 	await focus_ring_checks(game)
 	await colour_checks(game)
+	for window in [Vector2i(1440,900),Vector2i(1152,720),Vector2i(960,600)]:
+		for locale in ["en","es"]: await page_checks(game,window,locale)
 	for window in [Vector2i(800,600),Vector2i(1920,1200)]:
 		for locale in ["en","es"]:
 			await large_text_checks(game,window,locale)
@@ -183,6 +185,45 @@ func focus_ring_checks(game) -> void:
 		await settle()
 
 
+## ACC-3760, ACC-3761 (#62): turning through a section shows every card whole, each on one page, with its heading once
+## and on one line; a small window shows one page, a large one two.
+func page_checks(game, window: Vector2i, locale: String) -> void:
+	L.select_locale(locale)
+	root.size=window
+	var screen=await open(game,"stage:0")
+	var label: String="%d × %d %s" % [window.x,window.y,locale]
+	check(window.x==1152 or screen.grid.columns==(1 if window.x==960 else 2),"pages in view at %s" % label)
+	for tab in screen.tab_buttons.keys():
+		screen.select_tab(tab)
+		await settle(6)
+		var seen: Dictionary={}
+		for spread in screen.spread_count():
+			screen.show_spread(spread)
+			await settle(3)
+			var view: Rect2=screen.card_scroll.get_global_rect()
+			var headings: Dictionary={}
+			for card in screen.cards:
+				var box: Rect2=card.get_global_rect()
+				if not box.intersects(view): continue
+				check(view.grow(1).encloses(box),"%s is cut at %s, %s spread %d" % [card.name,label,tab,spread])
+				check(not seen.has(card),"%s is on two pages at %s, %s" % [card.name,label,tab])
+				seen[card]=true
+				var heading: Label=card.find_child("Theme",true,false)
+				if heading.text.is_empty(): continue
+				check(heading.get_line_count()==1,"heading wraps at %s: %s" % [label,heading.text])
+				var place: String="%d %s" % [roundi(box.position.x),heading.text]
+				check(not headings.has(place),"heading printed twice on a page at %s: %s" % [label,heading.text])
+				headings[place]=true
+		check(seen.size()==screen.cards.size(),"every card of %s is on a page at %s: %d of %d" % [tab,label,seen.size(),screen.cards.size()])
+		# Moving by keyboard turns to the whole page that holds the card.
+		screen.cards.back().grab_focus()
+		await settle(2)
+		check(screen.card_scroll.get_global_rect().grow(1).encloses(screen.cards.back().get_global_rect()),"focus turns to the last page at %s, %s" % [label,tab])
+	screen.close()
+	game.set_build_mode(false)
+	await settle()
+
+
 func colour_checks(game) -> void:
 	var screen=await open(game,"stage:2")
 	for id in screen.tab_buttons:
@@ -255,7 +296,7 @@ func large_text_checks(game, window: Vector2i, locale: String) -> void:
 	check(screen.font_extra>0,"large text is on at %s" % label)
 	for tab in screen.tab_buttons.keys():
 		screen.select_tab(tab)
-		await settle(3)
+		await settle(6)
 		var shown: Array=[]
 		walk(screen,shown)
 		for control in shown:

@@ -146,6 +146,7 @@ static func show(text: String) -> String:
 		var refs: Array[RegExMatch]=order_pattern.search_all(text)
 		for index in range(refs.size()-1,-1,-1):
 			text=text.substr(0,refs[index].get_start())+raw("Order %02d") % refs[index].get_string(1).to_int()+text.substr(refs[index].get_end())
+	if text.contains("1 "): text=one(text)
 	if not feet: return text
 	if length_pattern==null:
 		length_pattern=RegEx.create_from_string("(?<![\\d.,])(\\d+(?:[.,]\\d+)*(?:\\s*[×–]\\s*\\d+(?:[.,]\\d+)*)*) (mm|cm|m)(?![A-Za-z0-9²³/])")
@@ -154,6 +155,33 @@ static func show(text: String) -> String:
 	found=length_pattern.search_all(text)
 	for index in range(found.size()-1,-1,-1):
 		text=text.substr(0,found[index].get_start())+imperial(found[index].get_string(1),found[index].get_string(2))+text.substr(found[index].get_end())
+	return text
+
+## #1004: "1 orders" reads "1 order", and "1 pedidos abiertos" "1 pedido abierto". A number that names something
+## ("Shift 1 orders") or belongs to a pair ("0 of 1 orders", "2 × 1 tiles") keeps the plural.
+## shortcut: works on finished text from these word lists, so a new counted noun needs adding here.
+const ONE={"orders":"order","batches":"batch","units":"unit","tiles":"tile","minutes":"minute","days":"day","deliveries":"delivery","machines":"machine","people":"person","workers":"worker","operators":"operator","lots":"lot","items":"item","kits":"kit","stations":"station","qualifications":"qualification","alerts":"alert","vehicles":"vehicle","hours":"hour","tasks":"task","learners":"learner","jobs":"job","pallets":"pallet","slots":"slot","steps":"step","gaps":"gap","seconds":"second","components":"component","promises":"promise","visits":"visit","trips":"trip","scenarios":"scenario","invoices":"invoice","customers":"customer","returns":"return","samples":"sample","defects":"defect","containers":"container","points":"point","incidents":"incident"}
+const ONE_ES=["pedidos","lotes","unidades","casillas","minutos","días","entregas","máquinas","personas","trabajadores","operarios","artículos","kits","estaciones","puestos","cualificaciones","alertas","vehículos","horas","tareas","alumnos","trabajos","palés","ranuras","huecos","pasos","segundos","componentes","promesas","visitas","viajes","escenarios","facturas","clientes","devoluciones","muestras","defectos","contenedores","puntos","incidentes","turnos","entregados","enviados","abiertos","libres","afectados","cualificados"]
+static var one_pattern: RegEx
+static var one_pattern_es: RegEx
+
+static func one(text: String) -> String:
+	if one_pattern==null:
+		const APART="(?<![\\d.,:/#+–\\-]|× |by |of |to |de |por |[Ss]hift |[Tt]urno |[Dd]ay |[Ss]lot |[Ss]eed |[Tt]ier |[Ll]ot |[Ll]oad |[Oo]rder |[Mm]inute |[Mm]inuto |[Ww]eek |[Mm]onth |[Rr]evision |[Vv]ersion )1 "
+		one_pattern=RegEx.create_from_string(APART+"((?:new |open |more |customer |late |delivered |unpaid |qualified |active )*)(%s)\\b( are\\b| were\\b| have\\b)?" % "|".join(ONE.keys()))
+		one_pattern_es=RegEx.create_from_string(APART+"(%s)\\b((?: [a-záéíóúñ]+(?:[aeio]d[oa]s|iertos|iertas|istos|istas|ibles|ibres|uevos|uevas|ientes))*)" % "|".join(ONE_ES))
+	var es: bool=spanish()
+	var found: Array[RegExMatch]=(one_pattern_es if es else one_pattern).search_all(text)
+	for index in range(found.size()-1,-1,-1):
+		var counted: RegExMatch=found[index]
+		var words: String
+		if es:
+			var noun: String=counted.get_string(1)
+			noun=noun.trim_suffix("ones")+"ón" if noun.ends_with("ones") else noun.trim_suffix("es") if noun.ends_with("dades") or noun.ends_with("dores") else noun.trim_suffix("s")
+			words=noun+"".join(Array(counted.get_string(2).split(" ",false)).map(func(word): return " "+word.trim_suffix("s")))
+		else:
+			words=counted.get_string(1)+ONE[counted.get_string(2)]+{" are":" is"," were":" was"," have":" has"}.get(counted.get_string(3),"")
+		text=text.substr(0,counted.get_start())+"1 "+words+text.substr(counted.get_end())
 	return text
 
 ## "2h 5m", "45m".
