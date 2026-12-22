@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Market due times a shop can meet (22 December)
+- Market orders now fall due one every 45 minutes instead of every 20, and urgent ones 20 minutes sooner instead of 40. Before, every firm was late on nearly every order, so delivery could not win work. Results from before cannot be compared with new ones (rules version 3).
+
 ## An ending for the campaign (21 December)
 - Campaign progress now lets you practise the stage you are on, or skip it by answering two questions. After the last stage comes a final challenge in a business you have not run, then an account of what was hard, what you now handle and what to practise next (#441).
 - From there you can replay the shift with another question, start another business, open free play or keep going. It is not a qualification.

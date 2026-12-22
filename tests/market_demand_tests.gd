@@ -16,7 +16,7 @@ func run() -> void:
 	rivals()
 	Model.check_every_minute=false
 	solvency()
-	if failures.is_empty(): print("PASS: market demand %d checks: ACC-962 ACC-963 " % checks)
+	if failures.is_empty(): print("PASS: market demand %d checks: ACC-962 ACC-963 ACC-3691 " % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func allocation() -> void:
@@ -50,6 +50,8 @@ func orders() -> void:
 		var jobs: Array=market.firms[i].model.s.jobs
 		check(jobs.size()==rows[i].orders and jobs.all(func(job): return job.price==roundi(market.firms[i].price*Market.MARKETS[job.market].percent/100.0)),"Each allocated order is in the firm's book at its market's price (firm %d)." % i)
 		check(rows[i].sales==0,"An order is not a sale before delivery (firm %d)." % i)
+	var due: Array=market.firms[0].model.s.jobs.map(func(job): return int(job.due)+int(Market.MARKETS[job.market].sooner))
+	check(due==range(due.size()).map(func(slot): return Market.FIRST_DUE+slot*Market.DUE_EVERY) and Market.MARKETS[1].sooner==20,"Orders fall due one every 45 minutes, urgent ones 20 minutes sooner: "+str(due))
 	market.demand=0
 	market.advance(Model.SHIFT_LENGTH)
 	for i in 3:
@@ -81,6 +83,9 @@ func solvency() -> void:
 			check(false,"The default market keeps every crew and firm: shift %d, %s, someone left: %s." % [step+1,str(stopped),str(gone)])
 			return
 	check(true,"The default market keeps every crew and firm for %d shifts." % steps)
+	# Under rules 2 nobody was ever on time, so delivery could not tell the firms apart.
+	var rates: Array=market.firms.map(func(firm): return Market.on_time_rate(firm.model))
+	check(rates.max()>=0.3 and rates.max()-rates.min()>=0.2,"On-time delivery tells the firms apart: "+str(rates))
 
 func league():
 	var market=Market.new()

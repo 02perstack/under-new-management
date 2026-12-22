@@ -21541,5 +21541,22 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3691",
+    "description": "Market orders fall due at a pace a shop can meet without a player on the floor, so on-time delivery tells firms apart (#129)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_demand_tests.gd: orders fall due one every 45 minutes from minute 86, urgent ones 20 minutes sooner; after 40 shifts the best firm is at least 30% on time and 20 points above the worst. market_save_tests.gd: a market saved under rules 2 opens, keeps its due times and plays on under rules 3.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market.gd"
+    ],
+    "tests": [
+      "tests/market_demand_tests.gd",
+      "tests/market_save_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Approved by the owner on 22 December 2026. Tuned from automated runs of 24 shifts on four openings; not played by a person. Results under rules 2 and 3 are not comparable."
   }
 ]
