@@ -2531,6 +2531,7 @@ func diamond(p: Vector2, color: Color, outline: Color = Color.TRANSPARENT) -> vo
 func block(p: Vector2, height: float, color: Color, scale_value: float = 1.0) -> void: floor_painter.block(p,height,color,scale_value)
 
 func _draw() -> void:
+	floor_callouts.update.call_deferred()
 	if view_3d!=null or floor_3d.eyes: return  # nothing of the flat floor shows
 	floor_signals.reset_frame()
 	floor_camera.index_crowds()
@@ -2541,7 +2542,6 @@ func _draw() -> void:
 	placement_tool.draw_blueprint_overlay()
 	floor_camera.draw_stack_chip()
 	floor_camera.crowds=[]
-	floor_callouts.update.call_deferred()
 
 func toggle_routes() -> void: floor_camera.toggle_routes()
 
