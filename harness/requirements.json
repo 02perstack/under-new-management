@@ -21000,5 +21000,24 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks only. Not played or reviewed by a person. The cause of the original playtest stall is not proven."
+  },
+  {
+    "id": "ACC-3662",
+    "description": "Dismantling a machine, undoing a layout change, opening a second site or switching site never leaves a game that cannot be saved",
+    "release": "v1",
+    "owner": "Simulation",
+    "acceptance": "site_market_tests.gd visits and notes machines, removes the last and the first one, undoes and redoes it, sends a crew member named in visits, drill lists and the crew plan to a second site and switches both ways; the save check passes each time. A machine or person with an open follow-up is refused with a reason, and a switch that would break saving is refused.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/sim/people.gd",
+      "game/sim/site_market.gd",
+      "game/sim/safety_walk.gd"
+    ],
+    "tests": [
+      "tests/site_market_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
   }
 ]
