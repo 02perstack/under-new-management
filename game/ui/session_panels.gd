@@ -789,6 +789,7 @@ var crew_scroll: ScrollContainer
 var previous_focus: WeakRef
 var focus_ring: StyleBoxFlat
 var report_header: Label
+var report_lead: String="" # the opening line of the report text that the page already shows above it
 var report_totals: Container
 var comparison: VBoxContainer
 const Summary=preload("res://game/ui/shift_summary.gd")
@@ -886,6 +887,8 @@ func setup(game) -> void:
 	# A guide page replaces its term buttons and enables or disables Previous and Next, so its loop is rebuilt.
 	for turn in host.help_panel.find_child("GuidePages",true,false).get_children():
 		turn.pressed.connect(loop_focus.bind(host.help_panel,false))
+	host.report_text.resized.connect(skip_lead)
+	host.report_text.minimum_size_changed.connect(skip_lead)
 	host.ui.resized.connect(layout_all)
 	host.get_window().size_changed.connect(layout_all)
 	host.report_links.child_order_changed.connect(report_links_changed)
@@ -949,8 +952,32 @@ func apply_surface(panel: PanelContainer, fill: String, _edge: String) -> void:
 	surface.border_width_top=6
 	panel.add_theme_stylebox_override("panel",surface)
 
+## #62: a page's title is its header and its opening line is the note, so neither is printed again at the top of the text.
+## The text itself keeps the line: only its drawing is skipped, by as many rows as the line wraps to.
+func skip_lead() -> void:
+	var text: Label=host.report_text
+	var rows: int=0
+	if not report_lead.is_empty() and text.text.begins_with(report_lead+"\n") and text.size.x>0.0:
+		var font: Font=text.get_theme_font("font")
+		var font_size: int=text.get_theme_font_size("font_size")
+		var flags: int=TextServer.BREAK_MANDATORY|TextServer.BREAK_WORD_BOUND|TextServer.BREAK_ADAPTIVE
+		rows=roundi(font.get_multiline_string_size(report_lead,HORIZONTAL_ALIGNMENT_LEFT,text.size.x,font_size,-1,flags).y/font.get_height(font_size))
+		for line in text.text.substr(report_lead.length()+1).split("\n"):
+			if not line.strip_edges().is_empty(): break
+			rows+=1
+	if text.lines_skipped!=rows: text.lines_skipped=rows
+
+## `line` without the page title it opens with: "PEOPLE DESK · shift 2" under the header PEOPLE DESK is "shift 2".
+func without_title(line: String) -> String:
+	var title: String=report_header.text.strip_edges()
+	if title.is_empty() or not line.to_upper().begins_with(title.to_upper()): return line
+	var rest: String=line.substr(title.length())
+	return rest.trim_prefix(" · ").strip_edges() if rest.is_empty() or rest.begins_with(" · ") else line
+
 func set_report_style(kind: String) -> void:
 	clear_primary_action()
+	report_lead=""
+	host.report_text.lines_skipped=0
 	empty_panel(briefing)
 	briefing.hide()
 	report_header.text=kind
@@ -1153,8 +1180,13 @@ func open_report() -> void:
 		var first=host.report_text.text.split("\n",false)
 		short_message=first.size()==1 and host.report_links.get_child_count()==0 and first[0].length()<250
 		if first.size()>1 and host.report_links.get_child_count()>0:
-			note(briefing,first[0].left(240)+("…" if first[0].length()>240 else ""),UiTheme.CREAM)
-			briefing.show()
+			var opening: String=without_title(first[0])
+			if opening.is_empty(): report_lead=first[0]
+			else:
+				note(briefing,opening.left(240)+("…" if opening.length()>240 else ""),UiTheme.CREAM)
+				briefing.show()
+				if opening.length()<=240: report_lead=first[0]
+	skip_lead()
 	host.report_panel.show()
 	if is_instance_valid(host.floor_signals.notice): host.floor_signals.notice.hide()
 	host.hud.sync()

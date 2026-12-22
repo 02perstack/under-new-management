@@ -21558,5 +21558,78 @@
     ],
     "dependencies": [],
     "next_action": "Approved by the owner on 22 December 2026. Tuned from automated runs of 24 shifts on four openings; not played by a person. Results under rules 2 and 3 are not comparable."
+  },
+  {
+    "id": "ACC-3692",
+    "description": "#435: a finished shift with a worn machine can be replayed to hand over healthier machines",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "Offered when a machine ends the shift at least a third of the way to a certain breakdown. The gate limits minutes of work since the last service on the most worn machine, counts a broken machine as fully worn, and always needs an order on time, because an idle machine does not wear.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/replay_objectives.gd",
+      "game/ui/replay_question.gd"
+    ],
+    "tests": [
+      "tests/replay_objectives_tests.gd",
+      "tests/replay_question_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3693",
+    "description": "#435: a shift with a scripted safety event can be replayed to sign off its controls sooner",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "Counts only the minutes after the checks are ready, never the checking time, and is not met while an event is unsigned or when the shift has no event. Safety reports by workers are not a target, so staying silent never helps.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/replay_objectives.gd",
+      "game/ui/replay_question.gd"
+    ],
+    "tests": [
+      "tests/replay_objectives_tests.gd",
+      "tests/replay_question_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Scenario shifts with a scripted event only. Not played by a person, and no qualified person has reviewed it."
+  },
+  {
+    "id": "ACC-3694",
+    "description": "#62: a desk page shows its title and its opening line once",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "The header names the page, the note carries the opening line without the title, and the text below starts at the next line. The stored text keeps every line.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/session_panels.gd",
+      "game/ui/campaign_progress_ui.gd"
+    ],
+    "tests": [
+      "tests/report_styles_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3695",
+    "description": "#80: the material route page and the debrief board work from the plan, the Ghost and plain callbacks",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "Neither file names the main scene; both open, read the game that is running now and return through callbacks with no main scene loaded.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/layout_routes_ui.gd",
+      "game/ui/debrief_board.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/panel_callbacks_tests.gd",
+      "tests/layout_routes_tests.gd",
+      "tests/debrief_board_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Other panels still take the main scene."
   }
 ]

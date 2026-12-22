@@ -301,7 +301,8 @@ var ghost_evidence:
 		if ghost_evidence_module==null: ghost_evidence_module=load("res://game/ui/ghost_evidence_ui.gd").new(self)
 		return ghost_evidence_module
 var ghost_evidence_module=null
-var layout_routes=LayoutRoutesUi.new(self)
+var layout_routes=LayoutRoutesUi.new(func(): return model,func(): return ghost,begin_report_page,
+	func(label: String, action: Callable): report_link(label,action),show_report_page,jump_to_event,func(): return floor_view==5)
 var debrief_board
 var finance_surface=FinanceSurface.new(self)
 ## The PEOPLE DESK module loads on first use (it is not needed until the desk is opened).
@@ -630,7 +631,10 @@ func make_ui() -> void:
 	make_save_panel()
 	make_business_panel()
 	debrief_board=DebriefBoardUi.new()
-	debrief_board.setup(self)
+	debrief_board.setup(ui,func(): return model,func(): return ghost,func():
+		report_panel.hide()
+		running=false,
+		show_report,jump_to_event,set_status)
 	make_inventory_panel()
 
 ## Overlay picker and the floor tool buttons above the floor.
@@ -1720,6 +1724,15 @@ func rush_result(order: Dictionary) -> String: return report_dialogs.rush_result
 func append_campaign_cash_recovery(lines: Array[String], recovery: String) -> void: report_dialogs.append_campaign_cash_recovery(lines,recovery)
 
 func show_report() -> void: report_dialogs.show_report()
+
+## #80: the two steps of a report page, handed to panels that do not know the main scene.
+func begin_report_page(title: String) -> void:
+	report_dialogs.clear_report_links()
+	session_panels.set_report_style(title)
+
+func show_report_page(text: String) -> void:
+	report_text.text=text
+	report_dialogs.open_detail_report()
 
 # Methods, not lambdas: the viewport outlives this node, and a bound method disconnects when it is freed.
 func report_focus_changed(control: Control) -> void:

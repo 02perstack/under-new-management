@@ -6,7 +6,7 @@ This consolidates DESIGN_BACKLOG, REVIEW_IMPLEMENTATION, PROJECT_BRIEF, RELEASE_
 
 The [r8 audit work queue](DESIGN_BACKLOG.md#r8-audit-backlog-and-traceability) adds AUD-01 through AUD-12 with owners, dependencies and acceptance evidence. Record each task's status here with the build, test result and remaining external evidence. The source audit preserves all 628 role entries and 20 developer/tester perspectives.
 
-Use the [integrated implementation backlog](IMPLEMENTATION_BACKLOG.md) for the combined build and test sequence. The [fun and visual review](../../Work-in-Motion-r34-Fun-and-Visual-Review.md) records the Rush Order walkthrough and the next player tests.
+Use the [integrated implementation backlog](IMPLEMENTATION_BACKLOG.md) for the combined build and test sequence. The fun and visual review (not in this repository) records the Rush Order walkthrough and the next player tests.
 
 ## Current candidate
 

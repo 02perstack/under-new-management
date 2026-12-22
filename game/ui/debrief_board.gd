@@ -12,7 +12,12 @@ const DocumentExchange=preload("res://game/ui/document_exchange.gd")
 ## Limit: the page lists this many orders, late and open ones first, so it stays one page.
 const PAGE_ORDERS=18
 
-var main
+var plan_of: Callable
+var ghost_of: Callable
+var cover: Callable # closes the report and pauses, before the board opens
+var show_report: Callable
+var jump: Callable # (recorded event)
+var set_status: Callable
 var grid: GridContainer
 var fullscreen: bool=false
 var full_button: Button
@@ -29,8 +34,14 @@ class Bars extends Control:
 			var height: float=maxf(2.0,(float(values[index])-low)/span*(size.y-2.0))
 			draw_rect(Rect2(index*(size.x/values.size())+2.0,size.y-height,size.x/values.size()-4.0,height),colours[index])
 
-func setup(game) -> void:
-	main=game
+## #80: the board works from the plan, the Ghost and these callbacks and never sees the main scene. It joins `parent`.
+func setup(parent: Control, plan: Callable, ghost: Callable, cover_report: Callable, report: Callable, jump_to: Callable, status: Callable) -> void:
+	plan_of=plan
+	ghost_of=ghost
+	cover=cover_report
+	show_report=report
+	jump=jump_to
+	set_status=status
 	name="DebriefBoard"
 	add_theme_stylebox_override("panel",UiTheme.panel_style(Color("f7f3e8"),12,UiTheme.INK,3,12))
 	var page=VBoxContainer.new()
@@ -58,29 +69,28 @@ func setup(game) -> void:
 	close.text=L.t("Back to the report")
 	close.pressed.connect(func():
 		hide()
-		main.show_report())
+		show_report.call())
 	actions.add_child(close)
 	var save=Button.new()
 	save.name="ExportPage"
 	save.text=L.t("Save one-page debrief")
-	save.pressed.connect(export_page.bind(main))
+	save.pressed.connect(export_page)
 	actions.add_child(save)
-	main.ui.add_child(self)
+	parent.add_child(self)
 	hide()
 
 func prediction_note() -> String:
-	return str(main.model.s.get("workshop_guide",{}).get("notes",{}).get("prediction",""))
+	return str(plan_of.call().s.get("workshop_guide",{}).get("notes",{}).get("prediction",""))
 
 func open() -> void:
-	main.report_panel.hide()
-	main.running=false
-	data=Board.gather(main.model,main.ghost,prediction_note())
+	cover.call()
+	data=Board.gather(plan_of.call(),ghost_of.call(),prediction_note())
 	rebuild()
 	show()
 	place()
 
 func place() -> void:
-	var logical: Vector2=main.ui.size
+	var logical: Vector2=get_parent_control().size
 	if fullscreen:
 		position=Vector2.ZERO
 		size=logical
@@ -134,14 +144,13 @@ func rebuild() -> void:
 			var target: Dictionary=row.moment
 			link.pressed.connect(func():
 				hide()
-				main.jump_to_event(target))
+				jump.call(target))
 			ghost_cell.add_child(link)
 		grid.add_child(ghost_cell)
 
-func export_page(game) -> void:
-	var note: String=str(game.model.s.get("workshop_guide",{}).get("notes",{}).get("prediction",""))
-	DocumentExchange.save_text(game,"shift_debrief.html",page(game.model,game.ghost,note),func(outcome: Dictionary):
-		game.set_status(outcome.get("error",L.t("Debrief page saved. Open it in a browser to print."))))
+func export_page() -> void:
+	DocumentExchange.save_text(get_parent(),"shift_debrief.html",page(plan_of.call(),ghost_of.call(),prediction_note()),func(outcome: Dictionary):
+		set_status.call(outcome.get("error",L.t("Debrief page saved. Open it in a browser to print."))))
 
 ## #63: the printable shift debrief, built only from the model's records and the Ghost's.
 static func page(model, ghost, prediction: String) -> String:

@@ -33,6 +33,8 @@ func run() -> void:
 	shipped_variants()
 	quality_gate()
 	supplier_delay()
+	maintenance_gate()
+	safety_gate()
 	decision_replay()
 	if failures.is_empty(): print("PASS: %d replay objective checks" % checks)
 	else:
@@ -151,6 +153,39 @@ func supplier_delay() -> void:
 	var campaign=ScenarioIO.Model.new()
 	campaign.start_business(1)
 	expect(not Objectives.apply_delay(campaign,item).is_empty() and not campaign.s.has("timeline"),"#435: a mode without a timeline refuses the delay and is unchanged")
+
+## #435: the maintenance gate reads wear at the end, needs deliveries beside it, and is met by servicing a machine.
+func maintenance_gate() -> void:
+	var refused=func(variant: Dictionary): return not Objectives.problem([variant.merged({"id":"m","name":"M"})]).is_empty()
+	expect(refused.call({"wear_max":10}) and refused.call({"wear_max":10,"on_time_min":0}),"#435: a wear limit without a delivery is refused, because an idle machine never wears")
+	expect(refused.call({"wear_max":-1,"on_time_min":1}) and not refused.call({"wear_max":10,"on_time_min":1}),"#435: an out of range wear limit is refused, a complete one accepted")
+	var passive=play(ScenarioIO.parse(ScenarioIO.template()).model)
+	var worn: int=Objectives.most_wear(passive)
+	var item: Dictionary={"wear_max":worn*2/3,"on_time_min":1}
+	expect(worn>0 and not Objectives.met(passive,item),"#435: the untouched run misses it: %s" % [Objectives.gates(passive,item)])
+	var machine: int=range(passive.s.stations.size()).reduce(func(best,index): return index if int(passive.s.stations[index].get("wear",0))>int(passive.s.stations[best].get("wear",0)) else best,0)
+	var early=play(ScenarioIO.parse(ScenarioIO.template()).model,{int(passive.s.minute)/2:[func(m): m.schedule_station_service(machine,int(m.s.minute)+1)]})
+	expect(Objectives.met(early,item),"#435: a planned service meets it: %s" % [Objectives.gates(early,item)])
+	var idle=ScenarioIO.parse(ScenarioIO.template()).model
+	expect(not Objectives.met(idle,item),"#435: machines that ran nothing do not meet it")
+	early.s.stations[machine].broken=true
+	expect(Objectives.most_wear(early)==early.FAILURE_WEAR,"#435: a broken machine counts as fully worn")
+
+## #435: the safety gate counts minutes after the checks are ready, never the checks themselves, and needs a real event.
+func safety_gate() -> void:
+	var event_case=func(): return ScenarioIO.parse(FileAccess.get_file_as_string("res://Training/parts-at-the-bench.json")).model
+	var item: Dictionary={"id":"s","name":"S","safety_delay_max":3}
+	expect(Objectives.problem([item]).is_empty() and not Objectives.problem([item.merged({"safety_delay_max":-1},true)]).is_empty(),"#435: safety sign-off gates are checked")
+	expect(not Objectives.delay_problem(ScenarioIO.parse(ScenarioIO.template()).model.s,item).is_empty() and Objectives.delay_problem(event_case.call().s,item).is_empty(),"#435: only a shift with a safety event can ask it")
+	expect(not Objectives.met(event_case.call(),item),"#435: before the event nothing has been met")
+	var passive=play(event_case.call())
+	var signed: Dictionary=Objectives.safety_sign_off(passive)
+	expect(signed.events==1 and signed.open==1 and signed.delay==int(passive.s.minute)-27 and not Objectives.met(passive,item),"#435: an event nobody signs off misses it: %s" % [signed])
+	var sign_off=func(m): expect(m.close_safety_incident(0,"Spill cleared and floor dry").contains("verified controls"),"#435: the event is signed off at minute %d" % int(m.s.minute))
+	var prompt=play(event_case.call(),{27:[sign_off]})
+	expect(Objectives.met(prompt,item) and Objectives.safety_sign_off(prompt)=={"events":1,"open":0,"delay":0},"#435: signing off when the checks are ready meets it: %s" % [Objectives.gates(prompt,item)])
+	var slow=play(event_case.call(),{40:[sign_off]})
+	expect(not Objectives.met(slow,item) and Objectives.safety_sign_off(slow).delay==13,"#435: a late sign-off misses it by its own minutes: %s" % [Objectives.gates(slow,item)])
 
 ## #433: save a decision moment, load it, replay the recorded decision against one alternative.
 func decision_replay() -> void:

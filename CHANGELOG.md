@@ -2,6 +2,10 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## More reasons to replay, and tidier desks (22 December)
+- A finished shift can be replayed to hand over healthier machines, or to sign off a safety event's controls sooner once its checks are ready (#435).
+- Desk pages no longer print their title and opening line twice (#62).
+
 ## Market due times a shop can meet (22 December)
 - Market orders now fall due one every 45 minutes instead of every 20, and urgent ones 20 minutes sooner instead of 40. Before, every firm was late on nearly every order, so delivery could not win work. Results from before cannot be compared with new ones (rules version 3).
 

@@ -4,7 +4,7 @@
 
 The [design backlog](DESIGN_BACKLOG.md), [100 play experience items](PLAY_EXPERIENCE_BACKLOG.md) and [42 manufacturing operations items](MANUFACTURING_OPERATIONS_BACKLOG.md) provide the requirements and individual acceptance checks. This queue assigns every PX and MF ID to one implementation package. Reuse existing AUD systems and record evidence in the [playtest checklist](PLAYTEST_CHECKLIST.md) and release ledger (`RELEASE_LEDGER.md`, in git history).
 
-The [50-game design review](../../Work-in-Motion-50-Game-Design-Review.md) links benchmark decisions to navigation, floor readability, planning and independent playtest checks. The [whole-chat scope audit](../../Work-in-Motion-Scope-Audit.md) adds the original approvals and later requests to the r41 evidence. The [high-fidelity manufacturing specification](../../Work-in-Motion-High-Fidelity-Manufacturing-Spec.md) defines the required product, handling, freight and layout behavior. Use the following crosswalk with the PX, MF and AUD work to avoid implementing the same behavior twice.
+The 50-game design review (not in this repository) links benchmark decisions to navigation, floor readability, planning and independent playtest checks. The whole-chat scope audit (not in this repository) adds the original approvals and later requests to the r41 evidence. The high-fidelity manufacturing specification (not in this repository) defines the required product, handling, freight and layout behavior. Use the following crosswalk with the PX, MF and AUD work to avoid implementing the same behavior twice.
 
 ## Build sequence
 

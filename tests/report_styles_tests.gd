@@ -32,6 +32,39 @@ func run():
 	if failures.is_empty(): print("PASS: ",expected.size()," report heading styles and symbols, worker, training and overview transitions")
 	else:
 		for f in failures: printerr("FAIL: "+f)
+	await titles_once(game)
 	game.queue_free()
 	for i in 4: await process_frame
 	quit(0 if failures.is_empty() else 1)
+
+## #62 (ACC-3694): the header names the page, the note carries the opening line without that name, and the text below
+## starts at the next line although the stored text keeps every line.
+func titles_once(game) -> void:
+	var panels=game.session_panels
+	var open_page=func(title: String, text: String) -> void:
+		game.report_dialogs.clear_report_links()
+		panels.set_report_style(title)
+		game.report_dialogs.report_link("Back",func(): pass)
+		game.report_text.text=text
+		panels.open_report()
+	open_page.call("PEOPLE DESK","PEOPLE DESK · shift 2\n\nFirst fact\nSecond fact")
+	for i in 4: await process_frame
+	check(panels.briefing.visible and panels.briefing.get_child(0).text=="shift 2","the note leaves the title to the header")
+	check(game.report_text.lines_skipped==2 and game.report_text.text.begins_with("PEOPLE DESK · shift 2"),"the text is drawn from its next fact and still holds every line: %d" % game.report_text.lines_skipped)
+	open_page.call("SUCCESSION PLAN","SUCCESSION PLAN\nFirst fact\nSecond fact")
+	for i in 4: await process_frame
+	check(not panels.briefing.visible and game.report_text.lines_skipped==1,"a line that is only the title is not printed under the header")
+	var long: String="A long opening line about the whole site. ".repeat(5).strip_edges()
+	open_page.call("SITES",long+"\nFirst fact")
+	for i in 4: await process_frame
+	check(game.report_text.lines_skipped>1 and game.report_text.get_line_count()==game.report_text.lines_skipped+1,"an opening line that wraps is skipped whole, and no more: %d of %d" % [game.report_text.lines_skipped,game.report_text.get_line_count()])
+	open_page.call("SITES","x".repeat(241)+"\nFirst fact")
+	for i in 4: await process_frame
+	check(game.report_text.lines_skipped==0,"a line cut short in the note stays whole in the text")
+	open_page.call("SITES","SITES · one\nFirst fact")
+	game.report_text.text="Refused: no money\nWhy"
+	for i in 4: await process_frame
+	check(game.report_text.lines_skipped==0,"new text on the same page is never hidden")
+	game.hud_panels.open_campaign_progress()
+	for i in 4: await process_frame
+	check(game.report_text.lines_skipped>=1 and panels.briefing.visible,"campaign progress shows its milestone in the ribbon only")

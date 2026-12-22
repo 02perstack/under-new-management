@@ -1638,7 +1638,7 @@ func show_report() -> void:
 		report_link(L.t("Save team result file"),func():
 			DocumentExchange.save_json(main,"team_result.json",CohortView.team_export(main.model,main.ghost),func(outcome: Dictionary):
 				main.set_status(outcome.get("error",L.t("Team result file saved.")))))
-	report_link(L.t("Save one-page debrief"),func(): main.debrief_board.export_page(main))
+	report_link(L.t("Save one-page debrief"),func(): main.debrief_board.export_page())
 	var opening: String=lines[0]
 	var chapter=Model.Chapters.brief(main.model)
 	if not chapter.is_empty() and not main.model.shift_ended():

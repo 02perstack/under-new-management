@@ -8,14 +8,27 @@ const L=preload("res://game/ui/localization.gd")
 const SitePlacement=preload("res://game/sim/site_placement.gd")
 const Zones=preload("res://game/sim/planner_zones.gd")
 
-var main
+var plan_of: Callable # the running plan, asked for each time so a loaded game is never missed
+var ghost_of: Callable
+var begin_page: Callable # (title): an empty report page
+var add_link: Callable # (label, action)
+var show_text: Callable # (text): fills the page and opens it
+var jump: Callable # (event with a cell)
+var areas_shown: Callable # whether the floor shows the site areas
 var result: Dictionary={}
 
-func _init(host) -> void:
-	main=host
+## #80: the panel works from these callbacks and never sees the main scene.
+func _init(plan: Callable, ghost: Callable, page: Callable, link: Callable, text: Callable, jump_to: Callable, areas: Callable) -> void:
+	plan_of=plan
+	ghost_of=ghost
+	begin_page=page
+	add_link=link
+	show_text=text
+	jump=jump_to
+	areas_shown=areas
 
 func horizon() -> int:
-	return clampi(Compare.remaining_minutes(main.model),1,120)
+	return clampi(Compare.remaining_minutes(plan_of.call()),1,120)
 
 static func change_text(change: int) -> String:
 	if change>0: return L.f("%d min longer here",change)
@@ -23,18 +36,13 @@ static func change_text(change: int) -> String:
 	return L.t("the same")
 
 func open() -> void:
-	main.report_dialogs.clear_report_links()
-	show_routes()
-	main.report_dialogs.open_detail_report()
+	show_text.call(show_routes())
 
 ## ghost_evidence_ui-style page: one line and one jump link per link, largest difference first.
-func show_routes() -> void:
-	main.report_dialogs.clear_report_links()
-	main.session_panels.set_report_style("MATERIAL ROUTES")
-	if main.ghost==null:
-		main.report_text.text=L.t("Fork a Ghost baseline first. Material routes compare your layout with the unchanged Ghost layout over the same orders.")
-		return
-	result=Traffic.compare_links(main.model,main.ghost,horizon())
+func show_routes() -> String:
+	begin_page.call("MATERIAL ROUTES")
+	if ghost_of.call()==null: return L.t("Fork a Ghost baseline first. Material routes compare your layout with the unchanged Ghost layout over the same orders.")
+	result=Traffic.compare_links(plan_of.call(),ghost_of.call(),horizon())
 	var lines: Array[String]=[L.f("MATERIAL ROUTES · your layout against the Ghost layout · next %d min",result.minutes)]
 	if result.links.is_empty(): lines.append(L.t("Neither layout has a belt or automated link, so material does not wait on a route."))
 	for row in result.links:
@@ -43,25 +51,23 @@ func show_routes() -> void:
 		# `first` is the plan, `second` the Ghost, so a positive change means the Ghost waits longer; report from the plan's side.
 		lines.append(L.f("Link %d (%d, %d) to (%d, %d): your layout %d min waiting, Ghost %d min · %s",[int(row.link)+1,int(row.from[0]),int(row.from[1]),int(row.to[0]),int(row.to[1]),mine,theirs,change_text(mine-theirs)]))
 		var cell: Array=row.from
-		main.report_dialogs.report_link(L.f("Show link %d on the floor",int(row.link)+1),func(): main.jump_to_event({"cell":cell}))
-	main.report_text.text="\n".join(lines)
+		add_link.call(L.f("Show link %d on the floor",int(row.link)+1),func(): jump.call({"cell":cell}))
+	return "\n".join(lines)
 
 ## PX-037 / HF-24: the diagnosis of the belt, door, crossing or aisle tile the player clicked.
 ## Returns false when the tile is none of those, so the ordinary floor click carries on.
 func inspect_tile(cell: Vector2i) -> bool:
 	var lines: Array[String]=tile_lines(cell)
 	if lines.is_empty(): return false
-	main.report_dialogs.clear_report_links()
-	main.session_panels.set_report_style("FLOOR DIAGNOSIS")
-	main.report_text.text="\n".join(lines)
-	main.report_dialogs.open_detail_report()
+	begin_page.call("FLOOR DIAGNOSIS")
+	show_text.call("\n".join(lines))
 	return true
 
 func tile_lines(cell: Vector2i) -> Array[String]:
-	var model=main.model
+	var model=plan_of.call()
 	var lines: Array[String]=[]
 	var area: Dictionary=model.SiteAreas.at(model.s.get("site",{}),cell)
-	if main.floor_view==5 and not area.is_empty():
+	if areas_shown.call() and not area.is_empty():
 		var seen: Dictionary=model.SiteAreas.occupancy(model,area)
 		lines.append(L.f("AREA · %s · %s · capacity %d · %s · vehicles %s",[area.name,L.t(model.SiteAreas.STOCK_NAMES[area.stock]),int(area.capacity),L.t("Lead only" if area.access=="lead" else "Open to anyone"),L.t("allowed" if area.vehicles else "kept out")]))
 		lines.append(L.f("People: %s",names(seen.people)))
