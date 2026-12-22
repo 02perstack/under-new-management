@@ -191,6 +191,7 @@
     "market_oracle_tests.gd",
     "market_performance_tests.gd",
     "market_round_tests.gd",
+    "market_save_tests.gd",
     "market_screen_tests.gd",
     "market_session_tests.gd",
     "market_tests.gd",
@@ -1296,6 +1297,10 @@
     },
     "programme_checks_tests.gd": {
       "pattern": "PASS: programme checks",
+      "count": 1
+    },
+    "market_save_tests.gd": {
+      "pattern": "PASS: ACC-3680 market save",
       "count": 1
     },
     "programme_path_tests.gd": {

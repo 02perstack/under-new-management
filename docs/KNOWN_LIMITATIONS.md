@@ -27,6 +27,8 @@ These exist in the source and pass their tests, but a player cannot open them fr
 Bots and scripts played these on 2026-12-14 ([proposals, section 11](planning/player-fun-and-safety-proposals.md)). A human playtest may differ.
 - Difficulty (Supported, Standard, Hard) changes starting cash, crew morale thresholds and the cash bridge, but not breakdowns, order volume, due dates or supplier delay.
 - Shift events become rare after the third or fourth shift for a competent player.
+- Closing the game during a quarter or year in the market loses that round. The market reopens at the end of the last finished one ([#166](https://github.com/02perstack/under-new-management/issues/166)).
+- Only scenario shifts can be replayed with a late supplier; Friday Rush keeps no opening, so it offers no different question ([#435](https://github.com/02perstack/under-new-management/issues/435)).
 - Campaign and Market orders delivered after their promise now pay 70% ([#1359](https://github.com/02perstack/under-new-management/pull/1359)); other modes retain full payment.
 - Today's challenge and two of the three Industry Circuit districts pass with no input. Whether the First Shift does is disputed and needs a re-check.
 

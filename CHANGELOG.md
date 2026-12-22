@@ -6,6 +6,12 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 - Campaign progress now lets you practise the stage you are on, or skip it by answering two questions. After the last stage comes a final challenge in a business you have not run, then an account of what was hard, what you now handle and what to practise next (#441).
 - From there you can replay the shift with another question, start another business, open free play or keep going. It is not a qualification.
 
+## New questions for a finished shift, and a market that keeps (21 December)
+- Replay a finished shift to get work right first time, or to keep promises when a supplier is late. The delay is stated before you start, and the report shows which orders were kept (#435).
+- The revised ETA has three questions of its own. Shifts that offer no different question now say why.
+- The market against three computer rivals is saved after every finished shift or round, and the game offers to resume it after a restart (#166).
+- Hazard examples now come from the sector you work in, and about 1,500 more results, refusals and menu texts read in Spanish (#1004).
+
 ## Hazard lessons say when their sources change (21 December)
 - Each hazard lesson names the version of its sources. If they change after you answered it, the lesson tells you to read it again (#439).
 - The benefit and cost of each response, and where each source applies, now read in Spanish.

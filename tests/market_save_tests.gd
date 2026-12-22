@@ -81,7 +81,7 @@ func run() -> void:
 	await start_over()
 	await damaged()
 	formats()
-	if failures.is_empty(): print("PASS: market save %d checks" % checks)
+	if failures.is_empty(): print("PASS: ACC-3680 market save %d checks" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func resume(live) -> void:

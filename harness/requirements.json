@@ -13227,7 +13227,7 @@
       "tests/market_screen_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "A person has not yet played it with a keyboard. The market is not saved; buying and selling machines is not on the screen."
+    "next_action": "A person has not yet played it with a keyboard. Buying and selling machines is not on the screen."
   },
   {
     "id": "ACC-965",
@@ -16917,7 +16917,7 @@
       "tests/save_host_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Tried with two simulated browsers and once in a real browser on one computer; a second machine and a packaged Web build are owed."
+    "next_action": "Tried with two simulated browsers and, on 21 December 2026, with two separate Chromium profiles against the real host page on one computer (by an AI agent, once, not a suite). A second machine and a packaged Web build are owed."
   },
   {
     "id": "ACC-2341",
@@ -17162,7 +17162,7 @@
       "tests/replay_objectives_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Draft, not reviewed. Gates are on-time orders and closing cash only; no player screen to pick a variant yet."
+    "next_action": "Draft, not reviewed. Gates cover on-time orders, closing cash, new qualifications, failed first checks and orders hit by a declared delay. There is no gate for maintenance or safety."
   },
   {
     "id": "ACC-2134",
@@ -17200,7 +17200,7 @@
       "tests/replay_objectives_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Trade-offs are not yet shown on a screen."
+    "next_action": "Not played or reviewed by a person."
   },
   {
     "id": "ACC-2975",
@@ -21247,5 +21247,112 @@
     ],
     "dependencies": [],
     "next_action": "No qualified person has reviewed a lesson or its sources."
+  },
+  {
+    "id": "ACC-3675",
+    "description": "#435: a finished shift can be replayed for quality, with a limit on failed first checks that only counts beside a minimum of passed first checks",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "After a run with a failed first check the report offers Right first time, with a limit on failed first checks, a minimum of passed ones and an on-time minimum; one good check and no more does not meet it.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/replay_objectives.gd",
+      "game/ui/replay_question.gd"
+    ],
+    "tests": [
+      "tests/replay_objectives_tests.gd",
+      "tests/replay_question_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3676",
+    "description": "#435: a scenario shift that depends on a delivery can be replayed with a late supplier",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "Offered only when the opening orders need more of a material than is in stock. The material, minute and length of the delay are on screen before the choice and before the clock starts; the shift and Ghost both carry it; the result shows affected orders on time, late and undelivered, deliveries moved and when they caught up.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/replay_objectives.gd",
+      "game/ui/replay_question.gd",
+      "game/sim/scenario_timeline.gd",
+      "game/sim/save_validation.gd"
+    ],
+    "tests": [
+      "tests/replay_objectives_tests.gd",
+      "tests/replay_question_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Scenario shifts only: campaign and sandbox shifts have no timeline to carry the delay. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3677",
+    "description": "#435: a shipped scenario, The revised ETA, has three questions of its own",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "Doing nothing meets none of the three; buying Express at minute 0, and buying Standard at minute 0 with highest value first, both meet Keep three promises.",
+    "status": "implemented",
+    "sources": [
+      "Training/revised-eta.json",
+      "game/sim/replay_objectives.gd"
+    ],
+    "tests": [
+      "tests/replay_objectives_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The three targets are drafts set from automated runs. The owner has not approved them."
+  },
+  {
+    "id": "ACC-3678",
+    "description": "#435: a replayed shift with a declared delay saves and loads",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "A run with a declared delay saves and loads; a save whose declared delay is damaged or missing from its shift is refused.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/save_validation.gd",
+      "game/sim/replay_objectives.gd"
+    ],
+    "tests": [
+      "tests/replay_objectives_tests.gd",
+      "tests/replay_question_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3679",
+    "description": "#435: a shift that offers no different question says why",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "A finished Friday Rush, any finished shift without a kept opening, and Casual Factory each say in the report why no different question is offered.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/replay_question.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/replay_question_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3680",
+    "description": "The market against three computer rivals survives a restart (#166)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_save_tests.gd: after any finished shift step or round the market is on disk and offered back with its shifts, rounds and last result; it plays on exactly as if the game had not closed; a round cut short is named and the market is back at the last finished shift; starting over asks first; a damaged file is kept aside and the backup opens, or the page says there is none.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/market_panel.gd",
+      "game/sim/market_session.gd"
+    ],
+    "tests": [
+      "tests/market_save_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Restarts were simulated by clearing memory and rereading the files, not by killing the process. Not tried in a Web build. Not played by a person."
   }
 ]
