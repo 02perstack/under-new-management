@@ -13,6 +13,8 @@ const RegisterTable=preload("res://game/ui/register_table.gd")
 const DiagramBuilder=preload("res://game/ui/diagram_builder.gd")
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
+const UiTheme=preload("res://game/ui/ui_theme.gd")
+const PageChart=preload("res://game/ui/page_chart.gd")
 const TARGET=44
 
 static func lang() -> String:
@@ -93,12 +95,6 @@ static func render(ctx: Dictionary) -> void:
 	var model=ctx.game.model
 	clear(body)
 	label("%s · %s %s" % [Module.review_label(m,lang()),L.t("Method"),m.get("method_id","")],body)
-	var pack:=Button.new()
-	pack.name="InstructorPack"
-	pack.text=L.t("Instructor pack (contains the answers)")
-	pack.custom_minimum_size.y=TARGET
-	pack.pressed.connect(func(): show_pack(ctx))
-	body.add_child(pack)
 	var nav:=HFlowContainer.new()
 	body.add_child(nav)
 	var last: Dictionary=Rubric.latest(Modules.book(model,str(m.id)))
@@ -115,10 +111,29 @@ static func render(ctx: Dictionary) -> void:
 			render(ctx))
 		nav.add_child(b)
 	var s: Dictionary=Module.scenario(m,ctx.scenario)
-	label(Text.pick(s.brief,lang()),body)
-	if s.has("sheet"): label("\n".join(s.sheet.map(func(line): return Text.pick(line,lang()))),body) # the facts, in both languages
-	elif not s.get("data",{}).is_empty(): label("\n".join(data_lines(s.data)),body)
-	label("%s: %s" % [L.t("What is imperfect"),Text.pick(s.imperfect,lang())],body)
+	# V13: the case-file page. The task leads under the case files' ribbon, its facts sit on one card, then the work.
+	var ribbon: Label=label(Text.pick(s.title,lang()),body)
+	ribbon.name="TaskRibbon"
+	ribbon.add_theme_font_override("font",UiTheme.heading_font())
+	ribbon.add_theme_color_override("font_color",UiTheme.CREAM)
+	var family: Array=ctx.game.session_panels.report_family("CASE FILE")
+	var band: StyleBoxFlat=UiTheme.panel_style(Color(family[0]),10,UiTheme.INK,0,0)
+	band.set_content_margin_all(10)
+	band.border_width_left=9
+	band.content_margin_left=20
+	band.border_color=Color(family[1])
+	ribbon.add_theme_stylebox_override("normal",band)
+	var facts:=PanelContainer.new()
+	facts.name="TaskCard"
+	facts.theme_type_variation="NoteTint"
+	body.add_child(facts)
+	var card:=VBoxContainer.new()
+	facts.add_child(card)
+	label(Text.pick(s.brief,lang()),card)
+	if s.has("sheet"): label("\n".join(s.sheet.map(func(line): return Text.pick(line,lang()))),card) # the facts, in both languages
+	elif not s.get("data",{}).is_empty(): label("\n".join(data_lines(s.data)),card)
+	if s.get("data",{}).has("readings"): card.add_child(PageChart.readings(L.t("The readings in time order"),s.data.readings))
+	label("%s: %s" % [L.t("What is imperfect"),Text.pick(s.imperfect,lang())],card)
 	var feedback:=VBoxContainer.new()
 	feedback.name="Feedback"
 	var task: Dictionary=s.task
@@ -196,12 +211,23 @@ static func render(ctx: Dictionary) -> void:
 			check.custom_minimum_size.y=TARGET
 			check.pressed.connect(func(): submit.call({"choice":chosen[0]}))
 			body.add_child(check)
+	var submit_button: Button=body.find_child("CheckButton",true,false)
+	if submit_button!=null: submit_button.theme_type_variation="AccentButton"
 	body.add_child(feedback)
 	var summary:=VBoxContainer.new()
 	summary.name="Summary"
 	body.add_child(summary)
 	ctx.summary=summary
 	show_summary(ctx)
+	# The answers come last and quietly, after the work.
+	var pack:=Button.new()
+	pack.name="InstructorPack"
+	pack.theme_type_variation="ChipButton"
+	pack.text=L.t("Instructor pack (contains the answers)")
+	pack.custom_minimum_size.y=TARGET
+	pack.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+	pack.pressed.connect(func(): show_pack(ctx))
+	body.add_child(pack)
 
 static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictionary) -> void:
 	clear(feedback)

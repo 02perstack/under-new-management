@@ -651,6 +651,14 @@ func show_quality() -> void:
 	for ncr in book.ncrs: ncr_lines(ncr,lines,lead,gm)
 	back_links()
 	finish(lines)
+	for entry in book.gates:
+		var chosen: Dictionary=QualityGates.chart_settings(model(),entry.id)
+		var tests: Dictionary=QualityGates.series(QualityGates.gate_tests(model(),entry.id),chosen.baseline,chosen.size)
+		if not tests.valid: continue # the text above says what is still missing
+		var points: Array=range(tests.points.size()).map(func(i):
+			var point: Dictionary=tests.points[i]
+			return {"shift":i+1,"checks":point.n,"fails":point.defects,"proportion":point.p,"lower":point.lower,"upper":point.upper,"signal":"above" if "beyond_3_sigma" in point.rules else "none"})
+		main.session_panels.add_chart(PageChart.control(L.f("Control chart: tests failed at %s",L.dynamic(entry.name)),points,tests.center,"Subgroup"))
 
 ## #1279: how much this gate checks, what each level costs and what has slipped past.
 func control_plan_block(entry: Dictionary, lead: int, lines: Array) -> void:
@@ -1173,6 +1181,15 @@ func show_performance() -> void:
 				Trend.percent(point.proportion),Trend.percent(point.lower),Trend.percent(point.upper),L.t("inside limits") if point.signal=="none" else L.t("SIGNAL above") if point.signal=="above" else L.t("SIGNAL below")]))
 	back_links()
 	finish(lines)
+	# Only the shares in per cent share one axis; throughput and lead time have other units and stay in the text.
+	var shares: Array=TREND_ROWS.filter(func(pair): return pair[0] in ["oee","yield","adherence"])
+	var history: Array=(book+[now]).map(func(row): return {"shift":int(row.get("shift",0)),"values":shares.map(func(pair):
+		var value=row.get(pair[0])
+		return value.oee if value is Dictionary else value)})
+	main.session_panels.add_chart(null if book.is_empty() else PageChart.trend(L.t("Shares by shift"),shares.map(func(pair): return L.t(pair[1])),history),
+		L.t("No trend to draw yet: finish a shift and it becomes the first point."))
+	# Without limits the text above says how many inspections are still missing.
+	if chart.valid and not chart.points.is_empty(): main.session_panels.add_chart(PageChart.control(L.t("Control chart: orders failing their first inspection"),chart.points,chart.center))
 
 # ---------------------------------------------------------------- sites (#293 #294)
 

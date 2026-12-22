@@ -263,6 +263,13 @@ func statements_card(report: Dictionary,week: int) -> void:
 				host.open_build_catalogue("site:rooms"))
 			briefing.add_child(build)
 
+## V12: the chart a page is named after, above its list and text; `missing` says why there is none yet.
+func add_chart(chart, missing: String="") -> void:
+	if chart!=null: briefing.add_child(chart)
+	else: note(briefing,missing,UiTheme.BUTTER_TINT).set_meta("no_chart",true)
+	briefing.show()
+	layout_panel(host.report_panel)
+
 func desk_snapshot(pairs: Array) -> void:
 	var row=HBoxContainer.new()
 	row.name="DeskSnapshot"
@@ -794,6 +801,7 @@ var report_lead: String="" # the opening line of the report text that the page a
 var report_totals: Container
 var comparison: VBoxContainer
 const Summary=preload("res://game/ui/shift_summary.gd")
+const PageChart=preload("res://game/ui/page_chart.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
 var cards: Dictionary={}  ## #327: panel name -> its figure cards, made here so the panel is laid out before the HUD exists
 var primary_action: Button
@@ -1204,7 +1212,8 @@ func mark_links() -> void:
 
 func open_report() -> void:
 	host.report_text.text=L.show(host.report_text.text)
-	if not briefing.visible and not report_totals.visible and not host.report_text.text.strip_edges().is_empty():
+	var led: bool=briefing.get_children().any(func(part): return not part is PageChart)
+	if not led and not report_totals.visible and not host.report_text.text.strip_edges().is_empty():
 		var first=host.report_text.text.split("\n",false)
 		short_message=first.size()==1 and host.report_links.get_child_count()==0 and first[0].length()<250
 		if host.report_links.get_child_count()>0:
@@ -1212,6 +1221,7 @@ func open_report() -> void:
 			if opening.is_empty(): report_lead=first[0]
 			else:
 				var line: Label=note(briefing,opening.left(240)+("…" if opening.length()>240 else ""),UiTheme.CREAM)
+				briefing.move_child(line,0)
 				if opening.length()<=LEAD_LENGTH:
 					line.set_meta("lead",LEAD_SIZE)
 					line.add_theme_font_override("font",UiTheme.heading_font())
@@ -1332,6 +1342,9 @@ func fit_report() -> void:
 
 func size_content(parent: Node, text_scale: float, font_extra: int) -> void:
 	for child in parent.get_children():
+		if child is PageChart:
+			child.set_words(maxi(host.hud.figure_body,roundi((14+font_extra)*text_scale)))
+			continue
 		if child is Label and briefing!=null and briefing.is_ancestor_of(child):
 			child.add_theme_font_size_override("font_size",maxi(host.hud.figure_body,roundi((14+font_extra)*text_scale))+roundi(int(child.get_meta("lead",0))*minf(text_scale,1.25)))
 			continue

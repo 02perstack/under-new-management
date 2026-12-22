@@ -31,6 +31,7 @@ func run():
 	check(panels.comparison.has_node("DispatchSummary"),"report separates shipped and overdue orders")
 	await titles_once(game)
 	await leads(game)
+	await charts(game)
 	if failures.is_empty(): print("PASS: ",expected.size()," report heading styles and symbols, worker, training and overview transitions")
 	else:
 		for f in failures: printerr("FAIL: "+f)
@@ -115,3 +116,61 @@ func leads(game) -> void:
 			looks["%s %s" % [panels.report_header.get_theme_stylebox("normal").bg_color.to_html(),panels.surface_kind]]=page
 			check(panels.surface_kind==desk[2],"%s keeps the desk's paper: %s" % [page,panels.surface_kind])
 		check(looks.size()==1,"one ribbon and paper per desk: %s" % [looks])
+
+## ACC-3745: a page named after a chart draws one from the model's own records, or says why it cannot yet.
+func charts(game) -> void:
+	var panels=game.session_panels
+	var Trend=load("res://game/sim/performance_trend.gd")
+	var PageChart=load("res://game/ui/page_chart.gd")
+	var drawn=func() -> Array: return panels.briefing.get_children().filter(func(part): return part.get_script()==PageChart)
+	game.launch_business(1)
+	game.model.s.erase(Trend.KEY)
+	game.operations_desk.show_performance()
+	for i in 4: await process_frame
+	check(drawn.call().is_empty() and panels.briefing.get_children().any(func(part): return part.has_meta("no_chart")),"without a finished shift the trend page says so and draws nothing")
+	var book: Array=[]
+	for shift in 4:
+		var row: Dictionary=Trend.measure(game.model)
+		row.merge({"shift":shift+1,"totals":Trend.totals(game.model),"checks":20,"fails":3 if shift<3 else 16,"yield":null if shift==1 else 0.8},true)
+		if shift>=1: row.base={"checks":40,"fails":6,"shift":2}
+		book.append(row)
+	game.model.s[Trend.KEY]=book
+	game.operations_desk.open_desk()
+	for i in 4: await process_frame
+	game.report_scroll.scroll_vertical=200
+	game.operations_desk.show_performance()
+	for i in 4: await process_frame
+	check(game.report_scroll.scroll_vertical==0 and game.report_panel.is_ancestor_of(root.gui_get_focus_owner()),"a page with a chart opens on the chart, with the focus still in the page")
+	check(drawn.call().size()==2,"the page draws the shares and the control chart: %d" % drawn.call().size())
+	if drawn.call().size()==2:
+		var trend=drawn.call()[0]
+		check(trend.data.rows.size()==5 and trend.data.rows[1].values[1]==null and trend.data.rows[0].values[1]==0.8,"a shift with nothing measured stays a gap")
+		check(not trend.accessibility_name.is_empty() and trend.legend.map(func(entry): return entry[1])==[0,1,2],"the series have a text name and different marker shapes")
+		check(drawn.call()[1].data.points==Trend.chart(game.model).points,"the control chart uses the model's own points and limits")
+	var Gates=load("res://game/sim/quality_gates.gd")
+	Gates.configure(game.model,{"gauges":[{"name":"Caliper set","interval":240,"calibrated_at":int(game.model.s.minute)}],"gates":[{"id":"G1","name":"Inspection gate","stage":2,"every":3,"gauge":"Caliper set"}]})
+	game.operations_desk.show_quality()
+	for i in 4: await process_frame
+	check(drawn.call().is_empty(),"a gate without enough tests draws no control chart")
+	for i in 40: game.model.s[Gates.KEY].tests.append({"id":i+1,"gate":"G1","order":0,"minute":0,"by":0,"passed":i%10!=0 and i<30})
+	game.operations_desk.show_quality()
+	for i in 4: await process_frame
+	var wanted: Dictionary=Gates.series(Gates.gate_tests(game.model,"G1"),20,10)
+	check(drawn.call().size()==1 and drawn.call()[0].data.points.map(func(point): return point.proportion)==wanted.points.map(func(point): return point.p),"the gate's control chart uses the gate's own subgroups")
+	check(drawn.call().size()==1 and drawn.call()[0].data.points.map(func(point): return point.signal)==["none","above"],"a subgroup beyond its limits is marked")
+	game.people_surface.show_skills()
+	for i in 4: await process_frame
+	var matrix: Array=drawn.call()
+	check(matrix.size()==1,"the skills matrix is a matrix")
+	if matrix.size()==1:
+		check(matrix[0].data.rows.size()==game.model.s.workers.filter(func(worker): return not worker.has("departed")).size(),"one row a person")
+		check(matrix[0].data.rows.all(func(row): return row.cells.size()==matrix[0].data.columns.size()),"one cell a process")
+	game.inventory_surface.open_page(game.inventory_surface.show_flow)
+	for i in 3: await process_frame
+	for link in game.report_links.get_children():
+		if link is Button and link.text=="Value stream map": link.pressed.emit()
+	for i in 3: await process_frame
+	var stream: Dictionary=load("res://game/sim/value_stream.gd").current_state(game.inventory_surface.flow_report())
+	check(game.report_text.text.contains("VALUE STREAM MAP"),"the value stream page opened")
+	check(drawn.call().is_empty()==stream.has("error"),"the value stream is drawn when a batch has started")
+	if not drawn.call().is_empty(): check(drawn.call()[0].data.total==int(stream.elapsed),"its parts add up to the observed time")
