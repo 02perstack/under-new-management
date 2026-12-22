@@ -1,12 +1,15 @@
 extends Control
 ## 3D view: the player's own floor, crew, batches and trucks as models, live from the simulation. It changes nothing;
-## every decision stays on the normal floor. The library shows any single model with its movements.
+## every decision stays on the normal floor. The library shows any single model with its movements. A hazard lesson can
+## open it on one model, with the lesson's words beside it.
 
 const Scene=preload("res://game/render/workshop_3d_scene.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
 const FLOOR_NOTE="Live 3D picture of your floor · drag to turn · wheel to zoom · arrows or W A S D to move. Buildings and plants outside are scenery."
 const LIBRARY_NOTE="Pick a model · drag to turn · wheel to zoom. Drafts: nobody has reviewed their technical accuracy."
+const LESSON_NOTE="Example model: %s · drag to turn · wheel to zoom · arrows or W A S D to move. Drafts: nobody has reviewed their technical accuracy."
+const LESSON_EDGE=0.62  # the model has the screen left of this, a lesson's words and buttons the rest
 
 var main
 var holder: SubViewportContainer
@@ -23,6 +26,7 @@ var names_button: Button
 var picker: OptionButton
 var movement: OptionButton
 var showing: Dictionary={}   # the library's one model, as a scene figure
+var lesson: Dictionary={}    # title, situation, model and opener (its link), when a hazard lesson opened this view
 var yaw: float=PI*0.25
 var tilt: float=0.62
 var span: float=24.0
@@ -30,10 +34,11 @@ var aim:=Vector3.ZERO
 var eye_level: bool=false
 var names_on: bool=true
 
-static func open(host) -> Control:
+static func open(host, from_lesson: Dictionary={}) -> Control:
 	if is_instance_valid(host.view_3d): return host.view_3d
 	var made=new()
 	made.main=host
+	made.lesson=from_lesson
 	host.view_3d=made
 	host.ui.add_child(made)
 	made.home()
@@ -64,8 +69,14 @@ func _ready() -> void:
 	labels.draw.connect(draw_labels)
 	add_child(labels)
 	make_bar()
-	refresh()
-	run_button.grab_focus.call_deferred()
+	if lesson.is_empty():
+		refresh()
+		run_button.grab_focus.call_deferred()
+	else:
+		holder.anchor_right=LESSON_EDGE
+		show_model()
+		keep_focus()
+		bar.get_child(0).grab_focus.call_deferred()
 
 func make_bar() -> void:
 	var panel:=PanelContainer.new()
@@ -76,13 +87,13 @@ func make_bar() -> void:
 	panel.add_child(column)
 	bar=HFlowContainer.new()
 	column.add_child(bar)
-	add_button("Back to floor",close)
-	run_button=add_button("Run",func(): main.toggle_run())
+	add_button("Back to floor" if lesson.is_empty() else "Back to lesson",close)
+	run_button=add_button("Run",toggle_run)
 	add_button("Turn left",func(): turn(-PI*0.25))
 	add_button("Turn right",func(): turn(PI*0.25))
 	add_button("Zoom in",func(): zoom(0.8))
 	add_button("Zoom out",func(): zoom(1.25))
-	add_button("Whole floor",home)
+	add_button("Whole floor" if lesson.is_empty() else "Whole model",home)
 	eye_button=add_button("Eye level",func(): set_eye_level(not eye_level))
 	names_button=add_button("Names",func(): names_on=names_button.button_pressed; labels.queue_redraw())
 	eye_button.toggle_mode=true
@@ -105,7 +116,38 @@ func make_bar() -> void:
 	note=Label.new()
 	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	note.text=L.t(FLOOR_NOTE)
+	if not lesson.is_empty(): make_lesson(panel,column)
 	column.add_child(note)
+
+## The lesson's title and situation in a column beside the model, in place of the bar across the top.
+func make_lesson(panel: PanelContainer, column: VBoxContainer) -> void:
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	panel.anchor_left=LESSON_EDGE
+	column.add_theme_constant_override("separation",12)
+	for button in [eye_button,names_button,library_button]: button.hide()
+	picker.select(Scene.records().keys().find(lesson.model))
+	note.text=L.f(LESSON_NOTE,[picker.text.get_slice(" · ",1)])
+	for words in [lesson.title,lesson.situation]:
+		var line:=Label.new()
+		line.text=words
+		line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		column.add_child(line)
+	column.get_child(1).add_theme_font_override("font",UiTheme.heading_font())
+
+## Tab stays on this view's buttons: the lesson is still open behind it. The arrow keys move the view, not the focus.
+func keep_focus() -> void:
+	var stops: Array=bar.get_children().filter(func(stop): return stop.visible and not stop.disabled)
+	for index in stops.size():
+		stops[index].focus_next=stops[index].get_path_to(stops[(index+1)%stops.size()])
+		stops[index].focus_previous=stops[index].get_path_to(stops[index-1])
+		for side in [SIDE_LEFT,SIDE_TOP,SIDE_RIGHT,SIDE_BOTTOM]: stops[index].set_focus_neighbor(side,^".")
+
+## Runs the shift, or in a lesson starts and stops the model's movement.
+func toggle_run() -> void:
+	if lesson.is_empty(): main.toggle_run()
+	elif not run_button.disabled and run_button.visible:
+		movement.select(1 if str(showing.row.clip).is_empty() else 0)
+		movement.item_selected.emit(movement.selected)
 
 func add_button(caption: String, action: Callable) -> Button:
 	var button:=Button.new()
@@ -120,7 +162,8 @@ func close() -> void:
 	queue_free()
 	if not main.floor_3d.wanted: Scene.unload.call_deferred()
 	main.queue_redraw()
-	main.hud.rail_button("Lenses").grab_focus()
+	if lesson.is_empty(): main.hud.rail_button("Lenses").grab_focus()
+	else: (lesson.opener if UiTheme.focusable(lesson.opener) else main.report_back).grab_focus()
 
 # ------------------------------------------------------------------ the camera
 
@@ -190,7 +233,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_EQUAL,KEY_KP_ADD: zoom(0.8)
 		KEY_MINUS,KEY_KP_SUBTRACT: zoom(1.25)
 		KEY_HOME: home()
-		KEY_SPACE: if not event.echo: main.toggle_run()
+		KEY_SPACE: if not event.echo: toggle_run()
 	if is_inside_tree(): get_viewport().set_input_as_handled()
 
 func slide(delta: float) -> void:
@@ -205,7 +248,8 @@ func slide(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	if get_window().has_focus(): slide(delta)
-	run_button.text=L.t("Pause" if main.running else "Run")
+	if lesson.is_empty(): run_button.text=L.t("Pause" if main.running else "Run")
+	else: run_button.text=L.t("Movement off: reduced motion is on" if main.reduced_motion else "Start movement" if str(showing.row.clip).is_empty() else "Stop movement")
 	refresh()
 	if showing.is_empty():
 		if scene.animate_for(main): labels.queue_redraw()
@@ -268,8 +312,12 @@ func show_model() -> void:
 	movement.clear()
 	movement.add_item(L.t("Still"))
 	for clip in clips: movement.add_item(L.t(MOVEMENTS.get(clip,"Moving part")))
-	if not clips.is_empty(): movement.select(1)
-	movement.visible=not clips.is_empty()
+	if not lesson.is_empty():  # a lesson opens still; its button starts the movement
+		showing.row.clip=""
+		run_button.visible=not clips.is_empty()
+		run_button.disabled=main.reduced_motion
+	elif not clips.is_empty(): movement.select(1)
+	movement.visible=clips.size()>(0 if lesson.is_empty() else 1)
 	home()
 
 const MOVEMENTS={"Walk":"Walking","Carry":"Carrying","Reach":"Reaching","Look":"Looking around","WheelRoll":"Wheels","CarriageLift":"Lifting"}

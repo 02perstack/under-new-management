@@ -6,7 +6,15 @@ const Module=preload("res://game/sim/method_module.gd")
 
 const L=preload("res://game/ui/localization.gd")
 const LegalBasis=preload("res://game/sim/safety_basis.gd")
+const Workshop3D=preload("res://game/ui/workshop_3d.gd")
 const DIR="res://Training/plant-hazards/"
+## Lesson id -> the 3D model of the machine, thing or place it is about. Only here, not in the case files, and only where
+## one truly fits: a lesson about people, a roster or a machine it does not describe has none.
+const MODELS={
+	"machine-guarding":"m04","stored-energy":"m18","mobile-plant-and-people":"y08","work-at-height":"world_lamp","heavy-lift":"h01",
+	"noise-exposure":"m13","airborne-contaminant":"m27","hazardous-chemical-intake":"kit_drum","repetitive-manual-task":"p00",
+	"near-miss-learning":"s00","chemical-spill-contain":"kit_drum","review-skipped-layout":"h03","damaged-racking":"s00","fitness-for-work-concern":"h04",
+}
 
 ## Every case from every file in the folder, in file then list order.
 static func cases() -> Array:
@@ -31,6 +39,11 @@ static func find_case(id: String, from: Array) -> Dictionary:
 	for entry in from:
 		if str(entry.id)==id: return entry
 	return {}
+
+## The lesson's 3D model, "" when it has none or this version of the game ships without the models.
+static func model_for(id: String) -> String:
+	var model: String=MODELS.get(id,"")
+	return model if Workshop3D.Scene.available() and Workshop3D.Scene.records().has(model) else ""
 
 ## The Spanish text when Spanish is chosen and the case gives one, else the English.
 static func text(entry: Dictionary, key: String):
@@ -93,6 +106,9 @@ static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases
 			sources.append("- %s · %s · %s\n  %s · %s" % ["jurisdiction","type","title","version","url"].map(func(key): return L.t(str(source.get(key,""))) if key in ["jurisdiction","type"] else str(source.get(key,""))))
 		lines.append(L.t("Sources (not legal advice)")+"\n"+"\n".join(sources))
 		game.report_link(L.t("Try another response"),func(): show_case(game,id,-1,from))
+	if not model_for(id).is_empty():
+		var lesson: Dictionary={"model":model_for(id),"title":str(text(entry,"title")),"situation":str(text(entry,"situation"))}
+		lesson.opener=game.report_link(L.t("Look at it in 3D"),func(): Workshop3D.open(game,lesson))
 	game.report_link(L.t("My notes"),func(): preload("res://game/ui/practice_journal_ui.gd").open(game,"hazard/"+id))
 	game.report_link(L.t("All hazard lessons"),func(): show_list(game,from))
 	game.report_text.text="\n\n".join(lines)
