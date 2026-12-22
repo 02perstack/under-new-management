@@ -86,8 +86,11 @@ func begin(title: String, name: String) -> void:
 	main.people_panel.hide()
 	super(title,name)
 
+func desk_title() -> String:
+	return "PEOPLE DESK"
+
 func back_links() -> void:
-	if page!="desk": link(L.t("People desk"),open_desk)
+	if page!="desk": link(L.t("People desk"),open_desk).set_meta("way_back",true)
 	link(L.t("Back to crew"),func():
 		main.report_panel.hide()
 		main.hud_panels.open_people())

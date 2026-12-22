@@ -29,10 +29,11 @@ func run():
 	game.show_report()
 	check(not panels.briefing.visible,"no stale training or employee messages")
 	check(panels.comparison.has_node("DispatchSummary"),"report separates shipped and overdue orders")
+	await titles_once(game)
+	await leads(game)
 	if failures.is_empty(): print("PASS: ",expected.size()," report heading styles and symbols, worker, training and overview transitions")
 	else:
 		for f in failures: printerr("FAIL: "+f)
-	await titles_once(game)
 	game.queue_free()
 	for i in 4: await process_frame
 	quit(0 if failures.is_empty() else 1)
@@ -68,3 +69,49 @@ func titles_once(game) -> void:
 	game.hud_panels.open_campaign_progress()
 	for i in 4: await process_frame
 	check(game.report_text.lines_skipped>=1 and panels.briefing.visible,"campaign progress shows its milestone in the ribbon only")
+
+## ACC-3740 to ACC-3743: a page leads with one thing, is as tall as its content, and a desk keeps one ribbon and paper.
+func leads(game) -> void:
+	var panels=game.session_panels
+	var dialogs=game.report_dialogs
+	root.size=Vector2i(1440,900)
+	for i in 4: await process_frame
+	var open_page=func(text: String, actions: Array) -> void:
+		dialogs.clear_report_links()
+		panels.set_report_style("SITES")
+		for label in actions: dialogs.report_link(label,func(): pass)
+		dialogs.report_link("Back to the floor",func(): pass)
+		game.report_text.text=text
+		panels.open_report()
+		for i in 6: await process_frame
+	var orange=func() -> Array: return game.report_links.get_children().filter(func(link): return link is Button and link.theme_type_variation=="AccentButton").map(func(link): return link.text)
+	await open_page.call("One gate is due\nA fact",["Set up a gate"])
+	check(orange.call()==["Set up a gate"],"the one action on a page is its orange button: %s" % [orange.call()])
+	check(game.report_links.get_child(1).theme_type_variation=="ChipButton","the way back is quieter than the action")
+	var lead: Label=panels.briefing.get_child(0)
+	check(lead.text=="One gate is due" and lead.get_theme_font_size("font_size")>=game.report_text.get_theme_font_size("font_size")+6,"the opening line is set larger than the text")
+	var short: float=game.report_panel.size.y
+	check(game.report_scroll.get_child(0).size.y<=game.report_scroll.size.y+1.0,"a short page shows everything without scrolling")
+	check(short<panels.report_room*0.75,"a short page ends after its content: %d of %d" % [short,panels.report_room])
+	await open_page.call("One gate is due\nA fact",["First answer","Second answer"])
+	check(orange.call().is_empty(),"two choices get no favourite")
+	await open_page.call("SITES · nothing yet",["Set up a gate"])
+	check(not game.report_text.is_visible_in_tree() and game.report_text.text=="SITES · nothing yet","a one-line page says its line once")
+	await open_page.call("Head\n"+"A line of facts\n".repeat(80),["Set up a gate"])
+	check(is_equal_approx(game.report_panel.size.y,panels.report_room),"a long page uses its room and scrolls")
+	root.size=Vector2i(800,600)
+	for locale in ["en","es"]:
+		load("res://game/ui/localization.gd").select_locale(locale)
+		game.hud_panels.open_campaign_progress()
+		for i in 6: await process_frame
+		check(game.get_viewport_rect().encloses(game.report_panel.get_global_rect()) and game.report_scroll.get_child(0).size.y>game.report_scroll.size.y,"campaign progress fits an 800x600 window and scrolls (%s)" % locale)
+	load("res://game/ui/localization.gd").select_locale("en")
+	root.size=Vector2i(1440,900)
+	for desk in [[game.finance_surface,["show_cash","show_turnaround","show_risks","show_review","show_strategies"],"ledger"],[game.people_surface,["open_desk","show_audit","show_walk","show_capacity","show_cases"],""]]:
+		var looks: Dictionary={}
+		for page in desk[1]:
+			desk[0].call(page)
+			await process_frame
+			looks["%s %s" % [panels.report_header.get_theme_stylebox("normal").bg_color.to_html(),panels.surface_kind]]=page
+			check(panels.surface_kind==desk[2],"%s keeps the desk's paper: %s" % [page,panels.surface_kind])
+		check(looks.size()==1,"one ribbon and paper per desk: %s" % [looks])

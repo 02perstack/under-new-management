@@ -26,11 +26,15 @@ func act(message: String, reopen: Callable) -> void:
 	main.refresh()
 	reopen.call()
 
+## The desk whose ribbon and paper every page of this surface wears; "" keeps the page's own.
+func desk_title() -> String:
+	return ""
+
 func begin(title: String, name: String) -> void:
 	page=name
 	shown_state=main.model.s.hash()
 	main.report_dialogs.clear_report_links()
-	main.session_panels.set_report_style(title)
+	main.session_panels.set_report_style(title,desk_title())
 
 ## Shows `lines` and puts keyboard focus on the first link.
 func finish(lines: Array) -> void:

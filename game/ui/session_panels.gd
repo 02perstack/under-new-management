@@ -20,9 +20,9 @@ var result_lines: Dictionary={} # panel -> the line that answers the last action
 # Keep the complete evidence in the existing detail view and lead with the decision.
 func report_family(kind: String) -> Array:
 	match kind:
-		"CREW CLIPBOARD", "LEADERSHIP", "TRAINING OPTIONS", "CREW ADVICE", "CULTURE", "DELEGATION", "OPERATING RULES", "TRANSFER LINKS", "ORGANISATION CHART", "PEOPLE DESK", "ROSTER BOARD", "SHIFT HUDDLE", "SKILLS MATRIX":
+		"CREW CLIPBOARD", "LEADERSHIP", "TRAINING OPTIONS", "CREW ADVICE", "CULTURE", "DELEGATION", "OPERATING RULES", "TRANSFER LINKS", "ORGANISATION CHART", "PEOPLE DESK", "ROSTER BOARD", "SHIFT HUDDLE", "SKILLS MATRIX", "SUCCESSION PLAN":
 			return ["70405b","ffcd79","Talk"]
-		"ALERT BOARD", "ALERT INBOX", "SAFETY CLIPBOARD", "HAZARDS AND EGRESS", "POWER OUTAGE AND SAFE RESTART", "RISK REGISTER", "SAFETY AND QUALITY DESK", "SAFETY REPORTS":
+		"ALERT BOARD", "ALERT INBOX", "SAFETY CLIPBOARD", "HAZARDS AND EGRESS", "POWER OUTAGE AND SAFE RESTART", "RISK REGISTER", "SAFETY AND QUALITY DESK", "SAFETY MANAGEMENT", "SAFETY REPORTS":
 			return ["833922","ffcf56","Safety"]
 		"CASH OUTLOOK", "PURCHASING", "ACTIVITY COSTING", "BOARD PACK", "BUDGET AGAINST ACTUAL", "CAPITAL PLAN", "CASH FORECAST", "ENVIRONMENT AGAINST COST", "FINANCE DESK", "INVESTMENT APPRAISAL", "LOANS AND COVENANTS", "QUOTE VS ACTUAL", "QUOTES AND BIDS", "STANDARD COST VARIANCES", "STATEMENTS", "TRACE A FIGURE":
 			return ["245540","eaca6f","Cash"]
@@ -275,6 +275,7 @@ func desk_snapshot(pairs: Array) -> void:
 		cell(col,str(pair[0]),"254742","ffffff")
 		var figure=cell(col,str(pair[1]),"ffdfaa" if pair[2] else "d9ede6","143831")
 		figure.add_theme_font_override("font",UiTheme.heading_font())
+		figure.set_meta("lead",DESK_FIGURE)
 	briefing.show()
 
 func cash_card() -> void:
@@ -882,11 +883,14 @@ func setup(game) -> void:
 		panel.custom_minimum_size=Vector2.ZERO
 		panel.visibility_changed.connect(visibility_changed.bind(panel))
 	# #42: the other floor panels need the same Tab loop; the floor's closed Tab chain never leads back into them.
-	for panel in [host.help_panel,host.save_panel,host.product_panel,host.experiment_panel]:
+	for panel in [host.help_panel,host.save_panel,host.product_panel,host.experiment_panel,host.debrief_board]:
 		panel.visibility_changed.connect(loop_focus.bind(panel,true))
+	host.debrief_board.full_button.pressed.connect(loop_focus.bind(host.debrief_board,false))
 	# A guide page replaces its term buttons and enables or disables Previous and Next, so its loop is rebuilt.
 	for turn in host.help_panel.find_child("GuidePages",true,false).get_children():
 		turn.pressed.connect(loop_focus.bind(host.help_panel,false))
+	# Wrapped text knows its height only once it has a width, so the page is fitted again when its content settles.
+	for part in [host.report_scroll.get_child(0),report_content]: part.minimum_size_changed.connect(fit_report,CONNECT_DEFERRED)
 	host.report_text.resized.connect(skip_lead)
 	host.report_text.minimum_size_changed.connect(skip_lead)
 	host.ui.resized.connect(layout_all)
@@ -974,7 +978,8 @@ func without_title(line: String) -> String:
 	var rest: String=line.substr(title.length())
 	return rest.trim_prefix(" · ").strip_edges() if rest.is_empty() or rest.begins_with(" · ") else line
 
-func set_report_style(kind: String) -> void:
+## `desk` names the management desk a page belongs to: all its pages wear that desk's ribbon and paper.
+func set_report_style(kind: String, desk: String="") -> void:
 	clear_primary_action()
 	report_lead=""
 	host.report_text.lines_skipped=0
@@ -1006,13 +1011,14 @@ func set_report_style(kind: String) -> void:
 	stamp.text=L.t("Delivery history")
 	story.hide()
 	report_home.show()
-	var family=report_family(kind)
+	var family=report_family(kind if desk.is_empty() else desk)
 	surface_kind="screen" if kind=="TRAINING OPTIONS" else ("paper" if kind=="CREW CLIPBOARD" else ("ledger" if family[0]=="245540" else ""))
 	if kind in ["ORDER TRAVELER","COMPONENT TRAVELER","SHIFT REPORT","SHIFT HANDOVER","OVERNIGHT HANDOVER","SHIFT EVENT LOG"]: surface_kind="ticket"
 	if kind in ["SAFETY CLIPBOARD","RISK REGISTER","HAZARDS AND EGRESS","SAFETY REPORTS"]: surface_kind="hazard"
 	if kind in ["MAINTENANCE WORK ORDERS","MAINTENANCE BOARD","MACHINE BOARD"]: surface_kind="steel"
 	if kind in ["DOCK TERMINAL","STOCK TERMINAL","SHIPPING TERMINAL"]: surface_kind="terminal"
 	if kind in ["WORK CLIPBOARD","LOT INSPECTION","GEMBA WALK","FLOOR WALK"]: surface_kind="paper"
+	if not desk.is_empty(): surface_kind="ledger" if desk=="FINANCE DESK" else ""
 	tab_buttons.clear()
 	ledger_pages=[]
 	host.report_panel.queue_redraw()
@@ -1174,20 +1180,46 @@ func district_award() -> void:
 	win.add_theme_font_override("font",UiTheme.heading_font())
 	comparison.move_child(win,0)
 
+## V10: every page has one thing to see first. The opening line is set larger; a page with a single thing to do shows it
+## in orange; the ways back are quieter than the actions. Several choices get no favourite: that decision is the player's.
+const LEAD_LENGTH=110
+const LEAD_SIZE=6
+const DESK_FIGURE=12
+const WAYS_BACK=["Back","Return to ","Volver "]
+
+static func way_back(link: Button) -> bool:
+	return link.has_meta("way_back") or WAYS_BACK.any(func(start): return link.text.begins_with(start))
+
+func mark_links() -> void:
+	var actions: Array=[]
+	for link in host.report_links.get_children():
+		if not link is Button or link is OptionButton or link.is_queued_for_deletion(): continue
+		if way_back(link): link.theme_type_variation="ChipButton"
+		elif link.visible:
+			if link.theme_type_variation=="AccentButton": link.theme_type_variation=""
+			actions.append(link)
+	var led: bool=primary_action.visible or host.report_replay.visible
+	if actions.size()==1 and not led and not actions[0].disabled and not actions[0].has_meta("navigates"):
+		actions[0].theme_type_variation="AccentButton"
+
 func open_report() -> void:
 	host.report_text.text=L.show(host.report_text.text)
 	if not briefing.visible and not report_totals.visible and not host.report_text.text.strip_edges().is_empty():
 		var first=host.report_text.text.split("\n",false)
 		short_message=first.size()==1 and host.report_links.get_child_count()==0 and first[0].length()<250
-		if first.size()>1 and host.report_links.get_child_count()>0:
+		if host.report_links.get_child_count()>0:
 			var opening: String=without_title(first[0])
 			if opening.is_empty(): report_lead=first[0]
 			else:
-				note(briefing,opening.left(240)+("…" if opening.length()>240 else ""),UiTheme.CREAM)
+				var line: Label=note(briefing,opening.left(240)+("…" if opening.length()>240 else ""),UiTheme.CREAM)
+				if opening.length()<=LEAD_LENGTH:
+					line.set_meta("lead",LEAD_SIZE)
+					line.add_theme_font_override("font",UiTheme.heading_font())
 				briefing.show()
 				if opening.length()<=240: report_lead=first[0]
 	skip_lead()
 	host.report_panel.show()
+	layout_panel(host.report_panel)
 	if is_instance_valid(host.floor_signals.notice): host.floor_signals.notice.hide()
 	host.hud.sync()
 	host.report_back.grab_focus()
@@ -1222,6 +1254,11 @@ func panels() -> Array[PanelContainer]:
 
 func layout_all() -> void:
 	for panel in panels(): layout_panel(panel)
+	place_board()
+
+func place_board() -> void:
+	if host.hud!=null: host.debrief_board.top=host.hud.strip_under+8.0
+	if host.debrief_board.visible: host.debrief_board.place()
 
 func layout_panel(panel: PanelContainer) -> void:
 	if not is_inside_tree(): return
@@ -1232,6 +1269,7 @@ func layout_panel(panel: PanelContainer) -> void:
 	var text_scale=clampf(1.0/maxf(canvas_scale,0.01),1.0,2.0)
 	var font_extra=2 if host.shell.settings.get_value("accessibility","floor_text",false) else 0
 	size_content(panel,text_scale,font_extra)
+	if panel==host.report_panel: mark_links()
 	var stamp: Button=report_header.get_node_or_null("ShiftStamp") if panel==host.report_panel and report_header!=null else null
 	if stamp!=null:
 		# #62: one line, widened to its words; a second line hung over the totals.
@@ -1244,6 +1282,8 @@ func layout_panel(panel: PanelContainer) -> void:
 		PanelLayout.fit(row,minf(logical.x-48.0,800.0*sqrt(text_scale)),font_extra>0 or text_scale>1.25)
 		if panel==host.report_panel:
 			host.report_links.columns=1
+			# A page of one line already shows it as the lead.
+			if not report_lead.is_empty() and host.report_text.text.strip_edges()==report_lead: row.get_node("SelectedItem").hide()
 			if directory and not row.vertical and row.get_node("Categories").visible:
 				row.vertical=true
 				row.move_child(row.get_node("Categories"),3)
@@ -1270,16 +1310,30 @@ func layout_panel(panel: PanelContainer) -> void:
 			top=maxf(116.0,host.hud.strip_under)
 			target.y=available.y
 	target.y=minf(target.y,logical.y-top-(130.0 if logical.y>=700.0 else 24.0))
+	if panel==host.report_panel:
+		report_room=target.y
+		target.y=report_height()
 	panel.size=target
 	var left_edge: float=(logical.x-target.x)*0.5
 	# Business is the widest desk: keep the right-hand column free for captions when the window has room.
 	if panel==host.business_panel and logical.x>=1300.0: left_edge=minf(left_edge,maxf(1126.0-target.x,92.0))
 	panel.position=Vector2(left_edge,top)
 
+## V11: a page is as tall as what it holds, up to the room it has, and scrolls only past that.
+var report_room: float=0.0
+const REPORT_MIN=240.0
+
+func report_height() -> float:
+	var frame: float=host.report_panel.get_combined_minimum_size().y
+	return minf(report_room,maxf(frame+host.report_scroll.get_child(0).get_combined_minimum_size().y,REPORT_MIN))
+
+func fit_report() -> void:
+	if report_room>0.0 and host.report_panel.visible: host.report_panel.size.y=report_height()
+
 func size_content(parent: Node, text_scale: float, font_extra: int) -> void:
 	for child in parent.get_children():
 		if child is Label and briefing!=null and briefing.is_ancestor_of(child):
-			child.add_theme_font_size_override("font_size",maxi(host.hud.figure_body,roundi((14+font_extra)*text_scale)))
+			child.add_theme_font_size_override("font_size",maxi(host.hud.figure_body,roundi((14+font_extra)*text_scale))+roundi(int(child.get_meta("lead",0))*minf(text_scale,1.25)))
 			continue
 		if child is Label or child is BaseButton:
 			if not child.has_meta(FONT_META):
@@ -1303,6 +1357,8 @@ func visibility_changed(panel: PanelContainer) -> void:
 		restore_floor_focus.call_deferred()
 
 func loop_focus(panel: PanelContainer, enter: bool) -> void:
+	if host.hud!=null and host.alert_inbox.stack!=null: host.alert_inbox.rebuild()
+	if panel==host.debrief_board: place_board()
 	if panel.visible: focus_panel.call_deferred(panel,enter)
 
 func report_links_changed() -> void:

@@ -473,7 +473,7 @@ func open_lens_menu() -> void:
 ## #68: floor panels dock. Opening one closes the panel before it, the worker card and any open drawer,
 ## so panels never stack. Selecting a worker or opening a drawer closes the open panel the same way.
 func dock_panels() -> Array[Control]:
-	return [host.report_panel,host.business_panel,host.inventory_panel,host.people_panel,host.help_panel,host.save_panel,host.product_panel,host.experiment_panel]
+	return [host.report_panel,host.business_panel,host.inventory_panel,host.people_panel,host.help_panel,host.save_panel,host.product_panel,host.experiment_panel,host.debrief_board]
 
 func desk_open() -> bool:
 	return dock_panels().any(func(panel: Control) -> bool: return panel!=null and panel.visible)

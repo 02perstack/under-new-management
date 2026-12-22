@@ -61,8 +61,11 @@ var baseline: Dictionary={}  ## balanced review baseline: {"shift","card"}
 func available() -> bool:
 	return model().s.has("finance") and model().is_business()
 
+func desk_title() -> String:
+	return "FINANCE DESK"
+
 func back_links() -> void:
-	if page!="desk": link(L.t("Finance desk"),open_desk)
+	if page!="desk": link(L.t("Finance desk"),open_desk).set_meta("way_back",true)
 	link(L.t("Back to Business"),func():
 		main.report_panel.hide()
 		main.hud_panels.open_business())

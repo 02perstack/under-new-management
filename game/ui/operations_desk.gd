@@ -100,8 +100,11 @@ func finish(lines: Array) -> void:
 		last_result=[]
 	super(lines)
 
+func desk_title() -> String:
+	return "SAFETY AND QUALITY DESK"
+
 func back_links() -> void:
-	if page!="desk": link(L.t("Safety and quality desk"),open_desk)
+	if page!="desk": link(L.t("Safety and quality desk"),open_desk).set_meta("way_back",true)
 	link(L.t("Back to the floor"),func(): main.report_panel.hide())
 
 func station_name(index: int) -> String:
