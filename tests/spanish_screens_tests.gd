@@ -79,3 +79,4 @@ func run() -> void:
 	check(seen.size()>1100,"the pages were read: %d lines" % seen.size())
 	L.select_locale("en")
 	if failures.is_empty(): print("PASS: ACC-3681 Spanish screens, %d lines read." % seen.size())
+	quit(0 if failures.is_empty() else 1)
