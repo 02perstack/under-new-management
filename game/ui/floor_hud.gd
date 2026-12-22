@@ -1235,9 +1235,8 @@ func layout(is_compact: bool, extra: int) -> void:
 	if host.workshop_guide!=null and host.workshop_guide.heading!=null:
 		host.workshop_guide.theme=UiTheme.text_theme(least_text)
 		host.workshop_guide.heading.add_theme_font_size_override("font_size",maxi(16,least_text))
-		host.workshop_guide.custom_minimum_size.x=maxf(274.0,least_text*17.0)
 		host.workshop_guide.position=Vector2(left,overlay_top)
-		host.workshop_guide.reset_size()
+		host.workshop_guide.fit()
 	layout_order_book(left,under,status_top-10.0,extra)
 	sync()
 	host.place_alert_badges()

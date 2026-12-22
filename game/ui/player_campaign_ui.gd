@@ -18,7 +18,7 @@ static func start(game, pack_id: String) -> String:
 static func open_stage(game, pack: Dictionary, index: int, history: Array) -> String:
 	var error: String=game.start_workplace_case(JSON.stringify(Campaign.stages(pack)[index].scenario))
 	if not error.is_empty(): return error
-	game.model.s[Campaign.KEY]=Campaign.context_for(pack,index,history)
+	game.model.set_record(Campaign.KEY,Campaign.context_for(pack,index,history))
 	game.ghost=game.model.copy_model()
 	game.opening_shift=game.model.s.duplicate(true)
 	game.save_game(3)

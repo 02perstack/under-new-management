@@ -127,6 +127,12 @@ func floor_flow() -> void:
 		for frame in 4: await process_frame
 	check(Ladder.hints_used(game.model.s)==3 and game.model.s.minute==0,"all three hints can be read before the shift runs")
 	check(guide.size.y<700,"the card with every hint still leaves Hide help on a 900px screen (%d px)" % guide.size.y)
+	var window: Vector2i=root.size
+	for small in [Vector2i(1280,720),Vector2i(960,600),Vector2i(800,600),Vector2i(844,390)]:
+		root.size=small
+		for frame in 8: await process_frame
+		check(guide.dismiss_button.get_global_rect().end.y<850.0,"%s: Hide help is on screen under every hint (%d)" % [small,guide.dismiss_button.get_global_rect().end.y])
+	root.size=window
 	while not game.model.shift_ended(): game.model.tick()
 	game.show_report()
 	await process_frame
