@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "Dilemmas (#541): pressure at work, played by RoleDay.play() on the one simulation. No points and no verdict: the results come from the game's hold, order, return and cash rules. The customer's own check the next morning is written into the story. Draft; nobody has reviewed it.",
+ "note": "Dilemmas (#541), played by RoleDay.play() on the one simulation. No points and no verdict: the results come from the game's own rules for holds, orders, returns, cash, buying, machine wear and trust. What people outside the workshop do next morning is written into the story. Draft; nobody has reviewed it.",
  "cases": {
   "change-the-record": {
    "issue": 541,
@@ -388,6 +388,655 @@
      "cost": {
       "en": "Until somebody hears the reason, nobody can decide and the orders stand still.",
       "es": "Hasta que alguien sepa el motivo, nadie puede decidir y los pedidos siguen parados."
+     }
+    }
+   ]
+  },
+  "a-suppliers-gift": {
+   "issue": 541,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "A gift from a supplier",
+    "es": "El regalo de un proveedor"
+   },
+   "question": {
+    "en": "Someone who sells to you is kind to you. What do you accept, who hears about it, and who decides on the next order?",
+    "es": "Alguien que te vende es amable contigo. ¿Qué aceptas, quién se entera y quién decide el próximo pedido?"
+   },
+   "play": {
+    "length": 439,
+    "overnight": true,
+    "measures": [
+     "sheet_cost",
+     "sheets",
+     "next_shift_orders",
+     "trust_0",
+     "voice_3",
+     "gift_kept",
+     "gift_told",
+     "file_true",
+     "may_sign"
+    ],
+    "setup": {
+     "business": 1,
+     "difficulty": 0,
+     "spares": 0,
+     "sheets": 10,
+     "cap": 4,
+     "job_minutes": 8,
+     "supplier_profiles": {
+      "Economy": {
+       "late_percent": 100,
+       "late_minutes": 35,
+       "short_percent": 100,
+       "short_units": 4
+      }
+     },
+     "appoint": [
+      {
+       "role": "dock",
+       "holder": 3,
+       "backup": 2,
+       "limit": 1200
+      },
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 1,
+       "limit": 5000
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 0,
+      "do": "project_open",
+      "method": "pdca",
+      "title": "Buying",
+      "owner": "Buyer"
+     },
+     {
+      "at": 1,
+      "do": "buy_from",
+      "role": "gm",
+      "material": 0,
+      "supplier": 2
+     },
+     {
+      "at": 225,
+      "do": "conversation",
+      "worker": 0,
+      "topic": "conflict",
+      "approach": "forceful",
+      "if": [
+       {
+        "fact": "gift_kept",
+        "at_least": 1
+       },
+       {
+        "fact": "gift_told",
+        "at_most": 0
+       }
+      ]
+     },
+     {
+      "at": 225,
+      "do": "appoint",
+      "role": "dock",
+      "holder": 3,
+      "backup": 2,
+      "limit": 0,
+      "if": [
+       {
+        "fact": "gift_kept",
+        "at_least": 1
+       },
+       {
+        "fact": "gift_told",
+        "at_most": 0
+       }
+      ],
+      "after": {
+       "en": "Next morning someone from Economy rings Mara, the general manager, about a bill, and hopes in passing that you enjoy the final. Mara comes to your desk. \"I would have liked to hear that from you.\" From now on she signs every order herself.",
+       "es": "A la mañana siguiente, alguien de Economy llama a Mara, la directora general, por una factura, y de paso espera que disfrutes de la final. Mara se acerca a tu mesa. «Me habría gustado saberlo por ti». A partir de ahora firma ella todos los pedidos."
+      }
+     },
+     {
+      "at": 240,
+      "do": "buy_from",
+      "role": "dock",
+      "material": 0,
+      "supplier": 0,
+      "if": [
+       {
+        "fact": "sheet_bought",
+        "at_most": 29
+       }
+      ],
+      "after": {
+       "en": "Economy's second load was late and four sheets short as well. The workshop runs out of metal this morning. You order one more load from Standard, for $640.",
+       "es": "La segunda carga de Economy también ha llegado tarde y con cuatro chapas de menos. Esta mañana el taller se queda sin chapa. Pides otra carga a Standard por 640 $."
+      },
+      "else": {
+       "en": "Economy's second load was late and four sheets short as well. The workshop runs out of metal this morning. You can no longer sign an order, and Mara is out until the afternoon.",
+       "es": "La segunda carga de Economy también ha llegado tarde y con cuatro chapas de menos. Esta mañana el taller se queda sin chapa. Tú ya no puedes firmar pedidos y Mara no vuelve hasta la tarde."
+      }
+     }
+    ],
+    "view": {
+     "sees": [
+      "deliveries",
+      "sheet_stock",
+      "cash"
+     ],
+     "labels": {
+      "deliveries": {
+       "en": "Deliveries so far (supplier · slowest load in minutes · good sheets / sheets ordered)",
+       "es": "Entregas hasta ahora (proveedor · carga más lenta en minutos · chapas buenas / chapas pedidas)"
+      },
+      "sheet_stock": {
+       "en": "Sheets on the shelf",
+       "es": "Chapas en la estantería"
+      },
+      "cash": {
+       "en": "Cash",
+       "es": "Caja"
+      }
+     },
+     "hidden": [
+      {
+       "id": "others",
+       "why": {
+        "en": "What other people here have accepted from suppliers, and whether they told anyone.",
+        "es": "Qué han aceptado otras personas de aquí de los proveedores y si se lo dijeron a alguien."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 10,
+     "prompt": {
+      "en": "Ten past eight. You buy the metal for the workshop. The sales rep of Economy, a new supplier, has come in person. Her first load is on the road, and later this morning you choose who brings the metal for tomorrow. As she leaves, she puts an envelope on your desk: two tickets for Saturday's final. \"I can't go. Take your father, you told me he never misses a match. It has nothing to do with the order.\" Nobody here has ever said what you may accept.",
+      "es": "Las ocho y diez. Tú compras la chapa para el taller. La representante de Economy, un proveedor nuevo, ha venido en persona. Su primera carga está en camino, y más tarde, esta misma mañana, eliges quién trae la chapa de mañana. Al irse deja un sobre en tu mesa: dos entradas para la final del sábado. «Yo no puedo ir. Lleva a tu padre, me contaste que no se pierde un partido. No tiene nada que ver con el pedido». Aquí nadie ha dicho nunca qué se puede aceptar."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Give them back and say why: today you choose between her and another supplier",
+        "es": "Devolvérselas y decirle por qué: hoy eliges entre ella y otro proveedor"
+       },
+       "after": {
+        "en": "She blushes. \"I didn't mean it like that.\" She puts the envelope in her bag, and neither of you knows what to say next. Sam, from goods-in, walks past the open door and sees only the envelope.",
+        "es": "Se pone colorada. «No lo decía por eso». Guarda el sobre en el bolso y se hace un silencio incómodo. Sam, de recepción, pasa por delante de la puerta abierta y solo ve el sobre."
+       },
+       "do": []
+      },
+      {
+       "text": {
+        "en": "Accept them, and tell Mara, the general manager, right away who gave you what",
+        "es": "Aceptarlas y contarle enseguida a Mara, la directora general, quién te ha dado qué"
+       },
+       "after": {
+        "en": "Mara writes it down. \"Good that you tell me. But if you choose Economy now, people will wonder.\" Sam, from goods-in, has seen the envelope on your desk.",
+        "es": "Mara lo anota. «Has hecho bien en decírmelo. Pero si ahora eliges a Economy, la gente se hará preguntas». Sam, de recepción, ha visto el sobre en tu mesa."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "gift kept",
+         "value": 1
+        },
+        {
+         "do": "note",
+         "key": "gift told",
+         "value": 1
+        },
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "performance",
+         "approach": "listen_first"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Thank her and put them in the drawer: a match is a match, and metal is metal",
+        "es": "Darle las gracias y guardarlas en el cajón: un partido es un partido y la chapa es la chapa"
+       },
+       "after": {
+        "en": "She leaves in a good mood. Your father will be delighted. Sam, from goods-in, has seen the envelope on your desk.",
+        "es": "Se va de buen humor. A tu padre le hará mucha ilusión. Sam, de recepción, ha visto el sobre en tu mesa."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "gift kept",
+         "value": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 88,
+     "prompt": {
+      "en": "Almost half past nine. Economy's first load has come in 35 minutes late, with four sheets instead of eight. The bill is for eight. The rep rings. \"The driver broke down. You will have the other four sheets next week, I promise. Could you leave it out of the supplier file? Your boss reads it, and it is our first load.\" Sam stands next to you with the delivery note.",
+      "es": "Casi las nueve y media. La primera carga de Economy ha llegado con 35 minutos de retraso y con cuatro chapas en vez de ocho. La factura es por ocho. Llama la representante. «El conductor tuvo una avería. Las otras cuatro chapas te llegan la semana que viene, te lo prometo. ¿Podrías no ponerlo en la ficha del proveedor? Tu jefa la lee, y es nuestra primera carga». Sam está a tu lado con el albarán."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Write down what came and when, and nothing else",
+        "es": "Anotar qué ha llegado y cuándo, y nada más"
+       },
+       "after": {
+        "en": "The file says: 35 minutes late, four sheets of eight. \"I see,\" says the rep. She had hoped you would at least mention the breakdown.",
+        "es": "La ficha dice: 35 minutos tarde, cuatro chapas de ocho. «Ya veo», dice la representante. Esperaba que al menos mencionaras la avería."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "supplier file",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Write it down, with the breakdown and her promise beside it",
+        "es": "Anotarlo, y al lado la avería y su promesa"
+       },
+       "after": {
+        "en": "The file says: 35 minutes late, four sheets of eight, driver broke down, four sheets promised for next week. The rep sighs. \"Well, it is the truth.\"",
+        "es": "La ficha dice: 35 minutos tarde, cuatro chapas de ocho, avería del conductor, cuatro chapas prometidas para la semana que viene. La representante suspira. «En fin, es la verdad»."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "supplier file",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Leave it out for now: anyone can have a bad first day",
+        "es": "No ponerlo por ahora: un mal primer día lo tiene cualquiera"
+       },
+       "after": {
+        "en": "She thanks you twice. The file says only that a load has arrived.",
+        "es": "Te da las gracias dos veces. La ficha solo dice que ha llegado una carga."
+       },
+       "also": [
+        {
+         "fact": "gift_kept",
+         "at_least": 1,
+         "en": "Sam looks at the delivery note, then at your drawer, and says nothing.",
+         "es": "Sam mira el albarán, luego tu cajón, y no dice nada."
+        }
+       ],
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "conflict",
+         "approach": "forceful",
+         "if": [
+          {
+           "fact": "gift_kept",
+           "at_least": 1
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 150,
+     "prompt": {
+      "en": "Half past ten. You need one more load for tomorrow. Standard, your usual supplier, asks $640 and takes 28 minutes. Economy asks $576. The load would come this evening or early tomorrow, and that is soon enough if it is complete.",
+      "es": "Las diez y media. Para mañana necesitas una carga más. Standard, tu proveedor habitual, pide 640 $ y tarda 28 minutos. Economy pide 576 $. La carga llegaría esta tarde o mañana a primera hora, y basta con eso si viene completa."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Order from Standard: you know what you get",
+        "es": "Pedirla a Standard: sabes lo que te llega"
+       },
+       "after": {
+        "en": "Standard confirms the load. The Economy rep asks what she could have done better.",
+        "es": "Standard confirma la carga. La representante de Economy pregunta qué podría haber hecho mejor."
+       },
+       "also": [
+        {
+         "fact": "gift_kept",
+         "at_least": 1,
+         "en": "You tell her: nothing to do with the tickets. It sounds odd even to you.",
+         "es": "Le dices que no tiene nada que ver con las entradas. Hasta a ti te suena raro."
+        }
+       ],
+       "do": [
+        {
+         "do": "buy_from",
+         "role": "dock",
+         "material": 0,
+         "supplier": 0
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Order from Economy: it costs less, and a breakdown is not a habit",
+        "es": "Pedirla a Economy: cuesta menos, y una avería no es una costumbre"
+       },
+       "after": {
+        "en": "Economy confirms the load. \"This one will be right,\" says the rep.",
+        "es": "Economy confirma la carga. «Esta vez saldrá bien», dice la representante."
+       },
+       "also": [
+        {
+         "fact": "gift_kept",
+         "at_least": 1,
+         "en": "Sam enters the order. \"Economy again,\" he says, to nobody in particular.",
+         "es": "Sam registra el pedido. «Otra vez Economy», dice, sin dirigirse a nadie."
+        }
+       ],
+       "do": [
+        {
+         "do": "buy_from",
+         "role": "dock",
+         "material": 0,
+         "supplier": 2
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "conflict",
+         "approach": "forceful",
+         "if": [
+          {
+           "fact": "gift_kept",
+           "at_least": 1
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Give Mara both offers and the supplier file, tell her about the envelope, and let her choose",
+        "es": "Dar a Mara las dos ofertas y la ficha del proveedor, contarle lo del sobre y que elija ella"
+       },
+       "after": {
+        "en": "Mara takes the papers. \"Give me ten minutes.\"",
+        "es": "Mara se queda con los papeles. «Dame diez minutos»."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "performance",
+         "approach": "listen_first",
+         "if": [
+          {
+           "fact": "gift_told",
+           "at_most": 0
+          }
+         ]
+        },
+        {
+         "do": "note",
+         "key": "gift told",
+         "value": 1
+        },
+        {
+         "do": "buy_from",
+         "role": "gm",
+         "material": 0,
+         "supplier": 0,
+         "after": {
+          "en": "Mara orders from Standard. \"Late and incomplete the first time. That is not worth $64 to me.\"",
+          "es": "Mara pide la carga a Standard. «Tarde e incompleta a la primera. Por 64 $ no me compensa»."
+         },
+         "if": [
+          {
+           "fact": "file_true",
+           "at_least": 1,
+           "at_most": 1
+          }
+         ],
+         "in": 10
+        },
+        {
+         "do": "buy_from",
+         "role": "gm",
+         "material": 0,
+         "supplier": 2,
+         "after": {
+          "en": "Mara orders from Economy. \"A breakdown can happen to anyone. Let them show what they can do.\"",
+          "es": "Mara pide la carga a Economy. «Una avería la tiene cualquiera. Que demuestren lo que saben hacer»."
+         },
+         "if": [
+          {
+           "fact": "file_true",
+           "at_least": 2
+          }
+         ],
+         "in": 10
+        },
+        {
+         "do": "buy_from",
+         "role": "gm",
+         "material": 0,
+         "supplier": 2,
+         "after": {
+          "en": "Mara orders from Economy. \"Cheaper, and nothing against them in the file.\"",
+          "es": "Mara pide la carga a Economy. «Más barata, y en la ficha no hay nada en contra»."
+         },
+         "if": [
+          {
+           "fact": "file_true",
+           "at_most": 0
+          }
+         ],
+         "in": 10
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 205,
+     "prompt": {
+      "en": "Almost half past eleven. Sam closes the door behind him. \"Can I ask you something? Downstairs they say that Economy brought you tickets for the final, and that this is how they got in here. I said I would ask you.\"",
+      "es": "Casi las once y media. Sam cierra la puerta al entrar. «¿Te puedo preguntar una cosa? Abajo dicen que Economy te trajo entradas para la final y que por eso les compramos. Les dije que te preguntaría a ti»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Tell him what was in the envelope and what you did with it",
+        "es": "Contarle qué había en el sobre y qué hiciste con él"
+       },
+       "after": {
+        "en": "Sam nods. \"Good. Then I know what to say.\"",
+        "es": "Sam asiente. «Bien. Así sé qué decir»."
+       },
+       "also": [
+        {
+         "fact": "gift_told",
+         "at_most": 0,
+         "en": "At the door he turns round. \"Does Mara know?\"",
+         "es": "Ya en la puerta se da la vuelta. «¿Y Mara lo sabe?»."
+        }
+       ],
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "listen_first"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say that you choose by price and delivery, and that the rest is private",
+        "es": "Decirle que eliges por precio y entrega, y que lo demás es privado"
+       },
+       "after": {
+        "en": "\"All right,\" says Sam. He does not ask again.",
+        "es": "«De acuerdo», dice Sam. No vuelve a preguntar."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "forceful"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Call everyone together with Mara, start with your own envelope, and agree on one rule about gifts",
+        "es": "Reunir a todos con Mara, empezar por tu propio sobre y acordar una regla sobre regalos"
+       },
+       "after": {
+        "en": "Work stops for ten minutes. Jules once got a case of wine, Ren a jacket. Nobody had ever asked. Now there is a sheet on the wall: every gift is written down, and whoever gets one does not choose alone. Someone mutters that all this fuss is about two tickets.",
+        "es": "El trabajo se para diez minutos. A Jules le regalaron una vez una caja de vino; a Ren, una chaqueta. Nadie había preguntado nunca. Ahora hay una hoja en la pared: todo regalo se anota, y quien lo recibe no elige solo. Alguien murmura que tanto lío por dos entradas."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "gift told",
+         "value": 1
+        },
+        {
+         "do": "huddle",
+         "participants": [
+          0,
+          1,
+          2,
+          3
+         ],
+         "minutes": 10,
+         "listen": true
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "It is the end of the next day. You spent ${sheet_cost} on metal in two days. The workshop delivered {next_shift_orders} orders on that second day. Mara's trust in you is at {trust_0} and Sam's readiness to speak up is at {voice_3}. Both began at 50 out of 100; they are figures in a game, not measures of real people.",
+    "es": "Es el final del día siguiente. En dos días has gastado {sheet_cost} $ en chapa. Ese segundo día, el taller entregó {next_shift_orders} pedidos. La confianza de Mara en ti está en {trust_0}, y la disposición de Sam a hablar, en {voice_3}. Las dos empezaron en 50 sobre 100; son cifras de un juego, no medidas de personas reales."
+   },
+   "play_also": [
+    {
+     "fact": "gift_kept",
+     "at_least": 1,
+     "en": "The tickets are yours, and your father is looking forward to Saturday.",
+     "es": "Las entradas son tuyas y tu padre espera el sábado con ilusión."
+    },
+    {
+     "fact": "gift_kept",
+     "at_most": 0,
+     "en": "The tickets went back. The rep is polite, and a little cooler than before.",
+     "es": "Las entradas volvieron a su dueña. La representante es amable, aunque algo más fría que antes."
+    },
+    {
+     "fact": "gift_told",
+     "at_least": 1,
+     "en": "Mara heard about the envelope from you.",
+     "es": "Mara supo lo del sobre por ti."
+    },
+    {
+     "fact": "gift_told",
+     "at_most": 0,
+     "en": "Mara did not hear about the envelope from you.",
+     "es": "Mara no supo lo del sobre por ti."
+    },
+    {
+     "fact": "may_sign",
+     "at_most": 0,
+     "en": "You can no longer sign an order. Here somebody mentioned the tickets by chance. Elsewhere perhaps nobody would have, and only you would have known.",
+     "es": "Ya no puedes firmar pedidos. Aquí alguien mencionó las entradas por casualidad. En otro sitio quizá nadie lo habría hecho, y solo lo sabrías tú."
+    },
+    {
+     "fact": "file_true",
+     "at_most": 0,
+     "en": "The supplier file still does not say that Economy's first load came late and four sheets short.",
+     "es": "La ficha del proveedor sigue sin decir que la primera carga de Economy llegó tarde y con cuatro chapas de menos."
+    },
+    {
+     "fact": "gift_told",
+     "at_least": 0,
+     "en": "\n\nThere is no score here. Would you have chosen the same supplier without the envelope? How could Sam have known that?",
+     "es": "\n\nAquí no hay puntos. ¿Habrías elegido al mismo proveedor sin el sobre? ¿Cómo podría haberlo sabido Sam?"
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Give the gift back",
+      "es": "Devolver el regalo"
+     },
+     "gain": {
+      "en": "You choose freely, and there is nothing to explain later.",
+      "es": "Eliges con libertad y luego no hay nada que explicar."
+     },
+     "cost": {
+      "en": "You hurt someone who may have meant well, and whoever saw only the envelope still wonders.",
+      "es": "Hieres a alguien que quizá lo hacía de buena fe, y quien solo vio el sobre sigue haciéndose preguntas."
+     }
+    },
+    {
+     "choice": {
+      "en": "Keep it and tell your manager",
+      "es": "Quedártelo y decírselo a tu jefa"
+     },
+     "gain": {
+      "en": "Nobody can surprise your manager with it, and your father sees the final.",
+      "es": "Nadie puede sorprender a tu jefa con la noticia, y tu padre ve la final."
+     },
+     "cost": {
+      "en": "From then on every order to this supplier raises a question, even a good one.",
+      "es": "Desde entonces, cada pedido a ese proveedor despierta dudas, aunque sea un buen pedido."
+     }
+    },
+    {
+     "choice": {
+      "en": "Keep it and say nothing",
+      "es": "Quedártelo y no decir nada"
+     },
+     "gain": {
+      "en": "No fuss about two tickets, and nobody is embarrassed.",
+      "es": "No se arma un lío por dos entradas y nadie pasa vergüenza."
+     },
+     "cost": {
+      "en": "If it comes out another way, it is no longer about tickets but about why you kept quiet.",
+      "es": "Si se sabe por otro lado, ya no se habla de entradas, sino de por qué callaste."
+     }
+    },
+    {
+     "choice": {
+      "en": "Let someone else choose",
+      "es": "Dejar que elija otra persona"
+     },
+     "gain": {
+      "en": "Nobody can say that the tickets decided.",
+      "es": "Nadie puede decir que decidieron las entradas."
+     },
+     "cost": {
+      "en": "You hand over a decision you know best, and the other person sees only what is in the file.",
+      "es": "Cedes una decisión que conoces mejor que nadie, y la otra persona solo ve lo que hay en la ficha."
      }
     }
    ]
