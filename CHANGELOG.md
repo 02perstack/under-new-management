@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## The game on a phone held sideways (22 December)
+- On a phone held sideways the game fills the whole width, without black bars at the sides, and the shift report shows its key figures and details at a readable size.
+
 ## Saves that always work, several first languages, and packs you can remove (22 December)
 - Dismantling a machine you had visited, or sending a crew member to a second site, could leave a game that refused to save. Visits, safety notes, drill lists and crew plans now follow the machine or person they name.
 - A machine with an open follow-up cannot be dismantled until the follow-up is closed. Each site now keeps its own visits, safety walk, drills and improvement event.

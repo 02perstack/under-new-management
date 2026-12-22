@@ -235,6 +235,7 @@
     "performance_tests.gd",
     "performance_trend_tests.gd",
     "period_observations_tests.gd",
+    "phone_screen_tests.gd",
     "physical_belt_tests.gd",
     "physical_freight_tests.gd",
     "picking_strategy_tests.gd",
@@ -1232,6 +1233,10 @@
     },
     "period_observations_tests.gd": {
       "pattern": "Period observations: [0-9]+ checks, 0 failures.",
+      "count": 1
+    },
+    "phone_screen_tests.gd": {
+      "pattern": "PASS: phone screen \\d+ checks",
       "count": 1
     },
     "physical_belt_tests.gd": {

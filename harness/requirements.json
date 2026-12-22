@@ -23111,5 +23111,66 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-4080",
+    "description": "V04, #62: a phone held sideways is filled from edge to edge",
+    "acceptance": "phone_screen_tests.gd: at 844 x 390 and 932 x 430 the canvas takes the window's shape, the picture reaches both sides, the mini-map and Menu stand at the right edge and every strip, rail and bottom control is on the screen; at 1440 x 900, 1280 x 720, 960 x 600, 800 x 600 and 390 x 844 the canvas stays 1440 x 900, and going back to full size puts the floor and panels where they were.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/ui_theme.gd",
+      "game/main.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/floor_camera.gd",
+      "game/ui/alert_inbox.gd",
+      "game/ui/floor_signals.gd",
+      "game/ui/simple_mode.gd"
+    ],
+    "tests": [
+      "tests/phone_screen_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3696"
+    ],
+    "next_action": "Tested in a window of phone size only. Check on a real phone. Held upright the game still shows bars above and below."
+  },
+  {
+    "id": "ACC-4081",
+    "description": "V04, #62: presses and drags on the floor reach the right tile at every window size",
+    "acceptance": "phone_screen_tests.gd: at seven window sizes the pointer finds each uncovered tile, a press selects the machine under it, a drag moves the floor as far as the finger went, and in Build a dragged machine lands on the tile it is dropped on (upright, the Build buttons cover the machines, so that last part is skipped).",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_camera.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/phone_screen_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4080"
+    ],
+    "next_action": "Mouse events in a test, not touch on a phone."
+  },
+  {
+    "id": "ACC-4082",
+    "description": "V04, #62: the shift report can be read on a phone held sideways",
+    "acceptance": "phone_screen_tests.gd: at 844 x 390 and 932 x 430, in English and Spanish, with and without a Ghost, the report stands clear of the top strip and the tool rail, at least half of it is reading room, all key figures are in view without scrolling, Back to floor is in view, no text in it is under 11 pixels and the opened details are at least 12.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/phone_screen_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4080"
+    ],
+    "next_action": "Check on a real phone."
   }
 ]
