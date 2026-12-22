@@ -916,7 +916,6 @@ const TEMPLATES=[
 	"qualified in %dm",
 	"Dispatch is %s.",
 	"Joined into %s.",
-	"Waiting for %s.",
 	"busy %d of %d min",
 	"column %d, row %d",
 	"kanban %d cards",
@@ -935,6 +934,7 @@ const TEMPLATES=[
 ## A pack translates the English template like any other message.
 const MESSAGES={
 	"Picking strategy set to %s.":"t",
+	"Waiting for %s.":"o", # a machine's own name
 	"%s reserved %s for this batch.":"ot",
 	"%s reserved %s for this batch. First choice in the crew plan.":"ot",
 	"%s reserved %s for this batch. Covering for %s.":"oto",
