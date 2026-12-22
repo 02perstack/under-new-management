@@ -23172,5 +23172,44 @@
       "ACC-4080"
     ],
     "next_action": "Check on a real phone."
+  },
+  {
+    "id": "ACC-4000",
+    "description": "The machines that share a full verify on GitHub get even amounts of work",
+    "release": "v1",
+    "owner": "harness",
+    "acceptance": "Every configured suite runs in exactly one shard whatever the recorded durations say; the longest suites are dealt out first, a suite with no record counts as the median, and the real eight shards differ by less than a fifth in recorded work. record-seconds rewrites the durations from verify reports. Pass rules, timeouts and the merge check are unchanged.",
+    "status": "implemented",
+    "sources": [
+      "harness/core.py",
+      "harness/__main__.py",
+      "harness/suite-seconds.json",
+      ".github/workflows/harness.yml"
+    ],
+    "tests": [
+      "harness/tests/test_parallel_verify.py"
+    ],
+    "dependencies": [
+      "HAR-010"
+    ],
+    "next_action": "Compare shard times in the first GitHub run with eight shards; refresh suite-seconds.json from its report."
+  },
+  {
+    "id": "ACC-4001",
+    "description": "The browser smoke test closes each finished page before the next check",
+    "release": "v1",
+    "owner": "harness",
+    "acceptance": "At most one page is open at a time, all checks still run, and a failing check still fails the run and pictures its own page.",
+    "status": "implemented",
+    "sources": [
+      "harness/web_smoke.py"
+    ],
+    "tests": [
+      "harness/tests/test_web_smoke.py"
+    ],
+    "dependencies": [
+      "HAR-010"
+    ],
+    "next_action": "Compare the time of the denied-storage check in the first GitHub run; it took 35 to 90 seconds before."
   }
 ]
