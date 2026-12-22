@@ -13107,7 +13107,7 @@
     ],
     "dependencies": [],
     "notes": "Issue #69. Proved by: interface_audio_tests.gd:save_tick",
-    "next_action": "Rewrite the remaining refusal messages as advice (#69)."
+    "next_action": "Editor and save-file messages carry no remedy (#69)."
   },
   {
     "id": "ACC-983",
@@ -13540,7 +13540,7 @@
       "tests/shift_glance_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Changed numbers are not highlighted, words are not unified and older screens still show plain minutes."
+    "next_action": "Delivery figures are marked when they change (ACC-1442); cash and open-order changes are not."
   },
   {
     "id": "ACC-1260",
@@ -14115,10 +14115,11 @@
       "game/ui/report_dialogs.gd"
     ],
     "tests": [
-      "tests/message_gap_tests.gd"
+      "tests/message_gap_tests.gd",
+      "tests/display_units_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Desk pages still show plain minutes."
+    "next_action": "Clock points, ranges and written sums keep minutes on purpose; the formatter reads finished text, so a new way to write a clock time needs adding to it."
   },
   {
     "id": "ACC-1444",
@@ -14136,7 +14137,7 @@
       "tests/message_gap_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Desk-page and editor validation messages are not covered."
+    "next_action": "Desk pages are covered by ACC-3684. Editor and save-file messages carry no remedy."
   },
   {
     "id": "ACC-1445",
@@ -14566,7 +14567,7 @@
       "tests/logic_regression_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Most other refusal messages are not yet rewritten as advice."
+    "next_action": "Desk pages are covered by ACC-3684. Editor and save-file messages carry no remedy."
   },
   {
     "id": "ACC-1346",
@@ -21374,5 +21375,64 @@
     ],
     "dependencies": [],
     "next_action": "Pages that open only after something is selected or an event is running are not swept. No native speaker has checked the Spanish."
+  },
+  {
+    "id": "ACC-3682",
+    "description": "An open desk or tall card has the screen to itself, and machine and worker cards stay inside small windows (#62)",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "floor_readability_tests.gd at 800x600, 960x600 and 1440x900, in English and in Spanish with large text: the tool rail, camera pad, minimap, crew strip and order book hide while a desk touches them and return when it closes; the experiment desk starts below a two-row top strip.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd",
+      "game/ui/session_panels.gd",
+      "game/ui/floor_callouts.gd",
+      "game/ui/experiment_ui.gd"
+    ],
+    "tests": [
+      "tests/floor_readability_tests.gd",
+      "tests/callout_text_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Still seen by an AI agent at 800x600: long status notices are cut, some help text is very small, and report buttons cover part of the figures. No person has reviewed it."
+  },
+  {
+    "id": "ACC-3683",
+    "description": "What is happening? tells a shift not started, stalled, running and finished apart (#71)",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "shift_glance_tests.gd: a finished shift says every promise was kept or names the late order, with links to the report and the order; a short answer never folds under Details.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/panel_layout.gd"
+    ],
+    "tests": [
+      "tests/shift_glance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3684",
+    "description": "A refused action on any desk page says what is in the way and what to do, in sight while the desk is open (#69)",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "action_feedback_tests.gd: remedies read muted with reduced motion, at three window sizes and in Spanish; the previewed price equals the charge for a placement and a move; a refusal charges nothing.",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/refusal_advice.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/desk_page.gd",
+      "game/ui/inventory_surface.gd",
+      "game/ui/production_surface.gd"
+    ],
+    "tests": [
+      "tests/action_feedback_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Scenario editor and save-file messages carry no remedy. Not played or reviewed by a person."
   }
 ]

@@ -175,6 +175,7 @@ static func hours(shown: String, english: String) -> String:
 	var long: Callable=func(found: RegExMatch) -> bool: return found.get_string(1).to_int()>=60
 	if not tokens.any(long): return shown
 	var lengths: Dictionary={}
+	var points: Dictionary={}
 	for found in long_pattern.search_all(english):
 		if not long.call(found): continue
 		var before: String=english.substr(0,found.get_start()).get_slice("\n",english.substr(0,found.get_start()).count("\n"))
@@ -182,10 +183,13 @@ static func hours(shown: String, english: String) -> String:
 		if [" = "," ÷ "].any(func(sign): return (before+after.get_slice("\n",0)).contains(sign)): continue
 		var stamp: bool=before.strip_edges().is_empty() and (after.begins_with(" ·") or after.begins_with("  "))
 		var measured: bool=["ago","after delivery","earlier","into"].any(func(word): return after.begins_with(" "+word))
-		if measured or not (stamp or point_pattern.search(before)!=null): lengths[found.get_string(1)]=true
+		# "100m to 200m" is two clock times. A number that is a clock time anywhere in the text stays in minutes.
+		var ranged: bool=after.begins_with(" to ") and after.substr(4,1).is_valid_int()
+		if not measured and (stamp or ranged or point_pattern.search(before)!=null): points[found.get_string(1)]=true
+		else: lengths[found.get_string(1)]=true
 	for index in range(tokens.size()-1,-1,-1):
 		var found: RegExMatch=tokens[index]
-		if lengths.has(found.get_string(1)): shown=shown.substr(0,found.get_start())+duration(found.get_string(1).to_int())+shown.substr(found.get_end())
+		if lengths.has(found.get_string(1)) and not points.has(found.get_string(1)): shown=shown.substr(0,found.get_start())+duration(found.get_string(1).to_int())+shown.substr(found.get_end())
 	return shown
 
 ## "12 × 8", "m" -> "39.37 × 26.25 ft"; under a foot throughout, inches.

@@ -6,6 +6,8 @@ extends RefCounted
 ## {n} inserts capture n unchanged, {tn} translates it, {ln} translates a ", " separated list.
 
 const UI={
+	# #986: flow measure refusals
+	"Batch %s is listed twice.":"El lote %s aparece dos veces.",
 	"%s reserved %s for this batch.":"%s reservó %s para este lote.","%s reserved %s for this batch. First choice in the crew plan.":"%s reservó %s para este lote. Es la primera opción del plan de plantilla.","%s reserved %s for this batch. Covering for %s.":"%s reservó %s para este lote. Sustituye a %s.","%d %s issued from inventory.":"Salieron del inventario: %d de %s.",
 	# #166: a saved market
 	"Round %d is in progress. If the game closes before it ends, the market goes back to the end of shift %d.":"La ronda %d está en curso. Si el juego se cierra antes de que termine, el mercado vuelve al final del turno %d.",
@@ -2721,7 +2723,6 @@ const UI={
 	"%d late":"%d con retraso",
 	"%d of %d done":"%d de %d hechos",
 	"3 delivered, but the goal is not reached":"3 entregados, pero no se alcanza el objetivo",
-	"JOB TICKET":"ORDEN DE TRABAJO",
 	"%s · %d":"%s · %d",
 	"Order ticket":"Ficha de pedido",
 	"Show or hide the current objectives.":"Muestra u oculta los objetivos actuales.",

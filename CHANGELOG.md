@@ -6,6 +6,12 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 - Campaign progress now lets you practise the stage you are on, or skip it by answering two questions. After the last stage comes a final challenge in a business you have not run, then an account of what was hard, what you now handle and what to practise next (#441).
 - From there you can replay the shift with another question, start another business, open free play or keep going. It is not a qualification.
 
+## Clearer screens and answers (21 December)
+- Floor tools no longer show through an open desk, and machine and worker cards stay inside small windows (#62).
+- A refused action on any desk says what is in the way and what to do, and the message stays in sight while the desk is open (#69).
+- What is happening? now says how a finished shift went and links to the report or the late order. Customer work is called an order on the order and stock screens, and long times read in hours and minutes (#71).
+- Flow measures refuse a batch listed twice (#986).
+
 ## A calmer first order (21 December)
 - The first order dialog asks one question with two answers, and stays on the screen when More details is open (#1346).
 - The job ticket waits folded while the guided shift is teaching, and the guide explains what the Ghost is (#432).
