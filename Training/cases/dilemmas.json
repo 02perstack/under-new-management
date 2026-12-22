@@ -2269,6 +2269,659 @@
      }
     }
    ]
+  },
+  "someone-speaks-up": {
+   "issue": 541,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "Someone speaks up",
+    "es": "Alguien se atreve a decirlo"
+   },
+   "question": {
+    "en": "Someone on your team tells you something that others would rather not hear. What do you do with it, and how do things go on for the person who said it?",
+    "es": "Alguien de tu equipo te cuenta algo que otros preferirían no oír. ¿Qué haces con ello y cómo le va después a quien lo dijo?"
+   },
+   "play": {
+    "length": 439,
+    "overnight": true,
+    "station": 1,
+    "hazard_at": 240,
+    "measures": [
+     "sent",
+     "kept",
+     "refund_count",
+     "voice_1",
+     "voice_2",
+     "voice_3",
+     "sam_cuts"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 1,
+     "dues": [
+      98,
+      135,
+      170,
+      250,
+      215,
+      280,
+      300,
+      330
+     ],
+     "appoint": [
+      {
+       "role": "floor",
+       "holder": 0,
+       "backup": 2,
+       "limit": 500
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 240,
+      "do": "speak_up",
+      "worker": 1,
+      "station": 1,
+      "hazard": "Guard fault",
+      "note": "Guard loose at Assembly",
+      "after": {
+       "en": "Next morning Jules comes to you. \"The guard at Assembly is loose. I've stopped the machine.\" The guard is the cover that keeps hands away from moving parts.",
+       "es": "A la mañana siguiente, Jules viene a verte. «La protección de montaje está suelta. He parado la máquina». La protección es la cubierta que aleja las manos de las piezas en movimiento."
+      }
+     },
+     {
+      "at": 255,
+      "do": "lead_fix",
+      "worker": 0,
+      "station": 1,
+      "if": [
+       {
+        "fact": "concerns",
+        "at_least": 1
+       }
+      ],
+      "after": {
+       "en": "The guard is fixed and checked, and the machine is running again.",
+       "es": "La protección está fijada y comprobada, y la máquina vuelve a funcionar."
+      }
+     },
+     {
+      "at": 290,
+      "do": "customer_checks",
+      "order": 0,
+      "after": {
+       "en": "The first customer opens the order and finds a panel that is too short. They send it back. The inspection sheet is signed.",
+       "es": "El primer cliente abre el pedido y encuentra un panel demasiado corto. Lo devuelve. La hoja de inspección está firmada."
+      }
+     },
+     {
+      "at": 330,
+      "do": "walk_find",
+      "worker": 1,
+      "station": 1,
+      "hazard": "Guard fault",
+      "note": "Guard loose at Assembly",
+      "if": [
+       {
+        "fact": "concerns",
+        "at_most": 0
+       }
+      ],
+      "after": {
+       "en": "At Assembly you lean on the guard, and it moves. You stop the machine. Jules looks at the floor. \"I noticed it early this morning.\" Why did he not say so? He shrugs. \"I saw how it went with Sam.\"",
+       "es": "En montaje te apoyas en la protección y se mueve. Paras la máquina. Jules mira al suelo. «Lo noté esta mañana temprano». ¿Por qué no lo dijo? Se encoge de hombros. «Ya vi cómo le fue a Sam»."
+      }
+     },
+     {
+      "at": 345,
+      "do": "lead_fix",
+      "worker": 0,
+      "station": 1,
+      "if": [
+       {
+        "fact": "concerns",
+        "at_least": 1
+       }
+      ]
+     }
+    ],
+    "view": {
+     "sees": [
+      "orders_out",
+      "on_time",
+      "refunds"
+     ],
+     "labels": {
+      "orders_out": {
+       "en": "Orders delivered today",
+       "es": "Pedidos entregados hoy"
+      },
+      "on_time": {
+       "en": "Of those, on time",
+       "es": "De ellos, a tiempo"
+      },
+      "refunds": {
+       "en": "Orders sent back",
+       "es": "Pedidos devueltos"
+      }
+     },
+     "hidden": [
+      {
+       "id": "talk",
+       "why": {
+        "en": "What people say to each other when you are not in the room.",
+        "es": "Lo que la gente se dice cuando no estás delante."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 50,
+     "prompt": {
+      "en": "Ten to nine. You lead the team. Sam has waited until the two of you are alone. \"Ren signs inspections that he hasn't done. Two yesterday, and the first order today as well. I've told nobody else. I don't want trouble with him.\" Only Sam and Ren work at the inspection bench. The first order leaves in under an hour.",
+      "es": "Las nueve menos diez. Tú diriges el equipo. Sam ha esperado a que no haya nadie más. «Ren firma inspecciones que no ha hecho. Dos ayer, y hoy también el primer pedido. No se lo he dicho a nadie más. No quiero problemas con él». En el puesto de inspección solo trabajan Sam y Ren. El primer pedido sale en menos de una hora."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Stop today's orders and have every one opened, without saying why",
+        "es": "Parar los pedidos de hoy y hacer que se abran todos, sin decir por qué"
+       },
+       "after": {
+        "en": "The orders stand still. Everyone asks what is going on. Ren does not ask. Sam sees that it was worth saying.",
+        "es": "Los pedidos se quedan parados. Todos preguntan qué pasa. Ren no pregunta. Sam ve que ha servido de algo decirlo."
+       },
+       "do": [
+        {
+         "do": "hold_lot",
+         "lot": 0
+        },
+        {
+         "do": "measure_batches",
+         "lot": 0,
+         "order": 0,
+         "note": "Every finished order opened and inspected",
+         "wait": 60,
+         "after": {
+          "en": "Every order has been opened and inspected. The first one has a panel that is too short; that batch is scrapped and made again. The others are sound.",
+          "es": "Se han abierto e inspeccionado todos los pedidos. El primero lleva un panel demasiado corto; ese lote se desecha y se hace de nuevo. Los demás están bien."
+         },
+         "in": 30
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "specific_gentle"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask Sam to write it down with order numbers, so that you do not act on one sentence",
+        "es": "Pedir a Sam que lo escriba con los números de pedido, para no actuar por una sola frase"
+       },
+       "after": {
+        "en": "Sam hesitates. \"Then my name is on it.\" An hour later a folded sheet lies on your desk, with three numbers.",
+        "es": "Sam duda. «Entonces lleva mi nombre». Una hora después hay en tu mesa una hoja doblada, con tres números."
+       },
+       "do": [
+        {
+         "do": "hold_lot",
+         "lot": 0,
+         "in": 60
+        },
+        {
+         "do": "measure_batches",
+         "lot": 0,
+         "order": 0,
+         "note": "Every finished order opened and inspected",
+         "wait": 60,
+         "after": {
+          "en": "Every order still in the building has been opened and inspected. They are sound. The first one had left by then.",
+          "es": "Se han abierto e inspeccionado todos los pedidos que quedaban aquí. Están bien. El primero ya había salido."
+         },
+         "in": 90
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "vague_praise"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Promise that nobody will learn it from you, and watch the inspection bench yourself for a day",
+        "es": "Prometer que nadie lo sabrá por ti y observar durante un día el puesto de inspección"
+       },
+       "after": {
+        "en": "Sam is relieved. You find reasons to walk past the bench. While you are standing there, Ren inspects everything.",
+        "es": "Sam respira. Buscas motivos para pasar por el puesto. Mientras estás allí, Ren lo inspecciona todo."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "listen_first"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 85,
+     "prompt": {
+      "en": "Almost half past nine. Ren has noticed something and comes to you. \"Somebody has been talking about me. It was Sam, wasn't it? Nobody else sits there.\"",
+      "es": "Casi las nueve y media. Ren ha notado algo y viene a verte. «Alguien ha hablado de mí. Ha sido Sam, ¿verdad? Allí no trabaja nadie más»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Say yes, that Sam meant well, and that the two of them should talk",
+        "es": "Decir que sí, que Sam lo hizo con buena intención y que hablen entre los dos"
+       },
+       "after": {
+        "en": "Ren goes straight to Sam. They talk for a long time, and not loudly. After that they work with their backs to each other, and soon everyone knows why.",
+        "es": "Ren va directo a hablar con Sam. Hablan un buen rato, sin levantar la voz. Después trabajan dándose la espalda, y pronto todos saben por qué."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "conflict",
+         "approach": "forceful"
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "conflict",
+         "approach": "forceful"
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "specific_gentle"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say that you do not talk about who, and ask him about the signatures",
+        "es": "Decir que no hablas de quién ha sido y preguntarle por las firmas"
+       },
+       "after": {
+        "en": "\"So it was him.\" Then Ren sits down. \"Nobody can inspect eight orders in that time. I said so in spring. You wrote it down.\" You did.",
+        "es": "«O sea que ha sido él». Luego Ren se sienta. «En ese tiempo nadie puede inspeccionar ocho pedidos. Lo dije en primavera. Lo anotaste». Es verdad."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say that you noticed it yourself",
+        "es": "Decir que lo has notado tú"
+       },
+       "after": {
+        "en": "Ren believes you, for now. Across the room Sam breathes again.",
+        "es": "Ren te cree, de momento. Al otro lado de la sala, Sam respira."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "conflict",
+         "approach": "forceful",
+         "after": {
+          "en": "Ren has looked at the rota. Yesterday, when he signed, you were not in the building. Now he does not believe you either, and he no longer talks to Sam.",
+          "es": "Ren ha mirado los turnos. Ayer, cuando firmó, no estabas en el edificio. Ahora tampoco te cree a ti, y ya no habla con Sam."
+         },
+         "in": 70
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "conflict",
+         "approach": "forceful",
+         "in": 70
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 130,
+     "prompt": {
+      "en": "Ten past ten, break time. The table goes quiet when Sam sits down. Jules takes you aside and means well. \"Send him on the cutting course. He has wanted that for ages, and it would be calm here again.\"",
+      "es": "Las diez y diez, la hora del descanso. Cuando Sam se sienta, la mesa se queda en silencio. Jules te lleva aparte, con buena intención. «Mándalo al curso de corte. Hace tiempo que lo quiere, y aquí volvería la calma»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Send Sam on the course today: $300, and he has asked for it twice",
+        "es": "Mandar a Sam hoy al curso: 300 $, y lo ha pedido dos veces"
+       },
+       "after": {
+        "en": "Sam is pleased, and then he is not. \"Would I have got it without this business with Ren?\" The others see that whoever says something ends up somewhere else.",
+        "es": "Sam se alegra, y luego no tanto. «¿Me lo habrían dado sin lo de Ren?». Los demás ven que quien dice algo acaba en otro sitio."
+       },
+       "do": [
+        {
+         "do": "train",
+         "worker": 3,
+         "wait": 60,
+         "in": 1
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "conflict",
+         "approach": "forceful"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask Sam what he would like",
+        "es": "Preguntar a Sam qué quiere él"
+       },
+       "after": {
+        "en": "\"To stay where I am. And not to eat alone.\" You take your cup and sit down with him. Two others follow, one does not.",
+        "es": "«Quedarme donde estoy. Y no comer solo». Coges tu taza y te sientas con él. Dos más se acercan; uno no."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "listen_first"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Call everyone together for ten minutes: something was reported, that was right, and what else is there?",
+        "es": "Reunir a todos diez minutos: alguien avisó, hizo bien, ¿y qué más hay?"
+       },
+       "after": {
+        "en": "You name nobody. Everyone looks at Sam, who looks at the table. Then Jules says something about the forklift, and Ren about the time for inspections.",
+        "es": "No das ningún nombre. Todos miran a Sam, que mira la mesa. Luego Jules dice algo de la carretilla, y Ren, del tiempo para inspeccionar."
+       },
+       "do": [
+        {
+         "do": "huddle",
+         "participants": [
+          0,
+          1,
+          2,
+          3
+         ],
+         "minutes": 10,
+         "listen": true
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "conflict",
+         "approach": "forceful"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 180,
+     "prompt": {
+      "en": "Eleven o'clock. The question of Ren is still open. He has been here for nine years, and in spring he told you that there is too little time for inspections. Mara, the general manager, wants all orders out this week.",
+      "es": "Las once. Lo de Ren sigue sin resolver. Lleva nueve años aquí, y en primavera te dijo que hay muy poco tiempo para inspeccionar. Mara, la directora general, quiere que esta semana salgan todos los pedidos."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Give the inspections more time, so that every signature stands for one",
+        "es": "Dar más tiempo a las inspecciones, para que detrás de cada firma haya una"
+       },
+       "after": {
+        "en": "Mara counts the orders that will wait. Ren says: \"In spring that would have been enough for me.\"",
+        "es": "Mara cuenta los pedidos que tendrán que esperar. Ren dice: «En primavera, con eso me habría bastado»."
+       },
+       "do": [
+        {
+         "do": "pause_machine",
+         "station": 2,
+         "minutes": 20
+        },
+        {
+         "do": "pause_machine",
+         "station": 2,
+         "minutes": 20,
+         "in": 50
+        },
+        {
+         "do": "pause_machine",
+         "station": 2,
+         "minutes": 20,
+         "in": 90
+        },
+        {
+         "do": "pause_machine",
+         "station": 2,
+         "minutes": 20,
+         "in": 130
+        },
+        {
+         "do": "pause_machine",
+         "station": 2,
+         "minutes": 20,
+         "in": 170
+        },
+        {
+         "do": "pause_machine",
+         "station": 2,
+         "minutes": 20,
+         "in": 210
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Give Ren a written warning: a signature has to be true, whatever the time",
+        "es": "Dar a Ren una advertencia por escrito: una firma tiene que ser verdad, haya tiempo o no"
+       },
+       "after": {
+        "en": "Ren signs it, this time after reading every line. The orders go on as planned. Sam wishes it had not gone that far.",
+        "es": "Ren la firma, esta vez después de leer cada línea. Los pedidos siguen como estaba previsto. Sam habría preferido que no se llegara a tanto."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "forceful"
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "vague_praise"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Have Sam and Ren sign each inspection together from now on",
+        "es": "Que Sam y Ren firmen juntos cada inspección a partir de ahora"
+       },
+       "after": {
+        "en": "No signature stands alone any more. The two of them now sit side by side all day, whether they like it or not.",
+        "es": "Ninguna firma va ya sola. Ahora los dos pasan el día codo con codo, les guste o no."
+       },
+       "do": [
+        {
+         "do": "reserve_adjustment",
+         "worker": 2,
+         "start": 221,
+         "end": 271,
+         "reason": "Second look at inspections"
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "conflict",
+         "approach": "specific_gentle"
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "conflict",
+         "approach": "specific_gentle"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "It is the end of the next day. Orders delivered in two days: {sent}. On time: {kept}. Sent back: {refund_count}. Minutes of work next to a loose guard: {exposed_minutes}. Readiness to speak up: Sam {voice_3}, Ren {voice_2}, Jules {voice_1}. All three began at 50 out of 100; they are figures in a game, not measures of real people.",
+    "es": "Es el final del día siguiente. Pedidos entregados en dos días: {sent}. A tiempo: {kept}. Devueltos: {refund_count}. Minutos de trabajo junto a una protección suelta: {exposed_minutes}. Disposición a hablar: Sam {voice_3}, Ren {voice_2}, Jules {voice_1}. Las tres empezaron en 50 sobre 100; son cifras de un juego, no medidas de personas reales."
+   },
+   "play_also": [
+    {
+     "fact": "refund_count",
+     "at_least": 1,
+     "en": "The first order had a signature and no inspection.",
+     "es": "El primer pedido llevaba firma, pero no inspección."
+    },
+    {
+     "fact": "refund_count",
+     "at_most": 0,
+     "en": "The panel that was too short never reached a customer.",
+     "es": "El panel demasiado corto no llegó a ningún cliente."
+    },
+    {
+     "fact": "voice_1",
+     "at_least": 40,
+     "en": "Jules had nothing to do with it. He watched how Sam fared, and next morning he said what he saw.",
+     "es": "Jules no tenía nada que ver. Se fijó en cómo le iba a Sam, y a la mañana siguiente dijo lo que vio."
+    },
+    {
+     "fact": "voice_1",
+     "at_most": 39,
+     "en": "Jules had nothing to do with it. He watched how Sam fared, and next morning he kept quiet at first.",
+     "es": "Jules no tenía nada que ver. Se fijó en cómo le iba a Sam, y a la mañana siguiente, al principio, se calló."
+    },
+    {
+     "fact": "sam_cuts",
+     "at_least": 1,
+     "en": "Sam can now work at Cutting as well.",
+     "es": "Sam ahora también sabe cortar."
+    },
+    {
+     "fact": "voice_2",
+     "at_most": 49,
+     "en": "Ren too once spoke up, in spring, and nothing came of it. He keeps things to himself now.",
+     "es": "Ren también avisó una vez, en primavera, y no sirvió de nada. Ahora se guarda las cosas."
+    },
+    {
+     "fact": "sent",
+     "at_least": 0,
+     "en": "\n\nThere is no score here. What could you truthfully promise Sam at ten to nine? And who else had spoken up before him?",
+     "es": "\n\nAquí no hay puntos. ¿Qué podías prometerle de verdad a Sam a las nueve menos diez? ¿Y quién más había avisado antes que él?"
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Act on it at once",
+      "es": "Actuar enseguida"
+     },
+     "gain": {
+      "en": "Nothing uninspected leaves, and Sam sees that speaking up changes something.",
+      "es": "No sale nada sin inspeccionar, y Sam ve que decirlo cambia algo."
+     },
+     "cost": {
+      "en": "Orders stand still, and everyone starts guessing who said something.",
+      "es": "Los pedidos se paran, y todos empiezan a adivinar quién ha hablado."
+     }
+    },
+    {
+     "choice": {
+      "en": "Ask for it in writing",
+      "es": "Pedirlo por escrito"
+     },
+     "gain": {
+      "en": "You have numbers, not just a sentence, and that is fairer to Ren as well.",
+      "es": "Tienes números y no solo una frase, y eso también es más justo con Ren."
+     },
+     "cost": {
+      "en": "It takes time, and the sheet carries the name of the one who was afraid.",
+      "es": "Lleva tiempo, y la hoja lleva el nombre de quien tenía miedo."
+     }
+    },
+    {
+     "choice": {
+      "en": "Promise silence",
+      "es": "Prometer silencio"
+     },
+     "gain": {
+      "en": "Sam can sleep tonight.",
+      "es": "Sam puede dormir esta noche."
+     },
+     "cost": {
+      "en": "Where only two people work, you cannot keep the promise for long, and until then the orders go out.",
+      "es": "Donde solo trabajan dos personas, no puedes cumplir la promesa mucho tiempo, y mientras tanto salen los pedidos."
+     }
+    },
+    {
+     "choice": {
+      "en": "Move the person who spoke up",
+      "es": "Cambiar de puesto a quien ha avisado"
+     },
+     "gain": {
+      "en": "It is quiet again, and Sam learns something he wanted to learn.",
+      "es": "Vuelve la calma, y Sam aprende algo que quería aprender."
+     },
+     "cost": {
+      "en": "The others draw their own conclusion.",
+      "es": "Los demás sacan sus propias conclusiones."
+     }
+    },
+    {
+     "choice": {
+      "en": "Change the work, not only the person",
+      "es": "Cambiar el trabajo y no solo a la persona"
+     },
+     "gain": {
+      "en": "The reason for the empty signatures goes away.",
+      "es": "Desaparece el motivo de las firmas vacías."
+     },
+     "cost": {
+      "en": "Fewer orders go out, and signing without looking has no consequence for anyone.",
+      "es": "Salen menos pedidos, y firmar sin mirar no tiene consecuencias para nadie."
+     }
+    }
+   ]
   }
  }
 }

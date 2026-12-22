@@ -88,6 +88,7 @@ func run() -> void:
 	gift()
 	defect()
 	fair()
+	speak()
 
 	game=load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -97,7 +98,7 @@ func run() -> void:
 	for id in dilemmas: for locale in ["en","es"]: await on_screen(id,dilemmas[id],locale)
 	L.select_locale("en")
 	for failure in failures: printerr(failure)
-	print(("PASS: dilemma %d checks: ACC-4102 ACC-4103 ACC-4260 ACC-4261 ACC-4262 ACC-4263" % checks) if failures.is_empty() else ("FAIL: dilemma %d of %d checks failed" % [failures.size(),checks]))
+	print(("PASS: dilemma %d checks: ACC-4102 ACC-4103 ACC-4260 ACC-4261 ACC-4262 ACC-4263 ACC-4264" % checks) if failures.is_empty() else ("FAIL: dilemma %d of %d checks failed" % [failures.size(),checks]))
 	quit(0 if failures.is_empty() else 1)
 
 func ends(id: String, picks: Array) -> Dictionary:
@@ -134,6 +135,19 @@ func fair() -> void:
 	check(ends(FAIR,[0,1,0,0]).trust_1<checked.trust_1,"ACC-4263: a private reason passed on costs Jules's trust")
 	check(ends(FAIR,[1,2,0,0]).kept>ends(FAIR,[1,0,0,0]).kept,"ACC-4263: a later start for Jules costs orders on time")
 	check(ends(FAIR,[0,0,2,0]).trust_1<checked.trust_1 and checked.voice_2<50,"ACC-4263: measuring Ren alike costs Ren's openness; not doing it costs Jules's trust")
+
+## #541 criterion 5: Sam says that Ren signs inspections he has not done. How Sam fares decides whether Jules reports a loose guard next morning.
+func speak() -> void:
+	const SPEAK="someone-speaks-up"
+	var stopped: Dictionary=ends(SPEAK,[0,1,1,0])
+	var kind: Dictionary=ends(SPEAK,[2,1,1,0])
+	var moved: Dictionary=ends(SPEAK,[2,0,0,1])
+	check(stopped.refund_count==0 and kind.refund_count==1 and stopped.kept<kind.kept,"ACC-4264: stopping the orders catches the short panel and costs orders on time: %s %s" % [stopped,kind])
+	check(ends(SPEAK,[2,0,1,0]).voice_3<kind.voice_3,"ACC-4264: naming Sam costs Sam's openness")
+	check(moved.exposed_minutes>0 and kind.exposed_minutes==0,"ACC-4264: when Sam is named and moved, Jules keeps quiet about the guard: %s %s" % [moved,kind])
+	check(moved.sam_cuts==1 and kind.sam_cuts==0,"ACC-4264: the course is a real course")
+	check(ends(SPEAK,[2,1,1,1]).voice_2<kind.voice_2,"ACC-4264: a warning costs Ren's openness")
+	check(ends(SPEAK,[2,2,0,0]).sent<ends(SPEAK,[2,2,0,1]).sent,"ACC-4264: more time for inspections costs orders")
 
 ## One dilemma on the screen, always taking the first option.
 func on_screen(id: String, entry: Dictionary, locale: String) -> void:
