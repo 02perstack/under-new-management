@@ -4,6 +4,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 ## Draw how your product is made (21 December)
 - The diagram builder now works on your own product: from Production routing, link which operations must finish before which, see how soon a piece could be done, and build new work orders that way (#989).
+- Add your own operations too, such as an extra inspection before powder coating. New customer orders follow your drawing from the next shift.
 
 ## Succession plan (21 December)
 - Name a successor for each delegated duty, see how ready they are from their recorded practice, and see which minutes of the next shift are uncovered if someone is away (#1288).

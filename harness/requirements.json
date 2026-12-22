@@ -21188,6 +21188,26 @@
       "tests/diagram_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Automated checks only. Not played or reviewed by a person. Operations can be re-ordered but not added or removed yet."
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3672",
+    "description": "New customer orders follow the route the player drew, with operations added or taken out, and a check drawn earlier finds a poor fit before more work goes into the batch (#989)",
+    "release": "v1",
+    "owner": "Production and routing",
+    "acceptance": "product_tests.gd: with nothing drawn the catalogue route runs; a drawn route is the next orders' route; an early check sends a poor fit back before coating and counts as a failed first check; a drawing without work the customer pays for is not used. revision_editor_tests.gd: an operation is added, linked, taken out and refused when nothing checks it; orders on the floor keep their route.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/product_catalog.gd",
+      "game/sim/route_model.gd",
+      "game/sim/simulation.gd",
+      "game/ui/production_surface.gd"
+    ],
+    "tests": [
+      "tests/product_tests.gd",
+      "tests/revision_editor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
   }
 ]

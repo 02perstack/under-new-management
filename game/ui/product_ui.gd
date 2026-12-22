@@ -42,6 +42,14 @@ func setup(owner_game) -> void:
 	save.text="Save configuration for next shift"
 	save.pressed.connect(save_plan)
 	body.add_child(save)
+	var draw=Button.new()
+	draw.name="DrawOperations"
+	draw.text=L.t("Draw how it is made…")
+	draw.tooltip_text=L.t("Opens the operations of the product you sell now, to re-order them or add your own.")
+	draw.pressed.connect(func():
+		hide()
+		game.production_surface.draw_planned_product())
+	body.add_child(draw)
 	var close=Button.new()
 	close.name="ProductBack"
 	close.text="Back to floor"
@@ -87,7 +95,7 @@ func refresh_preview() -> void:
 		if bill[kind]>0:
 			material_names.append("%d %s" % [bill[kind],model.MATERIALS[kind]])
 	var operations: Array[String]=[]
-	for kind in Catalog.route_for(sector,module):
+	for kind in model.product_route(sector,module,simplify_box.button_pressed):
 		operations.append(model.TYPES[kind])
 	var material_note: String="Complex custom orders use an extra base material per unit." if model.s.business.contract=="Custom" else "Repeat orders share one setup until the design changes."
 	detail.text=L.f("%s product configuration\n%s\nBill per order: %s\n%s",[

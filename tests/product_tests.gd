@@ -53,6 +53,7 @@ func _initialize():
 	industrial.start_rework(frame)
 	check(frame.route_index==4,"Rework of a joined batch returns to the joining operation.")
 	simplification()
+	drawn_route()
 	print("Product configuration: %d failures." % failures)
 	if failures==0: print("PASS: product configuration — invalid controls and quantities rejected, valid changes create revisions while committed orders keep their design, routes skip or repeat operations correctly, mixed bills scale and block on any missing input, configured production reconciles inventory and finance, subassemblies and rework return to the right operation.")
 	quit(1 if failures else 0)
@@ -93,3 +94,40 @@ func simplification() -> void:
 	check(model.s.cash==cash,"Engineering is paid once per design")
 	var made: Dictionary=catalog.item_definition(0,1,2,Model.TYPES,Model.DURATIONS,true)
 	check(made.routes[0].ops.size()==3,"The item revision carries the shorter route")
+
+## #989 (ACC-3672): customer orders follow the route the player drew, and a check drawn earlier finds a poor fit
+## before more work goes into the batch.
+func drawn_route() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	model.set_product_plan(8,1)
+	var made: Dictionary=Model.Catalog.item_definition(0,8,1,Model.TYPES,Model.DURATIONS)
+	check(Model.RouteModel.configure(model,{"items":made.items,"routes":made.routes,"machines":made.machines}).is_empty(),"The coated product has a definition")
+	check(model.product_route(0,8,false)==[0,1,6,2],"Nothing drawn: the catalogue route")
+	var route: Dictionary=model.s.production_definition.routes[0]
+	var coat: String=route.ops[2].id
+	Model.RouteModel.add_op(route,"Inspection",Model.DURATIONS[2],true)
+	var links: Array=[[route.ops[0].id,route.ops[1].id],[route.ops[1].id,"added-1"],["added-1",coat],[coat,route.ops[3].id]]
+	route.merge(Model.RouteModel.redrawn(route,links),true)
+	Model.RouteModel.aim_rework(route)
+	route.drawn=true
+	check(Model.RouteModel.op_index(route)["added-1"].rework_to==route.ops[1].id,"A failed piece goes back to the work before the check")
+	check(model.product_route(0,8,false)==[0,1,2,6,2],"The drawing is the route: "+str(model.product_route(0,8,false)))
+	model.configure_contract(0)
+	var job: Dictionary=model.s.jobs[0]
+	check(job.route==[0,1,2,6,2] and job.product.drawn,"New customer orders follow it")
+	check(model.workplace_stages().has(6),"The added stage counts as used")
+	job.spec=2
+	job.erase("setup_checked")
+	var bench: int=model.s.stations.find_custom(func(station): return int(station.kind)==Model.INSPECTION)
+	model.advance_operation(job)
+	model.advance_operation(job)
+	model.finish_station_batch(bench,job)
+	check(job.stage==Model.ASSEMBLY and job.route_index==1 and job.reworked,"The early check sends a poor fit back before it is coated")
+	check(int(model.s.quality.first_checks)==1 and int(model.s.quality.first_passes)==0,"It counts as a failed first check")
+	model.advance_operation(job)
+	model.finish_station_batch(bench,job)
+	check(job.stage==6 and job.route_index==3,"Once put right it goes on to coating")
+	route.ops=route.ops.filter(func(op): return op.id!=coat)
+	for op in route.ops: op.predecessors=op.predecessors.filter(func(id): return id!=coat)
+	check(model.product_route(0,8,false)==[0,1,6,2],"A drawing without work the customer pays for is not used")

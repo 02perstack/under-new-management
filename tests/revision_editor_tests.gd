@@ -94,6 +94,18 @@ func run() -> void:
 	spanish.queue_free()
 	await settle()
 	L.select_locale("en")
+	# The business changes what it sells: the configurator opens the drawing of the new product beside the old one.
+	game.model.set_product_plan(8,1)
+	var known: int=surface.definition().items.size()
+	game.product_panel.open()
+	game.product_panel.find_child("DrawOperations",true,false).pressed.emit()
+	await settle()
+	form=dialog(game)
+	check(form!=null and form.title.contains("Powder-coated finish") and surface.definition().items.size()==known+1,"the configurator draws the product being sold: "+(form.title if form!=null else ""))
+	check(form!=null and form.find_child("Effect",true,false).text.contains("machine on the floor yet"),"a missing machine is named before saving")
+	if form!=null: form.queue_free()
+	check(Save.check_state(JSON.parse_string(JSON.stringify(game.model.s))),"the game saves with both products")
+	await settle()
 	# Set up before any machine is bought: machines added afterwards must count.
 	game.model.start_business(1)
 	var floor_machines: Array=game.model.s.stations.duplicate(true)
@@ -156,6 +168,46 @@ func draw_operations(game, surface, item: Dictionary) -> void:
 	if not order.has("error"):
 		check(surface.Routes.ready_ops(surface.order_route(order),{})==[ids[0],ids[1]],"both first operations are open at once: "+str(surface.Routes.ready_ops(surface.order_route(order),{})))
 	check(Save.check_state(JSON.parse_string(JSON.stringify(game.model.s))),"the game saves with the drawn route")
+	await edit_operations(game,surface,item,ids)
+
+func tool(form: Node, text: String) -> Button:
+	for node in form.find_children("*","Button",true,false):
+		if node.text.begins_with(text) and not node.is_queued_for_deletion(): return node
+	return null
+
+## #989: the player adds an operation of their own; only that one can be taken out again, and customer orders of the
+## next shift run what was drawn while the orders already on the floor keep their route.
+func edit_operations(game, surface, item: Dictionary, ids: Array) -> void:
+	surface.show_page()
+	await settle()
+	check(press(game,"Draw the operations of "),"the drawing opens again")
+	await settle()
+	var form: ConfirmationDialog=dialog(game)
+	var builder=form.find_child("Operations",true,false)
+	var effect: Label=form.find_child("Effect",true,false)
+	check(tool(form,"Take out")==null,"an operation the customer pays for cannot be taken out")
+	tool(form,"Add operation").pressed.emit()
+	await settle()
+	check(builder.names.values().count("Inspection 2")==1 and builder.from_pick.item_count==ids.size()+1,"the added check is a box to link: "+str(builder.names))
+	check([ids[0],"added-1"] in builder.links and [ids[1],"added-1"] in builder.links and ["added-1",ids[2]] in builder.links,"it goes in before the last inspection: "+str(builder.links))
+	check(effect.text.contains("Cutting → Assembly → Inspection → Inspection"),"the dialog says what customer orders will do: "+effect.text)
+	tool(form,"Take out Inspection 2").pressed.emit()
+	await settle()
+	check(builder.from_pick.item_count==ids.size() and [ids[0],ids[2]] in builder.links and tool(form,"Take out")==null,"taking it out joins what was either side: "+str(builder.links))
+	form.find_child("NewOperation",true,false).select(1)
+	tool(form,"Add operation").pressed.emit()
+	builder.links=builder.links.filter(func(l): return l[0]!="added-1")
+	for id in [ids[0],ids[1]]: builder.link(id,ids[2])
+	form.get_ok_button().pressed.emit()
+	check(form.visible and effect.text.begins_with("Nothing checks Assembly"),"work that nothing checks is refused: "+effect.text)
+	builder.link("added-1",ids[2])
+	var before: Array=game.model.s.jobs.map(func(job): return job.route)
+	form.get_ok_button().pressed.emit()
+	await settle()
+	check(dialog(game)==null and game.report_text.text.contains("adds Assembly"),"the page says the revision adds an operation")
+	check(game.model.s.jobs.map(func(job): return job.route)==before,"orders already on the floor keep their route")
+	check(game.model.product_route(int(game.model.s.business.sector),int(game.model.s.business.product_plan.module),false)==[0,1,1,2],"the next shift's customer orders run the drawing: "+str(game.model.product_route(0,0,false)))
+	check(Save.check_state(JSON.parse_string(JSON.stringify(game.model.s))),"the game saves with the added operation")
 
 func finish() -> void:
 	print("Revision editor: %d checks, %d failures." % [checks,failures.size()])

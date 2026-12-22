@@ -21,8 +21,7 @@ var drawing: Control
 
 func setup(diagram_task: Dictionary) -> void:
 	task=diagram_task
-	var lang: String="es" if L.spanish() else "en"
-	for n in task.nodes: names[str(n.id)]=Text.pick(n.label,lang)
+	read_names()
 	var row:=HBoxContainer.new()
 	add_child(row)
 	from_pick=picker(row,"From",L.t("From"))
@@ -52,11 +51,29 @@ func picker(row: Control, node_name: String, text: String) -> OptionButton:
 	p.name=node_name
 	p.accessibility_name=text
 	p.custom_minimum_size=Vector2(160,TARGET)
+	fill(p)
+	row.add_child(p)
+	return p
+
+func fill(p: OptionButton) -> void:
+	p.clear()
 	for n in task.nodes:
 		p.add_item(names[str(n.id)])
 		p.set_item_metadata(p.item_count-1,str(n.id))
-	row.add_child(p)
-	return p
+
+## The boxes changed: a box was added or taken away. The caller passes the links that go with them.
+func set_nodes(nodes: Array, new_links: Array) -> void:
+	task.nodes=nodes
+	links=new_links
+	read_names()
+	fill(from_pick)
+	fill(to_pick)
+	message.text=""
+	refresh()
+
+func read_names() -> void:
+	names.clear()
+	for n in task.nodes: names[str(n.id)]=Text.pick(n.label,"es" if L.spanish() else "en")
 
 func link(from: String, to: String) -> void:
 	var refusal: String=Diagram.add_link(task,links,from,to)

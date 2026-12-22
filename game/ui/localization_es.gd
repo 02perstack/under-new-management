@@ -7,6 +7,18 @@ extends RefCounted
 
 const UI={
 	# #989: draw the operations of your own product.
+	"Customer orders keep the standard order for this product.":"Los pedidos de clientes mantienen el orden estándar de este producto.",
+	"Customer orders from the next shift go one operation at a time: %s.":"Los pedidos de clientes del próximo turno pasan operación por operación: %s.",
+	"No %s machine on the floor yet: customer orders would wait there.":"Todavía no hay máquina de %s en la planta: los pedidos de clientes esperarían ahí.",
+	"Draw how it is made…":"Dibujar cómo se fabrica…",
+	"Opens the operations of the product you sell now, to re-order them or add your own.":"Abre las operaciones del producto que vendes ahora, para cambiar su orden o añadir las tuyas.",
+	"This site already keeps as many products as it can.":"Este centro ya guarda todos los productos que puede.",
+	"Operation to add":"Operación que añadir",
+	"Add operation":"Añadir operación",
+	"Take out %s":"Quitar %s",
+	"takes out %s":"quita %s",
+	"A route has at most %d operations.":"Una ruta tiene como máximo %d operaciones.",
+	"Nothing checks %s after it is done. Link it to an inspection.":"Nadie comprueba %s cuando termina. Enlázala con una inspección.",
 	"operations run in a new order":"las operaciones siguen otro orden",
 	"That is the order you already use.":"Ese es el orden que ya usas.",
 	"%s checks the work of %s, so it has to come after it.":"%s comprueba el trabajo de %s, así que tiene que ir después.",
