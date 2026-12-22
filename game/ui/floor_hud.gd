@@ -1070,6 +1070,11 @@ func layout(is_compact: bool, extra: int) -> void:
 	# A strip button with large text can stand taller than the row; everything below starts under the tallest.
 	for button in top_buttons+[host.play_button]: under=maxf(under,button.position.y+button.size.y+8.0)
 	strip_under=under
+	# #62: large text folds the top strip onto two rows; the experiment desk starts below both.
+	if host.experiment_panel!=null:
+		host.experiment_panel.position.y=maxf(160.0,under)
+		host.experiment_panel.get_child(0).custom_minimum_size.y=705.0-host.experiment_panel.position.y
+		host.experiment_panel.reset_size()
 	place(host.compare,Rect2(320,under,800,(52 if compact else 36)),(body-4 if compact else 11+extra))
 	host.compare.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	host.compare.vertical_alignment=VERTICAL_ALIGNMENT_CENTER

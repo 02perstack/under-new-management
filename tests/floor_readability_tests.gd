@@ -182,8 +182,9 @@ func desk_space_checks() -> void:
 		"finance":game.finance_surface.open_desk,"help":game.help_panel.show,"save":game.open_save_panel.bind(true),"products":game.product_panel.open,"experiment":game.open_experiment}
 	var tools: Array=hud.rail+[hud.camera_box,hud.minimap,hud.crew_box]
 	for large in [false,true]:
-		L.select_locale("es" if large else "en")
+		game.shell.settings.set_value("accessibility","locale","es" if large else "en")
 		game.shell.settings.set_value("accessibility","floor_text",large)
+		game.shell.apply_settings()
 		for window in [Vector2i(800,600),Vector2i(960,600),Vector2i(1440,900)]:
 			root.size=window
 			game.layout_floor_toolbar()
@@ -232,7 +233,8 @@ func desk_space_checks() -> void:
 			await settle()
 			check(not game.orders_drawer.any(func(node): return node.is_visible_in_tree()),"%s: the order book still closes" % window)
 	game.shell.settings.set_value("accessibility","floor_text",false)
-	L.select_locale("en")
+	game.shell.settings.set_value("accessibility","locale","en")
+	game.shell.apply_settings()
 	root.size=Vector2i(1440,900)
 	game.layout_floor_toolbar()
 	await settle()
