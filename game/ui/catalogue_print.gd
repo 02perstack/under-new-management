@@ -96,6 +96,11 @@ static func tab(colour: Color, open: bool, lit: bool) -> StyleBoxFlat:
 	return style
 
 
+## An unavailable button on the dark desk: dull sand, quieter than a working button but still readable.
+static func faded() -> StyleBoxFlat:
+	return UiTheme.button_style(Color("a3937a"),"disabled")
+
+
 static func _buttons(theme: Theme, type: String, normal: StyleBox, hover: StyleBox, ink: Color) -> void:
 	for state in ["normal","disabled"]: theme.set_stylebox(state,type,normal)
 	for state in ["hover","pressed","hover_pressed"]: theme.set_stylebox(state,type,hover)
@@ -131,6 +136,8 @@ static func theme() -> Theme:
 		for state in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color","font_disabled_color"]:
 			if game.has_color(state,type): out.set_color(state,type,game.get_color(state,type))
 		out.set_font("font",type,UiTheme.strong_font())
+	out.set_stylebox("disabled","TealButton",faded())
+	out.set_color("font_disabled_color","TealButton",INK)
 	for state in ["normal","focus"]:
 		var field:=box(WHITE_PAPER if state=="normal" else Color.TRANSPARENT,10,2 if state=="normal" else 3,INK if state=="normal" else UiTheme.TEAL_DARK)
 		field.set_corner_radius_all(8)

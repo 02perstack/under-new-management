@@ -37,6 +37,8 @@ const PANEL_DARK=Color("142b32")
 const OUTLINE=3
 const SHADOW=4
 const TARGET=44
+## How far a pressed button drops: onto the end of its own shadow.
+const PRESS_DROP=3
 const BODY_SIZE=16
 
 const BODY_PATH="res://Art/Fonts/Nunito-Variable.ttf"
@@ -51,6 +53,8 @@ const STATES={
 }
 
 static var _fonts: Dictionary={}
+static var _pictures: Dictionary={}
+static var _text_themes: Dictionary={}
 
 
 static func _variable(path: String, weight: int) -> Font:
@@ -99,7 +103,6 @@ static func panel_style(fill: Color=CREAM, radius: int=16, shadow: Color=INK, ou
 ## Button face; vertical margins keep every button at least 44 px tall at body size.
 static func button_style(fill: Color, state: String="normal", radius: int=12) -> StyleBoxFlat:
 	var offset: int=2
-	if state=="pressed": offset=1
 	if state=="disabled": offset=0
 	var style=panel_style(fill,radius,INK,2 if state=="normal" else OUTLINE,offset)
 	if state=="disabled": style.border_color=MUTED
@@ -107,6 +110,17 @@ static func button_style(fill: Color, state: String="normal", radius: int=12) ->
 	style.content_margin_right=14
 	style.content_margin_top=10
 	style.content_margin_bottom=10
+	return sink(style) if state=="pressed" else style
+
+
+## A pressed key drops: its face and contents move down over the space its shadow had, and its size stays.
+static func sink(style: StyleBoxFlat) -> StyleBoxFlat:
+	style.shadow_color=Color.TRANSPARENT
+	style.shadow_size=0
+	style.expand_margin_top=-PRESS_DROP
+	style.expand_margin_bottom=PRESS_DROP
+	style.content_margin_top+=PRESS_DROP
+	style.content_margin_bottom-=PRESS_DROP
 	return style
 
 
@@ -151,10 +165,9 @@ static func _button_states(theme: Theme, type: String, fill: Color, hover: Color
 	for state in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color"]:
 		theme.set_color(state,type,ink)
 	theme.set_color("font_disabled_color",type,MUTED)
-	theme.set_color("icon_normal_color",type,ink)
-	theme.set_color("icon_hover_color",type,ink)
-	theme.set_color("icon_pressed_color",type,ink)
-	theme.set_color("icon_focus_color",type,ink)
+	# Icons bring their own ink and fill, so a tint would only blacken the fill.
+	for state in ["normal","hover","pressed","hover_pressed","focus"]: theme.set_color("icon_%s_color" % state,type,Color.WHITE)
+	theme.set_color("icon_disabled_color",type,Color(1,1,1,0.45))
 
 
 static func build(base_size: int=BODY_SIZE) -> Theme:
@@ -164,8 +177,59 @@ static func build(base_size: int=BODY_SIZE) -> Theme:
 	style_controls(theme)
 	style_fields_and_windows(theme)
 	style_bars_and_lists(theme)
+	style_control_icons(theme,base_size)
 	style_hud_variations(theme,base_size)
 	return theme
+
+
+## A picture drawn from SVG at run time on a `grid`-unit square (or wider): smooth at any size, no file to ship.
+static func picture(shapes: String, pixels: Vector2i, grid: Vector2=Vector2(22,22)) -> ImageTexture:
+	var key: String="%s%s%s" % [shapes,pixels,grid]
+	if not _pictures.has(key):
+		var image=Image.new()
+		image.load_svg_from_string("<svg xmlns='http://www.w3.org/2000/svg' width='%d' height='%d' viewBox='0 0 %s %s'>%s</svg>" % [pixels.x,pixels.y,grid.x,grid.y,shapes])
+		_pictures[key]=ImageTexture.create_from_image(image)
+	return _pictures[key]
+
+
+## Tick boxes, radio marks, switches, slider knobs and arrows in the ink style, sized to the text beside them.
+## On is dark with a mark and off is an empty light shape, so the two differ without colour.
+static func style_control_icons(theme: Theme, text_size: int) -> void:
+	var side: int=roundi(text_size*1.4)
+	var square: Vector2i=Vector2i(side,side)
+	for state in ["","_disabled"]:
+		var ink: String="#"+(MUTED if state else INK).to_html(false)
+		var off: String="#"+(SAND if state else CREAM).to_html(false)
+		var on: String="#"+(MUTED if state else TEAL_DARK).to_html(false)
+		var box: String="<rect x='2' y='2' width='18' height='18' rx='5' stroke='%s' stroke-width='2.6' fill='%s'/>"
+		var dot: String="<circle cx='11' cy='11' r='9' stroke='%s' stroke-width='2.6' fill='%s'/>"
+		var track: String="<rect x='1.5' y='2' width='41' height='18' rx='9' stroke='%s' stroke-width='2.6' fill='%s'/><circle cx='%d' cy='11' r='6' stroke='%s' stroke-width='2.2' fill='%s'/>"
+		var tick: String="<path d='M6 11.5 L9.8 15.3 L16 7.5' fill='none' stroke='%s' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/>" % off
+		var marks: Dictionary={
+			"unchecked":box % [ink,off],"checked":box % [ink,on]+tick,
+			"radio_unchecked":dot % [ink,off],"radio_checked":dot % [ink,off]+"<circle cx='11' cy='11' r='5' fill='%s'/>" % on}
+		for type in ["CheckBox","PopupMenu"]:
+			for mark in marks: theme.set_icon(mark+state,type,picture(marks[mark],square))
+		theme.set_icon("unchecked"+state,"CheckButton",picture(track % [ink,off,11,ink,"#"+SAND.to_html(false)],Vector2i(side*2,side),Vector2(44,22)))
+		theme.set_icon("checked"+state,"CheckButton",picture(track % [ink,on,33,ink,off],Vector2i(side*2,side),Vector2(44,22)))
+	var knob: String="<circle cx='11' cy='11' r='%s' fill='#%s' stroke='#%s' stroke-width='%s'/>"
+	theme.set_icon("grabber","HSlider",picture(knob % [8,CREAM.to_html(false),INK.to_html(false),2.6],square))
+	theme.set_icon("grabber_highlight","HSlider",picture(knob % [9.5,FOCUS.to_html(false),FOCUS.to_html(false),3]+knob % [6.5,CREAM.to_html(false),INK.to_html(false),2.2],square))
+	theme.set_icon("grabber_disabled","HSlider",picture(knob % [8,SAND.to_html(false),MUTED.to_html(false),2.6],square))
+	var cross: String="<path d='M5 5 L17 17 M17 5 L5 17' fill='none' stroke='#%s' stroke-width='3.4' stroke-linecap='round'/>"
+	theme.set_icon("close","Window",picture(cross % INK.to_html(false),Vector2i(18,18)))
+	theme.set_icon("close_pressed","Window",picture(cross % TEAL_DARK.to_html(false),Vector2i(18,18)))
+	var chevron: String="<path d='%s' fill='none' stroke='%s' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/>"
+	var small: Vector2i=Vector2i(side,side)*3/4
+	# White, because the drop-down tints its arrow with its own text colour.
+	theme.set_icon("arrow","OptionButton",picture(chevron % ["M4 8 L11 15 L18 8","#ffffff"],small))
+	theme.set_constant("modulate_arrow","OptionButton",1)
+	theme.set_constant("arrow_margin","OptionButton",10)
+	theme.set_icon("submenu","PopupMenu",picture(chevron % ["M8 4 L15 11 L8 18","#"+INK.to_html(false)],small))
+	for state in ["","_hover","_pressed","_disabled"]:
+		var ink: String="#"+(MUTED if state=="_disabled" else INK).to_html(false)
+		theme.set_icon("up"+state,"SpinBox",picture(chevron % ["M4 16 L11 9 L18 16",ink],small))
+		theme.set_icon("down"+state,"SpinBox",picture(chevron % ["M4 6 L11 13 L18 6",ink],small))
 
 ## Buttons, check boxes and popup menus.
 static func style_controls(theme: Theme) -> void:
@@ -218,6 +282,7 @@ static func style_fields_and_windows(theme: Theme) -> void:
 		theme.set_color("selection_color",type,Color(TEAL,0.35))
 		theme.set_color("font_selected_color",type,INK)
 		theme.set_color("font_uneditable_color",type,MUTED)
+		theme.set_color("font_readonly_color",type,INK)
 	var tooltip=panel_style(INK,10,INK,0,0)
 	theme.set_stylebox("panel","TooltipPanel",tooltip)
 	theme.set_color("font_color","TooltipLabel",CREAM)
@@ -231,9 +296,12 @@ static func style_fields_and_windows(theme: Theme) -> void:
 	theme.set_color("title_color","Window",INK)
 	theme.set_font("title_font","Window",heading_font())
 	theme.set_constant("title_height","Window",34)
+	theme.set_constant("close_h_offset","Window",22)
+	theme.set_constant("close_v_offset","Window",26)
 	var dialog=StyleBoxFlat.new()
 	dialog.bg_color=CREAM
 	dialog.set_content_margin_all(12)
+	dialog.set_expand_margin_all(2)  # a scaled-down window otherwise leaves a dark sliver along its edge
 	theme.set_stylebox("panel","AcceptDialog",dialog)
 
 ## Progress bars, rules, lists and scroll bars.
@@ -254,12 +322,36 @@ static func style_bars_and_lists(theme: Theme) -> void:
 		theme.set_stylebox("panel",type,panel_style(CREAM,10,INK,2,0))
 		theme.set_color("font_color",type,INK)
 		theme.set_color("font_selected_color",type,INK)
-	theme.set_stylebox("tab_selected","TabBar",button_style(PEACH))
-	theme.set_stylebox("tab_unselected","TabBar",button_style(CREAM))
-	theme.set_stylebox("tab_hovered","TabBar",button_style(PEACH))
-	theme.set_color("font_selected_color","TabBar",INK)
-	theme.set_color("font_unselected_color","TabBar",INK)
-	theme.set_color("font_hovered_color","TabBar",INK)
+		theme.set_color("font_hovered_color",type,INK)
+		theme.set_color("font_hovered_selected_color",type,INK)
+		var row=panel_style(PEACH,6,INK,2,0)
+		row.set_content_margin_all(4)
+		for state in ["selected","selected_focus","hovered_selected","hovered_selected_focus"]: theme.set_stylebox(state,type,row)
+		var under_pointer=panel_style(Color(PEACH,0.6),6,INK,0,0)
+		under_pointer.set_content_margin_all(4)
+		theme.set_stylebox("hovered",type,under_pointer)
+	# The open tab is dark with light text; the others are cream, so they differ in grey too.
+	for type in ["TabBar","TabContainer"]:
+		theme.set_stylebox("tab_selected",type,button_style(TEAL_DARK,"disabled"))
+		theme.get_stylebox("tab_selected",type).border_color=INK
+		theme.set_stylebox("tab_unselected",type,button_style(CREAM))
+		theme.set_stylebox("tab_hovered",type,button_style(PEACH))
+		theme.set_stylebox("tab_disabled",type,button_style(SAND,"disabled"))
+		theme.set_stylebox("tab_focus",type,focus_style())
+		theme.set_color("font_selected_color",type,CREAM)
+		theme.set_color("font_unselected_color",type,INK)
+		theme.set_color("font_hovered_color",type,INK)
+		theme.set_color("font_disabled_color",type,MUTED)
+	theme.set_stylebox("panel","TabContainer",panel_style(CREAM,12,INK,2,0))
+	for part in ["slider","grabber_area","grabber_area_highlight"]:
+		var bar=panel_style(SAND if part=="slider" else TEAL,6,INK,2,0)
+		bar.set_content_margin_all(6)
+		theme.set_stylebox(part,"HSlider",bar)
+	var scroll_track=StyleBoxFlat.new()
+	scroll_track.bg_color=Color(INK,0.12)
+	scroll_track.set_corner_radius_all(6)
+	scroll_track.set_content_margin_all(5)
+	for type in ["VScrollBar","HScrollBar"]: theme.set_stylebox("scroll",type,scroll_track)
 	var scroll_grab=StyleBoxFlat.new()
 	scroll_grab.bg_color=Color(INK,0.55)
 	scroll_grab.set_corner_radius_all(6)
@@ -296,6 +388,7 @@ static func style_hud_variations(theme: Theme, base_size: int) -> void:
 			var compact_face: StyleBoxFlat=theme.get_stylebox(state,type).duplicate()
 			compact_face.set_content_margin_all(4)
 			compact_face.content_margin_top=28
+			if state.ends_with("pressed"): sink(compact_face)
 			theme.set_stylebox(state,type,compact_face)
 	# #68: the top strip's square icon buttons keep the button face with a small margin around the icon.
 	theme.set_type_variation("IconButton","Button")
@@ -305,6 +398,7 @@ static func style_hud_variations(theme: Theme, base_size: int) -> void:
 		if icon_face==null: continue
 		icon_face=icon_face.duplicate()
 		icon_face.set_content_margin_all(6)
+		if state.ends_with("pressed"): sink(icon_face)
 		theme.set_stylebox(state,"IconButton",icon_face)
 	theme.set_constant("h_separation","IconButton",2)  # #68: the gap between a strip icon and the name under it
 	theme.set_type_variation("CardButton","Button")
@@ -319,6 +413,17 @@ static func style_hud_variations(theme: Theme, base_size: int) -> void:
 	theme.set_font("font","HeadingLabel",heading_font())
 	theme.set_font_size("font_size","HeadingLabel",base_size+8)
 	theme.set_color("font_color","HeadingLabel",INK)
+	# The green ribbon that carries the title of every menu and plain panel.
+	theme.set_type_variation("RibbonLabel","Label")
+	theme.set_font("font","RibbonLabel",heading_font())
+	theme.set_font_size("font_size","RibbonLabel",base_size+6)
+	theme.set_color("font_color","RibbonLabel",CREAM)
+	var ribbon=panel_style(TEAL_DARK,11,INK,0,0)
+	ribbon.set_content_margin_all(6)
+	ribbon.content_margin_left=24
+	ribbon.border_width_left=9
+	ribbon.border_color=Color("f1ae3c")
+	theme.set_stylebox("normal","RibbonLabel",ribbon)
 	theme.set_type_variation("CaptionLabel","Label")
 	theme.set_font("font","CaptionLabel",strong_font())
 	theme.set_font_size("font_size","CaptionLabel",maxi(11,base_size-4))
@@ -344,6 +449,7 @@ static func _chip_states(theme: Theme, type: String, fill: Color, ink: Color) ->
 	for state in ["normal","hover","pressed","hover_pressed"]:
 		var style=StyleBoxFlat.new()
 		style.bg_color=fill if state=="normal" else (fill.lightened(0.12) if fill.get_luminance()<0.5 else PEACH)
+		if state.ends_with("pressed"): style.bg_color=style.bg_color.darkened(0.08)
 		style.set_corner_radius_all(10)
 		style.content_margin_left=10
 		style.content_margin_right=10
@@ -420,6 +526,30 @@ static func window_scale(pixels: Vector2i) -> float:
 ## at a readable size on screen instead of shrinking with the window.
 static func compact_window(pixels: Vector2i) -> bool:
 	return window_scale(pixels)<0.9
+
+## Sizes for text, headings and the marks beside them; everything else in `theme` stays as it is.
+static func set_text_size(theme: Theme, size: int) -> void:
+	if theme.default_font_size==size: return
+	theme.default_font_size=size
+	theme.set_font_size("font_size","HeadingLabel",size+8)
+	theme.set_font_size("font_size","RibbonLabel",size+6)
+	theme.set_font_size("font_size","CaptionLabel",maxi(11,size-4))
+	theme.set_font_size("title_font_size","Window",size)
+	if size>BODY_SIZE: theme.set_constant("v_separation","PopupMenu",4)  # taller rows need less air between them
+	style_control_icons(theme,size)
+
+## Text sizes only, for a dialog, plain panel or menu in a small window; null when the window needs no growth.
+## The look still comes from the theme above it.
+static func text_theme(size: int) -> Theme:
+	if size<=BODY_SIZE: return null
+	if not _text_themes.has(size):
+		_text_themes[size]=Theme.new()
+		set_text_size(_text_themes[size],size)
+	return _text_themes[size]
+
+## The body size that keeps text as large on screen as it is at full size, like the menus and reports.
+static func body_size(pixels: Vector2i) -> int:
+	return roundi(BODY_SIZE/clampf(window_scale(pixels),0.5,1.0)) if compact_window(pixels) else BODY_SIZE
 
 ## The canvas size that draws at least `screen_pixels` on screen at this window's scale.
 static func on_screen(screen_pixels: float, pixels: Vector2i) -> float:

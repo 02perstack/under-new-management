@@ -257,6 +257,7 @@ const AUTOSAVE_INTERVAL = 60
 ## Settled orders are history: each save appends them once to an append-only log (order_log.gd), so saving stays flat as it grows.
 const MAX_SAVE_BYTES = 67108864
 var save_panel: PanelContainer
+var save_title: Label
 var save_selector: OptionButton
 var save_name: LineEdit
 var save_action: Button
@@ -594,6 +595,8 @@ func layout_floor_toolbar() -> void:
 			control.size=Vector2(widths[index],42)
 		control.add_theme_font_size_override("font_size",(26 if compact else 14)+text_extra)
 	if hud!=null: hud.layout(compact,text_extra)
+	for plain in [save_panel,product_panel,experiment_panel,help_panel]:
+		if plain!=null: plain.theme=UiTheme.text_theme(UiTheme.body_size(pixels))
 	SimpleMode.apply(self)
 	fit_button_text()
 
@@ -1772,6 +1775,10 @@ func make_save_panel() -> void:
 	ui.add_child(save_panel)
 	var content=VBoxContainer.new()
 	save_panel.add_child(content)
+	save_title=Label.new()
+	save_title.name="SaveTitle"
+	save_title.theme_type_variation="RibbonLabel"
+	content.add_child(save_title)
 	save_selector=OptionButton.new()
 	save_selector.item_selected.connect(func(_index): update_save_name())
 	content.add_child(save_selector)
@@ -1824,6 +1831,7 @@ func update_save_name() -> void:
 	var data=read_slot(save_selector.selected)
 	save_name.text=data.get("name","")
 	save_name.visible=saving_slot
+	save_title.text=L.t("Save game" if saving_slot else "Load game")
 	save_action.text=("Save selected slot" if data.is_empty() else "Replace selected save") if saving_slot else "Load selected slot"
 
 func confirm_save_action() -> void:

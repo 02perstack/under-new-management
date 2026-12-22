@@ -17,8 +17,12 @@ func setup(owner_game) -> void:
 	add_theme_stylebox_override("panel",game.box_style(UiTheme.PANEL_DARK,Color("68c8bb")))
 	var body=VBoxContainer.new()
 	add_child(body)
+	var title=Label.new()
+	title.name="ProductTitle"
+	title.text=L.t("Products")
+	title.theme_type_variation="RibbonLabel"
+	body.add_child(title)
 	detail=Label.new()
-	detail.add_theme_font_size_override("font_size",17)
 	body.add_child(detail)
 	module_picker=OptionButton.new()
 	body.add_child(module_picker)
@@ -36,7 +40,6 @@ func setup(owner_game) -> void:
 	body.add_child(simplify_box)
 	comparison=Label.new()
 	comparison.name="SimplifyComparison"
-	comparison.add_theme_font_size_override("font_size",15)
 	body.add_child(comparison)
 	var save=Button.new()
 	save.text="Save configuration for next shift"
