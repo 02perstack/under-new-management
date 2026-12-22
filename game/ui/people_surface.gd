@@ -625,6 +625,7 @@ func show_roster() -> void:
 			", ".join(row.qualified) if not row.qualified.is_empty() else L.t("nobody")]))
 	for line in plan.consequences: lines.append("  ! "+L.dynamic(line))
 	var peak: Dictionary=People.peak_options(model(),labour_demand())
+	var crew: Array=present_crew()
 	if not peak.has("error"):
 		lines.append("")
 		lines.append(L.t("PEAK · OVERTIME, A TEMPORARY WORKER OR DECLINING WORK"))
@@ -638,12 +639,16 @@ func show_roster() -> void:
 		People.keep_draft(model(),demand)
 		show_roster())
 	link(L.t("Apply this labour plan"),func(): act(People.apply_draft(model(),People.labour_plan(model(),labour_demand())),show_roster))
+	if model().s.has("business") and crew.size()>1:
+		link(L.t("Agree an adjusted work window"),func():
+			var window_page=load("res://game/ui/adjustment_page.gd").new(main)
+			window_page.back=show_roster
+			window_page.open())
 	if not peak.has("error"):
 		for option in peak.options:
 			if option.get("unavailable",false): continue
 			var kind: String=option.kind
 			link(L.f("Run the next shift on: %s",L.t(PEAK_NAMES[kind])),func(): act(People.choose_peak(model(),labour_demand(),kind),show_roster))
-	var crew: Array=present_crew()
 	if not crew.is_empty():
 		var index: int=crew.back()
 		if not People.restriction_active(model(),model().s.workers[index]):
