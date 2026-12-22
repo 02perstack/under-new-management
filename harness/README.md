@@ -48,6 +48,10 @@ logs, the before/after source manifest and the pass rule are unchanged, and
 and run alone after the pool, with the reason in `serial_suites`; config
 `serial_suites` (`{suite: reason}`) adds owner-declared cases. Four are declared today (the performance, speed, market performance and full campaign suites); see `harness/config.json`.
 
+`--shard K/N` runs share K of N, and `merge-evidence` joins the N reports into one; CI does this on separate machines.
+`suite-seconds.json` holds how long each suite took, and only decides which share a suite runs in. A suite missing from it
+counts as average. Refresh it now and then from passed CI reports: `python -m harness record-seconds REPORT.json...`.
+
 ### Symbol-bound review records (HAR-011)
 
 A review source ref may carry `symbol` (`{"path": "main.gd", "symbol": "save_game",

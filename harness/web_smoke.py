@@ -160,6 +160,7 @@ def run(web, evidence):
             report['browser'] = 'Chrome ' + browser.version
 
             def player(name):
+                for done in browser.contexts: done.close()  # a finished page keeps running the game and slows the next check
                 page = browser.new_context(viewport={'width': 1440, 'height': 900}, accept_downloads=True).new_page()
                 page.on('console', lambda m: log.append(f'{name} console {m.type}: {m.text}'))
                 page.on('pageerror', lambda e: log.append(f'{name} pageerror: {e}'))

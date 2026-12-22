@@ -1,11 +1,13 @@
 """HAR-010: parallel verify keeps every gate's meaning (fake suites; no Godot needed)."""
+import re
+import statistics
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from harness.core import concurrency_plan, merge_evidence, read_json, shard_suites, validate_evidence, verify, write_json
+from harness.core import ROOT, concurrency_plan, merge_evidence, read_json, record_seconds, shard_suites, validate_evidence, verify, write_json
 
 PASS = "print('PASS')"
 SUITES = {
@@ -115,6 +117,33 @@ class ParallelVerifyTests(unittest.TestCase):
         self.assertEqual(set('abcdefg'), set().union(*parts))
         self.assertEqual(7, sum(map(len, parts)))
         self.assertNotEqual(*[next(k for k, p in enumerate(parts) if s in p) for s in 'ab'])  # serial suites split up
+
+    def test_recorded_seconds_balance_the_shards_and_never_drop_a_suite(self):
+        config = dict(godot_suites=sorted('abcdefgh'), serial_suites={'c': 'x'})
+        seconds = {'harness-tests': 5, 'a': 60, 'b': 50, 'c': 30, 'd': 20, 'gone': 900}  # e to h have no record
+        parts = [shard_suites(config, (k, 3), seconds) for k in (1, 2, 3)]
+        self.assertEqual(sorted('abcdefgh'), sorted(name for part in parts for name in part))
+        self.assertEqual(3, len({next(k for k, p in enumerate(parts) if s in p) for s in 'abc'}))  # the long ones split up
+
+    def test_the_real_shards_run_every_suite_once_and_are_even(self):
+        config, seconds = read_json(ROOT/'harness/config.json'), read_json(ROOT/'harness/suite-seconds.json')
+        shards = re.search(r'shard: \[([\d, ]+)\]', (ROOT/'.github/workflows/harness.yml').read_text(encoding='utf-8'))[1].split(',')
+        n = len(shards)
+        self.assertEqual(list(range(1, n+1)), [int(k) for k in shards])
+        parts = [shard_suites(config, (k, n), seconds) for k in range(1, n+1)]
+        self.assertEqual(config['godot_suites'], sorted(name for part in parts for name in part))
+        typical = statistics.median(seconds.values())  # as shard_suites counts a new suite
+        work = [sum(seconds.get(s, typical) * (2 if s in config['serial_suites'] else 1) for s in part) for part in parts]
+        self.assertLess(max(work) - min(work), 0.2 * max(work))
+
+    def test_record_seconds_averages_passed_gates_of_known_suites(self):
+        gates = lambda a, b: dict(gates=[dict(name='trace', passed=True), dict(name='a_tests.gd', passed=True, seconds=a),
+                                         dict(name='b_tests.gd', passed=b < 100, seconds=b), dict(name='gone', passed=True, seconds=1)])
+        for name, report in (('one.json', gates(1, 4)), ('two.json', gates(3, 120))): write_json(self.root/name, report)
+        path = record_seconds([self.root/'one.json', self.root/'two.json'], self.root)
+        self.assertEqual({'a_tests.gd': 2, 'b_tests.gd': 4}, read_json(path))
+        write_json(self.root/'none.json', dict(gates=[]))
+        with self.assertRaises(ValueError): record_seconds([self.root/'none.json'], self.root)
 
     def test_merged_shards_validate_like_one_run(self):
         self.config({'a_tests.gd': PASS, 'b_tests.gd': PASS, 'c_tests.gd': PASS})

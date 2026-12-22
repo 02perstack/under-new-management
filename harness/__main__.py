@@ -1,7 +1,7 @@
 import argparse
 import json
 import sys
-from .core import ROOT, Ledger, doctor, trace_errors, verify, merge_evidence, validate_evidence, plan, run_task, recover, release_status
+from .core import ROOT, Ledger, doctor, trace_errors, verify, merge_evidence, record_seconds, validate_evidence, plan, run_task, recover, release_status
 
 
 def main():
@@ -17,6 +17,8 @@ def main():
     v.add_argument('--shard', default=None, help='K/N: run only shard K of N; join the shards with merge-evidence')
     m = sub.add_parser('merge-evidence', help='join shard reports into one verified run')
     m.add_argument('reports', nargs='+')
+    s = sub.add_parser('record-seconds', help='rewrite suite-seconds.json, which balances the shards, from verify reports')
+    s.add_argument('reports', nargs='+')
     p = sub.add_parser('plan')
     p.add_argument('task'); p.add_argument('requirements', nargs='+')
     p.add_argument('--max-attempts', type=int, default=2)
@@ -36,6 +38,8 @@ def main():
             validate_evidence(path); return 0
         elif args.command == 'merge-evidence':
             path=merge_evidence(args.reports); print(path); validate_evidence(path); return 0
+        elif args.command == 'record-seconds':
+            print(record_seconds(args.reports)); return 0
         elif args.command == 'release-check':
             result=release_status(release=args.release)
             print(json.dumps(result,indent=2)); return int(not result['release_verified'])
