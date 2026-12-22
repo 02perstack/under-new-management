@@ -73,8 +73,17 @@ func _initialize() -> void:
 	assert(FileAccess.get_file_as_string(Packs.STORAGE_PATH)==original)
 	DirAccess.make_dir_absolute(Packs.STORAGE_PATH+".pending")
 	assert(Packs.install(JSON.stringify(pack)).has("error"))
+	assert(Packs.remove("pack-3").contains("Previous library retained"))
 	assert(FileAccess.get_file_as_string(Packs.STORAGE_PATH)==original,"A pending-file write failure must retain the existing library.")
 	DirAccess.remove_absolute(Packs.STORAGE_PATH+".pending")
+	# ACC-4042 (#207): removing takes out that pack only; the text saved from the library installs again unchanged.
+	assert(Packs.remove("no-such-pack")=="That pack is not in the library.")
+	assert(FileAccess.get_file_as_string(Packs.STORAGE_PATH)==original)
+	var shared: String=JSON.stringify(Packs.load_installed().packs.filter(func(row): return row.id=="pack-3")[0])
+	assert(Packs.remove("pack-3").is_empty())
+	assert(Packs.load_installed().errors.is_empty() and Packs.load_installed().packs.size()==15 and not Packs.load_installed().packs.any(func(row): return row.id=="pack-3"))
+	assert(Packs.install(shared).get("installed",false))
+	assert(JSON.stringify(Packs.load_installed().packs.back())==shared)
 	var corrupt_library: Dictionary={"version":1,"packs":[pack,pack]}
 	var file=FileAccess.open(Packs.STORAGE_PATH,FileAccess.WRITE)
 	file.store_string(JSON.stringify(corrupt_library)); file.close()
@@ -84,6 +93,7 @@ func _initialize() -> void:
 	file.store_string("damaged"); file.close()
 	assert(not Packs.load_installed().errors.is_empty())
 	assert(Packs.install(JSON.stringify(pack)).has("error"))
+	assert(Packs.remove("pack-1").contains("kept unchanged"))
 	assert(FileAccess.get_file_as_string(Packs.STORAGE_PATH)=="damaged")
 	DirAccess.remove_absolute(Packs.STORAGE_PATH)
 	DirAccess.make_dir_absolute(Packs.STORAGE_PATH+".pending")
@@ -93,5 +103,5 @@ func _initialize() -> void:
 	if existed:
 		file=FileAccess.open(Packs.STORAGE_PATH,FileAccess.WRITE)
 		file.store_buffer(saved); file.close()
-	print("PASS: strict data-only content packs, schema/version/bounds, unique safe IDs, scenario validation, prior-preserving install/update, reload, library limit, write failure and runnable case.")
+	print("PASS: strict data-only content packs, schema/version/bounds, unique safe IDs, scenario validation, prior-preserving install/update/remove, save to a file and back, reload, library limit, write failure and runnable case.")
 	quit()
