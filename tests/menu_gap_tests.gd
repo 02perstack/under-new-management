@@ -120,6 +120,7 @@ func thumbnail_matches_save(game) -> void:
 		check(frame.has_point(picture.iso(corner)),"the whole site fits in the picture: %s at %s" % [corner,picture.iso(corner)])
 	check(picture.iso(far).y-picture.iso(Vector2(-0.5,-0.5)).y>picture.size.y*0.4,"the shop fills the picture")
 	picture.queue_free()
+	root.size=Vector2i(1440,900)
 	game.shell.open_title()
 	check(game.shell.find_child("SaveThumbnail",true,false)!=null,"Continue shows the picture")
 	for tick in 6: await process_frame

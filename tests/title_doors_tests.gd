@@ -105,6 +105,15 @@ func run() -> void:
 		var note: Label=shell.menu_box.get_node("ContinueCard").find_children("*","Label",true,false).back()
 		check(note.max_lines_visible==4 and note.text_overrun_behavior==TextServer.OVERRUN_TRIM_ELLIPSIS,"#1351 the Continue summary is capped at four lines with an ellipsis at %s" % str(long_window))
 		check(rows_in_view(shell),"#1351 Continue, Settings, Credits and Quit stay in view with a long save at %s" % str(long_window))
+	# The smallest window, in the longer language: the save's name shows and the bottom row still fits.
+	root.size=Vector2i(960,600)
+	L.select_locale("es")
+	shell.open_title()
+	await settle(6)
+	var small_note: Label=shell.menu_box.find_child("SaveSummary",true,false)
+	check(small_note.get_visible_line_count()==2 and small_note.size.y>=2*small_note.get_line_height(),"the save summary shows two lines at 960x600: %d" % small_note.get_visible_line_count())
+	check(rows_in_view(shell),"every title button stays in view with a save at 960x600 in Spanish")
+	L.select_locale("en")
 	root.size=Vector2i(1440,900)
 	# #1351: a returning player can read their shift and still reach the bottom row.
 	for window in [Vector2i(1440,900),Vector2i(1152,720)]:

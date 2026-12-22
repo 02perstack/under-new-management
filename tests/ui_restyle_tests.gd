@@ -202,6 +202,10 @@ func catalogue_checks(game) -> void:
 	var screen=game.build_catalogue
 	check(screen.visible and game.build_mode and not game.running,"Build tool opens the catalogue and pauses")
 	check(screen.tab_buttons.size()==8+5,"eight stage tabs and five site categories")
+	# ACC-3723: an unavailable button on the dark desk is duller than the paper buttons beside it, and Done and the tabs agree.
+	for button in [screen.done_button,screen.tab_buttons["stage:3"]]:
+		var dull: Color=button.get_theme_stylebox("disabled").bg_color
+		check(dull==Color("a3937a") and dull.get_luminance()<UiTheme.SAND.get_luminance()-0.2,"%s uses the dull sand face when unavailable: %s" % [button.name,dull.to_html(false)])
 	for index in 8:
 		check(screen.tab_buttons.has("stage:%d" % index),"stage tab %d" % index)
 	check(screen.tab=="stage:0" and screen.cards.size()==Catalogue.machines(0).size(),"first stage lists its machines")
