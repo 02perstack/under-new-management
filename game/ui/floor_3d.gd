@@ -82,6 +82,7 @@ func make_label(align: int) -> Label:
 	label.add_theme_stylebox_override("normal",main.box_style(UiTheme.CREAM,UiTheme.INK))
 	label.hide()
 	main.add_child(label)
+	main.move_child(label,main.floor_backdrop.get_index()+1)  # panels cover it
 	return label
 
 ## Called before every frame, beside the flat backdrop's own sync.
@@ -90,7 +91,7 @@ func sync(delta: float) -> void:
 	var covered: bool=main.shell.is_open() or is_instance_valid(main.view_3d)
 	visible=on and not covered
 	if aim!=null:
-		aim.visible=eyes and visible
+		aim.visible=eyes and visible and not reading()
 		prompt.visible=aim.visible
 	if not visible: return
 	position=Vector2.ZERO
@@ -152,12 +153,14 @@ func free_tile() -> Vector2i:
 
 func forward() -> Vector2: return Vector2(-sin(heading),-cos(heading))
 
+func reading() -> bool: return main.report_panel.visible or main.people_panel.visible
+
 func typing() -> bool:
 	var focus: Control=get_viewport().gui_get_focus_owner()
 	return focus is LineEdit or focus is TextEdit or focus is SpinBox
 
 func walk(delta: float) -> void:
-	if typing() or not get_window().has_focus(): return
+	if typing() or reading() or not get_window().has_focus(): return
 	var ahead: float=float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP))-float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))
 	var side: float=float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT))-float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))
 	heading+=(float(Input.is_key_pressed(KEY_Q))-float(Input.is_key_pressed(KEY_E)))*1.8*delta
@@ -233,7 +236,7 @@ func key_input(event: InputEvent) -> bool:
 	if not eyes or not visible or not event.pressed: return false
 	match event.keycode:
 		KEY_ESCAPE:
-			if main.active_drawer!="" or main.report_panel.visible: return false
+			if main.active_drawer!="" or reading(): return false
 			leave_eyes()
 		KEY_ENTER,KEY_KP_ENTER: use()
 		KEY_N: note_hazard()

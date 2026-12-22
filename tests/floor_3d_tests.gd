@@ -127,6 +127,8 @@ func training() -> void:
 	await frames()
 	var desk=game.operations_desk.safety_management
 	check(game.report_panel.visible and desk.tabs[desk.tab].TITLE=="Safety walk" and desk.tabs[desk.tab].machine==4,"N opens the walk's note at the machine you look at")
+	floor_3d.sync(0.0)
+	check(not floor_3d.aim.visible and not floor_3d.prompt.visible,"first person's labels leave an open page clear")
 	game.report_panel.hide()
 	floor_3d.leave_eyes()
 	await frames()
