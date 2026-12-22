@@ -121,7 +121,7 @@ func place() -> void:
 
 ## The canvas shrinks with a small window; the board's words shrink less, as on the report pages.
 func text_scale() -> float:
-	var pixels: Vector2=Vector2(get_window().size) if is_inside_tree() else Vector2(1440,900)
+	var pixels: Vector2=Vector2(UiTheme.window_pixels(get_window())) if is_inside_tree() else Vector2(1440,900)
 	return clampf(1.0/maxf(minf(pixels.x/1440.0,pixels.y/900.0),0.01),1.0,1.5)
 
 func size_buttons() -> void:
