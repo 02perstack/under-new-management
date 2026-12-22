@@ -144,7 +144,7 @@ class MiniMap extends Button:
 			if worker.has("departed"): continue
 			var p=point(Vector2(game.model.cell_vec(IdleDuties.shown_cell(worker))),scale_factor,offset)
 			Batched.circle(canvas,p,2.5 if index!=game.selected_worker else 4.0,UiTheme.TEAL_DARK if index!=game.selected_worker else UiTheme.TANGERINE)
-		var centre_cell: Vector2=Vector2(game.from_screen(Vector2(720,470)))
+		var centre_cell: Vector2=Vector2(game.from_screen(game.floor_camera.middle(Vector2(720,470))))
 		var c=point(centre_cell,scale_factor,offset)
 		Batched.rect(canvas,Rect2(c-Vector2(14,9),Vector2(28,18)),UiTheme.INK,false,2.0)
 
@@ -964,10 +964,12 @@ func rail_pressed(caption: String) -> void:
 	sync()
 
 
-## Positions every HUD element for the 1440 × 900 design canvas. Compact windows (under 1000 × 625
+## Positions every HUD element for the 1440 × 900 design canvas, wider on a phone (V04). Compact windows (under 1000 × 625
 ## pixels) get larger type and targets because the canvas is scaled down.
 func layout(is_compact: bool, extra: int) -> void:
 	compact=is_compact
+	# V04: on a phone the canvas is wider; the left group stays, the right group moves out and centred parts move halfway.
+	var wide: float=host.extra_width
 	text_extra=extra
 	var body: int=(20 if compact else 14)+extra
 	var caption: int=(16 if compact else 11)+extra
@@ -1009,14 +1011,14 @@ func layout(is_compact: bool, extra: int) -> void:
 	var order_width: float=0.0
 	if host.order_button.visible: order_width=host.order_button.get_theme_font("font").get_string_size(L.t("Choose order"),HORIZONTAL_ALIGNMENT_LEFT,-1,body).x+34.0
 	var order_space: float=order_width+6.0 if order_width>0.0 else 0.0
-	var centre_left: float=720.0-(order_space+run_width+6.0+speed_size)*0.5
+	var centre_left: float=720.0+wide*0.5-(order_space+run_width+6.0+speed_size)*0.5
 	place(host.order_button,Rect2(centre_left,top,order_width,row_height),body)
 	place(host.play_button,Rect2(centre_left,top,run_width,row_height),body)
 	speed_box.position=Vector2(centre_left+run_width+6.0,top)
 	speed_box.size=Vector2(speed_size,row_height)
 	place(host.speed_picker,Rect2(speed_box.position,Vector2(speed_size,row_height)))
 	# Right: Build, Crew, Orders, Business and Menu, each an icon over its name.
-	var right: float=1420.0
+	var right: float=1420.0+wide
 	var button_width: float=row_height+(22.0 if compact else 16.0)
 	# Large text widens every strip button to the longest caption, so captions grow instead of shrinking.
 	var caption_font: Font=top_buttons[0].get_theme_font("font")
@@ -1057,14 +1059,14 @@ func layout(is_compact: bool, extra: int) -> void:
 		host.experiment_panel.position.y=maxf(160.0,under)
 		host.experiment_panel.get_child(0).custom_minimum_size.y=705.0-host.experiment_panel.position.y
 		host.experiment_panel.reset_size()
-	place(host.compare,Rect2(320,under,800,(52 if compact else 36)),(body-4 if compact else 11+extra))
+	place(host.compare,Rect2(320+wide*0.5,under,800,(52 if compact else 36)),(body-4 if compact else 11+extra))
 	host.compare.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	host.compare.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	host.compare.add_theme_stylebox_override("normal",UiTheme.panel_style(UiTheme.CREAM,12,UiTheme.INK,2,0))
 	host.compare.add_theme_color_override("font_color",UiTheme.TEAL_DARK)
 	host.compare.add_theme_font_override("font",UiTheme.strong_font())
 	var overlay_top: float=under
-	place(host.overlay_legend,Rect2(360,under+(54 if compact else 38),720,24),caption+1)
+	place(host.overlay_legend,Rect2(360+wide*0.5,under+(54 if compact else 38),720,24),caption+1)
 	host.overlay_legend.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	host.floor_camera.show_legend()
 	host.overlay_legend.add_theme_color_override("font_color",UiTheme.INK)
@@ -1105,19 +1107,19 @@ func layout(is_compact: bool, extra: int) -> void:
 	# #68: the walls row is gone (the rail's Walls button cycles it) and the camera buttons sit on the mini-map.
 	camera_box.reset_size()
 	var camera_size: Vector2=camera_box.get_combined_minimum_size()
-	camera_box.position=Vector2(1420-camera_size.x,bottom-map_size.y-8-camera_size.y)
+	camera_box.position=Vector2(1420+wide-camera_size.x,bottom-map_size.y-8-camera_size.y)
 	var crew_left: float=left
 	crew_box.position=Vector2(crew_left,bottom-(66 if compact else 58))
 	layout_crew()
-	place(minimap,Rect2(Vector2(1420,bottom)-map_size,map_size))
+	place(minimap,Rect2(Vector2(1420+wide,bottom)-map_size,map_size))
 	# On a phone the row keeps room for two lines of a long notice, so the second one covers nothing.
 	var status_height: float=38.0 if compact else 32.0
 	if UiTheme.window_scale(window)<0.5: status_height=ceilf(UiTheme.on_screen(12.0,window)*2.2)
 	var status_top: float=crew_box.position.y-8.0-status_height
-	place(status_box,Rect2(left,status_top,1200-left,status_height))
-	place(host.status,Rect2(left+12,status_top+4,1176-left,status_height-8.0),(int(UiTheme.on_screen(14.0,window)) if compact else 14)+extra)
+	place(status_box,Rect2(left,status_top,1200+wide-left,status_height))
+	place(host.status,Rect2(left+12,status_top+4,1176+wide-left,status_height-8.0),(int(UiTheme.on_screen(14.0,window)) if compact else 14)+extra)
 	status_font=host.status.get_theme_font_size("font_size")
-	place(next_goal,Rect2(left,status_top,1200-left,status_box.size.y),host.status.get_theme_font_size("font_size"))
+	place(next_goal,Rect2(left,status_top,1200+wide-left,status_box.size.y),host.status.get_theme_font_size("font_size"))
 	notice_rect=status_box.get_rect()
 	host.status.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	# #317: the job ticket stands above the notice line; alerts and the other shortcuts sit beside it.
@@ -1137,7 +1139,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	place(ghost_button,Rect2(left+10+notice_width,status_top-3*target-26,side,target),body-1)
 	# Captions (PX-087) stack upward from the status line to the right edge, clear of the mini-map, and wrap.
 	var caption_left: float=left+10+notice_width+(340 if compact else 270)
-	caption_area=Rect2(caption_left,minf(status_top-10,bottom-map_size.y-8),1420-caption_left,body)
+	caption_area=Rect2(caption_left,minf(status_top-10,bottom-map_size.y-8),1420+wide-caption_left,body)
 	arrange_captions()
 	var tool_size: Vector2=Vector2(220,maxf(54.0,target)) if compact else Vector2(196,UiTheme.TARGET)
 	# #43: the tool grid wraps before the camera buttons and mini-map.
@@ -1183,7 +1185,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	place(rotate_button,rotate_slot,body)
 	place(rooms_button,Rect2(left+grid_width-(150 if spare else 308),tools_top-tool_size.y-8,150,tool_size.y),body)
 	# Inspector column and drawers sit under the overlay row.
-	place(worker_card,Rect2(1138,overlay_top,284,0))
+	place(worker_card,Rect2(1138+wide,overlay_top,284,0))
 	worker_card.custom_minimum_size.x=(360 if compact else 284)
 	dock_card()
 	for label in [worker_role,worker_profile,worker_energy,worker_mood,worker_now,worker_statuses,worker_notice]: label.add_theme_font_size_override("font_size",body-1)
@@ -1212,7 +1214,7 @@ func layout_crew() -> void:
 	# A larger crew scrolls: the portraits stay left of the mini-map, with arrows, wheel and keyboard focus.
 	var shown: int=avatars.filter(func(avatar): return avatar.visible).size()
 	var wanted: float=shown*diameter+maxf(0.0,shown-1.0)*6.0
-	var limit: float=CREW_RIGHT-crew_box.position.x-28.0
+	var limit: float=CREW_RIGHT+host.extra_width-crew_box.position.x-28.0
 	var overflow: bool=wanted>limit
 	crew_back.visible=overflow
 	crew_next.visible=overflow
@@ -1324,7 +1326,7 @@ func sync_crew() -> void:
 
 ## #62: a long machine name or large text widens the card; it grows to the left, never off the window.
 func dock_card() -> void:
-	worker_card.position.x=1422.0-maxf(worker_card.size.x,worker_card.get_combined_minimum_size().x)
+	worker_card.position.x=1422.0+host.extra_width-maxf(worker_card.size.x,worker_card.get_combined_minimum_size().x)
 
 func sync_worker_card() -> void:
 	var index: int=host.selected_worker
@@ -1614,7 +1616,7 @@ func sync() -> void:
 	if placing: rooms_button.hide()
 	# A new language or price can need a taller row than the last layout measured.
 	if host.build_mode and host.build_tools.any(func(tool): return tool.size.y>tool_height+0.5): layout(compact,text_extra)
-	rotate_button.position=Vector2(1260,camera_box.position.y-rotate_slot.size.y-8) if card_move or placing else rotate_slot.position
+	rotate_button.position=Vector2(1260+host.extra_width,camera_box.position.y-rotate_slot.size.y-8) if card_move or placing else rotate_slot.position
 	cancel_move_button.text=L.t("Cancel placement" if placing else "Cancel move")
 	cancel_move_button.visible=card_move or placing
 	cancel_move_button.position=rotate_button.position-Vector2(rotate_slot.size.x+20,0)
@@ -1826,7 +1828,7 @@ var notice_rect: Rect2
 
 func fit_notice() -> void:
 	var font: Font=host.status.get_theme_font("font")
-	var room: float=1200.0-notice_left
+	var room: float=1200.0+host.extra_width-notice_left
 	# Larger floor text asked for bigger letters, so it goes straight to two lines, unless a desk needs the room.
 	var least: int=status_font if (text_extra>0 and not desk_open()) or not host.is_inside_tree() else mini(status_font,ceili(UiTheme.on_screen(12.0,UiTheme.window_pixels(host.get_window()))))
 	var fitted: int=status_font
@@ -2028,11 +2030,12 @@ func caption_slot_around(showing: Array, blocked: Array[Rect2]) -> Dictionary:
 	var bottom: float=caption_area.position.y
 	var font_size: int=int(caption_area.size.y)
 	var tools_bottom: float=minf(bottom,host.build_hint.position.y-6.0)
-	var choices: Array=[[left,bottom,caption_area.size.x],[left,bottom,1130.0-left],[1134.0,bottom,286.0],[left,tools_bottom,caption_area.size.x],
-		[left,tools_bottom,1130.0-left],[1134.0,tools_bottom,286.0],[100.0,(goals_box.position.y if goals_box.visible else ticket_bottom)-8.0,212.0]]
+	var column: float=1134.0+host.extra_width
+	var choices: Array=[[left,bottom,caption_area.size.x],[left,bottom,column-4.0-left],[column,bottom,286.0],[left,tools_bottom,caption_area.size.x],
+		[left,tools_bottom,column-4.0-left],[column,tools_bottom,286.0],[100.0,(goals_box.position.y if goals_box.visible else ticket_bottom)-8.0,212.0]]
 	# #1214: before falling back onto the camera buttons, stack above them.
 	choices.insert(3,[left,camera_box.position.y-8.0,caption_area.size.x])
-	choices.insert(4,[1134.0,camera_box.position.y-8.0,286.0])
+	choices.insert(4,[column,camera_box.position.y-8.0,286.0])
 	if host.report_panel.visible:
 		choices.push_front([110.0,895.0,1210.0])
 	var chosen: Array=choices[2] if host.report_panel.visible or host.business_panel.visible else choices[0]
@@ -2064,8 +2067,8 @@ func caption_slot_around(showing: Array, blocked: Array[Rect2]) -> Dictionary:
 			break
 	# #68: the lens tabs are gone, so interface captions take the row under the top strip.
 	var chip_list: Rect2=Rect2(310.0,strip_under,0.0,UiTheme.TARGET)
-	var strips: Array=[Rect2(chip_list.end.x+10.0,chip_list.position.y,maxf(190.0,1128.0-chip_list.end.x-10.0),UiTheme.TARGET),
-		Rect2(1134,chip_list.position.y,286,UiTheme.TARGET),Rect2(100,chip_list.position.y,212,UiTheme.TARGET)]
+	var strips: Array=[Rect2(chip_list.end.x+10.0,chip_list.position.y,maxf(190.0,column-6.0-chip_list.end.x-10.0),UiTheme.TARGET),
+		Rect2(column,chip_list.position.y,286,UiTheme.TARGET),Rect2(100,chip_list.position.y,212,UiTheme.TARGET)]
 	# A tall caption stack can reach the strip row (a lowered strip, #43), so the strip stops short of it.
 	if stack.size.y>0.0:
 		if stack.intersects(strips[0]): strips[0].size.x=maxf(190.0,stack.position.x-10.0-strips[0].position.x)

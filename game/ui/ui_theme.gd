@@ -544,6 +544,18 @@ static func page_pixels(size: Vector2i, density: float) -> Vector2i:
 static func window_scale(pixels: Vector2i) -> float:
 	return minf(float(pixels.x)/1440.0,float(pixels.y)/900.0)
 
+## V04: a phone held sideways is flatter than the canvas, which left black bars at its sides. There the canvas grows
+## sideways to fill it. Every larger window, and a phone held upright, keeps the plain 1440 x 900 canvas.
+static func phone_window(pixels: Vector2i) -> bool:
+	return window_scale(pixels)<0.5 and pixels.x*900>pixels.y*1440
+
+## Sets how the canvas fits this window and returns the width it has beyond 1440.
+static func fit_canvas(window: Window) -> float:
+	var phone: bool=phone_window(window_pixels(window))
+	var aspect: Window.ContentScaleAspect=Window.CONTENT_SCALE_ASPECT_EXPAND if phone else Window.CONTENT_SCALE_ASPECT_KEEP
+	if window.content_scale_aspect!=aspect: window.content_scale_aspect=aspect
+	return maxf(0.0,window.get_visible_rect().size.x-1440.0) if phone else 0.0
+
 ## #326: below 90% scale the HUD switches to its compact layout, whose larger canvas sizes keep text and targets
 ## at a readable size on screen instead of shrinking with the window.
 static func compact_window(pixels: Vector2i) -> bool:

@@ -98,6 +98,7 @@ var placement_findings: Array=[]
 var pending_paste: Dictionary={}
 var clipboard: Dictionary={}
 var origin = Vector2(735,315)
+var extra_width: float=0.0  ## V04: canvas width beyond 1440 on a phone; half of it moves the floor and centred panels
 var orders_drawer: Array[Node]=[]
 var upgrade_button: Button
 var station_drawer: Array[Node]=[]
@@ -556,6 +557,12 @@ func button_at(text: String, rect: Rect2, action: Callable, accent: bool = false
 	return b
 
 func layout_floor_toolbar() -> void:
+	var fitted: float=UiTheme.fit_canvas(get_window())
+	var grown: float=fitted-extra_width  # read after fit_canvas, which can lay everything out by itself
+	extra_width=fitted
+	origin.x+=grown*0.5
+	for plain in [save_panel,product_panel,experiment_panel,help_panel]:
+		if plain!=null: plain.position.x+=grown*0.5
 	var pixels=UiTheme.window_pixels(get_window())
 	var compact: bool=UiTheme.compact_window(pixels)
 	for control in optional_toolbar: control.visible=not compact
@@ -2493,7 +2500,7 @@ func rotate_camera(step: int) -> void: floor_camera.rotate_camera(step)
 
 const ZOOM_ANCHOR=Vector2(720,470)
 
-func zoom_camera(amount: float, anchor: Vector2=ZOOM_ANCHOR) -> void: floor_camera.zoom_camera(amount,anchor)
+func zoom_camera(amount: float, anchor: Vector2=floor_camera.middle(ZOOM_ANCHOR)) -> void: floor_camera.zoom_camera(amount,anchor)
 
 func layout_history_step(forward: bool) -> void: placement_tool.layout_history_step(forward)
 
@@ -2504,7 +2511,7 @@ func jump_to_event(row: Dictionary) -> Dictionary:
 	if int(row.get("station",-1))>=0: selected_station=int(row.station)
 	if int(row.get("worker",-1))>=0: selected_worker=int(row.worker)
 	var cell: Array=row.get("cell",[])
-	if cell.size()==2: floor_camera.centre_floor(Vector2i(int(cell[0]),int(cell[1])),size*0.5)
+	if cell.size()==2: floor_camera.centre_floor(Vector2i(int(cell[0]),int(cell[1])),Vector2(720,450))
 	refresh()
 	return {"order":tracked_order,"station":selected_station,"worker":selected_worker,"centre":from_screen(size*0.5)}
 
