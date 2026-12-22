@@ -35,8 +35,9 @@ func run() -> void:
 	root.add_child(game)
 	await process_frame
 	game.launch_business(1)
-	game.shell.close_menu()
+	game.shell.enter_session()
 	await frames()
+	check(not game.shell.is_open(),"no menu covers the workshop")
 	await there_and_back()
 	await movement()
 	await small_windows()
