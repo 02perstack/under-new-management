@@ -133,7 +133,7 @@ const COMPOSED=[
 	"Last shift review %+d: %s",
 	"Request: %dm–%dm away for %s · %s",
 	"NOTICE · leaves at shift %d · %s%s",
-	"#%d · minute %d · %s (%s) · %s %s · %s → %s%s",
+	"#%d · minute %d · %s (%s) · %s: %s%s%s",
 	"  %s · used %d times · %s%s",
 	"It %s takt.",
 	"%d × %s for order %s%s.",

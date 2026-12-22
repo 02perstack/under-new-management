@@ -2,6 +2,7 @@ extends SceneTree
 ## ACC-250 (PX-043, PX-044) delegation with limits, a named backup and an audit trail;
 ## ACC-251 (HF-29) site roles with recovery authority and scripted cases.
 
+const L=preload("res://game/ui/localization.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
 const Save=preload("res://game/sim/save_validation.gd")
@@ -195,6 +196,18 @@ func audit_trail() -> void:
 	check(trail.map(func(entry): return int(entry.id))==[1,2,3],"audit ids are sequential")
 	var lines: Array=Delegation.audit_lines(model,"dock")
 	check(lines.size()==3 and lines[1].contains("Mara (holder)") and lines[2].contains("refused"),"the trail reads as lines: "+str(lines))
+	# ACC-4021: every action reads as words, and the whole trail in Spanish.
+	Delegation.appoint(model,"floor",1,2,500)
+	Delegation.appoint(model,"quality",3,2,500)
+	for step in [["floor","stop_work",0],["floor","service",0],["floor","overtime",0],["floor","purchase",1],["quality","quality_hold",-1]]: Delegation.act(model,step[0],step[1],step[2],10)
+	lines=Delegation.audit_lines(model)
+	check(lines.any(func(line): return line.contains(" · stop work: ")) and not lines.any(func(line): return line.contains("_")),"no raw action name shows: "+str(lines))
+	for line in lines: check(L.untranslated_parts(line).filter(func(part): return not part in model.s.workers.map(func(worker): return worker.name)).is_empty(),"%s | %s" % [line,L.untranslated_parts(line)])
+	L.install()
+	L.select_locale("es")
+	check(L.dynamic(lines[5])=="#6 · minuto 3 · Jules (titular) · detener el trabajo: Corte · parada desactivada · quedan 500 $ de presupuesto → parada activada · quedan 500 $ de presupuesto","a stop reads in Spanish: "+L.dynamic(lines[5]))
+	check(L.dynamic(lines[6]).contains("Corte desgaste 0 → Corte fuera de servicio 0 min · rechazado: "),"and so does a refusal: "+L.dynamic(lines[6]))
+	L.select_locale("en")
 	check(round_trip(model),"the audit trail survives save and reload")
 	for crafted in [["actor_index",9],["result","maybe"],["id",0],["minute",99],["actor",7],["amount",-1]]:
 		var bad: Dictionary=JSON.parse_string(JSON.stringify(model.s))

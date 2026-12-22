@@ -937,7 +937,9 @@ const TEMPLATES=[
 const MESSAGES={
 	"1 Identify: %s":"t",
 	"3 Subordinate: %s (a pressure heuristic from operation counts, not proof of capacity).":"t",
-	"#%d · minute %d · %s (%s) · %s · %s → %s":"nnotttt",
+	"#%d · minute %d · %s (%s) · %s: %s · %s → %s":"nntttttt",
+	"#%d · minute %d · %s (%s) · %s: %s · refused: %s":"nnttttt",
+	"#%d · minute %d · %s (%s) · %s: %s · %s → %s · refused: %s":"nnttttttt",
 	"refused: %s":"t",
 	"minute %d (%d open maintenance orders)":"nn",
 	"%s at %s · index %s · %s · controls: %s · %s":"ttotlt",

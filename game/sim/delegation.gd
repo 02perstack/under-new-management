@@ -383,8 +383,8 @@ static func audit_lines(model, filter_role: String="") -> Array:
 	var lines: Array=[]
 	for entry in model.s.get(KEY,{}).get("audit",[]):
 		if not filter_role.is_empty() and entry.role!=filter_role: continue
-		lines.append("#%d · minute %d · %s (%s) · %s %s · %s → %s%s" % [int(entry.id),int(entry.minute),entry.actor,entry.authority,entry.action,entry.target,
-			entry.before,entry.after," · refused: "+entry.reason if entry.result=="refused" else ""])
+		lines.append("#%d · minute %d · %s (%s) · %s: %s%s%s" % [int(entry.id),int(entry.minute),entry.actor,entry.authority,str(entry.action).replace("_"," "),entry.target,
+			"" if str(entry.before+entry.after).is_empty() else " · %s → %s" % [entry.before,entry.after]," · refused: "+entry.reason if entry.result=="refused" else ""])
 	return lines
 
 # ---------------------------------------------------------------- scripted cases (HF-29)
