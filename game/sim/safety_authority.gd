@@ -12,6 +12,8 @@ const Units=preload("res://game/sim/units.gd")
 
 const KEY="safety_authority"
 const WORK_KINDS=["guarding","stored_energy","hot_work"]
+## Repairing or servicing a machine means working on its stored energy, so that is the authorisation it needs.
+const SERVICE_KIND="stored_energy"
 const MAX_CONTRACTORS=16
 const MAX_PERMITS=64
 
@@ -73,6 +75,7 @@ static func authorise(model, person: Dictionary, station: int, kind: String, by:
 	if permit_index(model,person,station,kind)>=0: return "Already authorised."
 	if data(model).permits.size()>=MAX_PERMITS: return "The authorisation record is full."
 	data(model).permits.append({"type":person.type,"index":int(person.index),"station":station,"kind":kind,"by":by,"minute":int(model.s.minute)})
+	if kind==SERVICE_KIND: model.s.stations[station].authorised_service=true
 	return "%s is authorised for %s at %s." % [person_name(model,person),Hazards.KINDS[kind].title,model.station_name(model.s.stations[station])]
 
 ## `by` is the employee named as withdrawing it; -1 withdraws without a name.
@@ -130,6 +133,21 @@ static func start_work(model, person: Dictionary, station: int, kind: String) ->
 	var row: Dictionary=check(model,person,station,kind)
 	return ("Work may start: %s is present, competent and authorised." % person_name(model,person)) if row.allowed else ("Work blocked. " + row.reason)
 
+## Why a repair or service may not start on this machine ("" when it may). It needs one person who is here, competent
+## and authorised, but only on a machine someone was once signed for: signing it starts the rule there, and withdrawing
+## the signature does not end it. Older saves carry no such mark and work as before. Changes nothing.
+static func service_block(model, station: int) -> String:
+	if not model.s.stations[station].get("authorised_service",false): return ""
+	var reason: String=""
+	for p in model.s.get(KEY,{}).get("permits",[]):
+		if int(p.station)!=station or p.kind!=SERVICE_KIND or not person_ok(model,p): continue
+		var row: Dictionary=check(model,p,station,SERVICE_KIND)
+		if row.allowed: return ""
+		reason=row.reason
+	var machine: String=model.station_name(model.s.stations[station])
+	if reason.is_empty(): return "No repair or service may start on %s: nobody is authorised for it. Have someone signed for stored energy under Safety management, Authorised work." % machine
+	return "No repair or service may start on %s yet. %s" % [machine,reason]
+
 ## One row per person (employees, then contractors) for one machine and work kind.
 static func board(model, station: int, kind: String) -> Array:
 	var rows: Array=[]
@@ -143,6 +161,7 @@ static func board(model, station: int, kind: String) -> Array:
 	return rows
 
 static func valid_state(state: Dictionary) -> bool:
+	if state.stations.any(func(machine): return not machine.get("authorised_service",false) is bool): return false
 	if not state.has(KEY): return true
 	var d=state[KEY]
 	if not d is Dictionary or not d.get("contractors") is Array or not d.get("permits") is Array: return false

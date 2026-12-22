@@ -22,8 +22,22 @@ func check_profile_boundaries() -> void:
 		assert(not Profile.permits(runtime,env,user_dir),"Reject external "+key)
 		env[key]=profile
 
+## #1350 (ACC-4045): the real game started with --qa and one profile folder outside harness/runtime stops before play.
+## The bad folder is made up, and it is one this system never uses, so nothing is written outside the checkout.
+func check_unsafe_start() -> void:
+	var key: String="XDG_CACHE_HOME" if OS.get_name()=="Windows" else "LOCALAPPDATA"
+	var outside: String=ProjectSettings.globalize_path("res://harness").path_join("outside-runtime")
+	var kept: String=OS.get_environment(key)
+	OS.set_environment(key,outside)
+	var output: Array=[]
+	var code: int=OS.execute(OS.get_executable_path(),["--headless","--path",ProjectSettings.globalize_path("res://"),"--","--qa"],output,true)
+	OS.set_environment(key,kept)
+	assert(code==1 and "".join(output).contains("refusing automated play outside an isolated profile"),"An unsafe profile is refused: %d %s" % [code,"".join(output).right(400)])
+	assert(not DirAccess.dir_exists_absolute(outside),"Nothing is written to the unsafe folder")
+
 func run_test() -> void:
 	check_profile_boundaries()
+	check_unsafe_start()
 	var game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame

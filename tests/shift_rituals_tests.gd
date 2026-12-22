@@ -12,6 +12,7 @@ const Huddle=preload("res://game/sim/huddle.gd")
 const Handover=preload("res://game/sim/handover.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
+const People=preload("res://game/sim/people.gd")
 const L=preload("res://game/ui/localization.gd")
 
 var game
@@ -60,6 +61,8 @@ func run() -> void:
 	root.add_child(game)
 	await process_frame
 	huddle()
+	briefing()
+	adjusted_window()
 	handover("full")
 	handover("omit")
 	handover("inspect")
@@ -85,6 +88,89 @@ func huddle() -> void:
 	check(page().contains("15 person-minutes"),"the page shows the cost")
 	press("Hold the huddle")
 	check(Huddle.section(model).records.size()==1 and actions.size()==1,"pressing hold again records no second huddle or action")
+
+## ACC-4040 (#543): from the huddle page, one item told to three people who share no first language. It is refused
+## until each has the support they asked for and there is time to say it back; then it is recorded and paid once.
+func briefing() -> void:
+	var model=huddle_fixture()
+	install(model)
+	game.shift_rituals.show_huddle()
+	press("Brief a team with several first languages")
+	var state: String=JSON.stringify(model.s)
+	press("Hold the briefing")
+	check(page().contains("Choose at least one item") and JSON.stringify(model.s)==state,"nothing shared is refused: "+page())
+	press("Share:")
+	check(page().contains("Mara asks for an interpreter.") and page().contains("Jules asks for a demonstration at the machine.") and page().contains("Ren asks for notes in their own language.") and page().contains("Cannot say the action back yet."),"each person asks for their own support: "+page())
+	press("Hold the briefing")
+	check(page().contains("Someone has no support yet.") and JSON.stringify(model.s)==state,"no support arranged is refused")
+	for name in ["Mara","Jules","Ren"]: press("Support for "+name)
+	press("Hold the briefing")
+	check(page().contains("Someone cannot say the action back yet.") and JSON.stringify(model.s)==state,"support nobody asked for does not get the message across")
+	press("Support for Jules")
+	for turn in 2: press("Support for Ren")
+	check(not page().contains("Cannot say the action back yet.") and page().count("Says back: ")==3,"everyone says the action back")
+	check(page().contains("1 item(s) with 3 people need at least 6 minutes"),"the page adds the time to say it back")
+	press("Hold the briefing")
+	check(page().contains("That is too short") and JSON.stringify(model.s)==state,"five minutes are refused")
+	press("Duration: 5 minutes")
+	press("Hold the briefing")
+	var records: Array=Huddle.section(model).records
+	check(records.size()==1 and records[0].access.size()==3 and records[0].person_minutes==30 and model.s.business.daily_actions.size()==1,"the briefing is recorded with its cost and one owned action")
+	check(page().contains("BRIEFINGS HELD") and page().contains("Mara: an interpreter"),"the page lists who had which support")
+	check(model.s.stations[2].broken and model.validate_state(),"the machine stays broken and the state is valid")
+	press("Hold the briefing")
+	check(records.size()==1,"pressing again records nothing more")
+
+## ACC-4041 (#543): the page from the roster board reserves a colleague's time only when both people agree and next
+## shift's work stays covered.
+func adjusted_window() -> void:
+	var model=huddle_fixture()
+	install(model)
+	game.people_surface.demand=0
+	game.people_surface.show_roster()
+	press("Agree an adjusted work window")
+	var state: String=JSON.stringify(model.s)
+	check(page().contains("Asked for, 220m–260m") and page().contains("Other time, 340m–380m") and page().contains("Mara can still work 3h 0m"),"both times are planned against next shift's work: "+page())
+	press("Reserve the agreed time")
+	check(page().contains("Both people must agree first.") and JSON.stringify(model.s)==state,"nobody asked, nothing reserved")
+	press("Mara: not asked yet")
+	press("Jules: not asked yet")
+	press("Jules: agrees")
+	press("Reserve the agreed time")
+	check(JSON.stringify(model.s)==state,"a representative who does not agree keeps it open")
+	press("Ask both about: the time asked for")
+	check(links().any(func(b): return b.text.begins_with("Mara: not asked yet")) and links().any(func(b): return b.text.begins_with("Jules: not asked yet")),"a new proposal is asked again")
+	press("Mara: not asked yet")
+	press("Jules: not asked yet")
+	press("Reserve the agreed time")
+	check(People.reserved_at(model.s.workers[0],340)=="Consulted protected time" and People.reserved_at(model.s.workers[0],220).is_empty(),"the agreed time is reserved: "+page())
+	check(page().contains("Agreed: Mara has protected time 340m–380m. Jules spoke for the crew.") and model.validate_state(),"the page confirms it")
+	press("Representative: Jules")
+	check(not links().any(func(b): return b.text.begins_with("Representative: Mara")),"nobody represents themselves")
+	# Work the crew cannot cover without the colleague: both agree and it is still refused with the reason.
+	model=huddle_fixture()
+	for index in [2,3]: model.s.workers[index].departed={"minute":0,"shift":1,"cause":"resigned"}
+	model.s.workers[1].personal_leave=[[220,440]]
+	model.s.workers[1].onboarding={"until_shift":2}
+	model.s.workers[0].personal_leave=[[420,440]]
+	install(model)
+	game.people_surface.show_roster()
+	press("Agree an adjusted work window")
+	for turn in 2: press("Asked for: lasts")
+	press("Mara: not asked yet")
+	press("Jules: not asked yet")
+	state=JSON.stringify(model.s)
+	press("Reserve the agreed time")
+	check(page().contains("cannot cover next shift's work") and JSON.stringify(model.s)==state,"uncovered work refuses the time: "+page())
+	game.people_surface.demand=1
+	press("Reserve the agreed time")
+	press("Back to roster board")
+	press("Agree an adjusted work window")
+	press("Mara: not asked yet")
+	press("Jules: not asked yet")
+	press("Reserve the agreed time")
+	check(page().contains("not covered even without this"),"a gap that was already there is named as such: "+page())
+	game.people_surface.demand=0
 
 ## mode: "full" writes the fault (repaired at minute 26), "omit" leaves it out (found on the walk at 10, back at 35),
 ## "inspect" leaves it out but the incoming lead inspects it from the page (26).
@@ -136,6 +222,13 @@ func spanish() -> void:
 	install(huddle_fixture())
 	game.shift_rituals.show_huddle()
 	check(page().contains("REUNIÓN DE ARRANQUE") and links().any(func(b): return b.text=="Celebrar la reunión"),"the huddle page renders in Spanish")
+	press("Compartir")
+	press("Informar a un equipo")
+	check(L.dynamic("Order 08 waits: Sheet stock")=="El pedido 08 espera: "+L.t("Sheet stock"),"a waiting order on the board reads in Spanish: "+L.dynamic("Order 08 waits: Sheet stock"))
+	check(page().contains("REUNIÓN EN VARIOS IDIOMAS") and page().contains("Mara pide un intérprete."),"the briefing renders in Spanish: "+page())
+	game.people_surface.show_roster()
+	press("Acordar un horario adaptado")
+	check(page().contains("HORARIO ADAPTADO") and page().contains("dentro de la cobertura cualificada") and links().any(func(b): return b.text=="Mara: sin preguntar (cambiar)"),"the adjusted window renders in Spanish: "+page())
 	install(handover_fixture())
 	game.shift_rituals.show_handover()
 	check(page().contains("TRASPASO DE TURNO") and page().contains("averiada y sin reparar"),"the handover page and its facts render in Spanish")
