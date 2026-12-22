@@ -1,15 +1,24 @@
 # Pass marks
 
-**Draft, not reviewed by an assessment specialist.** Written 15 December 2026 for #1016 and #102. These are recommendations for the owner to accept or change, not an approved assessment policy, an accreditation or proof of competence.
+**For instructors and assessment specialists.** This page lists the pass mark for each assessment in the game, the reason for it and the source.
 
-Owner decision (15 December 2026, on #1016): research the best pass mark for each test, course and lesson and set it per assessment, not one universal mark. Whether instructors may override a mark is **not decided**, so the game has no override screen. (The packager's existing `--pass-mark` option, and a learning platform's own mastery score, still replace a case's mark as before.)
+**Draft, not reviewed by an assessment specialist.** These are recommendations, first written on 15 December 2026. They are not an approved assessment policy, an accreditation or proof of competence.
 
-The values the game uses live in [`game/data/pass_marks.json`](../game/data/pass_marks.json). Values for assessments whose files have not been updated yet are listed below, to apply when those files next change.
+**In short**
+
+- A case in a learning platform passes at 80% or more of its orders on time, and only if the learner did better than doing nothing.
+- A course level passes on how the learner reasoned, not on the game result: a mean of 75 out of 100 (80 for the MBA level), with no case below 50.
+- Lessons with eight points pass at 6, with no question at zero.
+- Method modules pass at 60% today. This page recommends 70%, and 80% for safety.
+
+Each assessment has its own mark, set from research (owner decision, [#1016](https://github.com/02perstack/under-new-management/issues/1016)). Whether instructors may override a mark is **not decided**, so the game has no screen for it. The `--pass-mark` option of the packaging tool and a learning platform's own mastery score can still replace a case's mark.
+
+The values in use are in [`game/data/pass_marks.json`](../game/data/pass_marks.json).
 
 ## Rules that hold everywhere
 
 - **Not assessed is never zero.** A missing or unassessed result never counts towards or against a pass (#102, #142, #143).
-- **A display never decides.** Scores are compared unrounded; the SCORM bridge cuts to two decimals and never rounds up (#1016, ACC-1980).
+- **A display never decides.** Scores are compared unrounded; the SCORM bridge cuts to two decimals and never rounds up (#1016).
 - **First, latest and best are always shown; the best assessed attempt decides a pass** (#102 decision). The instructor's cohort view can still count first, latest or best for its means.
 - **Safety-critical items are not compensated.** A strong total must not hide a failed critical step (see conjunctive standards below).
 - **Outcome is not process.** A simulation result can be lucky; the course levels pass on the assessed reasoning score, not on the game result (#142).
@@ -35,24 +44,24 @@ None of these can be run honestly yet: there are no trained judges and no pilot 
 
 | Assessment | Where | Recommended rule | Applied here? |
 |---|---|---|---|
-| Case result sent to a learning platform (SCORM) | `harness/scorm.py`, `harness/scorm_bridge.js` | Per case: at least 80% of orders on time **and** at least one more order than a passive run. Case with nothing to beat: completed, no pass or fail. Table below. | Yes (ACC-2320, ACC-2322) |
-| Course levels (practice record, not a certificate) | `game/sim/cohort_view.gd`, `Training/course-rule.json` | Mean assessed process score of the level's cases, best attempt each: frontline 75, manager 75, executive 75, MBA 80; no mandatory case below 50. | Yes (ACC-2321) |
+| Case result sent to a learning platform (SCORM) | `harness/scorm.py`, `harness/scorm_bridge.js` | Per case: at least 80% of orders on time **and** at least one more order than a passive run. Case with nothing to beat: completed, no pass or fail. Table below. | Yes |
+| Course levels (practice record, not a certificate) | `game/sim/cohort_view.gd`, `Training/course-rule.json` | Mean assessed process score of the level's cases, best attempt each: frontline 75, manager 75, executive 75, MBA 80; no mandatory case below 50. | Yes |
 | Run rubric, nine criteria 0–2 (#142) | `game/sim/run_rubric.gd` | No pass mark of its own; it feeds the course levels. Partly assessed stays pending. | No change |
 | Method learner cases, 4 questions 0–2 (8) | `game/sim/method_cases.gd` | Keep: no question at 0 and at least 6 of 8 (75%); retries allowed. | No change needed |
 | Improvement projects (8) | `game/sim/project_record.gd` | Keep: closed, no criterion at 0, at least 6 of 8. | No change needed |
 | Name-after cases: Gemba walk, Kaizen event (8) | `game/sim/gemba_walk.gd`, `kaizen_event.gd` | Keep: no zero, at least 6 of 8; Kaizen also needs its follow-up. | No change needed |
 | Name-after cases: 5S, poka-yoke, Hoshin checklists | `five_s.gd`, `poka_yoke.gd`, `hoshin.gd` | Keep: every required step shown (100%, conjunctive). | No change needed |
 | Name-after cases with one computed answer (p-chart, kanban cards, heijunka, takt) | `name_after_cases.gd` | Keep: the exact computed answer. | No change needed |
-| Method modules, weighted rubric | `Training/modules/*.json` `rubric.pass`, `game/sim/rubric_engine.gd` | Raise `min_pct` from 60 to 70 for college-level modules; 80 for the three safety modules; keep `min_each_level` 1 and the unfamiliar (transfer) case. Per module below. | **No: window B files.** For window B to apply. |
-| Plant hazard lessons (#497–#504) | `game/ui/plant_hazard_ui.gd` (PR #1107): a lesson screen with no scored check yet | When a check is added: every safety-critical item right (non-compensatory), at least 80% overall, retries allowed. | **No: nothing is scored yet; other lane.** |
+| Method modules, weighted rubric | `Training/modules/*.json` `rubric.pass`, `game/sim/rubric_engine.gd` | Raise `min_pct` from 60 to 70 for college-level modules and to 80 for safety modules. Keep `min_each_level` 1 and the unfamiliar (transfer) case. | **Not yet.** Every module still uses 60. |
+| Plant hazard lessons | `game/ui/plant_hazard_ui.gd`: a lesson screen with no scored check yet | When a check is added: every safety-critical item right (non-compensatory), at least 80% overall, retries allowed. | **Not yet.** Nothing is scored. |
 | Scenario stars, campaign chapter mastery, industry campaign stages | `scenario_stars.gd`, `campaign_chapters.gd`, `industry_campaign.gd` | Game ratings and goals shown to the player, not assessments. No pass mark. | Out of scope |
 
 ### Why these values
 
-- **Case result, 80% and beat the passive run.** 80% is the lower end of the mastery range, the right end for a result that includes chance. "Beat the passive run" stops a learner passing by doing nothing, which a flat 75% would allow on 14 cases (for example the passive run already ships 5 of 6 on time in showcase-food-packaging). Marks are whole numbers, `floor(100 × orders needed ÷ orders)`, so they sit exactly between one order too few and enough. Thirteen cases (seven of the eight method cases among them) already ship everything on time when left alone; their result cannot show a pass, so they report "completed" with the score. Their assessment is the method case questions, not the outcome.
+- **Case result, 80% and beat the passive run.** 80% is the lower end of the mastery range, the right end for a result that includes chance. "Beat the passive run" stops a learner passing by doing nothing, which a flat 75% would allow on 15 cases (for example the passive run already ships 5 of 6 on time in showcase-food-packaging). Marks are whole numbers, `floor(100 × orders needed ÷ orders)`, so they sit exactly between one order too few and enough. Fourteen cases (seven of the eight method cases among them) already ship everything on time when left alone; their result cannot show a pass, so they report "completed" with the score. Their assessment is the method case questions, not the outcome.
 - **Course levels 75 and MBA 80.** A run rubric criterion at level 1 is "partly", 2 is "shown". A 75 mean means most criteria shown, between the college C (70) and the mastery bar (80); it was also the existing provisional mark. MBA is graduate level, where a B (80) average is the usual standard. The floor of 50 (every criterion at least "partly" on average) makes the rule partly compensatory: one strong case cannot hide a case with no reasoning shown.
 - **Eight-point tests at 6 of 8, no zero.** On eight points the only choices near the conventions are 5 (62.5%), 6 (75%) and 7 (87.5%). 6 plus "no zero" is a partly compensatory rule; 7 of 8 on four questions would make one misread question a fail, and short tests misclassify most near the line. Retries remain.
-- **Method modules 70, safety 80.** The modules are intended to reach the college-level bar (a draft standard no module meets yet), so a C-level 70% replaces the D-level 60%. The three safety modules (hierarchy of controls, risk matrix, job safety analysis) use the 80% competency bar; each keeps its per-outcome floor.
+- **Method modules 70, safety 80.** The modules are intended to reach the college-level bar (a draft standard no module meets yet), so a C-level 70% replaces the D-level 60%. Safety modules use the 80% competency bar; each keeps its per-outcome floor.
 
 ### Case result marks (game/data/pass_marks.json)
 
@@ -70,6 +79,7 @@ Orders: the case's orders. Passive: orders on time when the case is left alone. 
 | fit-check | 6 | 1 | 83 | 5 of 6 |
 | heavy-equipment-reference | 3 | 1 | 100 | 3 of 3 |
 | held-shipment | 3 | 3 | — | no mark (completed only) |
+| inherited-opening | 2 | 2 | — | no mark (completed only) |
 | late-kit | 6 | 3 | 83 | 5 of 6 |
 | live-regional-network | 3 | 1 | 100 | 3 of 3 |
 | machined-pump-parts | 4 | 0 | 100 | 4 of 4 |
@@ -85,6 +95,7 @@ Orders: the case's orders. Passive: orders on time when the case is left alone. 
 | night-shift-fabrication | 2 | 0 | 100 | 2 of 2 |
 | packaging-changeover | 3 | 1 | 100 | 3 of 3 |
 | parts-at-the-bench | 2 | 2 | — | no mark (completed only) |
+| picking-shift | 6 | 1 | 83 | 5 of 6 |
 | plastics-tooling | 3 | 3 | — | no mark (completed only) |
 | regional-supply-relay | 3 | 1 | 100 | 3 of 3 |
 | revised-eta | 4 | 2 | 100 | 4 of 4 |
@@ -121,6 +132,8 @@ Any case not listed gets the type default of 80. `tests/pass_marks_tests.gd` re-
 
 ### Method module marks (not yet applied to the module files)
 
+These were set for the modules that existed on 15 December 2026. Modules added since then have no recommendation yet; the same rule (70%, or 80% for safety) is the starting point.
+
 | Module | Now | Recommended |
 |---|---|---|
 | fi4-break-even, fi5-capital-budgeting, le13-takt-line-balancing, le16-oee, le2-eight-wastes, le4-standard-work, ma1-asset-criticality, ma10-run-to-failure, ma12-mtbf-mttr, ma2-rcm, ma3-fmeca, ma4-risk-based-inspection, ma7-condition-based, su1-reorder-eoq, su2-abc-xyz, su3-demand-forecasting, su4-forecast-accuracy | 60%, each outcome ≥ 1 | 70%, each outcome ≥ 1 |
@@ -132,5 +145,5 @@ Any case not listed gets the type default of 80. `tests/pass_marks_tests.gd` re-
 1. Accept, change or reject each value above. Until then every mark is a draft.
 2. Whether instructors may override a mark (not decided; nothing built).
 3. Real standard setting: run a borderline-group study with pilot learners once there are some, and an Angoff panel for the hazard lessons and safety modules.
-4. Thirteen cases have no outcome mark. If the owner wants every packaged case to pass or fail, those cases need a harder setup or a process-score mark sent instead.
+4. Fourteen cases have no outcome mark. If the owner wants every packaged case to pass or fail, those cases need a harder setup or a process-score mark sent instead.
 5. Whether every per-case mark is reachable by a good player has not been checked; only the passive lower bound is measured.

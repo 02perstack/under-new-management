@@ -1,8 +1,10 @@
-# Introductory session: 75 minutes (#436)
+# Introductory session: 75 minutes
 
-**Draft, not reviewed.** No instructor has run this session yet. Every timing is a proposal to measure in a pilot. This is the short introductory session; a full method module takes 90 to 180 minutes, and the finance workshop in #436 (Stage 50) is a separate 120-minute session.
+**For an instructor who did not build the game.** Everything needed to run a first session with new supervisors or operations students: preparation, plan, debrief, fallback and record sheets.
 
-## Give this page to the instructor first
+**Draft, not reviewed.** No instructor has run this session yet ([#436](https://github.com/02perstack/under-new-management/issues/436)). Every timing is a proposal to measure in a pilot.
+
+## At a glance
 
 - **Audience:** new supervisors, operations students. No shop-floor experience needed.
 - **Bring:** one supported desktop per learner or pair, with keyboard and mouse; the prepared game version; a blank prediction sheet each (below); somewhere to keep exported files.
@@ -39,11 +41,14 @@ Common misconceptions to listen for:
 | Shift 3: Everyone is qualified | **Continue to shift 3** on the shift 2 report | [file](../Training/shifts/shift-3-everyone-qualified.json) | `97c8d5e5464e` |
 | The short delivery | **Train others → Workshop scenarios → The short delivery → Start selected case** | [file](../Training/short-delivery.json) | `db95c45b3d33` |
 
-A case version is the first 12 characters of the SHA-256 of the case file with Unix line endings. It changes when the case changes; it does not cover changes to the game's rules, which the game version covers only as far as the build you were given.
+A case version is the first 12 characters of the SHA-256 of the case file with Unix line endings. It changes when the case changes. It does not cover changes to the game's rules; the game version covers those.
+
+**Also confirm:**
+
 - Learner data kept: only pseudonyms and exported files kept on the instructor's machine. Check [privacy notes](PRIVACY.md) before exporting.
-- Licence: the game and workshop are described as free in this page; the licence texts are in the release notes or third-party notices to be confirmed for this edition.
+- Licence: the game and this material are free under the [MIT licence](../LICENSE).
 - Support route: see [support guide](SUPPORT_GUIDE.md). Name the contact for this session: ______.
-- Supported computers: ______ (to be confirmed from the launch guide for this edition).
+- Supported computers: ______ (see the [launch guide](LAUNCH_GUIDE.md); minimum hardware has not been measured).
 - Version rule: if the game says a version or save is unsupported, stop and use the fallback. Do not carry on with a changed copy, and do not splice a new run into a prepared one.
 
 ## Before learners arrive (about 30 minutes)
@@ -52,11 +57,11 @@ A case version is the first 12 characters of the SHA-256 of the case file with U
 2. Launch it on each machine you will use, with no network. Check sound, text size and any accessibility settings a learner has asked for.
 3. Take the real route once: title screen, **Train others → Workshop scenarios → Three shifts: find what limits the work**, **Start selected case**.
 4. Dry-run all four cases to their end, including the shift 1 comparison below. Export one debrief timeline and open the saved file. Export one learner record (**Learner record and teaching notes → Export learner record**) and open it.
-4a. Reset: **Menu → Restart** returns a shift to its opening, and so does starting the case again. The automated test `tests/intro_session_tests.gd` checks this for all four cases on the current code. Still try it once on your machines; restarting shift 2 or 3 keeps the record of the earlier shifts.
-4b. **Settings > Trainer controls** shows **Export debrief timeline**, **Score this run** and **Teaching notes by case**. Keep it off on learners' machines while they play. Turn it on to export, then off.
-5. Keep answer keys and teaching notes away from learners.
-6. Print the fallback sheets (below), one set per learner, in case a computer fails.
-7. Use the fictional cases only. Collect no real employee or customer names.
+5. Reset: **Menu → Restart** returns a shift to its opening, and so does starting the case again. The automated test `tests/intro_session_tests.gd` checks this for all four cases on the current code. Still try it once on your machines; restarting shift 2 or 3 keeps the record of the earlier shifts.
+6. **Settings > Trainer controls** shows **Export debrief timeline**, **Score this run** and **Teaching notes by case**. Keep it off on learners' machines while they play. Turn it on to export, then off.
+7. Keep answer keys and teaching notes away from learners.
+8. Print the fallback sheets (below), one set per learner, in case a computer fails.
+9. Use the fictional cases only. Collect no real employee or customer names.
 
 ## The 75 minutes
 
