@@ -31,7 +31,7 @@ const Huddle=preload("res://game/sim/huddle.gd")
 const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
 const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix",
-	"service_idle","care_round","speak_up","invest","revise_target"]
+	"service_idle","care_round","speak_up","learn","away","invest","revise_target"]
 const MAX_TICKS=60
 
 static func data() -> Dictionary:
@@ -54,6 +54,7 @@ static func facts() -> Dictionary:
 		"board_number":func(m): return str(Board.target(m,0).get("on_time_percent","")),
 		"quarter_on_time":func(m): return "%d / %d" % [_promises(m,true),_promises(m,true)+_promises(m,false)],
 		"customer_terms":func(m): return str(m.s.get("business",{}).get("customer_terms",0)),
+		"assembly_people":func(m): return str(m.s.workers.filter(func(w): return 1 in w.skills).size()),
 		"development_goals":func(m): return str(m.s.workers.reduce(func(total,w): return total+w.get("development_goals",[]).size(),0)),
 		"reserved_windows":func(m): return str(m.s.workers.reduce(func(total,w): return total+w.get("reserved_work",[]).size(),0)),
 		"environment_energy":func(m): return "%.2f" % EnvRollup.totals(m).energy_kwh,
@@ -94,6 +95,12 @@ static func measures() -> Dictionary:
 		"voice_0":func(m): return int(Talk.state_for(m,0).voice),
 		"voice_1":func(m): return int(Talk.state_for(m,1).voice),
 		"none_broken":func(m): return int(not m.s.stations.any(func(st): return st.get("broken",false))),
+		"voice_2":func(m): return int(Talk.state_for(m,2).voice),
+		"voice_lowest":func(m): return range(m.s.workers.size()).map(func(i): return int(Talk.state_for(m,i).voice)).min(),
+		"tired_most":func(m): return m.s.workers.map(func(w): return int(w.wellbeing.fatigue)/10 if w.has("wellbeing") else 0).max(),
+		"rested":func(m): return int(m.s.workers.all(func(w): return int(w.get("wellbeing",{}).get("fatigue",0))<700)),
+		"assemblers":func(m): return m.s.workers.filter(func(w): return 1 in w.skills).size(),
+		"proven":func(m): return m.s.workers.filter(func(w): return w.get("development_goals",[]).any(func(g): return g.has("reviewed_at"))).size(),
 		"loads_by_others":func(m): return m.s.get(Delegation.KEY,{}).get("audit",[]).filter(func(a): return a.action=="purchase" and a.result=="done").size(),
 	}
 
@@ -393,6 +400,15 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			# Someone sees a hazard, and says so only if they still feel able to.
 			if not Talk.will_raise_problem(model,int(d.worker)): return {"ok":false,"text":""} # nobody is told, the player neither
 			return {"ok":Safety.report(model,int(d.worker),int(d.station),str(d.hazard),str(d.note),"concern",bool(d.stop)).contains("reported"),"text":""}
+		"learn":
+			# Tried every minute of its `wait`: courses between jobs until the process is learned, then a goal that records the first
+			# finished operations. Somebody who already has that goal changes nothing, and nothing is said.
+			if int(d.kind) not in model.s.workers[int(d.worker)].skills: model.train(int(d.worker))
+			return {"ok":People.start_development_goal(model,int(d.worker),int(d.kind)).contains("set a goal"),"text":""}
+		"away":
+			# Someone is away for reasons of their own, and nothing is held against them.
+			model.s.workers[int(d.worker)].get_or_add("incident_absences",[]).append([int(d.start),int(d.end)])
+			return _empty_ok("")
 		"invest": return _empty_ok(Strategy.apply(model,str(d.option)))
 		"revise_target":
 			var moved: String=Board.commit(model,int(d.quarter),int(d.revenue),int(d.on_time_percent),true)
