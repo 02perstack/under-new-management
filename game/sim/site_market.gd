@@ -55,6 +55,7 @@ const FLOOR_KEYS=["stations","workers","site","site_items","site_item_next","sit
 	"safety_incidents","safety_reports","safety_authority","safety_ergonomics","safety_psychosocial","room_works","packaging","item_store_cell","crew_plan","roles",
 	"floor_walks","safety_walk","safety_drills","kaizen_event","inherited","crew_rapport",
 	"huddle","handover","leadership","delegation","process_audit"]
+const NAMED_HERE="A record on this floor names its crew or machines, so the game could not be saved from the other site. Finish the night run or the open record, then switch."
 ## Business fields that are crew numbers on one floor; they travel with it as its "roles".
 const ROLES=["lead","purchasing_backup"]
 const MARKET=[
@@ -447,13 +448,25 @@ static func drop_career_peer(worker: Dictionary, gone: Callable) -> void:
 static func open_site(model, offer_id: String) -> String:
 	var plan: Dictionary=open_quote(model,offer_id)
 	if not plan.ok: return str(plan.error)
-	var named: String=str(model.s.workers.back().name)
-	var trial: Dictionary=model.s.duplicate(true)
-	take_last_worker(trial)
-	if unsaveable(model.s).is_empty() and not unsaveable(trial).is_empty():
-		return L.f("%s is still named in this floor's records. Close their follow-ups and sign-offs, then try again.",named)
-	var section: Dictionary=ensure(model)
 	var entry: Dictionary=offer(offer_id)
+	var named: String=str(model.s.workers.back().name)
+	# Tried on a copy first, there and back: no money goes to a site that could not be entered or left.
+	if unsaveable(model.s).is_empty():
+		var trial=model.copy_model()
+		settle(trial,entry)
+		if not unsaveable(trial.s).is_empty(): return L.f("%s is still named in this floor's records. Close their follow-ups and sign-offs, then try again.",named)
+		swap(trial,offer_id)
+		if not unsaveable(trial.s).is_empty(): return L.t(NAMED_HERE)
+	settle(model,entry)
+	post(model,float(int(entry.deposit)+int(entry.price)),"equipment","cash","take",offer_id)
+	post(model,float(FIT_OUT_PER_TILE*tiles(entry)),"equipment","cash","fitout",offer_id)
+	model.log_event("Opened %s as a second site ($%d); %s went with it." % [entry.name,int(plan.outlay),named])
+	return L.f("Opened %s. Switch to it from Sites.",str(entry.name))
+
+
+## Adds the site with the last crew member on its empty floor.
+static func settle(model, entry: Dictionary) -> void:
+	var section: Dictionary=ensure(model)
 	var trust: Dictionary=model.s.get("leadership",{}).get("trust",{}).get(str(model.s.workers.size()-1),{})
 	var worker: Dictionary=take_last_worker(model.s)
 	var receiving: Array=[0,int(entry.height)/2]
@@ -466,10 +479,6 @@ static func open_site(model, offer_id: String) -> String:
 	var fresh: Dictionary=entry.duplicate()
 	fresh.opened=int(model.s.minute)
 	section.list.append(fresh)
-	post(model,float(int(entry.deposit)+int(entry.price)),"equipment","cash","take",offer_id)
-	post(model,float(FIT_OUT_PER_TILE*tiles(entry)),"equipment","cash","fitout",offer_id)
-	model.log_event("Opened %s as a second site ($%d); %s went with it." % [entry.name,int(plan.outlay),str(worker.name)])
-	return L.f("Opened %s. Switch to it from Sites.",str(entry.name))
 
 
 ## ------------------------------------------------------------------ switching and orders
@@ -492,7 +501,7 @@ static func switch(model, id: String) -> String:
 	swap(model,id)
 	if sound and not unsaveable(model.s).is_empty():
 		swap(model,here)
-		return L.t("A record on this floor names its crew or machines, so the game could not be saved from the other site. Finish the night run or the open record, then switch.")
+		return L.t(NAMED_HERE)
 	model.layout_history.clear()
 	model.layout_redo.clear()
 	for meta in ["site_history","site_redo"]: model.remove_meta(meta)

@@ -259,6 +259,12 @@ func a_dismantled_machine_leaves_a_game_that_saves() -> void:
 	model.place(0,Vector2i(3,4))
 	People.floor_walk(model,0)
 	check(model.undo_layout()=="Layout change undone." and save_problem(model)=="","undoing the purchase of a visited machine saves: "+save_problem(model))
+	model=Model.new()
+	model.start_business(0)
+	model.place(0,Vector2i(3,4))
+	People.floor_walk(model,0)
+	People.assign_walk_follow_up(model,0,0,"Clear the aisle",5)
+	check(model.undo_layout().begins_with("Close the open follow-up") and model.s.stations.size()==1 and model.s.floor_walks.size()==1,"undoing a purchase does not drop an open follow-up")
 	model=owner()
 	var last: int=model.s.stations.size()-1
 	People.floor_walk(model,last)
@@ -338,6 +344,10 @@ func people_records_stay_with_their_floor() -> void:
 		check(Huddle.hold(model,[0],[],5,true).ok and save_problem(model)=="",name+": the new site holds its own huddle: "+save_problem(model))
 		check(Sites.switch(model,"hq").contains("Now running") and save_problem(model)=="",name+": and left again: "+save_problem(model))
 		for key in ["handover","delegation"]: check(model.s.get(key,{})==home.get(key,{}),name+": %s is as it was" % key)
+	var night=owner()
+	night.s.business.night={"from":int(night.s.minute),"until":int(night.s.minute)+60,"crew":[1]}
+	var had: float=night.s.cash
+	check(Sites.open_site(night,"canal").contains("could not be saved") and night.s.cash==had and Sites.count(night.s)==1,"a site that could not be entered is refused before it is paid for")
 	var open=owner()
 	check(Handover.create(open,last,[]).ok and Sites.open_site(open,"canal").contains("still named") and Sites.count(open.s)==1,"a handover nobody has taken over is finished first, before any money goes")
 

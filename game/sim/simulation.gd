@@ -3489,6 +3489,8 @@ func redo_layout() -> String:
 func apply_layout_history(edit: Dictionary, forward: bool) -> String:
 	if not routed_tasks().is_empty():
 		return "Wait for the station's current work to finish."
+	var going: Array=range((edit.after if forward else edit.before).size(),s.stations.size()) if edit.removed<0 else ([edit.removed] if forward else [])
+	if going.any(func(index): return Crew.open_follow_up_at(s,index)): return "Close the open follow-up on this machine before dismantling it."
 	var previous: Array=s.stations
 	var previous_context=layout_context()
 	if edit.has("context_before"): restore_layout_context(edit.context_after if forward else edit.context_before)

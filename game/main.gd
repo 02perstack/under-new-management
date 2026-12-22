@@ -562,6 +562,7 @@ func layout_floor_toolbar() -> void:
 	var fitted: float=UiTheme.fit_canvas(get_window())
 	var grown: float=fitted-extra_width  # read after fit_canvas, which can lay everything out by itself
 	extra_width=fitted
+	if build_catalogue!=null and build_catalogue.visible: build_catalogue.refit()
 	origin.x+=grown*0.5
 	for plain in [save_panel,product_panel,experiment_panel,help_panel]:
 		if plain!=null: plain.position.x+=grown*0.5

@@ -1141,9 +1141,10 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 	var held: int=0
 	var told_at_once: int=0
 	var low_cash: float=float(model.s.cash)
+	var bare: Array[String]=[] # refusals told only by the simulation's own line; a day should tell them itself
 	var due: Array=role.play.get("events",[]).duplicate() # what others do whatever the player picks; later parts of a pick join them
 	for minute in range(int(role.play.length)+1):
-		due=_happen(model,role,due,minute,log,spanish)
+		due=_happen(model,role,due,minute,log,bare,spanish)
 		while next<role.moments.size() and int(role.moments[next].at)==minute:
 			if next>=picks.size():
 				return {"done":false,"moment":next,"prompt":say(role.moments[next].prompt,role.moments[next].get("also",[]),measured(model,role),spanish),"minute":minute,
@@ -1154,6 +1155,7 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 				next+=1
 				continue
 			var refused: Array[String]=[]
+			var instead: Dictionary={}
 			var shown: Dictionary={} # figures a decision worked out on copies, for its own `after` text
 			for d in option.get("do",[]):
 				if d.has("in"):
@@ -1161,9 +1163,13 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 					continue
 				var result: Dictionary=_apply(model,d)
 				shown.merge(result.get("shown",{}),true)
-				if not result.ok and not str(result.text).is_empty(): refused.append(str(result.text))
-			log.append(say(option.after,option.get("also",[]),measured(model,role).merged(shown),spanish)) # read after the decision, so it shows what it did
+				if result.ok or d.get("told",false): continue # `told`: the option's own text says it was refused
+				if d.has("else"): instead=d["else"]
+				elif not str(result.text).is_empty(): refused.append(str(result.text))
+			if instead.is_empty(): log.append(say(option.after,option.get("also",[]),measured(model,role).merged(shown),spanish)) # read after the decision, so it shows what it did
+			else: log.append(say(instead,[],measured(model,role),spanish)) # `after` would tell what did not happen
 			log.append_array(refused)
+			bare.append_array(refused)
 			if next==0 and not Safety.reports(model.s).is_empty(): told_at_once=1
 			next+=1
 		if minute<int(role.play.length):
@@ -1181,7 +1187,7 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 		"told_at_once":told_at_once,"unexposed":int(exposed==0),"fixed":int(restarts>0),"low_cash":floori(low_cash)}
 	counts.merge(measured(model,role),true)
 	var debrief: String=say(role.play_debrief,role.get("play_also",[]),counts,spanish)
-	return {"done":true,"counts":counts,"log":log,"debrief":debrief,"view":view(model,id,spanish,true),"valid":model.validate_state(),
+	return {"done":true,"counts":counts,"log":log,"bare":bare,"debrief":debrief,"view":view(model,id,spanish,true),"valid":model.validate_state(),
 		"goals":role.play_goals.map(func(g): return {"text":text(g.text,spanish),"met":int(counts.get(g.fact,0))>=int(g.at_least)}),
 		"tradeoffs":role.get("play_tradeoffs",role.tradeoffs).map(func(t): return {"choice":text(t.choice,spanish),"gain":text(t.gain,spanish),"cost":text(t.cost,spanish)})}
 
@@ -1193,7 +1199,7 @@ static func _search_slows_bench(model) -> void:
 
 ## Carries out what falls due this minute. What the floor refuses is tried again for `wait` minutes; after that its `else` text,
 ## or the reason, is told. Returns what is still to come.
-static func _happen(model, role: Dictionary, due: Array, minute: int, log: Array[String], spanish: bool) -> Array:
+static func _happen(model, role: Dictionary, due: Array, minute: int, log: Array[String], bare: Array[String], spanish: bool) -> Array:
 	var later: Array=due.filter(func(d): return int(d.at)>minute)
 	for d in due.filter(func(entry): return int(entry.at)==minute):
 		var result: Dictionary=_apply(model,d)
@@ -1201,5 +1207,7 @@ static func _happen(model, role: Dictionary, due: Array, minute: int, log: Array
 			if d.has("after"): log.append(say(d.after,d.get("also",[]),measured(model,role),spanish))
 		elif int(d.get("wait",0))>0: later.append(d.merged({"at":minute+1,"wait":int(d.wait)-1},true))
 		elif d.has("else"): log.append(say(d["else"],[],measured(model,role),spanish))
-		elif not str(result.text).is_empty(): log.append(str(result.text))
+		elif not d.get("told",false) and not str(result.text).is_empty():
+			log.append(str(result.text))
+			bare.append(str(result.text))
 	return later
