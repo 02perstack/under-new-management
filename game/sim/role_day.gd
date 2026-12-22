@@ -33,7 +33,8 @@ const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
 const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix",
 	"promise","agree_leave","answer_leave","cancel_leave","follow_through",
-	"service_idle","order_spare","place_machine","upgrade","emergency_loan"]
+	"service_idle","order_spare","place_machine","upgrade","emergency_loan",
+	"speak_up","check_fix"]
 const MAX_TICKS=60
 
 static func data() -> Dictionary:
@@ -81,6 +82,7 @@ static func facts() -> Dictionary:
 		"audit":func(m): return "\n".join(Delegation.audit_lines(m)),
 		"can_cut":func(m): return _names(m,func(w): return 0 in w.skills),
 		"can_inspect":func(m): return _names(m,func(w): return 2 in w.skills),
+		"dock_limit":func(m): return m.dollars(int(m.s.get(Delegation.KEY,{}).get("roles",{}).get("dock",{}).get("limit",0))),
 		"time_agreed":func(m): return _names(m,func(w): return w.has("personal_leave")),
 	}
 
@@ -101,6 +103,12 @@ static func measures() -> Dictionary:
 		"cutting_gap":func(m): return _uncovered(m,0),
 		"shift_finished":func(m): return int(m.s.completed),
 		"cutting_covered":func(m): return int(_uncovered(m,0)==0),
+		"limit_back":func(m): return int(int(m.s.get(Delegation.KEY,{}).get("roles",{}).get("dock",{}).get("limit",0))<=700),
+		"would_talk":func(m): return mini(int(Talk.state_for(m,1).voice),int(Talk.state_for(m,2).voice)),
+		"on_file":func(m): return _on_file(m,"finding"),
+		"rule_owned":func(m): return _on_file(m,"Jules"),
+		"fix_proven":func(m): return Safety.reports(m.s).filter(func(r): return r.has("verified")).size(),
+		"fix_failed":func(m): return Safety.reports(m.s).filter(func(r): return not r.history.is_empty()).size(),
 		"bank":func(m): return floori(float(m.s.cash)),
 		"terms":func(m): return int(m.s.business.get("customer_terms",0)),
 		"customers_owe":func(m): return int(m.s.finance.receivables),
@@ -118,6 +126,10 @@ static func _leaving(model, index: int) -> bool:
 
 static func _away(model, index: int, minute: int) -> bool:
 	return model.window_active(model.s.workers[index].get("personal_leave",[]),minute)
+
+## Records opened in the day in this person's name; an audit finding is one titled so.
+static func _on_file(model, word: String) -> int:
+	return model.s.get(Projects.KEY,[]).filter(func(p): return p.owner==word or p.title.begins_with("Audit "+word)).size()
 
 ## Orders still to deliver, at their list price or at what each would pay if it went out now (late orders pay less).
 static func _order_book(model, late: bool) -> int:
@@ -435,6 +447,16 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			if float(model.s.cash)>=float(d.get("below",model.BRIDGE_RESERVE)): return {"ok":false,"text":""}
 			var lent: String=model.request_bridge_funding()
 			return {"ok":lent.begins_with("Received"),"text":lent}
+		"speak_up":
+			# Only a person who feels safe to say so tells anyone (#106), and only what nobody has reported yet.
+			if Safety.reports(model.s).any(func(entry): return int(entry.station)==int(d.station)) or not Talk.will_raise_problem(model,int(d.worker)): return {"ok":false,"text":""}
+			return _apply(model,d.merged({"do":"make_safe"},true))
+		"check_fix":
+			# The next shift looks at the repaired machine. A repair lasts only if the people who release machines own the rule.
+			var fixed: Array=Safety.reports(model.s).filter(func(entry): return entry.has("restart") and not entry.has("verified"))
+			if fixed.is_empty(): return {"ok":false,"text":""}
+			var looked: String=Safety.verify_report(model,int(fixed.back().id),int(d.worker),_on_file(model,"Jules")>0,str(d.note))
+			return {"ok":looked.begins_with("Correction held"),"text":looked}
 		"huddle": return Huddle.hold(model,d.participants.map(func(p): return int(p)),Huddle.keys(Huddle.board(model)),int(d.minutes),bool(d.listen))
 	return {"ok":false,"text":"Unknown decision."}
 
@@ -613,7 +635,7 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 			next+=1
 		if minute<int(role.play.length):
 			var open: Array=Safety.reports(model.s).filter(func(r): return int(r.station)==station)
-			if station>=0 and not open.any(func(r): return r.has("restart")):
+			if station>=0 and minute>=int(role.play.get("hazard_at",0)) and not open.any(func(r): return r.has("restart")):
 				var worker: int=int(model.s.stations[station].busy)
 				if open.any(func(r): return r.stopped): held+=1
 				elif worker>=0 and model.s.workers[worker].task=="Processing": exposed+=1

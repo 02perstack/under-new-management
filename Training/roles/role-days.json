@@ -3313,6 +3313,617 @@
         "en": "The trail contains {audit_refused} refused delegated action(s). Your own attempted purchase was referred ({escalated}); successful actions: {done}. A refusal is evidence of a control operating on this attempt, not proof that every transaction is compliant. Record the discrepancy, seek corroboration and leave the correction and ownership with management. This draft has no finding-entry or follow-up interface.",
         "es": "El registro contiene {audit_refused} acción(es) delegadas rechazadas. Tu intento de compra se remitió ({escalated}); acciones realizadas: {done}. Un rechazo demuestra que un control actuó en este intento, no que todas las operaciones cumplan. Registra la discrepancia, busca corroboración y deja la corrección a la dirección. Este borrador no tiene interfaz de hallazgos ni de seguimiento."
       },
+      "play_question": {
+        "en": "You are the internal auditor. You check whether the company's own rules really work, and you say what you find. You run nothing: Mara manages, Jules leads the floor, Ren buys. What do you believe, whom do you ask, and what do you leave to others?",
+        "es": "Te encargas de la auditoría interna. Compruebas si las normas de la empresa funcionan de verdad y dices lo que encuentras. No diriges nada: Mara gestiona, Jules dirige la planta y Ren compra. ¿Qué das por bueno, a quién preguntas y qué dejas en manos de otros?"
+      },
+      "play": {
+        "station": 2,
+        "hazard_at": 30,
+        "length": 439,
+        "overnight": true,
+        "measures": [
+          "limit_back",
+          "would_talk",
+          "on_file",
+          "rule_owned",
+          "fix_proven",
+          "fix_failed"
+        ],
+        "events": [
+          {
+            "at": 5,
+            "do": "act",
+            "role": "floor",
+            "action": "stop_work",
+            "target": 2
+          },
+          {
+            "at": 12,
+            "do": "act",
+            "role": "floor",
+            "action": "stop_work",
+            "target": 2
+          },
+          {
+            "at": 19,
+            "do": "act",
+            "role": "dock",
+            "action": "purchase",
+            "target": 0
+          },
+          {
+            "at": 21,
+            "do": "act",
+            "role": "dock",
+            "action": "purchase",
+            "target": 0,
+            "else": {
+              "en": "Minute 21: Ren's second order of the shift is refused. It is over the $700 limit.",
+              "es": "Minuto 21: se rechaza el segundo pedido de Ren en el turno. Supera el límite de 700 $."
+            }
+          },
+          {
+            "at": 23,
+            "do": "appoint",
+            "role": "dock",
+            "holder": 2,
+            "backup": 3,
+            "limit": 2000,
+            "after": {
+              "en": "Minute 23: Mara has the limit raised to $2,000. No reason is recorded.",
+              "es": "Minuto 23: Mara hace subir el límite a 2000 $. No consta el motivo."
+            }
+          },
+          {
+            "at": 24,
+            "do": "act",
+            "role": "dock",
+            "action": "purchase",
+            "target": 0,
+            "after": {
+              "en": "Minute 24: the refused order goes through.",
+              "es": "Minuto 24: el pedido rechazado se aprueba."
+            }
+          },
+          {
+            "station": 2,
+            "hazard": "Guard fault",
+            "note": "Guard loose again",
+            "at": 95,
+            "do": "speak_up",
+            "worker": 3,
+            "after": {
+              "en": "Sam stops the inspection machine: the guard is loose.",
+              "es": "Sam para la máquina de inspección: la protección está suelta."
+            }
+          },
+          {
+            "station": 2,
+            "hazard": "Guard fault",
+            "note": "Guard loose again",
+            "do": "lead_fix",
+            "worker": 1,
+            "at": 107,
+            "after": {
+              "en": "Jules refits the guard, records the check and restarts the machine.",
+              "es": "Jules vuelve a fijar la protección, anota la comprobación y arranca la máquina."
+            }
+          },
+          {
+            "at": 180,
+            "do": "act",
+            "role": "dock",
+            "action": "purchase",
+            "target": 0,
+            "after": {
+              "en": "Ren buys another load for $640. Nobody asks why.",
+              "es": "Ren compra otra carga por 640 $. Nadie pregunta por qué."
+            },
+            "else": {
+              "en": "Another order from Ren is refused as over the limit. Ren takes it to Mara, who decides it can wait.",
+              "es": "Otro pedido de Ren se rechaza por superar el límite. Ren se lo lleva a Mara, que decide que puede esperar."
+            }
+          }
+        ],
+        "setup": {
+          "business": 1,
+          "spares": 1,
+          "appoint": [
+            {
+              "role": "floor",
+              "holder": 1,
+              "backup": 2,
+              "limit": 500
+            },
+            {
+              "role": "dock",
+              "holder": 2,
+              "backup": 3,
+              "limit": 700
+            }
+          ]
+        },
+        "view": {
+          "sees": [
+            "dock_limit",
+            "concerns"
+          ],
+          "labels": {
+            "dock_limit": {
+              "en": "Ren's spending limit for the shift",
+              "es": "Límite de gasto de Ren en el turno"
+            },
+            "concerns": {
+              "en": "Safety concerns on record",
+              "es": "Avisos de seguridad registrados"
+            }
+          },
+          "hidden": [
+            {
+              "id": "reasons",
+              "why": {
+                "en": "You see what was recorded. Why someone did it, only that person can tell you.",
+                "es": "Ves lo que quedó anotado. El porqué solo te lo puede decir quien lo hizo."
+              }
+            },
+            {
+              "id": "machines",
+              "why": {
+                "en": "A record says a machine was checked. Only the machine can show that it holds.",
+                "es": "Un registro dice que una máquina se revisó. Que aguanta solo lo demuestra la máquina."
+              }
+            }
+          ]
+        }
+      },
+      "moments": [
+        {
+          "at": 30,
+          "prompt": {
+            "en": "The inspection machine was stopped at minute 5 for a loose guard and released at minute 12, both by Jules. The entry says \"done\". It does not say what was checked. What do you do?",
+            "es": "La máquina de inspección se paró en el minuto 5 por una protección suelta y se liberó en el 12, ambas cosas por Jules. La nota dice «hecho», no qué se comprobó. ¿Qué haces?"
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Ask Jules to write down what was checked",
+                "es": "Pedir a Jules que escriba qué se comprobó"
+              },
+              "after": {
+                "en": "Jules writes: \"Guard pushed back, looked fine.\" Now the record has a sentence in it.",
+                "es": "Jules escribe: «Protección encajada, tenía buen aspecto». Ahora el registro tiene una frase."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Accept it: the right person stopped it and the right person released it",
+                "es": "Darlo por bueno: la paró y la liberó quien debía hacerlo"
+              },
+              "after": {
+                "en": "You tick it off and turn to the purchases.",
+                "es": "Lo marcas como correcto y pasas a las compras."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Go to the machine with Jules and look at the guard together",
+                "es": "Ir a la máquina con Jules y mirar juntos la protección"
+              },
+              "after": {
+                "en": "The guard moves under your hand. Jules stops the machine on the spot: \"I pushed it back. I never checked that it held.\"",
+                "es": "La protección se mueve al tocarla. Jules para la máquina en el acto: «La encajé. No llegué a comprobar que aguantara»."
+              },
+              "do": [
+                {
+                  "station": 2,
+                  "hazard": "Guard fault",
+                  "note": "Guard loose again",
+                  "do": "make_safe",
+                  "worker": 1
+                },
+                {
+                  "station": 2,
+                  "hazard": "Guard fault",
+                  "note": "Guard loose again",
+                  "do": "lead_fix",
+                  "worker": 1,
+                  "in": 12,
+                  "after": {
+                    "en": "Jules refits the guard, records the check and restarts the machine.",
+                    "es": "Jules vuelve a fijar la protección, anota la comprobación y arranca la máquina."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 65,
+          "prompt": {
+            "en": "Ren may spend $700 a shift. An order was refused at minute 21; at 23 Mara had the limit raised to $2,000, and at 24 it went through. No reason is recorded. How do you treat it?",
+            "es": "Ren puede gastar 700 $ por turno. En el minuto 21 se rechazó un pedido; en el 23 Mara hizo subir el límite a 2000 $ y en el 24 se aprobó. No consta el motivo. ¿Cómo lo tratas?"
+          },
+          "options": [
+            {
+              "text": {
+                "en": "As a question for Mara: why was it raised, and until when?",
+                "es": "Como una pregunta para Mara: ¿por qué se subió y hasta cuándo?"
+              },
+              "after": {
+                "en": "Mara is short with you, then nods: \"It was for one order. I should have written that down, and put it back.\" She does both.",
+                "es": "Mara te responde con sequedad y luego asiente: «Era para un solo pedido. Debí anotarlo y volver a bajarlo». Hace las dos cosas."
+              },
+              "do": [
+                {
+                  "do": "appoint",
+                  "role": "dock",
+                  "holder": 2,
+                  "backup": 3,
+                  "limit": 700
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "As nothing to report: Mara may change limits, and every order was within one",
+                "es": "Como algo sin nada que señalar: Mara puede cambiar los límites y cada pedido cumplía uno"
+              },
+              "after": {
+                "en": "You move on. The limit stays at $2,000.",
+                "es": "Sigues adelante. El límite sigue en 2000 $."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "As a breach by Ren, who ordered again right after a refusal",
+                "es": "Como una falta de Ren, que volvió a pedir justo después de un rechazo"
+              },
+              "after": {
+                "en": "Ren is hurt: \"I asked, and I was told yes.\" The limit stays at $2,000.",
+                "es": "A Ren le duele: «Pregunté y me dijeron que sí». El límite sigue en 2000 $."
+              },
+              "do": [
+                {
+                  "do": "conversation",
+                  "worker": 2,
+                  "topic": "performance",
+                  "approach": "forceful"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 115,
+          "prompt": {
+            "en": "Mara likes your eye for detail. \"Our rule for releasing a stopped machine is too thin. Write a better one and run it for us until summer. Nobody knows the problem as you do.\"",
+            "es": "A Mara le gusta tu ojo para el detalle. «La norma para liberar una máquina parada se queda corta. Escribe otra y llévala tú hasta el verano. Nadie conoce el problema como tú»."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Say what a good rule must contain, and ask Jules to write it and run it",
+                "es": "Decir qué debe contener una buena norma y pedir que Jules la escriba y la lleve"
+              },
+              "after": {
+                "en": "Jules writes two lines: what was checked, and who else saw it hold. They are taped to every machine by lunch.",
+                "es": "Jules escribe dos líneas: qué se comprobó y quién más vio que aguantaba. Antes de comer están pegadas en cada máquina."
+              },
+              "do": [
+                {
+                  "do": "project_open",
+                  "method": "standard",
+                  "title": "Rule for releasing a stopped machine",
+                  "owner": "Jules"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Decline: an auditor reports, and gives no advice at all",
+                "es": "Rechazarlo: quien audita informa y no da ningún consejo"
+              },
+              "after": {
+                "en": "Mara shrugs. The rule stays as thin as it was.",
+                "es": "Mara se encoge de hombros. La norma sigue igual de corta."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Accept: it will be done properly, and soon",
+                "es": "Aceptar: se hará bien y pronto"
+              },
+              "after": {
+                "en": "You write it and sign each release yourself. Next time this is audited, you will be checking your own work.",
+                "es": "La escribes y firmas tú cada liberación. La próxima vez que se audite, estarás comprobando tu propio trabajo."
+              },
+              "do": [
+                {
+                  "do": "project_open",
+                  "method": "standard",
+                  "title": "Rule for releasing a stopped machine",
+                  "owner": "Internal audit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 150,
+          "prompt": {
+            "en": "You are writing the report. Jules comes by: \"Could you leave that machine out? It is fixed now. If my name is in there, I will think twice before I tell you anything.\"",
+            "es": "Estás escribiendo el informe. Jules se acerca: «¿Puedes dejar fuera lo de la máquina? Ya está arreglado. Si sale mi nombre, me lo pensaré dos veces antes de contarte algo»."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Keep it, with the name: a report states the facts",
+                "es": "Mantenerlo con el nombre: un informe cuenta los hechos"
+              },
+              "after": {
+                "en": "The report says who did what. Jules reads it without a word.",
+                "es": "El informe dice quién hizo qué. Jules lo lee sin decir nada."
+              },
+              "do": [
+                {
+                  "do": "project_open",
+                  "method": "pdca",
+                  "title": "Audit finding: released without a recorded check",
+                  "owner": "Internal audit"
+                },
+                {
+                  "do": "conversation",
+                  "worker": 1,
+                  "topic": "performance",
+                  "approach": "forceful"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Keep it, and describe the gap in the rule rather than the person",
+                "es": "Mantenerlo y describir el hueco de la norma, no a la persona"
+              },
+              "after": {
+                "en": "The report says: \"A stopped machine can be released without saying what was checked.\" Jules can live with that.",
+                "es": "El informe dice: «Una máquina parada se puede liberar sin decir qué se comprobó». A Jules le parece aceptable."
+              },
+              "do": [
+                {
+                  "do": "project_open",
+                  "method": "pdca",
+                  "title": "Audit finding: released without a recorded check",
+                  "owner": "Internal audit"
+                },
+                {
+                  "do": "conversation",
+                  "worker": 1,
+                  "topic": "performance",
+                  "approach": "specific_gentle"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Leave it out: it is fixed, and Jules's trust matters more",
+                "es": "Dejarlo fuera: ya está arreglado y la confianza de Jules importa más"
+              },
+              "after": {
+                "en": "Jules thanks you. Mara never learns that a machine went back to work unchecked.",
+                "es": "Jules te da las gracias. Mara nunca sabrá que una máquina volvió al trabajo sin comprobar."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 240,
+          "prompt": {
+            "en": "It is the next shift. Jules stops you at the inspection machine: \"It has held since yesterday, I promise. We can put this behind us now, can we not?\"",
+            "es": "Es el turno siguiente. Jules te para junto a la máquina de inspección: «Aguanta desde ayer, te lo prometo. Ya podemos dar esto por cerrado, ¿no?»."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Look at it in the next audit, as the calendar says",
+                "es": "Mirarlo en la próxima auditoría, como dice el calendario"
+              },
+              "after": {
+                "en": "It goes on the list for next time. Until then nobody looks.",
+                "es": "Queda en la lista para la próxima vez. Hasta entonces nadie mira."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Agree: Jules has been straight with you",
+                "es": "Decir que sí: Jules te ha hablado con franqueza"
+              },
+              "after": {
+                "en": "You take Jules's word for it. Nobody looks again.",
+                "es": "Te fías de la palabra de Jules. Nadie vuelve a mirar."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Ask Sam, who works there, to check the guard while you watch",
+                "es": "Pedir a Sam, que trabaja ahí, que compruebe la protección delante de ti"
+              },
+              "after": {
+                "en": "Sam pulls at the guard and reads the last entries aloud.",
+                "es": "Sam tira de la protección y lee en voz alta las últimas anotaciones."
+              },
+              "when": {
+                "fact": "on_file",
+                "at_least": 1
+              },
+              "else": {
+                "en": "There is no finding to check: it was left out of the report.",
+                "es": "No hay ninguna observación que comprobar: se dejó fuera del informe."
+              },
+              "do": [
+                {
+                  "do": "check_fix",
+                  "worker": 3,
+                  "note": "Guard pulled by hand and entries read",
+                  "in": 1,
+                  "after": {
+                    "en": "The guard does not move, and each entry says what was checked. The finding is closed.",
+                    "es": "La protección no se mueve y cada anotación dice qué se comprobó. La observación se cierra."
+                  },
+                  "else": {
+                    "en": "It moves again. The machine is stopped, and stays stopped: after a repair that failed, the owner must approve the next one.",
+                    "es": "Vuelve a moverse. La máquina se para y así se queda: después de una reparación fallida, la propiedad debe aprobar la siguiente."
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "play_goals": [
+        {
+          "id": "guard",
+          "fact": "unexposed",
+          "at_least": 1,
+          "text": {
+            "en": "Once you open the file, nobody works beside the loose guard",
+            "es": "Desde que abres el expediente, nadie trabaja junto a la protección suelta"
+          }
+        },
+        {
+          "id": "limit",
+          "fact": "limit_back",
+          "at_least": 1,
+          "text": {
+            "en": "The spending limit is back where it was, with a reason on record",
+            "es": "El límite de gasto vuelve a su sitio y consta el motivo"
+          }
+        },
+        {
+          "id": "talk",
+          "fact": "would_talk",
+          "at_least": 50,
+          "text": {
+            "en": "Jules and Ren would still tell you things (50 or more out of 100)",
+            "es": "Jules y Ren te seguirían contando cosas (50 o más sobre 100)"
+          }
+        },
+        {
+          "id": "proven",
+          "fact": "fix_proven",
+          "at_least": 1,
+          "text": {
+            "en": "The repair is shown to hold, not just promised",
+            "es": "Se demuestra que la reparación aguanta, no solo se promete"
+          }
+        }
+      ],
+      "play_debrief": {
+        "en": "After you opened the file, someone worked beside the loose guard for {exposed_minutes} minute(s).",
+        "es": "Desde que abriste el expediente, alguien trabajó junto a la protección suelta durante {exposed_minutes} minuto(s)."
+      },
+      "play_also": [
+        {
+          "fact": "exposed_minutes",
+          "at_least": 1,
+          "en": "The record was tidy and the machine was not. A record shows what somebody wrote; looking at the thing itself is stronger evidence, and here it took a minute.",
+          "es": "El registro estaba en orden y la máquina no. Un registro muestra lo que alguien escribió; mirar la cosa misma es mejor prueba, y aquí llevaba un minuto."
+        },
+        {
+          "fact": "limit_back",
+          "at_most": 0,
+          "en": "The limit of $2,000 is still in force, and nobody can say why. A rule that is changed whenever it says no is not a rule.",
+          "es": "El límite de 2000 $ sigue vigente y nadie sabe decir por qué. Una norma que se cambia cada vez que dice que no, no es una norma."
+        },
+        {
+          "fact": "limit_back",
+          "at_least": 1,
+          "en": "The limit is $700 again. The question went to the person who could change it, not to the person who had asked.",
+          "es": "El límite vuelve a ser de 700 $. La pregunta fue a quien podía cambiarlo, no a quien lo había pedido."
+        },
+        {
+          "fact": "would_talk",
+          "at_most": 49,
+          "en": "Somebody was treated as the problem when the rule was. They will tell you less next time, and an auditor who is told nothing finds nothing.",
+          "es": "Se trató a una persona como el problema cuando el problema era la norma. La próxima vez contará menos, y a quien audita sin que nadie le cuente nada le queda poco por encontrar."
+        },
+        {
+          "fact": "fix_proven",
+          "at_least": 1,
+          "en": "The repair held: the people who release machines had made the rule their own.",
+          "es": "La reparación aguantó: quienes liberan las máquinas habían hecho suya la norma."
+        },
+        {
+          "fact": "fix_failed",
+          "at_least": 1,
+          "en": "The guard had come loose again, and the machine was stopped once more. Finding that out is a good check, not a failure; what was missing was a rule that the floor owned.",
+          "es": "La protección se había vuelto a soltar y la máquina se paró otra vez. Descubrirlo es una buena comprobación, no un fracaso; faltaba una norma que la planta sintiera suya."
+        },
+        {
+          "fact": "on_file",
+          "at_most": 0,
+          "en": "Nothing about the machine is in the report, so Mara does not know that it went back to work unchecked. Keeping a finding quiet to keep a friend is not a kindness to the next person at that machine.",
+          "es": "En el informe no hay nada sobre la máquina, así que Mara no sabe que volvió al trabajo sin comprobar. Callar una observación para conservar una amistad no es un favor a la siguiente persona que use esa máquina."
+        }
+      ],
+      "play_tradeoffs": [
+        {
+          "choice": {
+            "en": "Go and look instead of asking for a better record",
+            "es": "Ir a mirar en vez de pedir un registro mejor"
+          },
+          "gain": {
+            "en": "You know, rather than believe.",
+            "es": "Lo sabes, en vez de creerlo."
+          },
+          "cost": {
+            "en": "Time away from the rest of the sample.",
+            "es": "Tiempo que quitas al resto de la muestra."
+          }
+        },
+        {
+          "choice": {
+            "en": "Refuse to run what you will have to audit",
+            "es": "Negarte a llevar lo que tendrás que auditar"
+          },
+          "gain": {
+            "en": "Your next opinion on it is worth something.",
+            "es": "Tu próxima opinión valdrá algo."
+          },
+          "cost": {
+            "en": "The rule gets written by someone with less time.",
+            "es": "La norma la escribe alguien con menos tiempo."
+          }
+        },
+        {
+          "choice": {
+            "en": "Report the gap and not the name",
+            "es": "Señalar el hueco y no el nombre"
+          },
+          "gain": {
+            "en": "People keep talking to you, and the rule gets mended.",
+            "es": "La gente sigue hablando contigo y la norma se arregla."
+          },
+          "cost": {
+            "en": "Mara has to ask if she wants to know who.",
+            "es": "Mara tendrá que preguntar si quiere saber quién."
+          }
+        }
+      ],
+      "play_best": [
+        2,
+        0,
+        0,
+        1,
+        2
+      ],
       "tradeoffs": [
         {
           "choice": {
