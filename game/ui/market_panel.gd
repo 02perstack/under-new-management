@@ -175,7 +175,7 @@ static func damage(store) -> Array[String]:
 ## The first visit after a restart: the saved market, where it stands, and the choice.
 static func offer(shell, store) -> void:
 	var note: Array[String]=damage(store)
-	note.append(L.f("A saved market is on this computer: %d shifts played, %d rounds finished.",[store.market.step,store.rounds]))
+	note.append(L.f("A saved market is on this computer. Shifts played: %d. Rounds finished: %d.",[store.market.step,store.rounds]))
 	if not store.running.is_empty():
 		note.append(L.f("The game closed during a round of %d shifts, so that round was not finished. The market is back at the end of shift %d, before that round. Play the round again when you are ready.",[store.running.shifts,store.running.from]))
 	shell.show_page("market",L.t("Market"),"\n".join(note))

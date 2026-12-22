@@ -86,7 +86,7 @@ func run() -> void:
 
 func resume(live) -> void:
 	await reopen(folder)
-	check(button("Resume the saved market")!=null and button("Run next shift")==null and shell.message.text.contains("2 shifts played"),"A restart offers the saved market and says where it stands.")
+	check(button("Resume the saved market")!=null and button("Run next shift")==null and shell.message.text.contains("Shifts played: 2."),"A restart offers the saved market and says where it stands.")
 	shell.close_menu()
 	check(shell.screen==shell.TITLE,"Back leaves the offer.")
 	MarketPanel.open(shell)
