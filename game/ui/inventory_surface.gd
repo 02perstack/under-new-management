@@ -48,6 +48,7 @@ const Receiving=preload("res://game/sim/receiving.gd")
 const Flow=preload("res://game/sim/flow_metrics.gd")
 const Toc=preload("res://game/sim/constraint_analysis.gd")
 const Vsm=preload("res://game/sim/value_stream.gd")
+const PageChart=preload("res://game/ui/page_chart.gd")
 const StandardWork=preload("res://game/sim/standard_work.gd")
 const L=preload("res://game/ui/localization.gd")
 
@@ -1608,7 +1609,11 @@ func show_flow() -> void:
 		main.report_dialogs.report_link(L.t("Horizon: now") if back==0 else L.f("Horizon: %d min ago",back),func(): set_horizon(value))
 	main.report_dialogs.report_link(L.t("Scheduling rules"),show_rules)
 	main.report_dialogs.report_link(L.t("Theory of Constraints"),func(): open_method(toc_text()))
-	main.report_dialogs.report_link(L.t("Value stream map"),func(): open_method(vsm_text()))
+	main.report_dialogs.report_link(L.t("Value stream map"),func():
+		open_method(vsm_text())
+		var stream: Dictionary=Vsm.current_state(flow_report())
+		main.session_panels.add_chart(null if stream.has("error") else PageChart.parts(L.f("Where the time of %d batches went",int(stream.batches)),
+			[[L.t("Processing"),stream.processing],[L.t("Queue"),stream.queue],[L.t("Handling"),stream.handling],[L.t("Other"),stream.other]]),L.dynamic(str(stream.get("error","")))))
 	main.report_dialogs.report_link(L.t("Standard work"),func(): open_method(standard_work_text()))
 	main.report_text.text="\n".join(lines)
 

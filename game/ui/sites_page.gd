@@ -8,6 +8,9 @@ var to: int=1  ## positions in Sites.ids()
 var kind: int=0
 var back: Callable
 
+func desk_title() -> String:
+	return "FINANCE DESK"
+
 func open() -> void:
 	begin("SITES AND STOCK","sites")
 	var materials: Array=model().MATERIALS
