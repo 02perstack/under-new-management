@@ -1270,7 +1270,11 @@ func layout_order_book(left: float, top: float, bottom: float, extra: int) -> vo
 	host.orders_drawer[4].modulate.a=0.0 if compact else 1.0  # its caption gives its place to the list
 	host.order_box.add_theme_constant_override("separation",6 if compact else 10)
 	host.order_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
-	if not compact: return
+	if not compact:
+		# Larger floor text makes the first row of buttons taller, so it moves up off the second.
+		var over: float=maxf(0.0,maxf(host.cap_button.get_rect().end.y,host.policy_button.get_rect().end.y)+2.0-host.release_rule_button.position.y)
+		for button in [host.cap_button,host.policy_button]: button.position.y-=over
+		return
 	var words: int=maxi(16,least_text)+extra
 	var line: float=ceilf(words*1.45)
 	var width: float=words*20.0
@@ -1278,7 +1282,8 @@ func layout_order_book(left: float, top: float, bottom: float, extra: int) -> vo
 	var x: float=left+12.0
 	var half: float=(inner-8.0)*0.5
 	var short: float=floorf(inner*0.4)
-	var action: float=line*2.0+12.0  # two lines, so the long dispatch rule is read whole
+	# Two lines inside the button's own edges, so the long dispatch rule is read whole and stays off the row below.
+	var action: float=ceilf(host.policy_button.get_theme_font("font").get_height(words)*2.0+host.policy_button.get_theme_stylebox("normal").get_minimum_size().y)+4.0
 	var y: float=top+8.0
 	place(host.orders_drawer[0],Rect2(left,top,width,bottom-top))
 	place(host.orders_drawer[1],Rect2(x,y,inner,line),words)

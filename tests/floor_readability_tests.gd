@@ -177,6 +177,14 @@ func case_overlap_checks() -> void:
 		for node in game.orders_drawer:
 			if node is Control and node.is_visible_in_tree():
 				check(not node.get_global_rect().intersects(game.alerts_button.get_global_rect()),"%s: Alerts stays off the order book (%s)" % [window,node.get_global_rect()])
+		for language in ["es","en"]:
+			L.select_locale(language)
+			for policy in ["High value","Due date"]:
+				game.model.s.policy=policy
+				game.refresh()
+				await settle()
+				for below in [game.release_rule_button,game.priorities_button]:
+					check(not game.policy_button.get_global_rect().intersects(below.get_global_rect()),"%s %s: the %s dispatch button stays off %s (%s, %s)" % [window,language,policy,below.text,game.policy_button.get_global_rect(),below.get_global_rect()])
 		game.open_floor_drawer("orders")
 	await desk_close_checks()
 	await desk_text_checks()
