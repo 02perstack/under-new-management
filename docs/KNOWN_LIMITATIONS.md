@@ -2,7 +2,7 @@
 
 Position on 2026-12-20 (build20-dev, integrated game tree from #1383, `c3c0855`; dates of individual observations are retained below). This is not a release. Native GitHub issues are the backlog; the [V1 checklist](V1_RELEASE_CHECKLIST.md) holds the person checks and gates. Earlier findings and sweep history are in this file's git history.
 
-Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1065 rows, 1026 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
+Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1066 rows, 1027 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
 
 ## Speed on a large site
 Measured on one developer machine only; figures and method in [PERFORMANCE.md](PERFORMANCE.md). No worker count is claimed as supported, and no minimum hardware is established.
@@ -20,7 +20,7 @@ The largest sample site (50 workers) **does not hold 60 frames a second in the b
 These exist in the source and pass their tests, but a player cannot open them from a menu yet ([#1041](https://github.com/02perstack/under-new-management/issues/1041)).
 - **Role days:** 40 roles run as data. The production-operator day is playable from **Learn → Role days (draft, not reviewed)**. The other 39 do not yet have interactive decision moments and are not on that menu ([ROLE_DAYS.md](ROLE_DAYS.md), [#451](https://github.com/02perstack/under-new-management/issues/451)).
 - **Safety manager systems:** authorised work, resource recovery, work design and ergonomics now open from **Safety and quality desk → Safety management**. Emergency drills ([#448](https://github.com/02perstack/under-new-management/issues/448)) and the safety walk ([#533](https://github.com/02perstack/under-new-management/issues/533)) remain game logic without a player-facing screen. Safety content is draft; automated UI tests are not qualified safety review.
-- **Module and plant hazard attempts** are not written to the learner record. Case files and method modules open from **Learn**. **Plant hazard lessons** are hidden until each records three checked university or professional-institute sources ([#1224](https://github.com/02perstack/under-new-management/issues/1224)); today 23 do, and none has been reviewed by a qualified person. Damaged racking still needs a third source.
+- **Module and plant hazard attempts** are not written to the learner record. Case files and method modules open from **Learn**. **Plant hazard lessons** are hidden until each records three checked university or professional-institute sources ([#1224](https://github.com/02perstack/under-new-management/issues/1224)); today 24 do, and none has been reviewed by a qualified person.
 
 ## Seen in scripted play, not yet checked by a person
 Bots and scripts played these on 2026-12-14 ([proposals, section 11](planning/player-fun-and-safety-proposals.md)). A human playtest may differ.

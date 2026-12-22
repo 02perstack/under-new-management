@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Draft control, storage and racking scenarios (#522, #524, #525, #526, #527). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources checked 2026-12-21; #527 has only two university sources. Issue #523 is a parent tracker for #524-#531 and has no case of its own. sim_hazard null means no report-book hazard label fits, so the scenario is not measured on the floor.",
+  "note": "Draft control, storage and racking scenarios (#522, #524, #525, #526, #527). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources were opened and read on 2026-12-21. Issue #523 is a parent tracker for #524-#531 and has no case of its own. sim_hazard null means no report-book hazard label fits, so the scenario is not measured on the floor.",
   "jurisdiction_profiles": [
     "New South Wales",
     "federal OSHA (general industry)"
@@ -672,6 +672,15 @@
           "url": "https://appsafety.appstate.edu/sites/default/files/pdf/pallet_racking_safety_pro.pdf",
           "version": "no date shown on the page",
           "claim": "A damaged area is isolated at once and a rack design professional evaluates it and directs any unloading or repair.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "Australia",
+          "type": "university",
+          "title": "University of Wollongong, Hazardous Manual Tasks and Materials Handling Guidelines, section 8.1 Storage Racking",
+          "url": "https://documents.uow.edu.au/content/groups/public/@web/@ohs/documents/doc/uow017041.pdf",
+          "version": "Version 14, June 2024",
+          "claim": "Any rack damage, however minor, is reported so its effect on safety can be assessed at once, and racks are inspected at least every twelve months.",
           "checked": "2026-12-21"
         }
       ],

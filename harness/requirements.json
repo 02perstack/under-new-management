@@ -17580,7 +17580,7 @@
       "tests/plant_hazard_lesson_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "23 lessons qualify (ACC-3669). Damaged racking (#527) needs a third source. The first eight cases (#497-#504) stay hidden here because full method modules teach them."
+    "next_action": "24 lessons qualify (ACC-3669). The first eight cases (#497-#504) stay hidden here because full method modules teach them."
   },
   {
     "id": "ACC-2652",
@@ -21132,7 +21132,7 @@
   },
   {
     "id": "ACC-3669",
-    "description": "23 workplace hazard lessons open to players, each with three university or institute sources plus New South Wales and federal OSHA guidance, labelled as not reviewed by a qualified person (#506-#513, #515-#522, #524-#526, #528-#531)",
+    "description": "24 workplace hazard lessons open to players, each with three university or institute sources plus New South Wales and federal OSHA guidance, labelled as not reviewed by a qualified person (#506-#513, #515-#522, #524-#531)",
     "release": "v1",
     "owner": "Safety management",
     "acceptance": "plant_hazard_lesson_tests.gd: The lesson suite pins which lessons are sourced, checks each one's dated links and both jurisdictions, and checks the label in English and Spanish.",
@@ -21150,5 +21150,24 @@
     ],
     "dependencies": [],
     "next_action": "Research-based, not reviewed by a qualified person, which each lesson's issue still needs. Not played by a person."
+  },
+  {
+    "id": "ACC-3670",
+    "description": "A workforce manager names a successor for each delegated duty, sees how ready they are from recorded practice, spends 20 minutes of both people's time on the handover, and sees each duty's covered and uncovered minutes next shift if a named person is away (#1288)",
+    "release": "v1",
+    "owner": "People and continuity",
+    "acceptance": "delegation_tests.gd: readiness follows practice, sign-off and handover; the handover takes both people off production; a ready successor acts when holder and backup are away; one backup named for two duties at once counts for one. people_surface_tests.gd drives the page by mouse in English and opens it in Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/delegation.gd",
+      "game/ui/succession_page.gd",
+      "game/ui/people_surface.gd"
+    ],
+    "tests": [
+      "tests/delegation_tests.gd",
+      "tests/people_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person. The 20 minutes is an invented teaching value."
   }
 ]

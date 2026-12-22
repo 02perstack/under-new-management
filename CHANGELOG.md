@@ -2,9 +2,12 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
-## Safety practice you can play, and 23 hazard lessons (21 December)
+## Succession plan (21 December)
+- Name a successor for each delegated duty, see how ready they are from their recorded practice, and see which minutes of the next shift are uncovered if someone is away (#1288).
+
+## Safety practice you can play, and 24 hazard lessons (21 December)
 - Six new Safety tabs: emergency drills (#448), a hazard-hunt walk (#533), rebuilding an event from its records (#534), a team exercise (#537), trying one control against another (#535, #536, #538) and worker ideas credited by name (#539).
-- 23 workplace hazard lessons now open, from noise and heat to lone work and fitness for work, each with three university or institute sources. None has been reviewed by a qualified person. Damaged racking (#527) stays hidden until a third source is found.
+- 24 workplace hazard lessons now open, from noise and heat to lone work and fitness for work, each with three university or institute sources. None has been reviewed by a qualified person.
 
 ## Lessons with real sources and plans you write (21 December)
 - All 53 method modules now name recorded sources and say where they disagree. The ones rebuilt in this batch work a published example and ask you to write your own plan. None has been reviewed by a qualified person.

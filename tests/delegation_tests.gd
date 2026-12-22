@@ -24,10 +24,73 @@ func _initialize() -> void:
 	scenario_cases()
 	cover_must_be_free()
 	case_files()
+	succession()
+	succession_page_state()
 	print("Delegation build 16A: %d checks, %d failures." % [checks,failures.size()])
 	if failures.is_empty():
 		print("PASS: delegation %d checks: ACC-250 limits, named backup and audit trail; ACC-251 site roles, scripted cases, escalation, resume and verification." % checks)
 	quit(0 if failures.is_empty() else 1)
+
+## #1288: a successor's readiness comes from practice and a handover that costs both people working minutes, and
+## a named absence shows covered and uncovered minutes with one stand-in counted for one duty.
+func succession() -> void:
+	var model=business()
+	var workers: Array=model.s.workers
+	check(Delegation.name_successor(model,"quality",0).begins_with("Appoint") and Delegation.successor_state(model,"quality")=="","an unheld duty has no successor")
+	workers[2].skills=[0,2]
+	workers[3].skills=[2]
+	workers[0].skills=[0]
+	Delegation.appoint(model,"quality",2,3,100)
+	check(Delegation.name_successor(model,"quality",2).begins_with("Choose someone else"),"the holder cannot succeed themselves")
+	Delegation.name_successor(model,"quality",0)
+	check(Delegation.successor_state(model,"quality")=="untrained","a successor without Inspection is untrained")
+	workers[0].practice={"kind":1,"mentor":2,"remaining":0}
+	check(Delegation.successor_state(model,"quality")=="untrained","practice on another process is no evidence for the quality duty")
+	workers[0].practice={"kind":2,"mentor":2,"remaining":5}
+	check(Delegation.successor_state(model,"quality")=="in practice","running Inspection practice shows")
+	workers[0].practice.remaining=0
+	check(Delegation.successor_state(model,"quality")=="awaiting sign-off","finished practice waits for sign-off")
+	check(Delegation.start_handover(model,"quality").begins_with("Name a successor"),"no handover before the skill is signed off")
+	workers[0].erase("practice")
+	workers[0].skills.append(2)
+	check(Delegation.successor_state(model,"quality")=="needs handover","a signed-off skill still needs the handover")
+	workers[3].incident_absences=[[int(model.s.minute),int(model.s.minute)+500]]
+	workers[2].incident_absences=[[int(model.s.minute)+100,int(model.s.minute)+500]]
+	check(Delegation.start_handover(model,"quality").contains("handing over") and int(workers[2].training)==Delegation.HANDOVER_MINUTES and int(workers[0].training)==Delegation.HANDOVER_MINUTES,"the handover takes both people's working time")
+	check(not model.available_for_assignment(workers[2],2) and round_trip(model),"neither can take a batch meanwhile, and it saves")
+	check(Delegation.name_successor(model,"quality",1).begins_with("Let the handover"),"a running handover is not cut short")
+	for minute in Delegation.HANDOVER_MINUTES+2: model.tick()
+	check(Delegation.successor_state(model,"quality")=="ready" and int(workers[2].training)==0,"after the minutes are worked the successor is ready")
+	while int(model.s.minute)<105: model.tick()
+	workers[0].training=0
+	workers[0].task="Available"
+	workers[0].job=-1
+	check(Delegation.acting(model,"quality").get("authority","")=="successor to "+str(workers[2].name),"with holder and backup away the ready successor acts: "+str(Delegation.acting(model,"quality")))
+	Delegation.appoint(model,"quality",3,2,100)
+	check(Delegation.successor_state(model,"quality")=="needs handover","a new holder has not handed anything over")
+	workers[0].departed=1
+	check(Delegation.successor_state(model,"quality")=="left the company","a successor who left is not cover")
+
+func succession_page_state() -> void:
+	var model=business()
+	var workers: Array=model.s.workers
+	Delegation.appoint(model,"dock",0,3,100)
+	Delegation.appoint(model,"gm",1,3,100)
+	var usual: Array=Delegation.duty_cover(model)
+	var length: int=int(usual[0].covered)+int(usual[0].uncovered)
+	check(usual.size()==2 and length==model.SHIFT_LENGTH,"every held duty is counted over the whole shift: "+str(usual))
+	var one: Array=Delegation.duty_cover(model,[0])
+	check(one[0].covered>0 and one[0].by.keys()==[3],"one absence is covered by the backup: "+str(one))
+	var both: Array=Delegation.duty_cover(model,[0,1])
+	var stood: int=int(both[0].covered)+int(both[1].covered)
+	check(stood==int(one[0].covered) and int(both[0].uncovered)+int(both[1].uncovered)==2*length-stood,"one backup for two duties at once counts once: "+str(both))
+	Delegation.name_successor(model,"dock",2)
+	check(Delegation.duty_cover(model,[0,1])==both,"an unprepared successor covers nothing")
+	model.s.delegation.roles.dock.successor.handover="done"
+	var prepared: Array=Delegation.duty_cover(model,[0,1])
+	check(prepared[0].covered>0 and prepared[1].covered>0 and prepared[0].by.keys()==[2] and prepared[1].by.keys()==[3],"a prepared successor frees the backup for the other duty: "+str(prepared))
+	model.s.delegation.roles.dock.successor.handover="later"
+	check(not Delegation.valid_state(model.s),"an unknown handover state is refused on load")
 
 func round_trip(model) -> bool:
 	var restored: Dictionary=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))

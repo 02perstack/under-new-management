@@ -18,6 +18,7 @@ const ShiftEvents=preload("res://game/sim/shift_events.gd")
 const People=preload("res://game/sim/people.gd")
 const Units=preload("res://game/sim/units.gd")
 const Organisation=preload("res://game/sim/organisation.gd")
+const Practice=preload("res://game/sim/supervised_practice.gd")
 const KEY="delegation"
 const MAX_AUDIT=200
 const MAX_CASES=32
@@ -38,6 +39,9 @@ const STEPS=["fired","escalated","responded","resumed","verified"]
 const RESPONSE_MINUTES=10
 const SAFE_MINUTES=5
 const OVERTIME_PERCENT=150
+## Assumption: handing a duty over takes this many working minutes of both people.
+const HANDOVER_MINUTES=20
+const HANDOVER_STATES={"due":"needs handover","running":"in handover","done":"ready"}
 const PREVENTION={
 	"absence":"Cross-train a second person for each process the absent person covers.",
 	"injury":"Review the handling method and guarding at the station before the next shift.",
@@ -111,6 +115,9 @@ static func appoint(model, role: String, holder: int, backup: int, limit: int) -
 	var before: Dictionary=state.roles.get(role,{})
 	var spent: int=int(before.get("spent",0)) if int(before.get("spent_shift",0))==shift(model) else 0
 	state.roles[role]={"holder":holder,"backup":backup,"limit":limit,"spent":spent,"spent_shift":shift(model)}
+	var successor: Dictionary=before.get("successor",{})
+	if not successor.is_empty() and int(successor.worker)!=holder: # A new holder has handed nothing over yet.
+		state.roles[role].successor={"worker":int(successor.worker),"handover":successor.handover if int(before.holder)==holder else "due"}
 	var text: String="%s: %s, backup %s, limit %s per shift." % [title,worker_name(model,holder),worker_name(model,backup),model.dollars(limit)]
 	audit(model,{"role":role,"actor":"Owner","actor_index":-1,"authority":"owner","action":"appoint","target":title,
 		"before":role_text(model,before),"after":role_text(model,state.roles[role]),"amount":0,"result":"done","reason":""})
@@ -128,7 +135,101 @@ static func acting(model, role: String) -> Dictionary:
 	if present(model,int(entry.holder)) and qualified(model,role,int(entry.holder)): return {"index":int(entry.holder),"authority":"holder"}
 	if present(model,int(entry.backup)) and qualified(model,role,int(entry.backup)):
 		return {"index":int(entry.backup),"authority":"backup for %s" % worker_name(model,int(entry.holder))}
+	if successor_state(model,role)=="ready" and present(model,int(entry.successor.worker)):
+		return {"index":int(entry.successor.worker),"authority":"successor to %s" % worker_name(model,int(entry.holder))}
 	return {}
+
+# ---------------------------------------------------------------- succession (#1288)
+
+## How ready a role's named successor is: "" when none is named. The skill comes only from recorded practice and
+## sign-off, and "ready" also needs the holder's handover.
+static func successor_state(model, role: String) -> String:
+	var entry: Dictionary=model.s.get(KEY,{}).get("roles",{}).get(role,{})
+	if not entry.has("successor"): return ""
+	var worker: Dictionary=model.s.workers[int(entry.successor.worker)]
+	if worker.has("departed"): return "left the company"
+	if qualified(model,role,int(entry.successor.worker)): return HANDOVER_STATES[entry.successor.handover]
+	if worker.has("practice") and (role!="quality" or int(worker.practice.kind)==2):
+		return "awaiting sign-off" if Practice.ready(worker) else "in practice"
+	return "untrained"
+
+static func name_successor(model, role: String, index: int) -> String:
+	var entry: Dictionary=model.s.get(KEY,{}).get("roles",{}).get(role,{})
+	if entry.is_empty(): return "Appoint someone to this role first."
+	if index<0 or index>=model.s.workers.size() or index==int(entry.holder) or model.s.workers[index].has("departed"): return "Choose someone else who still works here."
+	if successor_state(model,role)=="in handover": return "Let the handover finish first."
+	entry.successor={"worker":index,"handover":"due"}
+	var text: String="%s is named successor to %s." % [worker_name(model,index),worker_name(model,int(entry.holder))]
+	model.log_event(text)
+	return text
+
+## Takes both people off production for HANDOVER_MINUTES, on the clock training already uses.
+static func start_handover(model, role: String) -> String:
+	if successor_state(model,role)!="needs handover": return "Name a successor who has the skill first."
+	if model.shift_ended(): return "Start an active shift first."
+	var entry: Dictionary=model.s[KEY].roles[role]
+	var pair: Array=[int(entry.holder),int(entry.successor.worker)]
+	if not pair.all(func(index): return present(model,index) and Practice.available(model,model.s.workers[index]) and not Practice.is_active(model.s.workers[index])):
+		return "Both people must be here and free to start the handover."
+	for index in pair:
+		model.s.workers[index].training=HANDOVER_MINUTES
+		model.s.workers[index].train_kind=-2
+		model.s.workers[index].task="Mentoring"
+	entry.successor.handover="running"
+	var text: String="%s is handing over to %s for %d minutes." % [worker_name(model,pair[0]),worker_name(model,pair[1]),HANDOVER_MINUTES]
+	model.log_event(text)
+	return text
+
+static func advance_handovers(model) -> void:
+	for entry in model.s[KEY].roles.values():
+		if entry.get("successor",{}).get("handover","")!="running": continue
+		var pair: Array=[model.s.workers[int(entry.holder)],model.s.workers[int(entry.successor.worker)]]
+		if pair.any(func(worker): return worker.has("departed")): entry.successor.handover="due"
+		elif pair.all(func(worker): return int(worker.training)==0):
+			entry.successor.handover="done"
+			model.log_event("%s can now stand in for %s." % [pair[1].name,pair[0].name])
+
+## Minute by minute through the next shift: how long each held duty is covered if the people in `absent` are away.
+## Holders cover their own duties. Anyone else stands in for one duty at a time, so one backup named for two
+## duties at once counts for one of them.
+static func duty_cover(model, absent: Array=[]) -> Array:
+	var roles: Dictionary=model.s.get(KEY,{}).get("roles",{})
+	var rows: Dictionary={}
+	var stand_ins: Dictionary={}
+	for role in ROLE_ORDER:
+		if not roles.has(role): continue
+		rows[role]={"role":role,"covered":0,"uncovered":0,"by":{}}
+		stand_ins[role]=[int(roles[role].backup)] if qualified(model,role,int(roles[role].backup)) else []
+		if successor_state(model,role)=="ready" and int(roles[role].successor.worker) not in stand_ins[role]: stand_ins[role].append(int(roles[role].successor.worker))
+	var window: Array=People.next_shift_window(model)
+	for minute in range(int(window[0]),int(window[1])):
+		var here: Array=range(model.s.workers.size()).filter(func(index): return index not in absent and People.absence_reason(model,model.s.workers[index],minute).is_empty())
+		var cover: Dictionary={}
+		var waiting: Array=[]
+		for role in rows:
+			var holder: int=int(roles[role].holder)
+			if holder in here and qualified(model,role,holder): cover[role]=holder
+			else: waiting.append({"role":role,"people":stand_ins[role].filter(func(index): return index in here)})
+		cover.merge(assign_stand_ins(waiting))
+		for role in rows:
+			if not cover.has(role):
+				rows[role].uncovered+=1
+				continue
+			rows[role].covered+=1
+			rows[role].by[cover[role]]=int(rows[role].by.get(cover[role],0))+1
+	return rows.values()
+
+## The most waiting duties that can be covered at once with each person used once: {role: worker index}.
+static func assign_stand_ins(waiting: Array, taken: Array=[]) -> Dictionary:
+	if waiting.is_empty(): return {}
+	var best: Dictionary={}
+	for index in waiting[0].people:
+		if index in taken: continue
+		var found: Dictionary=assign_stand_ins(waiting.slice(1),taken+[index])
+		found[waiting[0].role]=index
+		if found.size()>best.size(): best=found
+	var skipped: Dictionary=assign_stand_ins(waiting.slice(1),taken)
+	return skipped if skipped.size()>best.size() else best
 
 static func reset_spend(model, entry: Dictionary) -> void:
 	if int(entry.get("spent_shift",0))!=shift(model):
@@ -321,6 +422,7 @@ static func step(model, record: Dictionary, name: String, by: String) -> void:
 ## Live tick: fire due cases, respond or escalate, and resume when the condition holds.
 static func advance(model) -> void:
 	if not model.s.has(KEY): return
+	advance_handovers(model)
 	for record in model.s[KEY].cases:
 		if record.state=="scheduled" and int(model.s.minute)>=int(record.minute): fire(model,record)
 		if record.state=="active": respond_or_escalate(model,record)
@@ -490,6 +592,9 @@ static func valid_state(state) -> bool:
 		if not ROLES.has(role) or not entry is Dictionary: return false
 		if not Units.whole(entry.get("holder"),0,workers-1) or not Units.whole(entry.get("backup"),0,workers-1) or int(entry.holder)==int(entry.backup): return false
 		if not Units.whole(entry.get("limit"),0,MAX_LIMIT) or not Units.whole(entry.get("spent"),0,MAX_LIMIT) or not Units.whole(entry.get("spent_shift"),1,2147483647): return false
+		if entry.has("successor"):
+			var successor=entry.successor
+			if not successor is Dictionary or not Units.whole(successor.get("worker"),0,workers-1) or int(successor.worker)==int(entry.holder) or not HANDOVER_STATES.has(successor.get("handover")): return false
 	if data.audit.size()>MAX_AUDIT: return false
 	var previous: int=0
 	for entry in data.audit:
