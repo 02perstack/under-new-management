@@ -17,8 +17,12 @@ func setup(owner_game) -> void:
 	add_theme_stylebox_override("panel",game.box_style(UiTheme.PANEL_DARK,Color("68c8bb")))
 	var body=VBoxContainer.new()
 	add_child(body)
+	var title=Label.new()
+	title.name="ProductTitle"
+	title.text=L.t("Products")
+	title.theme_type_variation="RibbonLabel"
+	body.add_child(title)
 	detail=Label.new()
-	detail.add_theme_font_size_override("font_size",17)
 	body.add_child(detail)
 	module_picker=OptionButton.new()
 	body.add_child(module_picker)
@@ -26,7 +30,6 @@ func setup(owner_game) -> void:
 	quantity_picker=SpinBox.new()
 	quantity_picker.min_value=1
 	quantity_picker.max_value=3
-	quantity_picker.suffix="units per order"
 	quantity_picker.allow_greater=false
 	quantity_picker.allow_lesser=false
 	quantity_picker.value_changed.connect(func(_value): refresh_preview())
@@ -36,7 +39,6 @@ func setup(owner_game) -> void:
 	body.add_child(simplify_box)
 	comparison=Label.new()
 	comparison.name="SimplifyComparison"
-	comparison.add_theme_font_size_override("font_size",15)
 	body.add_child(comparison)
 	var save=Button.new()
 	save.text="Save configuration for next shift"
@@ -84,6 +86,7 @@ func open() -> void:
 	show()
 
 func refresh_preview() -> void:
+	quantity_picker.suffix=L.t("unit per order") if quantity_picker.value==1 else L.t("units per order")
 	if module_picker.selected<0: return
 	var model=game.model
 	var sector: int=model.s.business.sector

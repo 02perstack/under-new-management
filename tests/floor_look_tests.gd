@@ -147,14 +147,18 @@ func status_cues_keep_contrast_on_every_finish() -> void:
 			check(contrast(Painter.LABEL_INK,tile)>=4.5,"finish %d: the status ring and labels keep 4.5:1 on %s (%.1f)" % [finish,tile.to_html(false),contrast(Painter.LABEL_INK,tile)])
 			check(contrast(Painter.MARKER_OUTLINE,tile)>=4.5,"finish %d: marker outlines keep 4.5:1 on %s" % [finish,tile.to_html(false)])
 
-class LargeText:
-	func floor_text_extra() -> int: return 4
+## Counts the names asked for, so every caption goes through the plate that follows Larger floor text.
+class PlateRecorder:
+	var names: Array=[]
+	func name_plate(_centre, caption, _size): names.append(caption)
 
 class Host:
-	var floor_painter=LargeText.new()
+	var floor_painter=PlateRecorder.new()
 
 func vehicle_captions_follow_large_text() -> void:
 	for art in [VehicleArt,DockTruckArt]:
-		check(art.text_extra(Host.new())==4 and art.text_extra(Canvas.new())==0,"%s reads the painter's Larger floor text" % art.resource_path)
 		var source: String=FileAccess.get_file_as_string(art.resource_path)
-		check(source.count("draw_string(")==source.count("+text_extra(canvas),"),"every caption in %s adds the large-text size" % art.resource_path.get_file())
+		check(source.count("draw_string(")==(1 if art==DockTruckArt else 0),"every caption in %s goes through the shared plate" % art.resource_path.get_file())
+	var host=Host.new()
+	DockTruckArt.label(host,ThemeDB.fallback_font,Vector2.ZERO,"Forklift 1",10)
+	check(host.floor_painter.names==["Forklift 1"],"the painter's plate draws it with the Larger floor text size")

@@ -49,12 +49,12 @@ func run() -> void:
 	await process_frame
 	check(dialog()!=null and game.model.s==finished_state,"ACC-2976: choosing asks first and changes nothing yet")
 	if dialog()==null: return done()
-	dialog().canceled.emit()
+	dialog().get_cancel_button().pressed.emit()
 	await process_frame
 	check(game.model.s==finished_state,"ACC-2976: declining keeps the finished shift")
 	choice.pressed.emit()
 	await process_frame
-	dialog().confirmed.emit()
+	dialog().get_ok_button().pressed.emit()
 	await process_frame
 	var question: Dictionary=game.model.s.get("replay_objective",{})
 	check(question.get("variant",{}).get("id")=="training","ACC-2976: the run carries the chosen question")
@@ -89,7 +89,7 @@ func run() -> void:
 	await process_frame
 	link("more cash kept").pressed.emit()
 	await process_frame
-	dialog().confirmed.emit()
+	dialog().get_ok_button().pressed.emit()
 	await process_frame
 	check(game.model.s.replay_objective.first.cash==4321 and game.model.s.replay_objective.variant.cash_min==4322,"ACC-2976: a later question is still set from and compared with the first run")
 
@@ -135,7 +135,7 @@ func late_supplier() -> void:
 	if choice==null: return
 	choice.pressed.emit()
 	await process_frame
-	dialog().confirmed.emit()
+	dialog().get_ok_button().pressed.emit()
 	await process_frame
 	var delay: Array=game.model.s.get("timeline",[])
 	check(delay.size()==1 and game.ghost.s.timeline==delay and game.opening_shift==opening,"#435: the replay and its Ghost carry the delay; the kept opening does not")
@@ -169,6 +169,10 @@ func maintenance_and_safety() -> void:
 	game.start_workplace_case(FileAccess.get_file_as_string("res://Training/parts-at-the-bench.json"))
 	game.model.s.stations[2].wear=60
 	finish()
+	# An earlier step left the Casual Factory dialog open; a player would have closed it.
+	for child in game.get_children():
+		if child is ConfirmationDialog and child.visible:
+			child.hide()
 	game.show_report()
 	link("different question").pressed.emit()
 	await process_frame
@@ -178,7 +182,7 @@ func maintenance_and_safety() -> void:
 	if choice==null: return
 	choice.pressed.emit()
 	await process_frame
-	dialog().confirmed.emit()
+	dialog().get_ok_button().pressed.emit()
 	await process_frame
 	while int(game.model.s.minute)<27: game.model.tick()
 	check(game.model.close_safety_incident(0,"Spill cleared and floor dry").contains("verified controls"),"#435: the replay's event can be signed off")
@@ -201,4 +205,6 @@ func no_offer() -> void:
 func done() -> void:
 	if failures.is_empty(): print("PASS: %d replay question checks" % checks)
 	game.queue_free()
+	await process_frame
+	await process_frame
 	quit(0 if failures.is_empty() else 1)

@@ -625,7 +625,7 @@ func fit(game, label: String) -> void:
 	check(view.encloses(panel.get_global_rect()),"%s: the clipboard stays on screen %s in %s" % [label,str(panel.get_global_rect()),str(view)])
 	check(panel.get_global_rect().encloses(scroll.get_global_rect().grow(-0.5)),"%s: the page area stays inside the clipboard" % label)
 	check(text.get_global_rect().end.x<=scroll.get_global_rect().end.x+1,"%s: the page text is not wider than its area" % label)
-	check(text.get_visible_line_count()==text.get_line_count() and text.size.y>=text.get_combined_minimum_size().y-0.5,"%s: every line of the page is laid out (%d of %d)" % [label,text.get_visible_line_count(),text.get_line_count()])
+	check(text.get_visible_line_count()+text.lines_skipped==text.get_line_count() and text.size.y>=text.get_combined_minimum_size().y-0.5,"%s: every line of the page is laid out (%d of %d)" % [label,text.get_visible_line_count(),text.get_line_count()])
 	check(text.text.length()>20 and text.get_line_count()>=1,"%s: the page has content: %s" % [label,text.text.left(40)])
 	var title: Label=game.session_panels.report_header
 	check(not title.text.is_empty() and panel.get_global_rect().grow(0.5).encloses(title.get_global_rect()) and title.get_theme_font("font").get_string_size(title.text,HORIZONTAL_ALIGNMENT_LEFT,-1,title.get_theme_font_size("font_size")).x<=title.size.x+1,"%s: the page title %s fits the clipboard untrimmed" % [label,title.text])

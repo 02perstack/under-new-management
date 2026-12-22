@@ -96,6 +96,11 @@ static func tab(colour: Color, open: bool, lit: bool) -> StyleBoxFlat:
 	return style
 
 
+## An unavailable button on the dark desk: dull sand, quieter than a working button but still readable.
+static func faded() -> StyleBoxFlat:
+	return UiTheme.button_style(Color("a3937a"),"disabled")
+
+
 static func _buttons(theme: Theme, type: String, normal: StyleBox, hover: StyleBox, ink: Color) -> void:
 	for state in ["normal","disabled"]: theme.set_stylebox(state,type,normal)
 	for state in ["hover","pressed","hover_pressed"]: theme.set_stylebox(state,type,hover)
@@ -131,6 +136,8 @@ static func theme() -> Theme:
 		for state in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color","font_disabled_color"]:
 			if game.has_color(state,type): out.set_color(state,type,game.get_color(state,type))
 		out.set_font("font",type,UiTheme.strong_font())
+	out.set_stylebox("disabled","TealButton",faded())
+	out.set_color("font_disabled_color","TealButton",INK)
 	for state in ["normal","focus"]:
 		var field:=box(WHITE_PAPER if state=="normal" else Color.TRANSPARENT,10,2 if state=="normal" else 3,INK if state=="normal" else UiTheme.TEAL_DARK)
 		field.set_corner_radius_all(8)
@@ -142,32 +149,14 @@ static func theme() -> Theme:
 	return out
 
 
-## Prints a picture as a one-ink engraving: cross-hatched by shade, so the paper shows through.
-static func engraving() -> ShaderMaterial:
-	if _cache.has("engraving"): return _cache["engraving"]
-	var shader:=Shader.new()
-	shader.code="""shader_type canvas_item;
-void fragment(){
-	float shade=1.0-dot(COLOR.rgb,vec3(0.3,0.59,0.11));
-	vec2 p=FRAGCOORD.xy;
-	float one=step(fract((p.x+p.y)/4.0),clamp(shade*1.25-0.12,0.0,0.85));
-	float two=step(fract((p.x-p.y)/4.0),clamp(shade*1.6-0.75,0.0,0.7));
-	float wash=shade*0.34;
-	float ink=clamp(max(max(one,two)*0.92,wash)+step(0.78,shade)*0.6,0.0,1.0);
-	COLOR=vec4(vec3(0.22,0.14,0.09),ink*COLOR.a+0.06*COLOR.a);
-}"""
-	var material:=ShaderMaterial.new()
-	material.shader=shader
-	_cache["engraving"]=material
-	return material
-
-
 ## An engraved plate: the picture over a hatched shadow, with no frame.
 class Plate extends Control:
 	var texture: Texture2D
 
 	func _draw() -> void:
-		var floor_y: float=size.y*0.82
+		# The shadow sits under the picture, however tall the plate is.
+		var tall: float=texture.get_height()*minf(size.x/texture.get_width(),size.y/texture.get_height()) if texture!=null else size.y
+		var floor_y: float=size.y*0.5+tall*0.32
 		for row in 9:
 			var reach: float=size.x*0.42*sqrt(maxf(0.0,1.0-pow((row-4)/4.6,2)))
 			draw_line(Vector2(size.x*0.5-reach,floor_y+row*3-12),Vector2(size.x*0.5+reach,floor_y+row*3-12),Color(SEPIA,0.2),1.0,true)
@@ -207,15 +196,18 @@ static func blot(page: Control, centre: Vector2, radius: float, turn: float, str
 
 
 ## The painted leaves, then this spread's own handling marks (`leaf` picks them, always the same way).
-static func page(canvas: Control, leaf: int) -> void:
+## A small window shows one leaf: the right half of the same sheet.
+static func page(canvas: Control, leaf: int, single: bool=false) -> void:
 	var wide: float=canvas.size.x
 	var tall: float=canvas.size.y
 	var texture: Texture2D=art("spread.jpg")
-	if texture!=null: canvas.draw_texture_rect(texture,Rect2(Vector2.ZERO,canvas.size),false)
+	if texture!=null:
+		var half: float=texture.get_width()*0.5 if single else 0.0
+		canvas.draw_texture_rect_region(texture,Rect2(Vector2.ZERO,canvas.size),Rect2(half,0,texture.get_width()-half,texture.get_height()))
 	else: canvas.draw_rect(Rect2(Vector2.ZERO,canvas.size),PAPER)
 	# Running rules inside each leaf's margin.
-	for start in [14.0,wide*0.5+14.0]:
-		var rule:=Rect2(start,12,wide*0.5-28,tall-24)
+	for start in ([14.0] if single else [14.0,wide*0.5+14.0]):
+		var rule:=Rect2(start,12,(wide if single else wide*0.5)-28,tall-24)
 		canvas.draw_rect(rule,Color(SEPIA,0.5),false,1.0)
 		canvas.draw_rect(rule.grow(-3),Color(SEPIA,0.3),false,1.0)
 	match leaf%3:

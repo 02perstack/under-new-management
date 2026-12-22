@@ -1,0 +1,255 @@
+extends Control
+## V12: the small chart on a page that is named after one. Each is drawn only from records the model already holds; the
+## page's own text stays beside it as the written form. Series differ by marker shape and name as well as by colour.
+
+const L=preload("res://game/ui/localization.gd")
+const UiTheme=preload("res://game/ui/ui_theme.gd")
+const INKS=[Color("00857a"),Color("c4581a"),Color("6d4fc4"),Color("6f685d")]
+const GRID=Color("d5dadd")
+
+var title: String=""
+var kind: String=""
+var data: Dictionary={}
+var legend: Array=[] # [ink index, shape, text]
+var words: int=14
+var hits: Array=[] # [Rect2, text] of every mark, for the tooltip
+
+func _init(chart_kind: String="", heading: String="", content: Dictionary={}) -> void:
+	kind=chart_kind
+	title=heading
+	data=content
+	name="PageChart"
+	mouse_filter=Control.MOUSE_FILTER_PASS
+	size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	UiTheme.set_accessible(self,L.f("Chart: %s. The same figures are written in the text of this page.",title))
+	resized.connect(fit)
+
+## Percentages by shift. `rows` are {"label","values"}, one value per name, null where nothing was measured.
+static func trend(heading: String, names: Array, rows: Array):
+	var chart=new("trend",heading,{"rows":rows})
+	for i in names.size():
+		var last=rows.back().values[i]
+		chart.legend.append([i,i,names[i]+" "+(L.t("n/a") if last==null else percent(last))])
+	return chart
+
+## One point per shift, or per `across`, against its own limits; `points` as performance_trend.gd:chart gives them.
+static func control(heading: String, points: Array, center: float, across: String="Shift"):
+	var chart=new("control",heading,{"points":points,"center":center,"across":across})
+	chart.legend=[[0,0,L.t("Share failing")],[1,1,L.t("Outside its limits")],[3,3,L.f("Baseline %s",percent(center))],[3,4,L.t("Limits")]]
+	return chart
+
+## Work against the clock. `rows` are {"name","from","to","open"}; `waits` are minutes at which the work stood waiting.
+static func spans(heading: String, rows: Array, waits: Array, now: int):
+	var chart=new("spans",heading,{"rows":rows,"waits":waits,"now":now})
+	chart.legend=[[0,1,L.t("Finished")],[1,5,L.t("Still running")]]
+	if not waits.is_empty(): chart.legend.append([2,2,L.t("Waiting")])
+	return chart
+
+## One total split into its parts: [name, minutes].
+static func parts(heading: String, split: Array):
+	var total: int=split.reduce(func(sum,part): return sum+int(part[1]),0)
+	var chart=new("parts",heading,{"parts":split,"total":total})
+	for i in split.size(): chart.legend.append([i,1,"%s %s (%s)" % [split[i][0],L.duration(int(split[i][1])),percent(float(split[i][1])/maxi(1,total))]])
+	return chart
+
+## Who can do what: `rows` are {"name","cells"}, `counts` how many can do each column, `least` how many are wanted.
+static func matrix(heading: String, columns: Array, rows: Array, counts: Array, least: int):
+	var chart=new("matrix",heading,{"columns":columns,"rows":rows,"counts":counts,"least":least})
+	chart.legend=[[0,0,L.t("Qualified")],[3,3,L.t("Not qualified")]]
+	if counts.any(func(count): return count<least): chart.legend.append([1,2,L.f("Fewer than %d",least)])
+	return chart
+
+## Plain readings in time order, without limits: working those out is the player's task.
+static func readings(heading: String, values: Array):
+	return new("readings",heading,{"values":values})
+
+static func percent(value: float) -> String:
+	return "%d%%" % roundi(100.0*value)
+
+func set_words(size_now: int) -> void:
+	words=size_now
+	fit()
+
+func line_height() -> float:
+	return words*1.55
+
+func text_width(text: String) -> float:
+	return get_theme_font("font","Label").get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,words).x
+
+## Where each legend entry sits; entries wrap to a new row when the page is narrow.
+func legend_places() -> Array:
+	var at:=Vector2(12.0,0.0)
+	var places: Array=[]
+	for entry in legend:
+		var wide: float=text_width(entry[2])+words*2.6
+		if at.x>12.0 and at.x+wide>size.x-8.0: at=Vector2(12.0,at.y+line_height())
+		places.append(at)
+		at.x+=wide
+	return places
+
+func top() -> float:
+	return line_height()*1.5+(0.0 if legend.is_empty() else legend_places().back().y+line_height())+4.0
+
+func fit() -> void:
+	var body: float=line_height()*6.5
+	match kind:
+		"spans": body=line_height()*(data.rows.size()+2.2)
+		"parts": body=line_height()*1.6
+		"matrix": body=line_height()*(data.rows.size()+2.3)
+	var tall: float=ceilf(top()+body)
+	if not is_equal_approx(custom_minimum_size.y,tall): custom_minimum_size.y=tall
+	queue_redraw()
+
+func _get_tooltip(at: Vector2) -> String:
+	for hit in hits:
+		if hit[0].has_point(at): return hit[1]
+	return ""
+
+func write(text: String, at: Vector2, width: float=-1.0, align: HorizontalAlignment=HORIZONTAL_ALIGNMENT_LEFT, ink: Color=UiTheme.INK, font: Font=null) -> void:
+	draw_string(get_theme_font("font","Label") if font==null else font,at,text,align,width,words,ink)
+
+## Marker shapes: circle, square, triangle, line, dashed line, open bar.
+func mark(shape: int, at: Vector2, ink: Color) -> void:
+	var r: float=words*0.36
+	match shape:
+		0: draw_circle(at,r,ink)
+		1: draw_rect(Rect2(at-Vector2(r,r),Vector2(r,r)*2.0),ink)
+		2: draw_colored_polygon(PackedVector2Array([at+Vector2(0,-r*1.2),at+Vector2(r*1.2,r),at+Vector2(-r*1.2,r)]),ink)
+		3: draw_line(at-Vector2(r*1.6,0),at+Vector2(r*1.6,0),ink,2.0)
+		4: draw_dashed_line(at-Vector2(r*1.8,0),at+Vector2(r*1.8,0),ink,2.0,4.0)
+		5: draw_rect(Rect2(at-Vector2(r*1.6,r),Vector2(r*3.2,r*2.0)),ink,false,2.0)
+
+func _draw() -> void:
+	hits.clear()
+	draw_style_box(UiTheme.panel_style(Color.WHITE,9,GRID,1,0),Rect2(Vector2.ZERO,size))
+	write(title,Vector2(12.0,line_height()),size.x-24.0,HORIZONTAL_ALIGNMENT_LEFT,UiTheme.INK,UiTheme.heading_font())
+	var places: Array=legend_places()
+	for i in legend.size():
+		var at: Vector2=places[i]+Vector2(0.0,line_height()*2.0)
+		mark(legend[i][1],at+Vector2(words*0.6,-words*0.35),INKS[legend[i][0]])
+		write(legend[i][2],at+Vector2(words*1.4,0.0))
+	match kind:
+		"trend","control": draw_shifts()
+		"readings": draw_readings()
+		"spans": draw_spans()
+		"parts": draw_parts()
+		"matrix": draw_matrix()
+
+## Both charts by shift share one frame: per cent up, shift across.
+func draw_shifts() -> void:
+	var control: bool=kind=="control"
+	var rows: Array=data.points if control else data.rows
+	var high: float=1.0
+	if control: high=clampf(ceilf(rows.reduce(func(most,point): return maxf(most,maxf(point.upper,point.proportion)),data.center)*10.0+0.5)/10.0,0.1,1.0)
+	var area:=Rect2(words*4.2,top()+4.0,size.x-words*5.4,size.y-top()-line_height()*2.0)
+	for step in 3:
+		var y: float=area.end.y-area.size.y*step/2.0
+		draw_line(Vector2(area.position.x,y),Vector2(area.end.x,y),GRID,1.0)
+		write(percent(high*step/2.0),Vector2(0.0,y+words*0.35),area.position.x-8.0,HORIZONTAL_ALIGNMENT_RIGHT,UiTheme.MUTED)
+	var slot: float=area.size.x/rows.size()
+	var spot=func(i: int, value: float) -> Vector2: return Vector2(area.position.x+slot*(i+0.5),area.end.y-area.size.y*value/high)
+	if control: draw_line(spot.call(0,data.center)-Vector2(slot*0.5,0),spot.call(rows.size()-1,data.center)+Vector2(slot*0.5,0),INKS[3],2.0)
+	var every: int=ceili(words*2.0/slot) # many points: only some of the numbers fit under them
+	for i in range(0,rows.size(),every):
+		var label: String=L.t("Now") if (int(rows[i].shift)==0 if control else i==rows.size()-1) else str(int(rows[i].shift))
+		write(label,Vector2(area.position.x+slot*(i+0.5)-words*2.0,area.end.y+line_height()*0.85),words*4.0,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
+	write(L.t(data.get("across","Shift")),Vector2(area.position.x,area.end.y+line_height()*1.65),area.size.x,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
+	if control:
+		for i in rows.size():
+			var point: Dictionary=rows[i]
+			for limit in [point.lower,point.upper]: draw_dashed_line(spot.call(i,limit)-Vector2(slot*0.4,0),spot.call(i,limit)+Vector2(slot*0.4,0),INKS[3],2.0,5.0)
+			if i>0: draw_line(spot.call(i-1,rows[i-1].proportion),spot.call(i,point.proportion),INKS[0],2.0,true)
+		for i in rows.size():
+			var outside: bool=rows[i].signal!="none"
+			var at: Vector2=spot.call(i,rows[i].proportion)
+			mark(int(outside),at,INKS[int(outside)])
+			remember(at,L.f("%d of %d",[int(rows[i].fails),int(rows[i].checks)])+" · "+percent(rows[i].proportion))
+		return
+	for s in legend.size():
+		for i in rows.size():
+			if rows[i].values[s]==null: continue
+			var at: Vector2=spot.call(i,rows[i].values[s])
+			# A shift with nothing measured leaves a gap: no line is drawn across it.
+			if i>0 and rows[i-1].values[s]!=null: draw_line(spot.call(i-1,rows[i-1].values[s]),at,INKS[s],2.0,true)
+			mark(s,at,INKS[s])
+			remember(at,percent(rows[i].values[s]))
+
+func draw_readings() -> void:
+	var values: Array=data.values
+	var low: float=floorf(values.min())
+	var high: float=maxf(low+1.0,ceilf(values.max()))
+	var area:=Rect2(words*4.2,top()+4.0,size.x-words*5.4,size.y-top()-line_height()*1.4)
+	for step in 3:
+		var y: float=area.end.y-area.size.y*step/2.0
+		draw_line(Vector2(area.position.x,y),Vector2(area.end.x,y),GRID,1.0)
+		write(L.num(low+(high-low)*step/2.0),Vector2(0.0,y+words*0.35),area.position.x-8.0,HORIZONTAL_ALIGNMENT_RIGHT,UiTheme.MUTED)
+	var slot: float=area.size.x/values.size()
+	var before:=Vector2.ZERO
+	for i in values.size():
+		var at:=Vector2(area.position.x+slot*(i+0.5),area.end.y-area.size.y*(values[i]-low)/(high-low))
+		if i>0: draw_line(before,at,INKS[0],2.0,true)
+		mark(0,at,INKS[0])
+		remember(at,L.num(values[i]))
+		write(str(i+1),Vector2(at.x-slot*0.5,area.end.y+line_height()*0.9),slot,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
+		before=at
+
+func remember(at: Vector2, text: String) -> void:
+	hits.append([Rect2(at-Vector2(words,words),Vector2(words,words)*2.0),text])
+
+func draw_spans() -> void:
+	var rows: Array=data.rows
+	var start: int=rows.reduce(func(least,row): return mini(least,row.from),data.now)
+	for minute in data.waits: start=mini(start,minute)
+	var span: float=maxf(1.0,data.now-start)
+	var names: float=minf(size.x*0.36,rows.reduce(func(most,row): return maxf(most,text_width(row.name)),0.0)+24.0)
+	var area:=Rect2(names,top(),size.x-names-words*3.0,line_height()*rows.size()+4.0)
+	var x=func(minute: float) -> float: return area.position.x+area.size.x*(minute-start)/span
+	for step in 5:
+		var minute: int=roundi(start+span*step/4.0)
+		draw_line(Vector2(x.call(minute),area.position.y),Vector2(x.call(minute),area.end.y),GRID,1.0)
+		write(str(minute),Vector2(x.call(minute)-words*3.0,area.end.y+line_height()*0.9),words*6.0,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
+	write(L.t("Simulated minute"),Vector2(area.position.x,area.end.y+line_height()*1.8),area.size.x,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
+	for i in rows.size():
+		var row: Dictionary=rows[i]
+		var y: float=area.position.y+line_height()*(i+0.5)
+		write(row.name,Vector2(12.0,y+words*0.35),names-20.0)
+		var bar:=Rect2(x.call(row.from),y-words*0.45,maxf(3.0,x.call(row.to)-x.call(row.from)),words*0.9)
+		if row.open: draw_rect(bar.grow(-1.0),INKS[1],false,2.0)
+		else: draw_rect(bar,INKS[0])
+		hits.append([bar.grow(4.0),"%s · %s" % [row.name,L.f("minute %d to %d",[row.from,row.to])]])
+	for minute in data.waits: mark(2,Vector2(x.call(minute),area.end.y),INKS[2])
+
+func draw_parts() -> void:
+	var at: float=12.0
+	for i in data.parts.size():
+		var wide: float=(size.x-24.0)*int(data.parts[i][1])/maxf(1.0,data.total)
+		if wide<=0.0: continue
+		var bar:=Rect2(at,top(),maxf(1.0,wide-2.0),line_height())
+		draw_rect(bar,INKS[i])
+		var share: String=percent(float(data.parts[i][1])/data.total)
+		if text_width(share)+8.0<wide: write(share,Vector2(at,top()+line_height()*0.72),bar.size.x,HORIZONTAL_ALIGNMENT_CENTER,Color.WHITE)
+		hits.append([bar,legend[i][2]])
+		at+=wide
+
+func draw_matrix() -> void:
+	var names: float=minf(size.x*0.36,data.rows.reduce(func(most,row): return maxf(most,text_width(row.name)),text_width(L.t("People qualified")))+24.0)
+	var slot: float=(size.x-names-8.0)/maxi(1,data.columns.size())
+	for c in data.columns.size():
+		write(data.columns[c],Vector2(names+slot*c+2.0,top()+line_height()*0.7),slot-4.0,HORIZONTAL_ALIGNMENT_CENTER)
+		hits.append([Rect2(names+slot*c,top(),slot,line_height()),data.columns[c]])
+	for r in data.rows.size()+1:
+		var y: float=top()+line_height()*(r+1.0)
+		draw_line(Vector2(12.0,y),Vector2(size.x-12.0,y),GRID,1.0)
+		var base: float=y+line_height()*0.7
+		if r==data.rows.size():
+			write(L.t("People qualified"),Vector2(12.0,base),names-20.0,HORIZONTAL_ALIGNMENT_LEFT,UiTheme.INK,UiTheme.heading_font())
+			for c in data.columns.size():
+				var middle: float=names+slot*(c+0.5)
+				write(str(data.counts[c]),Vector2(middle-slot*0.5,base),slot,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.INK,UiTheme.heading_font())
+				if data.counts[c]<data.least: mark(2,Vector2(middle+words*1.3,y+line_height()*0.5),INKS[1])
+			break
+		write(data.rows[r].name,Vector2(12.0,base),names-20.0)
+		for c in data.columns.size():
+			var can: bool=data.rows[r].cells[c]
+			mark(0 if can else 3,Vector2(names+slot*(c+0.5),y+line_height()*0.5),INKS[0 if can else 3])
+			hits.append([Rect2(names+slot*c,y,slot,line_height()),"%s · %s · %s" % [data.rows[r].name,data.columns[c],L.t("Qualified") if can else L.t("Not qualified")]])

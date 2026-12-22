@@ -29,6 +29,7 @@ func run() -> void:
 	rotation_checks(game)
 	await catalogue_checks(game)
 	await focus_checks(game)
+	await heading_checks(game)
 	await small_window_checks(game)
 	game.queue_free()
 	await settle()
@@ -201,6 +202,10 @@ func catalogue_checks(game) -> void:
 	var screen=game.build_catalogue
 	check(screen.visible and game.build_mode and not game.running,"Build tool opens the catalogue and pauses")
 	check(screen.tab_buttons.size()==8+5,"eight stage tabs and five site categories")
+	# ACC-3723: an unavailable button on the dark desk is duller than the paper buttons beside it, and Done and the tabs agree.
+	for button in [screen.done_button,screen.tab_buttons["stage:3"]]:
+		var dull: Color=button.get_theme_stylebox("disabled").bg_color
+		check(dull==Color("a3937a") and dull.get_luminance()<UiTheme.SAND.get_luminance()-0.2,"%s uses the dull sand face when unavailable: %s" % [button.name,dull.to_html(false)])
 	for index in 8:
 		check(screen.tab_buttons.has("stage:%d" % index),"stage tab %d" % index)
 	check(screen.tab=="stage:0" and screen.cards.size()==Catalogue.machines(0).size(),"first stage lists its machines")
@@ -369,3 +374,32 @@ func small_window_checks(game) -> void:
 	game.apply_floor_text(0)
 	root.size=Vector2i(1440,900)
 	await settle()
+
+## ACC-3726, ACC-3727 and ACC-3728: one heading, one menu page look, and an open tab that does not look disabled.
+func heading_checks(game) -> void:
+	game.open_save_panel(true)
+	check(game.save_title.theme_type_variation=="RibbonLabel" and game.save_title.text=="Save game","Save carries the ribbon title")
+	game.open_save_panel(false)
+	check(game.save_title.text=="Load game","Load carries the ribbon title")
+	game.save_panel.hide()
+	check(game.product_panel.find_child("ProductTitle",true,false).theme_type_variation=="RibbonLabel","Products carries the ribbon title")
+	game.shell.open_credits()
+	await settle(6)
+	var fill: Color=game.shell.shell_panel.get_theme_stylebox("panel").bg_color
+	check(game.shell.menu_scroll.size.y<=game.shell.menu_box.get_combined_minimum_size().y+12.0,"a short menu page ends after its last row")
+	check(not game.shell.message.visible,"an empty note takes no line under the page")
+	game.shell.refuse("Not now.")
+	await settle()
+	check(game.shell.message.visible,"a note written later shows")
+	for page in ["open_settings","open_controls"]:
+		game.shell.call(page)
+		await settle(6)
+		check(game.shell.shell_panel.get_theme_stylebox("panel").bg_color==fill and game.shell.heading.theme_type_variation=="RibbonLabel","%s uses the same page and bar as the other menus" % page)
+		check(root.get_visible_rect().encloses(game.shell.shell_panel.get_global_rect()),"%s stays on the screen" % page)
+	game.shell.hide()
+	game.shell.screen=""
+	game.operations_desk.safety_management.open(1)
+	await settle()
+	var open: Array=game.report_links.get_children().filter(func(link): return link is Button and link.text.begins_with("● "))
+	check(open.size()==1 and open[0].button_pressed and not open[0].disabled,"the open safety tab is sunk, not greyed out")
+	game.report_panel.hide()

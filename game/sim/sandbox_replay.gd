@@ -13,6 +13,7 @@ static func assumptions(model) -> Array[String]:
 
 ## The settings this Sandbox run started from, which the trade-off depends on.
 static func settings(opening: Dictionary) -> Array[String]:
+	if opening.is_empty(): return []
 	return ["Dispatch rule: %s" % opening.get("policy",""),"WIP limit: %d" % int(opening.get("cap",0)),
 		"Opening cash: $%d" % int(opening.get("cash",0)),"%d machines · %d crew · %d orders" % [opening.get("stations",[]).size(),opening.get("workers",[]).size(),opening.get("jobs",[]).size()],
 		"Supply lead time: %dm" % Model.SUPPLY_LEAD]
@@ -20,6 +21,7 @@ static func settings(opening: Dictionary) -> Array[String]:
 ## One-decision alternatives to the opening: the other dispatch rule, and one WIP slot more or fewer.
 static func decisions(opening: Dictionary) -> Array[Dictionary]:
 	var result: Array[Dictionary]=[]
+	if opening.is_empty(): return result
 	for policy in Model.POLICIES:
 		if policy!=opening.get("policy",""): result.append({"kind":"policy","value":policy,"label":"Dispatch rule %s instead of %s" % [policy,opening.get("policy","")]})
 	var cap: int=int(opening.get("cap",4))

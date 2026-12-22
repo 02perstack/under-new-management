@@ -97,7 +97,7 @@ class FB(B):
         """Crew figure standing (or seated) at a model point."""
         self._open()
         uu = self._u(u)
-        B.ext(self, uu - 0.25, v - 0.25, z, uu + 0.25, v + 0.25, z + 1.7)
+        B.ext(self, uu - 0.25, v - 0.25, z, uu + 0.25, v + 0.25, z + 2.3)  # drawn large, helmet included
         x, y = B.p(self, uu, v, z)
         face = 'back' if self.flip else 'front'
         self.out.append(f'<g transform="translate({x:.1f},{y:.1f})">{H.sprite(scale=E.V / 24.0, face=face, **kw)}</g>')
@@ -909,6 +909,7 @@ def k_eyewash(b):
     sink = b.box(0.1, 0.1, 0, 0.7, 0.5, 0.85, '#E7EAEC')
     b.box(0.15, 0.15, 0.85, 0.6, 0.4, 0.05, '#B9C0C6', sw=0.3)
     b.cyl(0.45, 0.3, 0.9, 0.04, 0.3, '#B9C0C6', sw=0.3)
+    b.box(0.43, 0.08, 0.9, 0.05, 0.03, 0.5, '#9AA3AA', sw=0.3)
     sign = b.box(0.1, 0.1, 1.4, 0.7, 0.03, 0.5, '#2E9E4E', sw=0.4)
     b.fq(sign, 0.25, 0.1, 0.45, 0.4, '#FFFFFF', raw=True)
     b.fq(sign, 0.15, 0.2, 0.55, 0.3, '#FFFFFF', raw=True)
@@ -930,6 +931,24 @@ def k_desk(b, chairs=1):
     b.cyl(0.9, 1.3, 0.06, 0.04, 0.38, '#3A3F44', sw=0.3)
     b.box(0.65, 1.05, 0.44, 0.5, 0.5, 0.08, '#2B2E33', sw=0.3)
     b.box(0.65, 1.5, 0.5, 0.5, 0.06, 0.55, '#2B2E33', sw=0.3)
+
+
+def k_manager_desk(b):
+    """A wooden desk with drawers, a lamp and two visitor chairs, so the manager's office never looks like a planner's."""
+    b.box(0.15, 0.95, 0, 1.6, 0.1, 0.72, '#7A5230', sw=0.4)
+    for u in (0.15, 1.3):
+        d = b.box(u, 0.35, 0, 0.45, 0.6, 0.72, '#9C7140', sw=0.4)
+        for k in range(3): b.fq(d, 0.05, 0.06 + k * 0.22, 0.4, 0.24 + k * 0.22, '#B88A55', stroke=INK, sw=0.3)
+    b.box(0.05, 0.25, 0.72, 1.8, 0.85, 0.07, '#7A5230')
+    b.box(0.55, 0.45, 0.79, 0.75, 0.45, 0.01, '#2E6B57', sw=0.3)
+    m = b.box(0.7, 0.5, 0.8, 0.45, 0.04, 0.28, '#23272B'); b.fq(m, 0.03, 0.03, 0.42, 0.25, '#6BA9CC', raw=True)
+    b.box(0.2, 0.5, 0.79, 0.25, 0.32, 0.1, '#FFFFFF', sw=0.3)
+    b.cyl(1.6, 0.5, 0.79, 0.09, 0.03, '#C99A2E', sw=0.3)
+    b.cyl(1.6, 0.5, 0.82, 0.02, 0.3, '#C99A2E', sw=0.2)
+    b.cyl(1.6, 0.5, 1.1, 0.15, 0.12, '#2E8C80', sw=0.3)
+    for u in (0.25, 1.2):
+        b.box(u, 1.35, 0, 0.45, 0.45, 0.42, '#5C4A6E', sw=0.3)
+        b.box(u, 1.74, 0.42, 0.45, 0.07, 0.42, '#5C4A6E', sw=0.3)
 
 
 def k_whiteboard(b):
@@ -1201,6 +1220,7 @@ def k_esd(b):
     b.cyl(0.8, 0.4, 0.92, 0.08, 0.15, '#2B2622', sw=0.3)
     m = b.box(1.2, 0.12, 0.92, 0.5, 0.05, 0.32, '#23272B'); b.fq(m, 0.03, 0.04, 0.47, 0.29, '#6BA9CC', raw=True)
     b.box(0.6, 1.1, 0, 0.45, 0.45, 0.5, '#2B5E9E', sw=0.3); b.box(0.6, 1.5, 0.5, 0.45, 0.06, 0.45, '#2B5E9E', sw=0.3)
+    for u in (0.55, 1.01): b.box(u, 0.05, 1.34, 0.04, 0.02, 0.16, '#9AA3AA', sw=0.3)
     sign = b.box(0.5, 0.05, 1.5, 0.6, 0.02, 0.3, '#F2C21B', sw=0.3)
     b.fq(sign, 0.2, 0.05, 0.4, 0.25, '#2B2622', raw=True)
 
@@ -1225,7 +1245,7 @@ ROOM_KITS = {
     'r02': (k_clock, k_bench_coats),
     'r03': (k_firstaid, k_eyewash),
     'r04': (k_desk, k_whiteboard),
-    'r05': (k_desk, k_bookcase),
+    'r05': (k_manager_desk, k_bookcase),
     'r06': (k_training, k_screen),
     'r07': (k_board, lambda b: k_mini_table(b, 0.6, 0.6)),
     'r08': (k_qc_plate, k_microscope),

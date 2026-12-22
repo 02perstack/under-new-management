@@ -38,9 +38,10 @@ func open(index: int=tab) -> void:
 	link(L.t("Stop work or report a danger"),func(): main.operations_desk.show_reports())
 	for i in tabs.size():
 		var button: Button=link(("● " if i==tab else "")+L.t(tabs[i].TITLE),open.bind(i))
-		button.disabled=i==tab
+		# Sunk like the open filter in the alert inbox: greyed out, the open tab looked unavailable.
+		button.toggle_mode=true
+		button.set_pressed_no_signal(i==tab)
 	link(L.t("Safety and quality desk"),func(): main.operations_desk.open_desk())
-	link(L.t("Back to the floor"),func(): main.report_panel.hide())
 	finish(lines)
 
 ## A one-line text box among the links; `placeholder` says what goes in it.

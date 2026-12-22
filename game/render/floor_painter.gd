@@ -47,6 +47,10 @@ const SECTOR_TINTS=[Color.WHITE,Color("a8e0d8"),Color("d6bdf0")]
 const LABEL_COLOURS=[Color("e8743b"),Color("2e9c90"),Color("7a5cc2"),Color("c9503c")]
 const GHOST_TINT=Color(0.55,0.95,0.9)
 const GHOST_LINE=Color("0f6f66")
+## #62: below this zoom a name covers what it names, so only alarms and the two dock signs stay.
+const FAR_ZOOM=0.6
+## #62: the Quality and Services views tint the whole floor, so they never look like the plain floor.
+const LENS_WASH={3:Color(0.70,0.50,0.95,0.22),5:Color(0.30,0.75,0.85,0.25)}
 
 var main
 ## Sweep (HC-32, AUD-12): wall segments depend only on the site outline, rooms and the two openings,
@@ -61,6 +65,11 @@ var bar_rects: Array[Rect2]=[]
 var name_rects: Array[Rect2]=[]
 var dock_labels: Array[Rect2]=[]
 var dock_signs: Array=[]
+## Room names and the middle of the wall each hangs on, rebuilt only when the walls, view or language change.
+var room_names: Array=[]
+var room_names_key: int=0
+## Door, truck and vehicle names waiting for a free spot once docks, rooms, tags and crew names have theirs.
+var plate_requests: Array=[]
 var station_name_rect: Rect2
 ## #59: the Ghost baseline's people and work drawn over the floor. Reads main.ghost, never writes it.
 var show_ghost: bool=false
@@ -242,6 +251,8 @@ func draw_backdrop(canvas: CanvasItem) -> void:
 	canvas.draw_multiline(main.floor_geometry.seams,Color("514c44") if main.build_mode or main.strong_grid else Color("a59e8e"))
 	canvas.draw_set_transform(Vector2.ZERO)
 	FloorArt.draw_floors(canvas,main.model,main.zoom)
+	if LENS_WASH.has(main.floor_view):
+		canvas.draw_mesh(main.floor_geometry.mesh,null,Transform2D(0.0,Vector2.ONE*main.zoom,0.0,main.origin+main.pan),LENS_WASH[main.floor_view])
 	# Window light falls only on occupied floor tiles. Cache with the static floor.
 	if not main.build_mode and not main.strong_grid:
 		for x in range(main.model.site_width()):
@@ -273,7 +284,7 @@ func draw_backdrop(canvas: CanvasItem) -> void:
 		diamond(main.floor_camera.iso(Vector2(tile)),Color(tone,0.22),tone,canvas)
 	var walls: Array=wall_segments()
 	var wall_focus=main.floor_camera.wall_focus_cell()
-	main.wall_view.draw(canvas,main.floor_camera.iso,main.zoom,walls,false,wall_focus,main.font)
+	main.wall_view.draw(canvas,main.floor_camera.iso,main.zoom,walls,false,wall_focus)
 	# Storage stands against the back walls, so it draws after them and the walls never cut it off.
 	SectorArt.draw_dressing(canvas,main.model,main.zoom)
 	for structure in main.model.s.get("site",{}).get("structure",[]):
@@ -364,15 +375,15 @@ static func yard_trucks(model, minute: float) -> Array[Dictionary]:
 				if left>=0.0 and left<DockTruckArt.EXIT_MINUTES: gone=minf(gone,left)
 		var dispatch:=Vector2(model.dispatch_cell())
 		var edge: float=model.site_width()-dispatch.x
-		if gone<INF: trucks.append({"at":dispatch+Vector2(lerpf(edge,edge+4.0,gone/DockTruckArt.EXIT_MINUTES),0),"label":"DEPARTING","loads":1})
-		elif loads>0: trucks.append({"at":dispatch+Vector2(edge+0.8,0),"label":"AT DOCK","loads":loads})
+		if gone<INF: trucks.append({"at":dispatch+Vector2(lerpf(edge,edge+4.0,gone/DockTruckArt.EXIT_MINUTES),0),"label":L.t("DEPARTING"),"loads":1})
+		elif loads>0: trucks.append({"at":dispatch+Vector2(edge+0.8,0),"label":L.t("AT DOCK"),"loads":loads})
 	var supply: Dictionary=model.s.get("supply",{})
 	var incoming: Array=supply.get("incoming",[])
 	if not incoming.is_empty() and supply.get("receiving",{}).get("yard_truck",{}).is_empty():
 		var wait: float=float(incoming[0].arrival)-minute
 		if wait<=DockTruckArt.APPROACH_MINUTES:
 			var receiving:=Vector2(model.receiving_cell())
-			trucks.append({"at":receiving+Vector2(-receiving.x-1.8-clampf(wait/DockTruckArt.APPROACH_MINUTES,0.0,1.0)*2.0,0),"label":"ARRIVING","loads":0,"inbound":true})
+			trucks.append({"at":receiving+Vector2(-receiving.x-1.8-clampf(wait/DockTruckArt.APPROACH_MINUTES,0.0,1.0)*2.0,0),"label":L.t("ARRIVING"),"loads":0,"inbound":true})
 	return trucks
 
 
@@ -380,7 +391,7 @@ static func yard_trucks(model, minute: float) -> Array[Dictionary]:
 func backdrop_key() -> int:
 	var site: Dictionary=main.model.s.get("site",{})
 	return hash([main.size,main.origin,main.pan,main.zoom,main.wall_view.turn,main.wall_view.mode,main.floor_camera.wall_focus_cell(),
-		main.build_mode,main.strong_grid,floor_text_extra(),main.model.site_width(),main.model.site_height(),site,main.model.s.get("factory_finish",0),
+		main.build_mode,main.strong_grid,LENS_WASH.get(main.floor_view),floor_text_extra(),main.model.site_width(),main.model.site_height(),site,main.model.s.get("factory_finish",0),
 		SectorArt.dressing_of(main.model),Model.SafetyIncidents.restricted_tiles(main.model.s),main.font,TranslationServer.get_locale()])
 
 ## While the shift is paused nothing on the floor animates, so the floor is redrawn only when this changes.
@@ -405,7 +416,7 @@ func _draw() -> void:
 	name_rects.clear()
 	var walls: Array=wall_segments()
 	var wall_focus=main.floor_camera.wall_focus_cell()
-	draw_receiving_and_docks()
+	draw_receiving_and_docks(walls,wall_focus)
 	draw_links_and_batches()
 	draw_floor_objects()
 	draw_overlays(walls,wall_focus)
@@ -415,12 +426,60 @@ func _draw() -> void:
 func dock_label(at: Vector2,caption: String,size: int,ink: Color) -> void:
 	var extent=main.font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,size)
 	var top=at-Vector2(0,main.font.get_ascent(size))
-	var sign=Rect2(top,extent).grow(3)
+	add_sign(below(Rect2(top,extent).grow(3),dock_labels),caption,size,ink)
+
+func add_sign(sign: Rect2, caption: String, size: int, ink: Color) -> void:
 	dock_labels.append(sign)
-	dock_signs.append([sign,at,caption,size,ink])
+	dock_signs.append([sign,sign.position+Vector2(3,3+main.font.get_ascent(size)),caption,size,ink])
+
+func names_shown() -> bool: return main.zoom>=FAR_ZOOM
+
+## #62: a vehicle, door or truck name on the same plate as the dock signs, centred on `centre`.
+func name_plate(centre: Vector2, caption: String, size: int) -> void:
+	if names_shown(): plate_requests.append([centre,caption,size+floor_text_extra()])
+
+func place_name_plates() -> void:
+	if plate_requests.is_empty(): return
+	var taken: Array[Rect2]=dock_labels+caption_rects
+	for name_rect in name_rects: taken.append(name_rect.grow(3))
+	for entry in plate_requests:
+		var extent: Vector2=main.font.get_string_size(entry[1],HORIZONTAL_ALIGNMENT_LEFT,-1,entry[2])
+		var sign: Rect2=free_spot(Rect2(entry[0]-extent*0.5,extent).grow(3),taken)
+		if not sign.has_area(): continue
+		taken.append(sign)
+		add_sign(sign,entry[1],entry[2],LABEL_INK)
+
+## The rect moved at most two rows or most of its width until it is clear; an empty rect when the spot is too crowded.
+static func free_spot(rect: Rect2, taken: Array[Rect2]) -> Rect2:
+	for row in [0,-1,1,-2,2]:
+		for column in [0.0,-0.6,0.6]:
+			var moved:=Rect2(rect.position+Vector2(rect.size.x*column,(rect.size.y+2)*row),rect.size)
+			var clear: bool=true
+			for other in taken:
+				if other.intersects(moved):
+					clear=false
+					break
+			if clear: return moved
+	return Rect2()
+
+## #62: each room's name stands on its back wall, clear of the other plates and of the crew in front of the wall.
+func draw_room_names(walls: Array, wall_focus) -> void:
+	if not names_shown(): return
+	var key: int=hash([wall_cache_key,main.wall_view.turn,main.wall_view.mode,wall_focus,TranslationServer.get_locale()])
+	if key!=room_names_key:
+		room_names_key=key
+		room_names=main.wall_view.sign_walls(walls,wall_focus).map(func(wall): return {"at":(wall.a+wall.b)*0.5,"text":WallView.sign_caption(str(wall.name))})
+	var size: int=maxi(9,int(10*main.zoom))+floor_text_extra()
+	for room in room_names:
+		var extent: Vector2=main.font.get_string_size(room.text,HORIZONTAL_ALIGNMENT_LEFT,-1,size)
+		var top: Vector2=main.floor_camera.iso(room.at)-Vector2(extent.x*0.5,WallView.FULL_HEIGHT*main.zoom+extent.y)
+		var plate: Rect2=Rect2(top,extent).grow(3)
+		var sign: Rect2=free_spot(plate,dock_labels)
+		add_sign(sign if sign.has_area() else WallView.clear_of(plate,dock_labels),room.text,size,LABEL_INK)
 
 ## #62: drawn after the walls, so the front wall never crosses out a dock sign.
 func draw_dock_signs() -> void:
+	place_name_plates()
 	for entry in dock_signs:
 		main.draw_rect(entry[0],UiTheme.CREAM)
 		Batched.rect(main,entry[0],UiTheme.TEAL_DARK,false,1.0)
@@ -440,9 +499,10 @@ func draw_company_sign() -> void:
 	main.draw_string(main.font,at,named,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Company.SIGN_TEXT)
 
 ## Receiving, the dock and inbound truck, dispatch and the outbound truck, fixtures and the fleet.
-func draw_receiving_and_docks() -> void:
+func draw_receiving_and_docks(walls: Array, wall_focus) -> void:
 	dock_labels.clear()
 	dock_signs.clear()
+	plate_requests.clear()
 	var receiving=main.floor_camera.iso(Vector2(main.model.receiving_cell()))
 	diamond(receiving,Color("737853"),FLOOR_GOLD)
 	draw_workshop_sprite(main.workshop_art.pallet,receiving,122.0)
@@ -454,10 +514,10 @@ func draw_receiving_and_docks() -> void:
 	var dock: Dictionary=main.model.s.get("supply",{}).get("receiving",{}).get("dock",{})
 	if not dock.is_empty():
 		draw_workshop_sprite(main.workshop_art.crate,receiving+Vector2(18,-5)*main.zoom,42.0)
-		dock_label(dock_baseline-Vector2(0,main.font.get_height(dock_size)+8),"CHECK IN" if Model.Receiving.ready(dock,main.model.s.minute) else "UNLOADING",dock_size,UiTheme.TANGERINE_DARK)
+		dock_label(dock_baseline-Vector2(0,main.font.get_height(dock_size)+8),L.t("CHECK IN") if Model.Receiving.ready(dock,main.model.s.minute) else L.t("UNLOADING"),dock_size,UiTheme.TANGERINE_DARK)
 	var inbound_truck: Dictionary=main.model.s.get("supply",{}).get("receiving",{}).get("yard_truck",{})
 	if not inbound_truck.is_empty():
-		var label: String="INBOUND · "+str(inbound_truck.phase).to_upper()
+		var label: String=L.f("INBOUND · %s",[L.t(str(inbound_truck.phase)).to_upper()])
 		DockTruckArt.draw_at(main,main.floor_camera.iso(Vector2(main.model.cell_vec(inbound_truck.cell))),main.zoom,main.font,
 			{"label":label,"loads":0,"inbound":true})
 	if main.model.s.get("site",{}).has("dispatch"):
@@ -478,6 +538,7 @@ func draw_receiving_and_docks() -> void:
 	if main.running and not main.reduced_motion: yard_minute+=clampf(main.accumulator/main.SECONDS_PER_TICK,0.0,1.0)
 	for truck in yard_trucks(main.model,yard_minute):
 		DockTruckArt.draw_at(main,main.floor_camera.iso(truck.at),main.zoom,main.font,truck)
+	draw_room_names(walls,wall_focus)
 	FloorArt.draw_fixtures(main,main.model,main.zoom)
 	VehicleArt.draw_fleet(main,main.model,main.zoom,main.font)
 
@@ -631,9 +692,9 @@ func draw_overlays(walls: Array, wall_focus) -> void:
 	var op=main.floor_camera.iso(main.owner_pos)
 	Batched.circle(main,op,8*main.zoom,Color("17272d"))
 	if main.workshop_art.workers.size()>4: draw_workshop_sprite(main.workshop_art.workers[4],op,91.0)
-	main.draw_string(main.font,op+Vector2(-13,20)*main.zoom,L.t("YOU"),HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),Color("234e45"))
+	if names_shown(): main.draw_string(main.font,op+Vector2(-13,20)*main.zoom,L.t("YOU"),HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),Color("234e45"))
 	FloorArt.draw_overhead(main,main.model,main.zoom)
-	main.wall_view.draw(main,main.floor_camera.iso,main.zoom,walls,true,wall_focus,main.font)
+	main.wall_view.draw(main,main.floor_camera.iso,main.zoom,walls,true,wall_focus)
 	draw_daylight()
 	draw_ghost_layer()
 	draw_selected_worker()
@@ -697,10 +758,15 @@ func daylight() -> Dictionary:
 	return {"phase":"day","alpha":0.0}
 
 
+## #62: an ended shift gets a warm evening light at any hour, so it never looks like the middle of one.
+func floor_light() -> Color:
+	var alpha: float=float(daylight().alpha)
+	return Color(0.36,0.13,0.20,0.24) if alpha<0.24 and main.session_ended() else Color(0.06,0.10,0.24,alpha)
+
+
 func draw_daylight() -> void:
-	var light: Dictionary=daylight()
-	if float(light.alpha)<=0.0: return
-	main.draw_rect(Rect2(Vector2.ZERO,main.size),Color(0.06,0.10,0.24,float(light.alpha)))
+	var light: Color=floor_light()
+	if light.a>0.0: main.draw_rect(Rect2(Vector2.ZERO,main.size),light)
 
 
 func draw_outbound_cart(point: Vector2) -> void:
@@ -1090,22 +1156,20 @@ func draw_floor_view() -> void:
 	match main.floor_view:
 		2:
 			for index in main.model.s.stations.size():
-				var station: Dictionary=main.model.s.stations[index]
-				var capacity: int=station.get("output_buffer",0)
-				var output: String="%d/%d out" % [main.model.station_output_count(index),capacity] if capacity>0 else "Free output"
-				var point=main.floor_camera.iso(Vector2(main.model.service_cell(index)))+Vector2(10,12)
-				floor_tag(point,main.model.station_activity(index)+" · "+output)
+				var service: Vector2i=main.model.service_cell(index)
+				var state: String=machine_state(index)
+				var colour: Color=WARNING_RED if output_full(index) or state in ["blocked","failed"] else (FLOOR_TEAL if state=="working" else FLOOR_GOLD)
+				var point: Vector2=main.floor_camera.iso(Vector2(service))
+				diamond(point,Color(colour,0.4),colour)
+				var detail: bool=index==main.selected_station or main.hover==service or main.hover in main.model.station_cells(main.model.s.stations[index])
+				# The short number sits on its own tile; the full text hangs below it.
+				floor_tag(point+(Vector2(10,12) if detail else Vector2(-10,-10-floor_text_extra()*0.5)),capacity_text(index,detail))
 		3:
-			var marked: Dictionary={}
-			for job in main.model.floor_jobs():
-				if job.status not in ["Waiting","Assigned","Blocked output","Ready to dispatch","Automated transfer"]: continue
-				var held: bool=not main.model.held_material_lots(job).is_empty()
-				if not held and not job.get("reworked",false): continue
-				var cell: Vector2i=main.model.cell_vec(job.cell)
-				if marked.has(cell) and (marked[cell] or not held): continue
-				marked[cell]=held
+			for index in main.model.s.stations.size():
+				if int(main.model.s.stations[index].kind)==2: diamond(main.floor_camera.iso(Vector2(main.model.service_cell(index))),Color(FLOOR_TEAL,0.4),FLOOR_TEAL)
+			var marked: Dictionary=quality_marks(main.model)
 			for cell in marked:
-				floor_tag(main.floor_camera.iso(Vector2(cell))+Vector2(-32,-30),"HOLD" if marked[cell] else "REWORK")
+				floor_tag(main.floor_camera.iso(Vector2(cell))+Vector2(-32,-30),L.t("HOLD" if marked[cell] else "REWORK"))
 		4:
 			draw_warehouse_overlay()
 			var site: Dictionary=main.model.s.get("site",{})
@@ -1126,6 +1190,36 @@ func draw_floor_view() -> void:
 			draw_services()
 
 
+func output_full(index: int) -> bool:
+	var limit: int=int(main.model.s.stations[index].get("output_buffer",0))
+	return limit>0 and main.model.station_output_count(index)>=limit
+
+## #62: the Capacity view shows one short number per machine, the finished batches waiting there and any limit;
+## pointing at the machine or selecting it adds what the machine is doing.
+func capacity_text(index: int, detail: bool) -> String:
+	var limit: int=int(main.model.s.stations[index].get("output_buffer",0))
+	var waiting: int=main.model.station_output_count(index)
+	if not detail: return "%d/%d" % [waiting,limit] if limit>0 else str(waiting)
+	return L.t(main.model.station_activity(index))+" · "+(L.f("%d/%d out",[waiting,limit]) if limit>0 else L.t("Free output"))
+
+## Cells the Quality view tags: true where a batch is on hold, false where it was reworked.
+static func quality_marks(model) -> Dictionary:
+	var marked: Dictionary={}
+	for job in model.floor_jobs():
+		if job.status not in ["Waiting","Assigned","Blocked output","Ready to dispatch","Automated transfer"]: continue
+		var held: bool=not model.held_material_lots(job).is_empty()
+		if not held and not job.get("reworked",false): continue
+		var cell: Vector2i=model.cell_vec(job.cell)
+		if marked.has(cell) and (marked[cell] or not held): continue
+		marked[cell]=held
+	return marked
+
+## #62: what the open floor view shows; the Quality view says so when there is nothing to tag.
+func lens_legend() -> String:
+	if main.floor_view==3 and quality_marks(main.model).is_empty(): return L.t("No batches on hold or reworked now · inspection tiles are teal")
+	return L.t(main.FLOOR_LEGENDS[main.floor_view])
+
+
 ## HF-21/22/24: supply points, ports, which orders each machine can take and what is in each area.
 func draw_services() -> void:
 	var model=main.model
@@ -1138,7 +1232,12 @@ func draw_services() -> void:
 			var at: Vector2=main.floor_camera.iso(Vector2(model.cell_vec(point)))
 			draw_marker_shape(at,6.0*main.zoom,"square",FLOOR_GOLD)
 			floor_tag(at+Vector2(8,-8),L.t(Model.MachineServices.KIND_NAMES[kind]))
-	for tag in service_tags(model):
+	var tags: Array=service_tags(model)
+	for index in model.s.stations.size():
+		var home: Vector2i=model.cell_vec(model.s.stations[index].cell)
+		var colour: Color=WARNING_RED if tags.any(func(tag): return tag.colour==WARNING_RED and tag.at==home) else FLOOR_TEAL
+		diamond(main.floor_camera.iso(Vector2(model.service_cell(index))),Color(colour,0.4),colour)
+	for tag in tags:
 		for cell in tag.cells: diamond(main.floor_camera.iso(Vector2(cell)),Color(tag.colour,0.2),tag.colour)
 		if not tag.text.is_empty(): floor_tag(main.floor_camera.iso(Vector2(tag.at))+Vector2(8,-26),tag.text)
 
@@ -1194,7 +1293,7 @@ func floor_tag(point: Vector2, caption: String) -> void:
 
 ## Moves a floor caption down until it clears the names and captions already drawn this frame.
 func reserve_caption(rect: Rect2) -> Rect2:
-	rect=below(rect,caption_rects)
+	rect=below(rect,caption_rects+dock_labels)
 	caption_rects.append(rect)
 	return rect
 

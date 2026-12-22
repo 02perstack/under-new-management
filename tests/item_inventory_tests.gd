@@ -26,7 +26,7 @@ func run() -> void:
 	var dialog: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Revisioned parts inventory")[0]
 	var picker: OptionButton=dialog.find_children("*","OptionButton",true,false)[0]
 	for index in picker.item_count:
-		if picker.get_item_text(index).begins_with("DRIVE@2 "): picker.select(index)
+		if picker.get_item_text(index).begins_with("DRIVE rev 2 "): picker.select(index)
 	var before: float=model.s.cash
 	dialog.confirmed.emit()
 	await process_frame
@@ -60,7 +60,7 @@ func run() -> void:
 	assert(model.s.item_inventory["DRIVE@2"].held==3)
 	InventoryUI.open_lot_controls(func(): return game.model,game.set_status,game,"DRIVE@2")
 	await process_frame
-	var return_dialog: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="DRIVE@2 stock lots")[0]
+	var return_dialog: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="DRIVE rev 2 stock lots")[0]
 	var return_before: float=model.s.cash
 	return_dialog.custom_action.emit("return")
 	await process_frame
@@ -80,11 +80,11 @@ func run() -> void:
 	dialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Revisioned parts inventory")[0]
 	picker=dialog.find_children("*","OptionButton",true,false)[0]
 	for index in picker.item_count:
-		if picker.get_item_text(index).begins_with("DRIVE@2 "): picker.select(index)
+		if picker.get_item_text(index).begins_with("DRIVE rev 2 "): picker.select(index)
 	assert(Inventory.move_lot(model,"DRIVE@2",1).contains("released"))
 	dialog.custom_action.emit("lots")
 	await process_frame
-	var lots: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="DRIVE@2 stock lots")[0]
+	var lots: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="DRIVE rev 2 stock lots")[0]
 	lots.find_children("*","OptionButton",true,false)[0].select(1)
 	lots.custom_action.emit("release")
 	await process_frame
@@ -93,7 +93,7 @@ func run() -> void:
 	assert(model.material_shortage(model.s.jobs[0])=="DRIVE@2")
 	InventoryUI.open_lot_controls(func(): return game.model,game.set_status,game,"DRIVE@2")
 	await process_frame
-	lots=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="DRIVE@2 stock lots")[0]
+	lots=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="DRIVE rev 2 stock lots")[0]
 	lots.find_children("*","OptionButton",true,false)[0].select(1)
 	lots.confirmed.emit()
 	await process_frame

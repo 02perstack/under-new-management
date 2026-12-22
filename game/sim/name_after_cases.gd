@@ -5,6 +5,7 @@ extends RefCounted
 ## assessment), never stored. Optional state s.name_after_cases={"active":[ids],"done":{id:{"minute","score"}}}.
 const PATH="res://Training/cases/name-after-cases.json"
 const KEY="name_after_cases"
+const Curriculum=preload("res://game/sim/curriculum_catalogue.gd")
 const Gates=preload("res://game/sim/quality_gates.gd")
 const Work=preload("res://game/sim/standard_work.gd")
 const FiveS=preload("res://game/sim/five_s.gd")
@@ -140,7 +141,7 @@ static func map_lines(model) -> Array[String]:
 	var lines: Array[String]=[]
 	for c in cases():
 		var mark: String="shown" if done(model,c.id) else "open"
-		lines.append("%s (%s) · practise in %s" % [c.name if done(model,c.id) else c.title,mark,c.scenario])
+		lines.append("%s (%s) · practise in %s" % [c.name if done(model,c.id) else c.title,mark,Curriculum.case_name(c.scenario)])
 	return lines
 
 static func valid_state(state: Dictionary) -> bool:

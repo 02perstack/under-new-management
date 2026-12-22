@@ -259,6 +259,7 @@ func open_tooling_project() -> void:
 	var compare_action=dialog.add_button("Trial against Ghost",true,"trial")
 	compare_action.disabled=measured.get("count",0)==0 or main.model.shift_ended() or station.get("quick_setup",false)
 	dialog.ok_button_text="Adopt tooling"
+	dialog.get_ok_button().theme_type_variation="AccentButton"
 	dialog.get_ok_button().disabled=trial.is_empty() or station.get("quick_setup",false)
 	dialog.custom_action.connect(func(_action):
 		dialog.queue_free()

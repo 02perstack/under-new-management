@@ -86,8 +86,11 @@ func begin(title: String, name: String) -> void:
 	main.people_panel.hide()
 	super(title,name)
 
+func desk_title() -> String:
+	return "PEOPLE DESK"
+
 func back_links() -> void:
-	if page!="desk": link(L.t("People desk"),open_desk)
+	if page!="desk": link(L.t("People desk"),open_desk).set_meta("way_back",true)
 	link(L.t("Back to crew"),func():
 		main.report_panel.hide()
 		main.hud_panels.open_people())
@@ -540,6 +543,9 @@ func show_skills() -> void:
 				func(): act(SkillsMatrix.staff(model(),kind,option_copy.action,int(option_copy.worker),int(option_copy.minutes)),show_skills))
 	back_links()
 	finish(lines)
+	var people: Array=data.matrix.workers.map(func(name): return {"name":name,"cells":kinds.map(func(kind): return data.matrix.cells[int(kind)][name])})
+	main.session_panels.add_chart(null if people.is_empty() or kinds.is_empty() else PageChart.matrix(L.t("Who is qualified for what"),kinds.map(func(kind): return L.t(model().TYPES[int(kind)])),
+		people,data.coverage.map(func(row): return row.qualified.size()),int(data.minimum)),L.t("There is nobody to show in a matrix yet."))
 
 func show_capacity() -> void:
 	begin("MONTHLY CAPACITY","capacity")

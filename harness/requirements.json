@@ -21633,6 +21633,671 @@
     "next_action": "Other panels still take the main scene."
   },
   {
+    "id": "ACC-3700",
+    "description": "#62: vehicle, door, truck and room names are readable on the floor (V01, V07, V08)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: in the mature workshop at 100% zoom, dock, vehicle and room names stand on plates that do not overlap each other, in the game's own typeface; a name with no free spot is left out. floor_look_tests.gd: vehicle and truck art draws every caption through the painter's shared plate.",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd",
+      "game/render/vehicle_art.gd",
+      "game/render/dock_truck_art.gd",
+      "game/ui/wall_view.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd",
+      "tests/floor_look_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3701",
+    "description": "#62: far out, floor names step aside so the floor stays visible (V06)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: below 60% zoom only RECEIVING and DISPATCH keep their names; room and vehicle names are not drawn.",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd",
+      "game/ui/floor_signals.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3702",
+    "description": "#62: alert notices put the problem first, are never cut, and leave the floor while a desk is open (V05, V18, A01)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: a notice shows the problem on the first line and the whole name under it, wrapped; the notices, Alerts, Ghost layer and What is happening leave the debrief board and Products clear and come back when they close.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/alert_inbox.gd",
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd",
+      "tests/guided_journey_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3703",
+    "description": "#62: the job ticket starts folded, so it does not cover the floor (V26)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: the ticket starts folded at 1440x900 and still shows the promise most at risk, opens by itself when an order is followed in a full window, stays folded to its icon at 800x600, and opens and folds by its button.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd",
+      "tests/floor_readability_tests.gd",
+      "tests/guided_journey_tests.gd",
+      "tests/proof_campaign_tests.gd",
+      "tests/investigation_path_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3704",
+    "description": "#62: the Capacity, Quality and Services views change the floor and explain themselves on a plate (V24, V25, V46)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: Quality and Services tint the floor; each view has a plate with its explanation and the plain floor has none; Capacity shows one short number per machine and the full text when pointed at.",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd",
+      "game/ui/floor_camera.gd",
+      "game/ui/simple_mode.gd",
+      "game/ui/ui_theme.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3705",
+    "description": "#62: photo mode keeps the ground and sky colour behind the workshop (V35)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "run_camera_tests.gd: photo mode hides every panel but the floor's backdrop, and its caption has no trailing separator.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_camera.gd"
+    ],
+    "tests": [
+      "tests/run_camera_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3706",
+    "description": "#62: long floor notices fit small windows",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: at 800x600 and 960x600 a 98-letter notice is whole on at most two lines inside its plate, and a short one returns to one line.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3707",
+    "description": "#62: no warning tower or helmet floats or is cut in the floor art (V19, V42, V43)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_art_tests.gd: the highest solid part of all 80 machine sprites is joined to the machine. floor_sprite_tests.gd: the order picker driver's helmet is inside the picture.",
+    "status": "implemented",
+    "sources": [
+      "harness/art_source/render_sprites.py",
+      "harness/art_source/floor_models.py"
+    ],
+    "tests": [
+      "tests/floor_art_tests.gd",
+      "tests/floor_sprite_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The posts under the eyewash and static-control signs were checked by an agent in pictures, not by a test."
+  },
+  {
+    "id": "ACC-3708",
+    "description": "#62: mentoring and training have different status marks, and time off is a solid crescent (V40)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: the MENTOR and TRAINING marks differ. The crescent was checked by an agent in a picture, not by a test.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_signals.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3709",
+    "description": "#62: the manager's office has its own desk (V41)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_sprite_tests.gd: the manager's desk picture differs from the planning office desk at both detail levels.",
+    "status": "implemented",
+    "sources": [
+      "harness/art_source/floor_models.py"
+    ],
+    "tests": [
+      "tests/floor_sprite_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3710",
+    "description": "#62: an ended shift looks ended (V47)",
+    "release": "v1",
+    "owner": "Floor",
+    "acceptance": "floor_feel_tests.gd: at the end of a shift the floor light changes and the orange button says Review and opens the report; a restarted shift returns to Run and its normal light.",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd",
+      "game/main.gd",
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/floor_feel_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-3720",
+    "description": "#62 (V02): the problem report preview can be read",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "Read-only text in text boxes and fields keeps at least 4.5:1 contrast with its box.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/ui_theme.gd"
+    ],
+    "tests": [
+      "tests/theme_contrast_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None"
+  },
+  {
+    "id": "ACC-3721",
+    "description": "#62 (V15): sliders, tick boxes, switches, tabs and arrows are drawn in the ink style",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "Ticked and unticked, on and off, and open and closed tabs differ in a grey picture; drop-down, spin box and slider parts and a dialog's close cross come from the theme, not the engine.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/ui_theme.gd"
+    ],
+    "tests": [
+      "tests/theme_contrast_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Owner visual review."
+  },
+  {
+    "id": "ACC-3722",
+    "description": "#62 (V27): a pressed button drops",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "The pressed face of every main button family moves down 3 px onto its shadow, loses the shadow and keeps its size.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/ui_theme.gd"
+    ],
+    "tests": [
+      "tests/theme_contrast_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None"
+  },
+  {
+    "id": "ACC-3723",
+    "description": "#62 (V28, V29): unavailable and open are told apart",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "The open tab in Safety management is sunk and stays usable instead of greyed out; the catalogue's disabled Done button and tab share a dull sand face.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/safety_management.gd",
+      "game/ui/catalogue_print.gd",
+      "game/ui/build_catalogue_ui.gd"
+    ],
+    "tests": [
+      "tests/ui_restyle_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None"
+  },
+  {
+    "id": "ACC-3724",
+    "description": "#62 (V16): large HUD icons keep their fill",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "Icons are drawn as smooth shapes at any size, and buttons no longer tint them black; at 32 px the coin, eye, gear and tick show their fill.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd",
+      "game/ui/ui_theme.gd"
+    ],
+    "tests": [
+      "tests/theme_contrast_tests.gd",
+      "tests/hud_strip_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Owner visual review."
+  },
+  {
+    "id": "ACC-3725",
+    "description": "#62 (V33): the main button of a form is orange",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "A form's own action is the orange main button. A question dialog, or a form that would drop unsaved work, recommends neither answer.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/dialog_fit.gd",
+      "game/ui/casual_mode.gd",
+      "game/ui/workshop_session_ui.gd",
+      "game/ui/experiment_ui.gd",
+      "game/ui/hud_panels.gd"
+    ],
+    "tests": [
+      "tests/theme_contrast_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None"
+  },
+  {
+    "id": "ACC-3726",
+    "description": "#62 (V30): one title style for the save, load, products, blueprints and materials panels",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "Each panel carries the green ribbon title of the menus, and Save and Load now have a title.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/ui_theme.gd",
+      "game/main.gd",
+      "game/ui/product_ui.gd",
+      "game/planner/layout_tools.gd",
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/ui_restyle_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None"
+  },
+  {
+    "id": "ACC-3727",
+    "description": "#62 (V31): settings pages look like the other menus",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "Settings, Display, Audio and Controls use the cream page and green bar.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/ui_restyle_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None"
+  },
+  {
+    "id": "ACC-3728",
+    "description": "#62 (V38): a short menu page ends after its last row",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "Short menu cards shrink to their rows, long ones stay inside the window, and an empty note takes no line.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/ui_restyle_tests.gd",
+      "tests/back_button_tests.gd",
+      "tests/shell_navigation_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None"
+  },
+  {
+    "id": "ACC-3729",
+    "description": "#62 (V34): dialogs, plain panels, menus and help text grow in small windows",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "At 960 x 600 dialog text is at least 15 px on screen; a long menu takes the largest text that still shows its last row.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/dialog_fit.gd",
+      "game/ui/ui_theme.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/theme_contrast_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None"
+  },
+  {
+    "id": "ACC-3730",
+    "description": "#62 (V39): the save picture shows the shop",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "Continue and Load draw the saved shop with the floor's own machine, rack and crew art, fitted to the picture and beside its own slot.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/save_thumbnail.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/menu_gap_tests.gd",
+      "tests/title_doors_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Owner visual review."
+  },
+  {
+    "id": "ACC-3731",
+    "description": "#62: the title page shows what a save holds and what to press first",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "Continue shows the save's name again (two lines at most in the smallest windows) with every title button in view, and Start here does not cover its button's words.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/title_doors_tests.gd",
+      "tests/menu_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None"
+  },
+  {
+    "id": "ACC-3740",
+    "description": "#62 (V10): each report page has one thing to see first",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "A short opening line is set larger than the text; a page with exactly one thing to do shows it as the orange button; several choices get no favourite; ways back are quieter. The stored page text is unchanged.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/session_panels.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/desk_page.gd"
+    ],
+    "tests": [
+      "tests/report_styles_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person still has to judge the look of the pages."
+  },
+  {
+    "id": "ACC-3741",
+    "description": "#62 (V11): a report page ends after its content",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "A short page is as tall as what it holds and shows it without scrolling; a long page uses the room it has and scrolls; a page of one line says it once.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/report_styles_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-3742",
+    "description": "#62 (V32): a desk keeps one ribbon and one paper",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "Every finance page wears the finance ribbon on ledger paper and every people page the people ribbon; the safety and quality desk's pages share one ribbon too.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/session_panels.gd",
+      "game/ui/desk_page.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/people_surface.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/sites_page.gd"
+    ],
+    "tests": [
+      "tests/report_styles_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Production pages have no desk of their own and keep a ribbon per page."
+  },
+  {
+    "id": "ACC-3743",
+    "description": "#62: campaign progress fits an 800x600 window",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "The page stays inside the window at 800x600 in English and Spanish and scrolls.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/session_panels.gd",
+      "game/ui/campaign_progress_ui.gd"
+    ],
+    "tests": [
+      "tests/report_styles_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-3744",
+    "description": "#62 (V17): the debrief board fits the window",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "At 1440x900, 960x600 and 800x600 in both languages the board is inside the window under the top strip, scrolls when it must, keeps its three buttons in view and hides the alerts; each bar carries its name.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/debrief_board.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/debrief_board_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-3745",
+    "description": "#62 (V12): pages named after a chart draw one from recorded data",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "Performance trend, control charts (per shift and per quality gate), order timeline, value stream and skills matrix draw only the model's own records; an unmeasured shift stays a gap; a trend, timeline or matrix with nothing recorded says so. The control chart lesson plots the readings its sheet lists, without limits. A desk page with a chart opens on the chart. Series differ by shape as well as colour, and each chart has a text name.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/page_chart.gd",
+      "game/ui/session_panels.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/people_surface.gd",
+      "game/ui/production_surface.gd",
+      "game/ui/inventory_surface.gd",
+      "game/ui/desk_page.gd",
+      "game/ui/module_player.gd",
+      "Training/modules/qu1-control-charts.json"
+    ],
+    "tests": [
+      "tests/report_styles_tests.gd",
+      "tests/production_surface_tests.gd",
+      "tests/module_player_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person still has to judge whether the charts help."
+  },
+  {
+    "id": "ACC-3746",
+    "description": "#62 (V13): method modules put the task first and the answers last",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "The module page leads with the task under the case files' ribbon, then its facts, then the work; the instructor pack with the answers is the last control.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/module_player.gd"
+    ],
+    "tests": [
+      "tests/module_player_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The page is still a dialog, because the main menu opens it too."
+  },
+  {
+    "id": "ACC-3760",
+    "description": "#62 (V21, V22, V23): catalogue pages hold only whole cards",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "Turning through every section at 1440x900, 1152x720 and 960x600, in English and Spanish, shows each card once and never cut; a 960x600 window shows one page, a 1440x900 window two facing pages; moving by keyboard turns to the page that holds the card. An item that cannot be bought keeps its picture, faded, with a stamp that says why.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/build_catalogue_ui.gd",
+      "game/ui/catalogue_print.gd"
+    ],
+    "tests": [
+      "tests/catalogue_access_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The tests do not check the look of the faded picture and its stamp; a person still has to judge it."
+  },
+  {
+    "id": "ACC-3761",
+    "description": "#62 (V37): a catalogue heading is printed once per page, on one line",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "At 1440x900, 1152x720 and 960x600, in English and Spanish, no category heading wraps and none is repeated in the same column of a page.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/build_catalogue_ui.gd"
+    ],
+    "tests": [
+      "tests/catalogue_access_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-3762",
+    "description": "#62 (V14): the planner shows the plan first and its tools in four named groups",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "Every tile of the starting 12 x 10 plan shows without scrolling at 1440x900 and 960x600, and at 960x600 in Spanish; the groups Building and floor, Equipment and routes, Work and crew, and Scenario and checks follow below it; Tab goes from the plan to the first tool.",
+    "status": "implemented",
+    "sources": [
+      "game/planner/site_editor.gd"
+    ],
+    "tests": [
+      "tests/ux_faults_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A larger plan scrolls inside its frame."
+  },
+  {
+    "id": "ACC-3763",
+    "description": "#1004 (V36): the load page, field guide, workplace names and composed report lines have Spanish",
+    "release": "v1",
+    "owner": "Accessibility and language",
+    "acceptance": "With Spanish chosen, no line on the pages the test opens, including the load page with a save and every field guide page, reads the same as in English apart from names and words both languages share. Every field guide page and shipped workplace name has Spanish, and so does every report line the source scan finds being added to a page.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization_es.gd",
+      "game/sim/event_text.gd",
+      "game/ui/localization.gd",
+      "game/ui/session_panels.gd",
+      "game/ui/shell.gd",
+      "game/ui/field_guide.gd"
+    ],
+    "tests": [
+      "tests/spanish_screens_tests.gd",
+      "tests/localization_coverage_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3681"
+    ],
+    "next_action": "No native speaker has checked the Spanish. Pages that need a selection or a running event are covered only by the source scan."
+  },
+  {
+    "id": "ACC-3764",
+    "description": "#1004: one of a thing is written in the singular, and an item's revision in words",
+    "release": "v1",
+    "owner": "Accessibility and language",
+    "acceptance": "\"1 orders\" reads \"1 order\" and \"1 pedidos abiertos\" reads \"1 pedido abierto\", while \"Shift 1 orders\" and \"0 of 1 orders\" stay as they are; SEALANT@1 reads SEALANT rev 1 and an email address is left alone. Saved text is unchanged.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization.gd"
+    ],
+    "tests": [
+      "tests/localization_tests.gd",
+      "tests/inventory_surface_tests.gd",
+      "tests/freight_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The singular works from a list of nouns; a new counted noun has to be added to it."
+  },
+  {
+    "id": "ACC-3765",
+    "description": "#1004: a first launch opens in Spanish when the computer or browser is set to Spanish",
+    "release": "v1",
+    "owner": "Accessibility and language",
+    "acceptance": "With no stored choice the game uses Spanish for a Spanish system language and English for any other; a language chosen in Settings wins.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/localization_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The choice of language is tested; a first launch in a real Spanish browser has not been tried."
+  },
+  {
+    "id": "ACC-3696",
+    "description": "V03, #62: a phone browser gets the small-window text and button sizes",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "The window is measured in page pixels on the web, so a 2532 x 1170 screen at density 3 counts as 844 x 390 and gets the compact layout; at that size floor buttons are at least 44 pixels, the goals text at least 14, the status text at least 12, and no HUD part covers another.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/ui_theme.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/session_panels.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/compact_layout_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Check on a real phone; the view does not fill the screen yet (V04)."
+  },
+  {
     "id": "ACC-3860",
     "description": "#451: the Role days page groups the jobs into five areas of the business and shows what was played",
     "release": "v1",

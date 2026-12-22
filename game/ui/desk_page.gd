@@ -3,6 +3,7 @@ extends RefCounted
 ## clears the report links, styles the panel, lists its lines, offers links and returns to its desk.
 
 const L=preload("res://game/ui/localization.gd")
+const PageChart=preload("res://game/ui/page_chart.gd")
 
 var main
 var page: String="desk"
@@ -26,11 +27,15 @@ func act(message: String, reopen: Callable) -> void:
 	main.refresh()
 	reopen.call()
 
+## The desk whose ribbon and paper every page of this surface wears; "" keeps the page's own.
+func desk_title() -> String:
+	return ""
+
 func begin(title: String, name: String) -> void:
 	page=name
 	shown_state=main.model.s.hash()
 	main.report_dialogs.clear_report_links()
-	main.session_panels.set_report_style(title)
+	main.session_panels.set_report_style(title,desk_title())
 
 ## Shows `lines` and puts keyboard focus on the first link.
 func finish(lines: Array) -> void:
@@ -41,7 +46,10 @@ func finish(lines: Array) -> void:
 		var first: Button=links[0]
 		var listings=main.session_panels.briefing.get_node_or_null("DistrictListings")
 		if listings!=null: return # Keep the map in view. Tab moves from Back into its pins.
-		(func(): if is_instance_valid(first) and first.is_inside_tree() and first.is_visible_in_tree(): first.grab_focus()).call_deferred()
+		(func():
+			# A page with a chart opens on it: focusing a link below would scroll the chart away. Focus stays on Back.
+			if main.session_panels.briefing.get_children().any(func(part): return part.get_script()==PageChart): main.report_scroll.scroll_vertical=0
+			elif is_instance_valid(first) and first.is_inside_tree() and first.is_visible_in_tree(): first.grab_focus()).call_deferred()
 
 func worker_name(index: int) -> String:
 	return str(model().s.workers[index].name) if index>=0 and index<model().s.workers.size() else L.t("nobody")

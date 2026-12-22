@@ -81,6 +81,7 @@ func material_routes() -> void:
 	check(page.get("jumped")==[2,2],"#80: the floor link jumps to where the link starts")
 	check(not routes.inspect_tile(Vector2i(0,0)) and page.title=="MATERIAL ROUTES","#80: a plain tile opens nothing")
 	check(routes.inspect_tile(Vector2i(2,2)) and page.title=="FLOOR DIAGNOSIS" and page.text.begins_with("BELT OR LINK 1"),"#80: a link tile opens its diagnosis")
+	page.clear()  # its links hold the routes object, which holds this page
 
 ## #80: the debrief board opens, reads whichever game is running, and goes back to the report through callbacks.
 func debrief() -> void:

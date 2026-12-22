@@ -6,6 +6,12 @@ extends "res://tests/test_case.gd"
 ## events and customer memory produced by the real simulation have untranslated parts.
 ## English stays the fallback for anything without a key.
 
+const InventorySurface=preload("res://game/ui/inventory_surface.gd")
+const StandardWork=preload("res://game/sim/standard_work.gd")
+const ValueStream=preload("res://game/sim/value_stream.gd")
+const ConstraintAnalysis=preload("res://game/sim/constraint_analysis.gd")
+const FieldGuide=preload("res://game/ui/field_guide.gd")
+const ConceptIndex=preload("res://game/ui/concept_index.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
@@ -35,6 +41,8 @@ func run() -> void:
 	source_routing()
 	changeover_routing()
 	planner_routing()
+	shipped_names()
+	composed_lines()
 	event_templates()
 	wall_and_fallback()
 	crew_and_customer_text()
@@ -121,6 +129,22 @@ const COMPOSED=[
 	# Logged by the simulation; EventText holds one template for each filled-in form.
 	"#%02d %s waits for %s arriving at %dm%s.",
 	"%s completed %s sign-off with %s %s.",
+	# Lines with an optional end; EventText holds each form, or L.Es.PATTERNS matches them.
+	"Last shift review %+d: %s",
+	"Request: %dm–%dm away for %s · %s",
+	"NOTICE · leaves at shift %d · %s%s",
+	"#%d · minute %d · %s (%s) · %s %s · %s → %s%s",
+	"  %s · used %d times · %s%s",
+	"It %s takt.",
+	"%d × %s for order %s%s.",
+	"  %2d  %2d/%d  p=%.3f  limits %.3f–%.3f  %s%s",
+	"%d batches (%d still open): elapsed %d = processing %d + queue %d + handling %d + other %d min%s.",
+	"Shift %d · %s %s%s · %d on time · $%d · crew %s%s",
+	"%s%s · %d/%d units%s",
+	"%s#%02d %s · Due at minute %d\n%s",
+	"%d batches sent to rework.%s",
+	"Minute %d%s · %s",
+	"\n[save]\n", # a mark in an exported file
 ]
 
 var tokens: Array=[]
@@ -129,6 +153,7 @@ func all_sources_scan() -> void:
 	var lexer=RegEx.create_from_string("(?<str>\"\"\"[\\s\\S]*?\"\"\"|\"(?:[^\"\\\\]|\\\\[\\s\\S])*\"|'(?:[^'\\\\\\n]|\\\\.)*')|(?<com>#[^\\n]*)|(?<id>[A-Za-z_]\\w*)|(?<nl>\\n)|(?<ws>[ \\t\\r]+|\\\\\\r?\\n)|(?<op>\\+=|==|!=|<=|>=|.)")
 	var fields=RegEx.create_from_string("%[-+0-9.]*[sdf%]|\\\\[nt]")
 	var words=RegEx.create_from_string("[A-Za-z]{2}")
+	var decimals=RegEx.create_from_string("%[0-9]*\\.[0-9]+f|%\\+d") # reach the template already written out
 	var keys: PackedStringArray=[]
 	for table in L.TABLES:
 		for key in table: keys.append(str(key))
@@ -144,10 +169,11 @@ func all_sources_scan() -> void:
 		for i in tokens.size():
 			var word: String=tokens[i][1]
 			var routed: bool=word=="L" and token(i+1)=="." and token(i+2) in ["t","f"] and token(i+3)=="("
+			var listed: bool=word=="append" and token(i-2)=="lines" and not path.contains("/render/") # a report page, matched line by line when it is shown
 			var literals: Array=[]
 			if routed: literals=operands(i+4,true)
 			elif word in PROPERTIES and token(i+1) in ["=","+="] and not token(i-1) in ["var","const"]: literals=operands(i+2,false)
-			elif word in ["add_item","report_link","report_navigation_link","begin"] and token(i+1)=="(" and token(i-1)!="func": literals=operands(i+2,true)
+			elif (word in ["add_item","report_link","report_navigation_link","begin","set_report_style","tool_button","tool_group","dimension"] or listed) and token(i+1)=="(" and token(i-1)!="func": literals=operands(i+2,true)
 			elif word=="set_accessible" and token(i+1)=="(" and token(i-1)!="func":
 				var at: int=i+2
 				var depth: int=0
@@ -163,12 +189,39 @@ func all_sources_scan() -> void:
 				counts.scanned=counts.get("scanned",0)+1
 				if text in COMPOSED: continue
 				if routed: check(L.has_spanish(text),"%s: no Spanish for \"%s\"" % [path,body])
-				elif path.begins_with("res://game/sim/"):
-					check(spanish_keys.contains(text.lstrip(" ·.")),"%s: simulation text with no Spanish template: \"%s\"" % [path,body])
+				elif listed or path.begins_with("res://game/sim/"):
+					for line in decimals.sub(text,"%s",true).split("\n"):
+						if words.search(fields.sub(line,"  ",true))==null: continue
+						check(spanish_keys.contains(line.lstrip(" ·.")),"%s: composed text with no Spanish template: \"%s\"" % [path,line])
 				else:
 					check(literal[1] and L.has_spanish(text),"%s: \"%s\" bypasses L.t / L.f or has no Spanish" % [path,body])
 	counts.files=files.size()
 	check(files.size()>300 and counts.get("scanned",0)>3000,"the whole-game scan finds its files and strings (%d, %d)" % [files.size(),counts.get("scanned",0)])
+
+## #1004: names that reach the screen from data files, which the source scan cannot see.
+func shipped_names() -> void:
+	for page in FieldGuide.PAGES:
+		for text in page: check(L.has_spanish(text),"field guide: no Spanish for \"%s\"" % text)
+	var names: Array=ConceptIndex.scenarios().keys()
+	for name in names: check(L.has_spanish(name),"no Spanish for the workplace \"%s\"" % name)
+	check(names.size()>40,"the shipped workplaces were read (%d)" % names.size())
+
+## #1004: report lines as the simulation and the desks fill them in; every part of each has Spanish.
+func composed_lines() -> void:
+	var lines: Array=["  hammer · used 3 times · floor, has a location",
+		"It meets takt.","It misses takt.","3 × BRK for order O1 lots L1, L2.","3 × BRK for order O1.","   1   2/20  p=0.100  limits 0.000–0.301  ##",
+		"Lot 2 · 4 Sheet stock · Northline · recorded at 12m · split from lot 1 · ON HOLD","Shift 2 · Cutting mastered (replay) · 4 on time · $900 · crew Ana, Bo · customers Cedar",
+		"Intake (viewing) · 4/9 units · 3 incoming units reserved","! #03 Field enclosure · Due at minute 90","Minute 12 · #03 · Waiting to start",
+		"Repair in progress · 9m remaining","Preventive service costs $120 and takes 8m. It waits for a safe opening.","Planned start at minute 40 · Waiting to start",
+		"Expansion · 2 qualifying shifts left. Commissioning checks ready.","Decisions: NOT YET — none · latest outcome same than baseline (scored separately; luck earns no pass)",
+		"Future state: A future state can remove only queue time that was observed.","Ana · 4m unloading remaining","Waiting for qualified crew · 4m unloading remaining"]
+	lines.append_array(StandardWork.describe(420,60,[{"id":"Cutting","cycle":9.0,"machines":1}],InventorySurface.REFERENCE_SEQUENCE).split("\n"))
+	lines.append_array(ValueStream.describe({"batches":2,"open":0,"elapsed":90,"processing":30,"queue":50,"handling":5,"other":5,"reconciled":true,"mean_lead":45.0,"process_ratio":0.33,"average_wip":1.5,"window":60},{"elapsed":65,"mean_lead":32.5,"process_ratio":0.46,"reduction":0.27}).split("\n"))
+	lines.append_array(ConstraintAnalysis.describe({"text":"none"},"none").split("\n"))
+	for line in lines:
+		var misses: Array=L.untranslated_parts(line).filter(func(part): return not part in ["Northline","Ana","Bo","Ana, Bo","##","Intake"] and not RegEx.create_from_string("[A-Za-z]{2}").search(part)==null)
+		check(misses.is_empty(),"untranslated %s in the report line: %s" % [str(misses),line])
+	counts.composed=lines.size()
 
 func scripts(folder: String, into: Array[String]) -> void:
 	for file in DirAccess.get_files_at(folder):

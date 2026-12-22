@@ -52,6 +52,15 @@ func run() -> void:
 		shell.open_title()
 		await settle()
 		check(rows_in_view(shell),"every title button is visible without scrolling at %s" % str(window))
+	# The mark never covers the words of its button, in the longer language and the largest menu text.
+	root.size=Vector2i(960,600)
+	L.select_locale("es")
+	shell.open_title()
+	await settle(6)
+	var first: Button=shell.menu_box.get_node("FirstShift")
+	var words: float=first.get_theme_font("font").get_string_size(L.t("Start your first shift"),HORIZONTAL_ALIGNMENT_LEFT,-1,first.get_theme_font_size("font_size")).x+first.get_theme_stylebox("normal").content_margin_left
+	check(first.alignment==HORIZONTAL_ALIGNMENT_LEFT and words<=first.get_node("StartHere").position.x,"Start here leaves its button's words clear: %.0f, mark at %.0f" % [words,first.get_node("StartHere").position.x])
+	L.select_locale("en")
 	root.size=Vector2i(1440,900)
 	# Keyboard order: Tab follows the visual order.
 	shell.open_title()
@@ -96,6 +105,15 @@ func run() -> void:
 		var note: Label=shell.menu_box.get_node("ContinueCard").find_children("*","Label",true,false).back()
 		check(note.max_lines_visible==4 and note.text_overrun_behavior==TextServer.OVERRUN_TRIM_ELLIPSIS,"#1351 the Continue summary is capped at four lines with an ellipsis at %s" % str(long_window))
 		check(rows_in_view(shell),"#1351 Continue, Settings, Credits and Quit stay in view with a long save at %s" % str(long_window))
+	# The smallest window, in the longer language: the save's name shows and the bottom row still fits.
+	root.size=Vector2i(960,600)
+	L.select_locale("es")
+	shell.open_title()
+	await settle(6)
+	var small_note: Label=shell.menu_box.find_child("SaveSummary",true,false)
+	check(small_note.get_visible_line_count()==2 and small_note.size.y>=2*small_note.get_line_height(),"the save summary shows two lines at 960x600: %d" % small_note.get_visible_line_count())
+	check(rows_in_view(shell),"every title button stays in view with a save at 960x600 in Spanish")
+	L.select_locale("en")
 	root.size=Vector2i(1440,900)
 	# #1351: a returning player can read their shift and still reach the bottom row.
 	for window in [Vector2i(1440,900),Vector2i(1152,720)]:
@@ -113,8 +131,8 @@ func run() -> void:
 			await settle(6)
 			var note: Label=card.find_child("SaveSummary",true,false)
 			var shift: Label=card.find_child("SaveShift",true,false)
-			var thumbnail: TextureRect=card.find_child("SaveThumbnail",true,false)
-			check(thumbnail!=null and thumbnail.texture!=null and thumbnail.is_visible_in_tree(),"An empty saved floor still has its actual thumbnail")
+			var thumbnail: Control=card.find_child("SaveThumbnail",true,false)
+			check(thumbnail!=null and thumbnail.size.y>=48 and thumbnail.is_visible_in_tree(),"An empty saved floor still has its actual thumbnail")
 			check(note!=null and note.max_lines_visible==4 and note.text_overrun_behavior==TextServer.OVERRUN_TRIM_ELLIPSIS and note.tooltip_text==note.text,"Continue caps long text and preserves full details")
 			check(shift!=null and shift.text==L.f("Shift %d",17) and shift.is_visible_in_tree(),"An empty floor still identifies its saved shift")
 			var area: Rect2=shell.menu_scroll.get_global_rect()

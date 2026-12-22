@@ -21,6 +21,7 @@ static func open(host) -> void:
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Run a workshop"
 	dialog.ok_button_text="Start session"
+	dialog.set_meta("discards",host.has_unsaved_progress())
 	dialog.dialog_hide_on_ok=false
 	dialog.theme=UiTheme.build()
 	host.add_child(dialog)

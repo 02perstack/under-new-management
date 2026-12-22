@@ -21,6 +21,7 @@ extends RefCounted
 ##   MF-011 PX-066 staged component quantities and the merge-blocked reason naming the missing
 ##                 component and its next operation.
 
+const PageChart=preload("res://game/ui/page_chart.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const Inventory=preload("res://game/sim/inventory_policy.gd")
 const Routes=preload("res://game/sim/route_model.gd")
@@ -1250,6 +1251,16 @@ func outsourcing_lines(order: Dictionary) -> Array[String]:
 		lines.append("  "+L.f("Outside at %s: fee %s · back and inspected in %dm · done at %dm · %s · frees %dm of machine time",[op.outside.supplier,L.money_cents(int(compared.outside.fee)/100.0),int(compared.outside.minutes),int(compared.outside.finish),L.t("late" if compared.outside.late else "on time"),int(compared.outside.freed_minutes)]))
 	return lines
 
+## The order's recorded work against the clock; null until something has started.
+func timeline_chart(order_id: int):
+	var rows: Array=[]
+	for record in definition().get("tasks",[]):
+		if int(record.work_order)!=order_id or int(record.actual_start)<0: continue
+		var open: bool=int(record.actual_finish)<0
+		rows.append({"name":str(op_record(orders()[order_id],record.op).get("name",record.op)),"from":int(record.actual_start),"to":minute() if open else int(record.actual_finish),"open":open})
+	if rows.is_empty(): return null
+	return PageChart.spans(L.t("Recorded work against the clock"),rows,waits.get(order_id,[]).map(func(wait): return int(wait.minute)),minute())
+
 ## One work order's timeline, stepped an entry at a time, with reservation and task actions.
 ## production_surface.gd:show_timeline
 func show_timeline(order_id: int, focus_station: int=-1) -> void:
@@ -1270,6 +1281,7 @@ func show_timeline(order_id: int, focus_station: int=-1) -> void:
 		lines.append(L.f("%s %s · %s · %s",["»" if index==step else " ",("%dm" % entry.minute) if entry.minute>=0 else "—",L.t(entry.phase),entry.text]))
 	lines.append_array(outsourcing_lines(order))
 	main.report_text.text="\n".join(lines)
+	main.session_panels.add_chart(timeline_chart(order_id),L.t("No work has started on this order yet, so there is no timeline to draw."))
 	var previous: Button=main.report_dialogs.report_link(L.t("Previous step"),func(): steps[order_id]=maxi(0,step-1); show_timeline(order_id,focus_station))
 	previous.disabled=step==0
 	var following: Button=main.report_dialogs.report_link(L.t("Next step"),func(): steps[order_id]=mini(entries.size()-1,step+1); show_timeline(order_id,focus_station))

@@ -197,7 +197,7 @@ func desk_space_checks() -> void:
 				var open: Array=hud.dock_panels().filter(func(panel): return panel.visible)
 				check(open.size()==1,"%s: the %s desk opens alone" % [window,desk])
 				for control in tools+hud.top_buttons+[game.play_button,hud.status_box]:
-					if control.is_visible_in_tree(): check(not control.get_global_rect().intersects(open[0].get_global_rect()),"%s: %s does not show under the %s desk" % [window,control.name,desk])
+					if control.is_visible_in_tree() and control.modulate.a>0.0: check(not control.get_global_rect().intersects(open[0].get_global_rect()),"%s: %s does not show under the %s desk" % [window,control.name,desk])
 				hud.close_panels()
 				await settle()
 				check(tools.all(func(control): return control.is_visible_in_tree()),"%s: the floor tools return after the %s desk" % [window,desk])
@@ -477,6 +477,8 @@ func ticket_checks() -> void:
 	game.refresh()
 	await settle()
 	check(hud.goals_box.is_visible_in_tree() and hud.goals_label.text.contains("Deliver 2 orders"),"the job ticket shows on the floor HUD")
+	hud.ticket_toggle.pressed.emit()
+	await settle()
 	var open_height: float=hud.goals_box.size.y
 	hud.ticket_toggle.pressed.emit()
 	await settle()

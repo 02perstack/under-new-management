@@ -26,9 +26,10 @@ func run() -> void:
 	# #1305: photo mode hides the interface and stops the clock, saves a picture and changes nothing in the model.
 	game.running=true
 	var before: String=JSON.stringify(game.model.s)
-	var shown: Array=game.get_children().filter(func(node): return node is Control and node.visible)
+	var shown: Array=game.get_children().filter(func(node): return node is Control and node.visible and node!=game.floor_backdrop)
 	game.floor_camera.enter_photo_mode()
 	check(not game.running and shown.all(func(node): return not node.visible) and game.floor_camera.photo_caption_label.visible,"photo mode pauses and hides every interface panel, keeping only the caption")
+	check(game.floor_backdrop.visible and not game.floor_camera.photo_caption_label.text.ends_with("· "),"#62: the picture keeps the ground and the caption has no loose end")
 	check(game.floor_camera.photo_caption_label.text.contains("Shift %d" % int(game.model.s.get("business",{}).get("shift",1))),"the caption names the shift: "+game.floor_camera.photo_caption_label.text)
 	var path: String=game.floor_camera.save_photo(Image.create(8,8,false,Image.FORMAT_RGB8),"test")
 	check(not path.is_empty() and FileAccess.file_exists(path),"the picture is written to the user folder: "+path)

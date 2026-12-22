@@ -69,6 +69,7 @@ func report_link(label: String, action: Callable) -> Button:
 	link.text=L.show(label)
 	link.pressed.connect(func(): main.session_panels.show_result("")) # the last answer belongs to the last action
 	link.pressed.connect(action)
+	if action.is_standard(): link.set_meta("navigates",true) # a named page opener; what changes the floor is a lambda
 	main.report_links.add_child(link)
 	return link
 
@@ -80,6 +81,7 @@ func report_navigation_link(label: String, reopen: Callable, action: Callable) -
 		main.inspector_history.push(main,reopen,link)
 		action.call()
 	)
+	link.set_meta("navigates",true)
 	main.report_links.add_child(link)
 
 
@@ -372,7 +374,7 @@ func show_material_lots() -> void:
 	report_link("Back to inventory",func():
 		main.hud_panels.open_inventory()
 	)
-	main.report_panel.show()
+	open_detail_report()
 
 
 func refresh_warehouse_button() -> void:
@@ -439,7 +441,7 @@ func show_warehouse(location: int=-1, back: Callable=Callable()) -> void:
 	report_link("Materials and purchasing",main.hud_panels.open_inventory)
 	if main.inventory_surface.has_ledger(): report_link(L.t("Inventory ledger"),main.inventory_surface.show_ledger)
 	main.report_text.text="\n\n".join(lines)
-	main.report_panel.show()
+	open_detail_report()
 	main.report_scroll.scroll_vertical=0
 	main.refresh()
 
@@ -558,7 +560,7 @@ func show_receiving() -> void:
 	if main.inventory_surface.has_ledger(): report_link(L.t("Dock appointments"),main.inventory_surface.show_dock)
 	RegionalNetworkUI.add_controls(func(): return main.model,lines,report_link,main.set_status,show_receiving,main)
 	main.report_text.text="\n\n".join(lines)
-	main.report_panel.show()
+	open_detail_report()
 	main.report_scroll.scroll_vertical=0
 	main.refresh()
 
@@ -1409,7 +1411,7 @@ func show_curriculum(track: String="") -> void:
 			if not track.is_empty() and t!=track: continue
 			lines.append("\n"+L.t(str(t).capitalize()))
 			for c in Curriculum.track_cases(cat,t):
-				lines.append("%s (v%d%s)" % [Curriculum.case_name(c.scenario),int(c.version),"" if c.primary_track==t else ", "+L.f("primary in %s",L.t(str(c.primary_track).capitalize()))])
+				lines.append("%s (v%d%s)" % [L.t(Curriculum.case_name(c.scenario)),int(c.version),"" if c.primary_track==t else ", "+L.f("primary in %s",L.t(str(c.primary_track).capitalize()))])
 				for o in c.objectives: lines.append("  - "+L.t(o))
 	report_link("Back to shift results",show_report)
 	main.report_text.text="\n".join(lines)
@@ -1595,7 +1597,7 @@ func show_report() -> void:
 	main.inventory_panel.hide()
 	var friday: bool=main.model.s.get("friday",false)
 	var title=Model.SECTORS[main.model.s.business.sector] if main.model.s.has("business") else ("FRIDAY RUSH" if friday else "FIRST SHIFT")
-	if main.model.is_workplace(): title=main.model.s.workplace.name
+	if main.model.is_workplace(): title=L.t(main.model.s.workplace.name)
 	var outcome="Progress"
 	if main.model.shift_ended():
 		var met: bool=friday and main.model.rush_met() and main.model.on_time()>=Model.FRIDAY_ON_TIME_TARGET and main.model.s.cash>=Model.FRIDAY_CASH_TARGET
@@ -1835,7 +1837,7 @@ func show_shift_event_log() -> void:
 			link_pin(entry,event_id)
 		if id<0 or id>=main.model.s.jobs.size() or id in order_links: continue
 		order_links.append(id)
-		report_navigation_link("#%02d %s" % [id+1,main.model.s.jobs[id].name],show_shift_event_log,func(): inspect_order(id))
+		report_navigation_link("#%02d %s" % [id+1,L.job(main.model.s.jobs[id].name)],show_shift_event_log,func(): inspect_order(id))
 	main.report_text.text="\n".join(lines)
 	open_detail_report()
 
