@@ -23376,5 +23376,736 @@
     ],
     "dependencies": [],
     "next_action": "No native speaker has checked the Spanish. A typed name spelled exactly like one of the game's own, such as Door 2, cannot be told apart and is translated."
+  },
+  {
+    "id": "ACC-4200",
+    "description": "#21: the outbound desk packs an order from named finished lots of its own revision",
+    "acceptance": "revision_reconcile_tests.gd:desk_journey and old_desk_save: a packed load names its order, revision and lots; another revision's lot, an order that names no revision, too few finished units and more than the order asked for are refused with nothing changed; a packed lot cannot be moved or shipped on its own; a save whose packed lots do not match their load is refused; an order with a load from an older save, which names no lot, stays with the floor.",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "status": "implemented",
+    "sources": [
+      "game/sim/load_plan.gd",
+      "game/sim/inventory_policy.gd",
+      "game/ui/freight_surface.gd"
+    ],
+    "tests": [
+      "tests/revision_reconcile_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3054",
+      "ACC-232"
+    ],
+    "next_action": "Applies where the inventory ledger stocks a manufactured item. Orders for bought goods, and orders the floor already started, keep the desk's own ready count."
+  },
+  {
+    "id": "ACC-4201",
+    "description": "#21: one saved and reloaded journey from a rejected part to payment",
+    "acceptance": "revision_reconcile_tests.gd:desk_journey: one of twelve panels is rejected; five revision-1 and six revision-2 guards are made in part, packed in five loads and sent on three trucks, the second one late; at the end every guard, panel and rail is accounted for and the three orders' invoices of $400, $720 and $99 are each posted and paid once. Saved and reloaded while packed, while loading, after the first delivery, while a truck is missed and after the last delivery.",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "status": "implemented",
+    "sources": [
+      "game/sim/load_plan.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/revision_reconcile_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3054",
+      "ACC-232"
+    ],
+    "next_action": "Automated checks only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-4202",
+    "description": "#21: nothing ships, is delivered, invoiced or paid before its truck and revision are there",
+    "acceptance": "revision_reconcile_tests.gd:desk_journey and held_lots_keep_their_order: lots ship only when their truck leaves; a truck not in transit cannot be delivered; an order the desk ships is invoiced only for units on a proof of delivery; a missed truck earns nothing; a load with a blocked lot keeps the truck here; a loaded truck released too late can be booked again.",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "status": "implemented",
+    "sources": [
+      "game/sim/load_plan.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/revision_reconcile_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3054",
+      "ACC-232"
+    ],
+    "next_action": "The game still lets a delivery be recorded before the planned arrival by a direct call; the desk's link waits for it."
+  },
+  {
+    "id": "ACC-4203",
+    "description": "#21: two orders of one revision are never billed for each other's units",
+    "acceptance": "revision_reconcile_tests.gd:desk_journey and held_lots_keep_their_order: two orders sharing a revision and a truck are each invoiced for their own units; a lot held for one order cannot ship for another, and a part of it shipped without naming an order still belongs to that order.",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/sim/inventory_policy.gd"
+    ],
+    "tests": [
+      "tests/revision_reconcile_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3054",
+      "ACC-232"
+    ],
+    "next_action": "Automated checks only."
+  },
+  {
+    "id": "ACC-4204",
+    "description": "#21: an order can be packed, booked, loaded, released and delivered from the desk, and its order, load, lot and statement pages lead to each other",
+    "acceptance": "freight_surface_tests.gd:stock_trace, in the real game: the desk's own links pack three of four frames, book a truck, load it with a named person and record the delivery; the order page names the invoice's statement reference, the load page the order, revision and lot, the lot page its work order and truck, and the revenue figure leads back to the order. New lines are in Spanish.",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "status": "implemented",
+    "sources": [
+      "game/ui/freight_surface.gd",
+      "game/ui/inventory_surface.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/freight_surface_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3054",
+      "ACC-232"
+    ],
+    "next_action": "Automated checks only."
+  },
+  {
+    "id": "ACC-4205",
+    "description": "#21: loading a truck can need one of our own people",
+    "acceptance": "revision_reconcile_tests.gd:desk_journey: a carrier with a dock_skill is not loaded while nobody qualified is free; the person who loads it takes no other work until loading ends, also after a reload, and the desk names them. A save naming a loader who is not on the crew is refused.",
+    "release": "v1",
+    "owner": "Production and shipping",
+    "status": "implemented",
+    "sources": [
+      "game/sim/load_plan.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/revision_reconcile_tests.gd",
+      "tests/freight_surface_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3054",
+      "ACC-232"
+    ],
+    "next_action": "Set by the scenario's carrier; a carrier without dock_skill brings its own crew, as before."
+  },
+  {
+    "id": "ACC-4220",
+    "description": "#62: in a small window the floor's text is readable and its panels stay on the screen",
+    "acceptance": "phone_screen_tests.gd:check_small: at 800 x 600 and 960 x 600, in English and Spanish, no floor label or button is drawn under 9.9 pixels with the floor, a worker, machine or order card, the order book, Build mode or the first-shift card open; the cash and on-time chips show their whole caption; each card is inside the window and clear of the camera buttons; the order book is clear of the rail and top strip, its parts do not cover each other and at least two orders are in view; the experiment desk, shift plan and blueprint library are inside the window. callout_text_tests.gd: a small window adds the same amount to floor labels whether Larger floor text is on or off.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/ui_theme.gd",
+      "game/ui/floor_hud.gd",
+      "game/main.gd",
+      "game/ui/placement_tool.gd",
+      "game/ui/floor_camera.gd",
+      "game/ui/alert_inbox.gd",
+      "game/ui/experiment_ui.gd",
+      "game/ui/action_search.gd",
+      "game/ui/dialog_fit.gd",
+      "game/planner/layout_tools.gd",
+      "game/render/floor_painter.gd",
+      "game/ui/foreman_guide.gd"
+    ],
+    "tests": [
+      "tests/phone_screen_tests.gd",
+      "tests/callout_text_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4080"
+    ],
+    "next_action": "The five captions in the top strip stay at 10 pixels at 800 x 600; larger ones need a second row."
+  },
+  {
+    "id": "ACC-4221",
+    "description": "#62: the floor's captions are readable on a phone held sideways",
+    "acceptance": "phone_screen_tests.gd:check_small: at 844 x 390, in English and Spanish, the checks of ACC-4220 hold with no floor label or button under 10.3 pixels; the notices leave while a card is open and come back when it closes.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/ui_theme.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/alert_inbox.gd"
+    ],
+    "tests": [
+      "tests/phone_screen_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4080",
+      "ACC-4220"
+    ],
+    "next_action": "Tested in a window of phone size only. Check on a real phone. Room and vehicle names painted on the floor are smaller and are not measured."
+  },
+  {
+    "id": "ACC-4222",
+    "description": "#62: a phone held upright is asked once to be turned",
+    "acceptance": "phone_screen_tests.gd:check_turn_notice: at 390 x 844, in English and Spanish, the shift stops and a notice asks for the phone to be turned, with text of at least 13.5 pixels and a Close button at least 43.5 pixels tall, whole on the screen; it leaves when the window is wide again, does not return once closed, and never shows at a window wider than it is tall.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/phone_screen_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4080"
+    ],
+    "next_action": "Upright, the game itself is still drawn small between bars. The browser is not asked to turn the page."
+  },
+  {
+    "id": "ACC-4240",
+    "description": "#544: a material lot on hold, or a supplier recall, lists every shipped order that holds it, its customer and its units",
+    "acceptance": "recall_customers_tests.gd: in a campaign and in a site with an inventory ledger, each affected shipped order or shipment is listed with its customer, and shipped = returned + replaced + still out for every row at every step.",
+    "release": "v1",
+    "owner": "Quality",
+    "status": "implemented",
+    "sources": [
+      "game/sim/recall_notice.gd",
+      "game/sim/inventory_policy.gd",
+      "game/ui/inventory_surface.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/recall_customers_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-1163"
+    ],
+    "next_action": "An order made from several lots counts whole, and one sent in packages counts whole once the first package leaves."
+  },
+  {
+    "id": "ACC-4241",
+    "description": "#544: each customer can be told early with incomplete facts, told again when more is known, or left waiting",
+    "acceptance": "recall_customers_tests.gd: a customer is told before any unit is checked that the cause is not known, hears again after a failed check and after a release, nothing repeats without new facts, a wait is shown as not told, a drill tells nobody, and a message changes no money and no standing. The page shows it in English and Spanish.",
+    "release": "v1",
+    "owner": "Quality",
+    "status": "implemented",
+    "sources": [
+      "game/sim/recall_notice.gd",
+      "game/ui/inventory_surface.gd",
+      "game/sim/event_text.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/recall_customers_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4240"
+    ],
+    "next_action": "The message wording is a draft, not reviewed by anyone. It states no legal duty."
+  },
+  {
+    "id": "ACC-4242",
+    "description": "#544: recalled goods are refunded or replaced by the existing return, order and money rules, and the cost is shown",
+    "acceptance": "recall_customers_tests.gd: a campaign refund is the ordinary customer return at the invoiced price; a replacement is a no-charge order the crew must make, whose delivery counts on that customer's record and whose cost shows under external failure; no order gets both.",
+    "release": "v1",
+    "owner": "Quality",
+    "status": "implemented",
+    "sources": [
+      "game/sim/recall_notice.gd",
+      "game/sim/simulation.gd",
+      "game/sim/returns.gd",
+      "game/sim/quality_costs.gd"
+    ],
+    "tests": [
+      "tests/recall_customers_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4240",
+      "ACC-3541"
+    ],
+    "next_action": "An assembly built from separate parts can be refunded but not replaced."
+  },
+  {
+    "id": "ACC-4243",
+    "description": "#544: in a ledger site recalled returns never go back on sale and are credited in full, and good stock can replace them at no charge",
+    "acceptance": "recall_customers_tests.gd: a returned unit with no fault stays blocked, its share of the invoice is credited, two units from an unaffected lot replace two others, the replacement shipment cannot be billed, a replaced unit cannot be returned for credit, and the ledger reconciles.",
+    "release": "v1",
+    "owner": "Quality",
+    "status": "implemented",
+    "sources": [
+      "game/sim/inventory_policy.gd",
+      "game/ui/inventory_surface.gd",
+      "game/sim/recall_notice.gd"
+    ],
+    "tests": [
+      "tests/recall_customers_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-1163",
+      "ACC-3452"
+    ],
+    "next_action": "The supplier recall itself exists only in sites with an inventory ledger (Revisioned Parts among the shipped sites)."
+  },
+  {
+    "id": "ACC-4244",
+    "description": "#544: messages, replacements and units of a recall survive a save, and a damaged record is refused",
+    "acceptance": "recall_customers_tests.gd: a recall saved half way and when finished reloads with the same rows, messages and costs, a save without one loads, and four kinds of broken message or link are refused.",
+    "release": "v1",
+    "owner": "Quality",
+    "status": "implemented",
+    "sources": [
+      "game/sim/save_validation.gd",
+      "game/sim/inventory_policy.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/recall_customers_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4240"
+    ],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-4260",
+    "description": "#541: every dilemma in the data file is played and shown by one test loop",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "dilemma_tests.gd:follow and on_screen: for every dilemma in the file, English and Spanish are present, it has no goals, it is marked as an unreviewed draft, and it has 3 to 5 moments with 2 or 3 options and at least three trade-offs. A third of all paths is played: each gives an authored story, there are at least six different ends, and every moment can change the end. Each opens, plays and restarts on the screen in both languages.",
+    "status": "implemented",
+    "sources": [
+      "Training/cases/dilemmas.json",
+      "game/sim/role_day.gd",
+      "game/ui/role_day_ui.gd",
+      "game/ui/method_cases_ui.gd"
+    ],
+    "tests": [
+      "tests/dilemma_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4102",
+      "ACC-4103"
+    ],
+    "next_action": "A new dilemma in the file is covered by the loop without new test code."
+  },
+  {
+    "id": "ACC-4261",
+    "description": "#541 criterion 2: a dilemma about a supplier's gift, played on the one simulation",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "dilemma_tests.gd:gift: a gift that is kept and comes out another way costs the right to sign and the general manager's trust; the cheaper load costs less and leaves fewer orders for the next day; the same order costs a colleague's readiness to speak up once there was a gift; what the supplier file says decides what the general manager buys.",
+    "status": "implemented",
+    "sources": [
+      "Training/cases/dilemmas.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/dilemma_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4102",
+      "ACC-4103"
+    ],
+    "next_action": "A draft that nobody has reviewed. A named person has to read it before it can be called reviewed."
+  },
+  {
+    "id": "ACC-4262",
+    "description": "#541 criterion 3: a dilemma about a fault in goods already delivered",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "dilemma_tests.gd:defect: telling customers at once costs the general manager's trust and leaves no customer unaware; silence leaves customers who do not know and two returns, and more money and orders on time by the next evening; stopping first keeps doubtful cabinets in the building; customers can still be told at the last moment.",
+    "status": "implemented",
+    "sources": [
+      "Training/cases/dilemmas.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/dilemma_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4102",
+      "ACC-4103"
+    ],
+    "next_action": "A draft that nobody has reviewed. It uses the orders' own returns and invoices, not a recall (#544)."
+  },
+  {
+    "id": "ACC-4263",
+    "description": "#541 criterion 4: a dilemma about a fair performance process",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "dilemma_tests.gd:fair: looking first finds the worn machine, warning first lets it break down and costs orders on time; the general manager trusts a quick warning and the worker does not; passing on a private reason costs trust; measuring a colleague alike, or not, costs something either way.",
+    "status": "implemented",
+    "sources": [
+      "Training/cases/dilemmas.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/dilemma_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4102",
+      "ACC-4103"
+    ],
+    "next_action": "A draft that nobody has reviewed. A named person has to read it before it can be called reviewed."
+  },
+  {
+    "id": "ACC-4264",
+    "description": "#541 criterion 5: a dilemma about supporting someone who speaks up",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "dilemma_tests.gd:speak: stopping the orders catches the short panel and costs orders on time; naming the person costs their openness; when they are named and moved, a colleague keeps quiet about a loose guard next morning and work goes on beside it; more time for inspections costs orders.",
+    "status": "implemented",
+    "sources": [
+      "Training/cases/dilemmas.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/dilemma_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4102",
+      "ACC-4103"
+    ],
+    "next_action": "A draft that nobody has reviewed. A named person has to read it before it can be called reviewed."
+  },
+  {
+    "id": "ACC-4280",
+    "description": "#542: a learner can keep a private practice journal beside a method module, case file or plant hazard lesson",
+    "release": "v1",
+    "owner": "Method modules: Module player",
+    "acceptance": "practice_journal_tests.gd: a note of up to 280 characters is kept exactly as typed with its day, listed newest first, changed (with the day of the change) and deleted after a second press, all by keyboard and in Spanish; a journal that cannot be read is kept aside, never overwritten.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/practice_journal.gd",
+      "game/ui/practice_journal_ui.gd",
+      "game/ui/module_player.gd",
+      "game/ui/method_cases_ui.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/practice_journal_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-4281",
+    "description": "#542: no export contains a journal note",
+    "release": "v1",
+    "owner": "Method modules: Module player",
+    "acceptance": "practice_journal_tests.gd: with marked notes in the journal, the portable save, saved state, learner record, completion record, cohort view, team result, problem report, instructor pack, saved plan, debrief page and timeline and the SCORM call do not contain the mark; of every file the test profile then holds only the journal does; no other game script names the journal.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/practice_journal.gd",
+      "game/ui/practice_journal_ui.gd",
+      "docs/PRIVACY.md"
+    ],
+    "tests": [
+      "tests/practice_journal_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-4282",
+    "description": "#542: a learner can check what they already know before a method module",
+    "release": "v1",
+    "owner": "Method modules: Module player",
+    "acceptance": "practice_journal_tests.gd: the module's own scenarios are asked without marks or explanations, empty ones are skipped, and the result names each outcome as already done, to look at, or not checked; the saved state and the journal are byte for byte unchanged.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/module_player.gd",
+      "game/ui/register_table.gd",
+      "game/sim/rubric_engine.gd"
+    ],
+    "tests": [
+      "tests/practice_journal_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-4283",
+    "description": "#542: a learner sees how long ago a skill was last practised and can do it again",
+    "release": "v1",
+    "owner": "Method modules: Module player",
+    "acceptance": "practice_journal_tests.gd: today, yesterday, days, weeks, months and more than a year are said in plain words with the day; the list and the module show it, also in a new factory; the button opens the scenario practised longest ago; an empty answer is not practice.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/practice_journal.gd",
+      "game/ui/practice_journal_ui.gd",
+      "game/ui/module_player.gd"
+    ],
+    "tests": [
+      "tests/practice_journal_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-4284",
+    "description": "The figures of a method module's scenario have Spanish names, numbers in the player's format and yes or no",
+    "release": "v1",
+    "owner": "Method modules: Module player",
+    "acceptance": "module_player_tests.gd: every figure name and word that a shipped module shows as data has Spanish; codes of one or two characters stay; no underscore, bracket, true or false is on the page; the module data is unchanged.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/module_player.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/module_player_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person."
+  },
+  {
+    "id": "ACC-4300",
+    "description": "#207: a content pack can hold a campaign (pack format version 2)",
+    "acceptance": "content_pack_tests.gd: a library and a pack written as version 1 load unchanged; a version 2 pack holds 2\u201316 scenario identifiers in playing order; a missing scenario, extra key, wrong type or wrong version is refused with a reason and the stored library stays byte for byte the same.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/content_pack.gd",
+      "game/sim/player_campaign.gd"
+    ],
+    "tests": [
+      "tests/content_pack_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4042"
+    ],
+    "next_action": "Older game versions refuse a version 2 pack."
+  },
+  {
+    "id": "ACC-4301",
+    "description": "#207 criterion 2: a player puts a campaign together from installed scenarios and scenario files",
+    "acceptance": "player_campaign_tests.gd: the builder needs a name and two scenarios, refuses a file that is not a scenario, reorders, saves to the library and the library opens on the new campaign. title_doors_tests.gd: the Create door lists it.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/player_campaign_ui.gd",
+      "game/ui/casual_mode.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/player_campaign_tests.gd",
+      "tests/title_doors_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4300"
+    ],
+    "next_action": "A saved campaign cannot be edited; make it again. Built-in cases are not offered."
+  },
+  {
+    "id": "ACC-4302",
+    "description": "#207 criterion 2: the campaign's scenarios are played one after another and the player sees the place",
+    "acceptance": "player_campaign_tests.gd: the status line, floor goals and report say scenario 1 of 3; Continue appears only when the shift has ended; each scenario opens with its own cash; the results so far are listed; the place survives save and load, and damaged campaign state is refused.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/player_campaign.gd",
+      "game/ui/player_campaign_ui.gd",
+      "game/sim/simulation.gd",
+      "game/ui/report_dialogs.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/player_campaign_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4301"
+    ],
+    "next_action": "No result is needed to go on. The place lives in the shift's save, not in a separate progress file."
+  },
+  {
+    "id": "ACC-4303",
+    "description": "#207 criterion 2: a removed or changed campaign is said, and a shared one plays",
+    "acceptance": "player_campaign_tests.gd: with the pack removed or shortened the report says why there is no next scenario; with a changed scenario it says so in English and Spanish and plays the new version; the exported pack installs in an empty library and starts at scenario 1.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/player_campaign.gd",
+      "game/ui/player_campaign_ui.gd"
+    ],
+    "tests": [
+      "tests/player_campaign_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4302"
+    ],
+    "next_action": "Only scenarios still to be played are compared."
+  },
+  {
+    "id": "ACC-4310",
+    "description": "#207 criterion 1: a player names a product and sets what one needs",
+    "acceptance": "custom_product_tests.gd: in the site designer's Products dialog a product gets a name, material, units, price, setup, steps and minutes; a quantity one order cannot hold is refused; nothing is written before Apply; Undo works.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/custom_product.gd",
+      "game/planner/scenario_product_editor.gd",
+      "game/planner/site_editor.gd"
+    ],
+    "tests": [
+      "tests/custom_product_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The dialog offers Cutting, Assembly and Inspection, the machines the site designer can place."
+  },
+  {
+    "id": "ACC-4311",
+    "description": "#207 criterion 1: orders follow their product, and an order changed on its own is left alone",
+    "acceptance": "custom_product_tests.gd: a changed product changes its orders and keeps their due minute; an order edited in Orders stops following; removing a product keeps its orders; a route with other machines survives the Orders dialog.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/custom_product.gd",
+      "game/planner/scenario_product_editor.gd",
+      "game/planner/scenario_parts_editor.gd"
+    ],
+    "tests": [
+      "tests/custom_product_tests.gd",
+      "tests/scenario_parts_editor_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4310"
+    ],
+    "next_action": "Play one with a new player."
+  },
+  {
+    "id": "ACC-4312",
+    "description": "#207 criterion 1: product data is checked on import and a shift makes the product",
+    "acceptance": "custom_product_tests.gd: every wrong field, duplicate id, broken order link and too large quantity is refused with a reason; a pack with a product passes and one with a path in its name does not; a shift starts with the product's order, uses its material and delivers it.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/custom_product.gd",
+      "game/sim/scenario_io.gd"
+    ],
+    "tests": [
+      "tests/custom_product_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4310"
+    ],
+    "next_action": "Play one with a new player."
+  },
+  {
+    "id": "ACC-4320",
+    "description": "#451, #541: a role day or dilemma shows its whole story in a small window",
+    "acceptance": "role_day_screen_tests.gd: at 960x600 and 844x390, in English and Spanish, the story is on the page in full and once, with no fold, while the shift report still folds its details.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "game/ui/panel_layout.gd",
+      "game/ui/session_panels.gd",
+      "game/ui/role_day_ui.gd"
+    ],
+    "tests": [
+      "tests/role_day_screen_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "Automated checks and agent-viewed pictures only. Nobody has played it on a real phone."
+  },
+  {
+    "id": "ACC-4321",
+    "description": "#293: a second site can be entered after any everyday crew record at the first, and is never paid for when it cannot",
+    "acceptance": "site_market_tests.gd: after each of a huddle, handover, appointment, talk, lesson and process audit, a second site opens, is entered, saved and left again, with the first site's records as they were; a site that could not be entered is refused before any money is taken.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/site_market.gd",
+      "game/sim/process_audit.gd"
+    ],
+    "tests": [
+      "tests/site_market_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-740"
+    ],
+    "next_action": "Delegated duties, huddles, handovers, trust and lessons now belong to one site each. A duty shared by two sites is not modelled."
+  },
+  {
+    "id": "ACC-4322",
+    "description": "#451: a role day tells a refused choice in its own words, never as something that happened",
+    "acceptance": "role_day_floor, planning, customers, office and management tests: in every day they play, no line is a bare refusal from the simulation; a choice that was refused shows its own text in place of the one for success.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "game/sim/role_day.gd",
+      "Training/roles/role-days.json"
+    ],
+    "tests": [
+      "tests/role_day_floor_tests.gd",
+      "tests/role_day_planning_tests.gd",
+      "tests/role_day_customers_tests.gd",
+      "tests/role_day_office_tests.gd",
+      "tests/role_day_management_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-740"
+    ],
+    "next_action": "The suites play about a dozen days a role, not every combination. The Spanish wording is not reviewed by a person."
+  },
+  {
+    "id": "ACC-4323",
+    "description": "Undoing a purchase does not drop an open follow-up on that machine",
+    "acceptance": "site_market_tests.gd: undo is refused with the same reason as dismantling, and the machine and its follow-up stay.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/site_market_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-740"
+    ],
+    "next_action": "Undoing a dismantling does not bring back the machine's visits, safety notes or stored-energy signature."
+  },
+  {
+    "id": "ACC-4324",
+    "description": "#62: the build catalogue fits the screen after the phone is turned or the window is resized",
+    "acceptance": "phone_screen_tests.gd: a catalogue opened at 844x390 is no wider than the canvas at 390x844 and at 1440x900.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/build_catalogue_ui.gd"
+    ],
+    "tests": [
+      "tests/phone_screen_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4080"
+    ],
+    "next_action": "Not tried on a real phone."
   }
 ]
