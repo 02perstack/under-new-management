@@ -103,6 +103,7 @@ func first_person() -> void:
 	floor_3d.at=service
 	face(middle)
 	check(int(floor_3d.looking_at.get("station",-1))>=0 or int(floor_3d.looking_at.get("worker",-1))>=0,"something is in front of you at a machine")
+	check(floor_3d.aim.get_line_count()==1 and floor_3d.aim.size.x>floor_3d.aim.get_theme_font("font").get_string_size(floor_3d.aim.text,HORIZONTAL_ALIGNMENT_LEFT,-1,floor_3d.aim.get_theme_font_size("font_size")).x,"its name stands on one line")
 	floor_3d.looking_at={"cell":cells[0],"station":index,"worker":-1,"name":"x"}
 	key(KEY_ENTER)
 	check(game.selected_station==index and game.active_drawer=="machine","Enter opens the machine you look at")

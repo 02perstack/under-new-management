@@ -72,11 +72,11 @@ func build() -> void:
 	view.add_child(camera)
 	aim=make_label(HORIZONTAL_ALIGNMENT_CENTER)
 	prompt=make_label(HORIZONTAL_ALIGNMENT_CENTER)
+	prompt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 
 func make_label(align: int) -> Label:
 	var label:=Label.new()
 	label.horizontal_alignment=align
-	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	label.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	label.add_theme_color_override("font_color",UiTheme.INK)
 	label.add_theme_stylebox_override("normal",main.box_style(UiTheme.CREAM,UiTheme.INK))
@@ -182,8 +182,8 @@ func place_eyes() -> void:
 	scene.set_shadow_reach(45.0)
 	scene.show_walls(0,Vector2.ZERO)
 	looking_at=target()
-	aim.text="＋" if looking_at.is_empty() else str(looking_at.name)
-	aim.size=Vector2.ZERO
+	aim.text="+" if looking_at.is_empty() else str(looking_at.name)
+	aim.size=aim.get_minimum_size()
 	aim.position=Vector2(main.size.x*0.5-aim.size.x*0.5,main.size.y*0.5+18)
 	prompt.text=L.t(PROMPT)+("\n"+L.t(WALK_PROMPT) if SafetyWalk.active(main.model) else "")
 	prompt.size=Vector2(minf(760.0,main.size.x-24.0),0)
