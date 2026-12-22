@@ -1,0 +1,567 @@
+extends Node3D
+## The player's own floor in 3D, built from the Foundry models (Art/Foundry). It only reads the simulation.
+## things() says what stands where, from the model alone; refresh() moves, adds and removes the figures to match.
+##
+## Cell (x,y) is at (x,0,y) times the site's tile size, in metres. Models face +Z, which is a machine's service side at
+## rotation 0. A model larger than its footprint is drawn smaller, so nothing covers a tile it does not hold.
+
+const FOLDER="res://Art/Foundry"
+const FloorArt=preload("res://game/render/floor_art.gd")
+const FloorPainter=preload("res://game/render/floor_painter.gd")
+const MachineArt=preload("res://game/render/machine_art.gd")
+const VehicleArt=preload("res://game/render/vehicle_art.gd")
+const Placement=preload("res://game/sim/site_placement.gd")
+const Zones=preload("res://game/sim/planner_zones.gd")
+const IdleDuties=preload("res://game/sim/idle_duties.gd")
+const CrewProfile=preload("res://game/sim/crew_profile.gd")
+const WallView=preload("res://game/ui/wall_view.gd")
+const ReferenceCatalogue=preload("res://game/sim/reference_catalogue.gd")
+
+const RECIPES=["FR","ER","HR"]  # product models per sector
+const PACKED={"Carton":"kit_carton","Crate":"kit_crate","Pallet":"kit_rackload"}
+const RAW=["kit_coil","kit_reel","kit_drum"]  # sheet, electrical and hydraulic stock
+const DOORS={"in":"y00","out":"y01","both":"y02"}
+const ROOM_FLOORS={"r00":"tile","r01":"tile","r02":"office","r03":"tile","r04":"office","r05":"office","r06":"plywood","r07":"office",
+	"r08":"cleanroom","r09":"rubber","r10":"grate","r11":"epoxy","r12":"epoxy","r13":"epoxy","r14":"worn","r15":"cleanroom"}
+const ZONE_FLOORS={"storage":"worn","handoff":"epoxy","aisle":"pedestrian"}
+const LAMPS={"working":Color("35c07a"),"blocked":Color("e0483a"),"failed":Color("e0483a"),"serviced":Color("3f8fd8"),"material":Color("f0af35"),"starved":Color("8d9a9d")}
+const CLIPS={"Carrying":"Carry","Processing":"Reach"}
+const WALL_HEIGHT=4.2
+const ROOM_HEIGHT=1.1
+
+static var _records: Dictionary={}   # id -> {name, size [W,D,H], clips}
+static var _shapes: Dictionary={}    # id -> prototype Node3D
+
+var figures: Dictionary={}   # key -> {id, node, player, clip}
+var shell: Node3D            # walls, floors and scenery: rebuilt only when the site changes
+var shell_key: int=0
+var shell_walls: Array=[]    # [node, outward] so the walls nearest the camera can be left out
+var tile: float=2.0
+
+
+# ------------------------------------------------------------------ the library
+
+static func records() -> Dictionary:
+	if _records.is_empty():
+		var parsed=JSON.parse_string(FileAccess.get_file_as_string(FOLDER+"/models.json")) if FileAccess.file_exists(FOLDER+"/models.json") else null
+		if parsed is Array:
+			for row in parsed: _records[str(row.id)]={"name":str(row.name).split(" · ")[0],"family":str(row.family),"size":row.metres_WDH,"clips":row.clips}
+	return _records
+
+## The browser build leaves the models out, because they would double its download.
+static func available() -> bool: return FileAccess.file_exists(FOLDER+"/models/m00.glb")
+
+static func model_path(id: String) -> String: return "%s/models/%s.glb" % [FOLDER,id]
+
+## A new copy of a model; copies share their meshes. Null when the file is missing or damaged.
+static func make(id: String) -> Node3D:
+	if not _shapes.has(id):
+		var bytes: PackedByteArray=FileAccess.get_file_as_bytes(model_path(id)) if records().has(id) else PackedByteArray()
+		var document:=GLTFDocument.new()
+		var state:=GLTFState.new()
+		_shapes[id]=document.generate_scene(state) if not bytes.is_empty() and document.append_from_buffer(bytes,"",state)==OK else null
+		if _shapes[id]!=null:
+			for part in _shapes[id].find_children("*","MeshInstance3D",true,false): part.mesh=combined(part.mesh)
+	return _shapes[id].duplicate() if _shapes[id]!=null else null
+
+## One surface for all matt paints and one for all metals, with the colours in the points: a person is drawn in 10 calls
+## instead of 38. Glass and lit screens keep their own surface.
+static func combined(mesh: Mesh) -> ArrayMesh:
+	var made:=ArrayMesh.new()
+	var groups: Dictionary={}
+	for index in mesh.get_surface_count():
+		var paint: BaseMaterial3D=mesh.surface_get_material(index)
+		var arrays: Array=mesh.surface_get_arrays(index)
+		if paint==null or paint.transparency!=BaseMaterial3D.TRANSPARENCY_DISABLED or paint.emission_enabled or arrays[Mesh.ARRAY_INDEX]==null:
+			made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+			made.surface_set_material(made.get_surface_count()-1,paint)
+			continue
+		var group: Array=groups.get_or_add(paint.metallic>=0.5,[PackedVector3Array(),PackedVector3Array(),PackedColorArray(),PackedInt32Array()])
+		var first: int=group[0].size()
+		var colours:=PackedColorArray()
+		colours.resize(arrays[Mesh.ARRAY_VERTEX].size())
+		colours.fill(paint.albedo_color)
+		group[0].append_array(arrays[Mesh.ARRAY_VERTEX])
+		group[1].append_array(arrays[Mesh.ARRAY_NORMAL])
+		group[2].append_array(colours)
+		var corners: PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
+		for at in corners.size(): corners[at]+=first
+		group[3].append_array(corners)
+	for metal in groups:
+		var arrays: Array=[]
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX]=groups[metal][0]
+		arrays[Mesh.ARRAY_NORMAL]=groups[metal][1]
+		arrays[Mesh.ARRAY_COLOR]=groups[metal][2]
+		arrays[Mesh.ARRAY_INDEX]=groups[metal][3]
+		made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+		made.surface_set_material(made.get_surface_count()-1,point_paint(metal))
+	return made
+
+static var _paints: Dictionary={}
+static func point_paint(metal: bool) -> StandardMaterial3D:
+	if not _paints.has(metal):
+		var paint:=StandardMaterial3D.new()
+		paint.vertex_color_use_as_albedo=true
+		paint.vertex_color_is_srgb=true
+		paint.metallic=0.6 if metal else 0.05
+		paint.roughness=0.35 if metal else 0.55
+		_paints[metal]=paint
+	return _paints[metal]
+
+## Frees the loaded models. They are kept while the view is open and dropped when it closes.
+static func unload() -> void:
+	for id in _shapes: if _shapes[id]!=null: _shapes[id].free()
+	_shapes.clear()
+
+static func size_of(id: String) -> Vector3:
+	var size: Array=records().get(id,{}).get("size",[1,1,1])
+	return Vector3(size[0],size[2],size[1])
+
+## The scale at which a model stays inside `room` metres (across, deep); never larger than life.
+static func fitted(id: String, room: Vector2) -> float:
+	var size: Vector3=size_of(id)
+	return minf(1.0,minf(room.x/maxf(0.01,size.x),room.y/maxf(0.01,size.z)))
+
+
+# ------------------------------------------------------------------ what stands where (reads the model, changes nothing)
+
+static func tile_m(model) -> float: return float(model.s.get("site",{}).get("tile_cm",200))/100.0
+
+static func spot(cell: Vector2, size: float, height: float=0.0) -> Vector3: return Vector3(cell.x*size,height,cell.y*size)
+
+static func facing(direction: Vector2) -> float: return atan2(direction.x,direction.y) if direction!=Vector2.ZERO else 0.0
+
+static func entry(id: String, at: Vector3, turn: float=0.0, scale: float=1.0, clip: String="") -> Dictionary:
+	return {"id":id,"at":at,"turn":turn,"scale":scale,"clip":clip}
+
+## Every figure that stands for something in the simulation: key -> entry. `state_of(index)` gives a machine's light.
+static func things(model, state_of: Callable=Callable()) -> Dictionary:
+	var found: Dictionary={}
+	var size: float=tile_m(model)
+	for index in model.s.stations.size(): add_station(found,model,index,size,state_of)
+	for index in model.s.workers.size():
+		var worker: Dictionary=model.s.workers[index]
+		if not worker.has("departed"): found["crew:%d" % index]=crew_entry(model,worker,size)
+	add_jobs(found,model,size)
+	add_storage(found,model,size)
+	add_yard(found,model,size)
+	return found
+
+static func add_station(found: Dictionary, model, index: int, size: float, state_of: Callable) -> void:
+	var station: Dictionary=model.s.stations[index]
+	var id: String=MachineArt.machine_id(station)
+	if id.is_empty(): return
+	var tiles: Vector2i=model.footprint_size(station)
+	var middle: Vector2=Vector2(station.cell[0],station.cell[1])+Vector2(tiles-Vector2i.ONE)*0.5
+	var front: Vector2=Vector2(Placement.SERVICE[int(station.get("rotation",0))%4])
+	var room: Vector2=Vector2(tiles)*size*0.98
+	if front.x!=0.0: room=Vector2(room.y,room.x)
+	var scale: float=fitted(id,room)
+	var clips: Array=records().get(id,{}).get("clips",[])
+	found["station:%d" % index]=entry(id,spot(middle,size),facing(front),scale,str(clips[0]) if not clips.is_empty() and model.station_activity(index)=="Working" else "")
+	var corner: Vector2=middle+Vector2(tiles)*0.5*Vector2(0.86,-0.86)
+	var lamp: Dictionary=entry("kit_light",spot(corner,size))
+	lamp.light=LAMPS.get(str(state_of.call(index)) if state_of.is_valid() else "starved",LAMPS.starved)
+	found["lamp:%d" % index]=lamp
+
+static func crew_entry(_model, worker: Dictionary, size: float) -> Dictionary:
+	var here: Array=IdleDuties.shown_cell(worker)
+	var before: Array=IdleDuties.shown_previous(worker)
+	var step:=Vector2(float(here[0])-float(before[0]),float(here[1])-float(before[1]))
+	var clip: String=CLIPS.get(str(worker.task),"Walk" if step!=Vector2.ZERO else "Look")
+	var made: Dictionary=entry("crew_"+CrewProfile.department(worker),spot(Vector2(here[0],here[1]),size),facing(step),1.0,clip)
+	made.from=spot(Vector2(before[0],before[1]),size)
+	if step==Vector2.ZERO: made.turn=PI  # at a machine the operator faces it from its service side
+	return made
+
+## The finished product of a job: its catalogue recipe, by sector and module or by name.
+static func product_id(job: Dictionary) -> String:
+	if job.has("product"): return "%s-%02d" % [RECIPES[int(job.get("sector",0))%3],int(job.product.module)%8+1]
+	for recipe in reference("recipes"): if str(job.name).begins_with(str(recipe.name)): return str(recipe.id)
+	return ""
+
+## A part of a job in progress: one from its recipe, else a catalogue item of its material.
+static func part_id(job: Dictionary) -> String:
+	var wanted: String=product_id(job)
+	for recipe in reference("recipes"):
+		if recipe.id==wanted and not recipe.get("components",[]).is_empty(): return str(recipe.components[int(job.id)%recipe.components.size()])
+	var same: Array=reference("items").filter(func(item): return int(item.material)==int(job.get("material",0)))
+	return str(same[int(job.id)%same.size()].id) if not same.is_empty() else ""
+
+static var _reference: Dictionary={}
+static func reference(section: String) -> Array:
+	if _reference.is_empty(): _reference=JSON.parse_string(FileAccess.get_file_as_string(ReferenceCatalogue.PATH))
+	return _reference.get(section,[])
+
+static func add_jobs(found: Dictionary, model, size: float) -> void:
+	var piles: Dictionary={}  # tile -> batches already standing there
+	var links: Array=model.s.get("links",[])
+	var carriers: Dictionary={}  # job -> person; the batch itself still says "Assigned" while it is carried
+	for index in model.s.workers.size():
+		if model.s.workers[index].task=="Carrying": carriers[int(model.s.workers[index].job)]="crew:%d" % index
+	for job in model.floor_jobs():
+		var key: String="job:%d" % int(job.id)
+		if carriers.has(int(job.id)):
+			add_batch(found,key,job,Vector3(0,0.97,0.4),false)
+			for part in [key,key+":goods"]: if found.has(part): found[part].on=carriers[int(job.id)]
+		elif job.status=="Automated transfer":
+			var link: Dictionary=links[int(job.transfer_link)]
+			var route: Array=link.get("route",[])
+			if route.is_empty(): route=[link.from,link.to]
+			var along: float=clampf(1.0-float(job.transfer_remaining)/maxf(1.0,float(link.minutes)),0.0,1.0)*(route.size()-1)
+			var leg: int=mini(int(along),route.size()-2)
+			add_batch(found,key,job,spot(Vector2(model.cell_vec(route[leg])).lerp(Vector2(model.cell_vec(route[leg+1])),along-leg),size,0.76),false)
+		elif job.status in ["Waiting","Blocked output","Ready to dispatch","Assigned"]:
+			var cell: Vector2i=model.cell_vec(job.cell)
+			var held: int=int(piles.get(cell,0))
+			piles[cell]=held+1
+			var offset:=Vector2((held%3-1)*0.3,0.32-(held/3)*0.3)
+			add_batch(found,key,job,spot(Vector2(cell)+offset,size),true)
+
+## A batch: a product or packed goods when its work is done, else a tray with one of its parts.
+static func add_batch(found: Dictionary, key: String, job: Dictionary, at: Vector3, on_floor: bool) -> void:
+	var finished: bool=job.status=="Ready to dispatch"
+	var goods: String=PACKED.get(str(job.get("package",{}).get("format","")),"") if finished else ""
+	if goods.is_empty(): goods=product_id(job) if finished else part_id(job)
+	var base: String="kit_pallet" if finished and on_floor else "kit_tray"
+	var lift: float=size_of(base).y*(0.7 if base=="kit_pallet" else 1.0)
+	found[key]=entry(base,at,0.0,0.7 if base=="kit_pallet" else 1.0)
+	if goods.is_empty(): return
+	var bulk: Vector3=size_of(goods)
+	var scale: float=clampf(0.3/maxf(0.01,maxf(bulk.x,bulk.z)),1.0,3.0) if not finished else 1.0  # a 15 cm terminal block would not be seen
+	scale=minf(scale,0.75/maxf(0.01,maxf(bulk.x,bulk.z)))
+	found[key+":goods"]=entry(goods,at+Vector3(0,lift*0.6 if base=="kit_tray" else lift,0),0.0,scale)
+
+static func add_storage(found: Dictionary, model, size: float) -> void:
+	var receiving: Vector2=Vector2(model.receiving_cell())
+	var stock: Array=model.s.get("stock",[])
+	for kind in mini(stock.size(),RAW.size()):  # raw stock stands at receiving while there is any
+		if float(stock[kind])>0.0: found["stock:%d" % kind]=entry(RAW[kind],spot(receiving+Vector2(0.12,(kind-1)*0.32),size),0.0,0.5)
+	var racks: Dictionary={}
+	for item in Placement.items(model.s):
+		var id: String=str(item.id)
+		if Placement.layer(id) not in ["object","floor","overhead"] or not records().has(id): continue
+		if str(item.get("effect",""))=="rack": racks[str(item.get("link",""))]=true
+		var tiles:=Vector2(float(item.size[0]),float(item.size[1]))
+		var native: Vector2i=Placement.default_size(id)
+		if Placement.resizable(id) and Placement.layer(id)=="floor":
+			for y in int(tiles.y): for x in int(tiles.x):
+				found["item:%d:%d:%d" % [int(item.uid),x,y]]=entry(id,spot(Vector2(item.cell[0]+x,item.cell[1]+y),size),0.0,fitted(id,Vector2(size,size)))
+			continue
+		var turned: bool=int(item.get("rotation",0))%2==1 if not Placement.resizable(id) else tiles.x<tiles.y
+		var room: Vector2=(Vector2(tiles.y,tiles.x) if turned else tiles)*size
+		if native==Vector2i.ZERO: room=Vector2(size,size)
+		found["item:%d" % int(item.uid)]=entry(id,spot(Vector2(item.cell[0],item.cell[1])+(tiles-Vector2.ONE)*0.5,size),facing(Vector2(Placement.SERVICE[int(item.get("rotation",0))%4])) if not Placement.resizable(id) else (PI*0.5 if turned else 0.0),fitted(id,room))
+	for fixture in FloorArt.fixtures(model.s.get("site",{})):
+		if records().has(fixture.item): found["fixture:%s:%s" % [fixture.item,fixture.cell]]=entry(fixture.item,spot(Vector2(fixture.cell)+Vector2(fixture.size-Vector2i.ONE)*0.5,size),0.0,fitted(fixture.item,Vector2(fixture.size)*size))
+	var places: Array=model.s.get("supply",{}).get("warehouse",{}).get("locations",[])
+	for index in places.size():
+		var name: String=str(places[index].get("name",""))
+		if racks.has(name): continue
+		var id: String=FloorArt.storage_id(name)
+		if id.is_empty(): id="s04"
+		var at: Vector3=spot(Vector2(model.warehouse_location_cell(index)),size)
+		found["rack:%d" % index]=entry(id,at,0.0,fitted(id,Vector2(size,size)))
+		if model.warehouse_load(index)>0: found["rack:%d:load" % index]=entry("kit_tote",at+Vector3(0,size_of(id).y*fitted(id,Vector2(size,size)),0))
+
+static func add_yard(found: Dictionary, model, size: float) -> void:
+	var fleet: Dictionary=model.s.get("fleet",{})
+	var docks: Array=fleet.get("docks",[])
+	for index in docks.size():
+		var cell: Vector2i=model.cell_vec(docks[index].cell)
+		var out: Vector2=VehicleArt.outward(model,cell)
+		found["dock:%d" % index]=entry(DOORS.get(str(docks[index].direction),"y02"),spot(Vector2(cell)+out*0.5,size),facing(-out),0.8)
+		var truck: String="p07" if str(docks[index].occupant).begins_with("truck:") else VehicleArt.own_vehicle(model,str(docks[index].name))
+		if not truck.is_empty(): found["truck:%d" % index]=truck_entry(truck,Vector2(cell)+out*0.5,out,size)
+	for index in fleet.get("units",[]).size():
+		var unit: Dictionary=fleet.units[index]
+		if not records().has(str(unit.type)): continue
+		var heading:=Vector2(float(unit.heading[0]),float(unit.heading[1]))
+		var busy: bool=int(unit.operator)>=0 and int(unit.move)>=0
+		found["unit:%d" % index]=entry(str(unit.type),spot(Vector2(model.cell_vec(unit.cell)),size),facing(heading),fitted(str(unit.type),Vector2(size,size*1.5)),"WheelRoll" if busy else "")
+	if docks.is_empty():
+		var receiving: Vector2i=model.receiving_cell()
+		var dispatch: Vector2i=model.dispatch_cell()
+		for door in ([[receiving,"y02"]] if receiving==dispatch else [[receiving,"y00"],[dispatch,"y01"]]):
+			var out: Vector2=VehicleArt.outward(model,door[0])
+			found["door:"+door[1]]=entry(door[1],spot(Vector2(door[0])+out*0.5,size),facing(-out),minf(1.0,size/2.6))
+	for truck in FloorPainter.yard_trucks(model,float(model.s.minute)):
+		var inbound: bool=truck.get("inbound",false)
+		var out: Vector2=Vector2.LEFT if inbound else Vector2.RIGHT
+		found["yard:in" if inbound else "yard:out"]=truck_entry("p06",truck.at-out*0.3,out,size)
+	var inbound: Dictionary=model.s.get("supply",{}).get("receiving",{}).get("yard_truck",{})
+	if not inbound.is_empty(): found["yard:in"]=truck_entry("p06",Vector2(model.cell_vec(inbound.cell)),Vector2.LEFT,size)
+	var pose: Dictionary=FloorPainter.DockTruckArt.outbound_pose(model.s.get("shipping",{}),model.s.jobs,float(model.s.minute)) if model.s.get("site",{}).has("dispatch") else {}
+	if not pose.is_empty():
+		var at: Vector2=Vector2(model.cell_vec(pose.cell)) if pose.has("cell") else Vector2(model.dispatch_cell())+Vector2(pose.offset,0)
+		found["yard:out"]=truck_entry("p06",at,Vector2.RIGHT,size)
+	var carts: Array=[model.s.shipping.cart_cell] if model.s.get("shipping",{}).has("cart_cell") else []
+	for row in model.s.get("shipping",{}).get("fleet_positions",[]): carts.append(row.cart_cell)
+	for index in carts.size(): found["cart:%d" % index]=entry("h00",spot(Vector2(model.cell_vec(carts[index]))+Vector2(0.1*index,0),size))
+
+## A truck stands with its load doors at `edge` and its cab pointing out.
+static func truck_entry(id: String, edge: Vector2, out: Vector2, size: float) -> Dictionary:
+	return entry(id,spot(edge,size)+Vector3(out.x,0,out.y)*(size_of(id).z*0.5+0.3),facing(out))
+
+## Fixed parts of the site: floor finishes, room furniture, belts, walls, and scenery outside. [id, Transform3D]; walls apart.
+static func surroundings(model) -> Array:
+	var size: float=tile_m(model)
+	var placed: Array=[]
+	var site: Dictionary=model.s.get("site",{})
+	var fit: float=size/2.0
+	var lay=func(id: String, cell: Vector2, lift: float):
+		placed.append([id,Transform3D(Basis.from_scale(Vector3(fit,1,fit)),spot(cell,size,lift))])
+	var floors: Dictionary={}
+	var zones: Dictionary=Zones.tiles(site)
+	for cell in zones: if ZONE_FLOORS.has(zones[cell]): floors[cell]=ZONE_FLOORS[zones[cell]]
+	for room in site.get("rooms",[]):
+		var kind: String=FloorArt.room_kind(room)
+		if kind.is_empty(): continue
+		var cells: Array=FloorArt.room_tiles(model,room)
+		for cell in cells: floors[cell]=ROOM_FLOORS.get(kind,"tile")
+		var taken: bool=cells.any(func(cell): return model.s.stations.any(func(station): return cell in model.station_cells(station)))
+		if cells.is_empty() or taken: continue  # a machine stands in it: the room keeps its floor only
+		var bounds:=Rect2(Vector2(cells[0]),Vector2.ONE)
+		for cell in cells: bounds=bounds.merge(Rect2(Vector2(cell),Vector2.ONE))
+		var turned: bool=bounds.size.y>bounds.size.x
+		var room_size: Vector2=(Vector2(bounds.size.y,bounds.size.x) if turned else bounds.size)*size*0.96
+		var scale: float=fitted(kind,room_size)
+		placed.append([kind,Transform3D(Basis(Vector3.UP,PI*0.5 if turned else 0.0).scaled(Vector3.ONE*scale),spot(bounds.get_center()-Vector2(0.5,0.5),size,0.01))])
+	for cell in floors: lay.call("kit_floor_"+floors[cell],Vector2(cell),0.004)
+	for link in model.s.get("links",[]):
+		var route: Array=link.get("route",[])
+		for index in range(1,route.size()):
+			var a:=Vector2(model.cell_vec(route[index-1]))
+			var b:=Vector2(model.cell_vec(route[index]))
+			var turn: Basis=Basis(Vector3.UP,PI*0.5 if a.x==b.x else 0.0).scaled(Vector3(fit if a.x!=b.x else 1.0,1,fit if a.x==b.x else 1.0))
+			placed.append(["kit_belt",Transform3D(turn,spot((a+b)*0.5,size))])
+		if route.size()>1: placed.append(["kit_gate",Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*0.6),spot(Vector2(model.cell_vec(route.back())),size))])
+	var width: float=model.site_width()*size
+	var depth: float=model.site_height()*size
+	var put=func(id: String, x: float, z: float, turn: float=0.0): placed.append([id,Transform3D(Basis(Vector3.UP,turn),Vector3(x,-0.05,z))])
+	# Scenery outside the walls. It stands for nothing in the simulation.
+	put.call("world_mill",width*0.25,-22.0)
+	put.call("world_office",width*0.25+20.0,-20.0)
+	put.call("world_works",-34.0,depth*0.5,PI*0.5)
+	put.call("world_silo",-20.0,-14.0)
+	put.call("world_power",-12.0,-9.0)
+	put.call("world_meter",-7.0,-6.0)
+	put.call("world_air",-3.5,-6.0)
+	put.call("world_cycle",width+7.0,-6.0)
+	put.call("world_mast",width+12.0,-12.0)
+	put.call("world_mast",-16.0,depth+8.0)
+	for step in int(width/8.0)+1:
+		put.call("world_verge",step*8.0,-4.2)
+		put.call("world_planter",step*8.0+4.0,-8.5)
+	for step in int((width+40.0)/4.0): put.call("world_fence",-20.0+step*4.0,-13.0 if step*4.0-20.0>-4.0 else -30.0)
+	for step in int(width/2.0): put.call("world_curb",step*2.0,depth+6.0)
+	return placed
+
+## Outer walls and room partitions as [a, b, outward, outer?] in metres.
+static func walls(model) -> Array:
+	var size: float=tile_m(model)
+	var found: Array=[]
+	var view=WallView.new()
+	for wall in view.segments(model): found.append([wall.a*size,wall.b*size,wall.normal,wall.kind=="building"])
+	return found
+
+
+# ------------------------------------------------------------------ drawing it
+
+func _init() -> void:
+	var world:=WorldEnvironment.new()
+	var air:=Environment.new()
+	air.background_mode=Environment.BG_COLOR
+	air.background_color=Color("b9cdc4")
+	air.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+	air.ambient_light_color=Color("d3e3ef")
+	air.ambient_light_energy=0.42
+	air.tonemap_mode=Environment.TONE_MAPPER_ACES
+	air.tonemap_exposure=1.0
+	world.environment=air
+	add_child(world)
+	var sun:=DirectionalLight3D.new()
+	sun.rotation_degrees=Vector3(-52,-58,0)
+	sun.light_color=Color("ffedcf")
+	sun.light_energy=0.62
+	sun.shadow_enabled=true
+	# A wide orthographic view stretches the shadow map; without this much bias flat floors show stripes.
+	sun.shadow_bias=0.12
+	sun.shadow_normal_bias=2.4
+	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
+	add_child(sun)
+	var sky:=DirectionalLight3D.new()
+	sky.rotation_degrees=Vector3(-35,130,0)
+	sky.light_color=Color("c1e4ff")
+	sky.light_energy=0.14
+	add_child(sky)
+
+func set_shadow_reach(metres: float) -> void:
+	for light in get_children(): if light is DirectionalLight3D and light.shadow_enabled: light.directional_shadow_max_distance=metres
+
+static func finish(id: String, metres: float) -> StandardMaterial3D:
+	var paint: StandardMaterial3D=load("%s/materials/%s/%s.tres" % [FOLDER,id,id]).duplicate()
+	if id=="slab": paint.albedo_color=Color("8f9da3")  # the warm sun would turn grey concrete to sand
+	paint.uv1_triplanar=true
+	paint.uv1_world_triplanar=true
+	paint.uv1_scale=Vector3.ONE/metres
+	return paint
+
+## Builds the site once and again only when its plan changes.
+func refresh_shell(model) -> void:
+	var site: Dictionary=model.s.get("site",{})
+	var key: int=hash([model.site_width(),model.site_height(),site,model.s.get("links",[]).map(func(link): return link.get("route",[])),model.s.stations.map(func(st): return [st.cell,st.get("rotation",0)])])
+	if key==shell_key and shell!=null: return
+	shell_key=key
+	if shell!=null: shell.queue_free()
+	shell=Node3D.new()
+	add_child(shell)
+	shell_walls.clear()
+	tile=tile_m(model)
+	var width: float=model.site_width()*tile
+	var depth: float=model.site_height()*tile
+	box(shell,Vector3(width*0.5-tile*0.5,-0.45,depth*0.5-tile*0.5),Vector3(width+240.0,0.5,depth+240.0),ground())
+	for y in model.site_height():  # one slab per unbroken run of floor tiles
+		var start: int=-1
+		for x in model.site_width()+1:
+			var inside: bool=x<model.site_width() and model.floor_has(Vector2i(x,y))
+			if inside and start<0: start=x
+			elif not inside and start>=0:
+				box(shell,Vector3((start+x-1)*0.5*tile,-0.1,y*tile),Vector3((x-start)*tile,0.2,tile),finish_cached("slab",5.0))
+				start=-1
+	for side in [-1.0,1.0]:  # the yard road at both ends, where the trucks stand
+		box(shell,Vector3(-tile*0.5-9.0 if side<0 else width-tile*0.5+9.0,-0.12,depth*0.5-tile*0.5),Vector3(18.0,0.1,depth+12.0),asphalt())
+	for wall in walls(model): add_wall(wall)
+	var groups: Dictionary={}
+	for piece in surroundings(model): groups.get_or_add(piece[0],[]).append(piece[1])
+	for id in groups: scatter(id,groups[id])
+
+var _finishes: Dictionary={}
+func finish_cached(id: String, metres: float) -> StandardMaterial3D:
+	if not _finishes.has(id): _finishes[id]=finish(id,metres)
+	return _finishes[id]
+
+func ground() -> StandardMaterial3D: return flat("ground",Color("5f7a55"))
+func asphalt() -> StandardMaterial3D: return flat("asphalt",Color("3f4748"))
+func flat(id: String, colour: Color) -> StandardMaterial3D:
+	if not _finishes.has(id):
+		_finishes[id]=StandardMaterial3D.new()
+		_finishes[id].albedo_color=colour
+		_finishes[id].roughness=0.95
+	return _finishes[id]
+
+func box(parent: Node3D, at: Vector3, size: Vector3, paint: Material) -> MeshInstance3D:
+	var made:=MeshInstance3D.new()
+	made.mesh=BoxMesh.new()
+	made.mesh.size=size
+	made.material_override=paint
+	made.position=at
+	parent.add_child(made)
+	return made
+
+func add_wall(wall: Array) -> void:
+	var a: Vector2=wall[0]
+	var b: Vector2=wall[1]
+	var run: float=a.distance_to(b)
+	if run<0.05: return
+	var along_x: bool=is_equal_approx(a.y,b.y)
+	var middle: Vector2=(a+b)*0.5
+	var holder:=Node3D.new()
+	shell.add_child(holder)
+	if not wall[3]:
+		box(holder,Vector3(middle.x,ROOM_HEIGHT*0.5,middle.y),Vector3(run if along_x else 0.12,ROOM_HEIGHT,0.12 if along_x else run),finish_cached("block",3.2))
+		return
+	shell_walls.append([holder,wall[2]])
+	box(holder,Vector3(middle.x,0.55,middle.y),Vector3(run if along_x else 0.3,1.1,0.3 if along_x else run),finish_cached("block",3.2))
+	# Above the plinth: insulated panels with every third one a window, each squeezed to share the run evenly.
+	var count: int=maxi(1,roundi(run/4.0))
+	var panels: Dictionary={"world_clad":[],"world_clerestory":[]}
+	for index in count:
+		var at: Vector2=a.lerp(b,(index+0.5)/count)
+		var turn: Basis=Basis(Vector3.UP,facing(-wall[2]))*Basis.from_scale(Vector3(run/count/4.0,WALL_HEIGHT/6.0,0.6))
+		panels["world_clerestory" if index%3==1 else "world_clad"].append(Transform3D(turn,Vector3(at.x,0,at.y)))
+	for id in panels: scatter(id,panels[id],holder)
+
+## Many copies of a fixed model drawn in one go per part.
+func scatter(id: String, spots: Array, parent: Node3D=null) -> void:
+	if spots.is_empty(): return
+	var pattern: Node3D=make(id)
+	if pattern==null: return
+	for part in pattern.find_children("*","MeshInstance3D",true,false):
+		var place: Transform3D=part.transform
+		var above: Node=part.get_parent()
+		while above!=pattern and above is Node3D:
+			place=above.transform*place
+			above=above.get_parent()
+		if part==pattern: place=Transform3D.IDENTITY
+		var many:=MultiMesh.new()
+		many.transform_format=MultiMesh.TRANSFORM_3D
+		many.mesh=part.mesh
+		many.instance_count=spots.size()
+		for index in spots.size(): many.set_instance_transform(index,spots[index]*pattern.transform*place)
+		var shown:=MultiMeshInstance3D.new()
+		shown.multimesh=many
+		(parent if parent!=null else shell).add_child(shown)
+	pattern.free()
+
+## Leaves out the outer walls between the camera and the floor.
+func hide_near_walls(towards_camera: Vector2) -> void:
+	for wall in shell_walls: wall[0].visible=wall[1].dot(towards_camera)<0.15
+
+func refresh(model, state_of: Callable) -> void:
+	refresh_shell(model)
+	var wanted: Dictionary=things(model,state_of)
+	for key in figures.keys():
+		if not wanted.has(key) or wanted[key].id!=figures[key].id:
+			figures[key].node.queue_free()
+			figures.erase(key)
+	for key in wanted:
+		var row: Dictionary=wanted[key]
+		if not figures.has(key):
+			var node: Node3D=make(row.id)
+			if node==null: continue
+			add_child(node)
+			figures[key]={"id":row.id,"node":node,"player":node.find_child("AnimationPlayer",true,false),"clip":""}
+			if row.has("light"):
+				var bulb:=MeshInstance3D.new()
+				bulb.mesh=SphereMesh.new()
+				bulb.mesh.radius=0.16
+				bulb.mesh.height=0.32
+				bulb.position.y=0.78
+				bulb.material_override=StandardMaterial3D.new()
+				bulb.material_override.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+				node.add_child(bulb)
+				figures[key].bulb=bulb.material_override
+		var figure: Dictionary=figures[key]
+		figure.row=row
+		if figure.has("bulb"): figure.bulb.albedo_color=row.light
+		if not row.has("from"): pose(figure,row.at,row.turn)
+
+func pose(figure: Dictionary, at: Vector3, turn: float) -> void:
+	figure.node.transform=Transform3D(Basis(Vector3.UP,turn).scaled(Vector3.ONE*float(figure.row.scale)),at)
+
+## People glide between tiles during the minute, carried batches go with them, and clips play only while time runs.
+func animate(progress: float, moving: bool, lean: Callable) -> void:
+	for key in figures:
+		var figure: Dictionary=figures[key]
+		var row: Dictionary=figure.row
+		if row.has("from"):
+			var side: Vector3=lean.call(int(str(key).get_slice(":",1)))*tile
+			pose(figure,row.from.lerp(row.at,progress)+side,row.turn)
+		run_clip(figure,str(row.clip),moving)
+	for key in figures:
+		var row: Dictionary=figures[key].row
+		if row.has("on") and figures.has(row.on):
+			figures[key].node.transform=figures[row.on].node.transform*Transform3D(Basis.from_scale(Vector3.ONE*float(row.scale)),row.at)
+
+static func run_clip(figure: Dictionary, clip: String, moving: bool) -> void:
+	var player: AnimationPlayer=figure.player
+	if player==null: return
+	if figure.clip!=clip:
+		figure.clip=clip
+		if clip.is_empty() or not player.has_animation(clip): player.stop()
+		else:
+			player.get_animation(clip).loop_mode=Animation.LOOP_LINEAR
+			player.play(clip)
+	player.speed_scale=1.0 if moving else 0.0

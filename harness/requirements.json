@@ -24107,5 +24107,111 @@
       "ACC-4080"
     ],
     "next_action": "Not tried on a real phone."
+  },
+  {
+    "id": "ACC-4325",
+    "description": "3D view: every one of the 296 Foundry models and 80 movements opens in the game",
+    "acceptance": "workshop_3d_tests.gd: each model listed in Art/Foundry/models.json opens with a mesh and the movements its record names, all ten floor and wall finishes load, and the model library offers all 296.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/render/workshop_3d_scene.gd",
+      "game/ui/workshop_3d.gd",
+      "Art/Foundry/models.json"
+    ],
+    "tests": [
+      "tests/workshop_3d_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Nobody has reviewed the models' technical accuracy."
+  },
+  {
+    "id": "ACC-4326",
+    "description": "3D view: machines, people and batches stand where the simulation has them",
+    "acceptance": "workshop_3d_tests.gd: in the large workshop every machine is its own model in the middle of its tiles, inside them and facing its operator; employed people are shown; batches stand on their tile or go with the person carrying them; every shipped case can be drawn.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/render/workshop_3d_scene.gd",
+      "game/ui/workshop_3d.gd"
+    ],
+    "tests": [
+      "tests/workshop_3d_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Machines larger than their tiles are drawn smaller. Tall machines and rooms are not checked against each other."
+  },
+  {
+    "id": "ACC-4327",
+    "description": "3D view: looking changes nothing",
+    "acceptance": "workshop_3d_tests.gd: building the picture leaves the saved state identical, and a 40-minute shift ends the same with the view open as without it.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/render/workshop_3d_scene.gd",
+      "game/ui/workshop_3d.gd"
+    ],
+    "tests": [
+      "tests/workshop_3d_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-4328",
+    "description": "3D view: opened from Lenses, closed with Escape, run with Space",
+    "acceptance": "workshop_3d_tests.gd: Lenses opens the view, Space runs and pauses, the floor's own shortcuts wait while it is open, figures follow the clock, and Escape returns to the floor and lets go of the models.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/render/workshop_3d_scene.gd",
+      "game/ui/workshop_3d.gd",
+      "game/ui/floor_hud.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/workshop_3d_tests.gd",
+      "tests/hud_strip_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Read only: machines, people and batches cannot be selected in 3D. Not tried with a screen reader."
+  },
+  {
+    "id": "ACC-4329",
+    "description": "3D view: Spanish names for every model",
+    "acceptance": "workshop_3d_tests.gd: all 296 model names have a Spanish name.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization_es.gd",
+      "game/ui/workshop_3d.gd"
+    ],
+    "tests": [
+      "tests/workshop_3d_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No Spanish speaker has reviewed the names."
+  },
+  {
+    "id": "ACC-4330",
+    "description": "3D models ship with the desktop version only",
+    "acceptance": "test_foundry_models.py: the Windows preset packs the models and their list, the Web preset leaves Art/Foundry out, and every model file matches the checksum in its list.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "export_presets.cfg",
+      "Art/Foundry/models.json"
+    ],
+    "tests": [
+      "harness/tests/test_foundry_models.py"
+    ],
+    "dependencies": [],
+    "next_action": "The owner decides whether the browser version should carry the extra 63 MB."
   }
 ]

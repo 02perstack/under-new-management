@@ -960,7 +960,8 @@ func draw_workshop_sprite(texture: Texture2D, p: Vector2, size: float) -> void:
 
 
 func station_title(station: Dictionary) -> String:
-	return L.t(main.model.station_name(station)).to_upper()
+	var name: String=main.model.station_name(station)
+	return (L.t(name) if L.has_spanish(name) else L.site_name(name)).to_upper()
 
 ## Everything on screen that a floor label must stay off: the HUD and the placed machine callouts.
 func label_obstacles() -> Array:

@@ -1,0 +1,1129 @@
+{
+  "size": [
+    512,
+    512
+  ],
+  "space": "sRGB base, linear normal +Y, linear ORM",
+  "materials": [
+    {
+      "id": "slab",
+      "name": "Trowelled concrete",
+      "metres_per_repeat": 2.0,
+      "application": "Shop slab. Soft aggregate bands, trowel burn and pinholes.",
+      "preset": "slab/slab.tres",
+      "textures": {
+        "base": {
+          "path": "slab/base.png",
+          "bytes": 229947,
+          "sha256": "0f913d4142d8adf5b8b676e3bd2dcce8fa3681c1716b364252bace25c02599eb",
+          "columns": {
+            "border_rms": [
+              4.8398,
+              4.8398,
+              4.8398
+            ],
+            "p99_inside": [
+              7.038,
+              7.038,
+              7.038
+            ],
+            "worst_ratio": 0.6877
+          },
+          "rows": {
+            "border_rms": [
+              5.6885,
+              5.6885,
+              5.6885
+            ],
+            "p99_inside": [
+              7.4146,
+              7.4146,
+              7.4146
+            ],
+            "worst_ratio": 0.7672
+          }
+        },
+        "normal": {
+          "path": "slab/normal.png",
+          "bytes": 302174,
+          "sha256": "12611fb402f32ce5390a59166c9eff505b4c055f66f1979a46a4969dea5c6d62",
+          "columns": {
+            "border_rms": [
+              3.2377,
+              2.2904,
+              0.0
+            ],
+            "p99_inside": [
+              3.293,
+              2.8568,
+              0.0765
+            ],
+            "worst_ratio": 0.9832
+          },
+          "rows": {
+            "border_rms": [
+              2.2448,
+              3.2247,
+              0.0
+            ],
+            "p99_inside": [
+              2.9101,
+              3.3293,
+              0.0765
+            ],
+            "worst_ratio": 0.9686
+          }
+        },
+        "orm": {
+          "path": "slab/orm.png",
+          "bytes": 235851,
+          "sha256": "93c485ef96f406df9f2b0b77060fca67c40472a9cb4deeab2d75a4ae94a26baf",
+          "columns": {
+            "border_rms": [
+              8.4103,
+              2.2128,
+              0.0
+            ],
+            "p99_inside": [
+              12.5592,
+              12.4598,
+              0.0
+            ],
+            "worst_ratio": 0.6697
+          },
+          "rows": {
+            "border_rms": [
+              11.2349,
+              2.3635,
+              0.0
+            ],
+            "p99_inside": [
+              13.3471,
+              12.6198,
+              0.0
+            ],
+            "worst_ratio": 0.8417
+          }
+        }
+      },
+      "max_normal_length_error": 0.0043,
+      "min_normal_z": 0.99216,
+      "roughness_min_mean_max": [
+        0.3608,
+        0.6891,
+        0.9412
+      ],
+      "metal_fraction": 0.0,
+      "seam_max": 0.9832,
+      "pass": true
+    },
+    {
+      "id": "brushed",
+      "name": "Brushed stainless",
+      "metres_per_repeat": 0.5,
+      "application": "Guards and benches. Orient U parallel to polishing strokes.",
+      "preset": "brushed/brushed.tres",
+      "textures": {
+        "base": {
+          "path": "brushed/base.png",
+          "bytes": 31555,
+          "sha256": "d185d9efcfef90d178949cd55f4b22423d36a02abbf799f8cbed6a483db7293d",
+          "columns": {
+            "border_rms": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "p99_inside": [
+              0.3875,
+              0.3875,
+              0.3875
+            ],
+            "worst_ratio": 0.0
+          },
+          "rows": {
+            "border_rms": [
+              6.3543,
+              6.3543,
+              6.3543
+            ],
+            "p99_inside": [
+              15.197,
+              15.197,
+              15.197
+            ],
+            "worst_ratio": 0.4181
+          }
+        },
+        "normal": {
+          "path": "brushed/normal.png",
+          "bytes": 172086,
+          "sha256": "b0e54943837ef9f1bd7f62778e0efc1f1434ae1b18c97b502caefb711b4234ea",
+          "columns": {
+            "border_rms": [
+              0.8905,
+              0.8409,
+              0.0
+            ],
+            "p99_inside": [
+              0.9494,
+              0.9518,
+              0.0
+            ],
+            "worst_ratio": 0.9379
+          },
+          "rows": {
+            "border_rms": [
+              0.9662,
+              2.9068,
+              0.0
+            ],
+            "p99_inside": [
+              0.9611,
+              6.2943,
+              0.0
+            ],
+            "worst_ratio": 1.0054
+          }
+        },
+        "orm": {
+          "path": "brushed/orm.png",
+          "bytes": 51073,
+          "sha256": "00dda163378acfd87dd48b52da098216649a655080ad41be9881a5dfc0fbd6ef",
+          "columns": {
+            "border_rms": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "p99_inside": [
+              0.2864,
+              0.6536,
+              0.0
+            ],
+            "worst_ratio": 0.0
+          },
+          "rows": {
+            "border_rms": [
+              0.0,
+              13.2361,
+              0.0
+            ],
+            "p99_inside": [
+              8.8455,
+              33.2333,
+              0.0
+            ],
+            "worst_ratio": 0.3983
+          }
+        }
+      },
+      "max_normal_length_error": 0.003744,
+      "min_normal_z": 0.99216,
+      "roughness_min_mean_max": [
+        0.1216,
+        0.3238,
+        0.6157
+      ],
+      "metal_fraction": 1.0,
+      "seam_max": 1.0054,
+      "pass": true
+    },
+    {
+      "id": "enamel",
+      "name": "Powder-coated teal",
+      "metres_per_repeat": 0.32,
+      "application": "Machine casing. A baked enamel colour with orange-peel relief.",
+      "preset": "enamel/enamel.tres",
+      "textures": {
+        "base": {
+          "path": "enamel/base.png",
+          "bytes": 149747,
+          "sha256": "e98becb6635788a129645d1409f4c6c5974b72f43887d47ab5af91918a140929",
+          "columns": {
+            "border_rms": [
+              1.2127,
+              1.2127,
+              1.2127
+            ],
+            "p99_inside": [
+              2.0306,
+              2.0306,
+              2.0306
+            ],
+            "worst_ratio": 0.5972
+          },
+          "rows": {
+            "border_rms": [
+              1.2429,
+              1.2429,
+              1.2429
+            ],
+            "p99_inside": [
+              2.0676,
+              2.0676,
+              2.0676
+            ],
+            "worst_ratio": 0.6012
+          }
+        },
+        "normal": {
+          "path": "enamel/normal.png",
+          "bytes": 279496,
+          "sha256": "5102bde5c23f7f507a8ea8a6eeb5795ef6812dfc061d3064e6f161700c311e3b",
+          "columns": {
+            "border_rms": [
+              3.1982,
+              1.5417,
+              0.0625
+            ],
+            "p99_inside": [
+              3.2095,
+              2.4775,
+              0.0988
+            ],
+            "worst_ratio": 0.9965
+          },
+          "rows": {
+            "border_rms": [
+              1.529,
+              2.8645,
+              0.0
+            ],
+            "p99_inside": [
+              2.4643,
+              3.2609,
+              0.0988
+            ],
+            "worst_ratio": 0.8784
+          }
+        },
+        "orm": {
+          "path": "enamel/orm.png",
+          "bytes": 229416,
+          "sha256": "1e6efb5eb7356094cf841746b0381b7e76baeede06ff3f39f0964a74153748bf",
+          "columns": {
+            "border_rms": [
+              0.3248,
+              1.6489,
+              0.0
+            ],
+            "p99_inside": [
+              1.6907,
+              9.6951,
+              0.0
+            ],
+            "worst_ratio": 0.1921
+          },
+          "rows": {
+            "border_rms": [
+              0.3248,
+              1.5706,
+              0.0
+            ],
+            "p99_inside": [
+              1.8599,
+              9.4476,
+              0.0
+            ],
+            "worst_ratio": 0.1746
+          }
+        }
+      },
+      "max_normal_length_error": 0.004251,
+      "min_normal_z": 0.99216,
+      "roughness_min_mean_max": [
+        0.1608,
+        0.408,
+        0.6235
+      ],
+      "metal_fraction": 0.0,
+      "seam_max": 0.9965,
+      "pass": true
+    },
+    {
+      "id": "tread",
+      "name": "Raised tread plate",
+      "metres_per_repeat": 0.4,
+      "application": "Bare metal footplate. Raised alternating bars. No traction claim.",
+      "preset": "tread/tread.tres",
+      "textures": {
+        "base": {
+          "path": "tread/base.png",
+          "bytes": 178384,
+          "sha256": "f8ff7c7e6f403edc1aacbd97cd5247cf0cf0610b2664167c7a0433c96891da80",
+          "columns": {
+            "border_rms": [
+              0.9365,
+              0.9365,
+              0.9365
+            ],
+            "p99_inside": [
+              5.0017,
+              5.0017,
+              5.0017
+            ],
+            "worst_ratio": 0.1872
+          },
+          "rows": {
+            "border_rms": [
+              0.8101,
+              0.8101,
+              0.8101
+            ],
+            "p99_inside": [
+              4.9931,
+              4.9931,
+              4.9931
+            ],
+            "worst_ratio": 0.1622
+          }
+        },
+        "normal": {
+          "path": "tread/normal.png",
+          "bytes": 388444,
+          "sha256": "cf07c6ba3f39205f67c30c3dd95c0600c2e3d645f4ac5a6cf430f2e2f0984404",
+          "columns": {
+            "border_rms": [
+              4.3292,
+              2.0921,
+              0.0625
+            ],
+            "p99_inside": [
+              9.9813,
+              10.1138,
+              6.3377
+            ],
+            "worst_ratio": 0.4337
+          },
+          "rows": {
+            "border_rms": [
+              1.9279,
+              4.1345,
+              0.0
+            ],
+            "p99_inside": [
+              10.1317,
+              9.9218,
+              6.3382
+            ],
+            "worst_ratio": 0.4167
+          }
+        },
+        "orm": {
+          "path": "tread/orm.png",
+          "bytes": 280281,
+          "sha256": "9e625189b12fa00f01cba9496cb249ba3f4d8fc37afed8a4281370705925e292",
+          "columns": {
+            "border_rms": [
+              0.0,
+              1.287,
+              0.0
+            ],
+            "p99_inside": [
+              6.8966,
+              8.4178,
+              0.0
+            ],
+            "worst_ratio": 0.1529
+          },
+          "rows": {
+            "border_rms": [
+              0.0,
+              1.1233,
+              0.0
+            ],
+            "p99_inside": [
+              6.8966,
+              8.389,
+              0.0
+            ],
+            "worst_ratio": 0.1339
+          }
+        }
+      },
+      "max_normal_length_error": 0.006403,
+      "min_normal_z": 0.63922,
+      "roughness_min_mean_max": [
+        0.1216,
+        0.4952,
+        0.7686
+      ],
+      "metal_fraction": 1.0,
+      "seam_max": 0.4337,
+      "pass": true
+    },
+    {
+      "id": "pine",
+      "name": "Sawn pine",
+      "metres_per_repeat": 1.2,
+      "application": "Crate and worktop boards. Orient U along the fibres.",
+      "preset": "pine/pine.tres",
+      "textures": {
+        "base": {
+          "path": "pine/base.png",
+          "bytes": 145363,
+          "sha256": "c312a078e396994a4ddd81b0cbb859a72cbe3f6c046c522941e36d627abdb9f4",
+          "columns": {
+            "border_rms": [
+              0.5019,
+              0.5019,
+              0.5019
+            ],
+            "p99_inside": [
+              2.4367,
+              2.4367,
+              2.4367
+            ],
+            "worst_ratio": 0.206
+          },
+          "rows": {
+            "border_rms": [
+              6.7034,
+              6.7034,
+              6.7034
+            ],
+            "p99_inside": [
+              10.0119,
+              10.0119,
+              10.0119
+            ],
+            "worst_ratio": 0.6695
+          }
+        },
+        "normal": {
+          "path": "pine/normal.png",
+          "bytes": 228241,
+          "sha256": "663f1ee69826ea877b4bdf54de7a16b29d713347bdd1a4d07998f2e482d63fbc",
+          "columns": {
+            "border_rms": [
+              2.1065,
+              0.4485,
+              0.0625
+            ],
+            "p99_inside": [
+              2.304,
+              1.8633,
+              0.1921
+            ],
+            "worst_ratio": 0.9143
+          },
+          "rows": {
+            "border_rms": [
+              0.7221,
+              6.5728,
+              0.3125
+            ],
+            "p99_inside": [
+              2.2116,
+              7.8757,
+              0.4569
+            ],
+            "worst_ratio": 0.8346
+          }
+        },
+        "orm": {
+          "path": "pine/orm.png",
+          "bytes": 155772,
+          "sha256": "f187eb5d615d448966ad312099417bcb6b294ea8a07c863f83010885d34948e2",
+          "columns": {
+            "border_rms": [
+              0.0,
+              0.3928,
+              0.0
+            ],
+            "p99_inside": [
+              0.8254,
+              2.9681,
+              0.0
+            ],
+            "worst_ratio": 0.1323
+          },
+          "rows": {
+            "border_rms": [
+              3.3116,
+              10.1069,
+              0.0
+            ],
+            "p99_inside": [
+              4.9556,
+              16.0881,
+              0.0
+            ],
+            "worst_ratio": 0.6683
+          }
+        }
+      },
+      "max_normal_length_error": 0.004423,
+      "min_normal_z": 0.97647,
+      "roughness_min_mean_max": [
+        0.3765,
+        0.6244,
+        0.9216
+      ],
+      "metal_fraction": 0.0,
+      "seam_max": 0.9143,
+      "pass": true
+    },
+    {
+      "id": "epoxy",
+      "name": "Worn blue epoxy",
+      "metres_per_repeat": 2.0,
+      "application": "Existing floor finish with patchy loss to mineral substrate.",
+      "preset": "epoxy/epoxy.tres",
+      "textures": {
+        "base": {
+          "path": "epoxy/base.png",
+          "bytes": 251734,
+          "sha256": "47d5b4d975c9c076d3d87a8a865b77a91a52550504aeb940d581f860e4bc0f50",
+          "columns": {
+            "border_rms": [
+              13.816,
+              7.9669,
+              4.02
+            ],
+            "p99_inside": [
+              28.4082,
+              16.3999,
+              7.8257
+            ],
+            "worst_ratio": 0.5137
+          },
+          "rows": {
+            "border_rms": [
+              18.4275,
+              10.6075,
+              5.1854
+            ],
+            "p99_inside": [
+              32.3024,
+              18.5775,
+              9.1156
+            ],
+            "worst_ratio": 0.571
+          }
+        },
+        "normal": {
+          "path": "epoxy/normal.png",
+          "bytes": 239224,
+          "sha256": "086c1614f8e1514dcffdddec1dbbc80d7929fd17587474dd0152624f1647c80c",
+          "columns": {
+            "border_rms": [
+              3.5452,
+              2.3066,
+              0.2025
+            ],
+            "p99_inside": [
+              4.6749,
+              4.0599,
+              0.3214
+            ],
+            "worst_ratio": 0.7583
+          },
+          "rows": {
+            "border_rms": [
+              3.321,
+              4.5488,
+              0.2724
+            ],
+            "p99_inside": [
+              4.7082,
+              5.4833,
+              0.3747
+            ],
+            "worst_ratio": 0.8296
+          }
+        },
+        "orm": {
+          "path": "epoxy/orm.png",
+          "bytes": 269348,
+          "sha256": "cc4b78c88a1ad12acfc91f3a87a4be9b7d53a7ba1e7d8e5828c1dce42f610c46",
+          "columns": {
+            "border_rms": [
+              5.053,
+              13.7447,
+              0.0
+            ],
+            "p99_inside": [
+              9.3351,
+              32.3428,
+              0.0
+            ],
+            "worst_ratio": 0.5413
+          },
+          "rows": {
+            "border_rms": [
+              6.4696,
+              18.529,
+              0.0
+            ],
+            "p99_inside": [
+              10.3529,
+              36.3853,
+              0.0
+            ],
+            "worst_ratio": 0.6249
+          }
+        }
+      },
+      "max_normal_length_error": 0.004373,
+      "min_normal_z": 0.98431,
+      "roughness_min_mean_max": [
+        0.1216,
+        0.3894,
+        0.9412
+      ],
+      "metal_fraction": 0.0,
+      "seam_max": 0.8296,
+      "pass": true
+    },
+    {
+      "id": "rubber",
+      "name": "Studded rubber",
+      "metres_per_repeat": 0.32,
+      "application": "Standing mat with moulded rounds and recessed gaps.",
+      "preset": "rubber/rubber.tres",
+      "textures": {
+        "base": {
+          "path": "rubber/base.png",
+          "bytes": 185297,
+          "sha256": "547bb1a4114285d518662075be8207770a195096a5bb9ab11e3a729e1cf3bf83",
+          "columns": {
+            "border_rms": [
+              2.2845,
+              2.2845,
+              2.2845
+            ],
+            "p99_inside": [
+              3.0966,
+              3.0966,
+              3.0966
+            ],
+            "worst_ratio": 0.7377
+          },
+          "rows": {
+            "border_rms": [
+              2.101,
+              2.101,
+              2.101
+            ],
+            "p99_inside": [
+              3.1018,
+              3.1018,
+              3.1018
+            ],
+            "worst_ratio": 0.6773
+          }
+        },
+        "normal": {
+          "path": "rubber/normal.png",
+          "bytes": 343886,
+          "sha256": "74b1ae172b76b39e09188f648f055f6cbbcf222a36d02018993c7a287d6a83a5",
+          "columns": {
+            "border_rms": [
+              2.4073,
+              1.6765,
+              0.0
+            ],
+            "p99_inside": [
+              13.9617,
+              6.4493,
+              4.6452
+            ],
+            "worst_ratio": 0.2599
+          },
+          "rows": {
+            "border_rms": [
+              1.6447,
+              2.2097,
+              0.0
+            ],
+            "p99_inside": [
+              6.4706,
+              13.8853,
+              4.6365
+            ],
+            "worst_ratio": 0.2542
+          }
+        },
+        "orm": {
+          "path": "rubber/orm.png",
+          "bytes": 301530,
+          "sha256": "66bc7cbe75ff9cf870b0aa4d019972eebaf29bba03a36e0dfbbd604cf136f136",
+          "columns": {
+            "border_rms": [
+              0.0,
+              1.6736,
+              0.0
+            ],
+            "p99_inside": [
+              8.6041,
+              11.3935,
+              0.0
+            ],
+            "worst_ratio": 0.1469
+          },
+          "rows": {
+            "border_rms": [
+              0.0,
+              1.6554,
+              0.0
+            ],
+            "p99_inside": [
+              8.6041,
+              11.2005,
+              0.0
+            ],
+            "worst_ratio": 0.1478
+          }
+        }
+      },
+      "max_normal_length_error": 0.005969,
+      "min_normal_z": 0.81961,
+      "roughness_min_mean_max": [
+        0.3098,
+        0.6663,
+        0.9412
+      ],
+      "metal_fraction": 0.0,
+      "seam_max": 0.7377,
+      "pass": true
+    },
+    {
+      "id": "zinc",
+      "name": "Galvanised sheet",
+      "metres_per_repeat": 0.28,
+      "application": "Ducts and cabinets. Coarse zinc spangle with finer mottling.",
+      "preset": "zinc/zinc.tres",
+      "textures": {
+        "base": {
+          "path": "zinc/base.png",
+          "bytes": 175336,
+          "sha256": "64c01aaed048e97e48c7485262cf01792b8a8f383b4a906d64e5799bf9fe9b6e",
+          "columns": {
+            "border_rms": [
+              2.7926,
+              2.7926,
+              2.7926
+            ],
+            "p99_inside": [
+              5.6657,
+              5.6657,
+              5.6657
+            ],
+            "worst_ratio": 0.4929
+          },
+          "rows": {
+            "border_rms": [
+              3.0211,
+              3.0211,
+              3.0211
+            ],
+            "p99_inside": [
+              5.5723,
+              5.5723,
+              5.5723
+            ],
+            "worst_ratio": 0.5422
+          }
+        },
+        "normal": {
+          "path": "zinc/normal.png",
+          "bytes": 253546,
+          "sha256": "e874cea6275a62d01ffbfb3d9fd15d056bf31b820db64659bad08767e0c4a9a1",
+          "columns": {
+            "border_rms": [
+              2.0874,
+              1.2632,
+              0.0
+            ],
+            "p99_inside": [
+              2.2087,
+              1.8681,
+              0.0
+            ],
+            "worst_ratio": 0.9451
+          },
+          "rows": {
+            "border_rms": [
+              1.38,
+              2.1973,
+              0.0
+            ],
+            "p99_inside": [
+              1.8854,
+              2.2199,
+              0.0
+            ],
+            "worst_ratio": 0.9898
+          }
+        },
+        "orm": {
+          "path": "zinc/orm.png",
+          "bytes": 183789,
+          "sha256": "1431a32f9269ab05694eace1783393f2f1f4a037f34c28ec6a9d3f2d547957f2",
+          "columns": {
+            "border_rms": [
+              0.0,
+              4.8424,
+              0.0
+            ],
+            "p99_inside": [
+              0.0,
+              9.8481,
+              0.0
+            ],
+            "worst_ratio": 0.4917
+          },
+          "rows": {
+            "border_rms": [
+              0.0,
+              5.2658,
+              0.0
+            ],
+            "p99_inside": [
+              0.0,
+              9.7188,
+              0.0
+            ],
+            "worst_ratio": 0.5418
+          }
+        }
+      },
+      "max_normal_length_error": 0.003148,
+      "min_normal_z": 1.0,
+      "roughness_min_mean_max": [
+        0.2314,
+        0.447,
+        0.6627
+      ],
+      "metal_fraction": 1.0,
+      "seam_max": 0.9898,
+      "pass": true
+    },
+    {
+      "id": "polymer",
+      "name": "Orange moulded polymer",
+      "metres_per_repeat": 0.3,
+      "application": "Bins and handles. Subtle granular tool texture.",
+      "preset": "polymer/polymer.tres",
+      "textures": {
+        "base": {
+          "path": "polymer/base.png",
+          "bytes": 127164,
+          "sha256": "9c6988b87a6c669a7d8154a53d0f766e2739f5cffe57048b15548d4d64ae5e25",
+          "columns": {
+            "border_rms": [
+              0.9333,
+              0.9333,
+              0.9333
+            ],
+            "p99_inside": [
+              1.4512,
+              1.4512,
+              1.4512
+            ],
+            "worst_ratio": 0.6431
+          },
+          "rows": {
+            "border_rms": [
+              0.9217,
+              0.9217,
+              0.9217
+            ],
+            "p99_inside": [
+              1.4605,
+              1.4605,
+              1.4605
+            ],
+            "worst_ratio": 0.6311
+          }
+        },
+        "normal": {
+          "path": "polymer/normal.png",
+          "bytes": 321115,
+          "sha256": "f8c65dd319114c5971363d438abe9a2edc66ff222541e09ced9cf4646aee0b94",
+          "columns": {
+            "border_rms": [
+              4.0207,
+              2.5237,
+              0.0
+            ],
+            "p99_inside": [
+              4.1035,
+              3.5081,
+              0.0978
+            ],
+            "worst_ratio": 0.9798
+          },
+          "rows": {
+            "border_rms": [
+              2.5939,
+              3.9672,
+              0.0
+            ],
+            "p99_inside": [
+              3.5326,
+              4.1896,
+              0.0884
+            ],
+            "worst_ratio": 0.9469
+          }
+        },
+        "orm": {
+          "path": "polymer/orm.png",
+          "bytes": 264727,
+          "sha256": "a2e9e650a590e17f7c7bd0109d5d1ed641da89cf6e2461975abba68d85e7d464",
+          "columns": {
+            "border_rms": [
+              1.1439,
+              4.6381,
+              0.0
+            ],
+            "p99_inside": [
+              1.889,
+              7.8039,
+              0.0
+            ],
+            "worst_ratio": 0.6056
+          },
+          "rows": {
+            "border_rms": [
+              1.3891,
+              4.6796,
+              0.0
+            ],
+            "p99_inside": [
+              1.8557,
+              7.9673,
+              0.0
+            ],
+            "worst_ratio": 0.7486
+          }
+        }
+      },
+      "max_normal_length_error": 0.004251,
+      "min_normal_z": 0.99216,
+      "roughness_min_mean_max": [
+        0.2275,
+        0.392,
+        0.5725
+      ],
+      "metal_fraction": 0.0,
+      "seam_max": 0.9798,
+      "pass": true
+    },
+    {
+      "id": "block",
+      "name": "Painted masonry",
+      "metres_per_repeat": 3.2,
+      "application": "Service wall. Half-bond block, eight columns and sixteen courses.",
+      "preset": "block/block.tres",
+      "textures": {
+        "base": {
+          "path": "block/base.png",
+          "bytes": 236627,
+          "sha256": "df3c2fe8ac67051ffc266780df0756c4b9784fa8f5d910b21a92e9654b19892e",
+          "columns": {
+            "border_rms": [
+              2.3659,
+              2.3477,
+              2.3289
+            ],
+            "p99_inside": [
+              36.7696,
+              36.2048,
+              32.8403
+            ],
+            "worst_ratio": 0.0709
+          },
+          "rows": {
+            "border_rms": [
+              2.5391,
+              2.564,
+              2.4682
+            ],
+            "p99_inside": [
+              53.3439,
+              52.5238,
+              47.5771
+            ],
+            "worst_ratio": 0.0519
+          }
+        },
+        "normal": {
+          "path": "block/normal.png",
+          "bytes": 357452,
+          "sha256": "bce2c03f2fc05f6270b0d41221625903629d057c7144bb22bbd8821ec3a3cdcf",
+          "columns": {
+            "border_rms": [
+              55.5373,
+              2.1736,
+              2.3079
+            ],
+            "p99_inside": [
+              55.9713,
+              12.5158,
+              6.3007
+            ],
+            "worst_ratio": 0.9922
+          },
+          "rows": {
+            "border_rms": [
+              2.2815,
+              80.9061,
+              3.5895
+            ],
+            "p99_inside": [
+              14.2044,
+              79.7936,
+              9.1124
+            ],
+            "worst_ratio": 1.0139
+          }
+        },
+        "orm": {
+          "path": "block/orm.png",
+          "bytes": 255155,
+          "sha256": "09a33f04f047954e9f39cb79304165b7f285224bbc02b155d65af16dd0eb931b",
+          "columns": {
+            "border_rms": [
+              3.525,
+              1.4711,
+              0.0
+            ],
+            "p99_inside": [
+              39.6706,
+              24.7479,
+              0.0
+            ],
+            "worst_ratio": 0.0889
+          },
+          "rows": {
+            "border_rms": [
+              5.4449,
+              1.2983,
+              0.0
+            ],
+            "p99_inside": [
+              56.6637,
+              35.0129,
+              0.0
+            ],
+            "worst_ratio": 0.0961
+          }
+        }
+      },
+      "max_normal_length_error": 0.00566,
+      "min_normal_z": 0.84314,
+      "roughness_min_mean_max": [
+        0.4157,
+        0.626,
+        0.898
+      ],
+      "metal_fraction": 0.0,
+      "seam_max": 1.0139,
+      "pass": true
+    }
+  ]
+}

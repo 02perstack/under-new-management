@@ -55,6 +55,7 @@ var selected_station = -1
 var selected_worker: int=-1
 var wall_view=WallView.new()
 var hud
+var view_3d: Control  ## the open 3D view, null on the normal floor
 var build_catalogue
 var build_footprint: Vector2i=Vector2i.ONE
 var pending_template: Array=[]
@@ -2518,6 +2519,7 @@ func diamond(p: Vector2, color: Color, outline: Color = Color.TRANSPARENT) -> vo
 func block(p: Vector2, height: float, color: Color, scale_value: float = 1.0) -> void: floor_painter.block(p,height,color,scale_value)
 
 func _draw() -> void:
+	if view_3d!=null: return  # the 3D view covers the floor
 	floor_signals.reset_frame()
 	floor_camera.index_crowds()
 	floor_painter._draw()

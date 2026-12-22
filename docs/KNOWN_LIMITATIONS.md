@@ -14,7 +14,7 @@ Checks that need a person are in the [version 1 checklist](V1_RELEASE_CHECKLIST.
 
 ## How progress is counted
 
-Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1221 rows, 1182 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
+Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1227 rows, 1188 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
 
 ## Speed on a large site
 Measured on one developer machine only; figures and method in [PERFORMANCE.md](PERFORMANCE.md). No worker count is claimed as supported, and no minimum hardware is established.
@@ -24,6 +24,7 @@ The largest sample site (50 workers) **does not hold 60 frames a second in the b
 ## Browser edition compared with Windows
 - Saves live in the browser's storage for one web address. Clearing site data, private windows or a changed address lose them. Windows and browser saves are separate; move one with **Export portable save…** and **Import portable save…**.
 - Where Windows opens a file window, the browser downloads the file, and opening a file shows a small "Open JSON file" box on the page first.
+- The 3D view and its model library are in the Windows version only. The models would more than double the browser download.
 - The browser's title menu has no **Quit**.
 - If the browser blocks storage, the page says so and saves are lost when it closes.
 - Only Chrome is exercised by the automated smoke test (keyboard, software rendering, local address). Edge, Firefox, Safari, phones, tablets, touch, sound and a hosted address are not verified. No public browser address exists yet.
@@ -31,6 +32,7 @@ The largest sample site (50 workers) **does not hold 60 frames a second in the b
 ## Partly finished features
 These pass their tests, but a player can use only part of them ([#1041](https://github.com/02perstack/under-new-management/issues/1041)).
 - **Role days:** 40 roles run as data. Those with interactive decision moments can be played from **Learn → Role days (draft, not reviewed)**, and that menu lists every one of them. The others do not have such moments yet and are not on the menu. Nobody who does any of these jobs has checked its day ([ROLE_DAYS.md](ROLE_DAYS.md), [#451](https://github.com/02perstack/under-new-management/issues/451)).
+- **3D view** (**Lenses → 3D view**): a picture of the live floor. Nothing can be selected or changed in it. A machine larger than its tiles is drawn smaller, buildings outside are scenery, and nobody has reviewed the models' technical accuracy.
 - **Safety management:** all ten tabs, including emergency drills ([#448](https://github.com/02perstack/under-new-management/issues/448)) and the safety walk ([#533](https://github.com/02perstack/under-new-management/issues/533)), open from **Menu → Safety and quality desk → Safety management**. No person is recorded as having played the six newest. The content is a draft that no qualified person has reviewed.
 - **Method modules and hazard lessons:** results are not written to the learner record. A hazard lesson stays hidden until it records three checked sources from universities or professional institutes ([#1224](https://github.com/02perstack/under-new-management/issues/1224)). Today 24 of 32 do. No qualified person has reviewed any of them.
 - **Drawing your operations** ([#989](https://github.com/02perstack/under-new-management/issues/989)) lets the player re-order operations and add their own. Work the customer pays for cannot be taken out, a customer order runs one operation at a time, and a product joined from subassemblies keeps its own order.

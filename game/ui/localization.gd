@@ -67,7 +67,7 @@ const Packs=preload("res://game/ui/translation_pack.gd")
 const Learning=preload("res://game/ui/learning_es.gd")
 const EventText=preload("res://game/sim/event_text.gd")
 const WorkplaceCatalogue=preload("res://game/sim/workplace_catalogue.gd")
-const TABLES=[PILOT,Es.UI,Es.EVENTS,Es.HUD,Es.CREW,Es.CATALOGUE,Es.PLACE,Es.REPORT,Es.POLISH,Es.INVESTIGATION,Es.PLANNER,Es.PRODUCTION,Es.STATEMENTS,Es.RITUALS,Es.CLASSROOM,Learning.TEXT]
+const TABLES=[PILOT,Es.UI,Es.EVENTS,Es.HUD,Es.CREW,Es.CATALOGUE,Es.PLACE,Es.REPORT,Es.POLISH,Es.INVESTIGATION,Es.PLANNER,Es.PRODUCTION,Es.STATEMENTS,Es.RITUALS,Es.CLASSROOM,Learning.TEXT,Es.MODELS]
 
 static var installed: Translation
 static var pack_translations: Array=[]
@@ -338,7 +338,7 @@ static func stage_long(index: int, stage: Dictionary) -> String:
 static func department_name(department: Dictionary) -> String:
 	return catalogue("department.%s.name" % str(department.get("id","")),str(department.get("name","")))
 
-## The name of a room, rack, dock door, vehicle or yard, for display only: saves keep the English one. A name the
+## The name of a room, rack, dock door, vehicle, yard or machine, for display only: saves keep the English one. A name the
 ## game gives (a catalogue row, a name in Es.PLACES, or either with a number or rack letter after it) is
 ## translated; any other name was typed by somebody and stays as written.
 static func site_name(english: String) -> String:
@@ -347,7 +347,7 @@ static func site_name(english: String) -> String:
 	var tail: String=""
 	for attempt in 2:
 		if Es.PLACES.has(base): return str(Es.PLACES[base])+tail
-		for section in ["rooms","storage","handling","packing","site"]:
+		for section in ["rooms","storage","handling","packing","site","machines"]:
 			for row in WorkplaceCatalogue.data().get(section,[]):
 				if str(row.get("name",""))==base: return row_text(row,"name")+tail
 		var space: int=english.rfind(" ")

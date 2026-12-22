@@ -404,6 +404,7 @@
     "warehouse_tests.gd",
     "worker_profile_tests.gd",
     "workplace_catalogue_tests.gd",
+    "workshop_3d_tests.gd",
     "workshop_guide_tests.gd",
     "workshop_session_tests.gd",
     "workshop_template_tests.gd",
@@ -1916,6 +1917,10 @@
     },
     "workplace_catalogue_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "workshop_3d_tests.gd": {
+      "pattern": "PASS: workshop 3D \\(\\d+ checks\\)",
       "count": 1
     },
     "workshop_guide_tests.gd": {
