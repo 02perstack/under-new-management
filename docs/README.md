@@ -34,7 +34,7 @@ These describe `main` and are meant to stay true. If one is wrong, please [open 
 | [Introductory session](INTRO_SESSION.md) | A 75-minute draft plan with record sheets and a paper fallback |
 | [Classroom delivery](CLASSROOM.md) | How to run a class market, or put one case in a learning platform |
 | [Self-hosting](SELF_HOSTING.md) | How a provider serves the browser edition and keeps learner saves |
-| [Role days](ROLE_DAYS.md) | How the 40 job roles are written, and which one can be played |
+| [Role days](ROLE_DAYS.md) | How the 40 job roles are written, and how one becomes playable |
 | [Pass marks](PASS_MARKS.md) | Draft marks for each assessment, with reasons and sources |
 | [Method modules](METHOD_MODULES.md) | How to write a lesson, for module authors |
 | [Review policy](REVIEW_POLICY.md) | What "reviewed" means and who may say it |

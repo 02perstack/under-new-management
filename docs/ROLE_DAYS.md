@@ -6,11 +6,11 @@ what is hidden and why (`hidden`), the decisions it may make (`may`), the day's 
 review status. `game/sim/role_day.gd` loads it, gates decisions by authority (a decision outside `may` is escalated and
 recorded, never performed) and calls existing actions: `Delegation.act`, `SafetyIncidents.report/stop_work`,
 `Teaching`, `Huddle`, `train`. The simulation's own authority rules still apply to anything performed. There is no
-second simulation. `tests/role_day_tests.gd` checks the data of every role and runs the three pilot days; `tests/role_cases_tests.gd` runs the seven later roles.
+second simulation. `tests/role_day_tests.gd` checks the data of every role and runs the three pilot days, and plays every role that has a playable day; `tests/role_cases_tests.gd` runs the seven later roles.
 
 Original ten roles: pilots #452 production operator, #461 team leader, #488 plant manager; then (#1120) #466 warehouse manager, #467 maintenance manager, #468 quality manager, #483 finance controller, #489 operations director, #490 chief financial officer, #495 board director.
 
-As of 20 December 2026, the production-operator day has interactive moments and is playable from **Learn → Role days (draft, not reviewed)**; the other 39 role records were not yet interactive player days. More have been added since: every role that lists `moments` in the data is on the screen. The shared screen and English/Spanish production-operator choices passed `tests/role_day_screen_tests.gd` in the #1383 full verification; this is technical evidence, not practitioner review.
+As of 20 December 2026, the production-operator day has interactive moments and is playable from **Learn → Role days (draft, not reviewed)**; the other 39 role records were not yet interactive player days. More have been added since, as the same kind of draft: every role that lists `moments` in the data is on the screen. The shared screen and English/Spanish production-operator choices passed `tests/role_day_screen_tests.gd` in the #1383 full verification; this is technical evidence, not practitioner review.
 
 ## Not claimed
 
@@ -25,7 +25,7 @@ As of 20 December 2026, the production-operator day has interactive moments and 
 
 ## Playable days (#452, shared screen)
 
-Add to a role: `play` (`setup` for a running floor, the `station` whose hazard the day follows, `length` in minutes), `moments` (`at`, bilingual `prompt`, two or more `options`, each with bilingual `text` and `after` and the decisions it makes in `do`), `play_goals` (`fact` is a key of `counts` in `play`) and `play_debrief`. `RoleDay.play(id, picks)` replays the day on a fresh model, so the screen (`game/ui/role_day_ui.gd`) keeps no state and the player's own floor is never touched. The measures today follow one machine hazard; a role about something else needs its measure added to `RoleDay.measures()` and listed in `play.measures`. Give the role `play_best`, a set of picks that meets every goal (left out, it means the first options); `tests/role_day_tests.gd` plays that day and every day one pick away from it, and fails if a goal cannot be met or an option meets them all by itself.
+Add to a role: `play` (`setup` for a running floor, the `station` whose hazard the day follows, `length` in minutes), `moments` (`at`, bilingual `prompt`, two or more `options`, each with bilingual `text` and `after` and the decisions it makes in `do`), `play_goals` (`fact` is a key of `counts` in `play`) and `play_debrief`. `RoleDay.play(id, picks)` replays the day on a fresh model, so the screen (`game/ui/role_day_ui.gd`) keeps no state and the player's own floor is never touched. A day without a machine hazard leaves `station` out. A role lists the numbers it uses in `play.measures`; a new one is added to `RoleDay.measures()`. In `do`, `in` makes a part happen later and `wait` keeps trying what the floor refuses; `play.events` are things others do whatever the player picks; an option with `when` can be refused, and then tells its `else` text. Give the role `play_best`, a set of picks that meets every goal (left out, it means the first options); `tests/role_day_tests.gd` plays that day and every day one pick away from it, and fails if a goal cannot be met or an option meets them all by itself.
 
 ## Adding a role
 

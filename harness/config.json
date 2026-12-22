@@ -18,6 +18,7 @@
     "economy_balance_tests.gd": 300,
     "pass_marks_tests.gd": 300,
     "proof_crowded_build_tests.gd": 240,
+    "role_day_tests.gd": 300,
     "proof_save_tests.gd": 240
   },
   "godot_suites": [
