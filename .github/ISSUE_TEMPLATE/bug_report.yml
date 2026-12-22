@@ -1,11 +1,11 @@
 name: Bug report
-description: Report a reproducible problem in the game or development preview
+description: Something in the game does not work, or looks wrong
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        This repository is public. Search existing issues before reporting. Do not attach personal, confidential, client or credential data. Use fictional or sanitised examples.
+        Thank you for reporting this. Please search the existing issues first. This page is public, so do not include personal, client or confidential data. Made-up names are fine.
   - type: input
     id: build
     attributes:
@@ -17,7 +17,7 @@ body:
     id: platform
     attributes:
       label: Platform
-      options: [Windows, Web, From source in Godot]
+      options: [From source in Godot, Windows build, Web build]
     validations:
       required: true
   - type: input
