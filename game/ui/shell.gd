@@ -481,7 +481,7 @@ func open_seeded_challenge() -> void:
 		for row in rows:
 			lines.append("%d on time · %d delivered · $%d cash · %d tiles walked" % [row.on_time,row.completed,row.cash,row.travel])
 		if rows.is_empty(): lines.append("No completed results for this seed.")
-		scores.text=L.show("\n".join(lines))
+		scores.text=L.dynamic("\n".join(lines))
 	seed_input.value_changed.connect(func(_value): show_scores.call())
 	show_scores.call()
 
@@ -755,7 +755,7 @@ func add_action(label: String, action: Callable, disabled: bool=false) -> Button
 	return button
 
 func add_mode(title: String, description: String, action: Callable) -> void:
-	var card=add_action(L.t(title)+"\n"+L.t(description),action)
+	var card=add_action(L.t(title)+"\n"+L.dynamic(description),action)
 	card.set_meta("mode_card",true)
 	var symbols={"Display and accessibility":"Lenses","Audio":"Talk","Controls and shortcuts":"Select","Casual Factory":"Play","Campaign":"Business","Industry Circuit":"Routes","Today's challenge":"Clock","Sandbox practice":"Build","Market":"Cash","Guided First Shift":"Talk","Run a workshop":"Crew"}
 	card.icon=preload("res://game/ui/floor_hud.gd").hud_icon(symbols.get(title,"Orders"),30)
@@ -967,7 +967,7 @@ func open_campaign() -> void:
 	var group=ButtonGroup.new()
 	for index in choices.size():
 		var site=Button.new()
-		site.text="%d. %s" % [index+1,choices[index][0]]
+		site.text="%d. %s" % [index+1,L.t(choices[index][0])]
 		site.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		site.toggle_mode=true
 		site.button_group=group
@@ -1006,12 +1006,12 @@ func select_campaign_site(index: int) -> void:
 	for site_index in menu_box.get_node("Sites").get_child_count():
 		menu_box.get_node("Sites").get_child(site_index).set_pressed_no_signal(site_index==index)
 	var choices: Array=menu_box.get_meta("campaign_choices")
-	menu_box.get_node("BriefHeading").text=choices[index][0]
-	menu_box.get_node("Brief").text=choices[index][1]
+	menu_box.get_node("BriefHeading").text=L.t(choices[index][0])
+	menu_box.get_node("Brief").text=L.t(choices[index][1])
 	if index==3:
-		menu_box.get_node("Brief").text+="\n"+rush_progress_text()+"\n"+ScenarioStarsUi.best_text("The Rush Order")
+		menu_box.get_node("Brief").text+="\n"+L.t(rush_progress_text())+"\n"+ScenarioStarsUi.best_text("The Rush Order")
 	else:
-		menu_box.get_node("Brief").text+="\n"+campaign_origin_progress(index)
+		menu_box.get_node("Brief").text+="\n"+L.dynamic(campaign_origin_progress(index))
 	menu_box.get_node("Difficulty").visible=index<3
 	menu_box.get_node("CompanyFields").visible=index<3
 	menu_box.get_node("Launch").text=L.f("Start %s campaign" if index<3 else "Start %s",[L.t(choices[index][0])])

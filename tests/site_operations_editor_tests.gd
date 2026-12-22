@@ -310,7 +310,10 @@ func hazard_controls() -> void:
 	var model=Model.new()
 	model.start_business(1)
 	var text: String=Hazards.add_area(model,0,"guarding",6)
-	expect(text.contains("Machine guarding recorded at Cutting") and text.contains("Electrical assembly: Cable stripper rollers"),"the hazard uses a sector example: "+text)
+	expect(text.contains("Machine guarding recorded at Cutting") and text.contains("Metal fabrication: Press brake point of operation"),"the hazard uses an example from the sector the business works in: "+text)
+	model.s.business.sector=1
+	expect(Hazards.sector_example(model,"guarding")=="Electrical assembly: Cable stripper rollers","the example follows the business into the next sector")
+	model.s.business.sector=0
 	expect(Hazards.add_area(model,0,"guarding",6).contains("already"),"one record per hazard and machine")
 	expect(Hazards.add_area(model,1,"noise",11).contains("rate"),"rates are bounded")
 	ticks(model,40)

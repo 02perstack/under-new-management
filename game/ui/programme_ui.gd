@@ -24,6 +24,10 @@ static func links(game, rows: Array) -> void:
 		if not row.current: continue
 		game.report_link(L.f("Practise this stage: %s",[L.t(row.title)]),practise.bind(game,row.id))
 		game.report_link(L.t("I already know this: two questions"),show_check.bind(game,row.id))
+	final_link(game)
+
+## Also on the shift report, so a finished campaign leads to its ending without a search.
+static func final_link(game) -> void:
 	if Chapters.final_open(game.model):
 		game.report_link(L.t("Your account so far" if Checks.finished(progress(game),Checks.FINAL) else "Take the final challenge"),
 			show_account.bind(game) if Checks.finished(progress(game),Checks.FINAL) else show_check.bind(game,Checks.FINAL))

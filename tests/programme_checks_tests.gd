@@ -101,6 +101,16 @@ func press(game, text: String) -> void:
 	if button!=null: button.pressed.emit()
 	await process_frame
 
+## The shift that ends the campaign: the recovery order on time, the target met and the bills covered.
+func finish_recovery(model) -> void:
+	model.s.business.sector=2
+	model.s.business.chapters.current.kind=Chapters.FINALE
+	var order: Dictionary=model.s.jobs[Chapters.brief(model).primary_id]
+	order.status="Delivered"
+	order.finished=order.due
+	model.s.completed=model.delivery_target()
+	model.s.minute=Model.SHIFT_LENGTH
+
 func screens() -> void:
 	var game=load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -128,6 +138,11 @@ func screens() -> void:
 		await press(game,L.f("Practise this stage: %s",[L.t("One order to its customer")]))
 		check(L.dynamic(str(Cases.cases()[Checks.sheet("order").practice].title)) in game.report_text.text,locale+": practice opens the case file")
 	L.select_locale("en")
+	game.model.s.business.chapters.checks.erase(Checks.FINAL)
+	finish_recovery(game.model)
+	check(game.model.business_goal_met(),"fixture: the district recovery is delivered")
+	game.report_dialogs.append_campaign_results([] as Array[String])
+	link(game,"Take the final challenge")
 	ProgrammeUi.show_account(game)
 	await press(game,"Experiment in free play")
 	check(game.model.is_campaign(),"free play asks before it replaces the business")

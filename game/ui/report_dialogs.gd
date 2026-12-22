@@ -1084,7 +1084,7 @@ func show_leadership_debrief() -> void:
 	clear_report_links()
 	main.session_panels.set_report_style("LEADERSHIP")
 	var entry: Dictionary=Leadership.cases().get(LEADERSHIP_CASE,{})
-	var lines: Array[String]=["LEADERSHIP · three routes from the same start",""]
+	var lines: Array[String]=[L.t("LEADERSHIP · three routes from the same start"),""]
 	lines.append_array(Guide.leadership_debrief_lines(entry,Leadership.run_case(LEADERSHIP_CASE)))
 	for route in entry.get("routes",[]): lines.append("\n%s\n%s" % [route.label,route.debrief])
 	report_link("Back to shift results",show_report)
@@ -1532,6 +1532,7 @@ func append_campaign_results(lines: Array[String]) -> void:
 		for prior in history:
 			lines.append(L.f("Shift %d · %s · %d on time · %s closing cash",[
 				prior.shift,L.t(Model.SECTORS[prior.sector]),prior.on_time,L.money(int(prior.cash))]))
+		preload("res://game/ui/programme_ui.gd").final_link(main)
 		report_link("Return to title",main.shell.open_title)
 	elif business.project>0:
 		var blocker: String=main.model.commissioning_blocker()

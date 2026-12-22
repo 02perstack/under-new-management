@@ -349,7 +349,7 @@ static func open_order(model, station: int, kind: String, due: int=-1) -> Dictio
 	book.orders.append(order_entry)
 	var machine: Dictionary=model.s.stations[station]
 	if order_entry.state=="waiting": Safety.hold(machine,"maintenance",int(order_entry.id))
-	model.log_event("Work order %d: %s %s at %s." % [order_entry.id,kind,"repair needed" if kind=="breakdown" else "%s %dm" % ["planned from" if kind=="overhaul" else "service planned from",order_entry.due],model.station_name(machine)])
+	model.log_event("Work order %d: %s %s at %s." % [order_entry.id,kind,"repair needed" if kind=="breakdown" else "%s %dm" % ["planned from" if kind=="overhaul" else "service from",order_entry.due],model.station_name(machine)])
 	return order_entry
 
 ## Planned service request (also what the Service button does when work orders are enabled).

@@ -99,9 +99,9 @@ static func variant_path(title: String) -> String:
 static func read_comparison(source: String) -> Dictionary:
 	if source.to_utf8_buffer().size()>MAX_BYTES: return {"error":"Comparison exceeds the size limit."}
 	var parser=JSON.new()
-	if parser.parse(source)!=OK: return {"error":"Expected a Under New Management comparison export."}
+	if parser.parse(source)!=OK: return {"error":"Expected an Under New Management comparison export."}
 	var data=parser.data
-	if not data is Dictionary or not Units.whole(data.get("format_version"),1,1): return {"error":"Expected a Under New Management comparison export."}
+	if not data is Dictionary or not Units.whole(data.get("format_version"),1,1): return {"error":"Expected an Under New Management comparison export."}
 	var stale: bool=Experiment.is_stale(data)
 	data=SaveValidation.normalize(data)
 	var saved=restore_models({"plan":data.get("current"),"baseline":data.get("baseline")})
