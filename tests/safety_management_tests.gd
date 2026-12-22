@@ -76,7 +76,7 @@ func maintenance_board() -> void:
 	game.refresh()
 	OperationsUI.maintenance_report(game,0)
 	check(links().any(func(button): return button.text=="Start repair · 1 spare part") and not links().any(func(button): return button.text=="Authorised work"),"without records the board offers the repair as before")
-	Authority.data(m).kept=true
+	m.s.stations[0].authorised_service=true
 	OperationsUI.maintenance_report(game,0)
 	check(page().contains("nobody is authorised for it") and not links().any(func(button): return button.text.begins_with("Start repair")),"the board gives the reason instead of the repair: "+page())
 	press("Authorised work")
@@ -99,7 +99,7 @@ func authorised_work() -> void:
 	check(text.contains("SAFETY MANAGEMENT · Authorised work"),"the page opens from the desk")
 	check(text.contains("Anyone can stop work for danger") and text.contains("nobody's permission"),"stopping for danger needs no permission")
 	check(text.contains("Draft, not reviewed by a qualified person"),"unsourced safety content is labelled draft")
-	check(text.contains("a repair or service starts only while someone here is competent and authorised") and text.contains("does not stop machines"),"the page says what the record does and does not do")
+	check(text.contains("a repair or service there starts only while someone here is competent and authorised") and text.contains("does not stop machines"),"the page says what the record does and does not do")
 	var first: String=str(workers[0].name)
 	check(text.contains("%s (employee) · attendance: yes · competence: yes · authorisation: no" % first),"the three answers are apart for a competent employee")
 	check(text.contains("%s (employee) · attendance: yes · competence: no · authorisation: no" % str(workers[1].name)),"and for one without the skill")

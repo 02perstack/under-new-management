@@ -75,7 +75,7 @@ static func authorise(model, person: Dictionary, station: int, kind: String, by:
 	if permit_index(model,person,station,kind)>=0: return "Already authorised."
 	if data(model).permits.size()>=MAX_PERMITS: return "The authorisation record is full."
 	data(model).permits.append({"type":person.type,"index":int(person.index),"station":station,"kind":kind,"by":by,"minute":int(model.s.minute)})
-	data(model).kept=true
+	if kind==SERVICE_KIND: model.s.stations[station].authorised_service=true
 	return "%s is authorised for %s at %s." % [person_name(model,person),Hazards.KINDS[kind].title,model.station_name(model.s.stations[station])]
 
 ## `by` is the employee named as withdrawing it; -1 withdraws without a name.
@@ -134,13 +134,12 @@ static func start_work(model, person: Dictionary, station: int, kind: String) ->
 	return ("Work may start: %s is present, competent and authorised." % person_name(model,person)) if row.allowed else ("Work blocked. " + row.reason)
 
 ## Why a repair or service may not start on this machine ("" when it may). It needs one person who is here, competent
-## and authorised. A business that never signed an authorisation is not asked; one that did stays asked, also after
-## the last one is withdrawn. Changes nothing.
+## and authorised, but only on a machine someone was once signed for: signing it starts the rule there, and withdrawing
+## the signature does not end it. Older saves carry no such mark and work as before. Changes nothing.
 static func service_block(model, station: int) -> String:
-	var book: Dictionary=model.s.get(KEY,{})
-	if not book.get("kept",false) and book.get("permits",[]).is_empty(): return ""
+	if not model.s.stations[station].get("authorised_service",false): return ""
 	var reason: String=""
-	for p in book.permits:
+	for p in model.s.get(KEY,{}).get("permits",[]):
 		if int(p.station)!=station or p.kind!=SERVICE_KIND or not person_ok(model,p): continue
 		var row: Dictionary=check(model,p,station,SERVICE_KIND)
 		if row.allowed: return ""
@@ -162,10 +161,10 @@ static func board(model, station: int, kind: String) -> Array:
 	return rows
 
 static func valid_state(state: Dictionary) -> bool:
+	if state.stations.any(func(machine): return not machine.get("authorised_service",false) is bool): return false
 	if not state.has(KEY): return true
 	var d=state[KEY]
 	if not d is Dictionary or not d.get("contractors") is Array or not d.get("permits") is Array: return false
-	if d.has("kept") and not d.kept is bool: return false
 	if d.contractors.size()>MAX_CONTRACTORS or d.permits.size()>MAX_PERMITS: return false
 	for c in d.contractors:
 		if not c is Dictionary or not name_ok(c.get("name")) or not name_ok(c.get("company")) or not c.get("on_site") is bool: return false

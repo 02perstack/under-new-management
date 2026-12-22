@@ -25,7 +25,7 @@ func build(ui, lines: Array) -> void:
 	var model=ui.model()
 	var s: Dictionary=model.s
 	lines.append(L.t("Draft, not reviewed by a qualified person; sources not yet recorded"))
-	lines.append(L.t("A game model of an authorisation record, not legal advice and not a qualification. What it does here: it records who may do high-risk work and answers whether a job may start. Once the first authorisation is signed, a repair or service starts only while someone here is competent and authorised for stored energy on that machine. It does not stop machines or change who the game puts on them."))
+	lines.append(L.t("A game model of an authorisation record, not legal advice and not a qualification. What it does here: it records who may do high-risk work and answers whether a job may start. Once someone is signed for stored energy on a machine, a repair or service there starts only while someone here is competent and authorised for it. Other machines are not checked. It does not stop machines or change who the game puts on them."))
 	lines.append(L.t("Three separate questions, all needed: are they here (attendance), can they do it (competence), and has someone allowed them to do this work on this machine (authorisation)?"))
 	var people: Array=[]
 	for index in s.workers.size():
