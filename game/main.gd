@@ -635,6 +635,7 @@ func ask_to_turn(pixels: Vector2i) -> void:
 	turn_notice.add_theme_constant_override("buttons_min_height",int(UiTheme.on_screen(44.0,pixels)))
 	turn_notice.confirmed.connect(func(): turn_asked=true; turn_notice.queue_free())
 	turn_notice.canceled.connect(func(): turn_asked=true)
+	turn_notice.exclusive=not get_window().get_embedded_subwindows().any(func(window): return window.exclusive and window.visible)  # only one window may block the others
 	DialogFit.present(self,turn_notice,Vector2i(1240,440))
 
 ## Large text in a small window (HC-30): a visible HUD button whose caption is wider than its box gets a
