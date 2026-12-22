@@ -13,6 +13,7 @@ const PlannerZones=preload("res://game/sim/planner_zones.gd")
 const MachineServices=preload("res://game/sim/machine_services.gd")
 const SiteAreas=preload("res://game/sim/site_areas.gd")
 const Units=preload("res://game/sim/units.gd")
+const CustomProduct=preload("res://game/sim/custom_product.gd")
 const ReplayObjectives=preload("res://game/sim/replay_objectives.gd")
 const MAX_TEXT = 65536
 const MAX_BRIEF = 600
@@ -152,6 +153,8 @@ static func parse(text: String) -> Dictionary:
 			model.s.item_store_cell=[int(location[0]),int(location[1])]
 			if not model.floor_has(model.cell_vec(model.s.item_store_cell)):
 				return {"error":"The parts store must be on an accessible floor tile."}
+	var product_error: String=products_error(data.get("products",[]),orders)
+	if not product_error.is_empty(): return {"error":product_error}
 	model.s.jobs.clear()
 	for order in orders:
 		var order_error=add_order(model,order,0,-1,model.s.workplace.get("run_minutes",Model.SHIFT_LENGTH))
@@ -351,6 +354,14 @@ static func add_order(model, order, arrival: int=0, parent_id: int=-1, latest_du
 		job.status="Scheduled"
 	model.s.jobs.append(job)
 	return ""
+
+## #207: a product is checked as an order for one of it, on a bare floor without shipping.
+static func products_error(products, orders) -> String:
+	if not orders is Array: return "Provide 1–64 orders."
+	var scratch=Model.new()
+	return CustomProduct.problem(products,orders,func(order):
+		scratch.s.jobs.clear()
+		return add_order(scratch,order))
 
 static func valid_recipe_snapshot(record) -> bool:
 	if not record is Dictionary or not valid_name(record.get("id")) or not Units.whole(record.get("revision"),1,100000): return false

@@ -935,6 +935,17 @@ const TEMPLATES=[
 ## o = a name or label shown exactly as written, t = text translated in turn, l = a ", " list of such text, n = a number.
 ## A pack translates the English template like any other message.
 const MESSAGES={
+	"Provide at most %d products.":"n",
+	"Product %d needs its own id, a name, material, units, price, route and operation minutes, and nothing else.":"n",
+	"Product %d needs a name of 1–%d characters.":"nn",
+	"Product %d cannot be made as set: %s":"nt",
+	"Order %d names a product this scenario does not have.":"n",
+	"Order %d asks for %d of a product. One order holds at most %d of it.":"nnn",
+	"The campaign “%s” is no longer in the library. Import its pack again to go on.":"o",
+	"The campaign “%s” changed since you started it and has no scenario %d now.":"on",
+	"Campaign scenario %d is not in this pack.":"n",
+	"Campaign of %d scenarios, played in this order: %s":"no",
+	"%s · scenario %d of %d: %s":"onno",
 	"1 Identify: %s":"t",
 	"3 Subordinate: %s (a pressure heuristic from operation counts, not proof of capacity).":"t",
 	"#%d · minute %d · %s (%s) · %s: %s · %s → %s":"nntttttt",

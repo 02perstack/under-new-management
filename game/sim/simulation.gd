@@ -53,6 +53,7 @@ const PerformanceTrend=preload("res://game/sim/performance_trend.gd")
 const RcaEvidence=preload("res://game/sim/rca_evidence.gd")
 const Vehicles=preload("res://game/sim/vehicles.gd")
 const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
+const PlayerCampaign=preload("res://game/sim/player_campaign.gd")
 const SitePlacement=preload("res://game/sim/site_placement.gd")
 const RoomWorks=preload("res://game/sim/room_works.gd")
 const WorkshopGuideState=preload("res://game/sim/workshop_guide_state.gd")
@@ -4251,6 +4252,7 @@ static func systems() -> Array[Dictionary]:
 		{name="regional network",valid=func(st): return RegionalNetwork.valid(st)},
 		{name="item inventory",valid=func(st): return ItemInventory.valid(st)},
 		{name="industry campaign",valid=func(st): return IndustryCampaign.valid(st)},
+		{name="player campaign",valid=func(st): return PlayerCampaign.valid(st)},
 		{name="scenario timeline",valid=func(st): return ScenarioTimeline.valid_state(st,SHIFT_LENGTH)},
 		{name="chapter",valid=func(st): return Chapters.valid_state(st)},
 		{name="warehouse",valid=func(st): return Warehouse.valid_state(st,MAX_SITE_SIZE,SHIFT_LENGTH)},
