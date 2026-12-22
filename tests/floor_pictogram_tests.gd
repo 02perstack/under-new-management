@@ -74,7 +74,7 @@ func run() -> void:
 	worker.task="Processing"
 	worker.job=0
 	check(surface.station_state(starved)=="busy" and pictogram_for(surface,starved).is_empty(),"a working machine shows no pictogram")
-	var tagged: bool=surface.floor_marks().any(func(entry): return entry.kind in ["constraint","symptom"] and int(entry.index)==starved and entry.text=="starved")
+	var tagged: bool=surface.floor_marks().any(func(entry): return entry.kind in ["constraint","symptom"] and int(entry.index)==starved and entry.text=="waiting for work")
 	check(tagged,"the diagnosis still records the machine's cause for the inspector and report")
 	if failures.is_empty(): print("PASS: floor problems show as pictograms only while they happen, and a click explains them.")
 	quit(1 if not failures.is_empty() else 0)
