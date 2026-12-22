@@ -22946,5 +22946,170 @@
       "ACC-3300"
     ],
     "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-4063",
+    "description": "Dismantling a machine, undoing a layout change, opening a second site or switching site never leaves a game that cannot be saved",
+    "release": "v1",
+    "owner": "Simulation",
+    "acceptance": "site_market_tests.gd visits and notes machines, removes the last and the first one, undoes and redoes it, sends a crew member named in visits, drill lists and the crew plan to a second site and switches both ways; the save check passes each time. A machine or person with an open follow-up is refused with a reason, and a switch that would break saving is refused.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/sim/people.gd",
+      "game/sim/site_market.gd",
+      "game/sim/safety_walk.gd"
+    ],
+    "tests": [
+      "tests/site_market_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-4040",
+    "description": "#543: brief a team that shares no first language",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "From the shift huddle the player shares today's items, gives each person the support they ask for and allows time for each to say the action back. Missing or wrong support, or too little time, is refused with a reason and changes nothing. The held briefing is recorded with its person-minutes and one owned action. English and Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shift_rituals.gd",
+      "game/sim/huddle.gd"
+    ],
+    "tests": [
+      "tests/shift_rituals_tests.gd",
+      "tests/huddle_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person plays it. The support each colleague asks for follows the crew list order, not a written story."
+  },
+  {
+    "id": "ACC-4041",
+    "description": "#543: agree an adjusted work window",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "From the roster board the player compares the time a colleague asks for with another time against next shift's work, records both answers and reserves the time only when the colleague and a different representative agree and the work stays covered. Each refusal gives its reason. English and Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/adjustment_page.gd",
+      "game/ui/people_surface.gd",
+      "game/sim/people.gd"
+    ],
+    "tests": [
+      "tests/shift_rituals_tests.gd",
+      "tests/people_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person plays it."
+  },
+  {
+    "id": "ACC-4042",
+    "description": "#207: remove an imported scenario pack, or save it to a file",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "In the workshop library both buttons work on the pack of the chosen case and are off for built-in cases. The saved file is accepted by Import. Removal asks first, names the pack and says its saves stay; cancel keeps the pack; a save made from the pack is byte for byte the same afterwards and still loads; a failed write keeps the library.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/content_pack.gd",
+      "game/ui/casual_mode.gd"
+    ],
+    "tests": [
+      "tests/content_pack_tests.gd",
+      "tests/extension_ui_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Criteria 1 and 2 of #207 (own product, own campaign) are not built."
+  },
+  {
+    "id": "ACC-4043",
+    "description": "#445: once someone is signed for a machine's stored energy, its repairs and services need an authorised person (draft)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "After someone is authorised for stored energy on a machine, a repair or service there starts only while one person is at work, competent and authorised for it. The refusal gives the reason and the way out, spends nothing, and the maintenance board links to the page. Planned services and work orders wait and say why; a working machine keeps running meanwhile. Other machines, and saves from before the rule, work as before. The rule survives save and load and withdrawal of the signature.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_authority.gd",
+      "game/sim/simulation.gd",
+      "game/sim/maintenance.gd",
+      "game/ui/operations_ui.gd",
+      "game/ui/safety_tabs/authorised_work.gd"
+    ],
+    "tests": [
+      "tests/safety_authority_tests.gd",
+      "tests/safety_management_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed. Tier 2: needs three sources and the owner's sign-off."
+  },
+  {
+    "id": "ACC-4044",
+    "description": "#1257: the player simplifies a product with the panel's own controls",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "The Products panel shows today's design, the simpler one and one more machine side by side; ticking the box spends nothing, saving pays the engineering once and leaves released orders unchanged; a product without a simpler design offers none.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/product_ui.gd"
+    ],
+    "tests": [
+      "tests/product_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-4045",
+    "description": "#1350: the game refuses automated play with an unsafe profile folder",
+    "release": "v1",
+    "owner": "Quality",
+    "acceptance": "The real game started with --qa and one of the five profile folders outside harness/runtime stops with exit code 1 and the reason, and writes nothing to that folder.",
+    "status": "implemented",
+    "sources": [
+      "game/automation_profile.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/save_recovery_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-4046",
+    "description": "#1352: spare part, repair and preventive service from the machine card",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "In the Functioning shop the player orders one spare part from the first view of the Stock Terminal, repairs the broken machine and starts a preventive service on an idle one; a second spare cannot be ordered while one is on its way.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/operations_ui.gd",
+      "game/ui/hud_panels.gd"
+    ],
+    "tests": [
+      "tests/machine_inspector_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-4047",
+    "description": "#1041: layout compare, shift-change time and order revisions can be reached in the game",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "The planner compares layouts with labour, transfer and dispatch apart, the shift plan sets the shift-change time, and the product desk makes a new item revision.",
+    "status": "implemented",
+    "sources": [
+      "game/planner/site_editor.gd",
+      "game/ui/shift_plan_ui.gd",
+      "game/ui/production_surface.gd"
+    ],
+    "tests": [
+      "tests/building_gap_tests.gd",
+      "tests/shift_plan_tests.gd",
+      "tests/revision_editor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
   }
 ]

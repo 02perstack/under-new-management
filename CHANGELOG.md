@@ -2,6 +2,14 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Saves that always work, several first languages, and packs you can remove (22 December)
+- Dismantling a machine you had visited, or sending a crew member to a second site, could leave a game that refused to save. Visits, safety notes, drill lists and crew plans now follow the machine or person they name.
+- A machine with an open follow-up cannot be dismantled until the follow-up is closed. Each site now keeps its own visits, safety walk, drills and improvement event.
+- Brief a team with several first languages: from the shift huddle, give each person the support they ask for and let them say the action back.
+- Agree an adjusted work window with a colleague and a representative from the roster board, after comparing two times against next shift's work.
+- Remove an imported scenario pack from the workshop library, or save it to a file to pass on. Your saves stay as they are.
+- Once you sign someone for the stored energy of a machine, its repairs and services need an authorised person. The maintenance board says who is missing and where to settle it. Other machines are not affected. This is a draft rule, not yet reviewed.
+
 ## Play a day in thirty jobs (22 December)
 - You can now play three days as the owner of a small business: a machine to buy before customers pay, a spending limit for someone else, and a good customer to turn down.
 - You can now play a whole quarter as the chief executive: a number for the board, a small limit with late consequences, and news that may never reach you.
