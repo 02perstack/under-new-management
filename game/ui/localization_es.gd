@@ -6,6 +6,22 @@ extends RefCounted
 ## {n} inserts capture n unchanged, {tn} translates it, {ln} translates a ", " separated list.
 
 const UI={
+	# #439: hazard lesson sources
+	"Sources, version %d":"Fuentes, versión %d",
+	"The sources have changed since they were last recorded. This lesson needs a review.":"Las fuentes han cambiado desde la última vez que se registraron. Esta lección necesita una revisión.",
+	"Could not save which version of this lesson you answered.":"No se pudo guardar qué versión de esta lección respondiste.",
+	"You answered this on version %d of its sources. They are now version %d, so read it again.":"Respondiste con la versión %d de sus fuentes. Ahora van por la versión %d, así que léela de nuevo.",
+	"regulator guidance":"guía del organismo regulador",
+	"enforceable standard":"norma obligatoria",
+	"university":"universidad",
+	"government":"gobierno",
+	"approved code of practice":"código de prácticas aprobado",
+	"law":"ley",
+	"New South Wales":"Nueva Gales del Sur",
+	"federal OSHA (general industry)":"OSHA federal (industria general)",
+	"United States":"Estados Unidos",
+	"England":"Inglaterra",
+	"Canada":"Canadá",
 	# #441: stage checks, final challenge and closing account
 	"Practise this stage: %s":"Practica esta etapa: %s",
 	"I already know this: two questions":"Esto ya lo sé: dos preguntas",

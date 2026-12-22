@@ -2,6 +2,14 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## An ending for the campaign (21 December)
+- Campaign progress now lets you practise the stage you are on, or skip it by answering two questions. After the last stage comes a final challenge in a business you have not run, then an account of what was hard, what you now handle and what to practise next (#441).
+- From there you can replay the shift with another question, start another business, open free play or keep going. It is not a qualification.
+
+## Hazard lessons say when their sources change (21 December)
+- Each hazard lesson names the version of its sources. If they change after you answered it, the lesson tells you to read it again (#439).
+- The benefit and cost of each response, and where each source applies, now read in Spanish.
+
 ## Draw how your product is made (21 December)
 - The diagram builder now works on your own product: from Production routing, link which operations must finish before which, see how soon a piece could be done, and build new work orders that way (#989).
 - Add your own operations too, such as an extra inspection before powder coating. New customer orders follow your drawing from the next shift.

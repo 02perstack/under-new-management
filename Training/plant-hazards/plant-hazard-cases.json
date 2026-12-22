@@ -36,7 +36,9 @@
      "debrief": "Redesigning access cost the most time now and removed the reason for the workaround.",
      "es": {
       "label": "Parar la máquina y rediseñar cómo se alimentan las piezas",
-      "debrief": "Rediseñar el acceso costó más tiempo ahora y eliminó el motivo del atajo."
+      "debrief": "Rediseñar el acceso costó más tiempo ahora y eliminó el motivo del atajo.",
+      "benefit": "Se elimina la causa: el trabajo ya no obliga a nadie a pasar la mano más allá del resguardo.",
+      "cost": "La máquina está parada más tiempo y el pedido urgente espera."
      }
     },
     {
@@ -49,7 +51,9 @@
      "debrief": "A shorter stop is defensible only if the evidence shows the guard now works and the method is realistic.",
      "es": {
       "label": "Parar un momento y cambiar el método para mantener la protección",
-      "debrief": "Una parada corta es defendible solo si la evidencia muestra que la protección funciona y el método es realista."
+      "debrief": "Una parada corta es defendible solo si la evidencia muestra que la protección funciona y el método es realista.",
+      "benefit": "La máquina vuelve antes, con el resguardo en funcionamiento y otra forma de alimentarla.",
+      "cost": "Parte de la pérdida de velocidad sigue hasta que se practica el nuevo método."
      }
     },
     {
@@ -62,7 +66,9 @@
      "debrief": "Logging a concern while the exposure continues records the problem without changing it.",
      "es": {
       "label": "Anotarlo y seguir produciendo para terminar el pedido urgente",
-      "debrief": "Anotar la preocupación mientras continúa la exposición registra el problema sin cambiarlo."
+      "debrief": "Anotar la preocupación mientras continúa la exposición registra el problema sin cambiarlo.",
+      "benefit": "El pedido urgente no se retrasa.",
+      "cost": "Las personas siguen expuestas a la misma condición mientras la máquina funcione."
      }
     }
    ],
@@ -115,6 +121,10 @@
     "status": "not reviewed by a qualified person",
     "qualified_person_check": "outstanding",
     "migrate_to": "#439 jurisdiction label mechanism when it lands"
+   },
+   "basis": {
+    "version": 1,
+    "digest": "25d5e7362b386a77"
    }
   },
   {
@@ -140,7 +150,9 @@
      "debrief": "A paused line is not the same as an isolated machine.",
      "es": {
       "label": "Dejar que el ayudante lo libere a mano ahora, que la línea ya está en pausa",
-      "debrief": "Una línea en pausa no es lo mismo que una máquina aislada."
+      "debrief": "Una línea en pausa no es lo mismo que una máquina aislada.",
+      "benefit": "La prensa vuelve lo antes posible.",
+      "cost": "Nadie ha confirmado que la energía esté controlada ni quién está autorizado."
      }
     },
     {
@@ -153,7 +165,9 @@
      "debrief": "A planned stop costs hours now; an informal fix costs control of who is exposed to what.",
      "es": {
       "label": "Planificar la parada y nombrar a una persona competente y autorizada",
-      "debrief": "Una parada planificada cuesta horas ahora; un arreglo informal pierde el control de quién está expuesto."
+      "debrief": "Una parada planificada cuesta horas ahora; un arreglo informal pierde el control de quién está expuesto.",
+      "benefit": "Hace la reparación una persona designada y autorizada, después de tratar las fuentes de energía.",
+      "cost": "La prensa está parada más tiempo y cambia el programa del día."
      }
     },
     {
@@ -166,7 +180,9 @@
      "debrief": "Defensible if the handover of the plan is real, not a verbal 'it is fine'.",
      "es": {
       "label": "Traer a una persona autorizada de otra planta para una parada corta",
-      "debrief": "Es defendible si el traspaso del plan es real y no un 'está bien' verbal."
+      "debrief": "Es defendible si el traspaso del plan es real y no un 'está bien' verbal.",
+      "benefit": "Una parada más corta, con una persona competente y autorizada.",
+      "cost": "Depende de encontrar quien cubra el puesto y de que el plan se traspase con claridad."
      }
     }
    ],
@@ -219,6 +235,10 @@
     "status": "not reviewed by a qualified person",
     "qualified_person_check": "outstanding",
     "migrate_to": "#439 jurisdiction label mechanism when it lands"
+   },
+   "basis": {
+    "version": 1,
+    "digest": "bd399242e5a45b98"
    }
   },
   {
@@ -245,7 +265,9 @@
      "debrief": "Defensible as a first step; the follow-up is the register check.",
      "es": {
       "label": "Retirarla y entregar hoy un repuesto revisado",
-      "debrief": "Es defendible como primer paso; falta revisar el registro."
+      "debrief": "Es defendible como primer paso; falta revisar el registro.",
+      "benefit": "El banco vuelve pronto, con un equipo que tiene registro de inspección.",
+      "cost": "Todavía no se sabe por qué se pasó por alto."
      }
     },
     {
@@ -258,7 +280,9 @@
      "debrief": "A repair that nobody competent has checked is still a hazard.",
      "es": {
       "label": "Que un operario envuelva con cinta la parte dañada, compruebe que sigue funcionando y se termine el día",
-      "debrief": "Una reparación que nadie competente ha revisado sigue siendo un peligro."
+      "debrief": "Una reparación que nadie competente ha revisado sigue siendo un peligro.",
+      "benefit": "Hoy no se pierde tiempo en el banco.",
+      "cost": "Siguen tanto el daño como el hueco en el registro."
      }
     },
     {
@@ -271,7 +295,9 @@
      "debrief": "Removing it fixes the instance; finding why it stayed in service fixes the system.",
      "es": {
       "label": "Retirarla de uso, pedir a una persona competente que la evalúe y averiguar por qué siguió en servicio",
-      "debrief": "Retirarla corrige el caso; averiguar por qué siguió en servicio corrige el sistema."
+      "debrief": "Retirarla corrige el caso; averiguar por qué siguió en servicio corrige el sistema.",
+      "benefit": "La herramienta queda fuera de uso, la evalúa una persona competente y se investiga el hueco en el registro.",
+      "cost": "El trabajo del banco va más lento hasta que haya un reemplazo."
      }
     }
    ],
@@ -324,6 +350,10 @@
     "status": "not reviewed by a qualified person",
     "qualified_person_check": "outstanding",
     "migrate_to": "#439 jurisdiction label mechanism when it lands"
+   },
+   "basis": {
+    "version": 1,
+    "digest": "4279ae688741e278"
    }
   },
   {
@@ -349,7 +379,9 @@
      "debrief": "Timing reduces exposure but leaves the meeting point in place.",
      "es": {
       "label": "Escalonar las entregas para que el tráfico no se acumule",
-      "debrief": "El horario reduce la exposición pero deja el punto de encuentro."
+      "debrief": "El horario reduce la exposición pero deja el punto de encuentro.",
+      "benefit": "El tráfico en el cruce baja pronto y sin inversión.",
+      "cost": "Depende de que los proveedores respeten los nuevos horarios."
      }
     },
     {
@@ -362,7 +394,9 @@
      "debrief": "Layout changes remove the meeting point; they need the longest lead time.",
      "es": {
       "label": "Cambiar la distribución para que personas y montacargas no compartan el cruce",
-      "debrief": "Cambiar la distribución elimina el punto de encuentro; es lo que más tarda."
+      "debrief": "Cambiar la distribución elimina el punto de encuentro; es lo que más tarda.",
+      "benefit": "El conflicto se elimina desde el diseño.",
+      "cost": "Cambiar la distribución lleva tiempo y, mientras tanto, el cruce está restringido."
      }
     },
     {
@@ -375,7 +409,9 @@
      "debrief": "A reminder asks people to compensate for the design.",
      "es": {
       "label": "Recordar a todos que tengan cuidado, sin cambiar recorridos ni horarios",
-      "debrief": "Un recordatorio pide a las personas compensar el diseño."
+      "debrief": "Un recordatorio pide a las personas compensar el diseño.",
+      "benefit": "Nada cambia en las operaciones.",
+      "cost": "La exposición y su causa siguen igual."
      }
     }
    ],
@@ -428,6 +464,10 @@
     "status": "not reviewed by a qualified person",
     "qualified_person_check": "outstanding",
     "migrate_to": "#439 jurisdiction label mechanism when it lands"
+   },
+   "basis": {
+    "version": 1,
+    "digest": "e64325fb328429a0"
    }
   },
   {
@@ -454,7 +494,9 @@
      "debrief": "Short does not mean low risk.",
      "es": {
       "label": "Usar la escalera de al lado con otra persona sujetándola, porque son solo cinco minutos",
-      "debrief": "Corto no significa poco riesgo."
+      "debrief": "Corto no significa poco riesgo.",
+      "benefit": "La luz se arregla de inmediato.",
+      "cost": "El acceso no está planificado y nadie lo ha valorado."
      }
     },
     {
@@ -467,7 +509,9 @@
      "debrief": "Proper access is defensible where the need cannot be removed.",
      "es": {
       "label": "Dar acceso planificado y una persona competente en la próxima parada",
-      "debrief": "El acceso adecuado es defendible cuando no se puede eliminar la necesidad."
+      "debrief": "El acceso adecuado es defendible cuando no se puede eliminar la necesidad.",
+      "benefit": "El trabajo se hace con un acceso adecuado.",
+      "cost": "El trabajo espera a la próxima parada planificada."
      }
     },
     {
@@ -480,7 +524,9 @@
      "debrief": "Removing the need beats improving the way of doing it.",
      "es": {
       "label": "Eliminar la necesidad: bajar la luminaria o cambiarla desde el suelo",
-      "debrief": "Eliminar la necesidad es mejor que mejorar la forma de hacerla."
+      "debrief": "Eliminar la necesidad es mejor que mejorar la forma de hacerla.",
+      "benefit": "La tarea ya no necesita a nadie en altura.",
+      "cost": "El cambio necesita un plazo de preparación."
      }
     }
    ],
@@ -525,6 +571,10 @@
     "status": "not reviewed by a qualified person",
     "qualified_person_check": "outstanding",
     "migrate_to": "#439 jurisdiction label mechanism when it lands"
+   },
+   "basis": {
+    "version": 1,
+    "digest": "8148cf3b44501a58"
    }
   },
   {
@@ -551,7 +601,9 @@
      "debrief": "Avoiding entry removes the hazard instead of managing it.",
      "es": {
       "label": "Evitar la entrada: limpiar desde fuera o con otro método",
-      "debrief": "Evitar la entrada elimina el peligro en lugar de gestionarlo."
+      "debrief": "Evitar la entrada elimina el peligro en lugar de gestionarlo.",
+      "benefit": "Nadie tiene que entrar en el espacio.",
+      "cost": "Hace falta tiempo para organizar el método."
      }
     },
     {
@@ -564,7 +616,9 @@
      "debrief": "Willingness is not competence or an entry plan.",
      "es": {
       "label": "Dejar que el voluntario entre con un compañero hablándole, para cumplir el plazo",
-      "debrief": "La disposición no es competencia ni un plan de entrada."
+      "debrief": "La disposición no es competencia ni un plan de entrada.",
+      "benefit": "Se cumple el plazo.",
+      "cost": "Nadie ha comprobado el espacio ni la competencia de la persona voluntaria."
      }
     },
     {
@@ -577,7 +631,9 @@
      "debrief": "Delay costs the deadline; the alternative costs control of who goes in.",
      "es": {
       "label": "Retrasar la inspección y traer personas competentes con un plan de entrada",
-      "debrief": "El retraso cuesta el plazo; la alternativa cuesta el control de quién entra."
+      "debrief": "El retraso cuesta el plazo; la alternativa cuesta el control de quién entra.",
+      "benefit": "Hacen el trabajo personas cualificadas y equipadas para ello.",
+      "cost": "El plazo se mueve."
      }
     }
    ],
@@ -622,6 +678,10 @@
     "status": "not reviewed by a qualified person",
     "qualified_person_check": "outstanding",
     "migrate_to": "#439 jurisdiction label mechanism when it lands"
+   },
+   "basis": {
+    "version": 1,
+    "digest": "bd9c08afc170310d"
    }
   },
   {
@@ -647,7 +707,9 @@
      "debrief": "A short job is not a controlled one.",
      "es": {
       "label": "Dejar que siga como trabajo rápido, llevando un extintor hasta allí",
-      "debrief": "Un trabajo corto no es un trabajo controlado."
+      "debrief": "Un trabajo corto no es un trabajo controlado.",
+      "benefit": "La reparación se hace de inmediato.",
+      "cost": "El combustible y la fuente de ignición comparten el mismo espacio."
      }
     },
     {
@@ -660,7 +722,9 @@
      "debrief": "Moving the work removes the ignition source from the fuel.",
      "es": {
       "label": "Trasladar el trabajo al taller",
-      "debrief": "Trasladar el trabajo separa la fuente de ignición del combustible."
+      "debrief": "Trasladar el trabajo separa la fuente de ignición del combustible.",
+      "benefit": "El trabajo se hace lejos del material.",
+      "cost": "Hay que mover la pieza y el trabajo espera."
      }
     },
     {
@@ -673,7 +737,9 @@
      "debrief": "Authorisation is defensible only if the area really is cleared.",
      "es": {
       "label": "Despejar el área y autorizar el trabajo con una persona de vigilancia",
-      "debrief": "La autorización es defendible solo si el área realmente está despejada."
+      "debrief": "La autorización es defendible solo si el área realmente está despejada.",
+      "benefit": "El trabajo se hace donde está, con la zona despejada y vigilada.",
+      "cost": "Despejar y comprobar lleva tiempo."
      }
     }
    ],
@@ -718,6 +784,10 @@
     "status": "not reviewed by a qualified person",
     "qualified_person_check": "outstanding",
     "migrate_to": "#439 jurisdiction label mechanism when it lands"
+   },
+   "basis": {
+    "version": 1,
+    "digest": "8a8846cf6edf81df"
    }
   },
   {
@@ -743,7 +813,9 @@
      "debrief": "Another time removes the exposure but does not replace planning the lift.",
      "es": {
       "label": "Moverla después del turno con el piso despejado",
-      "debrief": "Otro horario elimina la exposición pero no reemplaza la planificación."
+      "debrief": "Otro horario elimina la exposición pero no reemplaza la planificación.",
+      "benefit": "No hay nadie en el recorrido.",
+      "cost": "La máquina espera y el conductor tiene que volver."
      }
     },
     {
@@ -756,7 +828,9 @@
      "debrief": "Saving a fee is not a reason to skip the check.",
      "es": {
       "label": "Moverla ahora, despacio, para ahorrar el costo de otra entrega",
-      "debrief": "Ahorrar una tarifa no justifica omitir la comprobación."
+      "debrief": "Ahorrar una tarifa no justifica omitir la comprobación.",
+      "benefit": "Se ahorra el coste de la entrega.",
+      "cost": "Nadie ha comprobado la carga ni el recorrido, y hay personas trabajando cerca."
      }
     },
     {
@@ -769,7 +843,9 @@
      "debrief": "Planning is the slowest and most controlled option.",
      "es": {
       "label": "Pedir a una persona competente que planifique la elevación y la ruta",
-      "debrief": "Planificar es lo más lento y lo más controlado."
+      "debrief": "Planificar es lo más lento y lo más controlado.",
+      "benefit": "Una persona competente planifica la carga, el equipo y el recorrido.",
+      "cost": "Planificar lleva tiempo antes de mover nada."
      }
     }
    ],
@@ -822,6 +898,10 @@
     "status": "not reviewed by a qualified person",
     "qualified_person_check": "outstanding",
     "migrate_to": "#439 jurisdiction label mechanism when it lands"
+   },
+   "basis": {
+    "version": 1,
+    "digest": "b7fa2331033c073f"
    }
   }
  ]

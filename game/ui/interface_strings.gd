@@ -16,6 +16,7 @@ const TEXTS=[
 	"%s product configuration\n%s\nBill per order: %s\n%s",
 	"%s queue",
 	"%s · %d units free",
+	"%s · %dm",
 	"%s · %dm supplier / %dm crew / %dm Assembly · %d rush orders",
 	"%s · %s · $%d course · $%d wages · %dm lost · %s cover %d→%d",
 	"%s: %d exposure minute(s) · %d crossing tile(s) · %d warning(s) · %d on time",

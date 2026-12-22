@@ -21209,5 +21209,43 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3673",
+    "description": "The programme path has an end: practise a stage, skip one by answering its two questions, take a five-decision final challenge in a business the player has not run, read a closing account built from recorded shifts and answers, and choose how to play on (#441 criteria 3-6)",
+    "release": "v1",
+    "owner": "Player experience",
+    "acceptance": "programme_checks_tests.gd: a pass moves to the next stage and is never recorded as shown in the business; the final is refused until every stage is shown or covered; the account keeps first difficulties after a retry, separates business evidence from answers and names what to practise next; damaged records are refused and older saves load; every page is reached by its buttons in English and Spanish; free play and another business ask before replacing the one on screen.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/programme_checks.gd",
+      "game/sim/campaign_chapters.gd",
+      "game/ui/programme_ui.gd",
+      "Training/cases/programme-checks.json"
+    ],
+    "tests": [
+      "tests/programme_checks_tests.gd",
+      "tests/programme_path_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. The questions and their Spanish are drafts, not reviewed by a person."
+  },
+  {
+    "id": "ACC-3674",
+    "description": "A hazard lesson names the version of the sources it rests on. An edited source asks for a review until its version is raised, and a player who answered an older version is told to read it again. Benefit, cost, source type and place read in Spanish (#439, #1004)",
+    "release": "v1",
+    "owner": "Safety and learning",
+    "acceptance": "plant_hazard_lesson_tests.gd: every lesson's recorded digest matches its sources; an edited source shows that a review is needed; a raised version tells a player who answered the old one; every response has Spanish benefit and cost.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_basis.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "Training/plant-hazards/plant-hazard-cases.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No qualified person has reviewed a lesson or its sources."
   }
 ]
