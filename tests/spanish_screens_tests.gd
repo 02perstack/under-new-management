@@ -10,7 +10,7 @@ const NAMES=["Under New Management:","A Matter of Process","10 ft 6 in","Northli
 ## Words of four letters or more that both languages spell alike, and names of things.
 const ALIKE=["audio","home","delete","bracketleft","bracketright"]
 var people: Array=[]
-## Pages that open a file dialog or a browser, or that only open once their event is running.
+## Pages that need a selection or a running event first: extra() opens each one with it.
 const SKIP=["open_landing","open_problem_report","open_workplace_import","open_workshop_library","show_overhaul","show_recurring","show_replacement","show_gemba","show_inherited","show_kaizen","show_five_s","open_casual_orders","show_receiving","show_move","open_receipt_check"]
 
 var game
@@ -23,6 +23,7 @@ var english_lines: Dictionary={}
 
 func read(node: Node, out: Array) -> void:
 	if (node is CanvasItem and not node.is_visible_in_tree()) or (node is Window and not node.visible): return
+	if node.name=="ScenarioJSON": return # a data file, not a text for the player
 	for key in ["text","tooltip_text","placeholder_text","title","dialog_text"]:
 		var value=node.get(key)
 		if value is String and not value.is_empty(): out.append(node.atr(value))
@@ -59,6 +60,88 @@ func pages(owner: Object, name: String) -> void:
 		await process_frame
 		scan("%s.%s" % [name,id])
 		for dialog in root.find_children("*","AcceptDialog",true,false): dialog.hide()
+
+func open(page: String, action: Callable) -> void:
+	for dialog in root.find_children("*","AcceptDialog",true,false): dialog.hide()
+	action.call()
+	for frame in 2: await process_frame
+	scan(page)
+	for dialog in root.find_children("*","AcceptDialog",true,false): dialog.hide()
+
+## Opens a page, then takes its first choice again and again, so its later states are read too.
+func open_steps(page: String, action: Callable, steps: Array) -> void:
+	await open(page,action)
+	for step in steps:
+		step.call()
+		await open(page,action)
+
+func run_to(minute: int) -> void:
+	while int(game.model.s.minute)<minute: game.model.tick()
+
+func know_people() -> void:
+	for worker in game.model.s.workers: people.append(worker.name)
+
+func workshop(file: String) -> void:
+	check(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/"+file)).is_empty(),file+" starts")
+	know_people()
+	await process_frame
+
+## The pages of SKIP, each with the case, machine or delivery it is about.
+func extra() -> void:
+	var desk=game.operations_desk
+	await open("the landing page",game.shell.open_landing)
+	game.shell.enter_session()
+	await open("the problem report",game.shell.open_problem_report)
+	for page in ["open_workplace_import","open_site_setup","open_workshop_library"]: await open(page,Callable(game.casual_mode,page))
+	game.casual_mode.open_workshop_library()
+	var picker: OptionButton=root.find_child("CasePicker",true,false)
+	for row in picker.item_count:
+		picker.item_selected.emit(row)
+		scan("the workshop library")
+	for dialog in root.find_children("*","AcceptDialog",true,false): dialog.hide()
+	for challenge in ["First Workshop","Packaging Changeover"]:
+		game.start_casual_factory(challenge)
+		know_people()
+		await open("open_casual_orders",game.casual_mode.open_casual_orders)
+	await workshop("method-go-and-see.json")
+	desk.move_offer=str(desk.Sites.offers(game.model.s)[0].id)
+	await open("show_move",desk.show_move)
+	await workshop("mature-workshop.json")
+	var at: int=0
+	desk.Maintenance.configure(game.model,{})
+	await open("show_replacement",func(): desk.show_replacement(at))
+	await open("show_overhaul",func(): desk.show_overhaul(at))
+	for repeat in 2:
+		desk.Maintenance.open_order(game.model,at,"breakdown").state="closed"
+	check(desk.Maintenance.recurring(game.model,at),"the machine has a repeat failure")
+	await open("show_recurring",func(): desk.show_recurring(at))
+	await workshop("method-go-and-see.json")
+	var gemba=desk.Gemba
+	await open_steps("show_gemba",desk.show_gemba,[func(): gemba.start(game.model),func(): run_to(30),func(): for place in ["order","dock","machine"]: gemba.observe(game.model,place),
+		func(): gemba.ask(game.model,gemba.data().prompts[0].id),func(): gemba.hypothesise(game.model,gemba.data().hypotheses[0].id),func(): gemba.verify(game.model),
+		func(): gemba.agree(game.model,gemba.data().actions[0].id,desk.owner_name(),60),func(): run_to(95),func(): gemba.revisit(game.model)])
+	await workshop("inherited-opening.json")
+	await open_steps("show_inherited",desk.show_inherited,[func(): desk.Inherited.inspect(game.model),func(): desk.Inherited.remove(game.model)])
+	await workshop("method-the-kaizen-event.json")
+	var kaizen=desk.Kaizen
+	await open_steps("show_kaizen",desk.show_kaizen,[func(): kaizen.join(game.model,0),func(): kaizen.join(game.model,1),func(): kaizen.open(game.model),
+		func(): kaizen.observe(game.model,kaizen.area(game.model).items[0].id),func(): kaizen.plan(game.model,kaizen.area(game.model).items[0].id,"set",2),func(): kaizen.trial(game.model),
+		func(): kaizen.standardise(game.model,desk.owner_name()),func(): kaizen.report_out(game.model),func(): run_to(481),func(): kaizen.follow_up(game.model)])
+	await workshop("method-the-bench-that-eats-minutes.json")
+	var five=game.model.FiveS
+	var area: Dictionary=game.model.s[five.KEY].areas[0]
+	game.production_surface.open(0)
+	await open_steps("show_five_s",game.production_surface.show_five_s,[func(): five.sort(game.model,area.id,area.items[0].id),func(): five.shine(game.model,area.id),func(): five.audit(game.model,area.id)])
+	await workshop("short-delivery.json")
+	await open("show_receiving",game.report_dialogs.show_receiving)
+	for minute in 200:
+		if game.model.Receiving.ready(game.model.s.supply.receiving.dock,game.model.s.minute): break
+		game.model.tick()
+	await open("show_receiving",game.report_dialogs.show_receiving)
+	await open("open_receipt_check",game.report_dialogs.open_receipt_check)
+	check(root.find_children("*","ConfirmationDialog",true,false).any(func(dialog): return dialog.title=="Check in shipment"),"the receipt check opened")
+	game.model.check_in_delivery(1,1)
+	await open("show_receiving",game.report_dialogs.show_receiving)
 
 func play(minute: int, sandbox: bool) -> void:
 	game.shell.launch(1,sandbox)
@@ -109,7 +192,8 @@ func walk() -> void:
 	await pages(game.report_dialogs,"report")
 	await play(220,false)
 	await pages(game,"main")
-	for worker in game.model.s.workers: people.append(worker.name)
+	know_people()
+	await extra()
 	game.queue_free()
 	await process_frame
 

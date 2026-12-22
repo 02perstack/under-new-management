@@ -1095,10 +1095,10 @@ func show_kaizen() -> void:
 		var area: Dictionary=Kaizen.area(model())
 		for item in area.items:
 			var id: String=item.id
-			if id not in b.observed: link(L.f("Observe %s at the bench",item.name),func(): act(Kaizen.observe(model(),id),back))
+			if id not in b.observed: link(L.f("Observe %s at the bench",L.t(item.name)),func(): act(Kaizen.observe(model(),id),back))
 			elif item.state=="floor":
-				link(L.f("Plan: remove %s if unused",item.name),func(): act(Kaizen.plan(model(),id,"sort",kaizen_expected),back))
-				link(L.f("Plan: give %s a location",item.name),func(): act(Kaizen.plan(model(),id,"set",kaizen_expected),back))
+				link(L.f("Plan: remove %s if unused",L.t(item.name)),func(): act(Kaizen.plan(model(),id,"sort",kaizen_expected),back))
+				link(L.f("Plan: give %s a location",L.t(item.name)),func(): act(Kaizen.plan(model(),id,"set",kaizen_expected),back))
 		link(L.f("Expected saving per task: %d min (change)",kaizen_expected),func(): kaizen_expected=kaizen_expected%5+1; show_kaizen())
 		link(L.t("Run the planned trial and measure"),func(): act(Kaizen.trial(model()),back))
 		link(L.f("Sustain owner: %s (change)",owner_name()),func(): owner_pick+=1; show_kaizen())
