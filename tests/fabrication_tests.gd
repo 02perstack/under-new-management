@@ -2,6 +2,7 @@ extends "res://tests/test_case.gd"
 const ScenarioIo=preload("res://game/sim/scenario_io.gd")
 
 func run() -> void:
+	root.size=Vector2i(1440,900)
 	var game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
@@ -38,9 +39,14 @@ func run() -> void:
 	assert(dialog.find_child("OrderFacts",true,false).get_child_count()==3,"Three facts sit under the headline.")
 	var more_body: Control=dialog.find_child("MoreDetailsBody",true,false)
 	assert(not more_body.visible,"Picker and details stay behind More details until asked for.")
+	dialog.size.x=650 # headless opens it narrower than a window does
 	dialog.find_child("MoreDetails",true,false).button_pressed=true
+	for frame in 4: await process_frame
+	assert(root.get_visible_rect().encloses(Rect2(dialog.position,dialog.size)),"#1346 the dialog stays on the screen with More details open: "+str(Rect2(dialog.position,dialog.size)))
 	assert(more_body.visible,"More details shows the picker and details.")
+	assert(shown_buttons(dialog)==["Accept order","More details","My workshop","Not now"] and dialog.find_child("NextJob",true,false).is_visible_in_tree(),"#1346 the owner book and the next unlock are under More details: "+str(shown_buttons(dialog)))
 	dialog.find_child("MoreDetails",true,false).button_pressed=false
+	assert(shown_buttons(dialog)==["Accept order","More details","Not now"] and not dialog.find_child("NextJob",true,false).is_visible_in_tree(),"#1346 the first order asks one question with two answers: "+str(shown_buttons(dialog)))
 	assert(dialog.get_cancel_button().text=="Not now","The cancel button says Not now, not: "+dialog.get_cancel_button().text)
 	assert("$" in headline.text and dialog.find_child("ContractPicker",true,false).get_item_text(0).get_slice("   /   ",0) in headline.text,"#1346 the headline names the order and its reward: "+headline.text)
 	for down in [true,false]:
@@ -59,10 +65,15 @@ func run() -> void:
 	assert(not order_place.intersects(run_place) and not run_place.intersects(game.hud.speed_box.get_global_rect()),"#1346 the three controls do not overlap.")
 	game.order_button.pressed.emit()
 	await process_frame
-	dialog=find_order_dialog(game)
-	dialog.confirmed.emit()
+	for down in [true,false]:
+		var enter=InputEventKey.new()
+		enter.keycode=KEY_ENTER
+		enter.pressed=down
+		Input.parse_input_event(enter)
+		Input.flush_buffered_events()
+		await process_frame
 	await process_frame
-	assert(game.running and game.model.s.jobs.size()==1)
+	assert(game.running and game.model.s.jobs.size()==1,"#1346 Enter accepts the order.")
 	assert(game.order_button.disabled and game.order_button.text=="Choose order" and game.order_button.get_global_rect()==order_place and game.play_button.get_global_rect()==run_place,"#1346 during the shift the button keeps its label and place, and waits for the open order.")
 	assert(game.play_button.text=="Pause","Run says Pause during the shift: "+game.play_button.text)
 	game.pause_for_minimised()
@@ -80,6 +91,7 @@ func run() -> void:
 	assert(game.read_slot(3).current.casual_factory)
 	dialog=find_order_dialog(game)
 	assert(dialog!=null)
+	assert("My workshop" in shown_buttons(dialog) and dialog.find_child("NextJob",true,false).is_visible_in_tree(),"#1346 later order dialogs keep the owner book and the unlock in view.")
 	var picker: OptionButton=dialog.find_child("ContractPicker",true,false)
 	assert(not picker.is_item_disabled(2),"Delivery unlocks the pump frame.")
 	var upgrade=dialog.find_child("UpgradeMachine",true,false)
@@ -193,6 +205,14 @@ func run() -> void:
 	assert(game.casual_goal_met("Packaging Changeover"))
 	print("PASS: packaging challenge delivered three distinct products on time through the scheduled outage.")
 	quit()
+
+## The captions of the buttons a player can see on the dialog, sorted; dropdowns are not counted.
+func shown_buttons(dialog: ConfirmationDialog) -> Array:
+	var texts: Array=[]
+	for button in dialog.find_children("*","Button",true,false)+[dialog.get_ok_button(),dialog.get_cancel_button()]:
+		if not button is OptionButton and button.name!="UpgradeMachine" and button.is_visible_in_tree() and button.text not in texts: texts.append(button.text)
+	texts.sort()
+	return texts
 
 func find_order_dialog(game) -> ConfirmationDialog:
 	for child in game.get_children():
