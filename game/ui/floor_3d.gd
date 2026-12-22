@@ -352,6 +352,7 @@ func lay_out() -> void:
 	prompt.size=Vector2(minf(760.0*letters/UiTheme.BODY_SIZE,to-from),0)
 	prompt.position.x=clampf((main.size.x-prompt.size.x)*0.5,from,to-prompt.size.x)
 	prompt.position.y=minf(main.size.y*0.66,row_top(taken,prompt.position.x,prompt.get_rect().end.x)-prompt.size.y)
+	aim.position.y=minf(aim.position.y,prompt.position.y-aim.size.y-8.0)  # a flat window has no room for both below the middle
 
 ## The top of the HUD's bottom rows between two places, less a gap.
 func row_top(taken: Array[Rect2], from: float, to: float) -> float:

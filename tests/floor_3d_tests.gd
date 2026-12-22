@@ -446,6 +446,7 @@ func sizes() -> void:
 				check(language=="en" or L.t(floor_3d.PROMPTS[kind])!=floor_3d.PROMPTS[kind],"the %s prompt is in Spanish" % kind)
 				for rect in game.hud.caption_obstacles():
 					check(not floor_3d.prompt.get_global_rect().intersects(rect),"%s %s: the %s prompt covers no HUD control" % [size,language,kind])
+				check(not floor_3d.prompt.get_global_rect().intersects(floor_3d.aim.get_global_rect()),"%s %s: the %s prompt leaves the name of what you look at clear" % [size,language,kind])
 			floor_3d.leave_eyes()
 	L.select_locale("en")
 	root.size=was
