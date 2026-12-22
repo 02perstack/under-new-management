@@ -172,7 +172,6 @@ const Units=preload("res://game/sim/units.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
 const EventText=preload("res://game/sim/event_text.gd")
 const IdleDuties=preload("res://game/sim/idle_duties.gd")
-const SafetyWalk=preload("res://game/sim/safety_walk.gd")
 const CHANGEOVER_TIME=3
 
 func _init() -> void:
@@ -3394,8 +3393,8 @@ func renumber_station_records(index: int, by: int) -> void:
 		if by<0: system.drop_station(s,index)
 		else: system.insert_station(s,index)
 	if s.has("floor_walks"): s.floor_walks=shifted(s.floor_walks,index,by)
-	if s.has(SafetyWalk.KEY):
-		for part in ["key","notes"]: s[SafetyWalk.KEY][part]=shifted(s[SafetyWalk.KEY][part],index,by)
+	if s.has("safety_walk"):
+		for part in ["key","notes"]: s.safety_walk[part]=shifted(s.safety_walk[part],index,by)
 	for worker in s.workers:
 		if not worker.get("duty",{}).has("station"): continue
 		var at: int=int(worker.duty.station)
@@ -4300,7 +4299,7 @@ static func systems() -> Array[Dictionary]:
 		{name="safety drills",valid=func(st): return preload("res://game/sim/safety_drills.gd").valid_state(st)},
 		{name="safety recovery",valid=func(st): return preload("res://game/sim/safety_recovery.gd").valid_state(st)},
 		{name="safety psychosocial",valid=func(st): return preload("res://game/sim/safety_psychosocial.gd").valid_state(st)},
-		{name="safety walk",valid=func(st): return SafetyWalk.valid_state(st)},
+		{name="safety walk",valid=func(st): return preload("res://game/sim/safety_walk.gd").valid_state(st)},
 		{name="site placement",valid=func(st): return SitePlacement.valid(st)},
 	])
 	return registered

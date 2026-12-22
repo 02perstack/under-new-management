@@ -2,10 +2,6 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
-## Fixed: a game that could not be saved (22 December)
-- Dismantling a machine you had visited, or running a second site after orders had been worked on, could leave a game that refused to save. Visits, safety notes, drill lists, crew plans and worked orders now follow the machine or person they name.
-- A machine with an open follow-up cannot be dismantled until the follow-up is closed. Each site now keeps its own visits, safety walk, drills and improvement event.
-
 ## Lessons with real sources and plans you write (21 December)
 - All 53 method modules now name recorded sources and say where they disagree. The ones rebuilt in this batch work a published example and ask you to write your own plan. None has been reviewed by a qualified person.
 - The eight fixed-choice plant hazard cases are now full lessons, among them machine guarding, stored energy, electrical safety, lifting, work at height, confined space and hot work (#497-#504).
