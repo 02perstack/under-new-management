@@ -6,6 +6,7 @@ const Units=preload("res://game/sim/units.gd")
 
 const ShippingEditor=preload("res://game/planner/scenario_shipping_editor.gd")
 const ReferenceCatalogue=preload("res://game/sim/reference_catalogue.gd")
+const Products=preload("res://game/sim/custom_product.gd")
 const MAX_ORDERS=64
 const MAX_COMPONENTS=4
 const DEFAULT_ROUTE=[0,1,2]
@@ -27,6 +28,7 @@ var setup_level: OptionButton
 var units: SpinBox
 var due: SpinBox
 var price: SpinBox
+var units_label: Label
 var due_label: Label
 var price_label: Label
 var detail_note: Label
@@ -148,7 +150,7 @@ func build_details(body: VBoxContainer) -> void:
 	caption(form,"Material")
 	material=choice(form,"WorkMaterial","Material")
 	for value in Scenario.Model.MATERIALS: material.add_item(value)
-	caption(form,"Batch quantity")
+	units_label=caption(form,"Batch quantity")
 	units=number(form,"WorkUnits","Batch quantity",1,100)
 	due_label=caption(form,"Due minute")
 	due=number(form,"WorkDue","Due minute",1,int(draft.get("run_minutes",Scenario.Model.SHIFT_LENGTH)))
@@ -284,6 +286,7 @@ func load_current() -> void:
 	if is_customer:
 		detail_note.text=L.f("%d of %d components. They are produced and staged before this customer order starts.",[current_components().size(),MAX_COMPONENTS])
 		if draft.has("shipping"): detail_note.text+=L.t(" Edit its outbound package in Shipping.")
+		if record.has("product"): detail_note.text+=L.t(" It is made from one of your products. If you change what it needs here, it stops following that product.")
 	else:
 		detail_note.text=L.f("This component is due with its customer order at minute %d.",int(due.value))
 	var workpiece=record.get("workpiece")
@@ -295,7 +298,7 @@ func load_current() -> void:
 	var has_route: bool=existing is Array
 	custom_route.set_pressed_no_signal(has_route)
 	route=DEFAULT_ROUTE.duplicate()
-	if has_route and existing.size()>=1 and existing.size()<=MAX_ROUTE_STEPS and existing.back()==2 and existing.slice(0,-1).all(func(step): return Units.whole(step,0,1)):
+	if has_route and existing.size()>=1 and existing.size()<=MAX_ROUTE_STEPS and existing.back()==2 and existing.slice(0,-1).all(func(step): return Units.whole(step,0,Scenario.Model.TYPES.size()-1) and int(step)!=2):
 		route=existing.map(func(step): return int(step))
 	var times=record.get("operation_minutes")
 	var valid_times: bool=times is Array and times.size()==route.size() and times.all(func(minutes): return Units.whole(minutes,1,220))
@@ -482,5 +485,6 @@ func fits(machine: Dictionary, workpiece: Dictionary) -> bool:
 
 func apply() -> void:
 	write_current()
+	if Scenario.products_error(draft.get("products",[]),draft.orders).is_empty(): Products.keep_links(draft)
 	commit_draft(draft)
 
