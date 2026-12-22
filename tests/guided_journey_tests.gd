@@ -77,6 +77,7 @@ func run() -> void:
 
 	for control in [game.crew_toggle,game.orders_toggle,game.hud.happening_button,game.hud.ghost_button,game.optional_toolbar[0]]:
 		check(not control.is_visible_in_tree(),"#432: later trade-offs wait for their step: "+str(control.name))
+	check(not game.hud.goals_label.is_visible_in_tree() and not game.hud.next_goal.visible and game.hud.ticket_toggle.is_visible_in_tree(),"#432: the guide gives the step; the job ticket waits folded, one click away")
 	await click(machine("Cutting"))
 	check(shell.guide_step==1,"clicking Cutting completes step 1 (step %d)" % shell.guide_step)
 	ticket_agrees("after clicking Cutting")
@@ -133,6 +134,7 @@ func run() -> void:
 	game.report_panel.hide()
 	await settle()
 	ticket_agrees("after Review")
+	check(game.hud.goals_label.is_visible_in_tree(),"#432: the job ticket opens once the guide is done")
 	# #1218: retry, then Continue on a shift that ended before the guide did.
 	shell.start_guide()
 	await settle()

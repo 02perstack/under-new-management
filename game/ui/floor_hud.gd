@@ -1686,12 +1686,14 @@ func sync_goals() -> void:
 			header="#%02d   "%(host.tracked_order+1)+L.dynamic(job.status)
 	else: progress_said=[host.model,-1,""]
 	# A small window cannot hold the open ticket under a guidance card, so it folds to its icon.
-	if not ticket_chosen: ticket_open=not compact
+	# #432: while the guide gives the step, the ticket waits folded, unless the player is following an order on it.
+	var guiding: bool=guide_step>=0 and guide_step<5 and host.tracked_order<0
+	if not ticket_chosen: ticket_open=not compact and not guiding
 	goals_label.text="
 ".join(lines)
 	goals_label.visible=ticket_open
 	# Reuse the translated ticket line and progress. Keep the original notice for assistive technology.
-	next_goal.text="" if ticket_open else first_active_line(goals)
+	next_goal.text="" if ticket_open or guiding else first_active_line(goals)
 	if next_goal.text.is_empty(): next_goal.hide()
 	ticket_toggle.icon=hud_icon("Orders",18)
 	ticket_toggle.text=("v " if ticket_open else "> ")+header
