@@ -41,7 +41,9 @@ func run() -> void:
 	game.show_report()
 	await settle()
 	assert(fits(game.report_panel,game.ui),"Report and its actions fit the usable canvas.")
-	assert(game.report_scroll.size.y>90 and manager.report_actions.columns==2)
+	# V04: 640 x 360 is a phone held sideways, where the report is wide enough for three actions in a row.
+	assert(game.report_scroll.size.y>90 and manager.report_actions.columns==3)
+	assert(manager.report_actions.get_combined_minimum_size().x<=game.report_scroll.size.x,"The report actions fit beside each other.")
 	assert(game.report_scroll.is_ancestor_of(game.report_text))
 	var original_size: int=game.report_text.get_theme_font_size("font_size")
 	assert(original_size>=32,"Small windows retain enlarged readable report text.")

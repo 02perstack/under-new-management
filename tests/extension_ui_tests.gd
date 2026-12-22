@@ -3,7 +3,8 @@ const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
 const ScenarioIo=preload("res://game/sim/scenario_io.gd")
 const ContentPack=preload("res://game/sim/content_pack.gd")
 
-func _initialize() -> void: call_deferred("run")
+func _initialize() -> void:
+	if preload("res://tests/test_case.gd").isolated_profile(self): call_deferred("run")
 
 func find_button(node: Node, title: String):
 	if node is Button and node.text==title: return node

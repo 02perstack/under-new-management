@@ -1594,6 +1594,8 @@ const MESSAGES={
 	"Later review: %s.":"t",
 	"%s: inspect machines done for %s. Not restartable by this sequence: %s.":"oot",
 	"%s keeps its %s hold":"tt",
+	"%s scored %s, below the case floor of %s":"tnn",
+	"mean %s is below %s":"nn",
 }
 
 static var compiled: Array=[]
