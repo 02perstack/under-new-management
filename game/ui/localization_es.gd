@@ -6,6 +6,26 @@ extends RefCounted
 ## {n} inserts capture n unchanged, {tn} translates it, {ln} translates a ", " separated list.
 
 const UI={
+	"Supply lead time: %dm":"Plazo de suministro: %d min",
+	"%d machines · %d crew · %d orders":"%d máquinas · %d personas · %d pedidos",
+	"Opening cash: $%d":"Caja inicial: $%d",
+	"Dispatch rule: %s":"Regla de despacho: %s",
+	# management desks: answers and choices
+	"Nobody here has the maintenance role, so this machine would stop and wait. Nothing was planned.":"Nadie aquí tiene el puesto de mantenimiento, así que esta máquina se pararía a esperar. No se planificó nada.",
+	"Work orders need a maintenance technician and nobody here has that role. To service a machine, select it on the floor and press Maintenance.":"Las órdenes de trabajo necesitan un técnico de mantenimiento y nadie aquí tiene ese puesto. Para dar servicio a una máquina, selecciónala en la planta y pulsa Mantenimiento.",
+	"%s holder: change to %s":"Titular de %s: cambiar a %s",
+	"%s backup: change to %s":"Suplente de %s: cambiar a %s",
+	"%s limit: change to %s":"Límite de %s: cambiar a %s",
+	"Switch plan to: %s":"Cambiar el plan a: %s",
+	"Switch site profile to: %s":"Cambiar el perfil del centro a: %s",
+	"Change bay lift height to %.1f m":"Cambiar la altura de la posición a %.1f m",
+	"%s · cannot do it: %s":"%s · no puede: %s",
+	"The control shown is one you have not put in place yet: %s":"El control que se muestra aún no lo has puesto en marcha: %s",
+	"Press Budget to raise it, or choose a cheaper control.":"Pulsa Presupuesto para subirlo o elige un control más barato.",
+	"Type it in the box on this page, then press the button again.":"Escríbelo en el cuadro de esta página y vuelve a pulsar el botón.",
+	"This workplace does not track stock by lot and place. Open the picking shift to practise that.":"Este centro no controla las existencias por lote y ubicación. Abre el turno de preparación de pedidos para practicarlo.",
+	"planned service":"servicio planificado",
+	"%s successor: choose %s":"%s, sucesor: elegir a %s",
 	# #986: flow measure refusals
 	"Batch %s is listed twice.":"El lote %s aparece dos veces.",
 	"%s reserved %s for this batch.":"%s reservó %s para este lote.","%s reserved %s for this batch. First choice in the crew plan.":"%s reservó %s para este lote. Es la primera opción del plan de plantilla.","%s reserved %s for this batch. Covering for %s.":"%s reservó %s para este lote. Sustituye a %s.","%d %s issued from inventory.":"Salieron del inventario: %d de %s.",

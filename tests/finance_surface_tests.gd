@@ -276,6 +276,7 @@ func cash(game) -> void:
 	var forecast: Dictionary=CashOutlook.forecast(model)
 	var text: String=page(game)
 	check(header(game)=="CASH FORECAST","the forecast page is open")
+	check(text.contains("Forecast close %s " % L.money(roundi(forecast.close))),"the forecast close is rounded the way the card above it is")
 	check(text.contains("EARNED (invoiced on delivery): %s on 1 invoice(s)" % L.money(int(forecast.earned))) and text.contains("awaiting payment"),"earned revenue is the invoice raised on delivery")
 	check(text.contains("RECEIVED this shift: %s" % L.money(0)) and text.contains("Receipt %s due at minute %d" % [L.money(int(first.price)),int(first.payment_due)]),"receipts are kept apart, one scheduled")
 	check(text.contains("UPCOMING PAYMENTS") and text.contains("payroll ") and text.contains("carrying ") and text.contains("service "),"upcoming payments: payroll, carrying and the planned service")

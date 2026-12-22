@@ -112,6 +112,12 @@ func machine() -> int:
 	if main.selected_station>=0 and main.selected_station<s().stations.size(): return main.selected_station
 	return 0 if not s().stations.is_empty() else -1
 
+## Steps to the next machine, so a page can be used for any machine without going back to the floor.
+func machine_link(at: int, reopen: Callable) -> void:
+	if s().stations.size()>1: link(L.f("Machine: %s (change)",station_name(at)),func():
+		main.selected_station=(at+1)%s().stations.size()
+		reopen.call())
+
 ## First person at work who passes `test` (selected worker first).
 func person(test: Callable) -> int:
 	var order: Array=[]
@@ -264,6 +270,7 @@ func show_reports() -> void:
 	lines.append("")
 	lines.append(L.f("New report: %s · %s · at %s · by %s · %s",[L.t(hazard),L.t("near miss" if kind=="near_miss" else "concern"),station_name(at),worker_name(reporter),
 		L.t("stop work at this machine") if report_stop else L.t("work continues")]))
+	machine_link(at,show_reports)
 	link(L.f("Hazard: %s",L.t(hazard)),func():
 		report_hazard=(report_hazard+1)%Safety.REPORT_HAZARDS.size()
 		show_reports())
@@ -379,6 +386,7 @@ func show_hazards() -> void:
 	var at: int=machine()
 	lines.append("")
 	lines.append(L.f("New hazard area: %s at %s",[L.t(Hazards.KINDS[kind].title),station_name(at)]))
+	machine_link(at,show_hazards)
 	link(L.f("Hazard: %s",L.t(Hazards.KINDS[kind].title)),func():
 		area_kind=(area_kind+1)%kinds.size()
 		show_hazards())
@@ -785,7 +793,8 @@ func show_maintenance() -> void:
 	var book: Dictionary=s().get(Maintenance.KEY,{})
 	if book.is_empty():
 		lines.append(L.t("Work orders are not in use on this floor; machines are serviced from the machine drawer."))
-		link(L.t("Use work orders (breakdown policy, two restart checks)"),func():
+		if not Maintenance.has_technician(model()): lines.append(L.t("Work orders need a maintenance technician and nobody here has that role. To service a machine, select it on the floor and press Maintenance."))
+		else: link(L.t("Use work orders (breakdown policy, two restart checks)"),func():
 			var error: String=Maintenance.configure(model(),{})
 			act(error if not error.is_empty() else "Maintenance work orders in use.",show_maintenance))
 		back_links()
@@ -807,6 +816,7 @@ func show_maintenance() -> void:
 		last_result=horizon_comparison()
 		show_maintenance())
 	var at: int=machine()
+	machine_link(at,show_maintenance)
 	if at>=0: link(L.f("Plan service at %s now",station_name(at)),func(): act(Maintenance.plan(model(),at,int(s().minute)),show_maintenance))
 	if at>=0: link(L.f("Keep or replace %s",station_name(at)),func(): show_replacement(at))
 	if at>=0: link(L.f("Schedule an overhaul of %s",station_name(at)),func(): show_overhaul(at))

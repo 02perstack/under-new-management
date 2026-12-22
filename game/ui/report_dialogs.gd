@@ -67,6 +67,7 @@ func clear_report_links() -> void:
 func report_link(label: String, action: Callable) -> Button:
 	var link=Button.new()
 	link.text=L.show(label)
+	link.pressed.connect(func(): main.session_panels.show_result("")) # the last answer belongs to the last action
 	link.pressed.connect(action)
 	main.report_links.add_child(link)
 	return link
@@ -1471,7 +1472,7 @@ func show_sandbox_assumptions() -> void:
 	for line in SandboxReplay.assumptions(main.model): lines.append("· "+L.t(line))
 	lines.append("")
 	lines.append(L.t("This run started from"))
-	for line in SandboxReplay.settings(main.opening_shift): lines.append("· "+line)
+	for line in SandboxReplay.settings(main.opening_shift): lines.append("· "+L.dynamic(line))
 	report_link("Replay from the opening with one decision changed",show_sandbox_decisions)
 	report_link("Back to shift results",show_report)
 	main.report_text.text="\n".join(lines)

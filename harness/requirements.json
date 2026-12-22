@@ -21434,5 +21434,42 @@
     ],
     "dependencies": [],
     "next_action": "Scenario editor and save-file messages carry no remedy. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3685",
+    "description": "A report or crew page shows the answer to the last action above its Back button",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "operations_desk_tests.gd: with a desk open, an accepted or refused action shows its message on the page; the next button or opening the page again clears it. The floor notice does not repeat it.",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/session_panels.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/operations_desk_tests.gd",
+      "tests/session_panels_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3686",
+    "description": "Maintenance work orders are offered, and service planned, only when someone on the crew has the maintenance role; the machine can be chosen on the Safety reports, Hazards and Maintenance pages",
+    "release": "v1",
+    "owner": "Maintenance",
+    "acceptance": "operations_desk_tests.gd: a crew without a technician cannot switch work orders on, service nobody can do is refused with the reason, and any machine can be chosen on the maintenance page.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/maintenance.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/operations_desk_tests.gd",
+      "tests/maintenance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A save already stuck, or a shop whose only technician leaves, still has a stopped machine. Not played or reviewed by a person."
   }
 ]

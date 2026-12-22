@@ -11,6 +11,10 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 - A refused action on any desk says what is in the way and what to do, and the message stays in sight while the desk is open (#69).
 - What is happening? now says how a finished shift went and links to the report or the late order. Customer work is called an order on the order and stock screens, and long times read in hours and minutes (#71).
 - Flow measures refuse a batch listed twice (#986).
+- Management pages show the answer to what you just did, or why it was refused, above Back to floor.
+- Maintenance work orders can no longer stop a machine for good when nobody on the crew is a maintenance technician.
+- Safety reports, hazards and maintenance pages let you pick the machine, and delegation, succession and roster buttons say what they will change to.
+- The cash forecast shows the same closing figure in its card and its text.
 
 ## A calmer first order (21 December)
 - The first order dialog asks one question with two answers, and stays on the screen when More details is open (#1346).

@@ -80,7 +80,7 @@ func run() -> void:
 		for frame in range(6): await process_frame
 		game.refuse("Load L-1 is not in staging.")
 		for frame in range(2): await process_frame
-		assert(game.report_panel.visible and game.hud.status_box.modulate.a==1.0 and not game.report_panel.get_global_rect().intersects(game.hud.status_box.get_global_rect()),"the answer shows under an open desk at %s" % window)
+		assert(game.report_panel.visible and game.session_panels.answering(),"the answer shows under an open desk at %s" % window)
 	root.size=Vector2i(1440,900)
 	game.report_panel.hide()
 	game.freight_surface.shown_state=game.model.s.hash()

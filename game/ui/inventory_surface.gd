@@ -942,7 +942,7 @@ func tracked(issue: String, success: String) -> String:
 func show_ledger(focus_zone: String="") -> void:
 	page_start("STOCK TERMINAL")
 	if not has_ledger():
-		main.report_text.text=L.t("This site keeps no inventory ledger. Load a workplace scenario with an inventory_ledger block to track lots, purchase lines and zones.")
+		main.report_text.text=L.t("This workplace does not track stock by lot and place. Open the picking shift to practise that.")
 		main.report_dialogs.report_link(L.t("Open the picking shift practice site…"),open_pick_site)
 		return
 	var book: Dictionary=ledger()
@@ -1342,7 +1342,8 @@ func truck_text(row: Dictionary) -> String:
 func show_dock() -> void:
 	page_start("DOCK TERMINAL")
 	if not has_ledger():
-		main.report_text.text=L.t("This site keeps no inventory ledger. Load a workplace scenario with an inventory_ledger block to track lots, purchase lines and zones.")
+		main.report_text.text=L.t("This workplace does not track stock by lot and place. Open the picking shift to practise that.")
+		main.report_dialogs.report_link(L.t("Open the picking shift practice site…"),open_pick_site)
 		return
 	var plan: Dictionary=dock_plan()
 	var lines: Array[String]=[L.f("DOCK APPOINTMENTS · shared dock · 1 door · staging %d units%s",[staging_capacity()," · "+L.t("fast receiving") if fast_receiving else ""])]

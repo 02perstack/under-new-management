@@ -1102,11 +1102,13 @@ func set_status_text(text: String) -> String:
 
 func set_status(message: String) -> void:
 	status.text=L.dynamic(message)
+	if session_panels!=null: session_panels.show_result(status.text)
 
 ## A refusal: the reason on the status line with the refusal sound (ACC-970).
 func refuse(message: String) -> void:
 	var advised: String=RefusalAdvice.add(message)
 	status.text=L.dynamic(message)+advised.trim_prefix(message)
+	if session_panels!=null: session_panels.show_result(status.text)
 	workshop_audio.feedback("refuse")
 
 ## #69: the answer to one action: its reason when it was refused, else what was done.

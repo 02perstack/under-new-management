@@ -776,7 +776,7 @@ func show_machine_overview() -> void:
 		var b_issue: bool=not machine_issue(b).is_empty()
 		return a_issue if a_issue!=b_issue else a<b
 	)
-	main.report_text.text="Select a machine to see its current work and available actions." if not machines.is_empty() else "No machines installed. Enter Build to place one."
+	main.report_text.text=L.t("Select a machine to see its current work and available actions.") if not machines.is_empty() else "No machines installed. Enter Build to place one."
 	for index in machines:
 		var issue: String=machine_issue(index)
 		var title: String=main.model.station_name(main.model.s.stations[index])
