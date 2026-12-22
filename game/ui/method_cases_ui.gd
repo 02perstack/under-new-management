@@ -4,6 +4,8 @@ extends RefCounted
 
 const L=preload("res://game/ui/localization.gd")
 const Cases=preload("res://game/sim/method_cases.gd")
+const RoleDay=preload("res://game/sim/role_day.gd")
+const RoleDayUi=preload("res://game/ui/role_day_ui.gd")
 const ModulePlayer=preload("res://game/ui/module_player.gd")
 
 static func status(model, id: String) -> String:
@@ -20,6 +22,8 @@ static func show_list(game) -> void:
 		var shown: String=L.dynamic(data.title)
 		lines.append("%s · %s" % [shown,status(game.model,id)])
 		game.report_link(shown,func(): show_case(game,id))
+	var dilemmas: Dictionary=RoleDay.dilemmas()
+	for id in dilemmas: game.report_link(L.f("Dilemma: %s (draft, not reviewed)",[RoleDay.text(dilemmas[id].title,L.spanish())]),func(): RoleDayUi.show_day(game,id,[],func(): show_list(game)))
 	game.report_link(L.t("Method modules (draft, not reviewed)"),func(): ModulePlayer.show_list(game))
 	var hazards=preload("res://game/ui/plant_hazard_ui.gd")
 	if not hazards.player_cases().is_empty(): game.report_link(L.t("Plant hazard lessons (draft, not reviewed)"),func(): hazards.show_list(game))

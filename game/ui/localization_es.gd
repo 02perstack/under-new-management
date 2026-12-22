@@ -8646,6 +8646,8 @@ const PRODUCTION={
 	"Score %d of 8 · %s":"Puntuación %d de 8 · %s",
 	"The method is not named yet. Every answer needs to be at least partly right, and the total needs to reach 6.":"El método aún no se nombra. Cada respuesta debe ser al menos en parte correcta y el total debe llegar a 6.",
 	"Try the case again":"Repetir el caso",
+	"Dilemma: %s (draft, not reviewed)":"Dilema: %s (borrador, sin revisar)",
+	"This dilemma is a draft. Nobody has reviewed it.":"Este dilema es un borrador. Nadie lo ha revisado.",
 	"All case files":"Todos los casos",
 	"Choose one of the case files.":"Elige uno de los casos.",
 	"This case is finished.":"Este caso está terminado.",

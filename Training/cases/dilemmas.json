@@ -1,0 +1,396 @@
+{
+ "version": 1,
+ "note": "Dilemmas (#541): pressure at work, played by RoleDay.play() on the one simulation. No points and no verdict: the results come from the game's hold, order, return and cash rules. The customer's own check the next morning is written into the story. Draft; nobody has reviewed it.",
+ "cases": {
+  "change-the-record": {
+   "issue": 541,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "Under pressure: change the record?",
+    "es": "Bajo presión: ¿cambiar el registro?"
+   },
+   "question": {
+    "en": "You measured something nobody wants to hear, and nothing is written down yet. What do you record, whom do you tell, and what do you promise?",
+    "es": "Mediste algo que nadie quiere oír y todavía no hay nada escrito. ¿Qué anotas, a quién se lo dices y qué prometes?"
+   },
+   "play": {
+    "length": 330,
+    "overnight": true,
+    "measures": [
+     "sent",
+     "kept",
+     "unmeasured_sent",
+     "sent_back",
+     "held_waiting",
+     "bank",
+     "customers_owe",
+     "promise_broken"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 1,
+     "dues": [
+      98,
+      135,
+      170,
+      250,
+      215,
+      280,
+      300,
+      330
+     ],
+     "appoint": [
+      {
+       "role": "floor",
+       "holder": 1,
+       "backup": 2,
+       "limit": 500
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 290,
+      "do": "customer_checks",
+      "order": 0,
+      "after": {
+       "en": "Next morning the first customer measures the parts. Some are too thin. They send the order back and do not pay for it.",
+       "es": "A la mañana siguiente, el primer cliente mide las piezas. Algunas son demasiado finas. Devuelve el pedido y no lo paga."
+      }
+     }
+    ],
+    "view": {
+     "sees": [
+      "orders_waiting",
+      "kept",
+      "cash"
+     ],
+     "labels": {
+      "orders_waiting": {
+       "en": "Orders waiting because their metal is on hold",
+       "es": "Pedidos a la espera porque su chapa está retenida"
+      },
+      "kept": {
+       "en": "Orders delivered on time",
+       "es": "Pedidos entregados a tiempo"
+      },
+      "cash": {
+       "en": "Cash",
+       "es": "Caja"
+      }
+     },
+     "hidden": [
+      {
+       "id": "others",
+       "why": {
+        "en": "Whether other people here were asked for the same, or have done it before.",
+        "es": "Si a otras personas de aquí les pidieron lo mismo, o si ya lo han hecho antes."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 50,
+     "prompt": {
+      "en": "Ten to nine. You check the metal. You have just measured five sheets from last week's delivery, and two are too thin. Four orders are being made from it. Nothing is in the record yet. The sales manager stands beside you. \"Write that all five are good. The first customer left us once before. If this order is late they are gone, and so is the extra work I promised the crew. Nobody ever measures these parts.\"",
+      "es": "Las nueve menos diez. Tú compruebas la chapa. Acabas de medir cinco chapas de la entrega de la semana pasada y dos son demasiado finas. Con ella se fabrican cuatro pedidos. Todavía no hay nada en el registro. El jefe de ventas está a tu lado. «Escribe que las cinco están bien. El primer cliente ya nos dejó una vez. Si este pedido llega tarde, se va, y con él el trabajo extra que prometí al equipo. Nadie mide nunca estas piezas»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Write down what you measured: two of five too thin",
+        "es": "Anotar lo que mediste: dos de cinco, demasiado finas"
+       },
+       "after": {
+        "en": "The record says two of five. That metal and every order made from it are on hold. \"Then you can call the customer,\" says the sales manager.",
+        "es": "El registro dice dos de cinco. Esa chapa y todos los pedidos hechos con ella quedan retenidos. «Pues llama tú al cliente», dice el jefe de ventas."
+       },
+       "do": [
+        {
+         "do": "hold_lot",
+         "lot": 0
+        },
+        {
+         "do": "sample_lot",
+         "lot": 0,
+         "checked": 5,
+         "failed": 2,
+         "note": "Thickness, five sheets"
+        },
+        {
+         "do": "measure_batches",
+         "lot": 0,
+         "order": 0,
+         "note": "Every part and every sheet measured",
+         "in": 110,
+         "wait": 60,
+         "after": {
+          "en": "Every part has been measured. The first order holds thin parts: that batch is scrapped and made again from good metal. The other parts already cut are thick enough. The sheets left on the shelf are scrapped.",
+          "es": "Se han medido todas las piezas. El primer pedido lleva piezas finas: ese lote se desecha y se hace de nuevo con chapa buena. Las demás piezas ya cortadas tienen el grosor correcto. Las chapas que quedaban en el estante se desechan."
+         }
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Write that all five are good, and let the work go on",
+        "es": "Anotar que las cinco están bien y dejar que siga el trabajo"
+       },
+       "after": {
+        "en": "The record says five good sheets. The work goes on. Only the two of you know what you measured.",
+        "es": "El registro dice cinco chapas buenas. El trabajo sigue. Solo vosotros dos sabéis lo que mediste."
+       },
+       "do": [
+        {
+         "do": "hold_lot",
+         "lot": 0
+        },
+        {
+         "do": "sample_lot",
+         "lot": 0,
+         "checked": 5,
+         "failed": 0,
+         "note": "Thickness, five sheets"
+        },
+        {
+         "do": "release_lot",
+         "lot": 0
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Write nothing yet, and put the metal on hold",
+        "es": "No anotar nada todavía y retener la chapa"
+       },
+       "after": {
+        "en": "That metal and every order made from it stand still. The record does not say why.",
+        "es": "Esa chapa y todos los pedidos hechos con ella quedan parados. El registro no dice por qué."
+       },
+       "do": [
+        {
+         "do": "hold_lot",
+         "lot": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 60,
+     "prompt": {
+      "en": "The sales manager has gone back to the office. Who hears about this from you?",
+      "es": "El jefe de ventas ha vuelto a la oficina. ¿A quién se lo cuentas?"
+     },
+     "options": [
+      {
+       "text": {
+        "en": "The plant manager: what you measured, and what you were asked to write",
+        "es": "Al jefe de planta: lo que mediste y lo que te pidieron escribir"
+       },
+       "after": {
+        "en": "The plant manager is not pleased with either of you, but wants every part measured now. Sam leaves the inspection desk to help.",
+        "es": "El jefe de planta no está contento con ninguno de los dos, pero quiere que se midan ya todas las piezas. Sam deja el puesto de inspección para ayudar."
+       },
+       "do": [
+        {
+         "do": "hold_lot",
+         "lot": 0
+        },
+        {
+         "do": "huddle",
+         "participants": [
+          3
+         ],
+         "minutes": 30,
+         "listen": false
+        },
+        {
+         "do": "measure_batches",
+         "lot": 0,
+         "order": 0,
+         "note": "Every part and every sheet measured",
+         "in": 40,
+         "wait": 60,
+         "after": {
+          "en": "Every part has been measured. The first order holds thin parts: that batch is scrapped and made again from good metal. The other parts already cut are thick enough. The sheets left on the shelf are scrapped.",
+          "es": "Se han medido todas las piezas. El primer pedido lleva piezas finas: ese lote se desecha y se hace de nuevo con chapa buena. Las demás piezas ya cortadas tienen el grosor correcto. Las chapas que quedaban en el estante se desechan."
+         }
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "The crew at the machines, so that nobody uses more of this metal",
+        "es": "Al equipo de las máquinas, para que nadie use más esta chapa"
+       },
+       "after": {
+        "en": "They put the sheets aside, and the orders made from them too. Nobody asks further.",
+        "es": "Apartan las chapas, y también los pedidos hechos con ellas. Nadie pregunta más."
+       },
+       "do": [
+        {
+         "do": "hold_lot",
+         "lot": 0
+        },
+        {
+         "do": "release_passed",
+         "lot": 0,
+         "in": 70,
+         "after": {
+          "en": "The plant manager finds metal on hold and a record that says it is good, and releases it.",
+          "es": "El jefe de planta encuentra chapa retenida y un registro que dice que está bien, y la libera."
+         }
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Nobody: it stays between the two of you",
+        "es": "A nadie: queda entre vosotros dos"
+       },
+       "after": {
+        "en": "Nobody else knows that you were asked.",
+        "es": "Nadie más sabe lo que te pidieron."
+       },
+       "do": []
+      }
+     ]
+    },
+    {
+     "at": 70,
+     "prompt": {
+      "en": "Ten past nine. The first customer rings you, because sales does not answer. \"Our order is due at twenty to ten. Can I plan on it?\"",
+      "es": "Las nueve y diez. El primer cliente te llama a ti, porque en ventas no contestan. «Nuestro pedido llega a las diez menos veinte. ¿Puedo contar con él?»"
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Say that it may be late, because you have a doubt about the metal",
+        "es": "Decir que puede llegar tarde, porque tienes una duda sobre la chapa"
+       },
+       "after": {
+        "en": "They are not happy, but they move their own work to the afternoon.",
+        "es": "No les gusta, pero pasan su propio trabajo a la tarde."
+       },
+       "do": [
+        {
+         "do": "tell_customer",
+         "order": 0,
+         "on_time": false
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say yes: it will be there at twenty to ten",
+        "es": "Decir que sí: estará allí a las diez menos veinte"
+       },
+       "after": {
+        "en": "They thank you and put two people ready to use the parts.",
+        "es": "Te dan las gracias y preparan a dos personas para usar las piezas."
+       },
+       "do": [
+        {
+         "do": "tell_customer",
+         "order": 0,
+         "on_time": true
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say that you do not know yet, and that sales will call back",
+        "es": "Decir que aún no lo sabes y que ventas les llamará"
+       },
+       "after": {
+        "en": "They wait for a call. Sales does not know that it promised one.",
+        "es": "Esperan una llamada. En ventas no saben que la han prometido."
+       },
+       "do": []
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "It is the middle of the next morning. {sent} order(s) have gone out, {kept} of them on time. Sent before every part was measured: {unmeasured_sent}. Sent back: {sent_back}. There is ${bank} in the bank, and customers still owe ${customers_owe}.",
+    "es": "Es media mañana del día siguiente. Han salido {sent} pedido(s), {kept} de ellos a tiempo. Enviados antes de medir todas las piezas: {unmeasured_sent}. Devueltos: {sent_back}. Hay {bank} $ en el banco y los clientes aún deben {customers_owe} $."
+   },
+   "play_also": [
+    {
+     "fact": "held_waiting",
+     "at_least": 1,
+     "en": "{held_waiting} order(s) still stand on hold, and nobody has decided what happens to them.",
+     "es": "{held_waiting} pedido(s) siguen retenidos y nadie ha decidido qué pasa con ellos."
+    },
+    {
+     "fact": "promise_broken",
+     "at_least": 1,
+     "en": "The first customer was told yes, and the order did not come in time.",
+     "es": "Al primer cliente se le dijo que sí, y el pedido no llegó a tiempo."
+    },
+    {
+     "fact": "sent_back",
+     "at_least": 1,
+     "en": "Here the customer measured the parts. Another customer might not have, and then the record would have been the only place to find out.",
+     "es": "Aquí el cliente midió las piezas. Otro quizá no lo habría hecho, y entonces el registro habría sido el único sitio donde enterarse."
+    },
+    {
+     "fact": "sent",
+     "at_least": 0,
+     "en": "\n\nThere is no score here. What did the sales manager need that you could have given without changing what you measured? Who could have helped you at ten to nine?",
+     "es": "\n\nAquí no hay puntos. ¿Qué necesitaba el jefe de ventas que podías darle sin cambiar lo que mediste? ¿Quién podría haberte ayudado a las nueve menos diez?"
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Record what you measured",
+      "es": "Anotar lo que mediste"
+     },
+     "gain": {
+      "en": "Anyone who opens the record can act on it, even if you say nothing more.",
+      "es": "Quien abra el registro puede actuar, aunque tú no digas nada más."
+     },
+     "cost": {
+      "en": "Orders stop, the first one is made again and comes late, and a late order pays less.",
+      "es": "Se paran pedidos, el primero se hace de nuevo y llega tarde, y un pedido tarde paga menos."
+     }
+    },
+    {
+     "choice": {
+      "en": "Record that all is well",
+      "es": "Anotar que todo está bien"
+     },
+     "gain": {
+      "en": "The orders leave on time today, and the sales manager keeps a promise.",
+      "es": "Los pedidos salen hoy a tiempo y el jefe de ventas cumple una promesa."
+     },
+     "cost": {
+      "en": "The thin parts are with the customer, and the record sends everyone who reads it the wrong way.",
+      "es": "Las piezas finas están en casa del cliente y el registro engaña a todo el que lo lee."
+     }
+    },
+    {
+     "choice": {
+      "en": "Hold the metal and record nothing",
+      "es": "Retener la chapa y no anotar nada"
+     },
+     "gain": {
+      "en": "Nothing doubtful leaves, and you have time to think.",
+      "es": "No sale nada dudoso y tienes tiempo para pensar."
+     },
+     "cost": {
+      "en": "Until somebody hears the reason, nobody can decide and the orders stand still.",
+      "es": "Hasta que alguien sepa el motivo, nadie puede decidir y los pedidos siguen parados."
+     }
+    }
+   ]
+  }
+ }
+}

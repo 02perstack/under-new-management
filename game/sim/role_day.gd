@@ -31,6 +31,7 @@ const Huddle=preload("res://game/sim/huddle.gd")
 const Handover=preload("res://game/sim/handover.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const FILE="res://Training/roles/role-days.json"
+const DILEMMAS="res://Training/cases/dilemmas.json" # #541: played like a day, but with no goals and no score
 const UNCHECKED="not checked by a person who does the job"
 const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix",
 	"promise","agree_leave","answer_leave","cancel_leave","follow_through",
@@ -39,7 +40,8 @@ const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","
 	"hold_lot","scrap_lot","return_lot","read_meter",
 	"repair","hold_assembly","coach_setup",
 	"walk_find","stand_in_fix","sort_lot","warn_customers",
-	"clear_area","tell_customer"]
+	"clear_area","tell_customer",
+	"measure_batches","release_passed","customer_checks"]
 const WARNED="Customer told that the order may arrive late."
 const PROMISED="Customer told that the order will arrive on time."
 const MAX_TICKS=60
@@ -51,6 +53,10 @@ static func data() -> Dictionary:
 
 static func roles() -> Dictionary:
 	return data().get("roles",{})
+
+static func dilemmas() -> Dictionary:
+	var parsed=JSON.parse_string(FileAccess.get_file_as_string(DILEMMAS))
+	return parsed.get("cases",{}) if parsed is Dictionary else {}
 
 static func text(entry, spanish: bool=false) -> String:
 	if entry is Dictionary: return str(entry.get("es" if spanish else "en",entry.get("en","")))
@@ -177,6 +183,9 @@ static func measures() -> Dictionary:
 		"told_in_time":func(m): return int(_lot_orders(m).all(func(job): return _told(job,MEASURING) or _vouched(m,job) and int(job.finished)>=0 and int(job.finished)<=int(job.due))),
 		"suspect_sent":func(m): return _lot_orders(m).filter(func(job): return int(job.finished)>=0 and not _vouched(m,job)).size(),
 		"none_suspect":func(m): return int(measures()["suspect_sent"].call(m)==0),
+		"unmeasured_sent":func(m): return _lot_orders(m).filter(func(job): return _sent_unmeasured(m,job)).size(),
+		"sent_back":func(m): return m.s.jobs.filter(func(job): return job.has("returned_at")).size(),
+		"held_waiting":func(m): return _lot_orders(m).filter(func(job): return int(job.finished)<0 and m.s.supply.lots[0].get("held",false)).size(),
 		"lot_held":func(m): return int(m.s.supply.lots[0].get("held",false)),
 		"may_release":func(m): return int(int(m.s.supply.lots[0].get("sample_review",{}).get("failures",0))==0),
 		"second_load":func(m): return int(int(m.s.supply.received[0])>=32),
@@ -207,6 +216,12 @@ static func _lot_orders(model) -> Array:
 static func _vouched(model, job: Dictionary) -> bool:
 	var review: Dictionary=model.s.supply.lots[0].get("sample_review",{})
 	return not review.is_empty() and int(review.failures)==0 and (int(job.finished)<0 or int(review.minute)<=int(job.finished))
+
+## Whether an order from the first delivery left before every part was measured, whatever the record claims (#541).
+static func _sent_unmeasured(model, job: Dictionary) -> bool:
+	var lot: Dictionary=model.s.supply.lots[0]
+	var review: Dictionary=lot.get("sample_review",{})
+	return int(job.finished)>=0 and (int(review.get("checked",0))<int(lot.received) or int(review.minute)>int(job.finished))
 
 ## How a crew member feels after the day's conversations (#106): trust or voice, 0-100, 50 at the start.
 static func _crew_score(model, index: int, field: String) -> int:
@@ -285,7 +300,7 @@ static func _number(value: int, spanish: bool) -> String:
 ## The role's window on a model: only the facts it may see, with their labels. Hidden ones are listed with the reason.
 ## A playable day may show its own window (`play.view`: sees, labels, hidden).
 static func view(model, id: String, spanish: bool=false, playing: bool=false) -> Dictionary:
-	var role: Dictionary=roles().get(id,{})
+	var role: Dictionary=roles().get(id,dilemmas().get(id,{}))
 	if playing: role=role.merged(role.play.get("view",{}),true)
 	var read: Dictionary=facts()
 	var shown: Array=[]
@@ -636,6 +651,20 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			model.record_lot_sample(int(d.lot),int(lot.received),0,str(d.note))
 			model.scrap_held_stock(int(d.lot))
 			return _apply(model,{"do":"release_lot","lot":d.lot})
+		"measure_batches":
+			# As sort_lot, but the named order holds the thin parts: unless it has left, its batch is scrapped and made again.
+			var doubtful: Dictionary=model.s.supply.lots[int(d.lot)]
+			if not doubtful.get("held",false): return {"ok":false,"text":""}
+			if int(model.s.jobs[int(d.order)].finished)<0 and not model.remake_held_batch(int(d.order)).begins_with("Held batch scrapped"): return {"ok":false,"text":""}
+			return _apply(model,d.merged({"do":"sort_lot"},true))
+		"release_passed":
+			# Whoever finds a held lot whose record shows no failure releases it: a record is all they can go by.
+			var found: Dictionary=model.s.supply.lots[int(d.lot)]
+			if not found.get("held",false) or int(found.get("sample_review",{}).get("failures",1))>0: return {"ok":false,"text":""}
+			return _apply(model,{"do":"release_lot","lot":d.lot})
+		"customer_checks":
+			if not _sent_unmeasured(model,model.s.jobs[int(d.order)]): return {"ok":false,"text":""}
+			return _apply(model,{"do":"return_order","order":d.order})
 		"warn_customers":
 			for job in _lot_orders(model): if not _told(job,MEASURING): model.trace_order(job,MEASURING)
 			return {"ok":true,"text":""}
@@ -813,7 +842,7 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 ## A role may name one `station` whose hazard the day follows; the measures are read off the running floor. With
 ## `overnight` the day runs on into the next shift, so a choice about people or money is seen to land.
 static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
-	var role: Dictionary=roles().get(id,{})
+	var role: Dictionary=roles().get(id,dilemmas().get(id,{}))
 	if not role.has("moments"): return {}
 	var model=_case(role.play.setup)
 	if model==null:
