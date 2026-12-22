@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import shutil
 import sqlite3
+import statistics
 import subprocess
 import sys
 import time
@@ -293,12 +294,37 @@ def gate_commands(root, config):
     return commands
 
 
-def shard_suites(config, shard):
-    """The Godot suites shard (k, n) runs: serial suites dealt out first, then the rest, round-robin."""
+def shard_suites(config, shard, seconds=None):
+    """The Godot suites shard (k, n) runs: longest first, each to the shard with the least work so far.
+
+    ``seconds`` ({gate: recorded duration}) only decides where a suite runs; one without a record counts as the median.
+    """
     k, n = shard
-    serial = [name for name in config['godot_suites'] if name in config.get('serial_suites', {})]
-    rest = [name for name in config['godot_suites'] if name not in serial]
-    return {name for index, name in enumerate(serial + rest) if index % n == k - 1}
+    seconds = seconds or {}
+    serial = config.get('serial_suites', {})
+    typical = statistics.median(seconds.values()) if seconds else 1
+    # A serial suite has its machine to itself, so it costs twice as much as one of the two suites a CI machine runs at once.
+    cost = {name: seconds.get(name, typical) * (2 if name in serial else 1) for name in config['godot_suites']}
+    load = [2 * seconds.get('harness-tests', 0)] + [0] * (n - 1)  # shard 1 also runs the harness tests, alone
+    parts = [set() for _ in range(n)]
+    for name in sorted(cost, key=lambda name: (-cost[name], name)):
+        least = load.index(min(load))
+        parts[least].add(name)
+        load[least] += cost[name]
+    return parts[k - 1]
+
+
+def record_seconds(paths, root=ROOT):
+    """Write harness/suite-seconds.json, which balances the shards, from the mean durations in verify reports."""
+    known = {'harness-tests', *read_json(root/'harness/config.json')['godot_suites']}
+    found = {}
+    for path in paths:
+        for gate in read_json(path)['gates']:
+            if gate['name'] in known and gate.get('passed') and 'seconds' in gate:
+                found.setdefault(gate['name'], []).append(gate['seconds'])
+    if not found: raise ValueError('No recorded durations in these reports')
+    write_json(root/'harness/suite-seconds.json', {name: round(statistics.mean(found[name]), 1) for name in sorted(found)})
+    return root/'harness/suite-seconds.json'
 
 
 def verify(root=ROOT, budget_seconds=1800, jobs=None, shard=None):
@@ -329,7 +355,8 @@ def verify(root=ROOT, budget_seconds=1800, jobs=None, shard=None):
     report['serial_suites'] = serial
     commands = gate_commands(root, config)
     if shard:
-        keep = shard_suites(config, shard) | {'godot-import'} | ({'harness-tests'} if shard[0] == 1 else set())
+        recorded = root/'harness/suite-seconds.json'
+        keep = shard_suites(config, shard, read_json(recorded) if recorded.is_file() else None) | {'godot-import'} | ({'harness-tests'} if shard[0] == 1 else set())
         commands = [c for c in commands if c[0] in keep]
     order = {name: position for position, (name, _, _) in enumerate(commands)}
     specs = []
