@@ -159,11 +159,12 @@ func check_report(window: Vector2i, locale: String) -> void:
 ## #62: every word on the floor, its cards and the open drawer is drawn at a size that can be read.
 func check_words(name: String, window: Vector2i) -> void:
 	var small: Array=[]
+	var least: float=10.3 if UiTheme.phone_window(window) else 9.9
 	for label in game.ui.find_children("*","Label",true,false)+game.ui.find_children("*","Button",true,false):
 		if not label.is_visible_in_tree() or label.text.strip_edges().is_empty() or label.modulate.a==0.0: continue
 		var shown: float=label.get_theme_font_size("font_size")*UiTheme.window_scale(window)
-		if shown<9.9: small.append("'%s' %.1f" % [label.text.left(30),shown])
-	check(small.is_empty(),"%s: no text is drawn under 10 pixels (%s)" % [name,str(small)])
+		if shown<least: small.append("'%s' %.1f" % [label.text.left(30),shown])
+	check(small.is_empty(),"%s: no text is drawn under %.1f pixels (%s)" % [name,least,str(small)])
 
 ## #62: the floor's drawers, cards and wide dialogs in a small window: readable, inside the window, nothing covered.
 func check_small(window: Vector2i, locale: String) -> void:
@@ -188,7 +189,12 @@ func check_small(window: Vector2i, locale: String) -> void:
 		check(hud.worker_card.visible and view.encloses(box),"%s: the %s card is on the screen (%s)" % [name,hud.card_kind,box])
 		check(not hud.camera_box.visible or not box.intersects(hud.camera_box.get_global_rect()),"%s: the %s card leaves the camera buttons free (%s, %s)" % [name,hud.card_kind,box,hud.camera_box.get_global_rect()])
 		check_words(name+" "+hud.card_kind+" card",window)
+		# A phone has no room for the notices beside a card: they leave with it open and come back.
+		var notices: Control=game.alert_inbox.stack
+		if game.extra_width>0.0: check(not notices.is_visible_in_tree(),"%s: the notices make room for the %s card" % [name,hud.card_kind])
 		hud.close_inspector()
+		await settle()
+		check(notices.is_visible_in_tree(),"%s: the notices show with no card open" % name)
 	game.open_floor_drawer("orders")
 	await settle(6)
 	check_words(name+" order book",window)
@@ -246,7 +252,7 @@ func run() -> void:
 		for minute in 150: game.model.tick()
 		await check_report(window,"en")
 		await check_report(window,"es")
-	for window in [Vector2i(800,600),Vector2i(960,600)]:
+	for window in [Vector2i(800,600),Vector2i(960,600),PHONES[0]]:
 		for locale in ["en","es"]: await check_small(window,locale)
 	# Turning the phone or resizing the window puts everything back where it was.
 	await resize(Vector2i(1440,900))
@@ -255,5 +261,5 @@ func run() -> void:
 	check(game.origin.x>home[0].x+200.0,"the floor moves to the middle of the wider canvas")
 	await resize(Vector2i(1440,900))
 	check(home==[game.origin,game.help_panel.position,game.save_panel.position,game.hud.minimap.position],"back at full size everything stands where it was")
-	if failures.is_empty(): print("PASS: phone screen %d checks: ACC-4080, ACC-4081, ACC-4082, ACC-4220" % checks)
+	if failures.is_empty(): print("PASS: phone screen %d checks: ACC-4080, ACC-4081, ACC-4082, ACC-4220, ACC-4221" % checks)
 	quit(1 if not failures.is_empty() else 0)

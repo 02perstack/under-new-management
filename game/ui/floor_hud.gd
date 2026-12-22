@@ -974,6 +974,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	text_extra=extra
 	var window: Vector2i=UiTheme.window_pixels(host.get_window()) if host.is_inside_tree() else Vector2i(1440,900)
 	least_text=UiTheme.least_text(window)
+	var phone: bool=UiTheme.phone_window(window)
 	var body: int=(maxi(20,least_text+1) if compact else 14)+extra
 	var caption: int=(maxi(16,least_text) if compact else 11)+extra
 	var value: int=(maxi(24,least_text+2) if compact else 18)+extra
@@ -1030,7 +1031,8 @@ func layout(is_compact: bool, extra: int) -> void:
 	var button_width: float=row_height+(22.0 if compact else 16.0)
 	# Large text widens every strip button to the longest caption, so captions grow instead of shrinking.
 	var caption_font: Font=top_buttons[0].get_theme_font("font")
-	var strip_text: int=18+extra if compact else caption+1
+	# #62: the strip has room for larger captions only on the wider canvas of a phone.
+	var strip_text: int=(caption+2 if phone else 18+extra) if compact else caption+1
 	for button in top_buttons:
 		# #314: count the face's own margins, so no caption (or its badge) trims "Orders" to "Order…".
 		var margins: float=button.get_theme_stylebox("normal").get_minimum_size().x
@@ -1209,8 +1211,9 @@ func layout(is_compact: bool, extra: int) -> void:
 	place(rotate_button,rotate_slot,body)
 	place(rooms_button,Rect2(left+grid_width-(cell_width if spare else cell_width*2.0+8.0),tools_top-tool_size.y-8,cell_width,tool_size.y),body)
 	# Inspector column and drawers sit under the overlay row.
-	worker_card.custom_minimum_size.x=(maxi(360,least_text*18) if compact else 284)
-	worker_card.get_child(0).add_theme_constant_override("separation",7)
+	# A phone's card is wider and closer set, because the canvas is no taller there.
+	worker_card.custom_minimum_size.x=(maxi(360,least_text*(23 if phone else 18)) if compact else 284)
+	worker_card.get_child(0).add_theme_constant_override("separation",0 if phone else 7)
 	place(worker_card,Rect2(1138+wide,overlay_top,284,0))
 	dock_card()
 	for label in [worker_role,worker_profile,worker_energy,worker_mood,worker_now,worker_statuses,worker_notice]: label.add_theme_font_size_override("font_size",body-1)

@@ -81,7 +81,7 @@ func label(entry: Dictionary) -> String:
 
 func rebuild() -> void:
 	var shown: Array[Dictionary]=toasts()
-	var wanted: bool=not shown.is_empty() and not main.build_mode and main.hud!=null and not main.hud.desk_open()
+	var wanted: bool=not shown.is_empty() and not main.build_mode and main.hud!=null and not main.hud.desk_open() and not beside_card()
 	var sig: String=str(wanted)+"|"+"|".join(shown.slice(0,MAX_TOASTS).map(func(entry): return label(entry)))+"|%d|%s" % [shown.size(),TranslationServer.get_locale()]
 	if sig==signature: return
 	signature=sig
@@ -107,10 +107,13 @@ func rebuild() -> void:
 		stack.add_child(more)
 
 
+## #62: a phone has no room for an open card, the notices and the floor. Alerts keeps their count meanwhile.
+func beside_card() -> bool: return main.extra_width>0.0 and main.hud.worker_card.visible
+
 ## #1214: the stack moves left of the inspector card where the two would meet (a small window widens the card).
 func place() -> void:
 	# #62: a desk opens and closes without a refresh; the notices leave with it and come back.
-	if main.hud.desk_open()!=under_desk:
+	if (main.hud.desk_open() or beside_card())!=under_desk:
 		under_desk=not under_desk
 		rebuild()
 	if stack==null or not stack.visible: return
