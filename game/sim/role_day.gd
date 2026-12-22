@@ -32,6 +32,7 @@ const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
 const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix",
 	"take_order","settle_date","dispatch_rule",
+	"buy_from","hold_lot","return_lot","order_spare",
 	"service_idle"]
 const MAX_TICKS=60
 
@@ -78,6 +79,7 @@ static func facts() -> Dictionary:
 		"broken":func(m): return ", ".join(m.s.stations.filter(func(st): return st.get("broken",false)).map(func(st): return m.station_name(st))),
 		"concerns":func(m): return str(Safety.indicators(m.s).concerns_raised),
 		"audit":func(m): return "\n".join(Delegation.audit_lines(m)),
+		"deliveries":func(m): return " | ".join(_delivery_rows(m)),
 		"extra_order":func(m): return _extra_order_line(m),
 	}
 
@@ -85,6 +87,17 @@ static func facts() -> Dictionary:
 ## uses in `play.measures`; its texts show them as {name} and its goals name them as `fact`.
 static func measures() -> Dictionary:
 	return {
+		"shelf_sheets":func(m): return int(m.s.supply.stock[0]),
+		"sheet_cost":func(m): return _sheet_cost(m),
+		"suppliers_tried":func(m): return Supplier.observed(m,0).values().filter(func(row): return int(row.arrived)>0).size(),
+		"economy_sheets":func(m): return int(Supplier.observed(m,0).get("Economy",{}).get("good_units",0)),
+		"economy_minutes":func(m): return int(Supplier.observed(m,0).get("Economy",{}).get("worst_lead",0)),
+		"goods_in_voice":func(m): return _crew_score(m,3,"voice"),
+		"called_back":func(m): return _called_back(m),
+		"nothing_called_back":func(m): return int(_called_back(m)==0),
+		"metal_budget_kept":func(m): return int(_sheet_cost(m)<=1900),
+		"day_orders":func(m): return int(m.s.business.history[0].shipped) if not m.s.business.get("history",[]).is_empty() else int(m.s.completed),
+		"next_day_orders":func(m): return int(m.s.completed) if not m.s.business.get("history",[]).is_empty() else 0,
 		"extra_open":func(m): return int(_extra_order(m).is_empty()),
 		"extra_northline":func(m): return int(_extra_order(m).get("customer","")==m.BID_CUSTOMERS[0].name),
 		"extra_cedar":func(m): return int(_extra_order(m).get("customer","")==m.BID_CUSTOMERS[1].name),
@@ -97,6 +110,23 @@ static func measures() -> Dictionary:
 		"cutter_failed":func(m): return int(m.s.stations[0].get("broken",false)),
 		"second_place":func(m): return int(int(m.s.business.shift)>1 and m.s.business.has("booked_bid")),
 	}
+
+## How a crew member feels after the day's conversations (#106): trust or voice, 0-100, 50 at the start.
+static func _crew_score(model, index: int, field: String) -> int:
+	return int(Talk.state_for(model,index)[field])
+
+static func _delivery_rows(model) -> Array:
+	var seen: Dictionary=Supplier.observed(model,0)
+	return seen.keys().filter(func(name): return seen[name].checked>0).map(func(name): return "%s · %d · %d / %d" % [name,seen[name].worst_lead,seen[name].good_units,seen[name].ordered_units])
+
+## Paid for sheet metal during the day, less what suppliers credited; the load already on its way at the start is not counted.
+static func _sheet_cost(model) -> int:
+	var bought: Array=model.s.supply.get("purchases",[]).slice(1)
+	return bought.reduce(func(total,p): return total+int(p.cost),0)-model.s.supply.get("lots",[]).reduce(func(total,lot): return total+int(lot.get("credited",0)),0)
+
+## Orders already made or in the making when the metal in them was put on hold.
+static func _called_back(model) -> int:
+	return model.s.jobs.filter(func(j): return j.get("trace",[]).any(func(line): return str(line).contains("placed on hold"))).size()
 
 ## The one extra order a shift takes on top of the regular ones: promised for the next shift, or already on the floor.
 ## Minutes count from the start of the shift it is made in; `done` is 0 until it has reached the customer.
@@ -392,6 +422,20 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			# Before a promise the first customer takes the later date for less; after it, only the smaller change is left.
 			if _extra_order(model).is_empty(): return _apply(model,{"do":"take_order","customer":d.customer,"relaxed":true})
 			return _apply(model,{"do":"revise_commitment"})
+		"buy_from":
+			# The buyer's own limit, or Mara's, is checked by the delegation as for any purchase.
+			model.choose_supplier(int(d.material),int(d.supplier))
+			return Delegation.act(model,str(d.role),"purchase",int(d.material))
+		"hold_lot":
+			var kept: String=model.set_material_lot_hold(int(d.lot),true)
+			return {"ok":kept.contains("placed on hold"),"text":kept}
+		"return_lot":
+			model.set_material_lot_hold(int(d.lot),true)
+			var sent_back: String=model.return_held_stock(int(d.lot))
+			return {"ok":sent_back.begins_with("Returned"),"text":sent_back}
+		"order_spare":
+			var spare: String=model.buy_spare()
+			return {"ok":spare.contains("Arrival"),"text":spare}
 		"dispatch_rule": return _empty_ok(model.set_dispatch_policy(str(d.policy)))
 		"service_idle":
 			# A running machine is serviced between batches: until then the request waits, without filling the audit.
