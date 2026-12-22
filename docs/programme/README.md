@@ -6,7 +6,7 @@
 - Current source: main, or the exact implementation revision under review.
 - Requirements: `harness/requirements.json`; original scope: `harness/scope-reconciliation.json`; owner scope decisions: `harness/scope-decisions.json`.
 - Acceptance: `harness/review-targets.json`, `harness/acceptance.py` and revision-bound evidence. The generated acceptance plan is a historical planning snapshot, not current certification.
-- Delivery: native GitHub issues and Cairn epic/feature/task relationships. `docs/BACKLOG.md` is a historical development reference; native issues govern active delivery; human and release gates: `docs/V1_RELEASE_CHECKLIST.md`, `harness/release-gates.json`.
+- Delivery: native GitHub issues and Cairn epic/feature/task relationships. `docs/archive/BACKLOG.md` is a historical development reference; native issues govern active delivery; human and release gates: `docs/V1_RELEASE_CHECKLIST.md`, `harness/release-gates.json`.
 - Research: [local handover](../research/implementation-readiness/README.md) retains the historical package from PR #176. [Local planning](../planning/cairn-expansion/README.md) retains proposed scope, not approval. Both histories are integrated on the consolidation branch; source PRs remain historical review references until the integration is approved.
 - [Audit register](audit-reconciliation-2026-12-05.json) and [pre-change baseline](baseline-2026-12-05.json) are reconciliation inputs. Pending rows are not closed or verified.
 - [Financial handover delta](financial-handover.md) is a bounded read-only source and issue review, not an instruction to start conflicting work.

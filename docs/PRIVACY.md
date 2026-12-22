@@ -24,7 +24,8 @@ On Windows these live in Godot's user data folder (`user://`). In the browser th
 | Team results you import to compare a class | `user://class_results` |
 | Results of timed workshops | `user://workshop-result-*` |
 | Photos you take in the game, and plan pictures you place under a floor | `user://photos`, `user://underlays` |
-| Your own plans, blueprints, Ghost experiments, brand and translation packs | `user://factory_blueprints.json`, `ghost_experiments`, `brand.json`, `translations`, `content-packs.json` |
+| Your own plans, blueprints, Ghost experiments, trial setups and variants, brand and translation packs | `user://factory_blueprints.json`, `ghost_experiments`, `ghost_trial_setups.cfg`, `ghost_variants`, `brand.json`, `translations`, `content-packs.json` |
+| The moment you mark under "Try a different decision", with what you wrote there, and observations you enter for the calibration report | `user://decision_moment.json`, `user://calibration.json` |
 | Market against computer rivals: the saved market and its backup | `user://market` |
 | Class market session (instructor only) | `user://market_session` |
 | Class save host: learner codes and each learner's latest save (provider only) | the host's `folder`, default `user://class_saves` |
