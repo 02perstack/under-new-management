@@ -32,7 +32,7 @@ const FiveS=preload("res://game/sim/five_s.gd")
 const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
 const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix",
-	"service_idle","kaizen_start","kaizen_follow","bench_check","repair_when_down","book_bid","customer_dates","move_machine","upgrade","note","try_on_copy","add_plate","pause_machine"]
+	"service_idle","kaizen_start","kaizen_follow","bench_check","repair_when_down","book_bid","customer_dates","move_machine","upgrade","note","try_on_copy","add_plate","pause_machine","book_installer","install_machine","answer_variation"]
 const MAX_TICKS=60
 
 static func data() -> Dictionary:
@@ -64,6 +64,7 @@ static func facts() -> Dictionary:
 		"plan_months":func(m): return str(Capacity.months(m).size()),
 		"sheet_stock":func(m): return str(m.s.supply.stock[0]),
 		"assembly_wear":func(m): return str(m.s.stations[1].get("wear",0)),
+		"new_machine":func(m): return str(m.s.stations[3].worked if m.s.stations.size()>3 else 0),
 		"steps_walked":func(m): return str(m.s.travel),
 		"orders_out":func(m): return str(m.s.completed),
 		"bench_search":func(m): return str(Kaizen.search(m)),
@@ -122,6 +123,10 @@ static func measures() -> Dictionary:
 		"plates_added":func(m): return m.s.jobs.slice(0,8).filter(func(j): return int(j.product.module)==1).size(),
 		"stronger_out":func(m): return m.s.jobs.slice(8).filter(func(j): return int(j.product.module)==1 and j.status=="Delivered").size(),
 		"idea_kept":func(m): return _noted(m,"idea"),
+		"new_machine":func(m): return int(m.s.stations[3].worked) if m.s.stations.size()>3 else 0,
+		"near_machine":func(m): return int(_noted(m,"spot")>0),
+		"told_true":func(m): return int(_noted(m,"cost told")==1 and _noted(m,"result told")>0),
+		"check_agreed":func(m): return int(_noted(m,"result told")==2),
 		"faster_machine":func(m): return int(m.station_level(m.s.stations[1])>1),
 		"sheet_left":func(m): return int(m.s.supply.stock[0]),
 		"gain_held":func(m): return int(Kaizen.book(m).follow.get("held",false)),
@@ -406,11 +411,24 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			var options: Dictionary=Capital.compare(model,str(d.first),str(d.second),int(d.budget))
 			return {"ok":not options.has("error"),"text":str(options.get("error","")),"executive_evidence":{"kind":"capital","result":options}}
 		"commission_plan":
-			var project: Dictionary=Capital.plan_project(model,str(d.option),str(d.owner))
+			var project: Dictionary=Capital.plan_project(model,str(d.option),str(d.owner),-1,int(d.get("stage",-1)))
 			return {"ok":not project.has("error"),"text":str(project.get("error",""))}
 		"commission_launch":
 			var launched: String=Capital.launch(model,str(d.project))
 			return {"ok":launched.contains("launched:"),"text":launched}
+		"book_installer":
+			var booked: String=Capital.book_installer(model,str(d.project),int(d.worker),int(d.start))
+			return {"ok":booked.contains(" reserved "),"text":booked}
+		"install_machine":
+			# The machine stands once its fitter is done, on the spot the player settled earlier: `cells` holds one for each.
+			var planned: Dictionary=Capital.find(model,str(d.project))
+			if not planned.has("install") or Capital.install_open(planned): return {"ok":false,"text":"Wait until the installation is finished."}
+			var spot: Array=d.cells[_noted(model,"spot")]
+			var stands: String=model.place(int(planned.kind),Vector2i(int(spot[0]),int(spot[1])))
+			return {"ok":stands.begins_with("Layout updated"),"text":stands}
+		"answer_variation":
+			var answered: String=Capital.answer_variation(model,str(d.project),str(d.choice),str(d.approver),str(d.reason))
+			return {"ok":answered.contains("variation answered"),"text":answered}
 		"board_commit":
 			var committed: String=Board.commit(model,int(d.quarter),int(d.revenue),int(d.on_time_percent))
 			return {"ok":committed.contains("targets frozen") or (committed.contains("committed") and not committed.contains("already")),"text":committed}
