@@ -100,6 +100,8 @@ func run() -> void:
 	button("Run next shift").grab_focus()
 	await press(KEY_ENTER)
 	check(market.step==1,"Enter on Run advances the market.")
+	var mine: Dictionary=market.report.firms[0]
+	check(shell.message.text.contains("Last shift: you won %d orders, delivered %d" % [mine.orders,mine.sales]),"The note under the page gives the result, as the tables are above the scroll.")
 	await press(KEY_ENTER)
 	check(market.step==2,"Focus stays on Run, so Enter again runs the next shift.")
 
@@ -117,7 +119,7 @@ func run() -> void:
 			else:
 				shell.back_button.pressed.emit()
 				await settle()
-			check(shell.screen==shell.TITLE,("Escape" if escape else "Back")+" exits "+page)
+			check(shell.screen==("door_Play" if page=="market" else "market"),("Escape" if escape else "Back")+" goes back one page from "+page)
 
 	L.select_locale("es")
 	MarketPanel.open(shell)
