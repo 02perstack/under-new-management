@@ -396,6 +396,7 @@ static func take_last_worker(state: Dictionary) -> Dictionary:
 	var index: int=state.workers.size()
 	preload("res://game/sim/safety_authority.gd").drop_worker(state,index)
 	preload("res://game/sim/people.gd").drop_walk_worker(state,index)
+	preload("res://game/sim/public_crisis.gd").drop_worker(state,index)
 	for role in ROLES:
 		if int(state.get("business",{}).get(role,-1))==index: state.business[role]=-1
 	for list in ["wardens","first_aiders"]:

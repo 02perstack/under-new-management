@@ -862,7 +862,7 @@ static func valid_continuity(state: Dictionary) -> bool:
 		if event.has("snapshot") and (not event.snapshot is Dictionary or event.snapshot.size()!=10): return false
 		if event.has("recovered"):
 			var r=event.recovered
-			if not r is Dictionary or r.size()!=5 or not Units.whole(r.get("by"),0,state.workers.size()-1) or not Units.whole(r.get("minute"),0,int(state.minute)): return false
+			if not r is Dictionary or r.size()!=5 or not Units.whole(r.get("by"),-1,state.workers.size()-1) or not Units.whole(r.get("minute"),0,int(state.minute)): return false
 			for key in ["quantities","authorisations","commitments"]:
 				if not r.get(key) is bool: return false
 	for station in state.stations:

@@ -6,6 +6,7 @@ const Model=preload("res://game/sim/simulation.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
 const Crisis=preload("res://game/sim/public_crisis.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
+const SiteMarket=preload("res://game/sim/site_market.gd")
 const Recall=preload("res://game/sim/recall_notice.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Save=preload("res://game/sim/save_validation.gd")
@@ -14,6 +15,7 @@ const L=preload("res://game/ui/localization.gd")
 func run() -> void:
 	outage()
 	switching()
+	moved_away()
 	other_docks()
 	recalled_lot()
 	late_customer()
@@ -102,6 +104,22 @@ func outage() -> void:
 	refused(paper,func(s): s.continuity.events[0].entry.until+=1,"a wrong catch-up time is refused")
 	refused(paper,func(s): s.continuity.events[0].erase("entry"),"a closed outage without its catch-up is refused")
 	refused(paper,func(s): s.continuity.events[0].kind="transport","slips belong to a records outage")
+
+## Someone who entered the slips and recorded the recovery can still be the one who goes to a second site.
+func moved_away() -> void:
+	var model=shop()
+	Maintenance.disrupt(model,"systems",60,30,"manual_fallback")
+	ticks(model,31)
+	var event: Dictionary=model.s.continuity.events[0]
+	var last: int=model.s.workers.size()-1
+	event.entry={"by":last,"from":int(model.s.minute),"until":int(model.s.minute)+Crisis.SLIP_MINUTES*event.slips.size()}
+	ticks(model,Crisis.SLIP_MINUTES*event.slips.size()+1)
+	Maintenance.recover(model,int(event.id),0)
+	check(event.state=="recovered","the recovery is recorded")
+	event.recovered.by=last
+	SiteMarket.take_last_worker(model.s)
+	check(int(event.entry.by)==-1 and int(event.recovered.by)==-1,"their name leaves the outage records")
+	reload(model)
 
 func switching() -> void:
 	var model=shop()

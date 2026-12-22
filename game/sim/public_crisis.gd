@@ -95,6 +95,12 @@ static func clerk(model) -> int:
 	var free: Array=here.filter(func(i): return int(model.s.workers[i].job)<0 and int(model.s.workers[i].training)==0)
 	return free[0] if not free.is_empty() else (here[0] if not here.is_empty() else -1)
 
+## A person who goes to another site leaves their entries and recovery checks behind without a name.
+static func drop_worker(state: Dictionary, index: int) -> void:
+	for event in events(state):
+		for step in ["entry","recovered"]:
+			if event.has(step) and int(event[step].by)==index: event[step].by=-1
+
 static func valid_slips(state: Dictionary, event: Dictionary) -> bool:
 	if not event.has("slips"): return not event.has("entry")
 	if event.kind!="systems" or event.state=="scheduled" or not event.slips is Array or event.slips.is_empty(): return false
@@ -102,7 +108,7 @@ static func valid_slips(state: Dictionary, event: Dictionary) -> bool:
 		if not Units.whole(event.slips[i],0,state.jobs.size()-1) or event.slips.find(event.slips[i])!=i: return false
 	if not event.has("entry"): return event.state!="recovered"
 	var entry=event.entry
-	return entry is Dictionary and entry.size()==3 and event.state in ["ended","recovered"] and Units.whole(entry.get("by"),0,state.workers.size()-1) \
+	return entry is Dictionary and entry.size()==3 and event.state in ["ended","recovered"] and Units.whole(entry.get("by"),-1,state.workers.size()-1) \
 		and Units.whole(entry.get("from"),int(event.end),int(state.minute)) and Units.whole(entry.get("until"),0,2147483647) \
 		and int(entry.until)==int(entry.from)+SLIP_MINUTES*event.slips.size()
 
