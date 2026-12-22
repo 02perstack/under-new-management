@@ -96,7 +96,9 @@ func sync(delta: float) -> void:
 	if not visible: return
 	position=Vector2.ZERO
 	size=main.size
-	if eyes: walk(delta)
+	if eyes:
+		if not can_stand(Vector2i(at.round())): stand()  # another site, shift or save was opened, or a machine stands here now
+		walk(delta)
 	var changed: bool=scene.follow(main,eyes)
 	var moving: bool=scene.animate_for(main)
 	if eyes: place_eyes()
@@ -130,13 +132,17 @@ func enter_eyes() -> void:
 		if not wanted: return
 		load_some(INF)
 	eyes=true
+	stand()
+	main.placement_tool.cancel_tool()
+	main.queue_redraw()
+	main.floor_backdrop.queue_redraw()
+
+## Puts you where the floor says you are, or on its first free tile, looking to the middle.
+func stand() -> void:
 	at=Vector2(main.owner_pos)
 	if not can_stand(Vector2i(at.round())): at=Vector2(free_tile())
 	heading=Scene.facing(Vector2(main.model.site_width(),main.model.site_height())*0.5-at)+PI
 	pitch=-0.08
-	main.placement_tool.cancel_tool()
-	main.queue_redraw()
-	main.floor_backdrop.queue_redraw()
 
 func leave_eyes() -> void:
 	if not eyes: return
