@@ -10486,6 +10486,13 @@ const CLASSROOM={
 ## The 3D view, and the names of the 3D models that no other table has.
 const MODELS={
 	"Back to floor":"Volver a la planta",
+	"Back to lesson":"Volver a la lección",
+	"Look at it in 3D":"Verlo en 3D",
+	"Start movement":"Iniciar movimiento",
+	"Stop movement":"Detener movimiento",
+	"Movement off: reduced motion is on":"Sin movimiento: el movimiento reducido está activado",
+	"Whole model":"Modelo completo",
+	"Example model: %s · drag to turn · wheel to zoom · arrows or W A S D to move. Drafts: nobody has reviewed their technical accuracy.":"Modelo de ejemplo: %s · arrastra para girar · rueda para acercar · flechas o W A S D para moverte. Borradores: nadie ha revisado su exactitud técnica.",
 	"Turn left":"Girar a la izquierda",
 	"Turn right":"Girar a la derecha",
 	"Whole floor":"Toda la planta",
