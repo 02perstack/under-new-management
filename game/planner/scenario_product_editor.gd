@@ -17,7 +17,7 @@ static func open(host, scenario: Dictionary, button: Control) -> void:
 	var dialog=new()
 	host.add_child(dialog)
 	dialog.setup(host,scenario,button)
-	dialog.popup_centered(Vector2i(575,445))
+	dialog.popup_centered(Vector2i(600,560))
 	dialog.name_input.grab_focus()
 
 func setup(host, scenario: Dictionary, button: Control) -> void:
@@ -43,6 +43,7 @@ func setup(host, scenario: Dictionary, button: Control) -> void:
 	remove_order_button=action(selection,"RemoveProduct","Remove product",remove_product)
 	tabs=TabContainer.new()
 	tabs.custom_minimum_size=Vector2(520,265)
+	tabs.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	body.add_child(tabs)
 	build_details(page(tabs,"What one needs"))
 	build_operations(page(tabs,"Operation sequence"))

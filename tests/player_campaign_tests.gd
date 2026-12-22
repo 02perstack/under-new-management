@@ -107,6 +107,7 @@ func play() -> String:
 	L.select_locale("es")
 	game.show_report()
 	assert(game.report_text.text.contains("Este escenario cambió después") and game.report_text.text.contains("escenario 2 de 3"),game.report_text.text)
+	assert(game.session_panels.primary_action.text=="Continuar con Noon")
 	L.select_locale("en")
 	game.show_report()
 	assert(game.report_text.text.contains("This scenario changed after you started") and continues("Noon"))

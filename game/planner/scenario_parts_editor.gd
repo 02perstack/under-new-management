@@ -406,7 +406,7 @@ func refresh_route(previous: PackedInt32Array=PackedInt32Array()) -> void:
 	steps.clear()
 	var sequence=route if custom_route.button_pressed else DEFAULT_ROUTE
 	for index in sequence.size():
-		steps.add_item("%d · %s" % [index+1,Scenario.Model.TYPES[sequence[index]]])
+		steps.add_item("%d · %s" % [index+1,L.t(Scenario.Model.TYPES[sequence[index]])])
 		if custom_route.button_pressed and timed_route.button_pressed:
 			steps.set_item_text(index,steps.get_item_text(index)+" · %d min" % operation_minutes[index])
 	steps.set_item_selectable(steps.item_count-1,custom_route.button_pressed and timed_route.button_pressed)

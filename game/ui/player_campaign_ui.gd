@@ -78,13 +78,14 @@ static func open_builder(parent: Node, saved: Callable) -> ConfirmationDialog:
 	title.placeholder_text="Campaign name"
 	title.max_length=80
 	body.add_child(title)
-	var add_row=HBoxContainer.new()
+	var add_row=HFlowContainer.new()
 	body.add_child(add_row)
 	var picker=OptionButton.new()
 	picker.name="InstalledScenario"
 	picker.accessibility_name="Scenario from an installed pack"
 	picker.auto_translate_mode=Node.AUTO_TRANSLATE_MODE_DISABLED
 	picker.fit_to_longest_item=false
+	picker.custom_minimum_size.x=220
 	picker.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	picker.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	for entry in offered: picker.add_item("%s · %s" % [entry.name,entry.pack_id])
