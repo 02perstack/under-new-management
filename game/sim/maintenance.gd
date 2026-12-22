@@ -355,6 +355,7 @@ static func open_order(model, station: int, kind: String, due: int=-1) -> Dictio
 ## Planned service request (also what the Service button does when work orders are enabled).
 static func plan(model, station: int, minute: int, kind: String="planned") -> String:
 	if not model.s.has(KEY): return "Enable maintenance work orders first."
+	if not has_technician(model): return "Nobody here has the maintenance role, so this machine would stop and wait. Nothing was planned."
 	if station<0 or station>=model.s.stations.size(): return "Select a station first."
 	if minute<int(model.s.minute): return "Plan service from the current minute onward."
 	var order: Dictionary=open_order(model,station,kind,minute)
@@ -365,6 +366,10 @@ static func find(model, id: int) -> Dictionary:
 	for order in model.s.get(KEY,{}).get("orders",[]):
 		if int(order.id)==id: return order
 	return {}
+
+## Work orders are done only by a maintenance technician: without one on the crew a held machine never restarts.
+static func has_technician(model) -> bool:
+	return model.s.workers.any(func(worker): return worker.get("role","")=="maintenance" and not worker.has("departed"))
 
 static func technician_free(model, index: int) -> bool:
 	var worker: Dictionary=model.s.workers[index]

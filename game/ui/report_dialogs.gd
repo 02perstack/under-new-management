@@ -67,6 +67,7 @@ func clear_report_links() -> void:
 func report_link(label: String, action: Callable) -> Button:
 	var link=Button.new()
 	link.text=L.show(label)
+	link.pressed.connect(func(): main.session_panels.show_result("")) # the last answer belongs to the last action
 	link.pressed.connect(action)
 	main.report_links.add_child(link)
 	return link

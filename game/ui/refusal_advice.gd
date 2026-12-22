@@ -54,6 +54,8 @@ const NEXT={
 	"Training requires $300.":"Wait for customer payments.",
 	"Already qualified for every process in this workplace.":"Train someone else.",
 	"No available qualified backup can reach this work.":"Train a second person, or clear the path.",
+	"That is over your budget or your cash.":"Press Budget to raise it, or choose a cheaper control.",
+	"Say why in 1–160 characters.":"Type it in the box on this page, then press the button again.",
 	"The crew changed. Reopen the roster.":"Close this page and open the roster again.",
 	"A bid is already booked for next shift.":"Start that shift before booking another.",
 	"One bid is already booked for next shift.":"Start that shift before booking another.",

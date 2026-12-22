@@ -15,6 +15,7 @@ const PanelLayout=preload("res://game/ui/panel_layout.gd")
 
 var host
 var briefing: VBoxContainer
+var result_lines: Dictionary={} # panel -> the line that answers the last action
 
 # Keep the complete evidence in the existing detail view and lead with the decision.
 func report_family(kind: String) -> Array:
@@ -903,6 +904,22 @@ func pin_backs() -> void:
 			[host.product_panel,"ProductBack"],[host.help_panel,guide_back]]:
 		var back: Button=pair[1] if pair[1] is Button else pair[0].find_child(pair[1],true,false)
 		UiTheme.pin_back(pair[0],back)
+		if not pair[0] in [host.report_panel,host.people_panel]: continue
+		var line=Label.new()
+		line.name="ResultLine"
+		line.add_theme_color_override("font_color",UiTheme.INK)
+		line.hide()
+		back.add_sibling(line)
+		back.get_parent().move_child(line,back.get_index())
+		pair[0].visibility_changed.connect(line.hide)
+		result_lines[pair[0]]=line
+
+## The floor's status line is hidden while the report or crew panel is open, so the answer to an action shows above
+## that panel's Back button. An empty text clears it.
+func show_result(text: String) -> void:
+	for panel in result_lines:
+		result_lines[panel].text=text
+		result_lines[panel].visible=panel.visible and not text.is_empty()
 
 func make_cards() -> GridContainer:
 	var grid=GridContainer.new()

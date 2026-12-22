@@ -48,6 +48,11 @@ func has_link(prefix: String) -> bool:
 func page() -> String:
 	return game.report_text.text
 
+## The visible answer above the Back button; the floor's own status line is hidden behind the page.
+func answer() -> String:
+	var line: Label=game.report_panel.find_child("ResultLine",true,false)
+	return line.text if line.is_visible_in_tree() else ""
+
 func tick(minutes: int) -> void:
 	for minute in minutes: game.model.tick()
 
@@ -231,9 +236,24 @@ func quality() -> void:
 
 func maintenance() -> void:
 	fresh()
+	game.selected_station=-1
+	game.operations_desk.show_maintenance()
+	check(not has_link("Use work orders") and page().contains("Work orders need a maintenance technician"),"a crew without a technician cannot switch on work orders that would never finish")
+	Maintenance.configure(game.model,{})
+	game.operations_desk.show_maintenance()
+	press("Machine: Cutting (change)")
+	press("Plan service at Assembly now")
+	check(game.model.s[Maintenance.KEY].orders.is_empty() and answer().contains("Nobody here has the maintenance role"),"service nobody can do is refused and the page says why: "+answer())
+	press("Machine: Assembly (change)")
+	check(has_link("Plan service at Inspection now") and answer().is_empty(),"any machine can be chosen on the page, and the old answer is gone")
+	game.model.s.erase(Maintenance.KEY)
+	game.model.s.workers[0].role="maintenance"
 	game.operations_desk.show_maintenance()
 	press("Use work orders")
-	game.model.s.workers[0].role="maintenance"
+	check(answer().contains("Maintenance work orders in use."),"the page answers an accepted action: "+answer())
+	game.report_panel.hide()
+	game.report_panel.show()
+	check(answer().is_empty(),"an answer does not come back when the page is opened again")
 	press("Compare reactive, planned and operator care over 60m")
 	check(page().contains("COMPARISON") and page().contains("planned:") and page().contains("breakdown:"),"planned and breakdown compared on the same orders")
 	game.selected_station=0
