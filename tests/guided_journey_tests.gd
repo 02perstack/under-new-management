@@ -108,6 +108,7 @@ func run() -> void:
 	check(game.speed==4,"the watch step runs at 4x (%dx)" % game.speed)
 	while game.running and Time.get_ticks_msec()-started<60000: await process_frame
 	check(shell.guide_step==4 and not game.running and not game.session_ended(),"the run stops for the compare step (step %d at minute %d)" % [shell.guide_step,game.model.s.minute])
+	check(shell.guide_text.text.contains("the copy you saved. The game calls that copy the Ghost."),"#432: the word Ghost is explained once the player has watched it run: "+shell.guide_text.text)
 	var late: Array=game.alert_inbox.inbox.filter(func(entry): return entry.open and entry.category=="Delivery")
 	check(not late.is_empty(),"an order is at risk at the compare step")
 	check(game.alert_inbox.toasts().all(func(entry): return entry.category!="Delivery") and (game.alert_inbox.stack==null or not game.alert_inbox.stack.is_visible_in_tree()),"#432: only the guide speaks; the risk waits in Alerts: "+str(game.alert_inbox.toasts()))

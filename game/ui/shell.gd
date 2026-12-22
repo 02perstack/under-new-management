@@ -929,7 +929,7 @@ func update_guide() -> void:
 		"2 / 5   Save a copy\nSave a copy to compare against, so you can see what your change does.",
 		"3 / 5   Move a machine\nClick Assembly, press Move (the four-arrow icon), then pick the taped tile closer to Cutting.",
 		"4 / 5   Run both plans\nPress Run and watch the first enclosure move from Cutting through Assembly.",
-		L.f("5 / 5   Compare the results\nBoth plans finished the first enclosure’s Assembly. Tiles walked so far: %d in Plan, %d in Ghost. Open Business, then Review, for the full comparison.",[game.model.s.travel,game.ghost.s.travel if game.ghost!=null else 0]),
+		L.f("5 / 5   Compare the results\nBoth plans finished the first enclosure’s Assembly. Tiles walked so far: %d in your plan, %d in the copy you saved. The game calls that copy the Ghost. Open Business, then Review, for the full comparison.",[game.model.s.travel,game.ghost.s.travel if game.ghost!=null else 0]),
 		"First Shift complete\nDid shorter travel improve delivery? Try another layout to see what changes."
 	]
 	# #1218: a finished shift has no step left to ask for, after a run to the end or Continue.
