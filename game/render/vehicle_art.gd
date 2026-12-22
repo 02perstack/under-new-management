@@ -5,6 +5,7 @@ extends RefCounted
 ## floor_art.gd (rendered by harness/art_source/render_floor.py); the procedural Frame drawing below is the
 ## fallback for a unit type without a sprite.
 const Batched=preload("res://game/render/batched.gd")
+const L=preload("res://game/ui/localization.gd")
 
 const Vehicles=preload("res://game/sim/vehicles.gd")
 const FloorArt=preload("res://game/render/floor_art.gd")
@@ -82,7 +83,7 @@ static func draw_fleet(canvas, model, zoom: float, font: Font) -> void:
 	var waiting: int=fleet.trucks.filter(func(truck): return truck.phase=="Yard").size()
 	if waiting>0 and not fleet.docks.is_empty():
 		var at: Vector2=canvas.iso(Vector2(model.cell_vec(fleet.docks[0].cell)))
-		DockTruckArt.label(canvas,font,at+Vector2(0,50)*zoom,"YARD · %d WAITING" % waiting,11)
+		DockTruckArt.label(canvas,font,at+Vector2(0,50)*zoom,L.f("YARD · %d WAITING",[waiting]),11)
 	var order: Array=range(fleet.units.size())
 	order.sort_custom(func(a,b): return int(fleet.units[a].cell[0])+int(fleet.units[a].cell[1])<int(fleet.units[b].cell[0])+int(fleet.units[b].cell[1]))
 	for index in order: draw_unit(canvas,model,index,zoom,font)
@@ -121,11 +122,11 @@ static func draw_dock(canvas, model, index: int, zoom: float, font: Font) -> voi
 		frame.box(0.0,-1.7,4.0,0.25,3.4,0.3,STEEL_LIGHT)
 		if not truck.is_empty(): draw_truck(Frame.new(canvas,edge,out,zoom,tile_m()),truck)
 	var point: Vector2=canvas.iso(Vector2(cell))
-	DockTruckArt.label(canvas,font,point+Vector2(0,24)*zoom,"%s · %s" % [dock.name.to_upper(),dock.direction.to_upper()],10)
+	DockTruckArt.label(canvas,font,point+Vector2(0,24)*zoom,"%s · %s" % [L.site_name(dock.name).to_upper(),L.t(dock.direction.to_upper())],10)
 	if truck.is_empty():
-		if dock.occupant!="": DockTruckArt.label(canvas,font,point+Vector2(0,38)*zoom,dock.occupant.to_upper(),10)
+		if dock.occupant!="": DockTruckArt.label(canvas,font,point+Vector2(0,38)*zoom,L.t(dock.occupant.capitalize()).to_upper(),10)
 		return
-	DockTruckArt.label(canvas,font,point+Vector2(0,38)*zoom,"%s · %d/%d" % [truck.carrier.to_upper(),int(truck.handled),int(truck.pallets)],10)
+	DockTruckArt.label(canvas,font,point+Vector2(0,38)*zoom,"%s · %d/%d" % [L.site_name(truck.carrier).to_upper(),int(truck.handled),int(truck.pallets)],10)
 
 
 ## The site's own box truck (p06) or trailer (p07) placed at this door, or "".
@@ -200,7 +201,7 @@ static func draw_unit(canvas, model, index: int, zoom: float, font: Font) -> voi
 	var shirt: Color=STRIPE_TEAL
 	var screen_dir: Vector2=canvas.iso(at_cell+heading)-canvas.iso(at_cell)
 	if FloorArt.draw_vehicle(canvas,str(unit.type),canvas.iso(at_cell),screen_dir,zoom,carrying,lift,driven):
-		DockTruckArt.label(canvas,font,canvas.iso(at_cell)+Vector2(0,-50)*zoom,unit.name,10)
+		DockTruckArt.label(canvas,font,canvas.iso(at_cell)+Vector2(0,-50)*zoom,L.site_name(unit.name),10)
 		return
 	var frame=Frame.new(canvas,at_cell,heading,zoom,tile_m())
 	frame.anchor=at_cell-frame.along*(1.1/tile_m())
@@ -211,7 +212,7 @@ static func draw_unit(canvas, model, index: int, zoom: float, font: Font) -> voi
 		"h01","h02": draw_pallet_truck(frame,body,unit.type=="h02",carrying,driven,shirt)
 		"h00": draw_hand_cart(frame,carrying,driven,shirt)
 		_: draw_generic(frame,body,lift,carrying,driven,shirt)
-	DockTruckArt.label(canvas,font,canvas.iso(at_cell)+Vector2(0,-50)*zoom,unit.name,10)
+	DockTruckArt.label(canvas,font,canvas.iso(at_cell)+Vector2(0,-50)*zoom,L.site_name(unit.name),10)
 
 
 static func draw_load(frame, u: float, v: float, z: float, length: float, depth: float) -> void:

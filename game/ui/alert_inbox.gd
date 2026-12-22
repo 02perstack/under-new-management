@@ -132,7 +132,7 @@ func toast_row(entry: Dictionary) -> Control:
 	panel.add_child(row)
 	var jump_link=Button.new()
 	# The reason on the first line, what it is about under it (#62); a long name wraps, so nothing is cut. The inbox keeps the category.
-	jump_link.text="! %s\n%s" % [L.t(entry.issue),L.dynamic(str(entry.name))]+(" ×%d" % int(entry.count) if int(entry.count)>1 else "")
+	jump_link.text="! %s\n%s" % [L.t(entry.issue),Investigation.alert_name(entry)]+(" ×%d" % int(entry.count) if int(entry.count)>1 else "")
 	jump_link.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	jump_link.flat=true
 	jump_link.alignment=HORIZONTAL_ALIGNMENT_LEFT

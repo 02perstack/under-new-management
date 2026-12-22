@@ -422,7 +422,7 @@ func show_warehouse(location: int=-1, back: Callable=Callable()) -> void:
 		lines.append("%s%s · %d/%d units%s" % [name," (viewing)" if location==index else "",stored,capacity,
 			" · %d incoming units reserved" % reserved if reserved>0 else ""])
 		if location!=index:
-			report_link(L.f("View %s",[L.t(name)]),func(): show_warehouse(index,back))
+			report_link(L.f("View %s",[L.site_name(name)]),func(): show_warehouse(index,back))
 	var stock: Array=supply.get("lots",[]).filter(func(lot):
 		return lot.get("location",-1)==location and lot.remaining>0
 	)
@@ -462,13 +462,13 @@ func open_warehouse_move(id: int, location: int, back: Callable) -> void:
 	dialog.add_child(body)
 	var summary=Label.new()
 	summary.text=L.f("%d unissued units · %s\n%dm handling plus walking",[
-		lot.remaining,main.model.warehouse_location_name(source),warehouse.transfer_minutes])
+		lot.remaining,L.site_name(main.model.warehouse_location_name(source)),warehouse.transfer_minutes])
 	body.add_child(summary)
 	var picker=OptionButton.new()
 	for destination in range(-1,warehouse.locations.size()):
 		if destination==source: continue
 		var free: int=main.model.warehouse_free_space(destination)
-		picker.add_item(L.f("%s · %d units free",[main.model.warehouse_location_name(destination),free]))
+		picker.add_item(L.f("%s · %d units free",[L.site_name(main.model.warehouse_location_name(destination)),free]))
 		picker.set_item_metadata(picker.item_count-1,destination)
 	body.add_child(picker)
 	var quantity=SpinBox.new()
@@ -793,7 +793,7 @@ func inspect_material_lot(id: int, order_id: int, queue_kind: int, return_action
 		id+1,Model.MATERIALS[lot.kind],lot.supplier,lot.remaining,lot.received,
 		L.t("Incoming inspection required" if inspection_pending else ("On hold" if held or parent_hold>=0 else "Available"))])
 	if main.model.s.supply.has("warehouse") and lot.remaining>0:
-		main.report_text.text+=L.f("\nCurrent storage: %s",[main.model.warehouse_location_name(lot.get("location",-1))])
+		main.report_text.text+=L.f("\nCurrent storage: %s",[L.site_name(main.model.warehouse_location_name(lot.get("location",-1)))])
 	if lot.has("split_from"):
 		var parent: int=lot.split_from
 		main.report_text.text+=L.f("\nSplit from lot %d at minute %d.",[parent+1,lot.split_at])
@@ -1181,7 +1181,7 @@ func show_learner_record() -> void:
 	for f in TeachingNotes.case_files():
 		var n: Dictionary=TeachingNotes.load_notes(f)
 		if not TeachingNotes.problem(f,n).is_empty(): continue
-		lines.append("\n%s\nObjectives: %s\nPrerequisite: %s\nCannot claim: %s" % [n.title,"; ".join(n.learning_objectives),n.prerequisite,n.assessment_cannot_claim])
+		lines.append("\n%s\n%s\n%s\n%s" % [L.t(n.title),L.f("Objectives: %s","; ".join(n.learning_objectives.map(func(text): return L.t(text)))),L.f("Prerequisite: %s",L.t(n.prerequisite)),L.f("Cannot claim: %s",L.t(n.assessment_cannot_claim))])
 	report_link(L.t("Set learner name"),edit_learner_name)
 	report_link(L.t("Export learner record"),export_learner_record)
 	report_link(L.t("Completion record"),func(): show_completion_record(record.data,show_learner_record))
@@ -1264,11 +1264,11 @@ func show_cohort_view() -> void:
 	var offered:={}
 	for level in rule.get("levels",{}):
 		var needed: Dictionary=CohortView.level_rule(rule,level)
-		lines.append(L.f("%s: at least %d/100 on average, no case below %d, on %s",[L.t(str(level).capitalize()),int(needed.min_score),int(needed.case_floor),", ".join(needed.mandatory_cases)]))
+		lines.append(L.f("%s: at least %d/100 on average, no case below %d, on %s",[L.t(str(level).capitalize()),int(needed.min_score),int(needed.case_floor),", ".join(needed.mandatory_cases.map(func(name): return L.t(name)))]))
 		for r in records:
 			var verdict: Dictionary=CohortView.evaluate(r,needed)
 			var who: String=r.display_name if not r.display_name.is_empty() else r.learner_id.left(6)
-			lines.append("  %s: %s %s" % [who,L.t("passes") if verdict.passes else L.t("does not pass"),"; ".join(verdict.reasons)])
+			lines.append("  %s: %s %s" % [who,L.t("passes") if verdict.passes else L.t("does not pass"),"; ".join(verdict.reasons.map(func(reason): return L.dynamic(reason)))])
 			if verdict.passes and not offered.has(r.learner_id+level):
 				offered[r.learner_id+level]=true
 				passed.append([r,level,verdict.mean,who])
@@ -1450,15 +1450,15 @@ func show_teaching_notes() -> void:
 		var notes: Dictionary=TeachingNotes.load_notes(f)
 		if not TeachingNotes.problem(f,notes).is_empty() or not TeachingNotes.case_problem(f,notes).is_empty(): continue
 		lines.append("
-"+notes.title)
+"+L.t(notes.title))
 		for key in TeachingNotes.case_keys(f):
 			var entry: Dictionary=notes.cases[key]
 			lines.append("
-"+key)
-			lines.append(L.f("Objective: %s",entry.objective))
-			lines.append(L.f("Watch for: %s",entry.watch_for))
-			for question in entry.questions: lines.append("· "+question)
-			lines.append(L.f("Example answer: %s",entry.example_answer))
+"+L.t(key.trim_suffix(".json").capitalize()))
+			lines.append(L.f("Objective: %s",L.t(entry.objective)))
+			lines.append(L.f("Watch for: %s",L.t(entry.watch_for)))
+			for question in entry.questions: lines.append("· "+L.t(question))
+			lines.append(L.f("Example answer: %s",L.t(entry.example_answer)))
 	report_link("Learner record and teaching notes",show_learner_record)
 	report_link("Back to shift results",show_report)
 	main.report_text.text="

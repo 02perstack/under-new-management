@@ -124,8 +124,8 @@ func open_workshop_library():
 		if row<0: return
 		var index: int=picker.get_item_metadata(row)
 		var note: Dictionary=TeachingNotes.for_scenario(str(cases[index][1])+".json")
-		var notes_text: String="" if note.is_empty() else "\n"+L.f("Objective: %s",note.objective)+"\n"+L.f("Watch for: %s",note.watch_for)
-		briefing.text=cases[index][2]+"\n"+Library.summary(cards[index])+notes_text+L.t("\nStarting replaces the current unsaved shift.")
+		var notes_text: String="" if note.is_empty() else "\n"+L.f("Objective: %s",L.t(note.objective))+"\n"+L.f("Watch for: %s",L.t(note.watch_for))
+		briefing.text=L.dynamic(cases[index][2])+"\n"+Library.summary(cards[index])+notes_text+L.t("\nStarting replaces the current unsaved shift.")
 	picker.item_selected.connect(describe)
 	var fill=func(_changed=null):
 		picker.clear()

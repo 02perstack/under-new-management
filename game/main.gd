@@ -348,6 +348,8 @@ func _ready() -> void:
 	if "--save-host" in launch_args: # #230: only when the provider asks for it
 		load("res://game/save_host.gd").start_saves(self)
 		return
+	# The panels below are built once. Built in English, their text is a key that the tree shows in the chosen language.
+	TranslationServer.set_locale("en")
 	theme=UiTheme.build()
 	DialogFit.watch(get_tree())
 	if get_tree().current_scene==self:
@@ -1125,6 +1127,15 @@ func set_status_text(text: String) -> String:
 func set_status(message: String) -> void:
 	status.text=L.dynamic(message)
 	if session_panels!=null: session_panels.show_result(status.text)
+
+## Pages, notices and the status line hold finished text, so after a language change nothing written before it stays.
+func language_changed() -> void:
+	inspector_history.clear()
+	hud.close_panels()
+	build_catalogue.hide()
+	if hud.change_marker!=null: hud.change_marker.hide()
+	set_status("")
+	refresh()
 
 ## A refusal: the reason on the status line with the refusal sound (ACC-970).
 func refuse(message: String) -> void:

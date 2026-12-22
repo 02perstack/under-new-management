@@ -30,7 +30,6 @@ const INK=UiTheme.INK
 const GLASS=Color("9fcfd0")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const PlannerRooms=preload("res://game/sim/planner_rooms.gd")
-const WorkplaceCatalogue=preload("res://game/sim/workplace_catalogue.gd")
 
 var mode: int=CUTAWAY
 var turn: int=0
@@ -265,4 +264,4 @@ static func clear_of(rect: Rect2, taken: Array) -> Rect2:
 
 ## Room signage text: catalogue room names are shown in the player's language (ACC-022).
 static func sign_caption(room_name: String) -> String:
-	return L.site_name(room_name,WorkplaceCatalogue.data()).to_upper()
+	return L.site_name(room_name).to_upper()
