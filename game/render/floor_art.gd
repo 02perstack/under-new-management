@@ -149,6 +149,7 @@ static func draw_item(canvas, id: String, cell: Vector2i, size: Vector2i, zoom: 
 
 ## Draws a sprite with its anchor at a screen point (vehicles, crew, dock doors).
 static func draw_at(canvas, id: String, at: Vector2, zoom: float, mirror: bool, tint: Color=Color.WHITE) -> bool:
+	if "floor_3d" in canvas and canvas.floor_3d.on: return true  # its 3D model is already there
 	var rec: Dictionary=sprite(id)
 	if rec.is_empty() or texture(id)==null: return false
 	var scale: float=base_scale()*zoom

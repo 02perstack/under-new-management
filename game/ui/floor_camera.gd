@@ -60,7 +60,7 @@ func enter_photo_mode() -> void:
 	if main.shell.is_open() or photo_hidden.size()>0: return
 	main.running=false
 	for node in main.get_children():
-		if node is Control and node.visible and node!=main.floor_backdrop: photo_hidden.append(node)
+		if node is Control and node.visible and node!=main.floor_backdrop and node!=main.floor_3d: photo_hidden.append(node)
 	for node in photo_hidden: node.hide()
 	photo_caption_label=Label.new()
 	photo_caption_label.text=photo_caption(main.model.s)
@@ -125,6 +125,7 @@ func save_view_settings() -> void:
 	var settings=ConfigFile.new()
 	settings.set_value("view","reduced_motion",main.reduced_motion)
 	settings.set_value("view","strong_grid",main.strong_grid)
+	settings.set_value("view","floor_3d",main.floor_3d.on)
 	if settings.save(VIEW_SETTINGS_PATH)!=OK:
 		main.set_status("View preference changed for this session. Could not save it.")
 

@@ -45,6 +45,10 @@ func build(ui, lines: Array) -> void:
 	ui.link(L.t("Go and look at the floor"),func():
 		ui.main.report_panel.hide()
 		ui.main.focus_station(machine))
+	if ui.main.floor_3d.Scene.available():
+		ui.link(L.t("Walk the floor in first person"),func():
+			ui.main.report_panel.hide()
+			ui.main.floor_3d.enter_eyes())
 	ui.link(L.f("Machine: %s (change)",at),func():
 		machine+=1
 		ui.open())

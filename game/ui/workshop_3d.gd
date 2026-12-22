@@ -5,7 +5,6 @@ extends Control
 const Scene=preload("res://game/render/workshop_3d_scene.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
-const IdleDuties=preload("res://game/sim/idle_duties.gd")
 const FLOOR_NOTE="Live 3D picture of your floor · drag to turn · wheel to zoom · arrows or W A S D to move. Buildings and plants outside are scenery."
 const LIBRARY_NOTE="Pick a model · drag to turn · wheel to zoom. Drafts: nobody has reviewed their technical accuracy."
 
@@ -30,9 +29,6 @@ var span: float=24.0
 var aim:=Vector3.ZERO
 var eye_level: bool=false
 var names_on: bool=true
-var seen_minute: int=-1
-var seen_model: int=0
-var seen_key: int=0
 
 static func open(host) -> Control:
 	if is_instance_valid(host.view_3d): return host.view_3d
@@ -68,7 +64,7 @@ func _ready() -> void:
 	labels.draw.connect(draw_labels)
 	add_child(labels)
 	make_bar()
-	refresh(true)
+	refresh()
 	run_button.grab_focus.call_deferred()
 
 func make_bar() -> void:
@@ -122,7 +118,7 @@ func close() -> void:
 	main.view_3d=null
 	hide()
 	queue_free()
-	Scene.unload.call_deferred()
+	if not main.floor_3d.on: Scene.unload.call_deferred()
 	main.queue_redraw()
 	main.hud.rail_button("Lenses").grab_focus()
 
@@ -211,26 +207,12 @@ func _process(delta: float) -> void:
 	if get_window().has_focus(): slide(delta)
 	run_button.text=L.t("Pause" if main.running else "Run")
 	refresh()
-	var moving: bool=main.running and not main.reduced_motion
 	if showing.is_empty():
-		main.floor_camera.index_crowds()
-		var progress: float=clampf(main.accumulator/main.SECONDS_PER_TICK,0.0,1.0) if moving and main.speed<=4 else 1.0
-		scene.animate(progress,moving,func(index: int) -> Vector3:
-			var shift: Vector2=main.floor_camera.side_by_side(main.model.s.workers[index],IdleDuties.shown_cell,0)
-			return Vector3(shift.x,0,shift.y))
-		main.floor_camera.crowds=[]
-		if moving: labels.queue_redraw()
+		if scene.animate_for(main): labels.queue_redraw()
 	else: Scene.run_clip(showing,str(showing.row.clip),not main.reduced_motion)
 
-## Looks at the simulation again when its minute, its model object or something the player changed has moved on.
-func refresh(force: bool=false) -> void:
-	if not showing.is_empty(): return
-	var key: int=hash([main.model.s.stations,main.model.s.get("site_items",[]),main.model.s.workers.size()]) if not main.running else seen_key
-	if not force and seen_minute==int(main.model.s.minute) and seen_model==main.model.get_instance_id() and seen_key==key: return
-	seen_minute=int(main.model.s.minute)
-	seen_model=main.model.get_instance_id()
-	seen_key=key
-	scene.refresh(main.model,func(index: int) -> String: return main.floor_painter.signal_state(main.model.station_activity(index),main.floor_painter.machine_state(index)))
+func refresh() -> void:
+	if not showing.is_empty() or not scene.follow(main): return
 	scene.hide_near_walls(Vector2(sin(yaw),cos(yaw)))
 	labels.queue_redraw()
 
@@ -269,7 +251,8 @@ func show_library(on: bool) -> void:
 		showing.node.queue_free()
 		showing={}
 		for child in scene.get_children(): if child is Node3D and not child is Light3D: child.show()
-		refresh(true)
+		scene.seen=[]
+		refresh()
 		home()
 
 func show_model() -> void:

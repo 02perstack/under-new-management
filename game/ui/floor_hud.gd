@@ -454,11 +454,18 @@ func build_lens_menu() -> void:
 	lens_menu.add_separator()
 	lens_menu.add_item("Walls",101)
 	lens_menu.add_item("Clearance",100)
-	if Workshop3D.Scene.available(): lens_menu.add_item("3D view",102)
+	if Workshop3D.Scene.available():
+		lens_menu.add_check_item("3D floor",103)
+		lens_menu.add_item("First person",104)
+		lens_menu.add_item("3D view",102)
 	lens_menu.id_pressed.connect(func(id: int):
 		if id==100: host.clearance_button.pressed.emit()
 		elif id==101: host.cycle_walls()
 		elif id==102: Workshop3D.open(host)
+		elif id==103:
+			host.floor_3d.set_on(not host.floor_3d.on)
+			host.floor_camera.save_view_settings()
+		elif id==104: host.floor_3d.enter_eyes()
 		else: host.set_floor_view(id)
 		sync())
 
@@ -470,7 +477,9 @@ func open_lens_menu() -> void:
 	lens_menu.set_item_tooltip(lens_menu.get_item_index(101),shown_keys(L.t("Cycle walls Up, Cutaway and Down (W)")))
 	lens_menu.set_item_text(lens_menu.get_item_index(100),L.t("Clearance"))
 	lens_menu.set_item_tooltip(lens_menu.get_item_index(100),L.t(host.TOOL_HELP["Clearance"]))
-	if lens_menu.get_item_index(102)>=0: lens_menu.set_item_text(lens_menu.get_item_index(102),L.t("3D view"))
+	if lens_menu.get_item_index(102)>=0:
+		for entry in [[102,"3D view"],[103,"3D floor"],[104,"First person"]]: lens_menu.set_item_text(lens_menu.get_item_index(entry[0]),L.t(entry[1]))
+		lens_menu.set_item_checked(lens_menu.get_item_index(103),host.floor_3d.on)
 	var button: Button=rail_button("Lenses")
 	var at: Rect2=button.get_global_rect()
 	lens_menu.popup(Rect2i(Vector2i(at.end.x+6,at.position.y),Vector2i.ZERO))

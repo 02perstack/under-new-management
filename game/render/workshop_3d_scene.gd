@@ -439,8 +439,17 @@ func refresh_shell(model) -> void:
 		box(shell,Vector3(-tile*0.5-9.0 if side<0 else width-tile*0.5+9.0,-0.12,depth*0.5-tile*0.5),Vector3(18.0,0.1,depth+12.0),asphalt())
 	for wall in walls(model): add_wall(wall)
 	var groups: Dictionary={}
-	for piece in surroundings(model): groups.get_or_add(piece[0],[]).append(piece[1])
-	for id in groups: scatter(id,groups[id])
+	for piece in surroundings(model):
+		var side:=Vector2.ZERO
+		if str(piece[0]).begins_with("world_"):  # scenery is left out with the wall it stands behind
+			var from:=Vector2(piece[1].origin.x-width*0.5,piece[1].origin.z-depth*0.5)
+			side=Vector2(signf(from.x),0) if absf(from.x)/width>absf(from.y)/depth else Vector2(0,signf(from.y))
+		groups.get_or_add([piece[0],side],[]).append(piece[1])
+	for group in groups:
+		var holder:=Node3D.new()
+		shell.add_child(holder)
+		scatter(group[0],groups[group],holder)
+		if group[1]!=Vector2.ZERO: shell_walls.append([holder,group[1],true])
 
 var _finishes: Dictionary={}
 func finish_cached(id: String, metres: float) -> StandardMaterial3D:
@@ -477,7 +486,7 @@ func add_wall(wall: Array) -> void:
 	if not wall[3]:
 		box(holder,Vector3(middle.x,ROOM_HEIGHT*0.5,middle.y),Vector3(run if along_x else 0.12,ROOM_HEIGHT,0.12 if along_x else run),finish_cached("block",3.2))
 		return
-	shell_walls.append([holder,wall[2]])
+	shell_walls.append([holder,wall[2],false])
 	box(holder,Vector3(middle.x,0.55,middle.y),Vector3(run if along_x else 0.3,1.1,0.3 if along_x else run),finish_cached("block",3.2))
 	# Above the plinth: insulated panels with every third one a window, each squeezed to share the run evenly.
 	var count: int=maxi(1,roundi(run/4.0))
@@ -510,13 +519,40 @@ func scatter(id: String, spots: Array, parent: Node3D=null) -> void:
 		(parent if parent!=null else shell).add_child(shown)
 	pattern.free()
 
-## Leaves out the outer walls between the camera and the floor.
-func hide_near_walls(towards_camera: Vector2) -> void:
-	for wall in shell_walls: wall[0].visible=wall[1].dot(towards_camera)<0.15
+## Leaves out the outer walls, and the scenery beyond them, between the camera and the floor.
+func hide_near_walls(towards_camera: Vector2) -> void: show_walls(0,towards_camera)
 
-func refresh(model, state_of: Callable) -> void:
+## `mode` is the floor's own wall setting (WallView): up, cutaway or down.
+func show_walls(mode: int, towards_camera: Vector2) -> void:
+	for wall in shell_walls:
+		var near: bool=wall[1].dot(towards_camera)>=0.15
+		wall[0].visible=not near and (wall[2] or mode!=WallView.DOWN)
+
+var seen: Array=[]
+## Looks at the simulation again when its minute, its model or something the player changed has moved on. True if it did.
+func follow(main, with_owner_hidden: bool=false) -> bool:
+	var model=main.model
+	var now: Array=[int(model.s.minute),model.get_instance_id(),main.owner_pos,with_owner_hidden,TranslationServer.get_locale(),
+		0 if main.running else hash([model.s.stations,model.s.get("site",{}),model.s.workers.size(),model.s.jobs.size()])]
+	if now==seen: return false
+	seen=now
+	var owner: Dictionary={} if with_owner_hidden else {"owner":entry("crew_office",spot(Vector2(main.owner_pos),tile_m(model)),PI,1.0,"Look")}
+	refresh(model,func(index: int) -> String: return main.floor_painter.signal_state(model.station_activity(index),main.floor_painter.machine_state(index)),owner)
+	return true
+
+## Moves people and parts for this moment. True while anything is moving.
+func animate_for(main) -> bool:
+	var moving: bool=main.running and not main.reduced_motion
+	main.floor_camera.index_crowds()
+	animate(clampf(main.accumulator/main.SECONDS_PER_TICK,0.0,1.0) if moving and main.speed<=4 else 1.0,moving,func(index: int) -> Vector3:
+		var shift: Vector2=main.floor_camera.side_by_side(main.model.s.workers[index],IdleDuties.shown_cell,0)
+		return Vector3(shift.x,0,shift.y))
+	main.floor_camera.crowds=[]
+	return moving
+
+func refresh(model, state_of: Callable, extra: Dictionary={}) -> void:
 	refresh_shell(model)
-	var wanted: Dictionary=things(model,state_of)
+	var wanted: Dictionary=things(model,state_of).merged(extra)
 	for key in figures.keys():
 		if not wanted.has(key) or wanted[key].id!=figures[key].id:
 			figures[key].node.queue_free()
