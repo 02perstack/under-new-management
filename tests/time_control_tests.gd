@@ -84,7 +84,7 @@ func first_shift_waits_for_minute_71(game) -> void:
 	check(game.status.modulate.a==1.0 and hud.status_box.modulate.a==1.0,"the pause explanation lasts beyond an ordinary notice")
 	game.people_panel.show()
 	hud.sync_notice(10000)
-	check(game.status.modulate.a==0.0,"the notice stays clear of the crew panel")
+	check(game.status.modulate.a==(0.0 if hud.status_box.get_global_rect().intersects(game.people_panel.get_global_rect()) else 1.0),"the notice stays clear of the crew panel, and in sight beside it")
 	game.people_panel.hide()
 	game.reduced_motion=true
 	hud.sync_notice(20000)
