@@ -37,8 +37,10 @@ const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","
 	"service_idle","hand_over","order_spare","place_machine","upgrade","emergency_loan",
 	"speak_up","check_fix",
 	"hold_lot","scrap_lot","return_lot","read_meter",
-	"repair","hold_assembly","coach_setup"]
+	"repair","hold_assembly","coach_setup",
+	"walk_find","stand_in_fix","sort_lot","warn_customers"]
 const MAX_TICKS=60
+const MEASURING="Customer told that parts of this order are being measured."
 
 static func data() -> Dictionary:
 	var parsed=JSON.parse_string(FileAccess.get_file_as_string(FILE))
@@ -87,6 +89,10 @@ static func facts() -> Dictionary:
 		"can_inspect":func(m): return _names(m,func(w): return 2 in w.skills),
 		"dock_limit":func(m): return m.dollars(int(m.s.get(Delegation.KEY,{}).get("roles",{}).get("dock",{}).get("limit",0))),
 		"time_agreed":func(m): return _names(m,func(w): return w.has("personal_leave")),
+		"kept":func(m): return str(_kept(m)),
+		"readings":func(m): return " · ".join(m.s.stations.map(func(st): return "%d" % int(st.get("wear",0)))),
+		"orders_waiting":func(m): return str(_lot_orders(m).filter(func(job): return int(job.finished)<0 and m.s.supply.lots[0].get("held",false)).size()),
+		"floor_lead":func(m): return Delegation.worker_name(m,int(Delegation.acting(m,"floor").index)) if not Delegation.acting(m,"floor").is_empty() else "",
 	}
 
 static func _names(model, wanted: Callable) -> String:
@@ -150,7 +156,36 @@ static func measures() -> Dictionary:
 		"signed_off":func(m): return int(m.s.workers[0].skills.size()>1),
 		"apprentice_skills":func(m): return m.s.workers[0].skills.size(),
 		"teaching_steps":func(m): return m.s.get("leadership",{}).get("teach",{}).values().reduce(func(total,row): return total+row.steps.size(),0),
+		"sent":func(m): return m.s.jobs.filter(func(job): return int(job.finished)>=0).size(),
+		"kept":func(m): return _kept(m),
+		"sent_late":func(m): return int(measures()["sent"].call(m))-_kept(m),
+		"limit_left":func(m): return Delegation.remaining(m,"gm"),
+		"concerns":func(m): return Safety.indicators(m.s).concerns_raised,
+		"restarted":func(m): return Safety.reports(m.s).filter(func(r): return r.has("restart")).size(),
+		"service_due":func(m): return m.s.stations.filter(func(st): return int(st.get("wear",0))>=m.SERVICE_INTERVAL and int(st.get("service_left",0))==0).size(),
+		"can_service":func(m): return int(int(measures()["service_due"].call(m))>0 and Delegation.remaining(m,"gm")>=m.SERVICE_COST),
+		"gm_limit":func(m): return int(m.s.delegation.roles.gm.limit),
+		"long_meeting":func(m): return int(m.s.get("huddle",{}).get("records",[]).any(func(held): return int(held.minutes)>=15)),
+		"assemblers":func(m): return m.s.workers.filter(func(worker): return m.ASSEMBLY in worker.skills).size(),
+		"mara_can_learn":func(m): return int(m.ASSEMBLY not in m.s.workers[0].skills),
+		"sam_may_lead":func(m): return int(Delegation.qualified(m,"floor",3)),
+		"people_well":func(m): return int(_crew_score(m,1,"trust")>=55 and _crew_score(m,2,"voice")>=55),
+		"quick_restart":func(m): return int(Safety.reports(m.s).all(func(r): return r.has("restart") and int(r.restart.minute)-int(r.minute)<=15)),
+		"told_in_time":func(m): return int(_lot_orders(m).all(func(job): return job.trace.any(func(line): return str(line).contains(MEASURING)) or _vouched(m,job) and int(job.finished)>=0 and int(job.finished)<=int(job.due))),
+		"suspect_sent":func(m): return _lot_orders(m).filter(func(job): return int(job.finished)>=0 and not _vouched(m,job)).size(),
+		"none_suspect":func(m): return int(measures()["suspect_sent"].call(m)==0),
+		"lot_held":func(m): return int(m.s.supply.lots[0].get("held",false)),
+		"may_release":func(m): return int(int(m.s.supply.lots[0].get("sample_review",{}).get("failures",0))==0),
+		"second_load":func(m): return int(int(m.s.supply.received[0])>=32),
 	}
+
+## The orders made from the first delivery, and whether every part of one had been measured before it left (#468).
+static func _lot_orders(model) -> Array:
+	return model.orders_for_material_lot(0).map(func(id): return model.s.jobs[int(id)])
+
+static func _vouched(model, job: Dictionary) -> bool:
+	var review: Dictionary=model.s.supply.lots[0].get("sample_review",{})
+	return not review.is_empty() and int(review.failures)==0 and (int(job.finished)<0 or int(review.minute)<=int(job.finished))
 
 ## How a crew member feels after the day's conversations (#106): trust or voice, 0-100, 50 at the start.
 static func _crew_score(model, index: int, field: String) -> int:
@@ -195,6 +230,9 @@ static func _metal_checks(model) -> Array:
 static func _metal_first(model) -> bool:
 	var checks: Array=_metal_checks(model)
 	return not checks.is_empty() and model.s.jobs.all(func(j): return j.status!="Delivered" or int(j.finished)>=int(checks.min()))
+## Orders delivered by their promised time on every shift so far; on_time starts again each morning.
+static func _kept(model) -> int:
+	return model.s.jobs.filter(func(job): return int(job.finished)>=0 and int(job.finished)<=int(job.due)).size()
 
 static func measured(model, role: Dictionary) -> Dictionary:
 	var values: Dictionary={}
@@ -419,8 +457,8 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			var moved: String=model.move_stock_lot(int(d.lot),int(d.destination))
 			return {"ok":moved.begins_with("Moving"),"text":moved}
 		"sample_lot":
-			var sampled: String=model.record_lot_sample(int(d.lot),int(d.get("checked",1)),0,str(d.note))
-			return {"ok":sampled.contains(" 0 of %d failed" % int(d.get("checked",1))),"text":sampled}
+			var sampled: String=model.record_lot_sample(int(d.lot),int(d.get("checked",1)),int(d.get("failed",0)),str(d.note))
+			return {"ok":sampled.contains(" %d of %d failed" % [int(d.get("failed",0)),int(d.get("checked",1))]),"text":sampled}
 		"release_lot":
 			var released: String=model.set_material_lot_hold(int(d.lot),false)
 			return {"ok":released.contains("released"),"text":released}
@@ -538,8 +576,10 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 		"repair":
 			# Only for a machine that is down; without a part nothing is tried, so waiting for one does not fill the audit.
 			var down: Dictionary=model.s.stations[int(d.station)]
-			if not down.get("broken",false) or int(down.get("service_left",0))>0: return {"ok":true,"text":""}
-			if int(model.s.supply.get("spares",0))<=0: return {"ok":false,"text":"Order a spare part from Materials and purchasing."}
+			# With `watch` someone stands ready for a breakdown that may never come, and says nothing if it does not.
+			var watch: bool=d.get("watch",false)
+			if not down.get("broken",false) or int(down.get("service_left",0))>0: return {"ok":not watch,"text":""}
+			if int(model.s.supply.get("spares",0))<=0: return {"ok":false,"text":"" if watch else "Order a spare part from Materials and purchasing."}
 			return Delegation.act(model,"floor","service",int(d.station))
 		"hold_assembly":
 			if bool(model.s.get("quality_hold",false))==bool(d.held): return {"ok":true,"text":""}
@@ -550,6 +590,26 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			if not _stand_by(model,d.get("free",[])): return {"ok":false,"text":"Coaching needs an available Assembly worker."}
 			var coached: String=model.coach_setup()
 			return {"ok":coached.contains("is coaching"),"text":coached}
+		"walk_find":
+			# Someone who goes to look finds the hazard, unless it has been told already.
+			if Safety.reports(model.s).any(func(r): return int(r.station)==int(d.station)): return {"ok":false,"text":""}
+			return _apply(model,d.merged({"do":"make_safe"},true))
+		"stand_in_fix":
+			# Whoever leads the floor now checks the machine and restarts it. With nobody named it waits, until the manager names someone.
+			if not Safety.reports(model.s).any(func(r): return not r.has("restart")): return {"ok":false,"text":""}
+			if Delegation.acting(model,"floor").is_empty() and d.has("name"): Delegation.appoint(model,"floor",1,int(d.name),80)
+			var cover: Dictionary=Delegation.acting(model,"floor")
+			return {"ok":false,"text":""} if cover.is_empty() else _apply(model,d.merged({"do":"lead_fix","worker":int(cover.index)},true))
+		"sort_lot":
+			# Every part and sheet of a held lot is measured: what passes is released, sheets still on the shelf are scrapped.
+			var lot: Dictionary=model.s.supply.lots[int(d.lot)]
+			if not lot.get("held",false): return {"ok":false,"text":""}
+			model.record_lot_sample(int(d.lot),int(lot.received),0,str(d.note))
+			model.scrap_held_stock(int(d.lot))
+			return _apply(model,{"do":"release_lot","lot":d.lot})
+		"warn_customers":
+			for job in _lot_orders(model): if not job.trace.any(func(line): return str(line).contains(MEASURING)): model.trace_order(job,MEASURING)
+			return {"ok":true,"text":""}
 		"huddle": return Huddle.hold(model,d.participants.map(func(p): return int(p)),Huddle.keys(Huddle.board(model)),int(d.minutes),bool(d.listen))
 	return {"ok":false,"text":"Unknown decision."}
 
@@ -578,15 +638,19 @@ static func _setup(model, setup: Dictionary) -> void:
 	for appointment in setup.get("appoint",[]):
 		Delegation.appoint(model,str(appointment.role),int(appointment.holder),int(appointment.backup),int(appointment.limit))
 	model.s.supply.spares=int(setup.get("spares",1))
-	for index in setup.get("wear",{}): model.s.stations[int(index)].wear=int(setup.wear[index])
 	for index in setup.get("broken",[]): model.s.stations[int(index)].broken=true
 	for given in setup.get("notices",[]):
 		Wellbeing.ensure(model)
 		model.s.workers[int(given.worker)].wellbeing.notice={"given_shift":1,"leave_shift":int(given.leave_shift),"cause":str(given.cause)}
 	for index in setup.get("wear",{}): model.s.stations[int(index)].wear=int(setup.wear[index])
+	for index in setup.get("voice",{}): Talk.trust_map(model)[index]=Talk.state_for(model,int(index)).merged({"voice":int(setup.voice[index])},true)
 	for index in setup.get("cells",{}): model.s.stations[int(index)].cell=setup.cells[index].map(func(at): return int(at))
 	for index in setup.get("complex",[]): model.s.jobs[int(index)].spec=2
 	if setup.has("dues"): model.set_due_dates(setup.dues.map(func(due): return int(due)))
+	if setup.get("scrap_opening",false):
+		model.ensure_material_lots()
+		model.set_material_lot_hold(0,true)
+		model.scrap_held_stock(0)
 	if setup.has("kaizen"): Kaizen.configure(model,setup.kaizen)
 	for absence in setup.get("absences",[]): model.s.workers[int(absence.worker)].incident_absences=[[0,int(absence.until)]]
 	if setup.has("supplier_profiles"): Supplier.configure(model,setup.supplier_profiles)
