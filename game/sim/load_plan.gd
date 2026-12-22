@@ -69,6 +69,9 @@ static func from_stock(model, order_id: String) -> bool:
 	var family: String=Ledger.item_id(str(order.item))
 	if Items.find(model.s.get("production_definition",{}).get("items",[]),family).get("kind","")!="manufactured": return false
 	if not model.s[Ledger.KEY].items.keys().any(func(key): return Ledger.item_id(key)==family): return false
+	# A save from before lots were packed: an order with a load that names no lot stays with the floor.
+	for unit_load in model.s.get(Packaging.KEY,{}).get("loads",[]):
+		if unit_load.contents.any(func(line): return line.get("order","")==order_id and line.get("lots",[]).is_empty()): return false
 	# An order the floor already started, or one shared by several floor orders, keeps the floor's own handover.
 	var jobs: Array=model.s.jobs.filter(func(job): return job.get("outbound_order","")==order_id)
 	return jobs.is_empty() or (jobs.size()==1 and int(jobs[0].get("started",-1))<0)
@@ -164,7 +167,7 @@ static func lots_issue(state: Dictionary) -> String:
 	for record in state.get(Ledger.KEY,{}).get("lots",[]):
 		if not record.has("load"): continue
 		var unit_load: Dictionary=find(state.get(Packaging.KEY,{}).get("loads",[]),record.load)
-		var lines: Array=unit_load.get("contents",[]).filter(func(line): return line.item==record.item and lot_label(int(record.id)) in line.lots)
+		var lines: Array=unit_load.get("contents",[]).filter(func(line): return line.item==record.item and lot_label(int(record.id)) in line.get("lots",[]))
 		if lines.size()!=1 or (record.state=="shipped")!=(unit_load.state in ["departed","delivered","refused","returned"]): return "Lot %d does not match load %s." % [int(record.id)+1,record.load]
 		units[record.load]=int(units.get(record.load,0))+int(record.quantity)
 		if units[record.load]>int(lines[0].qty): return "Lot %d does not match load %s." % [int(record.id)+1,record.load]

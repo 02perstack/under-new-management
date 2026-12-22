@@ -28,6 +28,7 @@ func _initialize() -> void:
 	duplicate_component_lines()
 	desk_journey()
 	held_lots_keep_their_order()
+	old_desk_save()
 	print("Revision reconcile: %d checks, %d failures." % [checks,failures])
 	if failures==0: print("PASS: two revisions, split shipments, $1,120 invoiced and collected once, reload, wrong-order refusal and duplicate bill lines; and one desk journey from a rejected part to $1,219 paid, with named lots, staffed loading and a late truck.")
 	quit(1 if failures>0 else 0)
@@ -324,11 +325,29 @@ func desk_journey() -> void:
 	check(Ledger.reconcile(book).is_empty(),"every unit reconciles")
 	check(model.s.jobs.slice(0,3).all(func(job): return job.status=="Delivered" and int(job.started)<0),"the three floor orders closed without being made twice")
 	check(desk.money_lines("OA").size()==2 and desk.money_lines("OA")[0].ends_with("paid at minute 80 · statement reference order:0:SH-0001"),"the order page names its statement entries: "+str(desk.money_lines("OA")))
+	var no_loader: Dictionary=model.s.duplicate(true)
+	no_loader[LoadPlan.KEY].shipments[0].handler=99
+	check(LoadPlan.valid_state(model.s) and not LoadPlan.valid_state(no_loader),"a save whose truck was loaded by nobody on the crew is refused")
 	for field in ["load","state"]:
 		var bad: Dictionary=model.s.duplicate(true)
 		for record in bad[Ledger.KEY].lots:
 			if record.get("load","")=="LD-0005": record[field]={"load":"LD-0001","state":"blocked"}[field]
 		check(not LoadPlan.valid_state(bad),"a save whose packed lots do not match their load is refused (%s)" % field)
+
+## A save from before #21: a load that names no lot. It loads, and the floor still makes and hands over that order.
+func old_desk_save() -> void:
+	var host:=Host.new()
+	host.model=desk_model()
+	check(make(host.model,5,2).has("lot"),"five guards are stocked")
+	var desk=Desk.new(host)
+	check(desk.pack("OA",2,"PK1").begins_with("Packed"),"two are packed for OA")
+	for record in host.model.s[Ledger.KEY].lots: record.erase("load")
+	desk.pk().loads[0].contents[0].lots=[]
+	reload(host)
+	check(not LoadPlan.from_stock(host.model,"OA") and LoadPlan.from_stock(host.model,"OC"),"only the order with the old load keeps the old way")
+	host.model.toggle_release_pause()
+	for tick in 60: host.model.tick()
+	check(int(host.model.s.jobs[0].started)>=0 and int(host.model.s.jobs[2].started)<0,"the floor makes OA, not OC")
 
 func held_lots_keep_their_order() -> void:
 	var host:=Host.new()
