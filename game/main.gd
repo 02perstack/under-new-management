@@ -1054,6 +1054,11 @@ func make_inventory_panel() -> void:
 		purchase.pressed.connect(func(): report_action(model.buy_material.bind(kind,hud_panels.order_supplier(kind))); hud_panels.refresh_inventory())
 		inventory_content.add_child(purchase)
 		material_buttons.append(purchase)
+	var material_plan=Button.new()
+	material_plan.name="MaterialPlan"
+	material_plan.text="Material plan"
+	material_plan.pressed.connect(inventory_surface.open_plan)
+	inventory_content.add_child(material_plan)
 	var compare_suppliers=Button.new()
 	compare_suppliers.name="CompareSuppliers"
 	compare_suppliers.text="Compare suppliers"

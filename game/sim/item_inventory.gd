@@ -4,6 +4,7 @@ const Receipt=preload("res://game/sim/receiving.gd")
 const Units=preload("res://game/sim/units.gd")
 const Ledger=preload("res://game/sim/ledger.gd")
 const MAX_COUNT=10000000
+const LEAD=12 ## minutes from order to dock for a parts truck
 
 static func valid_key(key) -> bool:
 	return key is String and key.length()<=60 and "\n" not in key and "\r" not in key and key.contains("@") and key.get_slice_count("@")==2 and not key.get_slice("@",0).strip_edges().is_empty() and Units.whole(key.get_slice("@",1).to_int(),1,100000) and str(key.get_slice("@",1).to_int())==key.get_slice("@",1)
@@ -227,8 +228,7 @@ static func receive(model,key: String,units: int) -> String:
 static func schedule_delivery(model,key: String,units: int,record: Dictionary) -> String:
 	var receiving: Dictionary=model.s.supply.receiving
 	if units>receiving.capacity: return "That purchase exceeds receiving dock capacity."
-	var delay: int=12
-	var arrival: int=model.s.minute+delay
+	var arrival: int=model.s.minute+LEAD
 	var horizon: int=model.s.get("workplace",{}).get("run_minutes",model.shift_start()+model.SHIFT_LENGTH)
 	if arrival+int(receiving.unload_minutes)>=horizon: return "The earliest unload falls after shift close."
 	var sequence: int=int(model.s.get("item_dock_sequence",0))+1

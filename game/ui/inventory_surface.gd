@@ -910,6 +910,8 @@ func open_ledger() -> void: open_page(show_ledger)
 func open_dock() -> void: open_page(show_dock)
 func open_rules() -> void: open_page(show_rules)
 func open_flow() -> void: open_page(show_flow)
+## #195: what the accepted orders still need from stock, and when to buy it.
+func open_plan() -> void: load("res://game/ui/material_plan_page.gd").new(main).open()
 func open_zone(zone_id: String): open_page(func(): show_ledger(zone_id))
 
 var shown_state: int=0
