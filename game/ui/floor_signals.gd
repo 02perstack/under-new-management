@@ -307,7 +307,7 @@ func update_notice() -> void:
 		notice.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		notice.vertical_alignment=VERTICAL_ALIGNMENT_BOTTOM
 		notice.grow_vertical=Control.GROW_DIRECTION_BEGIN
-		notice.position=Vector2(470,630)
+		notice.position.y=630
 		notice.size=Vector2(500,90)
 		notice.add_theme_font_size_override("font_size",20)
 		notice.add_theme_color_override("font_color",Color("fffaf0"))
@@ -316,6 +316,7 @@ func update_notice() -> void:
 		main.ui.add_child(notice)
 	notice.visible=not main.report_panel.visible and not good.is_empty()
 	if good.is_empty(): return
+	notice.position.x=470.0+main.extra_width*0.5
 	notice.text="\n".join(good.slice(-2).map(func(event): return event.text))
 	notice.modulate.a=news_alpha(good.back())
 

@@ -89,8 +89,13 @@ func take_photo() -> void:
 	leave_photo_mode()
 	main.set_status(L.f("Photo saved to %s",ProjectSettings.globalize_path(path)) if not path.is_empty() else L.t("The photo could not be saved."))
 
+## V04: a point of the 1440 x 900 design on this canvas, which is wider on a phone.
+func middle(point: Vector2) -> Vector2:
+	return point+Vector2(main.extra_width*0.5,0)
+
+
 func centre_floor(cell: Vector2i, target: Vector2=Vector2(720,490)) -> void:
-	main.pan+=target-iso(Vector2(cell))
+	main.pan+=middle(target)-iso(Vector2(cell))
 	main.queue_redraw()
 
 
@@ -567,7 +572,7 @@ func handle_floor_cursor(event: InputEventKey) -> bool:
 
 func keep_floor_cursor_in_view() -> void:
 	var point: Vector2=iso(Vector2(main.hover))
-	var right: float=1080.0 if main.active_drawer=="machine" else 1300.0
+	var right: float=main.extra_width+(1080.0 if main.active_drawer=="machine" else 1300.0)
 	var left: float=320.0 if main.active_drawer=="orders" else 140.0
 	main.pan+=Vector2(clampf(point.x,left,right),clampf(point.y,290.0,718.0))-point
 
@@ -671,7 +676,7 @@ func show_legend() -> void:
 	var legend: Label=main.overlay_legend
 	legend.text=main.floor_painter.lens_legend()
 	legend.visible=not legend.text.is_empty()
-	UiTheme.fit_plate(legend,720.0)
+	UiTheme.fit_plate(legend,middle(Vector2(720,0)).x)
 
 
 func wall_focus_cell():
@@ -702,7 +707,7 @@ func rotate_camera(step: int) -> void:
 	main.queue_redraw()
 
 
-func zoom_camera(amount: float, anchor: Vector2=ZOOM_ANCHOR) -> void:
+func zoom_camera(amount: float, anchor: Vector2=middle(ZOOM_ANCHOR)) -> void:
 	# B5: keep the exact point under the cursor still, not the centre of its tile.
 	var cell: Vector2=floor_point(anchor)
 	main.zoom=clampf(main.zoom+amount,0.7,1.5)
@@ -720,9 +725,9 @@ func fit_site_camera() -> void:
 	var width: float=main.model.site_width()
 	var height: float=main.model.site_height()
 	main.zoom=minf(DEFAULT_ZOOM,minf(1170.0/((width+height)*31.0),520.0/((width+height)*15.5)))
-	main.pan=Vector2(720,490)-main.origin-Vector2((width-height)*15.5,(width+height-2.0)*7.75)*main.zoom
+	main.pan=middle(Vector2(720,490))-main.origin-Vector2((width-height)*15.5,(width+height-2.0)*7.75)*main.zoom
 	if main.wall_view.turn!=0:
 		main.wall_view.set_site(main.model.site_width(),main.model.site_height())
-		main.pan+=Vector2(720,490)-iso(Vector2(width-1,height-1)*0.5)
+		main.pan+=middle(Vector2(720,490))-iso(Vector2(width-1,height-1)*0.5)
 	main.owner_pos=Vector2(main.model.receiving_cell())
 	main.owner_path=[]
