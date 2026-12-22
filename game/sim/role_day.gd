@@ -82,7 +82,13 @@ static func facts() -> Dictionary:
 ## uses in `play.measures`; its texts show them as {name} and its goals name them as `fact`.
 static func measures() -> Dictionary:
 	return {
+		"trust_1":func(m): return _crew_score(m,1,"trust"),
+		"voice_2":func(m): return _crew_score(m,2,"voice"),
 	}
+
+## How a crew member feels after the day's conversations (#106): trust or voice, 0-100, 50 at the start.
+static func _crew_score(model, index: int, field: String) -> int:
+	return int(Talk.state_for(model,index)[field])
 
 static func measured(model, role: Dictionary) -> Dictionary:
 	var values: Dictionary={}
