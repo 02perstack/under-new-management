@@ -1,5 +1,6 @@
 extends AcceptDialog
 const L=preload("res://game/ui/localization.gd")
+const UiTheme=preload("res://game/ui/ui_theme.gd")
 
 const Checks=preload("res://game/sim/scenario_preflight.gd")
 const ALL="All findings"
@@ -33,7 +34,7 @@ static func text_size(window: Vector2i, base: int) -> int:
 func setup(host, button: Control) -> void:
 	editor=host
 	opener=button
-	var window_size: Vector2i=host.get_tree().root.size
+	var window_size: Vector2i=UiTheme.window_pixels(host.get_tree().root)
 	if scale_factor(window_size)<0.72:
 		theme=Theme.new()
 		theme.default_font_size=maxi(16,text_size(window_size,13))

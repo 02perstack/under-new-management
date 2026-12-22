@@ -635,7 +635,7 @@ func update_tab_order() -> Array[Control]:
 func update_menu_layout() -> void:
 	if shell_panel==null: return
 	var logical_size=size
-	var pixels=Vector2(get_window().size)
+	var pixels=Vector2(UiTheme.window_pixels(get_window()))
 	if logical_size.x<=0 or logical_size.y<=0: return
 	var scale_factor=minf(pixels.x/DESIGN_SIZE.x,pixels.y/DESIGN_SIZE.y)
 	# Keep menu text readable when the main game canvas is scaled down.

@@ -359,7 +359,7 @@ func open_casual_orders() -> void:
 		dialog.hide()
 		dialog.queue_free()
 		open_owner_book.call_deferred())
-	var window_size: Vector2i=main.get_window().size
+	var window_size: Vector2i=DeskTheme.window_pixels(main.get_window())
 	var scale_factor:=minf(window_size.x/1440.0,window_size.y/900.0)
 	var compact: bool=scale_factor<0.72
 	var target_height:=maxi(44,ceili(44.0/maxf(scale_factor,0.1)))

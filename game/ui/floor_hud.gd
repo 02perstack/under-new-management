@@ -993,7 +993,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	var caption: int=(16 if compact else 11)+extra
 	var value: int=(24 if compact else 18)+extra
 	# #326: in a small window, canvas sizes grow so targets stay at least 44 pixels on screen.
-	var window: Vector2i=host.get_window().size if host.is_inside_tree() else Vector2i(1440,900)
+	var window: Vector2i=UiTheme.window_pixels(host.get_window()) if host.is_inside_tree() else Vector2i(1440,900)
 	var target: float=maxf(UiTheme.TARGET,UiTheme.on_screen(44.0,window)) if compact else float(UiTheme.TARGET)
 	var row_height: float=maxf(60.0,UiTheme.on_screen(46.0,window)) if compact else 50.0
 	var top: float=14.0
@@ -1843,7 +1843,7 @@ func sync_notice(now_ms: int) -> void:
 		notice_until=now_ms+NOTICE_MS
 		var font: Font=host.status.get_theme_font("font")
 		# #62: a long notice in a small window gets smaller, never below 12 pixels on screen, before it is cut short.
-		var least: int=mini(status_font,ceili(UiTheme.on_screen(12.0,host.get_window().size)))
+		var least: int=mini(status_font,ceili(UiTheme.on_screen(12.0,UiTheme.window_pixels(host.get_window()))))
 		var fitted: int=status_font
 		while fitted>least and font.get_string_size(notice_text,HORIZONTAL_ALIGNMENT_LEFT,-1,fitted).x+28.0>1200.0-notice_left: fitted-=1
 		host.status.add_theme_font_size_override("font_size",fitted)

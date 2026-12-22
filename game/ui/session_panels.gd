@@ -1094,7 +1094,7 @@ func pin_report_action(source: Button) -> void:
 	primary_action.show()
 
 func format_work_dialog(dialog: ConfirmationDialog, body: VBoxContainer, feedback: Label) -> void:
-	var pixels: Vector2=Vector2(host.get_window().size)
+	var pixels: Vector2=Vector2(UiTheme.window_pixels(host.get_window()))
 	var scale: float=minf(pixels.x/DESIGN_SIZE.x,pixels.y/DESIGN_SIZE.y)
 	var large: bool=host.shell.settings.get_value("accessibility","floor_text",false)
 	var font_size: int=roundi((18.0 if large else 16.0)/clampf(scale,0.44,1.0))
@@ -1226,7 +1226,7 @@ func layout_all() -> void:
 func layout_panel(panel: PanelContainer) -> void:
 	if not is_inside_tree(): return
 	var logical: Vector2=host.ui.size
-	var pixels=Vector2(host.get_window().size)
+	var pixels=Vector2(UiTheme.window_pixels(host.get_window()))
 	if logical.x<=0 or logical.y<=0 or pixels.x<=0 or pixels.y<=0: return
 	var canvas_scale=minf(pixels.x/DESIGN_SIZE.x,pixels.y/DESIGN_SIZE.y)
 	var text_scale=clampf(1.0/maxf(canvas_scale,0.01),1.0,2.0)

@@ -64,6 +64,11 @@ func run() -> void:
 	await check_window(Vector2i(1440,900),false)
 	await check_window(Vector2i(1024,640),true)
 	await check_window(Vector2i(960,600),true)
+	# V03: a phone's browser window is measured in page pixels, so its text gets the small-window sizes.
+	check(UiTheme.page_pixels(Vector2i(2532,1170),3.0)==Vector2i(844,390),"three device pixels make one page pixel on a phone")
+	check(not UiTheme.compact_window(Vector2i(2532,1170)) and UiTheme.compact_window(UiTheme.page_pixels(Vector2i(2532,1170),3.0)),"a phone held sideways gets the compact layout")
+	check(UiTheme.page_pixels(Vector2i(1440,900),1.0)==Vector2i(1440,900) and UiTheme.page_pixels(Vector2i(1440,900),0.8)==Vector2i(1440,900),"an ordinary screen or a zoomed-out page is measured as it is")
+	await check_window(Vector2i(844,390),true)
 	await check_window(Vector2i(1440,900),false)
 	if failures.is_empty():
 		print("PASS: a small window keeps 44-pixel targets and readable text in a compact layout with an icon rail and no overlaps.")

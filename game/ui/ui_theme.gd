@@ -412,6 +412,14 @@ static func pin_back(panel: PanelContainer, back: Button) -> void:
 	back.set_meta("pinned_back",true)
 
 
+## V03: the window measured in page pixels. A phone browser packs two or three device pixels into one page pixel, so
+## its window counts as large while its text is tiny; only the web build is measured this way.
+static func window_pixels(window: Window) -> Vector2i:
+	return page_pixels(window.size,DisplayServer.screen_get_scale() if OS.has_feature("web") else 1.0)
+
+static func page_pixels(size: Vector2i, density: float) -> Vector2i:
+	return Vector2i(Vector2(size)/maxf(density,1.0))
+
 ## #326: how much the 1440 x 900 canvas is scaled to fit the window (1.0 at full size).
 static func window_scale(pixels: Vector2i) -> float:
 	return minf(float(pixels.x)/1440.0,float(pixels.y)/900.0)
