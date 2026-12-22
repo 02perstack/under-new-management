@@ -31,8 +31,9 @@ const Huddle=preload("res://game/sim/huddle.gd")
 const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
 const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix",
-	"service_idle","order_spare","speak_up","walk_find","stand_in_fix"]
+	"service_idle","order_spare","speak_up","walk_find","stand_in_fix","repair_broken","hold_lot","measure_lot","sort_lot","warn_customers"]
 const MAX_TICKS=60
+const WARNED="Customer told that parts of this order are being measured."
 
 static func data() -> Dictionary:
 	var parsed=JSON.parse_string(FileAccess.get_file_as_string(FILE))
@@ -78,6 +79,8 @@ static func facts() -> Dictionary:
 		"concerns":func(m): return str(Safety.indicators(m.s).concerns_raised),
 		"audit":func(m): return "\n".join(Delegation.audit_lines(m)),
 		"kept":func(m): return str(_kept(m)),
+		"readings":func(m): return " · ".join(m.s.stations.map(func(st): return "%d" % int(st.get("wear",0)))),
+		"orders_waiting":func(m): return str(_lot_orders(m).filter(func(job): return int(job.finished)<0 and m.s.supply.lots[0].get("held",false)).size()),
 		"floor_lead":func(m): return Delegation.worker_name(m,int(Delegation.acting(m,"floor").index)) if not Delegation.acting(m,"floor").is_empty() else "",
 	}
 
@@ -104,8 +107,21 @@ static func measures() -> Dictionary:
 		"sam_may_lead":func(m): return int(Delegation.qualified(m,"floor",3)),
 		"people_well":func(m): return int(_crew_score(m,1,"trust")>=55 and _crew_score(m,2,"voice")>=55),
 		"quick_restart":func(m): return int(Safety.reports(m.s).all(func(r): return r.has("restart") and int(r.restart.minute)-int(r.minute)<=15)),
+		"told_in_time":func(m): return int(_lot_orders(m).all(func(job): return job.trace.any(func(line): return str(line).contains(WARNED)) or _vouched(m,job) and int(job.finished)>=0 and int(job.finished)<=int(job.due))),
+		"suspect_sent":func(m): return _lot_orders(m).filter(func(job): return int(job.finished)>=0 and not _vouched(m,job)).size(),
+		"none_suspect":func(m): return int(measures()["suspect_sent"].call(m)==0),
+		"lot_held":func(m): return int(m.s.supply.lots[0].get("held",false)),
+		"may_release":func(m): return int(int(m.s.supply.lots[0].get("sample_review",{}).get("failures",0))==0),
 		"second_load":func(m): return int(int(m.s.supply.received[0])>=32),
 	}
+
+## The orders made from the first delivery, and whether every part of one had been measured before it left (#468).
+static func _lot_orders(model) -> Array:
+	return model.orders_for_material_lot(0).map(func(id): return model.s.jobs[int(id)])
+
+static func _vouched(model, job: Dictionary) -> bool:
+	var review: Dictionary=model.s.supply.lots[0].get("sample_review",{})
+	return not review.is_empty() and int(review.failures)==0 and (int(job.finished)<0 or int(review.minute)<=int(job.finished))
 
 ## How a crew member feels after the day's conversations (#106): trust or voice, 0-100, 50 at the start.
 static func _crew_score(model, index: int, field: String) -> int:
@@ -403,6 +419,27 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			if Delegation.acting(model,"floor").is_empty() and d.has("name"): Delegation.appoint(model,"floor",1,int(d.name),80)
 			var cover: Dictionary=Delegation.acting(model,"floor")
 			return {"ok":false,"text":""} if cover.is_empty() else _apply(model,d.merged({"do":"lead_fix","worker":int(cover.index)},true))
+		"repair_broken":
+			var broken: Dictionary=model.s.stations[int(d.station)]
+			if not broken.get("broken",false) or int(broken.get("service_left",0))>0 or int(model.s.supply.spares)<1: return {"ok":false,"text":""}
+			return Delegation.act(model,str(d.role),"service",int(d.station))
+		"hold_lot":
+			model.ensure_material_lots()
+			model.set_material_lot_hold(int(d.lot),true)
+			return {"ok":true,"text":""}
+		"measure_lot":
+			var measured_lot: String=model.record_lot_sample(int(d.lot),int(d.checked),int(d.failed),str(d.note))
+			return {"ok":measured_lot.contains("failed"),"text":measured_lot}
+		"sort_lot":
+			# Every part and sheet of a held lot is measured: what passes is released, sheets still on the shelf are scrapped.
+			var lot: Dictionary=model.s.supply.lots[int(d.lot)]
+			if not lot.get("held",false): return {"ok":false,"text":""}
+			model.record_lot_sample(int(d.lot),int(lot.received),0,str(d.note))
+			model.scrap_held_stock(int(d.lot))
+			return _apply(model,{"do":"release_lot","lot":d.lot})
+		"warn_customers":
+			for job in _lot_orders(model): if not job.trace.any(func(line): return str(line).contains(WARNED)): model.trace_order(job,WARNED)
+			return {"ok":true,"text":""}
 		"huddle": return Huddle.hold(model,d.participants.map(func(p): return int(p)),Huddle.keys(Huddle.board(model)),int(d.minutes),bool(d.listen))
 	return {"ok":false,"text":"Unknown decision."}
 
