@@ -35,12 +35,13 @@ static func offer_job(model, offer: Dictionary) -> Dictionary:
 ## Standard minutes for each remaining operation, on the first machine of that stage.
 static func operation_minutes(model, job: Dictionary) -> Array:
 	var rows: Array=[]
+	var probe: Dictionary=job.duplicate(true)
 	for kind in model.remaining_operations(job):
-		var probe: Dictionary=job.duplicate(true)
 		probe.stage=int(kind)
 		var machines: Array=model.s.stations.filter(func(station): return int(station.kind)==int(kind) and not station.get("broken",false))
 		var minutes: int=model.station_processing_time(machines[0],probe) if not machines.is_empty() else model.processing_time(probe)
 		rows.append({"kind":int(kind),"minutes":minutes,"machines":machines.size()})
+		if job.has("route"): probe.route_index=int(probe.route_index)+1 # each step has its own minutes
 	return rows
 
 ## Work already committed to each stage by open orders (minutes).

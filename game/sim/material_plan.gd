@@ -16,14 +16,7 @@ const MAX_LOTS=99
 
 ## Machine and setup minutes an order still needs.
 static func work_minutes(model, job: Dictionary) -> int:
-	var probe: Dictionary=job.duplicate()
-	var total: int=0
-	for kind in model.remaining_operations(job):
-		probe.stage=int(kind)
-		var machines: Array=model.s.stations.filter(func(station): return int(station.kind)==int(kind) and not station.get("broken",false))
-		total+=model.CHANGEOVER_TIME+(model.station_processing_time(machines[0],probe) if not machines.is_empty() else model.processing_time(probe))
-		if job.has("route"): probe.route_index=int(probe.route_index)+1
-	return total
+	return QuoteModel.operation_minutes(model,job).reduce(func(total, row): return total+int(row.minutes)+model.CHANGEOVER_TIME,0)
 
 ## What an order draws: [{units, keys}]. A key is a material number, or a part's "ITEM@revision" with its approved alternatives after it.
 static func bill(model, job: Dictionary) -> Array:
