@@ -6,6 +6,7 @@ extends Node3D
 ## rotation 0. A model larger than its footprint is drawn smaller, so nothing covers a tile it does not hold.
 
 const FOLDER="res://Art/Foundry"
+const PACK=FOLDER+"/models.zip"  # every model, compressed; made by Art/Foundry/source/pack.py
 const FloorArt=preload("res://game/render/floor_art.gd")
 const FloorPainter=preload("res://game/render/floor_painter.gd")
 const MachineArt=preload("res://game/render/machine_art.gd")
@@ -48,15 +49,19 @@ static func records() -> Dictionary:
 			for row in parsed: _records[str(row.id)]={"name":str(row.name).split(" · ")[0],"family":str(row.family),"size":row.metres_WDH,"clips":row.clips}
 	return _records
 
-## The browser build leaves the models out, because they would double its download.
-static func available() -> bool: return FileAccess.file_exists(FOLDER+"/models/m00.glb")
+static func available() -> bool: return FileAccess.file_exists(PACK)
 
-static func model_path(id: String) -> String: return "%s/models/%s.glb" % [FOLDER,id]
+static var _pack: ZIPReader
+static func model_bytes(id: String) -> PackedByteArray:
+	if _pack==null:
+		_pack=ZIPReader.new()
+		if _pack.open(PACK)!=OK: push_error("The 3D models could not be opened.")
+	return _pack.read_file(id+".glb") if _pack.file_exists(id+".glb") else PackedByteArray()
 
 ## A new copy of a model; copies share their meshes. Null when the file is missing or damaged.
 static func make(id: String) -> Node3D:
 	if not _shapes.has(id):
-		var bytes: PackedByteArray=FileAccess.get_file_as_bytes(model_path(id)) if records().has(id) else PackedByteArray()
+		var bytes: PackedByteArray=model_bytes(id)
 		var document:=GLTFDocument.new()
 		var state:=GLTFState.new()
 		_shapes[id]=document.generate_scene(state) if not bytes.is_empty() and document.append_from_buffer(bytes,"",state)==OK else null
