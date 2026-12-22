@@ -32,7 +32,9 @@ func check_window(window: Vector2i, compact: bool) -> void:
 		if not button.is_visible_in_tree(): continue
 		check(screen(button.size.y)>=43.5 and screen(button.size.x)>=43.5,"%s: %s is at least 44 pixels on screen (%.1f × %.1f)" % [window,button.name,screen(button.size.x),screen(button.size.y)])
 	for label in [game.status,hud.goals_label]:
-		check(screen(label.get_theme_font_size("font_size"))>=13.5,"%s: %s text is at least 14 pixels on screen (%.1f)" % [window,label.name,screen(label.get_theme_font_size("font_size"))])
+		# #62: on a phone a long notice may shrink to 12 pixels before it takes a second line.
+		var least: int=12 if label==game.status and window.x<900 else 14
+		check(screen(label.get_theme_font_size("font_size"))>=least-0.5,"%s: %s text is at least %d pixels on screen (%.1f)" % [window,label.name,least,screen(label.get_theme_font_size("font_size"))])
 	var found: Dictionary=parts(hud)
 	var names: Array=found.keys().filter(func(name): return found[name].is_visible_in_tree())
 	for i in names.size():

@@ -1110,9 +1110,12 @@ func layout(is_compact: bool, extra: int) -> void:
 	crew_box.position=Vector2(crew_left,bottom-(66 if compact else 58))
 	layout_crew()
 	place(minimap,Rect2(Vector2(1420,bottom)-map_size,map_size))
-	var status_top: float=crew_box.position.y-(46 if compact else 40)
-	place(status_box,Rect2(left,status_top,1200-left,(38 if compact else 32)))
-	place(host.status,Rect2(left+12,status_top+4,1176-left,(30 if compact else 24)),(int(UiTheme.on_screen(14.0,window)) if compact else 14)+extra)
+	# On a phone the row keeps room for two lines of a long notice, so the second one covers nothing.
+	var status_height: float=38.0 if compact else 32.0
+	if UiTheme.window_scale(window)<0.5: status_height=ceilf(UiTheme.on_screen(12.0,window)*2.2)
+	var status_top: float=crew_box.position.y-8.0-status_height
+	place(status_box,Rect2(left,status_top,1200-left,status_height))
+	place(host.status,Rect2(left+12,status_top+4,1176-left,status_height-8.0),(int(UiTheme.on_screen(14.0,window)) if compact else 14)+extra)
 	status_font=host.status.get_theme_font_size("font_size")
 	place(next_goal,Rect2(left,status_top,1200-left,status_box.size.y),host.status.get_theme_font_size("font_size"))
 	notice_rect=status_box.get_rect()
@@ -1824,8 +1827,8 @@ var notice_rect: Rect2
 func fit_notice() -> void:
 	var font: Font=host.status.get_theme_font("font")
 	var room: float=1200.0-notice_left
-	# Larger floor text asked for bigger letters, so it goes straight to two lines.
-	var least: int=status_font if text_extra>0 or not host.is_inside_tree() else mini(status_font,ceili(UiTheme.on_screen(12.0,UiTheme.window_pixels(host.get_window()))))
+	# Larger floor text asked for bigger letters, so it goes straight to two lines, unless a desk needs the room.
+	var least: int=status_font if (text_extra>0 and not desk_open()) or not host.is_inside_tree() else mini(status_font,ceili(UiTheme.on_screen(12.0,UiTheme.window_pixels(host.get_window()))))
 	var fitted: int=status_font
 	while fitted>least and font.get_string_size(notice_text,HORIZONTAL_ALIGNMENT_LEFT,-1,fitted).x+28.0>room: fitted-=1
 	var wide: float=font.get_string_size(notice_text,HORIZONTAL_ALIGNMENT_LEFT,-1,fitted).x+28.0
@@ -1834,8 +1837,10 @@ func fit_notice() -> void:
 	host.status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART if wraps else TextServer.AUTOWRAP_OFF
 	host.status.max_lines_visible=2 if wraps else -1
 	host.status.add_theme_constant_override("line_spacing",mini(0,ceili(fitted*1.1-font.get_height(fitted))) if wraps else 0)
-	status_box.position=notice_rect.position-Vector2(0,8.0 if wraps else 0.0)
-	status_box.size=Vector2(minf(wide,room),notice_rect.size.y+(14.0 if wraps else 0.0))
+	# A second line grows down into the gap above the crew first, so an open desk above does not hide the answer (#69).
+	var grow: float=maxf(0.0,ceilf(fitted*2.2)-3.0-notice_rect.size.y) if wraps else 0.0
+	status_box.position=notice_rect.position-Vector2(0,maxf(0.0,grow-8.0))
+	status_box.size=Vector2(minf(wide,room),notice_rect.size.y+grow)
 	host.status.size=Vector2(status_box.size.x-24.0,0.0)
 	host.status.position=Vector2(status_box.position.x+12.0,status_box.get_rect().get_center().y-host.status.size.y*0.5)
 

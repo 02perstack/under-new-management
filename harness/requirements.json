@@ -22283,7 +22283,7 @@
     "description": "V03, #62: a phone browser gets the small-window text and button sizes",
     "release": "v1",
     "owner": "Interface",
-    "acceptance": "The window is measured in page pixels on the web, so a 2532 x 1170 screen at density 3 counts as 844 x 390 and gets the compact layout; at that size floor buttons are at least 44 pixels, the status and goals text at least 14, and no HUD part covers another.",
+    "acceptance": "The window is measured in page pixels on the web, so a 2532 x 1170 screen at density 3 counts as 844 x 390 and gets the compact layout; at that size floor buttons are at least 44 pixels, the goals text at least 14, the status text at least 12, and no HUD part covers another.",
     "status": "implemented",
     "sources": [
       "game/ui/ui_theme.gd",

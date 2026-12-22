@@ -802,10 +802,16 @@ func make_floor_labels() -> void:
 func make_report_panel() -> void:
 	help_panel=PanelContainer.new()
 	help_panel.position=Vector2(360,210)
-	help_panel.size=Vector2(700,500)
+	help_panel.size=Vector2(700,540)
 	help_panel.add_theme_stylebox_override("panel",box_style(PANEL_DARK,TEAL))
 	ui.add_child(help_panel)
-	help_panel.add_child(FieldGuide.build())
+	# Its longest page is taller than the room under the floor's top buttons, so it scrolls.
+	var guide_scroll=ScrollContainer.new()
+	guide_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	guide_scroll.follow_focus=true
+	guide_scroll.custom_minimum_size.y=530
+	help_panel.add_child(guide_scroll)
+	guide_scroll.add_child(FieldGuide.build())
 	help_panel.visible=false
 	report_panel=PanelContainer.new()
 	report_panel.position=Vector2(345,170)

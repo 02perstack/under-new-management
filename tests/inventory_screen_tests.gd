@@ -201,7 +201,7 @@ func strip_data(text: String) -> String:
 	var names: Array=DATA.duplicate()
 	names.sort_custom(func(a,b): return a.length()>b.length())
 	for name in names: text=text.replace(name," ")
-	return text
+	return RegEx.create_from_string("\\b[A-Z][A-Z0-9-]* rev \\d+").sub(text," ",true)  # a part code reads the same in both languages
 
 func words(text: String) -> Array:
 	var found: Array=[]

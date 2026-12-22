@@ -2178,6 +2178,7 @@ const UI={
 	"The original issue stays in the lot history. The replacement needs a fresh material issue and keeps the same due time.":"La entrega original queda en el historial del lote. El reemplazo necesita una nueva entrega de material y mantiene el mismo plazo.",
 	"Scrap and remake":"Desechar y rehacer",
 	"Material lots":"Lotes de material",
+	"Select stock or a lot already issued to orders.":"Elige existencias o un lote ya entregado a pedidos.",
 	"Material lots\nSelect stock or a lot already issued to orders.":"Lotes de material\nElige existencias o un lote ya entregado a pedidos.",
 	"\nNo receipts or material issues have been recorded yet.":"\nTodavía no hay recepciones ni entregas de material registradas.",
 	"Move lot %d":"Mover el lote %d",
