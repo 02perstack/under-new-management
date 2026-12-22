@@ -338,8 +338,15 @@ func desk_journey() -> void:
 func old_desk_save() -> void:
 	var host:=Host.new()
 	host.model=desk_model()
-	check(make(host.model,5,2).has("lot"),"five guards are stocked")
+	var made: Dictionary=make(host.model,5,2)
+	check(made.has("lot"),"five guards are stocked")
 	var desk=Desk.new(host)
+	var many=desk_model()
+	for index in 20:
+		var single: Dictionary=made.lot.duplicate(true)
+		single.merge({"id":many.s[Ledger.KEY].lots.size(),"quantity":1},true)
+		many.s[Ledger.KEY].lots.append(single)
+	check(LoadPlan.stock_for(many,LoadPlan.find(many.s[LoadPlan.KEY].orders,"OA"),4).rows.size()==16,"one load never names more lots than a save accepts")
 	check(desk.pack("OA",2,"PK1").begins_with("Packed"),"two are packed for OA")
 	for record in host.model.s[Ledger.KEY].lots: record.erase("load")
 	desk.pk().loads[0].contents[0].lots=[]

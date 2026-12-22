@@ -96,6 +96,8 @@ static func stock_for(model, order: Dictionary, quantity: int, chosen: Array=[])
 		var record: Dictionary=Ledger.lot(ledger,str(name).trim_prefix("LOT-").to_int()-1)
 		if not record.is_empty() and record.item!=key: return {"error":"Order %s needs %s; %s is %s." % [order.id,key,name,record.item]}
 	var rows: Array=Ledger.packable(ledger,key,int(floor_order(model,order.id).get("id",-1))).filter(func(record): return chosen.is_empty() or lot_label(int(record.id)) in chosen)
+	# shortcut: one load takes units from at most 16 lots, as its line can name no more; pack the rest as another load.
+	rows=rows.slice(0,Packaging.MAX_LINE_LOTS)
 	var total: int=packed_from_stock(model,order.id)+quantity
 	if total>int(order.qty): return {"error":"Order %s would ship %d of %d." % [order.id,total,int(order.qty)]}
 	if quantity>Ledger.quantity_in(rows): return {"error":"Order %s needs %d of %s; %d finished and not packed." % [order.id,quantity,key,Ledger.quantity_in(rows)]}

@@ -104,13 +104,15 @@ static func content_line(items: Array, key: String, qty: int, order: String, lot
 	return {"order":order,"item":"%s@%d" % [item.id,number],"qty":qty,"unit_kg":int(record.mass_kg),
 		"dims_cm":record.dims_cm.duplicate(),"lots":lots.duplicate(),"serials":serials.duplicate()}
 
+const MAX_LINE_LOTS=16
+
 static func line_issue(line) -> String:
 	if not line is Dictionary or not Items.valid_id(line.get("order")) or not Items.valid_id(line.get("item")) \
 		or not Units.whole(line.get("qty"),1,10000) or not Units.whole(line.get("unit_kg"),1,Items.MAX_KG) or not Items.valid_dims(line.get("dims_cm")):
 		return "Each load line needs an order, an item, a quantity, a unit mass and dimensions."
 	var lots=line.get("lots",[])
 	var serials=line.get("serials",[])
-	if not lots is Array or lots.size()>16 or not lots.all(func(v): return Items.valid_id(v)): return "Load line lots must be lot ids."
+	if not lots is Array or lots.size()>MAX_LINE_LOTS or not lots.all(func(v): return Items.valid_id(v)): return "Load line lots must be lot ids."
 	if not serials is Array or not serials.all(func(v): return Items.valid_id(v)): return "Load line serials must be serial numbers."
 	if not serials.is_empty() and serials.size()!=int(line.qty): return "%s lists %d serials for %d pieces." % [line.item,serials.size(),int(line.qty)]
 	return ""
