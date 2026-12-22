@@ -24,6 +24,7 @@ const Ledger=preload("res://game/sim/ledger.gd")
 const EnvRollup=preload("res://game/sim/environment_rollup.gd")
 const People=preload("res://game/sim/people.gd")
 const Talk=preload("res://game/sim/difficult_conversation.gd")
+const ServiceAgreement=preload("res://game/sim/service_agreement.gd")
 const Capital=preload("res://game/sim/capital_plan.gd")
 const Board=preload("res://game/sim/board_pack.gd")
 const Strategy=preload("res://game/sim/strategy_ledger.gd")
@@ -34,6 +35,7 @@ const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","
 	"take_order","settle_date","dispatch_rule",
 	"buy_from","hold_lot","return_lot","order_spare",
 	"hold_assembly","tell_customers",
+	"agree_terms","discount","custom_orders","release_cap",
 	"service_idle"]
 const MAX_TICKS=60
 ## What customer service told a customer, as written on the order.
@@ -91,6 +93,11 @@ static func facts() -> Dictionary:
 ## uses in `play.measures`; its texts show them as {name} and its goals name them as `fact`.
 static func measures() -> Dictionary:
 	return {
+		"money_in_hand":func(m): return int(m.s.cash)+int(m.s.finance.receivables),
+		"custom_mix":func(m): return int(m.s.business.contract=="Custom"),
+		"extra_late":func(m): return int(not _extra_order(m).is_empty() and measures()["extra_on_time"].call(m)==0),
+		"promise_kept":func(m): return 1-int(measures()["extra_late"].call(m)),
+		"seller_clear":func(m): return int(int(Talk.state_for(m,3).clarity)>=15 and int(Talk.state_for(m,3).voice)>=50),
 		"voice_1":func(m): return int(Talk.state_for(m,1).voice),
 		"doors_out":func(m): return _doors_out(m).size(),
 		"doors_few":func(m): return int(_doors_out(m).size()<=5),
@@ -471,6 +478,20 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			# About a fault: everyone who already has such an order. About a delay: everyone still waiting for today's.
 			for job in (_doors_out(model) if d.about=="door" else model.s.jobs.filter(func(j): return j.status!="Delivered")): model.trace_order(job,CALLS[d.about])
 			return _empty_ok("")
+		"agree_terms":
+			# Standing terms, and the first order under them for the next shift.
+			var agreed: String=ServiceAgreement.propose(model,int(d.customer),int(d.lead),int(model.BID_CUSTOMERS[int(d.customer)].term),int(d.percent))
+			if not agreed.contains(" accepts: "): return {"ok":false,"text":agreed}
+			return _apply(model,{"do":"take_order","customer":d.customer})
+		"discount":
+			var cheaper: Dictionary=model.s.jobs[int(d.order)]
+			if cheaper.status=="Delivered": return {"ok":false,"text":"This order has already been billed."}
+			cheaper.price=roundi(int(cheaper.price)*(100-int(d.percent))/100.0)
+			return _empty_ok("")
+		"custom_orders":
+			model.s.business.contract="Custom"
+			return _empty_ok("")
+		"release_cap": return _empty_ok(model.set_wip_cap(int(d.cap)))
 		"dispatch_rule": return _empty_ok(model.set_dispatch_policy(str(d.policy)))
 		"service_idle":
 			# A running machine is serviced between batches: until then the request waits, without filling the audit.

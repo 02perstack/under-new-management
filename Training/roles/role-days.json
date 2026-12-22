@@ -7290,6 +7290,438 @@
         "en": "Economic options: {quoted_options}; booked price: {booked_price}. Each quote provides estimated margin, cash committed before receipt, projected collection timing and contribution per scarce minute. The scripted booking is not asserted to be optimal. Customer concentration and actual profitability need a longer observation window.",
         "es": "Opciones económicas: {quoted_options}; precio comprometido: {booked_price}. Cada presupuesto ofrece margen estimado, caja comprometida antes del cobro, plazo previsto de cobro y contribución por minuto escaso. No se afirma que la reserva del guion sea óptima. La concentración de clientes y la rentabilidad real requieren más observación."
       },
+      "play": {
+        "length": 439,
+        "overnight": true,
+        "measures": [
+          "money_in_hand",
+          "custom_mix",
+          "regular_on_time",
+          "extra_open",
+          "extra_late",
+          "extra_on_time",
+          "promise_kept",
+          "extra_due",
+          "extra_done",
+          "seller_clear",
+          "goods_in_voice"
+        ],
+        "setup": {
+          "business": 1,
+          "difficulty": 0,
+          "sheets": 40,
+          "cap": 8,
+          "job_minutes": 7,
+          "wear": {
+            "0": 0
+          },
+          "appoint": []
+        },
+        "view": {
+          "sees": [
+            "extra_order"
+          ],
+          "labels": {
+            "extra_order": {
+              "en": "Agreed with Cedar (due minute · price)",
+              "es": "Acordado con Cedar (minuto de entrega · precio)"
+            }
+          },
+          "hidden": [
+            {
+              "id": "done",
+              "why": {
+                "en": "You do not see single machines. Jules, the floor lead, tells you what the floor can carry.",
+                "es": "No ves cada máquina. Jules, que lleva el taller, te dice cuánto puede asumir."
+              }
+            }
+          ]
+        }
+      },
+      "play_question": {
+        "en": "You decide what the company sells, on what terms and at what price. Others do the work. What do you promise, and what does it do to the promises already made?",
+        "es": "Decides qué vende la empresa, en qué condiciones y a qué precio. El trabajo lo hacen otros. ¿Qué prometes, y qué les pasa a las promesas ya hechas?"
+      },
+      "moments": [
+        {
+          "at": 30,
+          "prompt": {
+            "en": "Cedar Works wants a standing agreement: one large order every shift, starting with the next one. They ask for delivery by minute 185 and pay $1,750. If an order is late, you owe them a credit of 10%. Jules, the floor lead, says it can be done, but some of the eight regular orders would have to wait behind it.",
+            "es": "Cedar Works quiere un acuerdo fijo: un pedido grande en cada turno, a partir del próximo. Piden la entrega antes del minuto 185 y pagan 1750 $. Si un pedido llega tarde, les debes un abono del 10 %. Jules, que lleva el taller, dice que se puede, pero que algunos de los ocho pedidos habituales tendrían que esperar detrás."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Sign as they ask: a customer who orders every shift is worth some trouble",
+                "es": "Firmar lo que piden: un cliente que compra en cada turno merece un esfuerzo"
+              },
+              "after": {
+                "en": "Cedar signs: minute 185, $1,750.",
+                "es": "Cedar firma: minuto 185, 1750 $."
+              },
+              "do": [
+                {
+                  "do": "agree_terms",
+                  "customer": 1,
+                  "lead": 185,
+                  "percent": 0
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Offer minute 205 for 4% less, so that the floor gets more room",
+                "es": "Ofrecer el minuto 205 por un 4 % menos, para dar más margen al taller"
+              },
+              "after": {
+                "en": "Cedar's buyer does the sum and signs: minute 205, $1,680.",
+                "es": "El comprador de Cedar hace cuentas y firma: minuto 205, 1680 $."
+              },
+              "do": [
+                {
+                  "do": "agree_terms",
+                  "customer": 1,
+                  "lead": 205,
+                  "percent": -4
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Sign nothing for now: first be on time for the customers you have",
+                "es": "No firmar nada por ahora: primero cumplir con los clientes que ya tienes"
+              },
+              "after": {
+                "en": "Cedar is disappointed, but will ask again next month.",
+                "es": "Cedar se queda decepcionada, pero volverá a preguntar el mes que viene."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 80,
+          "prompt": {
+            "en": "Mara, the general manager, looks at the price list. Two out of three cabinets could be custom-made from the next shift on, for $130 or $260 more each. \"Why are we still selling so many plain ones?\"",
+            "es": "Mara, la directora general, mira la lista de precios. Desde el próximo turno, dos de cada tres armarios podrían ser a medida, por 130 $ o 260 $ más cada uno. «¿Por qué seguimos vendiendo tantos normales?»"
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Open the order book for custom cabinets from the next shift",
+                "es": "Aceptar pedidos a medida desde el próximo turno"
+              },
+              "after": {
+                "en": "The orders come in at once. Mara is delighted.",
+                "es": "Los pedidos llegan enseguida. Mara está encantada."
+              },
+              "do": [
+                {
+                  "do": "custom_orders"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Tell Mara you will stay with plain cabinets this month: the promises you have made come first",
+                "es": "Decir a Mara que este mes seguís con los normales: primero van las promesas ya hechas"
+              },
+              "after": {
+                "en": "\"One month,\" says Mara. She writes down the date.",
+                "es": "«Un mes», dice Mara. Y apunta la fecha."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Ask Jules what a custom cabinet costs the floor before you answer",
+                "es": "Preguntar a Jules qué le cuesta al taller un armario a medida antes de contestar"
+              },
+              "after": {
+                "en": "\"Longer at every machine, and a setup nobody has practised.\" You tell Mara: first the practice, then the orders.",
+                "es": "«Más tiempo en cada máquina y un ajuste que nadie ha practicado.» Se lo cuentas a Mara: primero la práctica, después los pedidos."
+              },
+              "do": [
+                {
+                  "do": "conversation",
+                  "worker": 1,
+                  "topic": "performance",
+                  "approach": "listen_first"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 130,
+          "prompt": {
+            "en": "Sam sells for you and may give customers up to 5% off. This morning he promised Northline 15% on a $1,000 order. Their buyer has it in writing. Sam comes to you himself: \"They would have gone elsewhere. I thought you would agree.\"",
+            "es": "Sam vende para ti y puede dar a los clientes hasta un 5 % de descuento. Esta mañana prometió a Northline un 15 % en un pedido de 1000 $. Su comprador lo tiene por escrito. Sam viene a contártelo él mismo: «Se habrían ido a otro sitio. Pensé que estarías de acuerdo»."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Keep his word this once, and go through with him where his limit is and why",
+                "es": "Cumplir su palabra por esta vez y repasar con él dónde está su límite y por qué"
+              },
+              "after": {
+                "en": "It costs $150. Sam now knows that above 5% he rings you first, and that you will pick up.",
+                "es": "Cuesta 150 $. Ahora Sam sabe que por encima del 5 % te llama antes, y que contestarás."
+              },
+              "do": [
+                {
+                  "do": "discount",
+                  "order": 7,
+                  "percent": 15
+                },
+                {
+                  "do": "conversation",
+                  "worker": 3,
+                  "topic": "performance",
+                  "approach": "specific_firm"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Ring Northline yourself, explain that Sam could not promise this, and offer 5%; then talk it over with Sam",
+                "es": "Llamar tú a Northline, explicar que Sam no podía prometer eso y ofrecer un 5 %; después hablarlo con Sam"
+              },
+              "after": {
+                "en": "Northline's buyer is annoyed and takes the 5%. Sam is glad that he did not have to make that call.",
+                "es": "El comprador de Northline se molesta y acepta el 5 %. Sam agradece no haber tenido que hacer esa llamada."
+              },
+              "do": [
+                {
+                  "do": "discount",
+                  "order": 7,
+                  "percent": 5
+                },
+                {
+                  "do": "conversation",
+                  "worker": 3,
+                  "topic": "performance",
+                  "approach": "specific_gentle"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Keep his word and leave it at that: he meant well, and he told you himself",
+                "es": "Cumplir su palabra y dejarlo ahí: lo hizo con buena intención y te lo ha contado él"
+              },
+              "after": {
+                "en": "\"Thank you,\" says Sam, and goes back to his phone.",
+                "es": "«Gracias», dice Sam, y vuelve a su teléfono."
+              },
+              "do": [
+                {
+                  "do": "discount",
+                  "order": 7,
+                  "percent": 15
+                },
+                {
+                  "do": "discount",
+                  "order": 5,
+                  "percent": 15,
+                  "in": 40
+                },
+                {
+                  "do": "discount",
+                  "order": 6,
+                  "percent": 15,
+                  "in": 40,
+                  "after": {
+                    "en": "Two more customers have heard of the 15% and ask for it. Sam says yes: last time you did not mind.",
+                    "es": "Otros dos clientes se han enterado del 15 % y lo piden. Sam dice que sí: la otra vez no te importó."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 190,
+          "prompt": {
+            "en": "The next shift will be full. Jules wants one rule from you, not a phone call for every order: \"When two orders want the same machine, which goes first?\"",
+            "es": "El próximo turno estará lleno. Jules quiere una sola regla, no una llamada por cada pedido: «Cuando dos pedidos necesitan la misma máquina, ¿cuál va primero?»"
+          },
+          "options": [
+            {
+              "text": {
+                "en": "The one that is worth more: that is where the money is",
+                "es": "El que vale más: ahí está el dinero"
+              },
+              "after": {
+                "en": "Jules writes the prices next to the orders.",
+                "es": "Jules apunta los precios junto a los pedidos."
+              },
+              "do": [
+                {
+                  "do": "dispatch_rule",
+                  "policy": "High value"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "The one that is due first, whoever the customer is",
+                "es": "El que hay que entregar antes, sea quien sea el cliente"
+              },
+              "after": {
+                "en": "Jules nods. That is how the board is sorted already.",
+                "es": "Jules asiente. El tablero ya está ordenado así."
+              },
+              "do": [
+                {
+                  "do": "dispatch_rule",
+                  "policy": "Due date"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Let fewer orders onto the floor at once, so that they do not get in each other's way",
+                "es": "Dejar entrar menos pedidos a la vez en el taller, para que no se estorben"
+              },
+              "after": {
+                "en": "Jules lets in six at a time instead of eight.",
+                "es": "Jules deja entrar seis a la vez en lugar de ocho."
+              },
+              "do": [
+                {
+                  "do": "release_cap",
+                  "cap": 6
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "play_best": [
+        1,
+        2,
+        0,
+        1
+      ],
+      "play_goals": [
+        {
+          "id": "money",
+          "fact": "money_in_hand",
+          "at_least": 21300,
+          "text": {
+            "en": "After two shifts there is at least $21,300 in the bank and in bills customers still have to pay",
+            "es": "Tras dos turnos hay al menos 21.300 $ entre el banco y las facturas que los clientes aún deben"
+          }
+        },
+        {
+          "id": "regular",
+          "fact": "regular_on_time",
+          "at_least": 5,
+          "text": {
+            "en": "At least five of the next shift's eight regular orders arrive on time",
+            "es": "Al menos cinco de los ocho pedidos habituales del próximo turno llegan a tiempo"
+          }
+        },
+        {
+          "id": "promise",
+          "fact": "promise_kept",
+          "at_least": 1,
+          "text": {
+            "en": "If you signed with Cedar, their first order arrives on time",
+            "es": "Si firmaste con Cedar, su primer pedido llega a tiempo"
+          }
+        },
+        {
+          "id": "sam",
+          "fact": "seller_clear",
+          "at_least": 1,
+          "text": {
+            "en": "Sam knows what he may promise, and still comes to you by himself",
+            "es": "Sam sabe lo que puede prometer y sigue viniendo a ti por su cuenta"
+          }
+        }
+      ],
+      "play_debrief": {
+        "en": "After two shifts there is ${money_in_hand} in the bank and in unpaid bills; the day began with $12,000. Regular orders on time in the next shift: {regular_on_time} of 8.",
+        "es": "Tras dos turnos hay {money_in_hand} $ entre el banco y las facturas pendientes; el día empezó con 12.000 $. Pedidos habituales a tiempo en el próximo turno: {regular_on_time} de 8."
+      },
+      "play_also": [
+        {
+          "fact": "extra_on_time",
+          "at_least": 1,
+          "en": "Cedar's order arrived at minute {extra_done}, in time for minute {extra_due}.",
+          "es": "El pedido de Cedar llegó en el minuto {extra_done}, a tiempo para el minuto {extra_due}."
+        },
+        {
+          "fact": "extra_late",
+          "at_least": 1,
+          "en": "Cedar's first order was late. You owe them a credit of 10%, and the agreement begins with an apology.",
+          "es": "El primer pedido de Cedar llegó tarde. Les debes un abono del 10 %, y el acuerdo empieza con una disculpa."
+        },
+        {
+          "fact": "extra_open",
+          "at_least": 1,
+          "en": "The regular orders had the factory to themselves. The room for one more order stayed unsold.",
+          "es": "Los pedidos habituales tuvieron la fábrica para ellos solos. El hueco para un pedido más se quedó sin vender."
+        },
+        {
+          "fact": "custom_mix",
+          "at_least": 1,
+          "en": "The custom cabinets paid more each, but they took longer at every machine and needed a setup nobody had practised. Fewer orders left the factory, and the plain ones waited behind them.",
+          "es": "Los armarios a medida pagaban más, pero tardaban más en cada máquina y pedían un ajuste que nadie había practicado. Salieron menos pedidos, y los normales esperaron detrás."
+        },
+        {
+          "fact": "seller_clear",
+          "at_most": 0,
+          "en": "Nobody told Sam where his limit is. He learned it from what you let pass.",
+          "es": "Nadie le dijo a Sam dónde está su límite. Lo aprendió de lo que dejaste pasar."
+        }
+      ],
+      "play_tradeoffs": [
+        {
+          "choice": {
+            "en": "Sign a standing agreement",
+            "es": "Firmar un acuerdo fijo"
+          },
+          "gain": {
+            "en": "Steady income, shift after shift.",
+            "es": "Ingresos seguros, turno tras turno."
+          },
+          "cost": {
+            "en": "Regular orders wait behind it, and a late one costs you a credit.",
+            "es": "Los pedidos habituales esperan detrás, y un retraso te cuesta un abono."
+          }
+        },
+        {
+          "choice": {
+            "en": "Give a lower price for a later date",
+            "es": "Bajar el precio a cambio de una fecha posterior"
+          },
+          "gain": {
+            "en": "More orders arrive on time.",
+            "es": "Llegan más pedidos a tiempo."
+          },
+          "cost": {
+            "en": "Less money for the same work.",
+            "es": "Menos dinero por el mismo trabajo."
+          }
+        },
+        {
+          "choice": {
+            "en": "Keep a promise somebody made for you",
+            "es": "Cumplir una promesa que alguien hizo por ti"
+          },
+          "gain": {
+            "en": "The customer can rely on the company's word.",
+            "es": "El cliente puede fiarse de la palabra de la empresa."
+          },
+          "cost": {
+            "en": "Money, and a clear talk so that it stays the exception.",
+            "es": "Dinero, y una conversación clara para que siga siendo la excepción."
+          }
+        }
+      ],
       "tradeoffs": [
         {
           "choice": {
