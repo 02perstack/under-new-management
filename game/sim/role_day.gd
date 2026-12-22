@@ -100,6 +100,10 @@ static func measures() -> Dictionary:
 		"van_not_wasted":func(m): return 1-int(measures()["van_empty"].call(m)),
 		"surprised":func(m): return m.s.jobs.filter(func(job): return _arrived(m,int(job.id))==0 and not _told(job,WARNED)).size(),
 		"nobody_surprised":func(m): return int(measures()["surprised"].call(m)==0),
+		"shown_stop":func(m): return int(not m.s.get(Huddle.KEY,{}).get("records",[]).is_empty()),
+		"steps_learned":func(m): return Teaching.record_for(m,3,1).get("steps",{}).size(),
+		"signed_off":func(m): return int(1 in m.s.workers[3].skills),
+		"machine_stopped":func(m): return int(Safety.reports(m.s).any(func(r): return r.stopped and not r.has("restart"))),
 	}
 
 static func _arrived(model, order: int) -> int:
