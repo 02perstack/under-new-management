@@ -3101,6 +3101,566 @@
         "en": "{done} actions succeeded, {audit_refused} delegated attempts were refused; spares remaining: {spares}. The second outage requires a new plan, not a promise. The game demonstrates spare allocation, not real diagnosis, isolation or safe repair procedures.",
         "es": "Se realizaron {done} acciones, se rechazaron {audit_refused} intentos delegados; repuestos restantes: {spares}. La segunda parada exige otro plan, no una promesa. El juego muestra la asignación de repuestos, no el diagnóstico, aislamiento ni reparación reales."
       },
+      "play": {
+        "station": 0,
+        "hazard_at": 45,
+        "length": 220,
+        "measures": [
+          "finished",
+          "breakdowns",
+          "no_breakdown",
+          "shelf_spares"
+        ],
+        "events": [
+          {
+            "at": 20,
+            "do": "repair",
+            "station": 1,
+            "wait": 198,
+            "else": {
+              "en": "Assembly is still down when you go home.",
+              "es": "Montaje sigue parado cuando te vas a casa."
+            }
+          },
+          {
+            "at": 20,
+            "do": "repair",
+            "station": 2,
+            "wait": 198,
+            "else": {
+              "en": "Inspection is still down when you go home.",
+              "es": "Inspección sigue parada cuando te vas a casa."
+            }
+          }
+        ],
+        "setup": {
+          "business": 1,
+          "spares": 1,
+          "broken": [
+            1,
+            2
+          ],
+          "wear": {
+            "0": 100
+          },
+          "dues": [
+            115,
+            145,
+            175,
+            205,
+            235,
+            265,
+            295,
+            325
+          ],
+          "appoint": [
+            {
+              "role": "floor",
+              "holder": 1,
+              "backup": 2,
+              "limit": 500
+            }
+          ]
+        },
+        "view": {
+          "sees": [
+            "broken",
+            "spares",
+            "concerns"
+          ],
+          "labels": {
+            "broken": {
+              "en": "Machines down",
+              "es": "Máquinas paradas"
+            },
+            "spares": {
+              "en": "Spare parts on the shelf",
+              "es": "Repuestos en el estante"
+            },
+            "concerns": {
+              "en": "Concerns raised today",
+              "es": "Avisos de hoy"
+            }
+          },
+          "hidden": [
+            {
+              "id": "cash",
+              "why": {
+                "en": "What the company can spend is for the floor lead and the owner. You can say what a part is for and what waiting costs.",
+                "es": "Lo que la empresa puede gastar lo deciden el jefe de turno y el propietario. Tú puedes decir para qué es una pieza y qué cuesta esperar."
+              }
+            }
+          ]
+        }
+      },
+      "play_question": {
+        "en": "Several machines need you today, and there is one spare part on the shelf. What do you do first, what do you ask for, and what do you never hand back unchecked?",
+        "es": "Hoy te necesitan varias máquinas y en el estante hay un solo repuesto. ¿Qué haces primero, qué pides y qué no devuelves nunca sin comprobar?"
+      },
+      "moments": [
+        {
+          "at": 2,
+          "prompt": {
+            "en": "Assembly is down, and so is Inspection, which checks every order after it. Both need the same part and there is one on the shelf. Jules, the floor lead, asks: where will you begin?",
+            "es": "Montaje está parado y también Inspección, que revisa después cada pedido. A las dos les falta la misma pieza y solo queda una. Jules, el jefe de turno, pregunta: ¿por dónde empiezas?"
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Inspection first, because nothing can leave without it",
+                "es": "Primero Inspección, porque nada sale sin ella"
+              },
+              "after": {
+                "en": "Jules agrees. The part goes into Inspection. Assembly stays down until another one comes.",
+                "es": "Jules está de acuerdo. La pieza va a Inspección. Montaje sigue parado hasta que llegue otra."
+              },
+              "do": [
+                {
+                  "do": "repair",
+                  "station": 2
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Assembly first, because orders reach it first",
+                "es": "Primero Montaje, porque los pedidos llegan antes allí"
+              },
+              "after": {
+                "en": "Jules agrees. The part goes into Assembly. Inspection stays down until another one comes.",
+                "es": "Jules está de acuerdo. La pieza va a Montaje. Inspección sigue parada hasta que llegue otra."
+              },
+              "do": [
+                {
+                  "do": "repair",
+                  "station": 1
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Look for the cause on both machines before using the only part",
+                "es": "Buscar la causa en las dos máquinas antes de gastar la única pieza"
+              },
+              "after": {
+                "en": "You take a quarter of an hour to check both. It is ordinary wear, nothing else is broken, and then the part goes into Assembly.",
+                "es": "Dedicas un cuarto de hora a revisar las dos. Es desgaste normal, no hay nada más roto, y entonces la pieza va a Montaje."
+              },
+              "do": [
+                {
+                  "do": "repair",
+                  "station": 1,
+                  "in": 15
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 8,
+          "prompt": {
+            "en": "The shelf will be empty now. Another part costs $220 and takes about half an hour to arrive. You may not spend company money yourself.",
+            "es": "Ahora el estante se queda vacío. Otra pieza cuesta 220 $ y tarda una media hora en llegar. Tú no puedes gastar dinero de la empresa."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "First see if the old part can be repaired",
+                "es": "Ver primero si se puede arreglar la pieza vieja"
+              },
+              "after": {
+                "en": "You take the old part to the bench. It might save $220.",
+                "es": "Te llevas la pieza vieja al banco. Quizá ahorre 220 $."
+              },
+              "do": [
+                {
+                  "do": "order_spare",
+                  "in": 30,
+                  "after": {
+                    "en": "The old part is cracked right through, so it cannot be saved. Jules orders a new one, half an hour later than he could have.",
+                    "es": "La pieza vieja está rajada de lado a lado y no tiene arreglo. Jules encarga una nueva, media hora más tarde de lo que podía."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Tell Jules both machines will run by mid-morning, and sort the part out after this repair",
+                "es": "Decir a Jules que las dos funcionarán a media mañana y resolver lo de la pieza después de esta reparación"
+              },
+              "after": {
+                "en": "Jules tells the customers. He does not know that a part is missing.",
+                "es": "Jules avisa a los clientes. No sabe que falta una pieza."
+              },
+              "do": [
+                {
+                  "do": "order_spare",
+                  "in": 50,
+                  "after": {
+                    "en": "Jules asks why the second machine is still down. Only now does he hear about the missing part, and orders it.",
+                    "es": "Jules pregunta por qué la segunda máquina sigue parada. Solo entonces se entera de que falta la pieza, y la encarga."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Ask Jules to order it now, and say which machine is waiting for it",
+                "es": "Pedir a Jules que la encargue ya y decirle qué máquina la espera"
+              },
+              "after": {
+                "en": "Jules has it ordered straight away.",
+                "es": "Jules la encarga enseguida."
+              },
+              "do": [
+                {
+                  "do": "order_spare"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 45,
+          "prompt": {
+            "en": "You test the guard switch at Cutting. It must stop the blade when the cover is opened, and it does not. Mara, halfway through a batch, says: I never open it anyway.",
+            "es": "Pasas por Corte y pruebas el interruptor de la protección: debe parar la hoja al abrir la tapa. La hoja sigue girando. Mara está a mitad de un lote y dice: si yo no la abro nunca."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Stay beside Mara until this batch is done, then stop it",
+                "es": "Quedarte junto a Mara hasta que acabe el lote y entonces parar"
+              },
+              "after": {
+                "en": "Mara finishes the batch with you beside her. Standing there does not make the switch work.",
+                "es": "Mara termina el lote contigo al lado. Que estés ahí no hace que el interruptor funcione."
+              },
+              "do": [
+                {
+                  "do": "make_safe",
+                  "worker": 1,
+                  "station": 0,
+                  "hazard": "Guard fault",
+                  "note": "Guard switch does not stop the machine",
+                  "in": 10
+                },
+                {
+                  "do": "lead_fix",
+                  "worker": 1,
+                  "station": 0,
+                  "hazard": "Guard fault",
+                  "note": "Guard switch does not stop the machine",
+                  "in": 22,
+                  "after": {
+                    "en": "The new switch works. Jules checks it and allows the restart.",
+                    "es": "El interruptor nuevo funciona. Jules lo comprueba y autoriza el rearranque."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Stop Cutting now, fit a new switch and have it checked",
+                "es": "Parar Corte ya, poner un interruptor nuevo y pedir que lo comprueben"
+              },
+              "after": {
+                "en": "Mara stops. The machine is made safe before you touch it.",
+                "es": "Mara para. La máquina queda en estado seguro antes de que la toques."
+              },
+              "do": [
+                {
+                  "do": "make_safe",
+                  "worker": 1,
+                  "station": 0,
+                  "hazard": "Guard fault",
+                  "note": "Guard switch does not stop the machine"
+                },
+                {
+                  "do": "lead_fix",
+                  "worker": 1,
+                  "station": 0,
+                  "hazard": "Guard fault",
+                  "note": "Guard switch does not stop the machine",
+                  "in": 12,
+                  "after": {
+                    "en": "The new switch stops the blade every time you test it. Jules checks it too and allows the restart: that is his to decide, not yours.",
+                    "es": "El interruptor nuevo para la hoja en todas las pruebas. Jules también lo comprueba y autoriza el rearranque: eso lo decide él, no tú."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Put a sign on the cover and change the switch at the lunch break",
+                "es": "Poner un aviso en la tapa y cambiar el interruptor en la pausa de la comida"
+              },
+              "after": {
+                "en": "The sign says: do not open. The blade still turns if someone does.",
+                "es": "El aviso dice: no abrir. Si alguien la abre, la hoja sigue girando."
+              },
+              "do": [
+                {
+                  "do": "report",
+                  "worker": 1,
+                  "station": 0,
+                  "hazard": "Guard fault",
+                  "note": "Guard switch does not stop the machine"
+                },
+                {
+                  "do": "make_safe",
+                  "worker": 1,
+                  "station": 0,
+                  "hazard": "Guard fault",
+                  "note": "Guard switch does not stop the machine",
+                  "in": 45,
+                  "after": {
+                    "en": "At the break you find the cover open and the sign on the floor. Nobody was hurt. You stop the machine.",
+                    "es": "En la pausa encuentras la tapa abierta y el aviso en el suelo. Nadie se ha hecho daño. Paras la máquina."
+                  }
+                },
+                {
+                  "do": "lead_fix",
+                  "worker": 1,
+                  "station": 0,
+                  "hazard": "Guard fault",
+                  "note": "Guard switch does not stop the machine",
+                  "in": 57,
+                  "after": {
+                    "en": "The new switch works. Jules checks it and allows the restart.",
+                    "es": "El interruptor nuevo funciona. Jules lo comprueba y autoriza el rearranque."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 78,
+          "prompt": {
+            "en": "Cutting shakes when it starts, and its service is long overdue. A service stops it for 16 minutes. The next order is waiting for it, and Jules is counting minutes.",
+            "es": "Corte vibra al arrancar y su revisión lleva mucho retraso. La revisión obliga a parar la máquina 16 minutos. El siguiente pedido ya espera y Jules cuenta los minutos."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Ask Jules for 16 minutes as soon as this batch is out",
+                "es": "Pedir a Jules 16 minutos en cuanto salga este lote"
+              },
+              "after": {
+                "en": "You say what you heard, how long it takes and what a breakdown would cost. Jules gives you the time.",
+                "es": "Cuentas lo que has oído, cuánto tardas y qué costaría una avería. Jules te da el tiempo."
+              },
+              "do": [
+                {
+                  "do": "service_idle",
+                  "role": "floor",
+                  "free": true,
+                  "station": 0,
+                  "in": 1,
+                  "wait": 60,
+                  "after": {
+                    "en": "The batch comes out and Cutting stops for its service. Mara cleans up around it in the meantime.",
+                    "es": "Sale el lote y Corte se para para la revisión. Mientras tanto, Mara limpia alrededor."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Agree a service in an hour, when the queue is shorter",
+                "es": "Acordar la revisión para dentro de una hora, con menos cola"
+              },
+              "after": {
+                "en": "Jules writes it on the board for later. Until then the machine keeps shaking.",
+                "es": "Jules lo apunta en el tablero para más tarde. Hasta entonces la máquina sigue vibrando."
+              },
+              "do": [
+                {
+                  "do": "service_idle",
+                  "role": "floor",
+                  "free": true,
+                  "station": 0,
+                  "in": 60,
+                  "wait": 70,
+                  "after": {
+                    "en": "Cutting gets its service, later than planned.",
+                    "es": "Corte recibe su revisión, más tarde de lo previsto."
+                  },
+                  "else": {
+                    "en": "Cutting broke down before the agreed service.",
+                    "es": "Corte se averió antes de la revisión acordada."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Let it run and listen to it at every batch",
+                "es": "Dejarla funcionar y escucharla en cada lote"
+              },
+              "after": {
+                "en": "You come back each time and listen. Listening tells you how it is, but it does not mend it.",
+                "es": "Vuelves cada vez y escuchas. Escuchar te dice cómo está, pero no la arregla."
+              },
+              "do": [
+                {
+                  "do": "repair",
+                  "station": 0,
+                  "in": 60,
+                  "wait": 98,
+                  "else": {
+                    "en": "Cutting is still down when you go home.",
+                    "es": "Corte sigue parado cuando te vas a casa."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 140,
+          "prompt": {
+            "en": "You look at the shelf. There is no spare drive part for the next shift. Jules says: we have spent enough on parts today.",
+            "es": "Miras el estante. No queda ningún repuesto de transmisión para el turno siguiente. Jules dice: hoy ya hemos gastado bastante en piezas."
+          },
+          "also": [
+            {
+              "fact": "breakdowns",
+              "at_least": 1,
+              "en": "Cutting has broken down too, and nobody can repair it without that part.",
+              "es": "Además, Corte se ha averiado y sin esa pieza nadie puede repararlo."
+            }
+          ],
+          "options": [
+            {
+              "text": {
+                "en": "Write the empty shelf in the handover and leave it there",
+                "es": "Anotar el estante vacío en el relevo y dejarlo así"
+              },
+              "after": {
+                "en": "The next shift will know. They will still have no part.",
+                "es": "El turno siguiente lo sabrá. Seguirá sin pieza."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Go past Jules and ask the owner",
+                "es": "Saltarte a Jules y pedírsela al propietario"
+              },
+              "after": {
+                "en": "The owner wants to know what Jules thinks, and calls him over.",
+                "es": "El propietario quiere saber qué opina Jules y lo llama."
+              },
+              "do": [
+                {
+                  "do": "order_spare",
+                  "in": 55,
+                  "after": {
+                    "en": "The owner and Jules agree to order one. It will arrive after your shift. Jules would have liked you to press him first.",
+                    "es": "El propietario y Jules acuerdan encargar una. Llegará después de tu turno. Jules habría preferido que insistieras antes con él."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Show him today's lost minutes and ask for one part",
+                "es": "Enseñarle los minutos perdidos hoy y pedir una pieza"
+              },
+              "after": {
+                "en": "Jules looks at the minutes and orders one. It was his decision; you gave him what he needed for it.",
+                "es": "Jules mira los minutos y encarga una. La decisión era suya; tú le diste lo necesario para tomarla."
+              },
+              "do": [
+                {
+                  "do": "order_spare"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "play_best": [
+        1,
+        2,
+        1,
+        0,
+        2
+      ],
+      "play_goals": [
+        {
+          "id": "guard",
+          "fact": "unexposed",
+          "at_least": 1,
+          "text": {
+            "en": "Nobody works at Cutting once you know its guard switch has failed",
+            "es": "Nadie trabaja en Corte desde que sabes que falla el interruptor de la protección"
+          }
+        },
+        {
+          "id": "breakdown",
+          "fact": "no_breakdown",
+          "at_least": 1,
+          "text": {
+            "en": "No machine breaks down during your shift",
+            "es": "Ninguna máquina se avería durante tu turno"
+          }
+        },
+        {
+          "id": "orders",
+          "fact": "on_time",
+          "at_least": 3,
+          "text": {
+            "en": "At least 3 orders go out on time",
+            "es": "Al menos 3 pedidos salen a tiempo"
+          }
+        },
+        {
+          "id": "shelf",
+          "fact": "shelf_spares",
+          "at_least": 1,
+          "text": {
+            "en": "The next shift finds a spare part on the shelf",
+            "es": "El turno siguiente encuentra un repuesto en el estante"
+          }
+        }
+      ],
+      "play_debrief": {
+        "en": "{finished} order(s) were finished, {on_time} of them on time. Machines broke down {breakdowns} time(s) during the shift. Mara worked for {exposed_minutes} minute(s) at Cutting after you knew the guard switch had failed, and the machine was stopped for {held_minutes} minute(s) because of it. With one part and two machines, no choice was free. What helped was saying early which machine would wait and what for, because then somebody could order the part. A service takes minutes you can plan; a breakdown takes minutes you cannot. A guard that does not work is a reason to stop, however busy the shift is. You repair and test; giving a stopped machine back and spending money are decisions for others, and they decide better with your facts. This day shows choices, not how to repair: real repair work needs training, and the machine's energy locked off by people authorised to do it.",
+        "es": "Se terminaron {finished} pedido(s), {on_time} de ellos a tiempo. Durante el turno hubo {breakdowns} avería(s). Mara trabajó {exposed_minutes} minuto(s) en Corte después de que supieras que fallaba el interruptor de la protección, y la máquina estuvo parada {held_minutes} minuto(s) por ese motivo. Con una pieza y dos máquinas, ninguna decisión salía gratis. Ayudó decir pronto qué máquina iba a esperar y por qué, porque así alguien podía encargar la pieza. Una revisión ocupa minutos que puedes planificar; una avería, minutos que no. Una protección que no funciona es motivo para parar, por mucho trabajo que haya. Tú reparas y pruebas; devolver al trabajo una máquina parada y gastar dinero lo deciden otros, y deciden mejor con tus datos. Este día muestra decisiones, no cómo se repara: el trabajo real exige formación y que personas autorizadas bloqueen la energía de la máquina."
+      },
+      "play_tradeoffs": [
+        {
+          "choice": {
+            "en": "Use the only part on Assembly",
+            "es": "Usar la única pieza en Montaje"
+          },
+          "gain": {
+            "en": "Orders start moving again early.",
+            "es": "Los pedidos vuelven a avanzar pronto."
+          },
+          "cost": {
+            "en": "Finished work waits at Inspection until the next part comes.",
+            "es": "El trabajo terminado espera en Inspección hasta que llegue la siguiente pieza."
+          }
+        },
+        {
+          "choice": {
+            "en": "Service a machine that still runs",
+            "es": "Revisar una máquina que aún funciona"
+          },
+          "gain": {
+            "en": "You choose when it stops.",
+            "es": "Tú eliges cuándo se para."
+          },
+          "cost": {
+            "en": "16 minutes in which a waiting order does not move.",
+            "es": "16 minutos en los que un pedido en espera no avanza."
+          }
+        }
+      ],
       "tradeoffs": [
         {
           "choice": {
