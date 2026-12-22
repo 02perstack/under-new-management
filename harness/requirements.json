@@ -23292,5 +23292,89 @@
       "ACC-4102"
     ],
     "next_action": "A person has to play it in both languages."
+  },
+  {
+    "id": "ACC-4020",
+    "description": "#1004: changing the language in a running game leaves no text in the old one",
+    "release": "v1",
+    "owner": "Accessibility and language",
+    "acceptance": "Switching from Spanish to English, and from English to Spanish, in a running session shows the business panel and the other panels the test opens in the chosen language without a restart.",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/shell.gd",
+      "game/ui/investigation.gd",
+      "game/ui/alert_inbox.gd"
+    ],
+    "tests": [
+      "tests/language_switch_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The switch closes open panels; a person has not judged how that feels."
+  },
+  {
+    "id": "ACC-4021",
+    "description": "#451, #1004: audit lines of a role day name each action in words, in English and Spanish",
+    "release": "v1",
+    "owner": "Accessibility and language",
+    "acceptance": "No audit line shows a raw action name such as stop_work; done and refused lines have Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/delegation.gd",
+      "game/sim/event_text.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/delegation_tests.gd",
+      "tests/localization_coverage_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No native speaker has checked the Spanish."
+  },
+  {
+    "id": "ACC-4022",
+    "description": "#1004: pages that need a selection or an event, and text folded behind a button, are swept for English",
+    "release": "v1",
+    "owner": "Accessibility and language",
+    "acceptance": "The sweep opens the fifteen pages it used to skip, each with the selection or event it needs, and reads folded page text; no line there reads as English or the same as in English. Facilitator notes, the learner record, the cohort view and the leadership debrief have Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/learning_es.gd",
+      "game/ui/localization_es.gd",
+      "game/sim/event_text.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/casual_mode.gd",
+      "game/ui/production_surface.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/spanish_screens_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No native speaker has checked the Spanish. The scenario editor's JSON is left out of the sweep."
+  },
+  {
+    "id": "ACC-4023",
+    "description": "#1004: rooms, racks, dock doors, vehicles and yards are named in Spanish on the floor",
+    "release": "v1",
+    "owner": "Accessibility and language",
+    "acceptance": "With Spanish chosen, names the game or a shipped case gives to these places read in Spanish on the floor, in the vehicle list and in event lines; other typed names stay as written, and saves keep the English name.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization.gd",
+      "game/ui/localization_es.gd",
+      "game/render/floor_painter.gd",
+      "game/render/vehicle_art.gd",
+      "game/ui/status_vocabulary.gd",
+      "game/ui/wall_view.gd",
+      "game/ui/room_works_ui.gd",
+      "game/ui/people_surface.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/localization_coverage_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No native speaker has checked the Spanish. A typed name spelled exactly like one of the game's own, such as Door 2, cannot be told apart and is translated."
   }
 ]

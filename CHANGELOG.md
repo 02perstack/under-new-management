@@ -2,6 +2,13 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## The rest of the game in Spanish (22 December)
+- Changing the language in a running game now changes every panel at once; before, the business panel and some others kept the old language until a restart.
+- Audit lines of a role day name each action in words instead of a code, in English and Spanish.
+- Facilitator notes, the learner record, the leadership debrief and more floor pages have Spanish. No native speaker has checked it.
+- The 5S page opens as a full page like the others.
+- Rooms, racks, dock doors, vehicles and yards are named in Spanish on the floor. Names you type stay as you wrote them.
+
 ## Learning: see your progress, and a dilemma without points (22 December)
 - Method modules now show your first saved try beside your latest one, in plain words.
 - Method modules name your weakest outcome so far, with a button that opens the scenario to practise again.
