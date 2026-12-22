@@ -126,6 +126,7 @@
     "first_30_minutes_tests.gd",
     "first_delivery_feedback_tests.gd",
     "five_s_tests.gd",
+    "floor_3d_tests.gd",
     "floor_art_tests.gd",
     "floor_feel_tests.gd",
     "floor_handling_tests.gd",
@@ -805,6 +806,10 @@
     },
     "five_s_tests.gd": {
       "pattern": "PASS: five s \\d+ checks: ACC-307 ",
+      "count": 1
+    },
+    "floor_3d_tests.gd": {
+      "pattern": "PASS: floor 3D \\(\\d+ checks\\)",
       "count": 1
     },
     "floor_art_tests.gd": {
