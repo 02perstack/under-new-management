@@ -156,6 +156,77 @@ func check_report(window: Vector2i, locale: String) -> void:
 	game.ghost=null
 	L.select_locale("en")
 
+## #62: every word on the floor, its cards and the open drawer is drawn at a size that can be read.
+func check_words(name: String, window: Vector2i) -> void:
+	var small: Array=[]
+	for label in game.ui.find_children("*","Label",true,false)+game.ui.find_children("*","Button",true,false):
+		if not label.is_visible_in_tree() or label.text.strip_edges().is_empty() or label.modulate.a==0.0: continue
+		var shown: float=label.get_theme_font_size("font_size")*UiTheme.window_scale(window)
+		if shown<9.9: small.append("'%s' %.1f" % [label.text.left(30),shown])
+	check(small.is_empty(),"%s: no text is drawn under 10 pixels (%s)" % [name,str(small)])
+
+## #62: the floor's drawers, cards and wide dialogs in a small window: readable, inside the window, nothing covered.
+func check_small(window: Vector2i, locale: String) -> void:
+	L.select_locale(locale)
+	await resize(window)
+	game.layout_floor_toolbar()
+	game.launch_business(1)
+	for minute in 150: game.model.tick()
+	game.refresh()
+	await settle()
+	var name: String="%s %s" % [window,locale]
+	var view: Rect2=root.get_visible_rect()
+	var hud=game.hud
+	check_words(name+" floor",window)
+	for index in range(1,hud.chips.size()):
+		for label in hud.chips[index].find_children("*","Label",true,false):
+			if label.is_visible_in_tree(): check(label.get_theme_font("font").get_string_size(label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,label.get_theme_font_size("font_size")).x<=label.size.x+0.5,"%s: '%s' is whole on its chip" % [name,label.text])
+	for card in [func(): game.selected_worker=0; game.refresh(),func(): game.selected_station=0; game.open_floor_drawer("machine"),func(): game.inspected_order=0; game.refresh()]:
+		card.call()
+		await settle(8)
+		var box: Rect2=hud.worker_card.get_global_rect()
+		check(hud.worker_card.visible and view.encloses(box),"%s: the %s card is on the screen (%s)" % [name,hud.card_kind,box])
+		check(not hud.camera_box.visible or not box.intersects(hud.camera_box.get_global_rect()),"%s: the %s card leaves the camera buttons free (%s, %s)" % [name,hud.card_kind,box,hud.camera_box.get_global_rect()])
+		check_words(name+" "+hud.card_kind+" card",window)
+		hud.close_inspector()
+	game.open_floor_drawer("orders")
+	await settle(6)
+	check_words(name+" order book",window)
+	var book: Rect2=game.orders_drawer[0].get_global_rect()
+	check(view.encloses(book) and book.position.x>=hud.rail[0].get_global_rect().end.x and book.position.y>=hud.top_buttons[0].get_global_rect().end.y,"%s: the order book stands clear of the rail and the top strip (%s)" % [name,book])
+	var parts: Array=game.orders_drawer.slice(1).filter(func(node): return node.modulate.a>0.0)
+	for part in parts:
+		check(book.encloses(part.get_global_rect()),"%s: %s is inside the order book (%s)" % [name,part.name,part.get_global_rect()])
+		for other in parts:
+			if other!=part: check(not part.get_global_rect().grow(-1.0).intersects(other.get_global_rect().grow(-1.0)),"%s: %s does not cover %s" % [name,part.name,other.name])
+	check(game.order_scroll.size.y>=2.0*game.order_box.get_child(0).size.y,"%s: at least two orders are in view (%.0f)" % [name,game.order_scroll.size.y])
+	check(not game.alerts_button.visible or game.alerts_button.get_global_rect().position.x>=book.end.x,"%s: Alerts stands beside the order book" % name)
+	game.set_floor_drawer("",false)
+	game.open_experiment()
+	await settle()
+	check(view.encloses(game.experiment_panel.get_global_rect()),"%s: the experiment desk is on the screen (%s)" % [name,game.experiment_panel.get_global_rect()])
+	game.experiment_panel.hide()
+	var plan: Window=game.find_children("*","AcceptDialog",true,false).filter(func(node): return node.has_method("open_plan")).front()
+	plan.open_plan()
+	game.blueprint_panel.open_blueprints()
+	for opened in [game.blueprint_panel,plan]:
+		if not opened.visible: opened.popup_centered()
+		await settle(8)
+		check(Rect2i(Vector2i.ZERO,Vector2i(view.size)).encloses(Rect2i(opened.position,opened.size)),"%s: %s is on the screen (%s, %s)" % [name,opened.title,opened.position,opened.size])
+		opened.hide()
+	game.placement_tool.set_build_mode(true)
+	await settle(6)
+	check_words(name+" build mode",window)
+	var strip: Rect2=hud.top_buttons[1].get_global_rect()
+	check(game.mode_button.size.y<=strip.size.y+0.5 and not game.mode_button.get_global_rect().grow(-1.0).intersects(strip),"%s: '%s' fits its place in the strip (%s)" % [name,game.mode_button.text,game.mode_button.get_global_rect()])
+	game.placement_tool.set_build_mode(false)
+	game.shell.start_guide()
+	await settle(6)
+	check(game.shell.guide_card.is_visible_in_tree(),"%s: the first-shift card shows" % name)
+	check_words(name+" guide",window)
+	game.shell.stop_guide()
+	L.select_locale("en")
+
 func run() -> void:
 	L.install()
 	L.select_locale("en")
@@ -175,6 +246,8 @@ func run() -> void:
 		for minute in 150: game.model.tick()
 		await check_report(window,"en")
 		await check_report(window,"es")
+	for window in [Vector2i(800,600),Vector2i(960,600)]:
+		for locale in ["en","es"]: await check_small(window,locale)
 	# Turning the phone or resizing the window puts everything back where it was.
 	await resize(Vector2i(1440,900))
 	var home: Array=[game.origin,game.help_panel.position,game.save_panel.position,game.hud.minimap.position]
@@ -182,5 +255,5 @@ func run() -> void:
 	check(game.origin.x>home[0].x+200.0,"the floor moves to the middle of the wider canvas")
 	await resize(Vector2i(1440,900))
 	check(home==[game.origin,game.help_panel.position,game.save_panel.position,game.hud.minimap.position],"back at full size everything stands where it was")
-	if failures.is_empty(): print("PASS: phone screen %d checks: ACC-4080, ACC-4081, ACC-4082" % checks)
+	if failures.is_empty(): print("PASS: phone screen %d checks: ACC-4080, ACC-4081, ACC-4082, ACC-4220" % checks)
 	quit(1 if not failures.is_empty() else 0)

@@ -623,6 +623,8 @@ func fit_button_text() -> void:
 		if control.icon!=null and control.vertical_icon_alignment==VERTICAL_ALIGNMENT_CENTER: room-=control.icon.get_width()+control.get_theme_constant("h_separation")
 		var font: Font=control.get_theme_font("font")
 		var widest: String=Array(control.text.split("\n")).reduce(func(a,b): return a if a.length()>=b.length() else b,"")
+		# #62: in a small window a build tool wraps to its second line before its text shrinks.
+		if hud!=null and hud.compact and control.autowrap_mode!=TextServer.AUTOWRAP_OFF: widest=Array(widest.split(" ")).reduce(func(a,b): return a if a.length()>=b.length() else b,"")
 		var fitted: int=base
 		while fitted>12 and font.get_string_size(widest,HORIZONTAL_ALIGNMENT_LEFT,-1,fitted).x>room: fitted-=1
 		control.set_meta("fit_base",base)
@@ -1355,7 +1357,7 @@ func refresh_orders() -> void:
 		b.focus_mode=Control.FOCUS_ALL
 		b.custom_minimum_size=Vector2(228,53)
 		b.alignment=HORIZONTAL_ALIGNMENT_LEFT
-		b.add_theme_font_size_override("font_size",13)
+		hud.fit_order_row(b)
 		b.add_theme_stylebox_override("normal",box_style(Color("1a3036")))
 		b.add_theme_stylebox_override("focus",box_style(Color.TRANSPARENT,GOLD))
 		b.pressed.connect(func():

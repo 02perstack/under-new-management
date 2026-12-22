@@ -93,6 +93,7 @@ func rebuild() -> void:
 		stack.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		main.hud.root.add_child(stack)
 	Nodes.clear_children(stack)
+	if main.hud.least_text>0: stack.reset_size()
 	stack.visible=wanted
 	stack.position=Vector2(STACK_RECT.position.x+main.extra_width,main.hud.strip_under+68.0)
 	stack.custom_minimum_size.x=STACK_RECT.size.x
@@ -113,8 +114,13 @@ func place() -> void:
 		under_desk=not under_desk
 		rebuild()
 	if stack==null or not stack.visible: return
+	# #62: a small window draws the notices larger, at the right edge where they cover less floor.
+	var words: Theme=UiTheme.text_theme(main.hud.least_text)
+	if stack.theme!=words:
+		stack.theme=words
+		stack.reset_size()
 	var card: Control=main.hud.worker_card
-	var x: float=STACK_RECT.position.x+main.extra_width
+	var x: float=STACK_RECT.position.x+main.extra_width if words==null else 1420.0+main.extra_width-stack.size.x
 	if card.visible: x=minf(x,card.position.x-stack.size.x-10.0)
 	if stack.position.x!=x: stack.position.x=x
 	# #1223: a resize moves the top strip and its speed buttons without changing the alerts.

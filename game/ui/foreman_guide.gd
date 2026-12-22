@@ -175,8 +175,9 @@ func draw_bubble(aim: Dictionary) -> void:
 	var text: String=speech()
 	if text.is_empty(): return
 	var font: Font=main.font
-	var size: int=15
-	var wrapped: Vector2=font.get_multiline_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,BUBBLE_WIDTH,size)
+	var size: int=maxi(15,main.hud.least_text)  # #62: readable in a small window
+	var across: float=BUBBLE_WIDTH*size/15.0
+	var wrapped: Vector2=font.get_multiline_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,across,size)
 	var box_size: Vector2=wrapped+Vector2(24,20)
 	var view: Vector2=main.get_viewport_rect().size
 	var anchor: Vector2=aim.rect.get_center() if aim.kind!="none" else Vector2(view.x*0.5,view.y*0.35)
@@ -199,7 +200,7 @@ func draw_bubble(aim: Dictionary) -> void:
 	main.draw_rect(box.grow(2.0),TAPE_INK)
 	main.draw_rect(box,UiTheme.CREAM)
 	main.draw_rect(Rect2(box.position,Vector2(6,box.size.y)),YELLOW)
-	main.draw_multiline_string(font,box.position+Vector2(16,10+font.get_ascent(size)),text,HORIZONTAL_ALIGNMENT_LEFT,BUBBLE_WIDTH,size,-1,UiTheme.INK)
+	main.draw_multiline_string(font,box.position+Vector2(16,10+font.get_ascent(size)),text,HORIZONTAL_ALIGNMENT_LEFT,across,size,-1,UiTheme.INK)
 
 ## The foreman's words as an accessible node, so a screen reader hears each instruction and confirmation.
 func update_reader() -> void:

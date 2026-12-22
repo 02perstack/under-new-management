@@ -585,6 +585,11 @@ static func text_theme(size: int) -> Theme:
 static func body_size(pixels: Vector2i) -> int:
 	return roundi(BODY_SIZE/clampf(window_scale(pixels),0.5,1.0)) if compact_window(pixels) else BODY_SIZE
 
+## #62: the smallest text a small window should use: about 11 pixels on screen, or less where the canvas has no room
+## for it. 0 at full size.
+static func least_text(pixels: Vector2i) -> int:
+	return mini(int(on_screen(11.0,pixels)),21) if compact_window(pixels) else 0
+
 ## The canvas size that draws at least `screen_pixels` on screen at this window's scale.
 static func on_screen(screen_pixels: float, pixels: Vector2i) -> float:
 	return ceilf(screen_pixels/minf(1.0,window_scale(pixels)))

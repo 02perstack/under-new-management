@@ -301,6 +301,7 @@ var caption_kind: String=""
 var caption_until_ms: int=0
 var captions_shown: Array=[]  ## {"cue","text","kind","ms","until"}: what the HUD showed and when
 var compact: bool=false
+var least_text: int=0  ## #62: the font size a small window draws at 11 pixels; 0 at full size
 var text_extra: int=0
 var focus_signature: String=""
 var top_buttons: Array[Button]=[]  ## #68: the icon buttons on the right of the top strip
@@ -971,11 +972,12 @@ func layout(is_compact: bool, extra: int) -> void:
 	# V04: on a phone the canvas is wider; the left group stays, the right group moves out and centred parts move halfway.
 	var wide: float=host.extra_width
 	text_extra=extra
-	var body: int=(20 if compact else 14)+extra
-	var caption: int=(16 if compact else 11)+extra
-	var value: int=(24 if compact else 18)+extra
-	# #326: in a small window, canvas sizes grow so targets stay at least 44 pixels on screen.
 	var window: Vector2i=UiTheme.window_pixels(host.get_window()) if host.is_inside_tree() else Vector2i(1440,900)
+	least_text=UiTheme.least_text(window)
+	var body: int=(maxi(20,least_text+1) if compact else 14)+extra
+	var caption: int=(maxi(16,least_text) if compact else 11)+extra
+	var value: int=(maxi(24,least_text+2) if compact else 18)+extra
+	# #326: in a small window, canvas sizes grow so targets stay at least 44 pixels on screen.
 	var target: float=maxf(UiTheme.TARGET,UiTheme.on_screen(44.0,window)) if compact else float(UiTheme.TARGET)
 	var row_height: float=maxf(60.0,UiTheme.on_screen(46.0,window)) if compact else 50.0
 	var top: float=14.0
@@ -987,7 +989,13 @@ func layout(is_compact: bool, extra: int) -> void:
 	var x: float=20.0
 	for line in [clock_caption,ontime_caption,cash_slip,cash_value.get_parent().get_child(0)]:
 		line.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	cash_slip.add_theme_font_size_override("font_size",caption if compact else 12)
 	var chip_widths: Array=[130.0,188.0,120.0] if compact else [126.0,163.0,148.0]
+	if compact:
+		# #62: a chip is as wide as its caption.
+		var chip_margin: float=chips[1].get_theme_stylebox("panel").get_minimum_size().x+2.0
+		var words: Array=[L.f("SHIFT %d",[88]),L.t("CASH"),L.t("ON TIME")]
+		for index in 3: chip_widths[index]=maxf(chip_widths[index],clock_caption.get_theme_font("font").get_string_size(words[index],HORIZONTAL_ALIGNMENT_LEFT,-1,caption).x+chip_margin)
 	for index in range(1,chips.size()):
 		var width: float=chip_widths[index-1]
 		place(chips[index],Rect2(x,top,width,row_height))
@@ -1022,13 +1030,14 @@ func layout(is_compact: bool, extra: int) -> void:
 	var button_width: float=row_height+(22.0 if compact else 16.0)
 	# Large text widens every strip button to the longest caption, so captions grow instead of shrinking.
 	var caption_font: Font=top_buttons[0].get_theme_font("font")
+	var strip_text: int=18+extra if compact else caption+1
 	for button in top_buttons:
 		# #314: count the face's own margins, so no caption (or its badge) trims "Orders" to "Order…".
 		var margins: float=button.get_theme_stylebox("normal").get_minimum_size().x
-		button_width=maxf(button_width,caption_font.get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption+(2 if compact else 1)).x+margins+2.0)
+		button_width=maxf(button_width,caption_font.get_string_size(L.t("Build") if compact and button==host.mode_button else button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,strip_text).x+margins+2.0)
 	for index in range(top_buttons.size()-1,-1,-1):
 		right-=button_width
-		place(top_buttons[index],Rect2(right,top,button_width,row_height),caption+(2 if compact else 1))
+		place(top_buttons[index],Rect2(right,top,button_width,row_height),strip_text)
 		right-=6.0
 	# An icon over its name stands taller than the row, so the whole strip takes the tallest button's height.
 	var strip_height: float=row_height
@@ -1037,6 +1046,14 @@ func layout(is_compact: bool, extra: int) -> void:
 	if speed_chip!=null: speed_chip.custom_minimum_size.y=strip_height
 	# #43: Run and speed shift left of the icon buttons; a window too narrow for that gives them a second row.
 	var group: float=order_space+run_width+6.0+speed_size
+	if compact and host.build_mode:
+		# #62: Build changes to Live floor, which is longer in Spanish; the button grows into the free space on its left.
+		var room: float=top_buttons[0].position.x-6.0-x
+		if room>=group: room-=group
+		var needs: float=caption_font.get_string_size(L.t("Live floor"),HORIZONTAL_ALIGNMENT_LEFT,-1,strip_text).x+top_buttons[0].get_theme_stylebox("normal").get_minimum_size().x+2.0
+		var grow: float=clampf(needs-button_width,0.0,maxf(0.0,room))
+		top_buttons[0].position.x-=grow
+		top_buttons[0].size.x+=grow
 	var fitted: float=minf(centre_left,top_buttons[0].position.x-6.0-group)
 	var second_row: bool=fitted<x
 	if second_row: fitted=centre_left
@@ -1056,6 +1073,11 @@ func layout(is_compact: bool, extra: int) -> void:
 	strip_under=under
 	# #62: large text folds the top strip onto two rows; the experiment desk starts below both.
 	if host.experiment_panel!=null:
+		# #62: larger text wraps in the rows of buttons instead of pushing the panel off a small window.
+		for button in host.experiment_panel.find_children("*","Button",true,false):
+			if not button.get_parent() is HBoxContainer or button is OptionButton: continue
+			button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART if compact else TextServer.AUTOWRAP_OFF
+			button.size_flags_horizontal=Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
 		host.experiment_panel.position.y=maxf(160.0,under)
 		host.experiment_panel.get_child(0).custom_minimum_size.y=705.0-host.experiment_panel.position.y
 		host.experiment_panel.reset_size()
@@ -1129,7 +1151,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	ticket_width=notice_width
 	ticket_bottom=status_top-10.0
 	goals_label.add_theme_font_size_override("font_size",maxi(body,int(UiTheme.on_screen(14.0,window))+extra))
-	ticket_toggle.add_theme_font_size_override("font_size",body-2)
+	ticket_toggle.add_theme_font_size_override("font_size",maxi(body-2,least_text+extra))
 	place(host.rush_promise_button,Rect2(left+8,ticket_bottom-target-8,notice_width-16,target),body-1)
 	place_goals()
 	# Alerts (ACC-120): the stoppage list sits beside the ticket.
@@ -1169,7 +1191,9 @@ func layout(is_compact: bool, extra: int) -> void:
 	var count: int=host.build_tools.size()
 	var grid_width: float=per_row*(tool_size.x+8)-8
 	var spare: bool=count%per_row!=0
-	place(host.build_hint,Rect2(left,tools_top-34,grid_width-(158 if spare else 316),30),body)
+	var cell_width: float=maxf(150.0,body*7.0) if compact else 150.0
+	var hint_height: float=maxf(30.0,ceilf(body*1.4))
+	place(host.build_hint,Rect2(left,tools_top-4.0-hint_height,grid_width-(cell_width+8.0)*(1 if spare else 2),hint_height),body)
 	var ribbon=UiTheme.panel_style(UiTheme.TEAL_DARK,8,UiTheme.INK,1,0)
 	ribbon.set_content_margin_all(0)
 	ribbon.content_margin_left=10
@@ -1181,25 +1205,85 @@ func layout(is_compact: bool, extra: int) -> void:
 	shelf.size=Vector2(grid_width,118)
 	shelf.position=Vector2(left,tools_top-tool_size.y-14-shelf.size.y)
 	var cell: Vector2=Vector2(left+(count%per_row)*(tool_size.x+8),tools_top+(count/per_row)*(tool_size.y+8))
-	rotate_slot=Rect2(cell if spare else Vector2(left+grid_width-150,tools_top-tool_size.y-8),Vector2(150,tool_size.y))
+	rotate_slot=Rect2(cell if spare else Vector2(left+grid_width-cell_width,tools_top-tool_size.y-8),Vector2(cell_width,tool_size.y))
 	place(rotate_button,rotate_slot,body)
-	place(rooms_button,Rect2(left+grid_width-(150 if spare else 308),tools_top-tool_size.y-8,150,tool_size.y),body)
+	place(rooms_button,Rect2(left+grid_width-(cell_width if spare else cell_width*2.0+8.0),tools_top-tool_size.y-8,cell_width,tool_size.y),body)
 	# Inspector column and drawers sit under the overlay row.
+	worker_card.custom_minimum_size.x=(maxi(360,least_text*18) if compact else 284)
+	worker_card.get_child(0).add_theme_constant_override("separation",7)
 	place(worker_card,Rect2(1138+wide,overlay_top,284,0))
-	worker_card.custom_minimum_size.x=(360 if compact else 284)
 	dock_card()
 	for label in [worker_role,worker_profile,worker_energy,worker_mood,worker_now,worker_statuses,worker_notice]: label.add_theme_font_size_override("font_size",body-1)
 	worker_name.add_theme_font_size_override("font_size",value+3)
 	for button in worker_buttons: button.add_theme_font_size_override("font_size",body)
+	for control in [ask_button,card_hint]+machine_proxies: control.add_theme_font_size_override("font_size",maxi(16,least_text))
 	# #327: panel text uses the HUD's body size, so large text grows it too.
 	for label in [host.report_text,host.business_text,host.people_text]:
 		if label!=null: label.add_theme_font_size_override("font_size",body)
-	figure_body=body
-	if host.shell!=null and host.shell.guide_card!=null: host.shell.guide_card.position=Vector2(left,overlay_top)
+	if change_marker!=null: change_marker.add_theme_font_size_override("font_size",maxi(16+extra,least_text))
+	figure_body=(20 if compact else 14)+extra
+	if host.shell!=null and host.shell.guide_card!=null:
+		var guide: PanelContainer=host.shell.guide_card
+		if guide.theme!=null: UiTheme.set_text_size(guide.theme,maxi(host.shell.menu_text_size(),least_text))
+		guide.custom_minimum_size.x=maxf(275.0,least_text*17.0)
+		guide.position=Vector2(left,overlay_top)
+		guide.reset_size()
 	# #309: the workshop case card sits beside the tool rail like the guide card.
-	if host.workshop_guide!=null: host.workshop_guide.position=Vector2(left,overlay_top)
+	if host.workshop_guide!=null and host.workshop_guide.heading!=null:
+		host.workshop_guide.theme=UiTheme.text_theme(least_text)
+		host.workshop_guide.heading.add_theme_font_size_override("font_size",maxi(16,least_text))
+		host.workshop_guide.custom_minimum_size.x=maxf(274.0,least_text*17.0)
+		host.workshop_guide.position=Vector2(left,overlay_top)
+		host.workshop_guide.reset_size()
+	layout_order_book(left,under,status_top-10.0,extra)
 	sync()
 	host.place_alert_badges()
+
+
+## #62: in a small window the order book is as wide and tall as its text needs; at full size it stands where it was built.
+var book_home: Array=[]
+
+func layout_order_book(left: float, top: float, bottom: float, extra: int) -> void:
+	if book_home.is_empty():
+		for node in host.orders_drawer:
+			var font_size: int=-1 if node is Container else (14 if node is Button else int(node.get_meta("original_font",node.get_theme_font_size("font_size"))))
+			book_home.append([node,node.get_rect(),font_size])
+	for home in book_home: place(home[0],home[1],home[2]+(extra if home[0] is Label or home[0] is Button else 0))
+	for row in host.order_box.get_children(): fit_order_row(row)
+	host.policy_button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART if compact else TextServer.AUTOWRAP_OFF
+	host.policy_button.clip_text=compact
+	host.orders_drawer[4].modulate.a=0.0 if compact else 1.0  # its caption gives its place to the list
+	host.order_box.add_theme_constant_override("separation",6 if compact else 10)
+	host.order_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
+	if not compact: return
+	var words: int=maxi(16,least_text)+extra
+	var line: float=ceilf(words*1.45)
+	var width: float=words*20.0
+	var inner: float=width-24.0
+	var x: float=left+12.0
+	var half: float=(inner-8.0)*0.5
+	var short: float=floorf(inner*0.4)
+	var action: float=line*2.0+12.0  # two lines, so the long dispatch rule is read whole
+	var y: float=top+8.0
+	place(host.orders_drawer[0],Rect2(left,top,width,bottom-top))
+	place(host.orders_drawer[1],Rect2(x,y,inner,line),words)
+	y+=line+4.0
+	place(host.order_filter,Rect2(x,y,inner,line+16.0),words)
+	y+=line+22.0
+	sync_figures()
+	var figures: Control=figure_rows["orders"]
+	place(figures,Rect2(x,y,inner,figures.get_combined_minimum_size().y))
+	y+=figures.size.y+8.0
+	var actions: float=bottom-10.0-action-8.0-line-14.0
+	place(host.order_scroll,Rect2(x,y,inner,maxf(60.0,actions-8.0-y)))
+	place(host.cap_button,Rect2(x,actions,short,action),words)
+	place(host.policy_button,Rect2(x+short+8.0,actions,inner-short-8.0,action),words)
+	place(host.release_rule_button,Rect2(x,actions+action+8.0,half,line+14.0),words)
+	place(host.priorities_button,Rect2(x+half+8.0,actions+action+8.0,half,line+14.0),words)
+
+func fit_order_row(row: Button) -> void:
+	row.add_theme_font_size_override("font_size",maxi(13,least_text))
+	row.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART if compact else TextServer.AUTOWRAP_OFF
 
 
 func place(control: Control, rect: Rect2, font_size: int=-1) -> void:
@@ -1616,7 +1700,7 @@ func sync() -> void:
 	if placing: rooms_button.hide()
 	# A new language or price can need a taller row than the last layout measured.
 	if host.build_mode and host.build_tools.any(func(tool): return tool.size.y>tool_height+0.5): layout(compact,text_extra)
-	rotate_button.position=Vector2(1260+host.extra_width,camera_box.position.y-rotate_slot.size.y-8) if card_move or placing else rotate_slot.position
+	rotate_button.position=Vector2(1410.0-rotate_slot.size.x+host.extra_width,camera_box.position.y-rotate_slot.size.y-8) if card_move or placing else rotate_slot.position
 	cancel_move_button.text=L.t("Cancel placement" if placing else "Cancel move")
 	cancel_move_button.visible=card_move or placing
 	cancel_move_button.position=rotate_button.position-Vector2(rotate_slot.size.x+20,0)
@@ -1804,6 +1888,17 @@ func layout_floor_shortcuts() -> void:
 	if required>available:
 		for i in buttons.size():
 			place(buttons[i],Rect2(notice_left+ticket_width+10,ticket_bottom-heights-i*(heights+8),330 if compact else 260,heights))
+		return
+	if compact:
+		# #62: a trimmed caption reports no width of its own, so a small window shares the row by the words.
+		var needs: Array=buttons.map(func(button):
+			button.add_theme_font_size_override("font_size",maxi(19,least_text)+text_extra)
+			return button.get_theme_stylebox("normal").get_minimum_size().x+button.get_theme_font("font").get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(19,least_text)+text_extra).x+4.0)
+		var words: float=needs[0]+needs[1]+needs[2]
+		for index in 3:
+			var span: float=floorf(needs[index]*minf(1.0,available/words)+maxf(0.0,available-words)/3.0)
+			place(buttons[index],Rect2(start,ticket_bottom-heights,span,heights))
+			start+=span+8.0
 		return
 	var spare: float=floorf((available-required)/3.0)
 	for button in buttons:
@@ -2180,12 +2275,14 @@ func crowded() -> bool:
 func sync_cash_slip() -> void:
 	var model=host.model
 	var owed: int=CashTiming.owed(model)
-	cash_value.get_parent().get_child(0).text=L.t("CASH") if owed<=0 else L.f("CASH · %s OWED",L.money(owed))
+	cash_value.get_parent().get_child(0).text=L.t("CASH") if owed<=0 or compact else L.f("CASH · %s OWED",L.money(owed))
 	var slips: Array=CashTiming.slips(model)
 	cash_slip.visible=not slips.is_empty()
 	if not slips.is_empty():
 		var extra: String="" if slips.size()==1 else " (+%d)" % (slips.size()-1)
 		cash_slip.text=L.f("+%s · paid in %d min%s",[L.money(slips[0].amount),slips[0].left,extra]) if slips[0].left>0 else L.f("+%s · paid now",L.money(slips[0].amount))
+		# #62: the small chip has room for the amount and the minutes; the tooltip keeps the rest.
+		if compact: cash_slip.text="+%s · %dm" % [L.money(slips[0].amount),slips[0].left]
 	var recent: Dictionary=CashTiming.recent(model)
 	cash_value.get_parent().get_parent().tooltip_text=L.f("Last hour: %s in · %s out · %s accruing",[L.money(recent["in"]),L.money(recent.out),L.money(recent.accruing)])+"
 "+L.f("%s owed to you",L.money(owed))
@@ -2313,7 +2410,7 @@ func set_figures(row: Container, pairs: Array, compact: bool=false) -> void:
 		if value.get_child_count()>0: value.get_child(0).visible=value.text.length()<=7
 		# A narrow panel such as the order book keeps its figures to one line of label.
 		value.add_theme_font_size_override("font_size",figure_body+(9 if compact else 12))
-		caption.add_theme_font_size_override("font_size",figure_body-(3 if compact else 2))
+		caption.add_theme_font_size_override("font_size",maxi(figure_body-3,least_text) if compact else figure_body-2)
 		caption.autowrap_mode=TextServer.AUTOWRAP_OFF if compact else TextServer.AUTOWRAP_WORD_SMART
 		if "accessibility_name" in tile: tile.set("accessibility_name","%s: %s" % [caption.text,value.text])
 
