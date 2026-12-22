@@ -38,7 +38,10 @@ const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","
 	"speak_up","check_fix",
 	"hold_lot","scrap_lot","return_lot","read_meter",
 	"repair","hold_assembly","coach_setup",
-	"walk_find","stand_in_fix","sort_lot","warn_customers"]
+	"walk_find","stand_in_fix","sort_lot","warn_customers",
+	"clear_area","tell_customer"]
+const WARNED="Customer told that the order may arrive late."
+const PROMISED="Customer told that the order will arrive on time."
 const MAX_TICKS=60
 const MEASURING="Customer told that parts of this order are being measured."
 
@@ -171,12 +174,30 @@ static func measures() -> Dictionary:
 		"sam_may_lead":func(m): return int(Delegation.qualified(m,"floor",3)),
 		"people_well":func(m): return int(_crew_score(m,1,"trust")>=55 and _crew_score(m,2,"voice")>=55),
 		"quick_restart":func(m): return int(Safety.reports(m.s).all(func(r): return r.has("restart") and int(r.restart.minute)-int(r.minute)<=15)),
-		"told_in_time":func(m): return int(_lot_orders(m).all(func(job): return job.trace.any(func(line): return str(line).contains(MEASURING)) or _vouched(m,job) and int(job.finished)>=0 and int(job.finished)<=int(job.due))),
+		"told_in_time":func(m): return int(_lot_orders(m).all(func(job): return _told(job,MEASURING) or _vouched(m,job) and int(job.finished)>=0 and int(job.finished)<=int(job.due))),
 		"suspect_sent":func(m): return _lot_orders(m).filter(func(job): return int(job.finished)>=0 and not _vouched(m,job)).size(),
 		"none_suspect":func(m): return int(measures()["suspect_sent"].call(m)==0),
 		"lot_held":func(m): return int(m.s.supply.lots[0].get("held",false)),
 		"may_release":func(m): return int(int(m.s.supply.lots[0].get("sample_review",{}).get("failures",0))==0),
 		"second_load":func(m): return int(int(m.s.supply.received[0])>=32),
+		"dock_minutes":func(m): return m.s.supply.receiving.receipts.reduce(func(total,load): return total+int(load.checked_at)-int(load.arrival),0),
+		"dock_prompt":func(m): return int(m.s.supply.receiving.receipts.size()>=2 and int(measures()["dock_minutes"].call(m))<=34),
+		"harness_on_time":func(m): return _arrived(m,0),
+		"pump_on_time":func(m): return _arrived(m,2),
+		"express_loads":func(m): return (m.s.supply.incoming+m.s.supply.receiving.receipts+[m.s.supply.receiving.dock]).filter(func(load): return load.get("supplier","")=="Express").size(),
+		"no_express":func(m): return int(measures()["express_loads"].call(m)==0),
+		"harness_ready":func(m): return int(m.s.jobs[0].status in ["Ready to dispatch","In transit","Delivered"]),
+		"harness_warned":func(m): return int(_told(m.s.jobs[0],WARNED)),
+		"promise_broken":func(m): return int(_told(m.s.jobs[0],PROMISED) and _arrived(m,0)==0),
+		"van_used":func(m): return int(m.s.shipping.has("extra_pickup")),
+		"van_empty":func(m): return int(m.s.shipping.has("extra_pickup") and not m.s.jobs.any(func(job): return int(job.get("dispatched_at",-1))==int(m.s.shipping.extra_pickup.minute))),
+		"van_not_wasted":func(m): return 1-int(measures()["van_empty"].call(m)),
+		"surprised":func(m): return m.s.jobs.filter(func(job): return _arrived(m,int(job.id))==0 and not _told(job,WARNED)).size(),
+		"nobody_surprised":func(m): return int(measures()["surprised"].call(m)==0),
+		"shown_stop":func(m): return int(not m.s.get(Huddle.KEY,{}).get("records",[]).is_empty()),
+		"steps_learned":func(m): return Teaching.record_for(m,3,1).get("steps",{}).size(),
+		"sam_signed_off":func(m): return int(1 in m.s.workers[3].skills),
+		"machine_stopped":func(m): return int(Safety.reports(m.s).any(func(r): return r.stopped and not r.has("restart"))),
 	}
 
 ## The orders made from the first delivery, and whether every part of one had been measured before it left (#468).
@@ -233,6 +254,13 @@ static func _metal_first(model) -> bool:
 ## Orders delivered by their promised time on every shift so far; on_time starts again each morning.
 static func _kept(model) -> int:
 	return model.s.jobs.filter(func(job): return int(job.finished)>=0 and int(job.finished)<=int(job.due)).size()
+
+static func _arrived(model, order: int) -> int:
+	var job: Dictionary=model.s.jobs[order]
+	return int(job.status=="Delivered" and int(job.finished)<=int(job.due))
+
+static func _told(job: Dictionary, what: String) -> bool:
+	return job.get("trace",[]).any(func(line): return str(line).contains(what))
 
 static func measured(model, role: Dictionary) -> Dictionary:
 	var values: Dictionary={}
@@ -470,7 +498,8 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			return {"ok":ordered.contains("Arrival"),"text":ordered}
 		"teach_begin":
 			if not _stand_by(model,d.get("free",[])): return {"ok":false,"text":"Choose an available learner."}
-			return {"ok":Teaching.begin(model,int(d.learner)).contains("practice"),"text":"Teaching begun."}
+			var begun: String=Teaching.begin(model,int(d.learner))
+			return {"ok":begun.contains("practice"),"text":begun}
 		"teach_step": return Teaching.step(model,int(d.learner),str(d.step))
 		"sign_off":
 			var practised: bool=int(model.s.workers[int(d.learner)].get("practice",{}).get("remaining",1))==0
@@ -608,7 +637,14 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			model.scrap_held_stock(int(d.lot))
 			return _apply(model,{"do":"release_lot","lot":d.lot})
 		"warn_customers":
-			for job in _lot_orders(model): if not job.trace.any(func(line): return str(line).contains(MEASURING)): model.trace_order(job,MEASURING)
+			for job in _lot_orders(model): if not _told(job,MEASURING): model.trace_order(job,MEASURING)
+			return {"ok":true,"text":""}
+		"clear_area":
+			# Someone qualified at the machine signs off the controls after the scenario's own incident.
+			var cleared: String=model.close_safety_incident(int(d.incident),str(d.note))
+			return {"ok":cleared.contains("verified controls"),"text":cleared}
+		"tell_customer":
+			model.trace_order(model.s.jobs[int(d.order)],PROMISED if d.on_time else WARNED)
 			return {"ok":true,"text":""}
 		"huddle": return Huddle.hold(model,d.participants.map(func(p): return int(p)),Huddle.keys(Huddle.board(model)),int(d.minutes),bool(d.listen))
 	return {"ok":false,"text":"Unknown decision."}
@@ -670,19 +706,22 @@ static func _setup(model, setup: Dictionary) -> void:
 		model.s.supply.received[0]+=extra
 		for station in model.s.stations: station.process_minutes=1
 
+## The scenario floor a role's day opens on, or null when the setup describes an ordinary business.
+static func _case(setup: Dictionary):
+	if setup.get("case","")!="two_loads_one_dock": return null
+	return Scenario.parse(FileAccess.get_file_as_string("res://Training/two-loads-one-dock.json")).model
+
 ## Plays one role's day on a fresh model. A player decision outside `may` is escalated, not performed; a decision
 ## marked "by" another role is that role's scripted answer to the player (it is how choices reach other roles).
 ## Returns {} for an unknown role.
 static func run(id: String, spanish: bool=false) -> Dictionary:
 	var role: Dictionary=roles().get(id,{})
 	if role.is_empty(): return {}
-	var model=Model.new()
-	if role.setup.get("case","")=="two_loads_one_dock":
-		var parsed: Dictionary=Scenario.parse(FileAccess.get_file_as_string("res://Training/two-loads-one-dock.json"))
-		if not parsed.has("model"): return {}
-		model=parsed.model
+	var model=_case(role.setup)
+	if model!=null:
 		if role.setup.get("pause_release",false): model.s.release_paused=true
 	else:
+		model=Model.new()
 		model.s.release_paused=true
 		_setup(model,role.setup)
 	var done: Array[String]=[]
@@ -776,8 +815,10 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 	var role: Dictionary=roles().get(id,{})
 	if not role.has("moments"): return {}
-	var model=Model.new()
-	_setup(model,role.play.setup)
+	var model=_case(role.play.setup)
+	if model==null:
+		model=Model.new()
+		_setup(model,role.play.setup)
 	var station: int=int(role.play.get("station",-1))
 	var log: Array[String]=[]
 	var next: int=0
