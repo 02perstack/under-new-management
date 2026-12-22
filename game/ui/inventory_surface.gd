@@ -43,6 +43,7 @@ const WRITE_OFF_REASONS=["Damaged","Unrecorded use","Lost or stolen","Cause unkn
 const Ledger=preload("res://game/sim/inventory_policy.gd")
 const Tracking=preload("res://game/sim/stock_tracking.gd")
 const Recall=preload("res://game/sim/recall_notice.gd")
+const OrderPath=preload("res://game/ui/order_path.gd")
 const Rules=preload("res://game/sim/scheduling.gd")
 const Policy=preload("res://game/sim/release_policy.gd")
 const Receiving=preload("res://game/sim/receiving.gd")
@@ -1125,12 +1126,12 @@ func recall_customers(lines: Array, kind: String, id: int, reopen: Callable) -> 
 	if untold.size()>1:
 		main.report_dialogs.report_link(L.f("Tell all %d customers now",untold.size()),func():
 			for row in untold: Recall.decide(main.model,kind,id,row.ref,true)
-			act(L.f("%d customers told.",untold.size()),reopen))
+			act(L.f("%d customers told.",untold.size()),reopen)).tooltip_text=recall_message(kind,id,known)
 	var records: Array=[]
 	for row in rows:
 		var ref: int=row.ref
 		var name: String=L.f("Order %02d",row.order+1) if row.shipment.is_empty() else L.f("Shipment %s",row.shipment)
-		var who: String=row.customer if not row.customer.is_empty() else L.t("customer not named")
+		var who: String=OrderPath.customer(main.model.s.jobs[row.order]) if row.order>=0 else L.t("customer not named")
 		lines.append("  "+L.f("%s · %s · shipped %d · still out %d",[name,who,row.units,row.out])+(" · "+L.t("replacement on its way") if row.pending else ("" if row.arrived else " · "+L.t("In transit"))))
 		var said: Array=Recall.notices(main.model,kind,id,ref)
 		var told: Dictionary=Recall.last_told(main.model,kind,id,ref)
@@ -1140,7 +1141,7 @@ func recall_customers(lines: Array, kind: String, id: int, reopen: Callable) -> 
 		elif not said.is_empty(): lines.append("    "+L.f("Not told. Waiting for more facts since minute %d.",int(said.back().minute)))
 		else: lines.append("    "+L.t("Not told."))
 		if Recall.notice_issue(main.model,kind,id,ref,true).is_empty():
-			main.report_dialogs.report_link(L.f("%s: tell the customer now",name),func(): recall_act(Recall.decide(main.model,kind,id,ref,true),L.f("%s: customer told.",name),reopen))
+			main.report_dialogs.report_link(L.f("%s: tell the customer now",name),func(): recall_act(Recall.decide(main.model,kind,id,ref,true),L.f("%s: customer told.",name),reopen)).tooltip_text=recall_message(kind,id,known)
 		if Recall.notice_issue(main.model,kind,id,ref,false).is_empty():
 			main.report_dialogs.report_link(L.f("%s: wait for more facts",name),func(): recall_act(Recall.decide(main.model,kind,id,ref,false),L.f("%s: waiting. The customer has not been told.",name),reopen))
 		if Recall.remedy_issue(main.model,kind,id,ref).is_empty(): recall_remedies(kind,id,row,name,reopen)

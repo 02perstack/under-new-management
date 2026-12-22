@@ -274,7 +274,7 @@ func inspect_order(id: int, queue_kind: int=-1):
 		if lot_id in shown_lots: continue
 		shown_lots.append(lot_id)
 		report_navigation_link(L.f("Review lot %d",[lot_id+1]),from_order,func(): inspect_material_lot(lot_id,id,queue_kind))
-	if main.model.s.has("finance") and job.status=="Delivered" and job.has("payment_due") and not job.has("returned_at"):
+	if main.model.s.has("finance") and job.status=="Delivered" and job.has("payment_due") and not job.has("returned_at") and not job.has("replaced_by"):
 		report_link("Accept customer return…",func(): confirm_customer_return(id,queue_kind))
 	if OrderStatus.is_resting(job) and not main.model.held_material_lots(job).is_empty():
 		report_link("Scrap batch and remake…",func(): confirm_batch_remake(id,queue_kind))

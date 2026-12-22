@@ -179,6 +179,7 @@ func screens() -> void:
 	check(press(game.report_links,"Hold this lot"),"the lot page holds the lot")
 	await process_frame
 	check(game.report_text.text.contains("CUSTOMERS WHO HAVE IT") and game.report_text.text.contains("Not known yet: whether there is a fault"),"and shows who has it and what is not known")
+	check(game.report_links.find_children("*","Button",true,false).any(func(link): return link.text=="Order 01: tell the customer now" and link.tooltip_text.contains("We do not know the cause yet")),"the button carries the message, for a window that folds the details")
 	check(press(game.report_links,"Order 01: wait for more facts"),"waiting is a choice")
 	await process_frame
 	check(game.report_text.text.contains("Not told. Waiting for more facts since minute"),"and is shown")
