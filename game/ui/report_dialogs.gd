@@ -129,6 +129,9 @@ func investigate(entity: String, index: int) -> void:
 	if entity=="queue":
 		main.hud_panels.inspect_queue(index)
 		return
+	if entity=="crisis":
+		main.operations_desk.crisis.open_alert(index)
+		return
 	if entity=="traveler":
 		inspect_order(index)
 		return

@@ -87,6 +87,11 @@ var safety_management:
 	get:
 		if safety_management_page==null: safety_management_page=load("res://game/ui/safety_management.gd").new(main)
 		return safety_management_page
+var crisis_page=null           ## #544: records outage, public questions and recovery
+var crisis:
+	get:
+		if crisis_page==null: crisis_page=load("res://game/ui/public_crisis_page.gd").new(main)
+		return crisis_page
 var last_result: Array=[]      ## comparison lines shown once on the page that ran them
 
 func s() -> Dictionary:
@@ -213,6 +218,7 @@ func open_desk() -> void:
 	link(L.t("Maintenance work orders"),show_maintenance)
 	link(L.t("Business continuity"),show_continuity)
 	link(L.t("Power outage and safe restart"),show_power)
+	link(L.t("Public crisis (draft)"),func(): crisis.open())
 	if not NameAfter.active(model()).is_empty(): link(L.t("Problems to solve on this floor"),show_name_after_cases)
 	if s().has(Kaizen.KEY): link(L.t("Kaizen event"),show_kaizen)
 	if s().has(Gemba.KEY): link(L.t("Gemba walk"),show_gemba)
@@ -987,7 +993,9 @@ func show_continuity() -> void:
 			line+=" · "+L.f("quantities %s · authorisations %s · commitments %s",[L.t("intact" if event.recovered.quantities else "CHANGED"),
 				L.t("intact" if event.recovered.authorisations else "CHANGED"),L.t("intact" if event.recovered.commitments else "CHANGED")])
 		lines.append("  "+line)
-		if event.state=="ended":
+		if event.state=="ended" and not crisis.Crisis.caught_up(s(),event):
+			link(L.f("Disruption %d: enter the paper slips",int(event.id)),func(): crisis.show_records())
+		elif event.state=="ended":
 			var id: int=int(event.id)
 			link(L.f("Disruption %d: record recovery (%s)",[id,worker_name(boss)]),func(): act(Maintenance.recover(model(),id,boss),show_continuity))
 	back_links()

@@ -39,6 +39,7 @@ const StandardCost=preload("res://game/sim/standard_cost.gd")
 const ActivityCosting=preload("res://game/sim/activity_costing.gd")
 const BoardPack=preload("res://game/sim/board_pack.gd")
 const TurnaroundPlan=preload("res://game/sim/turnaround_plan.gd")
+const PublicCrisis=preload("res://game/sim/public_crisis.gd")
 const InvestmentAppraisal=preload("res://game/sim/investment_appraisal.gd")
 const RiskRegister=preload("res://game/sim/risk_register.gd")
 const Financing=preload("res://game/sim/financing.gd")
@@ -1152,7 +1153,7 @@ func advance_logistics() -> void:
 	for job in live_jobs():
 		if job.status=="In transit" and job.delivery_due<=s.minute:
 			deliver_order(job)
-		elif job.status=="Ready to dispatch" and SiteMarket.takes(s,job) and not job.has("outbound_handed") and held_material_lots(job).is_empty() and (next_job.is_empty() or job.due<next_job.due):
+		elif job.status=="Ready to dispatch" and SiteMarket.takes(s,job) and not job.has("outbound_handed") and held_material_lots(job).is_empty() and not PublicCrisis.dispatch_waits(s,job) and (next_job.is_empty() or job.due<next_job.due):
 			next_job=job
 		if job.status=="Delivered" and job.has("payment_due") and not job.has("paid_at") and not job.has("returned_at") and job.payment_due<=s.minute:
 			job.paid_at=s.minute
@@ -1182,6 +1183,7 @@ func dispatch_order(job: Dictionary) -> int:
 	job.erase("output_slot")
 	job.status="In transit"
 	job.dispatched_at=s.minute
+	PublicCrisis.write_slip(self,job)
 	var transfer: int=0
 	if s.get("site",{}).has("dispatch"):
 		transfer=route.size()
@@ -2414,7 +2416,7 @@ func finish_station_batch(index: int, job: Dictionary, operator_name: String="")
 			job.status="Component ready"
 			trace_order(job,"Component inspected and staged for assembly.")
 		elif job.has("outbound_order") and hand_to_outbound(job): pass
-		elif s.has("finance") or not held_material_lots(job).is_empty() or int(s.get("hand_send",-1))==int(job.id):
+		elif s.has("finance") or not held_material_lots(job).is_empty() or PublicCrisis.on_slip(s,job) or int(s.get("hand_send",-1))==int(job.id):
 			job.status="Ready to dispatch"
 			book_finished_goods(job)
 			job.inspected_at=s.minute
@@ -2695,7 +2697,7 @@ func choose_hand_send(id: int) -> void:
 
 func send_order_myself(id: int) -> String:
 	if shift_ended(): return "The shift has ended. This order cannot be sent now."
-	if int(s.get("hand_send",-1))!=id or s.jobs[id].status!="Ready to dispatch" or not held_material_lots(s.jobs[id]).is_empty(): return "That order is not waiting for you to send it."
+	if int(s.get("hand_send",-1))!=id or s.jobs[id].status!="Ready to dispatch" or not held_material_lots(s.jobs[id]).is_empty() or PublicCrisis.on_slip(s,s.jobs[id]): return "That order is not waiting for you to send it."
 	var job: Dictionary=s.jobs[id]
 	s.erase("hand_send")
 	job.erase("output_slot")
@@ -3700,7 +3702,7 @@ func advance_supply_and_costs() -> void:
 				if s.minute<int(job.get("inspected_at",0))+HAND_SEND_MINUTES: continue
 				s.erase("hand_send")
 				trace_order(job,"Nobody sent it for an hour, so the dock sent it.")
-			if job.status=="Ready to dispatch" and held_material_lots(job).is_empty():
+			if job.status=="Ready to dispatch" and held_material_lots(job).is_empty() and not PublicCrisis.on_slip(s,job):
 				job.erase("output_slot")
 				deliver_order(job)
 	unload_blocked_batches()
@@ -3886,6 +3888,7 @@ func release_work() -> void:
 			release_queue.push_front(s.jobs[RUSH_ORDER])
 	var bare: bool=s.has(SiteMarket.KEY) and s.stations.is_empty() # #371: no order goes to an empty second building
 	var available_slots: int=0 if release_paused() or bare else maxi(0,s.cap-active_count())
+	if not PublicCrisis.paper_event(s).is_empty(): available_slots=mini(available_slots,1)
 	var constraint=constraint_release_plan() if available_slots>0 and s.get("release_rule","Standard")=="Constraint" else {}
 	for job in release_queue:
 		if job.status=="Backlog" and available_slots>0 and material_ready(job) and Parts.ready(self,job) and not stock_promised(int(job.id)):
@@ -3899,6 +3902,7 @@ func release_work() -> void:
 			issue_material(job)
 			Parts.consume(self,job)
 			s.released+=1
+			PublicCrisis.write_slip(self,job)
 			available_slots-=1
 		if job.status in ["Waiting","Blocked output"]: job.wait+=1
 	advance_automated_transfers()
@@ -4142,6 +4146,7 @@ func reason(job: Dictionary) -> String:
 		return "Automated handoff paused by outage." if link_outage_active(link) else "Automated handoff: %dm remaining." % job.transfer_remaining
 	if job.status=="Scheduled": return "The customer places this order at minute %d." % job.get("scenario_arrival",42)
 	if job.status=="Ready to dispatch":
+		if PublicCrisis.dispatch_waits(s,job): return PublicCrisis.dispatch_issue(s,job)
 		if s.has("shipping"): return Shipping.order_status(self,job)
 		return "Passed inspection. Waiting for you to send it." if int(s.get("hand_send",-1))==int(job.id) else "Passed inspection. Waiting for dispatch capacity."
 	if job.status=="In transit": return "Dispatched. Expected delivery at %dm." % job.delivery_due
@@ -4338,6 +4343,7 @@ static func systems() -> Array[Dictionary]:
 		{name="company",valid=func(st): return Company.valid_state(st)},
 		{name="department measure",valid=func(st): return st.get("department_measure","releases") in ["releases","on_time"]},
 		{name="turnaround plan",valid=func(st): return TurnaroundPlan.valid_state(st),advance=func(sim): if sim.s.has(TurnaroundPlan.KEY): TurnaroundPlan.advance(sim)},
+		{name="public crisis",valid=func(st): return PublicCrisis.valid_state(st),advance=func(sim): if sim.s.has(PublicCrisis.KEY): PublicCrisis.advance(sim)},
 		{name="board targets",valid=func(st): return BoardPack.valid_state(st)},
 		{name="investment appraisal",valid=func(st): return InvestmentAppraisal.valid_state(st)},
 		{name="risk register",valid=func(st): return RiskRegister.valid_state(st),advance=func(sim): if sim.s.has(RiskRegister.KEY): RiskRegister.advance(sim)},
