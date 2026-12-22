@@ -3,6 +3,7 @@ const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const CapitalPlan=preload("res://game/sim/capital_plan.gd")
 const Units=preload("res://game/sim/units.gd")
 const InheritedOpening=preload("res://game/sim/inherited_opening.gd")
+const Checks=preload("res://game/sim/programme_checks.gd")
 
 const SECTORS=["fabrication","electrical","industrial"]
 const FINALE="finale"
@@ -268,6 +269,7 @@ static func valid_state(state: Dictionary) -> bool:
 	elif current.get("kind") not in [SECTORS[sector],FINALE]: return false
 	if progress.has("replay_next") and (progress.replay_next not in SECTORS or not progress.best.has(progress.replay_next)): return false
 	if progress.has("readiness") and not valid_readiness(progress.readiness,int(business.shift)): return false
+	if progress.has("checks") and not Checks.valid(progress.checks,int(business.shift)): return false
 	if progress.has("milestones") and not valid_milestones(progress.milestones,int(business.shift)): return false
 	if progress.has("unlocks") and not valid_unlocks(progress.unlocks,int(business.shift)): return false
 	if progress.has("finale_record") and not progress.finale_record.get("outage",{}) is Dictionary: return false
@@ -331,11 +333,25 @@ static func programme(model) -> Array:
 		var at: int=int(shown.get(id,0))
 		# The finale is not replayable, so a stage it did not show can no longer be shown.
 		var closed: bool=id=="approve" and at==0 and progress.finished
+		var skipped: int=int(Checks.entry(progress,id).shift) if at==0 and Checks.passed(progress,id) else 0
 		if closed: found={"met":false,"evidence":"The district recovery has closed without a GM decision on record, so this stage cannot be shown in this business."}
-		rows.append({"id":id,"title":step[1],"goal":step[2],"shown":at,"current":at==0 and not current_found and not closed,"closed":closed,
+		rows.append({"id":id,"title":step[1],"goal":step[2],"shown":at,"skipped":skipped,"current":at==0 and skipped==0 and not current_found and not closed,"closed":closed,
 			"decided":found.met,"evidence":found.evidence,"kept":outcome.primary_on_time if id=="order" else outcome.complete})
-		if at==0: current_found=true
+		if at==0 and skipped==0: current_found=true
 	return rows
+
+## The closing challenge opens once every stage is shown or covered by its check.
+static func final_open(model) -> bool:
+	var rows: Array=programme(model)
+	return not rows.is_empty() and rows.all(func(row): return row.shown>0 or row.skipped>0)
+
+static func answer_check(model, id: String, option: int) -> String:
+	if not enabled(model) or (id not in Checks.STAGES and id!=Checks.FINAL): return "The programme path belongs to a campaign."
+	if id==Checks.FINAL and not final_open(model): return "Show every stage, or answer its check, before the final challenge."
+	return Checks.answer(model.s.business.chapters,id,option,int(model.s.business.shift))
+
+static func retry_check(model, id: String) -> String:
+	return Checks.retry(model.s.business.chapters,id)
 
 static func record_readiness(model, outcome: Dictionary) -> void:
 	var progress: Dictionary=model.s.business.chapters
