@@ -632,16 +632,16 @@
   },
   "h05_away_carriage_empty": {
    "ax": 61.0,
-   "ay": 84.0,
-   "h": 98,
+   "ay": 106.4,
+   "h": 121,
    "kind": "carriage",
    "vehicle": "h05",
    "w": 93
   },
   "h05_away_carriage_loaded": {
    "ax": 67.8,
-   "ay": 84.0,
-   "h": 98,
+   "ay": 106.4,
+   "h": 121,
    "kind": "carriage",
    "vehicle": "h05",
    "w": 99
@@ -656,16 +656,16 @@
   },
   "h05_toward_carriage_empty": {
    "ax": 31.6,
-   "ay": 84.8,
-   "h": 114,
+   "ay": 107.1,
+   "h": 136,
    "kind": "carriage",
    "vehicle": "h05",
    "w": 93
   },
   "h05_toward_carriage_loaded": {
    "ax": 31.6,
-   "ay": 84.8,
-   "h": 115,
+   "ay": 107.1,
+   "h": 138,
    "kind": "carriage",
    "vehicle": "h05",
    "w": 100
@@ -1110,12 +1110,12 @@
   },
   "r05_a": {
    "ax": 64.0,
-   "ay": 33.3,
+   "ay": 26.7,
    "footprint": [
     1,
     1
    ],
-   "h": 97,
+   "h": 91,
    "kind": "tile",
    "name": "Manager office",
    "section": "rooms",

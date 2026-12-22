@@ -11,7 +11,6 @@ const WallView = preload("res://game/ui/wall_view.gd")
 const SitePlacement = preload("res://game/sim/site_placement.gd")
 const IdleDuties = preload("res://game/sim/idle_duties.gd")
 const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics","Services"]
-const FLOOR_LEGENDS=["","Dashed to pickup · solid while carrying", "Work / output capacity at machine service points", "Held and reworked batches show labelled markers", "Belts, aisles, internal dispatch and rack occupancy","Utility points, machine ports, order fit and area occupancy"]
 const DEFAULT_ZOOM = 1.25
 const VIEW_SETTINGS_PATH="user://view_settings.cfg"
 const L = preload("res://game/ui/localization.gd")
@@ -54,13 +53,14 @@ var photo_caption_label: Label
 
 static func photo_caption(state: Dictionary) -> String:
 	var name: String=Company.name_of(state)
-	return "%s · %s · %s" % [name if not name.is_empty() else L.t("Unnamed company"),L.f("Shift %d",int(state.get("business",{}).get("shift",1))),L.dynamic(str(state.get("workplace",{}).get("name","")))]
+	var parts: Array=[name if not name.is_empty() else L.t("Unnamed company"),L.f("Shift %d",int(state.get("business",{}).get("shift",1))),L.dynamic(str(state.get("workplace",{}).get("name","")))]
+	return " · ".join(parts.filter(func(part): return not part.is_empty()))
 
 func enter_photo_mode() -> void:
 	if main.shell.is_open() or photo_hidden.size()>0: return
 	main.running=false
 	for node in main.get_children():
-		if node is Control and node.visible: photo_hidden.append(node)
+		if node is Control and node.visible and node!=main.floor_backdrop: photo_hidden.append(node)
 	for node in photo_hidden: node.hide()
 	photo_caption_label=Label.new()
 	photo_caption_label.text=photo_caption(main.model.s)
@@ -661,9 +661,17 @@ func toggle_routes() -> void:
 func set_floor_view(index: int) -> void:
 	main.floor_view=clampi(index,0,FLOOR_VIEWS.size()-1)
 	main.overlay_picker.select(main.floor_view)
-	main.overlay_legend.text=L.t(FLOOR_LEGENDS[main.floor_view])
+	show_legend()
 	if main.hud!=null: main.hud.sync()
 	main.queue_redraw()
+
+
+## #62: the floor view's one-line explanation on a plate as wide as its text, centred over the floor.
+func show_legend() -> void:
+	var legend: Label=main.overlay_legend
+	legend.text=main.floor_painter.lens_legend()
+	legend.visible=not legend.text.is_empty()
+	UiTheme.fit_plate(legend,720.0)
 
 
 func wall_focus_cell():

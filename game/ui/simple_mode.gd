@@ -3,6 +3,7 @@ extends RefCounted
 ## and adds a one-line next-step prompt. It never hides hazards, badges, Business or Review, and it changes nothing in the
 ## model, the Ghost or the guide step: it only sets control visibility and one label.
 const L=preload("res://game/ui/localization.gd")
+const UiTheme=preload("res://game/ui/ui_theme.gd")
 const HIDDEN=["Products","Shift plan","Fork baseline"]
 
 static func enabled(game) -> bool:
@@ -44,4 +45,7 @@ static func next_step(game) -> String:
 	return L.t("Watch the floor. Pause any time to plan.")
 
 static func update_prompt(game) -> void:
-	if game.simple_prompt!=null and game.simple_prompt.visible: game.simple_prompt.text=next_step(game)
+	if game.simple_prompt==null or not game.simple_prompt.visible: return
+	game.simple_prompt.text=next_step(game)
+	# Centred left of the alert notices.
+	UiTheme.fit_plate(game.simple_prompt,640.0)

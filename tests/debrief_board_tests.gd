@@ -77,6 +77,25 @@ func run() -> void:
 	check(points.size()==40 and page.contains("40 minutes recorded"),"the page charts the 40 recorded minutes (%d)" % points.size())
 	check(page.contains("<svg") and page.contains("Order timeline") and page.contains(rows[1].ghost_text) and page.contains("&lt;two&gt;"),"the page holds the chart, the timeline, the Ghost comparison and the escaped prediction")
 	check(board.page(game.model,null,"").contains("No Ghost covering the same period"),"without a Ghost the page says so")
+	# ACC-3744: the board fits the window at each size, with its buttons in view and the floor's own panels out of the way.
+	var before: Vector2i=root.size
+	for window in [Vector2i(1440,900),Vector2i(960,600),Vector2i(800,600)]:
+		for locale in ["en","es"]:
+			root.size=window
+			L.select_locale(locale)
+			board.open()
+			await settle()
+			await settle()
+			var view: Rect2=game.get_viewport_rect()
+			check(view.encloses(board.get_global_rect()),"the board fits %s %s: %s in %s" % [window,locale,board.get_global_rect(),view])
+			for button in ["FullScreen","BoardBack","ExportPage"]:
+				check(board.get_global_rect().encloses(board.find_child(button,true,false).get_global_rect()),"%s stays on the board at %s %s" % [button,window,locale])
+			check(board.position.y>=game.hud.strip_under and (game.alert_inbox.stack==null or not game.alert_inbox.stack.visible),"the board clears the top strip and the alerts at %s %s" % [window,locale])
+	root.size=before
+	L.select_locale("en")
+	board.open()
+	await settle()
+	moment_button=board.find_child("Moment_delivery",true,false)
 	var normal: Vector2=board.size
 	board.full_button.pressed.emit()
 	await settle()

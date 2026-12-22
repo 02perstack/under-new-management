@@ -32,6 +32,7 @@ func open_workshop_library():
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Workshop scenario library"
 	dialog.ok_button_text="Start selected case"
+	dialog.set_meta("discards",main.has_unsaved_progress())
 	dialog.dialog_hide_on_ok=false
 	main.add_child(dialog)
 	var body=VBoxContainer.new()
@@ -359,7 +360,7 @@ func open_casual_orders() -> void:
 		dialog.hide()
 		dialog.queue_free()
 		open_owner_book.call_deferred())
-	var window_size: Vector2i=main.get_window().size
+	var window_size: Vector2i=DeskTheme.window_pixels(main.get_window())
 	var scale_factor:=minf(window_size.x/1440.0,window_size.y/900.0)
 	var compact: bool=scale_factor<0.72
 	var target_height:=maxi(44,ceili(44.0/maxf(scale_factor,0.1)))
@@ -664,6 +665,7 @@ func open_workplace_import(site_setup: bool=false) -> void:
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Sandbox site setup" if site_setup else "Import workplace scenario"
 	dialog.ok_button_text="Start scenario"
+	dialog.set_meta("discards",main.has_unsaved_progress())
 	dialog.dialog_hide_on_ok=false
 	main.add_child(dialog)
 	var body=VBoxContainer.new()
@@ -677,7 +679,6 @@ func open_workplace_import(site_setup: bool=false) -> void:
 	var content=VBoxContainer.new()
 	content.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	scroller.add_child(content)
-	if site_setup: ScreenArt.attach(content,"sandbox")
 	var explanation=Label.new()
 	explanation.text="Set up the factory below. Starting replaces the unsaved shift." if site_setup else "Paste a scenario or open a JSON file. Starting replaces the unsaved shift."
 	content.add_child(explanation)
@@ -703,13 +704,10 @@ func open_workplace_import(site_setup: bool=false) -> void:
 		input.hide()
 	input.custom_minimum_size=Vector2(660,230 if site_setup else 350)
 	content.add_child(input)
+	if site_setup: ScreenArt.attach(content,"sandbox") # last, so the plan is what the page opens on
 	var error=Label.new()
 	error.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	main.session_panels.format_work_dialog(dialog,body,error)
-	if site_setup:
-		for control in editor.get_children():
-			if control is HBoxContainer:
-				for item in control.get_children(): item.add_theme_font_size_override("font_size",mini(22,dialog.theme.default_font_size))
 	body.add_child(error)
 	var files=HBoxContainer.new()
 	body.add_child(files)

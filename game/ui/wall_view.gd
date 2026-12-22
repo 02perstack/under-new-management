@@ -28,7 +28,6 @@ const ROOM_SIDE=Color("dfc297")
 const CAP=Color("fff4e2")
 const INK=UiTheme.INK
 const GLASS=Color("9fcfd0")
-const SIGN=UiTheme.CREAM
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const PlannerRooms=preload("res://game/sim/planner_rooms.gd")
 const WorkplaceCatalogue=preload("res://game/sim/workplace_catalogue.gd")
@@ -189,12 +188,11 @@ static func merge(edges: Array, kind: String, label: String) -> Array:
 	return result
 
 
-## Draws back walls (`front`=false) before floor objects, or near walls (`front`=true) after them.
-func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: bool, focus=null, font: Font=null) -> void:
+## Draws back walls (`front`=false) before floor objects, or near walls (`front`=true) after them. Room names are
+## plates the floor painter draws last (draw_room_names), so no wall or machine crosses them out.
+func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: bool, focus=null) -> void:
 	var ordered: Array=walls.filter(func(segment): return faces_camera(segment)==front)
 	ordered.sort_custom(func(first,second): return depth((first.a+first.b)*0.5)<depth((second.a+second.b)*0.5))
-	var signs: Array[Rect2]=[]
-	var signed: Array=[] if front or font==null else sign_walls(walls,focus)
 	for segment in ordered:
 		var start: Vector2=iso.call(segment.a)
 		var finish: Vector2=iso.call(segment.b)
@@ -240,17 +238,6 @@ func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: b
 			var pane_end=start.lerp(finish,0.46)+up*0.35
 			Batched.polygon(canvas,PackedVector2Array([pane_start,pane_end,pane_end+up*0.42,pane_start+up*0.42]),GLASS)
 			Batched.polyline(canvas,PackedVector2Array([pane_start,pane_end,pane_end+up*0.42,pane_start+up*0.42,pane_start]),INK,maxf(1.0,1.5*zoom),true)
-		if segment in signed:
-			var centre=start.lerp(finish,0.5)+up*0.55
-			var caption: String=sign_caption(str(segment.name))
-			var size: int=maxi(9,int(10*zoom))+(canvas.floor_painter.floor_text_extra() if "floor_painter" in canvas else 0)
-			var span: float=font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x+10
-			var plate: Rect2=clear_of(Rect2(centre-Vector2(span*0.5,size*0.8),Vector2(span,size*1.6)),signs)
-			centre.y=plate.get_center().y
-			signs.append(plate)
-			canvas.draw_rect(plate,SIGN)
-			Batched.rect(canvas,plate,INK,false,1.5)
-			canvas.draw_string(font,Vector2(plate.position.x+5,centre.y+size*0.35),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,size,INK)
 		Batched.polyline(canvas,PackedVector2Array([start,start+up,finish+up,finish]),INK,maxf(1.0,1.6*zoom),true)
 		Batched.line(canvas,start+up,finish+up,INK,maxf(3.0,6.0*zoom),true)
 		Batched.line(canvas,start+up,finish+up,CAP,maxf(1.5,3.2*zoom),true)

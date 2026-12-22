@@ -61,6 +61,7 @@ def generic(L, D, H, stage, name):
     b = B(0, 0, 'y')
     acc = STAGE_ACCENT[stage]
     H = max(0.9, H)
+    lamp = (0.12, 0.12, H)   # where the warning tower stands: on the body, never in the air
     b.box(0, 0, 0, L, D, 0.14, '#3C4248')
     if stage == 0:     # cutting: table with a gantry head
         t = b.box(0.05, 0.05, 0.14, L - 0.1, D - 0.1, 0.7, '#7E878E')
@@ -71,6 +72,7 @@ def generic(L, D, H, stage, name):
         b.box(gu, 0, H - 0.2, 0.18, D, 0.2, acc)
         b.box(gu - 0.1, D * 0.4, H - 0.6, 0.4, 0.35, 0.4, '#3A3F44')
         M.hazard(b, t, 0, 0.05, L - 0.1, 0.2)
+        lamp = (0.12, 0.12, 0.84)
     elif stage == 3:   # forming: twin C-frames with ram and bed
         for u in (0, L - 0.35):
             b.box(u, 0, 0.14, 0.35, D, H - 0.14, '#5A646D')
@@ -90,6 +92,7 @@ def generic(L, D, H, stage, name):
         b.box(L * 0.2, D * 0.3, 0, L * 0.6, D * 0.45, 0.85, '#4A525A')
         b.box(L * 0.25, D * 0.35, 0.85, L * 0.5, D * 0.35, 0.18, '#6E777E', sw=0.4)
         b.box(L * 0.82, 0.1, 0, min(0.5, L * 0.15), min(0.45, D * 0.3), 0.75, acc)
+        lamp = (0.12, 0.12, min(H, 1.9))
         b.ln([(0.1, 0.1, H), (L * 0.4, D * 0.3, H * 0.9), (L * 0.5, D * 0.5, 1.2)], M.YEL, 3)
     elif stage == 6:   # finishing: cabinet with filter vents and duct
         c = b.box(0, 0, 0.14, L, D, H - 0.14, '#D7DDDF')
@@ -103,7 +106,8 @@ def generic(L, D, H, stage, name):
             for v in (0.05, D - 0.12):
                 b.box(u, v, 0.14, 0.07, 0.07, 0.74, '#5C656C', sw=0.4)
         top = b.box(0, 0, 0.88, L, D, 0.06, '#3E7BB8' if stage == 7 else '#C9A06B')
-        peg = b.box(0, 0, 0.94, L, 0.05, min(1.1, H - 0.94), '#8F989F')
+        peg = b.box(0, 0, 0.94, L, 0.05, min(1.1, max(0.5, H - 0.94)), '#8F989F')
+        lamp = (0.12, 0.12, min(H, 2.04))
         for i in range(max(2, int(L / 0.3))):
             b.fq(peg, 0.1 + i * 0.28, 0.25, 0.2 + i * 0.28, 0.45, ['#D9412E', '#2C6FB0', '#F2C21B'][i % 3], raw=True)
         b.box(L * 0.3, D * 0.35, 0.94, L * 0.35, D * 0.4, 0.22, acc)
@@ -112,11 +116,12 @@ def generic(L, D, H, stage, name):
     else:              # inspection: granite table with gauge column
         b.box(0.1, 0.1, 0.14, L - 0.2, D - 0.2, 0.6, '#4A525A')
         g = b.box(0, 0, 0.74, L, D, 0.18, '#5E666C')
+        lamp = (0.12, 0.12, 0.92)
         b.box(L * 0.3, D * 0.4, 0.92, 0.1, 0.1, min(1.0, H - 0.9), '#B8C1C7', sw=0.4)
         b.box(L * 0.55, D * 0.3, 0.92, L * 0.25, D * 0.35, 0.15, acc, sw=0.4)
     pend = b.box(L + 0.05, max(0.0, D - 0.6), 0, 0.3, 0.3, 1.25, '#2E3338')
     M.screen(b, pend, 0.02, 0.85, 0.28, 1.18, side=False)
-    M.stacklight(b, 0.12, 0.12, H)
+    M.stacklight(b, *lamp)
     return b.item()
 
 

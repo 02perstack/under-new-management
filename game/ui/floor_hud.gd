@@ -364,7 +364,7 @@ func build_top_strip() -> void:
 		button.vertical_icon_alignment=VERTICAL_ALIGNMENT_TOP
 		button.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 		top_buttons.append(button)
-	host.play_button.icon=hud_icon("Play",22,UiTheme.CREAM,UiTheme.CREAM)
+	host.play_button.icon=hud_icon("Play",22,UiTheme.INK,UiTheme.INK)
 	host.floor_tools.hide()
 	brand_chip.hide()
 	# Speed: one chip shows the rate and cycles it, instead of four buttons or a dropdown.
@@ -473,7 +473,7 @@ func open_lens_menu() -> void:
 ## #68: floor panels dock. Opening one closes the panel before it, the worker card and any open drawer,
 ## so panels never stack. Selecting a worker or opening a drawer closes the open panel the same way.
 func dock_panels() -> Array[Control]:
-	return [host.report_panel,host.business_panel,host.inventory_panel,host.people_panel,host.help_panel,host.save_panel,host.product_panel,host.experiment_panel]
+	return [host.report_panel,host.business_panel,host.inventory_panel,host.people_panel,host.help_panel,host.save_panel,host.product_panel,host.experiment_panel,host.debrief_board]
 
 func desk_open() -> bool:
 	return dock_panels().any(func(panel: Control) -> bool: return panel!=null and panel.visible)
@@ -892,26 +892,13 @@ func close_inspector() -> void:
 static func rail_icon(caption: String) -> ImageTexture: return hud_icon(caption)
 
 
-## Line icons drawn on a 22-unit grid in the rail's ink style, scaled to `pixels` (#68 adds the top strip's
-## icons). Strokes thicken with size so a 30-pixel icon keeps the rail's weight.
+## Line icons on a 22-unit grid in the rail's ink style (#68): closed shapes are filled, then every line is
+## inked over them with round ends. Drawn as smooth shapes, so a big icon keeps its fill and its thin parts.
 static func hud_icon(caption: String, pixels: int=22, ink: Color=UiTheme.INK, fill: Color=UiTheme.BUTTER) -> ImageTexture:
-	var image=Image.create(pixels,pixels,false,Image.FORMAT_RGBA8)
-	image.fill(Color.TRANSPARENT)
-	var unit: float=pixels/22.0
-	var reach: int=1 if pixels<28 else 2
-	var square: bool=pixels>=24  # bigger icons get a full square nib, so strokes match the chunky outlines
 	var strokes: Array=[]
 	var plot=func(points: Array): strokes.append(points)
-	var draw_strokes=func():
-		# Two-tone: closed shapes are filled first, then every stroke is inked over them.
-		for points in strokes:
-			if points.size()<4 or points[0]!=points[-1] or fill.a<=0.0: continue
-			var shape: PackedVector2Array=PackedVector2Array(points.map(func(p): return p*unit))
-			for y in pixels:
-				for x in pixels:
-					if Geometry2D.is_point_in_polygon(Vector2(x+0.5,y+0.5),shape): image.set_pixel(x,y,fill)
-		for points in strokes: stroke(image,points,unit,reach,square,ink)
-	var ring=[Vector2(11,3),Vector2(17,5),Vector2(19,11),Vector2(17,17),Vector2(11,19),Vector2(5,17),Vector2(3,11),Vector2(5,5),Vector2(11,3)]
+	var ring: Array=range(24).map(func(step): return Vector2(11,11)+Vector2.from_angle(TAU*step/24)*8.5)
+	ring.append(ring[0])
 	match caption:
 		"Select": plot.call([Vector2(5,3),Vector2(17,11),Vector2(11,12),Vector2(8,18),Vector2(5,3)])
 		"Build": plot.call([Vector2(4,18),Vector2(12,10)]); plot.call([Vector2(10,4),Vector2(18,12),Vector2(15,15),Vector2(7,7),Vector2(10,4)])
@@ -945,22 +932,15 @@ static func hud_icon(caption: String, pixels: int=22, ink: Color=UiTheme.INK, fi
 		"Close": plot.call([Vector2(5,5),Vector2(17,17)]); plot.call([Vector2(17,5),Vector2(5,17)])
 		"Talk": plot.call([Vector2(3,4),Vector2(19,4),Vector2(19,14),Vector2(10,14),Vector2(6,18),Vector2(6,14),Vector2(3,14),Vector2(3,4)])
 		_: plot.call([Vector2(11,2),Vector2(20,11),Vector2(11,20),Vector2(2,11),Vector2(11,2)]); plot.call([Vector2(11,8),Vector2(11,14)]); plot.call([Vector2(8,11),Vector2(14,11)])
-	draw_strokes.call()
-	return ImageTexture.create_from_image(image)
-
-
-static func stroke(image: Image, points: Array, unit: float, reach: int, square: bool, ink: Color) -> void:
-	var limit: int=image.get_width()-1
-	for index in range(points.size()-1):
-		var a: Vector2=points[index]*unit
-		var b: Vector2=points[index+1]*unit
-		var steps: int=maxi(1,int(a.distance_to(b)*2))
-		for step in steps+1:
-			var p: Vector2=a.lerp(b,float(step)/steps)
-			for dx in range(-reach,reach+1):
-				for dy in range(-reach,reach+1):
-					if not square and absi(dx)+absi(dy)>reach: continue
-					image.set_pixel(clampi(int(round(p.x))+dx,0,limit),clampi(int(round(p.y))+dy,0,limit),ink)
+	var fills: String=""
+	var lines: String=""
+	for points in strokes:
+		var path: String="<path d='M"+"L".join(points.map(func(point): return "%.2f %.2f" % [point.x,point.y]))
+		if points.size()>3 and points[0]==points[-1]:
+			if fill.a>0.0: fills+=path+"Z' fill='#%s'/>" % fill.to_html(false)
+			path+="Z"
+		lines+=path+"' fill='none' stroke='#%s' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/>" % ink.to_html(false)
+	return UiTheme.picture(fills+lines,Vector2i(pixels,pixels))
 
 
 ## Rail tools are identified by their English tool id, never by the (translated) caption.
@@ -993,7 +973,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	var caption: int=(16 if compact else 11)+extra
 	var value: int=(24 if compact else 18)+extra
 	# #326: in a small window, canvas sizes grow so targets stay at least 44 pixels on screen.
-	var window: Vector2i=host.get_window().size if host.is_inside_tree() else Vector2i(1440,900)
+	var window: Vector2i=UiTheme.window_pixels(host.get_window()) if host.is_inside_tree() else Vector2i(1440,900)
 	var target: float=maxf(UiTheme.TARGET,UiTheme.on_screen(44.0,window)) if compact else float(UiTheme.TARGET)
 	var row_height: float=maxf(60.0,UiTheme.on_screen(46.0,window)) if compact else 50.0
 	var top: float=14.0
@@ -1016,7 +996,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	var captions=[host.play_button.text]
 	if host.shell!=null:
 		var key_name=L.t(OS.get_keycode_string(host.shell.shortcut("run")))
-		for action in ["Run","Pause"]: captions.append("%s  [%s]" % [L.t(action),key_name])
+		for action in ["Run","Pause","Review"]: captions.append("%s  [%s]" % [L.t(action),key_name])
 	for caption_text in captions:
 		run_width=maxf(run_width,host.play_button.get_theme_font("font").get_string_size(caption_text,HORIZONTAL_ALIGNMENT_LEFT,-1,body).x+56.0)
 	var speed_width: float=maxf(56.0,target) if compact else 44.0
@@ -1086,6 +1066,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	var overlay_top: float=under
 	place(host.overlay_legend,Rect2(360,under+(54 if compact else 38),720,24),caption+1)
 	host.overlay_legend.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	host.floor_camera.show_legend()
 	host.overlay_legend.add_theme_color_override("font_color",UiTheme.INK)
 	# Left floor-tool rail.
 	var rail_top: float=overlay_top
@@ -1129,16 +1110,20 @@ func layout(is_compact: bool, extra: int) -> void:
 	crew_box.position=Vector2(crew_left,bottom-(66 if compact else 58))
 	layout_crew()
 	place(minimap,Rect2(Vector2(1420,bottom)-map_size,map_size))
-	var status_top: float=crew_box.position.y-(46 if compact else 40)
-	place(status_box,Rect2(left,status_top,1200-left,(38 if compact else 32)))
-	place(host.status,Rect2(left+12,status_top+4,1176-left,(30 if compact else 24)),(int(UiTheme.on_screen(14.0,window)) if compact else 14)+extra)
+	# On a phone the row keeps room for two lines of a long notice, so the second one covers nothing.
+	var status_height: float=38.0 if compact else 32.0
+	if UiTheme.window_scale(window)<0.5: status_height=ceilf(UiTheme.on_screen(12.0,window)*2.2)
+	var status_top: float=crew_box.position.y-8.0-status_height
+	place(status_box,Rect2(left,status_top,1200-left,status_height))
+	place(host.status,Rect2(left+12,status_top+4,1176-left,status_height-8.0),(int(UiTheme.on_screen(14.0,window)) if compact else 14)+extra)
 	status_font=host.status.get_theme_font_size("font_size")
 	place(next_goal,Rect2(left,status_top,1200-left,status_box.size.y),host.status.get_theme_font_size("font_size"))
-	host.status.autowrap_mode=TextServer.AUTOWRAP_OFF
+	notice_rect=status_box.get_rect()
 	host.status.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	# #317: the job ticket stands above the notice line; alerts and the other shortcuts sit beside it.
 	var notice_width: float=440.0 if compact else 360.0
 	notice_left=left
+	fit_notice()
 	ticket_width=notice_width
 	ticket_bottom=status_top-10.0
 	goals_label.add_theme_font_size_override("font_size",maxi(body,int(UiTheme.on_screen(14.0,window))+extra))
@@ -1604,6 +1589,7 @@ func sync() -> void:
 	if caption_box!=null: caption_box.visible=not host.report_panel.visible and caption_rows.any(func(row): return int(row.shown)>=0)
 	var floor_cards: bool=not host.build_mode and not drawer_open and not desk_open()
 	host.rush_promise_button.visible=host.rush_promise_button.visible and not desk_open()
+	host.alerts_button.visible=not host.build_mode and not desk_open() and not host.alerts_button in yielded
 	# #62: a small window's second-row speed buttons would draw over the Business desk.
 	if speed_box!=null: speed_box.visible=not host.report_panel.visible and not (compact and desk_open())
 	# #317: the ticket carries the case title and targets; events show as fading notices.
@@ -1716,17 +1702,19 @@ func sync_goals() -> void:
 			lines.push_front(step)
 			header="#%02d   "%(host.tracked_order+1)+L.dynamic(job.status)
 	else: progress_said=[host.model,-1,""]
-	# A small window cannot hold the open ticket under a guidance card, so it folds to its icon.
 	# #432: while the guide gives the step, the ticket waits folded, unless the player is following an order on it.
 	var guiding: bool=guide_step>=0 and guide_step<5 and host.tracked_order<0
-	if not ticket_chosen: ticket_open=not compact and not guiding
+	# #62: it covers the floor, so it starts folded at every size and opens by itself only for a followed order.
+	if not ticket_chosen: ticket_open=not compact and host.tracked_order>=0
+	# The promise most at risk stays in view until the player folds the ticket themselves.
+	promise_stays=not ticket_open and not ticket_chosen and not compact and not guiding
 	goals_label.text="
 ".join(lines)
 	goals_label.visible=ticket_open
 	# Reuse the translated ticket line and progress. Keep the original notice for assistive technology.
 	next_goal.text="" if ticket_open or guiding else first_active_line(goals)
 	if next_goal.text.is_empty(): next_goal.hide()
-	ticket_toggle.icon=hud_icon("Orders",18)
+	ticket_toggle.icon=hud_icon("Orders",18,UiTheme.CREAM,UiTheme.TEAL_DARK)
 	ticket_toggle.text=("v " if ticket_open else "> ")+header
 	UiTheme.set_accessible(ticket_toggle,L.t("Order ticket"),L.t("Show or hide the current objectives."))
 	goals_box.visible=not host.build_mode and host.active_drawer!="orders" and not desk_open()
@@ -1774,6 +1762,7 @@ func announce_goals(goals: Array) -> void:
 ## The ticket grows upward from the notice line, as tall as its wrapped text plus the pinned promise.
 var ticket_width: float=360.0
 var ticket_bottom: float=800.0
+var promise_stays: bool=false
 var rotate_slot: Rect2
 
 func place_goals() -> void:
@@ -1786,11 +1775,11 @@ func place_goals() -> void:
 	var head: float=ceilf(ticket_toggle.get_minimum_size().y)
 	ticket_toggle.position=Vector2(8,4)
 	var promise: Button=host.rush_promise_button
-	var pinned: float=promise.size.y+8.0 if promise.visible and ticket_open else 0.0
-	if not ticket_open:
+	var pinned: float=promise.size.y+8.0 if promise.visible and (ticket_open or promise_stays) else 0.0
+	if not ticket_open and pinned==0.0:
 		width=minf(width,ticket_toggle.get_minimum_size().x+16.0)
 		if goals_box.visible: promise.visible=false
-	goals_box.size=Vector2(width,text_height+head+18.0+pinned if ticket_open else head+8.0)
+	goals_box.size=Vector2(width,text_height+head+18.0+pinned if ticket_open else head+8.0+pinned)
 	goals_box.position=Vector2(notice_left,ticket_bottom-goals_box.size.y)
 	goals_label.position=Vector2(14,head+10.0)
 	goals_label.size=Vector2(width-28.0,text_height)
@@ -1831,6 +1820,31 @@ func shift_complete_message() -> String:
 	return "Shift complete. Close the report and press Restart to try another plan."
 
 
+## #62: a long notice in a small window gets smaller, never below 12 pixels on screen, then takes two close lines in
+## the gap between the shortcuts and the crew bar before it is cut short.
+var notice_rect: Rect2
+
+func fit_notice() -> void:
+	var font: Font=host.status.get_theme_font("font")
+	var room: float=1200.0-notice_left
+	# Larger floor text asked for bigger letters, so it goes straight to two lines, unless a desk needs the room.
+	var least: int=status_font if (text_extra>0 and not desk_open()) or not host.is_inside_tree() else mini(status_font,ceili(UiTheme.on_screen(12.0,UiTheme.window_pixels(host.get_window()))))
+	var fitted: int=status_font
+	while fitted>least and font.get_string_size(notice_text,HORIZONTAL_ALIGNMENT_LEFT,-1,fitted).x+28.0>room: fitted-=1
+	var wide: float=font.get_string_size(notice_text,HORIZONTAL_ALIGNMENT_LEFT,-1,fitted).x+28.0
+	var wraps: bool=wide>room
+	host.status.add_theme_font_size_override("font_size",fitted)
+	host.status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART if wraps else TextServer.AUTOWRAP_OFF
+	host.status.max_lines_visible=2 if wraps else -1
+	host.status.add_theme_constant_override("line_spacing",mini(0,ceili(fitted*1.1-font.get_height(fitted))) if wraps else 0)
+	# A second line grows down into the gap above the crew first, so an open desk above does not hide the answer (#69).
+	var grow: float=maxf(0.0,ceilf(fitted*2.2)-3.0-notice_rect.size.y) if wraps else 0.0
+	status_box.position=notice_rect.position-Vector2(0,maxf(0.0,grow-8.0))
+	status_box.size=Vector2(minf(wide,room),notice_rect.size.y+grow)
+	host.status.size=Vector2(status_box.size.x-24.0,0.0)
+	host.status.position=Vector2(status_box.position.x+12.0,status_box.get_rect().get_center().y-host.status.size.y*0.5)
+
+
 ## A new message shows for NOTICE_MS, sized to its text, then fades. Reduced motion holds it, then hides it.
 func sync_notice(now_ms: int) -> void:
 	if status_box==null: return
@@ -1841,15 +1855,7 @@ func sync_notice(now_ms: int) -> void:
 	if host.status.text!=notice_text:
 		notice_text=host.status.text
 		notice_until=now_ms+NOTICE_MS
-		var font: Font=host.status.get_theme_font("font")
-		# #62: a long notice in a small window gets smaller, never below 12 pixels on screen, before it is cut short.
-		var least: int=mini(status_font,ceili(UiTheme.on_screen(12.0,host.get_window().size)))
-		var fitted: int=status_font
-		while fitted>least and font.get_string_size(notice_text,HORIZONTAL_ALIGNMENT_LEFT,-1,fitted).x+28.0>1200.0-notice_left: fitted-=1
-		host.status.add_theme_font_size_override("font_size",fitted)
-		var wide: float=font.get_string_size(notice_text,HORIZONTAL_ALIGNMENT_LEFT,-1,fitted).x+28.0
-		status_box.size.x=minf(wide,1200.0-notice_left)
-		host.status.size.x=status_box.size.x-24.0
+		fit_notice()
 	var left_ms: int=notice_until-now_ms
 	var alpha: float=0.0
 	if not notice_text.is_empty() and left_ms>0:
@@ -2149,7 +2155,7 @@ func yield_to_desk() -> void:
 	if desks.is_empty() and yielded.is_empty(): return
 	var under: Array[Control]=[]
 	# Back returns to an order book under the report, so the book stays open and only leaves the screen.
-	for group in [rail,[camera_box],[minimap],[crew_box],host.orders_drawer]:
+	for group in [rail,[camera_box],[minimap],[crew_box],[host.alerts_button],host.orders_drawer]:
 		if desks.any(func(desk): return group.any(func(control): return desk.get_global_rect().intersects(control.get_global_rect()))): under.append_array(group)
 	var before: Array[Control]=yielded.duplicate()
 	for control in before:
@@ -2231,7 +2237,7 @@ func iconize() -> void:
 		else:
 			button.tooltip_text=keyed+"\n"+help
 			if "accessibility_name" in button: button.set("accessibility_name",name)
-	host.play_button.icon=hud_icon("Pause" if host.running else "Play",22,UiTheme.CREAM,UiTheme.CREAM)
+	host.play_button.icon=hud_icon("Investigate" if host.session_ended() else ("Pause" if host.running else "Play"),22,UiTheme.INK,UiTheme.INK)
 	if speed_chip!=null: UiTheme.set_accessible(speed_chip,L.f("Speed %d×",host.speed_picker.get_selected_id()))
 
 var figure_body: int=14

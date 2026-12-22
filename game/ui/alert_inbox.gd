@@ -20,6 +20,7 @@ var filter: String="All"
 var stack: VBoxContainer
 var model_id: int=0
 var signature: String=""
+var under_desk: bool=false
 
 
 func _init(host) -> void:
@@ -107,6 +108,10 @@ func rebuild() -> void:
 
 ## #1214: the stack moves left of the inspector card where the two would meet (a small window widens the card).
 func place() -> void:
+	# #62: a desk opens and closes without a refresh; the notices leave with it and come back.
+	if main.hud.desk_open()!=under_desk:
+		under_desk=not under_desk
+		rebuild()
 	if stack==null or not stack.visible: return
 	var card: Control=main.hud.worker_card
 	var x: float=STACK_RECT.position.x
@@ -119,17 +124,18 @@ func place() -> void:
 
 func toast_row(entry: Dictionary) -> Control:
 	var panel=PanelContainer.new()
-	panel.add_theme_stylebox_override("panel",UiTheme.panel_style(UiTheme.INK,10,UiTheme.INK,2,0))
+	var face: StyleBoxFlat=UiTheme.panel_style(UiTheme.INK,10,UiTheme.INK,2,0)
+	face.set_content_margin_all(2)
+	panel.add_theme_stylebox_override("panel",face)
 	var row=HBoxContainer.new()
 	row.add_theme_constant_override("separation",4)
 	panel.add_child(row)
 	var jump_link=Button.new()
-	# The reason first: a narrow toast cut "At risk" off the end. The inbox keeps the category.
-	jump_link.text="! %s · %s" % [L.t(entry.issue),L.dynamic(str(entry.name))]+(" ×%d" % int(entry.count) if int(entry.count)>1 else "")
-	jump_link.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	# The reason on the first line, what it is about under it (#62); a long name wraps, so nothing is cut. The inbox keeps the category.
+	jump_link.text="! %s\n%s" % [L.t(entry.issue),L.dynamic(str(entry.name))]+(" ×%d" % int(entry.count) if int(entry.count)>1 else "")
+	jump_link.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	jump_link.flat=true
 	jump_link.alignment=HORIZONTAL_ALIGNMENT_LEFT
-	jump_link.clip_text=true
 	jump_link.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	jump_link.add_theme_color_override("font_color",UiTheme.CREAM)
 	jump_link.add_theme_color_override("font_hover_color",UiTheme.FLOOR_GOLD)

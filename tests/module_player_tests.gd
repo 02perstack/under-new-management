@@ -48,6 +48,9 @@ func run() -> void:
 	await process_frame
 	var box: LineEdit=find(dialog,"item_mtbf")
 	check(box!=null and find(dialog,"CheckButton").custom_minimum_size.y>=44,"the calculation task has an entry box and a 44-pixel check button")
+	var page: Node=box.get_parent().get_parent()
+	check(find(dialog,"TaskRibbon").get_index()<find(dialog,"TaskCard").get_index() and find(dialog,"TaskCard").get_index()<find(dialog,"CheckButton").get_index(),"ACC-3746: the task leads, then its facts, then the work")
+	check(find(dialog,"InstructorPack").get_index()==page.get_child_count()-1,"ACC-3746: the answers come last")
 	box.text="300"
 	find(dialog,"CheckButton").pressed.emit()
 	await process_frame
@@ -71,6 +74,17 @@ func run() -> void:
 	var ma1_text: String=" ".join(ma1.find_children("*","Label",true,false).map(func(l): return l.text))
 	check(find(ma1,"Register")!=null and ma1_text.contains("20 hours of planned service") and ma1_text.contains("Scoring guide"),"a real module shows its facts sheet and register")
 	ma1.queue_free()
+	for frame in 2: await process_frame
+	var qu1: AcceptDialog=Player.open(game,"qu1-control-charts")
+	for pair in [["s1",1],["f1",2]]:
+		find(qu1,"scenario_"+pair[0]).pressed.emit()
+		for frame in 2: await process_frame
+		var charts: Array=qu1.find_children("*","Control",true,false).filter(func(part): return part.get_script()==load("res://game/ui/page_chart.gd"))
+		var told: Array=[] # the numbers after the colon of each reading line of the sheet
+		for line in Module.scenario(Module.load_file(Module.DIR+"qu1-control-charts.json").module,pair[0]).sheet.slice(0,pair[1]): told.append_array(Array(line.en.get_slice(": ",1).split(", ")).map(func(word): return float(word)))
+		check(charts.size()==1 and charts[0].data.values==told,"ACC-3745: the control chart lesson plots the readings its sheet lists: "+pair[0])
+		check(charts.size()==1 and charts[0].legend.is_empty(),"the plot does not give the limits away")
+	qu1.queue_free()
 	for frame in 2: await process_frame
 	L.select_locale("es")
 	var es: AcceptDialog=Player.open(game,"framework-example")
