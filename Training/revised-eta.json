@@ -26,5 +26,10 @@
   "timeline": [
     {"kind": "supply_delay", "minute": 18, "material": 1, "delay_minutes": 36},
     {"kind": "rush_order", "minute": 32, "order": {"name": "Priority replacement", "material": 1, "units": 4, "due": 133, "price": 1590}}
+  ],
+  "objective_variants": [
+    {"id": "three_promises", "name": "Keep three promises", "on_time_min": 3, "cash_min": 7500},
+    {"id": "every_order", "name": "Every order on time", "on_time_min": 4},
+    {"id": "no_premium", "name": "Three on time without the premium", "on_time_min": 3, "cash_min": 7800}
   ]
 }

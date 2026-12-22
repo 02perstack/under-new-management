@@ -30,6 +30,9 @@ func load_case(doc: Dictionary):
 
 func run() -> void:
 	objective_variants()
+	shipped_variants()
+	quality_gate()
+	supplier_delay()
 	decision_replay()
 	if failures.is_empty(): print("PASS: %d replay objective checks" % checks)
 	else:
@@ -73,6 +76,81 @@ func objective_variants() -> void:
 	var slow_b=Replay.branch(slow_moment,"value").model
 	expect(Objectives.met(slow_a,objective) and not Objectives.met(slow_b,objective),"ACC-2135: a slower B cut separates the strategies: %s / %s" % [Objectives.trade_offs(slow_a),Objectives.trade_offs(slow_b)])
 	expect(Objectives.met(slow_b,Objectives.variant(slow,"cash_only")),"ACC-2135: the same run can meet another variant while missing this one")
+
+## Plays a scenario to its end; actions are {minute: [Callable(model), ...]} taken before that minute's tick.
+func play(model, actions: Dictionary={}):
+	while not model.shift_ended():
+		for action in actions.get(int(model.s.minute),[]): action.call(model)
+		model.tick()
+	return model
+
+func revised_eta(): return ScenarioIO.parse(FileAccess.get_file_as_string("res://Training/revised-eta.json")).model
+
+## #435: a shipped scenario authors its questions. Doing nothing meets none of them; paying for speed and re-ordering the
+## work without paying more both meet the first, and each of the other two is met by one of them and missed by the other.
+func shipped_variants() -> void:
+	var goal=func(id: String): return Objectives.variant(revised_eta(),id)
+	expect(Objectives.variants(revised_eta()).size()==3,"#435: The revised ETA ships three objective variants")
+	var passive=play(revised_eta())
+	for item in Objectives.variants(passive): expect(not Objectives.met(passive,item),"#435: doing nothing misses %s: %s" % [item.id,Objectives.gates(passive,item)])
+	var buy_only=play(revised_eta(),{0:[func(m): m.buy_material(1,0)]})
+	expect(not Objectives.met(buy_only,goal.call("three_promises")),"#435: only buying at the usual price misses it: %s" % [Objectives.gates(buy_only,goal.call("three_promises"))])
+	var express=play(revised_eta(),{0:[func(m): m.buy_material(1,1)]})
+	var priority=play(revised_eta(),{0:[func(m): m.buy_material(1,0),func(m): m.set_dispatch_policy("High value")]})
+	for run_model in [express,priority]:
+		expect(Objectives.met(run_model,goal.call("three_promises")),"#435: two strategies meet one shipped objective: %s" % [Objectives.gates(run_model,goal.call("three_promises"))])
+	expect(Objectives.met(express,goal.call("every_order")) and not Objectives.met(priority,goal.call("every_order")),"#435: only the premium supplier keeps every order on time")
+	expect(Objectives.met(priority,goal.call("no_premium")) and not Objectives.met(express,goal.call("no_premium")),"#435: only the usual supplier keeps the extra cash")
+	var waited=play(revised_eta(),{20:[func(m): m.buy_material(1,1)]})
+	expect(Objectives.met(waited,goal.call("every_order")),"#435: buying Express after the delay also keeps every order on time")
+
+## #435: the quality gate counts failures and passes, so checking fewer orders cannot meet it.
+func quality_gate() -> void:
+	var refused=func(variant: Dictionary): return not Objectives.problem([variant.merged({"id":"q","name":"Q"})]).is_empty()
+	expect(refused.call({"first_fail_max":0}) and refused.call({"first_fail_max":0,"on_time_min":1}),"#435: a failure limit without a pass minimum is refused")
+	expect(refused.call({"first_fail_max":-1,"first_pass_min":1}) and refused.call({"first_pass_min":0}) and refused.call({"first_pass_min":1.5}),"#435: out of range quality gates are refused")
+	expect(not refused.call({"first_fail_max":0,"first_pass_min":4}),"#435: a complete quality gate is accepted")
+	var item: Dictionary={"first_fail_max":0,"first_pass_min":4,"on_time_min":1}
+	var passive=play(ScenarioIO.parse(ScenarioIO.template()).model)
+	expect(int(passive.quality_metrics().first_checks)==4 and not Objectives.met(passive,item),"#435: the untouched run fails a first check: %s" % [Objectives.gates(passive,item)])
+	var coached=play(ScenarioIO.parse(ScenarioIO.template()).model,{0:[func(m): m.coach_setup()]})
+	expect(Objectives.met(coached,item),"#435: teaching the setup first meets the gate: %s" % [Objectives.gates(coached,item)])
+	var fewer=ScenarioIO.parse(ScenarioIO.template()).model
+	while int(fewer.quality_metrics().first_checks)==0: fewer.tick()
+	var rows: Array=Objectives.gates(fewer,item)
+	expect(rows.any(func(row): return row.gate=="first_fail_max" and row.met) and not Objectives.met(fewer,item),"#435: one good check and no more does not meet it: %s" % [rows])
+
+## #435: a declared supplier delay uses the scenario timeline, is refused where it cannot apply, and must stay in a save.
+func supplier_delay() -> void:
+	var item: Dictionary={"id":"late","name":"Late","on_time_min":2,"supply_delay":{"minute":14,"material":1,"delay_minutes":36}}
+	expect(Objectives.problem([item]).is_empty(),"#435: a declared supplier delay is accepted")
+	for bad in [{},{"minute":0,"material":1,"delay_minutes":36},{"minute":14,"material":3,"delay_minutes":36},{"minute":14,"material":1,"delay_minutes":0},{"minute":14,"material":1},{"minute":14,"material":1,"delay_minutes":36,"extra":1},5]:
+		expect(not Objectives.problem([item.merged({"supply_delay":bad},true)]).is_empty(),"#435: a damaged supplier delay is refused: %s" % [bad])
+	expect(not Objectives.problem([{"id":"late","name":"Late","delayed_on_time_min":1}]).is_empty(),"#435: a gate on delayed orders needs the delay")
+	expect(not Objectives.problem([{"id":"late","name":"Late","supply_delay":item.supply_delay}]).is_empty(),"#435: a delay is a condition, not a gate")
+	var model=ScenarioIO.parse(FileAccess.get_file_as_string("res://Training/late-kit.json")).model
+	expect(Objectives.short_material(model.s)==1 and Objectives.short_material(ScenarioIO.parse(ScenarioIO.template()).model.s)==-1,"#435: a delivery matters only when the orders need more than is in stock")
+	var plain=play(model.copy_model(),{0:[func(m): m.buy_material(1,0)]})
+	expect(Objectives.apply_delay(model,item).is_empty() and model.s.timeline.size()==1,"#435: the delay joins the scenario timeline")
+	model.s.replay_objective={"variant":item,"first":{"on_time":2}}
+	var saved=JSON.parse_string(JSON.stringify(model.s))
+	expect(SaveValidation.check_state(saved),"#435: a shift with a declared delay saves and loads")
+	saved.timeline=[]
+	expect(not SaveValidation.check_state(saved),"#435: a save whose declared delay was removed from the shift is refused")
+	play(model,{0:[func(m): m.buy_material(1,0)]})
+	var result: Dictionary=Objectives.delay_result(model,item)
+	expect(result.moved==1 and int(model.s.supply.purchases[0].arrived)==64 and int(plain.s.supply.purchases[0].arrived)==28,"#435: the delay moves the delivery that was on its way: %s" % [result])
+	expect(result.on_time+result.late+result.open==3 and result.last>14,"#435: the result follows the orders that need that material: %s" % [result])
+	var asked: Dictionary=item.merged({"delayed_on_time_min":1})
+	var ahead=ScenarioIO.parse(FileAccess.get_file_as_string("res://Training/late-kit.json")).model
+	Objectives.apply_delay(ahead,asked)
+	var after=ahead.copy_model()
+	play(ahead,{0:[func(m): m.buy_material(1,1)]})
+	play(after,{0:[func(m): m.train(0)],14:[func(m): m.buy_material(1,1)]})
+	expect(Objectives.met(ahead,asked) and Objectives.met(after,asked) and not Objectives.met(model,asked),"#435: getting ahead of the delay, or buying after it, keeps an affected order; repeating the usual purchase does not: %s / %s / %s" % [Objectives.gates(ahead,asked),Objectives.gates(after,asked),Objectives.gates(model,asked)])
+	var campaign=ScenarioIO.Model.new()
+	campaign.start_business(1)
+	expect(not Objectives.apply_delay(campaign,item).is_empty() and not campaign.s.has("timeline"),"#435: a mode without a timeline refuses the delay and is unchanged")
 
 ## #433: save a decision moment, load it, replay the recorded decision against one alternative.
 func decision_replay() -> void:

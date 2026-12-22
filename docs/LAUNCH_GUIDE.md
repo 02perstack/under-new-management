@@ -34,7 +34,7 @@ No special server headers are needed (single-threaded build).
 - Minimum RAM, CPU and GPU have **not** been measured.
 
 ## Where saves live
-- **Windows:** the user data folder `%APPDATA%\Godot\app_userdata\Factory - Fork — First Shift` (the old project name is kept so existing saves still load). It holds the three save slots, the autosave, backup copies, settings, rankings, installed scenario packs and logs.
+- **Windows:** the user data folder `%APPDATA%\Godot\app_userdata\Factory - Fork — First Shift` (the old project name is kept so existing saves still load). It holds the three save slots, the autosave, the saved market, backup copies, settings, rankings, installed scenario packs and logs.
 - **Web:** browser local storage for that exact site address. Clearing site data deletes saves. Windows and Web saves are separate.
 
 ## Backing up

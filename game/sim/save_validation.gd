@@ -138,7 +138,7 @@ static func valid_core(state) -> bool:
 	if state.get("workplace",{}).has("objective_variants") and not ReplayObjectives.problem(state.workplace.objective_variants).is_empty(): return false
 	if state.has("replay_objective"):
 		var question=state.replay_objective
-		if not question is Dictionary or not question.get("first") is Dictionary or not numbers(question.first,question.first.keys()) or not ReplayObjectives.problem([question.get("variant")]).is_empty(): return false
+		if not question is Dictionary or not question.get("first") is Dictionary or not numbers(question.first,question.first.keys()) or not ReplayObjectives.problem([question.get("variant")]).is_empty() or not ReplayObjectives.delay_present(state,question.variant): return false
 	if state.has("finance") and not numbers(state.finance,["opening_cash","receivables","collected","expenses","next_dispatch"]): return false
 	if state.get("finance",{}).has("recovery_funding") and not numbers(state.finance,["recovery_funding"]): return false
 	if state.has("finance") and state.finance.has("shift"):
