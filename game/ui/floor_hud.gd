@@ -1689,7 +1689,8 @@ func sync() -> void:
 	covered=[desk_open(),crowded()]
 	if caption_box!=null: caption_box.visible=not host.report_panel.visible and caption_rows.any(func(row): return int(row.shown)>=0)
 	var floor_cards: bool=not host.build_mode and not drawer_open and not desk_open()
-	host.rush_promise_button.visible=host.rush_promise_button.visible and not desk_open()
+	# Decided here, so a drawer that opens or closes between two refreshes hides or returns it at once.
+	host.rush_promise_button.visible=floor_cards and host.report_dialogs.Investigation.pinned_promise(host)>=0
 	host.alerts_button.visible=not host.build_mode and not desk_open() and not host.alerts_button in yielded
 	# #62: a small window's second-row speed buttons would draw over the Business desk.
 	if speed_box!=null: speed_box.visible=not host.report_panel.visible and not (compact and desk_open())

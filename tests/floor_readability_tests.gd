@@ -160,6 +160,16 @@ func case_overlap_checks() -> void:
 	for window in [Vector2i(1440,900),Vector2i(960,600)]:
 		root.size=window
 		fresh()
+		game.hud.ticket_chosen=true
+		game.hud.ticket_open=true
+		game.refresh()
+		check(game.rush_promise_button.is_visible_in_tree(),"%s: setup: the promise shows on the open ticket" % window)
+		# Opening the book does not refresh the floor, so the strip must go and return without one.
+		game.set_floor_drawer("orders",false)
+		check(not game.rush_promise_button.visible,"%s: the promise strip gives way as the order book opens" % window)
+		game.set_floor_drawer("",false)
+		check(game.rush_promise_button.is_visible_in_tree(),"%s: and returns as it closes" % window)
+		game.hud.ticket_chosen=false
 		game.open_floor_drawer("orders")
 		game.refresh()
 		await settle(4)
