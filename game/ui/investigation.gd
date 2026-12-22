@@ -35,7 +35,7 @@ static func alerts(game) -> Array[Dictionary]:
 		var issue: String=alert_issue(game,job)
 		var category: String={"Materials":"Stock","Material held":"Quality","Rework":"Quality","Overdue":"Delivery","At risk":"Delivery"}.get(issue,"")
 		if category.is_empty(): continue
-		found.append({"category":category,"entity":entity_for_job(job),"index":int(job.id),"issue":issue,"name":"#%02d %s" % [job.id+1,L.job(job.name)]})
+		found.append({"category":category,"entity":entity_for_job(job),"index":int(job.id),"issue":issue,"name":str(job.name)})
 	found.sort_custom(func(a,b):
 		var rank_a: int=CATEGORIES.find(a.category)
 		var rank_b: int=CATEGORIES.find(b.category)
@@ -53,7 +53,11 @@ static func at_risk(model, job: Dictionary) -> bool:
 	return job.status not in ["Delivered","Scheduled","Component ready","Consumed","In transit"] and job.due>=model.s.minute and job.due-model.s.minute<=30
 
 static func alert_label(alert: Dictionary) -> String:
-	return "! %s · %s · %s" % [L.t(alert.category),L.dynamic(str(alert.name)),L.t(alert.issue)]
+	return "! %s · %s · %s" % [L.t(alert.category),alert_name(alert),L.t(alert.issue)]
+
+## The inbox keeps an alert, so its name is put into the player's language only when it is shown.
+static func alert_name(alert: Dictionary) -> String:
+	return "#%02d %s" % [int(alert.index)+1,L.job(str(alert.name))] if alert.get("entity","") in ["order","batch"] else L.dynamic(str(alert.name))
 
 static func entity_for_job(job: Dictionary) -> String:
 	return "batch" if OrderStatus.is_on_floor(job) else "order"
