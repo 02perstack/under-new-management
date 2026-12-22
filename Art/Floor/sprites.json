@@ -1110,12 +1110,12 @@
   },
   "r05_a": {
    "ax": 64.0,
-   "ay": 33.3,
+   "ay": 26.7,
    "footprint": [
     1,
     1
    ],
-   "h": 97,
+   "h": 91,
    "kind": "tile",
    "name": "Manager office",
    "section": "rooms",

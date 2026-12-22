@@ -933,6 +933,24 @@ def k_desk(b, chairs=1):
     b.box(0.65, 1.5, 0.5, 0.5, 0.06, 0.55, '#2B2E33', sw=0.3)
 
 
+def k_manager_desk(b):
+    """A wooden desk with drawers, a lamp and two visitor chairs, so the manager's office never looks like a planner's."""
+    b.box(0.15, 0.95, 0, 1.6, 0.1, 0.72, '#7A5230', sw=0.4)
+    for u in (0.15, 1.3):
+        d = b.box(u, 0.35, 0, 0.45, 0.6, 0.72, '#9C7140', sw=0.4)
+        for k in range(3): b.fq(d, 0.05, 0.06 + k * 0.22, 0.4, 0.24 + k * 0.22, '#B88A55', stroke=INK, sw=0.3)
+    b.box(0.05, 0.25, 0.72, 1.8, 0.85, 0.07, '#7A5230')
+    b.box(0.55, 0.45, 0.79, 0.75, 0.45, 0.01, '#2E6B57', sw=0.3)
+    m = b.box(0.7, 0.5, 0.8, 0.45, 0.04, 0.28, '#23272B'); b.fq(m, 0.03, 0.03, 0.42, 0.25, '#6BA9CC', raw=True)
+    b.box(0.2, 0.5, 0.79, 0.25, 0.32, 0.1, '#FFFFFF', sw=0.3)
+    b.cyl(1.6, 0.5, 0.79, 0.09, 0.03, '#C99A2E', sw=0.3)
+    b.cyl(1.6, 0.5, 0.82, 0.02, 0.3, '#C99A2E', sw=0.2)
+    b.cyl(1.6, 0.5, 1.1, 0.15, 0.12, '#2E8C80', sw=0.3)
+    for u in (0.25, 1.2):
+        b.box(u, 1.35, 0, 0.45, 0.45, 0.42, '#5C4A6E', sw=0.3)
+        b.box(u, 1.74, 0.42, 0.45, 0.07, 0.42, '#5C4A6E', sw=0.3)
+
+
 def k_whiteboard(b):
     for u in (0.2, 1.7):
         b.box(u, 0.3, 0, 0.06, 0.3, 0.06, '#5C656C', sw=0.3)
@@ -1227,7 +1245,7 @@ ROOM_KITS = {
     'r02': (k_clock, k_bench_coats),
     'r03': (k_firstaid, k_eyewash),
     'r04': (k_desk, k_whiteboard),
-    'r05': (k_desk, k_bookcase),
+    'r05': (k_manager_desk, k_bookcase),
     'r06': (k_training, k_screen),
     'r07': (k_board, lambda b: k_mini_table(b, 0.6, 0.6)),
     'r08': (k_qc_plate, k_microscope),

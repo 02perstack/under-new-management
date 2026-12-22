@@ -155,6 +155,8 @@ func fixtures_place_rotate_and_mirror() -> void:
 	check(FloorArt.storage_id("selective pallet rack")=="s00" and FloorArt.storage_id("Bay 3").is_empty(),"locations named after catalogue storage use that art")
 
 func high_detail_copies() -> void:
+	for folder in ["res://Art/Floor/","res://Art/Floor/hd/"]:
+		check(FileAccess.get_file_as_string(folder+"r04_a.svg")!=FileAccess.get_file_as_string(folder+"r05_a.svg"),"#62: the manager's desk is not the planner's desk in "+folder)
 	for id in ["h05_toward_carriage_empty","h05_toward_carriage_loaded","h05_away_carriage_empty","h05_away_carriage_loaded"]:
 		var picker: Image=SpriteArt.texture("res://Art/Floor",id).get_image()
 		if picker.is_compressed(): picker.decompress()
