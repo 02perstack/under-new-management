@@ -20,6 +20,7 @@ extends RefCounted
 
 const Receipt=preload("res://game/sim/receiving.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
+const SafetyAuthority=preload("res://game/sim/safety_authority.gd")
 const Rooms=preload("res://game/sim/room_abilities.gd")
 const Units=preload("res://game/sim/units.gd")
 const Draws=preload("res://game/sim/draws.gd")
@@ -416,7 +417,10 @@ static func advance(model) -> void:
 		var machine: Dictionary=model.s.stations[int(order.station)]
 		match order.state:
 			"planned":
-				if minute>=int(order.due) and machine.busy<0 and not machine.has("blocked_job"):
+				if minute<int(order.due): continue
+				# #445: a working machine is not taken off the line for a service that nobody may start.
+				if not SafetyAuthority.service_block(model,int(order.station)).is_empty(): note_wait(model,order,"an authorised person")
+				elif machine.busy<0 and not machine.has("blocked_job"):
 					order.state="waiting"
 					Safety.hold(machine,"maintenance",int(order.id))
 			"waiting":
@@ -427,6 +431,8 @@ static func advance(model) -> void:
 						break
 				if technician<0:
 					note_wait(model,order,"a maintenance technician")
+				elif not SafetyAuthority.service_block(model,int(order.station)).is_empty():
+					note_wait(model,order,"an authorised person")
 				elif int(model.s.get("supply",{}).get("spares",0))<spares_needed(order.kind):
 					note_wait(model,order,"a spare part")
 				else:

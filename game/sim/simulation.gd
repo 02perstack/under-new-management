@@ -2074,6 +2074,8 @@ func service_station(index: int) -> String:
 	if shift_ended(): return "Start the next shift before servicing equipment."
 	if index<0 or index>=s.stations.size(): return "Select a station first."
 	var station: Dictionary=s.stations[index]
+	var blocked: String=SafetyAuthority.service_block(self,index) if int(station.get("service_left",0))==0 else ""
+	if not blocked.is_empty(): return blocked
 	if s.has(Maintenance.KEY) and (Maintenance.has_technician(self) or station.get("holds",{}).has("maintenance")):
 		if station.get("broken",false) or station.get("holds",{}).has("maintenance"): return "A maintenance work order already covers this machine."
 		return Maintenance.plan(self,index,int(s.minute))
@@ -2123,7 +2125,8 @@ func cancel_station_service(index: int) -> String:
 	log_event(message)
 	return message
 
-func advance_station_service(station: Dictionary) -> void:
+func advance_station_service(index: int) -> void:
+	var station: Dictionary=s.stations[index]
 	if station.get("service_left",0)>0:
 		station.service_left-=1
 		if station.service_left==0:
@@ -2133,6 +2136,11 @@ func advance_station_service(station: Dictionary) -> void:
 	if s.minute>service_deadline() or station.get("broken",false):
 		station.erase("planned_service")
 		log_event("%s preventive service missed. Review the station before scheduling again." % station_name(station))
+		return
+	# #445: a planned service waits for an authorised person, and says so once, at its planned minute.
+	var blocked: String=SafetyAuthority.service_block(self,index)
+	if not blocked.is_empty():
+		if station.planned_service==s.minute: log_event(blocked)
 	elif station_available(station) and s.cash>=SERVICE_COST:
 		start_preventive_service(station)
 
@@ -3631,7 +3639,7 @@ func advance_supply_and_costs() -> void:
 			s.supply.spare_due=0
 			s.supply.spares=s.supply.get("spares",0)+1
 			log_event("Spare part received.")
-		for station in s.stations: advance_station_service(station)
+		for index in s.stations.size(): advance_station_service(index)
 	if s.has(Maintenance.KEY): Maintenance.advance(self)
 	pay_crew()
 	var carrying: int=carrying_charge(s.minute-1)

@@ -151,7 +151,7 @@ static func run_parked(model) -> void:
 		if model.s.has(Maintenance.CONTINUITY): Maintenance.advance_continuity(model)
 		if model.s.has(Outage.KEY): Outage.advance(model)
 		if model.s.has("safety_incidents"): model.advance_incidents()
-		for station in model.s.stations: model.advance_station_service(station)
+		for index in model.s.stations.size(): model.advance_station_service(index)
 		if model.s.has(Maintenance.KEY): Maintenance.advance(model)
 		model.pay_crew()
 		Wellbeing.advance(model)
