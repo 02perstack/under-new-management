@@ -86,7 +86,7 @@ Report: the floor looked frozen for about 100 seconds at 12x while minutes kept 
 
 ### All speeds, and with the window unfocused or covered, 2026-12-21 (#1354)
 
-Same computer, native Windows editor build, 960x600 window, commit `823369c4`, with up to two other Godot processes running. Each case ran for 5 seconds with nothing over the floor. "Unfocused": another program's window had the focus. "Covered": an always-on-top window hid the whole game window. "Small" is `rush-order.json` (4 workers, 3 stations); "large" is `mature-workshop.json` (50 workers, 22 stations), the largest shipped workplace file by workers and stations.
+Same computer, native Windows editor build, 960x600 window, commit `823369c4`, with up to two other Godot processes running. Each case ran for 5 seconds with nothing over the floor. "Unfocused": another program's window had the focus. "Covered": an always-on-top window hid the whole game window. "Small" is `rush-order.json` (four people, 3 stations); "large" is `mature-workshop.json` (50 workers, 22 stations), the largest shipped workplace file by workers and stations.
 
 Each cell reads: minutes simulated / redraws the floor loop asked for / floor draw callbacks / frames rendered / longest gap between floor draws.
 
