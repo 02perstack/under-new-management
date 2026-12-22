@@ -319,7 +319,7 @@ func capital(game) -> void:
 	text=page(game)
 	check(text.contains("CP-001 · ") and text.contains("owner "+project.owner) and text.contains("accept: %dm trial" % Capital.TRIAL_MINUTES),"the project shows owner, downtime and acceptance")
 	for check_row in Capital.readiness(model,project):
-		check(text.contains(("Ready " if check_row.ready else "Open ")+check_row.check+": "+check_row.evidence),"readiness: "+check_row.check)
+		check(text.contains(("Ready " if check_row.ready else "Open ")+check_row.check+": "+L.dynamic(check_row.evidence)),"readiness: "+check_row.check)
 		dynamic.append(check_row.evidence)
 	check(await click_link(game,"Launch CP-001"),"launch is tried by mouse")
 	check(project.state=="planned" and game.status.text.contains("not ready"),"launch waits for the new machine: "+game.status.text)

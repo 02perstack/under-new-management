@@ -41,7 +41,7 @@ static func status_line(model, m: Dictionary) -> String:
 static func open(game, id: String) -> AcceptDialog:
 	var loaded: Dictionary=Module.load_file(Module.DIR+id+".json")
 	if loaded.has("error"):
-		game.set_status(L.t("This module cannot be opened."))
+		game.refuse("This module cannot be opened.")
 		return null
 	var dialog:=AcceptDialog.new()
 	dialog.name="ModulePlayer"

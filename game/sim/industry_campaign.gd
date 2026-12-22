@@ -15,12 +15,12 @@ static func open_stage(game, index: int, cash: int, history: Array) -> bool:
 	var stage: Dictionary=STAGES[index]
 	var source=JSON.parse_string(FileAccess.get_file_as_string("res://Training/%s.json" % stage.file))
 	if not source is Dictionary:
-		game.set_status("The district scenario could not be opened.")
+		game.refuse("The district scenario could not be opened.")
 		return false
 	source.cash=cash
 	var error: String=game.start_workplace_case(JSON.stringify(source))
 	if not error.is_empty():
-		game.set_status(error)
+		game.refuse(error)
 		return false
 	game.model.s.industry_circuit={"stage":index,"history":history.duplicate(true),"opening_cash":cash}
 	game.ghost=game.model.copy_model()

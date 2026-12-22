@@ -949,7 +949,7 @@ func show_supplier_comparison(kind: int, requested: Dictionary={}, result: Dicti
 func propose_supplier_terms(kind: int, supplier: int, percent: int, lead: int, min_lots: int) -> void:
 	var result: Dictionary=Model.SupplierPerformance.negotiate(main.model,supplier,percent,lead,min_lots)
 	if result.has("error"):
-		main.set_status(L.dynamic(result.error))
+		main.refuse(result.error)
 		return
 	main.hud_panels.refresh_inventory()
 	show_supplier_comparison(kind,{"supplier":supplier},result)
@@ -1146,11 +1146,11 @@ func show_run_scoring() -> void:
 	for a in record.data.attempts: if a.attempt_id==recorded_attempt: kind=a.get("evidence","practice")
 	report_link(L.t("Attempt type: independent transfer (unfamiliar case, no help)") if kind=="transfer" else L.t("Attempt type: practice"),func():
 		var problem: String=record.update_attempt(recorded_attempt,{"evidence":"practice" if kind=="transfer" else "transfer"})
-		if not problem.is_empty(): main.set_status(problem)
+		if not problem.is_empty(): main.refuse(problem)
 		show_run_scoring())
 	report_link(L.t("Save this assessment to the learner record"),func():
 		var problem: String=record.set_assessment(recorded_attempt,rubric_levels,result)
-		main.set_status(L.t("Assessment saved.") if problem.is_empty() else problem)
+		main.answer(problem,L.t("Assessment saved."))
 		show_learner_record())
 	report_link("Back to shift results",show_report)
 	main.report_text.text="
@@ -1206,7 +1206,7 @@ func edit_learner_name() -> void:
 	dialog.register_text_enter(field)
 	dialog.confirmed.connect(func():
 		record.set_display_name(field.text)
-		if not record.save_record(): main.set_status(L.t("Could not save the learner record."))
+		if not record.save_record(): main.refuse("Could not save the learner record.")
 		dialog.queue_free()
 		show_learner_record())
 	popup_work_dialog(dialog)
@@ -1217,17 +1217,17 @@ func export_learner_record() -> void:
 	record.load_record()
 	# Saved first, so the exported learner id is the one this device keeps.
 	if not record.save_record():
-		main.set_status(L.t("Could not save the learner record."))
+		main.refuse("Could not save the learner record.")
 		return
 	DocumentExchange.save_json(main,"learner_record_%s.json" % record.data.learner_id.left(6).validate_filename(),record.export_text(),func(outcome: Dictionary):
-		main.set_status(outcome.get("error",L.t("Learner record exported."))))
+		main.answer(outcome.get("error",""),L.t("Learner record exported.")))
 
 
 func import_cohort_record() -> void:
 	DocumentExchange.open_json(main,4194304,func(result: Dictionary):
-		if result.has("error"): main.set_status(result.error)
+		if result.has("error"): main.refuse(result.error)
 		elif LearnerRecord.add_to_cohort(result.text): main.set_status(L.t("Learner record added to the cohort."))
-		else: main.set_status(L.t("That file is not a valid learner record."))
+		else: main.refuse("That file is not a valid learner record.")
 		show_cohort_view())
 
 
@@ -1360,7 +1360,7 @@ func import_team_result() -> void:
 		dialog.register_text_enter(field)
 		dialog.confirmed.connect(func():
 			var problem: String=add_team_result(field.text,file.text)
-			main.set_status(L.t("Team result added.") if problem.is_empty() else problem)
+			main.answer(problem,L.t("Team result added."))
 			dialog.queue_free()
 			show_team_results())
 		popup_work_dialog(dialog))
@@ -1499,7 +1499,7 @@ func replay_rush_with_absence() -> void:
 	source.workers[3].incident_absences[0][1]+=10
 	var error=main.start_workplace_case(JSON.stringify(source))
 	if error.is_empty(): main.set_status("Replay: Sam returns at minute 100. Both plans use this absence.")
-	else: main.set_status(error)
+	else: main.refuse(error)
 
 
 func append_campaign_results(lines: Array[String]) -> void:
@@ -1831,7 +1831,7 @@ func link_pin(entry: Dictionary, event_id: int) -> void:
 	report_link(L.f("Pin as evidence: minute %d, %s",[int(entry.minute),L.dynamic(str(entry.text)).left(40)]),func():
 		var order: int=int(entry.get("order",-1))
 		var error: String=RcaEvidence.pin(main.model,event_id,"This event explains the delay",order)
-		main.set_status(L.t(error) if not error.is_empty() else L.t("Pinned. A hypothesis is a claim; the evidence stays with it even after the log rotates."))
+		main.answer(error,L.t("Pinned. A hypothesis is a claim; the evidence stays with it even after the log rotates."))
 		show_shift_event_log())
 
 ## Pinned root-cause evidence, readable after the original log row has rotated away (#115).
@@ -1859,7 +1859,7 @@ func show_rca_evidence() -> void:
 			if project.method!="a3" or project.closed or project.evidence.any(func(e): return e.ref==ref.left(160).strip_edges()): continue
 			report_link(L.f("Add evidence #%d to A3 %d",[int(row.event_id),id+1]),func():
 				var error: String=ProjectRecord.link(main.model,id,"event",ref.left(160))
-				main.set_status(L.dynamic(error) if not error.is_empty() else L.t("Added to the A3. Its current condition page now lists this event."))
+				main.answer(error,L.t("Added to the A3. Its current condition page now lists this event."))
 				show_rca_evidence())
 		report_link(L.f("Remove pin #%d",[int(row.event_id)]),func():
 			RcaEvidence.remove(main.model,at)

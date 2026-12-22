@@ -63,6 +63,55 @@ func run() -> void:
 	assert(game.save_game(0))
 	assert(game.status.text.contains("Slot 1") and game.status.text.contains("First Shift"),"a save names its slot and scenario: "+game.status.text)
 
+	# #69: each desk answers a refusal the same way: the blocker and a remedy in words that stay in sight,
+	# with the sound off and motion reduced. A desk action that worked is no refusal.
+	AudioServer.set_bus_mute(0,true)
+	game.reduced_motion=true
+	for form in Advice.NEXT:
+		var filled: String=form.replace("%s","Bay").replace("%d","7")
+		assert(Advice.add(filled)=="%s %s" % [filled,L.t(Advice.NEXT[form])],"its own remedy: "+Advice.add(filled))
+	game.inventory_surface.shown_state=game.model.s.hash()
+	game.inventory_surface.act("Only 2 of 5 BRKT@1 are free to reserve for Job 3.",func(): pass)
+	assert(game.status.text=="Only 2 of 5 BRKT@1 are free to reserve for Order 03. Reorder it, or reserve a smaller quantity.",game.status.text)
+	assert(game.workshop_audio.interface_log.back()=="refuse","a refusal on the stock desk sounds like one: "+str(game.workshop_audio.interface_log))
+	for window in [Vector2i(1440,900),Vector2i(960,600),Vector2i(800,600)]:
+		root.size=window
+		game.show_report()
+		for frame in range(6): await process_frame
+		game.refuse("Load L-1 is not in staging.")
+		for frame in range(2): await process_frame
+		assert(game.report_panel.visible and game.hud.status_box.modulate.a==1.0 and not game.report_panel.get_global_rect().intersects(game.hud.status_box.get_global_rect()),"the answer shows under an open desk at %s" % window)
+	root.size=Vector2i(1440,900)
+	game.report_panel.hide()
+	game.freight_surface.shown_state=game.model.s.hash()
+	game.freight_surface.act("Load L-1 is not in staging.",func(): pass)
+	assert(game.status.text.ends_with("Move it to staging first."),game.status.text)
+	game.model.s.cash+=1
+	game.freight_surface.act("Load L-1 moved to staging.",func(): pass)
+	assert(game.status.text=="Load L-1 moved to staging.",game.status.text)
+
+	# #69: the previewed price is the charge, for a new machine and a move; a refusal charges nothing.
+	const Site=preload("res://game/sim/site_placement.gd")
+	game.reset_shift(false)
+	model=game.model
+	model.s.cash=20000
+	for moved in [-1,0]:
+		var cell:=Vector2i(-1,-1)
+		for y in range(model.site_height()):
+			for x in range(model.site_width()):
+				if cell.x<0 and model.place(0,Vector2i(x,y),moved,0,true).is_empty() and (moved<0 or model.s.stations[0].cell!=[x,y]): cell=Vector2i(x,y)
+		var shown: Dictionary=Site.machine_preview(model,0,cell,0,Vector2i.ONE,moved)
+		var held: float=model.s.cash
+		assert(model.place(0,cell,moved).begins_with("Layout updated"),"placed at %s" % cell)
+		assert(is_equal_approx(held-model.s.cash,shown.cost),"preview %s, charged %s" % [shown.cost,held-model.s.cash])
+		held=model.s.cash
+		assert(not model.place(0,cell).begins_with("Layout updated") and model.s.cash==held,"a refused placement charges nothing")
+
+	L.select_locale("es")
+	assert(Advice.add(L.dynamic("Load L-1 is still being packed until minute 40.")).ends_with(L.t("Run the shift until then.")) and Advice.add(L.dynamic("Load L-1 is not in staging.")).ends_with(L.t("Move it to staging first.")),"the remedy follows the Spanish reason")
+	L.select_locale("en")
+	AudioServer.set_bus_mute(0,false)
+
 	# ACC-3250: an action the player cannot use says why, beside it, with a next step.
 	game.reset_shift(false)
 	game.model.s.cash=0

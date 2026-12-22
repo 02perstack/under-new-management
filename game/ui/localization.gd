@@ -17,6 +17,21 @@ const PILOT={
 	# #71: customer work is an order (pedido) on every screen.
 	"Which order should I put first if the queue grows?":"Si crece la cola, ¿qué pedido hago primero?",
 	"Order %02d":"Pedido %02d",
+	"Staging is full (%d of %d). Load %s stays at packing.":"La zona de expedición está llena (%d de %d). La carga %s se queda en embalaje.",
+	"Load %s is still being packed until minute %d.":"La carga %s se sigue embalando hasta el minuto %d.",
+	"No floor position left for load %s: it needs %d, %d free.":"No queda sitio en el suelo para la carga %s: necesita %d y hay %d libres.",
+	"Payload %d kg of %d kg: load %s adds %d kg.":"Carga útil %d kg de %d kg: la carga %s añade %d kg.",
+	"Reorder it, or reserve a smaller quantity.":"Vuelve a pedirlo o reserva una cantidad menor.",
+	"Ship a staged load, or add staging space.":"Expide una carga que ya esté en expedición o añade espacio allí.",
+	"Move it to staging first.":"Llévala antes a expedición.",
+	"Pick another load.":"Elige otra carga.",
+	"Leave a load for the next shipment, or choose a larger vehicle.":"Deja una carga para el próximo envío o elige un vehículo mayor.",
+	"Move a packed load to staging first.":"Lleva antes una carga embalada a expedición.",
+	"Open the picking shift practice site to try them.":"Abre la planta de práctica de preparación de pedidos para probarlos.",
+	"Start the next shift for new picks.":"Empieza el próximo turno para tener preparaciones nuevas.",
+	"Pick the shift's orders first.":"Prepara antes los pedidos del turno.",
+	"Choose Compare scanning with paper, then run the shift.":"Elige comparar el escaneo con el papel y haz correr el turno.",
+	"Wait for one to finish their task.":"Espera a que alguien termine su tarea.",
 	"Look into this late order first: %s.":"Revisa primero este pedido con retraso: %s.",
 	"Every promise was kept. The shift report shows what to improve next.":"Se cumplieron todas las promesas. El informe del turno muestra qué mejorar ahora.",
 	"Inspect the late order":"Inspeccionar el pedido con retraso",
@@ -164,6 +179,7 @@ static func hours(shown: String, english: String) -> String:
 		if not long.call(found): continue
 		var before: String=english.substr(0,found.get_start()).get_slice("\n",english.substr(0,found.get_start()).count("\n"))
 		var after: String=english.substr(found.get_end())
+		if [" = "," ÷ "].any(func(sign): return (before+after.get_slice("\n",0)).contains(sign)): continue
 		var stamp: bool=before.strip_edges().is_empty() and (after.begins_with(" ·") or after.begins_with("  "))
 		var measured: bool=["ago","after delivery","earlier","into"].any(func(word): return after.begins_with(" "+word))
 		if measured or not (stamp or point_pattern.search(before)!=null): lengths[found.get_string(1)]=true

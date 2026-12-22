@@ -125,6 +125,15 @@ func run() -> void:
 	assert(reading.station>=0 and game.model.s.stations[reading.station].kind==1 and reading.job==0)
 	game.report_dialogs.show_happening()
 	assert(game.selected_station==reading.station and game.report_text.text.begins_with(reading.text))
+	# In a small window with large text the answer is on the page, not folded under Details.
+	root.size=Vector2i(800,600)
+	game.shell.settings.set_value("accessibility","floor_text",true)
+	game.report_dialogs.show_happening()
+	for frame in range(6): await process_frame
+	assert(game.report_text.is_visible_in_tree(),"the answer shows at 800x600 with large text")
+	game.shell.settings.set_value("accessibility","floor_text",false)
+	root.size=Vector2i(1440,900)
+	for frame in range(4): await process_frame
 	# #71: the summary differs once time has run and once the shift is over.
 	game.model.s.minute=5
 	assert(Insights.happening(game.model).text.begins_with("Nothing is being worked on."))

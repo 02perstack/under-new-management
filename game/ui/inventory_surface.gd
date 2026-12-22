@@ -731,7 +731,7 @@ func open_pick_site() -> void:
 	main.confirm_session_change("Leave this game and open the picking shift?",func():
 		var error: String=main.start_workplace_case(FileAccess.get_file_as_string(PICK_SITE))
 		if error.is_empty(): open_ledger()
-		else: main.set_status(L.dynamic(error)))
+		else: main.refuse(error))
 
 # ---------------------------------------------------------------- shortages, reorder and decisions (MF-007, HF-26)
 
@@ -889,6 +889,7 @@ func lot_line(entry: Dictionary) -> String:
 func page_start(kind: String) -> void:
 	main.report_dialogs.clear_report_links()
 	main.session_panels.set_report_style(kind)
+	shown_state=main.model.s.hash()
 
 func open_page(show: Callable) -> void:
 	sync()
@@ -902,8 +903,11 @@ func open_rules() -> void: open_page(show_rules)
 func open_flow() -> void: open_page(show_flow)
 func open_zone(zone_id: String): open_page(func(): show_ledger(zone_id))
 
+var shown_state: int=0
+
 func act(message: String, reopen: Callable) -> void:
-	main.set_status(message)
+	# An action that changed nothing was refused (#69).
+	main.answer(message if main.model.s.hash()==shown_state else "",message)
 	reopen.call()
 	main.queue_redraw()
 

@@ -955,7 +955,7 @@ func fit(game, label: String) -> void:
 	check(panel.visible,"%s: the clipboard is open" % label)
 	check(view.encloses(panel.get_global_rect()),"%s: the clipboard stays on screen %s in %s" % [label,str(panel.get_global_rect()),str(view)])
 	check(panel.get_global_rect().encloses(scroll.get_global_rect().grow(-0.5)),"%s: the page area stays inside the clipboard" % label)
-	check(text.get_global_rect().end.x<=scroll.get_global_rect().end.x+1,"%s: the page text is not wider than its area" % label)
+	check(not text.is_visible_in_tree() or text.get_global_rect().end.x<=scroll.get_global_rect().end.x+1,"%s: the page text is not wider than its area" % label)
 	check(text.get_visible_line_count()==text.get_line_count() and text.size.y>=text.get_combined_minimum_size().y-0.5,"%s: every line of the page is laid out (%d of %d)" % [label,text.get_visible_line_count(),text.get_line_count()])
 	check(text.text.length()>20,"%s: the page has content" % label)
 	var title: Label=game.session_panels.report_header

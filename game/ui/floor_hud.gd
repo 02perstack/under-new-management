@@ -1846,7 +1846,8 @@ func sync_notice(now_ms: int) -> void:
 	if not notice_text.is_empty() and left_ms>0:
 		alpha=1.0 if host.reduced_motion else clampf(float(left_ms)/NOTICE_FADE_MS,0.0,1.0)
 	if not reason.is_empty() and notice_text==reason: alpha=1.0
-	if host.report_panel.visible or host.people_panel.visible: alpha=0.0
+	# #69: the answer to a desk action stays in sight under the desk; it hides only where a desk covers the line.
+	if dock_panels().any(func(panel: Control) -> bool: return panel!=null and panel.visible and panel.get_global_rect().intersects(status_box.get_global_rect())): alpha=0.0
 	status_box.modulate.a=alpha
 	host.status.modulate.a=alpha
 	next_goal.visible=alpha==0.0 and goals_box.visible and not ticket_open and not next_goal.text.is_empty()
