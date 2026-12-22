@@ -32,7 +32,7 @@ const FiveS=preload("res://game/sim/five_s.gd")
 const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
 const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix",
-	"service_idle","kaizen_start","kaizen_follow","bench_check","repair_when_down","book_bid","customer_dates","move_machine","upgrade","note","try_on_copy"]
+	"service_idle","kaizen_start","kaizen_follow","bench_check","repair_when_down","book_bid","customer_dates","move_machine","upgrade","note","try_on_copy","add_plate","pause_machine"]
 const MAX_TICKS=60
 
 static func data() -> Dictionary:
@@ -118,6 +118,10 @@ static func measures() -> Dictionary:
 		"order_work":func(m): return m.DURATIONS.slice(0,m.CORE_STAGES).reduce(func(total,minutes): return total+int(minutes),0),
 		"cutting_wear":func(m): return int(m.s.stations[0].get("wear",0)),
 		"side_by_side":func(m): return int(m.s.stations[1].cell==[4,4]),
+		"new_design":func(m): return int(m.s.business.product_plan.module==1)+int(m.s.business.product_plan.get("simplified",false)),
+		"plates_added":func(m): return m.s.jobs.slice(0,8).filter(func(j): return int(j.product.module)==1).size(),
+		"stronger_out":func(m): return m.s.jobs.slice(8).filter(func(j): return int(j.product.module)==1 and j.status=="Delivered").size(),
+		"idea_kept":func(m): return _noted(m,"idea"),
 		"faster_machine":func(m): return int(m.station_level(m.s.stations[1])>1),
 		"sheet_left":func(m): return int(m.s.supply.stock[0]),
 		"gain_held":func(m): return int(Kaizen.book(m).follow.get("held",false)),
@@ -294,6 +298,20 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			model.set_due_dates(model.s.jobs.map(func(job): return int(d.dues.get(str(job.id),job.due))))
 			return _empty_ok("")
 		"note": return _empty_ok(Projects.link(model,0,"measure","%s=%d" % [d.key,int(d.value)]))
+		"add_plate":
+			# The last waiting orders of today are changed to the separate extra plate; nobody asked the customer, so the price stays.
+			var plan: Dictionary=model.s.business.product_plan
+			model.s.business.product_plan=plan.merged({"module":1,"simplified":false},true)
+			for job in model.s.jobs.filter(func(j): return j.status=="Backlog").slice(-int(d.orders)):
+				var agreed: int=int(job.price)
+				model.configure_product(job)
+				job.price=agreed
+			model.s.business.product_plan=plan
+			return _empty_ok("")
+		"pause_machine":
+			# The batch in hand is finished; then nothing new starts here for this long.
+			model.s.stations[int(d.station)].trial_outage_until=int(model.s.minute)+int(d.minutes)
+			return _empty_ok("")
 		"try_on_copy":
 			# Nothing on the running floor changes; the two figures are for the choice's own `after` text.
 			return {"ok":true,"text":"","shown":{"trial_now":_tomorrow_with(model,[]),"trial_new":_tomorrow_with(model,d.change,int(d.get("cap",0)))}}
@@ -382,7 +400,7 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			return {"ok":not plan.get("rows",[]).is_empty(),"text":str(plan.get("rows",[]).size()),"labour_evidence":plan}
 		"product_revision":
 			var before: Array=model.s.jobs.duplicate(true)
-			var revised: String=model.set_product_plan(int(d.module),int(d.quantity))
+			var revised: String=model.set_product_plan(int(d.module),int(d.quantity),bool(d.get("simplified",false)))
 			return {"ok":revised.contains("saved for the next shift"),"text":revised,"executive_evidence":{"kind":"product","existing_orders_unchanged":before==model.s.jobs}}
 		"capital_compare":
 			var options: Dictionary=Capital.compare(model,str(d.first),str(d.second),int(d.budget))
@@ -453,9 +471,9 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			var last: String=""
 			for r in Safety.reports(model.s):
 				if int(r.station)!=int(d.station) or r.has("restart"): continue
-				Safety.investigate(model,int(r.id),lead,"Look at the guard and its fixings")
-				Safety.correct(model,int(r.id),"Guard refitted and fixed in place")
-				Safety.record_evidence(model,int(r.id),lead,"Guard checked closed and secure")
+				Safety.investigate(model,int(r.id),lead,str(d.get("look","Look at the guard and its fixings")))
+				Safety.correct(model,int(r.id),str(d.get("fix","Guard refitted and fixed in place")))
+				Safety.record_evidence(model,int(r.id),lead,str(d.get("proof","Guard checked closed and secure")))
 				last=Safety.authorise_restart(model,int(r.id),lead)
 			return {"ok":last.contains("authorised"),"text":last}
 		"huddle": return Huddle.hold(model,d.participants.map(func(p): return int(p)),Huddle.keys(Huddle.board(model)),int(d.minutes),bool(d.listen))

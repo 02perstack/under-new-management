@@ -6836,7 +6836,10 @@
                   "do": "lead_fix",
                   "worker": 1,
                   "station": 1,
-                  "in": 12
+                  "in": 12,
+                  "look": "See where the cable crosses the walkway",
+                  "fix": "Cable hung along the wall",
+                  "proof": "Walkway checked clear"
                 }
               ]
             },
@@ -9456,6 +9459,575 @@
         "en": "Future revision: {product_revision}; unchanged order checks: {product_preserved}. The catalog defines the route and bill of materials. Changes apply to the next shift. Customer acceptance and manufacturing proof still require evidence.",
         "es": "Revisión futura: {product_revision}; comprobaciones de pedidos intactos: {product_preserved}. El catálogo define ruta y materiales. Los cambios se aplican al próximo turno. La aceptación del cliente y la fabricación aún requieren evidencia."
       },
+      "play_question": {
+        "en": "You are the product design engineer. You draw what the crew builds. Customers want a stronger product, Sales has promised it, and every line you draw is work for somebody. Can you change the product without breaking the two days around it?",
+        "es": "Te ocupas del diseño de producto. Dibujas lo que el equipo construye. Los clientes quieren un producto más resistente, Ventas lo ha prometido y cada línea que dibujas es trabajo para alguien. ¿Puedes cambiar el producto sin estropear los dos días de alrededor?"
+      },
+      "play": {
+        "length": 439,
+        "overnight": true,
+        "station": 1,
+        "hazard_at": 245,
+        "measures": [
+          "kept_today",
+          "kept_tomorrow",
+          "new_design",
+          "plates_added",
+          "stronger_out",
+          "idea_kept",
+          "sheet_left"
+        ],
+        "events": [
+          {
+            "at": 0,
+            "do": "project_open",
+            "method": "pdca",
+            "title": "Stronger enclosure",
+            "owner": "Product design engineer"
+          },
+          {
+            "at": 1,
+            "do": "repair_when_down",
+            "role": "floor",
+            "station": 1,
+            "wait": 430
+          },
+          {
+            "at": 5,
+            "do": "supplier_order",
+            "material": 0,
+            "supplier": 0
+          },
+          {
+            "at": 221,
+            "do": "service_idle",
+            "role": "floor",
+            "station": 1,
+            "free": true,
+            "wait": 60
+          }
+        ],
+        "setup": {
+          "business": 1,
+          "spares": 1,
+          "cells": {
+            "0": [
+              2,
+              4
+            ],
+            "1": [
+              4,
+              4
+            ],
+            "2": [
+              6,
+              4
+            ]
+          },
+          "appoint": [
+            {
+              "role": "floor",
+              "holder": 1,
+              "backup": 2,
+              "limit": 900
+            }
+          ]
+        },
+        "view": {
+          "sees": [
+            "orders_out",
+            "sheet_stock",
+            "product_revision"
+          ],
+          "labels": {
+            "orders_out": {
+              "en": "Orders finished today",
+              "es": "Pedidos terminados hoy"
+            },
+            "sheet_stock": {
+              "en": "Metal sheets on the shelf",
+              "es": "Chapas en la estantería"
+            },
+            "product_revision": {
+              "en": "Drawing number for new orders",
+              "es": "Número de plano para los pedidos nuevos"
+            }
+          },
+          "hidden": [
+            {
+              "id": "cash",
+              "why": {
+                "en": "What the company can afford. You ask the general manager and say what the change should bring.",
+                "es": "Lo que la empresa puede pagar. Tú se lo pides a la gerencia general y dices qué debería aportar el cambio."
+              }
+            },
+            {
+              "id": "strength",
+              "why": {
+                "en": "How strong the new part really is. A drawing does not tell you; a test does.",
+                "es": "Lo resistente que es de verdad la pieza nueva. Un plano no lo dice; un ensayo, sí."
+              }
+            }
+          ]
+        }
+      },
+      "moments": [
+        {
+          "at": 20,
+          "prompt": {
+            "en": "Customers write that the enclosure bends at the edge where it is bolted on. Sales has promised a stronger one. You have two ideas. One adds a separate plate: no cost to prepare, but every order goes back to the cutting machine and takes 11 minutes longer. The other folds the edge out of one piece: no longer to build, but it costs $400 to prepare, and customers pay $30 less for it. Both need 3 sheets per order instead of 2. What do you propose?",
+            "es": "Los clientes escriben que la caja se dobla por el borde donde se atornilla. Ventas ha prometido una más resistente. Tienes dos ideas. Una añade una placa aparte: prepararla no cuesta nada, pero cada pedido vuelve a la máquina de corte y tarda 11 minutos más. La otra dobla el borde en una sola pieza: no se tarda más en montarla, pero prepararla cuesta 400 $ y los clientes pagan 30 $ menos por ella. Las dos necesitan 3 chapas por pedido en vez de 2. ¿Qué propones?"
+          },
+          "options": [
+            {
+              "text": {
+                "en": "The separate plate, from tomorrow: nothing to pay in advance",
+                "es": "La placa aparte, desde mañana: no hay que pagar nada por adelantado"
+              },
+              "after": {
+                "en": "The general manager was pleased: no bill. The drawing is out for tomorrow's orders.",
+                "es": "La gerencia general se alegró: ninguna factura. El plano ya vale para los pedidos de mañana."
+              },
+              "do": [
+                {
+                  "do": "product_revision",
+                  "module": 1,
+                  "quantity": 1
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "The one-piece edge, from tomorrow: ask the general manager for the $400",
+                "es": "El borde de una pieza, desde mañana: pedir los 400 $ a la gerencia general"
+              },
+              "after": {
+                "en": "The general manager asked twice about the $30, and then signed. The drawing is out for tomorrow's orders.",
+                "es": "La gerencia general preguntó dos veces por los 30 $ y luego firmó. El plano ya vale para los pedidos de mañana."
+              },
+              "do": [
+                {
+                  "do": "product_revision",
+                  "module": 1,
+                  "quantity": 1,
+                  "simplified": true
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Neither tomorrow: first a few samples to load and measure, and the new drawing a day later",
+                "es": "Mañana, ninguna: primero unas muestras para cargarlas y medirlas, y el plano nuevo un día después"
+              },
+              "after": {
+                "en": "Sales had to call the customers again, and did not enjoy it. Tomorrow's orders are built as before.",
+                "es": "Ventas tuvo que volver a llamar a los clientes, y no le hizo gracia. Los pedidos de mañana se montan como hasta ahora."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 60,
+          "prompt": {
+            "en": "Sales is at your desk again. Three of today's orders have not been started. \"Jules says somebody could bolt an extra plate onto them. Then these customers have it today already.\" Jules is waiting for your word, because it is your drawing.",
+            "es": "Ventas vuelve a tu mesa. Hay tres pedidos de hoy sin empezar. «Jules dice que alguien podría atornillarles una placa más. Así esos clientes ya la tienen hoy.» Jules espera tu palabra, porque el plano es tuyo."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Yes, all three: these customers have the same problem as the others",
+                "es": "Sí, los tres: esos clientes tienen el mismo problema que los demás"
+              },
+              "after": {
+                "en": "Jules sent the three orders back to the cutting machine for their plates. Behind them, the queue got longer.",
+                "es": "Jules mandó los tres pedidos otra vez a la máquina de corte para sus placas. Detrás, la cola se alargó."
+              },
+              "do": [
+                {
+                  "do": "add_plate",
+                  "orders": 3
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "No: today's orders leave as they were ordered, with the old drawing number",
+                "es": "No: los pedidos de hoy salen como se pidieron, con el número de plano antiguo"
+              },
+              "after": {
+                "en": "Sales shrugged. Jules put the old drawing on top of the three orders, so that nobody mixes them up.",
+                "es": "Ventas se encogió de hombros. Jules puso el plano antiguo encima de los tres pedidos, para que nadie los confunda."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Only the last one, if its customer agrees, to see how it goes",
+                "es": "Solo el último, si el cliente está de acuerdo, para ver cómo resulta"
+              },
+              "after": {
+                "en": "The customer agreed. Jules wrote the change on the order and had one plate cut.",
+                "es": "El cliente aceptó. Jules anotó el cambio en el pedido e hizo cortar una placa."
+              },
+              "do": [
+                {
+                  "do": "add_plate",
+                  "orders": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 110,
+          "prompt": {
+            "en": "Purchasing has planned 16 sheets for tomorrow: 8 orders with 2 sheets each. With 3 sheets each, 8 orders need 24.",
+            "es": "Compras ha previsto 16 chapas para mañana: 8 pedidos con 2 chapas cada uno. Con 3 chapas cada uno, 8 pedidos necesitan 24."
+          },
+          "also": [
+            {
+              "fact": "new_design",
+              "at_least": 1,
+              "en": "Your new drawing counts from tomorrow morning. Its parts list is still on your desk.",
+              "es": "Tu plano nuevo vale desde mañana por la mañana. Su lista de piezas sigue en tu mesa."
+            },
+            {
+              "fact": "new_design",
+              "at_most": 0,
+              "en": "Your new drawing comes a day later. Its parts list is still on your desk.",
+              "es": "Tu plano nuevo llega un día después. Su lista de piezas sigue en tu mesa."
+            }
+          ],
+          "options": [
+            {
+              "text": {
+                "en": "Put the list in Purchasing's box, as with every drawing",
+                "es": "Dejar la lista en la bandeja de Compras, como con cada plano"
+              },
+              "after": {
+                "en": "The list lies in the box, under a few others. Purchasing goes through it once a day, in the afternoon.",
+                "es": "La lista está en la bandeja, debajo de otras. Compras la revisa una vez al día, por la tarde."
+              },
+              "do": [
+                {
+                  "do": "supplier_order",
+                  "material": 0,
+                  "supplier": 0,
+                  "in": 270
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Walk over and go through the list with Purchasing line by line",
+                "es": "Ir a Compras y repasar la lista línea por línea"
+              },
+              "after": {
+                "en": "\"Three instead of two? Nobody had told me.\" Purchasing ordered 8 more sheets while you were standing there.",
+                "es": "«¿Tres en vez de dos? Nadie me lo había dicho.» Compras pidió 8 chapas más contigo delante."
+              },
+              "do": [
+                {
+                  "do": "supplier_order",
+                  "material": 0,
+                  "supplier": 0
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Phone the supplier yourself and order the missing 8 sheets: that is quickest",
+                "es": "Llamar tú al proveedor y pedir las 8 chapas que faltan: es lo más rápido"
+              },
+              "after": {
+                "en": "The supplier wanted an order number, and only Purchasing gives those. You left the list in Purchasing's box and went back to your desk.",
+                "es": "El proveedor quería un número de pedido, y esos solo los da Compras. Dejaste la lista en la bandeja de Compras y volviste a tu mesa."
+              },
+              "do": [
+                {
+                  "do": "supplier_order",
+                  "material": 0,
+                  "supplier": 0,
+                  "in": 270
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 245,
+          "prompt": {
+            "en": "The next morning.",
+            "es": "A la mañana siguiente."
+          },
+          "also": [
+            {
+              "fact": "new_design",
+              "at_least": 1,
+              "en": "The first stronger enclosure is at the assembly machine.",
+              "es": "La primera caja reforzada está en la máquina de montaje."
+            },
+            {
+              "fact": "new_design",
+              "at_most": 0,
+              "en": "The samples you asked for are at the assembly machine.",
+              "es": "Las muestras que pediste están en la máquina de montaje."
+            },
+            {
+              "fact": "kept_today",
+              "at_least": 0,
+              "en": "With a third sheet, each one is clearly heavier than the old kind. Ren has lifted the first from the trolley alone and is rubbing one shoulder. \"It is all right,\" says Ren. The next one is already waiting.",
+              "es": "Con una tercera chapa, cada una pesa claramente más que las antiguas. Ren ha levantado la primera del carro sin ayuda y se frota un hombro. «No pasa nada», dice Ren. La siguiente ya espera."
+            }
+          ],
+          "options": [
+            {
+              "text": {
+                "en": "Take Ren's word for it, and ask Ren to call Jules if one is too heavy",
+                "es": "Fiarte de lo que dice Ren y pedirle que llame a Jules si una pesa demasiado"
+              },
+              "after": {
+                "en": "Ren nodded. Nobody was called all morning, and the shoulder was not mentioned again.",
+                "es": "Ren asintió. En toda la mañana no llamó a nadie, y del hombro no se volvió a hablar."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Ask Jules to stop here until the lifting table stands beside the machine",
+                "es": "Pedir a Jules que pare aquí hasta que la mesa elevadora esté junto a la máquina"
+              },
+              "after": {
+                "en": "Jules stopped the work and fetched the table from the store. You wrote the weight on the drawing. Then Ren pushed the next one across without lifting it.",
+                "es": "Jules paró el trabajo y trajo la mesa del almacén. Tú anotaste el peso en el plano. Después Ren pasó la siguiente empujando, sin levantarla."
+              },
+              "do": [
+                {
+                  "do": "make_safe",
+                  "worker": 1,
+                  "station": 1,
+                  "hazard": "Lifting",
+                  "note": "Heavier part lifted alone"
+                },
+                {
+                  "do": "lead_fix",
+                  "worker": 1,
+                  "station": 1,
+                  "in": 12,
+                  "look": "Watch how the heavier part is moved",
+                  "fix": "Lifting table placed beside the machine",
+                  "proof": "Next part moved across without lifting"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Draw two grips for the next version, so that it is easier to lift for good",
+                "es": "Dibujar dos asas para la próxima versión, para que siempre sea más fácil de levantar"
+              },
+              "after": {
+                "en": "The grips look good on the drawing. The parts of this morning do not have them.",
+                "es": "Las asas quedan bien en el plano. Las piezas de esta mañana no las tienen."
+              },
+              "do": [
+                {
+                  "do": "report",
+                  "worker": 2,
+                  "station": 1,
+                  "hazard": "Lifting",
+                  "note": "Heavier part, grips planned"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 350,
+          "prompt": {
+            "en": "Ren comes to you with a part in hand. \"If this slot were on the other side, nobody would have to turn it over.\" You look at it, and it is a good idea. You had not seen it. Orders are still waiting to be assembled.",
+            "es": "Ren viene con una pieza en la mano. «Si esta ranura estuviera al otro lado, nadie tendría que darle la vuelta.» La miras, y es una buena idea. Tú no lo habías visto. Todavía hay pedidos esperando el montaje."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Change it now: correct the drawing by hand and let Ren show the others",
+                "es": "Cambiarlo ya: corregir el plano a mano y que Ren se lo enseñe a los demás"
+              },
+              "after": {
+                "en": "Ren showed it, and everybody understood it at once. For 20 minutes no new assembly was started.",
+                "es": "Ren lo enseñó y todo el mundo lo entendió enseguida. Durante 20 minutos no se empezó ningún montaje."
+              },
+              "do": [
+                {
+                  "do": "note",
+                  "key": "idea",
+                  "value": 1
+                },
+                {
+                  "do": "pause_machine",
+                  "station": 1,
+                  "minutes": 20
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Build one with Ren after the shift, measure it, and put Ren's name on the next drawing",
+                "es": "Montar una con Ren después del turno, medirla y poner el nombre de Ren en el próximo plano"
+              },
+              "after": {
+                "en": "Ren was pleased, and asked whether the name would really be on it. You wrote it down while Ren was watching.",
+                "es": "Ren se alegró y preguntó si su nombre estaría de verdad en el plano. Lo escribiste mientras Ren miraba."
+              },
+              "do": [
+                {
+                  "do": "note",
+                  "key": "idea",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Thank Ren, and leave the drawing alone: two changes in two days confuse everybody",
+                "es": "Dar las gracias a Ren y no tocar el plano: dos cambios en dos días confunden a cualquiera"
+              },
+              "after": {
+                "en": "Ren put the part back on the trolley. \"It was only an idea.\"",
+                "es": "Ren dejó la pieza en el carro. «Era solo una idea.»"
+              },
+              "do": []
+            }
+          ]
+        }
+      ],
+      "play_goals": [
+        {
+          "id": "today",
+          "fact": "kept_today",
+          "at_least": 7,
+          "text": {
+            "en": "At least 7 of the first day's 8 orders go out on time",
+            "es": "Al menos 7 de los 8 pedidos del primer día salen a tiempo"
+          }
+        },
+        {
+          "id": "tomorrow",
+          "fact": "kept_tomorrow",
+          "at_least": 5,
+          "text": {
+            "en": "At least 5 of the second day's 8 orders go out on time",
+            "es": "Al menos 5 de los 8 pedidos del segundo día salen a tiempo"
+          }
+        },
+        {
+          "id": "lift",
+          "fact": "unexposed",
+          "at_least": 1,
+          "text": {
+            "en": "Nobody goes on working at the machine while the heavier part is lifted alone",
+            "es": "Nadie sigue trabajando en la máquina mientras la pieza más pesada se levanta sin ayuda"
+          }
+        },
+        {
+          "id": "idea",
+          "fact": "idea_kept",
+          "at_least": 1,
+          "text": {
+            "en": "Ren's idea is not lost",
+            "es": "La idea de Ren no se pierde"
+          }
+        }
+      ],
+      "play_debrief": {
+        "en": "On the first day {kept_today} of 8 orders went out on time, on the second {kept_tomorrow} of 8. Orders that left with the stronger edge on the second day: {stronger_out}. Work went on beside the unsolved lifting for {exposed_minutes} minutes.",
+        "es": "El primer día salieron a tiempo {kept_today} de 8 pedidos; el segundo, {kept_tomorrow} de 8. Pedidos que salieron el segundo día con el borde reforzado: {stronger_out}. Se siguió trabajando junto a la carga sin resolver durante {exposed_minutes} minutos."
+      },
+      "play_also": [
+        {
+          "fact": "new_design",
+          "at_least": 1,
+          "at_most": 1,
+          "en": "\n\nThe separate plate cost nothing to prepare. It sent every order back to the cutting machine, which was already the busiest one, and everything waited there.",
+          "es": "\n\nPreparar la placa aparte no costó nada. Pero cada pedido tuvo que volver a la máquina de corte, que ya era la más ocupada, y todo esperó allí."
+        },
+        {
+          "fact": "new_design",
+          "at_least": 2,
+          "en": "\n\nThe one-piece edge moved work from the crew to the drawing. You paid for that once, and every order after it is as quick as before.",
+          "es": "\n\nEl borde de una pieza pasó trabajo del equipo al plano. Eso se paga una vez, y cada pedido posterior es tan rápido como antes."
+        },
+        {
+          "fact": "new_design",
+          "at_most": 0,
+          "en": "\n\nYou will know how much the new edge holds before a customer finds out. The price is a day on which nobody got a stronger one, and a call that Sales had to make.",
+          "es": "\n\nSabrás cuánto aguanta el borde nuevo antes de que lo averigüe un cliente. El precio es un día en que nadie recibió una caja más resistente y una llamada que tuvo que hacer Ventas."
+        },
+        {
+          "fact": "plates_added",
+          "at_least": 2,
+          "en": "The orders changed halfway through did not only come late themselves. They held up the ones behind them.",
+          "es": "Los pedidos que se cambiaron a medio camino no solo llegaron tarde ellos. También frenaron a los de detrás."
+        },
+        {
+          "fact": "kept_today",
+          "at_least": 0,
+          "en": "\n\nA drawing is finished when the people who buy, build and lift the part can work with it. A new number on a parts list helps only if somebody reads it in time.\n\nNobody has tested yet how strong the new edge is on this floor. Until that is done, Sales can say that it is new, and not that it is proven.",
+          "es": "\n\nUn plano está terminado cuando quienes compran, montan y levantan la pieza pueden trabajar con él. Un número nuevo en una lista de piezas solo ayuda si alguien lo lee a tiempo.\n\nNadie ha comprobado todavía en esta planta cuánto aguanta el borde nuevo. Hasta entonces, Ventas puede decir que es nuevo, pero no que está demostrado."
+        }
+      ],
+      "play_best": [
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "play_tradeoffs": [
+        {
+          "choice": {
+            "en": "Fold the edge out of one piece",
+            "es": "Doblar el borde en una sola pieza"
+          },
+          "gain": {
+            "en": "No order goes back to the cutting machine.",
+            "es": "Ningún pedido vuelve a la máquina de corte."
+          },
+          "cost": {
+            "en": "$400 at once, and $30 less for every order.",
+            "es": "400 $ de una vez y 30 $ menos por cada pedido."
+          }
+        },
+        {
+          "choice": {
+            "en": "Let today's orders leave with the old drawing",
+            "es": "Dejar salir los pedidos de hoy con el plano antiguo"
+          },
+          "gain": {
+            "en": "They arrive when they were promised, and nobody mixes up two versions.",
+            "es": "Llegan cuando se prometió y nadie confunde dos versiones."
+          },
+          "cost": {
+            "en": "These customers get the edge that bends.",
+            "es": "Esos clientes reciben el borde que se dobla."
+          }
+        },
+        {
+          "choice": {
+            "en": "Wait a day for samples",
+            "es": "Esperar un día por unas muestras"
+          },
+          "gain": {
+            "en": "The first stronger part is measured before it is sold.",
+            "es": "La primera pieza reforzada se mide antes de venderla."
+          },
+          "cost": {
+            "en": "Sales has to take back a promise.",
+            "es": "Ventas tiene que retirar una promesa."
+          }
+        }
+      ],
       "tradeoffs": [
         {
           "choice": {
