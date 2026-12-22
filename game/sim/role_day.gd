@@ -78,9 +78,37 @@ static func facts() -> Dictionary:
 		"audit":func(m): return "\n".join(Delegation.audit_lines(m)),
 	}
 
+## What a playable day measures beyond the shared counts: whole numbers read from the model. A role lists the ones it
+## uses in `play.measures`; its texts show them as {name} and its goals name them as `fact`.
+static func measures() -> Dictionary:
+	return {
+	}
+
+static func measured(model, role: Dictionary) -> Dictionary:
+	var values: Dictionary={}
+	var read: Dictionary=measures()
+	for key in role.play.get("measures",[]): values[key]=int(read[key].call(model))
+	return values
+
+## A text with its {measures} filled in, followed by the `also` lines whose measure is in range in this day.
+static func say(entry, also: Array, values: Dictionary, spanish: bool) -> String:
+	var lines: Array=[text(entry,spanish)]
+	for line in also:
+		var value: int=int(values.get(line.fact,0))
+		if value>=int(line.get("at_least",value)) and value<=int(line.get("at_most",value)): lines.append(text(line,spanish))
+	var said: String=" ".join(lines)
+	for key in values: said=said.replace("{%s}" % key,_number(values[key],spanish))
+	return said
+
+static func _number(value: int, spanish: bool) -> String:
+	if not spanish: return Model.format_money(value)
+	return Model.format_money(value).replace(",",".") if absi(value)>=10000 else str(value)
+
 ## The role's window on a model: only the facts it may see, with their labels. Hidden ones are listed with the reason.
-static func view(model, id: String, spanish: bool=false) -> Dictionary:
+## A playable day may show its own window (`play.view`: sees, labels, hidden).
+static func view(model, id: String, spanish: bool=false, playing: bool=false) -> Dictionary:
 	var role: Dictionary=roles().get(id,{})
+	if playing: role=role.merged(role.play.get("view",{}),true)
 	var read: Dictionary=facts()
 	var shown: Array=[]
 	for key in role.get("sees",[]):
@@ -110,14 +138,26 @@ static func problems(id: String, role: Dictionary) -> Array:
 	for goal in role.goals: if not _both(goal.get("text")): bad.append(id+" goal lacks a Spanish string")
 	for key in role.labels: if not _both(role.labels[key]): bad.append(id+" label lacks Spanish: "+key)
 	for hidden in role.hidden: if not _both(hidden.get("why")): bad.append(id+" hidden reason lacks Spanish")
+	var known: Array=["exposed_minutes","held_minutes","on_time","restarts","told_at_once","unexposed","fixed"]+role.get("play",{}).get("measures",[])
+	for key in role.get("play",{}).get("measures",[]): if not measures().has(key): bad.append("%s uses unknown measure %s" % [id,key])
+	var also: Array=role.get("play_also",[]).duplicate()
+	for goal in role.get("play_goals",[]): if goal.fact not in known: bad.append("%s play goal names unknown measure %s" % [id,goal.fact])
 	for moment in role.get("moments",[]):
+		also.append_array(moment.get("also",[]))
+		for option in moment.get("options",[]): also.append_array(option.get("also",[]))
 		if not _both(moment.get("prompt")) or moment.get("options",[]).size()<2: bad.append(id+" moment needs a bilingual prompt and at least two options")
 		for option in moment.get("options",[]):
 			for key in ["text","after"]: if not _both(option.get(key)): bad.append(id+" option lacks "+key)
 			for decision in option.get("do",[]): if str(decision["do"]) not in DECISIONS: bad.append("%s uses unknown decision %s" % [id,decision["do"]])
+	for line in also: if not _both(line) or line.get("fact","") not in known: bad.append("%s has an extra line without Spanish or a known measure: %s" % [id,line])
 	if role.has("moments"):
 		if not role.has("play") or not _both(role.get("play_debrief")): bad.append(id+" playable day lacks its setup or debrief")
 		for goal in role.get("play_goals",[]): if not _both(goal.get("text")): bad.append(id+" play goal lacks Spanish")
+		var window: Dictionary=role.get("play",{}).get("view",{})
+		for key in window.get("sees",[]): if not facts().has(key) or not _both(window.labels.get(key)): bad.append("%s play view lacks fact or label %s" % [id,key])
+		for hidden in window.get("hidden",[]): if not _both(hidden.get("why")) or hidden.id in window.sees: bad.append("%s play view hides %s wrongly" % [id,hidden.id])
+		if role.has("play_question") and not _both(role.play_question): bad.append(id+" play question lacks Spanish")
+		for tradeoff in role.get("play_tradeoffs",[]): for key in ["choice","gain","cost"]: if not _both(tradeoff.get(key)): bad.append(id+" play trade-off lacks "+key)
 	return bad
 
 static func _both(entry) -> bool:
@@ -432,13 +472,14 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 
 ## The playable day (#452, shared by any role whose data lists `moments`). Replays the day from the start with the
 ## player's picks and stops at the first moment not yet answered, so the screen keeps no state of its own.
-## A role names one `station` whose hazard the day follows; the measures are read off the running floor.
+## A role may name one `station` whose hazard the day follows; the measures are read off the running floor. With
+## `overnight` the day runs on into the next shift, so a choice about people or money is seen to land.
 static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 	var role: Dictionary=roles().get(id,{})
 	if not role.has("moments"): return {}
 	var model=Model.new()
 	_setup(model,role.play.setup)
-	var station: int=int(role.play.station)
+	var station: int=int(role.play.get("station",-1))
 	var log: Array[String]=[]
 	var next: int=0
 	var exposed: int=0
@@ -447,27 +488,30 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 	for minute in range(int(role.play.length)+1):
 		while next<role.moments.size() and int(role.moments[next].at)==minute:
 			if next>=picks.size():
-				return {"done":false,"moment":next,"prompt":text(role.moments[next].prompt,spanish),"minute":minute,
-					"options":role.moments[next].options.map(func(o): return text(o.text,spanish)),"log":log,"view":view(model,id,spanish),"valid":model.validate_state()}
+				return {"done":false,"moment":next,"prompt":say(role.moments[next].prompt,role.moments[next].get("also",[]),measured(model,role),spanish),"minute":minute,
+					"options":role.moments[next].options.map(func(o): return text(o.text,spanish)),"log":log,"view":view(model,id,spanish,true),"valid":model.validate_state()}
 			var option: Dictionary=role.moments[next].options[int(picks[next])]
-			log.append(text(option.after,spanish))
+			var refused: Array[String]=[]
 			for d in option.get("do",[]):
 				var result: Dictionary=_apply(model,d)
-				if not result.ok and not str(result.text).is_empty(): log.append(str(result.text))
+				if not result.ok and not str(result.text).is_empty(): refused.append(str(result.text))
+			log.append(say(option.after,option.get("also",[]),measured(model,role),spanish)) # read after the decision, so it shows what it did
+			log.append_array(refused)
 			if next==0 and not Safety.reports(model.s).is_empty(): told_at_once=1
 			next+=1
 		if minute<int(role.play.length):
 			var open: Array=Safety.reports(model.s).filter(func(r): return int(r.station)==station)
-			if not open.any(func(r): return r.has("restart")):
+			if station>=0 and not open.any(func(r): return r.has("restart")):
 				var worker: int=int(model.s.stations[station].busy)
 				if open.any(func(r): return r.stopped): held+=1
 				elif worker>=0 and model.s.workers[worker].task=="Processing": exposed+=1
 			model.tick()
+			if bool(role.play.get("overnight",false)) and model.shift_ended(): model.next_business_shift()
 	var restarts: int=Safety.reports(model.s).filter(func(r): return r.has("restart")).size()
 	var counts: Dictionary={"exposed_minutes":exposed,"held_minutes":held,"on_time":model.on_time(),"restarts":restarts,
 		"told_at_once":told_at_once,"unexposed":int(exposed==0),"fixed":int(restarts>0)}
-	var debrief: String=text(role.play_debrief,spanish)
-	for key in counts: debrief=debrief.replace("{%s}" % key,str(counts[key]))
-	return {"done":true,"counts":counts,"log":log,"debrief":debrief,"view":view(model,id,spanish),"valid":model.validate_state(),
+	counts.merge(measured(model,role),true)
+	var debrief: String=say(role.play_debrief,role.get("play_also",[]),counts,spanish)
+	return {"done":true,"counts":counts,"log":log,"debrief":debrief,"view":view(model,id,spanish,true),"valid":model.validate_state(),
 		"goals":role.play_goals.map(func(g): return {"text":text(g.text,spanish),"met":int(counts.get(g.fact,0))>=int(g.at_least)}),
-		"tradeoffs":role.tradeoffs.map(func(t): return {"choice":text(t.choice,spanish),"gain":text(t.gain,spanish),"cost":text(t.cost,spanish)})}
+		"tradeoffs":role.get("play_tradeoffs",role.tradeoffs).map(func(t): return {"choice":text(t.choice,spanish),"gain":text(t.gain,spanish),"cost":text(t.cost,spanish)})}
