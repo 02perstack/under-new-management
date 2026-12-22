@@ -2,7 +2,17 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
-## Role days for every job (22 December)
+## Play a day in eighteen jobs (22 December)
+- Three more jobs can be played for a day (Learn > Role days): worker safety representative, team leader and shift supervisor. Each has five situations with no obvious answer, and the day turns out differently. No person who does these jobs has checked them yet.
+- Three more jobs can be played for a day (Learn > Role days): apprentice, maintenance technician and quality inspector. Each has five situations, and what you choose changes what happens later. No person who does these jobs has checked them yet.
+- Three more role days to play: new starter, storeperson and dispatch coordinator (drafts, not checked by people who do these jobs).
+- The documentation index now starts from who you are: player, trainer, provider, engineer, contributor or reviewer. Working notes and dated records moved to the archive.
+- The privacy page now also lists marked decision moments, Ghost variants and trial setups, and calibration observations.
+- Four more role days to play: plant manager, department manager, maintenance manager and quality manager (drafts, not checked by people who do these jobs).
+- Four more role days can be played under Learn, Role days: people adviser, finance controller, internal auditor and environmental officer. They are drafts that nobody who does the job has checked yet.
+- Role days can now run into the next shift, so you see what a choice about people or money leads to.
+
+## Role days by area of the business (22 December)
 - Role days are grouped into five areas of the business, and each job shows its question and your best result.
 
 ## Clearer screens, a readable floor and phone text (22 December)

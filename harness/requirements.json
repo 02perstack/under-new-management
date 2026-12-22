@@ -22313,5 +22313,355 @@
     ],
     "dependencies": [],
     "next_action": "A person who does each job still has to check its day."
+  },
+  {
+    "id": "ACC-3780",
+    "description": "#451: every role day that can be played is tested from its data alone, whoever wrote it",
+    "release": "v1",
+    "owner": "Learning",
+    "acceptance": "role_day_tests.gd: for every role with moments, each question stops with a full text and two or more options; the picks in play_best meet every goal; every day one pick away from it finishes in a valid state with no unfilled text; at least three days differ in what they measure; every option is also part of a day that misses a goal; the Spanish day is complete.",
+    "status": "implemented",
+    "sources": [
+      "tests/role_day_tests.gd",
+      "game/sim/role_day.gd",
+      "docs/ROLE_DAYS.md"
+    ],
+    "tests": [
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. The suite grows by a few seconds for each playable role."
+  },
+  {
+    "id": "ACC-3781",
+    "description": "#459: play a day as the worker safety representative",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3780"
+    ],
+    "next_action": "Automated checks and agent-viewed pictures only. No person who does this job has checked the day.",
+    "acceptance": "role_day_tests.gd: the shared loop plays this day from its data: five moments about a loose guard; stopping it first, keeping the name you were given, waiting for a written check and asking before naming anyone meets all four goals, and no single choice does."
+  },
+  {
+    "id": "ACC-3782",
+    "description": "#461: play a day as the team leader",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3780"
+    ],
+    "next_action": "Automated checks and agent-viewed pictures only. No person who does this job has checked the day.",
+    "acceptance": "role_day_tests.gd: the shared loop plays this day from its data: five moments about a repair, a lesson, a signature, a crooked screw and a quality hold that is not yours to place; goals read orders delivered, whether the learner was seen doing the job, readiness to speak up and whether the cause was put right."
+  },
+  {
+    "id": "ACC-3783",
+    "description": "#462: play a day as the shift supervisor, on into the next shift",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3780"
+    ],
+    "next_action": "Automated checks and agent-viewed pictures only. No person who does this job has checked the day.",
+    "acceptance": "role_day_tests.gd: the shared loop plays this day from its data: five moments about servicing, lateness, a manager who goes around you, material and the handover; goals read orders over both shifts, stock left, what the next lead was told, and trust."
+  },
+  {
+    "id": "ACC-3800",
+    "description": "#455: play a day as the maintenance technician",
+    "acceptance": "role_day_tests.gd: the shared loop plays this day from its data: five moments about one spare for two machines, asking for the next one, a failed guard switch, a service that is due and an empty shelf; goals read who worked at the failed guard, breakdowns, orders on time and the shelf, and no single choice meets them all.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3780"
+    ],
+    "next_action": "Automated checks and agent-viewed pictures only. No person who does this job has checked the day."
+  },
+  {
+    "id": "ACC-3801",
+    "description": "#456: play a day as the quality inspector",
+    "acceptance": "role_day_tests.gd: the shared loop plays this day from its data: five moments about metal without its certificate, a machine setup outside the limit, pressure to let it go, the cause on a report and a measuring tool that reads wrong; goals read when the metal was measured, whether the setup was checked, orders on time, a colleague's readiness to speak up and the second measurement.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3780"
+    ],
+    "next_action": "Automated checks and agent-viewed pictures only. No person who does this job has checked the day."
+  },
+  {
+    "id": "ACC-3802",
+    "description": "#454: play a day as the apprentice",
+    "acceptance": "role_day_tests.gd: the shared loop plays this day from its data: five moments about when to have a lesson, how much of it, a guard tied open, a signature offered for later and your own mistake; goals read a real sign-off by a qualified person, the four parts of the lesson, who worked at the open guard and work sent back.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3780"
+    ],
+    "next_action": "Automated checks and agent-viewed pictures only. No person who does this job has checked the day."
+  },
+  {
+    "id": "ACC-3820",
+    "description": "#457: a storeperson's day can be played: a short delivery, a full receiving area, kits on hold, a near miss with your own trolley, and an offer that is the buyer's to accept.",
+    "release": "v1",
+    "owner": "#457",
+    "acceptance": "role_day_tests.gd plays the best picks and every day one pick away from them on the Two Loads, One Dock scenario: each leaves a valid state, picks change the measured minutes at the door, orders on time, concerns recorded and express loads bought, the named picks meet all four goals, and no option meets every goal by itself. Kits that have not been inspected cannot be released.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-3821",
+    "description": "#458: a dispatch coordinator's day can be played: one extra van a day, two orders that cannot both be saved, and what the customers are told.",
+    "release": "v1",
+    "owner": "#458",
+    "acceptance": "role_day_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, picks change which orders arrive on time, whether the paid van leaves empty and how many late customers were not told, the named picks meet all three goals, and no option meets every goal by itself. A second van is refused.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-3822",
+    "description": "#453: a new starter's day can be played: a rushed induction, supervised practice in four steps, and a loose guard.",
+    "release": "v1",
+    "owner": "#453",
+    "acceptance": "role_day_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, picks change the learning steps done, the minutes someone works beside the loose guard and whether it is repaired, the named picks meet all three goals, and no option meets every goal by itself. A player who was never shown the stop button cannot stop the machine at once.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-3880",
+    "description": "#488: a plant manager's day can be played: a $700 spending limit that cannot pay for both the metal and an overdue service, a crew that may or may not speak up, and the morning after.",
+    "release": "v1",
+    "owner": "#488",
+    "acceptance": "role_day_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, the named picks meet every goal, no option meets every goal by itself, and picks change orders delivered on time, whether a machine breaks down and the minutes someone works beside a loose guard.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-3881",
+    "description": "#463: a department manager's day can be played: the floor lead is away, someone must learn the slowest step, someone must be allowed to decide, and the lead comes back.",
+    "release": "v1",
+    "owner": "#463",
+    "acceptance": "role_day_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, the named picks meet every goal, no option meets every goal by itself, and picks change orders delivered on time, how many people can assemble, how long a stopped machine waits for a decision and what two people think of you. Someone who knows only one job cannot be put in charge of the floor.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-3882",
+    "description": "#467: a maintenance manager's day can be played: one fitter, one spare part, a broken machine and two overdue services, a favour asked, and a switch that must be tested before the restart.",
+    "release": "v1",
+    "owner": "#467",
+    "acceptance": "role_day_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, the named picks meet every goal, no option meets every goal by itself, and picks change orders delivered on time, breakdowns, how long the machine stands still and whether a colleague goes on reporting noises.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-3883",
+    "description": "#468: a quality manager's day can be played: a supplier doubts one delivery, and you choose what to hold, how to find out, what to answer the plant manager and what customers hear.",
+    "release": "v1",
+    "owner": "#468",
+    "acceptance": "role_day_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, the named picks meet every goal, no option meets every goal by itself, and picks change orders that leave with parts nobody has measured, orders delivered on time and whether customers hear the reason. After a failed sample the delivery cannot be released unmeasured.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-3920",
+    "description": "#484 (#451): the people adviser is a playable day",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "role_day_tests.gd: the shared loop plays the day through; the picks named in play_best meet every goal, other picks miss some, no single option meets every goal by itself, texts exist in English and Spanish, and every reached state is valid. The day runs on the simulation's own leave requests, notices, retention commitments, training and trust.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/role_day.gd",
+      "Training/roles/role-days.json"
+    ],
+    "tests": [
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person who does the job."
+  },
+  {
+    "id": "ACC-3921",
+    "description": "#483 (#451): the finance controller is a playable day",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "role_day_tests.gd: the shared loop plays the day through; the picks named in play_best meet every goal, other picks miss some, no single option meets every goal by itself, texts exist in English and Spanish, and every reached state is valid. The day runs on the simulation's own invoices, late-order prices, payment terms, emergency loan and machine wear; the lowest bank balance is measured every minute.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/role_day.gd",
+      "Training/roles/role-days.json"
+    ],
+    "tests": [
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person who does the job."
+  },
+  {
+    "id": "ACC-3922",
+    "description": "#485 (#451): the internal auditor is a playable day",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "role_day_tests.gd: the shared loop plays the day through; the picks named in play_best meet every goal, other picks miss some, no single option meets every goal by itself, texts exist in English and Spanish, and every reached state is valid. The day runs on the delegation audit trail, spending limits, safety reports, trust and next-shift verification.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/role_day.gd",
+      "Training/roles/role-days.json"
+    ],
+    "tests": [
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person who does the job."
+  },
+  {
+    "id": "ACC-3923",
+    "description": "#476 (#451): the environmental officer is a playable day",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "role_day_tests.gd: the shared loop plays the day through; the picks named in play_best meet every goal, other picks miss some, no single option meets every goal by itself, texts exist in English and Spanish, and every reached state is valid. The day runs on the machines' metered electricity, held stock that is checked, returned or scrapped, safety reports and trust.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/role_day.gd",
+      "Training/roles/role-days.json"
+    ],
+    "tests": [
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person who does the job."
+  },
+  {
+    "id": "ACC-3924",
+    "description": "#451: part of a role day choice can land later, and an option can be refused",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "role_day_tests.gd: the playable days whose choices land later (finance controller, internal auditor, environmental officer) and the auditor day in which a check is refused for want of a finding are played to the end in valid states, with every text filled in English and Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/role_day.gd",
+      "Training/roles/role-days.json"
+    ],
+    "tests": [
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person who does the job."
   }
 ]
