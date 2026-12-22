@@ -27,6 +27,10 @@ static func reach(links: Array, start: String) -> Array:
 				todo.append(str(l[1]))
 	return seen
 
+## The same order with every link the others already imply left out.
+static func reduced(links: Array) -> Array:
+	return links.filter(func(l): return str(l[1]) not in reach(links.filter(func(other): return other!=l),str(l[0])))
+
 ## The links as a sorted set of "from>to"; for an order network, every "before" pair they imply.
 static func meaning_of(task: Dictionary, links: Array) -> Array:
 	var pairs: Dictionary={}

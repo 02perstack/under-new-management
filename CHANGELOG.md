@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Draw how your product is made (21 December)
+- The diagram builder now works on your own product: from Production routing, link which operations must finish before which, see how soon a piece could be done, and build new work orders that way (#989).
+
 ## Succession plan (21 December)
 - Name a successor for each delegated duty, see how ready they are from their recorded practice, and see which minutes of the next shift are uncovered if someone is away (#1288).
 

@@ -574,14 +574,14 @@
       "responses": [
         {
           "id": "unload-and-assess",
-          "label": "Cordon off the damaged bay, have a competent person judge the damage before anything is moved, unload under their direction, and have the rack assessed before any reuse",
+          "label": "Cordon off the bay, have a competent person judge the damage, unload only as they direct, and assess the rack before any reuse",
           "defensible": true,
           "pattern": "unload_and_assess",
           "benefit": "The load is removed safely, and the rack is judged before it is used again.",
           "cost": "Picking is delayed, and the team is put on careful unloading.",
           "debrief": "Unloading under direction and assessment before reuse stops the rack being loaded beyond its condition. Moving pallets before the damage is judged can itself be unsafe.",
           "es": {
-            "label": "Acordonar la zona dañada, que una persona competente valore el daño antes de mover nada, descargar bajo su dirección y evaluar el bastidor antes de volver a usarlo",
+            "label": "Acordonar la zona, que una persona competente valore el daño, descargar solo bajo su dirección y evaluar el bastidor antes de volver a usarlo",
             "benefit": "La carga se retira con seguridad, y el bastidor se juzga antes de volver a usarlo.",
             "cost": "La preparación se retrasa, y el equipo pasa a descargar con mucho cuidado.",
             "debrief": "Descargar bajo dirección y evaluar antes de reutilizar evita cargar el bastidor más allá de su estado. Mover paletas antes de valorar el daño puede ser en sí mismo peligroso."

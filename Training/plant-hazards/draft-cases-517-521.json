@@ -448,14 +448,14 @@
     },
     {
      "id": "limit-and-check",
-     "label": "Start the induction now, keep the contractor in a safe part of the packing floor while the line is controlled, and allow no work on the motor until the paperwork and insurance are checked",
+     "label": "Start the induction now in a safe part of the packing floor, and allow no work on the motor until the paperwork and insurance are checked",
      "defensible": true,
      "pattern": "limit_and_check",
      "benefit": "Induction and planning move ahead while the checks are finished.",
      "cost": "The line is run around a contractor who is still being checked.",
      "debrief": "Preparing while checks are finished is defensible only when the contractor stays in the controlled part and does no work on the motor until induction and insurance are confirmed.",
      "es": {
-      "label": "Empezar la acogida ahora, mantener al contratista en una parte segura de la zona de empaquetado mientras la línea está controlada, y no permitir ningún trabajo en el motor hasta comprobar la documentación y el seguro",
+      "label": "Empezar la acogida ahora en una parte segura de la zona de empaquetado, y no permitir ningún trabajo en el motor hasta comprobar la documentación y el seguro",
       "benefit": "La acogida y la planificación avanzan mientras se terminan las comprobaciones.",
       "cost": "La línea funciona alrededor de un contratista al que todavía se le están haciendo las comprobaciones.",
       "debrief": "Preparar el trabajo mientras se terminan las comprobaciones es defendible solo si el contratista permanece en la parte controlada y no trabaja en el motor hasta confirmar la acogida y el seguro."

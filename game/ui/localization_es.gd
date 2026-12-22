@@ -6,6 +6,15 @@ extends RefCounted
 ## {n} inserts capture n unchanged, {tn} translates it, {ln} translates a ", " separated list.
 
 const UI={
+	# #989: draw the operations of your own product.
+	"operations run in a new order":"las operaciones siguen otro orden",
+	"That is the order you already use.":"Ese es el orden que ya usas.",
+	"%s checks the work of %s, so it has to come after it.":"%s comprueba el trabajo de %s, así que tiene que ir después.",
+	"This site already has %d routes.":"Este centro ya tiene %d rutas.",
+	"Operations of %s":"Operaciones de %s",
+	"Link what must finish before what. Operations with no link between them can run at the same time on different machines.":"Enlaza lo que debe terminar antes de cada cosa. Las operaciones sin enlace entre ellas pueden hacerse a la vez en máquinas distintas.",
+	"One piece: %dm of work, finished in %dm at the soonest (%dm the way you build it now).":"Una pieza: %dm de trabajo, terminada en %dm como pronto (%dm tal como la fabricas ahora).",
+	"Draw the operations of %s…":"Dibujar las operaciones de %s…",
 	# #1288: succession plan.
 	"successor to %s":"sucesor de %s",
 	"%s is named successor to %s.":"%s queda como sucesor de %s.",

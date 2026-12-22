@@ -21169,5 +21169,25 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks only. Not played or reviewed by a person. The 20 minutes is an invented teaching value."
+  },
+  {
+    "id": "ACC-3671",
+    "description": "A manufacturing manager draws the order of operations for their own product, sees the soonest a piece can finish against today's order, and new work orders run the drawing while released ones keep theirs (#989)",
+    "release": "v1",
+    "owner": "Production and routing",
+    "acceptance": "revision_editor_tests.gd: the drawing opens on the route in use; an unchanged drawing and an inspection placed before the work it checks are refused and stay open; two operations drawn side by side keep the same work and finish sooner; the saved revision, its first order, the old route and the save are checked.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/diagram_builder.gd",
+      "game/sim/diagram.gd",
+      "game/sim/route_model.gd",
+      "game/ui/production_surface.gd"
+    ],
+    "tests": [
+      "tests/revision_editor_tests.gd",
+      "tests/diagram_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person. Operations can be re-ordered but not added or removed yet."
   }
 ]
