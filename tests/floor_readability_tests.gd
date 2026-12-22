@@ -31,6 +31,7 @@ func run() -> void:
 	await settle()
 	await label_checks()
 	await case_overlap_checks()
+	await desk_space_checks()
 	await mark_checks()
 	await emergency_checks()
 	await foreman_checks()
@@ -169,6 +170,72 @@ func case_overlap_checks() -> void:
 		game.open_floor_drawer("orders")
 	await desk_close_checks()
 	await desk_text_checks()
+
+## #62: at each supported window, in English and in Spanish with large text, no floor control shows where an open
+## desk stands, and every one comes back when the desk closes.
+func desk_space_checks() -> void:
+	fresh()
+	game.launch_business(1)
+	await settle()
+	var hud=game.hud
+	var desks: Dictionary={"report":game.show_report,"business":game.open_business,"stock":game.open_inventory,"people":game.open_people,
+		"finance":game.finance_surface.open_desk,"help":game.help_panel.show,"save":game.open_save_panel.bind(true),"products":game.product_panel.open,"experiment":game.open_experiment}
+	var tools: Array=hud.rail+[hud.camera_box,hud.minimap,hud.crew_box]
+	for large in [false,true]:
+		L.select_locale("es" if large else "en")
+		game.shell.settings.set_value("accessibility","floor_text",large)
+		for window in [Vector2i(800,600),Vector2i(960,600),Vector2i(1440,900)]:
+			root.size=window
+			game.layout_floor_toolbar()
+			await settle()
+			check(tools.all(func(control): return control.is_visible_in_tree()),"%s: every floor tool shows with no desk open" % window)
+			if hud.compact: check(hud.rail.all(func(button): return button.size==hud.rail[0].size),"%s: the rail buttons are one size" % window)
+			for desk in desks:
+				desks[desk].call()
+				await settle(5)
+				var open: Array=hud.dock_panels().filter(func(panel): return panel.visible)
+				check(open.size()==1,"%s: the %s desk opens alone" % [window,desk])
+				for control in tools+hud.top_buttons+[game.play_button,hud.status_box]:
+					if control.is_visible_in_tree(): check(not control.get_global_rect().intersects(open[0].get_global_rect()),"%s: %s does not show under the %s desk" % [window,control.name,desk])
+				hud.close_panels()
+				await settle()
+				check(tools.all(func(control): return control.is_visible_in_tree()),"%s: the floor tools return after the %s desk" % [window,desk])
+			# The machine card grows to the left and the callout beside it keeps clear.
+			game.selected_station=0
+			game.open_floor_drawer("machine")
+			await settle(8)
+			var card: Rect2=hud.worker_card.get_global_rect()
+			check(card.end.x<=game.ui.size.x and card.position.x>0.0,"%s: the machine card is inside the window (%s)" % [window,card])
+			for label in game.floor_callouts.labels:
+				if label.visible: check(not label.get_global_rect().intersects(card),"%s: the machine's callout keeps off its card" % window)
+			game.open_floor_drawer("machine")
+			# Long names and prices make the build tools taller; no row covers the next.
+			game.set_build_mode(true)
+			await settle(5)
+			for index in game.build_tools.size():
+				for other in range(index+1,game.build_tools.size()):
+					check(not game.build_tools[index].get_global_rect().intersects(game.build_tools[other].get_global_rect()),"%s: %s clears %s" % [window,game.build_tools[index].text,game.build_tools[other].text])
+			game.set_build_mode(false)
+			game.show_report()
+			await settle(5)
+			var stamp: Control=game.session_panels.report_header.get_node("ShiftStamp")
+			check(stamp.size.y<=game.session_panels.report_header.size.y+0.5,"%s: Delivery history stays in the report heading" % window)
+			game.report_panel.hide()
+			# A report opened from the order book: the book leaves the screen and Back brings it back.
+			game.open_floor_drawer("orders")
+			game.show_report()
+			await settle(5)
+			check(game.active_drawer=="orders" and not game.orders_drawer.any(func(node): return node.is_visible_in_tree()),"%s: the order book does not show under the report" % window)
+			game.report_panel.hide()
+			check(game.orders_drawer[0].is_visible_in_tree(),"%s: the order book is back at once" % window)
+			game.open_floor_drawer("orders")
+			await settle()
+			check(not game.orders_drawer.any(func(node): return node.is_visible_in_tree()),"%s: the order book still closes" % window)
+	game.shell.settings.set_value("accessibility","floor_text",false)
+	L.select_locale("en")
+	root.size=Vector2i(1440,900)
+	game.layout_floor_toolbar()
+	await settle()
 
 ## #62: names keep off the rectangles of the last callout update, so a closed desk must bring a second paused
 ## redraw, and a settled paused floor must then stop redrawing.

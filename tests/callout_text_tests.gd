@@ -55,13 +55,15 @@ func start(window: Vector2i, on_launch: bool):
 
 func measure(game, label: String) -> Dictionary:
 	game.floor_callouts.update()
-	var found: Dictionary={"shown":0,"font":0,"width":0.0,"height":0.0}
+	var found: Dictionary={"shown":0,"font":0,"width":0.0,"height":0.0,"texts":[]}
 	for spot in game.floor_callouts.labels+[game.floor_callouts.overflow_label]:
 		if not spot.visible: continue
 		found.shown+=1
 		var need: Vector2=spot.get_combined_minimum_size()
 		found.font=spot.get_theme_font_size("font_size")
-		found.width=maxf(found.width,spot.size.x)
+		found.texts.append(spot.text.replace("\n"," · "))
+		# The widest one-line callout: a long selected line may use two lines instead.
+		if not spot.text.begins_with(">>"): found.width=maxf(found.width,spot.size.x)
 		found.height=maxf(found.height,spot.size.y)
 		check(spot.get_theme_font_size("font_size")==Status.CALLOUT_FONT+game.floor_text_extra(),"%s: callout font follows the setting (%d)" % [label,spot.get_theme_font_size("font_size")])
 		check(spot.text_overrun_behavior==TextServer.OVERRUN_NO_TRIMMING,"%s: callout text is not trimmed with an ellipsis" % label)
@@ -85,6 +87,7 @@ func journey(window: Vector2i, on_launch: bool) -> void:
 	var large: Dictionary=first if on_launch else second
 	var small: Dictionary=second if on_launch else first
 	check(large.font>small.font and small.font==Status.CALLOUT_FONT,"%s: larger text uses a larger callout font (%d vs %d)" % [name,large.font,small.font])
+	check(large.texts==small.texts,"%s: larger text shows the same callouts (%s vs %s)" % [name,str(large.texts),str(small.texts)])
 	check(large.width>small.width and large.height>small.height,"%s: the larger boxes grew with the text (%s vs %s)" % [name,str([large.width,large.height]),str([small.width,small.height])])
 	await toggle(game,on_launch)
 	measure(game,name+" restored")

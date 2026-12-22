@@ -32,7 +32,8 @@ func make_experiment_panel() -> void:
 	main.ui.add_child(main.experiment_panel)
 	main.experiment_panel.position=Vector2(365,160)
 	var scroll=ScrollContainer.new()
-	scroll.custom_minimum_size=Vector2(710,590)
+	# #62: ends above the status line of a small window, like the other desks.
+	scroll.custom_minimum_size=Vector2(710,545)
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus=true
 	main.experiment_panel.add_child(scroll)
