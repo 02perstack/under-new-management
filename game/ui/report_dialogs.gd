@@ -1739,6 +1739,8 @@ func show_report() -> void:
 	if not traded.is_empty(): head.append(traded)
 	if not main.session_ended(): head.append(Insights.suggestion(main.model))
 	ReplayQuestion.add_link(main)
+	var not_offered: String=ReplayQuestion.why_not(main)
+	if not not_offered.is_empty(): lines.append(not_offered)
 	head=ReplayQuestion.report_lines(main)+head
 	head.append(L.t("DETAILS"))
 	# A special lead (cash shortfall, workshop debrief) stays first; the figures follow it.
