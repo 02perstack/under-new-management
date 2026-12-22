@@ -1148,9 +1148,9 @@ func open_load() -> void:
 		var data: Dictionary=game.read_slot(slot)
 		var label: String=game.slot_label(slot,"")
 		if not data.is_empty():
-			label+="\n"+save_description(data)
+			label+="\n"+describe_save(data)
 		else:
-			label+="  ·  Empty"
+			label+="  ·  "+L.t("Empty")
 		var button=add_action(label,func():
 			if session_open: confirm_discard("Load this saved shift?",func(): open_saved(slot))
 			else: open_saved(slot)
@@ -1348,7 +1348,7 @@ func save_settings() -> void:
 	if settings.save(SETTINGS_PATH)!=OK: message.text="Could not save settings. Changes apply for this session."
 
 func apply_settings() -> void:
-	var locale: String=str(settings.get_value("accessibility","locale","en"))
+	var locale: String=str(settings.get_value("accessibility","locale",L.system_locale()))
 	if not L.select_locale(locale): TranslationServer.set_locale("en")
 	L.feet=bool(settings.get_value("accessibility","feet",false))
 	var currency: String=str(settings.get_value("accessibility","currency","$"))

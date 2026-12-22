@@ -37,6 +37,13 @@ func fresh_draft() -> void:
 	author=-1
 	incoming=-1
 
+## The order or machine a board item is about, as the player knows it (stored as "job:5" or "station:2").
+func ref_name(ref: String) -> String:
+	var index: int=ref.get_slice(":",1).to_int()
+	if ref.begins_with("job:"): return L.f("Order %02d",[index+1])
+	if ref.begins_with("station:") and index<model().s.stations.size(): return L.dynamic(model().station_name(model().s.stations[index]))
+	return L.dynamic(ref)
+
 func toggle(list: Array, value) -> void:
 	if value in list: list.erase(value)
 	else: list.append(value)
@@ -77,7 +84,7 @@ func show_huddle(note: String="") -> void:
 			show_huddle())
 	for item in today.items:
 		var chosen: int=int(owners.get(item.key,-1))
-		link(L.f("Owner of %s: %s",[L.dynamic(str(item.ref)),worker_name(chosen) if chosen>=0 else L.f("%s (board default)",[item.owner])]),func():
+		link(L.f("Owner of %s: %s",[ref_name(str(item.ref)),worker_name(chosen) if chosen>=0 else L.f("%s (board default)",[item.owner])]),func():
 			var crew: Array=[-1]+present()
 			owners[item.key]=crew[(crew.find(chosen)+1)%crew.size()]
 			show_huddle())

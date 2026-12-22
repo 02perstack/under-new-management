@@ -1250,7 +1250,7 @@ func refresh() -> void:
 			mission.text=L.f("Practice sandbox   •   Shift %d\nThe shift closes when all orders are delivered.",b.shift)
 		# #311: a workshop case names its own workplace.
 		var workplace: Dictionary=model.s.get("workplace",{})
-		business_text.text=L.f("%s  /  SHIFT %d\nNext contract: %s   •   Dispatch lead: %s\nExpansion: %s\n%s",[workplace.name if workplace.has("name") else L.t(Model.SECTORS[b.sector]),b.shift,L.t(b.contract),L.t("Owner") if b.lead<0 else model.s.workers[b.lead].name,L.f("%d qualifying shifts left",b.project) if b.project>0 else L.t("No active project"),L.t("Sam: custom fit failures cluster on the most complex setup." if b.defects>0 else "A dispatch lead stays available until other qualified workers are assigned.")])
+		business_text.text=L.f("%s  /  SHIFT %d\nNext contract: %s   •   Dispatch lead: %s\nExpansion: %s\n%s",[L.t(workplace.name) if workplace.has("name") else L.t(Model.SECTORS[b.sector]),b.shift,L.t(b.contract),L.t("Owner") if b.lead<0 else model.s.workers[b.lead].name,L.f("%d qualifying shifts left",b.project) if b.project>0 else L.t("No active project"),L.t("Sam: custom fit failures cluster on the most complex setup." if b.defects>0 else "A dispatch lead stays available until other qualified workers are assigned.")])
 		if not chapter.is_empty():
 			business_text.text+="\n\n"+chapter_brief_text(chapter)+"\n"
 		business_text.text+="\n"+L.dynamic(model.quality_status())
@@ -1277,7 +1277,7 @@ func refresh() -> void:
 		mission.text=L.t("Receive > Cut > Assemble > Inspect > Ship")
 	if model.is_workplace():
 		var customer_orders: int=model.s.jobs.filter(func(job): return not job.has("component_for")).size()
-		mission.text=L.f("%s · Shift %d\n%d customer order" if customer_orders==1 else "%s · Shift %d\n%d customer orders",[model.s.workplace.name,model.s.business.shift,customer_orders])
+		mission.text=L.f("%s · Shift %d\n%d customer order" if customer_orders==1 else "%s · Shift %d\n%d customer orders",[L.t(model.s.workplace.name),model.s.business.shift,customer_orders])
 	var rush_case: bool=report_dialogs.is_rush_workshop()
 	var promise: int=Investigation.pinned_promise(self)
 	rush_promise_button.visible=promise>=0 and not build_mode and active_drawer!="orders" and (hud==null or not hud.desk_open())
@@ -1812,7 +1812,7 @@ func open_save_panel(for_save: bool) -> void:
 		var data=read_slot(slot)
 		var label=slot_label(slot,data.get("name",""))
 		if not Company.name_of(data.get("current",{})).is_empty(): label+=" · "+Company.name_of(data.current)
-		label+=" · Empty" if data.is_empty() else " · %dm" % int(data.current.minute)
+		label+=" · "+L.t("Empty") if data.is_empty() else " · %dm" % int(data.current.minute)
 		save_selector.add_item(label)
 	save_selector.select(0)
 	update_save_name()
@@ -1824,8 +1824,8 @@ func open_save_panel(for_save: bool) -> void:
 	save_selector.grab_focus.call_deferred()
 
 func slot_label(slot: int, item_name: String) -> String:
-	if slot==3: return "Autosave"
-	return "Slot %d" % (slot+1) if item_name.is_empty() else "Slot %d · %s" % [slot+1,item_name]
+	if slot==3: return L.t("Autosave")
+	return L.f("Slot %d",[slot+1]) if item_name.is_empty() else L.f("Slot %d · %s",[slot+1,item_name])
 
 func update_save_name() -> void:
 	var data=read_slot(save_selector.selected)
@@ -2534,7 +2534,7 @@ func start_workplace_case(source: String) -> String:
 	ghost=model.copy_model()
 	opening_shift=model.s.duplicate(true)
 	floor_camera.fit_site_camera()
-	set_status(L.f("Workplace scenario loaded: %s",model.s.workplace.name))
+	set_status(L.f("Workplace scenario loaded: %s",L.t(model.s.workplace.name)))
 	if shell.is_open(): shell.enter_session()
 	refresh()
 	return ""

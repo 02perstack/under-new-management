@@ -41,8 +41,8 @@ static func build() -> VBoxContainer:
 	var page={"index":0}
 	var refresh=func():
 		var index: int=page.index
-		heading.text="%d / %d    %s" % [index+1,PAGES.size(),PAGES[index][0]]
-		instructions.text=PAGES[index][1]
+		heading.text="%d / %d    %s" % [index+1,PAGES.size(),L.t(PAGES[index][0])]
+		instructions.text=L.t(PAGES[index][1])
 		Glossary.fill(lookup.get_node("Terms"),lookup.get_node("GlossaryDefinition"),PAGES[index][1])
 		previous.disabled=index==0
 		next.disabled=index==PAGES.size()-1
@@ -72,4 +72,12 @@ static func build() -> VBoxContainer:
 	)
 	content.add_child(ConceptIndex.panel())
 	refresh.call()
+	# The guide is built once, before the player's language is known.
+	var shown={"locale":TranslationServer.get_locale()}
+	content.visibility_changed.connect(func():
+		if not content.is_visible_in_tree() or shown.locale==TranslationServer.get_locale(): return
+		shown.locale=TranslationServer.get_locale()
+		refresh.call()
+		content.get_child(-1).free()
+		content.add_child(ConceptIndex.panel()))
 	return content

@@ -6,6 +6,8 @@ const Investigation=preload("res://game/ui/investigation.gd")
 const ScenarioRosterEditor=preload("res://game/planner/scenario_roster_editor.gd")
 const StatusVocabulary=preload("res://game/ui/status_vocabulary.gd")
 const Experiment=preload("res://game/sim/experiment.gd")
+const SiteEditor=preload("res://game/planner/site_editor.gd")
+const Localization=preload("res://game/ui/localization.gd")
 const SCREEN=Rect2(0,0,1440,900)
 
 var failures: Array[String]=[]
@@ -31,6 +33,7 @@ func run() -> void:
 	game.shell.enter_session()
 	await session_loss(game)
 	await dialogs(game)
+	await planner_order(game)
 	await tutorial(game)
 	await plan(game)
 	await status(game)
@@ -54,6 +57,34 @@ func question(game) -> ConfirmationDialog:
 	for node in game.shell.get_children():
 		if node is ConfirmationDialog and not node.is_queued_for_deletion(): return node
 	return null
+
+## V14 (ACC-3762): the plan is seen before any tool, whole and without scrolling, and the tools sit in four named groups.
+func planner_order(game) -> void:
+	for view in [[Vector2i(1440,900),"en"],[Vector2i(960,600),"en"],[Vector2i(960,600),"es"]]:
+		root.size=view[0]
+		Localization.select_locale(view[1])
+		game.open_site_setup()
+		await settle(8)
+		var where: String="%s %s" % [view[0],view[1]]
+		var scroller: ScrollContainer=root.find_children("ScenarioSetupScroll","ScrollContainer",true,false).back()
+		var editor: Control=scroller.get_child(0).get_children().filter(func(node): return node is SiteEditor)[0]
+		var seen: Rect2=scroller.get_global_rect().intersection(editor.grid_scroll.get_global_rect()).grow(1.0)
+		var hidden: int=editor.grid.get_children().filter(func(tile): return not seen.encloses(tile.get_global_rect())).size()
+		check(editor.grid.get_child_count()==120 and hidden==0,"V14: every plan tile shows without scrolling at %s, %d hidden" % [where,hidden])
+		check(scroller.get_h_scroll_bar().max_value<=scroller.get_h_scroll_bar().page,"V14: the planner fits its width at "+where)
+		var groups: Array=editor.get_children().filter(func(node): return node is Label and node.text in ["Building and floor","Equipment and routes","Work and crew","Scenario and checks"])
+		check(groups.size()==4,"V14: four named tool groups at "+where)
+		for title in groups:
+			check(title.get_global_rect().position.y>=editor.grid_scroll.get_global_rect().end.y,"V14: %s is below the plan at %s" % [title.text,where])
+			check(editor.get_child(title.get_index()+1).get_child_count()>=4,"V14: %s holds its tools" % title.text)
+		check(editor.grid.get_child(0).find_next_valid_focus()==editor.width_input.get_line_edit(),"V14: Tab goes from the plan to the first tool at "+where)
+		var setup: Window=scroller.get_window()
+		setup.hide()
+		setup.canceled.emit()
+		await settle()
+	Localization.select_locale("en")
+	root.size=Vector2i(1440,900)
+	await settle()
 
 func session_loss(game) -> void:
 	# #310: new campaigns start from the title screen, never from the Operations Desk mid-shift.

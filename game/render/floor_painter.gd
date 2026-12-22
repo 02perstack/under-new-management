@@ -364,15 +364,15 @@ static func yard_trucks(model, minute: float) -> Array[Dictionary]:
 				if left>=0.0 and left<DockTruckArt.EXIT_MINUTES: gone=minf(gone,left)
 		var dispatch:=Vector2(model.dispatch_cell())
 		var edge: float=model.site_width()-dispatch.x
-		if gone<INF: trucks.append({"at":dispatch+Vector2(lerpf(edge,edge+4.0,gone/DockTruckArt.EXIT_MINUTES),0),"label":"DEPARTING","loads":1})
-		elif loads>0: trucks.append({"at":dispatch+Vector2(edge+0.8,0),"label":"AT DOCK","loads":loads})
+		if gone<INF: trucks.append({"at":dispatch+Vector2(lerpf(edge,edge+4.0,gone/DockTruckArt.EXIT_MINUTES),0),"label":L.t("DEPARTING"),"loads":1})
+		elif loads>0: trucks.append({"at":dispatch+Vector2(edge+0.8,0),"label":L.t("AT DOCK"),"loads":loads})
 	var supply: Dictionary=model.s.get("supply",{})
 	var incoming: Array=supply.get("incoming",[])
 	if not incoming.is_empty() and supply.get("receiving",{}).get("yard_truck",{}).is_empty():
 		var wait: float=float(incoming[0].arrival)-minute
 		if wait<=DockTruckArt.APPROACH_MINUTES:
 			var receiving:=Vector2(model.receiving_cell())
-			trucks.append({"at":receiving+Vector2(-receiving.x-1.8-clampf(wait/DockTruckArt.APPROACH_MINUTES,0.0,1.0)*2.0,0),"label":"ARRIVING","loads":0,"inbound":true})
+			trucks.append({"at":receiving+Vector2(-receiving.x-1.8-clampf(wait/DockTruckArt.APPROACH_MINUTES,0.0,1.0)*2.0,0),"label":L.t("ARRIVING"),"loads":0,"inbound":true})
 	return trucks
 
 
@@ -454,10 +454,10 @@ func draw_receiving_and_docks() -> void:
 	var dock: Dictionary=main.model.s.get("supply",{}).get("receiving",{}).get("dock",{})
 	if not dock.is_empty():
 		draw_workshop_sprite(main.workshop_art.crate,receiving+Vector2(18,-5)*main.zoom,42.0)
-		dock_label(dock_baseline-Vector2(0,main.font.get_height(dock_size)+8),"CHECK IN" if Model.Receiving.ready(dock,main.model.s.minute) else "UNLOADING",dock_size,UiTheme.TANGERINE_DARK)
+		dock_label(dock_baseline-Vector2(0,main.font.get_height(dock_size)+8),L.t("CHECK IN") if Model.Receiving.ready(dock,main.model.s.minute) else L.t("UNLOADING"),dock_size,UiTheme.TANGERINE_DARK)
 	var inbound_truck: Dictionary=main.model.s.get("supply",{}).get("receiving",{}).get("yard_truck",{})
 	if not inbound_truck.is_empty():
-		var label: String="INBOUND · "+str(inbound_truck.phase).to_upper()
+		var label: String=L.f("INBOUND · %s",[L.t(str(inbound_truck.phase)).to_upper()])
 		DockTruckArt.draw_at(main,main.floor_camera.iso(Vector2(main.model.cell_vec(inbound_truck.cell))),main.zoom,main.font,
 			{"label":label,"loads":0,"inbound":true})
 	if main.model.s.get("site",{}).has("dispatch"):

@@ -72,7 +72,7 @@ func run() -> void:
 		assert(Advice.add(filled)=="%s %s" % [filled,L.t(Advice.NEXT[form])],"its own remedy: "+Advice.add(filled))
 	game.inventory_surface.shown_state=game.model.s.hash()
 	game.inventory_surface.act("Only 2 of 5 BRKT@1 are free to reserve for Job 3.",func(): pass)
-	assert(game.status.text=="Only 2 of 5 BRKT@1 are free to reserve for Order 03. Reorder it, or reserve a smaller quantity.",game.status.text)
+	assert(game.status.text=="Only 2 of 5 BRKT rev 1 are free to reserve for Order 03. Reorder it, or reserve a smaller quantity.",game.status.text)
 	assert(game.workshop_audio.interface_log.back()=="refuse","a refusal on the stock desk sounds like one: "+str(game.workshop_audio.interface_log))
 	for window in [Vector2i(1440,900),Vector2i(960,600),Vector2i(800,600)]:
 		root.size=window

@@ -42,7 +42,6 @@ func open(index: int=tab) -> void:
 		button.toggle_mode=true
 		button.set_pressed_no_signal(i==tab)
 	link(L.t("Safety and quality desk"),func(): main.operations_desk.open_desk())
-	link(L.t("Back to the floor"),func(): main.report_panel.hide())
 	finish(lines)
 
 ## A one-line text box among the links; `placeholder` says what goes in it.

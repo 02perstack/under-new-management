@@ -30,7 +30,6 @@ func setup(owner_game) -> void:
 	quantity_picker=SpinBox.new()
 	quantity_picker.min_value=1
 	quantity_picker.max_value=3
-	quantity_picker.suffix="units per order"
 	quantity_picker.allow_greater=false
 	quantity_picker.allow_lesser=false
 	quantity_picker.value_changed.connect(func(_value): refresh_preview())
@@ -87,6 +86,7 @@ func open() -> void:
 	show()
 
 func refresh_preview() -> void:
+	quantity_picker.suffix=L.t("unit per order") if quantity_picker.value==1 else L.t("units per order")
 	if module_picker.selected<0: return
 	var model=game.model
 	var sector: int=model.s.business.sector

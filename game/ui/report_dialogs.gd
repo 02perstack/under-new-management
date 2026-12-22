@@ -1409,7 +1409,7 @@ func show_curriculum(track: String="") -> void:
 			if not track.is_empty() and t!=track: continue
 			lines.append("\n"+L.t(str(t).capitalize()))
 			for c in Curriculum.track_cases(cat,t):
-				lines.append("%s (v%d%s)" % [Curriculum.case_name(c.scenario),int(c.version),"" if c.primary_track==t else ", "+L.f("primary in %s",L.t(str(c.primary_track).capitalize()))])
+				lines.append("%s (v%d%s)" % [L.t(Curriculum.case_name(c.scenario)),int(c.version),"" if c.primary_track==t else ", "+L.f("primary in %s",L.t(str(c.primary_track).capitalize()))])
 				for o in c.objectives: lines.append("  - "+L.t(o))
 	report_link("Back to shift results",show_report)
 	main.report_text.text="\n".join(lines)
@@ -1595,7 +1595,7 @@ func show_report() -> void:
 	main.inventory_panel.hide()
 	var friday: bool=main.model.s.get("friday",false)
 	var title=Model.SECTORS[main.model.s.business.sector] if main.model.s.has("business") else ("FRIDAY RUSH" if friday else "FIRST SHIFT")
-	if main.model.is_workplace(): title=main.model.s.workplace.name
+	if main.model.is_workplace(): title=L.t(main.model.s.workplace.name)
 	var outcome="Progress"
 	if main.model.shift_ended():
 		var met: bool=friday and main.model.rush_met() and main.model.on_time()>=Model.FRIDAY_ON_TIME_TARGET and main.model.s.cash>=Model.FRIDAY_CASH_TARGET
@@ -1835,7 +1835,7 @@ func show_shift_event_log() -> void:
 			link_pin(entry,event_id)
 		if id<0 or id>=main.model.s.jobs.size() or id in order_links: continue
 		order_links.append(id)
-		report_navigation_link("#%02d %s" % [id+1,main.model.s.jobs[id].name],show_shift_event_log,func(): inspect_order(id))
+		report_navigation_link("#%02d %s" % [id+1,L.job(main.model.s.jobs[id].name)],show_shift_event_log,func(): inspect_order(id))
 	main.report_text.text="\n".join(lines)
 	open_detail_report()
 

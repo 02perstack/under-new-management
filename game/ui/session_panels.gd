@@ -1177,7 +1177,8 @@ func district_award() -> void:
 	comparison.move_child(win,0)
 
 func open_report() -> void:
-	host.report_text.text=L.show(host.report_text.text)
+	# #1004: a page may be composed in plain English by the simulation, so another language is matched line by line here.
+	host.report_text.text=L.show(host.report_text.text) if TranslationServer.get_locale()=="en" else L.dynamic(host.report_text.text)
 	if not briefing.visible and not report_totals.visible and not host.report_text.text.strip_edges().is_empty():
 		var first=host.report_text.text.split("\n",false)
 		short_message=first.size()==1 and host.report_links.get_child_count()==0 and first[0].length()<250
