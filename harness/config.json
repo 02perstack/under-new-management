@@ -101,6 +101,7 @@
     "department_measure_tests.gd",
     "diagram_tests.gd",
     "difficult_conversation_tests.gd",
+    "dilemma_tests.gd",
     "dispatch_route_tests.gd",
     "display_units_tests.gd",
     "dmaic_method_tests.gd",
@@ -697,6 +698,10 @@
     },
     "difficult_conversation_tests.gd": {
       "pattern": "PASS: difficult conversation \\d+ checks: ACC-309 ",
+      "count": 1
+    },
+    "dilemma_tests.gd": {
+      "pattern": "PASS: dilemma \\d+ checks: ACC-4102 ACC-4103",
       "count": 1
     },
     "dispatch_route_tests.gd": {

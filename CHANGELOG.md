@@ -2,6 +2,12 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Learning: see your progress, and a dilemma without points (22 December)
+- Method modules now show your first saved try beside your latest one, in plain words.
+- Method modules name your weakest outcome so far, with a button that opens the scenario to practise again.
+- A method module no longer calls work you have not tried a poor result.
+- New in the case files, as a draft nobody has reviewed: a dilemma about pressure to change a record. There are no points; you see what your choices caused.
+
 ## The game on a phone held sideways (22 December)
 - On a phone held sideways the game fills the whole width, without black bars at the sides, and the shift report shows its key figures and details at a readable size.
 

@@ -23211,5 +23211,86 @@
       "HAR-010"
     ],
     "next_action": "Compare the time of the denied-storage check in the first GitHub run; it took 35 to 90 seconds before."
+  },
+  {
+    "id": "ACC-4100",
+    "description": "#542 criterion 2: a method module sets the first saved try against the latest, per learning outcome, in plain words",
+    "release": "v1",
+    "owner": "Method modules: Module player",
+    "acceptance": "From the second try of a scenario the page says how the outcome was first and is now, better, weaker or the same; one try shows no comparison; the first and latest attempt of every scenario survive the cap of 12 in every module; comparing changes no attempt; English and Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/rubric_engine.gd",
+      "game/sim/method_modules.gd",
+      "game/ui/module_player.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/rubric_engine_tests.gd",
+      "tests/module_player_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-1860",
+      "ACC-1861"
+    ],
+    "next_action": "Retries between the first and the latest are still dropped above 12 attempts. In a save that reached 12 before this change the true first try may already be gone, so the page says first saved try."
+  },
+  {
+    "id": "ACC-4101",
+    "description": "#542 criterion 1: a method module names the weakest outcome tried so far and opens the scenario that holds it back",
+    "release": "v1",
+    "owner": "Method modules: Module player",
+    "acceptance": "The lowest outcome that falls short in a tried scenario is named with a button; the button opens that scenario empty, from the top, with keyboard focus; work not tried is shown as not tried and is never called weak; nothing is shown when nothing tried falls short.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/rubric_engine.gd",
+      "game/ui/module_player.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/rubric_engine_tests.gd",
+      "tests/module_player_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-1861"
+    ],
+    "next_action": "Practice repeats the same scenario with the same figures. The practice journal and the check before a lesson (#542 criteria 3 and 4) are not built."
+  },
+  {
+    "id": "ACC-4102",
+    "description": "#541 criterion 1: a dilemma about pressure to change a record, played on the one simulation",
+    "release": "v1",
+    "owner": "Leadership",
+    "acceptance": "The player chooses what to record, whom to tell and what to promise; all 27 paths end in a valid state; on-time orders, returns, held orders and cash come from the game's hold, order, return and cash rules; there are no goals, points or verdict; the false record is on time and ends with more money, and doubtful parts leave the building.",
+    "status": "implemented",
+    "sources": [
+      "Training/cases/dilemmas.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/dilemma_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft: nobody has reviewed the story, the pressure or the wording. Its customer's own check the next morning is scripted. Criteria 2 to 5 of #541 are not built."
+  },
+  {
+    "id": "ACC-4103",
+    "description": "#541: the dilemma opens from the case files and says that it is an unreviewed draft",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "The link, every step and the result say draft; no goals are ticked and no best result is kept; the player's own floor is untouched; it can be played again and leads back to the case files, in English and Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/method_cases_ui.gd",
+      "game/ui/role_day_ui.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/dilemma_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4102"
+    ],
+    "next_action": "A person has to play it in both languages."
   }
 ]
