@@ -24,6 +24,7 @@ const Scenario=preload("res://game/sim/scenario_io.gd")
 const Packaging=preload("res://game/sim/packaging.gd")
 const LoadPlan=preload("res://game/sim/load_plan.gd")
 const L=preload("res://game/ui/localization.gd")
+const Ledger=preload("res://game/sim/inventory_policy.gd")
 
 var proved: Array[String]=[]
 
@@ -53,6 +54,7 @@ func run() -> void:
 	returns(game,desk,shipment)
 	spanish(game,desk)
 	floor_handover(game,desk)
+	await stock_trace(game,desk)
 	game.queue_free()
 	await settle()
 	finish()
@@ -337,6 +339,75 @@ func spanish(game, desk) -> void:
 	check(missing.is_empty(),"every desk string has Spanish: "+str(missing))
 	L.select_locale("en")
 	proved.append("Spanish desk")
+
+## Confirms the open dialog with the given title, after `edit` has changed its fields.
+func confirm(game, title: String, edit: Callable=Callable()) -> bool:
+	for node in game.find_children("*","ConfirmationDialog",true,false):
+		if node.title!=title or node.is_queued_for_deletion(): continue
+		if edit.is_valid(): edit.call(node)
+		node.hide()
+		node.confirmed.emit()
+		return true
+	return false
+
+## ACC-4204 (#21): with an inventory ledger, a player packs, books, loads, releases and delivers an order from the desk's
+## own links, and the order, load, lot and statement pages lead to each other.
+func stock_trace(game, desk) -> void:
+	L.select_locale("en")
+	game.launch_business(1)
+	var model=game.model
+	model.toggle_release_pause()
+	var frame: Dictionary=item("FRAME",[30,20,10],2,"lot")
+	frame.kind="manufactured"
+	model.s.production_definition={"items":[item("BAR",[30,20,10],2,"lot"),frame],"routes":[],"machines":[],"work_orders":[],"staging":{},"tasks":[]}
+	check(Ledger.configure(model,{"items":{"BAR@1":{"unit":"ea"},"FRAME@1":{"unit":"ea"}},"zones":[{"id":"Line","kind":"lineside","capacity":20,"cell":[0,0]},{"id":"FG","kind":"finished","capacity":20,"cell":[2,0]}],
+		"opening":[{"item":"BAR@1","quantity":4,"zone":"Line"}]}).is_empty(),"the ledger configures")
+	var data: Dictionary=scenario()
+	check(Packaging.configure(model,data.packaging).is_empty(),"packaging configures")
+	data.outbound.orders=[{"id":"O1","customer":"ACME","item":"FRAME@1","qty":4,"due":200,"price":50}]
+	data.outbound.carriers=[data.outbound.carriers[0]]
+	data.outbound.carriers[0].dock_skill=0
+	check(LoadPlan.configure(model,data.outbound).is_empty(),"the desk configures")
+	model.s.jobs[0].merge({"outbound_order":"O1","price":200,"due":500},true)
+	desk.open_desk()
+	check(page(game).contains("Finished units of FRAME rev 1 not packed: 0") and not links(game).has("Pack O1…") and not links(game).has("Mark 4 of O1 ready"),"nothing can be packed or called ready before it is made: "+page(game))
+	var book: Dictionary=model.s[Ledger.KEY]
+	Ledger.issue(book,int(Ledger.reserve(book,"WO","BAR@1",4,0).reservation.id),0,0)
+	var made: Dictionary=Ledger.complete(book,0,"FRAME@1",4,0,"frame r1","FG")
+	check(made.has("lot"),"four frames are stocked")
+	desk.show_desk()
+	check(press(game,"Pack O1…") and confirm(game,"Pack O1",func(dialog): dialog.find_children("*","SpinBox",true,false)[0].value=3),"pack three of four from the desk")
+	var unit_load: Dictionary=desk.pk().loads[0]
+	var lot: Dictionary=Ledger.lots_in_load(book,"LD-0001")[0]
+	var lot_name: String="Lot %d" % (int(lot.id)+1)
+	check(int(unit_load.contents[0].qty)==3 and page(game).contains("Finished units of FRAME rev 1 not packed: 1"),"one frame is left: "+page(game))
+	advance(game,3)
+	desk.show_desk()
+	check(press(game,"Move LD-0001 to staging") and press(game,"Book a truck…") and confirm(game,"Book a truck") and desk.plan().shipments.size()==1,"one staged load can be booked from the desk")
+	check(press(game,"Start loading SH-0001") and page(game).contains("Loaded by "),"the desk names who loads: "+page(game))
+	advance(game,8)
+	desk.show_desk()
+	check(press(game,"Finish loading SH-0001") and press(game,"Verify and release SH-0001") and not links(game).has("Record delivery of SH-0001"),"a truck on the road cannot be recorded as delivered")
+	advance(game,160)
+	desk.show_desk()
+	check(press(game,"Record delivery of SH-0001") and int(model.s.finance.receivables)==150,"the delivery is recorded and three frames are invoiced")
+	# Order, load, lot and statement lead to each other.
+	check(press(game,"Timeline for O1") and page(game).contains("SH-0001 · 3 units · invoiced $150 at minute 160") and page(game).contains("statement reference order:0:SH-0001"),"the order page names its invoice: "+page(game))
+	check(press(game,"Open load LD-0001") and page(game).contains("3 × FRAME rev 1 for order O1 lots LOT-%d." % (int(lot.id)+1)),"the load page names order, revision and lot: "+page(game))
+	check(press(game,"Trace "+lot_name) and page(game).contains("Customer shipments: SH-0001") and page(game).contains("Work orders: WO 1"),"the lot page names its work order and truck: "+page(game))
+	check(press(game,"Open load LD-0001") and press(game,"Timeline for O1") and press(game,"Trace this week's revenue") and page(game).contains("order:0:SH-0001 · $150"),"the revenue figure lists the same invoice: "+page(game))
+	check(press(game,"Timeline for O1") and page(game).contains("TIMELINE"),"and leads back to the order")
+	game.inventory_surface.show_ledger()
+	check(page(game).contains("shipped") and page(game).contains(" · load LD-0001") and not links(game).any(func(text): return str(text).begins_with("Invoice shipment")),"the stock ledger names the load and offers no second invoice")
+	L.select_locale("es")
+	desk.show_desk()
+	check(page(game).contains("Cargado por ") and page(game).contains("sin embalar: 1") and links(game).has("Embalar O1…"),"the new desk lines are in Spanish: "+page(game))
+	for text in ["Order O1 needs 4 of FRAME@1; 1 finished and not packed.","Order O1 needs FRAME@2; LOT-3 is FRAME@1.","Order O1 names no revision of FRAME, so it cannot be packed.","Nobody qualified is free to load shipment SH-0001.",
+		"Load LD-0001 cannot leave: lot 3 is blocked.","Lot 3 is packed in load LD-0001.","Lot 3 is held for order 08.","Shipment SH-0001 has not been delivered for order 01."]:
+		check(L.untranslated_parts(text).is_empty() and L.dynamic(text)!=text,"in Spanish: %s -> %s" % [text,L.dynamic(text)])
+	L.select_locale("en")
+	await settle()
+	proved.append("ACC-4204 packed from named lots, booked, loaded, delivered and traced from order, load, lot and statement pages")
 
 ## HC-18: a floor order that names a desk order, once it passes inspection on the live floor, is marked
 ## ready on the outbound desk (not queued for the floor's own dispatch), and closes on the floor when the

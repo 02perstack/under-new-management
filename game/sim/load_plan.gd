@@ -13,6 +13,7 @@ const Items=preload("res://game/sim/item_master.gd")
 const Packaging=preload("res://game/sim/packaging.gd")
 const Returns=preload("res://game/sim/returns.gd")
 const Units=preload("res://game/sim/units.gd")
+const Ledger=preload("res://game/sim/inventory_policy.gd")
 const KEY="outbound"
 const SERVICES=["scheduled","parcel","dedicated"]
 const SHIPMENT_STATES=["built","loading","loaded","missed","departed","delivered","refused"]
@@ -49,6 +50,124 @@ static func mark_ready(plan: Dictionary, order_id: String, qty: int, minute: int
 	if qty<1 or int(order.ready)+qty>int(order.qty): return "Order %s has %d of %d ready." % [order.id,int(order.ready),int(order.qty)]
 	order.ready=int(order.ready)+qty
 	log_event(plan,minute,order.id,"ready")
+	return ""
+
+# ---- finished lots from the inventory ledger (#21) ----
+## Where the ledger stocks a manufactured item, a desk order is packed from its finished lots: the load names the order,
+## the exact revision and the lots; the lots ship when the truck leaves; the floor order that names the desk order
+## (outbound_order) is invoiced per delivered shipment. Other orders keep the desk's own ready count.
+
+## The floor order that names a desk order, or an empty record.
+static func floor_order(model, order_id: String) -> Dictionary:
+	for job in model.s.jobs:
+		if not order_id.is_empty() and job.get("outbound_order","")==order_id: return job
+	return {}
+
+static func from_stock(model, order_id: String) -> bool:
+	var order: Dictionary=find(model.s.get(KEY,{}).get("orders",[]),order_id)
+	if order.is_empty() or not model.s.has(Ledger.KEY): return false
+	var family: String=Ledger.item_id(str(order.item))
+	if Items.find(model.s.get("production_definition",{}).get("items",[]),family).get("kind","")!="manufactured": return false
+	if not model.s[Ledger.KEY].items.keys().any(func(key): return Ledger.item_id(key)==family): return false
+	# An order the floor already started, or one shared by several floor orders, keeps the floor's own handover.
+	var jobs: Array=model.s.jobs.filter(func(job): return job.get("outbound_order","")==order_id)
+	return jobs.is_empty() or (jobs.size()==1 and int(jobs[0].get("started",-1))<0)
+
+## Units of an order packed from stock, whether still here or already shipped. A recalled lot no longer counts.
+static func packed_from_stock(model, order_id: String) -> int:
+	var total: int=0
+	for unit_load in model.s.get(Packaging.KEY,{}).get("loads",[]):
+		if order_id in Packaging.orders_of(unit_load):
+			total+=Ledger.quantity_in(Ledger.lots_in_load(model.s[Ledger.KEY],unit_load.id).filter(func(record): return record.state!="blocked"))
+	return total
+
+static func lot_label(id: int) -> String:
+	return "LOT-%d" % (id+1)
+
+## The finished lots `quantity` units of an order may be packed from: {"rows"} or {"error"}. `chosen` names lots (LOT-3).
+static func stock_for(model, order: Dictionary, quantity: int, chosen: Array=[]) -> Dictionary:
+	var key: String=str(order.item)
+	if not key.contains("@"): return {"error":"Order %s names no revision of %s, so it cannot be packed." % [order.id,key]}
+	var ledger: Dictionary=model.s[Ledger.KEY]
+	for name in chosen:
+		var record: Dictionary=Ledger.lot(ledger,str(name).trim_prefix("LOT-").to_int()-1)
+		if not record.is_empty() and record.item!=key: return {"error":"Order %s needs %s; %s is %s." % [order.id,key,name,record.item]}
+	var rows: Array=Ledger.packable(ledger,key,int(floor_order(model,order.id).get("id",-1))).filter(func(record): return chosen.is_empty() or lot_label(int(record.id)) in chosen)
+	var total: int=packed_from_stock(model,order.id)+quantity
+	if total>int(order.qty): return {"error":"Order %s would ship %d of %d." % [order.id,total,int(order.qty)]}
+	if quantity>Ledger.quantity_in(rows): return {"error":"Order %s needs %d of %s; %d finished and not packed." % [order.id,quantity,key,Ledger.quantity_in(rows)]}
+	if Ledger.lots_full(ledger,rows.size()): return {"error":Ledger.LOTS_FULL}
+	return {"rows":rows}
+
+## Joins a load just packed for one order to the lots it was packed from.
+static func take_stock(model, order: Dictionary, unit_load: Dictionary, rows: Array) -> void:
+	var line: Dictionary=unit_load.contents[0]
+	line.lots=Ledger.pack_lots(model.s[Ledger.KEY],rows,int(line.qty),unit_load.id,int(floor_order(model,order.id).get("id",-1)),int(model.s.minute)).map(func(id): return lot_label(id))
+	var unmarked: int=packed_from_stock(model,order.id)-int(order.ready)
+	if unmarked>0: mark_ready(model.s[KEY],order.id,unmarked,int(model.s.minute))
+
+## Starts loading. A carrier with a dock_skill is loaded by one of our people, who does nothing else until it is done.
+static func load_truck(model, shipment_id: String) -> String:
+	var plan: Dictionary=model.s[KEY]
+	var shipment: Dictionary=find(plan.shipments,shipment_id)
+	var skill: int=int(find(plan.carriers,str(shipment.get("carrier",""))).get("dock_skill",-1))
+	var handler: int=-1
+	if skill>=0 and shipment.state=="built" and int(model.s.minute)<int(shipment.slot):
+		handler=model.s.workers.find_custom(func(worker): return model.available_for_assignment(worker,skill) and not model.Practice.is_active(worker))
+		if handler<0: return "Nobody qualified is free to load shipment %s." % shipment_id
+	var issue: String=start_loading(plan,model.s[Packaging.KEY],shipment_id,int(model.s.minute))
+	if handler>=0 and shipment.state=="loading": shipment.handler=handler
+	return issue
+
+## Whether a worker is loading a truck (simulation.gd available_for_assignment).
+## shortcut: once started, loading finishes on time even if its handler goes on a break; stop it if breaks should cost the slot.
+static func at_dock(model, worker: Dictionary) -> bool:
+	for shipment in model.s.get(KEY,{}).get("shipments",[]):
+		if shipment.state=="loading" and shipment.has("handler") and int(model.s.minute)<int(shipment.loading_finish) and is_same(model.s.workers[int(shipment.handler)],worker): return true
+	return false
+
+## Releases a loaded truck. Its lots leave the ledger with it; a held lot keeps the whole truck here.
+static func depart(model, shipment_id: String) -> String:
+	var plan: Dictionary=model.s[KEY]
+	var pk: Dictionary=model.s[Packaging.KEY]
+	var ledger: Dictionary=model.s.get(Ledger.KEY,{})
+	var shipment: Dictionary=find(plan.shipments,shipment_id)
+	for id in shipment.get("loads",[]):
+		for record in Ledger.lots_in_load(ledger,id):
+			if record.state!="finished": return "Load %s cannot leave: lot %d is %s." % [id,int(record.id)+1,record.state]
+	var issue: String=release(plan,pk,shipment_id,int(model.s.minute))
+	if issue.is_empty():
+		for id in shipment.loads: Ledger.ship_load(ledger,id,shipment_id,int(shipment.departed_at))
+	return issue
+
+## Bills the floor orders of a delivered shipment: each order for its own received units, once.
+static func bill_delivery(model, shipment_id: String) -> void:
+	var received: Dictionary=find(model.s[KEY].shipments,shipment_id).pod.received
+	for order_id in received:
+		var job: Dictionary=floor_order(model,order_id)
+		if job.is_empty() or int(received[order_id])<1 or not from_stock(model,order_id): continue
+		var order: Dictionary=find(model.s[KEY].orders,order_id)
+		if model.s.has("finance"): model.invoice_shipment(int(job.id),shipment_id,int(received[order_id]),int(order.qty),str(order.item))
+		elif delivered(model.s[KEY],order_id)>=int(order.qty): model.deliver_order(job)
+
+## The customer paid a floor order's invoice for a desk shipment: the desk shows the same payment.
+static func collected(model, job: Dictionary, shipment_id: String) -> void:
+	var plan: Dictionary=model.s.get(KEY,{})
+	var shipment: Dictionary=find(plan.get("shipments",[]),shipment_id)
+	if shipment.is_empty(): return
+	var order_id: String=str(job.get("outbound_order",""))
+	record_payment(plan,order_id,mini(int(shipment.pod.received.get(order_id,0))*int(find(plan.orders,order_id).get("price",0)),balance(plan,order_id)),int(model.s.minute))
+
+## Every packed lot names a load that lists it at its revision, and has shipped exactly when that load has.
+static func lots_issue(state: Dictionary) -> String:
+	var units: Dictionary={}
+	for record in state.get(Ledger.KEY,{}).get("lots",[]):
+		if not record.has("load"): continue
+		var unit_load: Dictionary=find(state.get(Packaging.KEY,{}).get("loads",[]),record.load)
+		var lines: Array=unit_load.get("contents",[]).filter(func(line): return line.item==record.item and lot_label(int(record.id)) in line.lots)
+		if lines.size()!=1 or (record.state=="shipped")!=(unit_load.state in ["departed","delivered","refused","returned"]): return "Lot %d does not match load %s." % [int(record.id)+1,record.load]
+		units[record.load]=int(units.get(record.load,0))+int(record.quantity)
+		if units[record.load]>int(lines[0].qty): return "Lot %d does not match load %s." % [int(record.id)+1,record.load]
 	return ""
 
 # ---- staging (MF-019, HF-10) ----
@@ -311,7 +430,11 @@ static func finish_loading(plan: Dictionary, pk: Dictionary, shipment_id: String
 static func release(plan: Dictionary, pk: Dictionary, shipment_id: String, minute: int) -> String:
 	var shipment: Dictionary=find(plan.shipments,shipment_id)
 	if shipment.is_empty() or shipment.state!="loaded": return "Shipment %s is not loaded." % shipment_id
-	if minute>int(shipment.slot): return "Shipment %s missed its pickup at minute %d." % [shipment.id,int(shipment.slot)]
+	if minute>int(shipment.slot):
+		# A loaded truck that was not released in time is a missed pickup too, so the desk can rebook it.
+		shipment.state="missed"
+		log_event(plan,minute,shipment.id,"missed")
+		return "Shipment %s missed its pickup at minute %d." % [shipment.id,int(shipment.slot)]
 	for unit_load in shipment_loads(pk,shipment):
 		var issue: String=Packaging.verify_label(pk,unit_load.id,minute)
 		if not issue.is_empty(): return issue
@@ -622,6 +745,7 @@ static func carrier_issue(carrier) -> String:
 	if not Units.whole(carrier.get("payload_kg"),1,100000) or not Units.whole(carrier.get("positions"),1,64): return "%s needs a payload and 1–64 floor positions." % label
 	var eligible=carrier.get("eligible")
 	if not eligible is Array or eligible.is_empty() or not eligible.all(func(k): return k in Packaging.KINDS): return "%s must list the container kinds it carries." % label
+	if not Units.whole(carrier.get("dock_skill",-1),-1,100): return "%s dock_skill must be a process number." % label
 	var axle_issue: String=axle_profile_issue(carrier)
 	if not axle_issue.is_empty(): return axle_issue
 	return ""
@@ -651,6 +775,7 @@ static func shipment_issue(shipment, plan: Dictionary, pk: Dictionary, used: Dic
 		if not Units.whole(shipment.get(field),0,MAX_MINUTE): return "Shipment %s needs %s." % [shipment.id,field]
 	for field in ["loading_start","loading_finish","departed_at"]:
 		if not Units.whole(shipment.get(field),-1,MAX_MINUTE): return "Shipment %s needs %s." % [shipment.id,field]
+	if shipment.has("handler") and not Units.whole(shipment.handler,0,MAX_MINUTE): return "Shipment %s needs %s." % [shipment.id,"handler"]
 	if not shipment.get("split_from") is String or not shipment.get("pod") is Dictionary: return "Shipment %s is incomplete." % shipment.id
 	var loads=shipment.get("loads")
 	var positions=shipment.get("positions")
@@ -718,8 +843,11 @@ static func plan_issue(plan, pk) -> String:
 	return Returns.cases_issue(plan)
 
 static func valid_state(state) -> bool:
-	if not state is Dictionary or not state.has(KEY): return true
-	return plan_issue(state[KEY],state.get(Packaging.KEY)).is_empty()
+	if not state is Dictionary: return true
+	if state.has(KEY):
+		if not plan_issue(state[KEY],state.get(Packaging.KEY)).is_empty(): return false
+		if state[KEY].shipments.any(func(shipment): return shipment.has("handler") and int(shipment.handler)>=state.workers.size()): return false
+	return lots_issue(state).is_empty()
 
 static func empty() -> Dictionary:
 	return {"staging_capacity":4,"loader_minutes_per_position":2,"loader_free_at":0,"carriers":[],"customers":[],"orders":[],

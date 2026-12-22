@@ -1050,14 +1050,18 @@ static func shipped_units(job: Dictionary) -> int:
 	for shipment in job.get("shipments",[]): total+=int(shipment.units)
 	return total
 
-## Units of `item` the inventory ledger shipped as `shipment` that no order has invoiced yet. A shipment belongs to
-## the first order that invoices it (#21 Stage 51), so once invoiced none of its units can bill another order.
-func uninvoiced_shipped(shipment: String, item: String) -> int:
-	for job in s.jobs:
-		if job.get("ledger_item","")==item and job.get("shipments",[]).any(func(invoiced): return invoiced.id==shipment): return 0
+## Units of `item` the inventory ledger shipped as `shipment` that no order has invoiced yet; with `id`, only those that
+## order may bill. Units shipped for a named order are that order's alone; other units belong to the first order that
+## invoices the shipment (#21 Stage 51), so once invoiced none of them can bill another order.
+func uninvoiced_shipped(shipment: String, item: String, id: int=-1) -> int:
+	var billed: Array=s.jobs.filter(func(job): return job.get("ledger_item","")==item and job.get("shipments",[]).any(func(invoiced): return invoiced.id==shipment)).map(func(job): return int(job.id))
 	var total: int=0
 	for record in s.get(InventoryPolicy.KEY,{}).get("lots",[]):
-		if record.state=="shipped" and record.shipment==shipment and record.item==item: total+=int(record.quantity)
+		if record.state!="shipped" or record.shipment!=shipment or record.item!=item: continue
+		var owner: int=int(record.get("order",-1))
+		# A packed lot without a floor order belongs to an order that only the outbound desk bills.
+		if (owner<0 and record.has("load")) or (id>=0 and owner>=0 and owner!=id): continue
+		if billed.is_empty() if owner<0 else owner not in billed: total+=int(record.quantity)
 	return total
 
 ## Invoices one delivered ledger shipment of an order split into `ordered` units of `item`. Amounts are cumulative
@@ -1066,10 +1070,15 @@ func invoice_shipment(id: int, shipment: String, units: int, ordered: int, item:
 	if not s.has("finance") or id<0 or id>=s.jobs.size(): return "Select an order to invoice."
 	var job: Dictionary=s.jobs[id]
 	if job.has("payment_due") or job.status=="Delivered": return "Order %02d is already invoiced in full." % (id+1)
-	if item!=job.get("ledger_item",item): return "Order %02d ships %s." % [id+1,job.ledger_item]
-	for record in s.get(InventoryPolicy.KEY,{}).get("lots",[]):
-		if record.state=="shipped" and record.shipment==shipment and record.item==item and int(record.get("order",id))!=id: return "Shipment %s is for order %02d." % [shipment,int(record.order)+1]
-	if not Items.valid_id(shipment) or units<1 or uninvoiced_shipped(shipment,item)<units: return "Shipment %s has not shipped %d uninvoiced units of %s." % [shipment,units,item]
+	var desk_order: Dictionary=LoadPlan.find(s.get(LoadPlan.KEY,{}).get("orders",[]),str(job.get("outbound_order",""))) if LoadPlan.from_stock(self,str(job.get("outbound_order",""))) else {}
+	var expected: String=str(job.get("ledger_item",desk_order.get("item",item)))
+	if item!=expected: return "Order %02d ships %s." % [id+1,expected]
+	var lots: Array=s.get(InventoryPolicy.KEY,{}).get("lots",[]).filter(func(record): return record.state=="shipped" and record.shipment==shipment and record.item==item)
+	if not lots.is_empty() and lots.all(func(record): return int(record.get("order",id))!=id): return "Shipment %s is for order %02d." % [shipment,int(lots[0].order)+1]
+	# An order the outbound desk ships is billed for what a delivered truck's proof of delivery says, never earlier.
+	if not desk_order.is_empty() and int(LoadPlan.find(s[LoadPlan.KEY].shipments,shipment).get("pod",{}).get("received",{}).get(desk_order.id,0))<units:
+		return "Shipment %s has not been delivered for order %02d." % [shipment,id+1]
+	if not Items.valid_id(shipment) or units<1 or uninvoiced_shipped(shipment,item,id)<units: return "Shipment %s has not shipped %d uninvoiced units of %s." % [shipment,units,item]
 	return add_shipment_invoice(job,shipment,units,ordered,item)
 
 func add_shipment_invoice(job: Dictionary, shipment: String, units: int, ordered: int, item: String) -> String:
@@ -1093,9 +1102,10 @@ func add_shipment_invoice(job: Dictionary, shipment: String, units: int, ordered
 
 ## Credits the invoice of a ledger shipment for returned units at its unit price (ACC-3452); returns the dollars.
 ## An unpaid invoice shrinks; a paid one is refunded. A shipment not yet invoiced has nothing to credit.
-func credit_shipment_return(shipment_id: String, item: String, units: int) -> int:
+## `order` is the order the returned lot was shipped for (-1: the only one that invoiced the shipment).
+func credit_shipment_return(shipment_id: String, item: String, units: int, order: int=-1) -> int:
 	for job in s.jobs:
-		if job.get("ledger_item","")!=item: continue
+		if job.get("ledger_item","")!=item or (order>=0 and int(job.id)!=order): continue
 		for shipment in job.get("shipments",[]):
 			if shipment.id!=shipment_id: continue
 			var done: int=int(shipment.get("credited_units",0))
@@ -1155,6 +1165,7 @@ func advance_logistics() -> void:
 				s.finance.collected+=int(shipment.amount)
 				Ledger.move(self,int(shipment.amount),"cash","receivables","collect","order:%d:%s" % [job.id,shipment.id])
 				trace_order(job,"Customer paid %s for shipment %s." % [dollars(int(shipment.amount)),shipment.id])
+				LoadPlan.collected(self,job,str(shipment.id))
 	if s.has("shipping"):
 		Shipping.advance(self)
 	elif not next_job.is_empty() and s.finance.next_dispatch<=s.minute and not Maintenance.dispatch_blocked(self):
@@ -2845,7 +2856,7 @@ func routed_station_reserved(station: Dictionary) -> bool:
 func routed_worker_free(worker: Dictionary) -> bool:
 	if s.workers.filter(func(candidate): return str(candidate.name)==str(worker.name)).size()!=1:
 		return false
-	if not Crew.reserved_at(worker,int(s.minute)).is_empty() or Crew.assessing_at(self,worker,int(s.minute)):
+	if not Crew.reserved_at(worker,int(s.minute)).is_empty() or Crew.assessing_at(self,worker,int(s.minute)) or LoadPlan.at_dock(self,worker):
 		return false
 	return worker.job<0 and worker.task=="Available" and worker.training==0 and worker.get("role","") not in SUPPORT_ROLES and not Practice.is_active(worker) and worker.get("break_until",0)<=s.minute and worker.get("trial_absence_until",0)<=s.minute and within_worker_calendar(worker)
 
@@ -2922,7 +2933,7 @@ func advance_routed_tasks() -> void:
 			worker.direct_work_order=int(entry.work_order)
 
 func available_for_assignment(worker: Dictionary, kind: int) -> bool:
-	return not routed_worker_reserved(worker) and not CapitalPlan.installing(self,worker) and worker.job<0 and worker.get("role","") not in SUPPORT_ROLES and worker.task not in ["Dock duty","Inbound dock duty","Equipment duty","To purchasing office",Vehicles.DUTY] and worker.training==0 and worker.get("break_until",0)<=s.minute \
+	return not routed_worker_reserved(worker) and not CapitalPlan.installing(self,worker) and not LoadPlan.at_dock(self,worker) and worker.job<0 and worker.get("role","") not in SUPPORT_ROLES and worker.task not in ["Dock duty","Inbound dock duty","Equipment duty","To purchasing office",Vehicles.DUTY] and worker.training==0 and worker.get("break_until",0)<=s.minute \
 		and worker.get("trial_absence_until",0)<=s.minute and kind in worker.skills and within_worker_calendar(worker)
 
 func handover_incident(station_index: int) -> String:
@@ -3838,10 +3849,11 @@ func advance_crew() -> Dictionary:
 				w.task="Available"
 	return {"restrictions":restrictions,"room_tiles":room_tiles,"routes":routes}
 
-## Stock already shipped for an order holds it off the floor: a started order cannot be invoiced from stock.
+## Stock already shipped for an order, or an outbound desk that packs it from finished lots, holds it off the floor:
+## a started order cannot be invoiced from stock.
 ## shortcut: a part shipment holds the whole order; making only the remainder needs its own rule.
 func stock_promised(id: int) -> bool:
-	return s.get(InventoryPolicy.KEY,{}).get("lots",[]).any(func(record): return record.state=="shipped" and int(record.get("order",-1))==id)
+	return LoadPlan.from_stock(self,str(s.jobs[id].get("outbound_order",""))) or s.get(InventoryPolicy.KEY,{}).get("lots",[]).any(func(record): return record.state=="shipped" and int(record.get("order",-1))==id)
 
 ## Releases backlog onto the floor within the work-in-progress limit and release rule.
 func release_work() -> void:

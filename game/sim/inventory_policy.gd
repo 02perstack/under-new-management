@@ -104,16 +104,21 @@ static func fulfilment_issue(ledger: Dictionary) -> String:
 static func finished_free(ledger: Dictionary, key: String) -> int:
 	var total: int=0
 	for record in ledger.lots:
-		if record.item==key and record.state=="finished" and not record.has("order"): total+=int(record.quantity)
+		if record.item==key and record.state=="finished" and not record.has("order") and not record.has("load"): total+=int(record.quantity)
 	return total
+
+## Finished lots of one exact revision that are not packed and that no other customer order holds, oldest first.
+static func packable(ledger: Dictionary, key: String, order: int=-1) -> Array:
+	var rows: Array=ledger.lots.filter(func(record): return record.item==key and record.state=="finished" and int(record.quantity)>0 and not record.has("load") and int(record.get("order",order))==order)
+	rows.sort_custom(func(a,b): return int(a.received_at)<int(b.received_at) or (int(a.received_at)==int(b.received_at) and int(a.id)<int(b.id)))
+	return rows
 
 ## Under make to stock, holds free finished units of the ordered item for the customer order, oldest first.
 ## Returns how many units are held; the rest of the order is made. Under make to order nothing is held.
 static func reserve_finished(ledger: Dictionary, order: int, key: String, quantity: int) -> Dictionary:
 	if not ledger.items.has(key) or quantity<1 or not Units.whole(order,0,100000): return {"error":"Choose a stocked item, a quantity and an order."}
 	if fulfilment(ledger,family_of(ledger,key)).policy!="make_to_stock": return {"held":0,"lots":[]}
-	var rows: Array=ledger.lots.filter(func(record): return record.item==key and record.state=="finished" and not record.has("order") and int(record.quantity)>0)
-	rows.sort_custom(func(a,b): return int(a.received_at)<int(b.received_at) or (int(a.received_at)==int(b.received_at) and int(a.id)<int(b.id)))
+	var rows: Array=packable(ledger,key)
 	var free: int=0
 	for record in rows: free+=int(record.quantity)
 	if free>0 and lots_full(ledger,rows.size()): return {"error":LOTS_FULL}
@@ -223,6 +228,7 @@ static func split(ledger: Dictionary, source: Dictionary, quantity: int, state: 
 	var fields: Dictionary={"item":source.item,"quantity":quantity,"state":state,"zone":zone_id,"received_at":source.received_at,"expires_at":source.expires_at,
 		"supplier":source.supplier,"supplier_lot":source.supplier_lot,"po":source.po,"parent":source.id,"origin":"split",
 		"work_order":source.work_order,"route":source.route,"shipment":source.shipment,"reservation":source.reservation}
+	if source.has("order"): fields.order=source.order # part of a lot held for an order is still held for it
 	fields.merge(extra,true)
 	return new_lot(ledger,fields)
 
@@ -329,6 +335,7 @@ static func move(ledger: Dictionary, lot_id: int, quantity: int, to: String, min
 	if source.state=="quarantined": return {"error":"Lot %d is quarantined: release it by inspection before picking." % (lot_id+1)}
 	if source.state in ["blocked","expired"]: return {"error":"Lot %d is %s and cannot be moved to use." % [lot_id+1,source.state]}
 	if source.state not in ["available","reserved","finished"]: return {"error":"Lot %d is %s and cannot move." % [lot_id+1,source.state]}
+	if source.has("load"): return {"error":"Lot %d is packed in load %s." % [lot_id+1,source.load]}
 	if quantity<1 or quantity>int(source.quantity): return {"error":"Move 1–%d units of lot %d." % [int(source.quantity),lot_id+1]}
 	if not zone_accepts(destination,source.state): return {"error":"%s cannot hold %s stock." % [to,source.state]}
 	if source.zone==to: return {"error":"Lot %d is already in %s." % [lot_id+1,to]}
@@ -448,7 +455,7 @@ static func slotting_preview(ledger: Dictionary, item: String, to_zone: String, 
 	var moving: int=0
 	var moved_lots: Array=[]
 	for record in ledger.lots:
-		if record.item==item and record.zone==from and record.state in ["available","finished"] and int(record.quantity)>0:
+		if record.item==item and record.zone==from and record.state in ["available","finished"] and int(record.quantity)>0 and not record.has("load"):
 			moving+=int(record.quantity)
 			moved_lots.append(record.id)
 	var counts: Dictionary=picks_per_item(ledger)
@@ -459,7 +466,7 @@ static func slotting_preview(ledger: Dictionary, item: String, to_zone: String, 
 	if moving>free_space(ledger,to_zone,item):
 		var need: int=moving-free_space(ledger,to_zone,item)
 		for record in ledger.lots:
-			if record.zone==to_zone and record.item!=item and record.state in ["available","finished"] and int(record.quantity)>=need and free_space(ledger,from,record.item)>=int(record.quantity):
+			if record.zone==to_zone and record.item!=item and not record.has("load") and record.state in ["available","finished"] and int(record.quantity)>=need and free_space(ledger,from,record.item)>=int(record.quantity):
 				var other: int=int(counts.get(record.item,0))
 				var back: int=travel_minutes(ledger,from,out_zone,"pick")
 				var here: int=travel_minutes(ledger,to_zone,out_zone,"pick")
@@ -612,11 +619,37 @@ static func complete_work_order(ledger: Dictionary, order_entry: Dictionary, min
 static func ship(ledger: Dictionary, lot_id: int, quantity: int, shipment: String, minute: int, order: int=-1) -> Dictionary:
 	var source: Dictionary=lot(ledger,lot_id)
 	if source.is_empty() or source.state!="finished" or quantity<1 or quantity>int(source.quantity) or not Items.valid_id(shipment): return {"error":"Ship 1 or more units of a finished lot on a named shipment."}
+	if source.has("load"): return {"error":"Lot %d is packed in load %s." % [lot_id+1,source.load]}
+	if order>=0 and int(source.get("order",order))!=order: return {"error":"Lot %d is held for order %02d." % [lot_id+1,int(source.order)+1]}
 	if lots_full(ledger): return {"error":LOTS_FULL}
 	var from: String=source.zone
 	var shipped: Dictionary=split(ledger,source,quantity,"shipped","",{"shipment":shipment} if order<0 else {"shipment":shipment,"order":order})
 	log_move(ledger,"ship",int(shipped.id),quantity,from,shipment,minute)
 	return {"lot":shipped}
+
+## Splits `quantity` units off the given finished lots (packable) into one packed load; they stay in their zone until
+## the load's truck leaves (ship_load). Returns the packed lots' ids. The caller has checked quantity and lots_full.
+static func pack_lots(ledger: Dictionary, rows: Array, quantity: int, load_id: String, order: int, minute: int) -> Array:
+	var packed: Array=[]
+	for record in rows:
+		if quantity<1: break
+		var take: int=mini(quantity,int(record.quantity))
+		var part: Dictionary=split(ledger,record,take,"finished",record.zone,{"load":load_id} if order<0 else {"load":load_id,"order":order})
+		log_move(ledger,"pack",int(part.id),take,part.zone,load_id,minute)
+		packed.append(int(part.id))
+		quantity-=take
+	return packed
+
+static func lots_in_load(ledger: Dictionary, load_id: String) -> Array:
+	return ledger.get("lots",[]).filter(func(record): return record.get("load","")==load_id)
+
+## The packed lots leave with their truck.
+static func ship_load(ledger: Dictionary, load_id: String, shipment: String, minute: int) -> void:
+	for record in lots_in_load(ledger,load_id):
+		log_move(ledger,"ship",int(record.id),int(record.quantity),record.zone,shipment,minute)
+		record.state="shipped"
+		record.zone=""
+		record.shipment=shipment
 
 ## Units already returned against a shipped lot; the shipped lot keeps its original quantity as history.
 static func returned_from(ledger: Dictionary, shipped_id: int) -> int:
@@ -1412,6 +1445,7 @@ static func lot_issue(ledger: Dictionary, index: int, zone_ids: Array) -> String
 		if int(record.reservation)<0: return "%s is reserved without a reservation." % label
 	if record.state=="shipped" and not Items.valid_id(record.shipment): return "%s is shipped without a shipment." % label
 	if record.has("order") and not Units.whole(record.order,0,100000): return "%s order link is invalid." % label
+	if record.has("load") and (not record.load is String or record.state not in ["finished","shipped","blocked"]): return "%s load link is invalid." % label
 	if record.has("reason") and not record.reason is String: return "%s reason is invalid." % label
 	if record.has("waiting_hold") and (record.state!="blocked" or not record.get("reason") is String): return "%s waiting hold is invalid." % label
 	return ""
