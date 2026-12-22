@@ -1,6 +1,6 @@
 # Introductory session: 75 minutes
 
-**For an instructor who did not build the game.** Everything needed to run a first session with new supervisors or operations students: preparation, plan, debrief, fallback and record sheets.
+**For an instructor who did not build the game.** A complete draft pack for a first session with new supervisors or operations students: preparation, plan, debrief, fallback and record sheets.
 
 **Draft, not reviewed.** No instructor has run this session yet ([#436](https://github.com/02perstack/under-new-management/issues/436)). Every timing is a proposal to measure in a pilot.
 
