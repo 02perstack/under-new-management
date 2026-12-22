@@ -164,7 +164,7 @@ func screen() -> void:
 	while shell.has_meta("market_busy"): await process_frame
 	await process_frame
 	var market=shell.get_meta("market")
-	var shown: Dictionary=shell.get_meta("market_round")
+	var shown: Dictionary=shell.get_meta("market_store").last
 	check(market.step==shown.shifts and shown.shifts>0 and shown.shifts<Round.QUARTER_SHIFTS and shell.menu_box.get_node_or_null("MarketRound")!=null,
 		"A round plays out and shows its result.")
 	var replay: Dictionary=Round.play(MarketPanel.opening(7),0,choices({"price":Market.LIST_PRICE}),shown.shifts)
