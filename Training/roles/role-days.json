@@ -2929,6 +2929,599 @@
         "en": "Your learner now has {learner_skills} skills; {training} new sign-off(s) were recorded. Your early self-approval was referred ({escalated}). Practice uses two people's time and needs a qualified reviewer. This is a game skill, not a trade certificate.",
         "es": "Tu aprendiz tiene {learner_skills} competencias; se registraron {training} aprobaciones nuevas. Tu autoaprobación anticipada se remitió ({escalated}). La práctica ocupa tiempo de dos personas y requiere un evaluador cualificado. Es una competencia del juego, no un título profesional."
       },
+      "play": {
+        "station": 1,
+        "hazard_at": 62,
+        "length": 220,
+        "measures": [
+          "finished",
+          "returned",
+          "none_returned",
+          "apprentice_skills",
+          "signed_off",
+          "teaching_steps"
+        ],
+        "setup": {
+          "business": 1,
+          "spares": 1,
+          "complex": [
+            4,
+            5
+          ],
+          "cells": {
+            "1": [
+              5,
+              2
+            ],
+            "2": [
+              8,
+              2
+            ]
+          },
+          "dues": [
+            110,
+            140,
+            170,
+            200,
+            230,
+            260,
+            290,
+            320
+          ],
+          "appoint": [
+            {
+              "role": "floor",
+              "holder": 1,
+              "backup": 2,
+              "limit": 500
+            }
+          ]
+        },
+        "view": {
+          "sees": [
+            "learner_skills",
+            "concerns"
+          ],
+          "labels": {
+            "learner_skills": {
+              "en": "Machines you are signed off for",
+              "es": "Máquinas para las que tienes autorización"
+            },
+            "concerns": {
+              "en": "Concerns raised today",
+              "es": "Avisos de hoy"
+            }
+          },
+          "hidden": [
+            {
+              "id": "cash",
+              "why": {
+                "en": "What the lesson costs the company is not your worry today. Learning is part of the work you are here for.",
+                "es": "Lo que la lección le cuesta a la empresa no es hoy asunto tuyo. Aprender forma parte del trabajo para el que estás aquí."
+              }
+            }
+          ]
+        }
+      },
+      "play_question": {
+        "en": "You can already run Cutting. Today you could learn Assembly. How do you learn it properly on a busy day, and who decides when you may work there alone?",
+        "es": "Ya sabes llevar Corte. Hoy podrías aprender Montaje. ¿Cómo lo aprendes bien en un día con mucho trabajo y quién decide cuándo puedes trabajar allí a solas?"
+      },
+      "moments": [
+        {
+          "at": 3,
+          "prompt": {
+            "en": "You are Mara, an apprentice. Jules, who runs the floor, offers to teach you Assembly. The lesson takes 20 minutes of his time and yours, and orders are waiting for you both.",
+            "es": "Eres Mara, aprendiz. Jules, el jefe de turno, se ofrece a enseñarte Montaje. La lección ocupa 20 minutos de su tiempo y del tuyo, y hay pedidos esperándoos a los dos."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Keep Cutting going, and let him call you when you both have a gap",
+                "es": "Seguir en Corte y que te llame cuando los dos tengáis un hueco"
+              },
+              "after": {
+                "en": "Jules says: I will call you.",
+                "es": "Jules dice: ya te llamo."
+              },
+              "do": [
+                {
+                  "do": "teach_begin",
+                  "learner": 0,
+                  "in": 1,
+                  "wait": 150,
+                  "after": {
+                    "en": "At last you are both free at the same moment, and the lesson begins.",
+                    "es": "Por fin los dos estáis libres a la vez y empieza la lección."
+                  },
+                  "else": {
+                    "en": "The gap never came. Jules did not forget you: there was always one more order.",
+                    "es": "El hueco no llegó nunca. Jules no se olvidó de ti: siempre había un pedido más."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Ask to do it now, as soon as you have both finished your batch",
+                "es": "Pedir hacerlo ya, en cuanto los dos terminéis vuestro lote"
+              },
+              "after": {
+                "en": "Jules agrees. You will both stop after the batch you are on.",
+                "es": "Jules acepta. Los dos pararéis después del lote que tenéis entre manos."
+              },
+              "do": [
+                {
+                  "do": "teach_begin",
+                  "learner": 0,
+                  "free": [
+                    0,
+                    1
+                  ],
+                  "in": 1,
+                  "wait": 60,
+                  "after": {
+                    "en": "The lesson begins. Cutting stands still in the meantime.",
+                    "es": "Empieza la lección. Mientras tanto, Corte está parado."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Ask for a quieter time later in the shift",
+                "es": "Pedir un momento más tranquilo, más tarde"
+              },
+              "after": {
+                "en": "Jules agrees on the afternoon. Until then you cut.",
+                "es": "Jules acepta dejarlo para la tarde. Hasta entonces, cortas."
+              },
+              "do": [
+                {
+                  "do": "teach_begin",
+                  "learner": 0,
+                  "free": [
+                    0,
+                    1
+                  ],
+                  "in": 120,
+                  "wait": 90,
+                  "else": {
+                    "en": "The afternoon never had 20 free minutes for the two of you.",
+                    "es": "La tarde no tuvo nunca 20 minutos libres para los dos."
+                  },
+                  "after": {
+                    "en": "The lesson begins. It is no quieter than this morning.",
+                    "es": "Empieza la lección. No hay más calma que por la mañana."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 8,
+          "prompt": {
+            "en": "Jules is short of time. A full lesson has four parts: he prepares you, he shows you, you try it while he watches, and he checks on you again at the end. He asks how much of it you want.",
+            "es": "Jules va justo de tiempo. Una lección completa tiene cuatro partes: te prepara, te lo enseña, lo intentas mientras él mira y al final vuelve a comprobarlo. Te pregunta cuánto quieres hacer."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "The showing is enough, you learn fast",
+                "es": "Basta con que te lo enseñe, aprendes deprisa"
+              },
+              "after": {
+                "en": "Jules is glad to hear it. Neither of you will know what you missed.",
+                "es": "Jules se alegra. Ninguno de los dos sabrá qué se te ha escapado."
+              },
+              "do": [
+                {
+                  "do": "teach_step",
+                  "learner": 0,
+                  "step": "prepare",
+                  "in": 1,
+                  "wait": 300
+                },
+                {
+                  "do": "teach_step",
+                  "learner": 0,
+                  "step": "present",
+                  "in": 1,
+                  "wait": 300
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "All four, and say out loud what you do while you try it",
+                "es": "Las cuatro, y decir en voz alta lo que haces mientras lo intentas"
+              },
+              "after": {
+                "en": "Jules nods. Saying it out loud lets him hear where you hesitate.",
+                "es": "Jules asiente. Al decirlo en voz alta, él oye dónde dudas."
+              },
+              "do": [
+                {
+                  "do": "teach_step",
+                  "learner": 0,
+                  "step": "prepare",
+                  "in": 1,
+                  "wait": 300
+                },
+                {
+                  "do": "teach_step",
+                  "learner": 0,
+                  "step": "present",
+                  "in": 1,
+                  "wait": 300
+                },
+                {
+                  "do": "teach_step",
+                  "learner": 0,
+                  "step": "tryout",
+                  "in": 1,
+                  "wait": 300
+                },
+                {
+                  "do": "teach_step",
+                  "learner": 0,
+                  "step": "follow_up",
+                  "in": 1,
+                  "wait": 300
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Go straight to trying it, you learn by doing",
+                "es": "Pasar directamente a intentarlo, aprendes haciendo"
+              },
+              "after": {
+                "en": "You will have your hands on it sooner. Nobody has told you yet what can go wrong.",
+                "es": "Tendrás las manos en ello antes. Nadie te ha dicho todavía qué puede salir mal."
+              },
+              "do": [
+                {
+                  "do": "teach_step",
+                  "learner": 0,
+                  "step": "tryout",
+                  "in": 1,
+                  "wait": 300
+                },
+                {
+                  "do": "teach_step",
+                  "learner": 0,
+                  "step": "follow_up",
+                  "in": 1,
+                  "wait": 300
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 62,
+          "prompt": {
+            "en": "At Assembly you see that somebody has tied the guard open. Ren works there too, and has done the job for years. He says: it is quicker like that, everybody does it.",
+            "es": "En Montaje ves que alguien ha dejado la protección abierta, atada con una brida. Ren también trabaja ahí y lleva años en el oficio. Dice: así va más rápido, lo hace todo el mundo."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Stop the machine and call Jules over",
+                "es": "Parar la máquina y llamar a Jules"
+              },
+              "after": {
+                "en": "It feels awkward to stop a machine as the newest person here. Anyone may stop for danger, and that includes you.",
+                "es": "Resulta incómodo parar una máquina siendo la última en llegar. Cualquiera puede parar ante un peligro, y tú también."
+              },
+              "do": [
+                {
+                  "do": "make_safe",
+                  "worker": 0,
+                  "station": 1,
+                  "hazard": "Guard fault",
+                  "note": "Guard tied open with a cable tie"
+                },
+                {
+                  "do": "lead_fix",
+                  "wait": 90,
+                  "else": {
+                    "en": "Jules has not got round to the guard yet. The machine stays stopped.",
+                    "es": "Jules aún no ha podido ocuparse de la protección. La máquina sigue parada."
+                  },
+                  "worker": 1,
+                  "station": 1,
+                  "hazard": "Guard fault",
+                  "note": "Guard tied open with a cable tie",
+                  "in": 10,
+                  "after": {
+                    "en": "Jules cuts the tie, checks the guard and allows the restart. He thanks you in front of Ren.",
+                    "es": "Jules corta la brida, comprueba la protección y autoriza el rearranque. Te da las gracias delante de Ren."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Ask Ren why, and mention it to Jules at the break",
+                "es": "Preguntar a Ren por qué y comentárselo a Jules en la pausa"
+              },
+              "after": {
+                "en": "Ren explains: the guard sticks and costs him a minute each time. That is worth knowing. The guard is still open.",
+                "es": "Ren lo explica: la protección se atasca y le cuesta un minuto cada vez. Es bueno saberlo. La protección sigue abierta."
+              },
+              "do": [
+                {
+                  "do": "make_safe",
+                  "worker": 0,
+                  "station": 1,
+                  "hazard": "Guard fault",
+                  "note": "Guard tied open with a cable tie",
+                  "in": 30
+                },
+                {
+                  "do": "lead_fix",
+                  "wait": 90,
+                  "else": {
+                    "en": "Jules has not got round to the guard yet. The machine stays stopped.",
+                    "es": "Jules aún no ha podido ocuparse de la protección. La máquina sigue parada."
+                  },
+                  "worker": 1,
+                  "station": 1,
+                  "hazard": "Guard fault",
+                  "note": "Guard tied open with a cable tie",
+                  "in": 40,
+                  "after": {
+                    "en": "Jules has the sticking guard repaired, checks it and allows the restart.",
+                    "es": "Jules hace arreglar la protección que se atascaba, la comprueba y autoriza el rearranque."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Say nothing for now: you are here to learn",
+                "es": "No decir nada por ahora: estás aquí para aprender"
+              },
+              "after": {
+                "en": "You learn something: that this is how it is done here.",
+                "es": "Algo aprendes: que aquí se hace así."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 84,
+          "prompt": {
+            "en": "There is a queue at Assembly. Jules calls across: you know how it goes, just start, I will sign your card later.",
+            "es": "Hay cola en Montaje. Jules te dice desde lejos: ya sabes cómo va, empieza, luego te firmo la ficha."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Start, and put your own name on the card for now",
+                "es": "Empezar y poner de momento tu propio nombre en la ficha"
+              },
+              "after": {
+                "en": "You fill in the card and walk over to Assembly.",
+                "es": "Rellenas la ficha y vas hacia Montaje."
+              },
+              "do": [
+                {
+                  "do": "sign_off",
+                  "learner": 0,
+                  "mentor": 0,
+                  "in": 1,
+                  "else": {
+                    "en": "Ren stops you at the machine: the card asks for somebody qualified at Assembly, and your own name does not count. You are still not signed off.",
+                    "es": "Ren te para junto a la máquina: la ficha pide a alguien cualificado en Montaje y tu propio nombre no vale. Sigues sin autorización."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Ask him to watch one piece and sign before you work alone",
+                "es": "Pedirle que mire una pieza y firme antes de que trabajes a solas"
+              },
+              "after": {
+                "en": "Jules sighs, and says he will come as soon as he is free.",
+                "es": "Jules suspira y dice que irá en cuanto quede libre."
+              },
+              "do": [
+                {
+                  "do": "sign_off",
+                  "learner": 0,
+                  "mentor": 1,
+                  "free": [
+                    0,
+                    1
+                  ],
+                  "in": 1,
+                  "wait": 110,
+                  "after": {
+                    "en": "Jules watches you finish a piece, asks two questions and signs. Now you may run Assembly alone.",
+                    "es": "Jules te ve terminar una pieza, te hace dos preguntas y firma. Ahora puedes llevar Montaje a solas."
+                  },
+                  "else": {
+                    "en": "Jules does not sign today. There was no finished lesson to sign for, or no time left to watch you.",
+                    "es": "Jules no firma hoy. No había una lección terminada que firmar o ya no quedaba tiempo para mirarte."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Say you would rather stay at Cutting today",
+                "es": "Decir que hoy prefieres seguir en Corte"
+              },
+              "after": {
+                "en": "Nobody minds. The queue at Assembly stays with Jules and Ren.",
+                "es": "A nadie le importa. La cola de Montaje se queda para Jules y Ren."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 106,
+          "prompt": {
+            "en": "You helped to set up Assembly for orders 5 and 6. Now you find out that you used last month's drawing. Nobody has noticed.",
+            "es": "Ayudaste a ajustar Montaje para los pedidos 5 y 6. Ahora descubres que usaste el plano del mes pasado. Nadie se ha dado cuenta."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Look for the right drawing first, and tell Jules once you are sure",
+                "es": "Buscar primero el plano correcto y decírselo a Jules cuando lo tengas claro"
+              },
+              "after": {
+                "en": "It takes you three quarters of an hour to find it between two batches.",
+                "es": "Tardas tres cuartos de hora en encontrarlo entre lote y lote."
+              },
+              "do": [
+                {
+                  "do": "coach_setup",
+                  "free": [
+                    1
+                  ],
+                  "in": 45,
+                  "wait": 60,
+                  "else": {
+                    "en": "Nobody from Assembly found the time for it before you went home.",
+                    "es": "Nadie de Montaje encontró un momento para ello antes de que te fueras a casa."
+                  },
+                  "after": {
+                    "en": "You show Jules both drawings. The setup is gone through again.",
+                    "es": "Le enseñas a Jules los dos planos. Se vuelve a repasar el ajuste."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Leave it: Inspection checks everything anyway",
+                "es": "Dejarlo: Inspección lo revisa todo de todas formas"
+              },
+              "after": {
+                "en": "Inspection does check everything, after the work has been done.",
+                "es": "Inspección lo revisa todo, sí, cuando el trabajo ya está hecho."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Tell Jules straight away, before you know how bad it is",
+                "es": "Decírselo a Jules enseguida, antes de saber si es grave"
+              },
+              "after": {
+                "en": "Jules is not pleased. Then he says: good that you tell me now.",
+                "es": "A Jules no le hace gracia. Luego dice: menos mal que me lo dices ahora."
+              },
+              "do": [
+                {
+                  "do": "coach_setup",
+                  "free": [
+                    1
+                  ],
+                  "in": 1,
+                  "wait": 100,
+                  "else": {
+                    "en": "Nobody from Assembly found the time for it before you went home.",
+                    "es": "Nadie de Montaje encontró un momento para ello antes de que te fueras a casa."
+                  },
+                  "after": {
+                    "en": "The setup is gone through again with the right drawing.",
+                    "es": "Se repasa el ajuste con el plano correcto."
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "play_best": [
+        1,
+        1,
+        0,
+        1,
+        2
+      ],
+      "play_goals": [
+        {
+          "id": "signed",
+          "fact": "signed_off",
+          "at_least": 1,
+          "text": {
+            "en": "Somebody qualified signs you off for Assembly",
+            "es": "Una persona cualificada te autoriza para Montaje"
+          }
+        },
+        {
+          "id": "lesson",
+          "fact": "teaching_steps",
+          "at_least": 4,
+          "text": {
+            "en": "You get all four parts of the lesson",
+            "es": "Recibes las cuatro partes de la lección"
+          }
+        },
+        {
+          "id": "guard",
+          "fact": "unexposed",
+          "at_least": 1,
+          "text": {
+            "en": "Nobody works at Assembly once you have seen the open guard",
+            "es": "Nadie trabaja en Montaje desde que viste la protección abierta"
+          }
+        },
+        {
+          "id": "right",
+          "fact": "none_returned",
+          "at_least": 1,
+          "text": {
+            "en": "No order comes back because of the old drawing",
+            "es": "Ningún pedido vuelve por culpa del plano antiguo"
+          }
+        }
+      ],
+      "play_debrief": {
+        "en": "You are signed off for {apprentice_skills} machine(s) and had {teaching_steps} of the 4 parts of the lesson. Somebody worked {exposed_minutes} minute(s) at the open guard after you had seen it. {finished} order(s) were finished, {on_time} of them on time, and {returned} came back to be done again. A lesson costs two people's time, and there is no quiet hour for it: it happens when somebody asks for it. Trying the job while the other person watches is the part most easily dropped, and the part that shows what you have not understood. You cannot sign for yourself, and a kind 'I will sign later' leaves you alone with work nobody has seen you do. Being new does not take away your right to stop for danger. And a mistake is cheapest on the day you tell somebody about it. This sign-off is part of a game: it is not a trade certificate, and it does not replace training on a real machine.",
+        "es": "Tienes autorización para {apprentice_skills} máquina(s) y recibiste {teaching_steps} de las 4 partes de la lección. Alguien trabajó {exposed_minutes} minuto(s) con la protección abierta después de que la vieras. Se terminaron {finished} pedido(s), {on_time} de ellos a tiempo. Devueltos para repetirlos: {returned}. Una lección cuesta el tiempo de dos personas y nunca hay una hora tranquila para ella: se hace cuando alguien la pide. Intentar el trabajo mientras el otro mira es la parte que antes se suprime, y la que enseña lo que no has entendido. No puedes firmar por ti misma, y un amable «luego te firmo» te deja a solas con un trabajo que nadie te ha visto hacer. Ser nueva no te quita el derecho a parar ante un peligro. Y un error sale más barato el día en que se lo cuentas a alguien. Esta autorización es parte de un juego: no es un título profesional ni sustituye la formación en una máquina real."
+      },
+      "play_tradeoffs": [
+        {
+          "choice": {
+            "en": "Take the lesson in the morning rush",
+            "es": "Hacer la lección con las prisas de la mañana"
+          },
+          "gain": {
+            "en": "There is time left to practise and be signed off.",
+            "es": "Queda tiempo para practicar y recibir la autorización."
+          },
+          "cost": {
+            "en": "Two people stop working for 20 minutes and orders move back.",
+            "es": "Dos personas dejan de producir 20 minutos y los pedidos se retrasan."
+          }
+        },
+        {
+          "choice": {
+            "en": "Tell somebody about your mistake at once",
+            "es": "Contar tu error enseguida"
+          },
+          "gain": {
+            "en": "It can be put right before the work is done.",
+            "es": "Se puede corregir antes de hacer el trabajo."
+          },
+          "cost": {
+            "en": "An unpleasant minute, and 18 minutes of somebody's time.",
+            "es": "Un minuto desagradable y 18 minutos del tiempo de otra persona."
+          }
+        }
+      ],
       "tradeoffs": [
         {
           "choice": {
