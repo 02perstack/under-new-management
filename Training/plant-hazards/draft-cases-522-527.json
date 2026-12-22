@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Draft control, storage and racking scenarios (#522, #524, #525, #526, #527). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources are to be confirmed. Issue #523 is a parent tracker for #524-#531 and has no case of its own. sim_hazard null means no report-book hazard label fits, so the scenario is not measured on the floor.",
+  "note": "Draft control, storage and racking scenarios (#522, #524, #525, #526, #527). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources checked 2026-12-21; #527 has only two university sources. Issue #523 is a parent tracker for #524-#531 and has no case of its own. sim_hazard null means no report-book hazard label fits, so the scenario is not measured on the floor.",
   "jurisdiction_profiles": [
     "New South Wales",
     "federal OSHA (general industry)"
@@ -63,12 +63,12 @@
           "pattern": "bypass_for_afternoon",
           "benefit": "The customer sees a full line, and the manager's schedule holds.",
           "cost": "A machine runs with its protection bypassed, and the next person to clear it has no warning.",
-          "debrief": "A bypass made under pressure is taken on by whoever is on the machine, and it can outlast the visit.",
+          "debrief": "A bypass made under pressure is taken on by whoever is on the machine, and it can outlast the visit. NSW guidance, on the date checked, expects guarding to be made as hard to bypass or disable as is reasonably practicable.",
           "es": {
             "label": "Anular el enclavamiento por la tarde y restablecerlo después de la visita, porque el responsable es el jefe",
             "benefit": "El cliente ve una línea llena, y el calendario del jefe se mantiene.",
             "cost": "Una máquina funciona con su protección anulada, y quien la despeje después no tiene aviso.",
-            "debrief": "Un bypass hecho bajo presión lo asume quien esté en la máquina, y puede durar más que la visita."
+            "debrief": "Un bypass hecho bajo presión lo asume quien esté en la máquina, y puede durar más que la visita. La guía de Nueva Gales del Sur, en la fecha consultada, espera que las protecciones sean tan difíciles de anular o desactivar como sea razonablemente practicable."
           }
         }
       ],
@@ -85,19 +85,48 @@
       "sources": [
         {
           "jurisdiction": "New South Wales",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "approved code of practice",
+          "title": "SafeWork NSW, Managing the risks of plant in the workplace",
+          "url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0019/52156/Code-of-practice_Managing-the-risks-of-plant-in-the-workplace_2022.pdf",
+          "version": "amended December 2022",
+          "claim": "Guarding should be as hard to bypass or disable as reasonably practicable, and interlocked guards prevent operation until the guard is closed.",
+          "checked": "2026-12-21"
         },
         {
           "jurisdiction": "federal OSHA (general industry)",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "enforceable standard",
+          "title": "OSHA, 1910.212 General requirements for all machines",
+          "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.212",
+          "version": "no date shown on the page",
+          "claim": "Machines must be guarded against point of operation and moving part hazards; the general paragraphs do not themselves require an interlock.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "Rowan University, 2.6 General University Machine Guarding Requirements",
+          "url": "https://sites.rowan.edu/facilities/_docs/machine-guarding/2.6-machine-guarding-general-guarding-requirements.pdf",
+          "version": "no date shown on the page",
+          "claim": "Guards are not to be bypassed in operation, and any exception needs a thoroughly documented review first.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "University of Florida Environmental Health and Safety, Shop Safety & Machine Guarding Policy",
+          "url": "https://www.ehs.ufl.edu/policies/shop-safety-machine-guarding-policy/",
+          "version": "no date shown on the page",
+          "claim": "Guards are not to be disabled, and supervisors and the safety office can halt unsafe work.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "Montana State University, Machine Guarding Program",
+          "url": "https://www.montana.edu/srm/occupationalhealthsafety/machineguarding.html",
+          "version": "Effective 2024",
+          "claim": "Employees are not to bypass guards, and missing or ineffective guards are reported immediately.",
+          "checked": "2026-12-21"
         }
       ],
       "es": {
@@ -151,12 +180,12 @@
           "pattern": "drain_and_reroute",
           "benefit": "People and trolleys avoid the wet area while the source and drain are sorted.",
           "cost": "The route is longer, and the trolley schedule slips.",
-          "debrief": "Rerouting is defensible as a holding measure when the source takes time, not as the fix itself.",
+          "debrief": "Rerouting is defensible as a holding measure when the source takes time, not as the fix itself. US federal rules, on the date checked, expect a floor hazard to be fixed before use, or people kept off it until it is.",
           "es": {
             "label": "Cambiar el drenaje y mantener a personas y carros lejos de la zona hasta que se arregle",
             "benefit": "Personas y carros evitan la zona mojada mientras se resuelven el origen y el desagüe.",
             "cost": "La ruta es más larga, y el horario de los carros se retrasa.",
-            "debrief": "Desviar el paso es defendible como medida provisional cuando el origen tarda; no es la solución en sí."
+            "debrief": "Desviar el paso es defendible como medida provisional cuando el origen tarda; no es la solución en sí. Las normas federales de EE. UU., en la fecha consultada, esperan que un peligro en el suelo se corrija antes de usarlo, o que se impida el paso hasta entonces."
           }
         },
         {
@@ -188,19 +217,48 @@
       "sources": [
         {
           "jurisdiction": "New South Wales",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "regulator guidance",
+          "title": "SafeWork NSW, Slips, trips and falls on the same level",
+          "url": "https://www.safework.nsw.gov.au/hazards-a-z/slips-trips-and-falls-on-the-same-level",
+          "version": "no date shown on the page",
+          "claim": "Controls include drainage, containing spills and checking machines for leaks, with signs and non-slip footwear as lesser measures.",
+          "checked": "2026-12-21"
         },
         {
           "jurisdiction": "federal OSHA (general industry)",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "enforceable standard",
+          "title": "OSHA, 1910.22 General requirements (walking-working surfaces)",
+          "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.22",
+          "version": "no date shown on the page",
+          "claim": "Floors are kept clean and, where feasible, dry, free of leaks and spills, and hazards are corrected or guarded before use.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "University of Tennessee Environmental Health & Safety, Slip, Trip, and Fall Prevention (GS-040)",
+          "url": "https://ehs.utk.edu/?p=875",
+          "version": "revised 04/01/2014",
+          "claim": "Slip-resistant footwear alone is not enough, and slip hazards should be removed promptly.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "Stanford Environmental Health & Safety, Slip, Trip, and Fall Prevention",
+          "url": "https://ehs-library.stanford.edu/topic/general-workplace-safety/slip-trip-and-fall-prevention",
+          "version": "no date shown on the page",
+          "claim": "Wet areas that cannot be dried are barricaded and signed, and footwear is combined with other controls.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "University of Nebraska-Lincoln Environmental Health and Safety, Slips, Trips, Falls - Reducing Risk and Avoiding Injury",
+          "url": "https://ehs.unl.edu/sites/unl.edu.business-and-finance.university-operations.ehs/files/media/file/s-slips_trips_falls.pdf",
+          "version": "Revised 3/23",
+          "claim": "Leaking machinery and equipment should be repaired to prevent slick floors, and wet process areas need drainage.",
+          "checked": "2026-12-21"
         }
       ],
       "es": {
@@ -254,12 +312,12 @@
           "pattern": "trial_and_review",
           "benefit": "Operators' experience shapes the choice, and the tray edge is checked during the trial.",
           "cost": "The cut risk stays for the trial week, and the trial needs careful recording.",
-          "debrief": "A trial is defensible when it runs alongside the hazard fix, not in place of it.",
+          "debrief": "A trial is defensible when it runs alongside the hazard fix, not in place of it. Fit and dexterity belong in the trial, because thicker gloves can cost grip.",
           "es": {
             "label": "Probar dos tipos de guante con operarios en la línea durante una semana, y mantener el borde de la bandeja bajo revisión",
             "benefit": "La experiencia de los operarios guía la elección, y el borde de la bandeja se revisa durante la prueba.",
             "cost": "El riesgo de corte continúa durante la semana de prueba, y la prueba necesita un registro cuidadoso.",
-            "debrief": "Una prueba es defendible cuando se hace junto a la corrección del peligro, no en lugar de ella."
+            "debrief": "Una prueba es defendible cuando se hace junto a la corrección del peligro, no en lugar de ella. El ajuste y la destreza deben formar parte de la prueba, porque los guantes más gruesos pueden restar agarre."
           }
         },
         {
@@ -269,12 +327,12 @@
           "pattern": "cheaper_and_care",
           "benefit": "The cost falls, and the purchasing target is met.",
           "cost": "The hazard at the tray stays, and operators are asked to manage a cut risk with their attention.",
-          "debrief": "Asking for more care leaves the edge in place. Gloves cannot protect against a hazard that has not been removed.",
+          "debrief": "Asking for more care leaves the edge in place. Gloves are a last line of protection and do not remove the hazard.",
           "es": {
             "label": "Comprar los guantes más baratos en todas las tallas y pedir a los operarios más cuidado al manipular junto al borde",
             "benefit": "El coste baja y se cumple el objetivo de compras.",
             "cost": "El peligro de la bandeja sigue, y se pide a los operarios que controlen un riesgo de corte con su atención.",
-            "debrief": "Pedir más cuidado deja el borde como está. Los guantes no protegen de un peligro que no se ha eliminado."
+            "debrief": "Pedir más cuidado deja el borde como está. Los guantes son la última barrera y no eliminan el peligro."
           }
         }
       ],
@@ -291,19 +349,57 @@
       "sources": [
         {
           "jurisdiction": "New South Wales",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "approved code of practice",
+          "title": "SafeWork NSW, How to manage work health and safety risks",
+          "url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0012/50070/How-to-manage-work-health-and-safety-risks-COP.pdf",
+          "version": "no date shown on the page",
+          "claim": "Protective equipment is a last resort and must be of suitable size and fit and reasonably comfortable.",
+          "checked": "2026-12-21"
         },
         {
           "jurisdiction": "federal OSHA (general industry)",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "enforceable standard",
+          "title": "OSHA, 1910.138 Hand protection",
+          "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.138",
+          "version": "no date shown on the page",
+          "claim": "Employers select hand protection for cut and other hazards according to the task, conditions, duration and hazards.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "enforceable standard",
+          "title": "OSHA, 1910.132 General requirements (personal protective equipment)",
+          "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.132",
+          "version": "no date shown on the page",
+          "claim": "Protective equipment must fit each employee, and damaged items are not to be used.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "University of Missouri Environmental Health & Safety, Protective Gloves",
+          "url": "https://ehs.missouri.edu/program-areas/personal-protection/protective-gloves",
+          "version": "no date shown on the page",
+          "claim": "Glove choice follows a hazard assessment; fit and dexterity matter, and thicker gloves reduce dexterity.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "Cornell University Environment, Health and Safety, 3.4 Hand Protection",
+          "url": "https://ehs.cornell.edu/book/export/html/1027",
+          "version": "no date shown on the page",
+          "claim": "Cuts are a mechanical hazard for which particular glove types are chosen.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "University of New Mexico Environmental Health & Safety, Hand Protection - Gloves",
+          "url": "https://ehs.unm.edu/research-safety/hand-protection-gloves.html",
+          "version": "no date shown on the page",
+          "claim": "Gloves are matched to the hazard type and inspected for damage before use.",
+          "checked": "2026-12-21"
         }
       ],
       "es": {
@@ -394,19 +490,57 @@
       "sources": [
         {
           "jurisdiction": "New South Wales",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "approved code of practice",
+          "title": "SafeWork NSW, Managing risks of hazardous chemicals in the workplace",
+          "url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0018/52155/Managing-risks-of-hazardous-chemicals-in-the-workplace-COP.pdf",
+          "version": "no date shown on the page",
+          "claim": "Fire risk is managed by controlling ignition sources and the build-up of flammable substances.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "New South Wales",
+          "type": "regulator guidance",
+          "title": "SafeWork NSW, Flammable substances",
+          "url": "https://www.safework.nsw.gov.au/hazards-a-z/hazardous-chemical/flammable-substances",
+          "version": "no date shown on the page",
+          "claim": "Flammable liquids are kept at the lowest practical quantity at the workplace.",
+          "checked": "2026-12-21"
         },
         {
           "jurisdiction": "federal OSHA (general industry)",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "enforceable standard",
+          "title": "OSHA, 1910.106 Flammable liquids",
+          "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.106",
+          "version": "no date shown on the page",
+          "claim": "In industrial plants, flammable liquids are kept in closed containers, ignition sources are controlled and quantities outside stores or cabinets are limited.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "University of Illinois Division of Research Safety, Flammable Liquids",
+          "url": "https://drs.illinois.edu/SafetyLibrary/FlammableLiquids/",
+          "version": "Last Updated 11/24/2026",
+          "claim": "Solvent containers are kept tightly closed when not in use and away from ignition sources, with flammables in storage cabinets.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "UC Berkeley Environment, Health & Safety, 5.1 Flammables and Combustibles",
+          "url": "https://ehs.berkeley.edu/node/1667",
+          "version": "no date shown on the page",
+          "claim": "Flammables are kept from ignition sources, with a limit on the amount outside a storage cabinet.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "Utah State University, Flammable Liquids Storage Guidelines",
+          "url": "https://research.usu.edu/ehs/training-and-resources/flammable-liquids-storage-guidelines.php",
+          "version": "no date shown on the page",
+          "claim": "Quantities in work areas are kept to the minimum needed, with stated limits outside cabinets.",
+          "checked": "2026-12-21"
         }
       ],
       "es": {
@@ -440,17 +574,17 @@
       "responses": [
         {
           "id": "unload-and-assess",
-          "label": "Unload the damaged bay under competent direction, cordon it off, and have a qualified person assess the rack before any reuse",
+          "label": "Cordon off the damaged bay, have a competent person judge the damage before anything is moved, unload under their direction, and have the rack assessed before any reuse",
           "defensible": true,
           "pattern": "unload_and_assess",
           "benefit": "The load is removed safely, and the rack is judged before it is used again.",
           "cost": "Picking is delayed, and the team is put on careful unloading.",
-          "debrief": "Unloading under direction and assessment before reuse stops the rack being loaded beyond its condition.",
+          "debrief": "Unloading under direction and assessment before reuse stops the rack being loaded beyond its condition. Moving pallets before the damage is judged can itself be unsafe.",
           "es": {
-            "label": "Descargar la zona dañada bajo dirección competente, acordonarla y que una persona cualificada evalúe el bastidor antes de volver a usarlo",
+            "label": "Acordonar la zona dañada, que una persona competente valore el daño antes de mover nada, descargar bajo su dirección y evaluar el bastidor antes de volver a usarlo",
             "benefit": "La carga se retira con seguridad, y el bastidor se juzga antes de volver a usarlo.",
             "cost": "La preparación se retrasa, y el equipo pasa a descargar con mucho cuidado.",
-            "debrief": "Descargar bajo dirección y evaluar antes de reutilizar evita cargar el bastidor más allá de su estado."
+            "debrief": "Descargar bajo dirección y evaluar antes de reutilizar evita cargar el bastidor más allá de su estado. Mover paletas antes de valorar el daño puede ser en sí mismo peligroso."
           }
         },
         {
@@ -497,19 +631,48 @@
       "sources": [
         {
           "jurisdiction": "New South Wales",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "regulator guidance",
+          "title": "SafeWork NSW, Pallet racking fact sheet",
+          "url": "https://www.safework.nsw.gov.au/resource-library/manufacturing/pallet-racking-guide",
+          "version": "no date shown on the page",
+          "claim": "Damage is reported at once for assessment, damaged uprights are replaced or spliced, and rated loads are not exceeded.",
+          "checked": "2026-12-21"
         },
         {
           "jurisdiction": "federal OSHA (general industry)",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "enforceable standard",
+          "title": "OSHA, 1910.176 Handling materials - general",
+          "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.176",
+          "version": "no date shown on the page",
+          "claim": "Tiered storage must be stable and secure against sliding or collapse; the page has no rack damage rule.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "federal OSHA (general industry)",
+          "type": "law",
+          "title": "OSHA, OSH Act of 1970, Section 5 Duties",
+          "url": "https://www.osha.gov/laws-regs/oshact/section5-duties",
+          "version": "no date shown on the page",
+          "claim": "The General Duty Clause requires a workplace free from recognised serious hazards.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "Australia",
+          "type": "university",
+          "title": "University of Queensland, Safe Use of Pallet Racking Guideline",
+          "url": "https://policies.uq.edu.au/document/view-current.php?id=455",
+          "version": "no date shown on the page",
+          "claim": "Stored items are not removed until a competent person has judged the damage, and the rack is not used until repaired and deemed safe.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "Appalachian State University, Pallet Racking Safety Program",
+          "url": "https://appsafety.appstate.edu/sites/default/files/pdf/pallet_racking_safety_pro.pdf",
+          "version": "no date shown on the page",
+          "claim": "A damaged area is isolated at once and a rack design professional evaluates it and directs any unloading or repair.",
+          "checked": "2026-12-21"
         }
       ],
       "es": {

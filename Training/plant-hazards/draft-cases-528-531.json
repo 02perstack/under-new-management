@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Draft radiation, young-worker, lone-work and fitness-for-work scenarios (#528-#531). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources are to be confirmed. sim_hazard null means no report-book hazard label fits, so the scenario is not measured on the floor.",
+  "note": "Draft radiation, young-worker, lone-work and fitness-for-work scenarios (#528-#531). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources were opened and recorded on 2026-12-21. sim_hazard null means no report-book hazard label fits, so the scenario is not measured on the floor.",
   "jurisdiction_profiles": [
     "New South Wales",
     "federal OSHA (general industry)"
@@ -33,12 +33,12 @@
           "pattern": "confirm_licence_and_control",
           "benefit": "The work only goes ahead with licensed operators, controlled access and records in place.",
           "cost": "The job is delayed until licence and access checks are done.",
-          "debrief": "Confirming licences, access and records first is what keeps a controlled source controlled.",
+          "debrief": "Confirming licences, access and records first is what keeps a controlled source controlled. In New South Wales the Environment Protection Authority issues radiation licences; in the United States licensed radioactive material falls to the Nuclear Regulatory Commission or an Agreement State, not OSHA (on the date checked).",
           "es": {
             "label": "Confirmar personal con licencia, acceso controlado y registros antes de que el medidor llegue a la planta",
             "benefit": "El trabajo solo avanza con operadores con licencia, acceso controlado y registros completos.",
             "cost": "El trabajo se retrasa hasta que se completan las comprobaciones de licencia y acceso.",
-            "debrief": "Confirmar primero licencias, acceso y registros es lo que mantiene controlada una fuente controlada."
+            "debrief": "Confirmar primero licencias, acceso y registros es lo que mantiene controlada una fuente controlada. En Nueva Gales del Sur, la Autoridad de Protección Ambiental expide las licencias de radiación; en Estados Unidos, el material radiactivo con licencia corresponde a la Comisión Reguladora Nuclear o a un estado con acuerdo, no a OSHA (en la fecha de consulta)."
           }
         },
         {
@@ -48,12 +48,12 @@
           "pattern": "hold_and_secure",
           "benefit": "The site gets a secure store and a named person before the source is used.",
           "cost": "The contractor's schedule slips, and the cost rises.",
-          "debrief": "Holding the job until a secure store and a responsible person exist is defensible when the site is not yet ready.",
+          "debrief": "Holding the job until a secure store and a responsible person exist is defensible when the site is not yet ready. A secure store means locked, with access limited to authorised people and a record of who takes the gauge out.",
           "es": {
             "label": "Pedir al contratista que aplace el trabajo y preparar un almacén seguro y una persona responsable antes de cualquier uso",
             "benefit": "La planta obtiene un almacén seguro y una persona designada antes de usar la fuente.",
             "cost": "El calendario del contratista se retrasa y el coste sube.",
-            "debrief": "Aplazar el trabajo hasta que existan un almacén seguro y una persona responsable es defendible cuando la planta aún no está preparada."
+            "debrief": "Aplazar el trabajo hasta que existan un almacén seguro y una persona responsable es defendible cuando la planta aún no está preparada. Un almacén seguro significa cerrado con llave, con acceso limitado a personas autorizadas y un registro de quién saca el medidor."
           }
         },
         {
@@ -85,19 +85,57 @@
       "sources": [
         {
           "jurisdiction": "New South Wales",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "regulator guidance",
+          "title": "NSW Environment Protection Authority, Security of sealed radioactive sources",
+          "url": "https://www.epa.nsw.gov.au/Your-environment/Radiation/sealed-radioactive-sources/security-of-sealed-radioactive-sources",
+          "version": "last updated 1 September 2025",
+          "claim": "People responsible for radioactive sources must guard against unauthorised access, with stricter security for the higher source categories.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "New South Wales",
+          "type": "regulator guidance",
+          "title": "NSW Environment Protection Authority, Radiation user licence: criteria",
+          "url": "https://www.epa.nsw.gov.au/node/23801",
+          "version": "no date shown on the page",
+          "claim": "Using regulated radiation material takes a user licence with demonstrated knowledge, and the page lists approved courses that include portable density and moisture gauges.",
+          "checked": "2026-12-21"
         },
         {
           "jurisdiction": "federal OSHA (general industry)",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "regulator guidance",
+          "title": "OSHA, Ionizing Radiation: Standards",
+          "url": "https://www.osha.gov/ionizing-radiation/standards",
+          "version": "no date shown on the page",
+          "claim": "OSHA covers radiation sources not regulated by the NRC; licensed radioactive material is regulated by the NRC or an Agreement State.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "University of North Carolina at Chapel Hill, Radiation Safety Manual - Chapter 16: Nuclear Moisture Gauges",
+          "url": "https://policies.unc.edu/TDClient/2833/Portal/KB/ArticleDet?ID=132067",
+          "version": "no date shown on the page",
+          "claim": "Only trained, authorised people operate the gauge, it is stored locked with keys limited to them, and its use is logged.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "University of Nebraska-Lincoln, Safety Protocol: 241 AM (BE) Neutron Probe",
+          "url": "https://ehs.unl.edu/sites/unl.edu.business-and-finance.university-operations.ehs/files/media/file/SP_SOP_241Am%28Be%29NeutronProbe.pdf",
+          "version": "Revised 3/26",
+          "claim": "Gauge users need training and approval, an unattended gauge needs two independent physical controls, and a use log records who has it and where.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "University of California, Berkeley, 3. Licensing Requirements",
+          "url": "https://ehs.berkeley.edu/node/266",
+          "version": "no date shown on the page",
+          "claim": "Written authorisation is required before taking possession of most radiation sources, including borrowed ones.",
+          "checked": "2026-12-21"
         }
       ],
       "es": {
@@ -136,12 +174,12 @@
           "pattern": "set_limits_and_supervise",
           "benefit": "The starter learns the work within boundaries and supervision, and questions are welcome.",
           "cost": "The supervisor gives up some of the extra help in the short term.",
-          "debrief": "Clear limits and supervision protect a young worker and make the help useful rather than risky.",
+          "debrief": "Clear limits and supervision protect a young worker and make the help useful rather than risky. The limits must include work the law bars: in the United States, on the date checked, federal child labor rules generally keep under-18s off power presses, apart from narrow apprentice and student-learner exceptions.",
           "es": {
             "label": "Fijar límites claros en las tareas, hacer explícita la supervisión y facilitar que se pueda preguntar",
             "benefit": "La persona aprende el trabajo dentro de límites y con supervisión, y las preguntas son bienvenidas.",
             "cost": "El supervisor renuncia a parte de la ayuda extra a corto plazo.",
-            "debrief": "Los límites claros y la supervisión protegen a una persona joven y hacen que su ayuda sea útil en lugar de arriesgada."
+            "debrief": "Los límites claros y la supervisión protegen a una persona joven y hacen que su ayuda sea útil en lugar de arriesgada. Los límites deben incluir el trabajo que la ley prohíbe: en Estados Unidos, en la fecha de consulta, las normas federales de trabajo infantil en general no permiten a menores de 18 años trabajar en prensas mecánicas, salvo excepciones limitadas para aprendices y estudiantes en prácticas."
           }
         },
         {
@@ -151,12 +189,12 @@
           "pattern": "induct_first",
           "benefit": "The starter knows the risks before using them, and the supervisor checks progress.",
           "cost": "The starter's eagerness is slowed, and some jobs are delayed.",
-          "debrief": "Finishing the induction before press work is defensible: nobody can judge what they have not been shown.",
+          "debrief": "Finishing the induction before press work is defensible: nobody can judge what they have not been shown. Induction alone does not clear press work for a sixteen-year-old: check the age rules for your jurisdiction before anyone says yes.",
           "es": {
             "label": "Terminar primero la acogida, mantener a la persona lejos de la prensa hasta entonces y revisar cada turno",
             "benefit": "La persona conoce los riesgos antes de usarlos, y el supervisor revisa el avance.",
             "cost": "El entusiasmo de la persona se frena y algunos trabajos se retrasan.",
-            "debrief": "Terminar la acogida antes del trabajo en la prensa es defendible: nadie puede juzgar lo que no le han enseñado."
+            "debrief": "Terminar la acogida antes del trabajo en la prensa es defendible: nadie puede juzgar lo que no le han enseñado. La acogida por sí sola no autoriza el trabajo en la prensa a una persona de dieciséis años: comprueba las normas de edad de tu jurisdicción antes de que nadie diga que sí."
           }
         },
         {
@@ -188,19 +226,57 @@
       "sources": [
         {
           "jurisdiction": "New South Wales",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "regulator guidance",
+          "title": "SafeWork NSW, For employers (young workers toolkit)",
+          "url": "https://www.safework.nsw.gov.au/resource-library/at-risk-workers/young-workers-toolkit/employers",
+          "version": "no date shown on the page",
+          "claim": "Young workers need a proper induction, more support and supervision, and to feel able to ask and speak up.",
+          "checked": "2026-12-21"
         },
         {
           "jurisdiction": "federal OSHA (general industry)",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "regulator guidance",
+          "title": "OSHA, Employer Responsibilities for Keeping Young Workers Safe",
+          "url": "https://www.osha.gov/young-workers/employer-responsibilities",
+          "version": "no date shown on the page",
+          "claim": "Employers should train and supervise young workers, encourage questions, follow child labor laws and label equipment they may not operate.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "law",
+          "title": "Legal Information Institute, 29 CFR 570.59 (power-driven metal forming, punching and shearing machines)",
+          "url": "https://www.law.cornell.edu/cfr/text/29/570.59",
+          "version": "no date shown on the page",
+          "claim": "Under-18s may not operate, help on, set up or clean most power presses, with a conditional apprentice and student-learner exemption.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "Virginia Cooperative Extension (Virginia Tech), Guidelines for Protecting Youth Workers: Promote Safe Practices and Protect Youth Workers",
+          "url": "https://pubs.ext.vt.edu/BSE/BSE-46/BSE-46.html",
+          "version": "January 29, 2024",
+          "claim": "Supervisors should match tasks to each young worker, train before any machine is used and keep a list of authorised equipment.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "Labor Occupational Health Program, University of California, Berkeley, Small Business Safety Guide: If You Hire Employees Under Age 18",
+          "url": "https://lohp.berkeley.edu/safe-workplace-guide/6",
+          "version": "no date shown on the page",
+          "claim": "Teen tasks must comply with child labor law, with hands-on training, watching and correcting, and room to ask about unclear directions.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "Diane Rohlman, University of Iowa, Workers in their teens and early 20s are more likely to get hurt than older employees",
+          "url": "https://research.uiowa.edu/news/2024/01/workers-their-teens-and-early-20s-are-more-likely-get-hurt-older-employees",
+          "version": "January 4, 2024",
+          "claim": "Train and supervise young workers until key tasks are mastered, check in, and make clear whom to ask.",
+          "checked": "2026-12-21"
         }
       ],
       "es": {
@@ -254,12 +330,12 @@
           "pattern": "lone_work_arrangements",
           "benefit": "The lone worker has a check-in, a reliable way to get help and a route out.",
           "cost": "The arrangements take setup and must be checked each time, and they cannot fully replace a second person.",
-          "debrief": "Lone-work arrangements are defensible when they are tested before the job and the worker agrees they are safe.",
+          "debrief": "Lone-work arrangements are defensible when they are tested before the job and the worker agrees they are safe. First confirm the task is low enough risk for one person; if the risk cannot be brought down, it waits for a second person.",
           "es": {
             "label": "Mantener a una persona, pero añadir antes del trabajo un sistema de contacto periódico, un enlace de alarma que funcione y una ruta de emergencia clara",
             "benefit": "La persona que trabaja sola tiene contacto periódico, una forma fiable de pedir ayuda y una salida.",
             "cost": "Las medidas requieren preparación y comprobación cada vez, y no pueden sustituir del todo a una segunda persona.",
-            "debrief": "Las medidas de trabajo en solitario son defendibles cuando se prueban antes del trabajo y la persona acepta que son seguras."
+            "debrief": "Las medidas de trabajo en solitario son defendibles cuando se prueban antes del trabajo y la persona acepta que son seguras. Primero confirma que la tarea tiene un riesgo lo bastante bajo para una sola persona; si el riesgo no se puede reducir, espera a que haya una segunda."
           }
         },
         {
@@ -269,12 +345,12 @@
           "pattern": "call_if_needed",
           "benefit": "The delivery goes on time with no extra cost.",
           "cost": "A person in a dark yard with weak signal relies on a call they may not be able to make.",
-          "debrief": "Telling someone to call if needed assumes the call can be made. It is not a plan for an isolated worker.",
+          "debrief": "Telling someone to call if needed assumes the call can be made. It is not a plan for an isolated worker. In New South Wales, on the date checked, remote or isolated work needs a system of work that ensures effective communication.",
           "es": {
             "label": "Enviar a la única persona programada como estaba previsto, darle un teléfono cargado y decirle que llame si necesita cualquier ayuda",
             "benefit": "La entrega sale a tiempo y sin coste extra.",
             "cost": "Una persona en un patio oscuro con poca señal depende de una llamada que quizá no pueda hacer.",
-            "debrief": "Decir a alguien que llame si lo necesita supone que la llamada se puede hacer. No es un plan para una persona aislada."
+            "debrief": "Decir a alguien que llame si lo necesita supone que la llamada se puede hacer. No es un plan para una persona aislada. En Nueva Gales del Sur, en la fecha de consulta, el trabajo remoto o aislado exige un sistema de trabajo que garantice una comunicación eficaz."
           }
         }
       ],
@@ -291,19 +367,48 @@
       "sources": [
         {
           "jurisdiction": "New South Wales",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "regulator guidance",
+          "title": "SafeWork NSW, Remote or isolated work",
+          "url": "https://www.safework.nsw.gov.au/hazards-a-z/remote-and-isolated-work",
+          "version": "no date shown on the page",
+          "claim": "Isolated work includes where help cannot be reached quickly because of timing, and employers must provide a system of work with effective communication.",
+          "checked": "2026-12-21"
         },
         {
           "jurisdiction": "federal OSHA (general industry)",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "law",
+          "title": "OSHA, OSH Act of 1970, Section 5. Duties",
+          "url": "https://www.osha.gov/laws-regs/oshact/section5-duties",
+          "version": "no date shown on the page",
+          "claim": "The General Duty Clause requires a workplace free from recognised serious hazards; no specific OSHA lone-work standard was found in this check.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "England",
+          "type": "university",
+          "title": "University of Warwick, Lone Working",
+          "url": "https://warwick.ac.uk/services/healthsafetywellbeing/managingrisks/riskassess/loneworking",
+          "version": "last revised 14 September 2026",
+          "claim": "Lone work is allowed only for activities assessed as low risk, with a buddy system, communication and extra measures when buildings are quiet.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "Cornell University Environment, Health and Safety, 4.7 Working Alone",
+          "url": "https://ehs.cornell.edu/book/export/html/1057",
+          "version": "no date shown on the page",
+          "claim": "Avoid working alone where possible, and use a buddy or timed check-ins for higher-risk work.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "University of Washington Environmental Health and Safety, Working Alone Safely",
+          "url": "https://www.ehs.washington.edu/system/files/resources/working-alone-safely.pdf",
+          "version": "November 2020",
+          "claim": "Assess the task first, use check-ins or an alarm, and do not work alone if the risk cannot be reduced enough; a phone may only be adequate in some situations.",
+          "checked": "2026-12-21"
         }
       ],
       "es": {
@@ -342,12 +447,12 @@
           "pattern": "remove_privately_and_support",
           "benefit": "The risk is removed at once, the colleague is treated privately, and support can be offered.",
           "cost": "The colleague is upset, and the shift loses a driver.",
-          "debrief": "Removing someone from risk privately protects everyone and treats the colleague with respect.",
+          "debrief": "Removing someone from risk privately protects everyone and treats the colleague with respect. Bring a second manager where you can without delaying the stop, and if the colleague goes home, arrange transport rather than letting them drive.",
           "es": {
             "label": "Apartar a la persona del riesgo en privado ahora, preguntarle cómo está y seguir el proceso de aptitud para el trabajo",
             "benefit": "El riesgo desaparece de inmediato, la persona se trata en privado y se puede ofrecer apoyo.",
             "cost": "La persona se disgusta, y el turno pierde a un conductor.",
-            "debrief": "Apartar a alguien del riesgo en privado protege a todos y trata a la persona con respeto."
+            "debrief": "Apartar a alguien del riesgo en privado protege a todos y trata a la persona con respeto. Si puedes, cuenta con un segundo responsable sin retrasar la parada, y si la persona se va a casa, organiza el transporte en lugar de dejar que conduzca."
           }
         },
         {
@@ -357,12 +462,12 @@
           "pattern": "assess_and_support",
           "benefit": "A proper assessment is made with support, and the risk is paused while it happens.",
           "cost": "The shift is disrupted, and the conversation is hard.",
-          "debrief": "A supported conversation and assessment are defensible, provided the equipment is stopped while they happen.",
+          "debrief": "A supported conversation and assessment are defensible, provided the equipment is stopped while they happen. Record what was seen rather than deciding the cause: similar signs can come from medication or a medical condition.",
           "es": {
             "label": "Parar la carretilla, hablar con la persona con un segundo responsable presente, y organizar una evaluación y apoyo",
             "benefit": "Se hace una evaluación adecuada con apoyo, y el riesgo queda en pausa mientras tanto.",
             "cost": "El turno se altera, y la conversación es difícil.",
-            "debrief": "Una conversación y una evaluación con apoyo son defendibles, siempre que el equipo esté parado mientras tanto."
+            "debrief": "Una conversación y una evaluación con apoyo son defendibles, siempre que el equipo esté parado mientras tanto. Anota lo observado en lugar de decidir la causa: signos parecidos pueden deberse a medicación o a un problema de salud."
           }
         },
         {
@@ -394,19 +499,48 @@
       "sources": [
         {
           "jurisdiction": "New South Wales",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "regulator guidance",
+          "title": "SafeWork NSW, Alcohol and other drugs",
+          "url": "https://www.safework.nsw.gov.au/hazards-a-z/alcohol-and-other-drugs",
+          "version": "no date shown on the page",
+          "claim": "Employers manage impairment risk with a policy, trained supervisors and support, and workers must not be impaired at work.",
+          "checked": "2026-12-21"
         },
         {
           "jurisdiction": "federal OSHA (general industry)",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "regulator guidance",
+          "title": "OSHA, Policy on powered industrial truck operators using prescribed drugs (letter of interpretation)",
+          "url": "https://osha.gov/laws-regs/standardinterpretations/2006-02-21",
+          "version": "February 21, 2006",
+          "claim": "An employer who knows or should know an operator is impaired for any reason must act, which could include stopping them operating the truck.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "Washington State University, Manager Guidelines: Suspected Alcohol or Drug Use",
+          "url": "https://wpcdn.web.wsu.edu/wp-hrs/uploads/sites/2/2023/03/Guide_SuspectedAlcoholandDrugUse_March2023.pdf",
+          "version": "Revised March 2023",
+          "claim": "Meet privately, preferably with another supervisor, describe what was observed, allow for medical causes and arrange safe transport home.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "University of Illinois, Suspected of Impairment Procedures",
+          "url": "https://humanresources.illinois.edu/wp-content/uploads/2025/09/ler-suspected-impairment-procedures.pdf",
+          "version": "no date shown on the page",
+          "claim": "Observe directly, speak privately with a second manager if possible, document it, and have the impaired person leave safely with transport arranged.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "Ohio University, Reasonable Suspicion Testing Process",
+          "url": "https://www.ohio.edu/hr/employee-resources/reasonable-suspicion/reasonable-suspicion-testing-process",
+          "version": "no date shown on the page",
+          "claim": "Bring in a second manager as witness, record specific observations rather than conclusions, and do not let the person drive.",
+          "checked": "2026-12-21"
         }
       ],
       "es": {
