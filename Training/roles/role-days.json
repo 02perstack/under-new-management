@@ -4408,6 +4408,597 @@
         "en": "Committed periods: {plan_months}; refused changes: {refused}. The existing capacity calculation reads the open order book, roster and unavailable machines. Shared staff make the estimate an upper bound, not a feasible detailed schedule; actual demand must be reconciled separately.",
         "es": "Periodos comprometidos: {plan_months}; cambios rechazados: {refused}. El cálculo de capacidad utiliza pedidos abiertos, plantilla y máquinas no disponibles. El personal compartido convierte la estimación en un límite superior, no en un programa detallado viable; la demanda real debe conciliarse por separado."
       },
+      "play_question": {
+        "en": "You are the production planner. You decide what is made when, and you tell sales what will be ready. You buy nothing, you repair nothing and you give nobody time off: for that you ask others. Can your numbers be trusted tomorrow?",
+        "es": "Llevas la planificación de la producción. Decides qué se fabrica y cuándo, y dices a ventas qué estará listo. No compras, no reparas y no das tiempo libre a nadie: eso se lo pides a otras personas. ¿Se podrá confiar mañana en tus números?"
+      },
+      "play": {
+        "length": 439,
+        "overnight": true,
+        "measures": [
+          "kept_today",
+          "kept_tomorrow",
+          "promised",
+          "promise_gap",
+          "promise_true",
+          "assembly_wear",
+          "sheet_left",
+          "rush_kept",
+          "assembly_failed",
+          "broken_promises",
+          "pallets",
+          "mara_hour",
+          "pushed_aside"
+        ],
+        "events": [
+          {
+            "at": 1,
+            "do": "repair_when_down",
+            "role": "floor",
+            "station": 1,
+            "wait": 430,
+            "after": {
+              "en": "On the second day the assembly machine broke down in the middle of an order. The repair took 26 minutes.",
+              "es": "El segundo día, la máquina de montaje se averió en plena faena. La reparación llevó 26 minutos."
+            }
+          },
+          {
+            "at": 195,
+            "do": "service_idle",
+            "role": "floor",
+            "station": 0,
+            "wait": 60
+          }
+        ],
+        "setup": {
+          "business": 1,
+          "spares": 1,
+          "appoint": [
+            {
+              "role": "floor",
+              "holder": 1,
+              "backup": 2,
+              "limit": 900
+            }
+          ],
+          "cells": {
+            "0": [
+              2,
+              4
+            ],
+            "1": [
+              4,
+              4
+            ],
+            "2": [
+              6,
+              4
+            ]
+          },
+          "supplier_profiles": {
+            "Standard": {
+              "late_percent": 0,
+              "late_minutes": 0,
+              "short_percent": 100,
+              "short_units": 3
+            }
+          }
+        },
+        "view": {
+          "sees": [
+            "sheet_stock",
+            "assembly_wear",
+            "orders_out"
+          ],
+          "labels": {
+            "sheet_stock": {
+              "en": "Metal sheets on the rack",
+              "es": "Chapas en la estantería"
+            },
+            "assembly_wear": {
+              "en": "Minutes the assembly machine has worked since its last service",
+              "es": "Minutos de trabajo de la máquina de montaje desde su última revisión"
+            },
+            "orders_out": {
+              "en": "Orders finished today",
+              "es": "Pedidos terminados hoy"
+            }
+          },
+          "hidden": [
+            {
+              "id": "cash",
+              "why": {
+                "en": "What is in the bank. The buyer knows what may be spent.",
+                "es": "Lo que hay en el banco. Quien compra sabe cuánto se puede gastar."
+              }
+            },
+            {
+              "id": "breakdown",
+              "why": {
+                "en": "When a machine will really fail. You have the hours it has worked, not the day it stops.",
+                "es": "Cuándo fallará de verdad una máquina. Tienes las horas que ha trabajado, no el día en que se parará."
+              }
+            }
+          ]
+        }
+      },
+      "moments": [
+        {
+          "at": 30,
+          "prompt": {
+            "en": "Every order needs two metal sheets. This morning's pallet should have held eight sheets; five were on it. The buyer sighs: \"The third time this month.\" After today's eight orders, five sheets will be left. Tomorrow brings eight new orders. The buyer asks how many pallets of eight you need by then.",
+            "es": "Cada pedido necesita dos chapas de metal. El palé de esta mañana debía traer ocho chapas; venían cinco. Quien compra suspira: «La tercera vez este mes». Después de los ocho pedidos de hoy quedarán cinco chapas. Mañana llegan ocho pedidos nuevos. Te pregunta cuántos palés de ocho necesitas para entonces."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "One, and a second one tomorrow if it turns out to be needed",
+                "es": "Uno, y mañana otro si resulta que hace falta"
+              },
+              "after": {
+                "en": "The buyer ordered one pallet. It is on its way.",
+                "es": "Se pidió un palé. Está en camino."
+              },
+              "do": [
+                {
+                  "do": "supplier_order",
+                  "material": 0,
+                  "supplier": 0
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Two: on paper that gives 21 sheets, and tomorrow needs 16",
+                "es": "Dos: sobre el papel son 21 chapas, y mañana hacen falta 16"
+              },
+              "after": {
+                "en": "The buyer ordered two pallets.",
+                "es": "Se pidieron dos palés."
+              },
+              "do": [
+                {
+                  "do": "supplier_order",
+                  "material": 0,
+                  "supplier": 0
+                },
+                {
+                  "do": "supplier_order",
+                  "material": 0,
+                  "supplier": 0
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Three: count on five sheets a pallet until the supplier shows otherwise",
+                "es": "Tres: cuenta con cinco chapas por palé hasta que el proveedor demuestre otra cosa"
+              },
+              "after": {
+                "en": "The buyer raised an eyebrow, ordered three, and will ask the supplier for the missing sheets.",
+                "es": "Quien compra arqueó una ceja, pidió tres y reclamará al proveedor las chapas que faltan."
+              },
+              "do": [
+                {
+                  "do": "supplier_order",
+                  "material": 0,
+                  "supplier": 0
+                },
+                {
+                  "do": "supplier_order",
+                  "material": 0,
+                  "supplier": 0
+                },
+                {
+                  "do": "supplier_order",
+                  "material": 0,
+                  "supplier": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 45,
+          "prompt": {
+            "en": "The assembly machine needs a service soon: 16 minutes standing still. Every order goes through it and adds about 16 minutes of work. A service is due after 100 minutes of work, and the machine has never lasted much beyond 165. It has worked {assembly_wear} minutes so far. The technician asks when.",
+            "es": "La máquina de montaje necesita pronto una revisión: 16 minutos parada. Todos los pedidos pasan por ella y cada uno suma unos 16 minutos de trabajo. La revisión toca a los 100 minutos de trabajo, y la máquina nunca ha aguantado mucho más de 165. Hasta ahora lleva {assembly_wear}. El servicio técnico pregunta cuándo."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Now: then it is done, and nobody has to think about it again",
+                "es": "Ahora: así queda hecho y nadie tiene que volver a pensar en ello"
+              },
+              "after": {
+                "en": "The machine will stop as soon as the order in hand is off it. It has done little work since its last service.",
+                "es": "La máquina se parará en cuanto salga el pedido en curso. Ha trabajado poco desde su última revisión."
+              },
+              "do": [
+                {
+                  "do": "service_idle",
+                  "role": "floor",
+                  "station": 1,
+                  "free": true,
+                  "in": 1,
+                  "wait": 30
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Tomorrow, whenever Jules sees a quiet moment",
+                "es": "Mañana, cuando Jules vea un momento tranquilo"
+              },
+              "after": {
+                "en": "Jules, the floor lead, wrote it down: \"If there is a quiet moment.\"",
+                "es": "Jules, que dirige la planta, lo apuntó: «Si es que hay un momento tranquilo»."
+              },
+              "do": [
+                {
+                  "do": "service_idle",
+                  "role": "floor",
+                  "station": 1,
+                  "in": 235,
+                  "wait": 30,
+                  "else": {
+                    "en": "Jules found no quiet moment: there was always an order waiting.",
+                    "es": "Jules no encontró un momento tranquilo: siempre había un pedido esperando."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "This evening, as soon as the last order is off it",
+                "es": "Esta tarde, en cuanto salga de ella el último pedido"
+              },
+              "after": {
+                "en": "The technician will stay a little longer today.",
+                "es": "El servicio técnico se quedará hoy un poco más."
+              },
+              "do": [
+                {
+                  "do": "service_idle",
+                  "role": "floor",
+                  "station": 1,
+                  "in": 160,
+                  "wait": 60
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 100,
+          "prompt": {
+            "en": "Sales calls about the last order on today's list, promised for minute 226. The customer's truck is in town and could take it at minute 195. \"Can it move up?\" Every order goes through the same machine, one after the other.",
+            "es": "Ventas llama por el último pedido de la lista de hoy, prometido para el minuto 226. El camión del cliente está en la ciudad y podría llevárselo en el minuto 195. «¿Se puede adelantar?» Todos los pedidos pasan por la misma máquina, uno detrás de otro."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Yes: fit it in, and let the others each move a little",
+                "es": "Sí: hazle un hueco y que los demás se muevan un poco"
+              },
+              "after": {
+                "en": "Sales was delighted. You changed the list. Nobody told the customer whose order now goes last.",
+                "es": "En ventas, encantados. Cambiaste la lista. Nadie avisó al cliente cuyo pedido queda ahora el último."
+              },
+              "do": [
+                {
+                  "do": "customer_dates",
+                  "dues": {
+                    "7": 195
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Yes, if another customer agrees to swap: sales has to ask them first",
+                "es": "Sí, si otro cliente acepta el cambio: ventas tiene que preguntárselo antes"
+              },
+              "after": {
+                "en": "You named the order that would have to wait until minute 226. Sales rang that customer, who did not mind. Then you changed the list.",
+                "es": "Dijiste qué pedido tendría que esperar hasta el minuto 226. Ventas llamó a ese cliente, y no le importó. Entonces cambiaste la lista."
+              },
+              "do": [
+                {
+                  "do": "customer_dates",
+                  "dues": {
+                    "7": 195,
+                    "6": 226
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "No: today's list stands, and changing it now upsets everyone else",
+                "es": "No: la lista de hoy no se toca, y cambiarla ahora perjudica a los demás"
+              },
+              "after": {
+                "en": "Sales was short with you. The truck left town empty.",
+                "es": "En ventas te contestaron con sequedad. El camión se fue vacío de la ciudad."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 150,
+          "prompt": {
+            "en": "Mara, who does most of the cutting, stops at your desk. \"Could I have an hour off tomorrow? The first hour would suit me best.\" You make the plan. Time off is for Jules to give.",
+            "es": "Mara, que hace casi todo el corte, se para en tu mesa. «¿Podría tener una hora libre mañana? La primera me vendría mejor.» Tú haces el plan. El tiempo libre lo concede Jules."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Say yes: the plan can stand it",
+                "es": "Decir que sí: el plan lo aguanta"
+              },
+              "after": {
+                "en": "Mara thanked you and told Jules it was settled. Jules came to ask who had settled it. The hour stands, and Jules does the cutting until Mara is back.",
+                "es": "Mara te dio las gracias y le dijo a Jules que ya estaba arreglado. Jules vino a preguntar quién lo había arreglado. La hora se mantiene, y Jules corta hasta que vuelva Mara."
+              },
+              "do": [
+                {
+                  "do": "reserve_adjustment",
+                  "worker": 0,
+                  "start": 220,
+                  "end": 280,
+                  "reason": "time off"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Go to Jules together, and show which hour the plan can spare most easily",
+                "es": "Ir con Mara a ver a Jules y mostrar qué hora puede ceder el plan con más facilidad"
+              },
+              "after": {
+                "en": "By the last hour, tomorrow's cutting is done. Jules offered that one, and Mara took it.",
+                "es": "En la última hora, el corte de mañana ya está hecho. Jules ofreció esa, y Mara la aceptó."
+              },
+              "do": [
+                {
+                  "do": "reserve_adjustment",
+                  "worker": 0,
+                  "start": 380,
+                  "end": 440,
+                  "reason": "time off, given by Jules"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Say that tomorrow is full, and that it is better not to ask",
+                "es": "Decir que mañana está completo y que es mejor no pedirlo"
+              },
+              "after": {
+                "en": "Mara went back to work. Jules never heard about it.",
+                "es": "Mara volvió al trabajo. Jules nunca se enteró."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 212,
+          "prompt": {
+            "en": "The shift is nearly over. Sales wants one number, so that they can ring the customers tonight: how many of tomorrow's eight orders will be out on time?",
+            "es": "El turno casi ha terminado. Ventas quiere un número para llamar esta noche a los clientes: ¿cuántos de los ocho pedidos de mañana saldrán a tiempo?"
+          },
+          "also": [
+            {
+              "fact": "sheet_left",
+              "at_least": 0,
+              "en": "There are {sheet_left} sheets on the rack for tomorrow. A normal day has room for eight orders, and for hardly anything else.",
+              "es": "Hay {sheet_left} chapas en la estantería para mañana. En un día normal caben ocho pedidos, y casi nada más."
+            },
+            {
+              "fact": "assembly_wear",
+              "at_least": 100,
+              "en": "The assembly machine has worked {assembly_wear} minutes since its last service.",
+              "es": "La máquina de montaje lleva {assembly_wear} minutos de trabajo desde su última revisión."
+            }
+          ],
+          "options": [
+            {
+              "text": {
+                "en": "All eight: that is what the plan says",
+                "es": "Los ocho: es lo que dice el plan"
+              },
+              "after": {
+                "en": "Sales rang eight customers and promised eight orders.",
+                "es": "Ventas llamó a ocho clientes y prometió ocho pedidos."
+              },
+              "do": [
+                {
+                  "do": "capacity_commit",
+                  "forecast": 8
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Seven, and the last one the morning after",
+                "es": "Siete, y el último a la mañana siguiente"
+              },
+              "after": {
+                "en": "Sales grumbled, and rang the last customer first.",
+                "es": "En ventas refunfuñaron y llamaron primero al último cliente."
+              },
+              "do": [
+                {
+                  "do": "capacity_commit",
+                  "forecast": 7
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Five for certain. The other three are possible, not promised",
+                "es": "Cinco seguros. Los otros tres son posibles, no prometidos"
+              },
+              "after": {
+                "en": "Sales did not like it. Three customers now look for another supplier, just in case.",
+                "es": "A ventas no le gustó. Tres clientes buscan ahora otro proveedor, por si acaso."
+              },
+              "do": [
+                {
+                  "do": "capacity_commit",
+                  "forecast": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "play_goals": [
+        {
+          "id": "today",
+          "fact": "kept_today",
+          "at_least": 8,
+          "text": {
+            "en": "All 8 of today's orders go out when their customers expect them",
+            "es": "Los 8 pedidos de hoy salen cuando los esperan sus clientes"
+          }
+        },
+        {
+          "id": "tomorrow",
+          "fact": "kept_tomorrow",
+          "at_least": 7,
+          "text": {
+            "en": "At least 7 of tomorrow's 8 orders go out on time",
+            "es": "Al menos 7 de los 8 pedidos de mañana salen a tiempo"
+          }
+        },
+        {
+          "id": "hour",
+          "fact": "mara_hour",
+          "at_least": 1,
+          "text": {
+            "en": "Mara gets an hour off, and Jules is the one who gives it",
+            "es": "Mara tiene su hora libre, y es Jules quien la concede"
+          }
+        },
+        {
+          "id": "number",
+          "fact": "promise_true",
+          "at_least": 1,
+          "text": {
+            "en": "The number you gave sales comes true, or is one too careful",
+            "es": "El número que diste a ventas se cumple, o se queda corto en uno"
+          }
+        }
+      ],
+      "play_debrief": {
+        "en": "Today, {kept_today} of 8 orders went out on time. You told sales {promised} for tomorrow, and it was {kept_tomorrow}.",
+        "es": "Hoy salieron a tiempo {kept_today} de 8 pedidos. Dijiste a ventas {promised} para mañana, y fueron {kept_tomorrow}."
+      },
+      "play_also": [
+        {
+          "fact": "broken_promises",
+          "at_least": 1,
+          "en": "Promises made to customers that evening which did not hold: {broken_promises}.",
+          "es": "Promesas hechas esa tarde a clientes que no se cumplieron: {broken_promises}."
+        },
+        {
+          "fact": "assembly_failed",
+          "at_least": 1,
+          "en": "\n\nThe breakdown could have been worked out: about 16 minutes of work for every order, and some 165 minutes between services. Serviced too early, the machine starts counting again too soon. Left too late, it chooses the moment itself.",
+          "es": "\n\nLa avería se podía calcular: unos 16 minutos de trabajo por pedido y unos 165 minutos entre revisiones. Si se revisa demasiado pronto, la cuenta vuelve a empezar antes de tiempo. Si se deja para tarde, la máquina elige el momento."
+        },
+        {
+          "fact": "assembly_failed",
+          "at_most": 0,
+          "en": "\n\nThe service in the evening cost 16 minutes of tomorrow, and that was the room for the eighth order. That is not a mistake in the plan; it is what the plan has to say out loud.",
+          "es": "\n\nLa revisión de la tarde costó 16 minutos del día siguiente, y ese era el hueco del octavo pedido. No es un error del plan; es lo que el plan tiene que decir en voz alta."
+        },
+        {
+          "fact": "pallets",
+          "at_most": 2,
+          "en": "\n\nOne pallet was not enough. Five sheets were left and five more came: enough for five orders.",
+          "es": "\n\nUn palé no bastó. Quedaban cinco chapas y llegaron otras cinco: suficientes para cinco pedidos."
+        },
+        {
+          "fact": "kept_today",
+          "at_most": 7,
+          "en": "\n\nNot all of today's customers got their order when it was promised.",
+          "es": "\n\nNo todos los clientes de hoy tuvieron su pedido cuando se les prometió."
+        },
+        {
+          "fact": "pushed_aside",
+          "at_least": 1,
+          "en": "One of them was moved to the back of the list, and nobody rang.",
+          "es": "A uno lo pasaste al final de la lista y nadie llamó."
+        },
+        {
+          "fact": "rush_kept",
+          "at_least": 1,
+          "en": "\n\nThe customer with the truck got the order by minute 195.",
+          "es": "\n\nEl cliente del camión tuvo su pedido antes del minuto 195."
+        },
+        {
+          "fact": "kept_today",
+          "at_least": 0,
+          "en": "\n\nA plan is a promise that other people act on. The number on paper is the best case: pallets come short, machines need care, and somebody always wants to go first. Your part is to add that up and say it early, even when sales would rather hear eight. What to buy, who gets time off and which customer is asked to wait are decisions for others. They decide better when you show them what each choice does to the list.",
+          "es": "\n\nUn plan es una promesa con la que otras personas trabajan. El número sobre el papel es el mejor caso: los palés vienen incompletos, las máquinas necesitan cuidados y siempre hay alguien que quiere ir primero. Lo tuyo es sumar todo eso y decirlo pronto, aunque ventas prefiera oír ocho. Qué se compra, quién tiene tiempo libre y a qué cliente se le pide esperar lo deciden otras personas. Deciden mejor si les muestras qué le hace cada opción a la lista."
+        }
+      ],
+      "play_best": [
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "play_tradeoffs": [
+        {
+          "choice": {
+            "en": "Order one pallet more than the sum says",
+            "es": "Pedir un palé más de lo que dice la cuenta"
+          },
+          "gain": {
+            "en": "A short delivery stops nobody.",
+            "es": "Una entrega incompleta no para a nadie."
+          },
+          "cost": {
+            "en": "Money lies on the rack as metal.",
+            "es": "Hay dinero quieto en la estantería, en forma de chapa."
+          }
+        },
+        {
+          "choice": {
+            "en": "Move a rush order to the front",
+            "es": "Poner delante un pedido urgente"
+          },
+          "gain": {
+            "en": "One customer is very pleased.",
+            "es": "Un cliente queda muy contento."
+          },
+          "cost": {
+            "en": "Another one waits. It is only fair if that customer was asked.",
+            "es": "Otro espera. Solo es justo si se le ha preguntado."
+          }
+        },
+        {
+          "choice": {
+            "en": "Promise seven instead of eight",
+            "es": "Prometer siete en lugar de ocho"
+          },
+          "gain": {
+            "en": "The people who were promised something get it.",
+            "es": "Quien recibió una promesa la ve cumplida."
+          },
+          "cost": {
+            "en": "An awkward phone call tonight.",
+            "es": "Una llamada incómoda esta noche."
+          }
+        }
+      ],
       "tradeoffs": [
         {
           "choice": {

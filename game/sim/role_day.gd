@@ -106,6 +106,7 @@ static func measures() -> Dictionary:
 		"broken_promises":func(m): return maxi(0,measures()["promised"].call(m)-_kept(m,2)),
 		"pallets":func(m): return int(m.s.supply.purchase_count),
 		"mara_hour":func(m): return int(m.s.workers[0].get("reserved_work",[]).any(func(row): return str(row.reason).contains("given by Jules"))),
+		"pushed_aside":func(m): return int(int(m.s.jobs[7].due)==195 and int(m.s.jobs[6].due)==206),
 		"rush_kept":func(m): return int(m.s.jobs[7].status=="Delivered" and int(m.s.jobs[7].due)<=195 and int(m.s.jobs[7].finished)<=195),
 		"assembly_wear":func(m): return int(m.s.stations[1].get("wear",0)),
 		"assembly_failed":func(m): return int(m.s.get("event_history",[]).any(func(e): return str(e.text).begins_with("Assembly failed after"))),
