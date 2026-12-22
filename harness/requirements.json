@@ -22319,7 +22319,7 @@
     "description": "#451: every role day that can be played is tested from its data alone, whoever wrote it",
     "release": "v1",
     "owner": "Learning",
-    "acceptance": "role_day_floor_tests.gd, role_day_office_tests.gd and role_day_management_tests.gd: for every role with moments, each question stops with a full text and two or more options; the picks in play_best meet every goal; every day one pick away from it finishes in a valid state with no unfilled text; at least three days differ in what they measure; every option is also part of a day that misses a goal; the Spanish day is complete.",
+    "acceptance": "role_day_floor, _planning, _customers, _office and _management_tests.gd: for every role with moments, each question stops with a full text and two or more options; the picks in play_best meet every goal; every day one pick away from it finishes in a valid state with no unfilled text; at least three days differ in what they measure; every option is also part of a day that misses a goal; the Spanish day is complete.",
     "status": "implemented",
     "sources": [
       "tests/role_day_tests.gd",
@@ -22328,6 +22328,8 @@
     ],
     "tests": [
       "tests/role_day_floor_tests.gd",
+      "tests/role_day_planning_tests.gd",
+      "tests/role_day_customers_tests.gd",
       "tests/role_day_office_tests.gd",
       "tests/role_day_management_tests.gd"
     ],
@@ -22755,10 +22757,10 @@
   },
   {
     "id": "ACC-4062",
-    "description": "#451: the playable role days are tested in three suites side by side",
+    "description": "#451: the playable role days are tested in five suites side by side",
     "release": "v1",
     "owner": "Safety and training content",
-    "acceptance": "role_day_floor_tests.gd, role_day_office_tests.gd and role_day_management_tests.gd play the days of their areas with the shared loop in role_day_case.gd; role_day_screen_tests.gd checks that every area of the business is played by exactly one existing suite.",
+    "acceptance": "role_day_floor, _planning, _customers, _office and _management_tests.gd play the days of their areas with the shared loop in role_day_case.gd; role_day_screen_tests.gd checks that every area of the business is played by exactly one existing suite.",
     "status": "implemented",
     "sources": [
       "tests/role_day_case.gd"
@@ -22766,10 +22768,183 @@
     "tests": [
       "tests/role_day_screen_tests.gd",
       "tests/role_day_floor_tests.gd",
+      "tests/role_day_planning_tests.gd",
+      "tests/role_day_customers_tests.gd",
       "tests/role_day_office_tests.gd",
       "tests/role_day_management_tests.gd"
     ],
     "dependencies": [],
     "next_action": "Automated checks only; no person has reviewed it."
+  },
+  {
+    "id": "ACC-3900",
+    "description": "#465: a continuous improvement lead's two days can be played: who stops for twenty minutes to improve one bench, what is tried, and who keeps it that way.",
+    "release": "v1",
+    "owner": "#465",
+    "acceptance": "role_day_planning_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, picks change the minutes spent looking for things, the orders on time and whether the gain is still there a shift later, the named picks meet every goal, and no option meets every goal by itself.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_planning_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-3901",
+    "description": "#464: a production planner's two days can be played: short pallets, a machine due for service, a rush order, an hour off for a colleague and one number for sales.",
+    "release": "v1",
+    "owner": "#464",
+    "acceptance": "role_day_planning_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, picks change the sheets left, the orders on time on both days and whether the promised number comes true, the named picks meet every goal, and no option meets every goal by itself.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_planning_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-3902",
+    "description": "#470: a process engineer's two days can be played: the machine everyone blames, a change tried on a copy of the running floor, a cable across a walkway and a claim for the notice board.",
+    "release": "v1",
+    "owner": "#470",
+    "acceptance": "role_day_planning_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, picks change the machine layout, the orders on time on the second day and the minutes somebody works beside the cable, the named picks meet every goal, and no option meets every goal by itself.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_planning_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-3903",
+    "description": "#471: a product design engineer's two days can be played: a stronger part, orders already on the floor, a parts list, a heavier lift and a colleague's idea.",
+    "release": "v1",
+    "owner": "#471",
+    "acceptance": "role_day_planning_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, picks change the product revision, the sheets used, the orders on time on both days and the minutes worked while the lifting is unsolved, the named picks meet every goal, and no option meets every goal by itself.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_planning_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-3904",
+    "description": "#472: a project manager's two days can be played: where a new machine stands, when it is fitted, a missing guard, an extra bill and a success nobody has measured.",
+    "release": "v1",
+    "owner": "#472",
+    "acceptance": "role_day_planning_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, picks change where and when the machine is installed, the orders on time on both days and whether it stands still until its guard is on, the named picks meet every goal, and no option meets every goal by itself.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_planning_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-3960",
+    "description": "#479: a sales representative's day can be played: two customers want the one extra place in the next shift, and the player settles date and price, answers the other customer and arranges the cutting machine's service.",
+    "release": "v1",
+    "owner": "#479",
+    "acceptance": "role_day_customers_tests.gd plays the best picks and days one pick away from them: each leaves a valid state, the named picks meet every goal and no option meets every goal by itself. The minutes Jules quotes in the text equal the simulation's own projection, and the text's six regular orders equal the next shift's order count.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_customers_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-3961",
+    "description": "#473: a procurement officer's day can be played: two loads within a spending limit, a load of the wrong grade, a signature or a split order, a colleague's phone order, and the stock for the next shift.",
+    "release": "v1",
+    "owner": "#473",
+    "acceptance": "role_day_customers_tests.gd plays the best picks and days one pick away from them: each leaves a valid state, the named picks meet every goal and no option meets every goal by itself. The eight orders in the text equal the next shift's order count.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_customers_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-3962",
+    "description": "#480: a customer service officer's day can be played: two complaints about one hinge, the person who may hold Assembly, calls about late orders and about the fault, one refund a day, and a customer who wants a name.",
+    "release": "v1",
+    "owner": "#480",
+    "acceptance": "role_day_customers_tests.gd plays the best picks and days one pick away from them: each leaves a valid state, the named picks meet every goal and no option meets every goal by itself. Cabinets that left with the old setting, customers told and orders refunded are counted from the simulation.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_customers_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-3963",
+    "description": "#481: a commercial manager's day can be played: standing terms with one large customer, custom or plain orders, a discount promised above a limit, and the rule for which order goes first.",
+    "release": "v1",
+    "owner": "#481",
+    "acceptance": "role_day_customers_tests.gd plays the best picks and days one pick away from them: each leaves a valid state, the named picks meet every goal and no option meets every goal by itself. Money, regular orders on time and the agreed order's delivery are measured after two shifts of the simulation.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_customers_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
   }
 ]
