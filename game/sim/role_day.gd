@@ -30,7 +30,7 @@ const Strategy=preload("res://game/sim/strategy_ledger.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
 const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
-const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix"]
+const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix","clear_area"]
 const MAX_TICKS=60
 
 static func data() -> Dictionary:
@@ -270,7 +270,9 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 		"supplier_order":
 			var ordered: String=model.buy_material(int(d.material),int(d.supplier))
 			return {"ok":ordered.contains("Arrival"),"text":ordered}
-		"teach_begin": return {"ok":Teaching.begin(model,int(d.learner)).contains("practice"),"text":"Teaching begun."}
+		"teach_begin":
+			var begun: String=Teaching.begin(model,int(d.learner))
+			return {"ok":begun.contains("practice"),"text":begun}
 		"teach_step": return Teaching.step(model,int(d.learner),str(d.step))
 		"sign_off":
 			var signed: String=model.sign_off_worker(int(d.learner),int(d.mentor))
@@ -303,6 +305,10 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 				Safety.record_evidence(model,int(r.id),lead,"Guard checked closed and secure")
 				last=Safety.authorise_restart(model,int(r.id),lead)
 			return {"ok":last.contains("authorised"),"text":last}
+		"clear_area":
+			# Someone qualified at the machine signs off the controls after the scenario's own incident.
+			var cleared: String=model.close_safety_incident(int(d.incident),str(d.note))
+			return {"ok":cleared.contains("verified controls"),"text":cleared}
 		"huddle": return Huddle.hold(model,d.participants.map(func(p): return int(p)),Huddle.keys(Huddle.board(model)),int(d.minutes),bool(d.listen))
 	return {"ok":false,"text":"Unknown decision."}
 
@@ -331,19 +337,22 @@ static func _setup(model, setup: Dictionary) -> void:
 		model.s.supply.received[0]+=extra
 		for station in model.s.stations: station.process_minutes=1
 
+## The scenario floor a role's day opens on, or null when the setup describes an ordinary business.
+static func _case(setup: Dictionary):
+	if setup.get("case","")!="two_loads_one_dock": return null
+	return Scenario.parse(FileAccess.get_file_as_string("res://Training/two-loads-one-dock.json")).model
+
 ## Plays one role's day on a fresh model. A player decision outside `may` is escalated, not performed; a decision
 ## marked "by" another role is that role's scripted answer to the player (it is how choices reach other roles).
 ## Returns {} for an unknown role.
 static func run(id: String, spanish: bool=false) -> Dictionary:
 	var role: Dictionary=roles().get(id,{})
 	if role.is_empty(): return {}
-	var model=Model.new()
-	if role.setup.get("case","")=="two_loads_one_dock":
-		var parsed: Dictionary=Scenario.parse(FileAccess.get_file_as_string("res://Training/two-loads-one-dock.json"))
-		if not parsed.has("model"): return {}
-		model=parsed.model
+	var model=_case(role.setup)
+	if model!=null:
 		if role.setup.get("pause_release",false): model.s.release_paused=true
 	else:
+		model=Model.new()
 		model.s.release_paused=true
 		_setup(model,role.setup)
 	var done: Array[String]=[]
@@ -436,9 +445,11 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 	var role: Dictionary=roles().get(id,{})
 	if not role.has("moments"): return {}
-	var model=Model.new()
-	_setup(model,role.play.setup)
-	var station: int=int(role.play.station)
+	var model=_case(role.play.setup)
+	if model==null:
+		model=Model.new()
+		_setup(model,role.play.setup)
+	var station: int=int(role.play.get("station",-1)) # -1: this day follows no machine hazard
 	var log: Array[String]=[]
 	var next: int=0
 	var exposed: int=0
