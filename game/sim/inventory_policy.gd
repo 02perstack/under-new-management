@@ -625,6 +625,25 @@ static func returned_from(ledger: Dictionary, shipped_id: int) -> int:
 		if record.get("origin","")=="customer_return" and int(record.get("parent",-1))==shipped_id: total+=family_units(ledger,int(record.id)) # grading splits the returned lot
 	return total
 
+## Units sent at no charge in place of a shipped lot that was recalled (#544).
+static func replaced_for(ledger: Dictionary, shipped_id: int) -> int:
+	var total: int=0
+	for record in ledger.lots:
+		if int(record.get("replaces",-1))==shipped_id: total+=int(record.quantity)
+	return total
+
+## Ships unaffected finished stock in place of a recalled shipped lot, as much as one lot can cover.
+## Affected finished stock is blocked by the recall, so whatever is still "finished" may go.
+static func replace_shipped(ledger: Dictionary, shipped_id: int, minute: int) -> Dictionary:
+	var old: Dictionary=lot(ledger,shipped_id)
+	var left: int=int(old.quantity)-returned_from(ledger,shipped_id)-replaced_for(ledger,shipped_id)
+	for record in ledger.lots:
+		if left<1 or record.state!="finished" or record.item!=old.item or int(record.quantity)<1: continue
+		var sent: Dictionary=ship(ledger,int(record.id),mini(left,int(record.quantity)),"REPL-%d" % (ledger.lots.filter(func(other): return other.has("replaces")).size()+1),minute,int(old.get("order",-1)))
+		if sent.has("lot"): sent.lot.replaces=shipped_id
+		return sent
+	return {"error":"No unaffected finished stock of %s is ready to replace them." % old.item}
+
 ## A customer return comes back as its own lot whose parent is the shipped lot.
 static func customer_return(ledger: Dictionary, shipment: String, key: String, quantity: int, minute: int, zone_id: String) -> Dictionary:
 	var place: Dictionary=zone(ledger,zone_id)
@@ -633,7 +652,7 @@ static func customer_return(ledger: Dictionary, shipment: String, key: String, q
 	if quantity>free_space(ledger,zone_id): return {"error":"%s is full: the customer return waits outside." % zone_id}
 	if lots_full(ledger): return {"error":LOTS_FULL}
 	for record in ledger.lots:
-		if record.state=="shipped" and record.shipment==shipment and record.item==key and quantity>0 				and int(record.quantity)-returned_from(ledger,int(record.id))>=quantity:
+		if record.state=="shipped" and record.shipment==shipment and record.item==key and quantity>0 				and int(record.quantity)-returned_from(ledger,int(record.id))-replaced_for(ledger,int(record.id))>=quantity:
 			sources(ledger,key).customer_returned+=quantity
 			var back: Dictionary=new_lot(ledger,{"item":key,"quantity":quantity,"state":"returned","zone":zone_id,"received_at":minute,"origin":"customer_return",
 				"parent":record.id,"work_order":record.work_order,"route":record.route,"shipment":shipment})
@@ -656,6 +675,13 @@ static func inspect_return(ledger: Dictionary, lot_id: int, by: String, minute: 
 	source.zone=to
 	return {"lot":source}
 
+const RECALL_GOOD="No fault found: held by the recall."
+const FAULT_GRADES=["Rejected at inspection.","Repairable: held for repair."]
+
+## Whether a supplier recall (not a drill) reaches this lot.
+static func under_recall(ledger: Dictionary, lot_id: int) -> bool:
+	return ledger.get("recalls",[]).any(func(entry): return entry.trigger=="supplier" and lot_id in affected_lots(ledger,entry.supplier,entry.supplier_lot))
+
 ## Splits an inspected return: saleable units become finished stock, repairable and rejected units stay
 ## blocked with the grade as the reason. All stay children of the returned lot on the same shipment.
 static func grade_return(ledger: Dictionary, lot_id: int, saleable: int, repairable: int, rejected: int, by: String, minute: int) -> Dictionary:
@@ -663,13 +689,14 @@ static func grade_return(ledger: Dictionary, lot_id: int, saleable: int, repaira
 	if by not in RETURN_AUTHORISERS: return {"error":"%s is not authorised to disposition returns." % by}
 	if source.is_empty() or source.state!="quarantined" or source.origin!="customer_return": return {"error":"Only a returned lot under inspection can be graded."}
 	if mini(saleable,mini(repairable,rejected))<0 or saleable+repairable+rejected!=int(source.quantity): return {"error":"Saleable, repairable and rejected units must add up to the %d inspected." % int(source.quantity)}
-	var to: String=first_zone(ledger,"finished",source.item)
-	if saleable>0 and (to.is_empty() or saleable>free_space(ledger,to)): return {"error":"Saleable stock needs a finished-goods zone with space."}
+	var recalled_lot: bool=under_recall(ledger,lot_id)
+	var to: String=source.zone if recalled_lot else first_zone(ledger,"finished",source.item)
+	if saleable>0 and not recalled_lot and (to.is_empty() or saleable>free_space(ledger,to)): return {"error":"Saleable stock needs a finished-goods zone with space."}
 	if lots_full(ledger,2): return {"error":LOTS_FULL}
 	var from: String=source.zone
 	var result: Dictionary={}
 	# Saleable last: split() turns the source itself into the final grade.
-	for part in [["rejected",rejected,"blocked",from,"Rejected at inspection."],["repairable",repairable,"blocked",from,"Repairable: held for repair."],["saleable",saleable,"finished",to,""]]:
+	for part in [["rejected",rejected,"blocked",from,"Rejected at inspection."],["repairable",repairable,"blocked",from,"Repairable: held for repair."],["saleable",saleable,"blocked" if recalled_lot else "finished",to,RECALL_GOOD if recalled_lot else ""]]:
 		if part[1]<1: continue
 		var graded: Dictionary=split(ledger,source,part[1],part[2],part[3],{"reason":part[4],"graded_by":by})
 		log_move(ledger,"grade "+part[0],int(graded.id),part[1],from,part[3],minute,by)
@@ -1085,6 +1112,7 @@ static func write_off(ledger: Dictionary, zone_id: String, key: String, reason: 
 # ---------------------------------------------------------------- supplier recall (MF-039)
 
 const MAX_RECALLS=32
+const MAX_NOTICES=32
 const RECALL_TRIGGERS=["drill","supplier"]
 
 static func recalled(ledger: Dictionary, record: Dictionary) -> bool:
@@ -1197,6 +1225,19 @@ static func family_units(ledger: Dictionary, id: int) -> int:
 		if int(record.parent)==id and record.origin!="customer_return": total+=family_units(ledger,int(record.id))
 	return total
 
+## What the customers of a recall were told (recall_notice.gd): ref -> [{minute, told, held, checked, failures}].
+static func valid_notices(book, refs: int, now: int) -> bool:
+	if not book is Dictionary: return false
+	for ref in book:
+		if not ref is String or not ref.is_valid_int() or str(ref.to_int())!=ref or ref.to_int()<0 or ref.to_int()>=refs: return false
+		if not book[ref] is Array or book[ref].is_empty() or book[ref].size()>MAX_NOTICES: return false
+		var before: int=0
+		for entry in book[ref]:
+			if not entry is Dictionary or not Units.whole(entry.get("minute"),before,now) or not entry.get("told") is bool or not entry.get("held") is bool: return false
+			if not Units.whole(entry.get("checked"),0,MAX_COUNT) or not Units.whole(entry.get("failures"),0,int(entry.checked)): return false
+			before=int(entry.minute)
+	return true
+
 static func recall_issue(book) -> String:
 	if not book is Array or book.size()>MAX_RECALLS: return "The recall log is invalid."
 	for index in book.size():
@@ -1205,6 +1246,7 @@ static func recall_issue(book) -> String:
 		for field in ["supplier","supplier_lot","reason","owner"]:
 			if not entry.get(field) is String: return "A recall record is invalid."
 		if entry.has("requalified") and (not entry.requalified is Dictionary or not entry.requalified.get("by") is String or not entry.requalified.get("evidence") is String): return "A recall record is invalid."
+		if entry.has("notices") and not valid_notices(entry.notices,MAX_LOTS,MAX_MINUTE): return "A recall record is invalid."
 	return ""
 
 # ---------------------------------------------------------------- tracing (MF-008)
@@ -1412,6 +1454,7 @@ static func lot_issue(ledger: Dictionary, index: int, zone_ids: Array) -> String
 		if int(record.reservation)<0: return "%s is reserved without a reservation." % label
 	if record.state=="shipped" and not Items.valid_id(record.shipment): return "%s is shipped without a shipment." % label
 	if record.has("order") and not Units.whole(record.order,0,100000): return "%s order link is invalid." % label
+	if record.has("replaces") and (record.state!="shipped" or not Units.whole(record.replaces,0,ledger.lots.size()-1) or int(record.replaces)==index): return "%s replacement link is invalid." % label
 	if record.has("reason") and not record.reason is String: return "%s reason is invalid." % label
 	if record.has("waiting_hold") and (record.state!="blocked" or not record.get("reason") is String): return "%s waiting hold is invalid." % label
 	return ""

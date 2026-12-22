@@ -1057,7 +1057,7 @@ func uninvoiced_shipped(shipment: String, item: String) -> int:
 		if job.get("ledger_item","")==item and job.get("shipments",[]).any(func(invoiced): return invoiced.id==shipment): return 0
 	var total: int=0
 	for record in s.get(InventoryPolicy.KEY,{}).get("lots",[]):
-		if record.state=="shipped" and record.shipment==shipment and record.item==item: total+=int(record.quantity)
+		if record.state=="shipped" and record.shipment==shipment and record.item==item and not record.has("replaces"): total+=int(record.quantity)
 	return total
 
 ## Invoices one delivered ledger shipment of an order split into `ordered` units of `item`. Amounts are cumulative
@@ -1119,6 +1119,7 @@ func accept_customer_return(id: int) -> String:
 	var job: Dictionary=s.jobs[id]
 	if job.status!="Delivered" or not job.has("payment_due") or job.has("returned_at"):
 		return "A return requires a delivered order with an invoice and can be accepted once."
+	if job.has("replaced_by"): return "Order %02d is being replaced at no charge, so it cannot be refunded too." % (id+1)
 	if job.has("outbound_order") and s.has(LoadPlan.KEY):
 		var issue: String=LoadPlan.Returns.floor_return_issue(s[LoadPlan.KEY],job.outbound_order)
 		if not issue.is_empty(): return issue
@@ -1667,6 +1668,7 @@ func valid_material_lots() -> bool:
 		if lot.get("inspection_required",false) and not lot.get("held",false):
 			var review: Dictionary=lot.get("sample_review",{})
 			if review.is_empty() or review.failures>0: return false
+		if lot.has("notices") and not InventoryPolicy.valid_notices(lot.notices,s.jobs.size(),s.minute): return false
 		if lot.has("corrective_action") and not LotCorrectiveAction.valid(lot.corrective_action,s.minute): return false
 		if lot.has("inspection_seed"):
 			var name_seed_value=lot.inspection_seed

@@ -283,6 +283,12 @@ static func valid_jobs(state) -> bool:
 			for point in route:
 				if not coordinate(point): return false
 		if job.has("returned_at") and (not state.has("finance") or job.status!="Delivered" or not job.has("payment_due") or not Units.whole(job.returned_at,int(job.finished),int(state.minute))): return false
+		# #544: a recalled order and its no-charge replacement name each other.
+		if job.has("replaced_by"):
+			if job.status!="Delivered" or job.has("returned_at") or not Units.whole(job.replaced_by,index+1,state.jobs.size()-1): return false
+			var swap=state.jobs[int(job.replaced_by)]
+			if not swap is Dictionary or swap.get("replaces")!=index: return false
+		if job.has("replaces") and (not Units.whole(job.replaces,0,index-1) or state.jobs[int(job.replaces)].get("replaced_by")!=index): return false
 		if job.has("shipments"):
 			if not state.has("finance") or job.has("payment_due") or not job.shipments is Array or not job.get("ledger_item") is String or not Units.whole(job.get("ordered_units"),1,2147483647): return false
 			var shipped: int=0
