@@ -28,9 +28,11 @@ const Capital=preload("res://game/sim/capital_plan.gd")
 const Board=preload("res://game/sim/board_pack.gd")
 const Strategy=preload("res://game/sim/strategy_ledger.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
+const Handover=preload("res://game/sim/handover.gd")
 const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
-const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix"]
+const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix",
+	"service_idle","hand_over"]
 const MAX_TICKS=60
 
 static func data() -> Dictionary:
@@ -82,8 +84,20 @@ static func facts() -> Dictionary:
 ## uses in `play.measures`; its texts show them as {name} and its goals name them as `fact`.
 static func measures() -> Dictionary:
 	return {
+		"trust_0":func(m): return _crew_score(m,0,"trust"),
 		"trust_1":func(m): return _crew_score(m,1,"trust"),
 		"voice_2":func(m): return _crew_score(m,2,"voice"),
+		"voice_3":func(m): return _crew_score(m,3,"voice"),
+		"orders_out":func(m): return int(m.s.completed)+int(m.s.get("completed_before_shift",0)),
+		"first_shift_orders":func(m): return int(m.s.business.history[0].shipped) if not m.s.business.get("history",[]).is_empty() else int(m.s.completed),
+		"next_shift_orders":func(m): return int(m.s.completed) if not m.s.business.get("history",[]).is_empty() else 0,
+		"machines_down":func(m): return m.s.stations.filter(func(s): return s.get("broken",false) and int(s.get("service_left",0))==0).size(),
+		"sheets":func(m): return int(m.s.supply.stock[0]),
+		"lesson_running":func(m): return int(m.s.workers.any(func(w): return w.has("practice"))),
+		"learner_ready":func(m): return int(m.s.training>0 and Teaching.records(m).values().any(func(rec): return rec.steps.has("tryout") or rec.steps.has("follow_up"))),
+		"setup_fixed":func(m): return int(m.s.get("quality_standard",false)),
+		"handover_omitted":func(m): return Handover.records(m).reduce(func(total,rec): return total+Handover.omitted(rec).size(),0),
+		"handover_told":func(m): return int(not Handover.records(m).is_empty() and Handover.records(m).all(func(rec): return Handover.omitted(rec).is_empty())),
 	}
 
 ## How a crew member feels after the day's conversations (#106): trust or voice, 0-100, 50 at the start.
@@ -356,14 +370,26 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 				Safety.record_evidence(model,int(r.id),lead,"Guard checked closed and secure")
 				last=Safety.authorise_restart(model,int(r.id),lead)
 			return {"ok":last.contains("authorised"),"text":last}
+		"service_idle":
+			# A running machine is serviced between batches: until then the request waits, without filling the audit.
+			var machine: Dictionary=model.s.stations[int(d.station)]
+			if int(machine.get("service_left",0))>0 or (not machine.get("broken",false) and not model.station_available(machine)): return {"ok":false,"text":"Wait until the station is idle."}
+			return Delegation.act(model,str(d.role),"service",int(d.station))
+		"hand_over": return _hand_over(model,int(d.from),int(d.to),bool(d.tell))
 		"huddle": return Huddle.hold(model,d.participants.map(func(p): return int(p)),Huddle.keys(Huddle.board(model)),int(d.minutes),bool(d.listen))
 	return {"ok":false,"text":"Unknown decision."}
+
+## The shift handover (#110): the outgoing lead tells every open fact or none of them, and the next lead takes over.
+static func _hand_over(model, from: int, to: int, tell: bool) -> Dictionary:
+	var written: Dictionary=Handover.create(model,from,Handover.facts(model).map(func(f): return f.key) if tell else [])
+	return Handover.take_over(model,int(written.record.id),to) if written.ok else written
 
 static func _setup(model, setup: Dictionary) -> void:
 	model.start_business(int(setup.business))
 	for appointment in setup.get("appoint",[]):
 		Delegation.appoint(model,str(appointment.role),int(appointment.holder),int(appointment.backup),int(appointment.limit))
 	model.s.supply.spares=int(setup.get("spares",1))
+	for index in setup.get("wear",{}): model.s.stations[int(index)].wear=int(setup.wear[index])
 	for index in setup.get("broken",[]): model.s.stations[int(index)].broken=true
 	if setup.has("kaizen"): Kaizen.configure(model,setup.kaizen)
 	for absence in setup.get("absences",[]): model.s.workers[int(absence.worker)].incident_absences=[[0,int(absence.until)]]
