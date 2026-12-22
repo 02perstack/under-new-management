@@ -77,6 +77,7 @@ func run() -> void:
 
 	for control in [game.crew_toggle,game.orders_toggle,game.hud.happening_button,game.hud.ghost_button,game.optional_toolbar[0]]:
 		check(not control.is_visible_in_tree(),"#432: later trade-offs wait for their step: "+str(control.name))
+	check(not game.hud.goals_label.is_visible_in_tree() and not game.hud.next_goal.visible and game.hud.ticket_toggle.is_visible_in_tree(),"#432: the guide gives the step; the job ticket waits folded, one click away")
 	await click(machine("Cutting"))
 	check(shell.guide_step==1,"clicking Cutting completes step 1 (step %d)" % shell.guide_step)
 	ticket_agrees("after clicking Cutting")
@@ -107,6 +108,7 @@ func run() -> void:
 	check(game.speed==4,"the watch step runs at 4x (%dx)" % game.speed)
 	while game.running and Time.get_ticks_msec()-started<60000: await process_frame
 	check(shell.guide_step==4 and not game.running and not game.session_ended(),"the run stops for the compare step (step %d at minute %d)" % [shell.guide_step,game.model.s.minute])
+	check(shell.guide_text.text.contains("the copy you saved. The game calls that copy the Ghost."),"#432: the word Ghost is explained once the player has watched it run: "+shell.guide_text.text)
 	var late: Array=game.alert_inbox.inbox.filter(func(entry): return entry.open and entry.category=="Delivery")
 	check(not late.is_empty(),"an order is at risk at the compare step")
 	check(game.alert_inbox.toasts().all(func(entry): return entry.category!="Delivery") and (game.alert_inbox.stack==null or not game.alert_inbox.stack.is_visible_in_tree()),"#432: only the guide speaks; the risk waits in Alerts: "+str(game.alert_inbox.toasts()))
@@ -133,6 +135,7 @@ func run() -> void:
 	game.report_panel.hide()
 	await settle()
 	ticket_agrees("after Review")
+	check(game.hud.goals_label.is_visible_in_tree(),"#432: the job ticket opens once the guide is done")
 	# #1218: retry, then Continue on a shift that ended before the guide did.
 	shell.start_guide()
 	await settle()

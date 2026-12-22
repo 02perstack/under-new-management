@@ -421,6 +421,8 @@ func open_casual_orders() -> void:
 	more.hide()
 	body.add_child(more)
 	more_button.toggled.connect(func(on): more.visible=on)
+	# The details make the dialog taller; centring it again keeps its buttons on the screen.
+	dialog.size_changed.connect(dialog.move_to_center)
 	var name: String=main.model.s.workplace.name
 	var challenge: String="First Workshop" if name=="Casual Factory" else name.trim_prefix("Casual Factory / ")
 	var offers: Array=opportunity_board(challenge)
@@ -486,6 +488,7 @@ func open_casual_orders() -> void:
 	outcome_row.add_child(stamp)
 	var next=Label.new()
 	next.name="NextJob"
+	next.custom_minimum_size.x=290
 	next.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	next.add_theme_stylebox_override("normal",header)
 	next.add_theme_color_override("font_color",Color("fff4d4"))
@@ -524,6 +527,15 @@ func open_casual_orders() -> void:
 		if shipped>=3:
 			next.text+="\n"+L.t("Priority work available · 42 min deadline" if reliable_run() else "Three on-time deliveries in a row bring back priority work.")
 		if shipped==0: next.text+="\n"+L.t("Accept a job to start the line. Follow the order to dispatch. Upgrade after delivery.")
+
+	if shipped==0:
+		# #1346: the first order dialog shows two buttons; what unlocks next and the owner book wait behind "More details".
+		if challenge!="Packaging Changeover":
+			for control in [next,track]: control.reparent(more)
+		dialog.remove_button(book)
+		book.custom_minimum_size.y=target_height
+		more.add_child(book)
+		more_button.button_pressed=main.model.s.stations.is_empty()
 
 	replay.pressed.connect(func():
 		dialog.hide()
