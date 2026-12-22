@@ -3588,8 +3588,10 @@ const HUD={
 	# Overlays, rail, camera and mini-map
 	"Floor":"Planta","Flow":"Flujo","%s overlay":"Capa %s",
 	"Dashed to pickup · solid while carrying":"Discontinua hasta la recogida · continua mientras transporta",
-	"Work / output capacity at machine service points":"Capacidad de trabajo y salida en los puntos de servicio de las máquinas",
+	"Finished batches waiting at each machine · point at one for more":"Lotes terminados que esperan en cada máquina · señala una para ver más",
 	"Held and reworked batches show labelled markers":"Los lotes retenidos y retrabajados muestran marcadores con texto",
+	"No batches on hold or reworked now · inspection tiles are teal":"Ahora no hay lotes retenidos ni retrabajados · las casillas de inspección están en verde azulado",
+	"HOLD":"RETENIDO","REWORK":"RETRABAJO","Free output":"Salida libre","%d/%d out":"%d/%d en salida",
 	"Belts, aisles, internal dispatch and rack occupancy":"Cintas, pasillos, expedición interna y ocupación de estanterías",
 	"Select":"Elegir","Inspect machines, orders and people (Escape clears tools)":"Inspecciona máquinas, pedidos y personas (Escape quita las herramientas)",
 	"Open the build catalogue":"Abrir el catálogo de construcción",

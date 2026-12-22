@@ -155,6 +155,10 @@ func fixtures_place_rotate_and_mirror() -> void:
 	check(FloorArt.storage_id("selective pallet rack")=="s00" and FloorArt.storage_id("Bay 3").is_empty(),"locations named after catalogue storage use that art")
 
 func high_detail_copies() -> void:
+	for id in ["h05_toward_carriage_empty","h05_toward_carriage_loaded","h05_away_carriage_empty","h05_away_carriage_loaded"]:
+		var picker: Image=SpriteArt.texture("res://Art/Floor",id).get_image()
+		if picker.is_compressed(): picker.decompress()
+		check(range(picker.get_width()).all(func(x): return picker.get_pixel(x,0).a<0.6),"#62: %s keeps the whole helmet inside the picture" % id)
 	for pair in [["res://Art/Floor","s00"],["res://Art/Floor","h03_toward_body"],["res://Art/Machines","m00"]]:
 		var base: Texture2D=SpriteArt.texture(pair[0],pair[1])
 		var hd: Texture2D=SpriteArt.texture(pair[0],pair[1],true)

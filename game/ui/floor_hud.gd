@@ -473,7 +473,7 @@ func open_lens_menu() -> void:
 ## #68: floor panels dock. Opening one closes the panel before it, the worker card and any open drawer,
 ## so panels never stack. Selecting a worker or opening a drawer closes the open panel the same way.
 func dock_panels() -> Array[Control]:
-	return [host.report_panel,host.business_panel,host.inventory_panel,host.people_panel,host.help_panel,host.save_panel,host.product_panel,host.experiment_panel]
+	return [host.report_panel,host.business_panel,host.inventory_panel,host.people_panel,host.help_panel,host.save_panel,host.product_panel,host.experiment_panel,host.debrief_board]
 
 func desk_open() -> bool:
 	return dock_panels().any(func(panel: Control) -> bool: return panel!=null and panel.visible)
@@ -1086,6 +1086,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	var overlay_top: float=under
 	place(host.overlay_legend,Rect2(360,under+(54 if compact else 38),720,24),caption+1)
 	host.overlay_legend.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	host.floor_camera.show_legend()
 	host.overlay_legend.add_theme_color_override("font_color",UiTheme.INK)
 	# Left floor-tool rail.
 	var rail_top: float=overlay_top
@@ -1134,11 +1135,12 @@ func layout(is_compact: bool, extra: int) -> void:
 	place(host.status,Rect2(left+12,status_top+4,1176-left,(30 if compact else 24)),(int(UiTheme.on_screen(14.0,window)) if compact else 14)+extra)
 	status_font=host.status.get_theme_font_size("font_size")
 	place(next_goal,Rect2(left,status_top,1200-left,status_box.size.y),host.status.get_theme_font_size("font_size"))
-	host.status.autowrap_mode=TextServer.AUTOWRAP_OFF
+	notice_rect=status_box.get_rect()
 	host.status.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	# #317: the job ticket stands above the notice line; alerts and the other shortcuts sit beside it.
 	var notice_width: float=440.0 if compact else 360.0
 	notice_left=left
+	fit_notice()
 	ticket_width=notice_width
 	ticket_bottom=status_top-10.0
 	goals_label.add_theme_font_size_override("font_size",maxi(body,int(UiTheme.on_screen(14.0,window))+extra))
@@ -1716,10 +1718,10 @@ func sync_goals() -> void:
 			lines.push_front(step)
 			header="#%02d   "%(host.tracked_order+1)+L.dynamic(job.status)
 	else: progress_said=[host.model,-1,""]
-	# A small window cannot hold the open ticket under a guidance card, so it folds to its icon.
 	# #432: while the guide gives the step, the ticket waits folded, unless the player is following an order on it.
 	var guiding: bool=guide_step>=0 and guide_step<5 and host.tracked_order<0
-	if not ticket_chosen: ticket_open=not compact and not guiding
+	# #62: it covers the floor, so it starts folded at every size and opens by itself only for a followed order.
+	if not ticket_chosen: ticket_open=not compact and host.tracked_order>=0
 	goals_label.text="
 ".join(lines)
 	goals_label.visible=ticket_open
@@ -1831,6 +1833,29 @@ func shift_complete_message() -> String:
 	return "Shift complete. Close the report and press Restart to try another plan."
 
 
+## #62: a long notice in a small window gets smaller, never below 12 pixels on screen, then takes two close lines in
+## the gap between the shortcuts and the crew bar before it is cut short.
+var notice_rect: Rect2
+
+func fit_notice() -> void:
+	var font: Font=host.status.get_theme_font("font")
+	var room: float=1200.0-notice_left
+	# Larger floor text asked for bigger letters, so it goes straight to two lines.
+	var least: int=status_font if text_extra>0 or not host.is_inside_tree() else mini(status_font,ceili(UiTheme.on_screen(12.0,host.get_window().size)))
+	var fitted: int=status_font
+	while fitted>least and font.get_string_size(notice_text,HORIZONTAL_ALIGNMENT_LEFT,-1,fitted).x+28.0>room: fitted-=1
+	var wide: float=font.get_string_size(notice_text,HORIZONTAL_ALIGNMENT_LEFT,-1,fitted).x+28.0
+	var wraps: bool=wide>room
+	host.status.add_theme_font_size_override("font_size",fitted)
+	host.status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART if wraps else TextServer.AUTOWRAP_OFF
+	host.status.max_lines_visible=2 if wraps else -1
+	host.status.add_theme_constant_override("line_spacing",mini(0,ceili(fitted*1.1-font.get_height(fitted))) if wraps else 0)
+	status_box.position=notice_rect.position-Vector2(0,8.0 if wraps else 0.0)
+	status_box.size=Vector2(minf(wide,room),notice_rect.size.y+(14.0 if wraps else 0.0))
+	host.status.size=Vector2(status_box.size.x-24.0,0.0)
+	host.status.position=Vector2(status_box.position.x+12.0,status_box.get_rect().get_center().y-host.status.size.y*0.5)
+
+
 ## A new message shows for NOTICE_MS, sized to its text, then fades. Reduced motion holds it, then hides it.
 func sync_notice(now_ms: int) -> void:
 	if status_box==null: return
@@ -1841,15 +1866,7 @@ func sync_notice(now_ms: int) -> void:
 	if host.status.text!=notice_text:
 		notice_text=host.status.text
 		notice_until=now_ms+NOTICE_MS
-		var font: Font=host.status.get_theme_font("font")
-		# #62: a long notice in a small window gets smaller, never below 12 pixels on screen, before it is cut short.
-		var least: int=mini(status_font,ceili(UiTheme.on_screen(12.0,host.get_window().size)))
-		var fitted: int=status_font
-		while fitted>least and font.get_string_size(notice_text,HORIZONTAL_ALIGNMENT_LEFT,-1,fitted).x+28.0>1200.0-notice_left: fitted-=1
-		host.status.add_theme_font_size_override("font_size",fitted)
-		var wide: float=font.get_string_size(notice_text,HORIZONTAL_ALIGNMENT_LEFT,-1,fitted).x+28.0
-		status_box.size.x=minf(wide,1200.0-notice_left)
-		host.status.size.x=status_box.size.x-24.0
+		fit_notice()
 	var left_ms: int=notice_until-now_ms
 	var alpha: float=0.0
 	if not notice_text.is_empty() and left_ms>0:
@@ -2149,7 +2166,7 @@ func yield_to_desk() -> void:
 	if desks.is_empty() and yielded.is_empty(): return
 	var under: Array[Control]=[]
 	# Back returns to an order book under the report, so the book stays open and only leaves the screen.
-	for group in [rail,[camera_box],[minimap],[crew_box],host.orders_drawer]:
+	for group in [rail,[camera_box],[minimap],[crew_box],[host.alerts_button],host.orders_drawer]:
 		if desks.any(func(desk): return group.any(func(control): return desk.get_global_rect().intersects(control.get_global_rect()))): under.append_array(group)
 	var before: Array[Control]=yielded.duplicate()
 	for control in before:

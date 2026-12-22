@@ -477,6 +477,8 @@ func ticket_checks() -> void:
 	game.refresh()
 	await settle()
 	check(hud.goals_box.is_visible_in_tree() and hud.goals_label.text.contains("Deliver 2 orders"),"the job ticket shows on the floor HUD")
+	hud.ticket_toggle.pressed.emit()
+	await settle()
 	var open_height: float=hud.goals_box.size.y
 	hud.ticket_toggle.pressed.emit()
 	await settle()

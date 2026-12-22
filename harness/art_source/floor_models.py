@@ -97,7 +97,7 @@ class FB(B):
         """Crew figure standing (or seated) at a model point."""
         self._open()
         uu = self._u(u)
-        B.ext(self, uu - 0.25, v - 0.25, z, uu + 0.25, v + 0.25, z + 1.7)
+        B.ext(self, uu - 0.25, v - 0.25, z, uu + 0.25, v + 0.25, z + 2.3)  # drawn large, helmet included
         x, y = B.p(self, uu, v, z)
         face = 'back' if self.flip else 'front'
         self.out.append(f'<g transform="translate({x:.1f},{y:.1f})">{H.sprite(scale=E.V / 24.0, face=face, **kw)}</g>')
@@ -909,6 +909,7 @@ def k_eyewash(b):
     sink = b.box(0.1, 0.1, 0, 0.7, 0.5, 0.85, '#E7EAEC')
     b.box(0.15, 0.15, 0.85, 0.6, 0.4, 0.05, '#B9C0C6', sw=0.3)
     b.cyl(0.45, 0.3, 0.9, 0.04, 0.3, '#B9C0C6', sw=0.3)
+    b.box(0.43, 0.08, 0.9, 0.05, 0.03, 0.5, '#9AA3AA', sw=0.3)
     sign = b.box(0.1, 0.1, 1.4, 0.7, 0.03, 0.5, '#2E9E4E', sw=0.4)
     b.fq(sign, 0.25, 0.1, 0.45, 0.4, '#FFFFFF', raw=True)
     b.fq(sign, 0.15, 0.2, 0.55, 0.3, '#FFFFFF', raw=True)
@@ -1201,6 +1202,7 @@ def k_esd(b):
     b.cyl(0.8, 0.4, 0.92, 0.08, 0.15, '#2B2622', sw=0.3)
     m = b.box(1.2, 0.12, 0.92, 0.5, 0.05, 0.32, '#23272B'); b.fq(m, 0.03, 0.04, 0.47, 0.29, '#6BA9CC', raw=True)
     b.box(0.6, 1.1, 0, 0.45, 0.45, 0.5, '#2B5E9E', sw=0.3); b.box(0.6, 1.5, 0.5, 0.45, 0.06, 0.45, '#2B5E9E', sw=0.3)
+    for u in (0.55, 1.01): b.box(u, 0.05, 1.34, 0.04, 0.02, 0.16, '#9AA3AA', sw=0.3)
     sign = b.box(0.5, 0.05, 1.5, 0.6, 0.02, 0.3, '#F2C21B', sw=0.3)
     b.fq(sign, 0.2, 0.05, 0.4, 0.25, '#2B2622', raw=True)
 

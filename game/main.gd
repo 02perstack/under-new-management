@@ -74,7 +74,7 @@ var inspected_order: int=-1  ## #325: the order the shared inspector card shows,
 var build_kind = -1
 var moving = false
 const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics","Services"]
-const FLOOR_LEGENDS=["","Dashed to pickup · solid while carrying", "Work / output capacity at machine service points", "Held and reworked batches show labelled markers", "Belts, aisles, internal dispatch and rack occupancy","Utility points, machine ports, order fit and area occupancy"]
+const FLOOR_LEGENDS=["","Dashed to pickup · solid while carrying", "Finished batches waiting at each machine · point at one for more", "Held and reworked batches show labelled markers", "Belts, aisles, internal dispatch and rack occupancy","Utility points, machine ports, order fit and area occupancy"]
 var floor_view: int=0
 var overlay_picker: OptionButton
 var overlay_legend: Label
@@ -123,7 +123,7 @@ var soundscape_key: Array=[]
 var pressure_key: Array=[]
 var pressure_reading: Dictionary={}
 var paused_floor_drawn_ms: int=0
-var font = ThemeDB.fallback_font
+var font: Font = UiTheme.body_font()
 var ui: Control
 var controls: Array = []
 var status: Label
@@ -1401,7 +1401,7 @@ func localise_toolbar() -> void:
 	var tools: PopupMenu=floor_tools.get_popup()
 	for index in mini(tools.item_count,optional_toolbar.size()): tools.set_item_text(index,optional_toolbar[index].text)
 	receiving_button.tooltip_text=L.t("Check incoming loads, counts and inspection holds.")
-	overlay_legend.text=L.t(FLOOR_LEGENDS[floor_view])
+	floor_camera.show_legend()
 
 func order_issue(job: Dictionary) -> String: return hud_panels.order_issue(job)
 

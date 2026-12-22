@@ -23,9 +23,30 @@ func every_machine_has_art() -> void:
 		var record: Dictionary=sprites.get(machine.id,{})
 		check(not record.is_empty() and record.footprint==machine.footprint,"%s sprite matches its footprint" % machine.name)
 		check(MachineArt.texture(str(machine.id))!=null,"%s sprite texture loads" % machine.name)
+		check(top_is_attached(MachineArt.texture(str(machine.id)).get_image()),"%s (%s): the warning tower stands on the machine" % [machine.name,machine.id])
 	for kind in Model.TYPES.size():
 		check(not MachineArt.machine_id({"kind":kind}).is_empty(),"stage %s has default art" % Model.TYPES[kind])
 	check(MachineArt.machine_id({"kind":0,"name":"Fibre laser cutter"})==Catalogue.machines(0).filter(func(m): return m.name=="Fibre laser cutter")[0].id,"named stations use their own catalogue art")
+
+## #62: follows solid pixels down from the highest one; a tower in mid-air is a small island.
+func top_is_attached(image: Image) -> bool:
+	if image.is_compressed(): image.decompress()
+	var open: Array[Vector2i]=[]
+	for y in image.get_height():
+		for x in image.get_width():
+			if image.get_pixel(x,y).a>0.6:
+				open=[Vector2i(x,y)]
+				break
+		if not open.is_empty(): break
+	var seen: Dictionary={open[0]:true}
+	while not open.is_empty() and seen.size()<900:
+		var at: Vector2i=open.pop_back()
+		for step in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+			var next: Vector2i=at+step
+			if seen.has(next) or not Rect2i(Vector2i.ZERO,image.get_size()).has_point(next) or image.get_pixelv(next).a<=0.6: continue
+			seen[next]=true
+			open.append(next)
+	return seen.size()>=900
 
 func placement_geometry() -> void:
 	var laser: Dictionary={"footprint":[5,2]}
