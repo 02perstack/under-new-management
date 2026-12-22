@@ -31,6 +31,7 @@ func build(ui, lines: Array) -> void:
 	var rows: Array=Psy.projection(model,SHIFTS,[] if key.is_empty() else [key])
 	lines.append("")
 	lines.append(L.t("THE NEXT SHIFTS · projection of a team work-pressure index, 0 to 100, if today's factors hold"))
+	if not key.is_empty(): lines.append("  "+L.f("The control shown is one you have not put in place yet: %s",L.t(Psy.CONTROLS[key].title)))
 	for shift in CHECKPOINTS:
 		var row: Dictionary=rows[shift-1]
 		lines.append("  "+L.f("After %d shifts, as it is:  %s %d",[shift,bar(row.current),row.current]))

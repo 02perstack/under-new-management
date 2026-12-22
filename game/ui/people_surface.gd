@@ -241,6 +241,10 @@ func acting_text(role: String) -> String:
 	if who.is_empty(): return L.t("nobody available")
 	return L.f("%s (%s)",[worker_name(int(who.index)),L.dynamic(str(who.authority))])
 
+## A recorded id in words: Spanish has its own entry, English drops the underscores.
+func plain(id: String) -> String:
+	return L.t(id).replace("_"," ")
+
 func action_label(role: String, action: String) -> Dictionary:
 	var target: int=-1
 	var minutes: int=0
@@ -291,7 +295,7 @@ func show_delegation() -> void:
 		rules.open())
 	for role in Delegation.ROLE_ORDER:
 		var entry: Dictionary=roles.get(role,{})
-		var scope: String=", ".join(Delegation.ROLES[role].scope.map(func(action): return L.t(action)))
+		var scope: String=", ".join(Delegation.ROLES[role].scope.map(func(action): return plain(action)))
 		if entry.is_empty():
 			lines.append(L.f("%s · unassigned · scope: %s",[role_title(role),scope]))
 		else:
@@ -300,14 +304,14 @@ func show_delegation() -> void:
 		var edit: Dictionary=draft(role)
 		var key: String=role
 		lines.append(L.f("  Draft: %s, backup %s, limit %s",[worker_name(int(edit.holder)),worker_name(int(edit.backup)),L.money(int(edit.limit))]))
-		link(L.f("%s holder: %s",[role_title(role),worker_name(next_person(role,int(edit.holder),int(edit.backup)))]),func():
+		link(L.f("%s holder: change to %s",[role_title(role),worker_name(next_person(role,int(edit.holder),int(edit.backup)))]),func():
 			draft(key).holder=next_person(key,int(draft(key).holder),int(draft(key).backup))
 			show_delegation())
-		link(L.f("%s backup: %s",[role_title(role),worker_name(next_person(role,int(edit.backup),int(edit.holder)))]),func():
+		link(L.f("%s backup: change to %s",[role_title(role),worker_name(next_person(role,int(edit.backup),int(edit.holder)))]),func():
 			draft(key).backup=next_person(key,int(draft(key).backup),int(draft(key).holder))
 			show_delegation())
 		var next_limit: int=LIMITS[(LIMITS.find(int(edit.limit))+1)%LIMITS.size()] if int(edit.limit) in LIMITS else LIMITS[0]
-		link(L.f("%s limit: %s",[role_title(role),L.money(next_limit)]),func():
+		link(L.f("%s limit: change to %s",[role_title(role),L.money(next_limit)]),func():
 			draft(key).limit=next_limit
 			show_delegation())
 		link(L.f("Appoint %s",role_title(role)),func():
@@ -358,7 +362,7 @@ func audit_line(entry: Dictionary) -> String:
 	var result: String=L.t("done") if entry.result=="done" else L.f("refused: %s",L.dynamic(str(entry.reason)))
 	var note: String=" · "+L.dynamic(str(entry.reason)) if entry.result=="done" and not str(entry.reason).is_empty() else ""
 	return L.f("#%d · shift %d · minute %d · %s (%s) · %s %s · %s → %s · %s",[int(entry.id),int(entry.shift),int(entry.minute),L.dynamic(str(entry.actor)),
-		L.dynamic(str(entry.authority)),L.t(str(entry.action)),L.dynamic(str(entry.target)),L.dynamic(str(entry.before)) if not str(entry.before).is_empty() else "—",
+		L.dynamic(str(entry.authority)),plain(str(entry.action)),L.dynamic(str(entry.target)),L.dynamic(str(entry.before)) if not str(entry.before).is_empty() else "—",
 		L.dynamic(str(entry.after)) if not str(entry.after).is_empty() else "—",result])+note
 
 ## AUDIT TRAIL. people_surface.gd:show_audit
@@ -623,7 +627,7 @@ func show_roster() -> void:
 		lines.append("  "+L.f("DRAFT kept at minute %d · %s",[int(held.minute),L.t("STALE: availability changed since it was made") if held.stale else L.t("still current")]))
 		if held.stale: link(L.t("Keep this draft again"),func(): People.keep_draft(model(),demand); show_roster())
 		link(L.t("Discard the draft"),func(): People.discard_draft(model()); show_roster())
-	link(L.f("Plan for: %s",L.t(DEMANDS[(demand+1)%DEMANDS.size()].name)),func():
+	link(L.f("Switch plan to: %s",L.t(DEMANDS[(demand+1)%DEMANDS.size()].name)),func():
 		demand=(demand+1)%DEMANDS.size()
 		People.keep_draft(model(),demand)
 		show_roster())
@@ -974,11 +978,11 @@ func show_handling(index: int=-1) -> void:
 		var plan: Dictionary=Handling.plan(task,handling_profile,handling_aid)
 		var lift: Dictionary=plan.lift
 		var detail: String=L.t("reviewed method required") if lift.method=="reviewed_method" else (L.t("held beyond reach: no safe hand-lift limit") if float(lift.index)<0.0 else L.f("limit %.1f kg · index %.2f",[float(lift.limit_kg),float(lift.index)]))
-		lines.append("  "+L.f("%s · %.0f kg · %s · plan: %s",[L.t(task.name),float(task.mass_kg),detail,L.dynamic(str(plan.method))]))
+		lines.append("  "+L.f("%s · %.0f kg · %s · plan: %s",[L.t(task.name),float(task.mass_kg),detail,plain(str(plan.method))]))
 		for reason in lift.reasons: lines.append("    · "+L.dynamic(reason))
 		if not plan.push.is_empty():
 			lines.append("    · "+L.f("push: starting %d N, keeping it moving %d N · %s",[int(plan.push.initial_n),int(plan.push.sustained_n),L.t("within the site limits") if plan.push.ok else "; ".join(plan.push.reasons.map(func(reason): return L.dynamic(reason)))]))
-	link(L.f("Site profile: %s",L.t(Handling.PROFILES["cautious" if handling_profile=="standard" else "standard"].label)),func():
+	link(L.f("Switch site profile to: %s",L.t(Handling.PROFILES["cautious" if handling_profile=="standard" else "standard"].label)),func():
 		handling_profile="cautious" if handling_profile=="standard" else "standard"
 		show_handling(station))
 	link(L.t("Plan without an aid") if not handling_aid.is_empty() else L.t("Plan with a platform cart"),func():
@@ -1002,21 +1006,21 @@ func show_handling(index: int=-1) -> void:
 			var check: Dictionary=truck.check
 			var journey: Dictionary=truck.route
 			var travel: String
-			if journey.feasible: travel=L.f("journey %.0f s (%.0f s waiting) on route %d · %s",[float(journey.seconds),float(journey.wait_seconds),int(journey.route)+1,L.t(journey.action)])
-			else: travel=L.f("journey: %s",L.t(journey.action))
-			lines.append("  "+L.f("%s · %s · %s",[L.t(Equipment.profile(truck.id).label),L.t("fits the bay") if check.ok else L.f("cannot do it: %s",", ".join(check.failed.map(func(failure): return L.t(failure)))),travel]))
+			if journey.feasible: travel=L.f("journey %.0f s (%.0f s waiting) on route %d · %s",[float(journey.seconds),float(journey.wait_seconds),int(journey.route)+1,plain(journey.action)])
+			else: travel=L.f("journey: %s",plain(journey.action))
+			lines.append("  "+L.f("%s · %s · %s",[L.t(Equipment.profile(truck.id).label),L.t("fits the bay"),travel]) if check.ok else L.f("%s · cannot do it: %s",[L.t(Equipment.profile(truck.id).label),", ".join(check.failed.map(func(failure): return plain(failure)))]))
 			for entry in check.checks:
 				if not entry.ok: lines.append("    · "+check_line(entry))
 			for conflict in journey.get("conflicts",[]): lines.append("    · "+L.f("clearance conflict: %s",L.dynamic(conflict.text)))
 	lines.append("")
 	if report.crane.is_empty(): lines.append(L.t("OVERHEAD CRANE · none on this site"))
 	else:
-		lines.append(L.f("OVERHEAD CRANE · %s · %s",[report.zone.name,L.t("can lift here") if report.crane.ok else L.f("cannot lift here: %s",", ".join(report.crane.failed.map(func(failure): return L.t(failure))))]))
+		lines.append(L.f("OVERHEAD CRANE · %s · %s",[report.zone.name,L.t("can lift here") if report.crane.ok else L.f("cannot lift here: %s",", ".join(report.crane.failed.map(func(failure): return plain(failure))))]))
 		for entry in report.crane.checks: lines.append("  "+check_line(entry))
 	lines.append("")
 	lines.append(L.t("COMPARE RESPONSES (4 shifts)"))
 	for row in report.compare:
-		lines.append("  "+L.f("%s · %d moves a shift (%+d) · %s · %d operator minutes, %d driver(s) · cash now %s · per shift %s · over the period %s",[L.t(row.option),int(row.capacity),
+		lines.append("  "+L.f("%s · %d moves a shift (%+d) · %s · %d operator minutes, %d driver(s) · cash now %s · per shift %s · over the period %s",[plain(row.option),int(row.capacity),
 			int(row.capacity_change),L.t("meets demand") if row.meets_demand else L.t("short of demand"),int(row.operator_minutes),int(row.drivers_needed),
 			L.money(int(row.cash_now)),L.money(int(row.per_shift)),L.signed_money(-int(row.horizon_cash))]))
 	# Campaign crews start without licences, so a bought forklift or crane needs a certified operator.
@@ -1053,7 +1057,7 @@ func show_handling(index: int=-1) -> void:
 				if fleet[fleet_index].type==Equipment.FLEET_TYPES.get(unit.profile,"") and Equipment.record_for(model(),fleet_index).is_empty():
 					link(L.f("Connect %s to %s",[unit.id,fleet[fleet_index].name]),func(): act(Equipment.bind_unit(model(),unit.id,fleet_index),func(): show_handling(station)))
 	lines.append(L.t("Operating records charge lease per shift and energy while working. Connected vehicles stop during charging and service; unconnected records add no floor capacity."))
-	link(L.f("Bay lift height: %.1f m",BAY_LIFTS[(bay_lift+1)%BAY_LIFTS.size()]),func():
+	link(L.f("Change bay lift height to %.1f m",BAY_LIFTS[(bay_lift+1)%BAY_LIFTS.size()]),func():
 		bay_lift=(bay_lift+1)%BAY_LIFTS.size()
 		show_handling(station))
 	link(L.t("Lease a counterbalance truck for the peak"),func(): act(Equipment.add_unit(model(),"counterbalance_2t5",true),func(): show_handling(station)))

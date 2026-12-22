@@ -37,7 +37,7 @@ func open() -> void:
 			link(L.f("Hand over %s: %d minutes of %s and %s",[title,Delegation.HANDOVER_MINUTES,worker_name(int(entry.holder)),worker_name(current)]),func(): act(Delegation.start_handover(model(),key),open))
 		var next: int=next_person(current,[int(entry.holder)])
 		if state!="in handover" and next>=0 and next!=current:
-			link(L.f("%s successor: %s",[title,worker_name(next)]),func(): act(Delegation.name_successor(model(),key,next),open))
+			link(L.f("%s successor: choose %s",[title,worker_name(next)]),func(): act(Delegation.name_successor(model(),key,next),open))
 	if not roles.is_empty():
 		lines.append("")
 		lines.append(L.f("NEXT SHIFT IF %s IS AWAY",worker_name(away)) if away>=0 else L.t("NEXT SHIFT WITH NOBODY EXTRA AWAY"))

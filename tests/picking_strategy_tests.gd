@@ -20,6 +20,8 @@ func run() -> void:
 	for frame in 3: await process_frame
 	if game.shell.is_open(): game.shell.enter_session()
 	var surface=game.inventory_surface
+	surface.show_dock()
+	check(game.report_links.get_children().any(func(node): return node is Button and node.text.begins_with("Open the picking shift practice site")),"the dock page offers the same way in")
 	surface.open_ledger()
 	check(press(game,"Open the picking shift practice site…"),"a normal game's ledger page offers the picking shift")
 	for frame in 3: await process_frame
