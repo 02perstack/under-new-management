@@ -121,6 +121,7 @@ func open_workshop_library(campaign: String="") -> ConfirmationDialog:
 	briefing.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(briefing)
 	var pack_buttons: Array=[Button.new(),Button.new()]
+	var edit=Button.new()
 	var pack_id=func() -> String:
 		var entry: Array=cases[picker.get_selected_metadata()] if picker.selected>=0 else []
 		return entry[4] if entry.size()>4 else ""
@@ -128,6 +129,8 @@ func open_workshop_library(campaign: String="") -> ConfirmationDialog:
 		for button in pack_buttons:
 			button.disabled=pack_id.call().is_empty()
 			button.tooltip_text="Choose a case from an imported pack first." if button.disabled else ""
+		edit.disabled=row<0 or cases[picker.get_item_metadata(row)].size()<=5
+		edit.tooltip_text="Choose a campaign in the list first." if edit.disabled else ""
 		if row<0: return
 		var index: int=picker.get_item_metadata(row)
 		var note: Dictionary=TeachingNotes.for_scenario(str(cases[index][1])+".json")
@@ -193,12 +196,17 @@ func open_workshop_library(campaign: String="") -> ConfirmationDialog:
 	var build=Button.new()
 	build.name="MakeCampaign"
 	build.text="Make a campaign…"
-	build.pressed.connect(func(): PlayerCampaignUi.open_builder(dialog,func(id: String):
+	var campaign_saved=func(id: String):
 		dialog.hide()
 		dialog.queue_free()
 		main.set_status(L.t("Your campaign is in the library. Start it here, or save its pack to a file for another player."))
-		open_workshop_library(id)))
+		open_workshop_library(id)
+	build.pressed.connect(func(): PlayerCampaignUi.open_builder(main,dialog,campaign_saved))
 	pack_row.add_child(build)
+	edit.name="EditCampaign"
+	edit.text="Edit campaign…"
+	edit.pressed.connect(func(): PlayerCampaignUi.open_builder(main,dialog,campaign_saved,installed_pack(pack_id.call())))
+	pack_row.add_child(edit)
 	var preparation=Button.new()
 	preparation.text=L.t("Changeover preparation practice…")
 	preparation.pressed.connect(func(): main.workshop_guide.open_changeover_practice(dialog))

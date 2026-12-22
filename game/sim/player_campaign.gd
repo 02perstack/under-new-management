@@ -43,6 +43,15 @@ static func make(name: String, entries: Array, taken: Array) -> Dictionary:
 		scenarios.append({"id":"scenario-%d" % (index+1),"name":entries[index].name,"scenario":entries[index].scenario})
 	return {"format":_packs().FORMAT,"version":2,"id":id,"name":name,"scenarios":scenarios,"campaign":{"stages":scenarios.map(func(entry): return entry.id)}}
 
+## `pack` edited: its new name and order. Scenarios of the pack that its campaign never played are kept. With `taken`
+## it is a copy with an identifier of its own.
+static func edited(pack: Dictionary, name: String, entries: Array, taken: Array=[]) -> Dictionary:
+	var result: Dictionary=make(name,entries,taken)
+	if taken.is_empty(): result.id=pack.id
+	for entry in pack.scenarios:
+		if not entry.id in pack.campaign.stages: result.scenarios.append({"id":"other-%d" % (result.scenarios.size()+1),"name":entry.name,"scenario":entry.scenario})
+	return result
+
 ## The scenario entries of a checked campaign pack, in playing order.
 static func stages(pack: Dictionary) -> Array:
 	return pack.campaign.stages.map(func(id): return pack.scenarios.filter(func(entry): return entry.id==id)[0])
@@ -64,11 +73,19 @@ static func context_for(pack: Dictionary, index: int, history: Array) -> Diction
 ## What follows the running scenario: {"error"}, or {"pack","entry","changed"}.
 static func next_stage(context: Dictionary) -> Dictionary:
 	var found: Dictionary=find(context.pack,context.name)
-	if found.has("error"): return found
+	return found if found.has("error") else next_in(found.pack,context)
+
+## The same for a pack that may not be in the library yet. Progress goes on only while every scenario up to the one being
+## played is still in its place, itself or edited under its name; otherwise the next could be one already played, or one skipped.
+static func next_in(pack: Dictionary, context: Dictionary) -> Dictionary:
 	var index: int=int(context.stage)+1
-	var entries: Array=stages(found.pack)
+	var entries: Array=stages(pack)
 	if index>=entries.size(): return {"error":"The campaign “%s” changed since you started it and has no scenario %d now." % [context.name,index+1]}
-	return {"pack":found.pack,"entry":entries[index],"changed":digest(entries[index].scenario)!=context.digests[index]}
+	var marks: Array=entries.map(func(entry): return digest(entry.scenario))
+	var names: Array=context.history.map(func(row): return row.name)+[context.scenario]
+	if range(index).any(func(at): return marks[at]!=context.digests[at] and (context.digests[at] in marks or entries[at].name!=names[at])):
+		return {"error":"The order of the campaign “%s” changed and your place in it is gone. You can finish this shift, but to go on, start the campaign again from the library." % context.name}
+	return {"pack":pack,"entry":entries[index],"changed":marks[index]!=context.digests[index]}
 
 static func result(model) -> Dictionary:
 	return {"name":model.s[KEY].scenario,"orders":model.s.jobs.filter(func(job): return not job.has("component_for")).size(),

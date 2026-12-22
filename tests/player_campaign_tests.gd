@@ -16,8 +16,9 @@ func run() -> void:
 		"scenarios":[{"id":"morning","name":"Morning","scenario":named("Morning floor",12000)},{"id":"noon","name":"Noon","scenario":named("Noon floor",9000)}]})).get("installed",false))
 	await build()
 	var exported: String=await play()
+	await edit(exported)
 	await share(exported)
-	print("PASS: a campaign is built from installed scenarios and a scenario file, reordered, played in order with its place shown, saved mid-way and reloaded, and shared as a pack; a removed or changed pack is said and nothing crashes (ACC-4301 to ACC-4303).")
+	print("PASS: a campaign is built from installed scenarios and a scenario file, reordered, played in order with its place shown, saved mid-way and reloaded, and shared as a pack; a removed or changed pack is said and nothing crashes (ACC-4301 to ACC-4303); a saved campaign is edited in place or as a copy, with a warning when progress no longer fits (ACC-4443, ACC-4444).")
 	quit()
 
 func named(name: String, cash: int) -> Dictionary:
@@ -120,6 +121,89 @@ func play() -> String:
 
 func continues(name: String) -> bool:
 	return game.session_panels.primary_action.visible and game.session_panels.primary_action.text=="Continue to "+name
+
+## A saved campaign opens filled in, and is saved over or as a copy. Progress that no longer fits is named first, then refused.
+func edit(exported: String) -> void:
+	var with_spare: Dictionary=JSON.parse_string(exported)
+	with_spare.scenarios.append({"id":"spare","name":"Spare","scenario":named("Spare floor",5000)})
+	assert(Packs.install(JSON.stringify(with_spare)).get("installed",false))
+	# Slot 2 is at the first scenario and the open shift is at the second.
+	game.casual_mode.open_workshop_library("three-floors").confirmed.emit()
+	await process_frame
+	assert(game.save_game(1,"At the start"),game.save_problem)
+	finish()
+	game.session_panels.primary_action.pressed.emit()
+	assert(game.model.s.workplace.name=="My floor")
+	game.casual_mode.open_workshop_library()
+	assert(library().find_child("EditCampaign",true,false).disabled,"Only a campaign can be edited.")
+	var shut=func():
+		for child in game.get_children():
+			if child is ConfirmationDialog and child.title=="Workshop scenario library": child.free()
+	shut.call()
+	var form=func() -> ConfirmationDialog:
+		shut.call()
+		game.casual_mode.open_workshop_library("three-floors").find_child("EditCampaign",true,false).pressed.emit()
+		return library().find_children("*","ConfirmationDialog",true,false)[0]
+	var order=func(dialog) -> Array: return range(dialog.find_child("CampaignOrder",true,false).item_count).map(func(i): return dialog.find_child("CampaignOrder",true,false).get_item_text(i))
+	var stored=func() -> Dictionary: return Packs.load_installed().packs.filter(func(pack): return pack.id=="three-floors")[0]
+	var before: Dictionary=stored.call()
+	var dialog: ConfirmationDialog=form.call()
+	assert(dialog.title=="Edit campaign" and dialog.find_child("CampaignName",true,false).text=="Three floors" and order.call(dialog)==["1. Morning","2. My floor","3. Noon"],str(order.call(dialog)))
+	# A change after both places is saved without a question, and both can go on.
+	dialog.find_child("InstalledScenario",true,false).select(1)
+	dialog.find_child("AddInstalled",true,false).pressed.emit()
+	dialog.find_child("CampaignName",true,false).text="Four floors"
+	dialog.confirmed.emit()
+	await process_frame
+	var pack: Dictionary=stored.call()
+	assert(pack.name=="Four floors" and pack.campaign.stages.size()==4 and pack.scenarios.back().name=="Spare","The name, the order and the scenario outside the campaign are kept.")
+	assert(not Campaign.next_stage(game.model.s[Campaign.KEY]).has("error"))
+	# Moving a played scenario names the progress it strands, and nothing is replaced until that is confirmed.
+	dialog=form.call()
+	dialog.find_child("CampaignOrder",true,false).select(0)
+	dialog.find_child("CampaignOrder",true,false).item_selected.emit(0)
+	dialog.find_child("MoveDown",true,false).pressed.emit()
+	dialog.confirmed.emit()
+	var asks: Array=dialog.find_children("*","ConfirmationDialog",true,false)
+	assert(asks.size()==1 and asks[0].dialog_text.contains("the shift now open") and asks[0].dialog_text.contains("At the start"),str(asks))
+	assert(stored.call()==pack,"Nothing is replaced before the answer.")
+	asks[0].canceled.emit()
+	# As a copy it needs a name of its own and leaves the original and its progress alone.
+	dialog.custom_action.emit("copy")
+	assert(dialog.find_child("CampaignFeedback",true,false).text=="Give the copy a name of its own.")
+	dialog.find_child("CampaignName",true,false).text="Other order"
+	dialog.custom_action.emit("copy")
+	await process_frame
+	assert(stored.call()==pack and Packs.load_installed().packs.any(func(row): return row.id=="other-order" and Campaign.stages(row)[0].name=="My floor"))
+	assert(not Campaign.next_stage(game.model.s[Campaign.KEY]).has("error"))
+	# Confirmed, the campaign is replaced: the shifts still open and finish, and going on is refused with the reason.
+	dialog=form.call()
+	dialog.find_child("CampaignOrder",true,false).select(0)
+	dialog.find_child("CampaignOrder",true,false).item_selected.emit(0)
+	dialog.find_child("MoveDown",true,false).pressed.emit()
+	dialog.confirmed.emit()
+	dialog.find_children("*","ConfirmationDialog",true,false)[0].confirmed.emit()
+	await process_frame
+	assert(Campaign.stages(stored.call())[0].name=="My floor")
+	for slot in [-1,1]:
+		if slot>=0: game.load_game(slot)
+		assert(game.model.validate_state() and game.model.s.has(Campaign.KEY))
+		finish()
+		assert(game.report_text.text.contains("your place in it is gone") and not (game.session_panels.primary_action.visible and game.session_panels.primary_action.text.begins_with("Continue to")),game.report_text.text)
+	L.select_locale("es")
+	game.show_report()
+	assert(game.report_text.text.contains("tu lugar en ella ya no existe"),game.report_text.text)
+	L.select_locale("en")
+	# Starting it again plays the new order. A scenario edited under its own name keeps everyone's place.
+	assert(Packs.install(JSON.stringify(before)).get("installed",false))
+	shut.call()
+	game.casual_mode.open_workshop_library("three-floors").confirmed.emit()
+	await process_frame
+	var context: Dictionary=game.model.s[Campaign.KEY]
+	before.scenarios[0].scenario.cash=11000
+	assert(not Campaign.next_in(before,context).has("error"))
+	before.scenarios[0].name="Another floor"
+	assert(Campaign.next_in(before,context).has("error"))
 
 ## Another player imports the file and plays it from the start.
 func share(exported: String) -> void:

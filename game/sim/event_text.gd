@@ -943,6 +943,7 @@ const MESSAGES={
 	"Order %d asks for %d of a product. One order holds at most %d of it.":"nnn",
 	"The campaign “%s” is no longer in the library. Import its pack again to go on.":"o",
 	"The campaign “%s” changed since you started it and has no scenario %d now.":"on",
+	"The order of the campaign “%s” changed and your place in it is gone. You can finish this shift, but to go on, start the campaign again from the library.":"o",
 	"Campaign scenario %d is not in this pack.":"n",
 	"Campaign of %d scenarios, played in this order: %s":"no",
 	"%s · scenario %d of %d: %s":"onno",
