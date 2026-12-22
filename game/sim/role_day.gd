@@ -1160,6 +1160,7 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 	var told_at_once: int=0
 	var low_cash: float=float(model.s.cash)
 	var bare: Array[String]=[] # refusals told only by the simulation's own line; a day should tell them itself
+	var refusals: Array[String]=[] # every decision the simulation refused at once, told or not
 	var due: Array=role.play.get("events",[]).duplicate() # what others do whatever the player picks; later parts of a pick join them
 	for minute in range(int(role.play.length)+1):
 		due=_happen(model,role,due,minute,log,bare,spanish)
@@ -1182,7 +1183,9 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 				if not _holds(model,d): continue
 				var result: Dictionary=_apply(model,d)
 				shown.merge(result.get("shown",{}),true)
-				if result.ok or d.get("told",false): continue # `told`: the option's own text says it was refused
+				if result.ok: continue
+				refusals.append(str(result.text))
+				if d.get("told",false): continue # the option's own text says it was refused
 				if d.has("else"): instead=d["else"]
 				elif not str(result.text).is_empty(): refused.append(str(result.text))
 			if instead.is_empty(): log.append(say(option.after,option.get("also",[]),measured(model,role).merged(shown),spanish)) # read after the decision, so it shows what it did
@@ -1206,7 +1209,7 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 		"told_at_once":told_at_once,"unexposed":int(exposed==0),"fixed":int(restarts>0),"low_cash":floori(low_cash)}
 	counts.merge(measured(model,role),true)
 	var debrief: String=say(role.play_debrief,role.get("play_also",[]),counts,spanish)
-	return {"done":true,"counts":counts,"log":log,"bare":bare,"debrief":debrief,"view":view(model,id,spanish,true),"valid":model.validate_state(),
+	return {"done":true,"counts":counts,"log":log,"bare":bare,"refusals":refusals,"debrief":debrief,"view":view(model,id,spanish,true),"valid":model.validate_state(),
 		"goals":role.play_goals.map(func(g): return {"text":text(g.text,spanish),"met":int(counts.get(g.fact,0))>=int(g.at_least)}),
 		"tradeoffs":role.get("play_tradeoffs",role.tradeoffs).map(func(t): return {"choice":text(t.choice,spanish),"gain":text(t.gain,spanish),"cost":text(t.cost,spanish)})}
 

@@ -43,7 +43,7 @@ func run() -> void:
 	check(safe.goals.all(func(goal): return goal.met),"the safe day meets every goal: "+str(safe.goals))
 	check(careless.goals.all(func(goal): return not goal.met),"saying nothing meets none: "+str(careless.goals))
 	var override: Dictionary=RoleDay.play(ID,[0,1,1])
-	check(override.counts.restarts==0 and override.log.any(func(line): return line.contains("Restart needs")),"the operator cannot restart it: "+str(override.log))
+	check(override.counts.restarts==0 and override.refusals.any(func(line): return line.contains("Restart needs")),"the operator cannot restart it: "+str(override.log))
 	check(RoleDay.play(ID,SAFE,true).debrief!=safe.debrief,"the debrief has Spanish")
 	check(safe.debrief.find("{")<0,"no unfilled placeholder: "+safe.debrief)
 	for role in RoleDay.roles():
