@@ -29,6 +29,8 @@ func run() -> void:
 	for i in 30: Modules.attempt(model,m,"s2",{"values":{"availability":0.5}},"en")
 	var saved: Dictionary=model.s[Modules.KEY]["framework-example"]
 	check(saved.attempts.size()==Modules.MAX_ATTEMPTS and Rubric.latest(saved).has("s1") and Rubric.latest(saved).has("s2"),"the book is capped, and the latest attempt of each scenario is kept")
+	check(Rubric.first(saved).attempts[0].metrics["misconception.average_failed_only"],"ACC-4100: the first attempt of a scenario survives the cap")
+	for id in Module.list(): check((Module.load_file(Module.DIR+id+".json").module.scenarios.size()+1)*2<=Modules.MAX_ATTEMPTS,"ACC-4100: the cap leaves room for the first and latest attempt of every scenario: "+id)
 	check(JSON.stringify(model.s[Modules.KEY]).length()<2500,"the section is small: %d bytes" % JSON.stringify(model.s[Modules.KEY]).length())
 	var restored: Dictionary=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))
 	check(Save.check_state(restored) and Modules.valid_state(restored) and model.validate_state(),"the section survives a save round trip")
@@ -55,13 +57,27 @@ func run() -> void:
 	find(dialog,"CheckButton").pressed.emit()
 	await process_frame
 	var text: String=" ".join(dialog.find_children("*","Label",true,false).map(func(l): return l.text))
-	check(text.contains("0 of 1 correct") and text.contains("Needs another look") and text.contains("failed lives only"),"wrong work shows the explanation in words")
+	check(find(dialog,"Compare_calc")==null,"ACC-4100: one try has nothing to compare")
+	check(find(dialog,"Weakest")!=null and find(dialog,"Practise").custom_minimum_size.y>=44,"ACC-4101: the weakest outcome has a practice button")
+	check(text.contains("Not tried yet.") and text.contains("0 of 1 correct") and text.contains("Needs another look") and text.contains("failed lives only"),"wrong work shows the explanation in words")
 	check(game.model.s[Modules.KEY]["framework-example"].attempts.size()==1,"the screen saves the attempt")
 	find(dialog,"item_mtbf").text="900"
 	find(dialog,"CheckButton").pressed.emit()
 	await process_frame
 	text=" ".join(dialog.find_children("*","Label",true,false).map(func(l): return l.text))
 	check(text.contains("1 of 1 correct") and text.contains("Your progress") and text.contains("MTBF is the average life of the units that failed"),"right work is marked, progress and the misconception are shown")
+	check(find(dialog,"Compare_calc").text=="First saved try: Not yet. Latest try: Partly. That is better than before.","ACC-4100: two tries are compared in words")
+	check(find(dialog,"Practise")==null,"ACC-4101: nothing tried falls short, so nothing to practise")
+	find(dialog,"item_mtbf").text="300"
+	find(dialog,"CheckButton").pressed.emit()
+	await process_frame
+	find(dialog,"scenario_s2").pressed.emit()
+	await process_frame
+	var attempts: String=JSON.stringify(game.model.s[Modules.KEY])
+	find(dialog,"Practise").pressed.emit()
+	for frame in 3: await process_frame
+	check(find(dialog,"item_mtbf")!=null and find(dialog,"item_mtbf").text=="" and find(dialog,"scenario_s1").has_focus() and page.get_parent().scroll_vertical==0,"ACC-4101: Practise opens the weak scenario empty, from the top, with the keyboard on it")
+	check(JSON.stringify(game.model.s[Modules.KEY])==attempts,"ACC-4100: looking and opening practice change no attempt")
 	find(dialog,"scenario_s3").pressed.emit()
 	await process_frame
 	check(find(dialog,"Register")!=null and find(dialog,"scenario_s3").custom_minimum_size.y>=44,"a register task shows the register table")
@@ -94,7 +110,7 @@ func run() -> void:
 	check(find(es,"CheckButton").text!="Check my answer","screen words are translated")
 	L.select_locale("en")
 	if failures.is_empty():
-		print("PASS: module player %d checks: ACC-1860 ACC-1861" % checks)
+		print("PASS: module player %d checks: ACC-1860 ACC-1861 ACC-4100 ACC-4101" % checks)
 		quit(0)
 	else:
 		for failure in failures: printerr(failure)
