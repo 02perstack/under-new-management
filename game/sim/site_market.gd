@@ -53,7 +53,8 @@ const BLOCKING_EFFECTS=["dock","wall","leveller"]
 const FLOOR_KEYS=["stations","workers","site","site_items","site_item_next","site_base","links","shipping",
 	"equipment","five_s","hazards","maintenance","continuity","quality_gates","poka_yoke","outbound","utility_interruption",
 	"safety_incidents","safety_reports","safety_authority","safety_ergonomics","safety_psychosocial","room_works","packaging","item_store_cell","crew_plan","roles",
-	"floor_walks","safety_walk","safety_drills","kaizen_event","inherited","crew_rapport"]
+	"floor_walks","safety_walk","safety_drills","kaizen_event","inherited","crew_rapport",
+	"huddle","handover","leadership","delegation","process_audit"]
 ## Business fields that are crew numbers on one floor; they travel with it as its "roles".
 const ROLES=["lead","purchasing_backup"]
 const MARKET=[
@@ -404,12 +405,38 @@ static func take_last_worker(state: Dictionary) -> Dictionary:
 		if int(str(pair).get_slice(":",1))==index: state.crew_rapport.erase(pair)
 	for job in state.jobs:
 		if int(job.get("last_operator",-1))==index and is_same(floor_of(state,job),state): job.erase("last_operator")
+	drop_finished_records(state,index)
 	for field in ["mentoring_partner","duty"]: worker.erase(field)
 	for other in state.workers:
 		if other.get("mentoring_partner",-1)==index: other.erase("mentoring_partner")
 		drop_career_peer(other,func(peer): return peer==index)
 	drop_career_peer(worker,func(peer): return peer>=0) # their colleagues stay here
 	return worker
+
+
+## Finished huddles, handovers, teaching, conversations, duties and audits name crew by position. A handover nobody has
+## taken over yet stays, so the site cannot open until someone has.
+static func drop_finished_records(state: Dictionary, index: int) -> void:
+	for held in state.get("huddle",{}).get("records",[]):
+		held.participants=held.participants.filter(func(at): return int(at)!=index)
+		held.person_minutes=int(held.minutes)*held.participants.size()
+		if held.has("access"):
+			held.access=held.access.filter(func(answer): return int(answer.worker)!=index)
+			held.needed=int(held.needed)-held.shared.size()
+	if state.has("huddle"): state.huddle.records=state.huddle.records.filter(func(held): return not held.participants.is_empty())
+	if state.has("handover"): state.handover.records=state.handover.records.filter(func(note): return not note.has("ack") or index not in [int(note.author),int(note.ack.by)])
+	var taught: Dictionary=state.get("leadership",{}).get("teach",{})
+	for key in taught.keys():
+		if index in [int(taught[key].learner),int(taught[key].mentor)]: taught.erase(key)
+	state.get("leadership",{}).get("trust",{}).erase(str(index))
+	var duties: Dictionary=state.get("delegation",{}).get("roles",{})
+	for role in duties.keys():
+		if index in [int(duties[role].holder),int(duties[role].backup)]: duties.erase(role)
+		elif int(duties[role].get("successor",{}).get("worker",-1))==index: duties[role].erase("successor")
+	for entry in state.get("delegation",{}).get("audit",[]):
+		if int(entry.actor_index)==index: entry.actor_index=-1
+	for entry in state.get("process_audit",{}).get("audits",[])+state.stations.filter(func(machine): return machine.has("instruction")).map(func(machine): return machine.instruction):
+		if int(entry.by)==index: entry.by=-1
 
 
 static func drop_career_peer(worker: Dictionary, gone: Callable) -> void:
@@ -427,11 +454,13 @@ static func open_site(model, offer_id: String) -> String:
 		return L.f("%s is still named in this floor's records. Close their follow-ups and sign-offs, then try again.",named)
 	var section: Dictionary=ensure(model)
 	var entry: Dictionary=offer(offer_id)
+	var trust: Dictionary=model.s.get("leadership",{}).get("trust",{}).get(str(model.s.workers.size()-1),{})
 	var worker: Dictionary=take_last_worker(model.s)
 	var receiving: Array=[0,int(entry.height)/2]
 	for key in ["cell","previous"]: worker[key]=receiving.duplicate()
 	worker.path=[]
 	var floor: Dictionary={"stations":[],"workers":[worker],"site":{"width":int(entry.width),"height":int(entry.height),"receiving":receiving}}
+	if not trust.is_empty(): floor.leadership={"trust":{"0":trust}} # what earlier talks built goes with them
 	stamp(model)
 	section.parked[str(entry.id)]={"floor":floor}
 	var fresh: Dictionary=entry.duplicate()

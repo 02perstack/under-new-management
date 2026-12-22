@@ -113,7 +113,7 @@ static func valid_state(state: Dictionary) -> bool:
 		if not machine.has("instruction"): continue
 		var held=machine.instruction
 		if book==null or not held is Dictionary or held.size()!=5 or not Units.whole(held.get("id"),1,1000000) or not Units.whole(held.get("rev"),1,100000): return false
-		if not held.get("drift") is bool or not Units.whole(held.get("by"),0,state.workers.size()-1) or not Units.whole(held.get("minute"),0,int(state.minute)): return false
+		if not held.get("drift") is bool or not Units.whole(held.get("by"),-1,state.workers.size()-1) or not Units.whole(held.get("minute"),0,int(state.minute)): return false
 	for job in state.jobs:
 		if job.has("drift_defect") and not Units.whole(job.drift_defect,1,100000): return false
 	if book==null: return true
@@ -121,7 +121,7 @@ static func valid_state(state: Dictionary) -> bool:
 	for record in book.audits:
 		if not record is Dictionary or record.size()!=8+int(record.has("finding")) or not record.get("drifted") is bool or not record.get("station") is String: return false
 		for key in ["id","instruction","rev","by","minute","cents"]:
-			if not Units.whole(record.get(key),0,2147483647): return false
+			if not Units.whole(record.get(key),-1 if key=="by" else 0,2147483647): return false # -1: they work at another site now
 		if int(record.by)>=state.workers.size() or int(record.minute)>int(state.minute): return false
 		if not record.has("finding"): continue
 		var finding=record.finding

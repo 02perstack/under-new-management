@@ -11,6 +11,12 @@ const L=preload("res://game/ui/localization.gd")
 const People=preload("res://game/sim/people.gd")
 const Walk=preload("res://game/sim/safety_walk.gd")
 const Drills=preload("res://game/sim/safety_drills.gd")
+const Huddle=preload("res://game/sim/huddle.gd")
+const Handover=preload("res://game/sim/handover.gd")
+const Delegation=preload("res://game/sim/delegation.gd")
+const Talk=preload("res://game/sim/difficult_conversation.gd")
+const Teaching=preload("res://game/sim/teaching.gd")
+const ProcessAudit=preload("res://game/sim/process_audit.gd")
 
 var game
 
@@ -26,6 +32,7 @@ func run() -> void:
 	save_rules()
 	a_dismantled_machine_leaves_a_game_that_saves()
 	a_sent_crew_member_leaves_a_game_that_saves()
+	people_records_stay_with_their_floor()
 	await sites_desk()
 	if failures.is_empty():
 		print("PASS: site market: the market lists size, price and rent; a nearly full site warns; a relocation quotes its cost and time, closes the floor, moves or sells the chosen machines, keeps cash, crew, orders and history, and posts balanced entries with unique refs; a second site keeps its own floor, both run on the shared clock, switches, takes the orders sent to it and survives save and reload; the Sites desk drives it ACC-740 ACC-741 ACC-742 ACC-1380 ACC-4063 (%d checks)" % checks)
@@ -292,6 +299,47 @@ func a_sent_crew_member_leaves_a_game_that_saves() -> void:
 	check(Sites.switch(model,"hq").contains("Now running") and model.s.floor_walks.size()==walks and save_problem(model)=="","the records are there on return: "+save_problem(model))
 	model.s.business.night={"from":int(model.s.minute),"until":int(model.s.minute)+60,"crew":[1]}
 	check(save_problem(model)=="" and Sites.switch(model,"canal").contains("could not be saved") and Sites.current(model.s)=="hq" and save_problem(model)=="","a switch that would break saving is refused: "+save_problem(model))
+
+
+## Review of batches 7 and 8: a paid second site could not be entered after a huddle, handover, appointment, talk or lesson.
+func people_records_stay_with_their_floor() -> void:
+	var last: int=3
+	var acts: Dictionary={
+		"huddle of three":func(m): return Huddle.hold(m,[0,1,2],[],5,true).ok,
+		"huddle of all":func(m): return Huddle.hold(m,[0,1,2,last],[],5,true).ok,
+		"huddle of the one who leaves":func(m): return Huddle.hold(m,[last],[],5,true).ok,
+		"handover":func(m): return Handover.create(m,1,[]).ok and Handover.take_over(m,int(Handover.records(m).back().id),2).ok,
+		"handover by the one who leaves":func(m): return Handover.create(m,last,[]).ok and Handover.take_over(m,int(Handover.records(m).back().id),2).ok,
+		"floor lead":func(m): return Delegation.appoint(m,"floor",1,2,80)!="" and m.s.delegation.roles.has("floor"),
+		"backup who leaves":func(m): return Delegation.ROLE_ORDER.any(func(role): return [0,1,2].any(func(holder): return Delegation.appoint(m,role,holder,last,0)!="" and m.s.get("delegation",{}).get("roles",{}).has(role))),
+		"talk":func(m): return Talk.hold(m,1,"performance","listen_first").ok,
+		"talk with the one who leaves":func(m): return Talk.hold(m,last,"performance","listen_first").ok,
+		"lesson":func(m): return Teaching.begin(m,1)!="" and not m.s.leadership.teach.is_empty(),
+		"instruction and audit":func(m):
+			m.s.business.lead=1
+			ProcessAudit.approve(m,0,1)
+			return m.s.stations[0].has("instruction"),
+	}
+	for name in acts:
+		var model=owner()
+		check(model.s.workers.size()==last+1 and acts[name].call(model),name+" is recorded")
+		check(save_problem(model)=="",name+": the game saves: "+save_problem(model))
+		var trust=model.s.get("leadership",{}).get("trust",{}).get(str(last),{})
+		run_until(model,int(model.s.minute)+30)
+		var guard: int=0
+		while Sites.crew_to_send(model)<0 and guard<200:
+			model.tick()
+			guard+=1
+		check(Sites.open_site(model,"canal").contains("Opened") and save_problem(model)=="",name+": the second site opens: "+save_problem(model))
+		var home: Dictionary=model.s.duplicate(true)
+		check(Sites.switch(model,"canal").contains("Now running") and save_problem(model)=="",name+": it can be entered and saved: "+save_problem(model))
+		check(trust.is_empty() or model.s.leadership.trust["0"].talks==trust.talks,name+": what the talk built goes with them")
+		run_until(model,int(model.s.minute)+5)
+		check(Huddle.hold(model,[0],[],5,true).ok and save_problem(model)=="",name+": the new site holds its own huddle: "+save_problem(model))
+		check(Sites.switch(model,"hq").contains("Now running") and save_problem(model)=="",name+": and left again: "+save_problem(model))
+		for key in ["handover","delegation"]: check(model.s.get(key,{})==home.get(key,{}),name+": %s is as it was" % key)
+	var open=owner()
+	check(Handover.create(open,last,[]).ok and Sites.open_site(open,"canal").contains("still named") and Sites.count(open.s)==1,"a handover nobody has taken over is finished first, before any money goes")
 
 
 func save_rules() -> void:
