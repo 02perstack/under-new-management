@@ -144,6 +144,51 @@ func extra() -> void:
 	game.model.check_in_delivery(1,1)
 	await open("show_receiving",game.report_dialogs.show_receiving)
 
+## The shift plan and the experiment desk with everything it opens and says. A trial needs a baseline and room to run.
+func planning() -> void:
+	game.shell.launch(1,false)
+	for frame in 3: await process_frame
+	while int(game.model.s.minute)<60: game.model.tick()
+	game.refresh()
+	var plan=root.find_children("*","AcceptDialog",true,false).filter(func(dialog): return dialog.get_script()!=null and dialog.get_script().resource_path.ends_with("shift_plan_ui.gd"))[0]
+	await open("the shift plan",plan.open_plan)
+	plan.pickers[0].select(1)
+	plan.shift_change.value=5
+	await open("the saved shift plan",plan.save_plan)
+	var desk=game.experiment_ui
+	game.ghost=null
+	for refused in ["open_experiment","run_experiment","record_experiment_decision","export_comparison","export_readable_comparison","open_tooling_project"]:
+		await open("%s, refused" % refused,Callable(desk,refused))
+	game.fork_baseline(true)
+	game.experiment_name.text=""
+	for save in [true,false]:
+		await open("no factory comparison",func(): desk.open_factory_variants(save))
+		await open("no trial setup",func(): desk.open_trial_setups(save))
+	await open("the experiment desk",desk.open_experiment)
+	check(game.experiment_limits.rush_orders.get_line_edit().text.ends_with(L.t("orders")),"the rush order field counts in the chosen language")
+	game.experiment_name.text="Mara"
+	for save in [true,false]:
+		await open("factory comparisons",func(): desk.open_factory_variants(save))
+		await open("trial setups",func(): desk.open_trial_setups(save))
+	await open("the comparison replay",desk.open_comparison_import)
+	desk.GhostPlanCompare.open(game)
+	var compare=root.find_children("*","AcceptDialog",true,false).filter(func(dialog): return dialog.get_script()==desk.GhostPlanCompare)[0]
+	await compare.run_comparison(game.ghost,compare.candidates,5)
+	scan("the plan comparison")
+	compare.confirm_adoption()
+	scan("the plan adoption")
+	for dialog in root.find_children("*","AcceptDialog",true,false): dialog.hide()
+	game.experiment_name.text=""
+	for key in game.experiment_limits: game.experiment_limits[key].value=3
+	game.experiment_minutes.value=20
+	await desk.run_experiment()
+	await open("the trial report",func(): pass)
+	await open("the trial decision",desk.record_experiment_decision)
+	game.selected_station=0
+	game.model.s.stations[0].changeover_observation={"count":2,"minutes":16}
+	await open("the tooling project",desk.open_tooling_project)
+	game.report_panel.hide()
+
 func play(minute: int, sandbox: bool) -> void:
 	game.shell.launch(1,sandbox)
 	for frame in 3: await process_frame
@@ -194,6 +239,7 @@ func walk() -> void:
 	await play(220,false)
 	await pages(game,"main")
 	know_people()
+	await planning()
 	await extra()
 	game.queue_free()
 	await process_frame

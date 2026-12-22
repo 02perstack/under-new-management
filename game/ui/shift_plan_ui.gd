@@ -20,8 +20,9 @@ func setup(current_model: Callable, pause_game: Callable, refresh_view: Callable
 	refresh=refresh_view
 	set_status=show_status
 	var model=model_now.call()
-	title=Localization.t("Shift plan")
-	ok_button_text=Localization.t("Apply crew plan")
+	# Built once: these captions stay in English here and follow the language by themselves.
+	title="Shift plan"
+	ok_button_text="Apply crew plan"
 	confirmed.connect(save_plan)
 	var content=VBoxContainer.new()
 	content.custom_minimum_size=Vector2(505,250)
@@ -44,19 +45,18 @@ func setup(current_model: Callable, pause_game: Callable, refresh_view: Callable
 	var change_row=HBoxContainer.new()
 	content.add_child(change_row)
 	var change_label=Label.new()
-	change_label.text=Localization.t("Shift change (minutes)")
+	change_label.text="Shift change (minutes)"
 	change_label.custom_minimum_size.x=110
 	change_row.add_child(change_label)
 	shift_change=SpinBox.new()
 	shift_change.max_value=RoomAbilities.SHIFT_CHANGE_MAX
-	shift_change.tooltip_text=Localization.t("Time the crew spends changing into work clothes and PPE when a shift opens. A locker room shortens it. 0 = none.")
-	shift_change.get_line_edit().accessibility_name=change_label.text
+	shift_change.tooltip_text="Time the crew spends changing into work clothes and PPE when a shift opens. A locker room shortens it. 0 = none."
 	change_row.add_child(shift_change)
 
 func open_plan() -> void:
 	var model=model_now.call()
 	pause.call()
-	var lines: Array[String]=[Localization.f("%d open orders · WIP limit %d · %s dispatch",[model.open_orders(),model.s.cap,model.s.policy]),
+	var lines: Array[String]=[Localization.f("%d open orders · WIP limit %d · %s dispatch",[model.open_orders(),model.s.cap,Localization.t(model.s.policy)]),
 		Localization.t("Choose a preferred worker. Other qualified workers cover when needed."),
 		Localization.t("Coverage looks ahead 30m using known availability. Live assignments can change it."),""]
 	var used: Array=model.workplace_stages()
@@ -82,9 +82,10 @@ func open_plan() -> void:
 				if index==preferred: picker.select(picker.item_count-1)
 		var gap: String=Localization.f(" · coverage gap at %dm",[forecast.gap-model.shift_start()]) if forecast.gap>=0 else ""
 		if kind not in used: continue
-		lines.append(Localization.f("%s: %d qualified, %d free, %d available stations%s",[model.TYPES[kind],forecast.qualified,available,stations,gap]))
+		lines.append(Localization.f("%s: %d qualified, %d free, %d available stations%s",[Localization.t(model.TYPES[kind]),forecast.qualified,available,stations,gap]))
 	summary.text="\n".join(lines)
 	shift_change.value=int(model.s.get("shift_change_minutes",0))
+	shift_change.get_line_edit().accessibility_name=Localization.t("Shift change (minutes)")
 	refresh.call()
 	popup_centered()
 
@@ -93,8 +94,8 @@ func save_plan() -> void:
 	for picker in pickers:
 		preferences.append(picker.get_selected_id()-1)
 	var model=model_now.call()
-	var status: String=model.set_crew_plan(preferences)
+	var status: String=Localization.dynamic(model.set_crew_plan(preferences))
 	if int(shift_change.value)!=int(model.s.get("shift_change_minutes",0)):
-		status+=" "+RoomAbilities.set_shift_change(model,int(shift_change.value))
+		status+=" "+Localization.dynamic(RoomAbilities.set_shift_change(model,int(shift_change.value)))
 	set_status.call(status)
 	refresh.call()
