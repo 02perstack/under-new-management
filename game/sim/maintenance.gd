@@ -367,6 +367,9 @@ static func find(model, id: int) -> Dictionary:
 		if int(order.id)==id: return order
 	return {}
 
+## Downtime and breakdowns are counted from work orders, and without a technician none is opened.
+const NO_TECHNICIAN="Without a maintenance technician breakdowns are not recorded, so the policies cannot be compared."
+
 ## Work orders are done only by a maintenance technician: without one on the crew a held machine never restarts.
 static func has_technician(model) -> bool:
 	return model.s.workers.any(func(worker): return worker.get("role","")=="maintenance" and not worker.has("departed"))
@@ -528,6 +531,7 @@ static func compare_policies(model, minutes: int) -> Dictionary:
 			sample.tick()
 			ran+=1
 			crew_restart(sample)
+		if not has_technician(sample): return {"error":NO_TECHNICIAN}
 		var downtime: int=0
 		var breakdowns: int=0
 		var planned: int=0
@@ -570,7 +574,7 @@ static func compare_horizon(model, shifts: int) -> Dictionary:
 			if order.state=="closed": closed[int(order.id)]=true
 		for shift in shifts:
 			var guard: int=0
-			while not sample.shift_ended() and guard<2*model.SHIFT_LENGTH:
+			while has_technician(sample) and not sample.shift_ended() and guard<2*model.SHIFT_LENGTH:
 				sample.tick()
 				guard+=1
 				crew_restart(sample)
@@ -590,9 +594,9 @@ static func compare_horizon(model, shifts: int) -> Dictionary:
 					if order.state in ["waiting","repair","restart"]:
 						if order.kind=="breakdown": row.unplanned_downtime+=1
 						else: row.planned_downtime+=1
-			if not sample.shift_ended():
+			if not sample.shift_ended() or not has_technician(sample):
 				row.complete=false
-				row.stop_reason="shift did not end"
+				row.stop_reason="shift did not end" if has_technician(sample) else NO_TECHNICIAN
 				break
 			row.shifts_run+=1
 			row.completed+=int(sample.s.completed)

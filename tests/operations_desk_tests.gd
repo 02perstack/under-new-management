@@ -241,6 +241,10 @@ func maintenance() -> void:
 	check(not has_link("Use work orders") and page().contains("Work orders need a maintenance technician"),"a crew without a technician cannot switch on work orders that would never finish")
 	Maintenance.configure(game.model,{})
 	game.operations_desk.show_maintenance()
+	check(not has_link("Compare") and page().contains(Maintenance.NO_TECHNICIAN),"with nobody to repair a machine the comparison is not offered, and the page says why")
+	game.model.s.stations[0].broken=true
+	check(Maintenance.compare_policies(game.model,60).get("error","")==Maintenance.NO_TECHNICIAN,"no perfect floor is reported when nobody can repair a broken machine")
+	game.model.s.stations[0].broken=false
 	press("Machine: Cutting (change)")
 	press("Plan service at Assembly now")
 	check(game.model.s[Maintenance.KEY].orders.is_empty() and answer().contains("Nobody here has the maintenance role"),"service nobody can do is refused and the page says why: "+answer())

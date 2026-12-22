@@ -39,5 +39,12 @@ func run() -> void:
 	broke.s.business.bridge_due=0
 	var stopped: Dictionary=Maintenance.compare_horizon(broke,3)
 	check(stopped.has("error") or not stopped.matched or stopped.breakdown.complete,"an early stop is never reported as a matched run")
+	var leaver=worn()
+	preload("res://game/sim/crew_wellbeing.gd").ensure(leaver)
+	leaver.s.workers[3].wellbeing.notice={"given_shift":1,"leave_shift":2,"cause":"another job"}
+	var left: Dictionary=Maintenance.compare_horizon(leaver,3)
+	check(not left.matched and Maintenance.POLICIES.all(func(policy): return left[policy].shifts_run==1 and left[policy].stop_reason==Maintenance.NO_TECHNICIAN),"the comparison stops when the only technician leaves: %s" % str(left))
+	leaver.s.workers[3].erase("role")
+	check(Maintenance.POLICIES.all(func(policy): return not Maintenance.compare_horizon(leaver,3)[policy].complete),"without a technician no strategy counts as played")
 	if failures.is_empty(): print("PASS: maintenance horizon %d checks: ACC-720 multi-shift strategy comparison." % checks)
 	quit(1 if not failures.is_empty() else 0)

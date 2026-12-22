@@ -819,10 +819,11 @@ func show_maintenance() -> void:
 	link(L.f("Switch to the %s policy",L.t(policy_label(other))),func():
 		book.policy=other
 		act(L.f("Maintenance policy: %s.",L.t(policy_label(other))),show_maintenance))
-	link(L.f("Compare reactive, planned and operator care over %dm",COMPARE_MINUTES),func():
+	if technicians==0: lines.append(L.t(Maintenance.NO_TECHNICIAN))
+	else: link(L.f("Compare reactive, planned and operator care over %dm",COMPARE_MINUTES),func():
 		last_result=policy_comparison()
 		show_maintenance())
-	if s().has("business"): link(L.f("Compare the three strategies over %d shifts",HORIZON_SHIFTS),func():
+	if technicians>0 and s().has("business"): link(L.f("Compare the three strategies over %d shifts",HORIZON_SHIFTS),func():
 		last_result=horizon_comparison()
 		show_maintenance())
 	var at: int=machine()
@@ -945,6 +946,7 @@ func policy_label(policy: String) -> String:
 
 func policy_comparison() -> Array:
 	var result: Dictionary=Maintenance.compare_policies(model(),COMPARE_MINUTES)
+	if result.has("error"): return [L.t(result.error)]
 	var rows: Array=[L.f("COMPARISON · same orders over %dm",COMPARE_MINUTES)]
 	for policy in Maintenance.POLICIES:
 		var row: Dictionary=result[policy]
