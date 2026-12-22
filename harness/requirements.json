@@ -21631,5 +21631,22 @@
     ],
     "dependencies": [],
     "next_action": "Other panels still take the main scene."
+  },
+  {
+    "id": "ACC-3860",
+    "description": "#451: the Role days page groups the jobs into five areas of the business and shows what was played",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "Every role is in exactly one area; an area lists only jobs that can be played, each with its question and best result, in English and Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/role_day_ui.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/role_day_screen_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who does each job still has to check its day."
   }
 ]

@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Role days for every job (22 December)
+- Role days are grouped into five areas of the business, and each job shows its question and your best result.
+
 ## More reasons to replay, and tidier desks (22 December)
 - A finished shift can be replayed to hand over healthier machines, or to sign off a safety event's controls sooner once its checks are ready (#435).
 - Desk pages no longer print their title and opening line twice (#62).

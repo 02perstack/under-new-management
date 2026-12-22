@@ -3,6 +3,7 @@ extends "res://tests/test_case.gd"
 ## choices change what is measured, and the screen plays it in English and Spanish.
 
 const RoleDay=preload("res://game/sim/role_day.gd")
+const Ui=preload("res://game/ui/role_day_ui.gd")
 const L=preload("res://game/ui/localization.gd")
 const ID="production_operator"
 const SAFE=[0,0,0]     # stop and tell, keep it off, say what you saw
@@ -43,6 +44,10 @@ func run() -> void:
 	for role in RoleDay.roles():
 		for problem in RoleDay.problems(role,RoleDay.roles()[role]): check(false,problem)
 
+	var placed: Array=[]
+	for area in Ui.AREAS: placed.append_array(area[1])
+	for role in RoleDay.roles(): check(placed.count(role)==1,"ACC-3860: %s is in exactly one area of the business" % role)
+
 	game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	for i in 4: await process_frame
@@ -61,6 +66,8 @@ func run() -> void:
 		for i in 4: await process_frame
 		var spanish: bool=locale=="es"
 		var floor_before: Dictionary=game.model.s.duplicate(true)
+		press(L.t("On the shop floor"))
+		for i in 4: await process_frame
 		press(RoleDay.text(RoleDay.roles()[ID].title,spanish))
 		for moment in SAFE.size():
 			await process_frame
@@ -76,6 +83,13 @@ func run() -> void:
 			await process_frame
 			press(RoleDay.text(RoleDay.roles()[ID].moments[moment].options[CARELESS[moment]].text,spanish))
 		check(game.report_text.text.contains(L.f("Goals met: %d of %d. Your best: %d.",[0,3,3])),"a worse replay keeps the best: "+game.report_text.text.left(200))
+		for i in 4: await process_frame
+		press(L.t("All role days"))
+		for i in 4: await process_frame
+		check(game.report_text.text.contains(L.f("%s: %d played of %d",[L.t("On the shop floor"),1,Ui.playable(RoleDay.roles(),Ui.AREAS[0]).size()])),"ACC-3860: the first page counts the jobs already played: "+game.report_text.text)
+		press(L.t("On the shop floor"))
+		for i in 4: await process_frame
+		check(game.report_text.text.contains(L.f("Your best: %d of %d goals.",[3,3])),"ACC-3860: the area shows the best result of each job")
 		game.report_panel.hide()
 	game.queue_free()
 	await process_frame
