@@ -31,7 +31,9 @@ const Huddle=preload("res://game/sim/huddle.gd")
 const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
 const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix",
-	"clear_area"]
+	"clear_area","tell_customer"]
+const WARNED="Customer told that the order may arrive late."
+const PROMISED="Customer told that the order will arrive on time."
 const MAX_TICKS=60
 
 static func data() -> Dictionary:
@@ -86,16 +88,26 @@ static func measures() -> Dictionary:
 		"dock_minutes":func(m): return m.s.supply.receiving.receipts.reduce(func(total,load): return total+int(load.checked_at)-int(load.arrival),0),
 		"dock_prompt":func(m): return int(m.s.supply.receiving.receipts.size()>=2 and int(measures()["dock_minutes"].call(m))<=34),
 		"harness_on_time":func(m): return _arrived(m,0),
-		"brackets_on_time":func(m): return _arrived(m,1),
 		"pump_on_time":func(m): return _arrived(m,2),
 		"concerns":func(m): return Safety.indicators(m.s).concerns_raised,
 		"express_loads":func(m): return (m.s.supply.incoming+m.s.supply.receiving.receipts+[m.s.supply.receiving.dock]).filter(func(load): return load.get("supplier","")=="Express").size(),
 		"no_express":func(m): return int(measures()["express_loads"].call(m)==0),
+		"harness_ready":func(m): return int(m.s.jobs[0].status in ["Ready to dispatch","In transit","Delivered"]),
+		"harness_warned":func(m): return int(_told(m.s.jobs[0],WARNED)),
+		"promise_broken":func(m): return int(_told(m.s.jobs[0],PROMISED) and _arrived(m,0)==0),
+		"van_used":func(m): return int(m.s.shipping.has("extra_pickup")),
+		"van_empty":func(m): return int(m.s.shipping.has("extra_pickup") and not m.s.jobs.any(func(job): return int(job.get("dispatched_at",-1))==int(m.s.shipping.extra_pickup.minute))),
+		"van_not_wasted":func(m): return 1-int(measures()["van_empty"].call(m)),
+		"surprised":func(m): return m.s.jobs.filter(func(job): return _arrived(m,int(job.id))==0 and not _told(job,WARNED)).size(),
+		"nobody_surprised":func(m): return int(measures()["surprised"].call(m)==0),
 	}
 
 static func _arrived(model, order: int) -> int:
 	var job: Dictionary=model.s.jobs[order]
 	return int(job.status=="Delivered" and int(job.finished)<=int(job.due))
+
+static func _told(job: Dictionary, what: String) -> bool:
+	return job.get("trace",[]).any(func(line): return str(line).contains(what))
 
 static func measured(model, role: Dictionary) -> Dictionary:
 	var values: Dictionary={}
@@ -369,6 +381,9 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			# Someone qualified at the machine signs off the controls after the scenario's own incident.
 			var cleared: String=model.close_safety_incident(int(d.incident),str(d.note))
 			return {"ok":cleared.contains("verified controls"),"text":cleared}
+		"tell_customer":
+			model.trace_order(model.s.jobs[int(d.order)],PROMISED if d.on_time else WARNED)
+			return {"ok":true,"text":""}
 		"huddle": return Huddle.hold(model,d.participants.map(func(p): return int(p)),Huddle.keys(Huddle.board(model)),int(d.minutes),bool(d.listen))
 	return {"ok":false,"text":"Unknown decision."}
 
