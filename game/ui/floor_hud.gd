@@ -1723,6 +1723,8 @@ func sync_goals() -> void:
 	var guiding: bool=guide_step>=0 and guide_step<5 and host.tracked_order<0
 	# #62: it covers the floor, so it starts folded at every size and opens by itself only for a followed order.
 	if not ticket_chosen: ticket_open=not compact and host.tracked_order>=0
+	# The promise most at risk stays in view until the player folds the ticket themselves.
+	promise_stays=not ticket_open and not ticket_chosen and not compact and not guiding
 	goals_label.text="
 ".join(lines)
 	goals_label.visible=ticket_open
@@ -1777,6 +1779,7 @@ func announce_goals(goals: Array) -> void:
 ## The ticket grows upward from the notice line, as tall as its wrapped text plus the pinned promise.
 var ticket_width: float=360.0
 var ticket_bottom: float=800.0
+var promise_stays: bool=false
 var rotate_slot: Rect2
 
 func place_goals() -> void:
@@ -1789,11 +1792,11 @@ func place_goals() -> void:
 	var head: float=ceilf(ticket_toggle.get_minimum_size().y)
 	ticket_toggle.position=Vector2(8,4)
 	var promise: Button=host.rush_promise_button
-	var pinned: float=promise.size.y+8.0 if promise.visible and ticket_open else 0.0
-	if not ticket_open:
+	var pinned: float=promise.size.y+8.0 if promise.visible and (ticket_open or promise_stays) else 0.0
+	if not ticket_open and pinned==0.0:
 		width=minf(width,ticket_toggle.get_minimum_size().x+16.0)
 		if goals_box.visible: promise.visible=false
-	goals_box.size=Vector2(width,text_height+head+18.0+pinned if ticket_open else head+8.0)
+	goals_box.size=Vector2(width,text_height+head+18.0+pinned if ticket_open else head+8.0+pinned)
 	goals_box.position=Vector2(notice_left,ticket_bottom-goals_box.size.y)
 	goals_label.position=Vector2(14,head+10.0)
 	goals_label.size=Vector2(width-28.0,text_height)

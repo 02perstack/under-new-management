@@ -130,6 +130,7 @@ func job_ticket() -> void:
 	await settle(4)
 	var hud=game.hud
 	check(hud.goals_box.is_visible_in_tree() and not hud.ticket_open,"#62: the ticket starts folded, so it does not cover the floor")
+	check(game.rush_promise_button.is_visible_in_tree() and hud.goals_box.get_global_rect().encloses(game.rush_promise_button.get_global_rect()) and hud.goals_box.size.y<130.0,"and still shows the promise most at risk: %s" % hud.goals_box.size)
 	hud.ticket_toggle.pressed.emit()
 	await settle()
 	check(hud.goals_label.text.contains("Your First Shift Away"),"the ticket carries the case title: "+hud.goals_label.text)
@@ -147,7 +148,7 @@ func job_ticket() -> void:
 	check(hud.ticket_open,"following an order opens the ticket in a full window")
 	root.size=Vector2i(800,600)
 	await settle(4)
-	check(not hud.ticket_open,"a small window keeps it folded")
+	check(not hud.ticket_open and not game.rush_promise_button.visible,"a small window keeps it folded to its icon")
 	root.size=Vector2i(1440,900)
 	game.tracked_order=-1
 	await settle(4)
