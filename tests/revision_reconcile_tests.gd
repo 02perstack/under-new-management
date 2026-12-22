@@ -28,6 +28,7 @@ func _initialize() -> void:
 	duplicate_component_lines()
 	desk_journey()
 	held_lots_keep_their_order()
+	packed_lots_and_a_second_site()
 	old_desk_save()
 	print("Revision reconcile: %d checks, %d failures." % [checks,failures])
 	if failures==0: print("PASS: two revisions, split shipments, $1,120 invoiced and collected once, reload, wrong-order refusal and duplicate bill lines; and one desk journey from a rejected part to $1,219 paid, with named lots, staffed loading and a late truck.")
@@ -355,6 +356,22 @@ func old_desk_save() -> void:
 	host.model.toggle_release_pause()
 	for tick in 60: host.model.tick()
 	check(int(host.model.s.jobs[0].started)>=0 and int(host.model.s.jobs[2].started)<0,"the floor makes OA, not OC")
+
+func packed_lots_and_a_second_site() -> void:
+	const Sites=preload("res://game/sim/site_market.gd")
+	var host:=Host.new()
+	host.model=desk_model()
+	make(host.model,4,2)
+	host.model.s.cash=100000
+	Sites.open_site(host.model,"canal")
+	check(Desk.new(host).pack("OA",1,"PK1").begins_with("Packed"),"a load is packed at the first site")
+	Sites.switch(host.model,"canal")
+	check(Sites.current(host.model.s)=="canal" and Save.problem(host.model.s)=="","the paid second site can be entered, and saved from, while a packed load waits at the first")
+	var strange: Dictionary=host.model.s.duplicate(true)
+	strange.sites.parked.hq.floor.packaging.loads.clear()
+	check(LoadPlan.lots_issue(strange)!="","a packed lot whose load is on no floor is still refused")
+	Sites.switch(host.model,"hq")
+	check(Sites.current(host.model.s)=="hq" and Desk.new(host).pk().loads.size()==1 and Save.problem(host.model.s)=="","and the load is there on the way back")
 
 func held_lots_keep_their_order() -> void:
 	var host:=Host.new()

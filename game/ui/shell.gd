@@ -1424,7 +1424,7 @@ func open_controls() -> void:
 			for other in SHORTCUTS:
 				if other!=action and shortcut(other)==key:
 					picker.select(picker.get_item_index(shortcut(action)))
-					refuse("That key is assigned to "+other+". Choose a different key.")
+					refuse(L.f("That key is assigned to %s. Choose a different key.",L.t(SHORTCUT_LABELS[other])))
 					return
 			settings.set_value("controls",action,key)
 			save_settings()
