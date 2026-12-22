@@ -1203,6 +1203,9 @@ func material_quote(kind: int, supplier: int) -> int:
 	var agreed: Dictionary=SupplierPerformance.agreed(self,supplier)
 	return int(MATERIAL_PRICES[kind]*SUPPLY_LOT*int(agreed.get("percent",SUPPLIERS[supplier].percent))/100)
 
+func supplier_lead(supplier: int) -> int:
+	return int(SupplierPerformance.agreed(self,supplier).get("lead",SUPPLIERS[supplier].lead))
+
 ## The supplier the player set for this material from the comparison; Standard until then.
 func supplier_for(kind: int) -> int:
 	return int(s.get("supply",{}).get("chosen",{}).get(str(kind),0))
@@ -1221,7 +1224,7 @@ func buy_material(kind: int, supplier: int=-1) -> String:
 	if supplier==-1: supplier=supplier_for(kind)
 	if not s.has("supply") or kind<0 or kind>=MATERIALS.size() or supplier<0 or supplier>=SUPPLIERS.size():
 		return "Choose a valid material and supplier."
-	var terms: Dictionary=SUPPLIERS[supplier].merged({"lead":int(SupplierPerformance.agreed(self,supplier).get("lead",SUPPLIERS[supplier].lead))},true)
+	var terms: Dictionary=SUPPLIERS[supplier].merged({"lead":supplier_lead(supplier)},true)
 	var cost: int=material_quote(kind,supplier)
 	if s.cash<cost: return "Insufficient cash for this delivery. Wait for customer payments or choose a cheaper option."
 	spend_to(cost,"raw_inventory","po:%d:" % int(s.supply.get("purchase_count",0)))
