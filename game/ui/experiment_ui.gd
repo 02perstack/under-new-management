@@ -56,13 +56,12 @@ func make_experiment_panel() -> void:
 	main.experiment_minutes.min_value=1
 	main.experiment_minutes.max_value=220
 	main.experiment_minutes.value=60
-	main.experiment_minutes.suffix="min"
 	content.add_child(main.experiment_minutes)
 	for factor in [
-		["supplier_delay","Delay outstanding deliveries",120,"min"],
-		["staffing_minutes","Delay first worker's next assignment",120,"min"],
-		["outage_minutes","Block new assignments at first Assembly",120,"min"],
-		["rush_orders","Add rush orders",8,"orders"]
+		["supplier_delay","Delay outstanding deliveries",120],
+		["staffing_minutes","Delay first worker's next assignment",120],
+		["outage_minutes","Block new assignments at first Assembly",120],
+		["rush_orders","Add rush orders",8]
 	]:
 		var row=HBoxContainer.new()
 		var label=Label.new()
@@ -72,7 +71,6 @@ func make_experiment_panel() -> void:
 		row.add_child(label)
 		var field=SpinBox.new()
 		field.max_value=factor[2]
-		field.suffix=L.t(factor[3])
 		row.add_child(field)
 		content.add_child(row)
 		main.experiment_limits[factor[0]]=field
@@ -158,7 +156,7 @@ func open_factory_variants(write: bool) -> void:
 			main.refuse("Name the comparison first.")
 			return
 		var error=GhostVariants.save_variant(title,main.model,main.ghost)
-		main.answer(error,"Factory comparison saved: "+title)
+		main.answer(error,L.f("Factory comparison saved: %s",[title]))
 		return
 	var names=GhostVariants.list_variants()
 	if names.is_empty():
@@ -201,7 +199,7 @@ func open_trial_setups(write: bool) -> void:
 		file.set_value(title,"minutes",int(main.experiment_minutes.value))
 		for key in main.experiment_limits:
 			file.set_value(title,key,int(main.experiment_limits[key].value))
-		main.set_status("Trial setup saved: "+title if file.save(path)==OK else "Could not save the trial setup.")
+		main.set_status(L.f("Trial setup saved: %s",[title]) if file.save(path)==OK else "Could not save the trial setup.")
 		return
 	if file.get_sections().is_empty():
 		main.refuse("Save a named trial setup first.")
@@ -238,7 +236,10 @@ func open_experiment() -> void:
 	# #231: these fields have no caption a screen reader ties to them, so each gets a name in the shown language.
 	for field in [main.experiment_name,main.experiment_hypothesis,main.experiment_followup]: field.accessibility_name=L.t(field.placeholder_text)
 	main.experiment_minutes.accessibility_name=L.t("Minutes per run")
-	for key in main.experiment_limits: main.experiment_limits[key].accessibility_name=L.t(main.experiment_limits[key].get_parent().get_child(0).text)
+	main.experiment_minutes.suffix="min"
+	for key in main.experiment_limits:
+		main.experiment_limits[key].accessibility_name=L.t(main.experiment_limits[key].get_parent().get_child(0).text)
+		main.experiment_limits[key].suffix=L.t("orders") if key=="rush_orders" else "min"
 	main.experiment_panel.show()
 
 
@@ -255,7 +256,7 @@ func open_tooling_project() -> void:
 	var trial: Dictionary=station.get("tooling_trial",{})
 	var dialog=ConfirmationDialog.new()
 	dialog.title=L.f("Quick-change tooling · %s",[L.t(main.model.station_name(station))])
-	dialog.dialog_text=L.show("Observed baseline: %d changes, %dm total.\nInstallation costs $360 and takes the machine offline for 12m.\nFollow-up measures changeovers from the next shift." % [measured.get("count",0),measured.get("minutes",0)])
+	dialog.dialog_text=L.dynamic("Observed baseline: %d changes, %dm total.\nInstallation costs $360 and takes the machine offline for 12m.\nFollow-up measures changeovers from the next shift." % [measured.get("count",0),measured.get("minutes",0)])
 	if not trial.is_empty():
 		dialog.dialog_text+=L.f("\nGhost tested %dm from minute %d: %+d on-time deliveries, %s closing cash.",[trial.minutes,trial.start,trial.on_time_delta,L.signed_money(int(trial.cash_delta))])
 	var compare_action=dialog.add_button("Trial against Ghost",true,"trial")
@@ -367,7 +368,7 @@ func run_experiment(source_plan=null, source_baseline=null, replay: Dictionary={
 	main.session_panels.set_report_style("GHOST TRIAL REPORT")
 	main.experiment_result["follow_up"]=follow_up
 	if finished.is_valid(): finished.call(main.experiment_result)
-	var lines: Array[String]=[title,"From minute %d · %dm per trial" % [main.experiment_result.start,main.experiment_result.minutes],"Supply / Crew / Assembly delay   ·   Rush   ·   On time   ·   Open   ·   Cash delta"]
+	var lines: Array[String]=[title,L.f("From minute %d · %dm per trial",[main.experiment_result.start,main.experiment_result.minutes]),"Supply / Crew / Assembly delay   ·   Rush   ·   On time   ·   Open   ·   Cash delta"]
 	for trial in main.experiment_result.trials:
 		lines.append("%2dm / %2dm / %2dm       ·       %d       ·       %d / %d       ·       %d / %d       ·       %s" % [
 			trial.supplier_delay,trial.staffing_minutes,trial.outage_minutes,trial.rush_orders,trial.plan.on_time,trial.baseline.on_time,trial.plan.open,trial.baseline.open,L.signed_money(int(trial.plan.cash-trial.baseline.cash))])
@@ -377,7 +378,7 @@ func run_experiment(source_plan=null, source_baseline=null, replay: Dictionary={
 	for trial in main.experiment_result.trials:
 		for target in trial.targets:
 			var line: String=L.f("Absent worker · plan %s · Ghost %s" if target.stress=="absence" else "Delayed machine · plan %s · Ghost %s",[
-				target.plan if not target.plan.is_empty() else L.t("no matching target"),target.baseline if not target.baseline.is_empty() else L.t("no matching target")])
+				L.dynamic(target.plan) if not target.plan.is_empty() else L.t("no matching target"),L.dynamic(target.baseline) if not target.baseline.is_empty() else L.t("no matching target")])
 			if line not in shown: shown.append(line)
 	lines.append_array(shown)
 	if main.experiment_result.requested_minutes!=main.experiment_result.minutes:
@@ -397,7 +398,7 @@ func run_experiment(source_plan=null, source_baseline=null, replay: Dictionary={
 		lines.append("Report saved in the experiment library.")
 	main.report_text.text="\n".join(lines)
 	main.experiment_panel.hide()
-	main.report_panel.show()
+	main.session_panels.open_report()
 
 
 func record_experiment_decision() -> void:

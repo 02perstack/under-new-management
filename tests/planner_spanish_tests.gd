@@ -7,7 +7,7 @@ const L=preload("res://game/ui/localization.gd")
 
 ## Text that reaches the screen as a variable rather than a literal the scan can see.
 const EXTRA=["Current factory"]
-const CALLED=["game/ui/document_exchange.gd"]
+const CALLED=["game/ui/document_exchange.gd","game/ui/experiment_ui.gd"]
 
 func run() -> void:
 	L.install()
@@ -15,7 +15,9 @@ func run() -> void:
 	var scanned: int=coverage()
 	L.select_locale("es")
 	check(L.t("Automatic")=="Automático" and L.t("Compare")=="Comparar","the planner dialogs show Spanish when the locale is es")
-	check(L.f("%d open orders · WIP limit %d · %s dispatch",[3,8,"batch"])=="3 pedidos abiertos · límite de trabajo en curso 8 · envío batch","a formatted planner line is filled in Spanish")
+	check(L.f("%d open orders · WIP limit %d · %s dispatch",[3,8,"batch"])=="3 pedidos abiertos · límite de trabajo en curso 8 · despacho: batch","a formatted planner line is filled in Spanish")
+	for change in ["Install Saw","Relocate Saw","Upgrade Saw to Mk 2","Fit fixture on Saw","Remove Saw","Links 1 → 2","No layout or staffing changes","Supplier delay: plan preferred (control: tie)."]:
+		check(L.dynamic(change)!=change,"what a plan changes is in Spanish: "+L.dynamic(change))
 	L.select_locale("en")
 	check(L.t("Automatic")=="Automatic","English fallback for a planner string")
 	if failures.is_empty():
@@ -43,6 +45,9 @@ func coverage() -> int:
 			if letters.search(text)==null: continue
 			check(L.has_spanish(text),"%s: no Spanish for \"%s\"" % [path,text])
 			total+=1
+	# The experiment desk also answers from variables and conditions, so every sentence in its file is looked at.
+	for found in RegEx.create_from_string("\"([A-Z][^\"\\\\]* [^\"]*)\"").search_all(FileAccess.get_file_as_string("res://game/ui/experiment_ui.gd")):
+		check(L.has_spanish(found.get_string(1).c_unescape()) or L.untranslated_parts(found.get_string(1).c_unescape()).is_empty(),"the experiment desk: no Spanish for \"%s\"" % found.get_string(1))
 	for text in EXTRA: check(L.has_spanish(text),"no Spanish for \"%s\"" % text)
 	check(total>=60,"the planner scan finds its strings (%d)" % total)
 	return total
