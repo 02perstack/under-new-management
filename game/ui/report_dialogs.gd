@@ -1181,7 +1181,7 @@ func show_learner_record() -> void:
 	for f in TeachingNotes.case_files():
 		var n: Dictionary=TeachingNotes.load_notes(f)
 		if not TeachingNotes.problem(f,n).is_empty(): continue
-		lines.append("\n%s\nObjectives: %s\nPrerequisite: %s\nCannot claim: %s" % [n.title,"; ".join(n.learning_objectives),n.prerequisite,n.assessment_cannot_claim])
+		lines.append("\n%s\n%s\n%s\n%s" % [L.t(n.title),L.f("Objectives: %s","; ".join(n.learning_objectives.map(func(text): return L.t(text)))),L.f("Prerequisite: %s",L.t(n.prerequisite)),L.f("Cannot claim: %s",L.t(n.assessment_cannot_claim))])
 	report_link(L.t("Set learner name"),edit_learner_name)
 	report_link(L.t("Export learner record"),export_learner_record)
 	report_link(L.t("Completion record"),func(): show_completion_record(record.data,show_learner_record))
@@ -1264,11 +1264,11 @@ func show_cohort_view() -> void:
 	var offered:={}
 	for level in rule.get("levels",{}):
 		var needed: Dictionary=CohortView.level_rule(rule,level)
-		lines.append(L.f("%s: at least %d/100 on average, no case below %d, on %s",[L.t(str(level).capitalize()),int(needed.min_score),int(needed.case_floor),", ".join(needed.mandatory_cases)]))
+		lines.append(L.f("%s: at least %d/100 on average, no case below %d, on %s",[L.t(str(level).capitalize()),int(needed.min_score),int(needed.case_floor),", ".join(needed.mandatory_cases.map(func(name): return L.t(name)))]))
 		for r in records:
 			var verdict: Dictionary=CohortView.evaluate(r,needed)
 			var who: String=r.display_name if not r.display_name.is_empty() else r.learner_id.left(6)
-			lines.append("  %s: %s %s" % [who,L.t("passes") if verdict.passes else L.t("does not pass"),"; ".join(verdict.reasons)])
+			lines.append("  %s: %s %s" % [who,L.t("passes") if verdict.passes else L.t("does not pass"),"; ".join(verdict.reasons.map(func(reason): return L.dynamic(reason)))])
 			if verdict.passes and not offered.has(r.learner_id+level):
 				offered[r.learner_id+level]=true
 				passed.append([r,level,verdict.mean,who])
@@ -1450,15 +1450,15 @@ func show_teaching_notes() -> void:
 		var notes: Dictionary=TeachingNotes.load_notes(f)
 		if not TeachingNotes.problem(f,notes).is_empty() or not TeachingNotes.case_problem(f,notes).is_empty(): continue
 		lines.append("
-"+notes.title)
+"+L.t(notes.title))
 		for key in TeachingNotes.case_keys(f):
 			var entry: Dictionary=notes.cases[key]
 			lines.append("
-"+key)
-			lines.append(L.f("Objective: %s",entry.objective))
-			lines.append(L.f("Watch for: %s",entry.watch_for))
-			for question in entry.questions: lines.append("· "+question)
-			lines.append(L.f("Example answer: %s",entry.example_answer))
+"+L.t(key.trim_suffix(".json").capitalize()))
+			lines.append(L.f("Objective: %s",L.t(entry.objective)))
+			lines.append(L.f("Watch for: %s",L.t(entry.watch_for)))
+			for question in entry.questions: lines.append("· "+L.t(question))
+			lines.append(L.f("Example answer: %s",L.t(entry.example_answer)))
 	report_link("Learner record and teaching notes",show_learner_record)
 	report_link("Back to shift results",show_report)
 	main.report_text.text="

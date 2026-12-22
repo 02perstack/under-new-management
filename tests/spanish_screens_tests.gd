@@ -8,7 +8,7 @@ const ENGLISH=["the","of","and","is","are","with","for","this","that","not","you
 ## Names that stay as they are: the game's title and its customers.
 const NAMES=["Under New Management:","A Matter of Process","10 ft 6 in","Northline Service","Cedar Works"]
 ## Words of four letters or more that both languages spell alike, and names of things.
-const ALIKE=["audio","home","delete","bracketleft","bracketright"]
+const ALIKE=["audio","home","delete","bracketleft","bracketright","roles","gemba","kaizen","kanban","heijunka","poka","yoke"]
 var people: Array=[]
 ## Pages that need a selection or a running event first: extra() opens each one with it.
 const SKIP=["open_landing","open_problem_report","open_workplace_import","open_workshop_library","show_overhaul","show_recurring","show_replacement","show_gemba","show_inherited","show_kaizen","show_five_s","open_casual_orders","show_receiving","show_move","open_receipt_check"]
@@ -22,7 +22,8 @@ var gather: bool=false
 var english_lines: Dictionary={}
 
 func read(node: Node, out: Array) -> void:
-	if (node is CanvasItem and not node.is_visible_in_tree()) or (node is Window and not node.visible): return
+	# A page's text can be folded behind a button in a narrow window; it is still the page's text.
+	if (node is CanvasItem or node is CanvasLayer or node is Window) and not node.visible and node.name!="SelectedItem": return
 	if node.name=="ScenarioJSON": return # a data file, not a text for the player
 	for key in ["text","tooltip_text","placeholder_text","title","dialog_text"]:
 		var value=node.get(key)
@@ -118,7 +119,7 @@ func extra() -> void:
 	await workshop("method-go-and-see.json")
 	var gemba=desk.Gemba
 	await open_steps("show_gemba",desk.show_gemba,[func(): gemba.start(game.model),func(): run_to(30),func(): for place in ["order","dock","machine"]: gemba.observe(game.model,place),
-		func(): gemba.ask(game.model,gemba.data().prompts[0].id),func(): gemba.hypothesise(game.model,gemba.data().hypotheses[0].id),func(): gemba.verify(game.model),
+		func(): for prompt in gemba.data().prompts: gemba.ask(game.model,prompt.id),func(): gemba.hypothesise(game.model,gemba.data().hypotheses[0].id),func(): gemba.verify(game.model),
 		func(): gemba.agree(game.model,gemba.data().actions[0].id,desk.owner_name(),60),func(): run_to(95),func(): gemba.revisit(game.model)])
 	await workshop("inherited-opening.json")
 	await open_steps("show_inherited",desk.show_inherited,[func(): desk.Inherited.inspect(game.model),func(): desk.Inherited.remove(game.model)])
