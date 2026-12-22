@@ -6580,6 +6580,550 @@
         "en": "Revised commitment: {revised_commitment}; price: {booked_price}; due minute: {booked_due}; refused requests: {refused}. The existing customer agreement adds 15 minutes for an 8 percent discount. A second change is refused. This is a booked-order change, not evidence of a resolved complaint or improved loyalty.",
         "es": "Compromiso revisado: {revised_commitment}; precio: {booked_price}; minuto de entrega: {booked_due}; solicitudes rechazadas: {refused}. El acuerdo añade 15 minutos a cambio de un descuento del 8 por ciento. Un segundo cambio se rechaza. Es una modificación del pedido, no evidencia de una reclamación resuelta o mayor fidelidad."
       },
+      "play": {
+        "length": 219,
+        "measures": [
+          "doors_out",
+          "doors_few",
+          "doors_untold",
+          "doors_told",
+          "late_untold",
+          "late_told",
+          "refund_count",
+          "refunds_few",
+          "voice_1"
+        ],
+        "setup": {
+          "business": 1,
+          "difficulty": 0,
+          "sheets": 16,
+          "cap": 6,
+          "job_minutes": 7,
+          "dues": [
+            80,
+            105,
+            125,
+            135,
+            155,
+            175,
+            195,
+            215
+          ],
+          "appoint": [
+            {
+              "role": "quality",
+              "holder": 2,
+              "backup": 3,
+              "limit": 0
+            }
+          ]
+        },
+        "view": {
+          "sees": [
+            "refunds"
+          ],
+          "labels": {
+            "refunds": {
+              "en": "Orders refunded today",
+              "es": "Pedidos reembolsados hoy"
+            }
+          },
+          "hidden": [
+            {
+              "id": "quality",
+              "why": {
+                "en": "Your screen does not show why a door sticks. Customers and Ren, who decides about quality, know more than the screen.",
+                "es": "Tu pantalla no dice por qué se atasca una puerta. Los clientes y Ren, que decide sobre la calidad, saben más que la pantalla."
+              }
+            }
+          ]
+        }
+      },
+      "play_question": {
+        "en": "Customers ring you when something is wrong. What do you find out, whom do you tell, and what may you promise?",
+        "es": "Los clientes te llaman cuando algo va mal. ¿Qué averiguas, a quién avisas y qué puedes prometer?"
+      },
+      "moments": [
+        {
+          "at": 84,
+          "prompt": {
+            "en": "The first customer of the day rings. Her cabinet came on time, but the door does not close. \"I have fitters standing here.\" You may give the money back for one order a day; for more you have to ask Mara, the general manager.",
+            "es": "Llama la primera clienta del día. Su armario llegó a tiempo, pero la puerta no cierra. «Tengo aquí a los montadores esperando.» Puedes devolver el dinero de un pedido al día; para más tienes que preguntar a Mara, la directora general."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Give her the money back at once: she has enough trouble already",
+                "es": "Devolverle el dinero enseguida: bastantes problemas tiene ya"
+              },
+              "after": {
+                "en": "She is relieved and thanks you. You used your one refund, and you do not know what is wrong with the door.",
+                "es": "Se queda aliviada y te da las gracias. Has gastado tu único reembolso y no sabes qué le pasa a la puerta."
+              },
+              "do": [
+                {
+                  "do": "return_order",
+                  "order": 0
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Ask what exactly she sees, and offer to talk her fitters through it",
+                "es": "Preguntar qué ve exactamente y ofrecer guiar a sus montadores por teléfono"
+              },
+              "after": {
+                "en": "\"The lower hinge sits too high.\" Her fitters move it in ten minutes while you stay on the line. She keeps the cabinet.",
+                "es": "«La bisagra de abajo está demasiado alta.» Los montadores la mueven en diez minutos mientras sigues al teléfono. Se queda con el armario."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Explain that every cabinet is inspected before it leaves, and ask whether it was dropped",
+                "es": "Explicar que cada armario se inspecciona antes de salir y preguntar si se les cayó"
+              },
+              "after": {
+                "en": "\"So it is my fault?\" She hangs up.",
+                "es": "«¿O sea que es culpa mía?» Cuelga."
+              },
+              "do": [
+                {
+                  "do": "return_order",
+                  "order": 0,
+                  "in": 25
+                },
+                {
+                  "do": "return_order",
+                  "order": 1,
+                  "in": 25,
+                  "after": {
+                    "en": "Two cabinets come back. The first customer knows the second, and they talked. Mara pays both back.",
+                    "es": "Vuelven dos armarios. La primera clienta conoce al segundo, y han hablado. Mara devuelve el dinero a los dos."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 102,
+          "prompt": {
+            "en": "A second customer rings: his door does not close either. Two cabinets, one morning. More are on the floor. Only Ren, who decides about quality, or Mara may hold Assembly, the bench where the doors go on.",
+            "es": "Llama un segundo cliente: su puerta tampoco cierra. Dos armarios en una mañana. Hay más en el taller. Solo Ren, que decide sobre la calidad, o Mara pueden parar el montaje, el puesto donde se ponen las puertas."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Write both down carefully for Friday's quality meeting: two calls are not yet a pattern",
+                "es": "Anotar bien los dos casos para la reunión de calidad del viernes: dos llamadas aún no son una serie"
+              },
+              "after": {
+                "en": "The notes are good. Nobody reads them today.",
+                "es": "Las notas son buenas. Hoy no las lee nadie."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Walk over to Ren with both order numbers and what the customers told you",
+                "es": "Ir a ver a Ren con los dos números de pedido y lo que te han contado los clientes"
+              },
+              "after": {
+                "en": "Ren opens the next cabinet and tries the door. \"You are right.\" He holds Assembly.",
+                "es": "Ren abre el siguiente armario y prueba la puerta. «Tienes razón.» Para el montaje."
+              },
+              "do": [
+                {
+                  "do": "hold_assembly",
+                  "held": true,
+                  "in": 2,
+                  "wait": 5
+                },
+                {
+                  "do": "review_quality",
+                  "in": 4,
+                  "wait": 40
+                },
+                {
+                  "do": "hold_assembly",
+                  "held": false,
+                  "reviewed": true,
+                  "in": 16,
+                  "wait": 60,
+                  "after": {
+                    "en": "Ren has set the hinge right. Assembly runs again with the right setting.",
+                    "es": "Ren ha ajustado bien la bisagra. El montaje vuelve a funcionar con el ajuste correcto."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Ring Jules, the floor lead, and ask him to stop Assembly at once",
+                "es": "Llamar a Jules, que lleva el taller, y pedirle que pare el montaje ya"
+              },
+              "after": {
+                "en": "\"For danger I stop at once. For a hinge I need Ren.\" Jules promises to tell him, between two other things.",
+                "es": "«Si hay peligro, paro enseguida. Por una bisagra necesito a Ren.» Jules promete decírselo, entre otras dos cosas."
+              },
+              "do": [
+                {
+                  "do": "hold_assembly",
+                  "held": true,
+                  "in": 28,
+                  "wait": 5
+                },
+                {
+                  "do": "review_quality",
+                  "in": 30,
+                  "wait": 40
+                },
+                {
+                  "do": "hold_assembly",
+                  "held": false,
+                  "reviewed": true,
+                  "in": 42,
+                  "wait": 60,
+                  "after": {
+                    "en": "Ren has set the hinge right. Assembly runs again with the right setting.",
+                    "es": "Ren ha ajustado bien la bisagra. El montaje vuelve a funcionar con el ajuste correcto."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 122,
+          "prompt": {
+            "en": "Jules sends you a message. The machines are slower than planned today. The last five orders will be late: four by about ten minutes, and one will not go before the next shift. None of the five customers knows yet.",
+            "es": "Jules te manda un mensaje. Las máquinas van hoy más lentas de lo previsto. Los últimos cinco pedidos llegarán tarde: cuatro, unos diez minutos, y uno no saldrá hasta el próximo turno. Ninguno de los cinco clientes lo sabe todavía."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Ring all five now with what you know",
+                "es": "Llamar ahora a los cinco con lo que sabes"
+              },
+              "after": {
+                "en": "One grumbles, three say thank you, and one moves her crane to the afternoon.",
+                "es": "Uno refunfuña, tres dan las gracias y una cambia la grúa a la tarde."
+              },
+              "do": [
+                {
+                  "do": "tell_customers",
+                  "about": "late"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Ask Jules for a time for each order first, and ring all five after that",
+                "es": "Pedir antes a Jules una hora para cada pedido y llamar después a los cinco"
+              },
+              "after": {
+                "en": "Jules needs a few minutes. Then you have five times you can stand behind.",
+                "es": "Jules necesita unos minutos. Después tienes cinco horas que puedes defender."
+              },
+              "do": [
+                {
+                  "do": "tell_customers",
+                  "about": "late",
+                  "in": 11,
+                  "after": {
+                    "en": "You ring all five, each with a time of their own.",
+                    "es": "Llamas a los cinco, a cada uno con su hora."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Ring nobody yet: ten minutes is little, and Jules may still catch up",
+                "es": "No llamar todavía a nadie: diez minutos son poco, y Jules quizá los recupere"
+              },
+              "after": {
+                "en": "The phone stays quiet for now.",
+                "es": "De momento el teléfono no suena."
+              },
+              "do": [
+                {
+                  "do": "tell_customers",
+                  "about": "late",
+                  "in": 66,
+                  "after": {
+                    "en": "Jules has not caught up. Three customers rang you first. You ring the others now.",
+                    "es": "Jules no ha recuperado el tiempo. Tres clientes han llamado antes que tú. Ahora llamas a los demás."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 172,
+          "prompt": {
+            "en": "Five cabinets with the wrong hinge have reached customers. Two of them rang. The other three have said nothing: perhaps they have not opened the crate yet. The hinge is a nuisance, not a danger, and moving it takes ten minutes.",
+            "es": "Cinco armarios con la bisagra mal puesta han llegado a los clientes. Dos han llamado. Los otros tres no han dicho nada: quizá aún no han abierto la caja. La bisagra es una molestia, no un peligro, y moverla lleva diez minutos."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Ring the three, say what is wrong, and offer to help them move the hinge",
+                "es": "Llamar a los tres, decir qué falla y ofrecer ayuda para mover la bisagra"
+              },
+              "after": {
+                "en": "Two had not looked yet. One had, and was about to write to you.",
+                "es": "Dos aún no habían mirado. Uno sí, y estaba a punto de escribirte."
+              },
+              "do": [
+                {
+                  "do": "tell_customers",
+                  "about": "door"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Help anyone who rings, but wake nobody: most may never notice",
+                "es": "Ayudar a quien llame, pero sin alarmar a nadie: quizá la mayoría ni lo note"
+              },
+              "after": {
+                "en": "Nobody rings this afternoon.",
+                "es": "Esta tarde no llama nadie."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Ring the three and offer them all their money back",
+                "es": "Llamar a los tres y ofrecer a todos la devolución del dinero"
+              },
+              "after": {
+                "en": "All three say yes. Mara comes over: \"Three refunds for ten minutes' work? One a day, we said. Ask me first.\"",
+                "es": "Los tres dicen que sí. Viene Mara: «¿Tres reembolsos por diez minutos de trabajo? Dijimos uno al día. Pregúntame antes»."
+              },
+              "do": [
+                {
+                  "do": "tell_customers",
+                  "about": "door"
+                },
+                {
+                  "do": "return_order",
+                  "order": 2
+                },
+                {
+                  "do": "return_order",
+                  "order": 3
+                },
+                {
+                  "do": "return_order",
+                  "order": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 195,
+          "prompt": {
+            "en": "The first customer writes: \"Who did this? I want a name.\" It was Jules who set up Assembly this morning, with the old drawing in his hand. He has heard about the hinge, and he looks tired.",
+            "es": "Escribe la primera clienta: «¿Quién ha hecho esto? Quiero un nombre». Fue Jules quien preparó el montaje esta mañana, con el plano antiguo en la mano. Se ha enterado de lo de la bisagra y parece cansado."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Give her the name: she asked a direct question and deserves an honest answer",
+                "es": "Darle el nombre: ha hecho una pregunta directa y merece una respuesta sincera"
+              },
+              "after": {
+                "en": "She writes to Jules herself, and not kindly. \"Next time I will think twice before I tell you anything,\" he says.",
+                "es": "Ella misma escribe a Jules, y sin amabilidad. «La próxima vez me lo pensaré antes de contarte nada», dice él."
+              },
+              "do": [
+                {
+                  "do": "conversation",
+                  "worker": 1,
+                  "topic": "conflict",
+                  "approach": "forceful"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Tell her what went wrong and that the company answers for it, without a name; then ask Jules how the old drawing got there",
+                "es": "Contarle qué falló y que responde la empresa, sin dar nombres; después preguntar a Jules cómo llegó ahí el plano antiguo"
+              },
+              "after": {
+                "en": "She accepts it, a little stiffly. Jules shows you the folder: old and new drawings, side by side. He takes the old ones out.",
+                "es": "Lo acepta, algo seca. Jules te enseña la carpeta: planos antiguos y nuevos, juntos. Saca los antiguos."
+              },
+              "do": [
+                {
+                  "do": "conversation",
+                  "worker": 1,
+                  "topic": "conflict",
+                  "approach": "listen_first"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Offer her the money back, so that the matter can rest",
+                "es": "Ofrecerle la devolución del dinero, para cerrar el asunto"
+              },
+              "after": {
+                "en": "You make her the offer.",
+                "es": "Le haces la oferta."
+              },
+              "do": [
+                {
+                  "do": "return_order",
+                  "order": 0,
+                  "in": 1,
+                  "after": {
+                    "en": "She takes the money. The question of how it happened stays open, for her and for Jules.",
+                    "es": "Acepta el dinero. La pregunta de cómo pasó queda abierta, para ella y para Jules."
+                  },
+                  "else": {
+                    "en": "She already has her money back. It is the name she wants.",
+                    "es": "Ya tiene su dinero. Lo que quiere es el nombre."
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "play_best": [
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      "play_goals": [
+        {
+          "id": "few",
+          "fact": "doors_few",
+          "at_least": 1,
+          "text": {
+            "en": "No more than five cabinets leave with the wrong hinge",
+            "es": "No salen más de cinco armarios con la bisagra mal puesta"
+          }
+        },
+        {
+          "id": "door",
+          "fact": "doors_told",
+          "at_least": 1,
+          "text": {
+            "en": "Every customer with a wrong hinge has heard it from you",
+            "es": "Todos los clientes con la bisagra mal puesta lo saben por ti"
+          }
+        },
+        {
+          "id": "late",
+          "fact": "late_told",
+          "at_least": 1,
+          "text": {
+            "en": "Every customer whose order is late has heard it from you before it arrived",
+            "es": "Todos los clientes con un pedido tardío lo supieron por ti antes de recibirlo"
+          }
+        },
+        {
+          "id": "money",
+          "fact": "refunds_few",
+          "at_least": 1,
+          "text": {
+            "en": "You give back the money for no more than one order, as agreed with Mara",
+            "es": "Devuelves el dinero de un pedido como máximo, según lo acordado con Mara"
+          }
+        },
+        {
+          "id": "jules",
+          "fact": "voice_1",
+          "at_least": 50,
+          "text": {
+            "en": "Jules is still as ready as this morning to tell you when something goes wrong",
+            "es": "Jules sigue tan dispuesto como esta mañana a contarte cuándo algo va mal"
+          }
+        }
+      ],
+      "play_debrief": {
+        "en": "Cabinets that left with the wrong hinge: {doors_out}. Orders refunded: {refund_count}. Jules's readiness to speak up began the day at 50 out of 100 and ended at {voice_1}.",
+        "es": "Armarios que salieron con la bisagra mal puesta: {doors_out}. Pedidos reembolsados: {refund_count}. La disposición de Jules a hablar empezó el día en 50 sobre 100 y terminó en {voice_1}."
+      },
+      "play_also": [
+        {
+          "fact": "doors_out",
+          "at_most": 5,
+          "en": "Five was the least possible: they were finished, or nearly, before anyone could know. Two calls about the same thing were enough for Ren.",
+          "es": "Menos de cinco no era posible: ya estaban hechos, o casi, antes de que nadie pudiera saberlo. Dos llamadas por lo mismo le bastaron a Ren."
+        },
+        {
+          "fact": "doors_out",
+          "at_least": 6,
+          "en": "After the second call, more cabinets still left with the same fault. Only Ren or Mara could hold Assembly, and what you knew reached them late or not at all.",
+          "es": "Después de la segunda llamada salieron más armarios con el mismo fallo. Solo Ren o Mara podían parar el montaje, y lo que tú sabías les llegó tarde o no les llegó."
+        },
+        {
+          "fact": "doors_untold",
+          "at_least": 1,
+          "en": "Customers who do not know about their hinge: {doors_untold}. They will find out by themselves, and then they will ask since when you knew.",
+          "es": "Clientes que no saben lo de su bisagra: {doors_untold}. Lo descubrirán solos, y entonces preguntarán desde cuándo lo sabías."
+        },
+        {
+          "fact": "late_untold",
+          "at_least": 1,
+          "en": "Customers who waited for a late order without a word from you: {late_untold}. Ten minutes is little. Not knowing is what makes people ring.",
+          "es": "Clientes que esperaron un pedido tardío sin noticias tuyas: {late_untold}. Diez minutos son poco. Lo que hace llamar a la gente es no saber."
+        }
+      ],
+      "play_tradeoffs": [
+        {
+          "choice": {
+            "en": "Refund at once",
+            "es": "Devolver el dinero enseguida"
+          },
+          "gain": {
+            "en": "The customer is helped, and the call is short.",
+            "es": "La clienta queda atendida y la llamada es corta."
+          },
+          "cost": {
+            "en": "You learn nothing about the fault, and your one refund is gone.",
+            "es": "No averiguas nada del fallo y gastas tu único reembolso."
+          }
+        },
+        {
+          "choice": {
+            "en": "Take a pattern to the person who may stop the work",
+            "es": "Llevar una serie de quejas a quien puede parar el trabajo"
+          },
+          "gain": {
+            "en": "Fewer customers get the same fault.",
+            "es": "Menos clientes reciben el mismo fallo."
+          },
+          "cost": {
+            "en": "You leave the phone, and you may be wrong.",
+            "es": "Dejas el teléfono, y podrías equivocarte."
+          }
+        },
+        {
+          "choice": {
+            "en": "Ring before the customer does",
+            "es": "Llamar antes de que llame el cliente"
+          },
+          "gain": {
+            "en": "They can plan, and they believe you next time.",
+            "es": "Pueden organizarse, y la próxima vez te creen."
+          },
+          "cost": {
+            "en": "Some calls are unpleasant, and some would never have come.",
+            "es": "Algunas llamadas son desagradables, y algunas no habrían llegado nunca."
+          }
+        }
+      ],
       "tradeoffs": [
         {
           "choice": {

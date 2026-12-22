@@ -33,8 +33,11 @@ const UNCHECKED="not checked by a person who does the job"
 const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix",
 	"take_order","settle_date","dispatch_rule",
 	"buy_from","hold_lot","return_lot","order_spare",
+	"hold_assembly","tell_customers",
 	"service_idle"]
 const MAX_TICKS=60
+## What customer service told a customer, as written on the order.
+const CALLS={"late":"Customer told that the order will be late.","door":"Customer told about the faulty door hinge."}
 
 static func data() -> Dictionary:
 	var parsed=JSON.parse_string(FileAccess.get_file_as_string(FILE))
@@ -80,6 +83,7 @@ static func facts() -> Dictionary:
 		"concerns":func(m): return str(Safety.indicators(m.s).concerns_raised),
 		"audit":func(m): return "\n".join(Delegation.audit_lines(m)),
 		"deliveries":func(m): return " | ".join(_delivery_rows(m)),
+		"refunds":func(m): return str(measures()["refund_count"].call(m)),
 		"extra_order":func(m): return _extra_order_line(m),
 	}
 
@@ -87,6 +91,15 @@ static func facts() -> Dictionary:
 ## uses in `play.measures`; its texts show them as {name} and its goals name them as `fact`.
 static func measures() -> Dictionary:
 	return {
+		"voice_1":func(m): return int(Talk.state_for(m,1).voice),
+		"doors_out":func(m): return _doors_out(m).size(),
+		"doors_few":func(m): return int(_doors_out(m).size()<=5),
+		"doors_untold":func(m): return _doors_out(m).filter(func(j): return int(j.id)>=2 and not j.has("returned_at") and not _was_told(j,"door")).size(),
+		"doors_told":func(m): return int(measures()["doors_untold"].call(m)==0),
+		"late_untold":func(m): return m.s.jobs.filter(func(j): return (int(j.finished)>int(j.due) or (j.status!="Delivered" and int(j.due)<=int(m.s.minute))) and not _was_told(j,"late")).size(),
+		"late_told":func(m): return int(measures()["late_untold"].call(m)==0),
+		"refund_count":func(m): return m.s.jobs.filter(func(j): return j.has("returned_at")).size(),
+		"refunds_few":func(m): return int(measures()["refund_count"].call(m)<=1),
 		"shelf_sheets":func(m): return int(m.s.supply.stock[0]),
 		"sheet_cost":func(m): return _sheet_cost(m),
 		"suppliers_tried":func(m): return Supplier.observed(m,0).values().filter(func(row): return int(row.arrived)>0).size(),
@@ -114,6 +127,18 @@ static func measures() -> Dictionary:
 ## How a crew member feels after the day's conversations (#106): trust or voice, 0-100, 50 at the start.
 static func _crew_score(model, index: int, field: String) -> int:
 	return int(Talk.state_for(model,index)[field])
+
+## Orders that reached a customer after assembly with the old, unchecked setting.
+static func _doors_out(model) -> Array:
+	return model.s.jobs.filter(func(j): return j.status=="Delivered" and not j.get("setup_checked",false))
+
+static func _was_told(job: Dictionary, about: String) -> bool:
+	return job.get("trace",[]).any(func(line): return str(line).contains(CALLS[about]))
+
+## The two ways the Assembly setup becomes verified: the reviewed standard, or coaching that has finished.
+static func _setup_checked(model) -> bool:
+	var coached: int=int(model.s.get("business",{}).get("coach_until",0))
+	return model.s.get("quality_standard",false) or (coached>0 and coached<=int(model.s.minute))
 
 static func _delivery_rows(model) -> Array:
 	var seen: Dictionary=Supplier.observed(model,0)
@@ -427,8 +452,9 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			model.choose_supplier(int(d.material),int(d.supplier))
 			return Delegation.act(model,str(d.role),"purchase",int(d.material))
 		"hold_lot":
-			var kept: String=model.set_material_lot_hold(int(d.lot),true)
-			return {"ok":kept.contains("placed on hold"),"text":kept}
+			model.ensure_material_lots()
+			var lot_held: String=model.set_material_lot_hold(int(d.lot),true)
+			return {"ok":lot_held.contains("on hold"),"text":lot_held}
 		"return_lot":
 			model.set_material_lot_hold(int(d.lot),true)
 			var sent_back: String=model.return_held_stock(int(d.lot))
@@ -436,6 +462,15 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 		"order_spare":
 			var spare: String=model.buy_spare()
 			return {"ok":spare.contains("Arrival"),"text":spare}
+		"hold_assembly":
+			if bool(model.s.get("quality_hold",false))==bool(d.held): return {"ok":true,"text":""}
+			if d.get("reviewed",false) and not _setup_checked(model): return {"ok":false,"text":"Finish the quality review before lifting the hold."}
+			if int(model.s.get("quality_review_due",0))>int(model.s.minute): return {"ok":false,"text":"Finish the quality review before lifting the hold."}
+			return Delegation.act(model,"quality","quality_hold")
+		"tell_customers":
+			# About a fault: everyone who already has such an order. About a delay: everyone still waiting for today's.
+			for job in (_doors_out(model) if d.about=="door" else model.s.jobs.filter(func(j): return j.status!="Delivered")): model.trace_order(job,CALLS[d.about])
+			return _empty_ok("")
 		"dispatch_rule": return _empty_ok(model.set_dispatch_policy(str(d.policy)))
 		"service_idle":
 			# A running machine is serviced between batches: until then the request waits, without filling the audit.
@@ -462,6 +497,7 @@ static func _setup(model, setup: Dictionary) -> void:
 	for index in setup.get("wear",{}): model.s.stations[int(index)].wear=int(setup.wear[index])
 	for index in setup.get("broken",[]): model.s.stations[int(index)].broken=true
 	if setup.has("kaizen"): Kaizen.configure(model,setup.kaizen)
+	if setup.has("dues"): model.set_due_dates(setup.dues.map(func(due): return int(due)))
 	for absence in setup.get("absences",[]): model.s.workers[int(absence.worker)].incident_absences=[[0,int(absence.until)]]
 	if setup.has("supplier_profiles"): Supplier.configure(model,setup.supplier_profiles)
 	model.buy_material(0)
