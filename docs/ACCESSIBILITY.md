@@ -1,6 +1,10 @@
 # Accessibility
 
-What the game supports today, what proves it and what is missing. "Tested" means an automated suite in `tests/` checks it headless, with injected input and measured text sizes. No person who relies on assistive technology has reviewed the game. Nothing here claims conformance with any standard.
+**For players with access needs and the people who support them.** What the game supports today, what proves it and what is missing.
+
+**In short:** the main steps of a shift can be played with the keyboard alone. Menu text goes up to 24 px, motion can be reduced and keys can be changed. Screen readers, physical controllers and touch have not been tried, and there is no colour-blind mode.
+
+"Tested" means an automated suite in `tests/` checks it headless, with injected input and measured text sizes. No person who relies on assistive technology has reviewed the game. Nothing here claims conformance with any standard.
 
 ## Tested
 
@@ -18,8 +22,8 @@ What the game supports today, what proves it and what is missing. "Tested" means
 
 ## Built, with no dedicated test
 
-- Reduced motion holds crew poses during travel and keeps visible work and cargo states ([Art/README.md](../Art/README.md)). Its only test use is inside the combined suite above.
-- A Back button in a fixed corner on every menu and floor panel (pull request 303).
+- Reduced motion holds crew poses during travel and keeps visible work and cargo states ([Art/README.md](../Art/README.md)). It is tested only as part of the combined suite above.
+- A Back button in a fixed corner on every menu and floor panel.
 
 ## Partly covered
 
@@ -28,9 +32,9 @@ What the game supports today, what proves it and what is missing. "Tested" means
 
 ## Gaps (not built or not verified)
 
-- **Screen reader:** the status line is a polite live region, the keyboard floor cursor names what is under it, and a floor reader lists every machine with its tile and state. Nobody has tried it with a real screen reader, so there is no claim ([#231](https://github.com/02perstack/under-new-management/issues/231)).
+- **Screen reader:** the status line is a polite live region, the keyboard floor cursor names what is under it, and a floor reader lists every machine with its tile and state. Nobody has tried it with a real screen reader, so nothing is claimed ([#231](https://github.com/02perstack/under-new-management/issues/231)).
 - **Physical controller and touch:** not tested.
-- **Colour-blind or high-contrast mode:** none exists. Colour is used with pictograms and text on the floor. Theme buttons are checked for contrast; floor colours are not.
+- **Colour-blind or high-contrast mode:** neither exists; the only contrast setting is for the floor grid. Colour is used with pictograms and text on the floor. Theme buttons are checked for contrast; floor colours are not.
 - **Sound as the only cue:** sound captions exist, but no review with deaf or hard-of-hearing players has been done.
 - **Text sizes above 24 px,** zoom of the floor drawing, and dyslexia-friendly fonts: not offered.
 - **Browser edition:** only desktop Chrome is exercised by the automated smoke test. Phones and tablets are not verified.
