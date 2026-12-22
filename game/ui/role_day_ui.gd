@@ -28,7 +28,7 @@ static func show_day(game, id: String, picks: Array) -> void:
 	if not day.done:
 		# The question comes first: a compact window shows the first lines until Details is opened.
 		lines=[day.prompt]
-		if picks.is_empty(): lines.append(RoleDay.text(role.question,spanish))
+		if picks.is_empty(): lines.append(RoleDay.text(role.get("play_question",role.question),spanish))
 		if not happened.is_empty(): lines.append(happened)
 		lines.append(L.t("What you can see")+"\n"+sees)
 		lines.append(L.t("Not yours to see")+"\n"+"\n".join(day.view.hidden.map(func(row): return "• "+str(row.why))))
