@@ -233,6 +233,40 @@ func check_small(window: Vector2i, locale: String) -> void:
 	game.shell.stop_guide()
 	L.select_locale("en")
 
+## #62: a phone held upright asks once to be turned: readable, whole, gone after turning, and never again once closed.
+func check_turn_notice() -> void:
+	for window in PHONES+DESKTOPS.filter(func(size): return size.x>size.y):
+		await resize(window)
+		check(not is_instance_valid(game.turn_notice),"%s: a wide window shows no notice" % window)
+	for locale in ["en","es"]:
+		L.select_locale(locale)
+		await resize(Vector2i(844,390))
+		check(not is_instance_valid(game.turn_notice),"%s: no notice with the phone held sideways" % locale)
+		game.running=true
+		await resize(Vector2i(390,844))
+		await settle(6)
+		var shown: bool=is_instance_valid(game.turn_notice) and game.turn_notice.visible
+		check(shown and not game.running,"%s: a phone held upright stops the game and asks to be turned" % locale)
+		if not shown: continue
+		var notice: AcceptDialog=game.turn_notice
+		var scale: float=UiTheme.window_scale(Vector2i(390,844))
+		var words: Label=notice.get_label()
+		check(notice.dialog_text.begins_with("The game is wider" if locale=="en" else "El juego es más ancho"),"%s: the notice is in the player's language" % locale)
+		check(words.get_theme_font_size("font_size")*scale>=13.5 and notice.get_ok_button().size.y*scale>=43.5,"%s: its text and button are large enough for a finger (%.1f, %.1f)" % [locale,words.get_theme_font_size("font_size")*scale,notice.get_ok_button().size.y*scale])
+		check(words.get_visible_line_count()==words.get_line_count() and Rect2(Vector2.ZERO,notice.size).encloses(words.get_rect()) and Rect2(Vector2.ZERO,notice.size).encloses(notice.get_ok_button().get_global_rect()),"%s: every line and its button are inside it" % locale)
+		check(Rect2i(0,0,1440,900).encloses(Rect2i(notice.position,notice.size)),"%s: it is whole on the screen (%s, %s)" % [locale,notice.position,notice.size])
+	await resize(Vector2i(844,390))
+	check(not is_instance_valid(game.turn_notice),"turning the phone closes the notice")
+	await resize(Vector2i(390,844))
+	await settle(6)
+	game.turn_notice.get_ok_button().pressed.emit()
+	await settle()
+	check(not is_instance_valid(game.turn_notice),"Close closes it")
+	for window in [Vector2i(844,390),Vector2i(390,844)]+DESKTOPS:
+		await resize(window)
+		check(not is_instance_valid(game.turn_notice),"%s: it is not asked again" % window)
+	L.select_locale("en")
+
 func run() -> void:
 	L.install()
 	L.select_locale("en")
@@ -241,6 +275,7 @@ func run() -> void:
 	root.add_child(game)
 	await settle()
 	game.shell.close_menu()
+	await check_turn_notice()
 	check(PHONES.all(UiTheme.phone_window) and not DESKTOPS.any(UiTheme.phone_window),"only a phone held sideways gets the wider canvas")
 	for window in PHONES+DESKTOPS:
 		game.launch_business(1)
@@ -261,5 +296,5 @@ func run() -> void:
 	check(game.origin.x>home[0].x+200.0,"the floor moves to the middle of the wider canvas")
 	await resize(Vector2i(1440,900))
 	check(home==[game.origin,game.help_panel.position,game.save_panel.position,game.hud.minimap.position],"back at full size everything stands where it was")
-	if failures.is_empty(): print("PASS: phone screen %d checks: ACC-4080, ACC-4081, ACC-4082, ACC-4220, ACC-4221" % checks)
+	if failures.is_empty(): print("PASS: phone screen %d checks: ACC-4080, ACC-4081, ACC-4082, ACC-4220, ACC-4221, ACC-4222" % checks)
 	quit(1 if not failures.is_empty() else 0)
