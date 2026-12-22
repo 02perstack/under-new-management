@@ -4,9 +4,9 @@ const Batched=preload("res://game/render/batched.gd")
 const L=preload("res://game/ui/localization.gd")
 const Shipping=preload("res://game/sim/shipping.gd")
 const FloorArt=preload("res://game/render/floor_art.gd")
+const UiTheme=preload("res://game/ui/ui_theme.gd")
 const APPROACH_MINUTES=3
 const EXIT_MINUTES=5
-const LABEL_SAND=Color("ecd9a6")
 
 static func outbound_pose(config: Dictionary, jobs: Array, minute: float) -> Dictionary:
 	if config.is_empty(): return {}
@@ -54,7 +54,7 @@ static func draw_at(canvas: CanvasItem, point: Vector2, zoom: float, font: Font,
 	var loaded: bool=pose.get("inbound",false) or int(pose.get("loads",0))>0
 	if FloorArt.draw_vehicle(canvas,"p06",point,heading,zoom,loaded):
 		var count: String=" · %d" % pose.loads if pose.get("loads",0)>0 else ""
-		canvas.draw_string(font,point+Vector2(-28,-58)*zoom,pose.label+count,HORIZONTAL_ALIGNMENT_LEFT,-1,12+text_extra(canvas),LABEL_SAND)
+		label(canvas,font,point+Vector2(0,-62)*zoom,pose.label+count,12)
 		return
 	var shell=Color("89664a") if pose.get("inbound",false) else Color("547772")
 	var roof=Color("d1aa76") if pose.get("inbound",false) else Color("a1b8a1")
@@ -68,13 +68,15 @@ static func draw_at(canvas: CanvasItem, point: Vector2, zoom: float, font: Font,
 		Batched.circle(canvas,point+axle*zoom,5*zoom,Color("192b2b"))
 		Batched.circle(canvas,point+axle*zoom,2*zoom,Color("9da79a"))
 	var manifest: String=" · %d" % pose.loads if pose.loads>0 else ""
-	canvas.draw_string(font,point+Vector2(-28,-27)*zoom,pose.label+manifest,HORIZONTAL_ALIGNMENT_LEFT,-1,12+text_extra(canvas),LABEL_SAND)
+	label(canvas,font,point+Vector2(0,-31)*zoom,pose.label+manifest,12)
 
 static func polygon(point: Vector2, zoom: float, corners: Array) -> PackedVector2Array:
 	var vertices=PackedVector2Array()
 	for corner in corners: vertices.append(point+corner*zoom)
 	return vertices
 
-## B5: floor captions follow the Larger floor text setting, like the painter's own labels.
-static func text_extra(canvas) -> int:
-	return canvas.floor_painter.floor_text_extra() if "floor_painter" in canvas else 0
+## #62: a truck, door or vehicle name centred on `centre`. On the floor it joins the painter's plates, which draw over
+## the walls and follow the Larger floor text setting (B5).
+static func label(canvas, font: Font, centre: Vector2, caption: String, size: int) -> void:
+	if "floor_painter" in canvas: canvas.floor_painter.name_plate(centre,caption,size)
+	else: canvas.draw_string(font,centre-Vector2(font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x*0.5,0),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,size,UiTheme.INK)

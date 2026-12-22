@@ -142,7 +142,7 @@ func run() -> void:
 	await settle()
 	ticket_agrees("after Review")
 	check(shell.guide_text.text.contains("Did shorter travel improve delivery?"),"the ended shift asks for the conclusion: "+shell.guide_text.text)
-	check(game.hud.goals_label.is_visible_in_tree(),"#432: the job ticket opens once the guide is done")
+	check(game.hud.goals_box.is_visible_in_tree() and not game.hud.ticket_open,"#432 #62: the job ticket is there once the guide is done, folded off the floor")
 	# #1218: retry, then Continue on a shift that ended before the guide did.
 	shell.start_guide()
 	await settle()
@@ -174,7 +174,7 @@ func run() -> void:
 	Engine.time_scale=1.0
 	game.running=false
 	await settle()
-	var held: Callable=func(): return game.alert_inbox.stack!=null and game.alert_inbox.stack.is_visible_in_tree() and game.alert_inbox.stack.find_children("*","Button",true,false).any(func(found): return found.text.begins_with("! At risk · #"))
+	var held: Callable=func(): return game.alert_inbox.stack!=null and game.alert_inbox.stack.is_visible_in_tree() and game.alert_inbox.stack.find_children("*","Button",true,false).any(func(found): return found.text.begins_with("! At risk\n#"))
 	check(not held.call(),"#432: the risk is held while the guide runs")
 	await press(button(shell.guide_card,"Close tutorial"),"Close tutorial")
 	check(held.call(),"#432: the held risk pops up when the tutorial is closed")

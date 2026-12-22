@@ -100,6 +100,20 @@ static func panel_style(fill: Color=CREAM, radius: int=16, shadow: Color=INK, ou
 	return style
 
 
+## #62: a small plate under text that floats over the floor, so trees, walls and machines never run through it.
+## The label becomes as wide as its text and is centred on `centre_x`.
+static func fit_plate(label: Label, centre_x: float) -> void:
+	if not label.has_theme_stylebox_override("normal"):
+		var style: StyleBoxFlat=panel_style(CREAM,8,INK,1,0)
+		style.set_content_margin_all(4)
+		label.add_theme_stylebox_override("normal",style)
+		label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var font: Font=label.get_theme_font("font")
+	var font_size: int=label.get_theme_font_size("font_size")
+	label.size=Vector2(ceilf(font.get_string_size(label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x)+20.0,ceilf(font.get_height(font_size))+8.0)
+	label.position.x=centre_x-label.size.x*0.5
+
+
 ## Button face; vertical margins keep every button at least 44 px tall at body size.
 static func button_style(fill: Color, state: String="normal", radius: int=12) -> StyleBoxFlat:
 	var offset: int=2

@@ -8,6 +8,7 @@ const Batched=preload("res://game/render/batched.gd")
 
 const Vehicles=preload("res://game/sim/vehicles.gd")
 const FloorArt=preload("res://game/render/floor_art.gd")
+const DockTruckArt=preload("res://game/render/dock_truck_art.gd")
 const PX_PER_M=17.0
 const INK=UiTheme.INK
 const STEEL=Color("3a3f44")
@@ -19,8 +20,6 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const SAFETY_YELLOW=Color("f2b51b")
 const STRIPE_TEAL=Color("2e8c80")
 const BODY_GREY=Color("8a9499")
-const LABEL_SAND=Color("ecd9a6")
-const NAME_CREAM=Color("f4ecd2")
 const MAST_STEEL=Color("4a525a")
 
 
@@ -83,7 +82,7 @@ static func draw_fleet(canvas, model, zoom: float, font: Font) -> void:
 	var waiting: int=fleet.trucks.filter(func(truck): return truck.phase=="Yard").size()
 	if waiting>0 and not fleet.docks.is_empty():
 		var at: Vector2=canvas.iso(Vector2(model.cell_vec(fleet.docks[0].cell)))
-		canvas.draw_string(font,at+Vector2(-40,48)*zoom,"YARD · %d WAITING" % waiting,HORIZONTAL_ALIGNMENT_LEFT,-1,11+text_extra(canvas),LABEL_SAND)
+		DockTruckArt.label(canvas,font,at+Vector2(0,50)*zoom,"YARD · %d WAITING" % waiting,11)
 	var order: Array=range(fleet.units.size())
 	order.sort_custom(func(a,b): return int(fleet.units[a].cell[0])+int(fleet.units[a].cell[1])<int(fleet.units[b].cell[0])+int(fleet.units[b].cell[1]))
 	for index in order: draw_unit(canvas,model,index,zoom,font)
@@ -121,14 +120,12 @@ static func draw_dock(canvas, model, index: int, zoom: float, font: Font) -> voi
 		frame.box(0.0,1.5,0.0,0.25,0.2,4.2,STEEL)
 		frame.box(0.0,-1.7,4.0,0.25,3.4,0.3,STEEL_LIGHT)
 		if not truck.is_empty(): draw_truck(Frame.new(canvas,edge,out,zoom,tile_m()),truck)
-	var tint: Color={"in":Color("d1aa76"),"out":Color("a1b8a1"),"both":Color("c9c3a3")}[dock.direction]
 	var point: Vector2=canvas.iso(Vector2(cell))
-	canvas.draw_string(font,point+Vector2(-26,26)*zoom,"%s · %s" % [dock.name.to_upper(),dock.direction.to_upper()],HORIZONTAL_ALIGNMENT_LEFT,-1,10+text_extra(canvas),tint)
+	DockTruckArt.label(canvas,font,point+Vector2(0,24)*zoom,"%s · %s" % [dock.name.to_upper(),dock.direction.to_upper()],10)
 	if truck.is_empty():
-		if dock.occupant!="": canvas.draw_string(font,point+Vector2(-26,38)*zoom,dock.occupant.to_upper(),HORIZONTAL_ALIGNMENT_LEFT,-1,10+text_extra(canvas),tint)
+		if dock.occupant!="": DockTruckArt.label(canvas,font,point+Vector2(0,38)*zoom,dock.occupant.to_upper(),10)
 		return
-	canvas.draw_string(font,point+Vector2(-26,38)*zoom,"%s · %d/%d" % [truck.carrier.to_upper(),int(truck.handled),int(truck.pallets)],
-		HORIZONTAL_ALIGNMENT_LEFT,-1,10+text_extra(canvas),LABEL_SAND)
+	DockTruckArt.label(canvas,font,point+Vector2(0,38)*zoom,"%s · %d/%d" % [truck.carrier.to_upper(),int(truck.handled),int(truck.pallets)],10)
 
 
 ## The site's own box truck (p06) or trailer (p07) placed at this door, or "".
@@ -203,8 +200,7 @@ static func draw_unit(canvas, model, index: int, zoom: float, font: Font) -> voi
 	var shirt: Color=STRIPE_TEAL
 	var screen_dir: Vector2=canvas.iso(at_cell+heading)-canvas.iso(at_cell)
 	if FloorArt.draw_vehicle(canvas,str(unit.type),canvas.iso(at_cell),screen_dir,zoom,carrying,lift,driven):
-		var at: Vector2=canvas.iso(at_cell)
-		canvas.draw_string(font,at+Vector2(-24,-46)*zoom,unit.name,HORIZONTAL_ALIGNMENT_LEFT,-1,10+text_extra(canvas),NAME_CREAM)
+		DockTruckArt.label(canvas,font,canvas.iso(at_cell)+Vector2(0,-50)*zoom,unit.name,10)
 		return
 	var frame=Frame.new(canvas,at_cell,heading,zoom,tile_m())
 	frame.anchor=at_cell-frame.along*(1.1/tile_m())
@@ -215,8 +211,7 @@ static func draw_unit(canvas, model, index: int, zoom: float, font: Font) -> voi
 		"h01","h02": draw_pallet_truck(frame,body,unit.type=="h02",carrying,driven,shirt)
 		"h00": draw_hand_cart(frame,carrying,driven,shirt)
 		_: draw_generic(frame,body,lift,carrying,driven,shirt)
-	var point: Vector2=canvas.iso(at_cell)
-	canvas.draw_string(font,point+Vector2(-24,-46)*zoom,unit.name,HORIZONTAL_ALIGNMENT_LEFT,-1,10+text_extra(canvas),NAME_CREAM)
+	DockTruckArt.label(canvas,font,canvas.iso(at_cell)+Vector2(0,-50)*zoom,unit.name,10)
 
 
 static func draw_load(frame, u: float, v: float, z: float, length: float, depth: float) -> void:
@@ -285,6 +280,3 @@ static func draw_generic(frame, body: Color, lift: float, carrying: bool, driven
 	if lift>0.2: frame.box(1.85,-0.4,0.1,0.08,0.8,lift+0.4,STEEL)
 	if carrying: draw_load(frame,1.95,-0.5,minf(lift,1.0)+0.05,1.1,1.0)
 
-## B5: floor captions follow the Larger floor text setting, like the painter's own labels.
-static func text_extra(canvas) -> int:
-	return canvas.floor_painter.floor_text_extra() if "floor_painter" in canvas else 0

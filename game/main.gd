@@ -74,7 +74,7 @@ var inspected_order: int=-1  ## #325: the order the shared inspector card shows,
 var build_kind = -1
 var moving = false
 const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics","Services"]
-const FLOOR_LEGENDS=["","Dashed to pickup · solid while carrying", "Work / output capacity at machine service points", "Held and reworked batches show labelled markers", "Belts, aisles, internal dispatch and rack occupancy","Utility points, machine ports, order fit and area occupancy"]
+const FLOOR_LEGENDS=["","Dashed to pickup · solid while carrying", "Finished batches waiting at each machine · point at one for more", "Held and reworked batches show labelled markers", "Belts, aisles, internal dispatch and rack occupancy","Utility points, machine ports, order fit and area occupancy"]
 var floor_view: int=0
 var overlay_picker: OptionButton
 var overlay_legend: Label
@@ -123,7 +123,7 @@ var soundscape_key: Array=[]
 var pressure_key: Array=[]
 var pressure_reading: Dictionary={}
 var paused_floor_drawn_ms: int=0
-var font = ThemeDB.fallback_font
+var font: Font = UiTheme.body_font()
 var ui: Control
 var controls: Array = []
 var status: Label
@@ -1221,6 +1221,9 @@ func refresh() -> void:
 	if casual and model.open_orders()==0: play_button.tooltip_text=L.t("Pick an order to work on, then start the shift clock.")
 	elif running: play_button.tooltip_text=L.t("Pause the shift clock so you can plan while no time passes.")
 	else: play_button.tooltip_text=L.t("Start the shift clock so the crew and machines begin working.")
+	if session_ended(): # #62: the clock cannot run again, and the button already opens the report
+		play_button.text="%s  [%s]" % [L.t("Review"),L.t(OS.get_keycode_string(shell.shortcut("run")))]
+		play_button.tooltip_text=L.t("Read the shift report: on-time orders, cash and what to learn.")
 	cap_button.text=L.f("WIP limit: %d",model.s.cap)
 	cap_button.tooltip_text=L.t("Most batches released to the floor at once. Click to step the limit up.")+"\n"+ConceptIndex.label("wip")
 	policy_button.text=L.f("Dispatch: %s",L.t(model.s.policy))
@@ -1404,7 +1407,7 @@ func localise_toolbar() -> void:
 	var tools: PopupMenu=floor_tools.get_popup()
 	for index in mini(tools.item_count,optional_toolbar.size()): tools.set_item_text(index,optional_toolbar[index].text)
 	receiving_button.tooltip_text=L.t("Check incoming loads, counts and inspection holds.")
-	overlay_legend.text=L.t(FLOOR_LEGENDS[floor_view])
+	floor_camera.show_legend()
 
 func order_issue(job: Dictionary) -> String: return hud_panels.order_issue(job)
 
