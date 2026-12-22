@@ -364,7 +364,7 @@ func build_top_strip() -> void:
 		button.vertical_icon_alignment=VERTICAL_ALIGNMENT_TOP
 		button.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 		top_buttons.append(button)
-	host.play_button.icon=hud_icon("Play",22,UiTheme.CREAM,UiTheme.CREAM)
+	host.play_button.icon=hud_icon("Play",22,UiTheme.INK,UiTheme.INK)
 	host.floor_tools.hide()
 	brand_chip.hide()
 	# Speed: one chip shows the rate and cycles it, instead of four buttons or a dropdown.
@@ -892,26 +892,13 @@ func close_inspector() -> void:
 static func rail_icon(caption: String) -> ImageTexture: return hud_icon(caption)
 
 
-## Line icons drawn on a 22-unit grid in the rail's ink style, scaled to `pixels` (#68 adds the top strip's
-## icons). Strokes thicken with size so a 30-pixel icon keeps the rail's weight.
+## Line icons on a 22-unit grid in the rail's ink style (#68): closed shapes are filled, then every line is
+## inked over them with round ends. Drawn as smooth shapes, so a big icon keeps its fill and its thin parts.
 static func hud_icon(caption: String, pixels: int=22, ink: Color=UiTheme.INK, fill: Color=UiTheme.BUTTER) -> ImageTexture:
-	var image=Image.create(pixels,pixels,false,Image.FORMAT_RGBA8)
-	image.fill(Color.TRANSPARENT)
-	var unit: float=pixels/22.0
-	var reach: int=1 if pixels<28 else 2
-	var square: bool=pixels>=24  # bigger icons get a full square nib, so strokes match the chunky outlines
 	var strokes: Array=[]
 	var plot=func(points: Array): strokes.append(points)
-	var draw_strokes=func():
-		# Two-tone: closed shapes are filled first, then every stroke is inked over them.
-		for points in strokes:
-			if points.size()<4 or points[0]!=points[-1] or fill.a<=0.0: continue
-			var shape: PackedVector2Array=PackedVector2Array(points.map(func(p): return p*unit))
-			for y in pixels:
-				for x in pixels:
-					if Geometry2D.is_point_in_polygon(Vector2(x+0.5,y+0.5),shape): image.set_pixel(x,y,fill)
-		for points in strokes: stroke(image,points,unit,reach,square,ink)
-	var ring=[Vector2(11,3),Vector2(17,5),Vector2(19,11),Vector2(17,17),Vector2(11,19),Vector2(5,17),Vector2(3,11),Vector2(5,5),Vector2(11,3)]
+	var ring: Array=range(24).map(func(step): return Vector2(11,11)+Vector2.from_angle(TAU*step/24)*8.5)
+	ring.append(ring[0])
 	match caption:
 		"Select": plot.call([Vector2(5,3),Vector2(17,11),Vector2(11,12),Vector2(8,18),Vector2(5,3)])
 		"Build": plot.call([Vector2(4,18),Vector2(12,10)]); plot.call([Vector2(10,4),Vector2(18,12),Vector2(15,15),Vector2(7,7),Vector2(10,4)])
@@ -945,22 +932,15 @@ static func hud_icon(caption: String, pixels: int=22, ink: Color=UiTheme.INK, fi
 		"Close": plot.call([Vector2(5,5),Vector2(17,17)]); plot.call([Vector2(17,5),Vector2(5,17)])
 		"Talk": plot.call([Vector2(3,4),Vector2(19,4),Vector2(19,14),Vector2(10,14),Vector2(6,18),Vector2(6,14),Vector2(3,14),Vector2(3,4)])
 		_: plot.call([Vector2(11,2),Vector2(20,11),Vector2(11,20),Vector2(2,11),Vector2(11,2)]); plot.call([Vector2(11,8),Vector2(11,14)]); plot.call([Vector2(8,11),Vector2(14,11)])
-	draw_strokes.call()
-	return ImageTexture.create_from_image(image)
-
-
-static func stroke(image: Image, points: Array, unit: float, reach: int, square: bool, ink: Color) -> void:
-	var limit: int=image.get_width()-1
-	for index in range(points.size()-1):
-		var a: Vector2=points[index]*unit
-		var b: Vector2=points[index+1]*unit
-		var steps: int=maxi(1,int(a.distance_to(b)*2))
-		for step in steps+1:
-			var p: Vector2=a.lerp(b,float(step)/steps)
-			for dx in range(-reach,reach+1):
-				for dy in range(-reach,reach+1):
-					if not square and absi(dx)+absi(dy)>reach: continue
-					image.set_pixel(clampi(int(round(p.x))+dx,0,limit),clampi(int(round(p.y))+dy,0,limit),ink)
+	var fills: String=""
+	var lines: String=""
+	for points in strokes:
+		var path: String="<path d='M"+"L".join(points.map(func(point): return "%.2f %.2f" % [point.x,point.y]))
+		if points.size()>3 and points[0]==points[-1]:
+			if fill.a>0.0: fills+=path+"Z' fill='#%s'/>" % fill.to_html(false)
+			path+="Z"
+		lines+=path+"' fill='none' stroke='#%s' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/>" % ink.to_html(false)
+	return UiTheme.picture(fills+lines,Vector2i(pixels,pixels))
 
 
 ## Rail tools are identified by their English tool id, never by the (translated) caption.
@@ -1726,7 +1706,7 @@ func sync_goals() -> void:
 	# Reuse the translated ticket line and progress. Keep the original notice for assistive technology.
 	next_goal.text="" if ticket_open or guiding else first_active_line(goals)
 	if next_goal.text.is_empty(): next_goal.hide()
-	ticket_toggle.icon=hud_icon("Orders",18)
+	ticket_toggle.icon=hud_icon("Orders",18,UiTheme.CREAM,UiTheme.TEAL_DARK)
 	ticket_toggle.text=("v " if ticket_open else "> ")+header
 	UiTheme.set_accessible(ticket_toggle,L.t("Order ticket"),L.t("Show or hide the current objectives."))
 	goals_box.visible=not host.build_mode and host.active_drawer!="orders" and not desk_open()
@@ -2231,7 +2211,7 @@ func iconize() -> void:
 		else:
 			button.tooltip_text=keyed+"\n"+help
 			if "accessibility_name" in button: button.set("accessibility_name",name)
-	host.play_button.icon=hud_icon("Pause" if host.running else "Play",22,UiTheme.CREAM,UiTheme.CREAM)
+	host.play_button.icon=hud_icon("Pause" if host.running else "Play",22,UiTheme.INK,UiTheme.INK)
 	if speed_chip!=null: UiTheme.set_accessible(speed_chip,L.f("Speed %d×",host.speed_picker.get_selected_id()))
 
 var figure_body: int=14

@@ -845,6 +845,8 @@ func setup(game) -> void:
 	apply_surface(host.inventory_panel,"18353a","5f9f98")
 	var inventory_header=make_header(inventory_content,0)
 	inventory_header.text="STOCK TERMINAL"
+	inventory_header.theme_type_variation="RibbonLabel"
+	inventory_header.remove_theme_color_override("font_color")
 	var business_content: Control=host.business_scroll.get_child(0)
 	apply_surface(host.business_panel,"322a22","b58960")
 	var business_header=make_header(business_content,1)

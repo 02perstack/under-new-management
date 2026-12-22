@@ -1012,6 +1012,7 @@ func open_release_rule() -> void:
 	dialog.title="Release to production"
 	dialog.dialog_text=main.model.constraint_release_summary()+"\n"+ConceptIndex.label("release")
 	dialog.ok_button_text="Switch release rule"
+	dialog.get_ok_button().theme_type_variation="AccentButton"
 	dialog.confirmed.connect(func():
 		main.set_status(main.model.toggle_constraint_release())
 		main.refresh()

@@ -32,6 +32,7 @@ func open_workshop_library():
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Workshop scenario library"
 	dialog.ok_button_text="Start selected case"
+	dialog.set_meta("discards",main.has_unsaved_progress())
 	dialog.dialog_hide_on_ok=false
 	main.add_child(dialog)
 	var body=VBoxContainer.new()
@@ -664,6 +665,7 @@ func open_workplace_import(site_setup: bool=false) -> void:
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Sandbox site setup" if site_setup else "Import workplace scenario"
 	dialog.ok_button_text="Start scenario"
+	dialog.set_meta("discards",main.has_unsaved_progress())
 	dialog.dialog_hide_on_ok=false
 	main.add_child(dialog)
 	var body=VBoxContainer.new()

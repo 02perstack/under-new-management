@@ -27,7 +27,7 @@ func _init(owner_game: Control) -> void:
 	add_child(content)
 	var heading=Label.new()
 	heading.text=L.t("BLUEPRINT LIBRARY")
-	heading.add_theme_font_size_override("font_size",22)
+	heading.theme_type_variation="RibbonLabel"
 	content.add_child(heading)
 	summary=Label.new()
 	summary.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART

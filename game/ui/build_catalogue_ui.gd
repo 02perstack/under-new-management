@@ -593,6 +593,8 @@ func refresh_tab_texts() -> void:
 		button.text=(SELECTED_MARK if on else "")+"%s · %d" % [tab_title(id),tab_count(id)]
 		for state in ["normal","hover","pressed","hover_pressed"]:
 			button.add_theme_stylebox_override(state,Print.tab(button.get_meta("swatch"),on,state!="normal"))
+		button.add_theme_stylebox_override("disabled",Print.faded())
+		button.add_theme_color_override("font_disabled_color",Print.INK)
 		button.add_theme_font_override("font",Print.headline())
 		UiTheme.set_accessible(button,L.f("%s tab, %d items",[tab_title(id),tab_count(id)])+(", "+L.t("selected") if on else ""))
 

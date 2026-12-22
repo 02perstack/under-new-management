@@ -3316,7 +3316,7 @@ const UI={
 	"Search by problem, e.g. quality or late":"Busca por problema, p. ej. calidad o tarde",
 	"Any role":"Cualquier función",
 	"No case matches. Clear the search or choose any role.":"Ningún caso coincide. Borra la búsqueda o elige cualquier función.",
-	"The floor as saved: machines in stage colours, people in white.":"La planta tal como se guardó: máquinas en el color de su etapa, personas en blanco.",
+	"The shop as it was saved.":"El taller tal como se guardó.",
 }
 
 ## Floor HUD, top toolbar, crew card, Development goal dialog and settings (ACC-030).

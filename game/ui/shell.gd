@@ -167,6 +167,7 @@ func setup(host) -> void:
 	back_button.pressed.connect(close_menu)
 	body.add_child(back_button)
 	heading=Label.new()
+	heading.theme_type_variation="RibbonLabel"
 	heading.add_theme_font_size_override("font_size",29)
 	heading.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(heading)
@@ -182,7 +183,6 @@ func setup(host) -> void:
 	message=Label.new()
 	message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	message.add_theme_color_override("font_color",UiTheme.TANGERINE_DARK)
-	heading.add_theme_font_override("font",UiTheme.heading_font())
 	body.add_child(message)
 	make_landing()
 	settings.load(SETTINGS_PATH)
@@ -365,7 +365,7 @@ func continue_card(data: Dictionary) -> Control:
 	bookmark.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	row.add_child(bookmark)
 	var picture=SaveThumbnail.node(state)
-	picture.custom_minimum_size=Vector2(112,48)
+	picture.custom_minimum_size=Vector2(128,64)
 	bookmark.add_child(picture)
 	# The shift stays visible even when the save's name fills the summary or the floor is empty.
 	var shift=Label.new()
@@ -380,9 +380,13 @@ func continue_card(data: Dictionary) -> Control:
 	note.text=describe_save(data,false)
 	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	# #1351: a long save name must not grow the card past the title's fold; hover shows the rest.
-	# A set max_lines_visible reserves that many lines, so cap only when the wrapped text is longer.
-	note.resized.connect(func(): note.max_lines_visible=4 if note.get_line_count()>4 else -1)
-	note.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	# A set max_lines_visible reserves that many lines, and an uncapped label that trims asks for no height at all,
+	# so do both only when the wrapped text is longer.
+	note.resized.connect(func():
+		var most: int=2 if UiTheme.window_scale(get_window().size)<0.75 else 4  # the buttons below must stay in view
+		var long: bool=note.get_line_count()>most
+		note.max_lines_visible=most if long else -1
+		note.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS if long else TextServer.OVERRUN_NO_TRIMMING)
 	note.tooltip_text=note.text
 	note.mouse_filter=Control.MOUSE_FILTER_PASS
 	note.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -403,7 +407,7 @@ func add_start_here(card: Button) -> void:
 	mark.name="StartHere"
 	mark.text=L.t("Start here")
 	mark.add_theme_color_override("font_color",UiTheme.INK)
-	mark.add_theme_font_size_override("font_size",12)
+	mark.add_theme_font_size_override("font_size",maxi(12,theme.default_font_size-4))
 	mark.add_theme_stylebox_override("normal",UiTheme.button_style(UiTheme.BUTTER,"normal",8))
 	mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	mark.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -412,6 +416,7 @@ func add_start_here(card: Button) -> void:
 	mark.offset_right=-8
 	mark.offset_top=-14
 	card.add_child(mark)
+	card.alignment=HORIZONTAL_ALIGNMENT_LEFT  # like the doors below, and clear of the mark in a small window
 
 ## Each door opens its own short list (#318).
 func open_door(id: String) -> void:
@@ -622,6 +627,11 @@ func finish_page(revision: int) -> void:
 	elif not controls.is_empty():
 		# Back is first in the tab order, but a page opens on its first action.
 		controls[1 if controls.size()>1 and controls[0]==back_button else 0].grab_focus()
+	# Rows wrap once they have a width, which changes how tall the page is. The keyboard does not wait for that.
+	for pass_index in 2:
+		await get_tree().process_frame
+		if revision!=page_revision or not visible: return
+		update_menu_layout()
 
 func update_tab_order() -> Array[Control]:
 	var controls: Array[Control]=[]
@@ -643,19 +653,17 @@ func update_menu_layout() -> void:
 	if DisplayServer.get_name()=="headless":
 		text_scale=clampf(900.0/logical_size.y,1.0,2.0)
 	var font_size=roundi(menu_text_size()*text_scale)
-	theme.default_font_size=font_size
+	UiTheme.set_text_size(theme,font_size)
 	heading.add_theme_font_size_override("font_size",font_size+roundi(13*text_scale))
 	var target_width=(570.0 if screen=="campaign" else 480.0)*text_scale
 	var target_height=(560.0 if screen=="campaign" else 420.0)*text_scale
 	var available_width=maxf(0,logical_size.x-2*MENU_MARGIN-64)
-	var available_height=maxf(0,logical_size.y-2*MENU_MARGIN-112.0*text_scale)
+	var available_height: float=0.0
 	page_center.offset_left=0
 	page_center.offset_right=0
 	if screen.begins_with("door_"):
 		target_width=minf(690*text_scale,available_width)
 		target_height=minf(520*text_scale,logical_size.y-285)
-	if screen=="load":
-		target_height=minf(maxf(170,menu_box.get_combined_minimum_size().y+18),available_height)
 	if screen in ["settings","casual_start"]:
 		target_height=minf(570*text_scale,logical_size.y-260)
 	if screen==TITLE:
@@ -667,6 +675,17 @@ func update_menu_layout() -> void:
 		var rows: int=menu_box.get_children().filter(func(child): return child is Button).size()+DOORS.size()
 		# #1219: a save adds the Continue card, which the row count does not know about.
 		target_height=maxf((font_size+35)*maxi(rows,6)+88,menu_box.get_combined_minimum_size().y)
+	else:
+		# Back, the heading and the note keep their place, so what is left is the most the rows can have.
+		available_height=logical_size.y-2*MENU_MARGIN-90.0-back_button.custom_minimum_size.y
+		for line in [heading,message]:
+			if line.text.is_empty(): continue
+			var box: Vector2=line.get_theme_stylebox("normal").get_minimum_size()
+			available_height-=box.y+line.get_theme_font("font").get_multiline_string_size(line.text,HORIZONTAL_ALIGNMENT_LEFT,minf(target_width,available_width)-box.x,line.get_theme_font_size("font_size")).y
+		if screen=="load": target_height=available_height
+		# A short page ends after its last row instead of leaving half the card empty. The campaign map is sized
+		# from its page, so that page cannot be sized from its rows.
+		if screen!="campaign": target_height=minf(target_height,menu_box.get_combined_minimum_size().y+10)
 	landing_logo.custom_minimum_size=Vector2(minf(520,logical_size.x*0.41),minf(378,logical_size.y*0.51))
 	menu_scroll.custom_minimum_size=Vector2(minf(target_width,available_width),minf(target_height,available_height))
 	var map=menu_box.get_node_or_null("District")
@@ -695,8 +714,7 @@ func show_page(id: String, title: String, note: String="") -> void:
 	heading.visible=id!=TITLE
 	heading.text=L.t(title)
 	var paper=id in ["campaign","load",PAUSE]
-	var settings_page=id in ["settings","controls","display","audio"]
-	var surface: Color=UiTheme.CARD if paper else (UiTheme.TEAL_TINT if settings_page else UiTheme.CREAM)
+	var surface: Color=UiTheme.CARD if paper else UiTheme.CREAM
 	var edge: Color=UiTheme.INK
 	var page_style: StyleBoxFlat=UiTheme.panel_style(surface,20)
 	if id==TITLE:
@@ -708,13 +726,6 @@ func show_page(id: String, title: String, note: String="") -> void:
 	page_style.content_margin_top=8
 	page_style.content_margin_bottom=8
 	shell_panel.add_theme_stylebox_override("panel",page_style)
-	var ribbon=UiTheme.panel_style(Color("354767") if settings_page else UiTheme.TEAL_DARK,11,UiTheme.INK,0,0)
-	ribbon.set_content_margin_all(6)
-	ribbon.content_margin_left=24
-	ribbon.border_width_left=9
-	ribbon.border_color=Color("f1ae3c")
-	heading.add_theme_stylebox_override("normal",ribbon)
-	heading.add_theme_color_override("font_color",UiTheme.CREAM)
 	message.add_theme_color_override("font_color",UiTheme.BUTTER if id==TITLE else UiTheme.TANGERINE_DARK)
 	style_menu_buttons(surface,edge)
 	message.text=note
@@ -759,7 +770,6 @@ func add_mode(title: String, description: String, action: Callable) -> void:
 	card.set_meta("mode_card",true)
 	var symbols={"Display and accessibility":"Lenses","Audio":"Talk","Controls and shortcuts":"Select","Casual Factory":"Play","Campaign":"Business","Industry Circuit":"Routes","Today's challenge":"Clock","Sandbox practice":"Build","Market":"Cash","Guided First Shift":"Talk","Run a workshop":"Crew"}
 	card.icon=preload("res://game/ui/floor_hud.gd").hud_icon(symbols.get(title,"Orders"),30)
-	card.add_theme_color_override("icon_normal_color",Color.WHITE)
 	card.add_theme_constant_override("h_separation",16)
 	var colour=UiTheme.PAPER
 	card.add_theme_stylebox_override("hover",UiTheme.button_style(UiTheme.TEAL_TINT,"hover",12))
@@ -853,6 +863,10 @@ func stop_guide() -> void:
 	if game!=null and game.alert_inbox!=null: game.alert_inbox.rebuild() # #432: held notices return at once
 
 func _process(_delta: float) -> void:
+	# An empty note takes no line under the page. Several places write to it, so its text decides here.
+	if message.visible==message.text.is_empty():
+		message.visible=not message.visible
+		update_menu_layout()
 	if not game.report_panel.visible: guide_report_auto=false
 	if guide_step<0: return
 	if guided_model!=game.model:
@@ -1135,13 +1149,20 @@ func open_load() -> void:
 		var label: String=game.slot_label(slot,"")
 		if not data.is_empty():
 			label+="\n"+save_description(data)
-			menu_box.add_child(SaveThumbnail.node(data.get("current",{})))
 		else:
 			label+="  ·  Empty"
-		add_action(label,func():
+		var button=add_action(label,func():
 			if session_open: confirm_discard("Load this saved shift?",func(): open_saved(slot))
 			else: open_saved(slot)
 		,data.is_empty())
+		if data.is_empty(): continue
+		# The picture stands beside its own slot.
+		var row=HBoxContainer.new()
+		row.add_theme_constant_override("separation",10)
+		menu_box.add_child(row)
+		button.reparent(row)
+		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		row.add_child(SaveThumbnail.node(data.get("current",{})))
 
 func open_saved(slot: int) -> void:
 	var previous=game.model
