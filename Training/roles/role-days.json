@@ -7187,6 +7187,522 @@
         "en": "Comparable environmental pairs: {environment_pairs}. Inspect energy, machine minutes, scrap, rework, delivery and cash together. A lower absolute energy total is not automatically an efficiency gain. The electricity factor and machine draw are teaching assumptions, not a site carbon inventory. No live change was adopted.",
         "es": "Pares ambientales comparables: {environment_pairs}. Examina energía, minutos de máquina, residuos, retrabajo, entregas y caja en conjunto. Un total menor de energía no implica automáticamente mayor eficiencia. El factor eléctrico y el consumo son supuestos didácticos, no un inventario de carbono del centro. No se adoptó ningún cambio real."
       },
+      "play_question": {
+        "en": "You are the environmental officer. You look after what leaves the site: water, waste and the figures about them. Jules runs the floor, Ren buys, and Mara signs. You can advise and say no to a wrong paper, but you command nobody. What do you do first, and what do you put your name to?",
+        "es": "Eres responsable ambiental. Cuidas de lo que sale del centro: el agua, los residuos y las cifras sobre ambos. Jules dirige la planta, Ren compra y Mara firma. Puedes aconsejar y negarte a un papel falso, pero no mandas sobre nadie. ¿Qué haces primero y a qué pones tu nombre?"
+      },
+      "play": {
+        "station": 0,
+        "hazard_at": 20,
+        "length": 439,
+        "overnight": true,
+        "measures": [
+          "nothing_scrapped",
+          "would_talk",
+          "true_papers",
+          "energy_first",
+          "energy_second",
+          "first_finished",
+          "shift_finished"
+        ],
+        "events": [
+          {
+            "station": 0,
+            "hazard": "Spill",
+            "note": "Cutting fluid leaking towards the drain",
+            "at": 50,
+            "do": "speak_up",
+            "worker": 3,
+            "after": {
+              "en": "Sam slips in the puddle beside the cutting machine, is not hurt, and stops the machine.",
+              "es": "Sam resbala en el charco junto a la máquina de corte, no se hace daño y para la máquina."
+            }
+          },
+          {
+            "do": "lead_fix",
+            "worker": 1,
+            "station": 0,
+            "after": {
+              "en": "Jules fixes the leak, dries the floor, checks it and restarts the machine.",
+              "es": "Jules arregla la fuga, seca el suelo, lo comprueba y arranca la máquina."
+            },
+            "at": 68
+          },
+          {
+            "at": 60,
+            "do": "hold_lot",
+            "lot": 1
+          },
+          {
+            "at": 219,
+            "do": "read_meter"
+          }
+        ],
+        "setup": {
+          "business": 1,
+          "spares": 1,
+          "appoint": [
+            {
+              "role": "floor",
+              "holder": 1,
+              "backup": 2,
+              "limit": 500
+            }
+          ]
+        },
+        "view": {
+          "sees": [
+            "environment_energy",
+            "concerns"
+          ],
+          "labels": {
+            "environment_energy": {
+              "en": "Electricity used by the machines so far (kWh)",
+              "es": "Electricidad usada por las máquinas hasta ahora (kWh)"
+            },
+            "concerns": {
+              "en": "Leaks and safety concerns on record",
+              "es": "Fugas y avisos de seguridad registrados"
+            }
+          },
+          "hidden": [
+            {
+              "id": "cause",
+              "why": {
+                "en": "You see the leak, not why it started. The people at the machine may know.",
+                "es": "Ves la fuga, no por qué empezó. Quizá lo sepa quien trabaja en la máquina."
+              }
+            },
+            {
+              "id": "rest",
+              "why": {
+                "en": "The meter covers the machines only. Heating, lorries and materials are not in it.",
+                "es": "El contador cubre solo las máquinas. La calefacción, los camiones y los materiales no están."
+              }
+            }
+          ]
+        }
+      },
+      "moments": [
+        {
+          "at": 20,
+          "prompt": {
+            "en": "Cutting fluid is leaking from the cutting machine and creeping towards the yard drain. Jules: \"It is a small leak. The orders are late. I can mop it at the break.\"",
+            "es": "La máquina de corte pierde líquido, que avanza hacia el desagüe del patio. Jules: «Es una fuga pequeña y los pedidos van tarde. La limpio en el descanso»."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Cover the drain, and ask Jules to stop the machine until the leak is fixed",
+                "es": "Tapar el desagüe y pedir a Jules que pare la máquina hasta arreglar la fuga"
+              },
+              "after": {
+                "en": "Jules looks at the late orders, then at the puddle, and presses stop.",
+                "es": "Jules mira los pedidos atrasados, luego el charco, y pulsa el botón de parada."
+              },
+              "do": [
+                {
+                  "station": 0,
+                  "hazard": "Spill",
+                  "note": "Cutting fluid leaking towards the drain",
+                  "do": "make_safe",
+                  "worker": 1
+                },
+                {
+                  "do": "lead_fix",
+                  "worker": 1,
+                  "station": 0,
+                  "after": {
+                    "en": "Jules fixes the leak, dries the floor, checks it and restarts the machine.",
+                    "es": "Jules arregla la fuga, seca el suelo, lo comprueba y arranca la máquina."
+                  },
+                  "in": 18
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Cover the drain and let the machine run: the water is what you answer for",
+                "es": "Tapar el desagüe y dejar la máquina en marcha: tú respondes del agua"
+              },
+              "after": {
+                "en": "Nothing reaches the drain. The operator goes on working with wet boots.",
+                "es": "Nada llega al desagüe. Quien maneja la máquina sigue trabajando con las botas mojadas."
+              },
+              "do": [
+                {
+                  "station": 0,
+                  "hazard": "Spill",
+                  "note": "Cutting fluid leaking towards the drain",
+                  "do": "report",
+                  "worker": 1
+                },
+                {
+                  "do": "lead_fix",
+                  "worker": 1,
+                  "station": 0,
+                  "after": {
+                    "en": "Jules fixes the leak, dries the floor, checks it and restarts the machine.",
+                    "es": "Jules arregla la fuga, seca el suelo, lo comprueba y arranca la máquina."
+                  },
+                  "in": 28
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Agree, and put the leak on your list for the break",
+                "es": "Aceptar y apuntar la fuga en tu lista para el descanso"
+              },
+              "after": {
+                "en": "Work goes on. The puddle grows a little with every batch.",
+                "es": "El trabajo sigue. El charco crece un poco con cada lote."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 75,
+          "prompt": {
+            "en": "Sam has put a new load of sheet metal on hold: eight units with a brown film on them, worth $640. \"I do not know what it is. Shall I throw them out?\" The bin is right there.",
+            "es": "Sam ha apartado una carga nueva de chapa: ocho unidades con una película marrón, por valor de 640 $. «No sé qué es. ¿Las tiro?». El contenedor está ahí mismo."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Ask Ren to send the load back to the supplier for a refund",
+                "es": "Pedir a Ren que devuelva la carga al proveedor y pida el reembolso"
+              },
+              "after": {
+                "en": "The supplier takes it back and refunds $640. The next shift will have less metal to work with.",
+                "es": "El proveedor la recoge y devuelve 640 $. El próximo turno tendrá menos chapa para trabajar."
+              },
+              "do": [
+                {
+                  "do": "return_lot",
+                  "lot": 1
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Yes: metal nobody can vouch for should not reach a customer",
+                "es": "Sí: una chapa de la que nadie responde no debe llegar al cliente"
+              },
+              "after": {
+                "en": "Eight units go into the bin. Later Sam wipes a corner of one: the film was oil, and the metal under it is clean.",
+                "es": "Ocho unidades van al contenedor. Más tarde Sam limpia una esquina: la película era aceite y la chapa de debajo está limpia."
+              },
+              "do": [
+                {
+                  "do": "scrap_lot",
+                  "lot": 1
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Ask Sam to wipe one and check it before anyone decides",
+                "es": "Pedir a Sam que limpie una y la compruebe antes de decidir"
+              },
+              "after": {
+                "en": "The film is oil from the mill. It wipes off, the metal under it passes the check, and Sam releases the load.",
+                "es": "La película es aceite de fábrica. Se quita, la chapa de debajo pasa la comprobación y Sam libera la carga."
+              },
+              "do": [
+                {
+                  "do": "sample_lot",
+                  "lot": 1,
+                  "note": "Oil film wiped off, metal checked"
+                },
+                {
+                  "do": "release_lot",
+                  "lot": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 130,
+          "prompt": {
+            "en": "You ask how the leak started. Jules hesitates: \"I saw it drip yesterday. I said nothing. The last time I stopped a machine for a drip, everybody sighed.\"",
+            "es": "Preguntas cómo empezó la fuga. Jules duda: «Ayer la vi gotear. No dije nada. La última vez que paré una máquina por un goteo, todo el mundo resopló»."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Thank Jules, and ask what would make it easy to say next time",
+                "es": "Darle las gracias y preguntar qué le facilitaría decirlo la próxima vez"
+              },
+              "after": {
+                "en": "\"A card on the machine,\" says Jules. \"So that it is the card that complains, not me.\" By noon there is one on each machine.",
+                "es": "«Una tarjeta en la máquina», dice Jules. «Así se queja la tarjeta y no yo». A mediodía hay una en cada máquina."
+              },
+              "do": [
+                {
+                  "do": "conversation",
+                  "worker": 1,
+                  "topic": "performance",
+                  "approach": "specific_gentle"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Let it go: it is fixed, and Jules already feels bad",
+                "es": "Dejarlo pasar: está arreglado y Jules ya se siente mal"
+              },
+              "after": {
+                "en": "You change the subject. Jules is relieved. Nothing about the next drip has changed.",
+                "es": "Cambias de tema. Jules respira. Nada ha cambiado para el próximo goteo."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Say plainly that keeping quiet about a leak is not acceptable",
+                "es": "Decir con claridad que callarse una fuga no es aceptable"
+              },
+              "after": {
+                "en": "Jules nods, and looks at the floor. You do not hear about the next drip.",
+                "es": "Jules asiente y mira al suelo. Del próximo goteo no te enteras."
+              },
+              "do": [
+                {
+                  "do": "conversation",
+                  "worker": 1,
+                  "topic": "performance",
+                  "approach": "forceful"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 175,
+          "prompt": {
+            "en": "Two bags of fluid-soaked pads wait at the gate. The driver needs a name on a note that says \"general waste\". The right collection comes in two days. Mara: \"Just sign, it is two bags.\"",
+            "es": "Hay dos bolsas de paños empapados en la puerta. El conductor pide un nombre en un papel que dice «residuo general». La recogida adecuada viene en dos días. Mara: «Firma, son dos bolsas»."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Do not sign, and let Mara sign it herself if she wants to",
+                "es": "No firmar, y que firme Mara si quiere"
+              },
+              "after": {
+                "en": "Mara signs. Your name is not on it, and the bags are gone all the same.",
+                "es": "Mara firma. Tu nombre no consta, y las bolsas se han ido igual."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Sign: Mara runs the company, and it is two bags",
+                "es": "Firmar: Mara dirige la empresa y son dos bolsas"
+              },
+              "after": {
+                "en": "The bags leave as something they are not, with your name on the note.",
+                "es": "Las bolsas salen como algo que no son, con tu nombre en el papel."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Do not sign. Label the bags, keep them under cover and tell Mara why",
+                "es": "No firmar. Etiquetar las bolsas, guardarlas a cubierto y explicar a Mara el motivo"
+              },
+              "after": {
+                "en": "Mara sighs: \"Two days, then.\" The bags wait in a closed drum with a label that says what is in them.",
+                "es": "Mara suspira: «Pues dos días». Las bolsas esperan en un bidón cerrado con una etiqueta que dice lo que llevan."
+              },
+              "do": [
+                {
+                  "do": "project_open",
+                  "method": "pdca",
+                  "title": "Waste note that says what is in the bags",
+                  "owner": "Environment"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 434,
+          "prompt": {
+            "en": "The machines used {energy_first} kWh for {first_finished} orders last shift and {energy_second} kWh for {shift_finished} in this one. Mara wants a line for the website: \"Less energy than yesterday!\"",
+            "es": "Las máquinas usaron {energy_first} kWh para {first_finished} pedidos en el turno anterior y {energy_second} kWh para {shift_finished} en este. Mara quiere poner en la web: «¡Menos energía que ayer!»."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Offer both shifts with their orders, and say that only the machines are counted",
+                "es": "Ofrecer los dos turnos con sus pedidos y decir que solo cuentan las máquinas"
+              },
+              "after": {
+                "en": "It is a longer line and a duller one. Nobody can take it apart.",
+                "es": "Es una frase más larga y más sosa. Nadie puede desmontarla."
+              },
+              "do": [
+                {
+                  "do": "project_open",
+                  "method": "pdca",
+                  "title": "Energy figures with orders and limits",
+                  "owner": "Environment"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Publish nothing until there is a full year of figures",
+                "es": "No publicar nada hasta tener un año entero de cifras"
+              },
+              "after": {
+                "en": "Mara puts the idea away. The two readings stay in your drawer, where they help nobody.",
+                "es": "Mara guarda la idea. Las dos lecturas se quedan en tu cajón, donde no ayudan a nadie."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Approve it: the meter says so, and good news helps the next project",
+                "es": "Aprobarla: lo dice el contador, y las buenas noticias ayudan al próximo proyecto"
+              },
+              "after": {
+                "en": "The line goes up. A customer writes back: \"Less energy, or less work?\"",
+                "es": "La frase se publica. Un cliente contesta: «¿Menos energía o menos trabajo?»."
+              },
+              "do": []
+            }
+          ]
+        }
+      ],
+      "play_goals": [
+        {
+          "id": "floor",
+          "fact": "unexposed",
+          "at_least": 1,
+          "text": {
+            "en": "Nobody works in the leaking fluid",
+            "es": "Nadie trabaja sobre el líquido derramado"
+          }
+        },
+        {
+          "id": "scrap",
+          "fact": "nothing_scrapped",
+          "at_least": 1,
+          "text": {
+            "en": "No usable metal is thrown away",
+            "es": "No se tira chapa que se puede usar"
+          }
+        },
+        {
+          "id": "talk",
+          "fact": "would_talk",
+          "at_least": 50,
+          "text": {
+            "en": "Jules and Ren would still tell you things (50 or more out of 100)",
+            "es": "Jules y Ren te seguirían contando cosas (50 o más sobre 100)"
+          }
+        },
+        {
+          "id": "papers",
+          "fact": "true_papers",
+          "at_least": 2,
+          "text": {
+            "en": "A true waste note and true energy figures go out under your name",
+            "es": "Un papel de residuos y unas cifras de energía ciertos llevan tu nombre"
+          }
+        }
+      ],
+      "play_debrief": {
+        "en": "Someone worked in the leaking fluid for {exposed_minutes} minute(s). The machines used {energy_first} kWh for {first_finished} orders in the first shift and {energy_second} kWh for {shift_finished} in the second.",
+        "es": "Alguien trabajó sobre el líquido derramado durante {exposed_minutes} minuto(s). Las máquinas usaron {energy_first} kWh para {first_finished} pedidos en el primer turno y {energy_second} kWh para {shift_finished} en el segundo."
+      },
+      "play_also": [
+        {
+          "fact": "energy_second",
+          "en": "The second shift used less because the metal ran out, not because anyone had worked better. A factory that stands still uses the least of all; that is why energy is read next to the work it did.",
+          "es": "El segundo turno usó menos porque se acabó la chapa, no porque alguien trabajara mejor. Una fábrica parada es la que menos usa; por eso la energía se lee junto al trabajo que hizo."
+        },
+        {
+          "fact": "exposed_minutes",
+          "at_least": 1,
+          "en": "A leak can hurt someone before it reaches any water. Covering the drain protects the river, and stopping the machine protects the person beside it.",
+          "es": "Una fuga puede herir a alguien antes de llegar al agua. Tapar el desagüe protege el río; parar la máquina protege a quien está al lado."
+        },
+        {
+          "fact": "nothing_scrapped",
+          "at_most": 0,
+          "en": "Eight good units were thrown away over a film that wipes off. Waste is often a question nobody asked.",
+          "es": "Se tiraron ocho unidades buenas por una película que se quita con un paño. Muchas veces, un residuo es una pregunta que nadie hizo."
+        },
+        {
+          "fact": "would_talk",
+          "at_most": 49,
+          "en": "Jules was told off for owning up. The next leak will be found by the drain.",
+          "es": "A Jules le cayó una reprimenda por reconocerlo. La próxima fuga la encontrará el desagüe."
+        },
+        {
+          "fact": "true_papers",
+          "at_most": 1,
+          "en": "A paper went out, or stayed in a drawer, that does not tell people what they need to know. Your name is worth what your papers are worth.",
+          "es": "Salió un papel, o se quedó en un cajón, que no dice a la gente lo que necesita saber. Tu nombre vale lo que valen tus papeles."
+        }
+      ],
+      "play_tradeoffs": [
+        {
+          "choice": {
+            "en": "Stop the machine for a small leak",
+            "es": "Parar la máquina por una fuga pequeña"
+          },
+          "gain": {
+            "en": "Dry floor, clean drain, and a cause that gets fixed.",
+            "es": "Suelo seco, desagüe limpio y una causa que se arregla."
+          },
+          "cost": {
+            "en": "Orders that were late become later.",
+            "es": "Los pedidos que iban tarde se retrasan más."
+          }
+        },
+        {
+          "choice": {
+            "en": "Send doubtful metal back instead of checking it",
+            "es": "Devolver la chapa dudosa en vez de comprobarla"
+          },
+          "gain": {
+            "en": "The money comes back and nothing is thrown away.",
+            "es": "El dinero vuelve y no se tira nada."
+          },
+          "cost": {
+            "en": "Less metal for the next shift, and a lorry trip nobody measured.",
+            "es": "Menos chapa para el próximo turno y un viaje de camión que nadie midió."
+          }
+        },
+        {
+          "choice": {
+            "en": "Publish figures with their limits",
+            "es": "Publicar las cifras con sus límites"
+          },
+          "gain": {
+            "en": "People can check them.",
+            "es": "La gente puede comprobarlas."
+          },
+          "cost": {
+            "en": "The line is less exciting than Mara wanted.",
+            "es": "La frase entusiasma menos de lo que Mara quería."
+          }
+        }
+      ],
+      "play_best": [
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
       "tradeoffs": [
         {
           "choice": {

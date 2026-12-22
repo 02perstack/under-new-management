@@ -10,7 +10,7 @@ second simulation. `tests/role_day_tests.gd` checks the data of every role and r
 
 Original ten roles: pilots #452 production operator, #461 team leader, #488 plant manager; then (#1120) #466 warehouse manager, #467 maintenance manager, #468 quality manager, #483 finance controller, #489 operations director, #490 chief financial officer, #495 board director.
 
-As of 20 December 2026, the production-operator day has interactive moments and is playable from **Learn → Role days (draft, not reviewed)**; the other 39 role records are not yet interactive player days. The shared screen and English/Spanish production-operator choices passed `tests/role_day_screen_tests.gd` in the #1383 full verification; this is technical evidence, not practitioner review.
+As of 20 December 2026, the production-operator day has interactive moments and is playable from **Learn → Role days (draft, not reviewed)**, and since 22 December so are the finance controller, internal auditor, people adviser and environmental officer; the other role records are not yet interactive player days. The shared screen and English/Spanish production-operator choices passed `tests/role_day_screen_tests.gd` in the #1383 full verification; this is technical evidence, not practitioner review.
 
 ## Not claimed
 
@@ -21,7 +21,7 @@ As of 20 December 2026, the production-operator day has interactive moments and 
   (`read_in_this_build: true`); none of this is practitioner approval. Re-read each source with the reviewer.
 * Stop-work authority for operators is a game setting (the sim gives it to the acting floor lead and general manager),
   not a statement about any workplace.
-* Only roles that list `moments` can be played on screen (Learn > Role days); so far the production operator. The others are scripts: `RoleDay.run(id)`.
+* Only roles that list `moments` can be played on screen (Learn > Role days); so far the production operator, finance controller, internal auditor, people adviser and environmental officer. The others are scripts: `RoleDay.run(id)`.
 
 ## Playable days (#452, shared screen)
 

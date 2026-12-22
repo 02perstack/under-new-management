@@ -34,7 +34,8 @@ const UNCHECKED="not checked by a person who does the job"
 const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix",
 	"promise","agree_leave","answer_leave","cancel_leave","follow_through",
 	"service_idle","order_spare","place_machine","upgrade","emergency_loan",
-	"speak_up","check_fix"]
+	"speak_up","check_fix",
+	"hold_lot","scrap_lot","return_lot","read_meter"]
 const MAX_TICKS=60
 
 static func data() -> Dictionary:
@@ -109,6 +110,11 @@ static func measures() -> Dictionary:
 		"rule_owned":func(m): return _on_file(m,"Jules"),
 		"fix_proven":func(m): return Safety.reports(m.s).filter(func(r): return r.has("verified")).size(),
 		"fix_failed":func(m): return Safety.reports(m.s).filter(func(r): return not r.history.is_empty()).size(),
+		"nothing_scrapped":func(m): return int(not m.s.supply.get("lots",[]).any(func(lot): return int(lot.get("scrapped",0))>0)),
+		"true_papers":func(m): return _on_file(m,"Environment"),
+		"energy_first":func(m): return roundi(_meter(m)),
+		"energy_second":func(m): return roundi(EnvRollup.totals(m).energy_kwh-_meter(m)),
+		"first_finished":func(m): return int(m.s.business.history.front().shipped) if not m.s.business.get("history",[]).is_empty() else int(m.s.completed),
 		"bank":func(m): return floori(float(m.s.cash)),
 		"terms":func(m): return int(m.s.business.get("customer_terms",0)),
 		"customers_owe":func(m): return int(m.s.finance.receivables),
@@ -130,6 +136,11 @@ static func _away(model, index: int, minute: int) -> bool:
 ## Records opened in the day in this person's name; an audit finding is one titled so.
 static func _on_file(model, word: String) -> int:
 	return model.s.get(Projects.KEY,[]).filter(func(p): return p.owner==word or p.title.begins_with("Audit "+word)).size()
+
+## The electricity the machines had used when the meter was last read, in kWh.
+static func _meter(model) -> float:
+	var readings: Array=model.s.get(Projects.KEY,[]).filter(func(p): return p.case.has("watt_hours"))
+	return readings.back().case.watt_hours/1000.0 if not readings.is_empty() else 0.0
 
 ## Orders still to deliver, at their list price or at what each would pay if it went out now (late orders pay less).
 static func _order_book(model, late: bool) -> int:
@@ -447,6 +458,16 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			if float(model.s.cash)>=float(d.get("below",model.BRIDGE_RESERVE)): return {"ok":false,"text":""}
 			var lent: String=model.request_bridge_funding()
 			return {"ok":lent.begins_with("Received"),"text":lent}
+		"hold_lot":
+			var kept: String=model.set_material_lot_hold(int(d.lot),true)
+			return {"ok":kept.contains("placed on hold"),"text":kept}
+		"scrap_lot":
+			var scrapped: String=model.scrap_held_stock(int(d.lot))
+			return {"ok":scrapped.begins_with("Scrapped"),"text":scrapped}
+		"return_lot":
+			var sent: String=model.return_held_stock(int(d.lot))
+			return {"ok":sent.begins_with("Returned"),"text":sent}
+		"read_meter": return _empty_ok(Projects.open(model,"pdca","Meter reading","Jules",{"watt_hours":roundi(EnvRollup.totals(model).energy_kwh*1000.0)}))
 		"speak_up":
 			# Only a person who feels safe to say so tells anyone (#106), and only what nobody has reported yet.
 			if Safety.reports(model.s).any(func(entry): return int(entry.station)==int(d.station)) or not Talk.will_raise_problem(model,int(d.worker)): return {"ok":false,"text":""}
