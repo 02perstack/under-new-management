@@ -20,9 +20,21 @@ static func to_key(event: InputEventJoypadButton, floor_shortcut: Key) -> InputE
 	keyboard_event.keycode=key
 	keyboard_event.pressed=event.pressed
 	keyboard_event.shift_pressed=event.button_index==JOY_BUTTON_LEFT_SHOULDER
+	keyboard_event.set_meta("controller",true)  # not typed, so the controller stays the input in use
 	return keyboard_event
 
 static func stick_direction(value: float, previous: int) -> int:
 	if absf(value)>=0.65: return 1 if value>0 else -1
 	if absf(value)<=0.35: return 0
 	return previous
+
+## A stick's push without the wobble around its middle: nothing up to DEAD, then smoothly up to 1.
+const DEAD=0.2
+static func dead_zone(push: Vector2) -> Vector2:
+	return push.normalized()*clampf((push.length()-DEAD)/(1.0-DEAD),0.0,1.0)
+
+## An open menu is a window of its own and the floor never sees its buttons: A picks and B closes there too.
+static func steer(menu: PopupMenu) -> void:
+	menu.window_input.connect(func(event: InputEvent):
+		if event is InputEventJoypadButton and event.button_index in [JOY_BUTTON_A,JOY_BUTTON_B]:
+			menu.get_parent().get_viewport().push_input.call_deferred(to_key(event,KEY_NONE)))
