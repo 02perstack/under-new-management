@@ -1185,6 +1185,7 @@ func show_learner_record() -> void:
 	report_link(L.t("Set learner name"),edit_learner_name)
 	report_link(L.t("Export learner record"),export_learner_record)
 	report_link(L.t("Completion record"),func(): show_completion_record(record.data,show_learner_record))
+	report_link(L.t("My practice journal"),func(): preload("res://game/ui/practice_journal_ui.gd").open(main))
 	report_link(L.t("Cohort and course view (instructor)"),show_cohort_view)
 	report_link(L.t("Curriculum tracks"),show_curriculum)
 	report_link(L.t("Calibration fit report"),show_calibration)

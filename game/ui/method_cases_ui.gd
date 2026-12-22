@@ -7,6 +7,7 @@ const Cases=preload("res://game/sim/method_cases.gd")
 const RoleDay=preload("res://game/sim/role_day.gd")
 const RoleDayUi=preload("res://game/ui/role_day_ui.gd")
 const ModulePlayer=preload("res://game/ui/module_player.gd")
+const JournalUi=preload("res://game/ui/practice_journal_ui.gd")
 
 static func status(model, id: String) -> String:
 	if Cases.passed(model,id): return L.t("passed")
@@ -24,6 +25,7 @@ static func show_list(game) -> void:
 		game.report_link(shown,func(): show_case(game,id))
 	var dilemmas: Dictionary=RoleDay.dilemmas()
 	for id in dilemmas: game.report_link(L.f("Dilemma: %s (draft, not reviewed)",[RoleDay.text(dilemmas[id].title,L.spanish())]),func(): RoleDayUi.show_day(game,id,[],func(): show_list(game)))
+	game.report_link(L.t("My practice journal"),func(): JournalUi.open(game))
 	game.report_link(L.t("Method modules (draft, not reviewed)"),func(): ModulePlayer.show_list(game))
 	var hazards=preload("res://game/ui/plant_hazard_ui.gd")
 	if not hazards.player_cases().is_empty(): game.report_link(L.t("Plant hazard lessons (draft, not reviewed)"),func(): hazards.show_list(game))
@@ -61,6 +63,7 @@ static func show_case(game, id: String) -> void:
 				show_case(game,id))
 		lines=result.slice(0,1)+lines.slice(0,1)+result.slice(1)+lines.slice(1)
 		game.report_scroll.set_deferred("scroll_vertical",0)
+	game.report_link(L.t("My notes"),func(): JournalUi.open(game,"case/"+id))
 	game.report_link(L.t("All case files"),func(): show_list(game))
 	game.report_text.text="\n\n".join(lines)
 	game.open_detail_report()
