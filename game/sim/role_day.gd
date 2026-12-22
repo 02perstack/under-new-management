@@ -30,7 +30,8 @@ const Strategy=preload("res://game/sim/strategy_ledger.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
 const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
-const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix"]
+const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix",
+	"service_idle","order_spare","repair","hold_assembly","hold_lot","coach_setup"]
 const MAX_TICKS=60
 
 static func data() -> Dictionary:
@@ -82,7 +83,36 @@ static func facts() -> Dictionary:
 ## uses in `play.measures`; its texts show them as {name} and its goals name them as `fact`.
 static func measures() -> Dictionary:
 	return {
+		"finished":func(m): return int(m.s.completed),
+		"breakdowns":func(m): return m.s.get("event_history",[]).filter(func(e): return str(e.text).contains("failed after completing its batch")).size(),
+		"no_breakdown":func(m): return int(measures()["breakdowns"].call(m)==0),
+		"shelf_spares":func(m): return int(m.s.supply.get("spares",0)),
+		"returned":func(m): return int(m.s.business.get("defects",0)),
+		"none_returned":func(m): return int(int(m.s.business.get("defects",0))==0),
+		"setup_fixed":func(m): return int(_setup_checked(m)),
+		"assembly_held":func(m): return int(m.s.get("quality_hold",false)),
+		"metal_checks":func(m): return _metal_checks(m).size(),
+		"metal_first":func(m): return int(_metal_first(m)),
+		"voice_2":func(m): return int(Talk.state_for(m,2).voice),
+		"signed_off":func(m): return int(m.s.workers[0].skills.size()>1),
+		"apprentice_skills":func(m): return m.s.workers[0].skills.size(),
+		"teaching_steps":func(m): return m.s.get("leadership",{}).get("teach",{}).values().reduce(func(total,row): return total+row.steps.size(),0),
 	}
+
+## The two ways the Assembly setup becomes verified: the reviewed standard, or coaching that has finished.
+static func _setup_checked(model) -> bool:
+	var coached: int=int(model.s.get("business",{}).get("coach_until",0))
+	return model.s.get("quality_standard",false) or (coached>0 and coached<=int(model.s.minute))
+
+## The minutes at which the opening metal was measured, first to last.
+static func _metal_checks(model) -> Array:
+	var minutes: Dictionary={} # the same check is also written on every order made from the lot
+	for e in model.s.get("event_history",[]): if str(e.text).begins_with("Lot 1 ") and str(e.text).contains(" failed. "): minutes[int(e.minute)]=true
+	return minutes.keys()
+
+static func _metal_first(model) -> bool:
+	var checks: Array=_metal_checks(model)
+	return not checks.is_empty() and model.s.jobs.all(func(j): return j.status!="Delivered" or int(j.finished)>=int(checks.min()))
 
 static func measured(model, role: Dictionary) -> Dictionary:
 	var values: Dictionary={}
@@ -149,6 +179,12 @@ static func problems(id: String, role: Dictionary) -> Array:
 		for option in moment.get("options",[]):
 			for key in ["text","after"]: if not _both(option.get(key)): bad.append(id+" option lacks "+key)
 			for decision in option.get("do",[]): if str(decision["do"]) not in DECISIONS: bad.append("%s uses unknown decision %s" % [id,decision["do"]])
+	var told: Array=role.get("play",{}).get("events",[]).duplicate()
+	for moment in role.get("moments",[]): for option in moment.options: told.append_array(option.get("do",[]))
+	for entry in told:
+		if str(entry["do"]) not in DECISIONS: bad.append("%s uses unknown decision %s" % [id,entry["do"]])
+		for key in ["after","else"]: if entry.has(key) and not _both(entry[key]): bad.append("%s event lacks a language" % id)
+		also.append_array(entry.get("also",[]))
 	for line in also: if not _both(line) or line.get("fact","") not in known: bad.append("%s has an extra line without Spanish or a known measure: %s" % [id,line])
 	if role.has("moments"):
 		if not role.has("play") or not _both(role.get("play_debrief")): bad.append(id+" playable day lacks its setup or debrief")
@@ -299,8 +335,8 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			var moved: String=model.move_stock_lot(int(d.lot),int(d.destination))
 			return {"ok":moved.begins_with("Moving"),"text":moved}
 		"sample_lot":
-			var sampled: String=model.record_lot_sample(int(d.lot),1,0,str(d.note))
-			return {"ok":sampled.contains("0 of 1 failed"),"text":sampled}
+			var sampled: String=model.record_lot_sample(int(d.lot),int(d.get("checked",1)),0,str(d.note))
+			return {"ok":sampled.contains(" 0 of %d failed" % int(d.get("checked",1))),"text":sampled}
 		"release_lot":
 			var released: String=model.set_material_lot_hold(int(d.lot),false)
 			return {"ok":released.contains("released"),"text":released}
@@ -310,12 +346,17 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 		"supplier_order":
 			var ordered: String=model.buy_material(int(d.material),int(d.supplier))
 			return {"ok":ordered.contains("Arrival"),"text":ordered}
-		"teach_begin": return {"ok":Teaching.begin(model,int(d.learner)).contains("practice"),"text":"Teaching begun."}
+		"teach_begin":
+			if not _stand_by(model,d.get("free",[])): return {"ok":false,"text":"Choose an available learner."}
+			return {"ok":Teaching.begin(model,int(d.learner)).contains("practice"),"text":"Teaching begun."}
 		"teach_step": return Teaching.step(model,int(d.learner),str(d.step))
 		"sign_off":
+			var practised: bool=int(model.s.workers[int(d.learner)].get("practice",{}).get("remaining",1))==0
+			if practised and not _stand_by(model,d.get("free",[])): return {"ok":false,"text":"The learner must be available for sign-off."}
 			var signed: String=model.sign_off_worker(int(d.learner),int(d.mentor))
 			return {"ok":signed.contains("signed off"),"text":signed}
 		"review_quality":
+			if _setup_checked(model): return {"ok":true,"text":""}
 			var reviewed: String=model.review_quality_hold()
 			return {"ok":reviewed.begins_with("Review started"),"text":reviewed}
 		"train":
@@ -336,6 +377,7 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			# The lead owns each open report at the machine: check, correction, evidence, then an authorised restart.
 			var lead: int=int(d.worker)
 			var last: String=""
+			if not Safety.has_authority(model,lead): return {"ok":false,"text":"Restart needs the acting floor lead, general manager or business lead."}
 			for r in Safety.reports(model.s):
 				if int(r.station)!=int(d.station) or r.has("restart"): continue
 				Safety.investigate(model,int(r.id),lead,"Look at the guard and its fixings")
@@ -343,8 +385,48 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 				Safety.record_evidence(model,int(r.id),lead,"Guard checked closed and secure")
 				last=Safety.authorise_restart(model,int(r.id),lead)
 			return {"ok":last.contains("authorised"),"text":last}
+		"service_idle":
+			# A running machine is serviced between batches: until then the request waits, without filling the audit.
+			var machine: Dictionary=model.s.stations[int(d.station)]
+			# `free`: no new batch goes to the machine until the service has started.
+			if d.get("free",false) and not machine.get("broken",false): machine.trial_outage_until=int(model.s.minute)+2
+			if int(machine.get("service_left",0))>0 or int(machine.busy)>=0 or not (machine.get("broken",false) or d.get("free",false) or model.station_available(machine)): return {"ok":false,"text":"Wait until the station is idle."}
+			if machine.get("broken",false) and int(model.s.supply.get("spares",0))<=0: return {"ok":false,"text":"Order a spare part from Materials and purchasing."}
+			machine.erase("trial_outage_until")
+			return Delegation.act(model,str(d.role),"service",int(d.station))
+		"order_spare":
+			var spare: String=model.buy_spare()
+			return {"ok":spare.contains("Arrival"),"text":spare}
+		"repair":
+			# Only for a machine that is down; without a part nothing is tried, so waiting for one does not fill the audit.
+			var down: Dictionary=model.s.stations[int(d.station)]
+			if not down.get("broken",false) or int(down.get("service_left",0))>0: return {"ok":true,"text":""}
+			if int(model.s.supply.get("spares",0))<=0: return {"ok":false,"text":"Order a spare part from Materials and purchasing."}
+			return Delegation.act(model,"floor","service",int(d.station))
+		"hold_assembly":
+			if bool(model.s.get("quality_hold",false))==bool(d.held): return {"ok":true,"text":""}
+			if d.get("reviewed",false) and not _setup_checked(model): return {"ok":false,"text":"Finish the quality review before lifting the hold."}
+			if int(model.s.get("quality_review_due",0))>int(model.s.minute): return {"ok":false,"text":"Finish the quality review before lifting the hold."}
+			return Delegation.act(model,"quality","quality_hold")
+		"hold_lot":
+			model.ensure_material_lots()
+			var lot_held: String=model.set_material_lot_hold(int(d.lot),true)
+			return {"ok":lot_held.contains("on hold"),"text":lot_held}
+		"coach_setup":
+			if not _stand_by(model,d.get("free",[])): return {"ok":false,"text":"Coaching needs an available Assembly worker."}
+			var coached: String=model.coach_setup()
+			return {"ok":coached.contains("is coaching"),"text":coached}
 		"huddle": return Huddle.hold(model,d.participants.map(func(p): return int(p)),Huddle.keys(Huddle.board(model)),int(d.minutes),bool(d.listen))
 	return {"ok":false,"text":"Unknown decision."}
+
+## True once these people have finished the batch or lesson in hand; until then they take no new batch.
+static func _stand_by(model, people: Array) -> bool:
+	var crew: Array=people.map(func(index): return model.s.workers[int(index)])
+	var free: bool=crew.all(func(w): return int(w.job)<0 and int(w.training)==0)
+	for w in crew:
+		if free: w.erase("trial_absence_until")
+		elif int(w.training)==0: w.trial_absence_until=int(model.s.minute)+2 # an absent person's lesson would stand still
+	return free
 
 static func _setup(model, setup: Dictionary) -> void:
 	model.start_business(int(setup.business))
@@ -352,6 +434,10 @@ static func _setup(model, setup: Dictionary) -> void:
 		Delegation.appoint(model,str(appointment.role),int(appointment.holder),int(appointment.backup),int(appointment.limit))
 	model.s.supply.spares=int(setup.get("spares",1))
 	for index in setup.get("broken",[]): model.s.stations[int(index)].broken=true
+	for index in setup.get("wear",{}): model.s.stations[int(index)].wear=int(setup.wear[index])
+	for index in setup.get("cells",{}): model.s.stations[int(index)].cell=setup.cells[index].map(func(at): return int(at))
+	for index in setup.get("complex",[]): model.s.jobs[int(index)].spec=2
+	if setup.has("dues"): model.set_due_dates(setup.dues.map(func(due): return int(due)))
 	if setup.has("kaizen"): Kaizen.configure(model,setup.kaizen)
 	for absence in setup.get("absences",[]): model.s.workers[int(absence.worker)].incident_absences=[[0,int(absence.until)]]
 	if setup.has("supplier_profiles"): Supplier.configure(model,setup.supplier_profiles)
@@ -485,7 +571,9 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 	var exposed: int=0
 	var held: int=0
 	var told_at_once: int=0
+	var due: Array=role.play.get("events",[]).duplicate() # what others do whatever the player picks; later parts of a pick join them
 	for minute in range(int(role.play.length)+1):
+		due=_happen(model,role,due,minute,log,spanish)
 		while next<role.moments.size() and int(role.moments[next].at)==minute:
 			if next>=picks.size():
 				return {"done":false,"moment":next,"prompt":say(role.moments[next].prompt,role.moments[next].get("also",[]),measured(model,role),spanish),"minute":minute,
@@ -493,6 +581,9 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 			var option: Dictionary=role.moments[next].options[int(picks[next])]
 			var refused: Array[String]=[]
 			for d in option.get("do",[]):
+				if d.has("in"):
+					due.append(d.merged({"at":minute+int(d["in"])}))
+					continue
 				var result: Dictionary=_apply(model,d)
 				if not result.ok and not str(result.text).is_empty(): refused.append(str(result.text))
 			log.append(say(option.after,option.get("also",[]),measured(model,role),spanish)) # read after the decision, so it shows what it did
@@ -501,7 +592,7 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 			next+=1
 		if minute<int(role.play.length):
 			var open: Array=Safety.reports(model.s).filter(func(r): return int(r.station)==station)
-			if station>=0 and not open.any(func(r): return r.has("restart")):
+			if station>=0 and minute>=int(role.play.get("hazard_at",0)) and not open.any(func(r): return r.has("restart")):
 				var worker: int=int(model.s.stations[station].busy)
 				if open.any(func(r): return r.stopped): held+=1
 				elif worker>=0 and model.s.workers[worker].task=="Processing": exposed+=1
@@ -515,3 +606,16 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 	return {"done":true,"counts":counts,"log":log,"debrief":debrief,"view":view(model,id,spanish,true),"valid":model.validate_state(),
 		"goals":role.play_goals.map(func(g): return {"text":text(g.text,spanish),"met":int(counts.get(g.fact,0))>=int(g.at_least)}),
 		"tradeoffs":role.get("play_tradeoffs",role.tradeoffs).map(func(t): return {"choice":text(t.choice,spanish),"gain":text(t.gain,spanish),"cost":text(t.cost,spanish)})}
+
+## Carries out what falls due this minute. What the floor refuses is tried again for `wait` minutes; after that its `else` text,
+## or the reason, is told. Returns what is still to come.
+static func _happen(model, role: Dictionary, due: Array, minute: int, log: Array[String], spanish: bool) -> Array:
+	var later: Array=due.filter(func(d): return int(d.at)>minute)
+	for d in due.filter(func(entry): return int(entry.at)==minute):
+		var result: Dictionary=_apply(model,d)
+		if result.ok:
+			if d.has("after"): log.append(say(d.after,d.get("also",[]),measured(model,role),spanish))
+		elif int(d.get("wait",0))>0: later.append(d.merged({"at":minute+1,"wait":int(d.wait)-1},true))
+		elif d.has("else"): log.append(say(d["else"],[],measured(model,role),spanish))
+		elif not str(result.text).is_empty(): log.append(str(result.text))
+	return later
