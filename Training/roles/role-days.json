@@ -3483,6 +3483,7 @@
         ],
         "setup": {
           "business": 1,
+          "difficulty": 0,
           "spares": 0,
           "sheets": 8,
           "cap": 4,
@@ -3936,10 +3937,10 @@
         {
           "id": "stock",
           "fact": "shelf_sheets",
-          "at_least": 4,
+          "at_least": 2,
           "text": {
-            "en": "The metal lasts through both shifts, with at least 4 sheets left for the first orders after that",
-            "es": "El metal alcanza para los dos turnos y quedan al menos 4 chapas para los primeros pedidos siguientes"
+            "en": "The metal lasts through both shifts, with at least 2 sheets left for the first order after that",
+            "es": "El metal alcanza para los dos turnos y quedan al menos 2 chapas para el primer pedido siguiente"
           }
         },
         {
@@ -3947,8 +3948,8 @@
           "fact": "metal_budget_kept",
           "at_least": 1,
           "text": {
-            "en": "You spend no more than $1,900 on metal in the two shifts",
-            "es": "No gastas más de 1900 $ en metal en los dos turnos"
+            "en": "You spend no more than $2,050 on metal in the two shifts",
+            "es": "No gastas más de 2050 $ en metal en los dos turnos"
           }
         },
         {
@@ -3980,8 +3981,8 @@
         }
       ],
       "play_debrief": {
-        "en": "In two shifts you spent ${sheet_cost} on metal. Orders delivered: {day_orders} today and {next_day_orders} in the next shift. {shelf_sheets} sheets are left.",
-        "es": "En dos turnos gastaste {sheet_cost} $ en metal. Pedidos entregados: {day_orders} hoy y {next_day_orders} en el próximo turno. Quedan {shelf_sheets} chapas."
+        "en": "In two shifts you spent ${sheet_cost} on metal. Orders delivered: {day_orders} today and {next_day_orders} in the next shift. Sheets left: {shelf_sheets}.",
+        "es": "En dos turnos gastaste {sheet_cost} $ en metal. Pedidos entregados: {day_orders} hoy y {next_day_orders} en el próximo turno. Chapas que quedan: {shelf_sheets}."
       },
       "play_also": [
         {
@@ -6290,8 +6291,8 @@
           "fact": "regular_on_time",
           "at_least": 2,
           "text": {
-            "en": "At least two of the next shift's regular orders still arrive on time",
-            "es": "Al menos dos de los pedidos habituales del próximo turno siguen llegando a tiempo"
+            "en": "At least two of the next shift's six regular orders still arrive on time",
+            "es": "Al menos dos de los seis pedidos habituales del próximo turno siguen llegando a tiempo"
           }
         },
         {
@@ -6329,8 +6330,8 @@
         },
         {
           "fact": "regular_on_time",
-          "en": "Regular orders on time in that shift: {regular_on_time} of 8.",
-          "es": "Pedidos habituales a tiempo en ese turno: {regular_on_time} de 8."
+          "en": "Regular orders on time in that shift: {regular_on_time} of 6.",
+          "es": "Pedidos habituales a tiempo en ese turno: {regular_on_time} de 6."
         },
         {
           "fact": "extra_on_time",

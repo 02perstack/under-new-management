@@ -95,7 +95,7 @@ static func measures() -> Dictionary:
 		"goods_in_voice":func(m): return _crew_score(m,3,"voice"),
 		"called_back":func(m): return _called_back(m),
 		"nothing_called_back":func(m): return int(_called_back(m)==0),
-		"metal_budget_kept":func(m): return int(_sheet_cost(m)<=1900),
+		"metal_budget_kept":func(m): return int(_sheet_cost(m)<=2050),
 		"day_orders":func(m): return int(m.s.business.history[0].shipped) if not m.s.business.get("history",[]).is_empty() else int(m.s.completed),
 		"next_day_orders":func(m): return int(m.s.completed) if not m.s.business.get("history",[]).is_empty() else 0,
 		"extra_open":func(m): return int(_extra_order(m).is_empty()),
@@ -446,7 +446,7 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 	return {"ok":false,"text":"Unknown decision."}
 
 static func _setup(model, setup: Dictionary) -> void:
-	model.start_business(int(setup.business))
+	model.start_business(int(setup.business),int(setup.get("difficulty",1)))
 	for appointment in setup.get("appoint",[]):
 		Delegation.appoint(model,str(appointment.role),int(appointment.holder),int(appointment.backup),int(appointment.limit))
 	model.s.supply.spares=int(setup.get("spares",1))

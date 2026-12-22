@@ -62,6 +62,13 @@ func quoted_minutes(day: Dictionary) -> void:
 	var cedar: Dictionary=RoleDay.Quote.preview(model,1)
 	check([now.delivery,now.newly_late,cedar.delivery,cedar.on_time,later.delivery,later.newly_late]==[118,3,187,false,141,2],"sales: Jules quotes the projected minutes: %s" % [[now.delivery,now.newly_late,cedar.delivery,cedar.on_time,later.delivery,later.newly_late]])
 	var said: String=RoleDay.play("sales_representative",[2]).prompt
+	# The texts count the next shift's regular orders, and demand decides how many there are.
+	for expected in [["sales_representative",6],["procurement_officer",8]]:
+		var floor=RoleDay.Model.new()
+		RoleDay._setup(floor,RoleDay.roles()[expected[0]].play.setup)
+		while not floor.shift_ended(): floor.tick()
+		floor.next_business_shift()
+		check(floor.s.jobs.size()==8+expected[1],"%s: %d orders in the next shift" % [expected[0],floor.s.jobs.size()-8])
 	for minute in [now.delivery,cedar.delivery,later.delivery]: check(said.contains("minute %d" % minute),"sales: the prompt says minute %d" % minute)
 
 func run() -> void:
