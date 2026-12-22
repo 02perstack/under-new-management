@@ -1,6 +1,7 @@
 extends RefCounted
 const Batched=preload("res://game/render/batched.gd")
 
+const L=preload("res://game/ui/localization.gd")
 const Shipping=preload("res://game/sim/shipping.gd")
 const FloorArt=preload("res://game/render/floor_art.gd")
 const APPROACH_MINUTES=3
@@ -24,15 +25,15 @@ static func outbound_pose(config: Dictionary, jobs: Array, minute: float) -> Dic
 				loads=0
 			loads+=1
 	if last_departure>=0 and minute-last_departure<EXIT_MINUTES:
-		return {"offset":lerpf(0.8,4.0,(minute-last_departure)/EXIT_MINUTES),"label":"DEPARTING","loads":loads}
+		return {"offset":lerpf(0.8,4.0,(minute-last_departure)/EXIT_MINUTES),"label":L.t("DEPARTING"),"loads":loads}
 	loads=0
 	if minute>=arrival:
 		for job in jobs:
 			var loading: Dictionary=job.get("carrier_loading",{})
 			if not loading.is_empty() and loading.departure==departure and loading.finish<=minute: loads+=1
-		return {"offset":0.8,"label":"AT DOCK","loads":loads}
+		return {"offset":0.8,"label":L.t("AT DOCK"),"loads":loads}
 	if minute>=arrival-APPROACH_MINUTES:
-		return {"offset":lerpf(4.0,0.8,1.0-(arrival-minute)/APPROACH_MINUTES),"label":"ARRIVING","loads":0}
+		return {"offset":lerpf(4.0,0.8,1.0-(arrival-minute)/APPROACH_MINUTES),"label":L.t("ARRIVING"),"loads":0}
 	return {}
 
 static func physical_pose(config: Dictionary, jobs: Array, minute: float) -> Dictionary:
@@ -43,7 +44,7 @@ static func physical_pose(config: Dictionary, jobs: Array, minute: float) -> Dic
 		var loading: Dictionary=job.get("carrier_loading",{})
 		if loading.get("departure")==truck.departure and loading.finish<=minute: loads+=1
 		elif job.get("dispatched_at")==truck.departure or truck.departure in job.get("partial_departures",[]): loads+=1
-	return {"cell":truck.cell,"label":"DEPARTING" if truck.phase=="Departing" else "CARRIER","loads":loads}
+	return {"cell":truck.cell,"label":L.t("DEPARTING") if truck.phase=="Departing" else L.t("CARRIER"),"loads":loads}
 
 ## Real-scale 7.5 t box truck (floor_art.gd sprite "p06") heading along the site's +x, as the dispatch truck
 ## drives off; inbound trucks arrive loaded, outbound ones show their load once anything is on.

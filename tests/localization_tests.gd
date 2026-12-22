@@ -37,6 +37,15 @@ func run() -> void:
 	game.queue_free()
 	await process_frame
 	print("PASS: ACC-2656 Spanish floor status, order status, machine names, crew tips, hire refusal, guide steps and settings; title menu fits with a save.")
+	# #1004: one of a thing is singular; numbers that name something, and pairs, keep their words.
+	for pair in [["1 orders are late","1 order is late"],["1 batches out","1 batch out"],["at least 1 new qualifications","at least 1 new qualification"],["11 orders","11 orders"],["0 of 1 orders","0 of 1 orders"],["Shift 1 orders","Shift 1 orders"],["order O1 lots L2","order O1 lots L2"],["2 × 1 tiles","2 × 1 tiles"],["3 SEALANT@1 held","3 SEALANT rev 1 held"],["planner@example.com","planner@example.com"]]:
+		assert(Localization.show(pair[0])==pair[1],Localization.show(pair[0]))
+	Localization.select_locale("es")
+	for pair in [["1 pedidos abiertos","1 pedido abierto"],["1 unidades","1 unidad"],["al menos 1 cualificaciones nuevas","al menos 1 cualificación nueva"],["21 pedidos abiertos","21 pedidos abiertos"],["Turno 1 pedidos","Turno 1 pedidos"]]:
+		assert(Localization.show(pair[0])==pair[1],Localization.show(pair[0]))
+	Localization.select_locale("en")
+	# A first launch follows the computer or browser; the stored choice above has already been shown to win.
+	assert(Localization.system_locale("es")=="es" and Localization.system_locale("en")=="en" and Localization.system_locale("fr")=="en")
 	print("PASS: Spanish primary-menu/save pilot, English fallback, persisted locale, safe switching and unchanged simulation.")
 	quit()
 

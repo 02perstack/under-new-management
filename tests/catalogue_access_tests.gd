@@ -245,7 +245,16 @@ func colour_checks(game) -> void:
 	game.model.s.cash=0
 	screen.show_detail()
 	check(screen.place_button.disabled and not screen.feedback.text.is_empty(),"a disabled Place states the reason in words")
+	# ACC-3760 (V23): a machine out of reach keeps its picture, faded, under a stamp that says why.
+	screen.rebuild_cards()
+	await settle(6)
+	var stamp: Control=screen.cards[0].find_child("Unavailable",true,false)
+	var plate: Control=screen.cards[0].find_child("Art",true,false)
+	check(stamp!=null and stamp.get_parent()==plate and not stamp.get_child(0).text.is_empty() and plate.get_child(0).modulate.a<0.5,"an item too dear is faded and stamped")
 	game.model.s.cash=cash
+	screen.rebuild_cards()
+	await settle(6)
+	check(screen.cards[0].find_child("Unavailable",true,false)==null and screen.cards[0].find_child("Art",true,false).get_child(0).modulate.a==1.0,"an affordable item is neither")
 	screen.close()
 	game.set_build_mode(false)
 	await settle()
@@ -310,7 +319,7 @@ func large_text_checks(game, window: Vector2i, locale: String) -> void:
 			var bounds: Rect2=card.get_global_rect().grow(1)
 			for part in ["Name","Tags"]:
 				var inner: Control=card.find_child(part,true,false)
-				check(bounds.encloses(inner.get_global_rect()),"card %s stays inside its card at %s on %s" % [part,label,tab])
+				check(bounds.encloses(inner.get_global_rect()),"card %s stays inside its card at %s on %s: %s in %s, %d fits left, %s queued" % [part,label,tab,inner.get_global_rect(),bounds,screen.fits_left,screen.fit_queued])
 		check(screen.place_button.get_theme_font_size("font_size")>=16,"Place text is enlarged at %s" % label)
 		if locale=="es":
 			var english: String=str(Catalogue.stage(int(tab.get_slice(":",1))).long) if tab.begins_with("stage:") else ""

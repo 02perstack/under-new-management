@@ -40,7 +40,6 @@ func open(index: int=tab) -> void:
 		var button: Button=link(("● " if i==tab else "")+L.t(tabs[i].TITLE),open.bind(i))
 		button.disabled=i==tab
 	link(L.t("Safety and quality desk"),func(): main.operations_desk.open_desk())
-	link(L.t("Back to the floor"),func(): main.report_panel.hide())
 	finish(lines)
 
 ## A one-line text box among the links; `placeholder` says what goes in it.

@@ -102,7 +102,6 @@ func finish(lines: Array) -> void:
 
 func back_links() -> void:
 	if page!="desk": link(L.t("Safety and quality desk"),open_desk)
-	link(L.t("Back to the floor"),func(): main.report_panel.hide())
 
 func station_name(index: int) -> String:
 	return L.dynamic(model().station_name(s().stations[index])) if index>=0 and index<s().stations.size() else L.t("no machine")
@@ -428,7 +427,7 @@ func show_hazards() -> void:
 		lines.append("  "+L.t("Hidden while your safety walk is under way. Finish the walk to see it."))
 		warnings=warnings.filter(func(warning): return warning.stop)
 	elif warnings.is_empty(): lines.append("  "+L.t("No warnings."))
-	for warning in warnings: lines.append("  "+("STOP · " if warning.stop else "")+L.dynamic(warning.text))
+	for warning in warnings: lines.append("  "+(L.t("STOP")+" · " if warning.stop else "")+L.dynamic(warning.text))
 	lines.append(L.f("Emergency route: %d marked tile(s)",book.get("egress",[]).size()))
 	link(L.t("Mark the emergency route along the receiving row"),func(): act(Hazards.mark_egress(model(),egress_row()),show_hazards))
 	var free: Array=free_tile()

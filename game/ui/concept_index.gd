@@ -97,7 +97,7 @@ static func panel() -> RichTextLabel:
 	var lines: Array[String]=[L.t("Practice map")]
 	for row in build():
 		var cases: String=", ".join(row.cases.map(func(c): return L.t(c)))
-		lines.append("%s\n  %s: %s\n  %s: %s" % [L.t(row.name),L.t("Scenarios"),", ".join(row.scenarios) if not row.scenarios.is_empty() else L.t("none yet"),L.t("Cases"),cases if not cases.is_empty() else L.t("none yet")])
+		lines.append("%s\n  %s: %s\n  %s: %s" % [L.t(row.name),L.t("Scenarios"),", ".join(row.scenarios.map(func(name): return L.t(name))) if not row.scenarios.is_empty() else L.t("none yet"),L.t("Cases"),cases if not cases.is_empty() else L.t("none yet")])
 	lines.append(L.t("Controls that practise a concept"))
 	for id in CONTROLS: lines.append("  %s: %s" % [L.t(CONTROLS[id][0]),L.t(CONTROLS[id][1])])
 	view.text="\n".join(lines)

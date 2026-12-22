@@ -124,6 +124,10 @@ static func select_locale(locale: String) -> bool:
 	TranslationServer.set_locale(locale)
 	return true
 
+## The language a first launch opens in: the computer's or browser's when the game ships it. A stored choice wins.
+static func system_locale(language: String=OS.get_locale_language()) -> String:
+	return "es" if language=="es" else "en"
+
 static func spanish() -> bool:
 	return TranslationServer.get_locale()=="es"
 
@@ -134,6 +138,7 @@ static var feet: bool=false
 static var length_pattern: RegEx
 static var amount_pattern: RegEx
 static var order_pattern: RegEx
+static var revision_pattern: RegEx
 
 ## The one formatter for composed text (#75): the chosen currency symbol, and metric lengths in feet or
 ## inches when asked. By default the text is returned unchanged. Safe to apply twice.
@@ -147,6 +152,9 @@ static func show(text: String) -> String:
 		for index in range(refs.size()-1,-1,-1):
 			text=text.substr(0,refs[index].get_start())+raw("Order %02d") % refs[index].get_string(1).to_int()+text.substr(refs[index].get_end())
 	if text.contains("1 "): text=one(text)
+	if text.contains("@"): # an item and its revision are stored as SEALANT@1
+		if revision_pattern==null: revision_pattern=RegEx.create_from_string("\\b([A-Z][A-Za-z0-9_-]*)@(\\d+)\\b")
+		text=revision_pattern.sub(text,"$1 rev $2",true)
 	if not feet: return text
 	if length_pattern==null:
 		length_pattern=RegEx.create_from_string("(?<![\\d.,])(\\d+(?:[.,]\\d+)*(?:\\s*[×–]\\s*\\d+(?:[.,]\\d+)*)*) (mm|cm|m)(?![A-Za-z0-9²³/])")
@@ -167,7 +175,7 @@ static var one_pattern_es: RegEx
 
 static func one(text: String) -> String:
 	if one_pattern==null:
-		const APART="(?<![\\d.,:/#+–\\-]|× |by |of |to |de |por |[Ss]hift |[Tt]urno |[Dd]ay |[Ss]lot |[Ss]eed |[Tt]ier |[Ll]ot |[Ll]oad |[Oo]rder |[Mm]inute |[Mm]inuto |[Ww]eek |[Mm]onth |[Rr]evision |[Vv]ersion )1 "
+		const APART="(?<![\\w.,:/#+–\\-]|× |by |of |to |de |por |[Ss]hift |[Tt]urno |[Dd]ay |[Ss]lot |[Ss]eed |[Tt]ier |[Ll]ot |[Ll]oad |[Oo]rder |[Mm]inute |[Mm]inuto |[Ww]eek |[Mm]onth |[Rr]evision |[Vv]ersion )1 "
 		one_pattern=RegEx.create_from_string(APART+"((?:new |open |more |customer |late |delivered |unpaid |qualified |active )*)(%s)\\b( are\\b| were\\b| have\\b)?" % "|".join(ONE.keys()))
 		one_pattern_es=RegEx.create_from_string(APART+"(%s)\\b((?: [a-záéíóúñ]+(?:[aeio]d[oa]s|iertos|iertas|istos|istas|ibles|ibres|uevos|uevas|ientes))*)" % "|".join(ONE_ES))
 	var es: bool=spanish()

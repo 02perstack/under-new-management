@@ -162,6 +162,8 @@ var page_first: int=0
 var fit_queued: bool=false
 ## Fits left for these cards, so two sizes can never take turns for ever.
 var fits_left: int=0
+## False once the larger picture has squeezed the text of these cards too far.
+var large_picture: bool=true
 ## [control, property, english] fixed texts re-applied on open so a locale change takes effect.
 var fixed_texts: Array=[]
 
@@ -1185,6 +1187,7 @@ func layout() -> void:
 		button.custom_minimum_size.y=60 if compact else UiTheme.TARGET
 	apply_fonts(self,body_size)
 	fits_left=8
+	large_picture=true
 	queue_fit()
 	update_focus_chain.call_deferred()
 
@@ -1220,7 +1223,8 @@ func fit_cards() -> void:
 			fit_line(top,(22 if compact else 16)+font_extra,(17 if compact else 13)+font_extra,width)
 		tallest=maxf(tallest,card.get_child(0).get_combined_minimum_size().y+18)
 	rows=2 if tallest<=page_base(2) else 1
-	var roomy: bool=page_base(1)-tallest>90
+	var roomy: bool=large_picture and page_base(1)-tallest>90
+	large_picture=roomy or rows==2
 	for index in cards.size():
 		if not is_instance_valid(cards[index]): continue
 		# Alone on its page, a machine gets a larger picture.

@@ -140,7 +140,7 @@ func entry_points(game) -> void:
 	game.report_panel.hide()
 	game.shipping_button.pressed.emit()
 	check(page(game).begins_with("OUTBOUND DESK"),"the Shipping button opens the desk when the site has no floor shipping plan")
-	check(page(game).contains("Order O1 · Acme Pumps · 10 × BRK@1 · due minute 200 · OPEN"),"orders show customer, quantity, item, due minute and outcome")
+	check(page(game).contains("Order O1 · Acme Pumps · 10 × BRK rev 1 · due minute 200 · OPEN"),"orders show customer, quantity, item, due minute and outcome")
 	check(links(game).has("Mark 10 of O1 ready"),"the desk offers production readiness")
 
 func packing(game, desk) -> Dictionary:
@@ -159,7 +159,7 @@ func packing(game, desk) -> Dictionary:
 	check(short=="Packaging shortage: Crate needs 1 CRT, 0 on hand.","missing crates block the second pump's shipment: "+short)
 	check(desk.pk().loads.size()==2,"a blocked pack changes nothing")
 	var auto: String=desk.pack("O2",1,"PK2")
-	check(auto.begins_with("Packed LD-0003: Skid at Heavy pack") and auto.contains("Not Carton: TUBE@1 (150×40×40 cm) does not fit inside the Carton (40×30×30 cm inside).") and auto.contains("Not Pallet:"),
+	check(auto.begins_with("Packed LD-0003: Skid at Heavy pack") and auto.contains("Not Carton: TUBE rev 1 (150×40×40 cm) does not fit inside the Carton (40×30×30 cm inside).") and auto.contains("Not Pallet:"),
 		"an automatic choice names the profile and why each earlier one was rejected: "+auto)
 	# HF-08: one order spans two totes with their lots; each load card says what, why it weighs that, where and for whom.
 	check(desk.pack("O1",5,"PK1","TOTE",["LOT-A"]).begins_with("Packed LD-0004: Tote"),"first O1 tote")
@@ -168,7 +168,7 @@ func packing(game, desk) -> Dictionary:
 	desk.stage("LD-0001")
 	check(desk.pack("O1",5,"PK1","TOTE",["LOT-B"]).begins_with("Packed LD-0005: Tote"),"second O1 tote once the bench frees")
 	var card: Array[String]=desk.load_lines(load_of(desk,"LD-0004"))
-	check(card[0]=="Load LD-0004: TOTE, packed." and card[1]=="5 × BRK@1 for order O1 lots LOT-A." and card[2]=="Weight 12 kg = 10 kg parts + 2 kg tare + 0 kg dunnage."
+	check(card[0]=="Load LD-0004: TOTE, packed." and card[1]=="5 × BRK rev 1 for order O1 lots LOT-A." and card[2]=="Weight 12 kg = 10 kg parts + 2 kg tare + 0 kg dunnage."
 		and card[3]=="Serves orders O1." and card[4]=="Where: at Carton bench.","the load card shows contents, weight breakdown, orders and place: "+str(card))
 	# MF-018: a misprinted label holds only that load; contents and lots stay.
 	desk.misprint("LD-0005","O3")
@@ -177,7 +177,7 @@ func packing(game, desk) -> Dictionary:
 	game.freight_surface.show_desk()
 	check(page(game).contains("LD-0005 · Tote · 12 kg · at Carton bench · orders O1 · ON HOLD"),"the desk marks the held load")
 	game.freight_surface.show_load("LD-0005")
-	check(page(game).contains("On hold: label.") and page(game).contains("5 × BRK@1 for order O1 lots LOT-B."),"the held load keeps its contents and lot")
+	check(page(game).contains("On hold: label.") and page(game).contains("5 × BRK rev 1 for order O1 lots LOT-B."),"the held load keeps its contents and lot")
 	check(press(game,"Relabel LD-0005") and load_of(desk,"LD-0005").hold.is_empty(),"relabel from the load page releases the hold")
 	check(page(game).contains("minute 3 · relabelled"),"the load history shows the relabel")
 	proved.append("ACC-230 load contents, weight, place and orders; carton, crate and lift; shortage; packing minutes; label hold")
@@ -319,7 +319,7 @@ func returns(game, desk, shipment: String):
 	check(desk.disposition("RMA-0002","restock","Quality lead")=="Return RMA-0002 disposition: restock, authorised by Quality lead.","good goods are restocked")
 	check(desk.resolve("RMA-0002","replacement",30)=="Return RMA-0002 resolved by replacement.","a replacement is raised")
 	desk.show_desk()
-	check(page(game).contains("Order O1-RMA-0002 · Acme Pumps · 3 × BRK@1"),"the replacement order joins the desk")
+	check(page(game).contains("Order O1-RMA-0002 · Acme Pumps · 3 × BRK rev 1"),"the replacement order joins the desk")
 	check(page(game).contains("RMA-0002 reconciled · disposition restock · replacement order O1-RMA-0002 · outbound freight $1,050 · return freight $60 paid by customer · freight cost to us $0"),"the replacement reconciles with freight: "+page(game))
 	proved.append("ACC-233 return tied, inspected, authorised, credited or replaced and reconciled")
 

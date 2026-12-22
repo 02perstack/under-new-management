@@ -77,7 +77,7 @@ static func targets(item: Dictionary) -> String:
 	var parts: Array[String]=[]
 	if item.has("on_time_min"): parts.append(L.f("at least %d orders on time",[int(item.on_time_min)]))
 	if item.has("cash_min"): parts.append(L.f("at least %s cash at the end",[L.money(int(item.cash_min))]))
-	if item.has("training_min"): parts.append(L.f("at least %d new qualification",[int(item.training_min)]))
+	if item.has("training_min"): parts.append(L.f("at least %d new qualifications",[int(item.training_min)]))
 	if item.has("first_fail_max"): parts.append(L.f("no more than %d failed first checks",[int(item.first_fail_max)]))
 	if item.has("first_pass_min"): parts.append(L.f("at least %d passed first checks",[int(item.first_pass_min)]))
 	if item.has("wear_max"): parts.append(L.f("no machine more than %d minutes of work past its last service",[int(item.wear_max)]))

@@ -27,12 +27,14 @@ const CaseEditor=preload("res://game/planner/scenario_case_editor.gd")
 const CalibrationEditor=preload("res://game/planner/scenario_calibration_editor.gd")
 const Nodes=preload("res://game/ui/nodes.gd")
 const Localization=preload("res://game/ui/localization.gd")
+const UiTheme=preload("res://game/ui/ui_theme.gd")
 const PlannerTerrainEditor=preload("res://game/planner/planner_terrain_editor.gd")
 const ScenarioRosterEditor=preload("res://game/planner/scenario_roster_editor.gd")
 const Units=preload("res://game/sim/units.gd")
 const AISLE_DIRECTIONS=["both","east","west","south","north"]
 const AISLE_SYMBOLS={"both":"A","east":"E","west":"W","south":"S","north":"N"}
 const CM_PER_FOOT=30.48
+const PLAN_HEIGHT=440.0
 const EVENT_TARGETS=[
 	["stations","outages","Machine outage"],
 	["links","outages","Handoff outage"],
@@ -73,11 +75,8 @@ var traffic_reference: Dictionary={}
 
 func setup(input: TextEdit) -> void:
 	source=input
-	var controls=HBoxContainer.new()
-	add_child(controls)
-	width_input=dimension(controls,"Width",12)
-	height_input=dimension(controls,"Height",10)
 	brush=OptionButton.new()
+	brush.accessibility_name="Plan tool"
 	for label in ["Toggle floor","Set receiving","Set dispatch"]: brush.add_item(label)
 	for kind in Zones.KINDS: brush.add_item(L.t("Paint ")+Zones.LABELS[kind].to_lower())
 	brush.add_item("Erase zone")
@@ -89,11 +88,9 @@ func setup(input: TextEdit) -> void:
 		brush.set_item_metadata(brush.item_count-1,"supply:"+kind)
 	brush.add_item("Measure between tiles")
 	brush.item_selected.connect(func(_index): measure_start=Vector2i(-1,-1))
-	controls.add_child(brush)
-	var apply: Button=tool_button(controls,"ApplySiteSize","Apply size")
-	apply.pressed.connect(resize_site)
-	build_tool_rows(controls)
 	build_plan_grid()
+	build_tool_groups()
+	draw_grid()
 
 ## A labelled tool button added to `parent`; `key` names the node for tests and keyboard navigation.
 func tool_button(parent: Control, key: String, caption: String) -> Button:
@@ -103,11 +100,25 @@ func tool_button(parent: Control, key: String, caption: String) -> Button:
 	parent.add_child(button)
 	return button
 
-## Layout and scenario tool buttons, and the aisle rule limit.
-func build_tool_rows(controls: HBoxContainer) -> void:
-	var layout_tools=HFlowContainer.new()
-	add_child(layout_tools)
-	tile_size_input=dimension(layout_tools,"Tile size",4)
+## A named row of planner tools.
+func tool_group(caption: String) -> HFlowContainer:
+	var title=Label.new()
+	title.text=caption
+	title.add_theme_font_override("font",UiTheme.strong_font())
+	add_child(title)
+	var row=HFlowContainer.new()
+	add_child(row)
+	return row
+
+## V14: every planner tool, in four named groups under the plan.
+func build_tool_groups() -> void:
+	var building=tool_group("Building and floor")
+	var equipment=tool_group("Equipment and routes")
+	var work=tool_group("Work and crew")
+	var checks=tool_group("Scenario and checks")
+	width_input=dimension(building,"Width",12)
+	height_input=dimension(building,"Height",10)
+	tile_size_input=dimension(building,"Tile size",4)
 	tile_size_input.min_value=0
 	tile_units=OptionButton.new()
 	tile_units.name="TileUnits"
@@ -117,103 +128,93 @@ func build_tool_rows(controls: HBoxContainer) -> void:
 	imperial_tiles=Localization.feet
 	tile_units.select(1 if imperial_tiles else 0)
 	tile_units.item_selected.connect(change_tile_units)
-	layout_tools.add_child(tile_units)
+	building.add_child(tile_units)
 	tile_length_input=LineEdit.new()
 	tile_length_input.name="TileLength"
 	tile_length_input.placeholder_text="or type 10 ft 6 in"
 	tile_length_input.accessibility_name="Tile size as a length with units"
 	tile_length_input.custom_minimum_size.x=140
 	tile_length_input.text_submitted.connect(type_tile_length)
-	layout_tools.add_child(tile_length_input)
+	building.add_child(tile_length_input)
 	show_tile_scale(0)
 	lock_dimensions=CheckBox.new()
 	lock_dimensions.name="LockDimensions"
 	lock_dimensions.text="Lock dimensions"
 	lock_dimensions.tooltip_text="Refuses changes to the floor size, tile size and underlay width until unticked."
 	lock_dimensions.toggled.connect(set_dimension_lock)
-	layout_tools.add_child(lock_dimensions)
-	undo_button=Button.new()
-	undo_button.text="Undo edit"
-	undo_button.pressed.connect(func(): restore_draft(undo_drafts,redo_drafts,false))
-	layout_tools.add_child(undo_button)
-	redo_button=Button.new()
-	redo_button.text="Redo edit"
-	redo_button.pressed.connect(func(): restore_draft(redo_drafts,undo_drafts,true))
-	layout_tools.add_child(redo_button)
-	source.text_changed.connect(update_draft_history)
-	update_draft_history()
+	building.add_child(lock_dimensions)
+	var apply: Button=tool_button(building,"ApplySiteSize","Apply size")
+	apply.pressed.connect(resize_site)
 	for kind in ["stations","links"]:
 		var edit=Button.new()
 		edit.text="Machines" if kind=="stations" else "Belts & handoffs"
 		edit.pressed.connect(func(): open_equipment_editor(kind))
-		layout_tools.add_child(edit)
-	var warehouse: Button=tool_button(layout_tools,"WarehouseSetup","Warehouse")
+		equipment.add_child(edit)
+	var warehouse: Button=tool_button(equipment,"WarehouseSetup","Warehouse")
 	warehouse.pressed.connect(func():
 		var draft=read_draft()
 		if not draft.is_empty(): Warehouse.open(self,draft,warehouse)
 	)
-	var layouts: Button=tool_button(layout_tools,"LayoutFiles","Layout files")
+	var layouts: Button=tool_button(building,"LayoutFiles","Layout files")
 	layouts.pressed.connect(func(): LayoutFiles.open(self,layouts))
-	var terrain: Button=tool_button(layout_tools,"TerrainSetup",Localization.t("Yards and ramps"))
+	var terrain: Button=tool_button(building,"TerrainSetup",Localization.t("Yards and ramps"))
 	terrain.pressed.connect(func(): PlannerTerrainEditor.open(self,terrain))
 	var events=Button.new()
 	events.text="Event timeline"
 	events.pressed.connect(open_event_editor)
-	var tools=HFlowContainer.new()
-	add_child(tools)
-	var basics: Button=tool_button(tools,"ScenarioBasics","Basics")
+	var basics: Button=tool_button(checks,"ScenarioBasics","Basics")
 	basics.pressed.connect(func(): Basics.open(self,basics))
-	var case_page: Button=tool_button(tools,"ScenarioCase","Case")
+	var case_page: Button=tool_button(checks,"ScenarioCase","Case")
 	case_page.pressed.connect(func(): CaseEditor.open(self,case_page))
-	var calibrate: Button=tool_button(tools,"ScenarioCalibration","Calibrate")
+	var calibrate: Button=tool_button(checks,"ScenarioCalibration","Calibrate")
 	calibrate.pressed.connect(func(): CalibrationEditor.open(self,calibrate))
-	var roster: Button=tool_button(tools,"ScenarioRoster","Weekly roster")
+	var roster: Button=tool_button(work,"ScenarioRoster","Weekly roster")
 	roster.pressed.connect(func(): ScenarioRosterEditor.open(self,roster))
-	var preflight: Button=tool_button(tools,"OpenPreflight","Preflight")
+	var preflight: Button=tool_button(checks,"OpenPreflight","Preflight")
 	preflight.pressed.connect(func(): Preflight.open(self,preflight))
-	tools.add_child(events)
-	var orders: Button=tool_button(tools,"OpeningOrdersSetup","Orders")
+	work.add_child(events)
+	var orders: Button=tool_button(work,"OpeningOrdersSetup","Orders")
 	orders.pressed.connect(func():
 		var draft=read_draft()
 		if not draft.is_empty(): PartsEditor.open(self,draft,orders)
 	)
-	var supply_demand: Button=tool_button(tools,"","Supply & demand")
+	var supply_demand: Button=tool_button(work,"","Supply & demand")
 	supply_demand.pressed.connect(func():
 		var draft=read_draft()
 		if not draft.is_empty(): SupplyDemand.open(self,draft,supply_demand)
 	)
-	var receiving: Button=tool_button(tools,"ReceivingSetup","Receiving")
+	var receiving: Button=tool_button(work,"ReceivingSetup","Receiving")
 	receiving.pressed.connect(func():
 		var draft=read_draft()
 		if not draft.is_empty(): ReceivingEditor.open(self,draft,receiving)
 	)
-	var shipping: Button=tool_button(tools,"ShippingSetup","Shipping")
+	var shipping: Button=tool_button(work,"ShippingSetup","Shipping")
 	shipping.pressed.connect(func():
 		var draft=read_draft()
 		if not draft.is_empty(): ShippingEditor.open(self,draft,shipping)
 	)
-	var safety: Button=tool_button(tools,"SafetySetup","Safety incidents")
+	var safety: Button=tool_button(work,"SafetySetup","Safety incidents")
 	safety.pressed.connect(func():
 		var draft=read_draft()
 		if not draft.is_empty(): SafetyEditor.open(self,draft,safety)
 	)
-	var clearance: Button=tool_button(layout_tools,"","Check clearance")
+	var clearance: Button=tool_button(checks,"","Check clearance")
 	clearance.pressed.connect(check_clearance)
-	var equipment_route: Button=tool_button(layout_tools,"","Check handling route")
+	var equipment_route: Button=tool_button(checks,"","Check handling route")
 	equipment_route.pressed.connect(check_handling_route)
-	var floor_reference: Button=tool_button(layout_tools,"","Plan underlay")
+	var floor_reference: Button=tool_button(building,"","Plan underlay")
 	floor_reference.pressed.connect(open_underlay_settings)
-	var area_templates: Button=tool_button(layout_tools,"AreaTemplates","Area templates")
+	var area_templates: Button=tool_button(building,"AreaTemplates","Area templates")
 	area_templates.pressed.connect(open_area_templates)
-	var area_rules: Button=tool_button(layout_tools,"AreaRules","Area rules")
+	var area_rules: Button=tool_button(building,"AreaRules","Area rules")
 	area_rules.pressed.connect(open_area_rules)
-	var rooms: Button=tool_button(layout_tools,"WorkRooms","Work rooms")
+	var rooms: Button=tool_button(building,"WorkRooms","Work rooms")
 	rooms.pressed.connect(open_work_rooms)
-	var equipment_templates: Button=tool_button(layout_tools,"EquipmentTemplates","Equipment templates")
+	var equipment_templates: Button=tool_button(equipment,"EquipmentTemplates","Equipment templates")
 	equipment_templates.pressed.connect(open_equipment_templates)
-	var traffic: Button=tool_button(layout_tools,"","Study traffic")
+	var traffic: Button=tool_button(checks,"","Study traffic")
 	traffic.pressed.connect(open_traffic_study)
-	var aisle_rules: Button=tool_button(layout_tools,"","Aisle rules")
+	var aisle_rules: Button=tool_button(equipment,"","Aisle rules")
 	aisle_rules.pressed.connect(func(): open_aisle_rules(aisle_rules))
 	aisle_limit=SpinBox.new()
 	aisle_limit.max_value=8
@@ -224,27 +225,40 @@ func build_tool_rows(controls: HBoxContainer) -> void:
 	var aisle_label=Label.new()
 	aisle_label.text="Entries/lane"
 	aisle_label.tooltip_text=aisle_limit.tooltip_text
-	controls.add_child(aisle_label)
-	controls.add_child(aisle_limit)
+	equipment.add_child(aisle_label)
+	equipment.add_child(aisle_limit)
 
-## Legend, feedback and the plan grid.
+## The plan with the tool that draws on it, its size, legend and feedback.
 func build_plan_grid() -> void:
+	var plan_tools=HFlowContainer.new()
+	add_child(plan_tools)
+	plan_tools.add_child(brush)
+	undo_button=Button.new()
+	undo_button.text="Undo edit"
+	undo_button.pressed.connect(func(): restore_draft(undo_drafts,redo_drafts,false))
+	plan_tools.add_child(undo_button)
+	redo_button=Button.new()
+	redo_button.text="Redo edit"
+	redo_button.pressed.connect(func(): restore_draft(redo_drafts,undo_drafts,true))
+	plan_tools.add_child(redo_button)
+	source.text_changed.connect(update_draft_history)
+	update_draft_history()
+	dimension_summary=Label.new()
+	plan_tools.add_child(dimension_summary)
+	grid_scroll=ScrollContainer.new()
+	grid_scroll.follow_focus=true
+	add_child(grid_scroll)
+	grid=GridContainer.new()
+	grid.draw.connect(draw_underlay)
+	grid_scroll.add_child(grid)
+	# The whole of a small plan shows; a large one scrolls inside a height that still fits a 960 × 600 window.
+	grid.minimum_size_changed.connect(func(): grid_scroll.custom_minimum_size.y=minf(grid.get_combined_minimum_size().y+12,PLAN_HEIGHT))
 	var legend=Label.new()
 	legend.text="S storage · H handoff · A aisle"
 	add_child(legend)
 	feedback=Label.new()
 	feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	add_child(feedback)
-	dimension_summary=Label.new()
-	add_child(dimension_summary)
-	grid_scroll=ScrollContainer.new()
-	grid_scroll.custom_minimum_size=Vector2(660,175)
-	grid_scroll.follow_focus=true
-	add_child(grid_scroll)
-	grid=GridContainer.new()
-	grid.draw.connect(draw_underlay)
-	grid_scroll.add_child(grid)
-	draw_grid()
 
 func open_underlay_settings() -> void:
 	var dialog=AcceptDialog.new()
@@ -2037,6 +2051,12 @@ func draw_grid() -> void:
 		dimension_summary.text+=L.f(" · Width %s · Depth %s",[physical_distance(columns,tile_cm),physical_distance(site.mask.size(),tile_cm)])
 	Nodes.clear_children(grid)
 	preflight_target=null
+	# Tiles with a button's full padding are so tall that a ten-tile plan does not fit the window.
+	var snug: Dictionary={}
+	for state in ["normal","hover","pressed","hover_pressed","disabled"]:
+		snug[state]=grid.get_theme_stylebox(state,"Button").duplicate()
+		snug[state].content_margin_top=1
+		snug[state].content_margin_bottom=3
 	grid.columns=columns
 	var zone_result=Zones.parse(site)
 	var marked=Zones.tiles({"zones":zone_result.get("zones",{})})
@@ -2051,6 +2071,7 @@ func draw_grid() -> void:
 			var at=[x,y]
 			var tile=Button.new()
 			tile.custom_minimum_size=Vector2(22,22)
+			for state in snug: tile.add_theme_stylebox_override(state,snug[state])
 			var cell=Vector2i(x,y)
 			var zone: String=marked.get(cell,"")
 			var symbol: String=Zones.SYMBOLS.get(zone,"·")
@@ -2077,6 +2098,7 @@ func draw_grid() -> void:
 				if room.access=="lead": tile.tooltip_text+=L.t(" · Lead only")
 				tile.add_theme_color_override("font_color",Color("a2e2cb"))
 			grid.add_child(tile)
+			tile.focus_next=tile.get_path_to(width_input.get_line_edit()) # Tab leaves the plan; arrow keys move inside it
 	if preflight_tile!=Vector2i(-1,-1): highlight_preflight_tile(preflight_tile)
 	grid.queue_redraw()
 
