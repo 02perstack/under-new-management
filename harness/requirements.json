@@ -23019,7 +23019,7 @@
       "tests/extension_ui_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Criteria 1 and 2 of #207 (own product, own campaign) are not built."
+    "next_action": "Own product and own campaign (#207 criteria 1 and 2) are in ACC-4300 to ACC-4312."
   },
   {
     "id": "ACC-4043",
@@ -23271,7 +23271,7 @@
       "tests/dilemma_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Draft: nobody has reviewed the story, the pressure or the wording. Its customer's own check the next morning is scripted. Criteria 2 to 5 of #541 are not built."
+    "next_action": "Draft: nobody has reviewed the story, the pressure or the wording. Its customer's own check the next morning is scripted. Criteria 2 to 5 of #541 are in ACC-4260 to ACC-4264."
   },
   {
     "id": "ACC-4103",
