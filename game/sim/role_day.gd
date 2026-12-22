@@ -32,7 +32,8 @@ const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
 const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix",
-	"promise","agree_leave","answer_leave","cancel_leave","follow_through"]
+	"promise","agree_leave","answer_leave","cancel_leave","follow_through",
+	"service_idle","order_spare","place_machine","upgrade","emergency_loan"]
 const MAX_TICKS=60
 
 static func data() -> Dictionary:
@@ -98,8 +99,18 @@ static func measures() -> Dictionary:
 		"mara_away_end":func(m): return int(_away(m,0,m.shift_limit()-1)),
 		"both_get_time":func(m): return int([0,1].all(func(i): return m.s.workers[i].has("personal_leave"))),
 		"cutting_gap":func(m): return _uncovered(m,0),
-		"finished":func(m): return int(m.s.completed),
+		"shift_finished":func(m): return int(m.s.completed),
 		"cutting_covered":func(m): return int(_uncovered(m,0)==0),
+		"bank":func(m): return floori(float(m.s.cash)),
+		"terms":func(m): return int(m.s.business.get("customer_terms",0)),
+		"customers_owe":func(m): return int(m.s.finance.receivables),
+		"book_list":func(m): return _order_book(m,false),
+		"book_late":func(m): return _order_book(m,true),
+		"shift_on_time":func(m): return int(m.on_time()),
+		"first_on_time":func(m): return int(m.s.business.history.back().on_time) if not m.s.business.get("history",[]).is_empty() else int(m.on_time()),
+		"sheet_bought":func(m): return int(m.s.supply.received[0])+Delegation.incoming(m,0),
+		"loan_unused":func(m): return int(not m.s.business.get("bridge_used",false)),
+		"cutting_runs":func(m): return int(not m.s.stations[0].get("broken",false)),
 	}
 
 static func _leaving(model, index: int) -> bool:
@@ -107,6 +118,11 @@ static func _leaving(model, index: int) -> bool:
 
 static func _away(model, index: int, minute: int) -> bool:
 	return model.window_active(model.s.workers[index].get("personal_leave",[]),minute)
+
+## Orders still to deliver, at their list price or at what each would pay if it went out now (late orders pay less).
+static func _order_book(model, late: bool) -> int:
+	return model.s.jobs.filter(func(j): return j.status!="Delivered").reduce(func(total,j):
+		return total+roundi(float(j.price)*(model.payment_percent(j,int(model.s.minute)) if late else 100)/100.0),0)
 
 ## Minutes of the current shift in which nobody qualified for the process is there, going by the time off agreed.
 static func _uncovered(model, kind: int) -> int:
@@ -167,7 +183,7 @@ static func problems(id: String, role: Dictionary) -> Array:
 	for goal in role.goals: if not _both(goal.get("text")): bad.append(id+" goal lacks a Spanish string")
 	for key in role.labels: if not _both(role.labels[key]): bad.append(id+" label lacks Spanish: "+key)
 	for hidden in role.hidden: if not _both(hidden.get("why")): bad.append(id+" hidden reason lacks Spanish")
-	var known: Array=["exposed_minutes","held_minutes","on_time","restarts","told_at_once","unexposed","fixed"]+role.get("play",{}).get("measures",[])
+	var known: Array=["exposed_minutes","held_minutes","on_time","restarts","told_at_once","unexposed","fixed","low_cash"]+role.get("play",{}).get("measures",[])
 	for key in role.get("play",{}).get("measures",[]): if not measures().has(key): bad.append("%s uses unknown measure %s" % [id,key])
 	var also: Array=role.get("play_also",[]).duplicate()
 	for goal in role.get("play_goals",[]): if goal.fact not in known: bad.append("%s play goal names unknown measure %s" % [id,goal.fact])
@@ -177,6 +193,7 @@ static func problems(id: String, role: Dictionary) -> Array:
 		if not _both(moment.get("prompt")) or moment.get("options",[]).size()<2: bad.append(id+" moment needs a bilingual prompt and at least two options")
 		for option in moment.get("options",[]):
 			for key in ["text","after"]+(["else"] if option.has("when") else []): if not _both(option.get(key)): bad.append(id+" option lacks "+key)
+			if (text(option.get("text",""))+text(option.get("text",""),true)).contains("{"): bad.append(id+" option text cannot show a measure")
 			if option.has("when") and option.when.fact not in known: bad.append("%s option waits on unknown measure %s" % [id,option.when.fact])
 			for decision in option.get("do",[]): if str(decision["do"]) not in DECISIONS: bad.append("%s uses unknown decision %s" % [id,decision["do"]])
 	var told: Array=role.get("play",{}).get("events",[]).duplicate()
@@ -399,11 +416,36 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			if d.kept and not model.s.workers[int(d.worker)].has("personal_leave"): return _empty_ok("")
 			Talk.follow_through(model,int(d.worker),bool(d.kept))
 			return _empty_ok("")
+		"service_idle":
+			# A running machine is serviced between batches: until then the request waits, without filling the audit.
+			var machine: Dictionary=model.s.stations[int(d.station)]
+			if int(machine.get("service_left",0))>0 or (not machine.get("broken",false) and not model.station_available(machine)): return {"ok":false,"text":"Wait until the station is idle."}
+			return Delegation.act(model,str(d.role),"service",int(d.station))
+		"order_spare":
+			var spare: String=model.buy_spare()
+			return {"ok":spare.contains("Arrival"),"text":spare}
+		"place_machine":
+			var placed: String=model.place(int(d.kind),Vector2i(int(d.cell[0]),int(d.cell[1])))
+			return {"ok":placed.begins_with("Layout updated"),"text":placed}
+		"upgrade":
+			var upgraded: String=model.upgrade_equipment(int(d.station))
+			return {"ok":upgraded.contains("commissioning"),"text":upgraded}
+		"emergency_loan":
+			# With `below`, the general manager signs only once the account is under that amount.
+			if float(model.s.cash)>=float(d.get("below",model.BRIDGE_RESERVE)): return {"ok":false,"text":""}
+			var lent: String=model.request_bridge_funding()
+			return {"ok":lent.begins_with("Received"),"text":lent}
 		"huddle": return Huddle.hold(model,d.participants.map(func(p): return int(p)),Huddle.keys(Huddle.board(model)),int(d.minutes),bool(d.listen))
 	return {"ok":false,"text":"Unknown decision."}
 
 static func _setup(model, setup: Dictionary) -> void:
 	model.start_business(int(setup.business))
+	if setup.has("cash"):
+		model.s.cash=float(setup.cash)
+		model.s.finance.opening_cash=model.s.cash
+		Ledger.open(model.s)
+		model.declare_opening_stock()
+		model.begin_shift_finances()
 	for appointment in setup.get("appoint",[]):
 		Delegation.appoint(model,str(appointment.role),int(appointment.holder),int(appointment.backup),int(appointment.limit))
 	model.s.supply.spares=int(setup.get("spares",1))
@@ -411,6 +453,7 @@ static func _setup(model, setup: Dictionary) -> void:
 	for given in setup.get("notices",[]):
 		Wellbeing.ensure(model)
 		model.s.workers[int(given.worker)].wellbeing.notice={"given_shift":1,"leave_shift":int(given.leave_shift),"cause":str(given.cause)}
+	for index in setup.get("wear",{}): model.s.stations[int(index)].wear=int(setup.wear[index])
 	if setup.has("kaizen"): Kaizen.configure(model,setup.kaizen)
 	for absence in setup.get("absences",[]): model.s.workers[int(absence.worker)].incident_absences=[[0,int(absence.until)]]
 	if setup.has("supplier_profiles"): Supplier.configure(model,setup.supplier_profiles)
@@ -544,6 +587,7 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 	var exposed: int=0
 	var held: int=0
 	var told_at_once: int=0
+	var low_cash: float=float(model.s.cash)
 	var due: Array=role.play.get("events",[]).duplicate() # what others do whatever the player picks; later parts of a pick join them
 	for minute in range(int(role.play.length)+1):
 		due=_happen(model,role,due,minute,log,spanish)
@@ -574,10 +618,11 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 				if open.any(func(r): return r.stopped): held+=1
 				elif worker>=0 and model.s.workers[worker].task=="Processing": exposed+=1
 			model.tick()
+			low_cash=minf(low_cash,float(model.s.cash))
 			if bool(role.play.get("overnight",false)) and model.shift_ended(): model.next_business_shift()
 	var restarts: int=Safety.reports(model.s).filter(func(r): return r.has("restart")).size()
 	var counts: Dictionary={"exposed_minutes":exposed,"held_minutes":held,"on_time":model.on_time(),"restarts":restarts,
-		"told_at_once":told_at_once,"unexposed":int(exposed==0),"fixed":int(restarts>0)}
+		"told_at_once":told_at_once,"unexposed":int(exposed==0),"fixed":int(restarts>0),"low_cash":floori(low_cash)}
 	counts.merge(measured(model,role),true)
 	var debrief: String=say(role.play_debrief,role.get("play_also",[]),counts,spanish)
 	return {"done":true,"counts":counts,"log":log,"debrief":debrief,"view":view(model,id,spanish,true),"valid":model.validate_state(),

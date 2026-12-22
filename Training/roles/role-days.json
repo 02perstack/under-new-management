@@ -1343,6 +1343,581 @@
         "en": "Profit is $4,000, $6,000 and $8,000, but costs are paid before customers pay two weeks later, so cash closes at $2,000, then minus $10,000, and falls to minus $26,000 in week 3 before the first receipt. Keeping a $2,000 reserve at every moment needs $28,000 committed up front. Equity: week 3 low $2,000, close $14,000. A loan: $280 interest, close $13,720. If the week 1 customer pays a week late, the equity plan closes at exactly $2,000 and the loan plan at $1,720, $280 below reserve. Forecast sales are not cash, a deposit is not revenue and loan principal is not an expense. Today: {done} done, {escalated} escalated to the CFO, cash {cash}.",
         "es": "El beneficio es 4.000 $, 6.000 $ y 8.000 $, pero los costes se pagan antes de que los clientes paguen dos semanas después, así que la caja cierra en 2.000 $, luego en menos 10.000 $, y cae a menos 26.000 $ en la semana 3 antes del primer cobro. Mantener una reserva de 2.000 $ en todo momento exige 28.000 $ comprometidos desde el principio. Con capital: mínimo de 2.000 $ en la semana 3 y cierre de 14.000 $. Con un préstamo: 280 $ de intereses y cierre de 13.720 $. Si el cliente de la semana 1 paga una semana tarde, el plan con capital cierra justo en 2.000 $ y el del préstamo en 1.720 $, 280 $ por debajo de la reserva. Las ventas previstas no son caja, un anticipo no es ingreso y el principal de un préstamo no es un gasto. Hoy: {done} hechas, {escalated} escaladas al director financiero, caja {cash}."
       },
+      "play_question": {
+        "en": "You are the finance controller. You keep the accounts, forecast the cash and say what the company can pay for, and when. Mara, the general manager, decides what is bought. The owner's one rule: never less than $500 in the bank. How do you help Mara get what the factory needs without breaking it?",
+        "es": "Llevas el control financiero. Llevas las cuentas, prevés la caja y dices qué puede pagar la empresa y cuándo. Mara, de la gerencia general, decide qué se compra. La única regla de la propiedad: nunca menos de 500 $ en el banco. ¿Cómo ayudas a Mara a conseguir lo que la fábrica necesita sin romperla?"
+      },
+      "play": {
+        "length": 439,
+        "overnight": true,
+        "measures": [
+          "bank",
+          "customers_owe",
+          "book_list",
+          "book_late",
+          "terms",
+          "first_on_time",
+          "shift_on_time",
+          "shift_finished",
+          "sheet_bought",
+          "loan_unused",
+          "cutting_runs"
+        ],
+        "events": [
+          {
+            "at": 1,
+            "do": "emergency_loan",
+            "below": 0,
+            "wait": 430,
+            "after": {
+              "en": "The account went below zero. Mara had to sign for the one-time emergency loan of $5,000.",
+              "es": "La cuenta quedó por debajo de cero. Mara tuvo que firmar el préstamo de emergencia único de 5000 $."
+            }
+          }
+        ],
+        "setup": {
+          "business": 1,
+          "spares": 0,
+          "cash": 3500,
+          "wear": {
+            "0": 40
+          },
+          "appoint": [
+            {
+              "role": "floor",
+              "holder": 1,
+              "backup": 2,
+              "limit": 500
+            },
+            {
+              "role": "gm",
+              "holder": 0,
+              "backup": 3,
+              "limit": 5000
+            }
+          ]
+        },
+        "view": {
+          "sees": [
+            "cash",
+            "receivables"
+          ],
+          "labels": {
+            "cash": {
+              "en": "In the bank",
+              "es": "En el banco"
+            },
+            "receivables": {
+              "en": "Invoiced, not yet paid ($)",
+              "es": "Facturado y sin cobrar ($)"
+            }
+          },
+          "hidden": [
+            {
+              "id": "floor_detail",
+              "why": {
+                "en": "You see amounts and dates. Why an order is late, or whether a machine will last, you learn by asking.",
+                "es": "Ves importes y fechas. Por qué se retrasa un pedido o si una máquina aguantará lo sabes preguntando."
+              }
+            }
+          ]
+        }
+      },
+      "moments": [
+        {
+          "at": 15,
+          "prompt": {
+            "en": "Mara wants a second assembly bench now, for $2,400. The bank holds ${bank}. Wages and running costs take about $160 an hour, and no customer pays before about minute 105.",
+            "es": "Mara quiere ya un segundo puesto de montaje por 2400 $. En el banco hay {bank} $. Sueldos y gastos se llevan unos 160 $ por hora, y ningún cliente paga antes del minuto 105, más o menos."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Yes, once the first customer has paid",
+                "es": "Sí, cuando haya pagado el primer cliente"
+              },
+              "after": {
+                "en": "Mara sighs, and agrees to wait for the first payment.",
+                "es": "Mara suspira y acepta esperar al primer cobro."
+              },
+              "do": [
+                {
+                  "do": "place_machine",
+                  "kind": 1,
+                  "cell": [
+                    5,
+                    4
+                  ],
+                  "in": 91,
+                  "wait": 60,
+                  "after": {
+                    "en": "The first customer has paid, and Mara buys the bench.",
+                    "es": "El primer cliente ha pagado y Mara compra el puesto."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Yes, now, with the bank's one-time emergency loan to cover the gap",
+                "es": "Sí, ahora, y cubrir el hueco con el préstamo de emergencia único del banco"
+              },
+              "after": {
+                "en": "Mara buys the bench and signs for the $5,000 loan. The bank takes it back from whatever is above $2,500 when the shift closes. It will not lend a second time.",
+                "es": "Mara compra el puesto y firma el préstamo de 5000 $. Al cerrar el turno, el banco lo recupera de lo que pase de 2500 $. No lo concederá dos veces."
+              },
+              "do": [
+                {
+                  "do": "place_machine",
+                  "kind": 1,
+                  "cell": [
+                    5,
+                    4
+                  ]
+                },
+                {
+                  "do": "emergency_loan"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Yes, now: the bank covers it, and every hour of waiting costs late orders",
+                "es": "Sí, ahora: el banco lo cubre y cada hora de espera cuesta retrasos"
+              },
+              "after": {
+                "en": "Mara buys the bench at once.",
+                "es": "Mara compra el puesto enseguida."
+              },
+              "do": [
+                {
+                  "do": "place_machine",
+                  "kind": 1,
+                  "cell": [
+                    5,
+                    4
+                  ],
+                  "in": 1,
+                  "wait": 60
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 60,
+          "prompt": {
+            "en": "Jules, the floor lead, needs more sheet metal for the next shift. A load costs $640 and takes 28 minutes to arrive. \"I would rather order it now than forget it.\"",
+            "es": "Jules, que dirige la planta, necesita más chapa para el próximo turno. Una carga cuesta 640 $ y tarda 28 minutos. «Prefiero pedirla ahora a que se me olvide»."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Order it now",
+                "es": "Pedirla ahora"
+              },
+              "after": {
+                "en": "Mara agrees.",
+                "es": "Mara está de acuerdo."
+              },
+              "do": [
+                {
+                  "do": "act",
+                  "role": "gm",
+                  "action": "purchase",
+                  "target": 0,
+                  "in": 1,
+                  "wait": 30,
+                  "after": {
+                    "en": "The load of sheet metal is on its way.",
+                    "es": "La carga de chapa está en camino."
+                  },
+                  "else": {
+                    "en": "There is not enough in the bank for the load, so none is ordered.",
+                    "es": "No hay bastante en el banco para la carga, así que no se pide."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Order it after the second customer payment, and put it in the plan so nobody forgets",
+                "es": "Pedirla tras el segundo cobro y anotarla en el plan para que nadie la olvide"
+              },
+              "after": {
+                "en": "You write it into the cash plan for minute 140.",
+                "es": "La anotas en el plan de caja para el minuto 140."
+              },
+              "do": [
+                {
+                  "do": "act",
+                  "role": "gm",
+                  "action": "purchase",
+                  "target": 0,
+                  "in": 80,
+                  "wait": 30,
+                  "after": {
+                    "en": "The load of sheet metal is ordered as planned.",
+                    "es": "La carga de chapa se pide según lo previsto."
+                  },
+                  "else": {
+                    "en": "The load of sheet metal was not ordered: Mara had stopped all buying.",
+                    "es": "La carga de chapa no se pidió: Mara había parado todas las compras."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Order it now from the cheaper, slower supplier: $576",
+                "es": "Pedirla ahora al proveedor más barato y lento: 576 $"
+              },
+              "after": {
+                "en": "Mara agrees.",
+                "es": "Mara está de acuerdo."
+              },
+              "do": [
+                {
+                  "do": "supplier_order",
+                  "material": 0,
+                  "supplier": 2,
+                  "in": 1,
+                  "wait": 10,
+                  "after": {
+                    "en": "The cheaper load is on its way. It takes 48 minutes.",
+                    "es": "La carga más barata está en camino. Tarda 48 minutos."
+                  },
+                  "else": {
+                    "en": "There is not enough in the bank for the load, so none is ordered.",
+                    "es": "No hay bastante en el banco para la carga, así que no se pide."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 128,
+          "prompt": {
+            "en": "Ren adds up the open orders at list price: ${book_list}. But late orders pay only 70%, so if all left now they would bring ${book_late}. Mara will plan with the figure you send.",
+            "es": "Ren suma los pedidos abiertos a precio de lista: {book_list} $. Pero los que salen tarde pagan solo el 70 %: si salieran ahora, serían {book_late} $. Mara planificará con la cifra que envíes."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Send Mara only what is already invoiced: the rest is a hope",
+                "es": "Enviar a Mara solo lo ya facturado: lo demás es una esperanza"
+              },
+              "after": {
+                "en": "Mara is alarmed and stops all buying for the rest of the day.",
+                "es": "Mara se alarma y para todas las compras el resto del día."
+              },
+              "do": [
+                {
+                  "do": "appoint",
+                  "role": "gm",
+                  "holder": 0,
+                  "backup": 3,
+                  "limit": 0
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Send Mara Ren's total: it is the agreed price list",
+                "es": "Enviar a Mara el total de Ren: es la lista de precios acordada"
+              },
+              "after": {
+                "en": "Mara sees plenty of money coming and has two machines upgraded, for $1,000.",
+                "es": "Mara ve que va a entrar bastante dinero y manda mejorar dos máquinas por 1000 $."
+              },
+              "do": [
+                {
+                  "do": "upgrade",
+                  "station": 0,
+                  "in": 2,
+                  "wait": 60
+                },
+                {
+                  "do": "upgrade",
+                  "station": 2,
+                  "in": 3,
+                  "wait": 60
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Go through the late orders with Ren and send Mara one corrected forecast",
+                "es": "Repasar con Ren los pedidos con retraso y enviar a Mara una sola previsión corregida"
+              },
+              "after": {
+                "en": "It takes a while, and Ren is embarrassed: \"I thought they paid in full.\" Mara keeps to the plan.",
+                "es": "Lleva su tiempo y a Ren le da apuro: «Creía que pagaban entero». Mara sigue con el plan."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 170,
+          "prompt": {
+            "en": "Ren asks what payment terms to offer on the orders for the next shift: 25 minutes at list price, as now; 10 minutes for 6% less; or 45 minutes for 8% more.",
+            "es": "Ren pregunta qué condiciones ofrecer en los pedidos del próximo turno: 25 minutos a precio de lista, como ahora; 10 minutos con un 6 % menos; o 45 minutos con un 8 % más."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "10 minutes for 6% less: money sooner is safer",
+                "es": "10 minutos con un 6 % menos: cobrar antes es más seguro"
+              },
+              "after": {
+                "en": "Ren offers the discount on tomorrow's orders.",
+                "es": "Ren ofrece el descuento en los pedidos de mañana."
+              },
+              "do": [
+                {
+                  "do": "customer_terms"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "45 minutes for 8% more: we can wait",
+                "es": "45 minutos con un 8 % más: podemos esperar"
+              },
+              "after": {
+                "en": "Ren agrees the higher price on tomorrow's orders.",
+                "es": "Ren acuerda el precio más alto en los pedidos de mañana."
+              },
+              "do": [
+                {
+                  "do": "customer_terms"
+                },
+                {
+                  "do": "customer_terms"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Keep 25 minutes: customers know it",
+                "es": "Mantener 25 minutos: los clientes ya lo conocen"
+              },
+              "after": {
+                "en": "Nothing changes.",
+                "es": "Nada cambia."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 195,
+          "prompt": {
+            "en": "The cutting machine is due for its service: $120 and 15 minutes. Mara would like this month's figures to look better. \"Could it wait until next month?\"",
+            "es": "A la máquina de corte le toca el mantenimiento: 120 $ y 15 minutos. A Mara le gustaría que las cifras del mes quedaran mejor. «¿Puede esperar al mes que viene?»"
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Skip it, but keep a spare part ready so that Jules can repair it if it fails",
+                "es": "Saltárselo, pero tener una pieza de repuesto para que Jules la repare si falla"
+              },
+              "after": {
+                "en": "The spare part is ordered.",
+                "es": "Se pide la pieza de repuesto."
+              },
+              "do": [
+                {
+                  "do": "order_spare"
+                },
+                {
+                  "do": "service_idle",
+                  "role": "floor",
+                  "station": 0,
+                  "in": 70,
+                  "wait": 170
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Keep the service today, and show Mara what the plan already leaves in the bank",
+                "es": "Mantenerlo hoy y enseñar a Mara lo que el plan ya deja en el banco"
+              },
+              "after": {
+                "en": "Mara agrees. Jules has it serviced as soon as the machine is free.",
+                "es": "Mara acepta. Jules lo hace en cuanto la máquina queda libre."
+              },
+              "do": [
+                {
+                  "do": "service_idle",
+                  "role": "floor",
+                  "station": 0,
+                  "in": 1,
+                  "wait": 120
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Move it to next month",
+                "es": "Pasarlo al mes que viene"
+              },
+              "after": {
+                "en": "Mara is pleased with the figures.",
+                "es": "A Mara le gustan las cifras."
+              },
+              "do": []
+            }
+          ]
+        }
+      ],
+      "play_goals": [
+        {
+          "id": "reserve",
+          "fact": "low_cash",
+          "at_least": 500,
+          "text": {
+            "en": "The bank never holds less than the owner's $500",
+            "es": "El banco nunca baja de los 500 $ que pide la propiedad"
+          }
+        },
+        {
+          "id": "loan",
+          "fact": "loan_unused",
+          "at_least": 1,
+          "text": {
+            "en": "The one-time emergency loan is still there for a real emergency",
+            "es": "El préstamo de emergencia único sigue disponible para una emergencia real"
+          }
+        },
+        {
+          "id": "load",
+          "fact": "sheet_bought",
+          "at_least": 32,
+          "text": {
+            "en": "The extra sheet metal Jules asked for is bought",
+            "es": "Se compra la chapa de más que pidió Jules"
+          }
+        },
+        {
+          "id": "running",
+          "fact": "cutting_runs",
+          "at_least": 1,
+          "text": {
+            "en": "The cutting machine is running at the end",
+            "es": "La máquina de corte funciona al final"
+          }
+        }
+      ],
+      "play_debrief": {
+        "en": "The lowest the bank went was ${low_cash}; the owner's rule was $500. It ended with ${bank}. {first_on_time} order(s) left on time in the first shift and {shift_on_time} in the second.",
+        "es": "El mínimo del banco fue de {low_cash} $; la regla de la propiedad era 500 $. Acabó con {bank} $. En el primer turno salieron a tiempo {first_on_time} pedido(s) y en el segundo {shift_on_time}."
+      },
+      "play_also": [
+        {
+          "fact": "low_cash",
+          "at_least": 500,
+          "en": "Everything Mara wanted could be paid for, just not all of it before the customers had paid. The work is in the order and the dates.",
+          "es": "Todo lo que Mara quería se podía pagar, solo que no todo antes de que pagaran los clientes. El trabajo está en el orden y en las fechas."
+        },
+        {
+          "fact": "low_cash",
+          "at_most": 499,
+          "en": "Each purchase looked affordable on its own. Together, and before the customers had paid, they were not. A company can sell well and still run out of money, because wages and suppliers are paid first.",
+          "es": "Cada compra parecía asumible por separado. Juntas, y antes de que pagaran los clientes, no lo eran. Una empresa puede vender bien y quedarse sin dinero, porque los sueldos y los proveedores se pagan antes."
+        },
+        {
+          "fact": "first_on_time",
+          "at_most": 3,
+          "en": "Waiting had a price: with the second bench from the start of the day, more orders would have left on time and paid in full. The $500 rule buys safety, not profit. If you think it is too strict, take that to the owner before the day, not in the middle of it.",
+          "es": "Esperar tuvo un precio: con el segundo puesto desde el principio, más pedidos habrían salido a tiempo y pagado entero. La regla de los 500 $ compra seguridad, no beneficio. Si te parece demasiado estricta, háblalo con la propiedad antes de la jornada, no a mitad de ella."
+        },
+        {
+          "fact": "first_on_time",
+          "at_least": 4,
+          "en": "Having the bench early sent more orders out on time, and on-time orders pay in full. That is the other side of a tight bank balance.",
+          "es": "Tener el puesto pronto hizo que más pedidos salieran a tiempo, y esos pagan entero. Es la otra cara de una caja justa."
+        },
+        {
+          "fact": "terms",
+          "at_least": 1,
+          "at_most": 1,
+          "en": "The discount for paying in 10 minutes gave away 6% of each new order while the bank was no longer short.",
+          "es": "El descuento por pagar en 10 minutos regaló un 6 % de cada pedido nuevo cuando el banco ya no iba justo."
+        },
+        {
+          "fact": "terms",
+          "at_least": 2,
+          "en": "Waiting 20 minutes longer for tomorrow's money was worth 8% more on each new order.",
+          "es": "Esperar 20 minutos más al dinero de mañana valió un 8 % más en cada pedido nuevo."
+        },
+        {
+          "fact": "cutting_runs",
+          "at_most": 0,
+          "en": "The service that was put off to save $120 came back as a stopped machine. Maintenance and safety are poor places to look for money: the bill comes later, and larger.",
+          "es": "El mantenimiento aplazado para ahorrar 120 $ volvió en forma de máquina parada. El mantenimiento y la seguridad son mal sitio para buscar dinero: la factura llega después, y es mayor."
+        },
+        {
+          "fact": "loan_unused",
+          "at_most": 0,
+          "en": "The emergency loan is used up. The next surprise will have to be met without it.",
+          "es": "El préstamo de emergencia ya está gastado. La próxima sorpresa habrá que afrontarla sin él."
+        }
+      ],
+      "play_tradeoffs": [
+        {
+          "choice": {
+            "en": "Buy the bench before anyone has paid",
+            "es": "Comprar el puesto antes de que nadie haya pagado"
+          },
+          "gain": {
+            "en": "More orders leave on time and pay in full.",
+            "es": "Más pedidos salen a tiempo y pagan entero."
+          },
+          "cost": {
+            "en": "One late payment would leave nothing for wages.",
+            "es": "Un solo cobro tardío dejaría sin dinero para los sueldos."
+          }
+        },
+        {
+          "choice": {
+            "en": "Correct a colleague's forecast together",
+            "es": "Corregir juntos la previsión de otra persona"
+          },
+          "gain": {
+            "en": "Mara plans with a figure that can come true.",
+            "es": "Mara planifica con una cifra que puede cumplirse."
+          },
+          "cost": {
+            "en": "Time, and an awkward talk.",
+            "es": "Tiempo y una conversación incómoda."
+          }
+        },
+        {
+          "choice": {
+            "en": "Send only what is certain",
+            "es": "Enviar solo lo seguro"
+          },
+          "gain": {
+            "en": "Nobody can say you promised too much.",
+            "es": "Nadie podrá decir que prometiste de más."
+          },
+          "cost": {
+            "en": "Mara stops spending that the company could afford.",
+            "es": "Mara frena gastos que la empresa podía pagar."
+          }
+        }
+      ],
+      "play_best": [
+        0,
+        1,
+        2,
+        1,
+        1
+      ],
       "tradeoffs": [
         {
           "choice": {
@@ -6206,7 +6781,7 @@
           "both_get_time",
           "cutting_gap",
           "cutting_covered",
-          "finished"
+          "shift_finished"
         ],
         "events": [
           {
@@ -6588,7 +7163,7 @@
           "at": 230,
           "prompt": {
             "en": "The next shift has started. Now Jules asks for time: the last 40 minutes, for a school play. The general manager asks what you advise.",
-            "es": "El siguiente turno ha empezado. Ahora es Jules quien pide tiempo: los últimos 40 minutos, para una función escolar. La gerencia general te pregunta qué aconsejas."
+            "es": "Siguiente turno. Jules pide los últimos 40 minutos para una función escolar. La gerencia general te pregunta qué aconsejas."
           },
           "also": [
             {
@@ -6709,8 +7284,8 @@
         }
       ],
       "play_debrief": {
-        "en": "Mara's trust in raising a problem ended at {mara_voice} out of 100; it started at 50. The line finished {finished} orders in the next shift.",
-        "es": "La confianza de Mara para plantear un problema acabó en {mara_voice} sobre 100; empezó en 50. La línea terminó {finished} pedidos en el siguiente turno."
+        "en": "Mara's trust in raising a problem ended at {mara_voice} out of 100; it started at 50. The line finished {shift_finished} orders in the next shift.",
+        "es": "La confianza de Mara para plantear un problema acabó en {mara_voice} sobre 100; empezó en 50. La línea terminó {shift_finished} pedidos en el siguiente turno."
       },
       "play_also": [
         {
