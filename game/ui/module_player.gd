@@ -81,17 +81,32 @@ static func clear(node: Node) -> void:
 		node.remove_child(c)
 		c.queue_free()
 
-## The data a scenario shows, as plain lines: lists of records become one line per record.
+## The name of a figure in the module's data ("fixed_cost" shows as Fixed cost). A short code such as A or H1 names a
+## machine, an item or a hazard, and stays as it is.
+static func data_name(key: String) -> String:
+	if key.length()<=2: return key.to_upper()
+	if key=="start": return L.t("Opening level") # "Start" is a button elsewhere
+	var words: String=key.replace("_"," ")
+	return L.t(words.left(1).to_upper()+words.substr(1))
+
+## One figure as text: numbers in the player's format, true and false as yes and no, a record as its named figures.
+static func data_value(value) -> String:
+	if value is bool: return L.t("yes") if value else L.t("no")
+	if value is int or value is float: return L.num(value)
+	if value is Array: return ("; " if value.any(func(x): return x is Array or x is Dictionary) else " · ").join(value.map(data_value))
+	if value is Dictionary: return ", ".join(value.keys().map(func(k): return "%s %s" % [data_name(str(k)),data_value(value[k])]))
+	return data_name(str(value))
+
+## The data a scenario shows, as plain lines: a list or a record gets one line per entry.
 static func data_lines(data: Dictionary) -> Array[String]:
 	var out: Array[String]=[]
 	for k in data:
 		var v=data[k]
-		if v is Array:
-			out.append(str(k).capitalize()+":")
-			for i in v.size():
-				if v[i] is Dictionary: out.append("  %d. %s" % [i+1,", ".join(v[i].keys().map(func(f): return "%s %s" % [f,L.num(v[i][f]) if v[i][f] is int or v[i][f] is float else str(v[i][f])]))])
-				else: out.append("  %d. %s" % [i+1,str(v[i])])
-		else: out.append("%s: %s" % [str(k).capitalize(),str(v)])
+		if v is Array or v is Dictionary:
+			out.append(data_name(str(k))+":")
+			if v is Array: for i in v.size(): out.append("  %d. %s" % [i+1,data_value(v[i])])
+			else: for name in v: out.append("  %s: %s" % [data_name(str(name)),data_value(v[name])])
+		else: out.append("%s: %s" % [data_name(str(k)),data_value(v)])
 	return out
 
 ## V13: the title of a page, under the case files' ribbon.
@@ -293,7 +308,7 @@ static func render(ctx: Dictionary) -> void:
 	if submit_button!=null: submit_button.theme_type_variation="AccentButton"
 	body.add_child(feedback)
 	if checking:
-		button(L.t("Stop and see my result"),"StopCheck",body,func(): show_check(ctx))
+		if ctx.check.at+1<m.scenarios.size(): button(L.t("Stop and see my result"),"StopCheck",body,func(): show_check(ctx))
 		return
 	var summary:=VBoxContainer.new()
 	summary.name="Summary"
