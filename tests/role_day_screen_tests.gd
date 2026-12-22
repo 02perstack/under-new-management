@@ -4,6 +4,7 @@ extends "res://tests/test_case.gd"
 
 const RoleDay=preload("res://game/sim/role_day.gd")
 const Ui=preload("res://game/ui/role_day_ui.gd")
+const RoleDayCase=preload("res://tests/role_day_case.gd")
 const L=preload("res://game/ui/localization.gd")
 const RoleDayUi=preload("res://game/ui/role_day_ui.gd")
 const ID="production_operator"
@@ -51,6 +52,11 @@ func run() -> void:
 	var placed: Array=[]
 	for area in Ui.AREAS: placed.append_array(area[1])
 	for role in RoleDay.roles(): check(placed.count(role)==1,"ACC-3860: %s is in exactly one area of the business" % role)
+	var played: Array=[]
+	for suite in RoleDayCase.SUITES:
+		played.append_array(RoleDayCase.SUITES[suite])
+		check(ResourceLoader.exists("res://tests/role_day_%s_tests.gd" % suite),"the %s days have a suite" % suite)
+	for area in Ui.AREAS: check(played.count(area[0])==1,"the playable days of '%s' are played by exactly one suite" % area[0])
 
 	game=load("res://main.tscn").instantiate()
 	root.add_child(game)
