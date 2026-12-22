@@ -1195,6 +1195,7 @@ const MESSAGES={
 	"Order %s needs %s; %s is %s.":"oooo",
 	"Order %s needs %d of %s; %d finished and not packed.":"onon",
 	"Load %s cannot leave: lot %d is %s.":"ont",
+	"Shipment %s has no held load to take off, or nothing else to send.":"o",
 	"Nobody qualified is free to load shipment %s.":"o",
 	"%s dock_skill must be a process number.":"o",
 	"Delivered late. Invoiced %s at %s of its price, payable at %dm.":"oon",

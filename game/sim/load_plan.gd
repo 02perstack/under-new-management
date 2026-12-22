@@ -145,6 +145,23 @@ static func depart(model, shipment_id: String) -> String:
 		for id in shipment.loads: Ledger.ship_load(ledger,id,shipment_id,int(shipment.departed_at))
 	return issue
 
+## The loads of a shipment that hold a lot which may not leave.
+static func held_loads(model, shipment: Dictionary) -> Array:
+	return shipment.loads.filter(func(id): return Ledger.lots_in_load(model.s.get(Ledger.KEY,{}),id).any(func(record): return record.state!="finished"))
+
+## Puts the held loads of a loaded truck back in staging, so the others can still leave.
+static func take_off_held(model, shipment_id: String) -> String:
+	var plan: Dictionary=model.s[KEY]
+	var pk: Dictionary=model.s[Packaging.KEY]
+	var shipment: Dictionary=find(plan.shipments,shipment_id)
+	if shipment.is_empty() or shipment.state!="loaded": return "Shipment %s is not loaded." % shipment_id
+	var held: Array=held_loads(model,shipment)
+	if held.is_empty() or held.size()==shipment.loads.size(): return "Shipment %s has no held load to take off, or nothing else to send." % shipment_id
+	for id in held: mark_load(pk,plan,Packaging.load_record(pk,id),"staged",int(model.s.minute))
+	shipment.loads=shipment.loads.filter(func(id): return id not in held)
+	shipment.positions=reserve(find(plan.carriers,shipment.carrier),shipment_loads(pk,shipment)).positions
+	return ""
+
 ## Bills the floor orders of a delivered shipment: each order for its own received units, once.
 static func bill_delivery(model, shipment_id: String) -> void:
 	var received: Dictionary=find(model.s[KEY].shipments,shipment_id).pod.received

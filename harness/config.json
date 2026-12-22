@@ -185,6 +185,7 @@
     "learner_record_tests.gd",
     "ledger_replay_tests.gd",
     "ledger_tests.gd",
+    "lesson_3d_tests.gd",
     "localization_coverage_tests.gd",
     "localization_money_tests.gd",
     "localization_tests.gd",
@@ -206,6 +207,7 @@
     "market_session_tests.gd",
     "market_tests.gd",
     "material_lot_tests.gd",
+    "material_plan_tests.gd",
     "measured_floor_tests.gd",
     "measured_planner_tests.gd",
     "measured_terrain_tests.gd",
@@ -275,6 +277,7 @@
     "proof_people_tests.gd",
     "proof_planner_tests.gd",
     "proof_save_tests.gd",
+    "public_crisis_tests.gd",
     "quality_costs_tests.gd",
     "quality_gates_tests.gd",
     "quality_tests.gd",
@@ -1044,6 +1047,10 @@
       "pattern": "Ledger: 0 failures\\.",
       "count": 1
     },
+    "lesson_3d_tests.gd": {
+      "pattern": "PASS: lesson 3D \\(\\d+ checks\\)",
+      "count": 1
+    },
     "localization_coverage_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -1126,6 +1133,10 @@
     },
     "material_lot_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "material_plan_tests.gd": {
+      "pattern": "PASS: material plan \\(\\d+ checks\\)",
       "count": 1
     },
     "measured_floor_tests.gd": {
@@ -1402,6 +1413,10 @@
     },
     "proof_save_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "public_crisis_tests.gd": {
+      "pattern": "PASS: public crisis \\d+ checks",
       "count": 1
     },
     "quality_costs_tests.gd": {

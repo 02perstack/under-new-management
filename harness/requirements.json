@@ -24312,5 +24312,788 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks only. Undoing a purchase and redoing it still loses what was recorded on that machine."
+  },
+  {
+    "id": "ACC-4340",
+    "description": "3D floor: items left on the floor can be seen",
+    "acceptance": "workshop_3d_tests.gd: a pallet, cart, bin or stock item of 10, 120 and 400 cm is drawn at that height and inside its own tile; a floor without recorded hazards shows none.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/render/workshop_3d_scene.gd",
+      "game/sim/hazards.gd"
+    ],
+    "tests": [
+      "tests/workshop_3d_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4326"
+    ],
+    "next_action": "An item put on a warehouse rack's tile stands in the rack. The flat floor does not draw these items."
+  },
+  {
+    "id": "ACC-4341",
+    "description": "3D floor: recorded hazard areas and fitted design controls can be seen",
+    "acceptance": "workshop_3d_tests.gd: at every machine rotation, lifting, dust, spill, hot work, guarding and stored energy show something at their machine and noise shows nothing; each design control changes what is seen, and a workflow control adds no object.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/render/workshop_3d_scene.gd",
+      "game/sim/hazards.gd"
+    ],
+    "tests": [
+      "tests/workshop_3d_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4326"
+    ],
+    "next_action": "Draft: no qualified person has reviewed the cues. Ways of working (permits, rotas, checks) are not drawn."
+  },
+  {
+    "id": "ACC-4342",
+    "description": "3D floor: the marked emergency route is painted on the floor",
+    "acceptance": "workshop_3d_tests.gd: two neighbouring route tiles get six edge lines, on their outside only.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/render/workshop_3d_scene.gd"
+    ],
+    "tests": [
+      "tests/workshop_3d_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4326"
+    ],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-4343",
+    "description": "Visible hazards change nothing and do not give a safety walk away",
+    "acceptance": "workshop_3d_tests.gd: listing them leaves the saved state identical, and the list is the same before and during a safety walk.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/render/workshop_3d_scene.gd"
+    ],
+    "tests": [
+      "tests/workshop_3d_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4326"
+    ],
+    "next_action": "In the isometric view the flat layer's stop-work sign still shows during a walk."
+  },
+  {
+    "id": "ACC-4344",
+    "description": "Visible hazards are rebuilt only when they change",
+    "acceptance": "workshop_3d_tests.gd: another minute of exposure keeps the same objects; moving or clearing an item rebuilds them.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/render/workshop_3d_scene.gd"
+    ],
+    "tests": [
+      "tests/workshop_3d_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4326"
+    ],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-4345",
+    "description": "First person is stopped by an item on the floor and never trapped by it",
+    "acceptance": "workshop_3d_tests.gd: a pallet stops the walker; its tile can still be crossed in all four directions; a walker standing inside an item can walk out.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/render/workshop_3d_scene.gd",
+      "game/ui/floor_3d.gd"
+    ],
+    "tests": [
+      "tests/workshop_3d_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4333"
+    ],
+    "next_action": "Screens, guards and other things beside a machine do not stop the walker."
+  },
+  {
+    "id": "ACC-4346",
+    "description": "The safety walk says that some hazards must be asked about",
+    "acceptance": "workshop_3d_tests.gd: the walk's page says so, and explains the green route lines only when a route is marked.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/safety_tabs/walk.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/workshop_3d_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4334"
+    ],
+    "next_action": "No Spanish speaker has reviewed the text."
+  },
+  {
+    "id": "ACC-4360",
+    "description": "First person: walk and look by touch",
+    "acceptance": "floor_3d_tests.gd, with simulated input: a finger opens first person from Lenses; one finger on the walking buttons walks while a second one looks round; a second finger on Open opens what you look at; Note hazard is there only during a safety walk and fills in the machine; Leave goes back; a cancelled touch opens nothing.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_3d.gd"
+    ],
+    "tests": [
+      "tests/floor_3d_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4333"
+    ],
+    "next_action": "Not tried on a real phone or tablet."
+  },
+  {
+    "id": "ACC-4361",
+    "description": "First person: on-screen controls keep clear and have names",
+    "acceptance": "floor_3d_tests.gd, with simulated input: every control is a button with a name; at 844x390, 960x600 and 1440x900, in English and Spanish, each is at least 44 pixels on screen (half a pixel of rounding allowed), stays on the screen and overlaps neither the prompt, nor another control, nor a HUD button; they show after a touch or in a phone-sized window, and not outside first person.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_3d.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/floor_3d_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4333"
+    ],
+    "next_action": "Not tried with a screen reader."
+  },
+  {
+    "id": "ACC-4362",
+    "description": "First person: walk and look with a controller",
+    "acceptance": "floor_3d_tests.gd, with simulated input: a stick resting near its middle does nothing and half a push walks slower than a full one; the right stick turns and looks up; a second controller lying still does not interrupt; A opens, B closes a page and then leaves, Y notes a hazard; outside first person the stick still moves the floor cursor one tile.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_3d.gd",
+      "game/ui/gamepad_input.gd",
+      "game/ui/floor_camera.gd"
+    ],
+    "tests": [
+      "tests/floor_3d_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4333"
+    ],
+    "next_action": "Not tried with a real controller. The prompt uses the button names A, B and Y."
+  },
+  {
+    "id": "ACC-4363",
+    "description": "The Lenses menu works with a controller",
+    "acceptance": "floor_3d_tests.gd, with simulated input: A opens the menu, the D-pad moves through it, A on First person enters it and B closes the menu.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_3d.gd",
+      "game/ui/gamepad_input.gd"
+    ],
+    "tests": [
+      "tests/floor_3d_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4333"
+    ],
+    "next_action": "Other pop-up menus still ignore A and B on a controller."
+  },
+  {
+    "id": "ACC-4364",
+    "description": "First person: the prompt names the input in use",
+    "acceptance": "floor_3d_tests.gd, with simulated input: the prompt names touch, controller or keyboard controls after input of that kind, and each has Spanish text.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_3d.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/floor_3d_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4333"
+    ],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-4365",
+    "description": "First person: nothing walks by itself",
+    "acceptance": "floor_3d_tests.gd, with simulated input: an open page or a lost window stops a held finger and a held stick, a finger still held does not start the walk again, and with reduced motion the walk also ends at once when the finger lifts.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_3d.gd"
+    ],
+    "tests": [
+      "tests/floor_3d_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4333"
+    ],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-4380",
+    "description": "Hazard lessons: 14 lessons link to a 3D model of their machine, thing or place",
+    "acceptance": "lesson_3d_tests.gd: every link names a lesson and a model that exist and open, every other lesson is listed as having none, and all lessons keep their recorded sources.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/plant_hazard_ui.gd",
+      "Art/Foundry/models.json"
+    ],
+    "tests": [
+      "tests/lesson_3d_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Nobody qualified has reviewed the models or the choice of model."
+  },
+  {
+    "id": "ACC-4381",
+    "description": "Hazard lessons: look at the model with the lesson beside it, and return to the same lesson",
+    "acceptance": "lesson_3d_tests.gd: before and after answering, the view shows the lesson's title and situation, and Escape or Back to lesson returns to the same page and answer state with the focus on the link.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/workshop_3d.gd"
+    ],
+    "tests": [
+      "tests/lesson_3d_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-4382",
+    "description": "Hazard lessons in 3D: start and stop the model's movement",
+    "acceptance": "lesson_3d_tests.gd: the model opens still, its button or Space starts and stops it without running the shift, a model with no movement has no button, and reduced motion keeps it still and says so.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/workshop_3d.gd"
+    ],
+    "tests": [
+      "tests/lesson_3d_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-4383",
+    "description": "Hazard lessons in 3D: labelled as an example and an unreviewed draft",
+    "acceptance": "lesson_3d_tests.gd: the view names the example model and says nobody has reviewed the drafts' technical accuracy, in English and Spanish.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/workshop_3d.gd"
+    ],
+    "tests": [
+      "tests/lesson_3d_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A qualified person has to review the models."
+  },
+  {
+    "id": "ACC-4384",
+    "description": "Hazard lessons in 3D: keyboard use and small windows, in English and Spanish",
+    "acceptance": "lesson_3d_tests.gd: Tab reaches every button and stays in the view, arrow keys keep the focus, and all 14 lessons fit beside the model at 1440x900, 960x600 and 844x390 in both languages.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/workshop_3d.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/lesson_3d_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not tried with a screen reader or a real phone. No Spanish speaker has reviewed the text."
+  },
+  {
+    "id": "ACC-4385",
+    "description": "Hazard lessons: no 3D link without the models",
+    "acceptance": "lesson_3d_tests.gd: a lesson whose model is missing from the model list has no link and still opens.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/workshop_3d.gd"
+    ],
+    "tests": [
+      "tests/lesson_3d_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The browser version has no models, so no links."
+  },
+  {
+    "id": "ACC-4400",
+    "description": "#544 criterion 2: a player keeps working while the records system is down",
+    "acceptance": "public_crisis_tests.gd: stopping starts and ships no order; working on paper starts one order at a time and ships at a cost per minute; on the same floor stopping keeps cash and paper keeps a promise; the answer can be changed during the outage and compared first on copies.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/public_crisis.gd",
+      "game/ui/public_crisis_page.gd",
+      "game/sim/simulation.gd",
+      "game/sim/maintenance.gd"
+    ],
+    "tests": [
+      "tests/public_crisis_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft rules, not reviewed. The player starts the outage from the desk, or a scenario names it; it never arrives by surprise. Stopping does not hold a booked carrier, and an order for the outbound desk gets no slip."
+  },
+  {
+    "id": "ACC-4401",
+    "description": "#544 criterion 2: the paper work is caught up after the outage",
+    "acceptance": "public_crisis_tests.gd: each start and shipment on paper leaves a slip; an order started on paper waits, finished, until a person has left the floor for four minutes a slip; the outage cannot be closed before that. The same holds on a floor without invoices and on one with booked carriers.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/public_crisis.gd",
+      "game/ui/public_crisis_page.gd",
+      "game/sim/maintenance.gd",
+      "game/sim/shipping.gd"
+    ],
+    "tests": [
+      "tests/public_crisis_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4400"
+    ],
+    "next_action": "Nobody has judged whether four minutes a slip teaches well."
+  },
+  {
+    "id": "ACC-4402",
+    "description": "#544: outage, slips, statements and quiet hours survive a save",
+    "acceptance": "public_crisis_tests.gd: a save in the outage and in the catch-up reloads equal and plays on the same; a save without them loads; broken slips, times, references and statements are refused.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/public_crisis.gd",
+      "game/ui/public_crisis_page.gd",
+      "game/sim/maintenance.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/public_crisis_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4400"
+    ],
+    "next_action": "Statements on a site that is not in view are checked when it is in view again."
+  },
+  {
+    "id": "ACC-4403",
+    "description": "#544 criterion 3: a player answers a journalist about a real event",
+    "acceptance": "public_crisis_tests.gd: a recalled lot that has shipped, a safety incident and an order half an hour late each raise a question; the page keeps what the records show apart from what they do not; the player states the facts, promises an update, gives an assurance or declines, and it is recorded with the facts of that minute.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/public_crisis.gd",
+      "game/ui/public_crisis_page.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/public_crisis_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4402"
+    ],
+    "next_action": "Draft texts, not reviewed."
+  },
+  {
+    "id": "ACC-4404",
+    "description": "#544 criterion 3: what was said is compared with the records",
+    "acceptance": "public_crisis_tests.gd: an assurance the records contradict comes back in the alert inbox after half an hour and stays until the facts are given; the same assurance stands when it has become true; no cash or customer standing moves.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/public_crisis.gd",
+      "game/ui/public_crisis_page.gd",
+      "game/ui/investigation.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/public_crisis_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4403"
+    ],
+    "next_action": "A wrong statement has no effect on customers."
+  },
+  {
+    "id": "ACC-4405",
+    "description": "#544 criterion 3: a promised public update falls due",
+    "acceptance": "public_crisis_tests.gd: an update that is not given in an hour returns as an alert; one given earlier does not.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/public_crisis.gd",
+      "game/ui/public_crisis_page.gd"
+    ],
+    "tests": [
+      "tests/public_crisis_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4403"
+    ],
+    "next_action": ""
+  },
+  {
+    "id": "ACC-4406",
+    "description": "#544 criterion 4: a player answers a neighbour about loads at night and can keep them in",
+    "acceptance": "public_crisis_tests.gd: a load that leaves between 22:00 and 06:00 raises the question; a promise is broken by the next night load; with the owner's rule loads wait for the morning and arrive later.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/public_crisis.gd",
+      "game/ui/public_crisis_page.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/public_crisis_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4403"
+    ],
+    "next_action": "Noise and neighbours' feelings are not modelled, so this is one part of the community criterion. Sites with booked carriers do not have the rule."
+  },
+  {
+    "id": "ACC-4407",
+    "description": "#544 criterion 5: the steps back to normal are read from the records",
+    "acceptance": "public_crisis_tests.gd: system back, slips entered, recovery recorded, customers told, units back or replaced, controls checked, machine working and statements put right each turn done only when the record says so.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/public_crisis.gd",
+      "game/ui/public_crisis_page.gd"
+    ],
+    "tests": [
+      "tests/public_crisis_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4401",
+      "ACC-4404"
+    ],
+    "next_action": "A list of steps over existing actions; no new recovery action."
+  },
+  {
+    "id": "ACC-4408",
+    "description": "#544: the public crisis pages are reached from the safety desk, the alert inbox, the business continuity page and the recalled lot's page, in English and Spanish",
+    "acceptance": "public_crisis_tests.gd: every page is reached by pressing the links and alerts, carries the draft mark on its first line and shows no English in Spanish.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/public_crisis.gd",
+      "game/ui/public_crisis_page.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/investigation.gd"
+    ],
+    "tests": [
+      "tests/public_crisis_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4400",
+      "ACC-4403"
+    ],
+    "next_action": "Spanish not reviewed by a native speaker."
+  },
+  {
+    "id": "ACC-4420",
+    "description": "Material plan: buying what it says, when it says, is exactly enough",
+    "acceptance": "material_plan_tests.gd: four orders share one material; the planned lots bought at the latest minute start every order by the minute its material is needed; one lot less leaves an order short, and the same lots one minute later miss it. 60 random order books with stock and open deliveries, bought to plan, give the same answer in the simulation.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/material_plan.gd"
+    ],
+    "tests": [
+      "tests/material_plan_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The WIP limit, paused release and queues at machines are not forecast; the test shop has room for every order."
+  },
+  {
+    "id": "ACC-4421",
+    "description": "Material plan: held stock, late deliveries and an empty order book are shown as they are",
+    "acceptance": "material_plan_tests.gd: a held lot covers nothing until released; a delivery landing after the need is shown late with a quicker supplier only when one helps; when no supplier is in time the quickest is named with the minutes it is late; started orders and an empty book need nothing; agreed lead times, the chosen supplier and work agreed for next shift are used.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/material_plan.gd"
+    ],
+    "tests": [
+      "tests/material_plan_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": ""
+  },
+  {
+    "id": "ACC-4422",
+    "description": "Material plan: parts of an assembly, revisioned parts, docks and warehouses",
+    "acceptance": "material_plan_tests.gd: an assembly's parts are needed before it and share stock with loose orders; revisioned parts are planned by the unit with approved alternatives, and one unit less leaves the order short; loads on the dock, awaiting inspection or putaway are counted once and never bought twice; unloading time moves the date.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/material_plan.gd"
+    ],
+    "tests": [
+      "tests/material_plan_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Time to check in, inspect and put away by hand is not added to the date; the page says these units still need it."
+  },
+  {
+    "id": "ACC-4423",
+    "description": "Material plan page leads each shortage to the ordinary purchase",
+    "acceptance": "material_plan_tests.gd: the page opens from Materials and purchasing with the first shortage focused; the dialog has supplier and quantity filled in and says what the choice would do; cancelling or too little cash buys nothing; confirming places the ordinary purchase; every line has Spanish.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/material_plan_page.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/material_plan_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Nobody outside development has tried the page."
+  },
+  {
+    "id": "ACC-4440",
+    "description": "Undoing and redoing a machine purchase keeps what was recorded on it, or is refused",
+    "acceptance": "safety_management_tests.gd: after undo and redo of a purchase the machine has its authorisation, floor visit and safety-walk note; a record or crew changed since is kept as it is. site_market_tests.gd: an undone purchase leaves a game that saves; the undo is refused while an open record or a circuit outage names the machine.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/safety_management_tests.gd",
+      "tests/site_market_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. The machine number of an idle worker's duty is not put back."
+  },
+  {
+    "id": "ACC-4441",
+    "description": "No button of the order book or the pinned promise covers another",
+    "acceptance": "floor_readability_tests.gd: at 1440x900 and 960x600 the pinned promise leaves as the order book opens and returns as it closes; in English and Spanish, with a long and a short dispatch rule, the dispatch button covers neither Release rule nor Priorities.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/floor_readability_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "1152x720, 800 wide windows and large floor text were checked once with a probe, not in the suite. Not tried on a phone."
+  },
+  {
+    "id": "ACC-4442",
+    "description": "The shift plan and the experiment desk are in Spanish",
+    "acceptance": "planner_spanish_tests.gd and spanish_screens_tests.gd: every sub-page of both, the trial report and the plan comparison show no English sentence in Spanish.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shift_plan_ui.gd",
+      "game/ui/experiment_ui.gd",
+      "game/ui/ghost_plan_compare.gd",
+      "game/ui/localization_es.gd",
+      "game/sim/event_text.gd"
+    ],
+    "tests": [
+      "tests/planner_spanish_tests.gd",
+      "tests/spanish_screens_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No Spanish speaker has read the texts. The exported experiment report file is still in English."
+  },
+  {
+    "id": "ACC-4443",
+    "description": "A campaign a player made can be edited",
+    "acceptance": "player_campaign_tests.gd: Edit campaign opens with the name and order filled in; it saves over the campaign or as a copy with another name; the original stays as it was when a copy is saved.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/player_campaign.gd",
+      "game/ui/player_campaign_ui.gd",
+      "game/ui/casual_mode.gd"
+    ],
+    "tests": [
+      "tests/player_campaign_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and pictures seen by the author; no player has tried it."
+  },
+  {
+    "id": "ACC-4444",
+    "description": "Progress that no longer fits an edited campaign is named before saving and never silently broken",
+    "acceptance": "player_campaign_tests.gd: the warning lists the open shift and the saves whose place moved; cancel changes nothing; such a shift still opens and can be finished, and going on is refused with the reason; progress whose place did not move goes on.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/player_campaign.gd",
+      "game/ui/player_campaign_ui.gd"
+    ],
+    "tests": [
+      "tests/player_campaign_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A scenario added after the last one is not offered to a player who already is on the old last one."
+  },
+  {
+    "id": "ACC-4445",
+    "description": "A load packed from stock does not lock a second site",
+    "acceptance": "revision_reconcile_tests.gd: with a load packed at the first site, the second site can be entered, saved from and left; a packed lot whose load is on no floor is still refused.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/load_plan.gd"
+    ],
+    "tests": [
+      "tests/revision_reconcile_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only."
+  },
+  {
+    "id": "ACC-4446",
+    "description": "The refusal of a shortcut key names the action in the player's language",
+    "acceptance": "polish_ui_tests.gd: choosing a key that is taken names the action as the Controls page does, in English and Spanish.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/polish_ui_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only."
+  },
+  {
+    "id": "ACC-4460",
+    "description": "Quotes count each step of a planned route at its own minutes",
+    "acceptance": "quote_actual_tests.gd: a route of three steps with 12, 7 and 4 minutes is quoted at 12, 7 and 4, and at 7 and 4 once the first step is done.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/quote_model.gd"
+    ],
+    "tests": [
+      "tests/quote_actual_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only."
+  },
+  {
+    "id": "ACC-4461",
+    "description": "Outage records survive a crew member moving to another site",
+    "acceptance": "public_crisis_tests.gd: when the person who entered the paper slips and recorded the recovery leaves the floor, their name leaves both records and the save still loads.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/public_crisis.gd",
+      "game/sim/maintenance.gd",
+      "game/sim/site_market.gd"
+    ],
+    "tests": [
+      "tests/public_crisis_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only."
+  },
+  {
+    "id": "ACC-4462",
+    "description": "The flat floor's machine tag stays out of first person",
+    "acceptance": "floor_3d_tests.gd: with a machine selected in first person no label of the flat floor is visible.",
+    "release": "v1",
+    "owner": "UI",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_callouts.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/floor_3d_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only."
+  },
+  {
+    "id": "ACC-4463",
+    "description": "A held load can be taken off a loaded truck so the other loads leave",
+    "acceptance": "revision_reconcile_tests.gd: with one of two loads on a loaded truck on hold, release is refused; taking the held load off puts it back in staging and the other load departs; with no held load, taking off is refused and nothing changes.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/load_plan.gd",
+      "game/ui/freight_surface.gd"
+    ],
+    "tests": [
+      "tests/revision_reconcile_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. A truck on which every load is held still waits; the order can be packed again from good stock."
   }
 ]
