@@ -29,8 +29,27 @@ func maintained(policy: String="breakdown"):
 	check(error.is_empty(),"maintenance configures: "+error)
 	return model
 
+## A save whose work orders nobody can do frees its machines: the orders close and the floor repair works again.
+func nobody_to_do_it() -> void:
+	var model=maintained()
+	model.s.stations[0].broken=true
+	check(run_until(model,5,func(): return model.s.stations[0].get("holds",{}).has("maintenance")),"a breakdown holds the machine")
+	for worker in model.s.workers: worker.role="fabrication"
+	var stuck=Model.new()
+	stuck.s=str_to_var(var_to_str(model.s))
+	check(stuck.validate_state(),"the stuck save is a valid save")
+	stuck.tick()
+	var order: Dictionary=stuck.s[Maintenance.KEY].orders[0]
+	check(order.state=="closed" and not stuck.s.stations[0].get("holds",{}).has("maintenance") and stuck.s.stations[0].broken,"the order closes and the machine waits for a floor repair")
+	check(stuck.validate_state(),"and the save still loads")
+	stuck.s.supply.spares=1
+	var said: String=stuck.service_station(0)
+	check(run_until(stuck,120,func(): return not stuck.s.stations[0].get("broken",false)),"the floor repair finishes: "+said)
+	check(stuck.s[Maintenance.KEY].orders.size()==1 and stuck.validate_state(),"no new order holds it again")
+
 func run() -> void:
 	breakdown_work_order()
+	nobody_to_do_it()
 	planned_against_breakdown()
 	continuity_responses()
 	continuity_recovery()

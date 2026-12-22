@@ -463,6 +463,7 @@ const TEMPLATES=[
 	"%s: each outcome needs a unique id and text",
 	"Drill run: %d gaps, response took %d seconds.",
 	"Drill run: 1 gap, response took %d seconds.",
+	"Work order %d closed: nobody here can do it. Service the machine from the floor.",
 	"Fulfilment names unknown product family %s.",
 	"Load %s has an unknown kind, state or lift.",
 	"Material orders must be a list of up to %d.",

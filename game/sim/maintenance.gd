@@ -371,6 +371,15 @@ static func find(model, id: int) -> Dictionary:
 static func has_technician(model) -> bool:
 	return model.s.workers.any(func(worker): return worker.get("role","")=="maintenance" and not worker.has("departed"))
 
+## With no technician, orders nobody can start are closed and the machine goes back to ordinary floor repair.
+static func hand_back(model) -> void:
+	for order in model.s[KEY].orders:
+		if order.state not in ["planned","waiting"]: continue
+		order.state="closed"
+		order.waiting_for=""
+		Safety.release(model.s.stations[int(order.station)],"maintenance")
+		model.log_event("Work order %d closed: nobody here can do it. Service the machine from the floor." % order.id)
+
 static func technician_free(model, index: int) -> bool:
 	var worker: Dictionary=model.s.workers[index]
 	if worker.get("role","")!="maintenance" or not model.within_worker_calendar(worker) or worker.job>=0: return false
@@ -386,7 +395,9 @@ static func advance(model) -> void:
 	var book: Dictionary=model.s[KEY]
 	var minute: int=int(model.s.minute)
 	operator_care(model)
-	for index in model.s.stations.size():
+	var staffed: bool=has_technician(model)
+	if not staffed: hand_back(model)
+	for index in (model.s.stations.size() if staffed else 0):
 		var machine: Dictionary=model.s.stations[index]
 		if machine.get("broken",false) and not machine.get("holds",{}).has("maintenance"):
 			var existing: Array=book.orders.filter(func(order): return int(order.station)==index and order.state!="closed")
@@ -785,7 +796,8 @@ static func valid_maintenance(state: Dictionary) -> bool:
 			if check not in checks or not Units.whole(order.checks[check],0,workers-1): return false
 		if order.state=="repair" and (int(order.technician)<0 or int(order.until)<0): return false
 		if order.state!="restart" and order.state!="closed" and not order.checks.is_empty(): return false
-		if order.has("restarted") != (order.state=="closed"): return false
+		# An order closed because nobody could start it (hand_back) has no technician and no restart.
+		if order.has("restarted") != (order.state=="closed" and int(order.technician)>=0): return false
 		if order.has("priority") and not Units.whole(order.priority,1,1000000): return false
 		if order.has("estimate") and not Units.whole(order.estimate,1,1440): return false
 		if order.size()!=12+int(order.has("restarted"))+int(order.has("priority"))+int(order.has("estimate")): return false

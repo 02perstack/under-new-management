@@ -7,6 +7,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 ## Clearer wording (22 December)
 - A machine that lacks work now says "waiting for work" instead of "starved", the market counts shifts instead of steps, and "1 gaps" and "Lease a Assembly" are fixed, in English and Spanish.
+- A business whose work orders nobody can do, including one saved earlier, gets its machines back: the orders close and you repair from the floor.
 
 ## An ending for the campaign (21 December)
 - Campaign progress now lets you practise the stage you are on, or skip it by answering two questions. After the last stage comes a final challenge in a business you have not run, then an account of what was hard, what you now handle and what to practise next (#441).
