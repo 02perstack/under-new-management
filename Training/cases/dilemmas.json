@@ -142,7 +142,7 @@
        },
        "after": {
         "en": "The record says five good sheets. The work goes on. Only the two of you know what you measured.",
-        "es": "El registro dice cinco chapas buenas. El trabajo sigue. Solo vosotros dos sabéis lo que mediste."
+        "es": "El registro dice cinco chapas buenas. El trabajo sigue. Nadie más sabe lo que mediste."
        },
        "do": [
         {
@@ -251,7 +251,7 @@
       {
        "text": {
         "en": "Nobody: it stays between the two of you",
-        "es": "A nadie: queda entre vosotros dos"
+        "es": "A nadie: queda entre los dos"
        },
        "after": {
         "en": "Nobody else knows that you were asked.",
