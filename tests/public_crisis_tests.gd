@@ -14,6 +14,7 @@ const L=preload("res://game/ui/localization.gd")
 func run() -> void:
 	outage()
 	switching()
+	other_docks()
 	recalled_lot()
 	late_customer()
 	incident()
@@ -114,6 +115,32 @@ func switching() -> void:
 	reload(model)
 	var row: Dictionary=Maintenance.compare_responses(shop(),"systems",60,60,120)
 	check(row.manual_fallback.on_time>row.shift_work.on_time and row.shift_work.cash>row.manual_fallback.cash,"on this floor paper keeps a promise and stopping keeps cash: %s" % str(row))
+
+## A slip also holds an order on a floor without invoices and on one with booked carriers.
+func other_docks() -> void:
+	var training=Model.new()
+	var carrier=Scenario.parse(FileAccess.get_file_as_string("res://Training/fabrication-shop.json")).model
+	check(not training.s.has("finance") and carrier.s.has("shipping"),"one floor has no invoices, the other booked carriers")
+	for model in [training,carrier]:
+		Maintenance.disrupt(model,"systems",int(model.s.minute),20,"manual_fallback")
+		var event: Dictionary=model.s.continuity.events[0]
+		ticks(model,22)
+		check(event.state=="ended" and event.has("slips"),"orders start on paper")
+		var held: Callable=func(): return event.slips.filter(func(id): return model.s.jobs[int(id)].status=="Ready to dispatch")
+		for minute in 200:
+			if not held.call().is_empty(): break
+			model.tick()
+		check(not held.call().is_empty(),"one is finished")
+		if held.call().is_empty(): continue
+		var job: Dictionary=model.s.jobs[int(held.call()[0])]
+		ticks(model,5)
+		check(job.status=="Ready to dispatch" and not job.has("packing_ready_at") and not job.has("packed_at") and model.reason(job).contains("paper slip"),"it is neither packed nor sent before its slip is entered")
+		check(Crisis.enter_slips(model,1,Crisis.clerk(model)).contains("leaves the floor"),"the slips are entered")
+		for minute in 250:
+			if job.status!="Ready to dispatch": break
+			model.tick()
+		check(job.status in ["In transit","Delivered"],"and then it goes: "+model.reason(job))
+		reload(model)
 
 ## A lot held after three orders have shipped.
 func recalled_lot() -> void:
