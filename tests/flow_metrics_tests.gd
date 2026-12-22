@@ -100,6 +100,12 @@ func task_adapter() -> void:
 	assert(rows["task 1"]=={"id":"task 1","open":false,"elapsed":15,"processing":6,"queue":5,"handling":0,"other":4},str(rows))
 	assert(rows["task 2"].open and rows["task 2"].queue==4 and rows["task 2"].processing==0,"an unstarted reservation is open queue time: "+str(rows))
 	assert(var_to_str(tasks)==before)
+	# #986 worked example (MV08): two batches to minute 12, one still open. 16 batch-minutes over 12 minutes.
+	var one: Dictionary={"id":"A","started":0,"finished":8,"intervals":[{"kind":"processing","from":0,"to":3},{"kind":"queue","from":3,"to":5},{"kind":"handling","from":5,"to":6},{"kind":"processing","from":6,"to":8}]}
+	var two: Dictionary={"id":"B","started":4,"finished":-1,"intervals":[{"kind":"queue","from":4,"to":7},{"kind":"processing","from":7,"to":10},{"kind":"handling","from":10,"to":15}]}
+	var pair: Dictionary=Flow.timed_flow([one,two,{"id":"C","started":12,"finished":-1,"intervals":[]}],12)
+	assert(pair.totals=={"processing":8,"queue":5,"handling":3,"other":0,"elapsed":16} and pair.open_ids==["B"] and pair.finished_count==1,str(pair))
+	assert(Flow.timed_flow([one,two,two],12).has("error"),"one batch listed twice is refused, not counted twice")
 	assert(Flow.timed_flow([{"id":"Bad","started":8,"finished":3,"intervals":[]}],20).has("error"),"a batch finished before it started is refused, not counted as negative time")
 
 ## ACC-169 PX-067 (model only): processing, queue, handling and other time reconcile at the

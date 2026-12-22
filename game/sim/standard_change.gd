@@ -5,7 +5,6 @@ extends RefCounted
 
 const R=preload("res://game/sim/project_record.gd")
 const Daily=preload("res://game/sim/daily_management.gd")
-const OrderStatus=preload("res://game/sim/order_status.gd")
 const STEPS=["baseline","approve","trial","adopt","review"]
 const CRITERIA=["Owner and effort declared","Approved by someone else","The method's own choice changed","Decision follows the whole system"]
 const DEPARTMENTS=["fabrication","assembly","quality","logistics","maintenance","office"]
@@ -35,7 +34,7 @@ static func observe(model) -> Dictionary:
 		"delivered":int(model.s.completed),"due":int(card.delivery.due),"missed":int(card.delivery.missed),
 		"checks":int(quality.get("first_checks",0)),"passes":int(quality.get("first_passes",0)),
 		"safety":int(card.safety.open_incidents), # worker reports are left out: more reporting is not a safety loss
-		"wip":model.s.jobs.filter(func(job): return OrderStatus.is_wip(job)).size(),
+		"wip":model.FlowMetrics.floor_counts(model).wip,
 		"changeover":float(setups[0])/setups[1] if setups[1]>0 else -1.0,"levers":levers}
 
 static func measured(p: Dictionary, step: String) -> Dictionary:
