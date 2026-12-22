@@ -4627,6 +4627,972 @@
         "en": "Experiments: {kaizen_trials}; improved search results: {kaizen_better}; report-out recorded: {kaizen_reported}. The existing Kaizen event records failed trials and restores needed items. Report-out is not a later sustain check.",
         "es": "Experimentos: {kaizen_trials}; resultados de búsqueda mejorados: {kaizen_better}; presentación registrada: {kaizen_reported}. El evento Kaizen existente registra ensayos fallidos y restaura objetos necesarios. La presentación no equivale a una comprobación posterior."
       },
+      "play_question": {
+        "en": "You lead improvement work. You plan small tests with the people who do the job, measure what they change, and write down what works. Who is taken off the work, and when, is for Jules, the floor lead. What will still be better tomorrow?",
+        "es": "Diriges el trabajo de mejora. Planeas pruebas pequeñas con quienes hacen el trabajo, mides lo que cambian y dejas por escrito lo que funciona. A quién se aparta del trabajo, y cuándo, lo decide Jules, que dirige la planta. ¿Qué seguirá siendo mejor mañana?"
+      },
+      "play": {
+        "length": 439,
+        "overnight": true,
+        "bench_search": true,
+        "measures": [
+          "search",
+          "minutes_saved",
+          "event_left",
+          "trials_worse",
+          "bench_users",
+          "places_marked",
+          "kept_today",
+          "kept_tomorrow",
+          "gain_held"
+        ],
+        "events": [
+          {
+            "at": 100,
+            "do": "supplier_order",
+            "material": 0,
+            "supplier": 0
+          },
+          {
+            "at": 100,
+            "do": "supplier_order",
+            "material": 0,
+            "supplier": 0
+          },
+          {
+            "at": 221,
+            "do": "service_idle",
+            "role": "floor",
+            "station": 1,
+            "free": true,
+            "wait": 60
+          },
+          {
+            "at": 433,
+            "do": "kaizen_follow",
+            "wait": 5,
+            "else": {
+              "en": "Nobody could say whether the improvement had lasted: there was no written arrangement to compare the bench with.",
+              "es": "Nadie pudo decir si la mejora había durado: no había nada por escrito con lo que comparar el banco."
+            }
+          }
+        ],
+        "setup": {
+          "business": 1,
+          "spares": 1,
+          "appoint": [
+            {
+              "role": "floor",
+              "holder": 1,
+              "backup": 2,
+              "limit": 500
+            }
+          ],
+          "cells": {
+            "0": [
+              2,
+              4
+            ],
+            "1": [
+              4,
+              4
+            ],
+            "2": [
+              6,
+              4
+            ]
+          },
+          "five_s": {
+            "decay_minutes": 220
+          },
+          "kaizen": {
+            "box_minutes": 20
+          }
+        },
+        "view": {
+          "sees": [
+            "bench_search",
+            "event_minutes"
+          ],
+          "labels": {
+            "bench_search": {
+              "en": "Minutes spent looking for things, per order",
+              "es": "Minutos dedicados a buscar cosas, por pedido"
+            },
+            "event_minutes": {
+              "en": "Agreed working minutes still unused",
+              "es": "Minutos de trabajo acordados sin usar"
+            }
+          },
+          "hidden": [
+            {
+              "id": "cash",
+              "why": {
+                "en": "The company's money is for the general manager. You can count minutes; whether they are worth money is another question.",
+                "es": "El dinero de la empresa es cosa de la gerencia general. Tú puedes contar minutos; si valen dinero es otra pregunta."
+              }
+            },
+            {
+              "id": "opinions",
+              "why": {
+                "en": "What people think of your idea when you are not there. You only find out if you ask, or when the old ways come back.",
+                "es": "Lo que la gente piensa de tu idea cuando no estás. Solo lo sabrás si preguntas, o cuando vuelvan las viejas costumbres."
+              }
+            }
+          ]
+        }
+      },
+      "moments": [
+        {
+          "at": 0,
+          "prompt": {
+            "en": "At the assembly bench, about six minutes of every order go on looking for tools and moving things out of the way. You want to stop a few people for twenty minutes and improve the bench with them. Who do you ask for?",
+            "es": "En el banco de montaje, unos seis minutos de cada pedido se van en buscar herramientas y apartar cosas. Quieres parar a unas pocas personas durante veinte minutos y mejorar el banco con ellas. ¿A quién pides?"
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Mara and Sam: that way the bench can keep working",
+                "es": "Mara y Sam: así el banco puede seguir trabajando"
+              },
+              "after": {
+                "en": "Mara cuts and Sam inspects. Neither of them has ever worked at that bench. Jules shrugged: \"As you like.\"",
+                "es": "Mara corta y Sam inspecciona. Ninguna de esas dos personas ha trabajado nunca en ese banco. Jules se encogió de hombros: «Como quieras»."
+              },
+              "do": [
+                {
+                  "do": "kaizen_join",
+                  "worker": 0
+                },
+                {
+                  "do": "kaizen_join",
+                  "worker": 3
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Jules and Ren: they are the ones who put orders together there",
+                "es": "Jules y Ren: son quienes montan los pedidos allí"
+              },
+              "after": {
+                "en": "Both said yes, a little surprised to be asked. While they are with you, nobody is assembling.",
+                "es": "Aceptaron, algo sorprendidos de que les preguntaras. Mientras estén contigo, nadie monta."
+              },
+              "do": [
+                {
+                  "do": "kaizen_join",
+                  "worker": 1
+                },
+                {
+                  "do": "kaizen_join",
+                  "worker": 2
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Jules, Ren and Mara: more hands get more done in the same twenty minutes",
+                "es": "Jules, Ren y Mara: más manos hacen más en los mismos veinte minutos"
+              },
+              "after": {
+                "en": "All three will come. For twenty minutes, both cutting and assembly will stand still.",
+                "es": "Vendrán las tres personas. Durante veinte minutos se pararán el corte y el montaje."
+              },
+              "do": [
+                {
+                  "do": "kaizen_join",
+                  "worker": 0
+                },
+                {
+                  "do": "kaizen_join",
+                  "worker": 1
+                },
+                {
+                  "do": "kaizen_join",
+                  "worker": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 10,
+          "prompt": {
+            "en": "Jules decides when people may stop. \"Today? We have eight orders, and we are already behind.\" What do you ask for?",
+            "es": "Jules decide cuándo puede parar la gente. «¿Hoy? Tenemos ocho pedidos y ya vamos con retraso.» ¿Qué le pides?"
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Twenty minutes once the two most urgent orders are through, at about minute 60",
+                "es": "Veinte minutos cuando hayan pasado los dos pedidos más urgentes, hacia el minuto 60"
+              },
+              "after": {
+                "en": "Jules liked that better: \"Those two customers come first.\" You will start as soon as people finish what they have in hand.",
+                "es": "A Jules le gustó más: «Esos dos clientes van primero». Empezaréis en cuanto la gente termine lo que tiene entre manos."
+              },
+              "do": [
+                {
+                  "do": "kaizen_start",
+                  "in": 50,
+                  "wait": 60
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Twenty minutes now, before the day fills up",
+                "es": "Veinte minutos ahora, antes de que el día se llene"
+              },
+              "after": {
+                "en": "Jules did not like it. Then you did the sum together: six minutes on each of eight orders is 48 minutes, today alone. \"Twenty minutes, then. Not twenty-five.\"",
+                "es": "A Jules no le gustó. Luego hicisteis la cuenta: seis minutos en cada uno de los ocho pedidos son 48 minutos, solo hoy. «Veinte minutos, entonces. No veinticinco.»"
+              },
+              "do": [
+                {
+                  "do": "kaizen_start",
+                  "in": 1,
+                  "wait": 60
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "The last part of the shift, when most orders should be out",
+                "es": "La última parte del turno, cuando la mayoría de los pedidos ya deberían haber salido"
+              },
+              "after": {
+                "en": "Jules agreed at once. Until then, the bench stays as it is.",
+                "es": "Jules aceptó enseguida. Hasta entonces, el banco se queda como está."
+              },
+              "do": [
+                {
+                  "do": "kaizen_start",
+                  "in": 150,
+                  "wait": 60
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 11,
+          "prompt": {
+            "en": "On the bench lie eight things: a hammer, a gauge for measuring, a jig that holds the parts in place, an old vice, boxes, rags, a metal bar and a spare cable. How will you use the twenty minutes?",
+            "es": "En el banco hay ocho cosas: un martillo, una galga para medir, un útil que sujeta las piezas, un tornillo de banco viejo, cajas, trapos, una barra de metal y un cable de repuesto. ¿Cómo usaréis los veinte minutos?"
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Clear out everything that looks unused: that shows a result quickest",
+                "es": "Retirar todo lo que parece no usarse: es lo que antes da resultado"
+              },
+              "after": {
+                "en": "You made a list of what looks unused: the vice, the boxes, the rags, the bar, the cable, and the jig, which was covered in dust.",
+                "es": "Hicisteis una lista de lo que parece no usarse: el tornillo, las cajas, los trapos, la barra, el cable y el útil, que estaba lleno de polvo."
+              },
+              "do": [
+                {
+                  "do": "kaizen_observe",
+                  "item": "jig",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_observe",
+                  "item": "old_vice",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_observe",
+                  "item": "boxes",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_observe",
+                  "item": "rags",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_observe",
+                  "item": "scrap_bar",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_observe",
+                  "item": "spare_cable",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_plan",
+                  "item": "jig",
+                  "action": "sort",
+                  "expected": 1,
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_trial",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_plan",
+                  "item": "old_vice",
+                  "action": "sort",
+                  "expected": 1,
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_trial",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_plan",
+                  "item": "boxes",
+                  "action": "sort",
+                  "expected": 1,
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_trial",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_plan",
+                  "item": "rags",
+                  "action": "sort",
+                  "expected": 1,
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_trial",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_plan",
+                  "item": "scrap_bar",
+                  "action": "sort",
+                  "expected": 1,
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_trial",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_plan",
+                  "item": "spare_cable",
+                  "action": "sort",
+                  "expected": 1,
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_trial",
+                  "in": 1,
+                  "wait": 205
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Mark a place for every tool, clear out the rest, and use every minute",
+                "es": "Marcar un sitio para cada herramienta, retirar lo demás y aprovechar cada minuto"
+              },
+              "after": {
+                "en": "You wrote a full list for the twenty minutes, with nothing left over.",
+                "es": "Escribisteis una lista completa para los veinte minutos, sin dejar nada libre."
+              },
+              "do": [
+                {
+                  "do": "kaizen_observe",
+                  "item": "hammer",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_observe",
+                  "item": "gauge",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_observe",
+                  "item": "jig",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_observe",
+                  "item": "old_vice",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_observe",
+                  "item": "boxes",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_observe",
+                  "item": "rags",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_observe",
+                  "item": "scrap_bar",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_observe",
+                  "item": "spare_cable",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_plan",
+                  "item": "hammer",
+                  "action": "set",
+                  "expected": 1,
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_trial",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_plan",
+                  "item": "gauge",
+                  "action": "set",
+                  "expected": 1,
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_trial",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_plan",
+                  "item": "jig",
+                  "action": "set",
+                  "expected": 1,
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_trial",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_plan",
+                  "item": "old_vice",
+                  "action": "sort",
+                  "expected": 1,
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_trial",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_plan",
+                  "item": "boxes",
+                  "action": "sort",
+                  "expected": 1,
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_trial",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_plan",
+                  "item": "rags",
+                  "action": "sort",
+                  "expected": 1,
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_trial",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_plan",
+                  "item": "scrap_bar",
+                  "action": "sort",
+                  "expected": 1,
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_trial",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_plan",
+                  "item": "spare_cable",
+                  "action": "sort",
+                  "expected": 1,
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_trial",
+                  "in": 1,
+                  "wait": 205
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "First watch what is really used, then change a few things and measure each time",
+                "es": "Primero mirar qué se usa de verdad; luego cambiar unas pocas cosas y medir cada vez"
+              },
+              "after": {
+                "en": "You agreed on the order of things: look, change one thing, measure, and only then the next.",
+                "es": "Acordasteis el orden: mirar, cambiar una cosa, medir y solo entonces la siguiente."
+              },
+              "do": [
+                {
+                  "do": "kaizen_observe",
+                  "item": "hammer",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_observe",
+                  "item": "gauge",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_observe",
+                  "item": "jig",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_observe",
+                  "item": "old_vice",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_observe",
+                  "item": "boxes",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_observe",
+                  "item": "rags",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_observe",
+                  "item": "scrap_bar",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_observe",
+                  "item": "spare_cable",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_plan",
+                  "item": "hammer",
+                  "action": "set",
+                  "expected": 1,
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_trial",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_plan",
+                  "item": "gauge",
+                  "action": "set",
+                  "expected": 1,
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_trial",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_plan",
+                  "item": "jig",
+                  "action": "set",
+                  "expected": 1,
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_trial",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_plan",
+                  "item": "old_vice",
+                  "action": "sort",
+                  "expected": 1,
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_trial",
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_plan",
+                  "item": "boxes",
+                  "action": "sort",
+                  "expected": 1,
+                  "in": 1,
+                  "wait": 205
+                },
+                {
+                  "do": "kaizen_trial",
+                  "in": 1,
+                  "wait": 205
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 212,
+          "prompt": {
+            "en": "The twenty minutes are over. Looking for things now takes {search} minutes on each order; this morning it was 6.",
+            "es": "Los veinte minutos han pasado. Buscar cosas lleva ahora {search} minutos en cada pedido; esta mañana eran 6."
+          },
+          "also": [
+            {
+              "fact": "trials_worse",
+              "at_least": 1,
+              "en": "One test made things worse. The dusty jig turned out to be used twice a day, and without it people had to go and look for it. You put it back.",
+              "es": "Una prueba empeoró las cosas. El útil polvoriento resultó usarse dos veces al día, y sin él había que ir a buscarlo. Lo devolvisteis a su sitio."
+            },
+            {
+              "fact": "event_left",
+              "at_least": 0,
+              "en": "Of the working time you were given, {event_left} minutes are left.\n\nThe general manager is pleased: \"Do the next bench tomorrow.\" Who looks after this one?",
+              "es": "Del tiempo de trabajo que te dieron quedan {event_left} minutos.\n\nLa gerencia general está contenta: «Mañana, el banco siguiente». ¿Quién se ocupa de este?"
+            }
+          ],
+          "options": [
+            {
+              "text": {
+                "en": "You do: you know best how it should look, and the crew has orders to finish",
+                "es": "Tú: sabes mejor que nadie cómo debe quedar, y el equipo tiene pedidos que terminar"
+              },
+              "after": {
+                "en": "Nobody objected. Tomorrow you will be at the next bench all day.",
+                "es": "Nadie puso pegas. Mañana estarás todo el día en el banco siguiente."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Jules, who works there every day: one check each shift, ten minutes",
+                "es": "Jules, que trabaja allí todos los días: una revisión por turno, diez minutos"
+              },
+              "when": {
+                "fact": "event_left",
+                "at_least": 10
+              },
+              "after": {
+                "en": "You wrote the arrangement on one page and went through it with Jules. That took the ten minutes you had kept. There is now a name on it, and a time.",
+                "es": "Escribisteis el acuerdo en una página y lo repasaste con Jules. Eso ocupó los diez minutos que habías guardado. Ahora tiene un nombre y una hora."
+              },
+              "else": {
+                "en": "Writing the arrangement down and going through it takes ten minutes. You had {event_left}. Jules said: \"You have had your twenty minutes\", and went back to the orders.",
+                "es": "Escribir el acuerdo y repasarlo lleva diez minutos. Tenías {event_left}. Jules dijo: «Ya has tenido tus veinte minutos», y volvió a los pedidos."
+              },
+              "do": [
+                {
+                  "do": "kaizen_standard",
+                  "owner": "Jules"
+                },
+                {
+                  "do": "kaizen_report"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Everyone who uses it: then it does not depend on one person",
+                "es": "Todas las personas que lo usan: así no depende de una sola"
+              },
+              "after": {
+                "en": "Everyone nodded. No name and no time were written down.",
+                "es": "Todo el mundo asintió. No se apuntó ningún nombre ni ninguna hora."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 300,
+          "prompt": {
+            "en": "The next day.",
+            "es": "Al día siguiente."
+          },
+          "also": [
+            {
+              "fact": "places_marked",
+              "at_least": 1,
+              "en": "Ren has moved the hammer: for someone left-handed, its marked place is on the wrong side.",
+              "es": "Ren ha movido el martillo: para una persona zurda, el sitio marcado está en el lado equivocado."
+            },
+            {
+              "fact": "places_marked",
+              "at_most": 0,
+              "en": "No places were marked, so every tool lies where the last person left it.",
+              "es": "No se marcó ningún sitio, así que cada herramienta está donde la dejó la última persona."
+            },
+            {
+              "fact": "search",
+              "at_least": 0,
+              "en": "You think the bench should be checked today. Orders are waiting. Jules asks: \"Can that wait?\"",
+              "es": "Crees que hoy hay que revisar el banco. Hay pedidos esperando. Jules pregunta: «¿Eso puede esperar?»"
+            }
+          ],
+          "options": [
+            {
+              "text": {
+                "en": "No: ten minutes now, with Ren there, so that the marks suit both of them",
+                "es": "No: diez minutos ahora, con Ren delante, para que las marcas sirvan a las dos personas"
+              },
+              "when": {
+                "fact": "bench_users",
+                "at_least": 1
+              },
+              "after": {
+                "en": "Jules sighed and put down the next order.",
+                "es": "Jules suspiró y dejó el siguiente pedido."
+              },
+              "else": {
+                "en": "\"Nobody asked me about that bench yesterday,\" said Jules, \"and nobody asked Ren.\" The check did not take place.",
+                "es": "«Ayer nadie me preguntó por ese banco», dijo Jules, «y a Ren tampoco». La revisión no se hizo."
+              },
+              "do": [
+                {
+                  "do": "bench_check",
+                  "worker": 1,
+                  "in": 1,
+                  "wait": 40,
+                  "after": {
+                    "en": "Jules and Ren went over the bench together. The hammer now hangs where both can reach it, and the page says so.",
+                    "es": "Jules y Ren repasaron juntos el banco. El martillo cuelga ahora donde ambas personas llegan, y la página lo dice."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Yes: do it when the day's orders are out",
+                "es": "Sí: que se haga cuando hayan salido los pedidos del día"
+              },
+              "when": {
+                "fact": "bench_users",
+                "at_least": 1
+              },
+              "after": {
+                "en": "Jules wrote it on the board, below the last order.",
+                "es": "Jules lo apuntó en la pizarra, debajo del último pedido."
+              },
+              "else": {
+                "en": "\"Then it can wait for good,\" said Jules. \"Nobody asked me about that bench.\" The check did not take place.",
+                "es": "«Entonces puede esperar para siempre», dijo Jules. «Nadie me preguntó por ese banco.» La revisión no se hizo."
+              },
+              "do": [
+                {
+                  "do": "bench_check",
+                  "worker": 1,
+                  "in": 125,
+                  "wait": 8,
+                  "after": {
+                    "en": "Jules checked the bench just before the end of the shift.",
+                    "es": "Jules revisó el banco justo antes de acabar el turno."
+                  },
+                  "else": {
+                    "en": "The last order was still on the bench when the shift ended. Nobody checked it.",
+                    "es": "El último pedido seguía en el banco cuando acabó el turno. Nadie lo revisó."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Yes, leave it: a good arrangement should last longer than one day",
+                "es": "Sí, déjalo: un buen arreglo debe durar más de un día"
+              },
+              "after": {
+                "en": "Jules nodded and picked up the next order.",
+                "es": "Jules asintió y cogió el siguiente pedido."
+              },
+              "do": []
+            }
+          ]
+        }
+      ],
+      "play_goals": [
+        {
+          "id": "orders",
+          "fact": "kept_today",
+          "at_least": 5,
+          "text": {
+            "en": "At least 5 of the first day's 8 orders go out on time",
+            "es": "Al menos 5 de los 8 pedidos del primer día salen a tiempo"
+          }
+        },
+        {
+          "id": "minutes",
+          "fact": "minutes_saved",
+          "at_least": 4,
+          "text": {
+            "en": "Looking for things takes at least 4 minutes less on each order",
+            "es": "Buscar cosas lleva al menos 4 minutos menos en cada pedido"
+          }
+        },
+        {
+          "id": "held",
+          "fact": "gain_held",
+          "at_least": 1,
+          "text": {
+            "en": "A shift later, the improvement is still there",
+            "es": "Un turno después, la mejora sigue ahí"
+          }
+        }
+      ],
+      "play_debrief": {
+        "en": "On the second evening, looking for things takes {search} minutes per order; it began at 6. Of the first day's 8 orders, {kept_today} went out on time. Of the second day's orders, {kept_tomorrow} did.",
+        "es": "La segunda tarde, buscar cosas lleva {search} minutos por pedido; al principio eran 6. De los 8 pedidos del primer día, {kept_today} salieron a tiempo. De los del segundo día, {kept_tomorrow}."
+      },
+      "play_also": [
+        {
+          "fact": "gain_held",
+          "at_least": 1,
+          "en": "The bench is as good as when you left it.",
+          "es": "El banco está tan bien como lo dejaste."
+        },
+        {
+          "fact": "gain_held",
+          "at_most": 0,
+          "en": "Nobody can say that the improvement lasted: either it was never written down, or the bench had slipped back.",
+          "es": "Nadie puede decir que la mejora durase: o nunca se escribió, o el banco había vuelto atrás."
+        },
+        {
+          "fact": "kept_today",
+          "at_most": 4,
+          "en": "Stopping later felt safer, but every order before the stop still paid the six minutes.",
+          "es": "Parar más tarde parecía más seguro, pero cada pedido anterior a la parada siguió pagando los seis minutos."
+        },
+        {
+          "fact": "bench_users",
+          "at_most": 0,
+          "en": "The people who work at the bench were not asked, so nobody there sees the check as their job.",
+          "es": "A quienes trabajan en el banco no se les preguntó, así que allí nadie ve la revisión como tarea suya."
+        },
+        {
+          "fact": "search",
+          "at_least": 0,
+          "en": "\n\nStopping people costs time straight away. The gain comes in small pieces, one order at a time, so it helps most when you stop early. The last ten minutes, for writing down what was agreed and who checks it, are the easiest to give away and the hardest to get back.\n\nBe careful with the claim. The minutes are measured. They are not money: the crew was paid the same. What changed is how many orders were ready when the customer expected them.\n\nYou chose what to test. Jules decided who could stop and when, and the people at the bench decide every day whether it stays that way.",
+          "es": "\n\nParar a la gente cuesta tiempo al momento. La ganancia llega en trozos pequeños, pedido a pedido, así que ayuda más si se para pronto. Los últimos diez minutos, para escribir lo acordado y quién lo revisa, son los más fáciles de regalar y los más difíciles de recuperar.\n\nCuidado con lo que afirmas. Los minutos están medidos. No son dinero: el equipo cobró lo mismo. Lo que cambió es cuántos pedidos estaban listos cuando el cliente los esperaba.\n\nTú elegiste qué probar. Jules decidió quién podía parar y cuándo, y quienes trabajan en el banco deciden cada día si se queda así."
+        }
+      ],
+      "play_best": [
+        2,
+        1,
+        1,
+        1,
+        0
+      ],
+      "play_tradeoffs": [
+        {
+          "choice": {
+            "en": "Stop early in the shift",
+            "es": "Parar pronto en el turno"
+          },
+          "gain": {
+            "en": "Every later order takes less time.",
+            "es": "Cada pedido posterior lleva menos tiempo."
+          },
+          "cost": {
+            "en": "The bench stands still while orders are waiting.",
+            "es": "El banco se para con pedidos esperando."
+          }
+        },
+        {
+          "choice": {
+            "en": "Ask for three people instead of two",
+            "es": "Pedir tres personas en lugar de dos"
+          },
+          "gain": {
+            "en": "There is time to change everything and still write it down.",
+            "es": "Hay tiempo para cambiarlo todo y además dejarlo por escrito."
+          },
+          "cost": {
+            "en": "Sixty working minutes instead of forty, and cutting stops too.",
+            "es": "Sesenta minutos de trabajo en lugar de cuarenta, y el corte también se para."
+          }
+        },
+        {
+          "choice": {
+            "en": "Keep ten minutes for the written page",
+            "es": "Guardar diez minutos para la página escrita"
+          },
+          "gain": {
+            "en": "Someone knows what to check, and when.",
+            "es": "Alguien sabe qué revisar y cuándo."
+          },
+          "cost": {
+            "en": "A few things stay on the bench that could have gone.",
+            "es": "Se quedan en el banco algunas cosas que podrían haberse ido."
+          }
+        }
+      ],
       "tradeoffs": [
         {
           "choice": {
