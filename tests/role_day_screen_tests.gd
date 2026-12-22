@@ -5,6 +5,7 @@ extends "res://tests/test_case.gd"
 const RoleDay=preload("res://game/sim/role_day.gd")
 const Ui=preload("res://game/ui/role_day_ui.gd")
 const L=preload("res://game/ui/localization.gd")
+const RoleDayUi=preload("res://game/ui/role_day_ui.gd")
 const ID="production_operator"
 const SAFE=[0,0,0]     # stop and tell, keep it off, say what you saw
 const CARELESS=[2,2,1] # say nothing, leave it, "it is probably fine"
@@ -21,6 +22,9 @@ func press(text: String) -> bool:
 
 func run() -> void:
 	L.install()
+	L.select_locale("es")
+	check(RoleDayUi.seen("Assembly, Inspection")==L.t("Assembly")+", "+L.t("Inspection") and L.t("Assembly")!="Assembly","a list of machines is in Spanish: "+RoleDayUi.seen("Assembly, Inspection"))
+	check(RoleDayUi.seen("")=="—","an empty value shows a dash")
 	L.select_locale("en")
 	var safe: Dictionary=RoleDay.play(ID,SAFE)
 	var careless: Dictionary=RoleDay.play(ID,CARELESS)

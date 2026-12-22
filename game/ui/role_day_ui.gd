@@ -46,6 +46,12 @@ static func show_area(game, area: Array) -> void:
 	game.report_scroll.set_deferred("scroll_vertical",0)
 	game.open_detail_report()
 
+## A seen value in the player's language; a list of machines is translated name by name.
+static func seen(value: String) -> String:
+	if value.is_empty(): return "—"
+	var whole: String=L.dynamic(value)
+	return whole if whole!=value else ", ".join(Array(value.split(", ")).map(func(part): return L.dynamic(part)))
+
 static func show_day(game, id: String, picks: Array) -> void:
 	var spanish: bool=L.spanish()
 	var role: Dictionary=RoleDay.roles()[id]
@@ -53,7 +59,7 @@ static func show_day(game, id: String, picks: Array) -> void:
 	game.clear_report_links()
 	game.session_panels.set_report_style("ROLE DAYS")
 	var happened: String="" if day.log.is_empty() else L.t("What happened")+"\n"+"\n".join(day.log.map(func(line): return "• "+L.dynamic(line)))
-	var sees: String="\n".join(day.view.sees.map(func(row): return "%s: %s" % [row.label,L.dynamic(row.value) if not str(row.value).is_empty() else "—"]))
+	var sees: String="\n".join(day.view.sees.map(func(row): return "%s: %s" % [row.label,seen(str(row.value))]))
 	var lines: Array[String]=[]
 	if not day.done:
 		# The question comes first: a compact window shows the first lines until Details is opened.
