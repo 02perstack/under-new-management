@@ -3378,6 +3378,7 @@ func dismantle_station(index: int) -> String:
 	if station.has("planned_service"): return "Cancel pending maintenance before dismantling this station."
 	if station_records_from(index): return "Maintenance, safety or hazard records name this machine by position. Relocate it instead."
 	if UtilityInterruption.open_outage(s): return "Restore the power outage before dismantling a machine."
+	if Crew.open_follow_up_at(s,index): return "Close the open follow-up on this machine before dismantling it."
 	var names_it: Callable=func(move): return [move.from,move.to].any(func(end): return end.kind=="station" and int(end.index)>=index)
 	var moves: Array=s.get("fleet",{}).get("moves",[])
 	if moves.any(func(move): return move.status!="Done" and names_it.call(move)): return "Wait for the vehicle loads to arrive before dismantling a machine."
@@ -3392,8 +3393,7 @@ func dismantle_station(index: int) -> String:
 	for worker in s.workers:
 		if worker.station>index: worker.station-=1
 	UtilityInterruption.drop_station(s,index)
-	SafetyAuthority.drop_station(s,index)
-	SafetyErgonomics.drop_station(s,index)
+	renumber_station_records(index,-1)
 	record_layout(before,-credit,index)
 	layout_history.back().merge({"context_before":context,"context_after":layout_context()},true)
 	spend(-credit)
@@ -3402,6 +3402,26 @@ func dismantle_station(index: int) -> String:
 	var message="Dismantled %s. Resale credit: %s." % [TYPES[station.kind],dollars(credit)]
 	log_event(message)
 	return message
+
+## Records that name machines by position follow the list: by -1 when the machine at `index` goes, 1 when it is put back.
+func renumber_station_records(index: int, by: int) -> void:
+	for system in [SafetyAuthority,SafetyErgonomics]:
+		if by<0: system.drop_station(s,index)
+		else: system.insert_station(s,index)
+	if s.has("floor_walks"): s.floor_walks=shifted(s.floor_walks,index,by)
+	if s.has("safety_walk"):
+		for part in ["key","notes"]: s.safety_walk[part]=shifted(s.safety_walk[part],index,by)
+	for worker in s.workers:
+		if not worker.get("duty",{}).has("station"): continue
+		var at: int=int(worker.duty.station)
+		if by<0 and at==index: worker.duty.erase("station")
+		elif at>=index: worker.duty.station=at+by
+
+static func shifted(entries: Array, index: int, by: int) -> Array:
+	var kept: Array=entries.filter(func(entry): return by>0 or int(entry.station)!=index)
+	for entry in kept:
+		if int(entry.station)>=index: entry.station=int(entry.station)+by
+	return kept
 
 ## True when a stored record names this machine or a later one by its position, which removal would shift.
 func station_records_from(index: int) -> bool:
@@ -3469,14 +3489,11 @@ func apply_layout_history(edit: Dictionary, forward: bool) -> String:
 		return "The edit would block a worker, batch, or station access. Leave a clear path, or choose another tile."
 	if edit.removed<0:
 		for gone in range(previous.size()-1,s.stations.size()-1,-1):
-			SafetyAuthority.drop_station(s,gone)
-			SafetyErgonomics.drop_station(s,gone)
+			renumber_station_records(gone,-1)
 	elif forward:
-		SafetyAuthority.drop_station(s,edit.removed)
-		SafetyErgonomics.drop_station(s,edit.removed)
+		renumber_station_records(edit.removed,-1)
 	else:
-		SafetyAuthority.insert_station(s,edit.removed)
-		SafetyErgonomics.insert_station(s,edit.removed)
+		renumber_station_records(edit.removed,1)
 	if edit.removed>=0:
 		for worker in s.workers:
 			if forward and worker.station>edit.removed: worker.station-=1

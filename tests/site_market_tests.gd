@@ -8,6 +8,9 @@ const Sites=preload("res://game/sim/site_market.gd")
 const Placement=preload("res://game/sim/site_placement.gd")
 const Save=preload("res://game/sim/save_validation.gd")
 const L=preload("res://game/ui/localization.gd")
+const People=preload("res://game/sim/people.gd")
+const Walk=preload("res://game/sim/safety_walk.gd")
+const Drills=preload("res://game/sim/safety_drills.gd")
 
 var game
 
@@ -21,9 +24,11 @@ func run() -> void:
 	second_site_switch_and_orders()
 	both_sites_run()
 	save_rules()
+	a_dismantled_machine_leaves_a_game_that_saves()
+	a_sent_crew_member_leaves_a_game_that_saves()
 	await sites_desk()
 	if failures.is_empty():
-		print("PASS: site market: the market lists size, price and rent; a nearly full site warns; a relocation quotes its cost and time, closes the floor, moves or sells the chosen machines, keeps cash, crew, orders and history, and posts balanced entries with unique refs; a second site keeps its own floor, both run on the shared clock, switches, takes the orders sent to it and survives save and reload; the Sites desk drives it ACC-740 ACC-741 ACC-742 ACC-1380 (%d checks)" % checks)
+		print("PASS: site market: the market lists size, price and rent; a nearly full site warns; a relocation quotes its cost and time, closes the floor, moves or sells the chosen machines, keeps cash, crew, orders and history, and posts balanced entries with unique refs; a second site keeps its own floor, both run on the shared clock, switches, takes the orders sent to it and survives save and reload; the Sites desk drives it ACC-740 ACC-741 ACC-742 ACC-1380 ACC-3662 (%d checks)" % checks)
 	quit(1 if not failures.is_empty() else 0)
 
 
@@ -213,6 +218,80 @@ func both_sites_run() -> void:
 	run_until(round_trip,int(model.s.minute))
 	check(int(model.s.sites.parked.canal.floor.stations[0].worked)>done and healthy(model),"the second site worked its order while the first was in view")
 	check(JSON.stringify(round_trip.s.sites,"",true)==JSON.stringify(model.s.sites,"",true),"a reloaded save runs both sites the same way")
+
+
+## What saving would say: the state as the file holds it, through the check save_game() makes.
+func save_problem(model) -> String:
+	return Save.problem(Save.normalize(JSON.parse_string(JSON.stringify(model.s))))
+
+
+## Records name machines by position, so taking one out of the list must move or drop them.
+func a_dismantled_machine_leaves_a_game_that_saves() -> void:
+	for gone in [3,0]:
+		var model=Model.new()
+		model.start_business(0)
+		for kind in [0,1,2,0]: model.place(kind,Vector2i(3+model.s.stations.size()*2,4))
+		check(model.s.stations.size()==4,"four machines to start")
+		for at in 4: People.floor_walk(model,at)
+		model.s[Walk.KEY]={"minute":int(model.s.minute),"key":[{"station":3,"category":"layout"},{"station":1,"category":"layout"}],"notes":[],"closed":false}
+		for at in 4: Walk.note(model,at,"layout","Items left in the aisle")
+		model.s.workers[0].duty={"kind":"","until":0,"count":0,"station":3}
+		model.s.workers[1].duty={"kind":"","until":0,"count":0,"station":1}
+		check(save_problem(model)=="","the game saves before: "+save_problem(model))
+		var seen: Array=model.s.floor_walks.map(func(walk): return [int(walk.station),walk.text])
+		check(model.dismantle_station(gone).begins_with("Dismantled"),"the machine goes")
+		check(save_problem(model)=="","the game saves after machine %d goes: %s" % [gone,save_problem(model)])
+		var left: Array=seen.filter(func(row): return row[0]!=gone).map(func(row): return [row[0]-1 if row[0]>gone else row[0],row[1]])
+		check(model.s.floor_walks.map(func(walk): return [int(walk.station),walk.text])==left,"each visit still names its own machine")
+		check(model.s[Walk.KEY].notes.size()==3 and model.s.workers[0].duty.get("station",-1)==(-1 if gone==3 else 2) and int(model.s.workers[1].duty.station)==(1 if gone==3 else 0),"notes and idle duties follow too")
+		check(model.undo_layout()=="Layout change undone." and save_problem(model)=="","and after undo: "+save_problem(model))
+		check(model.s.floor_walks.map(func(walk): return [int(walk.station),walk.text])==seen.filter(func(row): return row[0]!=gone),"undo gives the visits their old numbers back")
+		check(model.redo_layout()=="Layout change redone." and save_problem(model)=="","and after redo: "+save_problem(model))
+	var model=Model.new()
+	model.start_business(0)
+	model.place(0,Vector2i(3,4))
+	People.floor_walk(model,0)
+	check(model.undo_layout()=="Layout change undone." and save_problem(model)=="","undoing the purchase of a visited machine saves: "+save_problem(model))
+	model=owner()
+	var last: int=model.s.stations.size()-1
+	People.floor_walk(model,last)
+	People.assign_walk_follow_up(model,0,0,"Clear the aisle",5)
+	check(model.dismantle_station(last).begins_with("Close the open follow-up"),"a machine with an open follow-up stays")
+	run_until(model,int(model.s.minute)+6)
+	check(People.review_walk_follow_up(model,0,"Aisle is clear",true).length()>0 and model.s.floor_walks[0].follow_up.status=="closed","the follow-up is closed")
+	check(not model.dismantle_station(last).begins_with("Close the open follow-up") and save_problem(model)=="","then it no longer holds the machine: "+save_problem(model))
+
+
+## Records also name crew by position, and stay with the floor they were made on.
+func a_sent_crew_member_leaves_a_game_that_saves() -> void:
+	var model=owner()
+	var last: int=model.s.workers.size()-1
+	var name: String=model.s.workers[last].name
+	for at in model.s.stations.size(): People.floor_walk(model,at)
+	model.s.floor_walks[0].worker=last
+	model.s.crew_plan=model.empty_crew_plan()
+	model.s.crew_plan[0]=last
+	model.s.crew_rapport={"0:1":4,"1:%d" % last:2}
+	model.s.jobs[0].last_operator=last
+	model.s.jobs[1].last_operator=1
+	Drills.data(model)
+	model.s[Drills.KEY].wardens=[1,last]
+	model.s[Drills.KEY].first_aiders=[last]
+	People.assign_walk_follow_up(model,0,last,"Clear the aisle",5)
+	check(save_problem(model)=="","the game saves before the second site: "+save_problem(model))
+	var before: String=JSON.stringify(model.s)
+	var refused: String=Sites.open_site(model,"canal")
+	check(refused.contains(name) and JSON.stringify(model.s)==before,"someone with an open follow-up stays, and nothing is spent: "+refused)
+	run_until(model,int(model.s.minute)+6)
+	People.review_walk_follow_up(model,0,"Aisle is clear",true)
+	check(Sites.open_site(model,"canal").contains("Opened") and save_problem(model)=="","the second site opens and the game saves: "+save_problem(model))
+	check(int(model.s.floor_walks[0].worker)==-1 and model.s[Drills.KEY].wardens==[1] and int(model.s.crew_plan[0])==-1 and model.s.crew_rapport.keys()==["0:1"] and not model.s.jobs[0].has("last_operator"),"their name leaves the visit, the drill list, the crew plan and the pairs who work well together")
+	var walks: int=model.s.floor_walks.size()
+	check(Sites.switch(model,"canal").contains("Now running") and save_problem(model)=="" and not model.s.has("floor_walks"),"the new site starts without the old floor's records and saves: "+save_problem(model))
+	run_until(model,int(model.s.minute)+5)
+	check(Sites.switch(model,"hq").contains("Now running") and model.s.floor_walks.size()==walks and save_problem(model)=="","the records are there on return: "+save_problem(model))
+	model.s.business.night={"from":int(model.s.minute),"until":int(model.s.minute)+60,"crew":[1]}
+	check(save_problem(model)=="" and Sites.switch(model,"canal").contains("could not be saved") and Sites.current(model.s)=="hq" and save_problem(model)=="","a switch that would break saving is refused: "+save_problem(model))
 
 
 func save_rules() -> void:

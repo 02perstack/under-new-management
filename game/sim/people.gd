@@ -817,6 +817,17 @@ static func valid_walks(state: Dictionary) -> bool:
 		if walk.has("follow_up") and not valid_walk_follow_up(walk.follow_up,state): return false
 	return true
 
+## True while a visit to this machine has a follow-up nobody has closed.
+static func open_follow_up_at(state: Dictionary, station: int) -> bool:
+	return state.get("floor_walks",[]).any(func(walk): return int(walk.station)==station and walk.get("follow_up",{}).get("status","closed")!="closed")
+
+## The last crew member leaves this floor's list: visits keep what was seen but no longer name them.
+## A follow-up they closed goes with them; an open one stays, and open_site refuses until it is closed.
+static func drop_walk_worker(state: Dictionary, index: int) -> void:
+	for walk in state.get("floor_walks",[]):
+		if int(walk.worker)==index: walk.worker=-1
+		if walk.has("follow_up") and int(walk.follow_up.owner)==index and walk.follow_up.status=="closed": walk.erase("follow_up")
+
 ## An accountable response stays beside the original observation; review is not acceptance proof.
 static func assign_walk_follow_up(model, index: int, owner: int, action: String, delay: int) -> String:
 	var walks: Array=model.s.get("floor_walks",[])

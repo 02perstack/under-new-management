@@ -71,11 +71,12 @@ static func debrief(model) -> Dictionary:
 	return {"found":walk.key.size()-missed.size(),"total":walk.key.size(),"score":score,"best":walk.key.size()*2,"missed":missed,
 		"not_found":walk.notes.filter(func(n): return points(walk,n)==0).size()}
 
+## Notes are capped in note(); a dismantled machine takes its findings out of the key, so the key does not limit them here.
 static func valid_state(state: Dictionary) -> bool:
 	if not state.has(KEY): return true
 	var w=state[KEY]
 	if not w is Dictionary or w.size()!=4 or not w.get("closed") is bool or not Units.whole(w.get("minute"),0,int(state.minute)): return false
-	if not w.get("key") is Array or w.key.size()>MAX_FINDINGS or not w.get("notes") is Array or w.notes.size()>w.key.size()+SPARE_NOTES: return false
+	if not w.get("key") is Array or w.key.size()>MAX_FINDINGS or not w.get("notes") is Array or w.notes.size()>MAX_FINDINGS+SPARE_NOTES: return false
 	var last: int=state.stations.size()-1
 	for k in w.key:
 		if not k is Dictionary or not Units.whole(k.get("station"),0,last) or k.get("category") not in Work.CATEGORIES: return false
