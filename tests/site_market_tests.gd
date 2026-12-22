@@ -252,7 +252,7 @@ func a_dismantled_machine_leaves_a_game_that_saves() -> void:
 		check(model.s.floor_walks.map(func(walk): return [int(walk.station),walk.text])==left,"each visit still names its own machine")
 		check(model.s[Walk.KEY].notes.size()==3 and model.s.workers[0].duty.get("station",-1)==(-1 if gone==3 else 2) and int(model.s.workers[1].duty.station)==(1 if gone==3 else 0),"notes and idle duties follow too")
 		check(model.undo_layout()=="Layout change undone." and save_problem(model)=="","and after undo: "+save_problem(model))
-		check(model.s.floor_walks.map(func(walk): return [int(walk.station),walk.text])==seen.filter(func(row): return row[0]!=gone),"undo gives the visits their old numbers back")
+		check(model.s.floor_walks.map(func(walk): return [int(walk.station),walk.text])==seen,"undo gives every visit back with its old number, the dismantled machine's too")
 		check(model.redo_layout()=="Layout change redone." and save_problem(model)=="","and after redo: "+save_problem(model))
 	var model=Model.new()
 	model.start_business(0)
