@@ -4862,6 +4862,7 @@ const EVENTS={
 	"starting and shipping stopped":"inicios y envíos parados",
 	"everything stopped":"todo parado",
 	"Orders on paper slips: %s":"Pedidos con nota en papel: %s",
+	"Someone now at another site":"Alguien que ahora trabaja en otra sede",
 	"%s entered the slips by minute %d.":"%s terminó de pasar las notas en el minuto %d.",
 	"%s is entering the slips until minute %d.":"%s pasa las notas al sistema hasta el minuto %d.",
 	"Outage %d: start working on paper":"Caída %d: empezar a trabajar en papel",

@@ -66,7 +66,7 @@ func show_records() -> void:
 		var slips: Array=event.get("slips",[])
 		lines.append(L.f("Outage %d · minute %d to %d · %s · %s",[id,int(event.start),int(event.end),L.t(event.state),L.t({"manual_fallback":"on paper","shift_work":"starting and shipping stopped","controlled_shutdown":"everything stopped"}[event.response])]))
 		if not slips.is_empty(): lines.append("  "+L.f("Orders on paper slips: %s",", ".join(slips.map(func(order): return "%02d" % (int(order)+1)))))
-		if event.has("entry"): lines.append("  "+(L.f("%s entered the slips by minute %d.",[worker_name(int(event.entry.by)),int(event.entry.until)]) if Crisis.caught_up(s(),event) else L.f("%s is entering the slips until minute %d.",[worker_name(int(event.entry.by)),int(event.entry.until)])))
+		if event.has("entry"): lines.append("  "+(L.f("%s entered the slips by minute %d.",[writer(int(event.entry.by)),int(event.entry.until)]) if Crisis.caught_up(s(),event) else L.f("%s is entering the slips until minute %d.",[writer(int(event.entry.by)),int(event.entry.until)])))
 		var running: bool=event.state in ["scheduled","active"]
 		if running and event.response=="shift_work": link(L.f("Outage %d: start working on paper",id),func(): act(Crisis.respond(model(),id,"manual_fallback"),show_records))
 		if running and event.response=="manual_fallback": link(L.f("Outage %d: stop starting and shipping",id),func(): act(Crisis.respond(model(),id,"shift_work"),show_records))
@@ -82,6 +82,8 @@ func show_records() -> void:
 			link(L.f("Outage %d: check the records and close it (%s)",[id,worker_name(boss)]),func(): act(Maintenance.recover(model(),id,boss),show_records))
 	desk_links()
 	finish(lines)
+
+func writer(by: int) -> String: return worker_name(by) if by>=0 else L.t("Someone now at another site")
 
 func start(response: String) -> void:
 	act(Maintenance.disrupt(model(),"systems",int(s().minute),OUTAGE_MINUTES,response),show_records)
