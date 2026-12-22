@@ -293,7 +293,7 @@ func open_owner_book() -> void:
 	var state: Dictionary=main.model.s
 	var stage=career_stage()
 	var levels=["First customer","Local workshop","Production team","Growing factory","Regional operator","Industrial leader"]
-	var goals=["Pick a job and watch the crew make it. You can pause to build.","Deliver three jobs and finish a Mk 2 upgrade.","Deliver eight jobs and build a fourth machine.","Open a second site when you can cover the fit-out and wages.","Deliver on time from three sites and reach twenty on-time jobs.","Keep all sites staffed and protect delivery promises."]
+	var goals=["Pick an order and watch the crew make it. You can pause to build.","Deliver three orders and finish a Mk 2 upgrade.","Deliver eight orders and build a fourth machine.","Open a second site when you can cover the fit-out and wages.","Deliver on time from three sites and reach twenty on-time orders.","Keep all sites staffed and protect delivery promises."]
 	var band=HBoxContainer.new()
 	page.add_child(band)
 	for i in levels.size():
@@ -526,7 +526,7 @@ func open_casual_orders() -> void:
 			next.text=L.t("Unlocked")+"   "+L.t(offers[2 if shipped==1 else (3 if shipped==3 else 4)].name)+"\n"+next.text
 		if shipped>=3:
 			next.text+="\n"+L.t("Priority work available · 42 min deadline" if reliable_run() else "Three on-time deliveries in a row bring back priority work.")
-		if shipped==0: next.text+="\n"+L.t("Accept a job to start the line. Follow the order to dispatch. Upgrade after delivery.")
+		if shipped==0: next.text+="\n"+L.t("Accept an order to start the line. Follow the order to dispatch. Upgrade after delivery.")
 
 	if shipped==0:
 		# #1346: the first order dialog shows two buttons; what unlocks next and the owner book wait behind "More details".

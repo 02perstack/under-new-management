@@ -22,8 +22,7 @@ var shown_state: int=0
 
 func act(message: String, reopen: Callable) -> void:
 	# An action that changed nothing was refused (ACC-970).
-	if main.model.s.hash()==shown_state: main.refuse(L.dynamic(message))
-	else: main.set_status(L.dynamic(message))
+	main.answer(message if main.model.s.hash()==shown_state else "",message)
 	main.refresh()
 	reopen.call()
 

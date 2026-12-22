@@ -182,6 +182,7 @@ var change_marker: ChangeMarker
 var chips: Array[PanelContainer]=[]
 var rail: Array[Button]=[]
 var overlay_box: PanelContainer
+var tool_height: float=0.0
 var strip_under: float=72.0  ## #68: the first free row under the top strip
 var overlay_chips: Array[Button]=[]
 var walls_box: PanelContainer
@@ -272,6 +273,7 @@ var cancel_move_button: Button
 const NOTICE_MS=6000
 const NOTICE_FADE_MS=800
 var notice_text: String=""
+var status_font: int=14
 var notice_until: int=0
 var notice_left: float=100.0
 var goals_box: Panel  ## #72: the shift's goals, directly above the notices
@@ -477,7 +479,10 @@ func desk_open() -> bool:
 	return dock_panels().any(func(panel: Control) -> bool: return panel!=null and panel.visible)
 
 func install_docking() -> void:
-	for panel in dock_panels(): panel.visibility_changed.connect(dock.bind(panel))
+	for panel in dock_panels():
+		panel.visibility_changed.connect(dock.bind(panel))
+		# #62: at once, so focus can go back to the control the desk stood on.
+		panel.visibility_changed.connect(func(): if not panel.visible: yield_to_desk())
 
 func dock(opened: Control) -> void:
 	if not opened.visible: return
@@ -720,6 +725,9 @@ func make_value_chip(variation: String) -> Array:
 
 func make_worker_card() -> void:
 	worker_card=PanelContainer.new()
+	worker_card.resized.connect(dock_card)
+	# #62: wrapped text asks for a tall box before it knows its width; the card then comes back to its content.
+	worker_card.minimum_size_changed.connect(worker_card.reset_size)
 	worker_card.name="SelectedWorker"
 	root.add_child(worker_card)
 	var stack=VBoxContainer.new()
@@ -1062,6 +1070,11 @@ func layout(is_compact: bool, extra: int) -> void:
 	# A strip button with large text can stand taller than the row; everything below starts under the tallest.
 	for button in top_buttons+[host.play_button]: under=maxf(under,button.position.y+button.size.y+8.0)
 	strip_under=under
+	# #62: large text folds the top strip onto two rows; the experiment desk starts below both.
+	if host.experiment_panel!=null:
+		host.experiment_panel.position.y=maxf(160.0,under)
+		host.experiment_panel.get_child(0).custom_minimum_size.y=705.0-host.experiment_panel.position.y
+		host.experiment_panel.reset_size()
 	place(host.compare,Rect2(320,under,800,(52 if compact else 36)),(body-4 if compact else 11+extra))
 	host.compare.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	host.compare.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
@@ -1078,11 +1091,13 @@ func layout(is_compact: bool, extra: int) -> void:
 	var rail_size: Vector2=Vector2.ONE*maxf(60.0,UiTheme.on_screen(46.0,window)) if compact else Vector2(60,58)
 	# The whole rail fits above the bottom edge, even in the smallest window.
 	if compact: rail_size=Vector2.ONE*maxf(44.0,minf(rail_size.x,floorf((886.0-rail_top)/rail.size())-6.0))
+	# #62: the order book starts at 98, so a widened rail moves towards the edge instead of under it.
+	var rail_left: float=minf(20.0,92.0-rail_size.x)
 	# #326: everything on the left starts clear of the rail, which a small window widens.
-	var left: float=maxf(100.0,20.0+rail_size.x+12.0)
+	var left: float=maxf(100.0,rail_left+rail_size.x+12.0)
 	for index in rail.size():
 		var button: Button=rail[index]
-		place(button,Rect2(20,rail_top+index*(rail_size.y+6),rail_size.x,rail_size.y),(18 if compact else 11)+extra)
+		place(button,Rect2(rail_left,rail_top+index*(rail_size.y+6),rail_size.x,rail_size.y),(18 if compact else 11)+extra)
 		button.add_theme_constant_override("h_separation",0)
 		button.add_theme_font_override("font",UiTheme.strong_font())
 		# Icon-only in compact: a larger glyph centred in the square; otherwise above the caption.
@@ -1115,6 +1130,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	var status_top: float=crew_box.position.y-(46 if compact else 40)
 	place(status_box,Rect2(left,status_top,1200-left,(38 if compact else 32)))
 	place(host.status,Rect2(left+12,status_top+4,1176-left,(30 if compact else 24)),(int(UiTheme.on_screen(14.0,window)) if compact else 14)+extra)
+	status_font=host.status.get_theme_font_size("font_size")
 	place(next_goal,Rect2(left,status_top,1200-left,status_box.size.y),host.status.get_theme_font_size("font_size"))
 	host.status.autowrap_mode=TextServer.AUTOWRAP_OFF
 	host.status.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -1139,6 +1155,13 @@ func layout(is_compact: bool, extra: int) -> void:
 	var tool_size: Vector2=Vector2(220,maxf(54.0,target)) if compact else Vector2(196,UiTheme.TARGET)
 	# #43: the tool grid wraps before the camera buttons and mini-map.
 	var per_row: int=clampi(int((camera_box.position.x-left)/(tool_size.x+8)),3,5)
+	# #62: a long name or price wraps to a second line, so the rows are as tall as the tallest tool.
+	for tool in host.build_tools:
+		tool.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		tool.add_theme_font_size_override("font_size",body)
+		tool.size=tool_size
+		tool_size.y=maxf(tool_size.y,tool.size.y)
+	tool_height=tool_size.y
 	var tools_top: float=status_top-10-ceili(float(host.build_tools.size())/per_row)*(tool_size.y+8)
 	for index in host.build_tools.size():
 		var tool: Button=host.build_tools[index]
@@ -1175,7 +1198,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	# Inspector column and drawers sit under the overlay row.
 	place(worker_card,Rect2(1138,overlay_top,284,0))
 	worker_card.custom_minimum_size.x=(360 if compact else 284)
-	if compact: worker_card.position.x=1420-360
+	dock_card()
 	for label in [worker_role,worker_profile,worker_energy,worker_mood,worker_now,worker_statuses,worker_notice]: label.add_theme_font_size_override("font_size",body-1)
 	worker_name.add_theme_font_size_override("font_size",value+3)
 	for button in worker_buttons: button.add_theme_font_size_override("font_size",body)
@@ -1311,6 +1334,10 @@ func sync_crew() -> void:
 			avatar.queue_redraw()
 	layout_crew()
 
+
+## #62: a long machine name or large text widens the card; it grows to the left, never off the window.
+func dock_card() -> void:
+	worker_card.position.x=1422.0-maxf(worker_card.size.x,worker_card.get_combined_minimum_size().x)
 
 func sync_worker_card() -> void:
 	var index: int=host.selected_worker
@@ -1597,6 +1624,8 @@ func sync() -> void:
 	if placing: shelf.hide()
 	for tool in host.build_tools: tool.visible=host.build_mode and not placing
 	if placing: rooms_button.hide()
+	# A new language or price can need a taller row than the last layout measured.
+	if host.build_mode and host.build_tools.any(func(tool): return tool.size.y>tool_height+0.5): layout(compact,text_extra)
 	rotate_button.position=Vector2(1260,camera_box.position.y-rotate_slot.size.y-8) if card_move or placing else rotate_slot.position
 	cancel_move_button.text=L.t("Cancel placement" if placing else "Cancel move")
 	cancel_move_button.visible=card_move or placing
@@ -1669,7 +1698,7 @@ func sync_goals() -> void:
 	# #64: the scenario opens with what it practises.
 	var practised: Array=ConceptIndex.for_session(host.model)
 	if not practised.is_empty(): lines.append(L.f("Practising: %s",", ".join(practised)))
-	var header: String=L.t("JOB TICKET")
+	var header: String=L.t("ORDER TICKET")
 	if host.tracked_order>=0 and host.tracked_order<host.model.s.jobs.size():
 		var job: Dictionary=host.model.s.jobs[host.tracked_order]
 		# #432 Stage 57: the followed order says where it stands, through delivery and payment.
@@ -1771,7 +1800,7 @@ func layout_floor_shortcuts() -> void:
 	var start: float=goals_box.position.x+goals_box.size.x+10.0
 	# #62: an open drawer stands over the ticket's place; the shortcuts start clear of its actions.
 	if not host.active_drawer.is_empty():
-		for node in host.orders_drawer+host.station_drawer:
+		for node in host.orders_drawer:
 			if node is Control and node.visible: start=maxf(start,node.get_global_rect().end.x+10.0)
 	var available: float=camera_box.position.x-start-24.0
 	var heights: float=ghost_button.size.y
@@ -1811,7 +1840,12 @@ func sync_notice(now_ms: int) -> void:
 		notice_text=host.status.text
 		notice_until=now_ms+NOTICE_MS
 		var font: Font=host.status.get_theme_font("font")
-		var wide: float=font.get_string_size(notice_text,HORIZONTAL_ALIGNMENT_LEFT,-1,host.status.get_theme_font_size("font_size")).x+28.0
+		# #62: a long notice in a small window gets smaller, never below 12 pixels on screen, before it is cut short.
+		var least: int=mini(status_font,ceili(UiTheme.on_screen(12.0,host.get_window().size)))
+		var fitted: int=status_font
+		while fitted>least and font.get_string_size(notice_text,HORIZONTAL_ALIGNMENT_LEFT,-1,fitted).x+28.0>1200.0-notice_left: fitted-=1
+		host.status.add_theme_font_size_override("font_size",fitted)
+		var wide: float=font.get_string_size(notice_text,HORIZONTAL_ALIGNMENT_LEFT,-1,fitted).x+28.0
 		status_box.size.x=minf(wide,1200.0-notice_left)
 		host.status.size.x=status_box.size.x-24.0
 	var left_ms: int=notice_until-now_ms
@@ -1819,7 +1853,8 @@ func sync_notice(now_ms: int) -> void:
 	if not notice_text.is_empty() and left_ms>0:
 		alpha=1.0 if host.reduced_motion else clampf(float(left_ms)/NOTICE_FADE_MS,0.0,1.0)
 	if not reason.is_empty() and notice_text==reason: alpha=1.0
-	if host.report_panel.visible or host.people_panel.visible: alpha=0.0
+	# #69: the answer to a desk action stays in sight under the desk; it hides only where a desk covers the line.
+	if dock_panels().any(func(panel: Control) -> bool: return panel!=null and panel.visible and panel.get_global_rect().intersects(status_box.get_global_rect())): alpha=0.0
 	status_box.modulate.a=alpha
 	host.status.modulate.a=alpha
 	next_goal.visible=alpha==0.0 and goals_box.visible and not ticket_open and not next_goal.text.is_empty()
@@ -2098,8 +2133,33 @@ func _process(_delta: float) -> void:
 	if host!=null and host.alert_inbox!=null: host.alert_inbox.place()
 	# The Business desk and the guidance card open and close without a refresh.
 	if host!=null and happening_button!=null and [desk_open(),crowded()]!=covered: sync()
+	if host!=null and camera_box!=null: yield_to_desk()
 
 var covered: Array=[false,false]
+
+## #62: an open desk, or a tall worker or machine card, owns the space it stands on. A group of floor controls it touches hides whole, so no
+## half-covered button takes a click, and comes back when the desk closes or moves off it.
+var yielded: Array[Control]=[]
+
+func yield_to_desk() -> void:
+	var desks: Array=(dock_panels()+[worker_card]).filter(func(panel: Control) -> bool: return panel!=null and panel.visible)
+	if desks.is_empty() and yielded.is_empty(): return
+	var under: Array[Control]=[]
+	# Back returns to an order book under the report, so the book stays open and only leaves the screen.
+	for group in [rail,[camera_box],[minimap],[crew_box],host.orders_drawer]:
+		if desks.any(func(desk): return group.any(func(control): return desk.get_global_rect().intersects(control.get_global_rect()))): under.append_array(group)
+	var before: Array[Control]=yielded.duplicate()
+	for control in before:
+		if control in under: continue
+		control.visible=not control in host.orders_drawer or host.active_drawer=="orders"
+		yielded.erase(control)
+	for control in under:
+		if not control.visible: continue
+		control.hide()
+		if not control in yielded: yielded.append(control)
+	if yielded==before: return
+	host.SimpleMode.apply(host)
+	sync()
 
 func crowded() -> bool:
 	return compact and ((host.workshop_guide!=null and host.workshop_guide.visible) or host.shell.guiding())
@@ -2130,6 +2190,8 @@ func localise() -> void:
 	for button in rail:
 		var tool: String=button.get_meta("tool")
 		button.text="" if compact else L.t(tool)
+		# #62: a caption set for a moment (the Machines count) stretches the button; the compact rail is square.
+		if compact: button.size.x=button.size.y
 		for entry in RAIL:
 			if entry[0]==tool: UiTheme.set_accessible(button,L.t(tool),shown_keys(L.t(entry[1]))+(L.f(" · now %s",L.t(host.wall_view.MODE_NAMES[host.wall_view.mode])) if tool=="Walls" else ""))
 	for index in overlay_chips.size():

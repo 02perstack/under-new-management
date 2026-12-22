@@ -1109,6 +1109,11 @@ func refuse(message: String) -> void:
 	status.text=L.dynamic(message)+advised.trim_prefix(message)
 	workshop_audio.feedback("refuse")
 
+## #69: the answer to one action: its reason when it was refused, else what was done.
+func answer(reason: String, done: String) -> void:
+	if reason.is_empty(): set_status(done)
+	else: refuse(reason)
+
 ## Runs a model action that answers with a message; one that changed nothing was refused.
 func report_action(action: Callable) -> void:
 	var before: int=model.s.hash()

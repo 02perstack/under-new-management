@@ -32,7 +32,8 @@ func make_experiment_panel() -> void:
 	main.ui.add_child(main.experiment_panel)
 	main.experiment_panel.position=Vector2(365,160)
 	var scroll=ScrollContainer.new()
-	scroll.custom_minimum_size=Vector2(710,590)
+	# #62: ends above the status line of a small window, like the other desks.
+	scroll.custom_minimum_size=Vector2(710,545)
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus=true
 	main.experiment_panel.add_child(scroll)
@@ -152,14 +153,14 @@ func open_factory_variants(write: bool) -> void:
 	if write:
 		var title=main.experiment_name.text.strip_edges()
 		if title.is_empty():
-			main.set_status("Name the comparison first.")
+			main.refuse("Name the comparison first.")
 			return
 		var error=GhostVariants.save_variant(title,main.model,main.ghost)
-		main.set_status("Factory comparison saved: "+title if error.is_empty() else error)
+		main.answer(error,"Factory comparison saved: "+title)
 		return
 	var names=GhostVariants.list_variants()
 	if names.is_empty():
-		main.set_status("Save a named factory comparison first.")
+		main.refuse("Save a named factory comparison first.")
 		return
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Run saved factory comparison"
@@ -186,7 +187,7 @@ func open_trial_setups(write: bool) -> void:
 	var path="user://ghost_trial_setups.cfg"
 	var load_result=file.load(path)
 	if load_result!=OK and load_result!=ERR_FILE_NOT_FOUND:
-		main.set_status("The trial setup file could not be read.")
+		main.refuse("The trial setup file could not be read.")
 		return
 	if write:
 		var title=main.experiment_name.text.strip_edges()
@@ -201,7 +202,7 @@ func open_trial_setups(write: bool) -> void:
 		main.set_status("Trial setup saved: "+title if file.save(path)==OK else "Could not save the trial setup.")
 		return
 	if file.get_sections().is_empty():
-		main.set_status("Save a named trial setup first.")
+		main.refuse("Save a named trial setup first.")
 		return
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Load trial setup"
@@ -242,7 +243,7 @@ func open_experiment() -> void:
 func open_tooling_project() -> void:
 	var index: int=main.selected_station
 	if index<0 or index>=main.model.s.stations.size():
-		main.set_status("Select a Cutting or Assembly machine first.")
+		main.refuse("Select a Cutting or Assembly machine first.")
 		return
 	var station: Dictionary=main.model.s.stations[index]
 	if station.kind==Model.INSPECTION:
@@ -277,7 +278,7 @@ func run_tooling_trial(index: int) -> void:
 	var plan=main.model.copy_model()
 	var result: String=plan.improve_changeover(index)
 	if not plan.s.stations[index].get("quick_setup",false) or main.model.s.stations[index].get("quick_setup",false):
-		main.set_status(result)
+		main.refuse(result)
 		return
 	var minutes: int=mini(90,GhostPlanCompare.remaining_minutes(main.model))
 	if minutes<=12:
@@ -440,7 +441,7 @@ func export_comparison() -> void:
 	var path="user://factory_comparison.json"
 	var file=FileAccess.open(path,FileAccess.WRITE)
 	if file==null:
-		main.set_status("Could not write the comparison export.")
+		main.refuse("Could not write the comparison export.")
 		return
 	var source_plan=main.model if main.experiment_result.is_empty() else main.experiment_plan
 	var source_baseline=main.ghost if main.experiment_result.is_empty() else main.experiment_baseline
@@ -458,7 +459,7 @@ func export_comparison() -> void:
 	var write_error=file.get_error()
 	file.close()
 	if write_error!=OK:
-		main.set_status("Comparison export could not be completed.")
+		main.refuse("Comparison export could not be completed.")
 		return
 	if OS.has_feature("web"):
 		download_web_report(path,"application/json")
@@ -475,7 +476,7 @@ func export_readable_comparison() -> void:
 	var report=capture_experiment_report()
 	var path="user://factory_comparison.html"
 	if not ExperimentReport.write(path,report):
-		main.set_status("Could not write the readable comparison.")
+		main.refuse("Could not write the readable comparison.")
 		return
 	if OS.has_feature("web"):
 		download_web_report(path,"text/html")
@@ -497,7 +498,7 @@ func export_web_csv() -> void:
 	var report=capture_experiment_report()
 	var path="user://factory_comparison.csv"
 	if not ExperimentReport.write_csv(path,report):
-		main.set_status("Could not write the comparison CSV.")
+		main.refuse("Could not write the comparison CSV.")
 		return
 	download_web_report(path,"text/csv")
 	main.set_status("Comparison CSV downloaded.")
@@ -506,7 +507,7 @@ func export_web_csv() -> void:
 func open_experiment_archive() -> void:
 	var folder=ProjectSettings.globalize_path(ExperimentReport.ARCHIVE)
 	if not DirAccess.dir_exists_absolute(folder):
-		main.set_status("Run an experiment to add the first report to the library.")
+		main.refuse("Run an experiment to add the first report to the library.")
 		return
 	if OS.has_feature("web"):
 		var files=DirAccess.get_files_at(ExperimentReport.ARCHIVE)
@@ -514,7 +515,7 @@ func open_experiment_archive() -> void:
 		for file in files:
 			if file.get_extension()=="html": reports.append(file)
 		if reports.is_empty():
-			main.set_status("Run an experiment to add the first report to the library.")
+			main.refuse("Run an experiment to add the first report to the library.")
 			return
 		reports.sort()
 		download_web_report(ExperimentReport.ARCHIVE.path_join(reports.back()),"text/html")

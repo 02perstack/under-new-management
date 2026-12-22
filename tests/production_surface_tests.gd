@@ -399,7 +399,7 @@ func capability(game, surface) -> void:
 	var brake: int=station(game,"Press brake 1")
 	var rows: Array=surface.station_rows(brake)
 	var texts: String="\n".join(rows.map(func(row): return row.text))
-	check(texts.contains("WO 1 Bend · can run · route default profile (estimated) · 85m") and texts.contains("WO 4 Bend · can run · route default profile (assumed) · 22m"),"press brake 1 runs the frame and bracket at different times: "+texts)
+	check(texts.contains("WO 1 Bend · can run · route default profile (estimated) · 1h 25m") and texts.contains("WO 4 Bend · can run · route default profile (assumed) · 22m"),"press brake 1 runs the frame and bracket at different times: "+texts)
 	var on_newer: String="\n".join(surface.choice_lines(surface.orders()[1],"bend"))
 	check(on_newer.contains("Bend → Press brake 1"),"brake 1 is preferred while it is available")
 	game.model.s.stations[brake].service_left=40

@@ -11,9 +11,44 @@ const PILOT={
 	"Cash after purchase %s":"Caja tras la compra %s",
 	"%s upfront · %s rent per shift":"%s iniciales · %s de alquiler por turno",
 	"No changes made. Choose training from the crew sheet.":"Sin cambios. Elige la formación en la ficha del equipo.",
-	"Accept a job to start the line. Follow the order to dispatch. Upgrade after delivery.":"Acepta un pedido y sigue su recorrido hasta el envío. Mejora después de la entrega.",
+	"Accept an order to start the line. Follow the order to dispatch. Upgrade after delivery.":"Acepta un pedido y sigue su recorrido hasta el envío. Mejora después de la entrega.",
 	"%d shipped  /  %d on time  /  %d late  /  %d still overdue":"%d enviados  /  %d a tiempo  /  %d tarde  /  %d pendientes con retraso",
 	"DISTRICT CONTRACT FULFILLED":"CONTRATO DEL DISTRITO CUMPLIDO",
+	# #71: customer work is an order (pedido) on every screen.
+	"Which order should I put first if the queue grows?":"Si crece la cola, ¿qué pedido hago primero?",
+	"Order %02d":"Pedido %02d",
+	"Staging is full (%d of %d). Load %s stays at packing.":"La zona de expedición está llena (%d de %d). La carga %s se queda en embalaje.",
+	"Load %s is still being packed until minute %d.":"La carga %s se sigue embalando hasta el minuto %d.",
+	"No floor position left for load %s: it needs %d, %d free.":"No queda sitio en el suelo para la carga %s: necesita %d y hay %d libres.",
+	"Payload %d kg of %d kg: load %s adds %d kg.":"Carga útil %d kg de %d kg: la carga %s añade %d kg.",
+	"Reorder it, or reserve a smaller quantity.":"Vuelve a pedirlo o reserva una cantidad menor.",
+	"Ship a staged load, or add staging space.":"Expide una carga que ya esté en expedición o añade espacio allí.",
+	"Move it to staging first.":"Llévala antes a expedición.",
+	"Pick another load.":"Elige otra carga.",
+	"Leave a load for the next shipment, or choose a larger vehicle.":"Deja una carga para el próximo envío o elige un vehículo mayor.",
+	"Move a packed load to staging first.":"Lleva antes una carga embalada a expedición.",
+	"Open the picking shift practice site to try them.":"Abre la planta de práctica de preparación de pedidos para probarlos.",
+	"Start the next shift for new picks.":"Empieza el próximo turno para tener preparaciones nuevas.",
+	"Pick the shift's orders first.":"Prepara antes los pedidos del turno.",
+	"Choose Compare scanning with paper, then run the shift.":"Elige comparar el escaneo con el papel y haz correr el turno.",
+	"Wait for one to finish their task.":"Espera a que alguien termine su tarea.",
+	"Look into this late order first: %s.":"Revisa primero este pedido con retraso: %s.",
+	"Every promise was kept. The shift report shows what to improve next.":"Se cumplieron todas las promesas. El informe del turno muestra qué mejorar ahora.",
+	"Inspect the late order":"Inspeccionar el pedido con retraso",
+	"Nothing is waiting in a queue. Orders in production: %d.":"No hay nada esperando en cola. Pedidos en producción: %d.",
+	"ORDER TICKET":"FICHA DE PEDIDO",
+	"Pick an order and watch the crew make it. You can pause to build.":"Elige un pedido y observa al equipo. Puedes pausar para construir.",
+	"Deliver three orders and finish a Mk 2 upgrade.":"Entrega tres pedidos y completa una mejora Mk 2.",
+	"Deliver eight orders and build a fourth machine.":"Entrega ocho pedidos e instala una cuarta máquina.",
+	"Deliver on time from three sites and reach twenty on-time orders.":"Entrega a tiempo desde tres sedes y alcanza veinte entregas puntuales.",
+	"Start more orders at every step, so that no machine or operator is left idle.":"Iniciar más pedidos en cada paso, para que ninguna máquina ni operario quede parado.",
+	"Six days for an order that takes under an hour":"Seis días para un pedido que lleva menos de una hora",
+	"Right: hands-on time is 54 of 2,880 minutes, so the order spends over 98% of its life waiting.":"Correcto: el tiempo de trabajo son 54 de 2.880 minutos, así que el pedido pasa más del 98% de su vida esperando.",
+	"Follow some real orders through, timing each step and each queue.":"Seguir algunos pedidos reales, midiendo cada paso y cada cola.",
+	"Observed process time, the orders waiting and who signals each move, at every step, are the raw material of a map.":"El tiempo de proceso observado, los pedidos en espera y quién da la señal de cada movimiento son la materia prima de un mapa.",
+	"It treats one wait but not why orders arrive in a lump of 10.":"Trata una espera pero no por qué los pedidos llegan en bloques de 10.",
+	"Time real orders again the same way and compare with 2,880 minutes.":"Volver a medir pedidos reales igual y compararlos con los 2.880 minutos.",
+	"What you just did is Value Stream Mapping: follow one order from request to delivery, separating the time it is worked on from the time it waits. The Value stream page on the desk shows the same split for your own orders.":"Lo que acabas de hacer es el Mapa de Flujo de Valor: seguir un pedido desde la solicitud hasta la entrega, separando el tiempo en que se trabaja del tiempo en que espera. La página Flujo de valor del escritorio muestra la misma división para tus pedidos.",
 	"Continue":"Continuar","New game":"Nueva partida","Load game":"Cargar partida",
 	"Settings":"Ajustes","Credits":"Créditos","Quit":"Salir","Back":"Volver",
 	"Quit Under New Management?":"¿Salir de Under New Management?",
@@ -98,12 +133,19 @@ static var currency: String="$"
 static var feet: bool=false
 static var length_pattern: RegEx
 static var amount_pattern: RegEx
+static var order_pattern: RegEx
 
 ## The one formatter for composed text (#75): the chosen currency symbol, and metric lengths in feet or
 ## inches when asked. By default the text is returned unchanged. Safe to apply twice.
 ## shortcut: reads the measurements out of finished text, so a new unit spelling needs adding here.
 static func show(text: String) -> String:
 	if symbol()!="$": text=text.replace("$",symbol())
+	# #71: scenario ledgers and saves key an order as "Job 1"; the player reads "Order 01", as everywhere else.
+	if text.contains("Job "):
+		if order_pattern==null: order_pattern=RegEx.create_from_string("\\bJob (\\d+)\\b")
+		var refs: Array[RegExMatch]=order_pattern.search_all(text)
+		for index in range(refs.size()-1,-1,-1):
+			text=text.substr(0,refs[index].get_start())+raw("Order %02d") % refs[index].get_string(1).to_int()+text.substr(refs[index].get_end())
 	if not feet: return text
 	if length_pattern==null:
 		length_pattern=RegEx.create_from_string("(?<![\\d.,])(\\d+(?:[.,]\\d+)*(?:\\s*[×–]\\s*\\d+(?:[.,]\\d+)*)*) (mm|cm|m)(?![A-Za-z0-9²³/])")
@@ -117,6 +159,34 @@ static func show(text: String) -> String:
 ## "2h 5m", "45m".
 static func duration(minutes: int) -> String:
 	return "%dh %dm" % [minutes/60,minutes%60] if minutes>=60 else "%dm" % minutes
+
+static var long_pattern: RegEx
+static var point_pattern: RegEx
+
+## #71: an hour or more reads "2h 5m" in every composed message. The English text says which numbers are lengths
+## of time; the same numbers then change in the shown text. Clock minutes ("due 120m", "at 120m"), ranges and
+## sums keep their minutes, so they still match the shift clock and add up, as do pairs that share one unit.
+## shortcut: reads finished text, so a new way to write a clock minute needs adding to point_pattern.
+static func hours(shown: String, english: String) -> String:
+	if long_pattern==null:
+		long_pattern=RegEx.create_from_string("(?<![\\w.,:$+\\-−–/×÷=])(\\d+)( ?min| minutes| minutos|m)(?![\\w²³/–\\-]| [/×÷=+−–])")
+		point_pattern=RegEx.create_from_string("(?i)(?:\\b(?:at|due|until|since|from|to|finished|finishes|eta|paid|opened|same|under|waits) |\\d of (?:the )?|[+\\-−–/×÷=] +|\\b(?:order|report) \\d+ · )$")
+	var tokens: Array[RegExMatch]=long_pattern.search_all(shown)
+	var long: Callable=func(found: RegExMatch) -> bool: return found.get_string(1).to_int()>=60
+	if not tokens.any(long): return shown
+	var lengths: Dictionary={}
+	for found in long_pattern.search_all(english):
+		if not long.call(found): continue
+		var before: String=english.substr(0,found.get_start()).get_slice("\n",english.substr(0,found.get_start()).count("\n"))
+		var after: String=english.substr(found.get_end())
+		if [" = "," ÷ "].any(func(sign): return (before+after.get_slice("\n",0)).contains(sign)): continue
+		var stamp: bool=before.strip_edges().is_empty() and (after.begins_with(" ·") or after.begins_with("  "))
+		var measured: bool=["ago","after delivery","earlier","into"].any(func(word): return after.begins_with(" "+word))
+		if measured or not (stamp or point_pattern.search(before)!=null): lengths[found.get_string(1)]=true
+	for index in range(tokens.size()-1,-1,-1):
+		var found: RegExMatch=tokens[index]
+		if lengths.has(found.get_string(1)): shown=shown.substr(0,found.get_start())+duration(found.get_string(1).to_int())+shown.substr(found.get_end())
+	return shown
 
 ## "12 × 8", "m" -> "39.37 × 26.25 ft"; under a foot throughout, inches.
 static func imperial(amounts: String, unit: String) -> String:
@@ -145,7 +215,7 @@ static func t(english: String) -> String:
 ## Translates a format template, then fills it. Spanish templates keep the placeholder order.
 static func f(template: String, values) -> String:
 	var entry=numbered_entry(template)
-	return show(raw(template) % values if entry.is_empty() else fill_numbered(entry,values))
+	return show(hours(raw(template) % values if entry.is_empty() else fill_numbered(entry,values),template % values))
 
 static func numbered_entry(template: String) -> Dictionary:
 	if locale_packs.is_empty(): return {}
@@ -242,10 +312,10 @@ static func job(name: String) -> String:
 	return t(name)
 
 static func dynamic(text: String) -> String:
-	if text.is_empty() or TranslationServer.get_locale()=="en": return show(text)
+	if text.is_empty() or TranslationServer.get_locale()=="en": return show(hours(text,text))
 	var lines: PackedStringArray=text.split("\n")
 	for index in lines.size(): lines[index]=line(lines[index])
-	return show("\n".join(lines))
+	return show(hours("\n".join(lines),text))
 
 
 const SHORT_DAYS_ES={"Monday":"Lun","Tuesday":"Mar","Wednesday":"Mié","Thursday":"Jue","Friday":"Vie","Saturday":"Sáb","Sunday":"Dom"}

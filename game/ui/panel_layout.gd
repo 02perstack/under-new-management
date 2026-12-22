@@ -3,6 +3,7 @@ extends RefCounted
 ## #327: the build catalogue's list / cards / detail arrangement for the management panels. It uses the catalogue's
 ## own parts and names (a "Categories" scroll list on the left, the "Cards" container in the middle, a "SelectedItem"
 ## detail panel on the right, NoteTint, HeadingLabel) so every panel scans the same way as Build.
+const SHORT_TEXT=600
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
 
@@ -83,7 +84,9 @@ static func fit(row: BoxContainer, width: float, large_text: bool) -> void:
 	detail.size_flags_stretch_ratio=1.7 if list.visible else 1.0
 	detail.size_flags_vertical=Control.SIZE_SHRINK_BEGIN
 	var disclosure: Button=row.get_node("DetailToggle")
-	disclosure.visible=stacked and (has_cards or list.visible)
+	# #71: with no figures above it, a short text is the page itself ("What is happening?"), so it never folds away.
+	var answer: bool=not has_cards and detail.get_child_count()>0 and detail.get_child(0) is Label and detail.get_child(0).text.length()<=SHORT_TEXT
+	disclosure.visible=stacked and (has_cards or list.visible) and not answer
 	disclosure.text=("- " if disclosure.button_pressed else "+ ")+L.t("DETAILS")
 	row.get_node("SelectedItem").visible=not disclosure.visible or disclosure.button_pressed
 	row.move_child(row.get_node("Categories"),3 if stacked else 0)

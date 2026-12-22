@@ -281,9 +281,8 @@ static func scorecard(model) -> Dictionary:
 	var due_so_far: int=0
 	var missed: int=0
 	var queue: int=0
-	var wip: int=0
+	var wip: int=model.FlowMetrics.floor_counts(model).wip
 	for job in state.jobs:
-		if OrderStatus.is_wip(job): wip+=1
 		if int(job.due)<=int(state.minute) and int(job.due)>start:
 			due_so_far+=1
 			if job.status!="Delivered" or int(job.finished)>int(job.due): missed+=1

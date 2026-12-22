@@ -402,14 +402,18 @@ func open_desk() -> void:
 	show_desk()
 	main.report_dialogs.open_detail_report()
 
+var shown_state: int=0
+
 func act(message: String, reopen: Callable) -> void:
-	main.set_status(message)
+	# An action that changed nothing was refused (#69).
+	main.answer(message if main.model.s.hash()==shown_state else "",message)
 	reopen.call()
 
 ## The OUTBOUND DESK clipboard. freight_surface.gd:show_desk
 func show_desk() -> void:
 	main.report_dialogs.clear_report_links()
 	main.session_panels.set_report_style("OUTBOUND DESK")
+	shown_state=main.model.s.hash()
 	if not has_desk():
 		main.report_text.text=L.t("This site has no outbound desk. Load a workplace scenario with packaging and outbound blocks to pack loads, book carriers and follow orders to payment.")
 		return
@@ -476,6 +480,7 @@ func show_desk() -> void:
 func show_load(load_id: String) -> void:
 	main.report_dialogs.clear_report_links()
 	main.session_panels.set_report_style("OUTBOUND DESK")
+	shown_state=main.model.s.hash()
 	var unit_load: Dictionary=Packaging.load_record(pk(),load_id)
 	var lines: Array[String]=load_lines(unit_load)
 	lines.append("")
@@ -489,6 +494,7 @@ func show_load(load_id: String) -> void:
 func show_order(order_id: String) -> void:
 	main.report_dialogs.clear_report_links()
 	main.session_panels.set_report_style("OUTBOUND DESK")
+	shown_state=main.model.s.hash()
 	var lines: Array[String]=promise_lines(order_id)
 	lines.append("")
 	lines.append(L.t("TIMELINE"))

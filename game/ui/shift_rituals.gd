@@ -96,7 +96,7 @@ func show_huddle(note: String="") -> void:
 		for key in owners:
 			if key in shared: picked[key]=owners[key]
 		var result: Dictionary=Huddle.hold(model(),attend.duplicate(),shared.duplicate(),minutes,listen,picked)
-		main.set_status(L.dynamic(result.text))
+		main.answer("" if result.ok else str(result.text),result.text)
 		main.refresh()
 		show_huddle(result.text))
 	if not model().s.get("business",{}).get("daily_actions",[]).is_empty(): link(L.t("Review owned actions"),main.finance_surface.show_actions)
@@ -143,7 +143,7 @@ func write_page(lines: Array) -> void:
 		show_handover())
 	link(L.t("Write the handover"),func():
 		var result: Dictionary=Handover.create(model(),author,written.duplicate())
-		main.set_status(L.dynamic(result.text))
+		main.answer("" if result.ok else str(result.text),result.text)
 		main.refresh()
 		show_handover(result.text))
 
@@ -157,14 +157,14 @@ func takeover_page(open: Dictionary,lines: Array) -> void:
 		if fact.key in omitted:
 			link(L.f("Add to handover: %s",[L.dynamic(fact.text)]),func():
 				var result: Dictionary=Handover.amend(model(),int(open.id),fact.key)
-				main.set_status(L.dynamic(result.text))
+				main.answer("" if result.ok else str(result.text),result.text)
 				show_handover(result.text))
 	if crew.size()>1: link(L.f("Incoming lead: %s",[worker_name(incoming)]),func():
 		incoming=crew[(crew.find(incoming)+1)%crew.size()]
 		show_handover())
 	link(L.f("Take over as %s",[worker_name(incoming)]),func():
 		var result: Dictionary=Handover.take_over(model(),int(open.id),incoming)
-		main.set_status(L.dynamic(result.text))
+		main.answer("" if result.ok else str(result.text),result.text)
 		main.refresh()
 		show_handover(result.text))
 
@@ -178,6 +178,6 @@ func review_lines(rec: Dictionary,lines: Array) -> void:
 			link(L.f("Inspect now: %s",[L.dynamic(row.text)]),func():
 				var result: Dictionary=Handover.inspect(model(),int(rec.id),row.key)
 				Handover.advance(model())
-				main.set_status(L.dynamic(result.text))
+				main.answer("" if result.ok else str(result.text),result.text)
 				main.refresh()
 				show_handover(result.text))

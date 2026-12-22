@@ -34,7 +34,7 @@ func run() -> void:
 	model.s.business.shift=2
 	assert(model.shift_ended() and model.s.jobs.size()>7)
 	assert(Insights.headline(model).contains("2 of 7 orders on time"),Insights.headline(model))
-	assert(Insights.happening(model).text=="The shift is over. 2 of 7 orders were delivered on time.",Insights.happening(model).text)
+	assert(Insights.happening(model).text.begins_with("The shift is over. 2 of 7 orders were delivered on time. Look into this late order first: "),Insights.happening(model).text)
 	var rows: PackedStringArray=Insights.arithmetic(model,null).split("\n\n")
 	for name in ["On time","Customer promise"]:
 		var row: String=""

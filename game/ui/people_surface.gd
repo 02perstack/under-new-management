@@ -1159,7 +1159,7 @@ func visit_station(index: int) -> void:
 	var destination: Vector2i=model().service_cell(index)
 	var path: Array=model().path_between(Vector2i(main.owner_pos),destination)
 	if path.is_empty() and Vector2i(main.owner_pos)!=destination:
-		main.set_status(L.t("No reachable route to this machine. Desk observation remains available."))
+		main.refuse(L.t("No reachable route to this machine. Desk observation remains available."))
 		return
 	if visit_model!=model() or visit_origin==Vector2i(-1,-1): visit_origin=Vector2i(main.owner_pos)
 	visit_model=model()
@@ -1183,7 +1183,7 @@ func return_from_visit():
 	var destination: Vector2i=visit_origin
 	var path: Array=model().path_between(Vector2i(main.owner_pos),destination)
 	if path.is_empty() and Vector2i(main.owner_pos)!=destination:
-		main.set_status(L.t("The return route is blocked. Choose another reachable floor tile."))
+		main.refuse(L.t("The return route is blocked. Choose another reachable floor tile."))
 		return
 	visit_serial+=1
 	var serial: int=visit_serial

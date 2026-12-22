@@ -313,7 +313,7 @@ func verify_changeover_practice(game) -> void:
 		reflection.button_pressed=false
 		assert(not result.text.contains(L.t(spec.question)))
 		if locale=="es":
-			assert(result.text.contains("Evaluación de la secuencia: Objetivo alcanzado") and result.text.contains("Ocupación de la máquina: 97 min") and result.text.contains("Minutos-persona: 115"))
+			assert(result.text.contains("Evaluación de la secuencia: Objetivo alcanzado") and result.text.contains("Ocupación de la máquina: 1h 37m") and result.text.contains("Minutos-persona: 115"))
 			assert(result.text.contains("Primer lote de chapa gruesa") and result.text.contains("Lote urgente de chapa fina") and result.text.contains("Segundo lote de chapa gruesa"))
 			assert(not result.text.contains("Machine occupied") and not result.text.contains("long-a") and not result.text.contains("long-b"))
 		assert(game.model.s==before and game.ghost.s==ghost_before,"practice does not mutate live or Ghost factory")

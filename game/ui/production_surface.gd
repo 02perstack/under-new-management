@@ -774,7 +774,7 @@ func change_block(lines: Array, reopen: Callable) -> void:
 			main.report_dialogs.report_link(L.f("Review the change to %s",item.get("name",change.item)),func():
 				var worker: String=str(main.model.s.workers[0].name) if not main.model.s.workers.is_empty() else L.t("Quality lead")
 				var issue: String=Routes.review_change(definition(),row,worker,"Output, time and cost checked against the old revision.",minute())
-				main.set_status(L.dynamic(issue) if not issue.is_empty() else L.t("Review recorded."))
+				main.answer(issue,L.t("Review recorded."))
 				reopen.call())
 
 ## Usable ledger stock of each item's default revision, or null on a site without a ledger.
@@ -928,7 +928,7 @@ func open_route_builder(item_id: String, focus_station: int) -> void:
 	var kinds=OptionButton.new()
 	kinds.name="NewOperation"
 	kinds.accessibility_name=L.t("Operation to add")
-	for kind in Model.TYPES.size(): kinds.add_item("%s · %dm" % [L.t(Model.TYPES[kind]),Model.DURATIONS[kind]],kind)
+	for kind in Model.TYPES.size(): kinds.add_item(L.t(Model.TYPES[kind])+" · "+L.duration(Model.DURATIONS[kind]),kind)
 	kinds.select(kinds.get_item_index(Model.INSPECTION))
 	tools.add_child(kinds)
 	var builder=preload("res://game/ui/diagram_builder.gd").new()
@@ -1175,7 +1175,8 @@ func show_five_s(focus_station: int=-1) -> void:
 	var model=main.model
 	main.report_text.text="
 ".join(F.page_lines(model.s))
-	var act=func(message: String): main.set_status(message); show_five_s(focus_station)
+	var shown: int=model.s.hash()
+	var act=func(message: String): main.answer(message if model.s.hash()==shown else "",message); show_five_s(focus_station)
 	for area in model.s[F.KEY].areas:
 		var area_id: String=area.id
 		for item in area.items:
@@ -1220,12 +1221,12 @@ func open_release(item_id: String, focus_station: int) -> void:
 	dialog.confirmed.connect(func():
 		if int(lot.value)>0 and int(lot.value)<int(quantity.value):
 			var split: Dictionary=release_lots(item_id,int(quantity.value),int(lot.value),int(due.value))
-			main.set_status(split.error if split.has("error") else L.f("Released %d work orders for %s.",[split.orders.size(),item_name(item_id)]))
+			main.answer(split.get("error",""),L.f("Released %d work orders for %s.",[split.get("orders",[]).size(),item_name(item_id)]))
 			dialog.queue_free()
 			show_page(focus_station)
 			return
 		var order: Dictionary=release(item_id,int(quantity.value),int(due.value))
-		main.set_status(order.error if order.has("error") else L.f("Released WO %d for %s rev %d.",[int(order.id)+1,item_name(item_id),int(order.revision)]))
+		main.answer(order.get("error",""),L.f("Released WO %d for %s rev %d.",[int(order.get("id",0))+1,item_name(item_id),int(order.get("revision",0))]))
 		dialog.queue_free()
 		show_page(focus_station)
 	)
@@ -1275,14 +1276,14 @@ func show_timeline(order_id: int, focus_station: int=-1) -> void:
 			if active_tasks().any(func(task_entry): return int(task_entry.work_order)==order_id and task_entry.op==id): continue
 			main.report_dialogs.report_link(L.f("Reserve %s",op_record(order,id).name),func():
 				var result: Dictionary=reserve(order_id,id)
-				main.set_status(result.get("reason",result.get("error",L.f("Reserved %s.",op_record(order,id).name))))
+				main.answer(result.get("reason",result.get("error","")),L.f("Reserved %s.",op_record(order,id).name))
 				steps.erase(order_id)
 				show_timeline(order_id,focus_station)
 			)
 			if op_record(order,id).get("optional",false):
 				main.report_dialogs.report_link(L.f("Skip %s (optional)",op_record(order,id).name),func():
 					var issue: String=skip(order_id,id)
-					main.set_status(issue if not issue.is_empty() else L.f("Skipped %s.",op_record(order,id).name))
+					main.answer(issue,L.f("Skipped %s.",op_record(order,id).name))
 					steps.erase(order_id)
 					show_timeline(order_id,focus_station)
 				)
@@ -1291,7 +1292,7 @@ func show_timeline(order_id: int, focus_station: int=-1) -> void:
 				and not Routes.open_preps(definition()).any(func(prep): return prep.machine==picked):
 				main.report_dialogs.report_link(L.f("Prepare the %s changeover (%dm outside the machine)",[op_record(order,id).name,external_minutes(op_record(order,id),machine(picked))]),func():
 					var result: Dictionary=prepare(order_id,id)
-					main.set_status(result.get("error",L.t("Preparer assigned. The minutes count on the factory clock.")))
+					main.answer(result.get("error",""),L.t("Preparer assigned. The minutes count on the factory clock."))
 					steps.erase(order_id)
 					show_timeline(order_id,focus_station)
 				)
@@ -1309,7 +1310,7 @@ func show_timeline(order_id: int, focus_station: int=-1) -> void:
 			var verb: String=action[0]
 			main.report_dialogs.report_link(L.f(action[1],name),func():
 				var issue: String=act(task_id,verb,L.t("Paused by the owner"))
-				main.set_status(issue if not issue.is_empty() else L.f("%s updated.",name))
+				main.answer(issue,L.f("%s updated.",name))
 				steps.erase(order_id)
 				show_timeline(order_id,focus_station)
 			)

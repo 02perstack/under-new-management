@@ -125,12 +125,38 @@ func run() -> void:
 	assert(reading.station>=0 and game.model.s.stations[reading.station].kind==1 and reading.job==0)
 	game.report_dialogs.show_happening()
 	assert(game.selected_station==reading.station and game.report_text.text.begins_with(reading.text))
+	# In a small window with large text the answer is on the page, not folded under Details.
+	root.size=Vector2i(800,600)
+	game.shell.settings.set_value("accessibility","floor_text",true)
+	game.report_dialogs.show_happening()
+	for frame in range(6): await process_frame
+	assert(game.report_text.is_visible_in_tree(),"the answer shows at 800x600 with large text")
+	game.shell.settings.set_value("accessibility","floor_text",false)
+	root.size=Vector2i(1440,900)
+	for frame in range(4): await process_frame
 	# #71: the summary differs once time has run and once the shift is over.
 	game.model.s.minute=5
 	assert(Insights.happening(game.model).text.begins_with("Nothing is being worked on."))
-	for job in game.model.s.jobs: job.status="Delivered"
+	for job in game.model.s.jobs:
+		job.status="Assigned"
+	assert(Insights.happening(game.model).text.begins_with("Nothing is waiting in a queue. Orders in production: "),Insights.happening(game.model).text)
+	for job in game.model.s.jobs:
+		job.status="Delivered"
+		job.finished=5
 	game.model.s.completed=game.model.s.jobs.size()
-	assert(Insights.happening(game.model).text.begins_with("The shift is over."))
+	game.model.s.late=0
+	var won: Dictionary=Insights.happening(game.model)
+	assert(won.text.begins_with("The shift is over.") and won.text.contains("Every promise was kept.") and won.job==-1,won.text)
+	game.report_dialogs.show_happening()
+	var links: Array=game.report_links.get_children().filter(func(node): return node is Button).map(func(node): return node.text)
+	assert(links.has("Shift report") and not links.has("Inspect the late order"),str(links))
+	game.model.s.jobs[2].finished=int(game.model.s.jobs[2].due)+30
+	game.model.s.late=1
+	var lost: Dictionary=Insights.happening(game.model)
+	assert(lost.text.contains("Look into this late order first: "+L.t(game.model.s.jobs[2].name)) and lost.job==2 and not lost.text.contains("Every promise"),lost.text)
+	game.report_dialogs.show_happening()
+	links=game.report_links.get_children().filter(func(node): return node is Button).map(func(node): return node.text)
+	assert(links.has("Shift report") and links.has("Inspect the late order"),str(links))
 	# ACC-2920: a machine, person and order each answer three questions, one step deeper, and Back returns.
 	game.report_panel.hide()
 	game.reset_shift(false)

@@ -61,6 +61,20 @@ const NEXT={
 	"Expansion needs trust 2/6 and %s.":"Deliver on time and collect payments.",
 	"Bridge funding requires cash below %s.":"Use it only if cash drops that low.",
 	"The one-time bridge has already been used.":"Open the recovery plan instead.",
+	"Only %d of %d %s are free to reserve for %s.":"Reorder it, or reserve a smaller quantity.",
+	"Staging is full (%d of %d). Load %s stays at packing.":"Ship a staged load, or add staging space.",
+	"Load %s is still being packed until minute %d.":"Run the shift until then.",
+	"Load %s is not in staging.":"Move it to staging first.",
+	"Load %s is already on a shipment.":"Pick another load.",
+	"No floor position left for load %s: it needs %d, %d free.":"Leave a load for the next shipment, or choose a larger vehicle.",
+	"Payload %d kg of %d kg: load %s adds %d kg.":"Leave a load for the next shipment, or choose a larger vehicle.",
+	"Choose at least one staged load.":"Move a packed load to staging first.",
+	"This site has no outbound picks.":"Open the picking shift practice site to try them.",
+	"This shift's picks are already made.":"Start the next shift for new picks.",
+	"No picks have been made yet.":"Pick the shift's orders first.",
+	"Time the paper counts in this zone first.":"Choose Compare scanning with paper, then run the shift.",
+	"Not enough cash for a scanner.":"Wait for customer payments.",
+	"Choose an available person during an open shift.":"Wait for one to finish their task.",
 	"Purchasing is available in new business campaigns.":"Open Menu, choose Main menu, then Play to start a campaign.",
 	"Customer bids are available in campaign businesses.":"Open Menu, choose Main menu, then Play to start a campaign.",
 }
@@ -68,8 +82,21 @@ const NEXT={
 ## The refusal with its advice, in the player's language. Unknown or already helpful reasons pass unchanged.
 static func add(message: String) -> String:
 	for reason in NEXT:
-		for form in [reason,L.t(reason)]:
-			var stem: String=form.get_slice("%",0)
-			if message==form or (stem!=form and not stem.is_empty() and message.begins_with(stem)) or (form.begins_with("%s") and message.ends_with(form.trim_prefix("%s"))):
-				return "%s %s" % [message,L.t(NEXT[reason])]
+		for form in [reason,L.t(reason),L.dynamic(reason)]:
+			if fills(message,form): return "%s %s" % [message,L.t(NEXT[reason])]
 	return message
+
+## True when `message` is `form` with its %s and %d filled in, whatever follows it.
+static func fills(message: String, form: String) -> bool:
+	var parts: PackedStringArray=form.replace("%d","%s").split("%s")
+	if parts.size()==1: return message==form
+	if parts[0].is_empty():
+		if not message.ends_with(parts[-1]): return false
+	elif not message.begins_with(parts[0]): return false
+	var at: int=0
+	for part in parts:
+		if part.is_empty(): continue
+		at=message.find(part,at)
+		if at<0: return false
+		at+=part.length()
+	return true

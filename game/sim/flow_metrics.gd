@@ -166,7 +166,11 @@ static func timed_flow(batches: Array, horizon: int) -> Dictionary:
 	var totals: Dictionary={"processing":0,"queue":0,"handling":0,"other":0,"elapsed":0}
 	var open_ids: Array=[]
 	var done_count: int=0
+	var seen: Dictionary={}
 	for batch in batches:
+		# Counted twice, one batch still adds up, so the totals alone would not show it.
+		if seen.has(batch.id): return {"error":"Batch %s is listed twice." % str(batch.id)}
+		seen[batch.id]=true
 		var started: int=int(batch.started)
 		if started<0 or started>=horizon: continue
 		var finished: int=int(batch.get("finished",-1))

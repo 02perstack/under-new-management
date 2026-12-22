@@ -56,7 +56,7 @@
         "Where do orders actually wait, by stage?",
         "What would have to change for the constraint to move?"
       ],
-      "example_answer": "Jobs queue in front of Assembly and Inspection, not behind Cutting, so more cutting speed only builds a longer queue downstream. Adding Assembly and Inspection capacity relieves the real constraint; the risk is overspending if the constraint later moves, so I plan to re-read the waiting evidence after the change."
+      "example_answer": "Orders queue in front of Assembly and Inspection, not behind Cutting, so more cutting speed only builds a longer queue downstream. Adding Assembly and Inspection capacity relieves the real constraint; the risk is overspending if the constraint later moves, so I plan to re-read the waiting evidence after the change."
     },
     "fit-check.json": {
       "objective": "Choose between removing a recurring rework cause and coaching around it under delivery pressure.",

@@ -94,8 +94,8 @@ func callout_size(text: String) -> Vector2:
 	var font: Font=main.font
 	var width: float=0.0
 	var lines: PackedStringArray=text.split("\n")
-	for line in lines: width=maxf(width,font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,Status.CALLOUT_FONT).x)
-	return Vector2(width,lines.size()*font.get_height(Status.CALLOUT_FONT))+Status.CALLOUT_PAD*2.0
+	for line in lines: width=maxf(width,font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size()).x)
+	return Vector2(width,lines.size()*font.get_height(font_size()))+Status.CALLOUT_PAD*2.0
 
 ## Selected machine first, then the most severe machine issues on screen.
 ## floor_callouts.gd:requests
@@ -106,6 +106,8 @@ func requests(view: Rect2) -> Array:
 	if selected>=0 and selected<stations.size() and view.has_point(station_point(selected)):
 		var issue: String=main.hud_panels.machine_issue(selected)
 		var text: String=Status.machine_line(L.machine_name(stations[selected]) if stations[selected].has("catalogue_id") else L.t(main.model.station_name(stations[selected])),main.model.station_activity(selected),issue,true)
+		# #62: a line too long for the gap beside the machine puts the warning on a second line, so it still finds room.
+		if callout_size(text).x>500.0: text=text.substr(0,text.rfind(" · "))+"\n"+text.substr(text.rfind(" · ")+3)
 		# Recognition never replaces an active machine warning.
 		if issue.is_empty():
 			var credits: Array=SafetyWork.worker_credits(main.model,selected)

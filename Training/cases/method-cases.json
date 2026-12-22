@@ -66,7 +66,7 @@
      },
      {
       "score": 0,
-      "text": "Start more jobs at every step, so that no machine or operator is left idle.",
+      "text": "Start more orders at every step, so that no machine or operator is left idle.",
       "why": "Busy machines upstream only build stock; throughput stays 52."
      }
     ]
@@ -100,7 +100,7 @@
   "acc": "ACC-381",
   "method": "vsm",
   "method_name": "Value Stream Mapping",
-  "title": "Six days for a job that takes under an hour",
+  "title": "Six days for an order that takes under an hour",
   "situation": "A kit of 10 control modules takes 6 working days (2,880 minutes at 480 a day) from order to ship. Adding up the hands-on time at every step gives 54 minutes. Management says: make everyone work faster.",
   "questions": [
    {
@@ -115,7 +115,7 @@
      {
       "score": 2,
       "text": "Almost all of them into waiting between one step and the next.",
-      "why": "Right: hands-on time is 54 of 2,880 minutes, so the job spends over 98% of its life waiting."
+      "why": "Right: hands-on time is 54 of 2,880 minutes, so the order spends over 98% of its life waiting."
      },
      {
       "score": 1,
@@ -140,8 +140,8 @@
      },
      {
       "score": 2,
-      "text": "Follow some real jobs through, timing each step and each queue.",
-      "why": "Observed process time, the jobs waiting and who signals each move, at every step, are the raw material of a map."
+      "text": "Follow some real orders through, timing each step and each queue.",
+      "why": "Observed process time, the orders waiting and who signals each move, at every step, are the raw material of a map."
      }
     ]
    },
@@ -152,7 +152,7 @@
      {
       "score": 1,
       "text": "Add a second inspector on days, so the Inspection queue is worked off sooner.",
-      "why": "It treats one wait but not why jobs arrive in a lump of 10."
+      "why": "It treats one wait but not why orders arrive in a lump of 10."
      },
      {
       "score": 0,
@@ -177,7 +177,7 @@
      },
      {
       "score": 2,
-      "text": "Time real jobs again the same way and compare with 2,880 minutes.",
+      "text": "Time real orders again the same way and compare with 2,880 minutes.",
       "why": "Same method, same units: a fair comparison, and it shows the next biggest wait to work on."
      },
      {
@@ -188,7 +188,7 @@
     ]
    }
   ],
-  "reveal": "What you just did is Value Stream Mapping: follow one order from request to delivery, separating the time it is worked on from the time it waits. The Value stream page on the desk shows the same split for your own jobs."
+  "reveal": "What you just did is Value Stream Mapping: follow one order from request to delivery, separating the time it is worked on from the time it waits. The Value stream page on the desk shows the same split for your own orders."
  },
  "the_machine_that_keeps_stopping": {
   "issue": 239,
