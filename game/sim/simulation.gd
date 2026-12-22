@@ -15,6 +15,7 @@ const Warehouse=preload("res://game/sim/warehouse.gd")
 const Shipping=preload("res://game/sim/shipping.gd")
 const SafetyIncidents=preload("res://game/sim/safety_incidents.gd")
 const SafetyWork=preload("res://game/sim/safety_work.gd")
+const SafetyWalk=preload("res://game/sim/safety_walk.gd")
 const Parts=preload("res://game/sim/production_parts.gd")
 const RouteModel=preload("res://game/sim/route_model.gd")
 const InventoryPolicy=preload("res://game/sim/inventory_policy.gd")
@@ -4282,7 +4283,7 @@ static func systems() -> Array[Dictionary]:
 		{name="safety drills",valid=func(st): return preload("res://game/sim/safety_drills.gd").valid_state(st)},
 		{name="safety recovery",valid=func(st): return preload("res://game/sim/safety_recovery.gd").valid_state(st)},
 		{name="safety psychosocial",valid=func(st): return preload("res://game/sim/safety_psychosocial.gd").valid_state(st)},
-		{name="safety walk",valid=func(st): return preload("res://game/sim/safety_walk.gd").valid_state(st)},
+		{name="safety walk",valid=func(st): return SafetyWalk.valid_state(st)},
 		{name="site placement",valid=func(st): return SitePlacement.valid(st)},
 	])
 	return registered

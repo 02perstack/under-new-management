@@ -301,6 +301,7 @@
     "safety_evidence_exercises_tests.gd",
     "safety_management_tests.gd",
     "safety_method_modules_tests.gd",
+    "safety_play_screen_tests.gd",
     "safety_psychosocial_screen_tests.gd",
     "safety_psychosocial_tests.gd",
     "safety_recovery_screen_tests.gd",
@@ -1510,6 +1511,10 @@
     },
     "safety_method_modules_tests.gd": {
       "pattern": "PASS: safety method modules \\d+ checks: ACC-1850",
+      "count": 1
+    },
+    "safety_play_screen_tests.gd": {
+      "pattern": "PASS: safety play tabs \\(\\d+ checks\\)\\.",
       "count": 1
     },
     "safety_psychosocial_screen_tests.gd": {

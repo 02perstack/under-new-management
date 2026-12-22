@@ -9,6 +9,12 @@ const TABS=[
 	preload("res://game/ui/safety_tabs/resource_recovery.gd"),
 	preload("res://game/ui/safety_tabs/psychosocial.gd"),
 	preload("res://game/ui/safety_tabs/ergonomics.gd"),
+	preload("res://game/ui/safety_tabs/drills.gd"),
+	preload("res://game/ui/safety_tabs/walk.gd"),
+	preload("res://game/ui/safety_tabs/event_chain.gd"),
+	preload("res://game/ui/safety_tabs/team_exercise.gd"),
+	preload("res://game/ui/safety_tabs/control_trial.gd"),
+	preload("res://game/ui/safety_tabs/worker_ideas.gd"),
 ]
 
 var tabs: Array=TABS.map(func(script): return script.new())
@@ -26,11 +32,12 @@ func open(index: int=tab) -> void:
 		L.t("Anyone can stop work for danger. Stopping needs no authorisation, no certificate and nobody's permission: stop, get clear, then report it.")]
 	if not result.is_empty():
 		lines.append_array(["",L.t("WHAT JUST HAPPENED")]+result.map(func(line): return "  "+line)+[""])
+	# The open tab's own actions come first: below ten tab buttons they were off the screen.
+	tabs[tab].build(self,lines)
+	link(L.t("Stop work or report a danger"),func(): main.operations_desk.show_reports())
 	for i in tabs.size():
 		var button: Button=link(("● " if i==tab else "")+L.t(tabs[i].TITLE),open.bind(i))
 		button.disabled=i==tab
-	tabs[tab].build(self,lines)
-	link(L.t("Stop work or report a danger"),func(): main.operations_desk.show_reports())
 	link(L.t("Safety and quality desk"),func(): main.operations_desk.open_desk())
 	link(L.t("Back to the floor"),func(): main.report_panel.hide())
 	finish(lines)

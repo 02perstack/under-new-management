@@ -16,6 +16,7 @@ const LABELS={
 	"challenge":{"en":"Challenge the sequence and identify missing evidence.","es":"Cuestionen la secuencia e identifiquen las pruebas que faltan."},
 	"agree":{"en":"Agree on protection and an evidence check.","es":"Acuerden la protección y una comprobación de las pruebas."},
 }
+const MAX_CARDS=10
 const ROLES=["worker","supervisor","investigator"]
 const SAFEGUARDS=["preserve_reports","maintain_protection","consult_workers","check_conditions","verify_correction"]
 
@@ -32,6 +33,11 @@ static func evidence(model, index: int) -> Array:
 	var cards: Array=[card("event","supervisor","incident",int(incident.minute),{"hazard":incident.hazard,"station":station})]
 	if incident.has("controlled_at") and int(incident.controlled_at)<=now:
 		cards.append(card("control","supervisor","control",int(incident.controlled_at),{"station":station,"hazard":incident.hazard}))
+	return station_cards(model,station,cards)
+
+## The reports, restarts, checks and present conditions at one machine, added to `cards`.
+static func station_cards(model, station: int, cards: Array=[]) -> Array:
+	var now: int=int(model.s.minute)
 	for report in Safety.reports(model.s):
 		if int(report.station)!=station or int(report.minute)>now: continue
 		var prefix: String="report:%d" % int(report.id)
@@ -52,6 +58,30 @@ static func evidence(model, index: int) -> Array:
 	for entry in Work.assess_station(model,station).evidence:
 		cards.append(card("current:%d" % cards.size(),"investigator","condition",-1,entry))
 	return cards
+
+## What can be rebuilt: each incident that has happened, then each other machine whose reports left
+## two or more dated records. `incident` is -1 for the second kind.
+static func events(model) -> Array:
+	var found: Array=[]
+	var covered: Array=[]
+	var incidents: Array=model.s.get("safety_incidents",[])
+	for index in incidents.size():
+		if int(incidents[index].minute)>int(model.s.minute): continue
+		found.append({"incident":index,"station":int(incidents[index].station)})
+		covered.append(int(incidents[index].station))
+	for station in model.s.stations.size():
+		if station not in covered and dated(station_cards(model,station)).size()>=2: found.append({"incident":-1,"station":station})
+	return found
+
+static func dated(cards: Array) -> Array:
+	return cards.filter(func(row): return row.kind!="condition")
+
+## The event's cards: its present conditions and its newest MAX_CARDS dated records, so a long history stays playable.
+static func event_cards(model, event: Dictionary) -> Array:
+	var cards: Array=evidence(model,int(event.incident)) if int(event.incident)>=0 else station_cards(model,int(event.station))
+	var records: Array=dated(cards)
+	records.sort_custom(func(a,b): return a.minute>b.minute or (a.minute==b.minute and a.id<b.id))
+	return records.slice(0,MAX_CARDS)+cards.filter(func(row): return row.kind=="condition")
 
 ## Check the learner's proposed chronology without treating temporal order as cause.
 ## Equal timestamps are not ordered; present conditions cannot establish past conditions.
