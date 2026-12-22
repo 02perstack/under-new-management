@@ -4059,6 +4059,38 @@ const CREW={
 	"See how full the site is, relocate to a larger one, open a second site or switch between them.":"Mira cuánto se ha llenado el sitio, trasládate a uno mayor, abre un segundo sitio o cambia entre ellos.",
 }
 
+## Names the shipped cases and the game itself give to doors, racks, vehicles, yards and rooms that are not catalogue rows.
+## Read only by L.site_name; no native speaker has checked them.
+const PLACES={
+	"Door":"Puerta",
+	"Rack":"Estantería",
+	"Aisle":"Pasillo",
+	"Forklift":"Carretilla elevadora",
+	"Pallet truck":"Transpaleta",
+	"Receiving":"Recepción",
+	"receiving":"recepción",
+	"dispatch":"expedición",
+	"Carrier":"Transportista",
+	"Dispatch door":"Puerta de expedición",
+	"Despatch door":"Puerta de expedición",
+	"Roller door":"Puerta enrollable",
+	"Steel door":"Puerta de acero",
+	"Bar rack":"Estantería de barras",
+	"Components rack":"Estantería de componentes",
+	"Finished rack":"Estantería de producto terminado",
+	"Plate rack":"Estantería de placas",
+	"Stock rack":"Estantería de existencias",
+	"Bar stock yard":"Patio de barras",
+	"Steel yard":"Patio de acero",
+	"Assembly and electrical":"Montaje y electricidad",
+	"ESD cleanroom":"Sala limpia ESD",
+	"Fabrication hall":"Nave de fabricación",
+	"Pick and pack":"Preparación y embalaje",
+	"Production office":"Oficina de producción",
+	"Weld bay crane":"Grúa de la zona de soldadura",
+	"Welding bay crane":"Grúa de la zona de soldadura"
+}
+
 const PATTERNS=[
 	["^(.+) and (.+) are assigned to ([0-9]+)m of (.+) practice[.] Sign-off follows[.]$","{1} y {2} practicarán {t4} durante {3} min. Después se requiere aprobación."],
 	# #108/#110 huddle and handover facts and results
@@ -5469,6 +5501,11 @@ const REPORT={
 	"RECEIVING DOCK · One load · %d units capacity":"MUELLE DE RECEPCIÓN · Una carga · capacidad para %d unidades",
 	"%s · %d of %d expected %s":"%s · %d de %d esperados: %s",
 	"%d waiting outside · %d still expected":"%d esperando fuera · %d aún por llegar",
+	"IN":"ENTRADA",
+	"OUT":"SALIDA",
+	"BOTH":"ENTRADA Y SALIDA",
+	"YARD · %d WAITING":"PATIO · %d EN ESPERA",
+	"MOVE %02d · %dm":"TRASLADO %02d · %d min",
 	"Next for dock: %s %s":"Siguiente en el muelle: %s %s",
 	"Next for dock: %s has arrived":"Siguiente en el muelle: %s, ya ha llegado",
 	"We need the kits to be usable. %d of %d arrived and %d are on hold for inspection, so I cannot start it yet.":"Necesitamos que los kits se puedan usar. Llegaron %d de %d y %d están retenidos para inspección, así que todavía no puedo empezar.",

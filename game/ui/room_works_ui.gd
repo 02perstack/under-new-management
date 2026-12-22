@@ -23,7 +23,7 @@ static func open(main, uid: int) -> AcceptDialog:
 	var dialog=AcceptDialog.new()
 	dialog.name="RoomWorksDialog"
 	dialog.confirmed.connect(dialog.queue_free)
-	dialog.title=L.f("Room works: %s",str(room.name))
+	dialog.title=L.f("Room works: %s",L.site_name(str(room.name)))
 	dialog.ok_button_text=L.t("Close")
 	var content=VBoxContainer.new()
 	content.custom_minimum_size=Vector2(560,0)

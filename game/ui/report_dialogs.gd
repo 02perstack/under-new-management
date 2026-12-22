@@ -422,7 +422,7 @@ func show_warehouse(location: int=-1, back: Callable=Callable()) -> void:
 		lines.append("%s%s · %d/%d units%s" % [name," (viewing)" if location==index else "",stored,capacity,
 			" · %d incoming units reserved" % reserved if reserved>0 else ""])
 		if location!=index:
-			report_link(L.f("View %s",[L.t(name)]),func(): show_warehouse(index,back))
+			report_link(L.f("View %s",[L.site_name(name)]),func(): show_warehouse(index,back))
 	var stock: Array=supply.get("lots",[]).filter(func(lot):
 		return lot.get("location",-1)==location and lot.remaining>0
 	)
@@ -462,13 +462,13 @@ func open_warehouse_move(id: int, location: int, back: Callable) -> void:
 	dialog.add_child(body)
 	var summary=Label.new()
 	summary.text=L.f("%d unissued units · %s\n%dm handling plus walking",[
-		lot.remaining,main.model.warehouse_location_name(source),warehouse.transfer_minutes])
+		lot.remaining,L.site_name(main.model.warehouse_location_name(source)),warehouse.transfer_minutes])
 	body.add_child(summary)
 	var picker=OptionButton.new()
 	for destination in range(-1,warehouse.locations.size()):
 		if destination==source: continue
 		var free: int=main.model.warehouse_free_space(destination)
-		picker.add_item(L.f("%s · %d units free",[main.model.warehouse_location_name(destination),free]))
+		picker.add_item(L.f("%s · %d units free",[L.site_name(main.model.warehouse_location_name(destination)),free]))
 		picker.set_item_metadata(picker.item_count-1,destination)
 	body.add_child(picker)
 	var quantity=SpinBox.new()
@@ -793,7 +793,7 @@ func inspect_material_lot(id: int, order_id: int, queue_kind: int, return_action
 		id+1,Model.MATERIALS[lot.kind],lot.supplier,lot.remaining,lot.received,
 		L.t("Incoming inspection required" if inspection_pending else ("On hold" if held or parent_hold>=0 else "Available"))])
 	if main.model.s.supply.has("warehouse") and lot.remaining>0:
-		main.report_text.text+=L.f("\nCurrent storage: %s",[main.model.warehouse_location_name(lot.get("location",-1))])
+		main.report_text.text+=L.f("\nCurrent storage: %s",[L.site_name(main.model.warehouse_location_name(lot.get("location",-1)))])
 	if lot.has("split_from"):
 		var parent: int=lot.split_from
 		main.report_text.text+=L.f("\nSplit from lot %d at minute %d.",[parent+1,lot.split_at])

@@ -1054,7 +1054,7 @@ func show_handling(index: int=-1) -> void:
 		lines.append("  "+L.f("%s %s · %s · since shift %d · %dh %02dm worked · condition %d%% · %d service(s), %d charge(s) · %s",[unit.id,L.t(Equipment.profile(unit.profile).label),
 			L.t("leased") if unit.leased else L.t("bought"),int(unit.acquired_shift),int(unit.minutes)/60,int(unit.minutes)%60,int(unit.condition),int(unit.services),int(unit.charges),state]))
 		if int(unit.fleet)>=0:
-			lines.append("    "+L.f("Connected to floor vehicle: %s",model().s.fleet.units[int(unit.fleet)].name))
+			lines.append("    "+L.f("Connected to floor vehicle: %s",L.site_name(model().s.fleet.units[int(unit.fleet)].name)))
 			link(L.f("Disconnect %s",unit.id),func(): act(Equipment.bind_unit(model(),unit.id,-1),func(): show_handling(station)))
 		else:
 			lines.append("    "+L.t("Not connected to a floor vehicle. Place a matching vehicle in Build, then connect its operating record here."))
