@@ -85,7 +85,7 @@ static func fit(row: BoxContainer, width: float, large_text: bool) -> void:
 	detail.size_flags_vertical=Control.SIZE_SHRINK_BEGIN
 	var disclosure: Button=row.get_node("DetailToggle")
 	# #71: with no figures above it, a short text is the page itself ("What is happening?"), so it never folds away.
-	var answer: bool=not has_cards and detail.get_child_count()>0 and detail.get_child(0) is Label and detail.get_child(0).text.length()<=SHORT_TEXT
+	var answer: bool=not has_cards and detail.get_child_count()>0 and detail.get_child(0) is Label and (detail.get_child(0).text.length()<=SHORT_TEXT or detail.get_child(0).get_meta("story",false))
 	disclosure.visible=stacked and (has_cards or list.visible) and not answer
 	disclosure.text=("- " if disclosure.button_pressed else "+ ")+L.t("DETAILS")
 	row.get_node("SelectedItem").visible=not disclosure.visible or disclosure.button_pressed

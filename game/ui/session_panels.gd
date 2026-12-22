@@ -992,6 +992,7 @@ func without_title(line: String) -> String:
 func set_report_style(kind: String, desk: String="") -> void:
 	clear_primary_action()
 	report_lead=""
+	host.report_text.set_meta("story",false)
 	host.report_text.lines_skipped=0
 	empty_panel(briefing)
 	briefing.hide()
@@ -1222,7 +1223,7 @@ func open_report() -> void:
 		if host.report_links.get_child_count()>0:
 			var opening: String=without_title(first[0])
 			if opening.is_empty(): report_lead=first[0]
-			else:
+			elif opening.length()<=240 or not host.report_text.get_meta("story",false): # a story is on the page in full, so its long opening is not repeated
 				var line: Label=note(briefing,opening.left(240)+("…" if opening.length()>240 else ""),UiTheme.CREAM)
 				briefing.move_child(line,0)
 				if opening.length()<=LEAD_LENGTH:

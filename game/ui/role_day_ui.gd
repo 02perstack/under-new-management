@@ -94,5 +94,6 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable()) 
 		lines.append(L.t("No person who does this job has checked this day."))
 		game.report_link(L.t("All role days"),func(): show_list(game))
 	game.report_text.text="\n\n".join(lines)
+	game.report_text.set_meta("story",true) # read before choosing, so a small window never folds it away
 	game.report_scroll.set_deferred("scroll_vertical",0)
 	game.open_detail_report()

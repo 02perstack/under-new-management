@@ -5686,7 +5686,7 @@ const REPORT={
 	"Incoming inspection required before material can be issued.":"Hace falta la inspección de entrada antes de usar el material.",
 	"has arrived":"ha llegado",
 	"No unissued lots at this location.":"No hay lotes sin usar en este lugar.",
-	"Sheet rack":"Estantería de chapa",
+	"Sheet rack":"Estantería para chapa",
 	"Components rack":"Estantería de componentes",
 	"Inspect > pack > stage > load > deliver":"Inspeccionar > embalar > preparar > cargar > entregar",
 	"No batches in outbound flow this shift.":"No hay lotes en salida este turno.",
