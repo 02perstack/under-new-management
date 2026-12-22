@@ -28,9 +28,11 @@ const Capital=preload("res://game/sim/capital_plan.gd")
 const Board=preload("res://game/sim/board_pack.gd")
 const Strategy=preload("res://game/sim/strategy_ledger.gd")
 const Huddle=preload("res://game/sim/huddle.gd")
+const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const FILE="res://Training/roles/role-days.json"
 const UNCHECKED="not checked by a person who does the job"
-const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix"]
+const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","huddle","sign_off","review_quality","supplier_order","receive_stock","putaway","sample_lot","release_lot","extra_collection","appoint","capacity_commit","kaizen_join","kaizen_open","kaizen_observe","kaizen_plan","kaizen_trial","kaizen_standard","kaizen_report","project_open","project_step","project_link","flow_trial","quote_compare","book_quote","revise_commitment","reconcile_accounts","return_order","environment_compare","conversation","reserve_adjustment","development_goal","development_review","labour_preview","product_revision","capital_compare","commission_plan","commission_launch","board_commit","board_read","strategy_compare","customer_terms","make_safe","authorise_restart","lead_fix",
+	"promise","agree_leave","answer_leave","cancel_leave","follow_through"]
 const MAX_TICKS=60
 
 static func data() -> Dictionary:
@@ -76,13 +78,40 @@ static func facts() -> Dictionary:
 		"broken":func(m): return ", ".join(m.s.stations.filter(func(st): return st.get("broken",false)).map(func(st): return m.station_name(st))),
 		"concerns":func(m): return str(Safety.indicators(m.s).concerns_raised),
 		"audit":func(m): return "\n".join(Delegation.audit_lines(m)),
+		"can_cut":func(m): return _names(m,func(w): return 0 in w.skills),
+		"can_inspect":func(m): return _names(m,func(w): return 2 in w.skills),
+		"time_agreed":func(m): return _names(m,func(w): return w.has("personal_leave")),
 	}
+
+static func _names(model, wanted: Callable) -> String:
+	return ", ".join(model.s.workers.filter(func(w): return not w.has("departed") and wanted.call(w)).map(func(w): return w.name))
 
 ## What a playable day measures beyond the shared counts: whole numbers read from the model. A role lists the ones it
 ## uses in `play.measures`; its texts show them as {name} and its goals name them as `fact`.
 static func measures() -> Dictionary:
 	return {
+		"sam_voice":func(m): return int(Talk.state_for(m,3).voice),
+		"mara_voice":func(m): return int(Talk.state_for(m,0).voice),
+		"sam_stays":func(m): return int(not _leaving(m,3)),
+		"sam_promised":func(m): return int(m.s.workers[3].wellbeing.get("notice",{}).get("commitment","")=="ambition"),
+		"sam_cuts":func(m): return int(0 in m.s.workers[3].skills),
+		"mara_away_end":func(m): return int(_away(m,0,m.shift_limit()-1)),
+		"both_get_time":func(m): return int([0,1].all(func(i): return m.s.workers[i].has("personal_leave"))),
+		"cutting_gap":func(m): return _uncovered(m,0),
+		"finished":func(m): return int(m.s.completed),
+		"cutting_covered":func(m): return int(_uncovered(m,0)==0),
 	}
+
+static func _leaving(model, index: int) -> bool:
+	return model.s.workers[index].has("departed") or model.s.workers[index].wellbeing.has("notice")
+
+static func _away(model, index: int, minute: int) -> bool:
+	return model.window_active(model.s.workers[index].get("personal_leave",[]),minute)
+
+## Minutes of the current shift in which nobody qualified for the process is there, going by the time off agreed.
+static func _uncovered(model, kind: int) -> int:
+	return range(model.shift_start(),model.shift_limit()).filter(func(minute):
+		return not range(model.s.workers.size()).any(func(i): return kind in model.s.workers[i].skills and not _away(model,i,minute))).size()
 
 static func measured(model, role: Dictionary) -> Dictionary:
 	var values: Dictionary={}
@@ -327,7 +356,7 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			return {"ok":reviewed.begins_with("Review started"),"text":reviewed}
 		"train":
 			var trained: String=model.train(int(d.worker))
-			return {"ok":not trained.is_empty(),"text":trained}
+			return {"ok":trained.begins_with("Training started"),"text":trained}
 		"make_safe":
 			# Stop the machine and say so, unless it is already stopped on the record.
 			if Safety.reports(model.s).any(func(r): return int(r.station)==int(d.station) and r.stopped and not r.has("restart")): return {"ok":true,"text":""}
@@ -350,6 +379,26 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 				Safety.record_evidence(model,int(r.id),lead,"Guard checked closed and secure")
 				last=Safety.authorise_restart(model,int(r.id),lead)
 			return {"ok":last.contains("authorised"),"text":last}
+		"promise":
+			var promised: String=Wellbeing.retention_talk(model,int(d.worker),str(d.commitment))
+			return {"ok":model.s.workers[int(d.worker)].wellbeing.get("notice",{}).has("commitment"),"text":promised}
+		"agree_leave":
+			# A request made ahead of its shift, answered yes; the reason stays private.
+			model.s.workers[int(d.worker)].wellbeing.request={"shift":int(model.s.business.shift)+1,"text":"a private matter","start":int(d.start),"end":int(d.end),"status":"pending"}
+			return _apply(model,{"do":"answer_leave","worker":d.worker,"approve":true})
+		"answer_leave":
+			var answered: String=Wellbeing.respond_request(model,int(d.worker),bool(d.approve))
+			return {"ok":answered.begins_with("Approved" if d.approve else "Declined"),"text":answered}
+		"cancel_leave":
+			# Taking back agreed time off breaks the agreement; without any at that minute there is nothing to take back.
+			if not _away(model,int(d.worker),int(d.minute)): return _empty_ok("")
+			model.s.workers[int(d.worker)].erase("personal_leave")
+			return Talk.follow_through(model,int(d.worker),false)
+		"follow_through":
+			# An agreement counts as kept only if there was one, and nothing broke it before.
+			if d.kept and not model.s.workers[int(d.worker)].has("personal_leave"): return _empty_ok("")
+			Talk.follow_through(model,int(d.worker),bool(d.kept))
+			return _empty_ok("")
 		"huddle": return Huddle.hold(model,d.participants.map(func(p): return int(p)),Huddle.keys(Huddle.board(model)),int(d.minutes),bool(d.listen))
 	return {"ok":false,"text":"Unknown decision."}
 
@@ -359,6 +408,9 @@ static func _setup(model, setup: Dictionary) -> void:
 		Delegation.appoint(model,str(appointment.role),int(appointment.holder),int(appointment.backup),int(appointment.limit))
 	model.s.supply.spares=int(setup.get("spares",1))
 	for index in setup.get("broken",[]): model.s.stations[int(index)].broken=true
+	for given in setup.get("notices",[]):
+		Wellbeing.ensure(model)
+		model.s.workers[int(given.worker)].wellbeing.notice={"given_shift":1,"leave_shift":int(given.leave_shift),"cause":str(given.cause)}
 	if setup.has("kaizen"): Kaizen.configure(model,setup.kaizen)
 	for absence in setup.get("absences",[]): model.s.workers[int(absence.worker)].incident_absences=[[0,int(absence.until)]]
 	if setup.has("supplier_profiles"): Supplier.configure(model,setup.supplier_profiles)

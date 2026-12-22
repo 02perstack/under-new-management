@@ -6189,6 +6189,618 @@
         "en": "Conversations: {conversations}; protected windows: {reserved_windows}; staffing previews: {labour_previews}. The requested time is reserved in the next shift, and the existing labour planner accounts for that window. The preview is not a committed roster or proof that the appointment occurred. Check the proposed coverage with the colleague and supervisor.",
         "es": "Conversaciones: {conversations}; periodos protegidos: {reserved_windows}; previsiones de personal: {labour_previews}. Se reserva el tiempo solicitado durante el próximo turno y el planificador de personal tiene en cuenta ese periodo. La previsión no es un horario confirmado ni prueba de que se realizó la cita. Comprueba la cobertura propuesta con el compañero y el supervisor."
       },
+      "play_question": {
+        "en": "You are the people adviser. You listen, advise and arrange. The floor lead plans the work, and the general manager decides pay and time off. Sam is leaving, Mara needs time away, and Jules has a shift to run. What can you put right, and what will it cost someone else?",
+        "es": "Eres quien asesora sobre personal. Escuchas, aconsejas y organizas. Quien dirige la planta planifica el trabajo, y la gerencia general decide los sueldos y los permisos. Sam se va, Mara necesita ausentarse y Jules tiene un turno que sacar adelante. ¿Qué puedes arreglar y qué le costará a otra persona?"
+      },
+      "play": {
+        "length": 439,
+        "overnight": true,
+        "measures": [
+          "sam_voice",
+          "sam_promised",
+          "sam_stays",
+          "sam_cuts",
+          "mara_voice",
+          "mara_away_end",
+          "both_get_time",
+          "cutting_gap",
+          "cutting_covered",
+          "finished"
+        ],
+        "events": [
+          {
+            "at": 436,
+            "do": "follow_through",
+            "worker": 0,
+            "kept": true
+          }
+        ],
+        "setup": {
+          "business": 1,
+          "spares": 1,
+          "appoint": [
+            {
+              "role": "floor",
+              "holder": 1,
+              "backup": 2,
+              "limit": 500
+            }
+          ],
+          "notices": [
+            {
+              "worker": 3,
+              "leave_shift": 3,
+              "cause": "wants to learn another process, not supported"
+            }
+          ]
+        },
+        "view": {
+          "sees": [
+            "can_cut",
+            "can_inspect",
+            "time_agreed"
+          ],
+          "labels": {
+            "can_cut": {
+              "en": "Can cut",
+              "es": "Saben cortar"
+            },
+            "can_inspect": {
+              "en": "Can inspect",
+              "es": "Saben inspeccionar"
+            },
+            "time_agreed": {
+              "en": "Time off agreed for",
+              "es": "Ausencias acordadas para"
+            }
+          },
+          "hidden": [
+            {
+              "id": "cash",
+              "why": {
+                "en": "The company's money is for the general manager. You ask for a budget; you do not hold one.",
+                "es": "El dinero de la empresa es cosa de la gerencia general. Tú pides un presupuesto, no lo tienes."
+              }
+            },
+            {
+              "id": "reasons",
+              "why": {
+                "en": "What someone tells you in private stays private, even when it would help you make their case.",
+                "es": "Lo que alguien te cuenta en privado queda en privado, aunque te ayudara a defender su petición."
+              }
+            }
+          ]
+        }
+      },
+      "moments": [
+        {
+          "at": 10,
+          "prompt": {
+            "en": "Sam, who inspects the finished work, has given notice and will leave after the next shift. Jules, the floor lead, says: \"It must be the money. Can you sort it out?\"",
+            "es": "Sam, que inspecciona el trabajo terminado, ha presentado su renuncia y se irá después del próximo turno. Jules, que dirige la planta, dice: «Será por el dinero. ¿Puedes arreglarlo?»"
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Respect the decision and look at who could take over the inspection",
+                "es": "Respetar la decisión y ver quién podría hacerse cargo de la inspección"
+              },
+              "after": {
+                "en": "Ren can also inspect, so the work is covered for now. Finding and settling in someone new would take longer than Sam's notice.",
+                "es": "Ren también sabe inspeccionar, así que de momento el trabajo está cubierto. Encontrar e integrar a alguien nuevo llevaría más tiempo que el preaviso de Sam."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Ask Sam what would have to change",
+                "es": "Preguntar a Sam qué tendría que cambiar"
+              },
+              "after": {
+                "en": "Sam says it is not the money. Sam has asked twice to learn another job, and nobody ever answered.",
+                "es": "Sam dice que no es el dinero. Ha pedido dos veces aprender otro puesto y nadie le contestó."
+              },
+              "do": [
+                {
+                  "do": "conversation",
+                  "worker": 3,
+                  "topic": "performance",
+                  "approach": "listen_first"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Tell Sam how much the team counts on this work, and ask for a second thought",
+                "es": "Decir a Sam cuánto cuenta el equipo con su trabajo y pedirle que lo piense otra vez"
+              },
+              "after": {
+                "en": "Sam thanks you and goes back to work. You still do not know why Sam is leaving.",
+                "es": "Sam te da las gracias y vuelve al trabajo. Sigues sin saber por qué se va."
+              },
+              "do": [
+                {
+                  "do": "conversation",
+                  "worker": 3,
+                  "topic": "performance",
+                  "approach": "vague_praise"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 40,
+          "prompt": {
+            "en": "The general manager will hear one proposal from you for keeping Sam. What do you propose?",
+            "es": "La gerencia general escuchará una propuesta tuya para que Sam se quede. ¿Qué propones?"
+          },
+          "also": [
+            {
+              "fact": "sam_voice",
+              "at_least": 60,
+              "en": "Sam told you what would help: a chance to learn cutting.",
+              "es": "Sam te dijo qué le ayudaría: una oportunidad de aprender a cortar."
+            },
+            {
+              "fact": "sam_voice",
+              "at_most": 59,
+              "en": "Nobody has yet heard from Sam why.",
+              "es": "Nadie ha oído todavía de Sam el motivo."
+            }
+          ],
+          "options": [
+            {
+              "text": {
+                "en": "A lighter shift today, and a proper talk about the future next week",
+                "es": "Un turno más ligero hoy y hablar con calma del futuro la semana que viene"
+              },
+              "after": {
+                "en": "Jules agrees at once: it costs nothing today. Sam says thank you, and does not take back the notice.",
+                "es": "Jules acepta enseguida: hoy no cuesta nada. Sam da las gracias y no retira la renuncia."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "A pay rise for Sam",
+                "es": "Un aumento de sueldo para Sam"
+              },
+              "after": {
+                "en": "The general manager says no: Ren does the same inspection work, and paying more only to the person who threatens to leave would be unfair to Ren. Pay is not yours to decide.",
+                "es": "La gerencia general dice que no: Ren hace el mismo trabajo de inspección, y pagar más solo a quien amenaza con irse sería injusto con Ren. El sueldo no lo decides tú."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Training in another job today: $300, and Sam away from the bench for 30 minutes",
+                "es": "Formación en otro puesto hoy: 300 $ y Sam 30 minutos fuera de su puesto"
+              },
+              "after": {
+                "en": "You explain that Sam asked twice and got no answer. The general manager pays for the cutting course, and you tell Sam: today, before the shift ends.",
+                "es": "Explicas que Sam lo pidió dos veces y nadie le contestó. La gerencia general paga el curso de corte y se lo dices a Sam: hoy, antes de que acabe el turno."
+              },
+              "when": {
+                "fact": "sam_voice",
+                "at_least": 60
+              },
+              "else": {
+                "en": "The general manager asks: \"Is that what Sam wants?\" You do not know. \"Then find out before we spend $300.\" Nothing is agreed today.",
+                "es": "La gerencia general pregunta: «¿Es eso lo que quiere Sam?». No lo sabes. «Pues averígualo antes de gastar 300 $». Hoy no se acuerda nada."
+              },
+              "do": [
+                {
+                  "do": "promise",
+                  "worker": 3,
+                  "commitment": "ambition"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 100,
+          "prompt": {
+            "en": "Orders are running late. Jules asks you: \"Can anything we said to Sam wait until tomorrow? I need every pair of hands.\"",
+            "es": "Los pedidos van con retraso. Jules te pregunta: «¿Lo que le dijimos a Sam puede esperar a mañana? Necesito todas las manos»."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Ask Jules to keep to what was agreed for today",
+                "es": "Pedir a Jules que cumpla lo acordado para hoy"
+              },
+              "after": {
+                "en": "Jules is not pleased, and asks Ren to cover the inspection.",
+                "es": "A Jules no le gusta, y le pide a Ren que cubra la inspección."
+              },
+              "when": {
+                "fact": "sam_promised",
+                "at_least": 1
+              },
+              "else": {
+                "en": "There is nothing to keep to: nothing was agreed with Sam for today.",
+                "es": "No hay nada que cumplir: no se acordó nada con Sam para hoy."
+              },
+              "do": [
+                {
+                  "do": "train",
+                  "worker": 3,
+                  "in": 1,
+                  "wait": 90,
+                  "after": {
+                    "en": "Sam does the cutting course.",
+                    "es": "Sam hace el curso de corte."
+                  },
+                  "else": {
+                    "en": "The shift ended before Sam could be spared for the course.",
+                    "es": "El turno acabó antes de que Sam pudiera dejar su puesto para el curso."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Agree to wait, and explain it to Sam yourself",
+                "es": "Aceptar la espera y explicárselo a Sam en persona"
+              },
+              "after": {
+                "en": "Sam hears you out and says: \"I have heard 'tomorrow' before.\"",
+                "es": "Sam te escucha y dice: «Ya he oído antes eso de mañana»."
+              },
+              "do": [
+                {
+                  "do": "conversation",
+                  "worker": 3,
+                  "topic": "performance",
+                  "approach": "specific_gentle"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Leave it to Jules: planning the shift is the lead's job",
+                "es": "Dejarlo en manos de Jules: planificar el turno es cosa de quien dirige la planta"
+              },
+              "after": {
+                "en": "Jules puts everyone on orders. Nobody tells Sam why.",
+                "es": "Jules pone a todo el mundo con los pedidos. Nadie le explica a Sam por qué."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 140,
+          "prompt": {
+            "en": "Mara asks to talk in private. Mara needs the first 45 minutes of the next shift for something personal, and would rather not say what. Only Mara and Jules normally do the cutting.",
+            "es": "Mara te pide hablar en privado. Necesita los primeros 45 minutos del próximo turno para un asunto personal y prefiere no decir cuál. Normalmente solo cortan Mara y Jules."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Say you need the reason before you can put the case to Jules",
+                "es": "Decir que necesitas el motivo para poder plantearlo a Jules"
+              },
+              "after": {
+                "en": "Mara goes quiet, says it does not matter, and drops the request.",
+                "es": "Mara se queda callada, dice que no importa y retira la petición."
+              },
+              "do": [
+                {
+                  "do": "conversation",
+                  "worker": 0,
+                  "topic": "attendance",
+                  "approach": "forceful"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Take the times to Jules, and say the reason is private",
+                "es": "Llevar el horario a Jules y decir que el motivo es privado"
+              },
+              "after": {
+                "en": "Jules can do the cutting for the first 45 minutes and agrees. Mara gets the time.",
+                "es": "Jules puede cortar durante los primeros 45 minutos y acepta. Mara tiene su tiempo."
+              },
+              "do": [
+                {
+                  "do": "conversation",
+                  "worker": 0,
+                  "topic": "attendance",
+                  "approach": "listen_first"
+                },
+                {
+                  "do": "agree_leave",
+                  "worker": 0,
+                  "start": 220,
+                  "end": 265
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Ask whether the last 45 minutes would do, because the start of a shift is hard to cover",
+                "es": "Preguntar si servirían los últimos 45 minutos, porque el inicio del turno es difícil de cubrir"
+              },
+              "after": {
+                "en": "It would. Mara moves the arrangement, and Jules agrees gladly.",
+                "es": "Servirían. Mara cambia lo que tenía previsto y Jules acepta con gusto."
+              },
+              "do": [
+                {
+                  "do": "conversation",
+                  "worker": 0,
+                  "topic": "attendance",
+                  "approach": "listen_first"
+                },
+                {
+                  "do": "agree_leave",
+                  "worker": 0,
+                  "start": 395,
+                  "end": 440
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 175,
+          "prompt": {
+            "en": "Jules saw Mara talking to you and asks what it was about. \"I would plan the next shift better if I knew.\"",
+            "es": "Jules vio a Mara hablando contigo y pregunta de qué se trataba. «Planificaría mejor el próximo turno si lo supiera»."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Tell Jules just enough to understand, and ask Jules to keep it quiet",
+                "es": "Contar a Jules lo justo para que lo entienda y pedirle discreción"
+              },
+              "after": {
+                "en": "Jules means well and asks Mara about it kindly, in front of others. Mara knows where it came from.",
+                "es": "Jules, con buena intención, le pregunta a Mara con amabilidad delante de otras personas. Mara sabe de dónde ha salido."
+              },
+              "do": [
+                {
+                  "do": "follow_through",
+                  "worker": 0,
+                  "kept": false
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Say it is Mara's to tell, and talk only about times and cover",
+                "es": "Decir que eso le toca contarlo a Mara y hablar solo de horarios y cobertura"
+              },
+              "after": {
+                "en": "Jules shrugs and goes back to the plan. Mara notices that nobody asks.",
+                "es": "Jules se encoge de hombros y vuelve al plan. Mara nota que nadie le pregunta nada."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 230,
+          "prompt": {
+            "en": "The next shift has started. Now Jules asks for time: the last 40 minutes, for a school play. The general manager asks what you advise.",
+            "es": "El siguiente turno ha empezado. Ahora es Jules quien pide tiempo: los últimos 40 minutos, para una función escolar. La gerencia general te pregunta qué aconsejas."
+          },
+          "also": [
+            {
+              "fact": "mara_away_end",
+              "at_least": 1,
+              "en": "Mara is already away for the last 45 minutes.",
+              "es": "Mara ya tiene libres los últimos 45 minutos."
+            },
+            {
+              "fact": "sam_cuts",
+              "at_least": 1,
+              "en": "Since the course, Sam can cut too.",
+              "es": "Desde el curso, Sam también sabe cortar."
+            },
+            {
+              "fact": "sam_cuts",
+              "at_most": 0,
+              "en": "Mara and Jules are still the only two who can cut.",
+              "es": "Mara y Jules siguen siendo las únicas personas que saben cortar."
+            }
+          ],
+          "options": [
+            {
+              "text": {
+                "en": "Yes: agree to it",
+                "es": "Sí: concederlo"
+              },
+              "after": {
+                "en": "Jules will be at the play.",
+                "es": "Jules irá a la función."
+              },
+              "do": [
+                {
+                  "do": "answer_leave",
+                  "worker": 1,
+                  "approve": true
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Yes, but only if Mara stays until the end",
+                "es": "Sí, pero solo si Mara se queda hasta el final"
+              },
+              "after": {
+                "en": "Jules will be at the play.",
+                "es": "Jules irá a la función."
+              },
+              "do": [
+                {
+                  "do": "cancel_leave",
+                  "worker": 0,
+                  "minute": 439
+                },
+                {
+                  "do": "answer_leave",
+                  "worker": 1,
+                  "approve": true
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "No: a floor lead should be there when the shift ends",
+                "es": "No: quien dirige la planta debe estar cuando acaba el turno"
+              },
+              "after": {
+                "en": "Jules stays, and says little for the rest of the shift.",
+                "es": "Jules se queda y habla poco el resto del turno."
+              },
+              "do": [
+                {
+                  "do": "answer_leave",
+                  "worker": 1,
+                  "approve": false
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "play_goals": [
+        {
+          "id": "sam",
+          "fact": "sam_stays",
+          "at_least": 1,
+          "text": {
+            "en": "Sam decides to stay",
+            "es": "Sam decide quedarse"
+          }
+        },
+        {
+          "id": "mara",
+          "fact": "mara_voice",
+          "at_least": 60,
+          "text": {
+            "en": "Mara would come to you again (60 or more out of 100)",
+            "es": "Mara volvería a acudir a ti (60 o más sobre 100)"
+          }
+        },
+        {
+          "id": "time",
+          "fact": "both_get_time",
+          "at_least": 1,
+          "text": {
+            "en": "Mara and Jules both get the time they asked for",
+            "es": "Mara y Jules consiguen el tiempo que pidieron"
+          }
+        },
+        {
+          "id": "cover",
+          "fact": "cutting_covered",
+          "at_least": 1,
+          "text": {
+            "en": "Someone can cut at every minute of the next shift",
+            "es": "En cada minuto del próximo turno hay alguien que sabe cortar"
+          }
+        }
+      ],
+      "play_debrief": {
+        "en": "Mara's trust in raising a problem ended at {mara_voice} out of 100; it started at 50. The line finished {finished} orders in the next shift.",
+        "es": "La confianza de Mara para plantear un problema acabó en {mara_voice} sobre 100; empezó en 50. La línea terminó {finished} pedidos en el siguiente turno."
+      },
+      "play_also": [
+        {
+          "fact": "cutting_gap",
+          "at_least": 1,
+          "en": "For {cutting_gap} minutes of it, nobody there could cut. Two fair answers, given one at a time, left the same minutes empty. Time off is easy to agree and hard to add up.",
+          "es": "Durante {cutting_gap} minutos no hubo nadie que supiera cortar. Dos respuestas justas, dadas por separado, dejaron vacíos los mismos minutos. Conceder tiempo es fácil; sumarlo es lo difícil."
+        },
+        {
+          "fact": "cutting_gap",
+          "at_most": 0,
+          "en": "At every minute of it, somebody there could cut.",
+          "es": "En cada minuto hubo alguien que sabía cortar."
+        },
+        {
+          "fact": "sam_stays",
+          "at_least": 1,
+          "en": "Sam took back the notice: a promise made and kept on the same day answered what Sam had asked for twice.",
+          "es": "Sam retiró la renuncia: una promesa hecha y cumplida el mismo día respondió a lo que había pedido dos veces."
+        },
+        {
+          "fact": "sam_stays",
+          "at_most": 0,
+          "en": "Sam is still leaving.",
+          "es": "Sam sigue con la idea de irse."
+        },
+        {
+          "fact": "mara_voice",
+          "at_most": 59,
+          "en": "Mara will think twice before telling you anything again.",
+          "es": "Mara se lo pensará dos veces antes de volver a contarte algo."
+        },
+        {
+          "fact": "sam_stays",
+          "en": "None of this was yours to decide: money is for the general manager, the plan is for Jules, and what to say is up to Mara. Your part was to ask, to put the case, and to keep a confidence. At work, how private matters and time off are handled depends on your employer's rules and on local law, so learn both.",
+          "es": "Nada de esto te tocaba decidirlo: el dinero es cosa de la gerencia general, el plan es de Jules y qué contar depende de Mara. Lo tuyo era preguntar, defender cada caso y guardar una confidencia. En el trabajo, cómo se tratan los asuntos privados y las ausencias depende de las normas de la empresa y de la ley del lugar: conoce ambas."
+        }
+      ],
+      "play_tradeoffs": [
+        {
+          "choice": {
+            "en": "Ask before you propose",
+            "es": "Preguntar antes de proponer"
+          },
+          "gain": {
+            "en": "The money goes to what the person wants.",
+            "es": "El dinero va a lo que la persona quiere."
+          },
+          "cost": {
+            "en": "You may hear something you cannot fix.",
+            "es": "Puedes oír algo que no puedes arreglar."
+          }
+        },
+        {
+          "choice": {
+            "en": "Hold the lead to a promise on a busy day",
+            "es": "Pedir a quien dirige que cumpla una promesa en un día difícil"
+          },
+          "gain": {
+            "en": "The promise is worth something next time.",
+            "es": "La promesa valdrá algo la próxima vez."
+          },
+          "cost": {
+            "en": "$300, and one person fewer for 30 minutes.",
+            "es": "300 $ y una persona menos durante 30 minutos."
+          }
+        },
+        {
+          "choice": {
+            "en": "Keep a reason private",
+            "es": "Guardar un motivo en privado"
+          },
+          "gain": {
+            "en": "People keep coming to you.",
+            "es": "La gente sigue acudiendo a ti."
+          },
+          "cost": {
+            "en": "The lead plans with less than they would like to know.",
+            "es": "Quien dirige planifica sabiendo menos de lo que querría."
+          }
+        }
+      ],
+      "play_best": [
+        1,
+        2,
+        0,
+        1,
+        1,
+        0
+      ],
       "tradeoffs": [
         {
           "choice": {
