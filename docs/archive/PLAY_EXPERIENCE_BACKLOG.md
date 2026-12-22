@@ -1,6 +1,6 @@
 # Work in Motion play experience backlog
 
-> **Archived 2026-12-03.** Superseded by [BACKLOG.md](../BACKLOG.md) (development work) and [V1_RELEASE_CHECKLIST.md](../V1_RELEASE_CHECKLIST.md) (person checks). Kept for history; links to files that no longer exist are left as they were.
+> **Archived 2026-12-03.** Superseded by [BACKLOG.md](BACKLOG.md) (development work) and [V1_RELEASE_CHECKLIST.md](../V1_RELEASE_CHECKLIST.md) (person checks). Kept for history; links to files that no longer exist are left as they were.
 
 Baseline: r34. The 100 entries keep their review rank. Each is open until its specific acceptance check has evidence in the [playtest checklist](PLAYTEST_CHECKLIST.md) or release ledger (`RELEASE_LEDGER.md`, in git history). Several build on features already shipped in r34.
 

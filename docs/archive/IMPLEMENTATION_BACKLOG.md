@@ -1,6 +1,6 @@
 # Work in Motion integrated implementation backlog
 
-> **Archived 2026-12-03.** Superseded by [BACKLOG.md](../BACKLOG.md) (development work) and [V1_RELEASE_CHECKLIST.md](../V1_RELEASE_CHECKLIST.md) (person checks). Kept for history; links to files that no longer exist are left as they were.
+> **Archived 2026-12-03.** Superseded by [BACKLOG.md](BACKLOG.md) (development work) and [V1_RELEASE_CHECKLIST.md](../V1_RELEASE_CHECKLIST.md) (person checks). Kept for history; links to files that no longer exist are left as they were.
 
 The [design backlog](DESIGN_BACKLOG.md), [100 play experience items](PLAY_EXPERIENCE_BACKLOG.md) and [42 manufacturing operations items](MANUFACTURING_OPERATIONS_BACKLOG.md) provide the requirements and individual acceptance checks. This queue assigns every PX and MF ID to one implementation package. Reuse existing AUD systems and record evidence in the [playtest checklist](PLAYTEST_CHECKLIST.md) and release ledger (`RELEASE_LEDGER.md`, in git history).
 
