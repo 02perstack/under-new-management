@@ -178,6 +178,7 @@ func step(move: Vector2) -> void:
 	for part in [Vector2(move.x,0),Vector2(0,move.y)]:
 		var from:=Vector2i(at.round())
 		var to:=Vector2i((at+part+part.sign()*0.15).round())
+		if Scene.in_the_way(main.model,at,at+part): continue  # a pallet, cart or bin left on the floor
 		if from==to or (can_stand(to) and main.model.walking_step_allowed(from,to)): at+=part
 	main.owner_pos=at.round()
 	main.owner_path=[]

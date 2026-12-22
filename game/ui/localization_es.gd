@@ -1891,6 +1891,8 @@ const UI={
 	"Walk the floor and look for hazards. While you walk, the game hides its hazard marks and evidence. There is no clock on this, and noting something that turns out to be fine costs nothing.":"Recorre la planta y busca peligros. Durante el recorrido, el juego oculta sus marcas y pruebas de peligro. No hay reloj, y anotar algo que resulta estar bien no cuesta nada.",
 	"Start a safety walk":"Iniciar un recorrido de seguridad",
 	"WALK UNDER WAY · look at a machine, the floor around it and the person working there. Then come back and note what you saw.":"RECORRIDO EN MARCHA · mira una máquina, el suelo de alrededor y a la persona que trabaja allí. Después vuelve y anota lo que viste.",
+	"Not every hazard can be seen. Noise, the pace of the work and how long someone has worked at a hazard show nothing on the floor: ask the people who work there.":"No todos los peligros se ven. El ruido, el ritmo del trabajo y el tiempo que alguien lleva junto a un peligro no dejan rastro en el suelo: pregunta a quienes trabajan allí.",
+	"In 3D, green lines on the floor mark the emergency route.":"En 3D, unas líneas verdes en el suelo marcan la ruta de emergencia.",
 	"Your notes: %d":"Tus notas: %d",
 	"Go and look at the floor":"Ir a mirar la planta",
 	"What kind: %s (change)":"De qué tipo: %s (cambiar)",
