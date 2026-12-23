@@ -24260,7 +24260,7 @@
   {
     "id": "ACC-4333",
     "description": "First person: walk the same floor at eye level",
-    "acceptance": "floor_3d_tests.gd: Lenses opens first person; machines and walls stop you; the game knows which tile you stand on; Enter opens the machine you look at; Space runs and pauses; Escape returns to the isometric floor.",
+    "acceptance": "floor_3d_tests.gd: Lenses opens first person; machines and walls stop you; the game knows which tile you stand on; Enter opens the machine you look at; Space runs and pauses; Escape returns to the isometric floor; a smaller site opened meanwhile puts you on its own floor.",
     "release": "v1",
     "owner": "Interface",
     "status": "implemented",
@@ -24296,5 +24296,21 @@
       "ACC-4326"
     ],
     "next_action": "The safety walk is a draft: no qualified person has reviewed it. The hazards themselves are not modelled in 3D."
+  },
+  {
+    "id": "ACC-4335",
+    "description": "Undoing a dismantling gives the machine its own records back",
+    "acceptance": "safety_management_tests.gd: after dismantle and undo, and again after redo and undo, the machine has its authorisation, floor visit and safety-walk note; a record changed since is kept as it is; nothing comes back to a different crew.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/safety_management_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Undoing a purchase and redoing it still loses what was recorded on that machine."
   }
 ]

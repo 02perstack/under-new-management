@@ -2,6 +2,10 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Fixes to undo and first person (22 December)
+- Undo a dismantling and the machine gets back its authorisations, your visits and your safety-walk notes. They used to be lost.
+- Start another shift, site or save while in first person and you stand on its floor. You could end up outside the walls, unable to walk.
+
 ## Play your workshop in 3D and walk it (22 December)
 - The isometric floor is now played on the 3D models. Clicking, building, lenses and labels work as before. Lenses, 3D floor switches back to the flat pictures.
 - First person: Lenses, First person lets you walk your own workshop at eye level, open the machine in front of you and talk to your crew.

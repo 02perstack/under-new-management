@@ -2,6 +2,7 @@ extends "res://tests/test_case.gd"
 ## #445: the Safety management page in the real game (main.tscn), opened from the Game menu's desk and driven
 ## by its visible controls. Later tabs add their own block here or reuse press()/page()/open_tab().
 const Model=preload("res://game/sim/simulation.gd")
+const SafetyWalk=preload("res://game/sim/safety_walk.gd")
 const Authority=preload("res://game/sim/safety_authority.gd")
 const OperationsUI=preload("res://game/ui/operations_ui.gd")
 const L=preload("res://game/ui/localization.gd")
@@ -199,6 +200,26 @@ func review_findings() -> void:
 	check(m.undo_layout()=="Layout change undone.","setup: the dismantling is undone")
 	check(Authority.data(m).permits.size()==1 and int(Authority.data(m).permits[0].station)==1,"4: the permit still names Assembly after undo")
 	check(m.redo_layout()=="Layout change redone." and int(Authority.data(m).permits[0].station)==0,"4: and after redo")
+
+	m=business()
+	grant(m,0)
+	grant(m,1)
+	preload("res://game/sim/people.gd").floor_walk(m,0)
+	SafetyWalk.start(m)
+	SafetyWalk.note(m,0,"layout","Items in the aisle")
+	var records: Dictionary=m.station_records()
+	check(records.floor_walks.size()==1 and records.safety_walk.notes.size()==1,"setup: the machine has a visit and a note")
+	for turn in 2:
+		check(m.dismantle_station(0).begins_with("Dismantled") if turn==0 else m.redo_layout()=="Layout change redone.","setup: the machine goes")
+		check(Authority.data(m).permits.size()==1 and m.s.floor_walks.is_empty(),"5: its records go with it")
+		check(m.undo_layout()=="Layout change undone." and m.station_records()==records,"5: undo brings back its permit, visit and note")
+	m.dismantle_station(0)
+	grant(m,1)
+	check(m.undo_layout()=="Layout change undone." and Authority.data(m).permits.size()==2 and Authority.permit_index(m,{"type":"worker","index":0},2,"guarding")>=0 and m.s.floor_walks.size()==1,
+		"5: a permit signed after the dismantling is kept, and the untouched records still come back")
+	m.dismantle_station(0)
+	m.s.workers.pop_back()
+	check(m.undo_layout()=="Layout change undone." and m.s.floor_walks.is_empty(),"5: records that name people by position do not come back to another crew")
 
 	m=business()
 	grant(m,0)

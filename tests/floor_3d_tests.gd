@@ -35,6 +35,7 @@ func run() -> void:
 	await same_play()
 	await first_person()
 	await training()
+	await other_floor()
 	game.hud.lens_menu.id_pressed.emit(103)
 	await frames()
 	check(not floor_3d.on and not floor_3d.visible,"Lenses switches it off again")
@@ -135,3 +136,14 @@ func training() -> void:
 	key(KEY_F)
 	check(floor_3d.eyes,"F opens first person")
 	floor_3d.leave_eyes()
+
+## A smaller site opened while in first person puts you on its floor, not outside its walls.
+func other_floor() -> void:
+	floor_3d.enter_eyes()
+	floor_3d.at=Vector2(game.model.site_width()-2,game.model.site_height()-2)
+	game.reset_shift(false)
+	check(not game.model.floor_has(Vector2i(floor_3d.at.round())),"setup: the old place is outside the new site")
+	floor_3d.sync(0.0)
+	check(floor_3d.eyes and floor_3d.can_stand(Vector2i(floor_3d.at.round())),"a new shift puts you on its own floor in first person")
+	floor_3d.leave_eyes()
+	await frames()

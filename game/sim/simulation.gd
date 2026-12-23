@@ -3415,15 +3415,23 @@ func dismantle_station(index: int) -> String:
 	for worker in s.workers:
 		if worker.station>index: worker.station-=1
 	UtilityInterruption.drop_station(s,index)
+	var records: Dictionary=station_records()
 	renumber_station_records(index,-1)
 	record_layout(before,-credit,index)
-	layout_history.back().merge({"context_before":context,"context_after":layout_context()},true)
+	layout_history.back().merge({"context_before":context,"context_after":layout_context(),"records_before":records,"records_after":station_records()},true)
 	spend(-credit)
 	if s.get("friday",false): s.interventions-=credit
 	replan_travel()
 	var message="Dismantled %s. Resale credit: %s." % [TYPES[station.kind],dollars(credit)]
 	log_event(message)
 	return message
+
+## Copies of the records that go with a dismantled machine, and the crew they name by position.
+func station_records() -> Dictionary:
+	var kept: Dictionary={"crew":s.workers.map(func(worker): return worker.name)}
+	for key in ["floor_walks","safety_walk",SafetyAuthority.KEY,SafetyErgonomics.KEY]:
+		if s.has(key): kept[key]=s[key].duplicate(true)
+	return kept
 
 ## Records that name machines by position follow the list: by -1 when the machine at `index` goes, 1 when it is put back.
 func renumber_station_records(index: int, by: int) -> void:
@@ -3517,7 +3525,11 @@ func apply_layout_history(edit: Dictionary, forward: bool) -> String:
 	elif forward:
 		renumber_station_records(edit.removed,-1)
 	else:
+		var now: Dictionary=station_records()
 		renumber_station_records(edit.removed,1)
+		# The machine gets its own records back, unless that record or the crew changed after it went.
+		for key in edit.get("records_before",{}):
+			if key!="crew" and now.crew==edit.records_before.crew and now.get(key)==edit.records_after.get(key): s[key]=edit.records_before[key].duplicate(true)
 	if edit.removed>=0:
 		for worker in s.workers:
 			if forward and worker.station>edit.removed: worker.station-=1
