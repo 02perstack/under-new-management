@@ -75,6 +75,22 @@
 			"url": "https://openstax.org/books/principles-data-science/pages/5-4-forecast-evaluation-methods",
 			"jurisdiction": "United States",
 			"checked": "2026-12-21"
+		},
+		{
+			"cite": "NC State University, Supply Chain Resource Cooperative, 'Measuring Forecast Accuracy: Approaches to Forecasting: A Tutorial', 25 January 2011",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://scm.ncsu.edu/scm-articles/article/measuring-forecast-accuracy-approaches-to-forecasting-a-tutorial",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "TrustEd Institute, 'Forecast Error Measurement and Tracking Signals', exam-preparation page (no author or date shown)",
+			"status": "confirmed",
+			"type": "training provider",
+			"url": "https://trustedinstitute.com/concept/cpim/demand-planning/forecast-error-tracking/",
+			"jurisdiction": "Netherlands",
+			"checked": "2026-12-23"
 		}
 	],
 	"scope": {
@@ -94,6 +110,10 @@
 			{
 				"en": "Six periods only. The usual warning limit of plus or minus 4 is a rule of thumb, and sources differ on sign convention (here forecast minus actual, so positive means over-forecast).",
 				"es": "Solo seis periodos. El límite de aviso habitual de más o menos 4 es una regla práctica y las fuentes difieren en el signo (aquí pronóstico menos real, positivo = pronóstico alto)."
+			},
+			{
+				"en": "The only printed tracking-signal example found, five periods giving 5.0, is on a training provider's page, not in a textbook. It takes actual minus forecast, so this module's sign is the opposite.",
+				"es": "El único ejemplo publicado de señal de rastreo que se encontró, cinco periodos que dan 5.0, está en la página de una empresa de formación, no en un libro. Usa real menos pronóstico, así que aquí el signo es el contrario."
 			}
 		]
 	},
@@ -1001,6 +1021,22 @@
 			{
 				"cite": "OpenStax (Rice University), Principles of Data Science, section 5.4 'Forecast evaluation methods', Example 5.9",
 				"status": "confirmed"
+			},
+			{
+				"cite": "NC State University, Supply Chain Resource Cooperative, 'Measuring Forecast Accuracy: Approaches to Forecasting: A Tutorial', 25 January 2011",
+				"status": "confirmed",
+				"type": "university",
+				"url": "https://scm.ncsu.edu/scm-articles/article/measuring-forecast-accuracy-approaches-to-forecasting-a-tutorial",
+				"jurisdiction": "United States",
+				"checked": "2026-12-23"
+			},
+			{
+				"cite": "TrustEd Institute, 'Forecast Error Measurement and Tracking Signals', exam-preparation page (no author or date shown)",
+				"status": "confirmed",
+				"type": "training provider",
+				"url": "https://trustedinstitute.com/concept/cpim/demand-planning/forecast-error-tracking/",
+				"jurisdiction": "Netherlands",
+				"checked": "2026-12-23"
 			}
 		],
 		"course_topics": [

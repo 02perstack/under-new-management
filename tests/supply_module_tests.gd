@@ -188,6 +188,12 @@ func run() -> void:
 	var eo: Dictionary=Stats.forecast_error(pub4.actuals,pub4.forecasts)
 	check(near(eo.mad,453.52,0.01) and near(eo.mape,0.127,0.001),"SU4 published: MAE 453.52 and MAPE 12.7%")
 	check(near(expect_of(m4,"s3","mae"),453.52,0.001) and near(expect_of(m4,"s3","mape"),eo.mape*100.0,0.1) and near(expect_of(m4,"s3","bias"),eo.bias,0.1),"SU4 s3 figures come from the printed data")
+	# Published bias: NC State tutorial, 2011, periods 3 to 8: mean error -0.33 and MAD 2.33, taken there as actual minus forecast.
+	var nc: Dictionary=Stats.forecast_error([11,9,10,8,14,12],[13.5,13,10,9.5,9,11])
+	check(near(nc.bias,0.33,0.005) and near(nc.mad,2.33,0.005),"SU4 published: bias 0.33 (our sign) and MAD 2.33")
+	# Published tracking signal: TrustEd Institute: actuals 110, 115, 105, 120, 108 against 100: 58 / 11.6 = 5.0, there as actual minus forecast.
+	var ts: Dictionary=Stats.forecast_error([110,115,105,120,108],[100,100,100,100,100])
+	check(near(ts.mad,11.6,0.001) and near(ts.tracking_signal,-5.0,0.001),"SU4 published: MAD 11.6 and tracking signal 5.0 (minus 5.0 in our sign)")
 	var rplan=func(actions: Array, reason: String) -> Dictionary:
 		var cells: Dictionary={}
 		for i in 4:
