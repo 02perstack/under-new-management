@@ -95,7 +95,9 @@ var page_focus: Dictionary={}
 var page_scroll: Dictionary={}
 var live_focus: WeakRef
 var page_revision: int=0
-var campaign_selection: int=0
+## The working shop: a first campaign shift there has moving parts to improve (owner decision, 2026-12-22).
+const FIRST_SITE=1
+var campaign_selection: int=FIRST_SITE
 var campaign_progress=ConfigFile.new()
 var session_open: bool=false
 var menu_box: VBoxContainer
@@ -992,6 +994,7 @@ func open_campaign() -> void:
 	for origin in 3:
 		if campaign_progress.get_value("origin_%d"%origin,"completed",false): map.awards.append(origin)
 	for choice in choices: map.site_names.append(choice[0])
+	map.first_site=FIRST_SITE
 	map.site_selected.connect(select_campaign_site)
 	menu_box.add_child(map)
 	var picker=HBoxContainer.new()
@@ -1019,6 +1022,10 @@ func open_campaign() -> void:
 	brief.name="Brief"
 	brief.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	menu_box.add_child(brief)
+	# Start comes before the optional choices, so it is in view when the page opens.
+	var start=add_action("Start campaign",launch_campaign_selection)
+	start.name="Launch"
+	start.theme_type_variation="AccentButton"
 	var difficulty=OptionButton.new()
 	difficulty.name="Difficulty"
 	for difficulty_name in ["Supported","Standard","Hard"]: difficulty.add_item(L.f("Difficulty · %s",[L.t(difficulty_name)]))
@@ -1026,12 +1033,11 @@ func open_campaign() -> void:
 	difficulty.item_selected.connect(func(index): game.next_difficulty=index)
 	menu_box.add_child(difficulty)
 	CompanyFields.attach(menu_box,game)
-	var start=add_action("Start campaign",launch_campaign_selection)
-	start.name="Launch"
-	start.theme_type_variation="AccentButton"
 	ScreenArt.attach(menu_box,"campaign")
 	menu_box.set_meta("campaign_choices",choices)
 	select_campaign_site(campaign_selection)
+	# The keyboard starts on the chosen site, not on the first one drawn.
+	if not page_focus.has("campaign"): page_focus["campaign"]=[map.get_index(),campaign_selection]
 
 func select_campaign_site(index: int) -> void:
 	campaign_selection=index
@@ -1039,7 +1045,7 @@ func select_campaign_site(index: int) -> void:
 	for site_index in menu_box.get_node("Sites").get_child_count():
 		menu_box.get_node("Sites").get_child(site_index).set_pressed_no_signal(site_index==index)
 	var choices: Array=menu_box.get_meta("campaign_choices")
-	menu_box.get_node("BriefHeading").text=L.t(choices[index][0])
+	menu_box.get_node("BriefHeading").text=L.t(choices[index][0])+(" · "+L.t("Start here") if index==FIRST_SITE else "")
 	menu_box.get_node("Brief").text=L.t(choices[index][1])
 	if index==3:
 		menu_box.get_node("Brief").text+="\n"+L.t(rush_progress_text())+"\n"+ScenarioStarsUi.best_text("The Rush Order")
