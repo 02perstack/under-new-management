@@ -10986,6 +10986,7 @@ const MODELS={
 	"Skip this and show the result":"Saltar esto y ver el resultado",
 	"My guess: %s":"Mi predicción: %s",
 	"Before you see the figures: which response will come out highest here?\n“%s”":"Antes de ver las cifras: ¿con qué respuesta saldrá más alto este dato?\n«%s»",
+	"Still playing the three responses. The figures appear here in a moment.":"Las tres respuestas aún se están simulando. Las cifras aparecerán aquí en un momento.",
 	"Just a guess: no score, and nothing is saved.":"Es solo una predicción: no se puntúa ni se guarda nada.",
 	"Just as you guessed. The highest figure came with: %s":"Tal como predijiste. La cifra más alta salió con: %s",
 	"You guessed: %s\nThe highest figure came with: %s":"Tu predicción: %s\nLa cifra más alta salió con: %s",

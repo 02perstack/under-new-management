@@ -86,12 +86,30 @@ static func remember(game, entry: Dictionary) -> void:
 ## Results already played in this session, by the lesson's own content.
 static var played: Dictionary={}
 
-## Every response played on its own fresh floor: one row per fact, as the chart draws it; [] when the lesson is not played.
+## The lesson being played while the player reads it, and how much of each frame that may take, in microseconds.
+static var job: Dictionary={}
+const FRAME_SHARE=5000
+
+## Plays the lesson a little each frame for as long as its page is open, then calls `ready`. Leaving the page stops the
+## work, and coming back goes on from there.
+static func prepare(game, entry: Dictionary, ready: Callable=Callable()) -> void:
+	if not Lesson.playable(entry) or played.has(entry.hash()): return
+	if job.get("entry")!=entry: job=Lesson.job(entry)
+	var mine: Dictionary=job
+	var page: Button=game.report_links.get_child(-1) # every page makes its own links, so this one lives as long as the page
+	var tree: SceneTree=game.get_tree()
+	while true:
+		await tree.process_frame
+		if not is_instance_valid(page) or page.is_queued_for_deletion() or not page.is_visible_in_tree() or not is_same(job,mine): return
+		if Lesson.work(mine,FRAME_SHARE): break
+	played[entry.hash()]=Lesson.means(mine)
+	job={}
+	if ready.is_valid(): ready.call()
+
+## Every response played on its own fresh floor: one row per fact, as the chart draws it; [] when it has not been played.
 static func measured(entry: Dictionary) -> Array:
-	if not Lesson.playable(entry): return []
-	var key: int=entry.hash()
-	if not played.has(key): played[key]=Lesson.results(entry)
-	var results: Array=played[key]
+	if not played.has(entry.hash()): return []
+	var results: Array=played[entry.hash()]
 	return Lesson.shown(entry).map(func(fact):
 		var values: Array=results.map(func(out): return int(out[fact]))
 		return {"name":L.t(Lesson.FACTS[fact]),"values":values,"shown":values.map(func(value): return L.money(value) if fact=="wages" else str(value))})
@@ -130,13 +148,15 @@ static func ask_guess(game, id: String, chosen: int, from: Array) -> void:
 		L.f("Your choice: %s",[short_name(entry.responses[chosen])]),L.t("Just a guess: no score, and nothing is saved.")]
 	game.open_detail_report()
 	game.report_links.get_children().filter(func(part): return not part.is_queued_for_deletion())[0].grab_focus() # one press answers, with keys or a controller too
+	prepare(game,entry)
 
 ## What the player expected next to what was measured; "" without a guess. No right or wrong: the figures speak.
 static func guess_line(entry: Dictionary, rows: Array) -> String:
 	var guess: int=guesses.get(str(entry.id),-1)
 	if guess<0 or rows.is_empty(): return ""
-	var most: int=rows[0].values.find(rows[0].values.max())
-	if guess==most: return L.f("Just as you guessed. The highest figure came with: %s",[short_name(entry.responses[most])])
+	var highest: int=rows[0].values.max()
+	if rows[0].values[guess]==highest: return L.f("Just as you guessed. The highest figure came with: %s",[short_name(entry.responses[guess])]) # also when two share it
+	var most: int=rows[0].values.find(highest)
 	return L.f("You guessed: %s\nThe highest figure came with: %s",[short_name(entry.responses[guess]),short_name(entry.responses[most])])
 
 static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases()) -> void:
@@ -167,6 +187,7 @@ static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases
 		lines.append("%s\n%s" % [str(text(response,"label")),verdict])
 		lines.append("%s: %s\n%s: %s\n%s" % [L.t("Benefit"),str(text(response,"benefit")),L.t("Cost"),str(text(response,"cost")),str(text(response,"debrief"))])
 		if not rows.is_empty(): lines.append("\n".join(measured_lines(entry,chosen,rows)))
+		elif Lesson.playable(entry): verdict+="\n"+L.t("Still playing the three responses. The figures appear here in a moment.")
 		var follow: Dictionary=entry.get("follow_up",{})
 		if not follow.is_empty():
 			lines.append("%s · %s\n%s\n%s" % [L.t("Follow-up"),str(text(follow,"title")),str(text(follow,"situation")),str(text(follow,"principle"))])
@@ -183,6 +204,14 @@ static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases
 	game.report_link(L.t("All hazard lessons"),func(): show_list(game,from))
 	game.report_text.text="\n\n".join(lines)
 	game.open_detail_report()
-	if not rows.is_empty(): # the verdict and the guess stand above the chart, so a phone shows them first
+	if chosen>=0 and Lesson.playable(entry): # the verdict and the guess stand above the chart, so a phone shows them first
 		game.session_panels.note(game.session_panels.briefing,"\n".join([verdict,guess_line(entry,rows)]).strip_edges())
-		game.session_panels.add_chart(PageChart.compare(L.t("What each response measured"),entry.responses.map(func(response): return str(text(response,"label"))),rows,chosen,guesses.get(id,-1)))
+		game.session_panels.briefing.show()
+	prepare(game,entry,func():
+		if chosen<0: return
+		var held=game.get_viewport().gui_get_focus_owner()
+		var name_held: String=held.text if held is Button else ""
+		show_case(game,id,chosen,from)
+		for link in game.report_links.get_children(): # a player already on their way to a link stays on it
+			if link.text==name_held and not link.is_queued_for_deletion(): link.grab_focus())
+	if not rows.is_empty(): game.session_panels.add_chart(PageChart.compare(L.t("What each response measured"),entry.responses.map(func(response): return str(text(response,"label"))),rows,chosen,guesses.get(id,-1)))

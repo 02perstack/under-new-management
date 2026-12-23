@@ -58,35 +58,74 @@ static func shown(entry: Dictionary) -> Array:
 
 ## What the player sees: every shown fact for each response, averaged over the starts.
 static func results(entry: Dictionary) -> Array:
-	return entry.responses.map(func(response):
-		var runs: Array=STARTS.map(func(start): return play(entry,response,start))
+	var played: Dictionary=job(entry)
+	while not work(played,1000000): pass
+	return means(played)
+
+## The nine runs behind results(), cut into simulated minutes, so a page can play them between frames.
+static func job(entry: Dictionary) -> Dictionary:
+	var runs: Array=[]
+	for response in entry.responses:
+		for start in STARTS: runs.append({"response":response,"start":start})
+	return {"entry":entry,"runs":runs,"now":0}
+
+## Plays on for about this many microseconds; true once every run is finished.
+static func work(played: Dictionary, budget: int) -> bool:
+	var until: int=Time.get_ticks_usec()+budget
+	while played.now<played.runs.size():
+		var run: Dictionary=played.runs[played.now]
+		if not run.has("out"): run.out=begin(played.entry,run.start)
+		elif not minute(played.entry,run.response,run.out):
+			run.out.erase("model") # only the counts are needed now
+			played.now+=1
+		if Time.get_ticks_usec()>=until: break
+	return played.now>=played.runs.size()
+
+static func means(played: Dictionary) -> Array:
+	return range(played.entry.responses.size()).map(func(index):
+		var own: Array=played.runs.slice(index*STARTS.size(),(index+1)*STARTS.size())
 		var mean: Dictionary={}
-		for fact in shown(entry): mean[fact]=roundi(runs.reduce(func(sum,out): return sum+int(out[fact]),0)/float(STARTS.size()))
+		for fact in shown(played.entry): mean[fact]=roundi(own.reduce(func(sum,run): return sum+int(run.out[fact]),0)/float(STARTS.size()))
 		return mean)
 
 static func play(entry: Dictionary, response: Dictionary, start: int=-1) -> Dictionary:
+	var out: Dictionary=begin(entry,start)
+	while minute(entry,response,out): pass
+	return out
+
+## A fresh floor; `step` is below zero while it warms up to the minute the lesson starts at.
+static func begin(entry: Dictionary, start: int) -> Dictionary:
 	var model=Model.new()
 	model.start_business(1)
 	Delegation.appoint(model,"floor",1,2,500)
 	Delegation.appoint(model,"gm",3,0,2000)
-	for tick in (start if start>=0 else int(entry.run.floor_ticks)): model.tick()
-	var out: Dictionary={"model":model,"refused":[],"refused_early":false,"restarted":false}
+	var out: Dictionary={"model":model,"refused":[],"refused_early":false,"restarted":false,"step":-(start if start>=0 else int(entry.run.floor_ticks))}
 	for fact in FACTS: out[fact]=0
-	var actions: Array=steps(entry,response)
-	for step in int(entry.get("sim",{}).get("run_to",entry.run.run_to))+1:
-		for action in actions:
+	return out
+
+## One minute of a run; false once it has ended and its totals are made up.
+static func minute(entry: Dictionary, response: Dictionary, out: Dictionary) -> bool:
+	var model=out.model
+	var step: int=out.step
+	out.step+=1
+	if step<0:
+		model.tick()
+		return true
+	if step<=int(entry.get("sim",{}).get("run_to",entry.run.run_to)):
+		for action in steps(entry,response):
 			if str(action[1])=="report": report_step(model,entry,action,step,out)
 			elif int(action[0])==step: act(model,action,out)
 		model.tick()
 		hand_over(model)
 		count(model,entry,step,out)
+		return true
 	for record in Safety.reports(model.s):
 		out.exposed+=int(record.get("exposed",0))
 		out.held+=int(record.get("held",0))
 	out.peak_fatigue=ceili(out.peak_fatigue/10.0)
 	out.wages=roundi(out.wages)
 	if "pressure" in shown(entry): out.pressure=int(Pressure.projection(model,3,[],PRESSURE_START).back().current)
-	return out
+	return false
 
 ## [minute, "report", stop the work?, minute it is put right (0 = never)]: the report book's own steps, in its own order.
 static func report_step(model, entry: Dictionary, action: Array, step: int, out: Dictionary) -> void:

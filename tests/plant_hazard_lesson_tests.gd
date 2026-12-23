@@ -96,6 +96,10 @@ func guessing(game, entry: Dictionary, bad: int, cases: Array) -> void:
 			var names: Array=other.responses.map(Ui.short_name)
 			check(names[0]!=names[1] and names[1]!=names[2] and names[0]!=names[2],"%s %s: the short names still tell the responses apart: %s" % [lang,other.id,names])
 	L.select_locale("en")
+	for guess in 3:
+		Ui.guesses[id]=guess
+		check(Ui.guess_line(entry,[{"values":[5,5,2]}]).begins_with("Just as you guessed")==(guess<2),"when two responses share the highest figure, a guess of either one matched it (%d)" % guess)
+	Ui.guesses[id]=bad
 	check(not game.shell.campaign_progress.encode_to_text().contains("guess"),id+" keeps no guess with the player's progress")
 	Ui.ask_guess(game,id,bad,cases)
 	check(game.report_text.text.contains("Measured in the simulation"),id+" asks only once: after the figures are known there is nothing to guess")
@@ -104,10 +108,38 @@ func guessing(game, entry: Dictionary, bad: int, cases: Array) -> void:
 	link(game,"Skip this and show the result").pressed.emit()
 	check(game.report_text.text.contains("Measured in the simulation") and not note.call().to_lower().contains("guess"),id+" says nothing about a guess that was skipped")
 
+## The nine runs behind a lesson's figures are played a little each frame, so no page freezes while they are made.
+func played_in_pieces(game, entry: Dictionary, cases: Array) -> void:
+	var expected: Array=Ui.measured(entry)
+	var pieces: Dictionary=Lesson.job(entry)
+	var turns: int=1
+	while not Lesson.work(pieces,0): turns+=1
+	check(turns>=9*45 and Lesson.means(pieces)==Lesson.results(entry),"the shortest turn plays one simulated minute at most, and the figures stay the same (%d turns)" % turns)
+	var drawn:=func() -> bool: return game.session_panels.briefing.get_children().any(func(part): return part.get_script()==PageChart and not part.is_queued_for_deletion())
+	Ui.played.erase(entry.hash())
+	Ui.guesses[str(entry.id)]=-1
+	Ui.show_case(game,str(entry.id),-1,cases)
+	for frame in 3: await process_frame
+	check(not Ui.job.is_empty() and not Ui.played.has(entry.hash()),"the runs start while the player reads the case")
+	Ui.show_list(game,cases)
+	await process_frame
+	var left_at: Array=[Ui.job.now,Ui.job.runs[Ui.job.now].get("out",{}).get("step")]
+	for frame in 5: await process_frame
+	check(left_at==[Ui.job.now,Ui.job.runs[Ui.job.now].get("out",{}).get("step")],"leaving the page stops the work")
+	Ui.show_case(game,str(entry.id),0,cases)
+	check(not drawn.call() and game.report_text.text.contains(str(entry.responses[0].debrief)),"a quick player reads the answer before the figures are ready")
+	link(game,L.t("Try another response")).grab_focus()
+	for frame in 2000:
+		if drawn.call(): break
+		await process_frame
+	check(drawn.call() and Ui.measured(entry)==expected and Ui.job.is_empty(),"the figures appear on the open page as soon as they are ready, and are the same")
+	check(root.gui_get_focus_owner()==link(game,L.t("Try another response")),"the player's place on the page is kept when they appear")
+
 func run() -> void:
 	L.install()
 	L.select_locale("en")
 	var cases: Array=Ui.cases()
+	for entry in cases: Ui.played[entry.hash()]=Lesson.results(entry) # the pages below are read at once, without waiting for frames
 	check(cases.size()==32 and Ui.player_cases().size()==32,"a player can open all 32 lessons (%d of %d)" % [Ui.player_cases().size(),cases.size()])
 	for entry in cases:
 		check(Ui.sourced(entry),"%s records three university or institute sources" % entry.id)
@@ -167,6 +199,7 @@ func run() -> void:
 		check(risk.count(risk.max())==1 and not entry.responses[risk.find(risk.max())].defensible,str(entry.id)+" has one highest figure to guess, and it belongs to the response that is not defensible")
 	check(cases.filter(func(e): return Lesson.playable(e)).size()==32,"all 32 lessons show a measured result")
 	charts(game,cases)
+	await played_in_pieces(game,cases[1],cases)
 	basis_versions(game,cases)
 	L.select_locale("es")
 	for fact in Lesson.FACTS: check(L.has_spanish(Lesson.FACTS[fact]),"the fact '%s' has Spanish" % fact)
