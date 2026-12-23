@@ -1369,12 +1369,28 @@
 						"eq": true
 					},
 					{
-						"metric": "decision_level",
-						"eq": 1
+						"metric": "choice",
+						"eq": "one_state"
 					},
 					{
-						"metric": "crit.state",
-						"eq": false
+						"metric": "pick.first.action",
+						"eq": "higher"
+					},
+					{
+						"metric": "pick.state.action",
+						"eq": "higher"
+					},
+					{
+						"metric": "pick.details.action",
+						"eq": "higher"
+					},
+					{
+						"metric": "pick.money.action",
+						"eq": "higher"
+					},
+					{
+						"metric": "pick.return.action",
+						"eq": "higher"
 					}
 				]
 			}
@@ -1396,12 +1412,31 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "decision_level",
-						"eq": 0
+						"metric": "choice",
+						"in": [
+							"wait",
+							"later"
+						]
 					},
 					{
-						"metric": "crit.prompt",
-						"eq": false
+						"metric": "pick.first.action",
+						"eq": "wait"
+					},
+					{
+						"metric": "pick.state.action",
+						"eq": "wait"
+					},
+					{
+						"metric": "pick.details.action",
+						"eq": "wait"
+					},
+					{
+						"metric": "pick.money.action",
+						"eq": "wait"
+					},
+					{
+						"metric": "pick.return.action",
+						"eq": "wait"
 					}
 				]
 			}

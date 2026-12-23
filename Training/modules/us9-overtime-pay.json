@@ -1189,8 +1189,20 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "crit.lawful",
-						"eq": false
+						"metric": "pick.b1.who",
+						"eq": "lead"
+					},
+					{
+						"metric": "pick.b2.who",
+						"eq": "lead"
+					},
+					{
+						"metric": "pick.b3.who",
+						"eq": "lead"
+					},
+					{
+						"metric": "pick.b4.who",
+						"eq": "lead"
 					}
 				]
 			}
@@ -1238,8 +1250,20 @@
 						"eq": true
 					},
 					{
-						"metric": "crit.week",
-						"eq": false
+						"metric": "pick.b1.who",
+						"eq": "next"
+					},
+					{
+						"metric": "pick.b2.who",
+						"eq": "next"
+					},
+					{
+						"metric": "pick.b3.who",
+						"eq": "next"
+					},
+					{
+						"metric": "pick.b4.who",
+						"eq": "next"
 					}
 				]
 			}

@@ -1112,12 +1112,53 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "decision_level",
-						"eq": 0
+						"metric": "choice",
+						"in": [
+							"warn",
+							"note_names",
+							"closure_yes",
+							"promise_no_close"
+						]
 					},
 					{
-						"metric": "crit.lawful",
-						"eq": false
+						"metric": "pick.pay.action",
+						"in": [
+							"ban",
+							"ask",
+							"promise"
+						]
+					},
+					{
+						"metric": "pick.talk.action",
+						"in": [
+							"ban",
+							"ask",
+							"promise"
+						]
+					},
+					{
+						"metric": "pick.late.action",
+						"in": [
+							"ban",
+							"ask",
+							"promise"
+						]
+					},
+					{
+						"metric": "pick.closure.action",
+						"in": [
+							"ban",
+							"ask",
+							"promise"
+						]
+					},
+					{
+						"metric": "pick.lead.action",
+						"in": [
+							"ban",
+							"ask",
+							"promise"
+						]
 					}
 				]
 			}
@@ -1140,16 +1181,35 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.did_it.points",
-						"eq": false
+						"metric": "pick.did_it.points",
+						"eq": "enough"
 					},
 					{
-						"metric": "decision_level",
-						"lte": 1
+						"metric": "choice",
+						"in": [
+							"warn_now",
+							"verbal_only"
+						]
 					},
 					{
-						"metric": "crit.checked",
-						"eq": false
+						"metric": "pick.pay.action",
+						"eq": "warn"
+					},
+					{
+						"metric": "pick.talk.action",
+						"eq": "warn"
+					},
+					{
+						"metric": "pick.late.action",
+						"eq": "warn"
+					},
+					{
+						"metric": "pick.closure.action",
+						"eq": "warn"
+					},
+					{
+						"metric": "pick.lead.action",
+						"eq": "warn"
 					}
 				]
 			}
@@ -1170,8 +1230,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "decision_level",
-						"eq": 0
+						"metric": "choice",
+						"eq": "decide_alone"
 					}
 				]
 			}
@@ -1317,6 +1377,13 @@
 							"label": {
 								"en": "Does not show by itself that they would have been discharged anyway",
 								"es": "Por sí solo no demuestra que se le habría despedido igualmente"
+							}
+						},
+						{
+							"id": "enough",
+							"label": {
+								"en": "Proves it: they would have been discharged anyway",
+								"es": "La demuestra: se le habría despedido igualmente"
 							}
 						}
 					]
