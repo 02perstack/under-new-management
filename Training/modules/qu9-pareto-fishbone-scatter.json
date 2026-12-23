@@ -1,0 +1,2728 @@
+{
+	"id": "qu9-pareto-fishbone-scatter",
+	"kind": "method_module",
+	"method_id": "QU9",
+	"tier": "C",
+	"wave": 1,
+	"title": {
+		"en": "Pareto, Fishbone and Scatter Plot (QU9)",
+		"es": "Pareto, espina de pescado y dispersión (QU9)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "A Pareto chart with a running share, as in lesson DA1. Percentages.",
+		"es": "Un diagrama de Pareto con porcentaje acumulado, como en la lección DA1. Porcentajes."
+	},
+	"outcomes": [
+		{
+			"id": "sort",
+			"bloom": "apply",
+			"text": {
+				"en": "Sort defects by number and by money, and find the few that cost most.",
+				"es": "Ordenar defectos por número y por dinero y hallar los pocos que más cuestan."
+			}
+		},
+		{
+			"id": "look",
+			"bloom": "analyse",
+			"text": {
+				"en": "See what a group of faults or a line of dots hides.",
+				"es": "Ver qué esconde un grupo de defectos o una línea de puntos."
+			}
+		},
+		{
+			"id": "weigh",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Hang causes on a fishbone diagram and say which are seen, told or only guessed.",
+				"es": "Colgar causas en un diagrama de espina de pescado y decir cuáles se han visto, se saben de oídas o solo se suponen."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Plan who confirms which cause, before anything is changed.",
+				"es": "Planificar quién confirma cada causa antes de cambiar nada."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Leavengood, S. and Reeb, J. E. (Oregon State University), Statistical Process Control, Part 3: Pareto Analysis and Check Sheets, Oregon State University Extension EM 8771, January 2002, reviewed 2024 (read in full; the charts themselves were not visible)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://extension.oregonstate.edu/sites/extd8/files/catalog/auto/EM8771.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Leavengood, S. and Reeb, J. E. (Oregon State University), Statistical Process Control, Part 5: Cause-and-Effect Diagrams, Oregon State University Extension EM 8984, August 2009, redesigned May 2015 (read in full)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://extension.oregonstate.edu/sites/extd8/files/documents/em8984.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "University of Arizona, Office of Research and Partnerships, Quality Assurance, Fishbone Diagram: Cause-and-Effect Analysis, Q-QA-WI-002 version 1, 1 April 2026 (read in full)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://research.arizona.edu/sites/default/files/2026-07/Fishbone-Procedure.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Irizarry, R. A. (Harvard University), Introduction to Data Science, Part 2, chapter 19, Association Is Not Causation, online book, no edition stated (the parts on confounders and outliers were read through a web reader)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://rafalab.dfci.harvard.edu/dsbook-part-2/linear-models/association-not-causation.html",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Centers for Medicare and Medicaid Services, How to Use the Fishbone Tool for Root Cause Analysis, no date printed (read in full)",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.cms.gov/medicare/provider-enrollment-and-certification/qapi/downloads/fishbonerevised.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "How to choose among the causes on the diagram. The Medicare guide suggests a vote. The University of Arizona lets the team agree and then check with data. Oregon State warns that a team can agree and still be wrong. In this lesson nobody votes: somebody goes and looks.",
+			"es": "Cómo elegir entre las causas del diagrama. La guía de Medicare propone votar. La Universidad de Arizona deja que el equipo se ponga de acuerdo y luego lo compruebe con datos. Oregon State advierte que un equipo puede estar de acuerdo y equivocarse. En esta lección nadie vota: alguien va y mira."
+		},
+		{
+			"en": "Which bones to draw. Medicare names four groups, Oregon State five and Arizona six. All of them say that you may choose your own, and that one cause can fit on two bones. So here some causes have two right places.",
+			"es": "Qué espinas dibujar. Medicare nombra cuatro grupos, Oregon State cinco y Arizona seis. Todos dicen que puedes elegir los tuyos y que una causa puede ir en dos espinas. Por eso aquí algunas causas tienen dos lugares correctos."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Defect data by number and by money, a group that hides the costly fault, a scatter plot with a missing value and an odd dot, a fishbone diagram that shows what is known, and a plan to confirm causes.",
+				"es": "Datos de defectos por número y por dinero, un grupo que esconde el defecto caro, un diagrama de dispersión con un valor que falta y un punto raro, un diagrama de espina de pescado que muestra lo que se sabe y un plan para confirmar causas."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Counting raw records and the 80 and 20 rule (see DA1), charts over time (see DA2), control charts (see QU1), smaller bones on the bones (asking “why?” again and again), how strong a line of dots is, and planned experiments with several changes at once.",
+				"es": "Contar registros sin ordenar y la regla del 80 y 20 (ver DA1), gráficos en el tiempo (ver DA2), gráficos de control (ver QU1), espinas pequeñas sobre las espinas (preguntar «¿por qué?» una y otra vez), cuán fuerte es una línea de puntos y los experimentos planificados con varios cambios a la vez."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "All cases, costs and hours are invented. The Pareto figures are worked out as in the Oregon State example. No published example stands behind the plan of 12 hours.",
+				"es": "Todos los casos, costes y horas son inventados. Las cifras de Pareto se calculan como en el ejemplo de Oregon State. No hay un ejemplo publicado detrás del plan de 12 horas."
+			},
+			{
+				"en": "Where the method stops working: a fishbone holds only what somebody thought of, and a full line does not prove that the cause makes the fault. Six dots show a lead, never a proof.",
+				"es": "Dónde deja de servir el método: una espina de pescado solo contiene lo que a alguien se le ocurrió, y una línea continua no prueba que la causa produzca el defecto. Seis puntos dan una pista, nunca una prueba."
+			},
+			{
+				"en": "The causes are given. In a real team you would collect them together, and that talk is half of the work. The three words seen, told and guess come from this lesson, not from a source.",
+				"es": "Las causas ya están dadas. En un equipo real las reuniríais entre todos, y esa conversación es la mitad del trabajo. Las tres palabras visto, de oídas y suposición son de esta lección, no de una fuente."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "What hides in the tall bar?",
+				"es": "¿Qué esconde la barra alta?"
+			},
+			"brief": {
+				"en": "Seventy-five complaints came in last week. The report has two bars: Assembly 55 and Handling 20. Assembly has already asked for a project against crooked labels, because most of its cards are about labels. There is time for one project. Sort the cards again, this time by the fault itself, and put the dearest on top.",
+				"es": "La semana pasada llegaron setenta y cinco quejas. El informe tiene dos barras: Montaje 55 y Transporte interno 20. Montaje ya ha pedido un proyecto contra las etiquetas torcidas, porque la mayoría de sus tarjetas son de etiquetas. Hay tiempo para un proyecto. Ordena otra vez las tarjetas, ahora por el defecto en sí, y pon arriba el más caro."
+			},
+			"sheet": [
+				{
+					"en": "Monday: label 11, dent 4, lid 1. Tuesday: label 9, dent 5. Wednesday: label 12, dent 3, lid 2.",
+					"es": "Lunes: etiqueta 11, golpe 4, tapa 1. Martes: etiqueta 9, golpe 5. Miércoles: etiqueta 12, golpe 3, tapa 2."
+				},
+				{
+					"en": "Thursday: label 8, dent 4, lid 1. Friday: label 10, dent 4, lid 1.",
+					"es": "Jueves: etiqueta 8, golpe 4, tapa 1. Viernes: etiqueta 10, golpe 4, tapa 1."
+				},
+				{
+					"en": "In the report, “Assembly” is labels and lids together. “Handling” is dents.",
+					"es": "En el informe, «Montaje» son etiquetas y tapas juntas. «Transporte interno» son golpes."
+				},
+				{
+					"en": "One crooked label costs $2, one dent $8. A lid that does not fit costs $100: the box comes back and a new one goes out.",
+					"es": "Una etiqueta torcida cuesta 2 $, un golpe 8 $. Una tapa que no encaja cuesta 100 $: la caja vuelve y sale una nueva."
+				},
+				{
+					"en": "Running share = the money of this row and of all rows above it ÷ all the money × 100. Put the rows in order first.",
+					"es": "Porcentaje acumulado = el dinero de esta fila y de todas las de arriba ÷ todo el dinero × 100. Ordena primero las filas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The costs are estimates for the repair only. What an angry customer costs is not in them.",
+				"es": "Los costes son estimaciones y solo de la reparación. No incluyen lo que cuesta un cliente enfadado."
+			},
+			"task": {
+				"type": "register",
+				"register": "faults",
+				"charts": [
+					{
+						"kind": "bars",
+						"title": {
+							"en": "The report: two groups, by number",
+							"es": "El informe: dos grupos, por número"
+						},
+						"x": {
+							"en": "Group",
+							"es": "Grupo"
+						},
+						"y": {
+							"en": "Cards",
+							"es": "Tarjetas"
+						},
+						"value": [
+							55,
+							20
+						],
+						"labels": [
+							{
+								"en": "Assembly",
+								"es": "Montaje"
+							},
+							{
+								"en": "Handling",
+								"es": "Transporte"
+							}
+						]
+					},
+					{
+						"kind": "bars",
+						"title": {
+							"en": "Your Pareto chart: by money",
+							"es": "Tu diagrama de Pareto: por dinero"
+						},
+						"x": {
+							"en": "Fault, in your order",
+							"es": "Defecto, en tu orden"
+						},
+						"y": {
+							"en": "Cost ($)",
+							"es": "Coste ($)"
+						},
+						"value": "money",
+						"line": "cum"
+					},
+					{
+						"kind": "bars",
+						"title": {
+							"en": "The same rows by number",
+							"es": "Las mismas filas por número"
+						},
+						"x": {
+							"en": "Fault, in your order",
+							"es": "Defecto, en tu orden"
+						},
+						"y": {
+							"en": "Cards",
+							"es": "Tarjetas"
+						},
+						"value": "count"
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "The dots go up. So what?",
+				"es": "Los puntos suben. ¿Y qué?"
+			},
+			"brief": {
+				"en": "So it is the lids. The operator sets the fixture that holds the box again and again, and believes that this spoils the lids. Six boxes have a card with both figures. Make a dot of each one you can, then look at the names of the dots.",
+				"es": "Así que son las tapas. La persona que maneja la máquina ajusta una y otra vez el útil que sujeta la caja, y cree que eso estropea las tapas. Seis cajas tienen una tarjeta con las dos cifras. Haz un punto de cada una que puedas y mira después los nombres de los puntos."
+			},
+			"sheet": [
+				{
+					"en": "Batch A. Box A1: set 1 time, gap 0.2 mm. Box A2: set 2 times, gap 0.3 mm. Box A3: set 6 times, gap 0.2 mm.",
+					"es": "Lote A. Caja A1: 1 ajuste, hueco 0,2 mm. Caja A2: 2 ajustes, hueco 0,3 mm. Caja A3: 6 ajustes, hueco 0,2 mm."
+				},
+				{
+					"en": "Batch B. Box B1: set 4 times, gap 0.8 mm. Box B2: set 5 times, gap not measured. Box B3: set 7 times, gap 0.9 mm.",
+					"es": "Lote B. Caja B1: 4 ajustes, hueco 0,8 mm. Caja B2: 5 ajustes, hueco sin medir. Caja B3: 7 ajustes, hueco 0,9 mm."
+				},
+				{
+					"en": "A lid fits when the gap is 0.4 mm or less. Leave a figure empty when nobody measured it.",
+					"es": "Una tapa encaja si el hueco es de 0,4 mm o menos. Deja vacía una cifra que nadie midió."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Six boxes are few, and two things changed at once: how often the fixture was set, and the batch.",
+				"es": "Seis cajas son pocas, y cambiaron dos cosas a la vez: el número de ajustes y el lote."
+			},
+			"task": {
+				"type": "register",
+				"register": "pairs",
+				"charts": [
+					{
+						"kind": "dots",
+						"title": {
+							"en": "Your scatter plot: gap against times set",
+							"es": "Tu diagrama de dispersión: hueco según los ajustes"
+						},
+						"x": {
+							"en": "Times the fixture was set",
+							"es": "Veces que se ajustó el útil"
+						},
+						"y": {
+							"en": "Gap (mm)",
+							"es": "Hueco (mm)"
+						},
+						"along": "x",
+						"value": "y"
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Six causes on a fishbone",
+				"es": "Seis causas en una espina de pescado"
+			},
+			"brief": {
+				"en": "Everybody has a cause for the lids. Hang each one on a bone and say what you really have for it. A full line means that somebody has seen it. A broken line means that nobody has checked yet. Then plan the week: who confirms what.",
+				"es": "Cada persona tiene una causa para las tapas. Cuelga cada una de una espina y di qué tienes de verdad para ella. Una línea continua significa que alguien lo ha visto. Una línea discontinua, que nadie lo ha comprobado. Después planifica la semana: quién confirma qué."
+			},
+			"sheet": [
+				{
+					"en": "Seen: you or a colleague looked, counted or measured. Told: somebody who was there says so. Only a guess: nobody has looked.",
+					"es": "Visto: tú o alguien del equipo miró, contó o midió. De oídas: lo dice alguien que estuvo allí. Solo una suposición: nadie ha mirado."
+				},
+				{
+					"en": "Even “seen” only says that it is so. That it opens the gap is shown by a test in which you swap this one thing and nothing else.",
+					"es": "Incluso «visto» solo dice que es así. Que abra el hueco lo muestra una prueba en la que cambias solo esa cosa y nada más."
+				},
+				{
+					"en": "Goods-in measured the sheets on Monday: batch A 1.0 mm, batch B 1.2 mm. You watched both benches: one glues first, the other screws first.",
+					"es": "Recepción midió las chapas el lunes: lote A 1,0 mm, lote B 1,2 mm. Miraste las dos mesas: una pega primero, la otra atornilla primero."
+				},
+				{
+					"en": "The operator: “The fixture slips, I set it all day.” Ben worked two nights there: “The glue gets 2 minutes, not 5.”",
+					"es": "Quien maneja la máquina: «El útil se mueve, lo ajusto todo el día». Ben trabajó allí dos noches: «El pegamento seca 2 minutos, no 5»."
+				},
+				{
+					"en": "The buyer, about a card on the gauge that says “checked in March”: “Then it reads wrong.” The sales manager, who has never been to the saw: “The blade is blunt.”",
+					"es": "Quien compra, sobre una tarjeta del calibre que dice «revisado en marzo»: «Entonces mide mal». Quien dirige ventas y nunca ha estado en la sierra: «La hoja no corta»."
+				},
+				{
+					"en": "From case 2: batch A had gaps of 0.2 to 0.3 mm, batch B of 0.8 to 0.9 mm, whether the fixture was set often or not.",
+					"es": "Del caso 2: el lote A tenía huecos de 0,2 a 0,3 mm y el lote B de 0,8 a 0,9 mm, con muchos ajustes o con pocos."
+				},
+				{
+					"en": "Thirty boxes stay on hold until the test is done, so sales has to give the customer a later date.",
+					"es": "Treinta cajas quedan retenidas hasta terminar la prueba, así que ventas tiene que dar al cliente una fecha posterior."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody knows whether all the causes are on the diagram. Whatever you plan, one of them stays open this week.",
+				"es": "Nadie sabe si están todas las causas en el diagrama. Planifiques lo que planifiques, alguna queda abierta esta semana."
+			},
+			"task": {
+				"type": "register",
+				"register": "fish",
+				"criteria": [
+					{
+						"id": "gauge",
+						"kind": "total",
+						"column": "next",
+						"amounts": {
+							"blade": {
+								"leave": 0,
+								"ask": 0,
+								"look": 0,
+								"swap": 0,
+								"fix": 0
+							},
+							"batch": {
+								"leave": 0,
+								"ask": 0,
+								"look": 0,
+								"swap": 0,
+								"fix": 0
+							},
+							"glue": {
+								"leave": 0,
+								"ask": 0,
+								"look": 0,
+								"swap": 0,
+								"fix": 0
+							},
+							"steps": {
+								"leave": 0,
+								"ask": 0,
+								"look": 0,
+								"swap": 0,
+								"fix": 0
+							},
+							"fixture": {
+								"leave": 0,
+								"ask": 0,
+								"look": 0,
+								"swap": 0,
+								"fix": 0
+							},
+							"gauge": {
+								"leave": 0,
+								"ask": 0,
+								"look": 1,
+								"swap": 1,
+								"fix": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "Somebody tries the tool that all the gaps are measured with.",
+							"es": "Alguien prueba la herramienta con la que se miden todos los huecos."
+						},
+						"why": {
+							"en": "Every test this week is measured with it. If it is wrong, all the answers are.",
+							"es": "Todas las pruebas de la semana se miden con él. Si mide mal, todas las respuestas están mal."
+						}
+					},
+					{
+						"id": "test",
+						"kind": "total",
+						"column": "next",
+						"amounts": {
+							"blade": {
+								"leave": 0,
+								"ask": 0,
+								"look": 0,
+								"swap": 0,
+								"fix": 0
+							},
+							"batch": {
+								"leave": 0,
+								"ask": 0,
+								"look": 0,
+								"swap": 1,
+								"fix": 0
+							},
+							"glue": {
+								"leave": 0,
+								"ask": 0,
+								"look": 0,
+								"swap": 0,
+								"fix": 0
+							},
+							"steps": {
+								"leave": 0,
+								"ask": 0,
+								"look": 0,
+								"swap": 0,
+								"fix": 0
+							},
+							"fixture": {
+								"leave": 0,
+								"ask": 0,
+								"look": 0,
+								"swap": 0,
+								"fix": 0
+							},
+							"gauge": {
+								"leave": 0,
+								"ask": 0,
+								"look": 0,
+								"swap": 0,
+								"fix": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "The strongest lead gets a test in which nothing else changes.",
+							"es": "La mejor pista tiene una prueba en la que no cambia nada más."
+						},
+						"why": {
+							"en": "In case 2 all the big gaps came from one batch. That the sheets are thicker is known. Whether it makes the gap is not: swap the batch and keep the bench, the person and the fixture.",
+							"es": "En el caso 2 todos los huecos grandes venían de un lote. Se sabe que sus chapas son más gruesas. No se sabe si eso abre el hueco: cambia el lote y deja igual la mesa, la persona y el útil."
+						}
+					},
+					{
+						"id": "words",
+						"kind": "total",
+						"column": "next",
+						"amounts": {
+							"blade": {
+								"leave": 0,
+								"ask": 0,
+								"look": 1,
+								"swap": 1,
+								"fix": 0
+							},
+							"batch": {
+								"leave": 0,
+								"ask": 0,
+								"look": 0,
+								"swap": 0,
+								"fix": 0
+							},
+							"glue": {
+								"leave": 0,
+								"ask": 0,
+								"look": 1,
+								"swap": 1,
+								"fix": 0
+							},
+							"steps": {
+								"leave": 0,
+								"ask": 0,
+								"look": 0,
+								"swap": 0,
+								"fix": 0
+							},
+							"fixture": {
+								"leave": 0,
+								"ask": 0,
+								"look": 1,
+								"swap": 1,
+								"fix": 0
+							},
+							"gauge": {
+								"leave": 0,
+								"ask": 0,
+								"look": 0,
+								"swap": 0,
+								"fix": 0
+							}
+						},
+						"min": 2,
+						"text": {
+							"en": "Somebody new looks at two or more of the other causes that nobody has checked.",
+							"es": "Alguien nuevo mira dos o más de las otras causas que nadie ha comprobado."
+						},
+						"why": {
+							"en": "Asking the same person again gives you the same words. Send somebody who has not said it yet.",
+							"es": "Preguntar otra vez a la misma persona te da las mismas palabras. Envía a alguien que aún no lo haya dicho."
+						}
+					},
+					{
+						"id": "calm",
+						"kind": "total",
+						"column": "next",
+						"amounts": {
+							"blade": {
+								"leave": 0,
+								"ask": 0,
+								"look": 0,
+								"swap": 0,
+								"fix": 1
+							},
+							"batch": {
+								"leave": 0,
+								"ask": 0,
+								"look": 0,
+								"swap": 0,
+								"fix": 1
+							},
+							"glue": {
+								"leave": 0,
+								"ask": 0,
+								"look": 0,
+								"swap": 0,
+								"fix": 1
+							},
+							"steps": {
+								"leave": 0,
+								"ask": 0,
+								"look": 0,
+								"swap": 0,
+								"fix": 1
+							},
+							"fixture": {
+								"leave": 0,
+								"ask": 0,
+								"look": 0,
+								"swap": 0,
+								"fix": 1
+							},
+							"gauge": {
+								"leave": 0,
+								"ask": 0,
+								"look": 0,
+								"swap": 0,
+								"fix": 1
+							}
+						},
+						"max": 0,
+						"text": {
+							"en": "Nothing is changed for good before it is confirmed.",
+							"es": "No se cambia nada para siempre antes de confirmarlo."
+						},
+						"why": {
+							"en": "No cause here has been shown to open the gap. If you change it now and the gap goes away by chance, you never learn why.",
+							"es": "Aquí no se ha demostrado que ninguna causa abra el hueco. Si la cambias ahora y el hueco desaparece por casualidad, nunca sabrás por qué."
+						}
+					},
+					{
+						"id": "time",
+						"kind": "total",
+						"column": "next",
+						"amounts": {
+							"blade": {
+								"leave": 0,
+								"ask": 1,
+								"look": 2,
+								"swap": 4,
+								"fix": 3
+							},
+							"batch": {
+								"leave": 0,
+								"ask": 1,
+								"look": 2,
+								"swap": 4,
+								"fix": 3
+							},
+							"glue": {
+								"leave": 0,
+								"ask": 1,
+								"look": 2,
+								"swap": 4,
+								"fix": 3
+							},
+							"steps": {
+								"leave": 0,
+								"ask": 1,
+								"look": 2,
+								"swap": 4,
+								"fix": 3
+							},
+							"fixture": {
+								"leave": 0,
+								"ask": 1,
+								"look": 2,
+								"swap": 4,
+								"fix": 3
+							},
+							"gauge": {
+								"leave": 0,
+								"ask": 1,
+								"look": 2,
+								"swap": 4,
+								"fix": 3
+							}
+						},
+						"max": 12,
+						"show": true,
+						"text": {
+							"en": "No more than 12 hours of other people’s time.",
+							"es": "No más de 12 horas del tiempo de otras personas."
+						},
+						"why": {
+							"en": "Every hour is taken from the late orders. Which cause can stay open this week?",
+							"es": "Cada hora se quita a los pedidos atrasados. ¿Qué causa puede quedar abierta esta semana?"
+						}
+					}
+				],
+				"charts": [
+					{
+						"kind": "fish",
+						"title": {
+							"en": "Your fishbone diagram",
+							"es": "Tu diagrama de espina de pescado"
+						},
+						"effect": {
+							"en": "The lid does not fit",
+							"es": "La tapa no encaja"
+						},
+						"value": "bone",
+						"status": "have"
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the parcels that came back",
+			"es": "Caso nuevo: los paquetes devueltos"
+		},
+		"brief": {
+			"en": "A small firm sends sterile dressings to clinics. Its report has one bar: Packaging 26. Take the bar apart. Work out the money, put the dearest on top, hang the three causes on the fishbone and say who does what now.",
+			"es": "Una empresa pequeña envía vendas estériles a clínicas. Su informe tiene una barra: Embalaje 26. Desmonta la barra. Calcula el dinero, pon arriba lo más caro, cuelga las tres causas de la espina de pescado y di quién hace qué ahora."
+		},
+		"sheet": [
+			{
+				"en": "18 labels without the last line, $3 each. 6 crushed corners, $12 each. 2 bags that were open, $80 each.",
+				"es": "18 etiquetas sin la última línea, 3 $ cada una. 6 esquinas aplastadas, 12 $ cada una. 2 bolsas abiertas, 80 $ cada una."
+			},
+			{
+				"en": "If a bag is open, the dressing is no longer sterile. Forty more parcels are ready to leave today.",
+				"es": "Si una bolsa está abierta, la venda ya no es estéril. Hoy hay otros cuarenta paquetes listos para salir."
+			},
+			{
+				"en": "You stood at the printer: it cuts off the last line of every tenth label. The driver: “The boxes tip over in every bend.”",
+				"es": "Estuviste junto a la impresora: corta la última línea de una de cada diez etiquetas. Quien conduce: «Las cajas vuelcan en cada curva»."
+			},
+			{
+				"en": "The film for the bags has come from a new supplier since Monday. The buyer has not tried a bag: “It must be the film.”",
+				"es": "El plástico de las bolsas viene de otro proveedor desde el lunes. Quien compra no ha probado ninguna bolsa: «Tiene que ser el plástico»."
+			},
+			{
+				"en": "Seen: you or a colleague looked, counted or measured. Told: somebody who was there says so. Only a guess: nobody has looked.",
+				"es": "Visto: tú o alguien del equipo miró, contó o midió. De oídas: lo dice alguien que estuvo allí. Solo una suposición: nadie ha mirado."
+			},
+			{
+				"en": "Running share = the money of this row and of all rows above it ÷ all the money × 100. Put the rows in order first.",
+				"es": "Porcentaje acumulado = el dinero de esta fila y de todas las de arriba ÷ todo el dinero × 100. Ordena primero las filas."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Two open bags were reported. Nobody knows how many clinics did not notice.",
+			"es": "Se comunicaron dos bolsas abiertas. Nadie sabe cuántas clínicas no se dieron cuenta."
+		},
+		"task": {
+			"type": "register",
+			"register": "parcels",
+			"charts": [
+				{
+					"kind": "bars",
+					"title": {
+						"en": "The report: one group",
+						"es": "El informe: un solo grupo"
+					},
+					"x": {
+						"en": "Group",
+						"es": "Grupo"
+					},
+					"y": {
+						"en": "Parcels",
+						"es": "Paquetes"
+					},
+					"value": [
+						26
+					],
+					"labels": [
+						{
+							"en": "Packaging",
+							"es": "Embalaje"
+						}
+					]
+				},
+				{
+					"kind": "bars",
+					"title": {
+						"en": "Your Pareto chart: by money",
+						"es": "Tu diagrama de Pareto: por dinero"
+					},
+					"x": {
+						"en": "Fault, in your order",
+						"es": "Defecto, en tu orden"
+					},
+					"y": {
+						"en": "Cost ($)",
+						"es": "Coste ($)"
+					},
+					"value": "money",
+					"line": "cum"
+				},
+				{
+					"kind": "fish",
+					"title": {
+						"en": "Your fishbone diagram",
+						"es": "Tu diagrama de espina de pescado"
+					},
+					"effect": {
+						"en": "26 parcels came back",
+						"es": "26 paquetes devueltos"
+					},
+					"value": "bone",
+					"status": "have"
+				}
+			]
+		}
+	},
+	"registers": {
+		"faults": {
+			"id": "faults",
+			"title": {
+				"en": "The cards, sorted by the fault itself",
+				"es": "Las tarjetas, ordenadas por el defecto en sí"
+			},
+			"columns": [
+				{
+					"id": "count",
+					"kind": "number",
+					"min": 0,
+					"max": 999,
+					"width": 110,
+					"label": {
+						"en": "Cards",
+						"es": "Tarjetas"
+					}
+				},
+				{
+					"id": "money",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 120,
+					"label": {
+						"en": "Cost ($)",
+						"es": "Coste ($)"
+					}
+				},
+				{
+					"id": "cum",
+					"kind": "number",
+					"min": 0,
+					"max": 101,
+					"width": 190,
+					"label": {
+						"en": "Running share (%)",
+						"es": "Porcentaje acumulado (%)"
+					}
+				},
+				{
+					"id": "go",
+					"kind": "choice",
+					"width": 190,
+					"label": {
+						"en": "The one project",
+						"es": "El único proyecto"
+					},
+					"choices": [
+						{
+							"id": "now",
+							"label": {
+								"en": "Starts here",
+								"es": "Empieza aquí"
+							}
+						},
+						{
+							"id": "later",
+							"label": {
+								"en": "Has to wait",
+								"es": "Tiene que esperar"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "label",
+					"label": {
+						"en": "Label: printed crooked",
+						"es": "Etiqueta: impresa torcida"
+					}
+				},
+				{
+					"id": "dent",
+					"label": {
+						"en": "Dent: in the side",
+						"es": "Golpe: en el lateral"
+					}
+				},
+				{
+					"id": "lid",
+					"label": {
+						"en": "Lid: does not fit",
+						"es": "Tapa: no encaja"
+					}
+				}
+			],
+			"rank": {
+				"by": "money",
+				"order": "desc",
+				"why_inconsistent": {
+					"en": "Put the dearest row on top. “Sort by Cost” does it for you.",
+					"es": "Pon arriba la fila más cara. El botón de ordenar por coste lo hace por ti."
+				}
+			},
+			"answer": {
+				"rank": {
+					"accept": [
+						[
+							"lid",
+							"dent",
+							"label"
+						]
+					],
+					"match": "order",
+					"why": {
+						"en": "By money the order is lid, dent, label.",
+						"es": "Por dinero el orden es tapa, golpe, etiqueta."
+					}
+				},
+				"cells": {
+					"label.count": {
+						"accept": [
+							50
+						],
+						"why": {
+							"en": "11 + 9 + 12 + 8 + 10 = 50.",
+							"es": "11 + 9 + 12 + 8 + 10 = 50."
+						},
+						"errors": {
+							"55": {
+								"en": "55 is the whole bar “Assembly”. Five of those cards are lids.",
+								"es": "55 es toda la barra «Montaje». Cinco de esas tarjetas son tapas.",
+								"misconception": "group_is_fault"
+							}
+						}
+					},
+					"dent.count": {
+						"accept": [
+							20
+						],
+						"why": {
+							"en": "4 + 5 + 3 + 4 + 4 = 20.",
+							"es": "4 + 5 + 3 + 4 + 4 = 20."
+						}
+					},
+					"lid.count": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "1 + 0 + 2 + 1 + 1 = 5.",
+							"es": "1 + 0 + 2 + 1 + 1 = 5."
+						},
+						"errors": {
+							"55": {
+								"en": "55 is the whole bar “Assembly”. Count only the lids.",
+								"es": "55 es toda la barra «Montaje». Cuenta solo las tapas.",
+								"misconception": "group_is_fault"
+							}
+						}
+					},
+					"label.money": {
+						"accept": [
+							100
+						],
+						"why": {
+							"en": "50 × $2 = $100.",
+							"es": "50 × 2 $ = 100 $."
+						},
+						"errors": {
+							"110": {
+								"en": "That is 55 × $2. The five lids in the group cost $100 each, not $2.",
+								"es": "Eso es 55 × 2 $. Las cinco tapas del grupo cuestan 100 $ cada una, no 2 $.",
+								"misconception": "group_is_fault"
+							},
+							"600": {
+								"en": "$600 is the whole bar “Assembly”. The labels are only $100 of it.",
+								"es": "600 $ es toda la barra «Montaje». Las etiquetas son solo 100 $.",
+								"misconception": "group_is_fault"
+							}
+						}
+					},
+					"dent.money": {
+						"accept": [
+							160
+						],
+						"why": {
+							"en": "20 × $8 = $160.",
+							"es": "20 × 8 $ = 160 $."
+						}
+					},
+					"lid.money": {
+						"accept": [
+							500
+						],
+						"why": {
+							"en": "5 × $100 = $500.",
+							"es": "5 × 100 $ = 500 $."
+						},
+						"errors": {
+							"600": {
+								"en": "$600 is the whole bar “Assembly”, labels included.",
+								"es": "600 $ es toda la barra «Montaje», con las etiquetas.",
+								"misconception": "group_is_fault"
+							}
+						}
+					},
+					"lid.cum": {
+						"accept": [
+							{
+								"min": 65.2,
+								"max": 66.4
+							}
+						],
+						"why": {
+							"en": "$500 of $760 is 65.8%.",
+							"es": "500 $ de 760 $ es 65,8 %."
+						}
+					},
+					"dent.cum": {
+						"accept": [
+							{
+								"min": 86.2,
+								"max": 87.4
+							}
+						],
+						"why": {
+							"en": "$500 + $160 = $660, and that is 86.8% of $760.",
+							"es": "500 $ + 160 $ = 660 $, y eso es 86,8 % de 760 $."
+						},
+						"errors": {
+							"21.1": {
+								"en": "That is the share of this row alone. Add the rows above it.",
+								"es": "Eso es solo la parte de esta fila. Suma las filas de arriba."
+							}
+						}
+					},
+					"label.cum": {
+						"accept": [
+							{
+								"min": 99.4,
+								"max": 100.6
+							}
+						],
+						"why": {
+							"en": "The last row always ends at 100%.",
+							"es": "La última fila siempre termina en 100 %."
+						},
+						"errors": {
+							"13.2": {
+								"en": "That is the share of this row alone. Add the rows above it.",
+								"es": "Eso es solo la parte de esta fila. Suma las filas de arriba."
+							}
+						}
+					},
+					"label.go": {
+						"accept": [
+							"later"
+						],
+						"why": {
+							"en": "Even if no label were ever crooked again, that saves $100 of $760.",
+							"es": "Aunque nunca más saliera torcida una etiqueta, se ahorrarían 100 $ de 760 $."
+						},
+						"errors": {
+							"now": {
+								"en": "The tallest bar by number, but the smallest by money: $100 of $760.",
+								"es": "La barra más alta por número, pero la más baja por dinero: 100 $ de 760 $.",
+								"misconception": "often_is_dear"
+							}
+						}
+					},
+					"dent.go": {
+						"accept": [
+							"later"
+						],
+						"why": {
+							"en": "$160 of $760. Worth a project, but not the first.",
+							"es": "160 $ de 760 $. Merece un proyecto, pero no el primero."
+						}
+					},
+					"lid.go": {
+						"accept": [
+							"now"
+						],
+						"why": {
+							"en": "Five cards, and almost two thirds of the money. The report had no bar for them.",
+							"es": "Cinco tarjetas y casi dos tercios del dinero. El informe no tenía ninguna barra para ellas."
+						}
+					}
+				}
+			}
+		},
+		"pairs": {
+			"id": "pairs",
+			"title": {
+				"en": "Six boxes, two figures each",
+				"es": "Seis cajas, dos cifras cada una"
+			},
+			"columns": [
+				{
+					"id": "x",
+					"kind": "number",
+					"min": 0,
+					"max": 20,
+					"width": 120,
+					"label": {
+						"en": "Times set",
+						"es": "Ajustes"
+					}
+				},
+				{
+					"id": "y",
+					"kind": "number",
+					"min": 0,
+					"max": 9,
+					"width": 145,
+					"label": {
+						"en": "Gap (mm)",
+						"es": "Hueco (mm)"
+					}
+				},
+				{
+					"id": "use",
+					"kind": "choice",
+					"width": 270,
+					"label": {
+						"en": "In the chart",
+						"es": "En el gráfico"
+					},
+					"choices": [
+						{
+							"id": "dot",
+							"label": {
+								"en": "Draw a dot",
+								"es": "Dibujar un punto"
+							}
+						},
+						{
+							"id": "out",
+							"label": {
+								"en": "Leave it out and say so",
+								"es": "Dejarla fuera e indicarlo"
+							}
+						},
+						{
+							"id": "zero",
+							"label": {
+								"en": "Draw it at 0 mm",
+								"es": "Dibujarla en 0 mm"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "a1",
+					"label": {
+						"en": "A1: batch A",
+						"es": "A1: lote A"
+					}
+				},
+				{
+					"id": "a2",
+					"label": {
+						"en": "A2: batch A",
+						"es": "A2: lote A"
+					}
+				},
+				{
+					"id": "a3",
+					"label": {
+						"en": "A3: batch A",
+						"es": "A3: lote A"
+					}
+				},
+				{
+					"id": "b1",
+					"label": {
+						"en": "B1: batch B",
+						"es": "B1: lote B"
+					}
+				},
+				{
+					"id": "b2",
+					"label": {
+						"en": "B2: batch B",
+						"es": "B2: lote B"
+					}
+				},
+				{
+					"id": "b3",
+					"label": {
+						"en": "B3: batch B",
+						"es": "B3: lote B"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"a1.x": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Set 1 times, as the card of box A1 says.",
+							"es": "La tarjeta de la caja A1 dice 1."
+						}
+					},
+					"a2.x": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Set 2 times, as the card of box A2 says.",
+							"es": "La tarjeta de la caja A2 dice 2."
+						}
+					},
+					"a3.x": {
+						"accept": [
+							6
+						],
+						"why": {
+							"en": "Set 6 times, as the card of box A3 says.",
+							"es": "La tarjeta de la caja A3 dice 6."
+						}
+					},
+					"b1.x": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "Set 4 times, as the card of box B1 says.",
+							"es": "La tarjeta de la caja B1 dice 4."
+						}
+					},
+					"b2.x": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "Set 5 times, as the card of box B2 says.",
+							"es": "La tarjeta de la caja B2 dice 5."
+						}
+					},
+					"b3.x": {
+						"accept": [
+							7
+						],
+						"why": {
+							"en": "Set 7 times, as the card of box B3 says.",
+							"es": "La tarjeta de la caja B3 dice 7."
+						}
+					},
+					"a1.y": {
+						"accept": [
+							0.2
+						],
+						"why": {
+							"en": "The card says 0.2 mm.",
+							"es": "La tarjeta dice 0,2 mm."
+						}
+					},
+					"a2.y": {
+						"accept": [
+							0.3
+						],
+						"why": {
+							"en": "The card says 0.3 mm.",
+							"es": "La tarjeta dice 0,3 mm."
+						}
+					},
+					"a3.y": {
+						"accept": [
+							0.2
+						],
+						"why": {
+							"en": "The card says 0.2 mm.",
+							"es": "La tarjeta dice 0,2 mm."
+						}
+					},
+					"b1.y": {
+						"accept": [
+							0.8
+						],
+						"why": {
+							"en": "The card says 0.8 mm.",
+							"es": "La tarjeta dice 0,8 mm."
+						}
+					},
+					"b3.y": {
+						"accept": [
+							0.9
+						],
+						"why": {
+							"en": "The card says 0.9 mm.",
+							"es": "La tarjeta dice 0,9 mm."
+						}
+					},
+					"a1.use": {
+						"accept": [
+							"dot"
+						],
+						"why": {
+							"en": "Both figures are known, so this box is a dot.",
+							"es": "Se conocen las dos cifras, así que esta caja es un punto."
+						}
+					},
+					"a2.use": {
+						"accept": [
+							"dot"
+						],
+						"why": {
+							"en": "Both figures are known, so this box is a dot.",
+							"es": "Se conocen las dos cifras, así que esta caja es un punto."
+						}
+					},
+					"b1.use": {
+						"accept": [
+							"dot"
+						],
+						"why": {
+							"en": "Both figures are known, so this box is a dot.",
+							"es": "Se conocen las dos cifras, así que esta caja es un punto."
+						}
+					},
+					"b3.use": {
+						"accept": [
+							"dot"
+						],
+						"why": {
+							"en": "Both figures are known, so this box is a dot.",
+							"es": "Se conocen las dos cifras, así que esta caja es un punto."
+						}
+					},
+					"a3.use": {
+						"accept": [
+							"dot"
+						],
+						"why": {
+							"en": "Both figures are known. This dot breaks the line, and that is why it is worth so much: set six times, and still a small gap.",
+							"es": "Se conocen las dos cifras. Este punto rompe la línea, y por eso vale tanto: seis ajustes y aun así un hueco pequeño."
+						},
+						"errors": {
+							"out": {
+								"en": "It does not fit the line, but it was measured well. Leave it in: it tells you that setting alone does not open the gap.",
+								"es": "No encaja en la línea, pero está bien medido. Déjalo: te dice que ajustar, por sí solo, no abre el hueco.",
+								"misconception": "odd_dot_out"
+							}
+						}
+					},
+					"b2.use": {
+						"accept": [
+							"out"
+						],
+						"why": {
+							"en": "Nobody measured the gap. Leave it out and say so.",
+							"es": "Nadie midió el hueco. Déjala fuera e indícalo."
+						},
+						"errors": {
+							"zero": {
+								"en": "Not measured is not zero. A dot at 0 mm would say that the lid fitted perfectly.",
+								"es": "No medido no es cero. Un punto en 0 mm diría que la tapa encajaba perfectamente.",
+								"misconception": "missing_is_zero"
+							},
+							"dot": {
+								"en": "There is no gap to draw.",
+								"es": "No hay ningún hueco que dibujar."
+							}
+						}
+					}
+				}
+			}
+		},
+		"fish": {
+			"id": "fish",
+			"title": {
+				"en": "Your causes",
+				"es": "Tus causas"
+			},
+			"columns": [
+				{
+					"id": "bone",
+					"kind": "choice",
+					"width": 160,
+					"label": {
+						"en": "Hangs on",
+						"es": "Cuelga de"
+					},
+					"choices": [
+						{
+							"id": "material",
+							"label": {
+								"en": "Material",
+								"es": "Material"
+							}
+						},
+						{
+							"id": "machine",
+							"label": {
+								"en": "Machine",
+								"es": "Máquina"
+							}
+						},
+						{
+							"id": "method",
+							"label": {
+								"en": "Method",
+								"es": "Método"
+							}
+						},
+						{
+							"id": "measure",
+							"label": {
+								"en": "Measuring",
+								"es": "Medición"
+							}
+						}
+					]
+				},
+				{
+					"id": "have",
+					"kind": "choice",
+					"width": 220,
+					"label": {
+						"en": "What you have for it",
+						"es": "Qué tienes para ello"
+					},
+					"choices": [
+						{
+							"id": "seen",
+							"label": {
+								"en": "Seen",
+								"es": "Visto"
+							}
+						},
+						{
+							"id": "told",
+							"label": {
+								"en": "Told",
+								"es": "De oídas"
+							}
+						},
+						{
+							"id": "guess",
+							"label": {
+								"en": "Only a guess",
+								"es": "Solo una suposición"
+							}
+						}
+					]
+				},
+				{
+					"id": "next",
+					"kind": "choice",
+					"width": 400,
+					"label": {
+						"en": "Who confirms it, and how",
+						"es": "Quién lo confirma y cómo"
+					},
+					"choices": [
+						{
+							"id": "leave",
+							"label": {
+								"en": "Nobody this week (0 h)",
+								"es": "Nadie esta semana (0 h)"
+							}
+						},
+						{
+							"id": "ask",
+							"label": {
+								"en": "The same person, asked again (1 h)",
+								"es": "La misma persona, otra vez (1 h)"
+							}
+						},
+						{
+							"id": "look",
+							"label": {
+								"en": "Technician goes and looks (2 h)",
+								"es": "Personal técnico va y mira (2 h)"
+							}
+						},
+						{
+							"id": "swap",
+							"label": {
+								"en": "Quality swaps only this, 20 lids (4 h)",
+								"es": "Calidad cambia solo esto, 20 tapas (4 h)"
+							}
+						},
+						{
+							"id": "fix",
+							"label": {
+								"en": "Supervisor changes it for good (3 h)",
+								"es": "Supervisión lo cambia para siempre (3 h)"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "blade",
+					"label": {
+						"en": "Blade: the saw blade is blunt",
+						"es": "Hoja: la hoja de la sierra no corta bien"
+					}
+				},
+				{
+					"id": "batch",
+					"label": {
+						"en": "Batch: the sheets of batch B are thicker",
+						"es": "Lote: las chapas del lote B son más gruesas"
+					}
+				},
+				{
+					"id": "glue",
+					"label": {
+						"en": "Glue: the night shift lets it dry too short",
+						"es": "Pegamento: el turno de noche lo deja secar poco"
+					}
+				},
+				{
+					"id": "steps",
+					"label": {
+						"en": "Steps: the two benches do them in a different order",
+						"es": "Pasos: las dos mesas los hacen en distinto orden"
+					}
+				},
+				{
+					"id": "fixture",
+					"label": {
+						"en": "Fixture: it slips out of place",
+						"es": "Útil: se mueve de su sitio"
+					}
+				},
+				{
+					"id": "gauge",
+					"label": {
+						"en": "Gauge: it reads wrong",
+						"es": "Calibre: mide mal"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"blade.bone": {
+						"accept": [
+							"machine"
+						],
+						"why": {
+							"en": "The blade belongs to the saw.",
+							"es": "La hoja es parte de la sierra."
+						}
+					},
+					"batch.bone": {
+						"accept": [
+							"material"
+						],
+						"why": {
+							"en": "The sheets are the material.",
+							"es": "Las chapas son el material."
+						}
+					},
+					"glue.bone": {
+						"accept": [
+							"method",
+							"material"
+						],
+						"why": {
+							"en": "How long it dries is the way of working. The glue itself is material: both bones are fine.",
+							"es": "Cuánto se deja secar es la forma de trabajar. El pegamento en sí es material: valen las dos espinas."
+						}
+					},
+					"steps.bone": {
+						"accept": [
+							"method"
+						],
+						"why": {
+							"en": "The order of the steps is the way of working.",
+							"es": "El orden de los pasos es la forma de trabajar."
+						}
+					},
+					"fixture.bone": {
+						"accept": [
+							"machine"
+						],
+						"why": {
+							"en": "The fixture is equipment, like a machine.",
+							"es": "El útil es equipo, como una máquina."
+						}
+					},
+					"gauge.bone": {
+						"accept": [
+							"measure",
+							"machine"
+						],
+						"why": {
+							"en": "If the gauge is wrong, the gap may not even be there. That is measuring; as equipment it may also hang on Machine.",
+							"es": "Si el calibre mide mal, quizá ni haya hueco. Eso es medición; como equipo también puede colgar de Máquina."
+						}
+					},
+					"blade.have": {
+						"accept": [
+							"guess"
+						],
+						"why": {
+							"en": "The sales manager has not been to the saw.",
+							"es": "Quien dirige ventas no ha estado en la sierra."
+						},
+						"errors": {
+							"seen": {
+								"en": "Nobody has looked at the blade. It sounds sure, and it hangs on the diagram, but it is a guess.",
+								"es": "Nadie ha mirado la hoja. Suena seguro y cuelga del diagrama, pero es una suposición.",
+								"misconception": "guess_is_known"
+							},
+							"told": {
+								"en": "It was said, but by somebody who was never there. That is a guess.",
+								"es": "Alguien lo dijo, pero nunca estuvo allí. Eso es una suposición."
+							}
+						}
+					},
+					"batch.have": {
+						"accept": [
+							"seen"
+						],
+						"why": {
+							"en": "Goods-in measured both batches: 1.0 mm and 1.2 mm.",
+							"es": "Recepción midió los dos lotes: 1,0 mm y 1,2 mm."
+						}
+					},
+					"glue.have": {
+						"accept": [
+							"told"
+						],
+						"why": {
+							"en": "Ben was there. That is worth more than a guess, but nobody has looked yet.",
+							"es": "Ben estuvo allí. Vale más que una suposición, pero nadie lo ha mirado todavía."
+						},
+						"errors": {
+							"seen": {
+								"en": "Ben saw it, you did not. Write down his name and send somebody.",
+								"es": "Lo vio Ben, no tú. Anota su nombre y envía a alguien.",
+								"misconception": "word_is_seen"
+							}
+						}
+					},
+					"steps.have": {
+						"accept": [
+							"seen"
+						],
+						"why": {
+							"en": "You watched both benches.",
+							"es": "Miraste las dos mesas."
+						}
+					},
+					"fixture.have": {
+						"accept": [
+							"told"
+						],
+						"why": {
+							"en": "The operator says so. The dots rise, but they do not show a fixture that slips.",
+							"es": "Lo dice quien maneja la máquina. Los puntos suben, pero no muestran un útil que se mueve."
+						},
+						"errors": {
+							"seen": {
+								"en": "You have the operator’s word and a rising line. Nobody else has looked at the fixture.",
+								"es": "Tienes la palabra de quien lo maneja y una línea que sube. Nadie más ha mirado el útil.",
+								"misconception": "word_is_seen"
+							}
+						}
+					},
+					"gauge.have": {
+						"accept": [
+							"guess"
+						],
+						"why": {
+							"en": "An old check date does not make a gauge wrong. Nobody has tried it.",
+							"es": "Una fecha antigua no hace que un calibre mida mal. Nadie lo ha probado."
+						},
+						"errors": {
+							"seen": {
+								"en": "You saw the date on its card, not a wrong reading.",
+								"es": "Viste la fecha en su tarjeta, no una medida equivocada.",
+								"misconception": "guess_is_known"
+							},
+							"told": {
+								"en": "The buyer has never used it. That is a guess.",
+								"es": "Quien compra nunca lo ha usado. Eso es una suposición."
+							}
+						}
+					}
+				}
+			}
+		},
+		"parcels": {
+			"id": "parcels",
+			"title": {
+				"en": "Three faults in one bar",
+				"es": "Tres defectos en una barra"
+			},
+			"columns": [
+				{
+					"id": "money",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 110,
+					"label": {
+						"en": "Cost ($)",
+						"es": "Coste ($)"
+					}
+				},
+				{
+					"id": "cum",
+					"kind": "number",
+					"min": 0,
+					"max": 101,
+					"width": 190,
+					"label": {
+						"en": "Running share (%)",
+						"es": "Porcentaje acumulado (%)"
+					}
+				},
+				{
+					"id": "bone",
+					"kind": "choice",
+					"width": 160,
+					"label": {
+						"en": "Hangs on",
+						"es": "Cuelga de"
+					},
+					"choices": [
+						{
+							"id": "material",
+							"label": {
+								"en": "Material",
+								"es": "Material"
+							}
+						},
+						{
+							"id": "machine",
+							"label": {
+								"en": "Machine",
+								"es": "Máquina"
+							}
+						},
+						{
+							"id": "method",
+							"label": {
+								"en": "Method",
+								"es": "Método"
+							}
+						},
+						{
+							"id": "transport",
+							"label": {
+								"en": "Transport",
+								"es": "Transporte"
+							}
+						}
+					]
+				},
+				{
+					"id": "have",
+					"kind": "choice",
+					"width": 220,
+					"label": {
+						"en": "What you have for it",
+						"es": "Qué tienes para ello"
+					},
+					"choices": [
+						{
+							"id": "seen",
+							"label": {
+								"en": "Seen",
+								"es": "Visto"
+							}
+						},
+						{
+							"id": "told",
+							"label": {
+								"en": "Told",
+								"es": "De oídas"
+							}
+						},
+						{
+							"id": "guess",
+							"label": {
+								"en": "Only a guess",
+								"es": "Solo una suposición"
+							}
+						}
+					]
+				},
+				{
+					"id": "next",
+					"kind": "choice",
+					"width": 340,
+					"label": {
+						"en": "Who does what now",
+						"es": "Quién hace qué ahora"
+					},
+					"choices": [
+						{
+							"id": "leave",
+							"label": {
+								"en": "Nobody: two bags are few",
+								"es": "Nadie: dos bolsas son pocas"
+							}
+						},
+						{
+							"id": "look",
+							"label": {
+								"en": "Shift lead rides along and looks",
+								"es": "Quien dirige el turno va y mira"
+							}
+						},
+						{
+							"id": "hold",
+							"label": {
+								"en": "Quality stops them, tests 20",
+								"es": "Calidad los retiene y prueba 20"
+							}
+						},
+						{
+							"id": "fix",
+							"label": {
+								"en": "Supervisor changes it for good",
+								"es": "Supervisión lo cambia para siempre"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "corner",
+					"label": {
+						"en": "Corner: the boxes tip over in the van",
+						"es": "Esquina: las cajas vuelcan en la furgoneta"
+					}
+				},
+				{
+					"id": "label",
+					"label": {
+						"en": "Label: the printer cuts off the last line",
+						"es": "Etiqueta: la impresora corta la última línea"
+					}
+				},
+				{
+					"id": "seal",
+					"label": {
+						"en": "Seal: the new film does not hold",
+						"es": "Cierre: el plástico nuevo no aguanta"
+					}
+				}
+			],
+			"rank": {
+				"by": "money",
+				"order": "desc",
+				"why_inconsistent": {
+					"en": "Put the dearest row on top. “Sort by Cost” does it for you.",
+					"es": "Pon arriba la fila más cara. El botón de ordenar por coste lo hace por ti."
+				}
+			},
+			"answer": {
+				"rank": {
+					"accept": [
+						[
+							"seal",
+							"corner",
+							"label"
+						]
+					],
+					"match": "order",
+					"why": {
+						"en": "By money the order is seal, corner, label.",
+						"es": "Por dinero el orden es cierre, esquina, etiqueta."
+					}
+				},
+				"cells": {
+					"label.money": {
+						"accept": [
+							54
+						],
+						"why": {
+							"en": "18 × $3 = $54.",
+							"es": "18 × 3 $ = 54 $."
+						}
+					},
+					"corner.money": {
+						"accept": [
+							72
+						],
+						"why": {
+							"en": "6 × $12 = $72.",
+							"es": "6 × 12 $ = 72 $."
+						}
+					},
+					"seal.money": {
+						"accept": [
+							160
+						],
+						"why": {
+							"en": "2 × $80 = $160.",
+							"es": "2 × 80 $ = 160 $."
+						}
+					},
+					"seal.cum": {
+						"accept": [
+							{
+								"min": 55.4,
+								"max": 56.5
+							}
+						],
+						"why": {
+							"en": "$160 of $286 is 55.9%.",
+							"es": "160 $ de 286 $ es 55,9 %."
+						}
+					},
+					"corner.cum": {
+						"accept": [
+							{
+								"min": 80.6,
+								"max": 81.7
+							}
+						],
+						"why": {
+							"en": "$160 + $72 = $232, and that is 81.1% of $286.",
+							"es": "160 $ + 72 $ = 232 $, y eso es 81,1 % de 286 $."
+						},
+						"errors": {
+							"25.2": {
+								"en": "That is the share of this row alone. Add the rows above it.",
+								"es": "Eso es solo la parte de esta fila. Suma las filas de arriba."
+							}
+						}
+					},
+					"label.cum": {
+						"accept": [
+							{
+								"min": 99.4,
+								"max": 100.6
+							}
+						],
+						"why": {
+							"en": "The last row always ends at 100%.",
+							"es": "La última fila siempre termina en 100 %."
+						},
+						"errors": {
+							"18.9": {
+								"en": "That is the share of this row alone. Add the rows above it.",
+								"es": "Eso es solo la parte de esta fila. Suma las filas de arriba."
+							}
+						}
+					},
+					"label.bone": {
+						"accept": [
+							"machine"
+						],
+						"why": {
+							"en": "The printer is a machine.",
+							"es": "La impresora es una máquina."
+						}
+					},
+					"corner.bone": {
+						"accept": [
+							"transport",
+							"method"
+						],
+						"why": {
+							"en": "It happens in the van. How the boxes are stacked is method: both bones are fine.",
+							"es": "Ocurre en la furgoneta. Cómo se apilan las cajas es método: valen las dos espinas."
+						}
+					},
+					"seal.bone": {
+						"accept": [
+							"material"
+						],
+						"why": {
+							"en": "The film is material.",
+							"es": "El plástico es material."
+						}
+					},
+					"label.have": {
+						"accept": [
+							"seen"
+						],
+						"why": {
+							"en": "You stood at the printer and saw it.",
+							"es": "Estabas junto a la impresora y lo viste."
+						}
+					},
+					"corner.have": {
+						"accept": [
+							"told"
+						],
+						"why": {
+							"en": "The driver was there. Nobody else has looked.",
+							"es": "Quien conduce estaba allí. Nadie más lo ha mirado."
+						},
+						"errors": {
+							"seen": {
+								"en": "The driver saw it, you did not.",
+								"es": "Lo vio quien conduce, no tú.",
+								"misconception": "word_is_seen"
+							}
+						}
+					},
+					"seal.have": {
+						"accept": [
+							"guess"
+						],
+						"why": {
+							"en": "The film is new. That it does not hold is a guess: nobody has tried a bag.",
+							"es": "El plástico es nuevo. Que no aguanta es una suposición: nadie ha probado una bolsa."
+						},
+						"errors": {
+							"seen": {
+								"en": "You know that the film is new. That it does not hold, nobody has seen.",
+								"es": "Sabes que el plástico es nuevo. Que no aguanta no lo ha visto nadie.",
+								"misconception": "guess_is_known"
+							},
+							"told": {
+								"en": "The buyer has not tried a bag. That is a guess.",
+								"es": "Quien compra no ha probado ninguna bolsa. Eso es una suposición."
+							}
+						}
+					},
+					"label.next": {
+						"accept": [
+							"fix",
+							"look"
+						],
+						"why": {
+							"en": "Here you saw the machine make the fault, so it may be set right now.",
+							"es": "Aquí viste a la máquina hacer el defecto, así que ya se puede ajustar."
+						}
+					},
+					"corner.next": {
+						"accept": [
+							"look"
+						],
+						"why": {
+							"en": "One trip in the van shows whether it is so, and why.",
+							"es": "Un viaje en la furgoneta muestra si es así y por qué."
+						},
+						"errors": {
+							"fix": {
+								"en": "Change what? So far you only have the driver’s word.",
+								"es": "¿Cambiar qué? Hasta ahora solo tienes la palabra de quien conduce.",
+								"misconception": "fix_before_check"
+							}
+						}
+					},
+					"seal.next": {
+						"accept": [
+							"hold"
+						],
+						"why": {
+							"en": "An open bag of dressings can make a patient ill. Stop them first, then find out. That holds however few they are.",
+							"es": "Una bolsa de vendas abierta puede enfermar a un paciente. Primero retenlas y luego averigua. Eso vale aunque sean pocas."
+						},
+						"errors": {
+							"leave": {
+								"en": "Two bags are few, but an open bag can make a patient ill. Danger does not wait for its turn in a chart.",
+								"es": "Dos bolsas son pocas, pero una bolsa abierta puede enfermar a un paciente. El peligro no espera su turno en un gráfico.",
+								"misconception": "rare_can_wait"
+							},
+							"fix": {
+								"en": "If the film is not the cause, the bags stay open, and those on the shelf are not tested at all.",
+								"es": "Si el plástico no es la causa, las bolsas siguen abiertas, y las que están en el almacén no se prueban.",
+								"misconception": "fix_before_check"
+							},
+							"look": {
+								"en": "Looking is right, but until then more bags go out.",
+								"es": "Mirar está bien, pero mientras tanto salen más bolsas."
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "sort",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The money of each fault is not worked out yet.",
+							"es": "Todavía falta calcular el dinero de cada defecto."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Counts and costs each fault and puts the dearest on top.",
+							"es": "Cuenta y calcula cada defecto y pone arriba el más caro."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.label.count",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.label.money",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.dent.count",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.dent.money",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.lid.count",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.lid.money",
+									"eq": true
+								},
+								{
+									"metric": "s1:rank_ok",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also works out the running share.",
+							"es": "Además calcula el porcentaje acumulado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s1:rank_ok",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "look",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The group or the line still decides.",
+							"es": "Todavía decide el grupo o la línea."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Starts with the fault that the old groups hid.",
+							"es": "Empieza por el defecto que los grupos escondían."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.lid.go",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.label.go",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also draws every measured dot, the odd one too, and none that was not measured.",
+							"es": "Además dibuja todos los puntos medidos, también el raro, y ninguno sin medir."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.lid.go",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.label.go",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.a3.use",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.b2.use",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.a3.y",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.b1.y",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.b3.y",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "weigh",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Words or guesses still pass for something seen.",
+							"es": "Palabras o suposiciones pasan todavía por algo visto."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Keeps words and guesses apart from what was seen.",
+							"es": "Separa las palabras y las suposiciones de lo que se ha visto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.blade.have",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.glue.have",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.fixture.have",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.gauge.have",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also hangs every cause on a bone that fits.",
+							"es": "Además cuelga cada causa de una espina adecuada."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The plan changes things that nobody has confirmed, or tests the wrong one.",
+							"es": "El plan cambia cosas que nadie ha confirmado o prueba la que no es."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Tests the strongest lead inside the 12 hours and changes nothing before.",
+							"es": "Prueba la mejor pista dentro de las 12 horas y no cambia nada antes."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.test",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.calm",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.time",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also has the gauge tried first and sends new eyes to what was only said.",
+							"es": "Además hace probar el calibre y envía otros ojos a lo que solo se dijo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.test",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.calm",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.time",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.gauge",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.words",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 75,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "sort",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.seal.money",
+								"eq": true
+							},
+							{
+								"metric": "ok.corner.money",
+								"eq": true
+							},
+							{
+								"metric": "rank_ok",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "weigh",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.corner.have",
+								"eq": true
+							},
+							{
+								"metric": "ok.seal.have",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "plan",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.seal.next",
+								"eq": true
+							},
+							{
+								"metric": "ok.corner.next",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "group_is_fault",
+			"title": {
+				"en": "The name of the bar is the fault",
+				"es": "El nombre de la barra es el defecto"
+			},
+			"explain": {
+				"en": "A group is only as good as what somebody put in it. Take the tall bar apart before you spend money on it.",
+				"es": "Un grupo vale lo que alguien metió en él. Desmonta la barra alta antes de gastar dinero en ella."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.group_is_fault",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "often_is_dear",
+			"title": {
+				"en": "What happens most often costs the most",
+				"es": "Lo que más ocurre es lo que más cuesta"
+			},
+			"explain": {
+				"en": "Multiply the number by the cost of one, then sort.",
+				"es": "Multiplica el número por lo que cuesta uno y ordena después."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.often_is_dear",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "missing_is_zero",
+			"title": {
+				"en": "Not measured means zero",
+				"es": "No medido significa cero"
+			},
+			"explain": {
+				"en": "Leave a gap and say why. A zero is a measurement that nobody made.",
+				"es": "Deja un hueco y di por qué. Un cero es una medida que nadie hizo."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.missing_is_zero",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "odd_dot_out",
+			"title": {
+				"en": "A dot that spoils the line can go",
+				"es": "Un punto que estropea la línea se puede quitar"
+			},
+			"explain": {
+				"en": "Take a dot out only when the measurement was wrong. The odd one often shows you what the line hides.",
+				"es": "Quita un punto solo si la medida estaba mal. El raro suele mostrar lo que la línea esconde."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.odd_dot_out",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "word_is_seen",
+			"title": {
+				"en": "Somebody saw it, so I have seen it",
+				"es": "Alguien lo vio, así que lo he visto"
+			},
+			"explain": {
+				"en": "Write down who said it. Then somebody else goes and looks.",
+				"es": "Anota quién lo dijo. Después va a mirar otra persona."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.word_is_seen",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "guess_is_known",
+			"title": {
+				"en": "It hangs on the diagram, so it is true",
+				"es": "Cuelga del diagrama, así que es verdad"
+			},
+			"explain": {
+				"en": "Anybody can write anything on a bone. Until somebody has checked it, it is a guess with a nice place.",
+				"es": "Cualquiera puede escribir cualquier cosa en una espina. Hasta que alguien lo compruebe, es una suposición bien colocada."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.guess_is_known",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "together_is_cause",
+			"title": {
+				"en": "Both go up, so one makes the other",
+				"es": "Los dos suben, así que uno causa el otro"
+			},
+			"explain": {
+				"en": "Look for a third thing that changed with them. Here it was the batch.",
+				"es": "Busca una tercera cosa que cambió con ellos. Aquí fue el lote."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.fixture.next",
+						"eq": "fix"
+					}
+				]
+			}
+		},
+		{
+			"id": "fix_before_check",
+			"title": {
+				"en": "Change it first, then see",
+				"es": "Primero cambiarlo y luego ver"
+			},
+			"explain": {
+				"en": "Then you pay for a change that may do nothing, and the real cause stays. Confirm first.",
+				"es": "Entonces pagas por un cambio que quizá no sirve, y la causa real sigue ahí. Confirma primero."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.fix_before_check",
+						"eq": true
+					},
+					{
+						"metric": "pick.blade.next",
+						"eq": "fix"
+					},
+					{
+						"metric": "pick.batch.next",
+						"eq": "fix"
+					},
+					{
+						"metric": "pick.glue.next",
+						"eq": "fix"
+					},
+					{
+						"metric": "pick.steps.next",
+						"eq": "fix"
+					},
+					{
+						"metric": "pick.gauge.next",
+						"eq": "fix"
+					}
+				]
+			}
+		},
+		{
+			"id": "rare_can_wait",
+			"title": {
+				"en": "It is rare, so it can wait",
+				"es": "Es raro, así que puede esperar"
+			},
+			"explain": {
+				"en": "A chart sorts money, not danger. What can hurt somebody is stopped first, however short its bar.",
+				"es": "Un gráfico ordena dinero, no peligro. Lo que puede dañar a alguien se detiene primero, por corta que sea su barra."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.rare_can_wait",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 45,
+		"plan": [
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Show only the report with two bars. Each person writes down the project they would start.",
+					"es": "Muestra solo el informe con dos barras. Cada persona escribe el proyecto que empezaría."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 1 alone. Who changed their mind, and at which figure?",
+					"es": "Caso 1 a solas. ¿Quién cambió de idea y con qué cifra?"
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Case 2 in pairs. Cover the names of the dots, then uncover them.",
+					"es": "Caso 2 en parejas. Tapad los nombres de los puntos y luego destapadlos."
+				}
+			},
+			{
+				"minutes": 12,
+				"activity": {
+					"en": "Case 3 in threes, on a wall if there is one. For each cause: what would show that it is wrong?",
+					"es": "Caso 3 en grupos de tres, en una pared si la hay. Para cada causa: ¿qué mostraría que es falsa?"
+				}
+			},
+			{
+				"minutes": 8,
+				"activity": {
+					"en": "New case alone. Then compare what each person did with the two open bags.",
+					"es": "Caso nuevo a solas. Después comparad qué hizo cada persona con las dos bolsas abiertas."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: which bar in your own reports would you take apart tomorrow?",
+					"es": "Cierre: ¿qué barra de vuestros informes desmontaríais mañana?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "The swap test shows that batch B fits as well as batch A. What do you know now, and what do you do next? Write down before a test which result would clear the cause.",
+				"es": "La prueba muestra que el lote B encaja tan bien como el lote A. ¿Qué sabes ahora y qué haces después? Escribe antes de una prueba qué resultado descartaría la causa."
+			},
+			{
+				"en": "The boss is sure that it is the blade. How do you put that on the diagram without a fight, and who goes and looks?",
+				"es": "La jefa está segura de que es la hoja. ¿Cómo lo pones en el diagrama sin pelear y quién va a mirar?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Quality management; operations management; introductory statistics",
+				"es": "Gestión de la calidad; dirección de operaciones; introducción a la estadística"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Leavengood, S. and Reeb, J. E. (Oregon State University), Statistical Process Control, Part 3: Pareto Analysis and Check Sheets, Oregon State University Extension EM 8771, January 2002, reviewed 2024 (read in full; the charts themselves were not visible)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Leavengood, S. and Reeb, J. E. (Oregon State University), Statistical Process Control, Part 5: Cause-and-Effect Diagrams, Oregon State University Extension EM 8984, August 2009, redesigned May 2015 (read in full)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Arizona, Office of Research and Partnerships, Quality Assurance, Fishbone Diagram: Cause-and-Effect Analysis, Q-QA-WI-002 version 1, 1 April 2026 (read in full)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Irizarry, R. A. (Harvard University), Introduction to Data Science, Part 2, chapter 19, Association Is Not Causation, online book, no edition stated (the parts on confounders and outliers were read through a web reader)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Centers for Medicare and Medicaid Services, How to Use the Fishbone Tool for Root Cause Analysis, no date printed (read in full)",
+				"status": "confirmed"
+			}
+		]
+	},
+	"floor_task": {
+		"en": "Finish a few shifts. Open \"Menu\", then \"Safety and quality desk\", then \"Cost of quality\". Take the tallest bar and ask what is inside it. Write down three causes and mark each one: seen, told or guess. Then use \"Check a claim on the floor\" to look at one that was only told.",
+		"es": "Termina varios turnos. Abre «Menú», luego «Mesa de seguridad y calidad» y luego «Coste de la calidad». Toma la barra más alta y pregunta qué hay dentro. Escribe tres causas y marca cada una: visto, de oídas o suposición. Después usa «Comprobar una afirmación en la planta» para mirar una que solo te contaron."
+	}
+}
