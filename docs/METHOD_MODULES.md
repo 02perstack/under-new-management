@@ -14,7 +14,7 @@ The format example is `Training/modules/framework-example.json`. It is marked **
 
 1. Sources you have fetched and read, each with `type`, `url`, `jurisdiction`, `checked`; `disagreements` where they differ.
 2. A published worked example the module computes (`expect.stat`), asserted in its test against the printed figures.
-3. Facts in `sheet`, both languages (`data` shows raw English keys).
+3. Facts in `sheet`, both languages, with units. A test fails when a scenario has `data` and no `sheet`.
 4. A written reason for every accepted answer.
 5. A Create task: a register with `consequence` and `criteria`, and a test that two different plans pass and an unsafe one fails.
 
@@ -156,7 +156,7 @@ var slips = Rubric.misconceptions(m, book, "en")    # to show in the debrief
 
 - Done and tested: the four pieces above and the framework example.
 - Module player: `game/ui/module_player.gd` opens any module from **Learn → Method modules**. It shows the scenario data, takes numbers, a register or a decision, marks it and shows the rubric result and misconceptions. Attempts are saved in the optional section `method_modules` (`game/sim/method_modules.gd`): only the metrics the rubric reads, 12 attempts per module at most (the first and latest of each scenario are always kept), validated on load. From the second try the page sets the first saved try against the latest, and it names the weakest tried outcome with a button that opens the scenario holding it back. Old saves load unchanged.
-- A scenario may carry `sheet` (the facts to show, both languages) and a register task may carry `consequence` (`game/sim/module_consequence.gd`: the expected loss that follows from where planned service goes, on the module's own machines).
+- A scenario carries `sheet` (the facts to show, both languages) whenever it has `data`, and a register task may carry `consequence` (`game/sim/module_consequence.gd`: the expected loss that follows from where planned service goes, on the module's own machines).
 - The attempt book is not linked to the learner record. It keeps the metrics a rubric reads, not the learner's words; a plan is kept only if the learner saves it to a file.
 - The register table is placed in the module player; it has not been tried with a screen reader or a physical controller (it uses ordinary focus, so it should work).
 - A chart task is a list of numbers to enter, not a drawing surface.

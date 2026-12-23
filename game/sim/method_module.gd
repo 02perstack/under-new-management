@@ -307,6 +307,10 @@ static func spanish_gaps(node, path: String="") -> Array:
 		for i in node.size(): gaps.append_array(spanish_gaps(node[i],path+"/"+str(i)))
 	return gaps
 
+## The scenarios that would show their data as bare names and numbers, with no units: they hold `data` but no `sheet`.
+static func without_sheet(m: Dictionary) -> Array:
+	return (m.scenarios+[m.follow_up_case]).filter(func(s): return not s.get("data",{}).is_empty() and s.get("sheet",[]).is_empty()).map(func(s): return str(s.id))
+
 # ---- instructor export ---------------------------------------------------------------------------------------------------------
 
 static func _num(v) -> String:
