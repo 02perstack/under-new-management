@@ -10997,6 +10997,9 @@ const MODELS={
 	"Nothing missed. Walk again when the floor has changed.":"No se te escapó nada. Haz otro recorrido cuando el taller haya cambiado.",
 	"Next time: %s":"La próxima vez: %s",
 	"What is wrong here? One press notes it, another takes it back.":"¿Qué está mal aquí? Una pulsación lo anota; otra lo quita.",
+	"Walk finished. Press a marked machine to see what was there.":"Recorrido terminado. Pulsa una máquina marcada para ver qué había.",
+	"The flat floor does not draw hazards. Choose Lenses, then 3D floor, to see them.":"La planta plana no dibuja los peligros. Elige Lentes y después Planta en 3D para verlos.",
+	"To practise, open the case Sector: Fabrication Hazards in the Workshop scenario library. Its floor has hazards to find.":"Para practicar, abre el caso Sector: peligros en fabricación en la Biblioteca de escenarios de taller. En esa planta hay peligros que encontrar.",
 	"What did you see? (optional)":"¿Qué viste? (opcional)",
 	"You noted nothing here, and the game knows of nothing here.":"No anotaste nada aquí, y el juego tampoco sabe de nada aquí.",
 }

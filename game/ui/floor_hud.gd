@@ -871,6 +871,7 @@ func build_inspector() -> void:
 	close.name="InspectClose"
 	close.theme_type_variation="IconButton"
 	close.icon=hud_icon("Close",22)
+	close.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	close.custom_minimum_size=Vector2(42,42)
 	close.pressed.connect(close_inspector)
 	machine_actions.add_child(close)
@@ -1462,6 +1463,7 @@ func sync_worker_card() -> void:
 	if card_kind=="machine" or card_kind=="empty":
 		sync_machine_card()
 		return
+	if hunt!=null: hunt.sync_card()
 	if card_kind=="order":
 		sync_order_card()
 		return
@@ -1560,6 +1562,7 @@ func sync_machine_card() -> void:
 	if not empty and not (host.shell!=null and host.shell.guiding()):
 		card_hint.text="\n".join(unavailable_reasons(host.selected_station))
 		card_hint.visible=not card_hint.text.is_empty()
+	if hunt!=null: hunt.sync_card()
 
 
 ## #69: the card hides actions that cannot be used, so it says why and what to do next.
@@ -1735,7 +1738,7 @@ func sync() -> void:
 	ghost_button.set_pressed_no_signal(host.floor_painter.show_ghost)
 	sync_crew()
 	sync_worker_card()
-	hunt.sync()
+	if hunt!=null: hunt.sync()
 	minimap.refresh()
 	if happening_button!=null:
 		var signs: int=Explain.warnings(host.model).size()
@@ -2118,7 +2121,7 @@ func caption_obstacles() -> Array[Rect2]:
 	var nodes: Array=[host.report_panel,host.business_panel,host.inventory_panel,host.people_panel,host.experiment_panel,host.product_panel,
 		host.help_panel,host.save_panel,worker_card,host.orders_drawer[0],host.station_drawer[0]]
 	if host.build_mode: nodes.append_array(shelf.cards.get_children()+host.build_tools+[catalogue_button,rooms_button,rotate_button])
-	nodes.append_array([ghost_button,happening_button,host.alerts_button])
+	nodes.append_array([ghost_button,happening_button,host.alerts_button]+([hunt.bar] if hunt!=null else []))
 	# #1214: nor a floor control. An open desk or report already covers those.
 	if not host.report_panel.visible: nodes.append_array(top_buttons+[host.order_button,host.play_button,speed_box])
 	if not desk_open(): nodes.append_array(camera_buttons+rail+[minimap,crew_box,rotate_button,cancel_move_button,goals_box,host.alert_inbox.stack])

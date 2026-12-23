@@ -31,8 +31,8 @@ func build(ui, lines: Array) -> void:
 		lines.append("")
 		lines.append(L.t("Walk the floor and look for hazards. While you walk, the game hides its hazard marks and evidence. There is no clock on this, and noting something that turns out to be fine costs nothing."))
 		ui.link(L.t("Start a safety walk"),func():
-			ui.main.hud.hunt.start()
-			ui.main.report_panel.hide())
+			ui.main.report_panel.hide() # first: an open page hides the walk's bar
+			ui.main.hud.hunt.start())
 		return
 	var walk: Dictionary=model.s[Walk.KEY]
 	machine=machine%model.s.stations.size()
@@ -74,6 +74,7 @@ func debrief(ui, lines: Array) -> void:
 	lines.append("")
 	lines.append(L.f("DEBRIEF · you found %d of %d · %d of %d points",[found.found,found.total,found.score,found.best]))
 	if found.total==0: lines.append("  "+L.t("The game had no evidence of a hazard on this floor. That is not the same as safe."))
+	if found.total==0: lines.append("  "+L.t("To practise, open the case Sector: Fabrication Hazards in the Workshop scenario library. Its floor has hazards to find."))
 	for row in model.s[Walk.KEY].notes:
 		var right: bool=Walk.points(model.s[Walk.KEY],row)>0
 		lines.append("  "+(L.f("Found: %s",note_text(model,row)) if right else L.f("No evidence in the game for: %s. Worth asking about all the same.",note_text(model,row))))

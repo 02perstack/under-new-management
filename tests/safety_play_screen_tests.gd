@@ -29,6 +29,9 @@ func run() -> void:
 	drills()
 	walk()
 	hunt()
+	card_comes_back()
+	await stepping_up()
+	await hunt_by_keys()
 	event_chain()
 	team()
 	control_trial()
@@ -126,9 +129,16 @@ func hunt() -> void:
 	check(m.s[Walk.KEY].notes.size()==1,"a second press takes a note back")
 	hunt.finish_button.pressed.emit()
 	check(not Walk.active(m) and hunt.bar.visible and hunt.bar_text.text.contains("You found 1 of ") and hunt.bar_text.text.contains("Next time: "),"the bar gives the result and one thing to look at next time: "+hunt.bar_text.text)
+	var rail_end: float=game.hud.rail[0].get_global_rect().end.x
+	game.hud.close_inspector()
+	check(hunt.bar.get_global_rect().position.x>rail_end and hunt.bar.get_global_rect().end.x<game.size.x,"without a card the debrief's bar keeps clear of the tools: %s" % hunt.bar.get_global_rect())
+	game.activate_floor_tile(m.cell_vec(m.s.stations[1].cell))
+	check(hunt.finish_button.disabled,"a double press on Finish does not start another walk over the debrief")
+	check(hunt.results.keys()==[0,1] and hunt.results[0].missed.size()==1 and hunt.results[1].found.size()==1,"the floor marks exactly the found and the missed machine")
 	check(hunt.intro.text.contains("Found: Equipment and energy") and not hunt.kinds.visible,"the found machine says so on its card: "+hunt.intro.text)
 	game.activate_floor_tile(m.cell_vec(m.s.stations[0].cell))
 	check(hunt.intro.text.contains("Missed: Materials") and hunt.intro.text.contains(Walk.WHY.materials),"a missed machine gives the reason: "+hunt.intro.text)
+	check(hunt.intro.text.contains("Spills and slips is recorded here"),"and says what was there: "+hunt.intro.text)
 	hunt.finish_button.pressed.emit()
 	check(Walk.active(m) and m.s[Walk.KEY].notes.is_empty(),"the bar starts another walk")
 	hunt.finish_button.pressed.emit()
@@ -136,6 +146,122 @@ func hunt() -> void:
 	hunt.close_button.pressed.emit()
 	check(not hunt.bar.visible and not hunt.section.visible,"closing gives the floor and the card back")
 	game.set_floor_drawer("",false)
+
+## The parts of the card that a walk hides, and whether the player sees each.
+func card_parts() -> Dictionary:
+	var parts: Dictionary={}
+	for node in game.hud.worker_section+[game.hud.ask_button,game.hud.card_hint]+game.hud.machine_proxies: parts[node]=node.is_visible_in_tree()
+	return parts
+
+func select(index: int) -> void: game.activate_floor_tile(game.model.cell_vec(game.model.s.stations[index].cell))
+
+## The walk hides parts of the shared card in every update; all of them are back afterwards, whichever card is open when it ends.
+func card_comes_back() -> void:
+	var m=fresh()
+	Hazards.add_area(m,1,"guarding",4)
+	var hunt=game.hud.hunt
+	var cards: Dictionary={"machine":func(): select(1),"worker":func(): game.select_worker(0),"order":func(): game.inspected_order=0; game.refresh()}
+	var clear: Callable=func(): game.selected_worker=-1; game.selected_station=-1; game.set_floor_drawer("",false); game.refresh()
+	if m.s.jobs.is_empty(): m.s.jobs.append(m.new_order(0,0))
+	var before: Dictionary={}
+	for kind in cards:
+		clear.call()
+		cards[kind].call()
+		check(game.hud.card_kind==kind,"setup: the %s card opens" % kind)
+		before[kind]=card_parts()
+	check(before.machine[game.hud.ask_button] and before.machine[game.hud.worker_section[0]] and before.machine.values().count(true)>4,"setup: a machine's card shows its parts")
+	clear.call()
+	for kind in cards:
+		hunt.start()
+		select(1)
+		check(not game.hud.ask_button.visible and game.hud.worker_section.all(func(node): return not node.visible) and not game.hud.machine_proxies.any(func(proxy): return proxy.is_visible_in_tree()),"the walk keeps the machine's card to the question")
+		game.refresh_station_details()
+		check(not game.hud.ask_button.visible and hunt.kinds.is_visible_in_tree(),"an update of the card alone gives no hint back")
+		clear.call()
+		cards[kind].call()
+		if kind!="machine": check(not hunt.section.visible and card_parts()==before[kind],"during the walk the %s card is whole" % kind)
+		hunt.finish()
+		if kind!="machine": check(card_parts()==before[kind],"the walk ends under an open %s card and leaves it whole" % kind)
+		hunt.close()
+		check(not hunt.section.visible and card_parts()==before[kind],"after the walk every part of the %s card is back" % kind)
+		clear.call()
+		for other in cards:
+			cards[other].call()
+			check(card_parts()==before[other],"a walk that ended on the %s card leaves the %s card whole" % [kind,other])
+			clear.call()
+
+## A pressed machine is looked at from near by; closing its card goes back to the player's own view.
+func stepping_up() -> void:
+	var m=fresh()
+	Hazards.add_area(m,1,"guarding",4)
+	var hunt=game.hud.hunt
+	var motion: bool=game.reduced_motion
+	game.reduced_motion=true
+	var was: Vector2i=root.size
+	root.size=Vector2i(1440,900)
+	for frame in 4: await process_frame
+	var view: Array=[game.zoom,game.pan]
+	select(1)
+	check(view==[game.zoom,game.pan],"without a walk a pressed machine leaves the view alone")
+	game.hud.close_inspector()
+	hunt.start()
+	select(1)
+	var at: Vector2=game.iso(Vector2(m.cell_vec(m.s.stations[1].cell)))
+	check(game.zoom>=hunt.CLOSE_ZOOM and at.x>game.hud.rail[0].get_global_rect().end.x and at.x<game.hud.worker_card.position.x and at.y>hunt.bar.get_global_rect().end.y and at.y<game.size.y*0.8,"the machine stands large between the tools and its card: %s zoom %s bar %s card %s size %s" % [at,game.zoom,hunt.bar.get_global_rect(),game.hud.worker_card.get_global_rect(),game.size])
+	select(0)
+	hunt.back_button.pressed.emit()
+	check(game.active_drawer=="" and view[0]==game.zoom and view[1].is_equal_approx(game.pan),"Close steps back to the view before the first machine")
+	select(1)
+	game.pan+=Vector2(50,0)
+	var moved: Vector2=game.pan
+	game.hud.close_inspector()
+	check(game.pan==moved,"a view the player moved stays")
+	game.zoom=view[0]
+	game.pan=view[1]
+	select(1)
+	hunt.finish()
+	check(view[0]==game.zoom and view[1].is_equal_approx(game.pan),"the debrief shows the whole floor again")
+	hunt.close()
+	game.hud.close_inspector()
+	game.reduced_motion=motion
+	root.size=was
+	for frame in 4: await process_frame
+
+func press_key(code: int) -> void:
+	for down in [true,false]:
+		var event:=InputEventKey.new()
+		event.keycode=code
+		event.pressed=down
+		root.push_input(event)
+	for frame in 3: await process_frame
+
+## A whole walk with the keyboard's keys, which are also what the controller's buttons send.
+func hunt_by_keys() -> void:
+	var m=fresh()
+	Hazards.add_area(m,1,"guarding",4)
+	game.shell.close_menu()
+	var hunt=game.hud.hunt
+	hunt.start()
+	for turn in 2:
+		game.set_keyboard_floor(true)
+		game.hover=m.cell_vec(m.s.stations[1].cell)
+		await press_key(KEY_ENTER)
+		check(root.gui_get_focus_owner()==hunt.buttons.layout,"Enter on a machine puts the focus on the first kind")
+		if turn==0:
+			await press_key(KEY_RIGHT)
+			await press_key(KEY_ENTER)
+			check(m.s[Walk.KEY].notes.size()==1 and m.s[Walk.KEY].notes[0].category=="equipment","the arrows and Enter note a kind")
+		await press_key(KEY_ESCAPE)
+		check(game.active_drawer=="" and Walk.active(m),"Escape closes the card, not the walk")
+	for step in 60:
+		if root.gui_get_focus_owner()==hunt.finish_button: break
+		await press_key(KEY_TAB)
+	check(root.gui_get_focus_owner()==hunt.finish_button,"Tab reaches Finish")
+	await press_key(KEY_ENTER)
+	check(hunt.debriefing() and hunt.result.found==1,"Enter finishes the walk")
+	await press_key(KEY_ENTER)
+	check(hunt.debriefing(),"a second Enter does not wipe the debrief")
+	hunt.close()
 
 ## Two reports at one machine, a minute apart, one restarted.
 func recorded(m) -> void:
