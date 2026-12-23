@@ -10947,6 +10947,7 @@ const MODELS={
 	"Measured in the simulation":"Medido en la simulación",
 	"Your choice: %s":"Tu respuesta: %s",
 	"What each response measured":"Lo que se midió con cada respuesta",
+	"Your plan beside other plans":"Tu plan junto a otros planes",
 	"- %s: %s (the other two responses: %s and %s)":"- %s: %s (las otras dos respuestas: %s y %s)",
 	"The lesson sets when each step happens. The game counts the rest on a separate workshop with four people, and shows the average of three starts.":"La lección fija cuándo ocurre cada paso. El juego cuenta el resto en un taller aparte con cuatro personas y muestra la media de tres comienzos.",
 	"Minutes worked beside the uncontrolled hazard":"Minutos trabajados junto al peligro sin controlar",

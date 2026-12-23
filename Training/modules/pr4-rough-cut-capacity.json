@@ -349,8 +349,8 @@
 					"es": "La línea de pintura tiene 36 horas demostradas por semana, y 20 en la semana 4."
 				},
 				{
-					"en": "Extra paint hours: at most 6 a week and 12 in all. They cost $45 each.",
-					"es": "Horas extra de pintura: como mucho 6 por semana y 12 en total. Cuestan $45 cada una."
+					"en": "Extra paint hours: at most 6 a week and 12 in all.",
+					"es": "Horas extra de pintura: como mucho 6 por semana y 12 en total."
 				},
 				{
 					"en": "Nothing is in stock at the start. The store holds 30 tables and 50 benches at a week's end.",
@@ -974,8 +974,8 @@
 					"max": 99999,
 					"width": 110,
 					"label": {
-						"en": "Extra paint hours",
-						"es": "Horas extra de pintura"
+						"en": "Extra hours",
+						"es": "Horas extra"
 					}
 				},
 				{
@@ -992,8 +992,8 @@
 					],
 					"width": 110,
 					"label": {
-						"en": "Paint hours needed",
-						"es": "Horas de pintura necesarias"
+						"en": "Paint hours",
+						"es": "Horas de pintura"
 					}
 				},
 				{
@@ -1010,8 +1010,8 @@
 					],
 					"width": 110,
 					"label": {
-						"en": "Assembly hours needed",
-						"es": "Horas de montaje necesarias"
+						"en": "Assembly hours",
+						"es": "Horas de montaje"
 					}
 				}
 			],

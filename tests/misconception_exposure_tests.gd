@@ -16,6 +16,8 @@ const GOOD={
 	"pr2-master-schedule":{"s2":{"make":{"w1":40.0,"w2":20.0,"w3":60.0,"w4":20.0,"w5":60.0,"w6":40.0}},"f1":{"make":{"d1":40.0,"d2":80.0,"d3":80.0,"d4":40.0,"d5":80.0}}},
 	"pr3-bill-of-materials":{"s5":{"bench":{"w1":0.0,"w2":20.0,"w3":30.0,"w4":30.0,"w5":30.0,"w6":0.0},"frame":{"w1":20.0,"w2":30.0,"w3":30.0,"w4":0.0,"w5":0.0,"w6":0.0},"slat":{"w1":30.0,"w2":180.0,"w3":180.0,"w4":180.0,"w5":0.0,"w6":0.0}}},
 	"pr4-rough-cut-capacity":{"s3":{"tables":{"w1":28.0,"w2":32.0,"w3":40.0,"w4":24.0,"w5":40.0,"w6":32.0},"benches":{"w1":62.0,"w2":66.0,"w3":60.0,"w4":32.0,"w5":64.0,"w6":48.0},"extra":{"w1":0.0,"w2":0.0,"w3":0.0,"w4":0.0,"w5":0.0,"w6":0.0}},"f1":{"hips":{"d1":5.0,"d2":4.0,"d3":3.0,"d4":6.0,"d5":4.0},"hands":{"d1":5.0,"d2":6.0,"d3":3.0,"d4":2.0,"d5":6.0}}},
+	"pr6-dispatch-rules":{"s4":{"turn":{"clinic":1.0,"school":2.0,"bakery":3.0,"cinema":4.0,"brewery":5.0,"port":6.0,"farm":7.0}},"f1":{"turn":{"emergency":1.0,"study":2.0,"surgery":3.0,"dialysis":4.0,"wards":5.0,"clinic":6.0}}},
+	"pr7-lot-sizes":{"s3":{"brackets":{"w1":40.0,"w2":80.0,"w3":0.0,"w4":80.0,"w5":50.0,"w6":50.0},"covers":{"w1":40.0,"w2":0.0,"w3":70.0,"w4":0.0,"w5":40.0,"w6":30.0}},"f1":{"order":{"w1":130.0,"w2":0.0,"w3":150.0,"w4":0.0,"w5":100.0,"w6":0.0}}},
 	"ma1-asset-criticality":{"c1":{"task":{"retort":"service","palletiser":"service","compressor":"service","filler":"none","pump":"none","labeller":"none"}}},
 	"ma2-rcm":{"c1":{"task":{"divert":"test","interlock":"test","switch":"restrict","seal":"none","belt":"cbm","board":"none"}}},
 	"ma3-fmeca":{"c1":{"task":{"lid":"replace","motor":"replace","oil":"replace","belt":"cbm","lift":"test","timer":"none"}}},
