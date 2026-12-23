@@ -123,7 +123,7 @@ Six scripted exercises reuse existing delegation (ACC-250), commercial quote eco
 
 ### Directors' days to play (#489, #490, #492, #493, #495)
 
-Added on 22 December 2026, as drafts that no one who does these jobs has checked. Each has five decisions, four goals and two or more ways to meet them all; the simulation decides, and the debrief tells what the player could not see.
+Added on 22 December 2026, as drafts that no one who does these jobs has checked. Each has five decisions, four to six goals and two or more ways to meet them all; the simulation decides, and the debrief tells what the player could not see.
 
 * **Operations director** (two days): a better bench, a promise and a near miss each start in one plant and concern the other. Only Hillside runs in the simulation; Riverside reaches the player as calls and reports.
 * **Chief financial officer** (three days): two investment proposals, a cushion, a cut in upkeep and one number for the owners.
