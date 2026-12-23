@@ -25,6 +25,7 @@ func run() -> void:
 	gemba()
 	inherited()
 	claims_from_the_floor()
+	each_cause()
 	claim_record()
 	await desk()
 	await claim_on_the_floor()
@@ -242,11 +243,55 @@ func claims_from_the_floor() -> void:
 					check(bare.right==((verdict=="true")==so) and not bare.proof and m.s[C.KEY].proven==0,"no fact, no proof")
 			m.s=saved.duplicate(true)
 			sort_all(m,func(_row): return "fact")
-			check(not C.rule(m,"wrong").slips.is_empty(),"calling everything a fact is found out")
+			var all_facts: Dictionary=C.rule(m,"true" if so else "wrong")
+			check(all_facts.right and all_facts.mixed and not all_facts.slips.is_empty() and m.s[C.KEY].proven==0,"calling everything a fact proves nothing, even with the right ruling")
 			m.s.erase(C.KEY)
 	check(told[true]>15 and told[false]>15 and absf(float(told[true]-told[false]))<0.35*(told[true]+told[false]),"some claims are true and some wrong, so neither answer is a habit that wins: "+str(told))
 	check(causes.size()>=5 and claimed.size()>=5,"many causes really occur and are claimed: %s and %s" % [causes.keys(),claimed.keys()])
 	check(mistaken>0,"somebody at the machine can honestly be mistaken")
+
+## Every cause on purpose, on a floor changed by hand: the reason, the claim about that very order and the facts agree.
+func each_cause() -> void:
+	var m=Model.new()
+	m.start_business(1)
+	while not m.live_jobs().any(func(job): return job.status=="Waiting" and C.cause_of(m,job)=="busy"): m.tick()
+	var id: int=int(m.live_jobs().filter(func(job): return job.status=="Waiting" and C.cause_of(m,job)=="busy")[0].id)
+	var floors: Dictionary={"busy":m.s.duplicate(true)}
+	var kind: int=int(m.remaining_operations(m.s.jobs[id])[0])
+	var at: Array=C.at_kind(m,kind)
+	for st in at: st.broken=true
+	floors.stopped=m.s.duplicate(true)
+	for st in at:
+		st.broken=false
+		st.busy=-1
+		st.erase("blocked_job")
+	check(C.cause_of(m,m.s.jobs[id])!="busy","a machine set free is not busy")
+	for worker in m.s.workers: worker.skills=worker.skills.filter(func(skill): return int(skill)!=kind)
+	floors.person=m.s.duplicate(true)
+	m=load_scenario("method-go-and-see.json")
+	floors.material=m.s.duplicate(true)
+	while not m.Receiving.ready(m.s.supply.receiving.dock,m.s.minute): m.tick()
+	m.check_in_delivery(7,0)
+	floors.held=m.s.duplicate(true)
+	m=Model.new()
+	m.start_business(1)
+	m.s.cap=m.active_count()
+	floors.slots=m.s.duplicate(true)
+	for cause in C.CAUSES:
+		m.s=floors[cause].duplicate(true)
+		var about: int=id if cause in ["busy","stopped","person"] else 0
+		var job: Dictionary=m.s.jobs[about]
+		check(C.cause_of(m,job)==cause and REASONS[cause].any(func(part): return m.reason(job).contains(part)),"%s: the walk and the floor agree: %s, %s" % [cause,C.cause_of(m,job),m.reason(job)])
+		var claims: Dictionary={}
+		for count in 12:
+			m.s=floors[cause].duplicate(true)
+			m.s[C.KEY]={"count":count,"proven":0,"verdict":"none"}
+			check(C.start(m,about).is_empty() and m.s[C.KEY].order==m.s.jobs[about].name and m.s[C.KEY].truth.cause==cause and judged(m)==C.is_true(m.s[C.KEY]),"%s: a claim about the chosen order, settled by a fact: %s" % [cause,m.s[C.KEY].claim])
+			claims[C.is_true(m.s[C.KEY])]=true
+			var rest: Dictionary=m.s.duplicate(true)
+			rest.erase(C.KEY)
+			check(rest==floors[cause],cause+": the walk changes nothing else")
+		check(claims.size()==2,cause+": is claimed truly and wrongly")
 
 func claim_record() -> void:
 	# The parts came but are held: "not enough arrived" is half true, and only the count on the floor tells them apart.
@@ -287,7 +332,7 @@ func claim_record() -> void:
 	check(notes>0 and C.notes_at(b,last-1).size()==notes and not b.s[C.KEY].sheet.any(func(entry): return int(entry.station)==last),"records follow the machines")
 	var empty=Model.new()
 	empty.start_business(0)
-	check(C.start(empty).contains("Run the shift") and not empty.s.has(C.KEY),"a floor with nothing to check says so")
+	check(C.start(empty).contains("Run the shift") and C.start(empty,0).contains("Run the shift") and not empty.s.has(C.KEY),"a floor with nothing to check says so")
 	var texts: Array=C.CAUSES.values().map(func(row): return row.values()).reduce(func(all,row): return all+row,[])+C.SEEN.values()+C.GUESSES.values().reduce(func(all,row): return all+row,[])+[C.BAR,C.REPORT,C.NOWHERE,C.ELSEWHERE]
 	for path in ["res://game/ui/claim_hunt.gd","res://game/sim/claim_walk.gd"]:
 		for hit in RegEx.create_from_string("\"([A-Z%][^\"]* [^\"]*)\"").search_all(FileAccess.get_file_as_string(path)): if hit.get_string(1) not in [" · %d/%d"]: texts.append(hit.get_string(1))
@@ -320,6 +365,13 @@ func claim_on_the_floor() -> void:
 	check(claims.walking() and claims.bar.visible and not game.report_panel.visible and claims.bar_text.text.contains("Priority harness waits."),"it goes to the floor with the claim on the bar: "+claims.bar_text.text)
 	game.hud.hunt.start()
 	check(not game.hud.hunt.walking() and not game.hud.hunt.bar.visible,"one walk at a time")
+	# The answer stays off the screen, and a game loaded in the middle goes on with the same claim.
+	check(not game.hud.worker_card.visible,"no order card gives the reason away")
+	m=Model.new()
+	m.s=JSON.parse_string(JSON.stringify(game.model.s))
+	game.model=m
+	game.refresh()
+	check(claims.walking() and claims.bar.visible and claims.bar_text.text.contains("Priority harness waits."),"a loaded game goes on with the claim")
 	var bench: int=1
 	select.call(bench)
 	var rows: Array=C.rows_at(m,bench)
@@ -337,6 +389,16 @@ func claim_on_the_floor() -> void:
 	claims.close()
 	check(not claims.bar.visible and not claims.section.visible and game.hud.ask_button.visible,"closing gives the card back")
 	game.hud.close_inspector()
+	# From the page of the order that waits.
+	game.report_dialogs.inspect_order(1)
+	found=game.report_links.get_children().filter(func(n): return n is Button and n.text=="Go and check a claim about this order")
+	check(found.size()==1,"a waiting order's page offers the walk")
+	found[0].pressed.emit()
+	check(claims.walking() and claims.bar.visible and m.s[C.KEY].order==m.s.jobs[1].name and not game.hud.worker_card.visible,"and it is about that order: "+claims.bar_text.text)
+	game.report_dialogs.inspect_order(1)
+	check(not game.report_links.get_children().any(func(n): return n is Button and n.text=="Go and check a claim about this order"),"not offered twice")
+	game.report_panel.hide()
+	claims.toggle()
 	# The menu starts a walk and leaves it, and the safety walk still works beside it.
 	game.hud.lens_menu.id_pressed.emit(106)
 	game.hud.open_lens_menu()
@@ -360,7 +422,6 @@ func claim_on_the_floor() -> void:
 	await press_key(KEY_ESCAPE)
 	for step in 60:
 		if root.gui_get_focus_owner()==claims.close_button: break
-		print("Scanned ",root.gui_get_focus_owner())
 		await press_key(KEY_TAB)
 	check(root.gui_get_focus_owner()==claims.close_button,"Tab reaches the ruling")
 	await press_key(KEY_ENTER)

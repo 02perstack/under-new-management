@@ -129,9 +129,10 @@ static func place(model, kind: int) -> String:
 static func luck(model, what: String, index: int) -> float:
 	return Draws.unit(int(model.s.minute),"claim walk",what,index)
 
-static func start(model) -> String:
+## `about`: the order the claim is about, by its place in the list; -1 lets the walk choose.
+static func start(model, about: int=-1) -> String:
 	if active(model): return "You are already checking a claim."
-	var jobs: Array=waiting(model)
+	var jobs: Array=waiting(model).filter(func(job): return about<0 or int(job.id)==about)
 	if jobs.is_empty(): return "No order waits for a reason you can check here. Run the shift for a while, then try again."
 	var before: Dictionary=model.s.get(KEY,{})
 	var count: int=int(before.get("count",0))
@@ -228,18 +229,19 @@ static func rule(model, verdict: String) -> Dictionary:
 	if verdict=="none": return {}
 	walk.count+=1
 	var result: Dictionary=debrief(model)
-	if result.right and result.proof: walk.proven+=1
+	if result.right and result.proof and not result.mixed: walk.proven+=1
 	return result
 
 static func is_true(walk: Dictionary) -> bool:
 	return walk.claim.cause==walk.truth.cause and int(walk.claim.kind)==int(walk.truth.kind)
 
 ## right: the ruling; proof: a fact about the claim noted as a fact; found: the same for what really holds the order;
+## mixed: a word or a guess was taken for a fact, so noting everything as a fact proves nothing;
 ## hearsay: somebody's word stood where that fact should be; missed: machines that had the fact; slips: notes sorted wrongly.
 static func debrief(model) -> Dictionary:
 	var walk: Dictionary=model.s.get(KEY,{})
 	if walk.is_empty() or walk.verdict not in ["true","wrong"]: return {}
-	var out: Dictionary={"right":(walk.verdict=="true")==is_true(walk),"proof":false,"found":false,"hearsay":false,"proven_at":[],"missed":[],"slips":[]}
+	var out: Dictionary={"right":(walk.verdict=="true")==is_true(walk),"proof":false,"found":false,"hearsay":false,"mixed":false,"proven_at":[],"missed":[],"slips":[]}
 	for entry in walk.sheet:
 		var at: int=int(entry.station)
 		var kind: int=int(model.s.stations[at].kind)
@@ -259,6 +261,7 @@ static func debrief(model) -> Dictionary:
 					if at not in out.proven_at: out.proven_at.append(at)
 				elif at not in out.missed: out.missed.append(at)
 	if is_true(walk): out.found=out.proof
+	out.mixed=out.slips.any(func(slip): return slip["as"]=="fact")
 	out.hearsay=out.hearsay and not out.proof
 	# One machine of a kind is enough: the others show the same count.
 	var seen: Array=out.proven_at.map(func(at): return int(model.s.stations[at].kind))

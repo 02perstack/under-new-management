@@ -30,15 +30,16 @@ func build(stack: VBoxContainer, root: Control) -> void:
 	buttons.undo=undo
 	reason.hide()
 
-func start() -> String:
+func start(about: int=-1) -> String:
 	if not clear_floor(): return ""
 	if main.running: main.toggle_run()
-	var message: String=Claim.start(main.model)
+	var message: String=Claim.start(main.model,about)
 	if not message.is_empty():
 		main.refuse(L.t(message))
 		return message
 	noted=[-1,""]
 	shown=null
+	main.inspected_order=-1 # its card gives the answer away
 	main.workshop_audio.play_cue("confirm")
 	main.set_status(L.t("Press a machine to see and hear what is there. Then say on the bar whether the claim is true."))
 	main.refresh()
@@ -116,6 +117,7 @@ func fill_bar(on: bool) -> void:
 		var so: bool=Claim.is_true(walk)
 		var words: Array=[L.t("The claim is true." if so else "The claim is wrong.")]
 		if not result.right: words.append(L.t("You ruled the other way."))
+		elif result.proof and result.mixed: words.append(L.t("You ruled right and saw the proof, but you also took a word or a guess for a fact."))
 		elif result.proof: words.append(L.t("You ruled right, and you can prove it."))
 		else: words.append(L.t("You ruled right, but you only have somebody's word for it." if result.hearsay else "You ruled right, but without a fact that proves it."))
 		if not so: words.append(L.f("What holds the order: %s",ruling(walk.truth)))

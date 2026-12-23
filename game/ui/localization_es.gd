@@ -11279,4 +11279,6 @@ const MODELS={
 	"Nothing here was needed to decide.":"Nada de aquí hacía falta para decidir.",
 	"%s, not %s · %s":"%s, no %s · %s",
 	"You noted no fact here.":"No anotaste ningún hecho aquí.",
+	"Go and check a claim about this order":"Ir a comprobar una afirmación sobre este pedido",
+	"You ruled right and saw the proof, but you also took a word or a guess for a fact.":"Acertaste y viste la prueba, pero también tomaste por hecho algo que alguien dijo o supuso.",
 }
