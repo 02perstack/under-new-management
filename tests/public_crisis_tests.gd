@@ -10,6 +10,7 @@ const SiteMarket=preload("res://game/sim/site_market.gd")
 const Recall=preload("res://game/sim/recall_notice.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Save=preload("res://game/sim/save_validation.gd")
+const Talk=preload("res://game/sim/difficult_conversation.gd")
 const L=preload("res://game/ui/localization.gd")
 
 func run() -> void:
@@ -242,7 +243,25 @@ func incident() -> void:
 	ticks(model,30)
 	check(Crisis.statements(model.s)[1].state=="contradicted" and Crisis.alerts(model)[0].category=="Safety","saying the machine is safe comes back when nobody has checked it")
 	check(Crisis.statements(controlled.s)[1].state=="held","and stands when the controls were checked")
+	check(range(model.s.workers.size()).all(func(i): return Talk.state_for(model,i).voice==Talk.state_for(controlled,i).voice-Crisis.UNTRUE_VOICE),"ACC-4723: the crew speak up less after a false word about safety, and not after a true one")
 	reload(model)
+
+## ACC-4722: a broken promise of quiet nights shuts the gate at night; time alone does not open it, the facts do.
+func landlord(model) -> void:
+	check(Crisis.gate_shut(model.s) and not Crisis.quiet_hours(model.s) and Crisis.dispatch_issue(model.s,{"id":-1}).contains("06:00"),"the landlord shuts the gate, whatever the owner's own rule is")
+	var broken: int=Crisis.night_loads(model.s)
+	var silent=reload(model)
+	silent.s.minute=int(silent.s.minute)+3*1440
+	check(Crisis.gate_shut(silent.s),"three days of silence do not open it")
+	check(Crisis.recovery(model).any(func(step): return step.text=="The gate is open at night again" and not step.done),"it is a step still to do")
+	check(Crisis.speak(model,"night",0,"facts").is_empty() and Crisis.gate_shut(model.s),"after the facts it stays shut for the rest of that night")
+	var opens: int=int(model.s.public_crisis.gate)
+	check(opens>int(model.s.minute) and opens-int(model.s.minute)<=1440 and not Crisis.quiet(opens) and Crisis.quiet(opens-1),"until six in the morning: %d" % opens)
+	check(reload(model).s.public_crisis==model.s.public_crisis,"the gate survives a save")
+	refused(model,func(state): state.public_crisis.gate=-2,"a gate that never was is refused")
+	ticks(model,opens-int(model.s.minute))
+	check(not Crisis.gate_shut(model.s) and Crisis.night_loads(model.s)==broken,"no load left meanwhile, and in the morning it is open")
+	check(Crisis.recovery(model).any(func(step): return step.text=="The gate is open at night again" and step.done),"and the step is done")
 
 ## Loads really leave during an unattended night; the owner's rule stops them, a promise alone does not.
 func night() -> void:
@@ -280,6 +299,7 @@ func night() -> void:
 	model.tick()
 	check(Crisis.statements(model.s)[0].state=="contradicted" and Crisis.alerts(model)[0].category=="Delivery","the next load at night breaks it")
 	reload(model)
+	landlord(model)
 	Crisis.set_quiet_hours(ruled,true)
 	ticks(ruled,300)
 	var ready: Array=ruled.s.jobs.filter(func(job): return job.status=="Ready to dispatch")
@@ -358,7 +378,8 @@ func screens() -> void:
 			if button is Button and not button.is_queued_for_deletion(): check(L.raw(button.text) in ["",button.text],"link in Spanish: "+button.text)
 	var mine: Array=game.model.s.event_history.filter(func(event): return ["in public","paper slip","Records system down","quiet","Loads "].any(func(word): return event.text.contains(word))).map(func(event): return str(event.text))
 	check(mine.size()>=5,"the log holds what was done: "+str(mine))
-	for text in mine+["Asked in public about late order 04: said what is not known and promised an update by minute 90.","The public update promised about safety incident: Guard fault at Cutting is due.","Asked in public about loads leaving at night: declined to answer."]:
+	for text in mine+["Asked in public about late order 04: said what is not known and promised an update by minute 90.","The public update promised about safety incident: Guard fault at Cutting is due.","Asked in public about loads leaving at night: declined to answer.",
+		"The neighbours were promised quiet nights. The landlord now shuts the gate from 22:00 to 06:00.","The crew know that nobody had checked the machine. They will speak up less readily."]:
 		var shown: String=L.dynamic(text)
 		check(shown!=text and not ["public ","order","incident:","loads","slip","lot "].any(func(word): return shown.contains(word)),"log line in Spanish: "+shown)
 	for text in ["Passed inspection. Loads wait until 06:00.","Passed inspection. It ships when the records system is back.","Passed inspection. It ships once its paper slip is in the records."]: check(L.dynamic(text)!=text,"reason in Spanish")

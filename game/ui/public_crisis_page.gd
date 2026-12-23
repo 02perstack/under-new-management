@@ -124,9 +124,15 @@ func show_questions() -> void:
 	lines.append(L.t("WHAT YOU HAVE SAID"))
 	if said.is_empty(): lines.append("  "+L.t("Nothing yet."))
 	for index in range(said.size()-1,-1,-1): lines.append_array(statement_lines(said[index]))
+	lines.append_array(gate_line())
 	quiet_link(show_questions)
 	desk_links()
 	finish(lines)
+
+func gate_line() -> Array:
+	if not Crisis.gate_shut(s()): return []
+	var until: int=int(s()[Crisis.KEY].gate)
+	return ["",L.t("The landlord shuts the gate from 22:00 to 06:00, because the neighbours were promised quiet nights and did not get them. It stays so until you have told them the facts.") if until==Crisis.GATE_SHUT else L.f("The neighbours have heard the facts. The gate opens at night again from minute %d.",until)]
 
 func quiet_link(reopen: Callable) -> void:
 	if model().s.has("shipping") or not (model().is_business() or Crisis.night_loads(s())>0): return
@@ -156,13 +162,15 @@ func show_topic(kind: String, ref: int) -> void:
 			var problem: String=Crisis.speak(model(),kind,ref,chosen)
 			act(problem if not problem.is_empty() else L.t("Your answer is on the record."),func(): show_topic(kind,ref)))
 	for issue in refused: lines.append("  "+L.t(issue))
-	lines.append(L.t("An answer changes nothing on the floor. An assurance is compared with the records later, and a promised update falls due."))
+	lines.append(L.t("An assurance is compared with the records later, and a promised update falls due. People who find out that an assurance was not true remember it."))
 	var said: Array=Crisis.statements(s()).filter(func(entry): return entry.kind==kind and int(entry.ref)==ref)
 	if not said.is_empty():
 		lines.append("")
 		lines.append(L.t("WHAT YOU HAVE SAID"))
 		for index in range(said.size()-1,-1,-1): lines.append_array(statement_lines(said[index]))
-	if kind=="night": quiet_link(func(): show_topic(kind,ref))
+	if kind=="night":
+		lines.append_array(gate_line())
+		quiet_link(func(): show_topic(kind,ref))
 	link(L.t("Questions from outside"),show_questions)
 	desk_links()
 	finish(lines)
