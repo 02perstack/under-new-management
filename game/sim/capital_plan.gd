@@ -20,6 +20,7 @@ const Units=preload("res://game/sim/units.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
 const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 const People=preload("res://game/sim/people.gd")
+const Stats=preload("res://game/sim/stats.gd")
 const KEY="capital"
 const KINDS=["repair","replace","buy","lease","second_shift"]
 const LEASE_PERCENT=12
@@ -313,6 +314,29 @@ static func wait_reason(model, project: Dictionary) -> String:
 	if not model.within_worker_calendar(worker) or worker.training>0: return "%s is not on the floor." % worker.name
 	if worker.job>=0: return "%s is finishing a production batch." % worker.name
 	return ""
+
+## Lesson PJ1 on the player's own projects: what is still to do on every open one, in minutes from now, as tasks of
+## Stats.critical_path: "wait" for the booked minute, "install", "trial". {} when nothing is open. A step that is not booked
+## or launched yet stands at its earliest; a trial can take longer, because only minutes the machines work count.
+static func schedule(model) -> Dictionary:
+	var tasks: Dictionary={}
+	for project in model.s.get(KEY,{}).get("projects",[]):
+		if project.state not in ["planned","proving"]: continue
+		var before: Array=[]
+		var worked: int=0
+		if project.state=="proving": worked=stage_worked(model,int(project.kind))-int(project.launch_worked)
+		elif not project.has("install") or install_open(project):
+			var job: Dictionary=project.get("install",{})
+			var wait: int=int(job.get("start",0))-int(model.s.minute)
+			if wait>0:
+				tasks[project.id+" wait"]={"project":project.id,"step":"wait","time":wait,"after":[]}
+				before.append(project.id+" wait")
+			var earlier: Dictionary=find(model,str(job.get("after","")))
+			if not earlier.is_empty() and install_open(earlier): before.append(earlier.id+" install")
+			tasks[project.id+" install"]={"project":project.id,"step":"install","time":INSTALL_MINUTES-int(job.get("done",0)),"after":before}
+			before=[project.id+" install"]
+		tasks[project.id+" trial"]={"project":project.id,"step":"trial","time":maxi(0,int(project.acceptance.trial_minutes)-worked),"after":before}
+	return {} if tasks.is_empty() else {"tasks":tasks,"net":Stats.critical_path(tasks)}
 
 ## While an installation is due, its installer takes no production work (simulation.gd available_for_assignment).
 static func installing(model, worker: Dictionary) -> bool:

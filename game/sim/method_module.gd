@@ -118,7 +118,7 @@ static func check_task(module: Dictionary, scenario_id: String, response: Dictio
 				var tasks: Dictionary={}
 				for n in task.nodes: tasks[str(n.id)]={"time":task.times[str(n.id)],"after":links.filter(func(l): return str(l[1])==str(n.id)).map(func(l): return str(l[0]))}
 				var net: Dictionary=Stats.critical_path(tasks)
-				if not net.has("error"): drawn["network"]=_bars(net,task.nodes,{},lang)
+				if not net.has("error"): drawn["network"]=network_bars(net,task.nodes,{},lang)
 			return drawn
 		"talk":
 			return Conversation.check(task,response.get("said",[]),lang)
@@ -212,7 +212,7 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 				if not run.is_empty():
 					value=run.ends[str(list[i].row)] if list[i].has("row") else run[str(list[i].measure)] # LE9: when one task is done
 					shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu resultado:"},lang),figure.call(value)]
-					out["network"]=_bars(run.net,Reg.rows(register),run.starts,lang)
+					out["network"]=network_bars(run.net,Reg.rows(register),run.starts,lang)
 					out["minutes"]=str(task.network.get("unit",""))=="minutes"
 					for slip in list[i].get("slips",{}):
 						if run[slip]: out.metrics["misconception."+str(list[i].slips[slip])]=true
@@ -607,8 +607,8 @@ static func network(plan: Dictionary, register: Dictionary, state: Dictionary) -
 	return out
 
 ## A network as bars for the page: [{name, from, to, open}], `open` where the task has spare time, in order of start. `starts`
-## are the player's own; without them each task starts as early as it can.
-static func _bars(net: Dictionary, rows: Array, starts: Dictionary, lang: String) -> Array:
+## are the player's own; without them each task starts as early as it can. Also the bars of finance_surface.gd:schedule_chart.
+static func network_bars(net: Dictionary, rows: Array, starts: Dictionary, lang: String) -> Array:
 	var bars: Array=rows.map(func(r):
 		var t: Dictionary=net.tasks[str(r.id)]
 		var from: float=starts.get(str(r.id),t.early)

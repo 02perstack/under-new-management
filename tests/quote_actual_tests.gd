@@ -21,6 +21,7 @@ func _initialize() -> void:
 	baseline_and_stop()
 	variation()
 	shared_installer()
+	open_plan()
 	realised_benefit()
 	integrated_plan()
 	daily_meeting()
@@ -314,6 +315,31 @@ func variation() -> void:
 
 # ---------------------------------------------------------------- ACC-3522 (#1276)
 
+## Lesson PJ1 on the player's own projects, from nothing to the last trial minute.
+func open_plan() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	check(Capital.schedule(model).is_empty(),"without a project there is no plan")
+	var project: Dictionary=project_with_machine(model)
+	var plan: Dictionary=Capital.schedule(model)
+	check(plan.tasks.size()==1 and plan.net.critical==[project.id+" trial"] and plan.net.finish==Capital.TRIAL_MINUTES,"once installed, the trial is the only step: "+str(plan))
+	var other: Dictionary=Capital.plan_project(model,"lease",project.owner)
+	plan=Capital.schedule(model)
+	check(plan.net.critical==[other.id+" install",other.id+" trial"] and plan.net.tasks[project.id+" trial"].float==Capital.INSTALL_MINUTES,"a project without an installer stands at its earliest: "+str(plan))
+	other.install={"worker":0,"start":int(model.s.minute)+30,"done":0,"after":""}
+	plan=Capital.schedule(model)
+	check(plan.net.critical==[other.id+" wait",other.id+" install",other.id+" trial"] and plan.net.finish==30+Capital.INSTALL_MINUTES+Capital.TRIAL_MINUTES,"a late booking is a step of its own: "+str(plan))
+	model.s.capital.projects.erase(other)
+	Capital.launch(model,project.id)
+	project.launch_worked-=10
+	check(Capital.schedule(model).net.finish==Capital.TRIAL_MINUTES-10,"minutes the stage has worked are off the trial")
+	var twin: Dictionary=project.duplicate(true)
+	twin.id="CP-009"
+	model.s.capital.projects.append(twin)
+	check(Capital.schedule(model).net.critical.size()==2,"two equal steps both hold up the finish")
+	for row in model.s.capital.projects: row.state="proven"
+	check(Capital.schedule(model).is_empty(),"proven projects leave the plan")
+
 ## quote_actual_tests.gd:shared_installer
 func shared_installer() -> void:
 	for order in [[0,1],[1,0]]:
@@ -329,6 +355,9 @@ func shared_installer() -> void:
 		check(Capital.book_installer(model,first.id,who,start).contains(" reserved "),"the first project books the installer")
 		check(model.s.workers[who].reserved_work.size()==1,"the booking is a People reservation")
 		Capital.book_installer(model,second.id,who,start)
+		var plan: Dictionary=Capital.schedule(model)
+		check(plan.net.finish==2*Capital.INSTALL_MINUTES+Capital.TRIAL_MINUTES and plan.net.critical==[first.id+" install",second.id+" install",second.id+" trial"],"one installer for two projects: both installations and the last trial hold up the finish: "+str(plan.net))
+		check(plan.net.tasks[first.id+" trial"].float==Capital.INSTALL_MINUTES,"the first trial can wait as long as the second installation takes")
 		check(second.install.after==first.id and Capital.wait_reason(model,second)=="Waits for the installation of %s." % first.id,"the second waits for the first and says why: "+str(order))
 		check(Capital.book_installer(model,second.id,who,start).contains("already has"),"one installer per project")
 		check(Capital.installing(model,model.s.workers[who]) and not model.available_for_assignment(model.s.workers[who],kind) or model.s.workers[who].job>=0,"the installer takes no new production work")
