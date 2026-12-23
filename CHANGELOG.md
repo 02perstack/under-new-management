@@ -2,12 +2,12 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
-## Five directors to play, every hazard lesson measured, and four planning and warehouse lessons (23 December)
+## All 40 jobs to play, every hazard lesson measured, and four planning and warehouse lessons (23 December)
 - The campaign opens on the Functioning shop, marked Start here, and Start is in view without scrolling. The empty site is still there.
 - The shift report opens with the result in one sentence, the cause from the orders' own records and one thing to try. Records and exports fold away under More tools.
 - A First Shift with every promise kept now leads on to The Rush Order, and from there to your own shop. Replay is still there.
 - News on the floor is grouped: one counted label for each kind at the door, and no warning for an order that has already left.
-- Five more jobs can be played, as drafts that no one in the job has checked: operations director, chief financial officer, chief commercial officer, chief technology officer and board director. Each has five decisions over two or three days, and a debrief that tells what you could not see.
+- Ten more jobs can be played, so all 40 now can, as drafts that no one in the job has checked: operations director, chief financial officer, chief commercial officer, chief technology officer, board director, and the managers of the warehouse, the supply chain, systems, estimating and accounts. Each has five decisions over one to three days, and a debrief that tells what you could not see.
 - All 32 hazard lessons are now played, not only written: after you choose, a chart shows what each response measured, such as minutes worked beside the hazard, minutes stopped and work done. The answer now comes first, and a small window no longer folds the case away.
 - Four new method lessons under Learn → Method modules: material requirements (PR3), master schedule with frozen weeks (PR2), slotting (WA1) and picking methods (WA2). In each one you build the plan, and any plan that keeps to the limits passes.
 - Method lessons name the question in their feedback, instead of a short data name.

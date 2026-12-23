@@ -26449,7 +26449,7 @@
   {
     "id": "ACC-4642",
     "description": "The shift report opens with the result, the true cause and one thing to try",
-    "acceptance": "report_front_page_tests.gd: the first line says how many promises were kept, with the saved copy's number when there is one; a floor without the machines names them, offers Place the missing machines as the main button and gives no advice about machines that are not there; no cause is shown when the record holds none. The status line names the same button.",
+    "acceptance": "report_front_page_tests.gd: the first line says how many promises were kept, with the saved copy's number when there is one; a floor without the machines names them, offers the next shift with placing them as the main button, where a machine can then really be placed, and gives no advice about machines that are not there; no cause is shown when the record holds none. The status line names the same button.",
     "release": "v1",
     "owner": "Interface",
     "status": "implemented",
@@ -26546,5 +26546,113 @@
     ],
     "dependencies": [],
     "next_action": "It compares late orders with the quickest order of the shift, so slower work at the step before counts as lost time too."
+  },
+  {
+    "id": "ACC-4520",
+    "description": "#474 (#451): the supply chain manager is a playable two days",
+    "acceptance": "role_day_customers_tests.gd: five decisions, a set of picks that meets every goal, and no option that wins alone; a second supplier with the same mill behind it does not protect tomorrow's orders, another mill does; an agreed price is paid on every later load. Data complete in English and Spanish.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_customers_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who does the job must check the day; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4521",
+    "description": "#482 (#451): the accounts officer is a playable two days",
+    "acceptance": "role_day_office_tests.gd: five decisions, a set of picks that meets every goal, and no option that wins alone; paying a false account costs the whole bill once more, and $270 found in time pays for metal. Data complete in English and Spanish.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_office_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who does the job must check the day; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4522",
+    "description": "#477 (#451): the estimator is a playable two days",
+    "acceptance": "role_day_customers_tests.gd: five decisions, a set of picks that meets every goal, and no option that wins alone; a lid nobody tried is fitted twice, which costs the promised date and regular orders; the second fitting belongs in the next estimate only while nobody knows the setting. Data complete in English and Spanish.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_customers_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who does the job must check the day; the Spanish needs a native reader. The new work is harder at each machine by set minutes; real estimating data is not modelled."
+  },
+  {
+    "id": "ACC-4523",
+    "description": "#466 (#451): the warehouse manager is a playable day on a site of its own",
+    "acceptance": "role_day_management_tests.gd: five decisions, a set of picks that meets every goal, and no option that wins alone; clearing the blocked opening shortens the walk and brings more orders out on time; one-way traffic is refused while only one opening is free; without a lane somebody is hurt. Data complete in English and Spanish.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_management_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who does the job must check the day; the Spanish needs a native reader. The collision is a scripted event; steps, waiting and vans are simulated."
+  },
+  {
+    "id": "ACC-4524",
+    "description": "#475 (#451): the systems manager is a playable two days",
+    "acceptance": "role_day_planning_tests.gd: five decisions, a set of picks that meets every goal, and no option that wins alone; three screens at once cost today's orders; without a list on paper a frozen screen costs tomorrow's. Data complete in English and Spanish.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_planning_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who does the job must check the day; the Spanish needs a native reader. The game has no computers: a screen is a standstill and then quicker work (owner's decision on #475)."
+  },
+  {
+    "id": "ACC-4525",
+    "description": "#451: a role day can open on a scenario site of its own, change a walkway, stop everybody for some minutes and make ordered work harder",
+    "acceptance": "role_day_management_tests.gd and role_day_customers_tests.gd play the days that use each of them.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_management_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None planned."
   }
 ]
