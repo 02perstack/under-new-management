@@ -139,7 +139,7 @@
 				},
 				{
 					"en": "The way to the flare closed by itself to keep liquid out. That also kept the gas in. The pressure was already rising by then.",
-					"es": "El paso a la antorcha se cerró solo para que no entrara líquido. Así tampoco pudo salir el gas. La presión ya estaba subiendo."
+					"es": "El paso a la antorcha se cerró solo para que no entrara líquido. Así el gas quedó sin salida. La presión ya estaba subiendo."
 				},
 				{
 					"en": "The gas came from a reaction between the warming liquid and the new catalyst pellets.",
@@ -166,50 +166,50 @@
 					{
 						"id": "hit",
 						"label": {
-							"en": "Two people near the unit are hit",
-							"es": "Dos personas cerca de la unidad resultan alcanzadas"
+							"en": "People hit",
+							"es": "Heridos"
 						}
 					},
 					{
 						"id": "flare",
 						"label": {
-							"en": "The way to the flare closes by itself",
-							"es": "El paso a la antorcha se cierra solo"
+							"en": "Flare shut",
+							"es": "Sin salida"
 						}
 					},
 					{
 						"id": "warm",
 						"label": {
-							"en": "The reactors are warmed up",
-							"es": "Se calientan los reactores"
+							"en": "Warm-up",
+							"es": "Calentar"
 						}
 					},
 					{
 						"id": "burst",
 						"label": {
-							"en": "The reactor explodes",
-							"es": "El reactor explota"
+							"en": "Explosion",
+							"es": "Explosión"
 						}
 					},
 					{
 						"id": "stop",
 						"label": {
-							"en": "The plant stops to change the pellets",
-							"es": "La planta para para cambiar los gránulos"
+							"en": "Stop",
+							"es": "Parada"
 						}
 					},
 					{
 						"id": "gas",
 						"label": {
-							"en": "Gas forms and the pressure rises",
-							"es": "Se forma gas y sube la presión"
+							"en": "Gas",
+							"es": "Gas"
 						}
 					},
 					{
 						"id": "react",
 						"label": {
-							"en": "Liquid and pellets start to react",
-							"es": "El líquido y los gránulos empiezan a reaccionar"
+							"en": "Reaction",
+							"es": "Reacción"
 						}
 					}
 				],
@@ -346,7 +346,7 @@
 			"sheet": [
 				{
 					"en": "You have $1,800, and the supervisors have 6 hours a week. The list shows what each action takes.",
-					"es": "Tienes 1,800 $, y supervisión tiene 6 horas por semana. La lista muestra lo que pide cada acción."
+					"es": "Tienes 1.800 $, y supervisión tiene 6 horas por semana. La lista muestra lo que pide cada acción."
 				},
 				{
 					"en": "Moving bookings means that one customer's truck waits until the next morning. A supervisor cannot change bookings.",
@@ -490,7 +490,7 @@
 						},
 						"text": {
 							"en": "No more than $1,800.",
-							"es": "No más de 1,800 $."
+							"es": "No más de 1.800 $."
 						},
 						"why": {
 							"en": "Too dear. Which condition can also go with a change of plan?",
