@@ -56,6 +56,7 @@ const SOURCED=[
 	"qu3-gauge-study",
 	"sa1-hierarchy-of-controls",
 	"sa2-risk-matrix",
+	"sa10-incident-timeline",
 	"sa24-machine-guarding",
 	"sa25-electrical-safety",
 	"sa26-work-at-height",

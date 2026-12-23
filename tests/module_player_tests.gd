@@ -28,7 +28,7 @@ func captions(game) -> Array:
 	var menu: PopupMenu=game.game_menu.get_popup()
 	var out: Array=range(menu.item_count).map(func(i): return menu.get_item_text(i))
 	for button in [game.game_menu,game.orders_toggle,game.optional_toolbar[0],game.cap_button,game.policy_button]+game.business_panel.find_children("*","Button",true,false): out.append(L.t(button.text))
-	for open_page in [game.inventory_surface.open_flow,game.inventory_surface.open_ledger,game.operations_desk.open_desk,game.operations_desk.show_performance]:
+	for open_page in [game.inventory_surface.open_flow,game.inventory_surface.open_ledger,game.operations_desk.open_desk,game.operations_desk.show_performance,func(): game.operations_desk.safety_management.open()]:
 		open_page.call()
 		for button in game.report_links.get_children(): out.append(button.text)
 	return out
