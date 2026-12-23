@@ -192,6 +192,8 @@ func us_law_modules() -> void:
 		["lr35-union-organizing-decision","a1",drive.merged({"late":"warn"},true),["reason_is_enough"]],["lr35-union-organizing-decision","a1",drive.merged({"talk":"ban"},true),["intent_excuses"]],
 		["us9-overtime-pay","f1",{"choice":"salary_only"},["salary_means_exempt"]],["us9-overtime-pay","f1",{"choice":"pay_all_overtime"},[]],
 		["us9-overtime-pay","a1",cover.merged({"b4":"lead"},true),["job_title_decides"]],["us9-overtime-pay","a1",cover.merged({"b4":"next"},true),["averaging_weeks"]],
+		["us11-workers-comp-two-states","s2",{"choice":"one_state"},["other_state_rule"]],["us11-workers-comp-two-states","s2",{"choice":"later"},["time_to_wait"]],
+		["us11-workers-comp-two-states","a1",claim.merged({"money":"higher"},true),["other_state_rule"]],["us11-workers-comp-two-states","a1",claim.merged({"state":"wait"},true),["time_to_wait"]],
 	]
 	for slip in slips:
 		var m: Dictionary=Module.load_file(Module.DIR+slip[0]+".json").module
