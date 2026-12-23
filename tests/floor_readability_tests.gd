@@ -131,7 +131,7 @@ func case_overlap_checks() -> void:
 	game.shell.close_menu()
 	await settle()
 	var painter=game.floor_painter
-	for view in [[Vector2i(1440,900),false],[Vector2i(1440,900),true],[Vector2i(960,600),false],[Vector2i(960,600),true]]:
+	for view in [[Vector2i(1440,900),false],[Vector2i(1440,900),true],[Vector2i(960,600),false],[Vector2i(960,600),true],[Vector2i(844,390),false]]:
 		root.size=view[0]
 		var floor_text: bool=view[1]
 		await settle(4)
@@ -144,6 +144,7 @@ func case_overlap_checks() -> void:
 			var plate: Rect2=painter.station_name_rect
 			var named: bool=game.floor_callouts.last.placed.any(func(spot): return spot.station==index and spot.kind=="selected")
 			check(plate.has_area() or named,"station %d keeps its name on the floor or in its callout" % index)
+			for cover in painter.label_obstacles(): check(not plate.intersects(cover),"%s: station %d's name %s is not under a callout or a control at %s" % [view[0],index,plate,cover])
 			for other in game.model.s.stations.size():
 				if other!=index:
 					check(not plate.intersects(Status.station_rect(game.floor_callouts.station_point(other),game.zoom)),"station %d name %s clears station %d" % [index,plate,other])
@@ -156,6 +157,22 @@ func case_overlap_checks() -> void:
 			for control_rect in game.floor_callouts.control_rects():
 				check(not name_rect.intersects(control_rect),"worker name %s clears the HUD at %s" % [name_rect,control_rect])
 	game.shell.settings.set_value("accessibility","floor_text",false)
+	# With work on the floor, the callout of the selected machine leaves the "waiting" tags whole.
+	for minute in 40: game.model.tick()
+	var tags: int=0
+	for window in [Vector2i(1440,900),Vector2i(844,390)]:
+		root.size=window
+		await settle(4)
+		for index in game.model.s.stations.size():
+			game.selected_station=index
+			game.refresh()
+			game.queue_redraw()
+			await settle()
+			for tag in game.queue_badges.values():
+				tags+=1
+				for spot in game.floor_callouts.last.placed: check(not tag.intersects(spot.rect),"%s: the waiting tag %s is clear of the callout %s" % [window,tag,spot.rect])
+	check(tags>0,"setup: orders wait at a machine")
+	game.selected_station=-1
 	root.size=Vector2i(1440,900)
 	for window in [Vector2i(1440,900),Vector2i(960,600)]:
 		root.size=window

@@ -56,6 +56,30 @@ func run() -> void:
 	game.hud_panels.refresh_inventory()
 	assert(game.inventory_text.text.contains("Sheet stock: next shift's orders need"),game.inventory_text.text)
 	assert(way_on.theme_type_variation=="" and game.material_buttons[1].theme_type_variation=="")
+	# #62: with every material short and a machine down, the orange buttons are in view on a phone when the page opens.
+	model.s.stations[0].broken=true
+	model.s.supply.spares=0
+	model.s.supply.stock=[0,0,0]
+	var full: Vector2i=root.size
+	for window in [Vector2i(844,390),Vector2i(1440,900)]:
+		root.size=window
+		for frame in 4: await process_frame
+		for locale in ["en","es"]:
+			L.select_locale(locale)
+			game.inventory_panel.hide()
+			game.hud_panels.open_inventory()
+			for frame in 8: await process_frame
+			var orange: Array=game.material_buttons.filter(func(button): return button.theme_type_variation=="AccentButton")
+			var view: Rect2=game.session_panels.inventory_scroll.get_global_rect()
+			assert(not orange.is_empty() and game.session_panels.inventory_scroll.scroll_vertical==0,"%s %s: %d orange" % [window,locale,orange.size()])
+			for button in orange: assert(view.grow(1.0).encloses(button.get_global_rect()),"%s %s: '%s' at %s is outside %s" % [window,locale,button.text,button.get_global_rect(),view])
+			assert(game.inventory_stock.visible and game.inventory_stock.get_index()==orange[-1].get_index()+1 and game.inventory_stock.text.contains(L.t("Sheet stock")),game.inventory_stock.text)
+	L.select_locale("en")
+	root.size=full
+	model.s.stations[0].broken=false
+	model.s.supply.spares=1
+	model.s.supply.stock=[0,999,999]
+	game.hud_panels.refresh_inventory()
 	var lots: int=0
 	while game.material_buttons[0].theme_type_variation=="AccentButton" and lots<20:
 		game.material_buttons[0].pressed.emit()

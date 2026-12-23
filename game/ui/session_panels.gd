@@ -1336,9 +1336,11 @@ func layout_panel(panel: PanelContainer) -> void:
 		if panel==host.people_panel and row.vertical:
 			row.move_child(row.get_node("Categories"),0)
 			cards["crew"].columns=4 if pixels.x>=900 else 2
-	var width=690.0 if panel==host.inventory_panel else 1024.0
+	# #62: a phone is wide and low, so there the stock terminal is as wide as the other desks and its lines wrap less.
+	var narrow: bool=panel==host.inventory_panel and not phone
+	var width=690.0 if narrow else 1024.0
 	var available=Vector2(maxf(1.0,logical.x-48.0),maxf(1.0,logical.y-172.0))
-	var preferred_height=540.0 if panel==host.inventory_panel else 660.0
+	var preferred_height=540.0 if narrow else 660.0
 	var target=Vector2(minf(available.x,width*sqrt(text_scale)),minf(available.y,preferred_height))
 	if panel==host.report_panel:
 		if short_message and font_extra==0:
@@ -1354,13 +1356,15 @@ func layout_panel(panel: PanelContainer) -> void:
 			top=maxf(116.0,host.hud.strip_under)
 			target.y=logical.y if phone_page else available.y
 	target.y=minf(target.y,logical.y-top-(130.0 if logical.y>=700.0 and not phone_page else 24.0))
+	# The answer to an order shows on the notice line, which stands higher on a phone.
+	if panel==host.inventory_panel and phone and host.hud!=null: target.y=minf(target.y,host.hud.notice_rect.position.y-top-8.0)
 	if panel==host.report_panel:
 		report_room=target.y
 		target.y=report_height()
 	panel.size=target
 	var left_edge: float=(logical.x-target.x)*0.5
-	# Business is the widest desk: keep the right-hand column free for captions when the window has room.
-	if panel==host.business_panel and logical.x>=1300.0: left_edge=minf(left_edge,maxf(1126.0+host.extra_width-target.x,92.0))
+	# Keep the right-hand column free for captions beside Business and the stock terminal when the window has room.
+	if panel in [host.business_panel,host.inventory_panel] and logical.x>=1300.0: left_edge=minf(left_edge,maxf(1126.0+host.extra_width-target.x,92.0))
 	panel.position=Vector2(left_edge,top)
 
 ## V11: a page is as tall as what it holds, up to the room it has, and scrolls only past that.
@@ -1376,7 +1380,7 @@ func fit_report() -> void:
 
 func size_content(parent: Node, text_scale: float, font_extra: int) -> void:
 	for child in parent.get_children():
-		if child is PageChart:
+		if child.has_method("set_words"): # a chart
 			child.set_words(maxi(host.hud.figure_body,roundi((14+font_extra)*text_scale)))
 			continue
 		if child is Label and briefing!=null and briefing.is_ancestor_of(child):

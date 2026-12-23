@@ -1009,7 +1009,9 @@ func update_guide() -> void:
 	# #1218: a finished shift has no step left to ask for, after a run to the end or Continue.
 	var over: bool=guide_step<4 and game.session_ended()
 	var text: String=L.t("Shift over\nThis shift ended before the guide did. Try another layout to go through the steps.") if over else L.t(instructions[guide_step])
-	if guide_text.text!=text: guide_text.text=text
+	if guide_text.text!=text:
+		guide_text.text=text
+		guide_card.reset_size.call_deferred() # a shorter step gives the floor its room back
 	guide_baseline.visible=guide_step==1 and not over
 	guide_prediction.visible=guide_step==2 and not over
 	guide_replay.visible=guide_step==5 or over

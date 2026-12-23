@@ -1918,7 +1918,17 @@ func place_goals() -> void:
 	goals_box.position=Vector2(notice_left,ticket_bottom-goals_box.size.y)
 	goals_label.position=Vector2(14,head+10.0)
 	goals_label.size=Vector2(width-28.0,text_height)
+	# #62: a long guide card in a small window reaches down over the ticket, which waits folded then: it leaves whole.
+	if guide_cards().any(func(card): return card.get_global_rect().intersects(goals_box.get_global_rect())): goals_box.hide()
 	layout_floor_shortcuts()
+
+## The first-shift card and the workshop case card, when they show.
+func guide_cards() -> Array:
+	return [host.shell.guide_card if host.shell!=null else null,host.workshop_guide].filter(func(card): return card!=null and card.visible)
+
+## Where the cards over the floor stand now. They grow with their text, a frame after a refresh.
+func card_places() -> Array:
+	return (guide_cards()+([worker_card] if worker_card.visible else [])).map(func(card): return card.get_global_rect())
 
 func layout_floor_shortcuts() -> void:
 	if ghost_button==null or camera_box==null: return
@@ -1928,8 +1938,13 @@ func layout_floor_shortcuts() -> void:
 	if not host.active_drawer.is_empty():
 		for node in host.orders_drawer:
 			if node is Control and node.visible: start=maxf(start,node.get_global_rect().end.x+10.0)
-	var available: float=camera_box.position.x-start-24.0
 	var heights: float=ghost_button.size.y
+	# #62: a card that reaches down to this row pushes the shortcuts aside instead of lying over them.
+	var limit: float=camera_box.position.x-24.0
+	for card in guide_cards():
+		if card.get_global_rect().end.y>ticket_bottom-heights: start=maxf(start,card.get_global_rect().end.x+10.0)
+	if worker_card.visible and worker_card.get_global_rect().end.y>ticket_bottom-heights: limit=minf(limit,worker_card.position.x-24.0)
+	var available: float=limit-start
 	var required:=0.0
 	for button in buttons:
 		required+=button.get_combined_minimum_size().x
@@ -2037,6 +2052,7 @@ func show_caption(cue: String, _text: String, kind: String) -> void:
 		row.label.add_theme_color_override("font_color",UiTheme.INK)
 		row.label.add_theme_font_override("font",UiTheme.strong_font())
 		row.label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+		row.label.add_theme_constant_override("line_spacing",0)  # caption_text_height measures without it; the last line was dropped
 		row.label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		row.label.text_overrun_behavior=TextServer.OVERRUN_NO_TRIMMING
 		row.label.clip_text=true  # the row sizes it; a minimum height left over from a narrower slot must not
@@ -2290,9 +2306,14 @@ func _process(_delta: float) -> void:
 	if host!=null and host.alert_inbox!=null: host.alert_inbox.place()
 	# The Business desk and the guidance card open and close without a refresh.
 	if host!=null and happening_button!=null and [desk_open(),crowded()]!=covered: sync()
-	if host!=null and camera_box!=null: yield_to_desk()
+	if host!=null and camera_box!=null:
+		if card_places()!=cards_stood:
+			cards_stood=card_places()
+			sync_goals()
+		yield_to_desk()
 
 var covered: Array=[false,false]
+var cards_stood: Array=[]
 
 ## #62: an open desk, or a tall worker or machine card, owns the space it stands on. A group of floor controls it touches hides whole, so no
 ## half-covered button takes a click, and comes back when the desk closes or moves off it.
@@ -2435,6 +2456,7 @@ func set_figures(row: Container, pairs: Array, compact: bool=false) -> void:
 			mark.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT,Control.PRESET_MODE_MINSIZE)
 		var caption=Label.new()
 		caption.name="Caption"
+		if host.session_panels!=null and not row.has_meta("shift_figures"): caption.set_meta(host.session_panels.FONT_META,12) # so a desk's layout and this one agree in a small window
 		caption.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		caption.add_theme_color_override("font_color",UiTheme.TEAL_DARK)
 		stack.add_child(caption)
@@ -2460,7 +2482,7 @@ func set_figures(row: Container, pairs: Array, compact: bool=false) -> void:
 		if value.get_child_count()>0: value.get_child(0).visible=value.text.length()<=7
 		# A narrow panel such as the order book keeps its figures to one line of label.
 		value.add_theme_font_size_override("font_size",figure_body+(9 if compact else 12))
-		caption.add_theme_font_size_override("font_size",maxi(figure_body-3,least_text) if compact else figure_body-2)
+		caption.add_theme_font_size_override("font_size",maxi(figure_body-(3 if compact else 2),0 if row.has_meta("shift_figures") else least_text)) # the report's own layout enlarges its captions
 		caption.autowrap_mode=TextServer.AUTOWRAP_OFF if compact else TextServer.AUTOWRAP_WORD_SMART
 		if "accessibility_name" in tile: tile.set("accessibility_name","%s: %s" % [caption.text,value.text])
 
