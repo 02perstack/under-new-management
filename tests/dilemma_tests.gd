@@ -155,15 +155,19 @@ func speak() -> void:
 ## only they can assemble. What was asked, agreed and kept decides who is at the machine and who still speaks up.
 func negotiate() -> void:
 	const TALKS="time-that-was-promised"
-	var agreed: Array=[0,1,2].map(func(opening): return ends(TALKS,[opening,0,0,0]))
+	var agreed: Array=[]
 	for opening in 3:
-		var with: Dictionary=agreed[opening]
-		var guessed: Dictionary=ends(TALKS,[opening,2,0,0])
-		var untouched: Dictionary=ends(TALKS,[opening,0,1,0])
-		var imposed: Dictionary=ends(TALKS,[opening,2,2,0])
-		check(with.kept>guessed.kept and with.kept>untouched.kept,"ACC-4725: a split that fits what people need keeps more promises to customers than a guessed one or none: %s %s %s" % [with,guessed,untouched])
-		check(imposed.kept>with.kept and imposed.voice_1<with.voice_1 and imposed.voice_2<with.voice_2 and imposed.voice_3<with.voice_3,"ACC-4725: the pressure is real: deciding alone delivers most, and the crew speak up less: %s %s" % [imposed,with])
-		check(untouched.trust_0<imposed.trust_0,"ACC-4725: keeping the promise as it was costs Mara's trust")
+		var played: Dictionary={}
+		for talk in 3: for settled in 3: played[[talk,settled]]=ends(TALKS,[opening,talk,settled,0])
+		var with: Dictionary=played[[0,0]]
+		agreed.append(with)
+		for path in played:
+			check(played[path].kept<=with.kept,"ACC-4725: no path keeps more promises to customers than asking and then splitting the time: %d %s %s" % [opening,path,played[path]])
+			if path[0]!=0 or path[1]==1: check(played[path].kept<with.kept,"ACC-4725: not asking, or changing nothing, keeps fewer: %d %s %s" % [opening,path,played[path]])
+			if path[1]==2: check(played[path].voice_1<with.voice_1 and played[path].voice_2<with.voice_2 and played[path].voice_3<with.voice_3,"ACC-4725: deciding alone makes the crew speak up less: %d %s %s" % [opening,path,played[path]])
+		check(played[[0,1]].trust_0<played[[2,2]].trust_0,"ACC-4725: the pressure is real: Mara trusts whoever keeps the old promise less than whoever decides alone")
+	var harshest: Dictionary=ends(TALKS,[1,2,2,1])
+	check(harshest.kept<agreed[0].kept and harshest.trust_1<agreed[0].trust_1 and harshest.trust_0>agreed[0].trust_0,"ACC-4725: the harshest path pleases Mara, and costs customers and the crew: %s" % harshest)
 	check(agreed[0].voice_3>agreed[1].voice_3 and agreed[1].voice_3==agreed[2].voice_3,"ACC-4725: Sam speaks up less when the plan was finished, or when Sam was passed over")
 	var taken_back: Dictionary=ends(TALKS,[0,0,0,1])
 	check(taken_back.trust_1<agreed[0].trust_1-10 and taken_back.trust_0>agreed[0].trust_0,"ACC-4725: taking agreed time back pleases Mara and costs Jules's trust")

@@ -3175,7 +3175,7 @@
        },
        "after": {
         "en": "It takes twenty minutes, and nobody assembles meanwhile. Ren has to be at his daughter's school at eight tomorrow. Jules can go at any time, if it is written down. You show them the two orders that are due first.",
-        "es": "Son veinte minutos en los que nadie monta. Ren tiene que estar mañana a las ocho en el colegio de su hija. Jules puede irse a cualquier hora, si queda por escrito. Les enseñas los dos pedidos que vencen primero."
+        "es": "Son veinte minutos en los que nadie monta. Ren tiene que estar mañana a las ocho en el colegio de su hija. Jules puede irse a cualquier hora, si queda por escrito. Les enseñas los dos pedidos que hay que entregar primero."
        },
        "do": [
         {
@@ -3385,12 +3385,12 @@
       },
       {
        "text": {
-        "en": "Decide it alone: nobody is off tomorrow. You have listened, and time is short",
-        "es": "Decidirlo tú: mañana no libra nadie. Has escuchado, y el tiempo apremia"
+        "en": "Decide it alone: nobody is off tomorrow, the orders come first",
+        "es": "Decidirlo tú: mañana no libra nadie, los pedidos van primero"
        },
        "after": {
         "en": "You pin the notice to the board. Mara is relieved. Sam reads it, takes a photo of it and goes back to work.",
-        "es": "Cuelgas el aviso en el tablón. Mara respira. Sam lo lee, le hace una foto y vuelve al trabajo."
+        "es": "Cuelgas el aviso en el tablón. Mara respira aliviada. Sam lo lee, le hace una foto y vuelve al trabajo."
        },
        "do": [
         {
@@ -3435,8 +3435,8 @@
      "options": [
       {
        "text": {
-        "en": "Tell Mara, with Sam beside you, that what was agreed holds, and that changes go through Sam",
-        "es": "Decirle a Mara, con Sam a tu lado, que lo acordado vale y que los cambios se hablan con Sam"
+        "en": "Tell Mara, with Sam beside you, that an agreement holds, and that changes to people's time go through Sam",
+        "es": "Decirle a Mara, con Sam a tu lado, que lo que se acuerda se cumple y que los cambios de horario se hablan con Sam"
        },
        "after": {
         "en": "\"And who explains it to the customer?\" asks Mara. You do. It is not a pleasant call.",
@@ -3476,8 +3476,8 @@
         "es": "Hacer lo que dice Mara: este cliente no puede esperar, y el equipo lo entenderá"
        },
        "after": {
-        "en": "Mara tells the customer that it is on its way. Sam puts the pen away. \"Next time we won't need the paper, then.\"",
-        "es": "Mara le dice al cliente que ya va en camino. Sam guarda el bolígrafo. «Entonces, la próxima vez no hará falta el papel»."
+        "en": "Mara tells the customer that it is on its way. Sam puts the pen away. \"Then you needn't ask us next time.\"",
+        "es": "Mara le dice al cliente que ya va en camino. Sam guarda el bolígrafo. «Entonces, la próxima vez no hace falta que nos preguntes»."
        },
        "do": [
         {
@@ -3536,8 +3536,8 @@
     {
      "fact": "needs_known",
      "at_most": 0,
-     "en": "Nobody told you why eight o'clock mattered to Ren. You never asked.",
-     "es": "Nadie te dijo por qué las ocho eran importantes para Ren. No lo preguntaste."
+     "en": "You heard too late, or never, why eight o'clock mattered to Ren. You didn't ask.",
+     "es": "Supiste demasiado tarde, o nunca, por qué las ocho eran importantes para Ren. No lo preguntaste."
     },
     {
      "fact": "sent",
