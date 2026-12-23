@@ -12,8 +12,8 @@ const Interface=preload("res://game/ui/interface_strings.gd")
 const FORMAT="work-in-motion-translation"
 const VERSION=1
 const FOLDER="user://translations"
-const MAX_BYTES=2097152
-const MAX_MESSAGES=12000
+const MAX_BYTES=8388608 # a full pack holds the English and the translation, which may take two bytes or more a letter
+const MAX_MESSAGES=20000
 const MAX_LENGTH=4000
 const MAX_PACKS=8
 
@@ -53,7 +53,7 @@ static func valid_catalogue(english: String, value: String) -> bool:
 	return value.length()<=MAX_LENGTH and value.count("[")<=english.count("[") and Pack.data_only(value)
 
 static func parse(text: String) -> Dictionary:
-	if text.to_utf8_buffer().size()>MAX_BYTES: return {"error":"Translation pack exceeds the 2 MiB limit."}
+	if text.to_utf8_buffer().size()>MAX_BYTES: return {"error":"Translation pack exceeds the 8 MiB limit."}
 	var json=JSON.new()
 	if json.parse(text.trim_prefix("﻿"))!=OK or not json.data is Dictionary: return {"error":"Translation pack is not valid JSON."}
 	var data: Dictionary=json.data
@@ -64,7 +64,7 @@ static func parse(text: String) -> Dictionary:
 		return {"error":"Use a language code such as fr or pt_BR. English and Spanish are built in."}
 	if not Pack.valid_name(data.get("name")) or data.name.length()>40: return {"error":"The language needs a name of up to 40 characters."}
 	var messages=data.get("messages")
-	if not messages is Dictionary or messages.size()>MAX_MESSAGES: return {"error":"A pack holds up to 12000 messages."}
+	if not messages is Dictionary or messages.size()>MAX_MESSAGES: return {"error":"A pack holds up to 20000 messages."}
 	var kept: Dictionary={}
 	for key in messages:
 		var value=messages[key]
