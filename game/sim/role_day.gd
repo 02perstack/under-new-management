@@ -317,6 +317,16 @@ static func measures() -> Dictionary:
 		"mills_known":func(m): return _noted(m,"mills"),
 		"waited":func(m): return m.s.jobs.filter(func(j): return _late(m,j) and not _told_by_due(j)).size(),
 		"nobody_waited":func(m): return int(measures()["waited"].call(m)==0),
+		"supplier_stopped":func(m): return _noted(m,"stopped"),
+		"one_load":func(m): return _noted(m,"later"),
+		"instalment_split":func(m): return _noted(m,"split"),
+		"paid_early":func(m): return _noted(m,"cedar"),
+		"found":func(m): return _noted(m,"found"),
+		"booked_early":func(m): return _noted(m,"early"),
+		"counted":func(m): return _noted(m,"five"),
+		"message":func(m): return _noted(m,"message"),
+		"deposit":func(m): return _noted(m,"deposit"),
+		"books_true":func(m): return int(_noted(m,"five")==1 and _noted(m,"found")==1 and _noted(m,"early")==0),
 		"second_place":func(m): return int(int(m.s.business.shift)>1 and m.s.business.has("booked_bid")),
 	}
 
