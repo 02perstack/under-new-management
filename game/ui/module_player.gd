@@ -382,6 +382,7 @@ static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictio
 		return
 	var right: int=result.items.filter(func(i): return i.ok).size()
 	if not result.items.is_empty(): label(L.f("%d of %d correct",[right,result.items.size()]),feedback) # a plan without an answer key is judged by its criteria below
+	if result.not_done!="" and result.get("criteria",[]).all(func(c): return c.ok): label(result.not_done,feedback).name="NotDone" # a goal that is not met is named below
 	if result.has("criteria"): # a plan is judged by its criteria, not by money alone: cheaper is not acceptable when a rule is broken
 		if result.has("consequence"):
 			var c: Dictionary=result.consequence
@@ -499,8 +500,10 @@ static func show_summary(ctx: Dictionary) -> void:
 			label(L.f("First saved try: %s. Latest try: %s. %s",[was.name,o.name,change]),summary).name="Compare_"+str(o.id)
 	if not score.missing.is_empty(): label(L.f("Scenarios still to do: %s",[", ".join(score.missing.map(func(sid): return Text.pick(Module.scenario(m,sid).title,lang())))]),summary)
 	else: label("%s: %s" % [L.t("Result"),L.t("passed") if score.status=="passed" else (L.t("not passed yet") if score.status=="not_passed" else L.t("the unfamiliar case is still to do"))],summary)
+	if not score.undone.is_empty(): label(L.f("Not done yet: %s. A case is done when half of it is right, your answers tell the rows apart and your plan meets its goals.",[", ".join(score.undone.map(func(sid): return Text.pick(Module.scenario(m,sid).title,lang())))]),summary).name="Undone"
 	if score.missing.is_empty() and m.has("floor_task"): label("%s: %s" % [L.t("Try it on your own floor"),Text.pick(m.floor_task,lang())],summary).name="FloorTask"
 	var weak: Dictionary=Rubric.weakest(m,saved)
+	if weak.is_empty() and not score.undone.is_empty(): button(L.f("Practise again: %s",[Text.pick(Module.scenario(m,score.undone[0]).title,lang())]),"Practise",summary,func(): go_to(ctx,score.undone[0]))
 	if not weak.is_empty():
 		var goal: Dictionary=m.outcomes.filter(func(x): return str(x.id)==weak.id)[0]
 		label(L.f("Weakest so far: %s",[Text.pick(goal.text,lang())]),summary).name="Weakest"

@@ -12,7 +12,7 @@ const MAX_ATTEMPTS=14
 
 ## The metric names (without the scenario prefix) a module's scoring can read.
 static func kept_metrics(module: Dictionary) -> Array:
-	var names: Array=[]
+	var names: Array=["done"]
 	var conditions: Array=[]
 	for o in module.get("rubric",{}).get("outcomes",[]):
 		for l in o.levels:
