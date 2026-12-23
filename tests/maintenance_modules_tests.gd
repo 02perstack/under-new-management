@@ -152,6 +152,10 @@ func run() -> void:
 	var first: Dictionary=Module.check_task(a,"s1",{"values":{"mtbf":645.0,"rate":0.64}},"en")
 	Rubric.record(book,"s1",first.metrics)
 	check(Rubric.misconceptions(a,book,"en").any(func(x): return x.id=="average_failed_only"),"the slip appears in the debrief")
+	# The cheapest plan, as found by trying every combination of tasks (22 December 2026).
+	for known in [["ma1-asset-criticality",197624],["ma2-rcm",17041],["ma3-fmeca",62784]]:
+		var plan: Dictionary=Module.scenario(Module.load_file(Module.DIR+known[0]+".json").module,"c1").task
+		check(Cons.best_loss(plan.consequence,plan.criteria)==known[1],"%s c1: the cheapest plan costs $%d" % known)
 	if failures.is_empty():
 		print("PASS: maintenance modules %d checks: ACC-1862 ACC-1863 ACC-1864" % checks)
 		quit(0)
