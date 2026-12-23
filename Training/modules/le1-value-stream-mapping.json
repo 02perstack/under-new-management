@@ -322,8 +322,8 @@
 					"es": "Soldadura: 500 soportes delante. Dos personas, cada una con su soporte durante 70 segundos. Sale uno cada 35 segundos."
 				},
 				{
-					"en": "Painting: 600 pieces on hooks, 240 of them for another customer. The oven takes 60 at a time, for 20 minutes.",
-					"es": "Pintura: 600 piezas en ganchos, 240 de ellas para otro cliente. En el horno caben 60 a la vez, durante 20 minutos."
+					"en": "Painting: 600 pieces on hooks, 240 of them for another customer. The oven takes 50 at a time, for 20 minutes.",
+					"es": "Pintura: 600 piezas en ganchos, 240 de ellas para otro cliente. En el horno caben 50 a la vez, durante 20 minutos."
 				},
 				{
 					"en": "Packing: 640 brackets in front of it, 25 seconds each. Shipping: 900 packed brackets wait for the lorry, which is loaded in pallets.",
@@ -766,8 +766,8 @@
 				"es": "Revisión: 160 expedientes en el estante, la mitad de la ventanilla de aparcamiento. Una revisión lleva 25 minutos."
 			},
 			{
-				"en": "Signing: 100 files wait. The head of the office signs on Friday afternoon, 2 minutes each.",
-				"es": "Firma: esperan 100 expedientes. La jefatura firma los viernes por la tarde, 2 minutos cada uno."
+				"en": "Signing: the head of the office signs every second Friday, 2 minutes each. Today, a week after the last time, 100 files wait.",
+				"es": "Firma: la jefatura firma un viernes de cada dos, 2 minutos cada expediente. Hoy, una semana después de la última firma, esperan 100."
 			},
 			{
 				"en": "Sending: 30 files wait. Two people send letters, each letter takes one of them 3 minutes. One leaves every 1.5 minutes.",
@@ -921,6 +921,11 @@
 								"es": "500 x 35 segundos es lo que tardarían los soldadores en vaciar el montón. Los clientes piden 200 al día.",
 								"misconception": "machine_pace"
 							},
+							"0.648": {
+								"en": "500 x 35 seconds is how fast the welders could empty the pile. Customers take 200 a day.",
+								"es": "500 x 35 segundos es lo que tardarían los soldadores en vaciar el montón. Los clientes piden 200 al día.",
+								"misconception": "machine_pace"
+							},
 							"0.65": {
 								"en": "500 x 35 seconds is how fast the welders could empty the pile. Customers take 200 a day.",
 								"es": "500 x 35 segundos es lo que tardarían los soldadores en vaciar el montón. Los clientes piden 200 al día.",
@@ -978,10 +983,14 @@
 							"es": "Cada soporte pasa en el horno los 20 minutos enteros: 1.200 segundos."
 						},
 						"errors": {
-							"20": {
-								"en": "1,200 / 60 = 20 tells how much oven each bracket uses. But no bracket comes out after 20 seconds.",
-								"es": "1.200 / 60 = 20 dice cuánto horno gasta cada soporte. Pero ninguno sale a los 20 segundos.",
+							"24": {
+								"en": "1,200 / 50 = 24 tells how much oven each bracket uses. But no bracket comes out after 24 seconds.",
+								"es": "1.200 / 50 = 24 dice cuánto horno gasta cada soporte. Pero ninguno sale a los 24 segundos.",
 								"misconception": "batch_divided"
+							},
+							"20": {
+								"en": "That is minutes. The table asks for seconds: 20 x 60 = 1,200.",
+								"es": "Eso son minutos. La tabla pide segundos: 20 x 60 = 1.200."
 							}
 						}
 					},
@@ -1140,9 +1149,14 @@
 								"es": "Has recortado los días igual que el trabajo: 28 de 40 minutos. Pero los días son montones, y el robot no quita ninguno.",
 								"misconception": "speed_is_lead"
 							},
-							"9.6": {
+							"6.4": {
 								"en": "You cut the days as much as assembly: 8 of 20 minutes. But the days are piles, and the robot moves none.",
 								"es": "Has recortado los días igual que el montaje: 8 de 20 minutos. Pero los días son montones, y el robot no quita ninguno.",
+								"misconception": "speed_is_lead"
+							},
+							"14.2": {
+								"en": "You let the pile before assembly shrink with the work. But assembly already keeps up with 50 a day. The pile stands there for another reason, and stays.",
+								"es": "Has reducido el montón de antes de montaje igual que el trabajo. Pero montaje ya da abasto para 50 al día. El montón está ahí por otro motivo, y se queda.",
 								"misconception": "speed_is_lead"
 							}
 						}
@@ -1242,8 +1256,7 @@
 						"errors": {
 							"now": {
 								"en": "The busiest bench looks like the problem. But only 1 day of the 16 waits there, and the money is not there.",
-								"es": "El banco más ocupado parece el problema. Pero ahí solo espera 1 de los 16 días, y no hay dinero.",
-								"misconception": "speed_is_lead"
+								"es": "El banco más ocupado parece el problema. Pero ahí solo espera 1 de los 16 días, y no hay dinero."
 							}
 						}
 					},
@@ -2020,8 +2033,8 @@
 		{
 			"id": "batch_divided",
 			"title": {
-				"en": "20 minutes for 60 pieces is 20 seconds each",
-				"es": "20 minutos para 60 piezas son 20 segundos por pieza"
+				"en": "20 minutes for 50 pieces is 24 seconds each",
+				"es": "20 minutos para 50 piezas son 24 segundos por pieza"
 			},
 			"explain": {
 				"en": "Every piece stays in for the whole time of the batch.",
