@@ -1682,8 +1682,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.a.report",
-						"eq": false
+						"metric": "pick.a.report",
+						"eq": "yes"
 					}
 				]
 			}

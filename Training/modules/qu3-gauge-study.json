@@ -1634,8 +1634,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.study.doubt",
-						"eq": false
+						"metric": "pick.study.doubt",
+						"eq": "ship"
 					}
 				]
 			}
