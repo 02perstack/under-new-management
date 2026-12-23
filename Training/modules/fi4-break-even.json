@@ -75,6 +75,14 @@
 			"url": "https://ocw.mit.edu/courses/15-521-management-accounting-and-control-spring-2003/8dcf7c74cf93d4acf585fb96b690045a_web_class2.pdf",
 			"jurisdiction": "United States",
 			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Drane, M. and Faramarzi, H. (Seneca College), Introduction to Operations Management, section 7.6 'Evaluating Capacity Alternatives', Business LibreTexts copy, page updated 29 August 2024",
+			"status": "confirmed",
+			"type": "open textbook",
+			"url": "https://biz.libretexts.org/Bookshelves/Management/Introduction_to_Operations_Management/07%3A_Strategic_Capacity_Planning/7.06%3A_Evaluating_Capacity_Alternatives",
+			"jurisdiction": "Canada",
+			"checked": "2026-12-23"
 		}
 	],
 	"scope": {
@@ -1126,6 +1134,14 @@
 			{
 				"cite": "Massachusetts Institute of Technology, 15.521 Management Accounting and Control, Spring 2003, class 2 slides: cost terms, cost drivers and breakeven analysis (MIT OpenCourseWare)",
 				"status": "confirmed"
+			},
+			{
+				"cite": "Drane, M. and Faramarzi, H. (Seneca College), Introduction to Operations Management, section 7.6 'Evaluating Capacity Alternatives', Business LibreTexts copy, page updated 29 August 2024",
+				"status": "confirmed",
+				"type": "open textbook",
+				"url": "https://biz.libretexts.org/Bookshelves/Management/Introduction_to_Operations_Management/07%3A_Strategic_Capacity_Planning/7.06%3A_Evaluating_Capacity_Alternatives",
+				"jurisdiction": "Canada",
+				"checked": "2026-12-23"
 			}
 		],
 		"course_topics": [
