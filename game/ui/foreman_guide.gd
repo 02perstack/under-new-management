@@ -95,7 +95,7 @@ func target() -> Dictionary:
 		if index>=0:
 			var st: Dictionary=main.model.s.stations[index]
 			var point: Vector2=main.floor_camera.iso(Vector2(int(st.cell[0]),int(st.cell[1])))
-			var found: Dictionary={"kind":"station","index":index,"name":L.t(main.model.station_name(st)),"rect":Rect2(point-Vector2(34,52)*main.zoom,Vector2(68,64)*main.zoom)}
+			var found: Dictionary={"kind":"station","index":index,"name":L.dynamic(main.model.station_name(st)),"rect":Rect2(point-Vector2(34,52)*main.zoom,Vector2(68,64)*main.zoom)}
 			if main.shell.guide_step==2: found.tile=move_tile()
 			return found
 	return {"kind":"none"}

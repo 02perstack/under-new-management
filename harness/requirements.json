@@ -27587,5 +27587,63 @@
     ],
     "dependencies": [],
     "next_action": "None planned."
+  },
+  {
+    "id": "ACC-4845",
+    "description": "#533 The safety walk starts from the Lenses menu or the Safety tab and is played on the floor: pressing a machine steps up to it and offers the five kinds of hazard, one press notes one and another takes it back, and after Finish the floor marks found, missed and unproven machines with the reason on each card; the card tells what a walker would hear and be told (noise, minutes in use) at every machine and names no hazard",
+    "release": "v1",
+    "owner": "Safety management",
+    "acceptance": "safety_play_screen_tests.gd: a walk by mouse and one by keyboard, the card's own parts back afterwards, the debrief at 1440x900 and 844x390 in English and Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/hazard_hunt.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/floor_3d.gd",
+      "game/ui/safety_tabs/walk.gd"
+    ],
+    "tests": [
+      "tests/safety_play_screen_tests.gd",
+      "tests/floor_3d_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-2506",
+      "ACC-3663"
+    ],
+    "next_action": "Automated checks only. Not played by a person, on a real phone or with a controller. Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4846",
+    "description": "Every machine name the game ships (catalogue, planner templates and training cases) reads in Spanish wherever a page or card shows a machine; a name somebody typed stays as written",
+    "release": "v1",
+    "owner": "Localization",
+    "acceptance": "localization_coverage_tests.gd: every shipped machine name has Spanish, and no page shows a machine through the lookup that misses catalogue names.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/localization_coverage_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No native speaker has checked the names."
+  },
+  {
+    "id": "ACC-4847",
+    "description": "Design review 2026-12: a finished shift's report offers one way to play again after a missed promise, does not set the shift against a saved copy that ran exactly the same, and shows Try a different decision only when a moment was marked",
+    "release": "v1",
+    "owner": "Shift report",
+    "acceptance": "report_front_page_tests.gd: a missed and a kept First Shift, with an identical and a different saved copy.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_dialogs.gd",
+      "game/ui/report_insights.gd",
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/report_front_page_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and pictures only. Not read by a new player."
   }
 ]

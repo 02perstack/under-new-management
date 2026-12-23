@@ -80,7 +80,7 @@ static func blank(heading: String, name: String) -> Dictionary:
 static func machine_card(game, index: int) -> Dictionary:
 	var model=game.model
 	var station: Dictionary=model.s.stations[index]
-	var result: Dictionary=blank(L.t("MACHINE"),L.t(model.station_name(station)))
+	var result: Dictionary=blank(L.t("MACHINE"),L.dynamic(model.station_name(station)))
 	var issue: String=game.machine_issue(index)
 	var activity: String=model.station_activity(index)
 	result.stalled=not issue.is_empty()
@@ -202,7 +202,7 @@ static func job_card(game, id: int) -> Dictionary:
 		var station: Dictionary=model.s.stations[index]
 		var busy_here: bool=station.busy>=0 and int(model.s.workers[station.busy].job)==id
 		if int(station.get("blocked_job",-1))==id or busy_here:
-			result.related.append({"label":L.f("Inspect machine · %s",L.t(model.station_name(station))),"entity":"machine","index":index})
+			result.related.append({"label":L.f("Inspect machine · %s",L.dynamic(model.station_name(station))),"entity":"machine","index":index})
 			break
 	if carrier>=0: result.related.append({"label":L.f("Inspect %s",str(model.s.workers[carrier].name)),"entity":"person","index":carrier})
 	result.related.append({"label":L.t("Full production history"),"entity":"traveler","index":id})
@@ -244,7 +244,7 @@ static func person_card(game, index: int) -> Dictionary:
 				machine=candidate
 				break
 	if machine>=0:
-		result.related.append({"label":L.f("Inspect machine · %s",L.t(model.station_name(model.s.stations[machine]))),"entity":"machine","index":machine})
+		result.related.append({"label":L.f("Inspect machine · %s",L.dynamic(model.station_name(model.s.stations[machine]))),"entity":"machine","index":machine})
 	return result
 
 ## The earliest-due open customer order that still needs this kind of machine (-1 when none), so a

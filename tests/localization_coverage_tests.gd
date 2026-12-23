@@ -15,6 +15,7 @@ const ConceptIndex=preload("res://game/ui/concept_index.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
+const Templates=preload("res://game/sim/planner_equipment_templates.gd")
 const BuildCatalogue=preload("res://game/ui/build_catalogue_ui.gd")
 const WallView=preload("res://game/ui/wall_view.gd")
 const L=preload("res://game/ui/localization.gd")
@@ -318,12 +319,22 @@ func place_names() -> void:
 		if file.ends_with(".json"): shipped_places(JSON.parse_string(FileAccess.get_file_as_string("res://Training/"+file)),"",names)
 	check(names.size()>40,"the shipped cases name their places (%d)" % names.size())
 	for name in names: check(L.site_name(name)!=name,"no Spanish for the place "+name)
+	names.clear()
+	for file in DirAccess.get_files_at("res://Training"):
+		if file.ends_with(".json"): shipped_places(JSON.parse_string(FileAccess.get_file_as_string("res://Training/"+file)),"",names,["stations"])
+	for spec in Templates.all_process(): names[spec[0]]=true
+	check(names.size()>120,"the shipped machines name themselves (%d)" % names.size())
+	for name in names: check(L.dynamic(name)!=name,"no Spanish for the machine "+name)
+	# L.t knows no catalogue rows, so a machine shown through it stays English.
+	var plain:=RegEx.create_from_string("L\\.t\\([\\w.()]*station_name\\(")
+	for file in DirAccess.get_files_at("res://game/ui"):
+		if file.ends_with(".gd"): check(plain.search(FileAccess.get_file_as_string("res://game/ui/"+file))==null,file+" shows a machine name with L.t; use L.dynamic")
 
-func shipped_places(value, key: String, names: Dictionary) -> void:
-	if value is Array: for item in value: shipped_places(item,key,names)
+func shipped_places(value, key: String, names: Dictionary, lists: Array=["rooms","locations","docks","units","terrain","overhead_cranes"]) -> void:
+	if value is Array: for item in value: shipped_places(item,key,names,lists)
 	elif value is Dictionary:
-		if key in ["rooms","locations","docks","units","terrain","overhead_cranes"] and value.get("name") is String: names[value.name]=true
-		for field in value: shipped_places(value[field],field,names)
+		if key in lists and value.get("name") is String: names[value.name]=true
+		for field in value: shipped_places(value[field],field,names,lists)
 
 func wall_and_fallback() -> void:
 	for index in WallView.MODE_NAMES.size():

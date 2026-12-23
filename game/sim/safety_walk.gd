@@ -16,9 +16,9 @@ const SPARE_NOTES=2
 const MAX_FINDINGS=200
 const WHY={
 	"layout":"Look along routes, aisles and service sides for items left in the way.",
-	"equipment":"Look at guards, stored energy and hot work at each machine.",
+	"equipment":"Look and listen at each machine: guards, stored energy, hot work and noise.",
 	"materials":"Look at the floor and the air: spills, dust and fume.",
-	"organisation":"Look at how the work is paced and lifted: queues, lifting and noise.",
+	"organisation":"Look at the load on people: heavy lifting and queues that push the pace.",
 	"exposure":"Ask how long people have worked at a hazard, not only whether it is there.",
 }
 
@@ -50,6 +50,25 @@ static func note(model, station: int, category: String, reason: String) -> Strin
 	if walk.notes.size()>=walk.key.size()+SPARE_NOTES: return "Notes are full for this walk. Finish the walk to see the debrief."
 	walk.notes.append({"station":station,"category":category,"reason":reason.strip_edges()})
 	return "Noted."
+
+## Takes a note of the running walk back. False when there is none.
+static func take_back(model, station: int, category: String) -> bool:
+	if not active(model): return false
+	var notes: Array=model.s[KEY].notes
+	for row in notes:
+		if int(row.station)==station and row.category==category:
+			notes.erase(row)
+			return true
+	return false
+
+## A better reason for a note of the running walk; one that cannot be saved is refused.
+static func explain(model, station: int, category: String, reason: String) -> bool:
+	if not active(model) or not Safety.note_ok(reason): return false
+	for row in model.s[KEY].notes:
+		if int(row.station)==station and row.category==category:
+			row.reason=reason.strip_edges()
+			return true
+	return false
 
 static func points(walk: Dictionary, n: Dictionary) -> int:
 	return 2 if walk.key.any(func(k): return int(k.station)==int(n.station) and k.category==n.category) else 0

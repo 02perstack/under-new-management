@@ -23,6 +23,8 @@ static func figures(model) -> Dictionary:
 	return trade
 
 ## Only a finished shift whose exact opening is kept. Dated and seeded challenges keep their own rules.
+const LABEL="Play it again with a different question"
+
 static func offered(main) -> bool:
 	return main.session_ended() and not main.opening_shift.is_empty() and not main.model.s.get("workplace",{}).has("seeded_challenge")
 
@@ -87,7 +89,7 @@ static func targets(item: Dictionary) -> String:
 
 static func add_link(main) -> void:
 	if not offered(main): return
-	var link: Button=main.report_dialogs.report_link(L.t("Play it again with a different question"),func(): choose(main))
+	var link: Button=main.report_dialogs.report_link(L.t(LABEL),func(): choose(main))
 	main.report_links.move_child(link,0)
 
 static func choose(main) -> void:

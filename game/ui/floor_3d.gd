@@ -176,7 +176,7 @@ func sync(delta: float) -> void:
 		# Enter and A open what you look at, not the button a closed page gave the focus back to.
 		if free and get_viewport().gui_get_focus_owner()!=null: get_viewport().gui_release_focus()
 	if aim!=null:
-		aim.visible=eyes and visible and not reading()
+		aim.visible=eyes and visible and not busy()
 		prompt.visible=aim.visible
 		walk_pad.visible=free and thumbs_wanted()
 		actions.visible=walk_pad.visible
@@ -281,7 +281,7 @@ func typing() -> bool:
 func walk(delta: float) -> void:
 	delta=minf(delta,0.1)
 	var push: Vector2=thumb
-	if not (typing() or reading() or away or not get_window().has_focus()):
+	if not (typing() or busy() or away or not get_window().has_focus()):
 		push+=Vector2(float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT))-float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),
 			float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))-float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)))
 		push+=stick(JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y)
@@ -324,7 +324,7 @@ func lay_out() -> void:
 		var target: float=maxf(56.0,UiTheme.on_screen(44.0,window))
 		for button in arrows.values(): button.custom_minimum_size=Vector2.ONE*target
 		for button in actions.get_children(): button.custom_minimum_size.y=target
-	aim.text="+" if looking_at.is_empty() else str(looking_at.name)
+	aim.text="+" if looking_at.is_empty() else str(looking_at.name)+main.hud.hunt.noted_at(int(looking_at.get("station",-1)))
 	aim.size=aim.get_minimum_size()
 	aim.position=Vector2(main.size.x*0.5-aim.size.x*0.5,main.size.y*0.5+18)
 	var from: float=12.0
@@ -385,11 +385,12 @@ func use() -> void:
 	if int(looking_at.worker)>=0: main.hud_panels.talk_to_worker(int(looking_at.worker))
 	else: main.activate_floor_tile(looking_at.cell)
 
-## 3D training: a finding noted where you stand opens the walk's own form with that machine filled in.
+## 3D training: the card of the machine you look at offers the five kinds of hazard.
 func note_hazard() -> void:
 	if not SafetyWalk.active(main.model) or int(looking_at.get("station",-1))<0: return
 	main.selected_station=int(looking_at.station)
-	main.operations_desk.safety_management.open_walk()
+	main.set_floor_drawer("machine",false)
+	if using!="touch": main.hud.hunt.buttons.layout.grab_focus()
 
 ## The bare floor, by mouse or by finger. A finger's copy as a mouse is left out: a second finger has none.
 func look_input(event: InputEvent) -> void:

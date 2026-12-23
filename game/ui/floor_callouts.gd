@@ -105,7 +105,7 @@ func requests(view: Rect2) -> Array:
 	var selected: int=main.selected_station
 	if selected>=0 and selected<stations.size() and view.has_point(station_point(selected)):
 		var issue: String=main.hud_panels.machine_issue(selected)
-		var text: String=Status.machine_line(L.machine_name(stations[selected]) if stations[selected].has("catalogue_id") else L.t(main.model.station_name(stations[selected])),main.model.station_activity(selected),issue,true)
+		var text: String=Status.machine_line(L.machine_name(stations[selected]) if stations[selected].has("catalogue_id") else L.dynamic(main.model.station_name(stations[selected])),main.model.station_activity(selected),issue,true)
 		# #62: a line too long for the gap beside the machine puts the warning on a second line, so it still finds room.
 		if callout_size(text).x>500.0: text=text.substr(0,text.rfind(" · "))+"\n"+text.substr(text.rfind(" · ")+3)
 		# Recognition never replaces an active machine warning.
@@ -119,7 +119,7 @@ func requests(view: Rect2) -> Array:
 		var issue: String=main.hud_panels.machine_issue(index)
 		if issue.is_empty() or not view.has_point(station_point(index)): continue
 		alerts.append({"station":index,"kind":"alert","severity":Status.severity_for(issue),
-			"text":"%s · %s · %s" % [Status.severity_text(Status.severity_for(issue)),L.t(issue),L.t(main.model.station_name(stations[index]))]})
+			"text":"%s · %s · %s" % [Status.severity_text(Status.severity_for(issue)),L.t(issue),L.dynamic(main.model.station_name(stations[index]))]})
 	alerts.sort_custom(func(a,b): return a.severity>b.severity if a.severity!=b.severity else a.station<b.station)
 	found.append_array(alerts)
 	for request in found:
@@ -134,6 +134,8 @@ func update() -> void:
 	var view: Rect2=main.get_viewport_rect()
 	# #62: an open desk owns the screen; a callout would draw over its figures.
 	var show: bool=not main.floor_3d.eyes and not main.build_mode and not (main.hud!=null and main.hud.desk_open()) and not main.report_panel.visible and (main.shell==null or not main.shell.is_open())
+	# #533: a safety walk is for looking; tags would hide its flags and marks.
+	if main.hud!=null and main.hud.hunt!=null and main.hud.hunt.on_floor(): show=false
 	for label in labels+[overflow_label]:
 		label.hide()
 		fit_label(label)

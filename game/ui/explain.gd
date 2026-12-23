@@ -88,7 +88,7 @@ static func warnings(model) -> Array[Dictionary]:
 			var station: Dictionary=model.s.stations[index]
 			var left: int=model.SERVICE_INTERVAL-int(station.get("wear",0))
 			if station.get("broken",false) or station.has("planned_service") or int(station.get("service_left",0))>0 or left*4>model.SERVICE_INTERVAL: continue
-			var name: String=L.t(model.station_name(station))
+			var name: String=L.dynamic(model.station_name(station))
 			found.append(sign_of("machine",index,L.f("Seen · %s is due for service after %s more of work.",[name,L.duration(left)]) if left>0 else L.f("Seen · %s is worn and works slower until serviced.",name)))
 	# Customer orders not yet started that fall due soon, before the 30 minute "At risk" alert.
 	var soon: Array=model.live_jobs().filter(func(job): return not job.has("component_for") and job.status=="Backlog" and job.due-minute>30 and job.due-minute<=90)

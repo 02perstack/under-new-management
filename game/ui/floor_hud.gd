@@ -14,6 +14,7 @@ const Explain=preload("res://game/ui/explain.gd")
 const ConceptIndex=preload("res://game/ui/concept_index.gd")
 const Workshop3D=preload("res://game/ui/workshop_3d.gd")
 const L=preload("res://game/ui/localization.gd")
+const HazardHunt=preload("res://game/ui/hazard_hunt.gd")
 const Status=preload("res://game/ui/status_vocabulary.gd")
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
 const ShiftGoals=preload("res://game/sim/shift_goals.gd")
@@ -263,6 +264,7 @@ var worker_section: Array[Control]=[]
 var machine_actions: HFlowContainer
 var machine_proxies: Array[Button]=[]
 var card_hint: Label
+var hunt: HazardHunt  ## #533: the safety walk played on the floor
 var ask_button: Button  ## #71
 var drawer_store: Control
 var minimap: MiniMap
@@ -454,6 +456,7 @@ func build_lens_menu() -> void:
 	lens_menu.add_separator()
 	lens_menu.add_item("Walls",101)
 	lens_menu.add_item("Clearance",100)
+	lens_menu.add_item("Safety walk",105)
 	if Workshop3D.Scene.available():
 		lens_menu.add_check_item("3D floor",103)
 		lens_menu.add_item("First person",104)
@@ -466,6 +469,7 @@ func build_lens_menu() -> void:
 			host.floor_3d.set_on(not host.floor_3d.wanted)
 			host.floor_camera.save_view_settings()
 		elif id==104: host.floor_3d.enter_eyes()
+		elif id==105: hunt.start()
 		else: host.set_floor_view(id)
 		sync())
 
@@ -477,6 +481,9 @@ func open_lens_menu() -> void:
 	lens_menu.set_item_tooltip(lens_menu.get_item_index(101),shown_keys(L.t("Cycle walls Up, Cutaway and Down (W)")))
 	lens_menu.set_item_text(lens_menu.get_item_index(100),L.t("Clearance"))
 	lens_menu.set_item_tooltip(lens_menu.get_item_index(100),L.t(host.TOOL_HELP["Clearance"]))
+	lens_menu.set_item_text(lens_menu.get_item_index(105),L.t("Safety walk"))
+	lens_menu.set_item_tooltip(lens_menu.get_item_index(105),L.t("Walk the floor and look for hazards. While you walk, the game hides its hazard marks and evidence. There is no clock on this, and noting something that turns out to be fine costs nothing."))
+	lens_menu.set_item_disabled(lens_menu.get_item_index(105),hunt.walking())
 	if lens_menu.get_item_index(102)>=0:
 		for entry in [[102,"3D view"],[103,"3D floor"],[104,"First person"]]: lens_menu.set_item_text(lens_menu.get_item_index(entry[0]),L.t(entry[1]))
 		lens_menu.set_item_checked(lens_menu.get_item_index(103),host.floor_3d.wanted)
@@ -869,10 +876,13 @@ func build_inspector() -> void:
 	close.name="InspectClose"
 	close.theme_type_variation="IconButton"
 	close.icon=hud_icon("Close",22)
+	close.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	close.custom_minimum_size=Vector2(42,42)
 	close.pressed.connect(close_inspector)
 	machine_actions.add_child(close)
 	machine_proxies.append(close)
+	hunt=HazardHunt.new(host)
+	hunt.build(stack,root)
 
 
 func machine_source(member: String) -> Button:
@@ -1458,6 +1468,7 @@ func sync_worker_card() -> void:
 	if card_kind=="machine" or card_kind=="empty":
 		sync_machine_card()
 		return
+	if hunt!=null: hunt.sync_card()
 	if card_kind=="order":
 		sync_order_card()
 		return
@@ -1530,7 +1541,7 @@ func sync_order_card() -> void:
 ## Only the actions the player can use now show; with no machine selected, a short hint replaces them.
 func sync_machine_card() -> void:
 	var empty: bool=card_kind=="empty"
-	worker_name.text=L.t("Inspector") if empty else L.t(host.model.station_name(host.model.s.stations[host.selected_station]))
+	worker_name.text=L.t("Inspector") if empty else L.dynamic(host.model.station_name(host.model.s.stations[host.selected_station]))
 	card_hint.text=L.t("Click a machine or a person on the floor to inspect it.")
 	var issue: String="" if empty else host.hud_panels.machine_issue(host.selected_station)
 	if not empty:
@@ -1556,6 +1567,7 @@ func sync_machine_card() -> void:
 	if not empty and not (host.shell!=null and host.shell.guiding()):
 		card_hint.text="\n".join(unavailable_reasons(host.selected_station))
 		card_hint.visible=not card_hint.text.is_empty()
+	if hunt!=null: hunt.sync_card()
 
 
 ## #69: the card hides actions that cannot be used, so it says why and what to do next.
@@ -1732,6 +1744,7 @@ func sync() -> void:
 	ghost_button.set_pressed_no_signal(host.floor_painter.show_ghost)
 	sync_crew()
 	sync_worker_card()
+	if hunt!=null: hunt.sync()
 	minimap.refresh()
 	if happening_button!=null:
 		var signs: int=Explain.warnings(host.model).size()
@@ -2113,7 +2126,7 @@ func caption_obstacles() -> Array[Rect2]:
 	var nodes: Array=[host.report_panel,host.business_panel,host.inventory_panel,host.people_panel,host.experiment_panel,host.product_panel,
 		host.help_panel,host.save_panel,worker_card,host.orders_drawer[0],host.station_drawer[0]]
 	if host.build_mode: nodes.append_array(shelf.cards.get_children()+host.build_tools+[catalogue_button,rooms_button,rotate_button])
-	nodes.append_array([ghost_button,happening_button,host.alerts_button])
+	nodes.append_array([ghost_button,happening_button,host.alerts_button]+([hunt.bar] if hunt!=null else []))
 	# #1214: nor a floor control. An open desk or report already covers those.
 	if not host.report_panel.visible: nodes.append_array(top_buttons+[host.order_button,host.play_button,speed_box])
 	if not desk_open(): nodes.append_array(camera_buttons+rail+[minimap,crew_box,rotate_button,cancel_move_button,goals_box,host.alert_inbox.stack])

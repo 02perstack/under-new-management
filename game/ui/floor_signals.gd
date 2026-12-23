@@ -104,7 +104,7 @@ func emergencies() -> Array:
 
 func subject_name(mark: Dictionary) -> String:
 	if mark.scope=="worker": return str(main.model.s.workers[int(mark.index)].name)
-	return main.model.station_name(main.model.s.stations[int(mark.index)])
+	return L.dynamic(main.model.station_name(main.model.s.stations[int(mark.index)]))
 
 func explain(mark: Dictionary) -> String:
 	return L.f(EMERGENCIES[mark.id].say,subject_name(mark))
@@ -394,6 +394,7 @@ func draw() -> void:
 	draw_effects()
 	if main.build_mode: return
 	for mark in emergencies(): draw_icon(mark)
+	if main.hud!=null and main.hud.hunt!=null: main.hud.hunt.draw()
 
 func reset_frame() -> void:
 	fading=false
@@ -417,7 +418,7 @@ func machine_text(index: int) -> String:
 	var station: Dictionary=model.s.stations[index]
 	var cell: Vector2i=model.cell_vec(station.cell)
 	var issue: String=main.hud_panels.machine_issue(index)
-	return L.f("%s · tile %d,%d · %s",[L.t(model.station_name(station)),cell.x,cell.y,L.t(issue if not issue.is_empty() else model.station_activity(index))])
+	return L.f("%s · tile %d,%d · %s",[L.dynamic(model.station_name(station)),cell.x,cell.y,L.t(issue if not issue.is_empty() else model.station_activity(index))])
 
 ## #231: what is on one floor tile, for the keyboard floor cursor: the tile, then any machine and people.
 func cell_text(cell: Vector2i) -> String:

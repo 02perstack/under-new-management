@@ -781,7 +781,7 @@ func show_machine_overview() -> void:
 	main.report_text.text=L.t("Select a machine to see its current work and available actions.") if not machines.is_empty() else "No machines installed. Enter Build to place one."
 	for index in machines:
 		var issue: String=machine_issue(index)
-		var title: String=main.model.station_name(main.model.s.stations[index])
+		var title: String=L.dynamic(main.model.station_name(main.model.s.stations[index]))
 		# PX-084: glyph, word and severity per row, so the board reads without colour.
 		main.report_dialogs.report_navigation_link(Status.machine_line(title,main.model.station_activity(index),issue,index==main.selected_station),show_machine_overview,func(): focus_station(index))
 	# PX-085: a motion-free list of every batch with its position, work state and urgency.
@@ -802,6 +802,7 @@ func focus_station(index: int) -> void:
 	main.set_floor_drawer("machine",false)
 	main.refresh()
 	var actions=[main.station_safety_button,main.handover_button,main.station_service_button,main.station_order_button,main.station_queue_button]
+	if main.hud!=null: actions.push_front(main.hud.hunt.buttons.layout) # #533: a safety walk's card has only its own buttons
 	for action in actions:
 		if main.inspector_history.focusable(action):
 			action.grab_focus.call_deferred()
@@ -881,7 +882,7 @@ func refresh_station_details() -> void:
 		main.station_queue_button.text=L.f("Work queue · %d waiting",[waiting])
 		var state_word: String=Status.state_text(issue if Status.STATES.has(issue) else activity)
 		if not issue.is_empty(): state_word+=" · "+Status.severity_text(Status.severity_for(issue))
-		main.inspector.text=L.f("%s\n%s · %d processing minutes",[L.t(main.model.station_name(st)),state_word,st.worked])
+		main.inspector.text=L.f("%s\n%s · %d processing minutes",[L.dynamic(main.model.station_name(st)),state_word,st.worked])
 		# Sweep (PX-027): the floor glyph's own state word.
 		main.inspector.text+=" · "+L.f("Floor state: %s",L.t(main.floor_painter.MACHINE_STATES[main.floor_painter.machine_state(main.selected_station)]))
 		if not safety_hold.is_empty(): main.inspector.text+="\n"+safety_hold.hazard
