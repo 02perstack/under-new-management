@@ -1800,14 +1800,16 @@
               },
               "do": [
                 {
-                  "do": "order_spare"
+                  "do": "order_spare",
+                  "else": {"en": "The bank does not hold enough for the spare part, so none is ordered.", "es": "En el banco no hay bastante para la pieza de repuesto, así que no se pide."}
                 },
                 {
                   "do": "service_idle",
                   "role": "floor",
                   "station": 0,
                   "in": 70,
-                  "wait": 170
+                  "wait": 170,
+                  "else": {"en": "The cutting machine broke down, and there is no spare part to repair it with.", "es": "La máquina de corte se averió y no hay pieza de repuesto para repararla."}
                 }
               ]
             },
