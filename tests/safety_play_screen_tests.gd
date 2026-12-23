@@ -129,10 +129,6 @@ func hunt() -> void:
 	check(m.s[Walk.KEY].notes.size()==1,"a second press takes a note back")
 	hunt.finish_button.pressed.emit()
 	check(not Walk.active(m) and hunt.bar.visible and hunt.bar_text.text.contains("You found 1 of ") and hunt.bar_text.text.contains("Next time: "),"the bar gives the result and one thing to look at next time: "+hunt.bar_text.text)
-	var rail_end: float=game.hud.rail[0].get_global_rect().end.x
-	game.hud.close_inspector()
-	check(hunt.bar.get_global_rect().position.x>rail_end and hunt.bar.get_global_rect().end.x<game.size.x,"without a card the debrief's bar keeps clear of the tools: %s" % hunt.bar.get_global_rect())
-	game.activate_floor_tile(m.cell_vec(m.s.stations[1].cell))
 	check(hunt.finish_button.disabled,"a double press on Finish does not start another walk over the debrief")
 	check(hunt.results.keys()==[0,1] and hunt.results[0].missed.size()==1 and hunt.results[1].found.size()==1,"the floor marks exactly the found and the missed machine")
 	check(hunt.intro.text.contains("Found: Equipment and energy") and not hunt.kinds.visible,"the found machine says so on its card: "+hunt.intro.text)
@@ -223,6 +219,26 @@ func stepping_up() -> void:
 	check(view[0]==game.zoom and view[1].is_equal_approx(game.pan),"the debrief shows the whole floor again")
 	hunt.close()
 	game.hud.close_inspector()
+	# Many findings at one machine, and the bar without a card, on a desktop and on a phone.
+	for kind in ["spill","dust","noise","lifting","hot_work"]: Hazards.add_area(m,1,kind,4)
+	for area in m.s.hazards.areas: area.exposed={"Ren":40}
+	for size in [Vector2i(1440,900),Vector2i(844,390)]:
+		root.size=size
+		for language in ["en","es"]:
+			L.select_locale(language)
+			for frame in 4: await process_frame
+			hunt.start()
+			hunt.finish()
+			for frame in 4: await process_frame
+			var rect: Rect2=hunt.bar.get_global_rect()
+			check(rect.position.x>game.hud.rail[0].get_global_rect().end.x and rect.end.x<game.size.x-game.hud.worker_card.custom_minimum_size.x,"%s %s: the debrief's bar keeps clear of the tools: %s" % [size,language,rect])
+			select(1)
+			for frame in 4: await process_frame
+			check(hunt.results[1].missed.size()==4 and game.hud.worker_card.get_global_rect().end.y<game.size.y,"%s %s: a card with four kinds missed fits the window: %s of %s" % [size,language,game.hud.worker_card.get_global_rect(),game.size])
+			if language=="en": check(hunt.intro.text.contains("Missed · Materials: Spills and slips, Dust and fume"),"it still names everything that was there: "+hunt.intro.text)
+			hunt.close()
+			game.hud.close_inspector()
+	L.select_locale("en")
 	game.reduced_motion=motion
 	root.size=was
 	for frame in 4: await process_frame

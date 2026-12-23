@@ -10991,6 +10991,7 @@ const MODELS={
 	"Seen on the walk":"Visto en el recorrido",
 	"Safety walk: press a machine and note what looks wrong.":"Recorrido de seguridad: pulsa una máquina y anota lo que veas mal.",
 	"Safety walk · Notes: %d":"Recorrido de seguridad · Notas: %d",
+	"Noted.":"Anotado.",
 	"Noted at %s: %s.":"Anotado en %s: %s.",
 	"You found %d of %d.":"Encontraste %d de %d.",
 	"The walk before: %d of %d.":"En el recorrido anterior: %d de %d.",
@@ -11000,6 +11001,8 @@ const MODELS={
 	"Walk finished. Press a marked machine to see what was there.":"Recorrido terminado. Pulsa una máquina marcada para ver qué había.",
 	"The flat floor does not draw hazards. Choose Lenses, then 3D floor, to see them.":"La planta plana no dibuja los peligros. Elige Lentes y después Planta en 3D para verlos.",
 	"To practise, open the case Sector: Fabrication Hazards in the Workshop scenario library. Its floor has hazards to find.":"Para practicar, abre el caso Sector: peligros en fabricación en la Biblioteca de escenarios de taller. En esa planta hay peligros que encontrar.",
+	"Found · %s":"Encontrado · %s",
+	"Missed · %s":"Sin ver · %s",
 	"What did you see? (optional)":"¿Qué viste? (opcional)",
 	"You noted nothing here, and the game knows of nothing here.":"No anotaste nada aquí, y el juego tampoco sabe de nada aquí.",
 }

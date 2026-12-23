@@ -90,6 +90,7 @@ func build(stack: VBoxContainer, root: Control) -> void:
 	bar.name="HazardHuntBar"
 	bar.theme_type_variation="ChipPanel"
 	bar.minimum_size_changed.connect(bar.reset_size) # wrapped text asks for a tall box before it knows its width
+	bar.resized.connect(centre_bar)
 	root.add_child(bar)
 	var row:=HBoxContainer.new()
 	row.add_theme_constant_override("separation",12)
@@ -244,11 +245,24 @@ func show_kinds() -> void:
 
 func show_result() -> void:
 	var here: Dictionary=results.get(main.selected_station,{"found":[],"unproven":[],"missed":[]})
+	# With several, each keeps to what was there, which names its kind too: the card must fit a phone.
+	var several: bool=here.found.size()+here.missed.size()>1
 	var evidence: Array=Work.assess_station(main.model,main.selected_station).evidence if main.selected_station in results else []
-	var there: Callable=func(kind: String) -> Array: return evidence.filter(func(entry): return entry.category==kind).map(func(entry): return L.f(Work.T[entry.key],entry.args.map(func(value): return L.t(value) if value is String else value)))
+	var there: Callable=func(kind: String) -> Array:
+		var names: Array=[]
+		var texts: Array=[]
+		for entry in evidence:
+			if entry.category!=kind: continue
+			if several and not entry.args.is_empty() and entry.args[0] is String: names.append(L.t(entry.args[0]))
+			else: texts.append(L.f(Work.T[entry.key],entry.args.map(func(value): return L.t(value) if value is String else value)))
+		return texts if names.is_empty() else ["%s: %s" % [L.t(SHORT[kind][0]),", ".join(names)]]+texts
 	var lines: Array=[]
-	for row in here.found: lines.append_array([L.f("Found: %s",L.t(FULL[row.category]))]+there.call(row.category))
-	for row in here.missed: lines.append_array([L.f("Missed: %s. %s",[L.t(FULL[row.category]),L.t(row.why)])]+there.call(row.category))
+	for row in here.found:
+		var seen: Array=there.call(row.category)
+		lines.append_array(seen.map(func(text): return L.f("Found · %s",text)) if several and not seen.is_empty() else [L.f("Found: %s",L.t(FULL[row.category]))]+seen)
+	for row in here.missed:
+		var seen: Array=there.call(row.category)
+		lines.append_array(seen.map(func(text): return L.f("Missed · %s",text)) if several and not seen.is_empty() else [L.f("Missed: %s. %s",[L.t(FULL[row.category]),L.t(row.why)])]+seen)
 	for row in here.unproven: lines.append(L.f("No evidence in the game for: %s. Worth asking about all the same.",L.t(FULL[row.category])))
 	intro.text="\n".join(lines) if not lines.is_empty() else L.t("You noted nothing here, and the game knows of nothing here.")
 
@@ -268,14 +282,28 @@ func place_bar() -> void:
 		control.add_theme_font_size_override("font_size",maxi(16,hud.least_text)+hud.text_extra)
 		control.custom_minimum_size.y=target()
 	intro.add_theme_font_size_override("font_size",maxi(16,hud.least_text)+hud.text_extra)
-	var left: float=hud.rail[0].get_global_rect().end.x+14.0
-	# Where an open card would start, so the bar does not move when one opens. A hidden card's own place is out of date.
-	var right: float=1422.0+main.extra_width-hud.worker_card.custom_minimum_size.x-14.0
-	if hud.worker_card.visible: right=minf(right,hud.worker_card.position.x-14.0)
 	bar_text.autowrap_mode=TextServer.AUTOWRAP_OFF if walking() else TextServer.AUTOWRAP_WORD_SMART
-	bar.custom_minimum_size.x=0.0 if walking() else minf(right-left,900.0 if hud.compact else 620.0)
+	var room: Vector2=span()
+	bar.custom_minimum_size.x=0.0 if walking() else minf(room.y-room.x,900.0 if hud.compact else 620.0)
 	bar.reset_size()
-	bar.position=Vector2(left+(right-left-bar.size.x)*0.5,hud.strip_under+4.0)
+	centre_bar()
+
+## Left and right of the free floor. The right side is where an open card would start, so the bar does not move when one opens.
+func span() -> Vector2:
+	var card: Control=main.hud.worker_card
+	var right: float=1422.0+main.extra_width-card.custom_minimum_size.x
+	if card.visible: right=minf(right,card.position.x)
+	return Vector2(main.hud.rail[0].get_global_rect().end.x+14.0,right-14.0)
+
+## Again whenever its size settles: a wrapped text is as wide as one line until the next frame.
+func centre_bar() -> void:
+	var room: Vector2=span()
+	bar.position=Vector2(maxf(room.x,(room.x+room.y-bar.size.x)*0.5),main.hud.strip_under+4.0)
+
+## The middle of a machine, so a mark never stands over the machine behind it.
+func centre(index: int) -> Vector2:
+	var cells: Array=main.model.station_cells(main.model.s.stations[index])
+	return cells.reduce(func(sum,cell): return sum+Vector2(cell),Vector2.ZERO)/cells.size()
 
 ## A pressed machine is looked at from near by; closing its card steps back, unless the player moved the view.
 func approach() -> void:
@@ -287,10 +315,9 @@ func approach() -> void:
 		home=[]
 		return
 	if home.is_empty(): home=[main.zoom,main.pan]
-	var station: Dictionary=main.model.s.stations[at]
-	var middle: Vector2=(Vector2(main.model.cell_vec(station.cell))+Vector2(main.model.service_cell(at)))*0.5
+	var middle: Vector2=(centre(at)+Vector2(main.model.service_cell(at)))*0.5
 	var zoom: float=maxf(main.zoom,CLOSE_ZOOM)
-	var room: Vector2=Vector2((main.hud.rail[0].get_global_rect().end.x+main.hud.worker_card.position.x)*0.5,main.size.y*0.52)
+	var room: Vector2=Vector2((span().x+span().y)*0.5,main.size.y*0.52)
 	travel([zoom,room-main.origin-(main.floor_camera.iso(middle)-main.origin-main.pan)/main.zoom*zoom])
 
 func travel(view: Array) -> void:
@@ -315,7 +342,7 @@ func draw() -> void:
 	var size: float=maxf(z,1.6 if main.hud.compact else 1.0)
 	var order: int=0
 	for index in main.model.s.stations.size():
-		var foot: Vector2=main.floor_camera.iso(Vector2(main.model.cell_vec(main.model.s.stations[index].cell)))+Vector2(20,4)*z
+		var foot: Vector2=main.floor_camera.iso(centre(index))+Vector2(20,4)*z
 		var since: int=0
 		if not walking():
 			if not results.has(index): continue
