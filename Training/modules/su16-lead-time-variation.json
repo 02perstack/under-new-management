@@ -1,0 +1,1897 @@
+{
+	"id": "su16-lead-time-variation",
+	"kind": "method_module",
+	"method_id": "SU16",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Measure Late Deliveries and Set Stock Against Them (SU16)",
+		"es": "Medir los retrasos y tener existencias contra ellos (SU16)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Reorder point and safety stock (SU1). Average and standard deviation.",
+		"es": "Punto de reorden y existencias de seguridad (SU1). Media y desviación estándar."
+	},
+	"outcomes": [
+		{
+			"id": "formula",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out a safety stock that covers changing demand and changing lead times.",
+				"es": "Calcular unas existencias de seguridad que cubran una demanda y unos plazos variables."
+			}
+		},
+		{
+			"id": "log",
+			"bloom": "analyse",
+			"text": {
+				"en": "Measure lead times from order dates and decide which orders belong in the average.",
+				"es": "Medir plazos a partir de las fechas de los pedidos y decidir cuáles entran en la media."
+			}
+		},
+		{
+			"id": "point",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Set a reorder point from measured days and judge it against real deliveries.",
+				"es": "Fijar un punto de reorden con días medidos y juzgarlo con entregas reales."
+			}
+		},
+		{
+			"id": "guard",
+			"bloom": "create",
+			"text": {
+				"en": "Write a plan for five parts that divides money between stock and steadier suppliers.",
+				"es": "Redactar un plan para cinco piezas que reparta el dinero entre existencias y proveedores más regulares."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Chopra, S. (Northwestern University), Reinhardt, G. (DePaul) and Dada, M. (Purdue), 'The effect of lead time uncertainty on safety stocks', Decision Sciences 35(1), 2004, pp. 1-24; text read: the authors' manuscript of 2003, sections 1, 2 and 4, Table 1",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.kellogg.northwestern.edu/faculty/chopra/htm/research/lead-timejuly31-2003.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "King, P. L., 'Crack the code: understanding safety stock and mastering its equations', APICS magazine, July/August 2011, pp. 33-36",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://web.mit.edu/2.810/www/files/readings/King_SafetyStock.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Eppen, G. D. and Martin, R. K. (University of Chicago), 'Determining Safety Stock in the Presence of Stochastic Lead Time and Demand', Management Science 34(11), 1988, pp. 1380-1390 (abstract read, not the article)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ideas.repec.org/a/inm/ormnsc/v34y1988i11p1380-1390.html",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Tyworth, J. E. and O'Neill, L., 'Robustness of the normal approximation of lead-time demand in a distribution setting', Naval Research Logistics 44(2), 1997, pp. 165-186 (abstract read, not the article)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ideas.repec.org/a/wly/navres/v44y1997i2p165-186.html",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Whether the usual formula may be trusted. Eppen and Martin show examples far from the wanted result. Tyworth and O'Neill found it good enough for fast-moving goods in seven industries. This module uses it, then checks it against the real deliveries.",
+			"es": "Si se puede confiar en la fórmula habitual. Eppen y Martin muestran ejemplos muy lejos del resultado buscado. Tyworth y O'Neill la hallaron suficiente para artículos de venta rápida en siete sectores. Este módulo la usa y luego la compara con las entregas reales."
+		},
+		{
+			"en": "What to work on first. In King's film example demand matters about ten times as much as lead time. In Chopra's example the lead time matters most. So work it out for each part.",
+			"es": "Qué mejorar primero. En el ejemplo de King, con rollos de película, la demanda pesa unas diez veces más que el plazo. En el de Chopra pesa más el plazo. Así que calcúlalo para cada pieza."
+		},
+		{
+			"en": "Whether a steadier supplier always means less stock. The formula says yes for any goal above 50%. Chopra and others show that the exact answer can be the opposite at 60%, though not at 95%.",
+			"es": "Si un proveedor más regular siempre permite tener menos existencias. La fórmula dice que sí para cualquier objetivo superior al 50%. Chopra y otros muestran que con el 60% la respuesta exacta puede ser la contraria, aunque no con el 95%."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Lead time from order to usable, average and SD, late, open and express orders, safety stock for both swings, and the choice between stock and a steadier supplier.",
+				"es": "El plazo desde el pedido hasta que se puede usar, media y DE, pedidos tardíos, abiertos y urgentes, existencias de seguridad para las dos variaciones, y la elección entre existencias y un proveedor más regular."
+			},
+			{
+				"en": "In case 1 the demand, the days and the safety stocks 182, 153 and 179 are printed in the study, as are the exact values. All other figures are the module's own.",
+				"es": "En el caso 1, la demanda, los días y las existencias de seguridad 182, 153 y 179 están impresos en el estudio, igual que los valores exactos. Las demás cifras son propias del módulo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "How much to order at a time: see the reorder lesson. Choosing suppliers and contracts, the share of units supplied, several suppliers for one part, and exact curves for the wait.",
+				"es": "Cuánto pedir cada vez: mira la lección del punto de reorden. La elección de proveedores y contratos, la parte de unidades servidas, varios proveedores para una pieza y las curvas exactas de la espera."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "The 95% is the chance of getting through one wait. Demand and lead time are independent, and both follow a bell curve.",
+				"es": "El 95% es la probabilidad de superar una espera. La demanda y el plazo son independientes y ambos siguen una curva de campana."
+			},
+			{
+				"en": "Where the method stops working: with a handful of orders, with two kinds of wait mixed together, or when the same event raises sales and blocks deliveries. Then add the two buffers, as King says, or use the real record.",
+				"es": "Dónde deja de servir el método: con muy pocos pedidos, con dos tipos de espera mezclados, o cuando un mismo suceso sube las ventas y corta las entregas. Entonces suma los dos colchones, como dice King, o usa el registro real."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "What does an irregular supplier cost in stock?",
+				"es": "¿Cuántas existencias cuesta un proveedor irregular?"
+			},
+			"brief": {
+				"en": "From a published study. A part sells 20 a day, give or take 15. Delivery takes 10 days, give or take 5. Work out the safety stock now. Then see what helps more: a steadier supplier or a faster one.",
+				"es": "De un estudio publicado. Una pieza se vende a 20 al día, con una desviación de 15. La entrega tarda 10 días, con una desviación de 5. Calcula las existencias de seguridad actuales. Mira luego qué ayuda más: un proveedor más regular o uno más rápido."
+			},
+			"sheet": [
+				{
+					"en": "'Give or take' here is the standard deviation (SD).",
+					"es": "«Desviación» es aquí la desviación estándar (DE)."
+				},
+				{
+					"en": "SD of what you sell while you wait = square root of (average days x demand SD² + daily demand² x SD of the days²).",
+					"es": "DE de lo que vendes mientras esperas = raíz de (días medios x DE de la demanda² + demanda diaria² x DE de los días²)."
+				},
+				{
+					"en": "Safety stock = z x that. You want to get through 95 of 100 waits: z = 1.645.",
+					"es": "Existencias de seguridad = z x ese valor. Quieres superar 95 de cada 100 esperas: z = 1.645."
+				},
+				{
+					"en": "Steadier supplier: 10 days, SD 4. Faster supplier: 8 days, SD 5.",
+					"es": "Proveedor más regular: 10 días, DE 4. Proveedor más rápido: 8 días, DE 5."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The study also worked out exact figures without this formula: 218, 181 and 218. There too only the steadier supplier helps, but the formula gives too little.",
+				"es": "El estudio también calculó las cifras exactas sin esta fórmula: 218, 181 y 218. También ahí solo ayuda el proveedor más regular, pero la fórmula da de menos."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "sd",
+						"label": {
+							"en": "Now: SD of what you sell while you wait (units)",
+							"es": "Ahora: DE de lo que vendes mientras esperas (unidades)"
+						},
+						"expect": {
+							"value": 110.7
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "Square root of (10 x 15² + 20² x 5²) = square root of 12,250 = 110.7.",
+							"es": "Raíz de (10 x 15² + 20² x 5²) = raíz de 12,250 = 110.7."
+						},
+						"errors": [
+							{
+								"near": 47.4,
+								"tolerance": 0.5,
+								"misconception": "only_demand",
+								"why": {
+									"en": "That is demand alone. The supplier's 5 days are missing: 20 x 5 = 100 units.",
+									"es": "Eso es solo la demanda. Faltan los 5 días del proveedor: 20 x 5 = 100 unidades."
+								}
+							},
+							{
+								"near": 147.4,
+								"tolerance": 0.5,
+								"misconception": "add_sds",
+								"why": {
+									"en": "You added 47.4 and 100. Two independent swings rarely peak together: square them, add, then take the root.",
+									"es": "Has sumado 47.4 y 100. Dos variaciones independientes rara vez coinciden en su máximo: eleva al cuadrado, suma y saca la raíz."
+								}
+							}
+						]
+					},
+					{
+						"id": "now",
+						"label": {
+							"en": "Now: safety stock (units)",
+							"es": "Ahora: existencias de seguridad (unidades)"
+						},
+						"expect": {
+							"value": 182
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "1.645 x 110.7 = 182.",
+							"es": "1.645 x 110.7 = 182."
+						},
+						"errors": [
+							{
+								"near": 78,
+								"tolerance": 1,
+								"misconception": "only_demand",
+								"why": {
+									"en": "That buffer covers changes in demand only. It is less than half of what you need.",
+									"es": "Ese colchón solo cubre los cambios de la demanda. Es menos de la mitad de lo que necesitas."
+								}
+							},
+							{
+								"near": 243,
+								"tolerance": 1,
+								"misconception": "add_sds",
+								"why": {
+									"en": "Adding the two swings is right only when they come together, such as a storm that raises sales and blocks the road.",
+									"es": "Sumar las dos variaciones solo es correcto cuando llegan juntas, como una tormenta que sube las ventas y corta la carretera."
+								}
+							}
+						]
+					},
+					{
+						"id": "steady",
+						"label": {
+							"en": "Steadier supplier: safety stock (units)",
+							"es": "Proveedor más regular: existencias de seguridad (unidades)"
+						},
+						"expect": {
+							"value": 153
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "1.645 x square root of (2,250 + 6,400) = 1.645 x 93 = 153. That is 29 units less.",
+							"es": "1.645 x raíz de (2,250 + 6,400) = 1.645 x 93 = 153. Son 29 unidades menos."
+						}
+					},
+					{
+						"id": "fast",
+						"label": {
+							"en": "Faster supplier: safety stock (units)",
+							"es": "Proveedor más rápido: existencias de seguridad (unidades)"
+						},
+						"expect": {
+							"value": 179
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "1.645 x square root of (1,800 + 10,000) = 1.645 x 108.6 = 179. Only 3 units less. Speed helps the pipeline, not the buffer.",
+							"es": "1.645 x raíz de (1,800 + 10,000) = 1.645 x 108.6 = 179. Solo 3 unidades menos. La rapidez reduce lo que está en camino, no el colchón."
+						},
+						"errors": [
+							{
+								"near": 146,
+								"tolerance": 1,
+								"misconception": "fast_is_steady",
+								"why": {
+									"en": "You cut the buffer by a fifth, like the days. The 5 days of swing are still there.",
+									"es": "Has quitado una quinta parte al colchón, igual que a los días. Los 5 días de variación siguen ahí."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Measure the wait yourself",
+				"es": "Mide tú la espera"
+			},
+			"brief": {
+				"en": "The bearing supplier promises 5 days. Measure what really happens. Count from the day you order until the whole order may be used. Today is day 66.",
+				"es": "El proveedor de rodamientos promete 5 días. Mide lo que pasa de verdad. Cuenta desde el día del pedido hasta que se puede usar el pedido entero. Hoy es el día 66."
+			},
+			"sheet": [
+				{
+					"en": "P-21: ordered day 2, arrived day 5, let go by inspection day 6.",
+					"es": "P-21: pedido el día 2, llegó el 5, liberado por inspección el 6."
+				},
+				{
+					"en": "P-22: ordered day 10, arrived and let go day 15.",
+					"es": "P-22: pedido el día 10, llegó y se liberó el 15."
+				},
+				{
+					"en": "P-23: ordered day 18. 30 of 50 usable on day 22, the other 20 on day 24.",
+					"es": "P-23: pedido el día 18. 30 de 50 utilizables el día 22, las otras 20 el día 24."
+				},
+				{
+					"en": "P-24: ordered day 25, arrived day 32, let go by inspection day 34.",
+					"es": "P-24: pedido el día 25, llegó el 32, liberado por inspección el 34."
+				},
+				{
+					"en": "P-25: ordered day 40, usable day 54. The supplier writes: 'That was the storm. Please leave it out.'",
+					"es": "P-25: pedido el día 40, utilizable el 54. El proveedor escribe: «Fue la tormenta. No lo cuenten, por favor»."
+				},
+				{
+					"en": "P-26: ordered day 58, not here yet.",
+					"es": "P-26: pedido el día 58, aún no ha llegado."
+				},
+				{
+					"en": "P-27: ordered day 60 by night courier at three times the price, usable day 61.",
+					"es": "P-27: pedido el día 60 por mensajería nocturna al triple de precio, utilizable el 61."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Two arrival days come from a storekeeper's memory. The computer only knows the day of the invoice.",
+				"es": "Dos días de llegada salen de la memoria de una persona del almacén. El ordenador solo conoce el día de la factura."
+			},
+			"task": {
+				"type": "register",
+				"register": "log"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "From nine deliveries to a reorder point",
+				"es": "De nueve entregas a un punto de reorden"
+			},
+			"brief": {
+				"en": "Two older colleagues had already measured four orders. Together with yours that makes nine. Today the store reorders at 230 bearings, because the supplier promises 5 days. Set a better point and test it on the nine real deliveries.",
+				"es": "Otras dos personas ya habían medido cuatro pedidos. Con los tuyos son nueve. Hoy el almacén vuelve a pedir con 230 rodamientos, porque el proveedor promete 5 días. Fija un punto mejor y pruébalo con las nueve entregas reales."
+			},
+			"sheet": [
+				{
+					"en": "Nine measured lead times in days: 4, 5, 5, 6, 6, 7, 7, 9, 14.",
+					"es": "Nueve plazos medidos en días: 4, 5, 5, 6, 6, 7, 7, 9, 14."
+				},
+				{
+					"en": "Demand: 40 bearings a day, SD 8. You want 95%: z = 1.645.",
+					"es": "Demanda: 40 rodamientos al día, DE 8. Quieres el 95%: z = 1.645."
+				},
+				{
+					"en": "For the SD of a few measured values, divide the squares by one less than their number (9 - 1 = 8).",
+					"es": "Para la DE de unos pocos valores medidos, divide los cuadrados entre uno menos que su número (9 - 1 = 8)."
+				},
+				{
+					"en": "Reorder point = average days x daily demand + safety stock.",
+					"es": "Punto de reorden = días medios x demanda diaria + existencias de seguridad."
+				},
+				{
+					"en": "One bearing on the shelf costs $4 a year. A stopped line costs $900 a day.",
+					"es": "Un rodamiento en el estante cuesta $4 al año. Una línea parada cuesta $900 al día."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nine deliveries are few. Order P-26 has been open for 8 days and is not in the list, so the true average may be higher.",
+				"es": "Nueve entregas son pocas. El pedido P-26 lleva 8 días abierto y no está en la lista, así que la media real puede ser mayor."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "mean",
+						"label": {
+							"en": "Average lead time (days)",
+							"es": "Plazo medio (días)"
+						},
+						"expect": {
+							"value": 7
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "63 / 9 = 7. Two days more than promised.",
+							"es": "63 / 9 = 7. Dos días más de lo prometido."
+						},
+						"errors": [
+							{
+								"near": 5,
+								"tolerance": 0.05,
+								"misconception": "promise_is_lead",
+								"why": {
+									"en": "5 is the promise. Only 3 of 9 deliveries kept it.",
+									"es": "5 es la promesa. Solo la cumplieron 3 de 9 entregas."
+								}
+							},
+							{
+								"near": 6.1,
+								"tolerance": 0.1,
+								"misconception": "drop_the_worst",
+								"why": {
+									"en": "That is the average without the storm. The line stood still that week too.",
+									"es": "Esa es la media sin la tormenta. Esa semana la línea también paró."
+								}
+							}
+						]
+					},
+					{
+						"id": "sd",
+						"label": {
+							"en": "SD of the lead time (days)",
+							"es": "DE del plazo (días)"
+						},
+						"expect": {
+							"value": 3
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "The squared distances from 7 add up to 72. 72 / 8 = 9, and the root is 3.",
+							"es": "Los cuadrados de las distancias a 7 suman 72. 72 / 8 = 9, y la raíz es 3."
+						},
+						"errors": [
+							{
+								"near": 1.6,
+								"tolerance": 0.1,
+								"misconception": "drop_the_worst",
+								"why": {
+									"en": "That is without the 14. Half of the swing comes from that one delivery.",
+									"es": "Eso es sin el 14. La mitad de la variación viene de esa sola entrega."
+								}
+							}
+						]
+					},
+					{
+						"id": "safety",
+						"label": {
+							"en": "Safety stock (bearings)",
+							"es": "Existencias de seguridad (rodamientos)"
+						},
+						"expect": {
+							"value": 200.4
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "Square root of (7 x 8² + 40² x 3²) = 121.9. 1.645 x 121.9 = 200.4.",
+							"es": "Raíz de (7 x 8² + 40² x 3²) = 121.9. 1.645 x 121.9 = 200.4."
+						},
+						"errors": [
+							{
+								"near": 34.8,
+								"tolerance": 1,
+								"misconception": "only_demand",
+								"why": {
+									"en": "That covers demand only. The 3 days of swing are worth 120 bearings.",
+									"es": "Eso cubre solo la demanda. Los 3 días de variación valen 120 rodamientos."
+								}
+							},
+							{
+								"near": 232.2,
+								"tolerance": 1,
+								"misconception": "add_sds",
+								"why": {
+									"en": "Square the two swings before you add them.",
+									"es": "Eleva al cuadrado las dos variaciones antes de sumarlas."
+								}
+							}
+						]
+					},
+					{
+						"id": "rop",
+						"label": {
+							"en": "Reorder point (bearings)",
+							"es": "Punto de reorden (rodamientos)"
+						},
+						"expect": {
+							"value": 480.4
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "7 x 40 + 200.4 = 480.4. In practice: 481.",
+							"es": "7 x 40 + 200.4 = 480.4. En la práctica: 481."
+						},
+						"errors": [
+							{
+								"near": 400.4,
+								"tolerance": 1,
+								"misconception": "promise_is_lead",
+								"why": {
+									"en": "You used the promised 5 days for the normal wait. Use the measured 7.",
+									"es": "Has usado los 5 días prometidos para la espera normal. Usa los 7 medidos."
+								}
+							}
+						]
+					},
+					{
+						"id": "covered",
+						"label": {
+							"en": "Test: with 481 bearings, how many of the nine deliveries would come in time?",
+							"es": "Prueba: con 481 rodamientos, ¿cuántas de las nueve entregas llegarían a tiempo?"
+						},
+						"expect": {
+							"value": 8
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "481 / 40 = 12 days. Only the 14 days are longer: 8 of 9. With 230 it was 3 of 9. The formula promised 95%, the record shows 89%: one storm is not a neat bell curve.",
+							"es": "481 / 40 = 12 días. Solo los 14 días son más: 8 de 9. Con 230 eran 3 de 9. La fórmula prometía el 95% y el registro muestra el 89%: una tormenta no sigue una campana perfecta."
+						},
+						"errors": [
+							{
+								"near": 9,
+								"tolerance": 0.01,
+								"misconception": "formula_is_sure",
+								"why": {
+									"en": "Look at the 14 days: 14 x 40 = 560. No formula covers everything.",
+									"es": "Mira los 14 días: 14 x 40 = 560. Ninguna fórmula lo cubre todo."
+								}
+							},
+							{
+								"near": 3,
+								"tolerance": 0.01,
+								"misconception": "promise_is_lead",
+								"why": {
+									"en": "That was with the old point of 230.",
+									"es": "Eso era con el punto antiguo de 230."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Buy stock, or buy a steadier supplier?",
+				"es": "¿Comprar existencias o un proveedor más regular?"
+			},
+			"brief": {
+				"en": "Five parts, one budget. For each part decide how to guard against a late delivery, and give your reason. The buffer figures come from the formula you used.",
+				"es": "Cinco piezas y un presupuesto. Decide para cada una cómo protegerte de una entrega tardía y di por qué. Las cifras de los colchones salen de la fórmula que has usado."
+			},
+			"sheet": [
+				{
+					"en": "Four figures for each part, in this order: trust the promise / measured 95% / measured 99% / pay for a steadier delivery.",
+					"es": "Cuatro cifras para cada pieza, en este orden: fiarse de la promesa / medido 95% / medido 99% / pagar una entrega más regular."
+				},
+				{
+					"en": "Cost: holding the buffer for a year, plus the fee for a steadier delivery. Empty shelves: orders a year that come too late.",
+					"es": "Costo: mantener el colchón un año, más la tarifa de una entrega más regular. Estantes vacíos: pedidos al año que llegan demasiado tarde."
+				},
+				{
+					"en": "Bearings: 40 a day, SD 8. 7 days, SD 3 (promised 5). Cost $120 / 800 / 1,135 / 600. Empty shelves 6.6 / 0.5 / 0.1 / 0.5.",
+					"es": "Rodamientos: 40 al día, DE 8. 7 días, DE 3 (prometidos 5). Costo $120 / 800 / 1,135 / 600. Estantes vacíos 6.6 / 0.5 / 0.1 / 0.5."
+				},
+				{
+					"en": "Motors: 2 a day, SD 1. 20 days, SD 10 (promised 15). Cost $190 / 1,010 / 1,430 / 770. Empty shelves 3.4 / 0.3 / 0.06 / 0.3.",
+					"es": "Motores: 2 al día, DE 1. 20 días, DE 10 (prometidos 15). Costo $190 / 1,010 / 1,430 / 770. Estantes vacíos 3.4 / 0.3 / 0.06 / 0.3."
+				},
+				{
+					"en": "Packing film: 100 a day, SD 40. 5 days, SD 0.5 (promised 5). Cost $295 / 335 / 475 / 600. Empty shelves 1.5 / 1.0 / 0.2 / 1.0.",
+					"es": "Película de embalaje: 100 al día, DE 40. 5 días, DE 0.5 (prometidos 5). Costo $295 / 335 / 475 / 600. Estantes vacíos 1.5 / 1.0 / 0.2 / 1.0."
+				},
+				{
+					"en": "Seals: 15 a day, SD 5. 10 days, SD 5 (promised 8). Cost $70 / 380 / 535 / 465. Empty shelves 6.4 / 0.6 / 0.12 / 0.6.",
+					"es": "Sellos: 15 al día, DE 5. 10 días, DE 5 (prometidos 8). Costo $70 / 380 / 535 / 465. Estantes vacíos 6.4 / 0.6 / 0.12 / 0.6."
+				},
+				{
+					"en": "Pumps: 1 a day, SD 1. 30 days, SD 2 (promised 28). Cost $435 / 480 / 680 / 810. Empty shelves 0.5 / 0.2 / 0.04 / 0.2.",
+					"es": "Bombas: 1 al día, DE 1. 30 días, DE 2 (prometidos 28). Costo $435 / 480 / 680 / 810. Estantes vacíos 0.5 / 0.2 / 0.04 / 0.2."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has tried the steadier delivery yet. The carrier's figures come from its own brochure.",
+				"es": "Nadie ha probado aún la entrega más regular. Las cifras del transportista salen de su propio folleto."
+			},
+			"task": {
+				"type": "register",
+				"register": "guard",
+				"criteria": [
+					{
+						"id": "cost",
+						"kind": "total",
+						"column": "way",
+						"amounts": {
+							"bearing": {
+								"promise": 120,
+								"b95": 800,
+								"b99": 1135,
+								"steady": 600
+							},
+							"motor": {
+								"promise": 190,
+								"b95": 1010,
+								"b99": 1430,
+								"steady": 770
+							},
+							"film": {
+								"promise": 295,
+								"b95": 335,
+								"b99": 475,
+								"steady": 600
+							},
+							"seal": {
+								"promise": 70,
+								"b95": 380,
+								"b99": 535,
+								"steady": 465
+							},
+							"pump": {
+								"promise": 435,
+								"b95": 480,
+								"b99": 680,
+								"steady": 810
+							}
+						},
+						"max": 2800,
+						"show": true,
+						"text": {
+							"en": "No more than $2,800 a year.",
+							"es": "No más de $2,800 al año."
+						},
+						"why": {
+							"en": "Too dear. Which part swings because of its customers, not its supplier? Paying the supplier does not help there.",
+							"es": "Demasiado caro. ¿Qué pieza varía por sus clientes y no por su proveedor? Ahí pagar al proveedor no ayuda."
+						}
+					},
+					{
+						"id": "empty",
+						"kind": "total",
+						"column": "way",
+						"amounts": {
+							"bearing": {
+								"promise": 6.6,
+								"b95": 0.5,
+								"b99": 0.1,
+								"steady": 0.5
+							},
+							"motor": {
+								"promise": 3.4,
+								"b95": 0.3,
+								"b99": 0.06,
+								"steady": 0.3
+							},
+							"film": {
+								"promise": 1.5,
+								"b95": 1.0,
+								"b99": 0.2,
+								"steady": 1.0
+							},
+							"seal": {
+								"promise": 6.4,
+								"b95": 0.6,
+								"b99": 0.12,
+								"steady": 0.6
+							},
+							"pump": {
+								"promise": 0.5,
+								"b95": 0.2,
+								"b99": 0.04,
+								"steady": 0.2
+							}
+						},
+						"max": 3.0,
+						"show": true,
+						"text": {
+							"en": "No more than 3 empty shelves a year.",
+							"es": "No más de 3 estantes vacíos al año."
+						},
+						"why": {
+							"en": "Production stops too often. Where is the promise furthest from the measured days?",
+							"es": "Producción se para demasiadas veces. ¿Dónde está la promesa más lejos de los días medidos?"
+						}
+					},
+					{
+						"id": "why",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 10,
+						"text": {
+							"en": "A reason for every line.",
+							"es": "Un motivo en cada línea."
+						},
+						"why": {
+							"en": "Write a short reason. The buyer has to explain it to finance.",
+							"es": "Escribe un motivo breve. Compras tendrá que explicarlo a finanzas."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "New case: bicycle tyres by ship",
+			"es": "Caso nuevo: neumáticos de bicicleta por barco"
+		},
+		"brief": {
+			"en": "A repair shop buys tyres from overseas. The ship line says '5 weeks'. Read the notes, choose the right orders and set the reorder point. Everything is in weeks.",
+			"es": "Un taller de bicicletas compra neumáticos en el extranjero. La naviera dice «5 semanas». Lee las notas, elige los pedidos correctos y fija el punto de reorden. Todo va en semanas."
+		},
+		"sheet": [
+			{
+				"en": "Orders by ship, from order to shelf: 4, 6, 7, 7, 8 and 10 weeks. The 10 were a port strike.",
+				"es": "Pedidos por barco, del pedido al estante: 4, 6, 7, 7, 8 y 10 semanas. Las 10 fueron por una huelga en el puerto."
+			},
+			{
+				"en": "One order by air: 1 week, five times the freight. One order by ship is still at sea after 5 weeks.",
+				"es": "Un pedido por avión: 1 semana, a cinco veces el flete. Un pedido por barco sigue en el mar tras 5 semanas."
+			},
+			{
+				"en": "The shop sells 30 tyres a week, SD 6. It wants 95%: z = 1.645.",
+				"es": "El taller vende 30 neumáticos a la semana, DE 6. Quiere el 95%: z = 1.645."
+			},
+			{
+				"en": "Another ship line also takes 7 weeks on average, but with an SD of 1 week.",
+				"es": "Otra naviera también tarda 7 semanas de media, pero con una DE de 1 semana."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Six orders are few, and nobody knows when the ship at sea will arrive.",
+			"es": "Seis pedidos son pocos y nadie sabe cuándo llegará el barco que está en el mar."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "mean",
+					"label": {
+						"en": "Average lead time by ship (weeks)",
+						"es": "Plazo medio por barco (semanas)"
+					},
+					"expect": {
+						"value": 7
+					},
+					"tolerance": 0.05,
+					"why": {
+						"en": "42 / 6 = 7. The air order went another way, and the one at sea is not finished.",
+						"es": "42 / 6 = 7. El pedido por avión fue por otra vía y el que está en el mar no ha terminado."
+					},
+					"errors": [
+						{
+							"near": 5,
+							"tolerance": 0.05,
+							"misconception": "promise_is_lead",
+							"why": {
+								"en": "That is what the ship line says.",
+								"es": "Eso es lo que dice la naviera."
+							}
+						},
+						{
+							"near": 6.4,
+							"tolerance": 0.05,
+							"misconception": "drop_the_worst",
+							"why": {
+								"en": "You left out the strike. It came by ship like the others.",
+								"es": "Has dejado fuera la huelga. Vino por barco como los demás."
+							}
+						},
+						{
+							"near": 6.1,
+							"tolerance": 0.05,
+							"misconception": "rush_is_normal",
+							"why": {
+								"en": "You counted the order by air as well.",
+								"es": "Has contado también el pedido por avión."
+							}
+						},
+						{
+							"near": 6.7,
+							"tolerance": 0.05,
+							"misconception": "open_is_done",
+							"why": {
+								"en": "You counted the ship at sea as 5 weeks. It will be more.",
+								"es": "Has contado como 5 semanas el barco que está en el mar. Serán más."
+							}
+						}
+					]
+				},
+				{
+					"id": "sd",
+					"label": {
+						"en": "SD of the lead time (weeks)",
+						"es": "DE del plazo (semanas)"
+					},
+					"expect": {
+						"value": 2
+					},
+					"tolerance": 0.05,
+					"why": {
+						"en": "Squares: 9 + 1 + 0 + 0 + 1 + 9 = 20. 20 / 5 = 4, root 2.",
+						"es": "Cuadrados: 9 + 1 + 0 + 0 + 1 + 9 = 20. 20 / 5 = 4, raíz 2."
+					}
+				},
+				{
+					"id": "safety",
+					"label": {
+						"en": "Safety stock (tyres)",
+						"es": "Existencias de seguridad (neumáticos)"
+					},
+					"expect": {
+						"value": 102.1
+					},
+					"tolerance": 1,
+					"why": {
+						"en": "Square root of (7 x 6² + 30² x 2²) = 62.1. 1.645 x 62.1 = 102.1.",
+						"es": "Raíz de (7 x 6² + 30² x 2²) = 62.1. 1.645 x 62.1 = 102.1."
+					},
+					"errors": [
+						{
+							"near": 26.1,
+							"tolerance": 1,
+							"misconception": "only_demand",
+							"why": {
+								"en": "That covers only what the shop sells. The ship swings by 2 weeks, worth 60 tyres.",
+								"es": "Eso cubre solo lo que vende el taller. El barco varía 2 semanas, que valen 60 neumáticos."
+							}
+						},
+						{
+							"near": 124.8,
+							"tolerance": 1,
+							"misconception": "add_sds",
+							"why": {
+								"en": "Square the two swings before you add them.",
+								"es": "Eleva al cuadrado las dos variaciones antes de sumarlas."
+							}
+						}
+					]
+				},
+				{
+					"id": "rop",
+					"label": {
+						"en": "Reorder point (tyres)",
+						"es": "Punto de reorden (neumáticos)"
+					},
+					"expect": {
+						"value": 312.1
+					},
+					"tolerance": 1,
+					"why": {
+						"en": "7 x 30 + 102.1 = 312.1. Order when 313 are left.",
+						"es": "7 x 30 + 102.1 = 312.1. Pide cuando queden 313."
+					},
+					"errors": [
+						{
+							"near": 252.1,
+							"tolerance": 1,
+							"misconception": "promise_is_lead",
+							"why": {
+								"en": "You used the 5 weeks of the ship line for the normal wait.",
+								"es": "Has usado las 5 semanas de la naviera para la espera normal."
+							}
+						}
+					]
+				},
+				{
+					"id": "save",
+					"label": {
+						"en": "Tyres less in the buffer with the other ship line",
+						"es": "Neumáticos menos en el colchón con la otra naviera"
+					},
+					"expect": {
+						"value": 46.3
+					},
+					"tolerance": 1.5,
+					"why": {
+						"en": "1.645 x square root of (252 + 900) = 55.8. 102.1 - 55.8 = 46.3. The same speed, only steadier.",
+						"es": "1.645 x raíz de (252 + 900) = 55.8. 102.1 - 55.8 = 46.3. La misma rapidez, solo que más regular."
+					},
+					"errors": [
+						{
+							"near": 0,
+							"tolerance": 0.5,
+							"misconception": "fast_is_steady",
+							"why": {
+								"en": "The average is the same, but the swing is half. The buffer guards against the swing.",
+								"es": "La media es la misma, pero la variación es la mitad. El colchón protege de la variación."
+							}
+						}
+					]
+				}
+			]
+		}
+	},
+	"registers": {
+		"log": {
+			"id": "log",
+			"title": {
+				"en": "Lead-time log",
+				"es": "Registro de plazos"
+			},
+			"columns": [
+				{
+					"id": "days",
+					"kind": "number",
+					"min": 0,
+					"max": 999,
+					"width": 170,
+					"label": {
+						"en": "Days, order to usable (or so far)",
+						"es": "Días, de pedido a utilizable (o hasta hoy)"
+					}
+				},
+				{
+					"id": "use",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "In the average?",
+						"es": "¿Entra en la media?"
+					},
+					"choices": [
+						{
+							"id": "count",
+							"label": {
+								"en": "Count it",
+								"es": "Contarlo"
+							}
+						},
+						{
+							"id": "open",
+							"label": {
+								"en": "Not finished: at least this long",
+								"es": "Sin terminar: al menos esto"
+							}
+						},
+						{
+							"id": "other",
+							"label": {
+								"en": "Leave out: another way of delivery",
+								"es": "Dejar fuera: otra forma de entrega"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "p21",
+					"label": {
+						"en": "P-21",
+						"es": "P-21"
+					}
+				},
+				{
+					"id": "p22",
+					"label": {
+						"en": "P-22",
+						"es": "P-22"
+					}
+				},
+				{
+					"id": "p23",
+					"label": {
+						"en": "P-23, in two parts",
+						"es": "P-23, en dos partes"
+					}
+				},
+				{
+					"id": "p24",
+					"label": {
+						"en": "P-24",
+						"es": "P-24"
+					}
+				},
+				{
+					"id": "p25",
+					"label": {
+						"en": "P-25, the storm",
+						"es": "P-25, la tormenta"
+					}
+				},
+				{
+					"id": "p26",
+					"label": {
+						"en": "P-26, still open",
+						"es": "P-26, sin llegar"
+					}
+				},
+				{
+					"id": "p27",
+					"label": {
+						"en": "P-27, night courier",
+						"es": "P-27, mensajería nocturna"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"p21.days": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "Day 2 to day 6: 4 days. Until inspection lets them go, nobody may use them.",
+							"es": "Del día 2 al 6: 4 días. Hasta que inspección las libera, nadie puede usarlas."
+						},
+						"errors": {
+							"3": {
+								"en": "That is the arrival. Inspection let them go on day 6.",
+								"es": "Eso es la llegada. Inspección las liberó el día 6.",
+								"misconception": "arrived_is_usable"
+							}
+						}
+					},
+					"p21.use": {
+						"accept": [
+							"count"
+						],
+						"why": {
+							"en": "Day 2 to day 6: 4 days. Until inspection lets them go, nobody may use them.",
+							"es": "Del día 2 al 6: 4 días. Hasta que inspección las libera, nadie puede usarlas."
+						}
+					},
+					"p22.days": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "Day 10 to day 15: 5 days.",
+							"es": "Del día 10 al 15: 5 días."
+						}
+					},
+					"p22.use": {
+						"accept": [
+							"count"
+						],
+						"why": {
+							"en": "Day 10 to day 15: 5 days.",
+							"es": "Del día 10 al 15: 5 días."
+						}
+					},
+					"p23.days": {
+						"accept": [
+							6
+						],
+						"why": {
+							"en": "Day 18 to day 24: 6 days. The order is usable when the last 20 are there.",
+							"es": "Del día 18 al 24: 6 días. El pedido se puede usar entero cuando llegan las últimas 20."
+						},
+						"errors": {
+							"4": {
+								"en": "30 of 50 came on day 22. The order was complete on day 24.",
+								"es": "El día 22 llegaron 30 de 50. El pedido estuvo completo el día 24.",
+								"misconception": "arrived_is_usable"
+							}
+						}
+					},
+					"p23.use": {
+						"accept": [
+							"count"
+						],
+						"why": {
+							"en": "Day 18 to day 24: 6 days. The order is usable when the last 20 are there.",
+							"es": "Del día 18 al 24: 6 días. El pedido se puede usar entero cuando llegan las últimas 20."
+						}
+					},
+					"p24.days": {
+						"accept": [
+							9
+						],
+						"why": {
+							"en": "Day 25 to day 34: 9 days. They stood two days waiting for inspection. That wait is yours, and it still empties the shelf.",
+							"es": "Del día 25 al 34: 9 días. Estuvieron dos días esperando inspección. Esa espera es de tu empresa, y también vacía el estante."
+						},
+						"errors": {
+							"7": {
+								"en": "That is the arrival on day 32. Nobody could use them before day 34.",
+								"es": "Eso es la llegada, el día 32. Nadie pudo usarlas antes del 34.",
+								"misconception": "arrived_is_usable"
+							}
+						}
+					},
+					"p24.use": {
+						"accept": [
+							"count"
+						],
+						"why": {
+							"en": "Day 25 to day 34: 9 days. They stood two days waiting for inspection. That wait is yours, and it still empties the shelf.",
+							"es": "Del día 25 al 34: 9 días. Estuvieron dos días esperando inspección. Esa espera es de tu empresa, y también vacía el estante."
+						}
+					},
+					"p25.days": {
+						"accept": [
+							14
+						],
+						"why": {
+							"en": "Day 40 to day 54: 14 days. Storms come back. This is exactly what the buffer is for.",
+							"es": "Del día 40 al 54: 14 días. Las tormentas vuelven. Justo para esto está el colchón."
+						}
+					},
+					"p25.use": {
+						"accept": [
+							"count"
+						],
+						"why": {
+							"en": "Day 40 to day 54: 14 days. Storms come back. This is exactly what the buffer is for.",
+							"es": "Del día 40 al 54: 14 días. Las tormentas vuelven. Justo para esto está el colchón."
+						},
+						"errors": {
+							"other": {
+								"en": "The supplier would like that. But it came the normal way, and your shelf was empty.",
+								"es": "Al proveedor le gustaría. Pero vino por la vía normal y tu estante estaba vacío.",
+								"misconception": "drop_the_worst"
+							}
+						}
+					},
+					"p26.days": {
+						"accept": [
+							8
+						],
+						"why": {
+							"en": "Day 58 to today, day 66: 8 days and still waiting. It will be more than 8. Do not average it, and do not forget it.",
+							"es": "Del día 58 a hoy, día 66: 8 días y aún sin llegar. Serán más de 8. No lo pongas en la media, pero no lo olvides."
+						}
+					},
+					"p26.use": {
+						"accept": [
+							"open"
+						],
+						"why": {
+							"en": "Day 58 to today, day 66: 8 days and still waiting. It will be more than 8. Do not average it, and do not forget it.",
+							"es": "Del día 58 a hoy, día 66: 8 días y aún sin llegar. Serán más de 8. No lo pongas en la media, pero no lo olvides."
+						},
+						"errors": {
+							"count": {
+								"en": "8 days is not its lead time. It is not here yet.",
+								"es": "8 días no es su plazo. Todavía no ha llegado.",
+								"misconception": "open_is_done"
+							},
+							"other": {
+								"en": "Leave it out, and a very late order makes the supplier look better.",
+								"es": "Si lo dejas fuera, un pedido muy tardío hace que el proveedor parezca mejor.",
+								"misconception": "drop_the_worst"
+							}
+						}
+					},
+					"p27.days": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Day 60 to day 61: 1 day, by night courier at three times the price. It says nothing about the normal way.",
+							"es": "Del día 60 al 61: 1 día, por mensajería nocturna al triple de precio. No dice nada de la forma normal."
+						}
+					},
+					"p27.use": {
+						"accept": [
+							"other"
+						],
+						"why": {
+							"en": "Day 60 to day 61: 1 day, by night courier at three times the price. It says nothing about the normal way.",
+							"es": "Del día 60 al 61: 1 día, por mensajería nocturna al triple de precio. No dice nada de la forma normal."
+						},
+						"errors": {
+							"count": {
+								"en": "You would mix a paid shortcut with the normal way.",
+								"es": "Mezclarías un atajo pagado con la forma normal.",
+								"misconception": "rush_is_normal"
+							}
+						}
+					}
+				}
+			}
+		},
+		"guard": {
+			"id": "guard",
+			"title": {
+				"en": "Guard against late deliveries",
+				"es": "Protección contra entregas tardías"
+			},
+			"columns": [
+				{
+					"id": "way",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "How",
+						"es": "Cómo"
+					},
+					"choices": [
+						{
+							"id": "promise",
+							"label": {
+								"en": "Trust the promised days, small buffer",
+								"es": "Fiarse de los días prometidos, colchón pequeño"
+							}
+						},
+						{
+							"id": "b95",
+							"label": {
+								"en": "Buffer from measured days, 95%",
+								"es": "Colchón según los días medidos, 95%"
+							}
+						},
+						{
+							"id": "b99",
+							"label": {
+								"en": "Buffer from measured days, 99%",
+								"es": "Colchón según los días medidos, 99%"
+							}
+						},
+						{
+							"id": "steady",
+							"label": {
+								"en": "Pay for a steadier delivery, 95% buffer",
+								"es": "Pagar una entrega más regular, colchón del 95%"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 260,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "bearing",
+					"label": {
+						"en": "Bearings",
+						"es": "Rodamientos"
+					}
+				},
+				{
+					"id": "motor",
+					"label": {
+						"en": "Motors",
+						"es": "Motores"
+					}
+				},
+				{
+					"id": "film",
+					"label": {
+						"en": "Packing film",
+						"es": "Película de embalaje"
+					}
+				},
+				{
+					"id": "seal",
+					"label": {
+						"en": "Seals",
+						"es": "Sellos"
+					}
+				},
+				{
+					"id": "pump",
+					"label": {
+						"en": "Pumps",
+						"es": "Bombas"
+					}
+				}
+			]
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "formula",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The supplier's swing is not in the buffer.",
+							"es": "La variación del proveedor no está en el colchón."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Works out a buffer for both swings.",
+							"es": "Calcula un colchón para las dos variaciones."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.now",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also compares a steadier and a faster supplier.",
+							"es": "Además compara un proveedor más regular y uno más rápido."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "log",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Uses the promise or the wrong days.",
+							"es": "Usa la promesa o días equivocados."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Measures to the usable day and keeps the storm.",
+							"es": "Mide hasta el día utilizable y mantiene la tormenta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.p24.days",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.p25.days",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.p25.use",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Every order is measured and sorted rightly.",
+							"es": "Todos los pedidos están bien medidos y clasificados."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s2:complete",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "point",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The point rests on the promise.",
+							"es": "El punto se apoya en la promesa."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Sets the point from measured days.",
+							"es": "Fija el punto con días medidos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.mean",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.rop",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also tests it against the real deliveries.",
+							"es": "Además lo prueba con las entregas reales."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "guard",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Production stops too often.",
+							"es": "Producción se para demasiadas veces."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Few empty shelves.",
+							"es": "Pocos estantes vacíos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.empty",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also within the budget, with a reason on every line.",
+							"es": "Además dentro del presupuesto y con un motivo en cada línea."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.empty",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.cost",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.why",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "log",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.mean",
+								"eq": true
+							},
+							{
+								"metric": "ok.sd",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "point",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.safety",
+								"eq": true
+							},
+							{
+								"metric": "ok.rop",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "promise_is_lead",
+			"title": {
+				"en": "The promised days are the lead time",
+				"es": "Los días prometidos son el plazo"
+			},
+			"explain": {
+				"en": "A promise is a wish. Your own records show the wait.",
+				"es": "Una promesa es un deseo. Tus propios registros muestran la espera."
+			},
+			"exposed_by": [
+				"s3",
+				"s4",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.promise_is_lead",
+						"eq": true
+					},
+					{
+						"metric": "pick.bearing.way",
+						"eq": "promise"
+					},
+					{
+						"metric": "pick.motor.way",
+						"eq": "promise"
+					},
+					{
+						"metric": "pick.seal.way",
+						"eq": "promise"
+					}
+				]
+			}
+		},
+		{
+			"id": "only_demand",
+			"title": {
+				"en": "The buffer is only for busy days",
+				"es": "El colchón es solo para los días de mucha venta"
+			},
+			"explain": {
+				"en": "A late truck empties the shelf as surely as a big order.",
+				"es": "Un camión tardío vacía el estante igual que un pedido grande."
+			},
+			"exposed_by": [
+				"s1",
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.only_demand",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "add_sds",
+			"title": {
+				"en": "Add the two swings",
+				"es": "Sumar las dos variaciones"
+			},
+			"explain": {
+				"en": "Independent swings seldom peak together. Square, add, take the root.",
+				"es": "Las variaciones independientes rara vez coinciden en su máximo. Eleva al cuadrado, suma y saca la raíz."
+			},
+			"exposed_by": [
+				"s1",
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.add_sds",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "fast_is_steady",
+			"title": {
+				"en": "A faster supplier needs less buffer",
+				"es": "Un proveedor más rápido necesita menos colchón"
+			},
+			"explain": {
+				"en": "The buffer guards against the swing, not against the distance.",
+				"es": "El colchón protege de la variación, no de la distancia."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.fast_is_steady",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "arrived_is_usable",
+			"title": {
+				"en": "Arrived means ready",
+				"es": "Llegado significa listo"
+			},
+			"explain": {
+				"en": "Goods waiting for inspection cannot be used. Count that wait too.",
+				"es": "Lo que espera inspección no se puede usar. Cuenta también esa espera."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.arrived_is_usable",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "drop_the_worst",
+			"title": {
+				"en": "Leave out the bad deliveries",
+				"es": "Dejar fuera las malas entregas"
+			},
+			"explain": {
+				"en": "The bad ones are why you need a buffer.",
+				"es": "Las malas son la razón del colchón."
+			},
+			"exposed_by": [
+				"s2",
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.drop_the_worst",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "open_is_done",
+			"title": {
+				"en": "An open order has a lead time already",
+				"es": "Un pedido abierto ya tiene plazo"
+			},
+			"explain": {
+				"en": "You only know that it takes longer than today.",
+				"es": "Solo sabes que tarda más que hasta hoy."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.open_is_done",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "rush_is_normal",
+			"title": {
+				"en": "Express orders count too",
+				"es": "Los pedidos urgentes también cuentan"
+			},
+			"explain": {
+				"en": "Measure one way of delivery at a time.",
+				"es": "Mide una sola forma de entrega cada vez."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.rush_is_normal",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "formula_is_sure",
+			"title": {
+				"en": "The formula covers everything",
+				"es": "La fórmula lo cubre todo"
+			},
+			"explain": {
+				"en": "It assumes a neat curve. Test it on real deliveries.",
+				"es": "Supone una curva perfecta. Pruébala con entregas reales."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.formula_is_sure",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "always_press",
+			"title": {
+				"en": "A steadier supplier always pays off",
+				"es": "Un proveedor más regular siempre compensa"
+			},
+			"explain": {
+				"en": "If customers cause the swing, the fee buys nothing.",
+				"es": "Si la variación viene de los clientes, la tarifa no compra nada."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.pump.way",
+						"eq": "steady"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 95,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: how long did your last parcel take, and what did they promise? Collect the answers on a line.",
+					"es": "Calentamiento: ¿cuánto tardó tu último paquete y qué te prometieron? Reúnan las respuestas en una línea."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone. Why does a faster supplier save so little?",
+					"es": "Caso 1 a solas. ¿Por qué un proveedor más rápido ahorra tan poco?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 2 in pairs. Argue about the storm before you decide.",
+					"es": "Caso 2 en parejas. Discutan la tormenta antes de decidir."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3. Draw the nine deliveries as dots and mark 230 and 481.",
+					"es": "Caso 3. Dibuja las nueve entregas como puntos y marca 230 y 481."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 4 in threes: buyer, storekeeper, finance.",
+					"es": "Caso 4 en grupos de tres: compras, almacén y finanzas."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo a solas."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: which date is missing in your own records?",
+					"es": "Cierre: ¿qué fecha falta en tus propios registros?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "The supplier asks you to leave out the storm. When would that be fair?",
+				"es": "El proveedor te pide no contar la tormenta. ¿Cuándo sería justo?"
+			},
+			{
+				"en": "Two of the nine days of order P-24 were spent in your own inspection. Whose lead time is that?",
+				"es": "Dos de los nueve días del pedido P-24 se pasaron en la inspección de tu propia empresa. ¿De quién es ese plazo?"
+			},
+			{
+				"en": "Finance wants less stock and production wants no stops. What would you show them?",
+				"es": "Finanzas quiere menos existencias y producción no quiere paradas. ¿Qué les enseñarías?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Purchasing; inventory control; supply chain management",
+				"es": "Compras; control de inventarios; gestión de la cadena de suministro"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Chopra, S. (Northwestern University), Reinhardt, G. (DePaul) and Dada, M. (Purdue), 'The effect of lead time uncertainty on safety stocks', Decision Sciences 35(1), 2004, pp. 1-24; text read: the authors' manuscript of 2003, sections 1, 2 and 4, Table 1",
+				"status": "confirmed"
+			},
+			{
+				"cite": "King, P. L., 'Crack the code: understanding safety stock and mastering its equations', APICS magazine, July/August 2011, pp. 33-36",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Eppen, G. D. and Martin, R. K. (University of Chicago), 'Determining Safety Stock in the Presence of Stochastic Lead Time and Demand', Management Science 34(11), 1988, pp. 1380-1390 (abstract read, not the article)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Tyworth, J. E. and O'Neill, L., 'Robustness of the normal approximation of lead-time demand in a distribution setting', Naval Research Logistics 44(2), 1997, pp. 165-186 (abstract read, not the article)",
+				"status": "confirmed"
+			}
+		]
+	}
+}

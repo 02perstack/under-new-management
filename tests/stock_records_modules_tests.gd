@@ -1,12 +1,13 @@
 extends "res://tests/planning_warehouse_modules_tests.gd"
-## Method modules on records you can trust: SU14 (invoice matching) and SU17 (cycle counts), ACC-4800 and ACC-4801.
+## Method modules on records you can trust: SU14 (invoice matching), SU17 (cycle counts) and SU16 (lead times), ACC-4800 to ACC-4802.
 ## The helpers come from the planning and warehouse suite. Published examples are asserted as printed; the module's own cases
 ## are worked out again here from the papers, not read from the answers.
 
 func run() -> void:
 	su14()
 	su17()
-	if failures.is_empty(): print("PASS: stock records modules %d checks: ACC-4800, ACC-4801" % checks)
+	su16()
+	if failures.is_empty(): print("PASS: stock records modules %d checks: ACC-4800, ACC-4801, ACC-4802" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func su14() -> void:
@@ -118,4 +119,78 @@ func su17() -> void:
 	var count_only: Dictionary=judge(m,"s4",plan.call(["month","month","month","month","month"]))
 	var once: Dictionary=judge(m,"s4",plan.call(["year","year","year","year","year"]))
 	check(not count_only["crit.hours"] and not once["crit.loss"] and once["crit.hours"],"SU17 create: counting everything every month, or once a year, fails")
+	finish(m,file,p,{"s4":lean})
+
+func su16() -> void:
+	var file:="su16-lead-time-variation.json"
+	var p: Dictionary=Walk.walk(self,file,4,false)
+	if p.is_empty(): return
+	var m: Dictionary=p.module
+	# Chopra, Reinhardt and Dada, Table 1, rows 4 to 6: demand 20 a day, SD 15; safety stocks 182, 153 and 179 at 95% are printed.
+	var buy: Dictionary=Walk.right(Module.scenario(m,"s1"))
+	for row in [["now",10.0,5.0,182],["steady",10.0,4.0,153],["fast",8.0,5.0,179]]:
+		check(buy[row[0]]==row[3] and roundf(Stats.reorder_policy(20,15,row[1],row[2],0.95).safety_stock)==row[3],"SU16 s1: the published %s units come out of the shared formula" % row[3])
+	check(absf(buy.sd-Stats.lead_time_demand_sd(20,15,10,5))<0.1,"SU16 s1: spread of what is sold while waiting")
+	# s2: [ordered, usable or today, belongs]. The five finished orders are the ones case 3 averages.
+	var dates: Dictionary={"p21":[2,6,"count"],"p22":[10,15,"count"],"p23":[18,24,"count"],"p24":[25,34,"count"],"p25":[40,54,"count"],"p26":[58,66,"open"],"p27":[60,61,"other"]}
+	var cells: Dictionary=right_cells(m,"s2")
+	var days: Array=[5,6,7,7]
+	for r in dates:
+		check(cells[r+".days"]==dates[r][1]-dates[r][0] and cells[r+".use"]==dates[r][2],"SU16 s2 %s: days and use follow the dates" % r)
+		if dates[r][2]=="count": days.append(int(cells[r+".days"]))
+	slips(m,"s2")
+	days.sort()
+	check(", ".join(days.map(func(x): return str(x)))=="4, 5, 5, 6, 6, 7, 7, 9, 14" and Module.scenario(m,"s3").sheet[0].en.contains("4, 5, 5, 6, 6, 7, 7, 9, 14"),"SU16: case 3 uses the days measured in case 2")
+	# s3 and f1: the measured days through the same formula as SU1, then replayed on the real deliveries.
+	var point: Dictionary=Walk.right(Module.scenario(m,"s3"))
+	var policy: Dictionary=Stats.reorder_policy(40,8,Stats.mean(days),Stats.stdev(days),0.95)
+	check(point.mean==Stats.mean(days) and is_equal_approx(point.sd,Stats.stdev(days)) and absf(point.safety-policy.safety_stock)<0.1 and absf(point.rop-policy.reorder_point)<0.1,"SU16 s3: "+str(policy))
+	check(point.covered==days.filter(func(x): return x*40<=481).size() and days.filter(func(x): return x*40<=230).size()==3 and absf(Stats.reorder_policy(40,8,5,0,0.95).reorder_point-229.4)<0.1,"SU16 s3: 481 bearings outlast 8 of 9 deliveries, SU1's point outlasts 3")
+	var ships: Array=[4,6,7,7,8,10]
+	var tyres: Dictionary=Walk.right(Module.scenario(m,"f1"))
+	policy=Stats.reorder_policy(30,6,Stats.mean(ships),Stats.stdev(ships),0.95)
+	check(tyres.mean==Stats.mean(ships) and is_equal_approx(tyres.sd,Stats.stdev(ships)) and absf(tyres.safety-policy.safety_stock)<0.1 and absf(tyres.rop-policy.reorder_point)<0.1 and absf(tyres.save-(policy.safety_stock-Stats.reorder_policy(30,6,7,1,0.95).safety_stock))<0.1,"SU16 f1: "+str(policy))
+	# s4: every cost and every count of empty shelves comes from the shared formula, rounded to $5 and to one or two decimals.
+	# demand a day, SD, promised days, measured days, their SD, $ to hold one a year, orders a year, fee, SD of the steadier delivery
+	var parts: Dictionary={"bearing":[40,8,5,7,3,4,10,300,1],"motor":[2,1,15,20,10,30,6,400,3],"film":[100,40,5,5,0.5,2,20,300,0.2],"seal":[15,5,8,10,5,3,12,300,2],"pump":[1,1,28,30,2,50,4,350,1]}
+	var rules: Array=Module.scenario(m,"s4").task.criteria
+	for k in parts:
+		var q: Array=parts[k]
+		var trust: Dictionary=Stats.reorder_policy(q[0],q[1],q[2],0,0.95)
+		var late: float=q[6]*(1.0-Stats.normal_cdf((trust.reorder_point-q[0]*q[3])/Stats.lead_time_demand_sd(q[0],q[1],q[3],q[4])))
+		var cost: Dictionary={"promise":q[5]*trust.safety_stock,"b95":q[5]*Stats.reorder_policy(q[0],q[1],q[3],q[4],0.95).safety_stock,"b99":q[5]*Stats.reorder_policy(q[0],q[1],q[3],q[4],0.99).safety_stock,"steady":q[7]+q[5]*Stats.reorder_policy(q[0],q[1],q[3],q[8],0.95).safety_stock}
+		for way in cost: check(absf(rules[0].amounts[k][way]-cost[way])<=2.6,"SU16 s4 %s %s: costs $%.0f" % [k,way,cost[way]])
+		var empty: Dictionary=rules[1].amounts[k]
+		check(absf(empty.promise-late)<=0.051 and absf(empty.b95-q[6]*0.05)<=0.051 and absf(empty.b99-q[6]*0.01)<=0.0051 and empty.steady==empty.b95,"SU16 s4 %s: empty shelves a year" % k)
+	var names: Array=["promise","b95","b99","steady"]
+	var keys: Array=parts.keys()
+	var fit: int=0
+	var sound: bool=true
+	for i in 1024:
+		var picks: Array=[]
+		var n: int=i
+		var cost: float=0
+		var empty: float=0
+		for k in keys:
+			picks.append(names[n%4])
+			cost+=rules[0].amounts[k][names[n%4]]
+			empty+=rules[1].amounts[k][names[n%4]]
+			n/=4
+		if cost<=rules[0].max and empty<=rules[1].max+0.000001:
+			fit+=1
+			sound=sound and picks[0]!="promise" and picks[1]!="promise" and picks[3]!="promise" and picks[4]!="steady"
+	check(fit==18 and sound,"SU16 create: %d plans fit, and no wrong idea is among them" % fit)
+	var plan=func(picks: Array) -> Dictionary:
+		var out: Dictionary={}
+		for j in 5:
+			out[keys[j]+".way"]=picks[j]
+			out[keys[j]+".reason"]="The swing comes from the supplier."
+		return out
+	var lean: Dictionary=plan.call(["steady","steady","b95","b95","promise"])
+	for tried in [lean,plan.call(["b95","steady","b95","b95","b95"])]:
+		var r: Dictionary=judge(m,"s4",tried)
+		check(r["crit.cost"] and r["crit.empty"] and r["crit.why"],"SU16 create: two different plans pass")
+	for way in names:
+		var r: Dictionary=judge(m,"s4",plan.call([way,way,way,way,way]))
+		check(not (r["crit.cost"] and r["crit.empty"]),"SU16 create: the same way for every part (%s) fails" % way)
 	finish(m,file,p,{"s4":lean})
