@@ -1,7 +1,10 @@
 """Play every set of choices of the role days and say how each can be won: `python -m harness role-day [role ...]`.
 
 Each Godot run plays one part of one day. GODOT_BIN may name a wrapper, for example one that waits for a free slot
-on a shared PC."""
+on a shared PC. What was measured is kept in harness/role-day-sets.json. Playing every set takes over an hour, so the
+full check does not repeat it: harness/tests/test_role_days.py fails when a day changed after it was measured, and
+tests/role_day_case.gd compares the dozen days it plays of each role with the record."""
+import hashlib
 import json
 import math
 import os
@@ -12,6 +15,7 @@ from pathlib import Path
 from .core import ROOT, godot_path, read_json, suite_env
 
 BAND = (1, 25)  # percent of the sets of choices that should meet every goal; 1.6% is a sound day of five decisions, three with one right answer
+RECORD = 'harness/role-day-sets.json'
 
 
 def play(role, part, parts, root=ROOT):
@@ -43,6 +47,34 @@ def name(picks):
     return ''.join(map(str, picks))
 
 
+def fingerprint(role):
+    """Changes with everything that decides who wins a day, and not with its wording."""
+    def rules(value):
+        if isinstance(value, dict): return {key: rules(entry) for key, entry in value.items() if key not in ('en', 'es')}
+        return [rules(entry) for entry in value] if isinstance(value, list) else value
+    day = rules({key: role.get(key) for key in ('play', 'moments', 'play_goals')})
+    return hashlib.sha256(json.dumps(day, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def balance(role, wins):
+    """Faults in who wins: too few or too many sets, or an option beside the best course that wins as often as it.
+
+    `play_equal` in the day's data gives the reason why such an option may, as {"moment.option": "why"}."""
+    faults, share = [], 100*len(wins)/sets(role)
+    best, equal = name(role.get('play_best', [0]*len(role['moments']))), dict(role.get('play_equal', {}))
+    if best not in wins: faults.append(f'play_best {best} does not meet every goal')
+    if not wins: faults.append('no set of choices meets every goal')
+    elif not BAND[0] <= share <= BAND[1]: faults.append(f'{share:.1f}% of the sets win; {BAND[0]} to {BAND[1]}% is sensible')
+    for index, moment in enumerate(role['moments']):
+        won = [sum(int(win[index]) == option for win in wins) for option in range(len(moment['options']))]
+        for option, entry in enumerate(moment['options']):
+            if won[option] == sets(role)//len(won): faults.append(f'moment {index}, option {option} wins whatever else is picked')
+            right = won[int(best[index])]
+            if wins and option != int(best[index]) and won[option] >= right and not equal.pop(f'{index}.{option}', ''):
+                faults.append(f"moment {index}, option {option} wins as often as option {best[index]} of play_best ({won[option]} against {right}) and play_equal does not say why: {entry['text']['en']}")
+    return faults+[f'play_equal {key} is no longer needed' for key in equal]
+
+
 def summary(role, rows):
     """What the author of one role entry needs to know, from the rows of every set of choices.
 
@@ -62,8 +94,7 @@ def summary(role, rows):
     best = [int(pick) for pick in role.get('play_best', [0]*len(moments))]
     missed = [goal['text']['en'] for goal, met in zip(goals, next(row['met'] for row in rows if row['picks'] == best)) if not met]
     if missed: faults.append(f'play_best {name(best)} misses: ' + '; '.join(missed))
-    if not wins: faults.append('no set of choices meets every goal')
-    elif not BAND[0] <= share <= BAND[1]: faults.append(f'{share:.1f}% of the sets win; {BAND[0]} to {BAND[1]}% is sensible')
+    faults += balance(role, wins)
     if len(wins) == 1: look.append('only one set of choices wins')
     text = [f'{len(wins)} of {len(rows)} sets of choices meet every goal ({share:.0f}%). play_best {name(best)}.', '']
     goal_shares = []
@@ -74,17 +105,13 @@ def summary(role, rows):
         if met in (0, len(rows)): faults.append(f"{'every' if met else 'no'} set meets the goal: {goal['text']['en']}")
     for index, moment in enumerate(moments):
         text += ['', f"Moment {index}, minute {moment['at']}: how many winning sets hold each option"]
-        right = sum(int(win[index]) == best[index] for win in wins)
         for option, entry in enumerate(moment['options']):
-            played = sum(row['picks'][index] == option for row in rows)
             won = sum(int(win[index]) == option for win in wins)
             text += [f"  {option}: {won:3} of {len(wins)}  {entry['text']['en']}", f"       -> {entry['after']['en']}"]
-            if won == played: faults.append(f'moment {index}, option {option} wins whatever else is picked')
-            if wins and option != best[index] and won >= right: look.append(f"moment {index}, option {option} wins as often as option {best[index]} of play_best ({won} against {right}): {entry['text']['en']}")
             if wins and won == 0: look.append(f"moment {index}, option {option} never wins: {entry['text']['en']}")
             elif won > len(wins)/2: look.append(f"moment {index}, option {option} is in {won} of {len(wins)} winning sets: {entry['text']['en']}")
     text += ['', 'Winning sets: ' + ' '.join(wins)]
-    return {'text': '\n'.join(text), 'faults': faults, 'look': look, 'sets': len(rows), 'wins': len(wins), 'share': share, 'goals': goal_shares}
+    return {'text': '\n'.join(text), 'faults': faults, 'look': look, 'sets': len(rows), 'wins': wins, 'share': share, 'goals': goal_shares}
 
 
 def table(results):
@@ -92,7 +119,7 @@ def table(results):
     for role, found in results.items():
         goals = ', '.join(f'{share}%' for share in found['goals'])
         faults = '<br>'.join(fault.replace('|', '/') for fault in found['faults']) or 'none'
-        lines.append(f"| {role} | {found['sets']} | {found['wins']} | {found['share']:.0f}% | {goals} | {faults} |")
+        lines.append(f"| {role} | {found['sets']} | {len(found['wins'])} | {found['share']:.0f}% | {goals} | {faults} |")
     return '\n'.join(lines)
 
 
@@ -111,5 +138,9 @@ def run(names=(), jobs=3, parts=0, root=ROOT):
             for line in found['look']: print('LOOK: ' + line)
             for line in found['faults']: print('FAULT: ' + line)
             print(flush=True)
+            record = read_json(root/RECORD) if (root/RECORD).exists() else {}
+            record[role] = {'fingerprint': fingerprint(roles[role]), 'goals': found['goals'], 'wins': found['wins']}
+            lines = [f'  "{key}": {json.dumps(record[key])}' for key in roles if key in record]
+            (root/RECORD).write_text('{\n'+',\n'.join(lines)+'\n}\n', encoding='utf-8', newline='\n')
     print(table(results))
     return int(any(found['faults'] for found in results.values()))

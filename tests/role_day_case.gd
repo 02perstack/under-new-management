@@ -18,6 +18,9 @@ const APART={
 	"chiefs":["chief_people_officer","chief_executive_officer","chief_financial_officer"],
 	"directors":["operations_director","chief_commercial_officer","chief_technology_officer","board_director"]}
 
+## Every set of choices that wins, as `python -m harness role-day` found them: a change in the simulation that turns a day is seen here.
+var measured: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://harness/role-day-sets.json"))
+
 ## The playable days of one suite.
 static func days(suite: String) -> Array:
 	var ids: Array=[]
@@ -44,6 +47,7 @@ func playable(id: String, role: Dictionary) -> void:
 		check(not open.done and open.valid and open.moment==answered and open.options.size()>=2 and open.prompt.find("{")<0,"%s stops for a complete question at moment %d" % [id,answered])
 	var results: Dictionary={} # picks -> how many goals they meet
 	var different: Dictionary={}
+	var wins: Array=measured.get(id,{}).get("wins",[])
 	var play=func(picks: Array) -> void:
 		var day: Dictionary=RoleDay.play(id,picks)
 		check(day.done and day.valid and day.log.size()>=picks.size(),"%s %s finishes in a valid state" % [id,picks])
@@ -51,6 +55,7 @@ func playable(id: String, role: Dictionary) -> void:
 		check(day.bare.is_empty(),"%s %s tells every refusal in its own words, not %s" % [id,picks,day.bare])
 		different[JSON.stringify(day.counts)]=true
 		results[picks]=day.goals.filter(func(goal): return goal.met).size()
+		check(("".join(picks.map(func(pick): return str(pick))) in wins)==(results[picks]==day.goals.size()),"%s %s wins or loses as in harness/role-day-sets.json; else measure it again: python -m harness role-day %s" % [id,picks,id])
 	play.call(best)
 	var goals: int=role.play_goals.size()
 	check(goals>=2 and results[best]==goals,"%s: play_best %s meets every goal: %d of %d" % [id,best,results[best],goals])

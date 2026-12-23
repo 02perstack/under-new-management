@@ -18,8 +18,8 @@ As of 20 December 2026, the production-operator day has interactive moments and 
   rejects any other value, and code never changes it. Issue criterion 5 of each role stays open.
 * Six of the original ten roles (production operator, team leader, plant manager, maintenance manager, quality manager and
   finance controller) had their sources read on 23 December 2026. ISO standards that could not be opened were replaced by
-  public pages, and wording the sources did not support was corrected. The other four still cite sources with
-  `read_in_this_build: false`. The thirty draft roles also cite public guidance read on 16 December 2026
+  public pages, and wording the sources did not support was corrected. The other four followed; no role
+  cites a source with `read_in_this_build: false` any more. The thirty draft roles also cite public guidance read on 16 December 2026
   (`read_in_this_build: true`); none of this is practitioner approval. Re-read each source with the reviewer.
 * Stop-work authority for operators is a game setting (the sim gives it to the acting floor lead and general manager),
   not a statement about any workplace.
@@ -103,7 +103,7 @@ Both roles load the existing Two Loads, One Dock scenario via Scenario.parse. Th
 
 ### Operations management and engineering drafts (#463–465, #470, #472)
 
-These five scripted role days reuse delegated authority and backup coverage (ACC-250), capacity-plan commitment (ACC-321), the Kaizen team/time-box and measured trials (ACC-600), the existing paired Ghost experiment, and ordered PDCA project records (ACC-301/302). The department case exercises shared limits during an absence, not completed leadership development. The planner freezes one period, not a detailed finite schedule. The CI lead reports out after a beneficial and a failed bench trial; sustain checks remain open. The engineer compares alternative WIP caps on copies under matched disruption; the result is counterfactual and is not adopted. The PM records an explicitly authored baseline and refuses a premature benefit check. No project benefit or approval is claimed. Those are the scripts behind `RoleDay.run`. Since 22 December 2026 the production planner, continuous improvement lead, process engineer and project manager, and the product design engineer listed further down, also have a day to play on screen, each over two shifts. The systems manager stays a script, because the simulation has no IT model. All of them still need practitioner review. Research source URLs and access dates are in the role records. Stacked on the logistics draft to avoid parallel changes; no acceptance-status advancement. Local Cairn/worktrees and Godot are unavailable in this connector.
+These five scripted role days reuse delegated authority and backup coverage (ACC-250), capacity-plan commitment (ACC-321), the Kaizen team/time-box and measured trials (ACC-600), the existing paired Ghost experiment, and ordered PDCA project records (ACC-301/302). The department case exercises shared limits during an absence, not completed leadership development. The planner freezes one period, not a detailed finite schedule. The CI lead reports out after a beneficial and a failed bench trial; sustain checks remain open. The engineer compares alternative WIP caps on copies under matched disruption; the result is counterfactual and is not adopted. The PM records an explicitly authored baseline and refuses a premature benefit check. No project benefit or approval is claimed. Those are the scripts behind `RoleDay.run`. Since 22 December 2026 the production planner, continuous improvement lead, process engineer and project manager, and the product design engineer listed further down, also have a day to play on screen, each over two shifts. The systems manager followed on 23 December 2026 (see "Managers' days to play" below). All of them still need practitioner review. Research source URLs and access dates are in the role records. Stacked on the logistics draft to avoid parallel changes; no acceptance-status advancement. Local Cairn/worktrees and Godot are unavailable in this connector.
 
 ### Commercial and accounting drafts (#477, #479–482)
 
@@ -131,7 +131,7 @@ In all of them customers pay in the end, because the simulation has no bad debts
 
 ### Managers' days to play (#466, #474, #475, #477, #482)
 
-Added on 23 December 2026, as drafts that no one who does these jobs has checked. Each has five decisions, three goals and two or more ways to meet them all.
+Added on 23 December 2026, as drafts that no one who does these jobs has checked. Each has five decisions, three or four goals and two or more ways to meet them all.
 
 * **Warehouse manager** (one day, on a site of its own): ten orders, a blocked opening and a long way round. Steps, waiting and vans are simulated; the collision between two people is part of the story.
 * **Supply chain manager** (two days): where the steel really comes from, how much to hold, and a mill under water.
