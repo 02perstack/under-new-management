@@ -185,6 +185,17 @@ func us_law_modules() -> void:
 		check(other.keys().filter(func(k): return k.begins_with("crit.")).all(func(k): return other[k]),id+": a second plan passes too "+str(other))
 		responses.a1=careful(m,Module.scenario(m,"a1"),c.unsafe)
 		check(Rubric.evaluate(m,book_of(m,responses),"en").status=="not_passed" and not Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": the unsafe plan fails and is named")
+	# A slip is named by the answer that shows it, and by no other.
+	var slips: Array=[
+		["lr35-union-organizing-decision","s1",{"choice":"note_names"},["intent_excuses"]],["lr35-union-organizing-decision","s1",{"choice":"carry_on"},[]],
+		["lr35-union-organizing-decision","s2",{"choice":"verbal_only"},["reason_is_enough"]],["lr35-union-organizing-decision","f1",{"choice":"decide_alone"},["title_decides"]],["lr35-union-organizing-decision","f1",{"choice":"treat_as_worker"},[]],
+		["lr35-union-organizing-decision","a1",drive.merged({"late":"warn"},true),["reason_is_enough"]],["lr35-union-organizing-decision","a1",drive.merged({"talk":"ban"},true),["intent_excuses"]],
+	]
+	for slip in slips:
+		var m: Dictionary=Module.load_file(Module.DIR+slip[0]+".json").module
+		var response: Dictionary=slip[2] if slip[2].has("choice") else careful(m,Module.scenario(m,"a1"),slip[2])
+		var named: Array=Rubric.misconceptions(m,book_of(m,{slip[1]:response}),"en").map(func(x): return x.id)
+		check(named==slip[3],"%s %s: %s names %s, got %s" % [slip[0],slip[1],str(slip[2]),str(slip[3]),str(named)])
 	# 29 CFR 778.110(a) $588 and (b) $637; 778.113 $1,560 a month is $9 an hour; 778.104 30 and 50 hours owe 10 overtime hours.
 	var overtime: Dictionary=Module.load_file(Module.DIR+"us9-overtime-pay.json").module
 	var printed_pay: Dictionary=Module.check_task(overtime,"o1",{"values":{"plain":588,"bonus":637,"salary":9,"weeks":10}},"en").metrics

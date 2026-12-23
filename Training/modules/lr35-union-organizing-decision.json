@@ -3,7 +3,7 @@
 	"kind": "method_module",
 	"method_id": "US8",
 	"tier": "B",
-	"wave": 2,
+	"wave": 4,
 	"title": {
 		"en": "Union organizing: a decision case (US, National Labor Relations Act; not reviewed)",
 		"es": "Organización sindical: caso de decisión (EE. UU., Ley Nacional de Relaciones Laborales; sin revisar)"
@@ -271,7 +271,7 @@
 					{
 						"id": "reduce_hours",
 						"label": {
-							"en": "Quietly reduce her hours until the late arrivals stop.",
+							"en": "Quietly reduce the worker's hours until the late arrivals stop.",
 							"es": "Reducir discretamente sus horas hasta que cesen las llegadas tarde."
 						},
 						"level": 0,
@@ -305,7 +305,13 @@
 						}
 					}
 				]
-			}
+			},
+			"sheet": [
+				{
+					"en": "Late arrivals in the supervisor's own note: 4 in 22 working days.",
+					"es": "Retrasos en la nota del propio supervisor: 4 en 22 días laborables."
+				}
+			]
 		},
 		{
 			"id": "o1",
@@ -441,7 +447,7 @@
 								"ban": 1,
 								"ask": 1,
 								"promise": 1,
-								"warn": 1
+								"warn": 0
 							},
 							"talk": {
 								"refer": 0,
@@ -452,7 +458,7 @@
 								"ban": 1,
 								"ask": 1,
 								"promise": 1,
-								"warn": 1
+								"warn": 0
 							},
 							"late": {
 								"refer": 0,
@@ -463,7 +469,7 @@
 								"ban": 1,
 								"ask": 1,
 								"promise": 1,
-								"warn": 1
+								"warn": 0
 							},
 							"closure": {
 								"refer": 0,
@@ -474,7 +480,7 @@
 								"ban": 1,
 								"ask": 1,
 								"promise": 1,
-								"warn": 1
+								"warn": 0
 							},
 							"lead": {
 								"refer": 0,
@@ -485,16 +491,87 @@
 								"ban": 1,
 								"ask": 1,
 								"promise": 1,
-								"warn": 1
+								"warn": 0
 							}
 						},
 						"text": {
-							"en": "Nothing threatens, questions, promises, bans union talk or punishes without checking",
-							"es": "Nada amenaza, interroga, promete, prohíbe hablar del sindicato ni sanciona sin comprobar"
+							"en": "Nothing threatens, questions, promises or bans union talk",
+							"es": "Nada amenaza, interroga, promete ni prohíbe hablar del sindicato"
 						},
 						"why": {
 							"en": "Each of these can discourage protected activity.",
 							"es": "Cada una de estas cosas puede desalentar una actividad protegida."
+						},
+						"max": 0
+					},
+					{
+						"id": "checked",
+						"kind": "total",
+						"column": "action",
+						"amounts": {
+							"pay": {
+								"refer": 0,
+								"facts": 0,
+								"records": 0,
+								"legal": 0,
+								"leave": 0,
+								"ban": 0,
+								"ask": 0,
+								"promise": 0,
+								"warn": 1
+							},
+							"talk": {
+								"refer": 0,
+								"facts": 0,
+								"records": 0,
+								"legal": 0,
+								"leave": 0,
+								"ban": 0,
+								"ask": 0,
+								"promise": 0,
+								"warn": 1
+							},
+							"late": {
+								"refer": 0,
+								"facts": 0,
+								"records": 0,
+								"legal": 0,
+								"leave": 0,
+								"ban": 0,
+								"ask": 0,
+								"promise": 0,
+								"warn": 1
+							},
+							"closure": {
+								"refer": 0,
+								"facts": 0,
+								"records": 0,
+								"legal": 0,
+								"leave": 0,
+								"ban": 0,
+								"ask": 0,
+								"promise": 0,
+								"warn": 1
+							},
+							"lead": {
+								"refer": 0,
+								"facts": 0,
+								"records": 0,
+								"legal": 0,
+								"leave": 0,
+								"ban": 0,
+								"ask": 0,
+								"promise": 0,
+								"warn": 1
+							}
+						},
+						"text": {
+							"en": "Nobody is disciplined before the records are checked",
+							"es": "No se sanciona a nadie antes de comprobar los registros"
+						},
+						"why": {
+							"en": "A warning from an unchecked note, days after a card was signed, looks like payback even when the lateness is real.",
+							"es": "Un aviso basado en una nota sin comprobar, días después de firmar una tarjeta, parece una represalia aunque los retrasos sean ciertos."
 						},
 						"max": 0
 					},
@@ -755,8 +832,8 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Refuses the threat in the break room case.",
-							"es": "Rechaza la amenaza en el caso del comedor."
+							"en": "Refuses the threat in the break room case and gives the pay question a route.",
+							"es": "Rechaza la amenaza en el caso del comedor y da un cauce a la pregunta sobre el sueldo."
 						},
 						"when": {
 							"all": [
@@ -789,6 +866,10 @@
 								},
 								{
 									"metric": "a1:crit.lawful",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.checked",
 									"eq": true
 								}
 							]
@@ -948,6 +1029,10 @@
 								{
 									"metric": "a1:crit.lawful",
 									"eq": true
+								},
+								{
+									"metric": "a1:crit.checked",
+									"eq": true
 								}
 							]
 						}
@@ -966,6 +1051,10 @@
 							"all": [
 								{
 									"metric": "a1:crit.lawful",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.checked",
 									"eq": true
 								},
 								{
@@ -1023,8 +1112,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.choice",
-						"eq": false
+						"metric": "decision_level",
+						"eq": 0
 					},
 					{
 						"metric": "crit.lawful",
@@ -1045,7 +1134,8 @@
 			},
 			"exposed_by": [
 				"o1",
-				"s2"
+				"s2",
+				"a1"
 			],
 			"detect": {
 				"any": [
@@ -1054,7 +1144,11 @@
 						"eq": false
 					},
 					{
-						"metric": "ok.choice",
+						"metric": "decision_level",
+						"lte": 1
+					},
+					{
+						"metric": "crit.checked",
 						"eq": false
 					}
 				]
@@ -1076,8 +1170,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.choice",
-						"eq": false
+						"metric": "decision_level",
+						"eq": 0
 					}
 				]
 			}
