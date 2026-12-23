@@ -71,6 +71,17 @@ func run() -> void:
 	game.material_buttons[0].pressed.emit()
 	assert(model.s.cash<cash)
 	assert(shown.text==L.money(int(model.s.cash)),"HUD shows %s, cash is %s" % [shown.text,str(model.s.cash)])
+	# One spare part does not cover two machines that are down.
+	model.s.supply.stock=[999,999,999]
+	model.s.supply.spares=1
+	model.s.supply.spare_due=0
+	model.s.stations[0].broken=true
+	assert(not Insights.before_next_shift(model).contains("spare"),Insights.before_next_shift(model))
+	model.s.stations[1].broken=true
+	assert(Insights.before_next_shift(model).contains("2 machines have broken down and you have 1"),Insights.before_next_shift(model))
+	game.hud_panels.refresh_inventory()
+	assert(game.inventory_panel.find_child("SparePartButton",true,false).theme_type_variation=="AccentButton")
+	model.s.stations[0].broken=false
 	# ACC-4984: a machine that broke yesterday stays down until somebody presses Repair, so the new shift opens on its card.
 	game.hud.close_panels()
 	model.s.stations[1].broken=true
@@ -82,7 +93,7 @@ func run() -> void:
 	var repair: Button=game.hud.machine_actions.get_node("InspectMaintain")
 	assert(repair.is_visible_in_tree() and repair.text=="Repair…",repair.text)
 	assert(model.service_station(1).begins_with("Repair started"))
-	for key in ["%s has broken down and your spare part is here. Press Repair… on its card, then Run.","BEFORE THE NEXT SHIFT","%s: next shift's orders need %d. You have %d and %d on order.","%s has broken down and you have no spare part. It stays stopped until you order one and repair it.","%s has run %d of the %d minutes after which it can break down, and you have no spare part.","Order from Materials and purchasing before you continue.","The next shift has what it needs. Go back and continue."]:
+	for key in ["%d machines have broken down and you have %d of the spare parts they need.","%s has broken down and your spare part is here. Press Repair… on its card, then Run.","BEFORE THE NEXT SHIFT","%s: next shift's orders need %d. You have %d and %d on order.","%s has broken down and you have no spare part. It stays stopped until you order one and repair it.","%s has run %d of the %d minutes after which it can break down, and you have no spare part.","Order from Materials and purchasing before you continue.","The next shift has what it needs. Go back and continue."]:
 		assert(L.spanish_entry(key)!="","no Spanish for: "+key)
 	print("PASS: next shift warning")
 	quit()

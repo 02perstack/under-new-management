@@ -233,6 +233,10 @@ static func shortages(model) -> Dictionary:
 			if station.get("broken",false): lines.append(L.f("%s has broken down and you have no spare part. It stays stopped until you order one and repair it.",name))
 			elif int(station.get("wear",0))*2>=model.FAILURE_WEAR and not model.s.has(model.Maintenance.KEY):
 				lines.append(L.f("%s has run %d of the %d minutes after which it can break down, and you have no spare part.",[name,int(station.get("wear",0)),model.FAILURE_WEAR]))
+	elif int(supply.get("spare_due",0))==0:
+		# One part repairs one machine; the next one that is down needs its own.
+		var down: Array=model.s.stations.filter(func(station): return station.get("broken",false) and int(station.get("service_left",0))==0)
+		if down.size()>int(supply.spares): lines.append(L.f("%d machines have broken down and you have %d of the spare parts they need.",[down.size(),int(supply.spares)]))
 	return {"lines":lines,"kinds":kinds}
 
 ## The late customer order (delivered late or open past due) that waited longest; {} when none is late.
