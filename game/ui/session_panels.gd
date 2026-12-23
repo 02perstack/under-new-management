@@ -1327,6 +1327,11 @@ func layout_panel(panel: PanelContainer) -> void:
 			if phone_page and report_totals.visible:
 				report_totals.columns=clampi(report_totals.get_child_count(),2,5)
 				host.report_links.columns=2
+			# #62: a phone shows few lines, so there the key figures and their words come before the comparison.
+			var place: Node=row.get_node("CardsColumn") if phone_page and report_totals.visible else row.get_parent()
+			if comparison.get_parent()!=place:
+				comparison.reparent(place,false)
+				if place==row.get_parent(): place.move_child(comparison,row.get_index())
 			# A page of one line already shows it as the lead.
 			if not report_lead.is_empty() and host.report_text.text.strip_edges()==report_lead: row.get_node("SelectedItem").hide()
 			if directory and not row.vertical and row.get_node("Categories").visible:
