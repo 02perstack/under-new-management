@@ -63,6 +63,20 @@ class PackageTests(unittest.TestCase):
                 held = json.loads(z.read('unm_case.js').decode().removeprefix('window.unmCase = ').rstrip(';\n'))
                 self.assertEqual(None if mark is None else int(mark), held['passMark'])
 
+    def test_a_hazard_lesson_is_packaged_by_its_id_without_a_mark(self):
+        # ACC-5703: the package names the lesson the game opens; it only reports completion.
+        with zipfile.ZipFile(scorm.package('hazard:noise-exposure', self.web, self.root / 'lesson.zip')) as z:
+            manifest = parseString(z.read('imsmanifest.xml'))
+            self.assertEqual([], manifest.getElementsByTagName('adlcp:masteryscore'))
+            self.assertEqual('The press that is wearing down hearing', manifest.getElementsByTagName('title')[0].firstChild.data)
+            self.assertEqual('unm-noise-exposure', manifest.documentElement.getAttribute('identifier'))
+            held = json.loads(z.read('unm_case.js').decode().removeprefix('window.unmCase = ').rstrip(';\n'))
+            self.assertEqual({'hazard_lesson': 'noise-exposure'}, json.loads(held['text']))
+            self.assertIsNone(held['passMark'])
+        for lesson, mark in (('hazard:no-such-lesson', 'case'), ('hazard:noise-exposure', 60)):
+            with self.assertRaises(ValueError): scorm.package(lesson, self.web, self.root / 'no.zip', mark)
+        self.assertFalse((self.root / 'no.zip').exists())
+
     def test_package_refuses_what_could_not_run(self):
         case = ROOT / 'Training/rush-order.json'
         empty = self.root / 'empty.json'; empty.write_text('{"name": "x"}')

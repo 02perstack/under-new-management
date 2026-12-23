@@ -51,15 +51,32 @@ def manifest(title, identifier, pass_mark, files):
 '''
 
 
+LESSON = 'hazard:'
+
+
+def hazard_title(lesson, root=ROOT):
+    for path in sorted((Path(root) / 'Training/plant-hazards').glob('*.json')):
+        for entry in json.loads(path.read_text(encoding='utf-8'))['cases']:
+            if entry['id'] == lesson: return entry['title']
+    raise ValueError(f'No hazard lesson has the id {lesson}')
+
+
 def package(case, web, out, mark='case', root=ROOT):
-    """mark: 'case' for the case's own mark from MARKS, a whole number 0..100, or None for no pass or fail."""
+    """case: a case file, or hazard:<lesson id>. A hazard lesson reports completion only, so it takes no mark.
+    mark: 'case' for the case's own mark from MARKS, a whole number 0..100, or None for no pass or fail."""
+    lesson = str(case).removeprefix(LESSON) if str(case).startswith(LESSON) else None
+    if lesson is not None and mark not in ('case', None): raise ValueError('A hazard lesson has no score, so it takes no pass mark')
     case, web, out = Path(case), Path(web), Path(out)
-    pass_mark = case_mark(case) if mark == 'case' else mark
+    pass_mark = None if lesson is not None else case_mark(case) if mark == 'case' else mark
     if pass_mark is not None and not (isinstance(pass_mark, int) and 0 <= pass_mark <= 100): raise ValueError('The pass mark is a whole number from 0 to 100')
-    text = case.read_text(encoding='utf-8')
-    data = json.loads(text)
+    if lesson is None:
+        text = case.read_text(encoding='utf-8')
+        data = json.loads(text)
+        name = data.get('name') if isinstance(data, dict) else None
+    else:
+        text, name = json.dumps({'hazard_lesson': lesson}), hazard_title(lesson, root)
     # The game validates the whole case when it opens it; try the package before giving it to learners.
-    if not isinstance(data, dict) or not isinstance(data.get('name'), str) or not data.get('orders'):
+    if lesson is None and (not isinstance(name, str) or not data.get('orders')):
         raise ValueError(f'Not a case with a name and orders: {case}')
     files = {p.relative_to(web).as_posix(): p for p in sorted(web.rglob('*')) if p.is_file() and p.name != '.nojekyll'}
     for needed in ('index.html', 'index.js', 'index.pck', 'index.wasm'):
@@ -72,7 +89,7 @@ def package(case, web, out, mark='case', root=ROOT):
         'unm_case.js': 'window.unmCase = %s;\n' % json.dumps({'text': text, 'passMark': pass_mark}),
         'unm_scorm.js': BRIDGE.read_text(encoding='utf-8'),
     }
-    xml = manifest(data['name'], 'unm-' + case.stem, pass_mark, sorted([*files, *added]))
+    xml = manifest(name, 'unm-' + (lesson or case.stem), pass_mark, sorted([*files, *added]))
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
         z.writestr('imsmanifest.xml', xml)
         for name, content in added.items(): z.writestr(name, content)
@@ -82,7 +99,7 @@ def package(case, web, out, mark='case', root=ROOT):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description='Package a case for a SCORM 1.2 learning platform')
-    parser.add_argument('case', help='case file, for example Training/rush-order.json')
+    parser.add_argument('case', help='case file, for example Training/rush-order.json, or hazard:<lesson id>, for example hazard:machine-guarding')
     parser.add_argument('--web', required=True, help='folder holding the exported Web build')
     parser.add_argument('--out', required=True, help='zip file to write')
     parser.add_argument('--pass-mark', type=int, help="on-time percentage that passes (default: the case's mark in game/data/pass_marks.json)")

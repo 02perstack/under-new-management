@@ -25,7 +25,7 @@ static func cohort(records: Array, policy: String="latest") -> Dictionary:
 		ordered.sort_custom(func(x,y): return x.get("rubric_version")!=null and y.get("rubric_version")==null)
 		for a in ordered:
 			var key: String="%s|%s" % [lid,a.get("attempt_id","")]
-			if seen.has(key): continue
+			if seen.has(key) or a.has("hazard"): continue # hazard lesson answers have their own report
 			seen[key]=true
 			var cell_key: String="%s|%s|%s" % [lid,a.get("scenario",""),a.get("rubric_version",null)]
 			if a.get("rubric_version")==null: # an unassessed attempt joins the learner's cell for that case
