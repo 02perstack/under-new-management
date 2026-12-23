@@ -1592,8 +1592,8 @@
 							"es": "Todavía no"
 						},
 						"descriptor": {
-							"en": "The plan breaks one of the two limits, or gives no reasons.",
-							"es": "El plan rompe uno de los dos límites o no da motivos."
+							"en": "The plan breaks one of the two limits.",
+							"es": "El plan rompe uno de los dos límites."
 						}
 					},
 					{
@@ -1603,8 +1603,8 @@
 							"es": "Correcto"
 						},
 						"descriptor": {
-							"en": "Keeps the false alarms within the limit, with a reason for each chart.",
-							"es": "Mantiene las falsas alarmas dentro del límite, con un motivo para cada gráfico."
+							"en": "Keeps the false alarms within the limit and sees the costly shifts in time.",
+							"es": "Mantiene las falsas alarmas dentro del límite y ve a tiempo los desplazamientos caros."
 						},
 						"when": {
 							"all": [
@@ -1613,7 +1613,7 @@
 									"eq": true
 								},
 								{
-									"metric": "s4:crit.reasons",
+									"metric": "s4:crit.missed",
 									"eq": true
 								}
 							]
@@ -1626,8 +1626,8 @@
 							"es": "Sólido"
 						},
 						"descriptor": {
-							"en": "Also sees the costly shifts in time.",
-							"es": "Además ve a tiempo los desplazamientos caros."
+							"en": "Also gives a reason for each chart.",
+							"es": "Además da un motivo para cada gráfico."
 						},
 						"when": {
 							"all": [

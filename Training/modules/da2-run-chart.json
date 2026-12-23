@@ -2630,8 +2630,8 @@
 							"es": "Todavía no"
 						},
 						"descriptor": {
-							"en": "There is no plan that fits the hours.",
-							"es": "No hay un plan que quepa en las horas."
+							"en": "The plan does not fit the hours, or it lets too many bad trays through.",
+							"es": "El plan no cabe en las horas o deja pasar demasiadas bandejas malas."
 						}
 					},
 					{
@@ -2641,8 +2641,8 @@
 							"es": "Correcto"
 						},
 						"descriptor": {
-							"en": "Has a plan within the hours, with a reason for each line.",
-							"es": "Tiene un plan dentro de las horas, con un motivo en cada línea."
+							"en": "Has a plan within the hours that keeps the bad trays few.",
+							"es": "Tiene un plan dentro de las horas que deja pocas bandejas malas."
 						},
 						"when": {
 							"all": [
@@ -2651,7 +2651,7 @@
 									"eq": true
 								},
 								{
-									"metric": "s5:crit.reasons",
+									"metric": "s5:crit.risk",
 									"eq": true
 								}
 							]
@@ -2664,8 +2664,8 @@
 							"es": "Sólido"
 						},
 						"descriptor": {
-							"en": "The plan meets every condition.",
-							"es": "El plan cumple todas las condiciones."
+							"en": "The plan also gives a reason for each line.",
+							"es": "El plan da además un motivo para cada línea."
 						},
 						"when": {
 							"all": [

@@ -272,6 +272,10 @@ static func scale_marks(low: float, high: float) -> Array:
 	var step: float=ten*[1.0,2.0,5.0,10.0].filter(func(n): return n*ten>=rough*0.999999)[0]
 	return range(floori(low/step+0.000001),ceili(high/step-0.000001)+1).map(func(n): return n*step)
 
+## The name of a reading in time order, or its number where the name does not fit: "Hour 12" would be cut to "Hour".
+func short_name(text: String, i: int, width: float) -> String:
+	return text if get_theme_font("font","Label").get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,words).x<=width else str(i+1)
+
 func draw_plot() -> void:
 	var bars: bool=data.kind=="bars"
 	var known: Array=data.marks.filter(func(one): return one.value!=null and one.get("along",0)!=null)
@@ -317,7 +321,7 @@ func draw_plot() -> void:
 	for i in data.marks.size():
 		var one: Dictionary=data.marks[i]
 		var middle: float=area.position.x+slot*(i+0.5)
-		write(one.label,Vector2(middle-slot*0.5+1.0,area.end.y+line_height()*0.85),slot-2.0,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
+		write(one.label if bars else short_name(one.label,i,slot-2.0),Vector2(middle-slot*0.5+1.0,area.end.y+line_height()*0.85),slot-2.0,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
 		var at=null if one.value==null else Vector2(middle,y.call(one.value))
 		if bars and at!=null:
 			draw_rect(Rect2(middle-slot*0.35,at.y,slot*0.7,area.end.y-at.y),INKS[0])

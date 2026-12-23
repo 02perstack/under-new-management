@@ -146,6 +146,20 @@ func plans(m: Dictionary, sid: String, column: String, wanted: int, sound: Calla
 		for k in rival.cells: picks[k.get_slice(".",0)]=rival.cells[k]
 		check(not totals(m,sid,picks),"%s %s: the simple rule '%s' fails" % [m.id,sid,rival.label.en])
 
+## Everything else right, but the plan by a simple rule or with one choice for every row: the lesson is not passed.
+func lazy_plans(m: Dictionary, sid: String, column: String, right: Dictionary) -> void:
+	var tries: Array=Module.scenario(m,sid).task.rivals.map(func(r): return r.cells)
+	for choice in Reg.column(Module.register_spec(m,sid),column).choices:
+		var same: Dictionary={}
+		for row in Module.register_spec(m,sid).rows: same["%s.%s" % [row.id,column]]=str(choice.id)
+		tries.append(same)
+	for cells in tries:
+		var picks: Dictionary={}
+		for k in cells: picks[k.get_slice(".",0)]=cells[k]
+		var book: Dictionary=right.duplicate(true)
+		Rubric.record(book,sid,judge(m,sid,with_reasons(picks,column)),20)
+		check(Rubric.evaluate(m,book,"en").status=="not_passed","%s %s: right figures and the plan %s do not pass" % [m.id,sid,picks])
+
 func da1() -> void:
 	var file:="da1-pareto-analysis.json"
 	var p: Dictionary=Walk.walk(self,file,4,false)
@@ -182,6 +196,7 @@ func da1() -> void:
 		check(rules[1].amounts[r]=={"project":q[0]*q[1]*0.8,"fix":q[0]*q[1]*0.4,"hold":0.0,"leave":0.0},"DA1 s4 %s: the saving is number x cost x share" % r)
 	plans(m,"s4","do",2,func(x): return x.bolt=="hold" and x.label!="project" and x.press=="project")
 	finish(m,file,p,{"s4":with_reasons({"label":"leave","press":"project","scratch":"leave","manual":"fix","bolt":"hold"},"do")})
+	lazy_plans(m,"s4","do",p.book)
 	# The chart follows the player's own order, and an empty table draws nothing.
 	var chart: Dictionary=Module.charts(m,"s1",{"state":{"cells":s1,"order":["label","dent","scratch","fit","unknown"]}},"es")[0]
 	check(chart.marks.map(func(x): return x.value)==[18.0,11.0,6.0,3.0,2.0] and chart.marks[0].label=="Etiqueta" and absf(chart.marks[4].share-99.4)<0.01,"DA1: the chart shows the player's own table "+str(chart.marks))
@@ -216,6 +231,7 @@ func da2() -> void:
 	var f1: Dictionary=Walk.right(Module.scenario(m,"f1"))
 	check(f1.median==8 and f1.useful==12 and f1.runs==2 and f1.longest==6 and absf(f1.now-35/6.0)<0.001 and absf(Stats.mean(wait)-8.5)<0.05,"DA2 f1: "+str(f1))
 	finish(m,file,p,{"s5":with_reasons({"a":"start","b":"split","c":"leave"},"do")})
+	lazy_plans(m,"s5","do",p.book)
 	var drawn_line: Dictionary=Module.charts(m,"f1",{"values":{"median":8.0}},"en")[0]
 	check(drawn_line.lines.size()==1 and drawn_line.lines[0].at==8.0 and Module.charts(m,"f1",{"values":{}},"en")[0].lines.is_empty(),"DA2 f1: the median line appears once the player has worked it out")
 
@@ -255,6 +271,7 @@ func da3() -> void:
 	var f1: Dictionary=Walk.right(Module.scenario(m,"f1"))
 	check(near([f1.lcl,f1.step],[120-0.729*8.23,0.729*8.23/3],0.001) and f1.rule3==0 and f1.rule4==13 and range(1,4).all(func(r): return Stats.run_rule(sample,120,f1.step,r)==0) and absf(f1.alarms-600/152.73)<0.001,"DA3 f1: only the eighth point in a row speaks "+str(f1))
 	finish(m,file,p,{"s4":with_reasons({"torque":"four","fill":"two","label":"one","oven":"two"},"rules")})
+	lazy_plans(m,"s4","rules",p.book)
 	var upset: Dictionary=Module.charts(m,"s1",{"values":{"mean":50.0,"ucl":53.0,"lcl":47.0}},"en")[0]
 	check(upset.lines.size()==3 and range(11).filter(func(i): return upset.marks[i].out)==[6],"DA3 s1: with the player's limits only subgroup 7 gets the other shape")
 
@@ -281,6 +298,7 @@ func on_screen() -> void:
 	var plots: Array=d.find_children("*","Control",true,false).filter(func(c): return c.get_script()==PageChart)
 	check(plots.size()==1,"the chart stands on the page (%d)" % plots.size())
 	if plots.size()==1:
+		check(plots[0].short_name("Hora 12",11,30.0)=="12" and plots[0].short_name("Hora 12",11,300.0)=="Hora 12","a name that does not fit under the chart becomes its number")
 		check(plots[0].data.lines.is_empty(),"no limits before the player has worked them out")
 		var field=d.find_child("item_ucl",true,false)
 		field.text="53"
