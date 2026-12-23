@@ -26449,7 +26449,7 @@
   {
     "id": "ACC-4642",
     "description": "The shift report opens with the result, the true cause and one thing to try",
-    "acceptance": "report_front_page_tests.gd: the first line says how many promises were kept, with the saved copy's number when there is one; a floor without the machines names them, offers Place the missing machines as the main button and gives no advice about machines that are not there; no cause is shown when the record holds none. The status line names the same button.",
+    "acceptance": "report_front_page_tests.gd: the first line says how many promises were kept, with the saved copy's number when there is one; a floor without the machines names them, offers the next shift with placing them as the main button, where a machine can then really be placed, and gives no advice about machines that are not there; no cause is shown when the record holds none. The status line names the same button.",
     "release": "v1",
     "owner": "Interface",
     "status": "implemented",
