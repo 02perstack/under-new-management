@@ -29,6 +29,8 @@ var shown_model
 var confirm_text: String=""
 var confirm_until: int=0
 var now_ms: int=-1
+## Where the bubble was last drawn; the machine tags on the floor keep clear of it.
+var bubble: Rect2
 ## True while an arrow is bobbing, so the floor keeps redrawing.
 var animating: bool=false
 var reader: Control
@@ -65,9 +67,22 @@ func step() -> Dictionary:
 ## What the foreman says now: the confirmation first, then the step's instruction (translated).
 func speech() -> String:
 	if not active(): return ""
+	# The plans are already running: there is nothing to press, and the card says what to watch.
+	if main.running and main.shell.guide_step in [3,5]: return ""
 	if main.shell.guide_step==5 and main.report_dialogs.onward().get("earned",false) and not confirming(): return main.shell.shift_answer("First Shift complete. You kept %d promises and the saved copy kept %d. Press Review for the next step.")
 	if main.shell.guide_step==5 and main.session_ended() and not confirming(): return L.t("First Shift complete. Did shorter walking improve delivery? Try another layout to find out.")
-	return L.t(confirm_text) if confirming() else L.t(step().say)
+	if confirming(): return L.t(confirm_text)
+	if on_card(): return L.t("Now press the four-arrow icon on this card to move Assembly.")
+	if placing(): return L.t("Now click the taped tile, closer to Cutting.")
+	return L.t(step().say)
+
+## The Move step has three presses: the machine, the icon on its card, then the tile. The marks follow them.
+func holds_assembly() -> bool:
+	return active() and main.shell.guide_step==2 and main.selected_station>=0 and main.selected_station==station_index("Assembly")
+
+func placing() -> bool: return holds_assembly() and main.moving
+
+func on_card() -> bool: return holds_assembly() and not main.moving and main.hud.move_action().is_visible_in_tree()
 
 ## The real HUD control a step points at: Run, the Business desk button, or the card's save-a-copy button
 ## (the toolbar's own Fork baseline now lives inside the Business desk).
@@ -76,6 +91,7 @@ func button_named(text: String) -> Button:
 		"Run": return main.play_button
 		"Business": return main.optional_toolbar[0]
 		"Fork baseline": return main.shell.guide_baseline
+		"Relocate": return main.hud.move_action()
 	return null
 
 func station_index(name: String) -> int:
@@ -83,13 +99,22 @@ func station_index(name: String) -> int:
 		if main.model.station_name(main.model.s.stations[index])==name: return index
 	return -1
 
-## The marked target of the current step: {kind: station|button|none, rect: Rect2 in screen space, tile: Vector2i or null}.
+## The marked target of the current step: {kind: station|button|tile|none, rect: Rect2 in screen space, tile: Vector2i or
+## null, card: the card a button stands on}.
 func target() -> Dictionary:
 	if not active(): return {"kind":"none"}
-	var spec: String=step().target
+	var spec: String="button:Relocate" if on_card() else step().target
+	if placing() and move_tile().x>=0:
+		var middle: Vector2=main.floor_camera.iso(Vector2(move_tile()))
+		return {"kind":"tile","tile":move_tile(),"rect":Rect2(middle-Vector2(32,16)*main.zoom,Vector2(64,32)*main.zoom)}
 	if spec.begins_with("button:"):
 		var button: Button=button_named(spec.trim_prefix("button:"))
-		if button!=null and button.is_visible_in_tree(): return {"kind":"button","rect":button.get_global_rect()}
+		if button==main.play_button and main.running: return {"kind":"none"}
+		if button!=null and button.is_visible_in_tree():
+			var found: Dictionary={"kind":"button","rect":button.get_global_rect()}
+			for card in [main.shell.guide_card,main.hud.worker_card]: if card.is_ancestor_of(button): found.card=card.get_global_rect()
+			if on_card(): found.tile=move_tile()
+			return found
 	elif spec.begins_with("station:"):
 		var index: int=station_index(spec.trim_prefix("station:"))
 		if index>=0:
@@ -124,6 +149,7 @@ func move_tile() -> Vector2i:
 func draw() -> void:
 	sync()
 	animating=false
+	bubble=Rect2()
 	if not active(): return
 	var aim: Dictionary=target()
 	var bob: float=0.0
@@ -131,8 +157,10 @@ func draw() -> void:
 		bob=sin(float(clock())/220.0)*4.0
 		animating=true
 	if aim.kind!="none":
-		draw_outline(aim.rect)
-		draw_arrow(aim.rect,bob)
+		# A card lies over the floor and would hide marks behind it; there the button itself is orange.
+		if not aim.has("card"):
+			if aim.kind!="tile": draw_outline(aim.rect)
+			draw_arrow(aim.rect,bob)
 		if aim.has("name"): draw_name(aim.rect,aim.name)
 		if aim.has("tile") and aim.tile.x>=0: draw_tile(aim.tile)
 	draw_bubble(aim)
@@ -183,22 +211,28 @@ func draw_bubble(aim: Dictionary) -> void:
 	var view: Vector2=main.get_viewport_rect().size
 	var anchor: Vector2=aim.rect.get_center() if aim.kind!="none" else Vector2(view.x*0.5,view.y*0.35)
 	# Beside the target: below a HUD button (it sits at the top), to the right of a machine, clamped inside the view.
-	var spot: Vector2=Vector2(anchor.x+aim.rect.size.x*0.5+24.0,anchor.y-box_size.y*0.5) if aim.kind=="station" else Vector2(anchor.x-box_size.x*0.5,(aim.rect.end.y+30.0) if aim.kind=="button" else anchor.y)
+	var spot: Vector2=Vector2(anchor.x+aim.rect.size.x*0.5+24.0,anchor.y-box_size.y*0.5) if aim.kind in ["station","tile"] else Vector2(anchor.x-box_size.x*0.5,(aim.rect.end.y+30.0) if aim.kind=="button" else anchor.y)
+	if aim.has("card"): spot=Vector2(aim.card.position.x-box_size.x-24.0 if anchor.x>view.x*0.5 else aim.card.end.x+24.0,anchor.y-box_size.y*0.5)
 	spot=Vector2(clampf(spot.x,8.0,view.x-box_size.x-8.0),clampf(spot.y,8.0,view.y-box_size.y-8.0))
 	var box: Rect2=Rect2(spot,box_size)
-	# The machine card opens over that spot, so then the bubble hangs below the machine and its name.
+	# The machine card opens over that spot, so then the bubble hangs below the machine and its name, or below the tile.
 	var card: Control=main.hud.worker_card
-	if aim.kind=="station" and card.visible and card.get_global_rect().intersects(box):
-		aim={"kind":"button","rect":aim.rect.grow_side(SIDE_BOTTOM,36.0)}
+	if aim.kind in ["station","tile"] and card.visible and card.get_global_rect().intersects(box):
+		aim={"kind":"button","rect":aim.rect.grow_side(SIDE_BOTTOM,36.0 if aim.kind=="station" else 0.0)}
 		box.position=Vector2(clampf(anchor.x-box_size.x*0.5,8.0,view.x-box_size.x-8.0),aim.rect.end.y+30.0)
 	# The tail points from the bubble at the marked target.
-	if aim.kind=="station":
+	if aim.has("card"):
+		var edge: float=box.end.x if spot.x<anchor.x else box.position.x
+		var middle: float=box.get_center().y
+		Batched.polygon(main,PackedVector2Array([Vector2(aim.card.position.x if spot.x<anchor.x else aim.card.end.x,anchor.y),Vector2(edge,middle-10.0),Vector2(edge,middle+10.0)]),TAPE_INK)
+	elif aim.kind in ["station","tile"]:
 		var cy: float=box.get_center().y
 		Batched.polygon(main,PackedVector2Array([Vector2(aim.rect.end.x+4.0,anchor.y),Vector2(box.position.x,cy-10.0),Vector2(box.position.x,cy+10.0)]),TAPE_INK)
 	elif aim.kind=="button":
 		var cx: float=clampf(anchor.x,box.position.x+16.0,box.end.x-16.0)
 		Batched.polygon(main,PackedVector2Array([Vector2(anchor.x,aim.rect.end.y+6.0),Vector2(cx-10.0,box.position.y),Vector2(cx+10.0,box.position.y)]),TAPE_INK)
-	main.draw_rect(box.grow(2.0),TAPE_INK)
+	bubble=box.grow(2.0)
+	main.draw_rect(bubble,TAPE_INK)
 	main.draw_rect(box,UiTheme.CREAM)
 	main.draw_rect(Rect2(box.position,Vector2(6,box.size.y)),YELLOW)
 	main.draw_multiline_string(font,box.position+Vector2(16,10+font.get_ascent(size)),text,HORIZONTAL_ALIGNMENT_LEFT,across,size,-1,UiTheme.INK)

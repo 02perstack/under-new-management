@@ -15,6 +15,7 @@ const Wellbeing = preload("res://game/sim/crew_wellbeing.gd")
 const CrewLook = preload("res://game/render/crew_look.gd")
 const Practice = preload("res://game/sim/supervised_practice.gd")
 const ConceptIndex=preload("res://game/ui/concept_index.gd")
+const Insights=preload("res://game/ui/report_insights.gd")
 const L = preload("res://game/ui/localization.gd")
 const Status = preload("res://game/ui/status_vocabulary.gd")
 const OperationsUI = preload("res://game/ui/operations_ui.gd")
@@ -486,7 +487,15 @@ func refresh_inventory() -> void:
 	ItemInventoryUI.refresh_controls(main.model,main.warehouse_inventory_button.get_parent())
 	main.warehouse_inventory_button.visible=supply.has("warehouse")
 	var lines: Array[String]=[L.t("MATERIALS AND PURCHASING")]
+	# In the evening the page opens with what the next shift lacks, and the orange button is the one that covers it.
+	var short: Dictionary=Insights.shortages(main.model)
+	if not short.is_empty():
+		if short.lines.is_empty(): lines=[L.t("The next shift has what it needs. Go back and continue.")]
+		else: lines.assign([L.t("BEFORE THE NEXT SHIFT")]+short.lines)
+		lines.append("")
+	main.inventory_panel.find_child("InventoryBack",true,false).theme_type_variation="AccentButton" if short.get("lines",[""]).is_empty() else ""
 	for kind in Model.MATERIALS.size():
+		main.material_buttons[kind].theme_type_variation="AccentButton" if kind in short.get("kinds",[]) else ""
 		var orders: Array=supply.incoming.filter(func(delivery): return delivery.kind==kind)
 		var inbound: int=0
 		for delivery in orders: inbound+=delivery.units
@@ -505,6 +514,7 @@ func refresh_inventory() -> void:
 	var spare_button: Button=main.warehouse_inventory_button.get_parent().get_node_or_null("SparePartButton")
 	if spare_button!=null:
 		spare_button.disabled=supply.get("spare_due",0)>0
+		spare_button.theme_type_variation="AccentButton" if short.get("kinds",[0]).is_empty() and not short.lines.is_empty() else ""
 		spare_button.text=L.t("Spare part on order") if spare_button.disabled else L.f("Order spare part · %s",L.money(Model.SPARE_COST))
 	main.inventory_text.text="\n".join(lines)
 

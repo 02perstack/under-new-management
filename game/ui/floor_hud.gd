@@ -895,6 +895,8 @@ func build_inspector() -> void:
 	for walk in hunts: walk.build(stack,root)
 
 
+func move_action() -> Button: return machine_actions.get_node("InspectMove")
+
 func machine_source(member: String) -> Button:
 	return host.get(member)
 
@@ -1788,6 +1790,8 @@ func gate_guide() -> void:
 		if control.visible or control in previous:
 			control.visible=false
 			gated.append(control)
+	var look: String="AccentButton" if host.foreman.on_card() else "IconButton"
+	if not machine_proxies.is_empty() and move_action().theme_type_variation!=look: move_action().theme_type_variation=look
 	var menu: PopupMenu=host.game_menu.get_popup()
 	for id in host.shell.GUIDE_BLOCKED_MENU: menu.set_item_disabled(menu.get_item_index(id),guiding)
 	var fresh: bool=guiding and host.shell.guide_step==4
