@@ -139,9 +139,9 @@ func run() -> void:
 	Walk.grade(self,"le16-oee.json",p16)
 
 	# LE2: the eight wastes (register and a follow-up calculation)
-	var p2: Dictionary=Walk.walk(self,"le2-eight-wastes.json",2,false)
+	var p2: Dictionary=Walk.walk(self,"le2-eight-wastes.json",3,false)
 	var m2: Dictionary=p2.module
-	check(m2.tier=="C" and m2.scenarios.size()==2 and m2.registers.walk.columns[0].choices.size()==8,"LE2 is a tier C lesson with a sorting case, a planning case and the eight wastes as choices")
+	check(m2.tier=="C" and m2.scenarios.size()==3 and m2.registers.walk.columns[0].choices.size()==8,"LE2 is a tier C lesson with a sorting case, a planning case, a judging case and the eight wastes as choices")
 	var spec: Dictionary=Module.register_spec(m2,"s1")
 	var cells: Dictionary={}
 	var rows_minutes: Array=[]
@@ -161,10 +161,19 @@ func run() -> void:
 	Rubric.record(book,"f1",follow.metrics,2)
 	var fixes: Dictionary={"r1":"leave","r2":"fix","r3":"fix","r4":"fix","r5":"leave","r6":"leave"}
 	create(m2,"s2","action",[fixes,fixes.merged({"r2":"leave","r6":"fix"},true)],[["recover",fixes.merged({"r4":"leave"},true)],["hours",fixes.merged({"r1":"fix"},true)]],"easiest_first",{"book":book,"wrong":Rubric.new_book()})
+	var verdicts: Dictionary={"p1":"needed","p2":"moves","p3":"removes","p4":"moves","p5":"removes"}
+	Rubric.record(book,"s3",plan(m2,"s3","verdict",verdicts),12)
+	for slip in [["p1","removes","needed_is_waste"],["p2","removes","overproduction_is_good"],["p4","removes","moved_is_removed"]]:
+		var judged: Dictionary=Rubric.new_book()
+		Rubric.record(judged,"s3",plan(m2,"s3","verdict",verdicts.merged({slip[0]:slip[1]},true)),1)
+		check(Rubric.misconceptions(m2,judged,"en").map(func(x): return x.id)==[slip[2]],"LE2 s3: a wrong judgement on %s names '%s'" % [slip[0],slip[2]])
+	var pallets: Dictionary=cells.duplicate()
+	pallets[Reg.key("r6","waste")]="transport"
+	check(Module.check_task(m2,"s1",{"state":{"cells":pallets,"order":order}},"en").metrics["ok.r6.waste"],"LE2 s1: the moved pallets are accepted as transportation too")
 	var score: Dictionary=Rubric.evaluate(m2,book,"en")
 	check(score.status=="passed" and score.pct>=99.0 and Rubric.misconceptions(m2,book,"en").is_empty(),"LE2: right work passes with no misconception")
 	# each slip is named by its row
-	for slip in [["r1","motion","transport_is_motion"],["r3","waiting","overproduction_is_good"],["r5","processing","busy_is_value"]]:
+	for slip in [["r1","motion","transport_is_motion"],["r3","inventory","stock_not_the_run"],["r5","processing","rework_is_a_step"]]:
 		var wrong: Dictionary=cells.duplicate()
 		wrong[Reg.key(slip[0],"waste")]=slip[1]
 		var bk: Dictionary=Rubric.new_book()
@@ -178,6 +187,7 @@ func run() -> void:
 	Rubric.record(wb,"s1",Module.check_task(m2,"s1",{"state":{"cells":bad,"order":order.duplicate()}},"en").metrics,1)
 	Rubric.record(wb,"f1",Module.check_task(m2,"f1",{"values":{"waiting_min":1,"processing_min":1,"total_min":1}},"en").metrics,2)
 	Rubric.record(wb,"s2",Module.check_task(m2,"s2",{"state":{"cells":{},"order":[]}},"en").metrics,1)
+	Rubric.record(wb,"s3",Module.check_task(m2,"s3",{"state":{"cells":{},"order":[]}},"en").metrics,1)
 	check(Rubric.evaluate(m2,wb,"en").status=="not_passed","LE2: all-wrong sorting does not pass")
 	check(Module.export_markdown(m2,"en").contains("**%s**" % Walk.label_of(m2)) and Module.spanish_gaps(m2).is_empty(),"LE2: instructor export and Spanish are complete")
 
