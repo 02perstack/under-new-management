@@ -14,6 +14,7 @@ func run() -> void:
 	pr11()
 	pr15()
 	pr12()
+	for id in ["pr11-wip-limits","pr15-load-and-queues","pr12-yield-and-scrap"]: typed(Module.load_file(Module.DIR+id+".json").module)
 	await pages()
 	if failures.is_empty(): print("PASS: flow modules %d checks: ACC-4760" % checks)
 	quit(0 if failures.is_empty() else 1)
@@ -24,6 +25,14 @@ func decide(m: Dictionary, sid: String, played: Dictionary) -> void:
 	options.sort_custom(func(a,b): return int(a.level)<int(b.level))
 	Rubric.record(played.wrong,sid,Module.check_task(m,sid,{"choice":options[0].id},"en").metrics,10)
 	Rubric.record(played.book,sid,Module.check_task(m,sid,{"choice":options.back().id},"en").metrics,10)
+
+## A listed mistake that the box refuses would never be explained (a wait of -132 minutes was one).
+func typed(m: Dictionary) -> void:
+	for spec in m.registers.values():
+		for k in spec.answer.cells:
+			var at: PackedStringArray=k.split(".")
+			for given in spec.answer.cells[k].get("errors",{}):
+				check(Reg.set_cell(spec,{"cells":{}},at[0],at[1],float(given) if given.is_valid_float() else given)=="","%s: %s can be entered in %s" % [m.id,given,k])
 
 func near(a: float, b: float, by: float=0.001) -> bool:
 	return absf(a-b)<=by

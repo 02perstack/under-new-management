@@ -135,7 +135,7 @@
 			},
 			{
 				"en": "The shares are treated as exact. In a real week scrap comes in bunches. The Zurich slides show that this alone lowers the output below the sum on paper.",
-				"es": "Las partes se tratan como exactas. En una semana real la chatarra llega a rachas. Las diapositivas de Zúrich muestran que solo eso ya baja la producción respecto a la cuenta en papel."
+				"es": "Los porcentajes se tratan como exactos. En una semana real la chatarra llega a rachas. Las diapositivas de Zúrich muestran que solo eso ya baja la producción respecto a la cuenta en papel."
 			},
 			{
 				"en": "Where the method stops working: with few parts a week one bad part moves the yield a lot.",
@@ -288,12 +288,16 @@
 				{
 					"en": "Painting: a gauge costs 500 dollars and saves 50 a month. Removing the cause costs 1,500 and saves 350.",
 					"es": "Pintura: un calibre cuesta 500 dólares y ahorra 50 al mes. Quitar la causa cuesta 1500 y ahorra 350."
+				},
+				{
+					"en": "Fill in the last column for every step, also where you change nothing.",
+					"es": "Rellena la última columna en todos los pasos, también donde no cambies nada."
 				}
 			],
 			"data": {},
 			"imperfect": {
-				"en": "The savings are the engineer's estimates, one step at a time. Two fixes together save a little less than their sum, because the same part can only be saved once.",
-				"es": "Los ahorros son estimaciones de la ingeniera, paso por paso. Dos mejoras juntas ahorran algo menos que su suma, porque la misma pieza solo se salva una vez."
+				"en": "The savings are the engineer's estimates, one step at a time. Two fixes together save a little less than their sum, because the same part can only be saved once. The plan is scored on the plain sum.",
+				"es": "Los ahorros son estimaciones de la ingeniera, paso por paso. Dos mejoras juntas ahorran algo menos que su suma, porque la misma pieza solo se salva una vez. El plan se puntúa con la suma simple."
 			},
 			"task": {
 				"type": "register",
@@ -388,7 +392,7 @@
 			},
 			"brief": {
 				"en": "On the last day of the month a welding machine turns out to have been set wrong. 40 finished housings may leak. The customer expects them tomorrow. What do you do?",
-				"es": "El último día del mes se descubre que una máquina de soldar estaba mal ajustada. 40 carcasas terminadas pueden perder. El cliente las espera mañana. ¿Qué haces?"
+				"es": "El último día del mes se descubre que una máquina de soldar estaba mal ajustada. 40 carcasas terminadas pueden tener fugas. El cliente las espera mañana. ¿Qué haces?"
 			},
 			"sheet": [
 				{
@@ -1327,7 +1331,7 @@
 						],
 						"why": {
 							"en": "82,000 / 722 = 113.57 dollars.",
-							"es": "82000 / 722 = 113,57 dólares."
+							"es": "82.000 / 722 = 113,57 dólares."
 						},
 						"errors": {
 							"82": {
@@ -1364,7 +1368,7 @@
 						],
 						"why": {
 							"en": "73,600 / 722 = 101.94 dollars.",
-							"es": "73600 / 722 = 101,94 dólares."
+							"es": "73.600 / 722 = 101,94 dólares."
 						},
 						"errors": {
 							"73.6": {
@@ -1401,7 +1405,7 @@
 						],
 						"why": {
 							"en": "81,120 / 722 = 112.35 dollars.",
-							"es": "81120 / 722 = 112,35 dólares."
+							"es": "81.120 / 722 = 112,35 dólares."
 						},
 						"errors": {
 							"81.12": {
@@ -1438,7 +1442,7 @@
 						],
 						"why": {
 							"en": "74,720 / 722 = 103.49 dollars.",
-							"es": "74720 / 722 = 103,49 dólares."
+							"es": "74.720 / 722 = 103,49 dólares."
 						},
 						"errors": {
 							"74.72": {
@@ -1576,8 +1580,8 @@
 							"cause"
 						],
 						"why": {
-							"en": "More than half of the loss starts here. No other plan reaches 5,500 a month.",
-							"es": "Más de la mitad de la pérdida empieza aquí. Ningún otro plan llega a 5500 al mes."
+							"en": "More than half of the loss starts here. No other plan within 4,000 dollars reaches 5,500 a month.",
+							"es": "Más de la mitad de la pérdida empieza aquí. Ningún otro plan de hasta 4000 dólares llega a 5500 al mes."
 						},
 						"errors": {
 							"gauge": {

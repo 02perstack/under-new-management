@@ -315,7 +315,7 @@
 			"sheet": [
 				{
 					"en": "Repair desk: 20 minutes a job, variation factor 2, wait at most 60 minutes.",
-					"es": "Reparaciones: 20 minutos por trabajo, factor de variación 2, espera máxima de 60 minutos."
+					"es": "Taller de reparaciones: 20 minutos por trabajo, factor de variación 2, espera máxima de 60 minutos."
 				},
 				{
 					"en": "Standard frames: 20 minutes, variation factor 0.25, wait at most 45 minutes.",
@@ -1082,13 +1082,13 @@
 						},
 						"errors": {
 							"96": {
-								"en": "A tenth less work does not mean a tenth less waiting. The load factor falls from 9 to 4.",
-								"es": "Una décima parte menos de trabajo no es una décima parte menos de espera. El factor de carga baja de 9 a 4.",
+								"en": "Ten points less load does not mean a tenth less waiting. The load factor falls from 9 to 4.",
+								"es": "Diez puntos menos de carga no son una décima parte menos de espera. El factor de carga baja de 9 a 4.",
 								"misconception": "straight_line"
 							},
 							"97.2": {
-								"en": "A tenth less work does not mean a tenth less waiting. The load factor falls from 9 to 4.",
-								"es": "Una décima parte menos de trabajo no es una décima parte menos de espera. El factor de carga baja de 9 a 4.",
+								"en": "Ten points less load does not mean a tenth less waiting. The load factor falls from 9 to 4.",
+								"es": "Diez puntos menos de carga no son una décima parte menos de espera. El factor de carga baja de 9 a 4.",
 								"misconception": "straight_line"
 							}
 						}
@@ -1575,13 +1575,13 @@
 								"es": "Al 0% el área no hace nada."
 							},
 							"95": {
-								"en": "So little is left free that one long job blocks the rest of the day.",
-								"es": "Queda tan poco libre que un trabajo largo bloquea el resto del día.",
+								"en": "At 95% the wait is 760 minutes, not 60.",
+								"es": "Al 95% la espera es de 760 minutos, no 60.",
 								"misconception": "full_is_best"
 							},
 							"98": {
-								"en": "So little is left free that one long job blocks the rest of the day.",
-								"es": "Queda tan poco libre que un trabajo largo bloquea el resto del día.",
+								"en": "At 98% the wait is 1,960 minutes, not 60.",
+								"es": "Al 98% la espera es de 1960 minutos, no 60.",
 								"misconception": "full_is_best"
 							},
 							"70": {
@@ -1654,13 +1654,13 @@
 								"es": "Al 0% el área no hace nada."
 							},
 							"95": {
-								"en": "So little is left free that one long job blocks the rest of the day.",
-								"es": "Queda tan poco libre que un trabajo largo bloquea el resto del día.",
+								"en": "At 95% the wait is 95 minutes, not 45.",
+								"es": "Al 95% la espera es de 95 minutos, no 45.",
 								"misconception": "full_is_best"
 							},
 							"98": {
-								"en": "So little is left free that one long job blocks the rest of the day.",
-								"es": "Queda tan poco libre que un trabajo largo bloquea el resto del día.",
+								"en": "At 98% the wait is 245 minutes, not 45.",
+								"es": "Al 98% la espera es de 245 minutos, no 45.",
 								"misconception": "full_is_best"
 							}
 						}
@@ -1708,13 +1708,13 @@
 								"es": "Al 0% el área no hace nada."
 							},
 							"95": {
-								"en": "So little is left free that one long job blocks the rest of the day.",
-								"es": "Queda tan poco libre que un trabajo largo bloquea el resto del día.",
+								"en": "At 95% the wait is 228 minutes, not 48.",
+								"es": "Al 95% la espera es de 228 minutos, no 48.",
 								"misconception": "full_is_best"
 							},
 							"98": {
-								"en": "So little is left free that one long job blocks the rest of the day.",
-								"es": "Queda tan poco libre que un trabajo largo bloquea el resto del día.",
+								"en": "At 98% the wait is 588 minutes, not 48.",
+								"es": "Al 98% la espera es de 588 minutos, no 48.",
 								"misconception": "full_is_best"
 							},
 							"85": {
@@ -1772,13 +1772,13 @@
 								"es": "Al 0% el área no hace nada."
 							},
 							"95": {
-								"en": "So little is left free that one long job blocks the rest of the day.",
-								"es": "Queda tan poco libre que un trabajo largo bloquea el resto del día.",
+								"en": "At 95% the wait is 95 minutes, not 15.",
+								"es": "Al 95% la espera es de 95 minutos, no 15.",
 								"misconception": "full_is_best"
 							},
 							"98": {
-								"en": "So little is left free that one long job blocks the rest of the day.",
-								"es": "Queda tan poco libre que un trabajo largo bloquea el resto del día.",
+								"en": "At 98% the wait is 245 minutes, not 15.",
+								"es": "Al 98% la espera es de 245 minutos, no 15.",
 								"misconception": "full_is_best"
 							},
 							"80": {
@@ -1843,7 +1843,7 @@
 				{
 					"id": "wait",
 					"kind": "number",
-					"min": 0,
+					"min": -9999,
 					"max": 99999,
 					"width": 130,
 					"label": {
@@ -2034,6 +2034,11 @@
 							"es": "No hay cifra honesta: la espera crece todo el día."
 						},
 						"errors": {
+							"-132": {
+								"en": "Above 100% the formula gives nonsense. It only works for a load below 100%.",
+								"es": "Por encima del 100% la fórmula da un disparate. Solo sirve con una carga menor del 100%.",
+								"misconception": "it_settles"
+							},
 							"132": {
 								"en": "Above 100% the formula gives nonsense. It only works for a load below 100%.",
 								"es": "Por encima del 100% la fórmula da un disparate. Solo sirve con una carga menor del 100%.",
