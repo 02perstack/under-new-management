@@ -624,25 +624,25 @@
       "research": {
         "duties": [
           {
-            "text": "Plans, directs and coordinates production activities, including quality, cost, schedule and staffing.",
+            "text": "Directs production, decides staffing, inventory and work procedures from orders and schedules, sets budgets and monitors product standards.",
             "source": "onet-11-3051"
           }
         ],
         "rhythm": [
           {
-            "text": "Regular review of production, quality and cost against plan, with decisions escalated to and from supervisors.",
+            "text": "Reviews production, quality and maintenance reports to find problems, and confers with staff to solve them.",
             "source": "onet-11-3051"
           }
         ],
         "authority": [
           {
-            "text": "Top management assigns and communicates responsibilities and authorities for the management system's roles.",
-            "source": "iso-9001"
+            "text": "OSHA recommends that management defines safety responsibilities and authorities and communicates them regularly. The game models a manager's authority as a spending limit and a list of allowed actions.",
+            "source": "osha-rp-2016"
           }
         ],
         "safety": [
           {
-            "text": "Management leadership of the safety programme and worker participation are the first elements of OSHA's recommended practices.",
+            "text": "Management leadership and worker participation are the first two core elements of OSHA's recommended practices.",
             "source": "osha-rp-2016"
           }
         ],
@@ -650,20 +650,18 @@
           {
             "id": "onet-11-3051",
             "publisher": "U.S. Department of Labor, O*NET",
-            "title": "Summary report for 11-3051.00, Industrial Production Managers",
-            "read_in_this_build": false
-          },
-          {
-            "id": "iso-9001",
-            "publisher": "ISO",
-            "title": "ISO 9001:2015 Quality management systems, clause 5.3",
-            "read_in_this_build": false
+            "title": "Industrial Production Managers, 11-3051.00, updated 2026",
+            "url": "https://www.onetonline.org/link/summary/11-3051.00",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
             "id": "osha-rp-2016",
             "publisher": "U.S. OSHA",
-            "title": "Recommended Practices for Safety and Health Programs (2016)",
-            "read_in_this_build": false
+            "title": "Recommended Practices for Safety and Health Programs, OSHA 3885, October 2016",
+            "url": "https://www.osha.gov/sites/default/files/publications/OSHA3885.pdf",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           }
         ]
       },
