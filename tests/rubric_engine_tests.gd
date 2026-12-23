@@ -42,6 +42,9 @@ func run() -> void:
 	var failed: Dictionary=Rubric.evaluate(module,book)
 	check(failed.status=="not_passed" and failed.outcomes[0].transfer==false and failed.outcomes[1].transfer==null,"a failed unfamiliar case: not passed, the tested outcome shows transfer false")
 	check(Rubric.misconceptions(module,book,"en").any(func(m): return m.scenario=="f1"),"the follow-up slip is named too")
+	var elsewhere: Dictionary=module.duplicate(true)
+	for x in elsewhere.misconceptions: x.exposed_by=["s1"]
+	check(Rubric.misconceptions(elsewhere,book,"en").all(func(x): return x.scenario=="s1") and Rubric.misconceptions(elsewhere,book,"en").size()==1,"a slip is named only in the scenarios built to expose it")
 	attempt(book,"f1",{"values":{"mtbf":533.33}})
 	var passed: Dictionary=Rubric.evaluate(module,book)
 	check(passed.status=="passed" and passed.outcomes[0].transfer==true and passed.follow_up.attempted,"the unfamiliar case passed: module passed")
