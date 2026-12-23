@@ -366,6 +366,14 @@ static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictio
 		for row in result.issued:
 			var gone: Array=range(row.short.size()).filter(func(i): return row.short[i]>0).map(func(i): return L.f("%s past the date on day %d.",[L.num(row.short[i]),i+1]))
 			label("%s. %s %s. %s" % [L.f("Lot %s",row.name),L.t("Left after each day:"),", ".join(row.left.map(func(n): return L.num(n)))," ".join(gone)],feedback)
+	if result.has("network"): # the jobs on the clock, drawn and written: from the player's own links, hours or starts
+		var chain: Array=result.network.filter(func(bar): return not bar.open).map(func(bar): return bar.name)
+		feedback.add_child(PageChart.network(L.t("Your plan on the clock"),result.network))
+		label(L.f("Your plan is done after %s hours. Jobs without spare time: %s.",[L.num(result.network.map(func(bar): return bar.to).max()),", ".join(chain)]),feedback)
+		for bar in result.network: label(L.f("%s: hour %s to %s.",[bar.name,L.num(bar.from),L.num(bar.to)]),feedback)
+	if result.has("path"): # what is in the bank week by week, drawn and written
+		feedback.add_child(PageChart.readings(L.t("In the bank at the end of each week"),result.path))
+		label("%s %s" % [L.t("In the bank at the end of each week:"),", ".join(result.path.map(func(n): return ("-" if n<0 else "")+L.money(absi(roundi(n)))))],feedback)
 	if not result.has("register"): # a register shows its own marks
 		var asked: Dictionary={} # each number's question; a decision or a diagram has only one
 		for item in Module.scenario(ctx.module,ctx.scenario).task.get("items",[]): asked[item.id]=Text.pick(item.label,lang())+": "

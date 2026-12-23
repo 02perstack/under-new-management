@@ -1,0 +1,2391 @@
+{
+	"id": "pj1-critical-path",
+	"kind": "method_module",
+	"method_id": "PJ1",
+	"tier": "A",
+	"wave": 2,
+	"title": {
+		"en": "Critical Path: a New Machine in One Weekend (PJ1)",
+		"es": "Ruta crítica: una máquina nueva en un fin de semana (PJ1)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Adding and subtracting hours on a clock. No earlier lesson is needed.",
+		"es": "Sumar y restar horas en un reloj. No hace falta ninguna lección anterior."
+	},
+	"outcomes": [
+		{
+			"id": "link",
+			"bloom": "apply",
+			"text": {
+				"en": "Turn what a crew says into a network of jobs that wait for each other.",
+				"es": "Convertir lo que dice un equipo en una red de tareas que se esperan unas a otras."
+			}
+		},
+		{
+			"id": "times",
+			"bloom": "analyse",
+			"text": {
+				"en": "Work out earliest and latest starts, find the critical path and read spare time.",
+				"es": "Calcular los inicios más tempranos y más tardíos, hallar la ruta crítica y leer el margen."
+			}
+		},
+		{
+			"id": "shorten",
+			"bloom": "evaluate",
+			"text": {
+				"en": "After a delay, decide which jobs to shorten and at what price, and which never to shorten.",
+				"es": "Tras un retraso, decidir qué tareas acortar y a qué precio, y cuáles no acortar nunca."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Write a timetable that also works with one crane and one electrician.",
+				"es": "Escribir un horario que también funcione con una grúa y una persona electricista."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Hendrickson, C. (Carnegie Mellon University), 'Project Management for Construction', web edition, chapter 10, 'Fundamental Scheduling Procedures', sections 10.2 to 10.4 and 10.9, tables 10-2 and 10-3",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.cmu.edu/cee/projects/PMbook/10_Fundamental_Scheduling_Procedures.html",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Hendrickson, C. (Carnegie Mellon University), 'Project Management for Construction', web edition, chapter 11, 'Advanced Scheduling Techniques', sections 11.2 to 11.4, example 11-5",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.cmu.edu/cee/projects/PMbook/11_Advanced_Scheduling_Techniques.html",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Beasley, J. E. (Imperial College and Brunel University), OR-Notes, 'Network analysis - activity on node', web page, no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://people.brunel.ac.uk/~mastjjb/jeb/or/netaon.html",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Beasley, J. E. (Imperial College and Brunel University), OR-Notes, 'Network analysis - cost/time tradeoff', web page, no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://people.brunel.ac.uk/~mastjjb/jeb/or/netcpm.html",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Which hours to buy: Hendrickson takes the cheapest step on the critical path again and again, and checks that this gives the best plan in his example. Beasley warns that it is only sure to work while there is one critical path. After that you have to compare combinations.",
+			"es": "Qué horas comprar: Hendrickson toma una y otra vez el paso más barato de la ruta crítica y comprueba que en su ejemplo da el mejor plan. Beasley advierte que solo es seguro mientras hay una única ruta crítica. Después hay que comparar combinaciones."
+		},
+		{
+			"en": "One time for each job, or three: Beasley's pages and Hendrickson's chapter 10 use one. Chapter 11 of Hendrickson also uses a best, a likely and a worst time. On his nine jobs that gives 30.0 days, and 500 simulated projects give 30.9: looking at one path alone promises too much.",
+			"es": "Un tiempo por tarea o tres: las páginas de Beasley y el capítulo 10 de Hendrickson usan uno. El capítulo 11 de Hendrickson usa también un tiempo mejor, uno probable y uno peor. Con sus nueve tareas eso da 30,0 días, y 500 proyectos simulados dan 30,9: mirar una sola ruta promete demasiado."
+		},
+		{
+			"en": "Spare time: Hendrickson keeps three kinds apart (free, independent and total). Beasley gives one figure and calls it slack. This lesson uses the total.",
+			"es": "El margen: Hendrickson distingue tres clases (libre, independiente y total). Beasley da una sola cifra, la holgura. Esta lección usa la total."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Jobs and links, earliest and latest starts, total spare time, the critical path, delays, the price of shorter jobs, and one shared crane.",
+				"es": "Tareas y enlaces, inicios más tempranos y más tardíos, margen total, ruta crítica, retrasos, el precio de acortar tareas y una grúa compartida."
+			},
+			{
+				"en": "Case 2 uses the hours and the order of a published university example with nine jobs. The story is our own. All other figures are the module's own.",
+				"es": "El caso 2 usa las horas y el orden de un ejemplo universitario publicado con nueve tareas. La historia es nuestra. Las demás cifras son del propio módulo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Best, likely and worst times (PERT) and simulation: chapter 11 of Hendrickson shows both. Free and independent float. Links with overlap or waiting time. Levelling many people over many weeks, and planned against earned cost.",
+				"es": "Tiempos mejor, probable y peor (PERT) y simulación: el capítulo 11 de Hendrickson muestra ambos. Margen libre e independiente. Enlaces con solape o espera. Nivelar a muchas personas durante muchas semanas, y coste previsto frente a valor ganado."
+			},
+			{
+				"en": "How to lock off power, lift a machine or test a guard. The safety lessons on energy isolation, lifting and machine guarding teach that.",
+				"es": "Cómo bloquear la energía, levantar una máquina o probar una protección. Eso lo enseñan las lecciones de seguridad sobre aislamiento de energía, izado y protección de máquinas."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Each job has one sure time and a fixed price for each hour saved. Real jobs vary, and the last hour saved usually costs more than the first.",
+				"es": "Cada tarea tiene un solo tiempo seguro y un precio fijo por hora ahorrada. En la realidad varían, y la última hora ahorrada suele costar más que la primera."
+			},
+			{
+				"en": "A job waits only for others to end completely. More people on a job always make it shorter here, up to a limit. In a tight space they can get in each other's way.",
+				"es": "Una tarea solo espera a que otras acaben del todo. Aquí más gente siempre acorta una tarea, hasta un límite. En un espacio estrecho pueden estorbarse."
+			},
+			{
+				"en": "The method stops working when people or machines are shared: then the network gives the shortest time imaginable, not a plan. Case 4 shows it.",
+				"es": "El método deja de bastar cuando se comparten personas o máquinas: entonces la red da el tiempo más corto imaginable, no un plan. Lo muestra el caso 4."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "A new press in one weekend",
+				"es": "Una prensa nueva en un fin de semana"
+			},
+			"brief": {
+				"en": "The line stops on Friday at 18:00. The new press must make parts 34 hours later. Read what the crew says and link the jobs: from the job that must be done first, to the job that waits for it. Jobs that do not wait for each other can run at the same time.",
+				"es": "La línea para el viernes a las 18:00. La prensa nueva debe fabricar piezas 34 horas después. Lee lo que dice el equipo y enlaza las tareas: desde la que debe acabar primero hasta la que la espera. Las tareas que no se esperan pueden hacerse a la vez."
+			},
+			"sheet": [
+				{
+					"en": "Lock power off, 2 hours. Until then nobody touches the old press or goes near the old cable.",
+					"es": "Cortar y bloquear la energía, 2 horas. Hasta entonces nadie toca la prensa vieja ni se acerca al cable viejo."
+				},
+				{
+					"en": "Old press out, 6 hours. Under it the floor is cracked. Mend floor, 10 hours: you cannot reach the cracks while the old press stands there.",
+					"es": "Sacar la prensa vieja, 6 horas. Debajo, el piso está agrietado. Reparar el piso, 10 horas: no se llega a las grietas mientras la prensa vieja siga ahí."
+				},
+				{
+					"en": "Unpack press, 4 hours. That is done in the yard and needs no power.",
+					"es": "Desembalar la prensa, 4 horas. Se hace en el patio y no necesita energía."
+				},
+				{
+					"en": "Build panel, 20 hours. The parts for the control panel are in the crate with the press.",
+					"es": "Armar el tablero, 20 horas. Las piezas del tablero de control vienen en la caja de la prensa."
+				},
+				{
+					"en": "Lay cable, 8 hours. The new cable goes where the old one was.",
+					"es": "Tender el cable, 8 horas. El cable nuevo va por donde iba el viejo."
+				},
+				{
+					"en": "Set press, 5 hours. It needs the unpacked press and a firm floor.",
+					"es": "Poner la prensa en su sitio, 5 horas. Hace falta la prensa desembalada y un piso firme."
+				},
+				{
+					"en": "Connect, 4 hours: cable, panel and press come together.",
+					"es": "Conectar, 4 horas: se unen cable, tablero y prensa."
+				},
+				{
+					"en": "Test run, 5 hours, with the guards on. It comes last.",
+					"es": "Prueba, 5 horas, con las protecciones puestas. Va al final."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The hours are the crew's guesses. Nobody has seen the floor under the old press.",
+				"es": "Las horas son cálculos a ojo del equipo. Nadie ha visto el piso bajo la prensa vieja."
+			},
+			"task": {
+				"type": "diagram",
+				"meaning": "order",
+				"nodes": [
+					{
+						"id": "off",
+						"label": {
+							"en": "Lock power off",
+							"es": "Cortar energía"
+						}
+					},
+					{
+						"id": "out",
+						"label": {
+							"en": "Old press out",
+							"es": "Sacar la vieja"
+						}
+					},
+					{
+						"id": "floor",
+						"label": {
+							"en": "Mend floor",
+							"es": "Reparar piso"
+						}
+					},
+					{
+						"id": "crate",
+						"label": {
+							"en": "Unpack press",
+							"es": "Desembalar"
+						}
+					},
+					{
+						"id": "cable",
+						"label": {
+							"en": "Lay cable",
+							"es": "Tender cable"
+						}
+					},
+					{
+						"id": "panel",
+						"label": {
+							"en": "Build panel",
+							"es": "Armar tablero"
+						}
+					},
+					{
+						"id": "place",
+						"label": {
+							"en": "Set press",
+							"es": "Poner prensa"
+						}
+					},
+					{
+						"id": "wire",
+						"label": {
+							"en": "Connect",
+							"es": "Conectar"
+						}
+					},
+					{
+						"id": "test",
+						"label": {
+							"en": "Test run",
+							"es": "Prueba"
+						}
+					}
+				],
+				"times": {
+					"off": 2,
+					"out": 6,
+					"floor": 10,
+					"crate": 4,
+					"cable": 8,
+					"panel": 20,
+					"place": 5,
+					"wire": 4,
+					"test": 5
+				},
+				"accept": [
+					[
+						[
+							"off",
+							"out"
+						],
+						[
+							"out",
+							"floor"
+						],
+						[
+							"off",
+							"cable"
+						],
+						[
+							"crate",
+							"panel"
+						],
+						[
+							"floor",
+							"place"
+						],
+						[
+							"crate",
+							"place"
+						],
+						[
+							"place",
+							"wire"
+						],
+						[
+							"cable",
+							"wire"
+						],
+						[
+							"panel",
+							"wire"
+						],
+						[
+							"wire",
+							"test"
+						]
+					]
+				],
+				"why": {
+					"en": "Ask of each job: what has to be there before I can begin? Link only that. The order of the list on the page means nothing.",
+					"es": "Pregunta en cada tarea: ¿qué debe estar listo para poder empezar? Enlaza solo eso. El orden de la lista no significa nada."
+				}
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Moving the packing line",
+				"es": "El traslado de la línea de empaque"
+			},
+			"brief": {
+				"en": "The packing line moves to the next hall. The links are drawn already. Work forward for the earliest start of each job. Then work back from the end for the latest start that does not make the whole move later.",
+				"es": "La línea de empaque pasa a la nave de al lado. Los enlaces ya están puestos. Avanza para hallar el inicio más temprano de cada tarea. Luego retrocede desde el final para hallar el inicio más tardío que no retrasa el traslado."
+			},
+			"sheet": [
+				{
+					"en": "Clock: hour 0 is when the line stops.",
+					"es": "Reloj: la hora 0 es cuando para la línea."
+				},
+				{
+					"en": "Forward: a job starts when the last job before it is done. Start + hours = done.",
+					"es": "Hacia delante: una tarea empieza cuando acaba la última de las anteriores. Inicio + horas = fin."
+				},
+				{
+					"en": "Backward: H and I come last. They may end when the whole move ends, and not later.",
+					"es": "Hacia atrás: H e I son las últimas. Pueden acabar cuando acaba todo el traslado, no más tarde."
+				},
+				{
+					"en": "Critical means: no spare hours. Those jobs form the longest chain.",
+					"es": "Crítica significa: sin horas de margen. Esas tareas forman la cadena más larga."
+				},
+				{
+					"en": "There are enough people for all jobs that run at the same time.",
+					"es": "Hay gente suficiente para todas las tareas que coinciden."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Each job has one time, as if it were sure. The team that lays the pipes has never done it in this hall.",
+				"es": "Cada tarea tiene un solo tiempo, como si fuera seguro. El equipo de las tuberías nunca ha trabajado en esta nave."
+			},
+			"task": {
+				"type": "register",
+				"register": "move"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Two messages on Friday night",
+				"es": "Dos mensajes el viernes por la noche"
+			},
+			"brief": {
+				"en": "Back to the press. The floor is worse than anyone thought: 16 hours, not 10. And the truck is 3 hours late, so unpacking ends at hour 7. The plan now ends at hour 38. At hour 34 the customer's truck is at the gate. Each hour late costs $400. Which hours do you buy?",
+				"es": "Volvemos a la prensa. El piso está peor de lo que se pensaba: 16 horas, no 10. Y el camión llega 3 horas tarde, así que se acaba de desembalar a la hora 7. El plan termina ahora a la hora 38. A la hora 34 el camión del cliente está en la puerta. Cada hora de retraso cuesta 400 $. ¿Qué horas compras?"
+			},
+			"sheet": [
+				{
+					"en": "You buy an hour with more people, a second crane or fast-setting concrete. You pay for every hour you type.",
+					"es": "Una hora se compra con más gente, una segunda grúa o cemento rápido. Pagas cada hora que escribas."
+				},
+				{
+					"en": "Hours above the limit of a job cost money and save nothing.",
+					"es": "Las horas por encima del límite de una tarea cuestan dinero y no ahorran nada."
+				},
+				{
+					"en": "Type 0 where you buy nothing.",
+					"es": "Escribe 0 donde no compres nada."
+				},
+				{
+					"en": "The test run proves that the guards stop the press. A shorter one leaves that out.",
+					"es": "La prueba demuestra que las protecciones detienen la prensa. Si se acorta, eso no se comprueba."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The prices are quick quotes by phone. And '16 hours' for the floor is a guess too.",
+				"es": "Los precios son ofertas rápidas por teléfono. Y las «16 horas» del piso también son un cálculo a ojo."
+			},
+			"task": {
+				"type": "register",
+				"register": "buy",
+				"network": {
+					"sets": "cut",
+					"column": "cut",
+					"tasks": {
+						"off": {
+							"time": 2,
+							"after": [],
+							"price": 0,
+							"cut": 0
+						},
+						"out": {
+							"time": 6,
+							"after": [
+								"off"
+							],
+							"price": 90,
+							"cut": 2
+						},
+						"floor": {
+							"time": 16,
+							"after": [
+								"out"
+							],
+							"price": 120,
+							"cut": 4
+						},
+						"crate": {
+							"time": 7,
+							"after": [],
+							"price": 0,
+							"cut": 0
+						},
+						"cable": {
+							"time": 8,
+							"after": [
+								"off"
+							],
+							"price": 45,
+							"cut": 4
+						},
+						"panel": {
+							"time": 20,
+							"after": [
+								"crate"
+							],
+							"price": 70,
+							"cut": 3
+						},
+						"place": {
+							"time": 5,
+							"after": [
+								"floor",
+								"crate"
+							],
+							"price": 200,
+							"cut": 1
+						},
+						"wire": {
+							"time": 4,
+							"after": [
+								"place",
+								"cable",
+								"panel"
+							],
+							"price": 150,
+							"cut": 1
+						},
+						"test": {
+							"time": 5,
+							"after": [
+								"wire"
+							],
+							"price": 20,
+							"cut": 3
+						}
+					}
+				},
+				"criteria": [
+					{
+						"id": "finish",
+						"kind": "network",
+						"measure": "finish",
+						"max": 34,
+						"slips": {
+							"off": "any_faster_helps",
+							"moved": "path_never_moves"
+						},
+						"text": {
+							"en": "The press runs by hour 34.",
+							"es": "La prensa funciona a la hora 34 como tarde."
+						},
+						"why": {
+							"en": "Look at your plan on the clock: only the filled bars hold up the end. When two chains are equally long, both must get shorter.",
+							"es": "Mira tu plan en el reloj: solo las barras rellenas retrasan el final. Cuando dos cadenas son igual de largas, hay que acortar las dos."
+						}
+					},
+					{
+						"id": "cost",
+						"kind": "network",
+						"measure": "cost",
+						"max": 560,
+						"text": {
+							"en": "You spend no more than $560.",
+							"es": "Gastas 560 $ como máximo."
+						},
+						"why": {
+							"en": "Too dear. Is there an hour that shortens two chains at once? Did you pay for an hour that saves nothing?",
+							"es": "Demasiado caro. ¿Hay alguna hora que acorte dos cadenas a la vez? ¿Pagaste alguna hora que no ahorra nada?"
+						}
+					}
+				],
+				"rivals": [
+					{
+						"label": {
+							"en": "Cheapest hours first",
+							"es": "Primero las horas más baratas"
+						},
+						"cells": {
+							"off.cut": 0,
+							"out.cut": 0,
+							"floor.cut": 0,
+							"crate.cut": 0,
+							"cable.cut": 4,
+							"panel.cut": 0,
+							"place.cut": 0,
+							"wire.cut": 0,
+							"test.cut": 3
+						}
+					},
+					{
+						"label": {
+							"en": "One hour off every job",
+							"es": "Una hora menos en cada tarea"
+						},
+						"cells": {
+							"off.cut": 0,
+							"out.cut": 1,
+							"floor.cut": 1,
+							"crate.cut": 0,
+							"cable.cut": 1,
+							"panel.cut": 1,
+							"place.cut": 1,
+							"wire.cut": 1,
+							"test.cut": 1
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "One crane, one electrician",
+				"es": "Una grúa, una persona electricista"
+			},
+			"brief": {
+				"en": "Next month the paint oven is replaced. The network says 18 hours, and the boss has promised that to sales. But there is one crane, and one electrician on each shift. Write the timetable: at what hour does each job start?",
+				"es": "El mes que viene se cambia el horno de pintura. La red dice 18 horas, y la dirección ya lo prometió a ventas. Pero hay una sola grúa, y en cada turno una sola persona electricista. Escribe el horario: ¿a qué hora empieza cada tarea?"
+			},
+			"sheet": [
+				{
+					"en": "Hour 0 is when the oven is switched off. A job that starts at hour 3 and takes 4 hours ends at hour 7. The next one can start at hour 7.",
+					"es": "La hora 0 es cuando se apaga el horno. Una tarea que empieza a la hora 3 y dura 4 horas acaba a la hora 7. La siguiente puede empezar a la hora 7."
+				},
+				{
+					"en": "The crane does one lift at a time. The electrician does one job at a time and does not stop halfway.",
+					"es": "La grúa hace un solo levantamiento cada vez. La persona electricista hace una sola tarea cada vez y no la deja a medias."
+				},
+				{
+					"en": "The air duct and the hot test have crews of their own.",
+					"es": "El conducto de aire y la prueba en caliente tienen sus propios equipos."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody told the boss that the 18 hours need two cranes. You will have to say so.",
+				"es": "Nadie le dijo a la dirección que las 18 horas exigen dos grúas. Tendrás que decirlo tú."
+			},
+			"task": {
+				"type": "register",
+				"register": "table",
+				"network": {
+					"sets": "start",
+					"column": "start",
+					"tasks": {
+						"cool": {
+							"time": 3,
+							"after": [],
+							"who": "el"
+						},
+						"old": {
+							"time": 4,
+							"after": [
+								"cool"
+							],
+							"who": "cr"
+						},
+						"duct": {
+							"time": 6,
+							"after": [
+								"cool"
+							],
+							"who": ""
+						},
+						"roof": {
+							"time": 3,
+							"after": [
+								"cool"
+							],
+							"who": "cr"
+						},
+						"new": {
+							"time": 4,
+							"after": [
+								"old"
+							],
+							"who": "cr"
+						},
+						"panel": {
+							"time": 7,
+							"after": [
+								"cool"
+							],
+							"who": "el"
+						},
+						"join": {
+							"time": 3,
+							"after": [
+								"new",
+								"panel"
+							],
+							"who": "el"
+						},
+						"fan": {
+							"time": 2,
+							"after": [
+								"roof",
+								"duct"
+							],
+							"who": "el"
+						},
+						"burn": {
+							"time": 4,
+							"after": [
+								"join",
+								"fan"
+							],
+							"who": ""
+						}
+					}
+				},
+				"criteria": [
+					{
+						"id": "early",
+						"kind": "network",
+						"measure": "early",
+						"max": 0,
+						"slips": {
+							"early": "start_on_hope"
+						},
+						"text": {
+							"en": "No job starts before the jobs it waits for are done (hours too early: 0).",
+							"es": "Ninguna tarea empieza antes de que acaben las que espera (horas de adelanto: 0)."
+						},
+						"why": {
+							"en": "A job begins before what it needs is there. Check the last job before each one.",
+							"es": "Una tarea empieza antes de tener lo que necesita. Revisa la última tarea previa de cada una."
+						}
+					},
+					{
+						"id": "clash",
+						"kind": "network",
+						"measure": "clash",
+						"max": 0,
+						"slips": {
+							"clash": "network_counts_people"
+						},
+						"text": {
+							"en": "Crane and electrician are never needed in two places (hours booked twice: 0).",
+							"es": "Ni la grúa ni la persona electricista hacen falta en dos sitios a la vez (horas dobles: 0)."
+						},
+						"why": {
+							"en": "You booked one of them twice. The network only knows what must come first. It does not count cranes or people.",
+							"es": "Reservaste dos veces a la misma. La red solo sabe qué va antes. No cuenta grúas ni personas."
+						}
+					},
+					{
+						"id": "finish",
+						"kind": "network",
+						"measure": "finish",
+						"max": 20,
+						"text": {
+							"en": "The oven is tested by hour 20.",
+							"es": "El horno está probado a la hora 20 como tarde."
+						},
+						"why": {
+							"en": "It can be done sooner. Which lift holds up the longest chain, and which one can wait?",
+							"es": "Se puede acabar antes. ¿Qué levantamiento frena la cadena más larga y cuál puede esperar?"
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the clinic's scanner",
+			"es": "Caso nuevo: el escáner de la clínica"
+		},
+		"brief": {
+			"en": "A small clinic gets its first scanner. You plan in days. On day 10 the shipper calls: customs holds the scanner, and it comes 4 days late.",
+			"es": "Una clínica pequeña recibe su primer escáner. Planificas en días. El día 10 llama la empresa de transporte: la aduana retiene el escáner y llegará 4 días tarde."
+		},
+		"sheet": [
+			{
+				"en": "Building permit, 5 days. Then strip the room, 3 days.",
+				"es": "Permiso de obra, 5 días. Después, vaciar la sala, 3 días."
+			},
+			{
+				"en": "After that, at the same time: a shielding wall, 8 days, and cooling, 6 days.",
+				"es": "Después, a la vez: un muro de protección, 8 días, y la refrigeración, 6 días."
+			},
+			{
+				"en": "The scanner was ordered on day 0 and was due after 14 days.",
+				"es": "El escáner se pidió el día 0 y debía llegar a los 14 días."
+			},
+			{
+				"en": "Fit the scanner, 4 days: wall, cooling and scanner must be there. Then staff training, 5 days, and at the same time the licence check, 2 days. Then the clinic opens.",
+				"es": "Montar el escáner, 4 días: deben estar el muro, la refrigeración y el escáner. Después, formar al personal, 5 días, y a la vez la inspección de la licencia, 2 días. Entonces abre la clínica."
+			},
+			{
+				"en": "A shorter wall: $150 a day, up to 3 days. Shorter cooling: $120 a day, up to 2. Shorter fitting: $600, 1 day. Shorter training: $200, 1 day.",
+				"es": "Muro más rápido: 150 $ por día, hasta 3 días. Refrigeración más rápida: 120 $ por día, hasta 2. Montaje más corto: 600 $, 1 día. Formación más corta: 200 $, 1 día."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "The shipper says '4 days, probably'. And the wall is not finished yet.",
+			"es": "La empresa de transporte dice «4 días, probablemente». Y el muro aún no está acabado."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "end",
+					"label": {
+						"en": "Planned: the clinic opens after how many days?",
+						"es": "Según el plan, ¿tras cuántos días abre la clínica?"
+					},
+					"expect": {
+						"stat": "critical_path",
+						"args": [
+							{
+								"permit": {
+									"time": 5,
+									"after": []
+								},
+								"strip": {
+									"time": 3,
+									"after": [
+										"permit"
+									]
+								},
+								"wall": {
+									"time": 8,
+									"after": [
+										"strip"
+									]
+								},
+								"cool": {
+									"time": 6,
+									"after": [
+										"strip"
+									]
+								},
+								"ship": {
+									"time": 14,
+									"after": []
+								},
+								"fit": {
+									"time": 4,
+									"after": [
+										"wall",
+										"cool",
+										"ship"
+									]
+								},
+								"staff": {
+									"time": 5,
+									"after": [
+										"fit"
+									]
+								},
+								"check": {
+									"time": 2,
+									"after": [
+										"fit"
+									]
+								}
+							},
+							"finish"
+						]
+					},
+					"tolerance": 0,
+					"why": {
+						"en": "Longest chain: permit 5, strip 3, wall 8, fit 4, staff 5 = 25.",
+						"es": "Cadena más larga: permiso 5, vaciar 3, muro 8, montar 4, formar 5 = 25."
+					},
+					"errors": [
+						{
+							"near": 47,
+							"tolerance": 0,
+							"misconception": "add_everything",
+							"why": {
+								"en": "That is all the days added up. Jobs that do not wait for each other run at the same time.",
+								"es": "Eso es la suma de todos los días. Las tareas que no se esperan van a la vez."
+							}
+						}
+					]
+				},
+				{
+					"id": "spare",
+					"label": {
+						"en": "Planned: how many days could the scanner come late without harm?",
+						"es": "Según el plan, ¿cuántos días podría retrasarse el escáner sin consecuencias?"
+					},
+					"expect": {
+						"stat": "critical_path",
+						"args": [
+							{
+								"permit": {
+									"time": 5,
+									"after": []
+								},
+								"strip": {
+									"time": 3,
+									"after": [
+										"permit"
+									]
+								},
+								"wall": {
+									"time": 8,
+									"after": [
+										"strip"
+									]
+								},
+								"cool": {
+									"time": 6,
+									"after": [
+										"strip"
+									]
+								},
+								"ship": {
+									"time": 14,
+									"after": []
+								},
+								"fit": {
+									"time": 4,
+									"after": [
+										"wall",
+										"cool",
+										"ship"
+									]
+								},
+								"staff": {
+									"time": 5,
+									"after": [
+										"fit"
+									]
+								},
+								"check": {
+									"time": 2,
+									"after": [
+										"fit"
+									]
+								}
+							},
+							"float",
+							"ship"
+						]
+					},
+					"tolerance": 0,
+					"why": {
+						"en": "The room is ready on day 16. The scanner is due on day 14: 2 days to spare.",
+						"es": "La sala está lista el día 16. El escáner llega el día 14: 2 días de margen."
+					}
+				},
+				{
+					"id": "new",
+					"label": {
+						"en": "The scanner is 4 days late. The clinic opens after how many days?",
+						"es": "El escáner llega 4 días tarde. ¿Tras cuántos días abre la clínica?"
+					},
+					"expect": {
+						"stat": "critical_path",
+						"args": [
+							{
+								"permit": {
+									"time": 5,
+									"after": []
+								},
+								"strip": {
+									"time": 3,
+									"after": [
+										"permit"
+									]
+								},
+								"wall": {
+									"time": 8,
+									"after": [
+										"strip"
+									]
+								},
+								"cool": {
+									"time": 6,
+									"after": [
+										"strip"
+									]
+								},
+								"ship": {
+									"time": 18,
+									"after": []
+								},
+								"fit": {
+									"time": 4,
+									"after": [
+										"wall",
+										"cool",
+										"ship"
+									]
+								},
+								"staff": {
+									"time": 5,
+									"after": [
+										"fit"
+									]
+								},
+								"check": {
+									"time": 2,
+									"after": [
+										"fit"
+									]
+								}
+							},
+							"finish"
+						]
+					},
+					"tolerance": 0,
+					"why": {
+						"en": "It comes on day 18 instead of 14. Fitting can start on day 18, not 16: 18 + 4 + 5 = 27.",
+						"es": "Llega el día 18 en lugar del 14. El montaje empieza el día 18, no el 16: 18 + 4 + 5 = 27."
+					},
+					"errors": [
+						{
+							"near": 29,
+							"tolerance": 0,
+							"misconception": "every_delay_counts",
+							"why": {
+								"en": "You added all 4 days. The first 2 fall into the scanner's spare time.",
+								"es": "Sumaste los 4 días. Los 2 primeros caen dentro del margen del escáner."
+							}
+						}
+					]
+				},
+				{
+					"id": "back",
+					"label": {
+						"en": "Cheapest way to open on the planned day after all ($)",
+						"es": "La forma más barata de abrir aun así el día previsto ($)"
+					},
+					"expect": {
+						"value": 800
+					},
+					"tolerance": 0.5,
+					"why": {
+						"en": "Only fitting and staff training hold up the end now. One day each: 600 + 200 = 800.",
+						"es": "Ahora solo el montaje y la formación retrasan el final. Un día de cada uno: 600 + 200 = 800."
+					},
+					"errors": [
+						{
+							"near": 300,
+							"tolerance": 0.5,
+							"misconception": "any_faster_helps",
+							"why": {
+								"en": "A faster wall is cheap and useless: the room now waits for the scanner.",
+								"es": "Un muro más rápido es barato e inútil: ahora la sala espera al escáner."
+							}
+						},
+						{
+							"near": 240,
+							"tolerance": 0.5,
+							"misconception": "any_faster_helps",
+							"why": {
+								"en": "Faster cooling is cheap and useless: the room now waits for the scanner.",
+								"es": "Una refrigeración más rápida es barata e inútil: ahora la sala espera al escáner."
+							}
+						},
+						{
+							"near": 200,
+							"tolerance": 0.5,
+							"why": {
+								"en": "That wins one day of the two: day 26.",
+								"es": "Con eso recuperas un día de los dos: día 26."
+							}
+						},
+						{
+							"near": 400,
+							"tolerance": 0.5,
+							"why": {
+								"en": "Training can only be 1 day shorter.",
+								"es": "La formación solo puede acortarse 1 día."
+							}
+						}
+					]
+				},
+				{
+					"id": "least",
+					"label": {
+						"en": "A day late costs $350. What is the least this delay can cost in all ($)?",
+						"es": "Un día de retraso cuesta 350 $. ¿Cuánto es lo mínimo que puede costar este atraso en total ($)?"
+					},
+					"expect": {
+						"value": 550
+					},
+					"tolerance": 0.5,
+					"why": {
+						"en": "Buy the training day for 200, because 200 is less than 350. Leave the fitting: 600 is more than 350. 200 + 350 = 550.",
+						"es": "Compra el día de formación por 200, porque 200 es menos que 350. Deja el montaje: 600 es más que 350. 200 + 350 = 550."
+					},
+					"errors": [
+						{
+							"near": 800,
+							"tolerance": 0.5,
+							"misconception": "win_back_everything",
+							"why": {
+								"en": "The second day costs 600 to win back and only 350 to lose.",
+								"es": "Recuperar el segundo día cuesta 600 y perderlo solo 350."
+							}
+						},
+						{
+							"near": 700,
+							"tolerance": 0.5,
+							"why": {
+								"en": "One of the two days is cheaper to buy than to lose.",
+								"es": "Uno de los dos días cuesta menos comprarlo que perderlo."
+							}
+						}
+					]
+				}
+			]
+		}
+	},
+	"registers": {
+		"move": {
+			"id": "move",
+			"title": {
+				"en": "Moving the packing line",
+				"es": "El traslado de la línea de empaque"
+			},
+			"columns": [
+				{
+					"id": "early",
+					"kind": "number",
+					"min": 0,
+					"max": 99,
+					"width": 110,
+					"label": {
+						"en": "Earliest start (hour)",
+						"es": "Inicio más temprano (hora)"
+					}
+				},
+				{
+					"id": "late",
+					"kind": "number",
+					"min": 0,
+					"max": 99,
+					"width": 110,
+					"label": {
+						"en": "Latest start (hour)",
+						"es": "Inicio más tardío (hora)"
+					}
+				},
+				{
+					"id": "spare",
+					"kind": "computed",
+					"op": "weighted_sum",
+					"of": [
+						"early",
+						"late"
+					],
+					"weights": [
+						-1,
+						1
+					],
+					"width": 90,
+					"label": {
+						"en": "Spare hours",
+						"es": "Horas de margen"
+					}
+				},
+				{
+					"id": "crit",
+					"kind": "choice",
+					"width": 110,
+					"label": {
+						"en": "On the critical path?",
+						"es": "¿En la ruta crítica?"
+					},
+					"choices": [
+						{
+							"id": "yes",
+							"label": {
+								"en": "Yes",
+								"es": "Sí"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "No",
+								"es": "No"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "a",
+					"label": {
+						"en": "A: Empty and lock the line. 4 h, can start at once.",
+						"es": "A: Vaciar y bloquear la línea. 4 h, puede empezar enseguida."
+					}
+				},
+				{
+					"id": "b",
+					"label": {
+						"en": "B: Clear the new hall. 3 h, can start at once.",
+						"es": "B: Despejar la nave nueva. 3 h, puede empezar enseguida."
+					}
+				},
+				{
+					"id": "c",
+					"label": {
+						"en": "C: Take the line apart and carry it over. 8 h, after A.",
+						"es": "C: Desmontar la línea y trasladarla. 8 h, después de A."
+					}
+				},
+				{
+					"id": "d",
+					"label": {
+						"en": "D: Overhaul the conveyors. 7 h, after A.",
+						"es": "D: Revisar los transportadores. 7 h, después de A."
+					}
+				},
+				{
+					"id": "e",
+					"label": {
+						"en": "E: Lay the air pipes. 9 h, after B and C.",
+						"es": "E: Tender las tuberías de aire. 9 h, después de B y C."
+					}
+				},
+				{
+					"id": "f",
+					"label": {
+						"en": "F: Rebuild the frame. 12 h, after B and C.",
+						"es": "F: Montar de nuevo la estructura. 12 h, después de B y C."
+					}
+				},
+				{
+					"id": "g",
+					"label": {
+						"en": "G: Fit the conveyors. 2 h, after D and E.",
+						"es": "G: Montar los transportadores. 2 h, después de D y E."
+					}
+				},
+				{
+					"id": "h",
+					"label": {
+						"en": "H: Put up the guards. 5 h, after D and E.",
+						"es": "H: Poner las protecciones. 5 h, después de D y E."
+					}
+				},
+				{
+					"id": "i",
+					"label": {
+						"en": "I: Connect and test. 6 h, after F and G.",
+						"es": "I: Conectar y probar. 6 h, después de F y G."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"a.early": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Nothing comes before it: hour 0.",
+							"es": "Nada va antes: hora 0."
+						}
+					},
+					"a.late": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "It must be done when the first of the next jobs has to start: hour 4. 4 - 4 = 0.",
+							"es": "Debe estar lista cuando la primera de las siguientes tenga que empezar: hora 4. 4 - 4 = 0."
+						},
+						"errors": {
+							"11": {
+								"en": "You counted back from the job that can wait longest. The other one has to start at hour 4.",
+								"es": "Contaste hacia atrás desde la tarea que más puede esperar. La otra debe empezar a la hora 4.",
+								"misconception": "last_counts_back"
+							}
+						}
+					},
+					"a.crit": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "Late start and early start are the same: no hour to spare.",
+							"es": "El inicio más tardío y el más temprano coinciden: no sobra ni una hora."
+						},
+						"errors": {
+							"no": {
+								"en": "It is short, 4 hours, but it has none to spare. An hour lost here is an hour lost at the end.",
+								"es": "Es corta, 4 horas, pero no tiene margen. Una hora perdida aquí es una hora perdida al final.",
+								"misconception": "long_is_critical"
+							}
+						}
+					},
+					"b.early": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Nothing comes before it: hour 0.",
+							"es": "Nada va antes: hora 0."
+						}
+					},
+					"b.late": {
+						"accept": [
+							9
+						],
+						"why": {
+							"en": "It must be done when the first of the next jobs has to start: hour 12. 12 - 3 = 9.",
+							"es": "Debe estar lista cuando la primera de las siguientes tenga que empezar: hora 12. 12 - 3 = 9."
+						},
+						"errors": {
+							"10": {
+								"en": "You counted back from the job that can wait longest. The other one has to start at hour 12.",
+								"es": "Contaste hacia atrás desde la tarea que más puede esperar. La otra debe empezar a la hora 12.",
+								"misconception": "last_counts_back"
+							}
+						}
+					},
+					"b.crit": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "It can start 9 h later than its earliest hour, and the end stays the same.",
+							"es": "Puede empezar 9 h después de su primera hora posible y el final no cambia."
+						}
+					},
+					"c.early": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "It waits for A (done at 4). The last one counts: hour 4.",
+							"es": "Espera a A (acaba a las 4). Cuenta la última: hora 4."
+						}
+					},
+					"c.late": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "It must be done when the first of the next jobs has to start: hour 12. 12 - 8 = 4.",
+							"es": "Debe estar lista cuando la primera de las siguientes tenga que empezar: hora 12. 12 - 8 = 4."
+						},
+						"errors": {
+							"5": {
+								"en": "You counted back from the job that can wait longest. The other one has to start at hour 12.",
+								"es": "Contaste hacia atrás desde la tarea que más puede esperar. La otra debe empezar a la hora 12.",
+								"misconception": "last_counts_back"
+							}
+						}
+					},
+					"c.crit": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "Late start and early start are the same: no hour to spare.",
+							"es": "El inicio más tardío y el más temprano coinciden: no sobra ni una hora."
+						}
+					},
+					"d.early": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "It waits for A (done at 4). The last one counts: hour 4.",
+							"es": "Espera a A (acaba a las 4). Cuenta la última: hora 4."
+						}
+					},
+					"d.late": {
+						"accept": [
+							15
+						],
+						"why": {
+							"en": "It must be done when the first of the next jobs has to start: hour 22. 22 - 7 = 15.",
+							"es": "Debe estar lista cuando la primera de las siguientes tenga que empezar: hora 22. 22 - 7 = 15."
+						},
+						"errors": {
+							"18": {
+								"en": "You counted back from the job that can wait longest. The other one has to start at hour 22.",
+								"es": "Contaste hacia atrás desde la tarea que más puede esperar. La otra debe empezar a la hora 22.",
+								"misconception": "last_counts_back"
+							}
+						}
+					},
+					"d.crit": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "It can start 11 h later than its earliest hour, and the end stays the same.",
+							"es": "Puede empezar 11 h después de su primera hora posible y el final no cambia."
+						},
+						"errors": {
+							"yes": {
+								"en": "It is long, 7 hours, but it has 11 to spare.",
+								"es": "Es larga, 7 horas, pero tiene 11 de margen.",
+								"misconception": "long_is_critical"
+							}
+						}
+					},
+					"e.early": {
+						"accept": [
+							12
+						],
+						"why": {
+							"en": "It waits for B (done at 3) and C (done at 12). The last one counts: hour 12.",
+							"es": "Espera a B (acaba a las 3) y C (acaba a las 12). Cuenta la última: hora 12."
+						},
+						"errors": {
+							"3": {
+								"en": "At hour 3 only one of the two jobs before it is done. It waits for the other until hour 12.",
+								"es": "A la hora 3 solo ha acabado una de las dos tareas previas. Espera a la otra hasta la hora 12.",
+								"misconception": "first_arrives"
+							}
+						}
+					},
+					"e.late": {
+						"accept": [
+							13
+						],
+						"why": {
+							"en": "It must be done when the first of the next jobs has to start: hour 22. 22 - 9 = 13.",
+							"es": "Debe estar lista cuando la primera de las siguientes tenga que empezar: hora 22. 22 - 9 = 13."
+						},
+						"errors": {
+							"16": {
+								"en": "You counted back from the job that can wait longest. The other one has to start at hour 22.",
+								"es": "Contaste hacia atrás desde la tarea que más puede esperar. La otra debe empezar a la hora 22.",
+								"misconception": "last_counts_back"
+							}
+						}
+					},
+					"e.crit": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "It can start 1 h later than its earliest hour, and the end stays the same.",
+							"es": "Puede empezar 1 h después de su primera hora posible y el final no cambia."
+						},
+						"errors": {
+							"yes": {
+								"en": "It is long, 9 hours, but it has 1 to spare.",
+								"es": "Es larga, 9 horas, pero tiene 1 de margen.",
+								"misconception": "long_is_critical"
+							}
+						}
+					},
+					"f.early": {
+						"accept": [
+							12
+						],
+						"why": {
+							"en": "It waits for B (done at 3) and C (done at 12). The last one counts: hour 12.",
+							"es": "Espera a B (acaba a las 3) y C (acaba a las 12). Cuenta la última: hora 12."
+						},
+						"errors": {
+							"3": {
+								"en": "At hour 3 only one of the two jobs before it is done. It waits for the other until hour 12.",
+								"es": "A la hora 3 solo ha acabado una de las dos tareas previas. Espera a la otra hasta la hora 12.",
+								"misconception": "first_arrives"
+							}
+						}
+					},
+					"f.late": {
+						"accept": [
+							12
+						],
+						"why": {
+							"en": "It must be done when the first of the next jobs has to start: hour 24. 24 - 12 = 12.",
+							"es": "Debe estar lista cuando la primera de las siguientes tenga que empezar: hora 24. 24 - 12 = 12."
+						}
+					},
+					"f.crit": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "Late start and early start are the same: no hour to spare.",
+							"es": "El inicio más tardío y el más temprano coinciden: no sobra ni una hora."
+						}
+					},
+					"g.early": {
+						"accept": [
+							21
+						],
+						"why": {
+							"en": "It waits for D (done at 11) and E (done at 21). The last one counts: hour 21.",
+							"es": "Espera a D (acaba a las 11) y E (acaba a las 21). Cuenta la última: hora 21."
+						},
+						"errors": {
+							"11": {
+								"en": "At hour 11 only one of the two jobs before it is done. It waits for the other until hour 21.",
+								"es": "A la hora 11 solo ha acabado una de las dos tareas previas. Espera a la otra hasta la hora 21.",
+								"misconception": "first_arrives"
+							}
+						}
+					},
+					"g.late": {
+						"accept": [
+							22
+						],
+						"why": {
+							"en": "It must be done when the first of the next jobs has to start: hour 24. 24 - 2 = 22.",
+							"es": "Debe estar lista cuando la primera de las siguientes tenga que empezar: hora 24. 24 - 2 = 22."
+						}
+					},
+					"g.crit": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "It can start 1 h later than its earliest hour, and the end stays the same.",
+							"es": "Puede empezar 1 h después de su primera hora posible y el final no cambia."
+						}
+					},
+					"h.early": {
+						"accept": [
+							21
+						],
+						"why": {
+							"en": "It waits for D (done at 11) and E (done at 21). The last one counts: hour 21.",
+							"es": "Espera a D (acaba a las 11) y E (acaba a las 21). Cuenta la última: hora 21."
+						},
+						"errors": {
+							"11": {
+								"en": "At hour 11 only one of the two jobs before it is done. It waits for the other until hour 21.",
+								"es": "A la hora 11 solo ha acabado una de las dos tareas previas. Espera a la otra hasta la hora 21.",
+								"misconception": "first_arrives"
+							}
+						}
+					},
+					"h.late": {
+						"accept": [
+							25
+						],
+						"why": {
+							"en": "Everything ends at hour 30. 30 - 5 = 25.",
+							"es": "Todo acaba a la hora 30. 30 - 5 = 25."
+						}
+					},
+					"h.crit": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "It can start 4 h later than its earliest hour, and the end stays the same.",
+							"es": "Puede empezar 4 h después de su primera hora posible y el final no cambia."
+						}
+					},
+					"i.early": {
+						"accept": [
+							24
+						],
+						"why": {
+							"en": "It waits for F (done at 24) and G (done at 23). The last one counts: hour 24.",
+							"es": "Espera a F (acaba a las 24) y G (acaba a las 23). Cuenta la última: hora 24."
+						},
+						"errors": {
+							"23": {
+								"en": "At hour 23 only one of the two jobs before it is done. It waits for the other until hour 24.",
+								"es": "A la hora 23 solo ha acabado una de las dos tareas previas. Espera a la otra hasta la hora 24.",
+								"misconception": "first_arrives"
+							}
+						}
+					},
+					"i.late": {
+						"accept": [
+							24
+						],
+						"why": {
+							"en": "Everything ends at hour 30. 30 - 6 = 24.",
+							"es": "Todo acaba a la hora 30. 30 - 6 = 24."
+						}
+					},
+					"i.crit": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "Late start and early start are the same: no hour to spare.",
+							"es": "El inicio más tardío y el más temprano coinciden: no sobra ni una hora."
+						}
+					}
+				}
+			}
+		},
+		"buy": {
+			"id": "buy",
+			"title": {
+				"en": "Hours to buy",
+				"es": "Horas que compras"
+			},
+			"columns": [
+				{
+					"id": "cut",
+					"kind": "number",
+					"min": 0,
+					"max": 20,
+					"width": 110,
+					"label": {
+						"en": "Hours to buy",
+						"es": "Horas que compras"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "off",
+					"label": {
+						"en": "Lock power off: 2 h. Cannot be shorter.",
+						"es": "Cortar energía: 2 h. No se puede acortar."
+					}
+				},
+				{
+					"id": "out",
+					"label": {
+						"en": "Old press out: 6 h. Waits for: lock power off. Up to 2 h less, $90 an hour.",
+						"es": "Sacar la vieja: 6 h. Espera a: cortar energía. Hasta 2 h menos, 90 $ por hora."
+					}
+				},
+				{
+					"id": "floor",
+					"label": {
+						"en": "Mend floor: 16 h. Waits for: old press out. Up to 4 h less, $120 an hour.",
+						"es": "Reparar piso: 16 h. Espera a: sacar la vieja. Hasta 4 h menos, 120 $ por hora."
+					}
+				},
+				{
+					"id": "crate",
+					"label": {
+						"en": "Unpack press: 7 h. Cannot be shorter.",
+						"es": "Desembalar: 7 h. No se puede acortar."
+					}
+				},
+				{
+					"id": "cable",
+					"label": {
+						"en": "Lay cable: 8 h. Waits for: lock power off. Up to 4 h less, $45 an hour.",
+						"es": "Tender cable: 8 h. Espera a: cortar energía. Hasta 4 h menos, 45 $ por hora."
+					}
+				},
+				{
+					"id": "panel",
+					"label": {
+						"en": "Build panel: 20 h. Waits for: unpack press. Up to 3 h less, $70 an hour.",
+						"es": "Armar tablero: 20 h. Espera a: desembalar. Hasta 3 h menos, 70 $ por hora."
+					}
+				},
+				{
+					"id": "place",
+					"label": {
+						"en": "Set press: 5 h. Waits for: mend floor, unpack press. Up to 1 h less, $200 an hour.",
+						"es": "Poner prensa: 5 h. Espera a: reparar piso, desembalar. Hasta 1 h menos, 200 $ por hora."
+					}
+				},
+				{
+					"id": "wire",
+					"label": {
+						"en": "Connect: 4 h. Waits for: set press, lay cable, build panel. Up to 1 h less, $150 an hour.",
+						"es": "Conectar: 4 h. Espera a: poner prensa, tender cable, armar tablero. Hasta 1 h menos, 150 $ por hora."
+					}
+				},
+				{
+					"id": "test",
+					"label": {
+						"en": "Test run: 5 h. Waits for: connect. Up to 3 h less, $20 an hour.",
+						"es": "Prueba: 5 h. Espera a: conectar. Hasta 3 h menos, 20 $ por hora."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"test.cut": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Keep the full test. Nobody may work at a press whose guards are not proven.",
+							"es": "Mantén la prueba completa. Nadie debe trabajar en una prensa con protecciones sin comprobar."
+						},
+						"errors": {
+							"1": {
+								"en": "It is the cheapest hour on the critical path, and it buys time with somebody's hands. The guards must be proven before the first part.",
+								"es": "Es la hora más barata de la ruta crítica, y se paga con las manos de alguien. Las protecciones se comprueban antes de la primera pieza.",
+								"misconception": "test_is_spare_time"
+							},
+							"2": {
+								"en": "It is the cheapest hour on the critical path, and it buys time with somebody's hands. The guards must be proven before the first part.",
+								"es": "Es la hora más barata de la ruta crítica, y se paga con las manos de alguien. Las protecciones se comprueban antes de la primera pieza.",
+								"misconception": "test_is_spare_time"
+							},
+							"3": {
+								"en": "It is the cheapest hour on the critical path, and it buys time with somebody's hands. The guards must be proven before the first part.",
+								"es": "Es la hora más barata de la ruta crítica, y se paga con las manos de alguien. Las protecciones se comprueban antes de la primera pieza.",
+								"misconception": "test_is_spare_time"
+							}
+						}
+					}
+				}
+			}
+		},
+		"table": {
+			"id": "table",
+			"title": {
+				"en": "Timetable for the new oven",
+				"es": "Horario del horno nuevo"
+			},
+			"columns": [
+				{
+					"id": "start",
+					"kind": "number",
+					"min": 0,
+					"max": 60,
+					"width": 120,
+					"label": {
+						"en": "Starts at hour",
+						"es": "Empieza a la hora"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "cool",
+					"label": {
+						"en": "Cool down and lock: 3 h, electrician. Can start at once.",
+						"es": "Enfriar y bloquear: 3 h, electricista. Puede empezar enseguida."
+					}
+				},
+				{
+					"id": "old",
+					"label": {
+						"en": "Old oven out: 4 h, crane. Waits for: cool down and lock.",
+						"es": "Sacar el horno viejo: 4 h, grúa. Espera a: enfriar y bloquear."
+					}
+				},
+				{
+					"id": "duct",
+					"label": {
+						"en": "New air duct: 6 h, own crew. Waits for: cool down and lock.",
+						"es": "Conducto de aire nuevo: 6 h, equipo propio. Espera a: enfriar y bloquear."
+					}
+				},
+				{
+					"id": "roof",
+					"label": {
+						"en": "Fan onto the roof: 3 h, crane. Waits for: cool down and lock.",
+						"es": "Ventilador al techo: 3 h, grúa. Espera a: enfriar y bloquear."
+					}
+				},
+				{
+					"id": "new",
+					"label": {
+						"en": "New oven in: 4 h, crane. Waits for: old oven out.",
+						"es": "Meter el horno nuevo: 4 h, grúa. Espera a: sacar el horno viejo."
+					}
+				},
+				{
+					"id": "panel",
+					"label": {
+						"en": "Rewire the panel: 7 h, electrician. Waits for: cool down and lock.",
+						"es": "Recablear el tablero: 7 h, electricista. Espera a: enfriar y bloquear."
+					}
+				},
+				{
+					"id": "join",
+					"label": {
+						"en": "Connect the oven: 3 h, electrician. Waits for: new oven in, rewire the panel.",
+						"es": "Conectar el horno: 3 h, electricista. Espera a: meter el horno nuevo, recablear el tablero."
+					}
+				},
+				{
+					"id": "fan",
+					"label": {
+						"en": "Connect the fan: 2 h, electrician. Waits for: fan onto the roof, new air duct.",
+						"es": "Conectar el ventilador: 2 h, electricista. Espera a: ventilador al techo, conducto de aire nuevo."
+					}
+				},
+				{
+					"id": "burn",
+					"label": {
+						"en": "Hot test: 4 h, own crew. Waits for: connect the oven, connect the fan.",
+						"es": "Prueba en caliente: 4 h, equipo propio. Espera a: conectar el horno, conectar el ventilador."
+					}
+				}
+			]
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "link",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Some jobs wait for the wrong thing.",
+							"es": "Algunas tareas esperan a lo que no deben."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Links every job to what it really waits for.",
+							"es": "Enlaza cada tarea con lo que de verdad espera."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.diagram",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "times",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The hours where two jobs meet are wrong.",
+							"es": "Fallan las horas donde se juntan dos tareas."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Finds the earliest hours and the critical path.",
+							"es": "Halla las horas más tempranas y la ruta crítica."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.a.early",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.b.early",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.c.early",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.d.early",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.e.early",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.f.early",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.g.early",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.h.early",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.i.early",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.a.crit",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.c.crit",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.e.crit",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.f.crit",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.i.crit",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also finds every latest hour and all the spare time.",
+							"es": "Halla además cada hora más tardía y todo el margen."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "shorten",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Pays and is still late, or cuts the guard test.",
+							"es": "Paga y aun así llega tarde, o recorta la prueba de las protecciones."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "The press runs in time and the guards are proven.",
+							"es": "La prensa funciona a tiempo y las protecciones están comprobadas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.finish",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.test.cut",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also buys only hours that count.",
+							"es": "Además compra solo horas que cuentan."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.finish",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.test.cut",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.cost",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The timetable cannot be worked.",
+							"es": "El horario no se puede cumplir."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "The timetable works with one crane and one electrician.",
+							"es": "El horario funciona con una grúa y una persona electricista."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.early",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.clash",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "It is also as short as it can be.",
+							"es": "Además es lo más corto posible."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.early",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.clash",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.finish",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "times",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.end",
+								"eq": true
+							},
+							{
+								"metric": "ok.new",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "shorten",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.back",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "first_arrives",
+			"title": {
+				"en": "A job starts when the first job before it is done",
+				"es": "Una tarea empieza cuando acaba la primera de las anteriores"
+			},
+			"explain": {
+				"en": "It needs all of them, so it waits for the last one.",
+				"es": "Las necesita todas, así que espera a la última."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.first_arrives",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "last_counts_back",
+			"title": {
+				"en": "Count back from the job that can wait longest",
+				"es": "Se cuenta hacia atrás desde la tarea que más puede esperar"
+			},
+			"explain": {
+				"en": "The next job that must start first sets the limit.",
+				"es": "El límite lo pone la siguiente tarea que antes debe empezar."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.last_counts_back",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "long_is_critical",
+			"title": {
+				"en": "Long jobs are the critical ones",
+				"es": "Las tareas largas son las críticas"
+			},
+			"explain": {
+				"en": "Critical means no spare time. A short job can be critical and a long one can wait.",
+				"es": "Crítica significa sin margen. Una tarea corta puede ser crítica y una larga puede esperar."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.long_is_critical",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "any_faster_helps",
+			"title": {
+				"en": "Any job done faster helps",
+				"es": "Cualquier tarea más rápida ayuda"
+			},
+			"explain": {
+				"en": "A job with spare time does not hold up the end. Paying to shorten it buys nothing.",
+				"es": "Una tarea con margen no retrasa el final. Pagar por acortarla no compra nada."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.any_faster_helps",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "path_never_moves",
+			"title": {
+				"en": "The critical path stays where it is",
+				"es": "La ruta crítica no cambia de sitio"
+			},
+			"explain": {
+				"en": "Shorten one chain and another becomes the longest. Look again after every hour you buy.",
+				"es": "Si acortas una cadena, otra pasa a ser la más larga. Vuelve a mirar después de cada hora que compres."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.path_never_moves",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "test_is_spare_time",
+			"title": {
+				"en": "The test at the end is spare time",
+				"es": "La prueba del final es tiempo de sobra"
+			},
+			"explain": {
+				"en": "The last job gets squeezed because it comes last. Here it proves the guards.",
+				"es": "La última tarea se recorta porque va al final. Aquí comprueba las protecciones."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.test_is_spare_time",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "start_on_hope",
+			"title": {
+				"en": "We can start a little early, it will fit",
+				"es": "Podemos empezar un poco antes, ya encajará"
+			},
+			"explain": {
+				"en": "Then people stand and wait, or work beside a job that is not finished.",
+				"es": "Entonces la gente espera de brazos cruzados o trabaja junto a una tarea sin acabar."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.start_on_hope",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "network_counts_people",
+			"title": {
+				"en": "If the network says 18 hours, 18 hours it is",
+				"es": "Si la red dice 18 horas, son 18 horas"
+			},
+			"explain": {
+				"en": "The network knows what must come first. It does not know that there is only one crane.",
+				"es": "La red sabe qué va antes. No sabe que solo hay una grúa."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.network_counts_people",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "add_everything",
+			"title": {
+				"en": "Add up all the jobs",
+				"es": "Se suman todas las tareas"
+			},
+			"explain": {
+				"en": "Only the longest chain sets the end.",
+				"es": "Solo la cadena más larga marca el final."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.add_everything",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "every_delay_counts",
+			"title": {
+				"en": "Four days late means four days later",
+				"es": "Cuatro días tarde son cuatro días más"
+			},
+			"explain": {
+				"en": "Spare time takes the first part of a delay. Only the rest moves the end.",
+				"es": "El margen absorbe la primera parte de un retraso. Solo el resto mueve el final."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.every_delay_counts",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "win_back_everything",
+			"title": {
+				"en": "Every lost day must be bought back",
+				"es": "Hay que recuperar cada día perdido"
+			},
+			"explain": {
+				"en": "Compare the price of the day with what the day costs you. Sometimes late is cheaper.",
+				"es": "Compara el precio del día con lo que te cuesta perderlo. A veces llegar tarde sale más barato."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.win_back_everything",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 120,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: write the steps of a shared breakfast on cards. Which can run at the same time?",
+					"es": "Calentamiento: escribe en tarjetas los pasos de un desayuno en grupo. ¿Cuáles pueden ir a la vez?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 1 in pairs. Compare the links before anyone checks.",
+					"es": "Caso 1 en parejas. Comparen los enlaces antes de comprobar."
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Case 2. One person works forward, the other works back. Where does spare time come from?",
+					"es": "Caso 2. Una persona avanza y la otra retrocede. ¿De dónde sale el margen?"
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 3. Buy one hour at a time and look at the clock again after each.",
+					"es": "Caso 3. Compren una hora cada vez y vuelvan a mirar el reloj."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 4. Move strips of paper along a line of 20 squares.",
+					"es": "Caso 4. Muevan tiras de papel sobre una línea de 20 casillas."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "The clinic, alone.",
+					"es": "La clínica, de forma individual."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Which job in your own week has no spare time?",
+					"es": "¿Qué tarea de tu semana no tiene margen?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "The test run is the cheapest hour on the critical path. Who would ask you to cut it, and what do you answer?",
+				"es": "La prueba es la hora más barata de la ruta crítica. ¿Quién te pediría recortarla y qué respondes?"
+			},
+			{
+				"en": "The boss has promised 18 hours. You know it takes 20. When do you say so, and to whom?",
+				"es": "La dirección ha prometido 18 horas. Tú sabes que son 20. ¿Cuándo lo dices y a quién?"
+			},
+			{
+				"en": "A crew hears that it has 14 spare hours. What happens to those hours?",
+				"es": "Un equipo se entera de que tiene 14 horas de margen. ¿Qué pasa con esas horas?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Project management; operations management; maintenance shutdowns",
+				"es": "Gestión de proyectos; dirección de operaciones; paradas de mantenimiento"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Hendrickson, C. (Carnegie Mellon University), 'Project Management for Construction', web edition, chapter 10, 'Fundamental Scheduling Procedures', sections 10.2 to 10.4 and 10.9, tables 10-2 and 10-3",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Hendrickson, C. (Carnegie Mellon University), 'Project Management for Construction', web edition, chapter 11, 'Advanced Scheduling Techniques', sections 11.2 to 11.4, example 11-5",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Beasley, J. E. (Imperial College and Brunel University), OR-Notes, 'Network analysis - activity on node', web page, no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Beasley, J. E. (Imperial College and Brunel University), OR-Notes, 'Network analysis - cost/time tradeoff', web page, no date printed",
+				"status": "confirmed"
+			}
+		]
+	}
+}

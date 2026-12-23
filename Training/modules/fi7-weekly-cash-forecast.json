@@ -1,0 +1,2828 @@
+{
+	"id": "fi7-weekly-cash-forecast",
+	"kind": "method_module",
+	"method_id": "FI7",
+	"tier": "A",
+	"wave": 2,
+	"title": {
+		"en": "Weekly Cash Forecast: the Dip That Profit Does Not Show (FI7)",
+		"es": "Previsión semanal de caja: el bajón que la ganancia no muestra (FI7)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "What sales, costs and profit are. FI4 and FI5 help, but you do not need them.",
+		"es": "Qué son ventas, costes y ganancia. FI4 y FI5 ayudan, pero no son necesarias."
+	},
+	"outcomes": [
+		{
+			"id": "table",
+			"bloom": "apply",
+			"text": {
+				"en": "Build a weekly cash table from orders, payment terms, wages, material and instalments.",
+				"es": "Construir una tabla semanal de caja con pedidos, plazos de pago, salarios, material y cuotas."
+			}
+		},
+		{
+			"id": "dip",
+			"bloom": "analyse",
+			"text": {
+				"en": "Find the week the money runs out in a profitable firm, and how much is missing in the worst week.",
+				"es": "Hallar la semana en que se acaba el dinero en una empresa que gana, y cuánto falta en la peor semana."
+			}
+		},
+		{
+			"id": "choose",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Compare ways out by what they bring, what they cost and whom they hurt.",
+				"es": "Comparar salidas por lo que aportan, lo que cuestan y a quién perjudican."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Write a thirteen-week plan that also holds when a customer pays late.",
+				"es": "Escribir un plan de trece semanas que aguante también si un cliente paga tarde."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "ACCA (Association of Chartered Certified Accountants), Management Accounting technical article, 'Cash budgets', written by a member of the examining team, web page, no date printed",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.accaglobal.com/uk/en/student/exam-support-resources/fundamentals-exams-study-resources/f2/technical-articles/cash-budgets.html",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Lumen Learning and State University of New York, 'Managerial Accounting', chapter 7.5, 'Cash Budgets', web edition, no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://courses.lumenlearning.com/suny-managacct/chapter/cash-budgets/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Franklin, M., Graybeal, P. and Cooper, D., 'Principles of Accounting, Volume 2: Managerial Accounting', OpenStax, Rice University, 2019, section 7.3",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://openstax.org/books/principles-managerial-accounting/pages/7-3-prepare-financial-budgets",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Dahlquist, J. and Knight, R., 'Principles of Finance', OpenStax, Rice University, 2022, section 18.5",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://openstax.org/books/principles-finance/pages/18-5-forecasting-cash-flow-and-assessing-the-value-of-growth",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Money that never comes: ACCA's example leaves out 2% of credit sales and the first OpenStax book 5% of all sales. The New York book plans with every dollar and says itself that this is unlikely.",
+			"es": "Dinero que nunca llega: el ejemplo de ACCA deja fuera el 2% de las ventas a crédito y el primer libro de OpenStax el 5% de todas las ventas. El libro de Nueva York cuenta con cada dólar y reconoce que es poco probable."
+		},
+		{
+			"en": "How long a step: the first OpenStax book asks for the shortest periods possible, but its own example has quarters. ACCA uses months. A quarter can hide a bad week, so this lesson uses weeks.",
+			"es": "La duración del paso: el primer libro de OpenStax pide los periodos más cortos posibles, pero su ejemplo va por trimestres. ACCA usa meses. Un trimestre puede ocultar una semana mala, así que esta lección usa semanas."
+		},
+		{
+			"en": "What to do about a gap: the New York book first looks at what can be cut or changed, and then at a credit line. The OpenStax finance book goes to short-term borrowing. This lesson compares both by price.",
+			"es": "Qué hacer ante un hueco: el libro de Nueva York mira primero qué se puede recortar o cambiar y después una línea de crédito. El libro de finanzas de OpenStax recurre al préstamo a corto plazo. Esta lección compara ambos por su precio."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Receipts and payments by week, payment terms, deposits, instalments, wear, the lowest week, a reserve, ways to close a gap and their price, and a plan for a late customer.",
+				"es": "Cobros y pagos por semana, plazos de pago, anticipos, cuotas, desgaste, la semana más baja, una reserva, formas de cerrar un hueco y su precio, y un plan para un cliente que se atrasa."
+			},
+			{
+				"en": "The way of working is checked in a test against two published examples, by ACCA and by the New York book. The cases and their figures are the module's own.",
+				"es": "El método se comprueba en una prueba con dos ejemplos publicados, de ACCA y del libro de Nueva York. Los casos y sus cifras son del propio módulo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Break-even is in FI4, and whether an investment pays is in FI5. Taxes, currencies, credit scoring and the law on firms that cannot pay are not covered.",
+				"es": "El punto de equilibrio está en FI4 y si una inversión compensa, en FI5. No se tratan impuestos, divisas, evaluación de crédito ni la ley sobre empresas que no pueden pagar."
+			},
+			{
+				"en": "When you cannot pay wages or debts on the day, get advice from an accountant at once. This lesson is no substitute.",
+				"es": "Si no puedes pagar salarios o deudas en su fecha, pide consejo a una persona contable enseguida. Esta lección no lo sustituye."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Everything in a week happens at its end. A balance can be lower on the Wednesday than on the Friday.",
+				"es": "Todo lo de una semana ocurre al final. El saldo puede estar más bajo el miércoles que el viernes."
+			},
+			{
+				"en": "Everybody pays in full. The published examples plan for some money that never comes.",
+				"es": "Todos pagan completo. Los ejemplos publicados cuentan con que parte del dinero nunca llega."
+			},
+			{
+				"en": "The price of an upset customer or supplier is one sure figure here. In life it is a guess, and trust is hard to buy back.",
+				"es": "Aquí el precio de un cliente o un proveedor enfadado es una cifra segura. En la vida es una estimación, y la confianza cuesta recuperarla."
+			},
+			{
+				"en": "The method stops working when the dates are wishes. A tidy table with wrong dates is still wrong, so compare it with the bank every week.",
+				"es": "El método deja de servir cuando las fechas son deseos. Una tabla ordenada con fechas falsas sigue siendo falsa: compárala cada semana con el banco."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Six good weeks",
+				"es": "Seis buenas semanas"
+			},
+			"brief": {
+				"en": "Order books are full, and the six weeks earn a profit of $2,800. Can you also pay the wages every Friday? Fill in what comes in, what goes out, and what is in the bank at the end of each week.",
+				"es": "Hay muchos pedidos y las seis semanas dejan una ganancia de 2.800 $. ¿Podrás además pagar los salarios cada viernes? Anota lo que entra, lo que sale y lo que queda en el banco al final de cada semana."
+			},
+			"sheet": [
+				{
+					"en": "In the bank today: $9,000. An old invoice of $4,000 is paid in week 1.",
+					"es": "Hoy en el banco: 9.000 $. En la semana 1 se cobra una factura antigua de 4.000 $."
+				},
+				{
+					"en": "Alba: $9,000, delivered in week 1. Pays three weeks later.",
+					"es": "Alba: 9.000 $, entregado en la semana 1. Paga tres semanas después."
+				},
+				{
+					"en": "Brisa: $12,000, delivered in week 2. Pays four weeks later.",
+					"es": "Brisa: 12.000 $, entregado en la semana 2. Paga cuatro semanas después."
+				},
+				{
+					"en": "Cala: $4,000, delivered in week 3. Pays at the door.",
+					"es": "Cala: 4.000 $, entregado en la semana 3. Paga al recibir."
+				},
+				{
+					"en": "Wages: $2,000 every week.",
+					"es": "Salarios: 2.000 $ cada semana."
+				},
+				{
+					"en": "Steel: $6,000, arrives in week 1. You pay two weeks later. Paint: $3,000, arrives in week 2. You pay at the door.",
+					"es": "Acero: 6.000 $, llega en la semana 1. Lo pagas dos semanas después. Pintura: 3.000 $, llega en la semana 2. La pagas al recibirla."
+				},
+				{
+					"en": "The new machine: an instalment of $2,500 in week 1 and in week 5. It wears by $200 a week.",
+					"es": "La máquina nueva: una cuota de 2.500 $ en la semana 1 y en la semana 5. Se desgasta 200 $ por semana."
+				},
+				{
+					"en": "Profit: sales 25,000 - wages 12,000 - material 9,000 - wear 1,200 = $2,800.",
+					"es": "Ganancia: ventas 25.000 - salarios 12.000 - material 9.000 - desgaste 1.200 = 2.800 $."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The dates are what customers agreed to. Nobody has asked them this week whether they will keep to them.",
+				"es": "Las fechas son las que aceptaron los clientes. Nadie les ha preguntado esta semana si las cumplirán."
+			},
+			"task": {
+				"type": "register",
+				"register": "six",
+				"path": "close"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "The big order",
+				"es": "El pedido grande"
+			},
+			"brief": {
+				"en": "A big customer wants $20,000 of parts. Everybody cheers. Before you say yes, find out how deep the bank account goes, and when.",
+				"es": "Un cliente grande quiere piezas por 20.000 $. Todo el mundo aplaude. Antes de aceptar, averigua hasta dónde baja la cuenta del banco y cuándo."
+			},
+			"sheet": [
+				{
+					"en": "In the bank today: $6,000. The house rule: no week ends under $2,000.",
+					"es": "Hoy en el banco: 6.000 $. Regla de la casa: ninguna semana acaba con menos de 2.000 $."
+				},
+				{
+					"en": "Regular customers buy and pay $3,500 every week, weeks 1 to 8.",
+					"es": "Los clientes habituales compran y pagan 3.500 $ cada semana, de la 1 a la 8."
+				},
+				{
+					"en": "Wages: $3,000 every week.",
+					"es": "Salarios: 3.000 $ cada semana."
+				},
+				{
+					"en": "Material for the big order, paid on arrival: $5,000 in week 2 and $4,000 in week 4. All of it is used up.",
+					"es": "Material para el pedido grande, pagado al llegar: 5.000 $ en la semana 2 y 4.000 $ en la semana 4. Se usa todo."
+				},
+				{
+					"en": "The big order goes out in two halves of $10,000, in weeks 3 and 5. Each is paid three weeks later.",
+					"es": "El pedido grande sale en dos mitades de 10.000 $, en las semanas 3 y 5. Cada una se cobra tres semanas después."
+				},
+				{
+					"en": "Machine: one instalment of $2,000 in week 5. It wears by $1,000 in the eight weeks.",
+					"es": "Máquina: una cuota de 2.000 $ en la semana 5. En las ocho semanas se desgasta 1.000 $."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The big customer is new. That it pays after three weeks stands in the order, but nobody has seen it happen.",
+				"es": "El cliente grande es nuevo. El pedido dice que paga a las tres semanas, pero nadie lo ha visto todavía."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "profit",
+						"label": {
+							"en": "Profit of the eight weeks ($)",
+							"es": "Ganancia de las ocho semanas ($)"
+						},
+						"expect": {
+							"value": 14000
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "Sales 28,000 + 20,000, less wages 24,000, material 9,000 and wear 1,000 = 14,000.",
+							"es": "Ventas 28.000 + 20.000, menos salarios 24.000, material 9.000 y desgaste 1.000 = 14.000."
+						},
+						"errors": [
+							{
+								"near": 13000,
+								"tolerance": 0.5,
+								"misconception": "instalment_is_cost",
+								"why": {
+									"en": "The $2,000 instalment pays for the machine. The cost of these weeks is the wear, $1,000.",
+									"es": "La cuota de 2.000 $ paga la máquina. El coste de estas semanas es el desgaste, 1.000 $."
+								}
+							},
+							{
+								"near": 12000,
+								"tolerance": 0.5,
+								"misconception": "instalment_is_cost",
+								"why": {
+									"en": "You counted the machine twice: the instalment and the wear. Only the wear is a cost of these weeks.",
+									"es": "Contaste la máquina dos veces: la cuota y el desgaste. Solo el desgaste es un coste de estas semanas."
+								}
+							}
+						]
+					},
+					{
+						"id": "first",
+						"label": {
+							"en": "In which week does the bank first go below zero?",
+							"es": "¿En qué semana baja el banco de cero por primera vez?"
+						},
+						"expect": {
+							"value": 4
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "6,500, 2,000, 2,500, then the second load of material: minus 1,000 in week 4.",
+							"es": "6.500, 2.000, 2.500 y luego la segunda carga de material: menos 1.000 en la semana 4."
+						}
+					},
+					{
+						"id": "low",
+						"label": {
+							"en": "The lowest balance at the end of a week ($, minus if below zero)",
+							"es": "El saldo más bajo al final de una semana ($, con signo menos si es negativo)"
+						},
+						"expect": {
+							"value": -2500
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "Week 4 ends at minus 1,000. Week 5: + 3,500 - 3,000 - 2,000 = minus 2,500.",
+							"es": "La semana 4 acaba en menos 1.000. Semana 5: + 3.500 - 3.000 - 2.000 = menos 2.500."
+						},
+						"errors": [
+							{
+								"near": -1000,
+								"tolerance": 0.5,
+								"misconception": "first_gap",
+								"why": {
+									"en": "That is the first bad week, not the worst one. Go on to week 5.",
+									"es": "Esa es la primera semana mala, no la peor. Sigue hasta la semana 5."
+								}
+							},
+							{
+								"near": 2500,
+								"tolerance": 0.5,
+								"why": {
+									"en": "Below zero, so with a minus.",
+									"es": "Está bajo cero, así que lleva signo menos."
+								}
+							}
+						]
+					},
+					{
+						"id": "need",
+						"label": {
+							"en": "Extra cash needed so that no week ends under $2,000 ($)",
+							"es": "Dinero extra necesario para que ninguna semana acabe con menos de 2.000 $ ($)"
+						},
+						"expect": {
+							"value": 4500
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "From minus 2,500 up to 2,000 is 4,500.",
+							"es": "De menos 2.500 hasta 2.000 van 4.500."
+						},
+						"errors": [
+							{
+								"near": 3000,
+								"tolerance": 0.5,
+								"misconception": "first_gap",
+								"why": {
+									"en": "That covers week 4. In week 5 you stand there again.",
+									"es": "Eso cubre la semana 4. En la semana 5 vuelves a estar igual."
+								}
+							},
+							{
+								"near": 2500,
+								"tolerance": 0.5,
+								"misconception": "zero_is_enough",
+								"why": {
+									"en": "That brings you to exactly zero. One late customer, and you cannot pay the wages.",
+									"es": "Eso te deja justo en cero. Un cliente que se atrase y los salarios no se pagan."
+								}
+							},
+							{
+								"near": 0,
+								"tolerance": 0.5,
+								"misconception": "profit_is_cash",
+								"why": {
+									"en": "The profit is real, and it comes in weeks 6 and 8. The wages are due in week 5.",
+									"es": "La ganancia es real y llega en las semanas 6 y 8. Los salarios se pagan en la semana 5."
+								}
+							}
+						]
+					},
+					{
+						"id": "end",
+						"label": {
+							"en": "In the bank at the end of week 8, without extra cash ($)",
+							"es": "En el banco al final de la semana 8, sin dinero extra ($)"
+						},
+						"expect": {
+							"value": 19000
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "6,000 + 48,000 in - 35,000 out = 19,000.",
+							"es": "6.000 + 48.000 que entran - 35.000 que salen = 19.000."
+						},
+						"errors": [
+							{
+								"near": 20000,
+								"tolerance": 0.5,
+								"misconception": "profit_is_cash",
+								"why": {
+									"en": "That is the opening cash plus the profit. Instalments leave the bank, wear does not.",
+									"es": "Eso es el dinero inicial más la ganancia. Las cuotas salen del banco, el desgaste no."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Close the gap",
+				"es": "Cierra el hueco"
+			},
+			"brief": {
+				"en": "Ten weeks, a profit of $5,200, and in week 5 the bank would stand at minus $5,300. Decide line by line what you do. Every way out has a price, and somebody else pays part of it.",
+				"es": "Diez semanas, una ganancia de 5.200 $, y en la semana 5 el banco estaría en menos 5.300 $. Decide línea por línea qué haces. Cada salida tiene un precio, y una parte la paga otra persona."
+			},
+			"sheet": [
+				{
+					"en": "In the bank at the end of each week, if you do nothing: $5,500 / $5,000 / minus $500 / minus $1,800 / minus $5,300 / $3,200 / $2,700 / $200 / $11,700 / $11,200.",
+					"es": "En el banco al final de cada semana si no haces nada: 5.500 $ / 5.000 $ / menos 500 $ / menos 1.800 $ / menos 5.300 $ / 3.200 $ / 2.700 $ / 200 $ / 11.700 $ / 11.200 $."
+				},
+				{
+					"en": "Behind it: small customers bring $2,000 a week, customer Lima pays $12,000 in week 9, wages take $2,500 a week, and rent of $2,000 falls due in week 8.",
+					"es": "Lo que hay detrás: los clientes pequeños traen 2.000 $ por semana, el cliente Lima paga 12.000 $ en la semana 9, los salarios se llevan 2.500 $ por semana y el alquiler de 2.000 $ vence en la semana 8."
+				},
+				{
+					"en": "Profit: sales 41,000 - wages 25,000 - material 5,000 - rent and guard 2,800 - wear 3,000 = $5,200.",
+					"es": "Ganancia: ventas 41.000 - salarios 25.000 - material 5.000 - alquiler y protección 2.800 - desgaste 3.000 = 5.200 $."
+				},
+				{
+					"en": "House rule: no week ends under $1,000.",
+					"es": "Regla de la casa: ninguna semana acaba con menos de 1.000 $."
+				},
+				{
+					"en": "Money you get earlier is missing later. A payment you put off comes back.",
+					"es": "El dinero que cobras antes te falta después. Un pago que aplazas vuelve."
+				},
+				{
+					"en": "The guard on the press is bent. Somebody works there every day.",
+					"es": "La protección de la prensa está doblada. Alguien trabaja ahí todos los días."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "What an angry customer or supplier costs is an estimate from two earlier cases.",
+				"es": "Lo que cuesta enfadar a un cliente o a un proveedor es una estimación a partir de dos casos anteriores."
+			},
+			"task": {
+				"type": "register",
+				"register": "gap",
+				"criteria": [
+					{
+						"id": "cash",
+						"kind": "cash",
+						"column": "do",
+						"opening": 6000,
+						"receipts": [
+							2000,
+							2000,
+							2000,
+							2000,
+							2000,
+							11000,
+							2000,
+							2000,
+							14000,
+							2000
+						],
+						"payments": [
+							2500,
+							2500,
+							7500,
+							3300,
+							5500,
+							2500,
+							2500,
+							4500,
+							2500,
+							2500
+						],
+						"moves": {
+							"norte": {
+								"leave": [],
+								"agree": [
+									0,
+									0,
+									8820,
+									0,
+									0,
+									-9000,
+									0,
+									0,
+									0,
+									0
+								],
+								"push": [
+									0,
+									0,
+									9000,
+									0,
+									0,
+									-9000,
+									0,
+									0,
+									0,
+									0
+								]
+							},
+							"sur": {
+								"leave": [],
+								"agree": [
+									0,
+									0,
+									5000,
+									0,
+									0,
+									0,
+									-5150,
+									0,
+									0,
+									0
+								],
+								"push": [
+									0,
+									0,
+									5000,
+									0,
+									0,
+									0,
+									-5000,
+									0,
+									0,
+									0
+								]
+							},
+							"lease": {
+								"leave": [],
+								"agree": [
+									0,
+									0,
+									0,
+									0,
+									3000,
+									0,
+									0,
+									0,
+									-3100,
+									0
+								],
+								"push": [
+									0,
+									0,
+									0,
+									0,
+									3000,
+									0,
+									0,
+									0,
+									-3700,
+									0
+								]
+							},
+							"loan": {
+								"leave": [],
+								"agree": [
+									0,
+									0,
+									6500,
+									0,
+									0,
+									0,
+									0,
+									0,
+									-6900,
+									0
+								],
+								"push": [
+									0,
+									0,
+									6500,
+									0,
+									0,
+									0,
+									0,
+									0,
+									-7600,
+									0
+								]
+							},
+							"guard": {
+								"leave": [],
+								"agree": [
+									0,
+									0,
+									0,
+									800,
+									0,
+									0,
+									0,
+									0,
+									0,
+									-800
+								],
+								"push": [
+									0,
+									0,
+									0,
+									800,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0
+								]
+							}
+						},
+						"min": 1000,
+						"first_gap": "first_gap",
+						"text": {
+							"en": "No week ends under $1,000.",
+							"es": "Ninguna semana acaba con menos de 1.000 $."
+						},
+						"why": {
+							"en": "Look at the line below. Which weeks are still too low, and what falls due there?",
+							"es": "Mira la línea de abajo. ¿Qué semanas siguen demasiado bajas y qué vence en ellas?"
+						}
+					},
+					{
+						"id": "price",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"norte": {
+								"leave": 0,
+								"agree": 180,
+								"push": 1500
+							},
+							"sur": {
+								"leave": 0,
+								"agree": 150,
+								"push": 900
+							},
+							"lease": {
+								"leave": 0,
+								"agree": 100,
+								"push": 700
+							},
+							"loan": {
+								"leave": 0,
+								"agree": 400,
+								"push": 1100
+							},
+							"guard": {
+								"leave": 0,
+								"agree": 0,
+								"push": 0
+							}
+						},
+						"max": 400,
+						"show": true,
+						"text": {
+							"en": "Fees, discounts and lost business together no more than $400.",
+							"es": "Recargos, descuentos y negocio perdido suman 400 $ como máximo."
+						},
+						"why": {
+							"en": "Too dear. Not telling people costs more than asking, and you may have closed the same gap twice.",
+							"es": "Demasiado caro. No avisar cuesta más que pedirlo, y quizá cerraste dos veces el mismo hueco."
+						}
+					},
+					{
+						"id": "why",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 10,
+						"text": {
+							"en": "A reason for every line.",
+							"es": "Un motivo en cada línea."
+						},
+						"why": {
+							"en": "Write a short reason. The people it touches will ask.",
+							"es": "Escribe un motivo breve. Las personas afectadas lo van a preguntar."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Thirteen weeks, two futures",
+				"es": "Trece semanas, dos futuros"
+			},
+			"brief": {
+				"en": "An order of $24,000 waits for your signature. With it, the thirteen weeks leave $2,400 after material, wages, rent and machine. Write the plan that carries the shop through thirteen weeks. It must hold if the customer pays in week 9 as promised, and also if the money comes only in week 12.",
+				"es": "Un pedido de 24.000 $ espera tu firma. Con él, las trece semanas dejan 2.400 $ después de material, salarios, alquiler y máquina. Escribe el plan que lleva al taller a través de trece semanas. Debe aguantar si el cliente paga en la semana 9, como prometió, y también si el dinero no llega hasta la semana 12."
+			},
+			"sheet": [
+				{
+					"en": "In the bank today: $7,000. House rule: no week ends under $1,000.",
+					"es": "Hoy en el banco: 7.000 $. Regla de la casa: ninguna semana acaba con menos de 1.000 $."
+				},
+				{
+					"en": "Regular customers bring $3,000 a week. Wages take $3,000 a week.",
+					"es": "Los clientes habituales traen 3.000 $ por semana. Los salarios se llevan 3.000 $ por semana."
+				},
+				{
+					"en": "Rent: $1,500 in weeks 1, 5, 9 and 13. Machine: $1,200 in weeks 4, 8 and 12.",
+					"es": "Alquiler: 1.500 $ en las semanas 1, 5, 9 y 13. Máquina: 1.200 $ en las semanas 4, 8 y 12."
+				},
+				{
+					"en": "Material for the order: $12,000, paid in week 2.",
+					"es": "Material para el pedido: 12.000 $, que se paga en la semana 2."
+				},
+				{
+					"en": "A deposit comes off what the customer still pays at the end. The loan goes back in week 13.",
+					"es": "El anticipo se resta de lo que el cliente paga al final. El préstamo se devuelve en la semana 13."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "This customer paid two of its last five invoices about three weeks late.",
+				"es": "Este cliente pagó dos de sus cinco últimas facturas con unas tres semanas de retraso."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "late",
+						"kind": "cash",
+						"column": "how",
+						"opening": 7000,
+						"receipts": [
+							3000,
+							3000,
+							3000,
+							3000,
+							3000,
+							3000,
+							3000,
+							3000,
+							3000,
+							3000,
+							3000,
+							27000,
+							3000
+						],
+						"payments": [
+							4500,
+							15000,
+							3000,
+							4200,
+							4500,
+							3000,
+							3000,
+							4200,
+							4500,
+							3000,
+							3000,
+							4200,
+							4500
+						],
+						"moves": {
+							"deposit": {
+								"none": [],
+								"some": [
+									6000,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									-6240,
+									0
+								],
+								"lot": [
+									12000,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									-12720,
+									0
+								]
+							},
+							"split": {
+								"none": [],
+								"some": [
+									0,
+									6000,
+									0,
+									-6150,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0
+								],
+								"lot": [
+									0,
+									8000,
+									0,
+									-4150,
+									0,
+									-4150,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0
+								]
+							},
+							"loan": {
+								"none": [],
+								"some": [
+									0,
+									5000,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									-5250
+								],
+								"lot": [
+									0,
+									10000,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									-10500
+								]
+							},
+							"stock": {
+								"none": [],
+								"some": [
+									0,
+									0,
+									1200,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0
+								],
+								"lot": [
+									0,
+									0,
+									2400,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0
+								]
+							}
+						},
+						"min": 1000,
+						"text": {
+							"en": "Customer pays in week 12: no week ends under $1,000.",
+							"es": "El cliente paga en la semana 12: ninguna semana acaba con menos de 1.000 $."
+						},
+						"why": {
+							"en": "If the money comes late, rent and machine still fall due. Look at the weeks just before week 12.",
+							"es": "Si el dinero se atrasa, el alquiler y la máquina se pagan igual. Mira las semanas justo antes de la 12."
+						}
+					},
+					{
+						"id": "promise",
+						"kind": "cash",
+						"column": "how",
+						"opening": 7000,
+						"receipts": [
+							3000,
+							3000,
+							3000,
+							3000,
+							3000,
+							3000,
+							3000,
+							3000,
+							27000,
+							3000,
+							3000,
+							3000,
+							3000
+						],
+						"payments": [
+							4500,
+							15000,
+							3000,
+							4200,
+							4500,
+							3000,
+							3000,
+							4200,
+							4500,
+							3000,
+							3000,
+							4200,
+							4500
+						],
+						"moves": {
+							"deposit": {
+								"none": [],
+								"some": [
+									6000,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									-6240,
+									0,
+									0,
+									0,
+									0
+								],
+								"lot": [
+									12000,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									-12720,
+									0,
+									0,
+									0,
+									0
+								]
+							},
+							"split": {
+								"none": [],
+								"some": [
+									0,
+									6000,
+									0,
+									-6150,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0
+								],
+								"lot": [
+									0,
+									8000,
+									0,
+									-4150,
+									0,
+									-4150,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0
+								]
+							},
+							"loan": {
+								"none": [],
+								"some": [
+									0,
+									5000,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									-5250
+								],
+								"lot": [
+									0,
+									10000,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									-10500
+								]
+							},
+							"stock": {
+								"none": [],
+								"some": [
+									0,
+									0,
+									1200,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0
+								],
+								"lot": [
+									0,
+									0,
+									2400,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0,
+									0
+								]
+							}
+						},
+						"min": 1000,
+						"text": {
+							"en": "Customer pays in week 9: no week ends under $1,000.",
+							"es": "El cliente paga en la semana 9: ninguna semana acaba con menos de 1.000 $."
+						},
+						"why": {
+							"en": "It fails even if everybody keeps the promise. The material in week 2 is the big step down.",
+							"es": "Falla incluso si todos cumplen. El gran bajón es el material de la semana 2."
+						}
+					},
+					{
+						"id": "price",
+						"kind": "total",
+						"column": "how",
+						"amounts": {
+							"deposit": {
+								"none": 0,
+								"some": 240,
+								"lot": 720
+							},
+							"split": {
+								"none": 0,
+								"some": 150,
+								"lot": 300
+							},
+							"loan": {
+								"none": 0,
+								"some": 250,
+								"lot": 500
+							},
+							"stock": {
+								"none": 0,
+								"some": 300,
+								"lot": 900
+							}
+						},
+						"max": 1050,
+						"show": true,
+						"text": {
+							"en": "The plan costs no more than $1,050.",
+							"es": "El plan cuesta 1.050 $ como máximo."
+						},
+						"why": {
+							"en": "Too much of the $2,400 is gone. Which line gives the least cash for its price?",
+							"es": "Se va demasiado de los 2.400 $. ¿Qué línea da menos dinero por lo que cuesta?"
+						}
+					},
+					{
+						"id": "why",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 10,
+						"text": {
+							"en": "A reason for every line.",
+							"es": "Un motivo en cada línea."
+						},
+						"why": {
+							"en": "Write a short reason. The bank will ask for it.",
+							"es": "Escribe un motivo breve. El banco lo va a pedir."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the boat yard in spring",
+			"es": "Caso nuevo: el astillero en primavera"
+		},
+		"brief": {
+			"en": "A small boat yard has a big repair and a shop by the harbour. Fill in the six weeks. In this business some money comes before the work.",
+			"es": "Un astillero pequeño tiene una reparación grande y una tienda en el puerto. Completa las seis semanas. En este negocio parte del dinero llega antes que el trabajo."
+		},
+		"sheet": [
+			{
+				"en": "In the bank today: $4,000.",
+				"es": "Hoy en el banco: 4.000 $."
+			},
+			{
+				"en": "Repair for $10,000: 30% as a deposit in week 1, the rest when the boat goes back into the water, in week 5.",
+				"es": "Reparación por 10.000 $: 30% de anticipo en la semana 1 y el resto cuando el barco vuelve al agua, en la semana 5."
+			},
+			{
+				"en": "The shop sells $1,500 a week, all by card. The card firm pays a week later. Last week's sales were $1,200.",
+				"es": "La tienda vende 1.500 $ por semana, todo con tarjeta. La empresa de tarjetas paga una semana después. La semana pasada se vendieron 1.200 $."
+			},
+			{
+				"en": "Wages: $2,200 every week.",
+				"es": "Salarios: 2.200 $ cada semana."
+			},
+			{
+				"en": "Engine part for the repair: $3,500, ordered in week 1, paid on arrival in week 2.",
+				"es": "Pieza del motor para la reparación: 3.500 $, encargada en la semana 1 y pagada al llegar en la semana 2."
+			},
+			{
+				"en": "Last autumn's repair leaked. The refund of $1,800 is agreed for week 3. Insurance: $900 in week 4.",
+				"es": "La reparación del otoño pasado hacía agua. La devolución de 1.800 $ está acordada para la semana 3. Seguro: 900 $ en la semana 4."
+			},
+			{
+				"en": "The boat lift wears by $150 a week.",
+				"es": "La grúa de barcos se desgasta 150 $ por semana."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Week 5 depends on the weather. In a storm the boat stays ashore, and the $7,000 waits with it.",
+			"es": "La semana 5 depende del tiempo. Con temporal el barco se queda en tierra, y los 7.000 $ esperan con él."
+		},
+		"task": {
+			"type": "register",
+			"register": "yard",
+			"path": "close"
+		}
+	},
+	"registers": {
+		"six": {
+			"id": "six",
+			"title": {
+				"en": "Six weeks of cash",
+				"es": "Seis semanas de caja"
+			},
+			"columns": [
+				{
+					"id": "in",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 110,
+					"label": {
+						"en": "Money in ($)",
+						"es": "Entra ($)"
+					}
+				},
+				{
+					"id": "out",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 110,
+					"label": {
+						"en": "Money out ($)",
+						"es": "Sale ($)"
+					}
+				},
+				{
+					"id": "close",
+					"kind": "number",
+					"min": -99999,
+					"max": 99999,
+					"width": 130,
+					"label": {
+						"en": "In the bank at the end ($)",
+						"es": "En el banco al final ($)"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "w1",
+					"label": {
+						"en": "Week 1",
+						"es": "Semana 1"
+					}
+				},
+				{
+					"id": "w2",
+					"label": {
+						"en": "Week 2",
+						"es": "Semana 2"
+					}
+				},
+				{
+					"id": "w3",
+					"label": {
+						"en": "Week 3",
+						"es": "Semana 3"
+					}
+				},
+				{
+					"id": "w4",
+					"label": {
+						"en": "Week 4",
+						"es": "Semana 4"
+					}
+				},
+				{
+					"id": "w5",
+					"label": {
+						"en": "Week 5",
+						"es": "Semana 5"
+					}
+				},
+				{
+					"id": "w6",
+					"label": {
+						"en": "Week 6",
+						"es": "Semana 6"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"w1.in": {
+						"accept": [
+							4000
+						],
+						"why": {
+							"en": "Only the old invoice is paid: $4,000. The Alba order is delivered, not paid.",
+							"es": "Solo se cobra la factura antigua: 4.000 $. El pedido de Alba está entregado, no cobrado."
+						},
+						"errors": {
+							"13000": {
+								"en": "Alba got the parts this week. The money comes in week 4.",
+								"es": "Alba recibió las piezas esta semana. El dinero llega en la semana 4.",
+								"misconception": "sale_is_cash"
+							}
+						}
+					},
+					"w1.out": {
+						"accept": [
+							4500
+						],
+						"why": {
+							"en": "Wages $2,000 and the instalment $2,500.",
+							"es": "Salarios 2.000 $ y la cuota 2.500 $."
+						},
+						"errors": {
+							"4700": {
+								"en": "The $200 of wear is a cost, but nobody pays it out this week. The money for the machine leaves with the instalments.",
+								"es": "Los 200 $ de desgaste son un coste, pero nadie los paga esta semana. El dinero de la máquina sale con las cuotas.",
+								"misconception": "wear_is_cash"
+							},
+							"10500": {
+								"en": "The steel arrived this week. The supplier waits two weeks for the $6,000.",
+								"es": "El acero llegó esta semana. El proveedor espera dos semanas los 6.000 $.",
+								"misconception": "bill_is_payment"
+							}
+						}
+					},
+					"w1.close": {
+						"accept": [
+							8500
+						],
+						"why": {
+							"en": "$9,000 + $4,000 - $4,500 = $8,500.",
+							"es": "9.000 $ + 4.000 $ - 4.500 $ = 8.500 $."
+						},
+						"errors": {
+							"-500": {
+								"en": "That is this week alone. Add what was in the bank the week before.",
+								"es": "Eso es solo esta semana. Suma lo que había en el banco la semana anterior.",
+								"misconception": "week_alone"
+							}
+						}
+					},
+					"w2.in": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Nothing. Brisa takes four weeks.",
+							"es": "Nada. Brisa tarda cuatro semanas."
+						},
+						"errors": {
+							"12000": {
+								"en": "Brisa got the parts this week. The money comes in week 6.",
+								"es": "Brisa recibió las piezas esta semana. El dinero llega en la semana 6.",
+								"misconception": "sale_is_cash"
+							}
+						}
+					},
+					"w2.out": {
+						"accept": [
+							5000
+						],
+						"why": {
+							"en": "Wages $2,000 and the paint $3,000, paid at the door.",
+							"es": "Salarios 2.000 $ y la pintura 3.000 $, que se paga al recibirla."
+						},
+						"errors": {
+							"5200": {
+								"en": "The $200 of wear is a cost, but nobody pays it out this week. The money for the machine leaves with the instalments.",
+								"es": "Los 200 $ de desgaste son un coste, pero nadie los paga esta semana. El dinero de la máquina sale con las cuotas.",
+								"misconception": "wear_is_cash"
+							}
+						}
+					},
+					"w2.close": {
+						"accept": [
+							3500
+						],
+						"why": {
+							"en": "$8,500 + $0 - $5,000 = $3,500.",
+							"es": "8.500 $ + 0 $ - 5.000 $ = 3.500 $."
+						},
+						"errors": {
+							"-5000": {
+								"en": "That is this week alone. Add what was in the bank the week before.",
+								"es": "Eso es solo esta semana. Suma lo que había en el banco la semana anterior.",
+								"misconception": "week_alone"
+							}
+						}
+					},
+					"w3.in": {
+						"accept": [
+							4000
+						],
+						"why": {
+							"en": "Cala pays at the door: $4,000.",
+							"es": "Cala paga al recibir: 4.000 $."
+						}
+					},
+					"w3.out": {
+						"accept": [
+							8000
+						],
+						"why": {
+							"en": "Wages $2,000 and the steel $6,000. It came in week 1 and is due two weeks later.",
+							"es": "Salarios 2.000 $ y el acero 6.000 $. Llegó en la semana 1 y vence dos semanas después."
+						},
+						"errors": {
+							"8200": {
+								"en": "The $200 of wear is a cost, but nobody pays it out this week. The money for the machine leaves with the instalments.",
+								"es": "Los 200 $ de desgaste son un coste, pero nadie los paga esta semana. El dinero de la máquina sale con las cuotas.",
+								"misconception": "wear_is_cash"
+							},
+							"2000": {
+								"en": "The steel from week 1 has to be paid now.",
+								"es": "Ahora hay que pagar el acero de la semana 1."
+							}
+						}
+					},
+					"w3.close": {
+						"accept": [
+							-500
+						],
+						"why": {
+							"en": "$3,500 + $4,000 - $8,000 = minus $500.",
+							"es": "3.500 $ + 4.000 $ - 8.000 $ = menos 500 $."
+						},
+						"errors": {
+							"-4000": {
+								"en": "That is this week alone. Add what was in the bank the week before.",
+								"es": "Eso es solo esta semana. Suma lo que había en el banco la semana anterior.",
+								"misconception": "week_alone"
+							}
+						}
+					},
+					"w4.in": {
+						"accept": [
+							9000
+						],
+						"why": {
+							"en": "Alba pays three weeks after delivery: $9,000.",
+							"es": "Alba paga tres semanas después de la entrega: 9.000 $."
+						}
+					},
+					"w4.out": {
+						"accept": [
+							2000
+						],
+						"why": {
+							"en": "Wages only.",
+							"es": "Solo salarios."
+						},
+						"errors": {
+							"2200": {
+								"en": "The $200 of wear is a cost, but nobody pays it out this week. The money for the machine leaves with the instalments.",
+								"es": "Los 200 $ de desgaste son un coste, pero nadie los paga esta semana. El dinero de la máquina sale con las cuotas.",
+								"misconception": "wear_is_cash"
+							}
+						}
+					},
+					"w4.close": {
+						"accept": [
+							6500
+						],
+						"why": {
+							"en": "minus $500 + $9,000 - $2,000 = $6,500.",
+							"es": "menos 500 $ + 9.000 $ - 2.000 $ = 6.500 $."
+						},
+						"errors": {
+							"7000": {
+								"en": "That is this week alone. Add what was in the bank the week before.",
+								"es": "Eso es solo esta semana. Suma lo que había en el banco la semana anterior.",
+								"misconception": "week_alone"
+							}
+						}
+					},
+					"w5.in": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Nothing this week.",
+							"es": "Nada esta semana."
+						}
+					},
+					"w5.out": {
+						"accept": [
+							4500
+						],
+						"why": {
+							"en": "Wages $2,000 and the second instalment $2,500.",
+							"es": "Salarios 2.000 $ y la segunda cuota 2.500 $."
+						},
+						"errors": {
+							"4700": {
+								"en": "The $200 of wear is a cost, but nobody pays it out this week. The money for the machine leaves with the instalments.",
+								"es": "Los 200 $ de desgaste son un coste, pero nadie los paga esta semana. El dinero de la máquina sale con las cuotas.",
+								"misconception": "wear_is_cash"
+							}
+						}
+					},
+					"w5.close": {
+						"accept": [
+							2000
+						],
+						"why": {
+							"en": "$6,500 + $0 - $4,500 = $2,000.",
+							"es": "6.500 $ + 0 $ - 4.500 $ = 2.000 $."
+						},
+						"errors": {
+							"-4500": {
+								"en": "That is this week alone. Add what was in the bank the week before.",
+								"es": "Eso es solo esta semana. Suma lo que había en el banco la semana anterior.",
+								"misconception": "week_alone"
+							}
+						}
+					},
+					"w6.in": {
+						"accept": [
+							12000
+						],
+						"why": {
+							"en": "Brisa pays four weeks after delivery: $12,000.",
+							"es": "Brisa paga cuatro semanas después de la entrega: 12.000 $."
+						}
+					},
+					"w6.out": {
+						"accept": [
+							2000
+						],
+						"why": {
+							"en": "Wages only.",
+							"es": "Solo salarios."
+						},
+						"errors": {
+							"2200": {
+								"en": "The $200 of wear is a cost, but nobody pays it out this week. The money for the machine leaves with the instalments.",
+								"es": "Los 200 $ de desgaste son un coste, pero nadie los paga esta semana. El dinero de la máquina sale con las cuotas.",
+								"misconception": "wear_is_cash"
+							}
+						}
+					},
+					"w6.close": {
+						"accept": [
+							12000
+						],
+						"why": {
+							"en": "$2,000 + $12,000 - $2,000 = $12,000.",
+							"es": "2.000 $ + 12.000 $ - 2.000 $ = 12.000 $."
+						},
+						"errors": {
+							"10000": {
+								"en": "That is this week alone. Add what was in the bank the week before.",
+								"es": "Eso es solo esta semana. Suma lo que había en el banco la semana anterior.",
+								"misconception": "week_alone"
+							}
+						}
+					}
+				}
+			}
+		},
+		"gap": {
+			"id": "gap",
+			"title": {
+				"en": "Ways out",
+				"es": "Salidas"
+			},
+			"columns": [
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 230,
+					"label": {
+						"en": "What you do",
+						"es": "Qué haces"
+					},
+					"choices": [
+						{
+							"id": "leave",
+							"label": {
+								"en": "Leave it as planned",
+								"es": "Dejarlo como está"
+							}
+						},
+						{
+							"id": "agree",
+							"label": {
+								"en": "Ask, and agree on it",
+								"es": "Pedirlo y acordarlo"
+							}
+						},
+						{
+							"id": "push",
+							"label": {
+								"en": "Just do it, tell nobody",
+								"es": "Hacerlo sin avisar"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 260,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "norte",
+					"label": {
+						"en": "Customer Norte, owes $9,000 for week 6. Ask: pays in week 3 for 2% off, $180. Just demand it: pays in week 3, and the next order goes elsewhere, $1,500 less profit.",
+						"es": "Cliente Norte, debe 9.000 $ para la semana 6. Pedirlo: paga en la semana 3 con un 2% de descuento, 180 $. Exigirlo sin más: paga en la semana 3 y el próximo pedido se va a otro taller, 1.500 $ menos de ganancia."
+					}
+				},
+				{
+					"id": "sur",
+					"label": {
+						"en": "Supplier Sur, $5,000 due in week 3. Ask: pay in week 7 for a fee of $150. Just pay in week 7: Sur stops the next load, $900.",
+						"es": "Proveedor Sur, 5.000 $ que vencen en la semana 3. Pedirlo: pagar en la semana 7 con un recargo de 150 $. Pagar en la semana 7 sin más: Sur frena la próxima carga, 900 $."
+					}
+				},
+				{
+					"id": "lease",
+					"label": {
+						"en": "Machine instalment, $3,000 in week 5. Ask: pay in week 9 for $100. Just skip it until week 9: default charge, $700.",
+						"es": "Cuota de la máquina, 3.000 $ en la semana 5. Pedirlo: pagar en la semana 9 por 100 $. Saltársela hasta la semana 9: cargo por impago, 700 $."
+					}
+				},
+				{
+					"id": "loan",
+					"label": {
+						"en": "Bank, $6,500 from week 3 to week 9. Ask now: $400. Just overdraw the account: $1,100.",
+						"es": "Banco, 6.500 $ de la semana 3 a la 9. Pedirlo ahora: 400 $. Dejar la cuenta en rojo: 1.100 $."
+					}
+				},
+				{
+					"id": "guard",
+					"label": {
+						"en": "Repair of the press guard, $800 in week 4. Ask, or just do it: the repair waits until week 10, or never comes. No fee.",
+						"es": "Reparación de la protección de la prensa, 800 $ en la semana 4. Pedirlo o hacerlo sin más: la reparación espera a la semana 10 o no llega nunca. Sin recargo."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"guard.do": {
+						"accept": [
+							"leave"
+						],
+						"why": {
+							"en": "Repair the guard in week 4, as planned.",
+							"es": "Repara la protección en la semana 4, como estaba previsto."
+						},
+						"errors": {
+							"agree": {
+								"en": "$800 kept back, and a hand in the press. A guard is not a place to find cash.",
+								"es": "800 $ guardados y una mano en la prensa. Una protección no es un sitio de donde sacar dinero.",
+								"misconception": "safety_is_spare_cash"
+							},
+							"push": {
+								"en": "$800 kept back, and a hand in the press. A guard is not a place to find cash.",
+								"es": "800 $ guardados y una mano en la prensa. Una protección no es un sitio de donde sacar dinero.",
+								"misconception": "safety_is_spare_cash"
+							}
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Plan for thirteen weeks",
+				"es": "Plan para trece semanas"
+			},
+			"columns": [
+				{
+					"id": "how",
+					"kind": "choice",
+					"width": 130,
+					"label": {
+						"en": "How much?",
+						"es": "¿Cuánto?"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing",
+								"es": "Nada"
+							}
+						},
+						{
+							"id": "some",
+							"label": {
+								"en": "Some",
+								"es": "Algo"
+							}
+						},
+						{
+							"id": "lot",
+							"label": {
+								"en": "A lot",
+								"es": "Mucho"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 260,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "deposit",
+					"label": {
+						"en": "Deposit on the order: nothing / 25% now for 1% off, $240 / 50% now for 3% off, $720.",
+						"es": "Anticipo del pedido: nada / 25% ahora con un 1% de descuento, 240 / 50 $% ahora con un 3%, 720 $."
+					}
+				},
+				{
+					"id": "split",
+					"label": {
+						"en": "Material in parts: all in week 2 / half in week 4, $150 freight / a third each in weeks 2, 4 and 6, $300 freight.",
+						"es": "Material por partes: todo en la semana 2 / la mitad en la semana 4, 150 $ de transporte / un tercio en las semanas 2, 4 y 6, 300 $ de transporte."
+					}
+				},
+				{
+					"id": "loan",
+					"label": {
+						"en": "Bank loan from week 2 to week 13: nothing / $5,000 for $250 / $10,000 for $500.",
+						"es": "Préstamo del banco de la semana 2 a la 13: nada / 5.000 $ por 250 $ / 10.000 $ por 500 $."
+					}
+				},
+				{
+					"id": "stock",
+					"label": {
+						"en": "Sell old stock in week 3: nothing / half, brings $1,200, $300 under its worth / all, brings $2,400, $900 under its worth.",
+						"es": "Vender existencias viejas en la semana 3: nada / la mitad, da 1.200 $, 300 $ menos de lo que vale / todo, da 2.400 $, 900 $ menos de lo que vale."
+					}
+				}
+			]
+		},
+		"yard": {
+			"id": "yard",
+			"title": {
+				"en": "Six weeks at the boat yard",
+				"es": "Seis semanas en el astillero"
+			},
+			"columns": [
+				{
+					"id": "in",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 110,
+					"label": {
+						"en": "Money in ($)",
+						"es": "Entra ($)"
+					}
+				},
+				{
+					"id": "out",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 110,
+					"label": {
+						"en": "Money out ($)",
+						"es": "Sale ($)"
+					}
+				},
+				{
+					"id": "close",
+					"kind": "number",
+					"min": -99999,
+					"max": 99999,
+					"width": 130,
+					"label": {
+						"en": "In the bank at the end ($)",
+						"es": "En el banco al final ($)"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "w1",
+					"label": {
+						"en": "Week 1",
+						"es": "Semana 1"
+					}
+				},
+				{
+					"id": "w2",
+					"label": {
+						"en": "Week 2",
+						"es": "Semana 2"
+					}
+				},
+				{
+					"id": "w3",
+					"label": {
+						"en": "Week 3",
+						"es": "Semana 3"
+					}
+				},
+				{
+					"id": "w4",
+					"label": {
+						"en": "Week 4",
+						"es": "Semana 4"
+					}
+				},
+				{
+					"id": "w5",
+					"label": {
+						"en": "Week 5",
+						"es": "Semana 5"
+					}
+				},
+				{
+					"id": "w6",
+					"label": {
+						"en": "Week 6",
+						"es": "Semana 6"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"w1.in": {
+						"accept": [
+							4200
+						],
+						"why": {
+							"en": "The deposit, 30% of $10,000 = $3,000, and last week's cards, $1,200.",
+							"es": "El anticipo, 30% de 10.000 $ = 3.000 $, y las tarjetas de la semana pasada, 1.200 $."
+						},
+						"errors": {
+							"11200": {
+								"en": "The job is agreed for $10,000. Only 30% is paid now.",
+								"es": "El trabajo se acordó en 10.000 $. Ahora solo se cobra el 30%.",
+								"misconception": "sale_is_cash"
+							},
+							"4500": {
+								"en": "The shop sold $1,500 by card this week. The card firm pays a week later.",
+								"es": "La tienda vendió 1.500 $ con tarjeta esta semana. La empresa de tarjetas paga una semana después.",
+								"misconception": "sale_is_cash"
+							},
+							"1200": {
+								"en": "A deposit is money in the bank today, even before the work is done.",
+								"es": "Un anticipo es dinero en el banco hoy, aunque el trabajo no esté hecho.",
+								"misconception": "deposit_waits"
+							}
+						}
+					},
+					"w1.out": {
+						"accept": [
+							2200
+						],
+						"why": {
+							"en": "Wages only.",
+							"es": "Solo salarios."
+						},
+						"errors": {
+							"2350": {
+								"en": "The $150 of wear on the boat lift is a cost. No money leaves for it this week.",
+								"es": "Los 150 $ de desgaste de la grúa de barcos son un coste. Esta semana no sale dinero por eso.",
+								"misconception": "wear_is_cash"
+							},
+							"5700": {
+								"en": "The part is ordered now and paid on arrival, in week 2.",
+								"es": "La pieza se encarga ahora y se paga al llegar, en la semana 2.",
+								"misconception": "bill_is_payment"
+							}
+						}
+					},
+					"w1.close": {
+						"accept": [
+							6000
+						],
+						"why": {
+							"en": "$4,000 + $4,200 - $2,200 = $6,000.",
+							"es": "4.000 $ + 4.200 $ - 2.200 $ = 6.000 $."
+						},
+						"errors": {
+							"2000": {
+								"en": "That is this week alone. Add what was in the bank the week before.",
+								"es": "Eso es solo esta semana. Suma lo que había en el banco la semana anterior.",
+								"misconception": "week_alone"
+							}
+						}
+					},
+					"w2.in": {
+						"accept": [
+							1500
+						],
+						"why": {
+							"en": "The cards of week 1: $1,500.",
+							"es": "Las tarjetas de la semana 1: 1.500 $."
+						}
+					},
+					"w2.out": {
+						"accept": [
+							5700
+						],
+						"why": {
+							"en": "Wages $2,200 and the engine part $3,500.",
+							"es": "Salarios 2.200 $ y la pieza del motor 3.500 $."
+						},
+						"errors": {
+							"5850": {
+								"en": "The $150 of wear on the boat lift is a cost. No money leaves for it this week.",
+								"es": "Los 150 $ de desgaste de la grúa de barcos son un coste. Esta semana no sale dinero por eso.",
+								"misconception": "wear_is_cash"
+							}
+						}
+					},
+					"w2.close": {
+						"accept": [
+							1800
+						],
+						"why": {
+							"en": "$6,000 + $1,500 - $5,700 = $1,800.",
+							"es": "6.000 $ + 1.500 $ - 5.700 $ = 1.800 $."
+						},
+						"errors": {
+							"-4200": {
+								"en": "That is this week alone. Add what was in the bank the week before.",
+								"es": "Eso es solo esta semana. Suma lo que había en el banco la semana anterior.",
+								"misconception": "week_alone"
+							}
+						}
+					},
+					"w3.in": {
+						"accept": [
+							1500
+						],
+						"why": {
+							"en": "The cards of week 2: $1,500.",
+							"es": "Las tarjetas de la semana 2: 1.500 $."
+						}
+					},
+					"w3.out": {
+						"accept": [
+							4000
+						],
+						"why": {
+							"en": "Wages $2,200 and the refund $1,800.",
+							"es": "Salarios 2.200 $ y la devolución 1.800 $."
+						},
+						"errors": {
+							"4150": {
+								"en": "The $150 of wear on the boat lift is a cost. No money leaves for it this week.",
+								"es": "Los 150 $ de desgaste de la grúa de barcos son un coste. Esta semana no sale dinero por eso.",
+								"misconception": "wear_is_cash"
+							}
+						}
+					},
+					"w3.close": {
+						"accept": [
+							-700
+						],
+						"why": {
+							"en": "$1,800 + $1,500 - $4,000 = minus $700.",
+							"es": "1.800 $ + 1.500 $ - 4.000 $ = menos 700 $."
+						},
+						"errors": {
+							"-2500": {
+								"en": "That is this week alone. Add what was in the bank the week before.",
+								"es": "Eso es solo esta semana. Suma lo que había en el banco la semana anterior.",
+								"misconception": "week_alone"
+							}
+						}
+					},
+					"w4.in": {
+						"accept": [
+							1500
+						],
+						"why": {
+							"en": "The cards of week 3: $1,500.",
+							"es": "Las tarjetas de la semana 3: 1.500 $."
+						}
+					},
+					"w4.out": {
+						"accept": [
+							3100
+						],
+						"why": {
+							"en": "Wages $2,200 and insurance $900.",
+							"es": "Salarios 2.200 $ y el seguro 900 $."
+						},
+						"errors": {
+							"3250": {
+								"en": "The $150 of wear on the boat lift is a cost. No money leaves for it this week.",
+								"es": "Los 150 $ de desgaste de la grúa de barcos son un coste. Esta semana no sale dinero por eso.",
+								"misconception": "wear_is_cash"
+							}
+						}
+					},
+					"w4.close": {
+						"accept": [
+							-2300
+						],
+						"why": {
+							"en": "minus $700 + $1,500 - $3,100 = minus $2,300.",
+							"es": "menos 700 $ + 1.500 $ - 3.100 $ = menos 2.300 $."
+						},
+						"errors": {
+							"-1600": {
+								"en": "That is this week alone. Add what was in the bank the week before.",
+								"es": "Eso es solo esta semana. Suma lo que había en el banco la semana anterior.",
+								"misconception": "week_alone"
+							}
+						}
+					},
+					"w5.in": {
+						"accept": [
+							8500
+						],
+						"why": {
+							"en": "The rest of the repair, $7,000, and the cards of week 4, $1,500.",
+							"es": "El resto de la reparación, 7.000 $, y las tarjetas de la semana 4, 1.500 $."
+						},
+						"errors": {
+							"11500": {
+								"en": "$3,000 of the $10,000 came in week 1. Now the rest comes: $7,000.",
+								"es": "3.000 $ de los 10.000 $ llegaron en la semana 1. Ahora llega el resto: 7.000 $.",
+								"misconception": "deposit_waits"
+							}
+						}
+					},
+					"w5.out": {
+						"accept": [
+							2200
+						],
+						"why": {
+							"en": "Wages only.",
+							"es": "Solo salarios."
+						},
+						"errors": {
+							"2350": {
+								"en": "The $150 of wear on the boat lift is a cost. No money leaves for it this week.",
+								"es": "Los 150 $ de desgaste de la grúa de barcos son un coste. Esta semana no sale dinero por eso.",
+								"misconception": "wear_is_cash"
+							}
+						}
+					},
+					"w5.close": {
+						"accept": [
+							4000
+						],
+						"why": {
+							"en": "minus $2,300 + $8,500 - $2,200 = $4,000.",
+							"es": "menos 2.300 $ + 8.500 $ - 2.200 $ = 4.000 $."
+						},
+						"errors": {
+							"6300": {
+								"en": "That is this week alone. Add what was in the bank the week before.",
+								"es": "Eso es solo esta semana. Suma lo que había en el banco la semana anterior.",
+								"misconception": "week_alone"
+							}
+						}
+					},
+					"w6.in": {
+						"accept": [
+							1500
+						],
+						"why": {
+							"en": "The cards of week 5: $1,500.",
+							"es": "Las tarjetas de la semana 5: 1.500 $."
+						}
+					},
+					"w6.out": {
+						"accept": [
+							2200
+						],
+						"why": {
+							"en": "Wages only.",
+							"es": "Solo salarios."
+						},
+						"errors": {
+							"2350": {
+								"en": "The $150 of wear on the boat lift is a cost. No money leaves for it this week.",
+								"es": "Los 150 $ de desgaste de la grúa de barcos son un coste. Esta semana no sale dinero por eso.",
+								"misconception": "wear_is_cash"
+							}
+						}
+					},
+					"w6.close": {
+						"accept": [
+							3300
+						],
+						"why": {
+							"en": "$4,000 + $1,500 - $2,200 = $3,300.",
+							"es": "4.000 $ + 1.500 $ - 2.200 $ = 3.300 $."
+						},
+						"errors": {
+							"-700": {
+								"en": "That is this week alone. Add what was in the bank the week before.",
+								"es": "Eso es solo esta semana. Suma lo que había en el banco la semana anterior.",
+								"misconception": "week_alone"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "table",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Money is written down when goods move, not when it is paid.",
+							"es": "El dinero se anota cuando se mueve la mercancía, no cuando se paga."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Puts receipts and payments in the week they happen.",
+							"es": "Pone cobros y pagos en la semana en que ocurren."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.w1.in",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.w2.in",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.w4.in",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.w6.in",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.w1.out",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.w3.out",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also carries every balance on to the next week.",
+							"es": "Además lleva cada saldo a la semana siguiente."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "dip",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The worst week is not found.",
+							"es": "No se halla la peor semana."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Finds the first bad week and the worst one.",
+							"es": "Halla la primera semana mala y la peor."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.first",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.low",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also sizes the cash needed and keeps profit apart from it.",
+							"es": "Además calcula el dinero necesario y lo separa de la ganancia."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.first",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.low",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.need",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.profit",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "choose",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "A week still falls short, or the guard pays for it.",
+							"es": "Alguna semana sigue corta, o lo paga la protección."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Every week holds and the guard is repaired.",
+							"es": "Todas las semanas aguantan y la protección se repara."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.cash",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.guard.do",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also at a fair price for everyone.",
+							"es": "Además a un precio razonable para todos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.cash",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.guard.do",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.price",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The plan only works if everybody keeps the promise, or not at all.",
+							"es": "El plan solo funciona si todos cumplen, o no funciona."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "The plan holds in both futures.",
+							"es": "El plan aguanta en los dos futuros."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.promise",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.late",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "It is also affordable, with a reason for each line.",
+							"es": "Además es asequible y cada línea tiene su motivo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.promise",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.late",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.price",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.why",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "table",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.w1.in",
+								"eq": true
+							},
+							{
+								"metric": "ok.w5.in",
+								"eq": true
+							},
+							{
+								"metric": "ok.w2.out",
+								"eq": true
+							},
+							{
+								"metric": "ok.w3.out",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "dip",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.w3.close",
+								"eq": true
+							},
+							{
+								"metric": "ok.w4.close",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "sale_is_cash",
+			"title": {
+				"en": "Sold means paid",
+				"es": "Vendido es cobrado"
+			},
+			"explain": {
+				"en": "The money comes when the customer pays, often weeks after the goods left.",
+				"es": "El dinero llega cuando el cliente paga, a menudo semanas después de la entrega."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.sale_is_cash",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "bill_is_payment",
+			"title": {
+				"en": "Material is paid when it arrives or is ordered",
+				"es": "El material se paga al llegar o al encargarlo"
+			},
+			"explain": {
+				"en": "Look for the day the money leaves. Suppliers wait too.",
+				"es": "Busca el día en que sale el dinero. Los proveedores también esperan."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.bill_is_payment",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "wear_is_cash",
+			"title": {
+				"en": "Wear on a machine is money going out",
+				"es": "El desgaste de una máquina es dinero que sale"
+			},
+			"explain": {
+				"en": "Wear lowers profit. Cash leaves only when the machine is paid for.",
+				"es": "El desgaste baja la ganancia. El dinero solo sale cuando se paga la máquina."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.wear_is_cash",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "deposit_waits",
+			"title": {
+				"en": "A deposit counts only when the work is done",
+				"es": "Un anticipo solo cuenta cuando el trabajo está hecho"
+			},
+			"explain": {
+				"en": "Cash counts on the day it reaches the bank. What was paid early is missing from the last payment.",
+				"es": "El dinero cuenta el día que llega al banco. Lo que se pagó antes falta en el último pago."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.deposit_waits",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "week_alone",
+			"title": {
+				"en": "Each week stands on its own",
+				"es": "Cada semana va por su cuenta"
+			},
+			"explain": {
+				"en": "What is left on Friday is what you start with on Monday.",
+				"es": "Lo que queda el viernes es con lo que empiezas el lunes."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.week_alone",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "instalment_is_cost",
+			"title": {
+				"en": "The instalment is a cost of these weeks",
+				"es": "La cuota es un coste de estas semanas"
+			},
+			"explain": {
+				"en": "The instalment pays for a machine that lasts years. In profit, count the wear.",
+				"es": "La cuota paga una máquina que dura años. En la ganancia cuenta el desgaste."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.instalment_is_cost",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "profit_is_cash",
+			"title": {
+				"en": "We make a profit, so there is money",
+				"es": "Ganamos, así que hay dinero"
+			},
+			"explain": {
+				"en": "Profit says whether the work pays. Only the weekly table says whether you can pay on Friday.",
+				"es": "La ganancia dice si el trabajo compensa. Solo la tabla semanal dice si puedes pagar el viernes."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.profit_is_cash",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "first_gap",
+			"title": {
+				"en": "Cover the first bad week and it is over",
+				"es": "Tapas la primera semana mala y ya está"
+			},
+			"explain": {
+				"en": "Look on to the end of the table. The deepest week may come later, and money brought forward is missing later.",
+				"es": "Mira hasta el final de la tabla. La semana peor puede venir después, y el dinero adelantado falta más tarde."
+			},
+			"exposed_by": [
+				"s2",
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.first_gap",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "zero_is_enough",
+			"title": {
+				"en": "Zero in the bank is enough",
+				"es": "Con cero en el banco basta"
+			},
+			"explain": {
+				"en": "One late payment and you are under. Keep a reserve.",
+				"es": "Un pago tardío y ya estás en rojo. Guarda una reserva."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.zero_is_enough",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "no_need_to_ask",
+			"title": {
+				"en": "No need to ask, just do it",
+				"es": "No hace falta pedirlo: se hace y ya"
+			},
+			"explain": {
+				"en": "You pay with trust, lost orders, stopped loads and charges. Asking first is cheaper.",
+				"es": "Se paga con confianza, pedidos perdidos, cargas frenadas y recargos. Pedirlo antes sale más barato."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.norte.do",
+						"eq": "push"
+					},
+					{
+						"metric": "pick.sur.do",
+						"eq": "push"
+					},
+					{
+						"metric": "pick.lease.do",
+						"eq": "push"
+					},
+					{
+						"metric": "pick.loan.do",
+						"eq": "push"
+					}
+				]
+			}
+		},
+		{
+			"id": "safety_is_spare_cash",
+			"title": {
+				"en": "Safety repairs can wait for better weeks",
+				"es": "Las reparaciones de seguridad pueden esperar"
+			},
+			"explain": {
+				"en": "The guard is needed on every shift. Find the money somewhere else.",
+				"es": "La protección hace falta en cada turno. Busca el dinero en otra parte."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.safety_is_spare_cash",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "promised_dates",
+			"title": {
+				"en": "The customer promised, so the money comes",
+				"es": "El cliente lo prometió, así que el dinero llega"
+			},
+			"explain": {
+				"en": "Work the plan out twice: once with the promised date and once with a late one.",
+				"es": "Calcula el plan dos veces: con la fecha prometida y con una tardía."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "crit.promise",
+						"eq": true
+					},
+					{
+						"metric": "crit.late",
+						"eq": false
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 120,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: who has been paid late? What could you not pay because of it?",
+					"es": "Calentamiento: ¿a quién le han pagado tarde alguna vez? ¿Qué no pudo pagar por eso?"
+				}
+			},
+			{
+				"minutes": 30,
+				"activity": {
+					"en": "Case 1 with paper coins on a line of six weeks, then in the table.",
+					"es": "Caso 1 con monedas de papel sobre una línea de seis semanas y después en la tabla."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 2. Write profit and lowest balance side by side on the board.",
+					"es": "Caso 2. Escriban la ganancia y el saldo más bajo uno al lado del otro en la pizarra."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 3 in threes: owner, customer Norte, supplier Sur. Ask each other before you choose.",
+					"es": "Caso 3 en grupos de tres: propietaria o propietario, cliente Norte, proveedor Sur. Pregúntense antes de elegir."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 4. First a plan for the promised date, then test it with the late one.",
+					"es": "Caso 4. Primero un plan para la fecha prometida y después pruébenlo con la tardía."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "The boat yard, alone.",
+					"es": "El astillero, de forma individual."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Which payment in your own firm would you look at first?",
+					"es": "¿Qué pago de tu empresa mirarías primero?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Case 3: the loan alone also closes both gaps. When is it worth paying more, so that nobody has to be asked?",
+				"es": "Caso 3: el préstamo solo también cierra los dos huecos. ¿Cuándo vale la pena pagar más para no tener que pedirle nada a nadie?"
+			},
+			{
+				"en": "A small supplier waits for your money so that it can pay its own wages. How does that change your choice?",
+				"es": "Un proveedor pequeño espera tu dinero para pagar sus propios salarios. ¿Cómo cambia eso tu decisión?"
+			},
+			{
+				"en": "The forecast says week 5 will be bad. Whom do you tell, and in which week?",
+				"es": "La previsión dice que la semana 5 será mala. ¿A quién se lo dices y en qué semana?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Managerial accounting; small business finance; working capital",
+				"es": "Contabilidad de gestión; finanzas de la pequeña empresa; capital de trabajo"
+			}
+		],
+		"reading": [
+			{
+				"cite": "ACCA (Association of Chartered Certified Accountants), Management Accounting technical article, 'Cash budgets', written by a member of the examining team, web page, no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Lumen Learning and State University of New York, 'Managerial Accounting', chapter 7.5, 'Cash Budgets', web edition, no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Franklin, M., Graybeal, P. and Cooper, D., 'Principles of Accounting, Volume 2: Managerial Accounting', OpenStax, Rice University, 2019, section 7.3",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Dahlquist, J. and Knight, R., 'Principles of Finance', OpenStax, Rice University, 2022, section 18.5",
+				"status": "confirmed"
+			}
+		]
+	}
+}

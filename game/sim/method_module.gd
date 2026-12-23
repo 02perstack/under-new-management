@@ -13,8 +13,8 @@ const Consequence=preload("res://game/sim/module_consequence.gd")
 const Diagram=preload("res://game/sim/diagram.gd")
 const Lesson=preload("res://game/sim/hazard_lesson.gd")
 const Plan=preload("res://game/sim/capacity_plan.gd")
-const CRITERIA=["within_hours","mandatory","loss_within","filled","total","group_total","balance","route","load","sequence","lots","refill","issue_lots"]
-const FREE_CRITERIA=["filled","total","group_total","balance","route","load","sequence","lots","refill","issue_lots"] # judged from the register alone, with no consequence model
+const CRITERIA=["within_hours","mandatory","loss_within","filled","total","group_total","balance","route","load","sequence","lots","refill","issue_lots","network","cash"]
+const FREE_CRITERIA=["filled","total","group_total","balance","route","load","sequence","lots","refill","issue_lots","network","cash"] # judged from the register alone, with no consequence model
 const DIR="res://Training/modules/"
 const LINE_FACTS={"wait":"Minutes waiting in queues, for each order","through":"Minutes to pass the whole line","wip":"Orders in the line, on average"}
 const KINDS=["method_module","framework_example"]
@@ -98,6 +98,9 @@ static func check_task(module: Dictionary, scenario_id: String, response: Dictio
 			var items: Array=result.cells.map(func(c): return {"id":c.row+"."+c.col,"ok":c.ok,"explain":c.explain})
 			var out: Dictionary={"metrics":result.metrics,"items":items,"register":result}
 			_consequence(task,register_spec(module,scenario_id),response,out,lang)
+			if task.has("path"): # a column of balances, drawn as the player worked it out
+				var typed: Array=Reg.rows(register_spec(module,scenario_id)).map(func(r): return response.get("state",{}).get("cells",{}).get(Reg.key(str(r.id),str(task.path)),null))
+				if not typed.has(null): out["path"]=typed
 			return out
 		"calculation","chart":
 			return _check_numbers(task,response.get("values",{}),lang)
@@ -107,7 +110,13 @@ static func check_task(module: Dictionary, scenario_id: String, response: Dictio
 			var explain: String="" if found.ok else Text.pick(task.why,lang)
 			for side in [["missing",{"en":"Missing","es":"Falta"}],["extra",{"en":"Should not be there","es":"Sobra"}]]:
 				if not found[side[0]].is_empty(): explain+=" %s: %s." % [Text.pick(side[1],lang),_links(task,found[side[0]],lang)]
-			return {"metrics":{"ok.diagram":found.ok,"complete":not links.is_empty()},"items":[{"id":"diagram","ok":found.ok,"explain":explain}]}
+			var drawn: Dictionary={"metrics":{"ok.diagram":found.ok,"complete":not links.is_empty()},"items":[{"id":"diagram","ok":found.ok,"explain":explain}]}
+			if task.has("times") and not links.is_empty(): # what follows from the player's own links, right or wrong
+				var tasks: Dictionary={}
+				for n in task.nodes: tasks[str(n.id)]={"time":task.times[str(n.id)],"after":links.filter(func(l): return str(l[1])==str(n.id)).map(func(l): return str(l[0]))}
+				var net: Dictionary=Stats.critical_path(tasks)
+				if not net.has("error"): drawn["network"]=_bars(net,task.nodes,{},lang)
+			return drawn
 		"decision":
 			var chosen: String=str(response.get("choice",""))
 			for o in task.get("options",[]):
@@ -192,6 +201,24 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 					out["issued"]=issued.rows.map(func(p): return p.merged({"name":Text.pick(p.name,lang).get_slice(":",0)},true))
 					for slip in list[i].get("slips",{}):
 						if not ok and issued[slip]: out.metrics["misconception."+str(list[i].slips[slip])]=true
+			"network":
+				var run: Dictionary=network(task.network,register,response.state)
+				if not run.is_empty():
+					value=run[str(list[i].measure)]
+					shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu resultado:"},lang),figure.call(value)]
+					out["network"]=_bars(run.net,Reg.rows(register),run.starts,lang)
+					for slip in list[i].get("slips",{}):
+						if run[slip]: out.metrics["misconception."+str(list[i].slips[slip])]=true
+				ok=value!=null and value<=float(list[i].max)+0.000001
+			"cash":
+				var weeks: Array=cash_path(list[i],register,response.state)
+				ok=not weeks.is_empty() and weeks.min()>=float(list[i].min)-0.000001
+				if not weeks.is_empty():
+					shown=" %s %s." % [Text.pick({"en":"Yours, week by week:","es":"Los tuyos, semana a semana:"},lang),", ".join(weeks.map(figure))]
+					if not out.has("path"): out["path"]=weeks
+					# the first gap is closed and a later one is not
+					var before: Array=Stats.project(float(list[i].opening),list[i].receipts,list[i].payments)
+					if list[i].has("first_gap") and not ok and first_low(weeks,list[i].min)>first_low(before,list[i].min): out.metrics["misconception."+str(list[i].first_gap)]=true
 		out.metrics["crit."+str(list[i].id)]=ok
 		out.criteria.append({"id":met[i].id,"ok":ok,"text":Text.pick(list[i].text,lang)+shown,"explain":"" if ok else Text.pick(list[i].why,lang),"parts":parts+[{"name":Text.pick(list[i].text,lang),"value":value}]})
 
@@ -484,6 +511,90 @@ static func issue_lots(stock: Dictionary, register: Dictionary, state: Dictionar
 	out.rows=rows.values()
 	return out
 
+## network: the player's plan for the rows as tasks {row: {time, after, who, cut, price}} of `task.network`. With a `cut` column the player buys
+## hours at `price` each, and no more than `cut` of them save time; with a `start` column the player sets the hour each task
+## starts. Measures: finish, cost, early (hours of work begun before what must come first is done) and clash (hours in which one
+## `who` is needed in two places). The slips: off (an hour bought on a task that had spare time before anything was bought),
+## moved (an hour bought that saves nothing, because another chain is the longest by now), early and clash. {} while a cell is empty.
+static func network(plan: Dictionary, register: Dictionary, state: Dictionary) -> Dictionary:
+	var out: Dictionary={"finish":0.0,"cost":0.0,"early":0.0,"clash":0.0,"off":false,"moved":false,"starts":{}}
+	var ids: Array=Reg.rows(register).map(func(r): return str(r.id))
+	var tasks: Dictionary=plan.tasks.duplicate(true)
+	var typed: Dictionary={}
+	for id in ids:
+		typed[id]=Reg.value_of(register,state,id,str(plan.column))
+		if typed[id]==null: return {}
+	if str(plan.sets)=="cut":
+		for id in ids:
+			out.cost+=float(typed[id])*float(tasks[id].get("price",0))
+			tasks[id].time-=minf(float(typed[id]),float(tasks[id].get("cut",0)))
+		out.net=Stats.critical_path(tasks)
+		out.finish=out.net.finish
+		var spare: Dictionary=Stats.critical_path(plan.tasks).tasks
+		for id in ids:
+			if float(typed[id])<=0.0 or float(typed[id])>float(tasks[id].get("cut",0)): continue
+			var less: Dictionary=tasks.duplicate(true)
+			less[id].time+=minf(1.0,float(typed[id]))
+			if Stats.critical_path(less).finish<=out.finish+0.000001: out["off" if spare[id].float>0.000001 else "moved"]=true
+		return out
+	out.net=Stats.critical_path(tasks)
+	var end: Dictionary={}
+	for id in ids:
+		out.starts[id]=float(typed[id])
+		end[id]=float(typed[id])+float(tasks[id].time)
+		out.finish=maxf(out.finish,end[id])
+	# Spare time in a timetable: one crane does its lifts one after another, in the player's order.
+	var shared: Dictionary=tasks.duplicate(true)
+	for id in ids:
+		for other in ids:
+			if str(tasks[id].get("who",""))!="" and tasks[id].who==tasks[other].get("who","") and out.starts[other]<out.starts[id]: shared[id].after.append(other)
+	var queued: Dictionary=Stats.critical_path(shared)
+	if not queued.has("error"): out.net=queued
+	for i in ids.size():
+		var id: String=ids[i]
+		for before in tasks[id].get("after",[]): out.early+=maxf(0.0,end[before]-out.starts[id])
+		for other in ids.slice(i+1):
+			if str(tasks[id].get("who",""))!="" and tasks[id].who==tasks[other].get("who",""): out.clash+=maxf(0.0,minf(end[id],end[other])-maxf(out.starts[id],out.starts[other]))
+	return out
+
+## A network as bars for the page: [{name, from, to, open}], `open` where the task has spare time, in order of start. `starts`
+## are the player's own; without them each task starts as early as it can.
+static func _bars(net: Dictionary, rows: Array, starts: Dictionary, lang: String) -> Array:
+	var bars: Array=rows.map(func(r):
+		var t: Dictionary=net.tasks[str(r.id)]
+		var from: float=starts.get(str(r.id),t.early)
+		return {"name":Text.pick(r.label,lang).get_slice(":",0),"from":from,"to":from+t.end-t.early,"open":t.float>0.000001})
+	bars.sort_custom(func(a,b): return a.from<b.from)
+	return bars
+
+static func _network_issue(c: Dictionary, register: Dictionary, plan: Dictionary) -> String:
+	if not str(plan.get("sets","")) in ["cut","start"] or str(Reg.column(register,str(plan.get("column",""))).get("kind",""))!="number": return "needs task.network that sets cut or start in a number column"
+	if not Reg.rows(register).all(func(r): return plan.get("tasks",{}).get(str(r.id),{}).has("time")) or plan.tasks.size()!=Reg.rows(register).size() or Stats.critical_path(plan.tasks).has("error"): return "needs a time for every row and an order without a loop"
+	return "" if str(c.get("measure","")) in ["finish","cost","early","clash"] and c.has("max") and c.get("slips",{}).keys().all(func(x): return x in ["off","moved","early","clash"]) else "needs a measure (finish, cost, early or clash), a max and known slips"
+
+## cash: what is in the bank at the end of each week. `opening`, `receipts` and `payments` (one a week) are what happens anyway;
+## `moves` {row: {choice: [change in each week]}} is what the player's choice in `column` adds or takes. It must stay at `min` or
+## more in every week. `first_gap` names the mistake of closing the first gap and not a later one. [] while a row is empty.
+static func cash_path(c: Dictionary, register: Dictionary, state: Dictionary) -> Array:
+	var into: Array=c.receipts.duplicate()
+	for r in Reg.rows(register):
+		var given=Reg.value_of(register,state,str(r.id),str(c.column))
+		if given==null: return []
+		var moved: Array=c.moves[str(r.id)][str(given)]
+		for i in moved.size(): into[i]+=moved[i]
+	return Stats.project(float(c.opening),into,c.payments)
+
+## The first week that ends under `least`, counted from 0; the number of weeks when none does.
+static func first_low(weeks: Array, least: float) -> int:
+	for i in weeks.size(): if weeks[i]<least-0.000001: return i
+	return weeks.size()
+
+static func _cash_issue(c: Dictionary, register: Dictionary) -> String:
+	var weeks: int=c.get("receipts",[]).size()
+	if weeks<1 or c.get("payments",[]).size()!=weeks or not c.has("opening") or not c.has("min"): return "needs an opening, a min, and receipts and payments for every week"
+	var choices: Array=Reg.column(register,str(c.get("column",""))).get("choices",[])
+	return "" if not choices.is_empty() and Reg.rows(register).all(func(r): return choices.all(func(x): return c.get("moves",{}).get(str(r.id),{}).get(str(x.id),[]).size() in [0,weeks] and c.moves[str(r.id)].has(str(x.id)))) else "needs moves for every row and choice, one a week or none"
+
 static func _issue_lots_issue(c: Dictionary, register: Dictionary, stock: Dictionary) -> String:
 	if not str(c.get("measure","")) in ["short","over","late","expired"] or not c.has("max") or c.get("slips",{}).keys().any(func(x): return not x in ["past","sticker","arrival","lent"]): return "needs a measure (short, over, late or expired), a max and known slips"
 	if stock.get("lots",{}).is_empty() or not stock.lots.keys().all(func(k): return str(Reg.column(register,k).get("kind",""))=="number" and stock.lots[k].has_all(["units","from","until"])): return "needs task.stock with units, from and until for a number column of each lot"
@@ -640,8 +751,8 @@ static func _task_issue(m: Dictionary, s: Dictionary, where: String) -> String:
 			for c in task.get("criteria",[]):
 				if not str(c.get("kind","")) in CRITERIA or not str(c.get("id","")).is_valid_identifier() or not Text.has_english(c.get("text","")) or not Text.has_english(c.get("why","")): return "%s: each criterion needs an id, a known kind, text and why" % where
 				if task.get("consequence",{}).is_empty() and not str(c.kind) in FREE_CRITERIA: return "%s: a %s criterion needs a consequence to check against" % [where,c.kind]
-				if str(c.kind) in ["total","group_total","balance","route","load","sequence","lots","refill","issue_lots"]:
-					var checker: Callable={"balance":_balance_issue,"route":_route_issue,"load":_loads_issue,"sequence":_sequence_issue,"lots":_lots_issue,"refill":_refill_issue.bind(task.get("faces",{})),"issue_lots":_issue_lots_issue.bind(task.get("stock",{}))}.get(str(c.kind),_totals_issue)
+				if str(c.kind) in ["total","group_total","balance","route","load","sequence","lots","refill","issue_lots","network","cash"]:
+					var checker: Callable={"balance":_balance_issue,"route":_route_issue,"load":_loads_issue,"sequence":_sequence_issue,"lots":_lots_issue,"refill":_refill_issue.bind(task.get("faces",{})),"issue_lots":_issue_lots_issue.bind(task.get("stock",{})),"network":_network_issue.bind(task.get("network",{})),"cash":_cash_issue}.get(str(c.kind),_totals_issue)
 					var bad_total: String=checker.call(c,m.registers[task.register])
 					if bad_total!="": return "%s: criterion %s %s" % [where,c.id,bad_total]
 			if not task.get("rivals",[]).all(func(plan): return plan is Dictionary and Text.has_english(plan.get("label","")) and plan.get("cells") is Dictionary): return "%s: each rival plan needs a label and cells" % where
@@ -655,6 +766,7 @@ static func _task_issue(m: Dictionary, s: Dictionary, where: String) -> String:
 				if expected_value(item)==null: return "%s: item %s has no usable expected value" % [where,item.get("id","")]
 		"diagram":
 			var bad: String=Diagram.task_issue(task)
+			if bad=="" and task.has("times") and not task.nodes.all(func(n): return task.times.has(str(n.id))): bad="needs a time for every box"
 			if bad!="": return "%s: %s" % [where,bad]
 		"decision":
 			var options: Array=task.get("options",[])
