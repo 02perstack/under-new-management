@@ -1,0 +1,2487 @@
+{
+	"id": "pr7-lot-sizes",
+	"kind": "method_module",
+	"method_id": "PR7",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Lot Sizes (PR7)",
+		"es": "Tamaños de lote (PR7)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Square roots, and the best order size from SU1 (Reorder Point and EOQ). It helps to know why a set-up takes time.",
+		"es": "Raíces cuadradas y el mejor tamaño de pedido de SU1 (Punto de reorden y EOQ). Ayuda saber por qué una preparación lleva tiempo."
+	},
+	"outcomes": [
+		{
+			"id": "cost",
+			"bloom": "analyse",
+			"text": {
+				"en": "Work out what a lot plan costs in set-ups and in stock, week by week.",
+				"es": "Calcular cuánto cuesta un plan de lotes en preparaciones y en existencias, semana a semana."
+			}
+		},
+		{
+			"id": "size",
+			"bloom": "apply",
+			"text": {
+				"en": "Find the best lot for steady demand, and say how the press and a faster set-up change it.",
+				"es": "Encontrar el mejor lote para demanda constante y decir cómo lo cambian la prensa y una preparación más rápida."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Set lot sizes for two products that share one machine, within hours, space and money.",
+				"es": "Fijar los lotes de dos productos que comparten una máquina, dentro de las horas, el espacio y el dinero."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge requests for another lot size with figures, and see when the formula does not fit.",
+				"es": "Juzgar con cifras las peticiones de otro tamaño de lote y ver cuándo no vale la fórmula."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Schönsleben, P. (ETH Zurich), Operations and Supply Chain Management, online course OPESS, sections 12.4.1, 12.4.2 (comparison of batch-sizing policies), 11.4.2 and 11.4.3 (economic order quantity), no edition printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://opess.ethz.ch/course/section-12-4/12-4-2-comparison-of-the-different-batch-sizing-policies-namely-dynamic-optimization-part-period-balancing-ppb-the-period-order-quantity-or-optimum-length-of-order-cycle-and-the-economic-orde/",
+			"jurisdiction": "Switzerland",
+			"checked": "2026-12-22"
+		},
+		{
+			"cite": "Gaafar, L. (American University in Cairo), MENG 445, 'Dynamic Lot Sizing, Detailed Calculations', no edition or date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www1.aucegypt.edu/faculty/gaafar/MENG445/DLS%20Example.doc",
+			"jurisdiction": "Egypt",
+			"checked": "2026-12-22"
+		},
+		{
+			"cite": "University of Vienna, Chair of Production and Operations Management, course KFK PM, summer term 2008, lecture slides 'Chapter 7: Production, Capacity and Material Planning', slides 155-157, no author printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://prolog.univie.ac.at/teaching/LVAs/KFK-PM/SS08/pm_ch7.pdf",
+			"jurisdiction": "Austria",
+			"checked": "2026-12-22"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Which stock costs money. ETH charges only what is carried into the next period. Gaafar charges the average stock, so half of what is used in its own period also counts. The totals differ, so compare plans only with one and the same method.",
+			"es": "Qué existencias cuestan dinero. ETH cobra solo lo que pasa al periodo siguiente. Gaafar cobra las existencias medias, así que también cuenta la mitad de lo que se usa en su propio periodo. Los totales cambian: compara planes solo con un mismo método."
+		},
+		{
+			"en": "Which quick method to use. ETH finds part period balancing close to the best plan and warns that the exact best plan changes a lot when demand changes. In Gaafar's example the Silver-Meal rule costs less than part period balancing: 966 against 1,022.",
+			"es": "Qué método rápido usar. ETH ve el equilibrio de periodos cerca del mejor plan y avisa de que el plan óptimo exacto cambia mucho si cambia la demanda. En el ejemplo de Gaafar la regla Silver-Meal cuesta menos que ese equilibrio: 966 frente a 1.022."
+		},
+		{
+			"en": "Are small lots faster? ETH says that smaller lots shorten the time to the customer only if the machine is not full. Vienna shows both sides: big lots make parts wait for their lot, and very small lots with a long set-up fill the machine.",
+			"es": "¿Son más rápidos los lotes pequeños? ETH dice que acortan el plazo solo si la máquina no está llena. Viena muestra las dos caras: con lotes grandes las piezas esperan a su lote, y con lotes muy pequeños y preparación larga la máquina se llena."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Lot plans for uneven demand, the best lot for steady demand, set-up hours on a shared machine, and what a faster set-up is worth.",
+				"es": "Planes de lotes para demanda irregular, el mejor lote para demanda constante, horas de preparación en una máquina compartida y cuánto vale una preparación más rápida."
+			},
+			{
+				"en": "Case 1 uses the demand, costs and four of the plans of an ETH Zurich comparison. The first plan of case 1 and all other cases are the module's own.",
+				"es": "El caso 1 usa la demanda, los costes y cuatro de los planes de una comparación de la ETH de Zúrich. El primer plan del caso 1 y todos los demás casos son propios del módulo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Lots that fill the shelf while the machine still runs (production quantity), quantity discounts, set-ups that depend on the order of products, exact optimising by computer, and expiry dates.",
+				"es": "Lotes que llenan el estante mientras la máquina aún trabaja (cantidad de producción), descuentos por cantidad, preparaciones que dependen del orden de los productos, optimización exacta por ordenador y fechas de caducidad."
+			},
+			{
+				"en": "How to make a set-up shorter. This module only shows what it is worth.",
+				"es": "Cómo acortar una preparación. Este módulo solo muestra cuánto vale."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "A lot is ready at once in its own week, no piece is bad, and a set-up always costs the same.",
+				"es": "Un lote está listo de una vez en su semana, ninguna pieza sale mal y una preparación cuesta siempre lo mismo."
+			},
+			{
+				"en": "Where the method stops working: the formula needs steady demand that does not end, and a machine with spare hours. With uneven demand, compare whole plans. With a full machine, the hours decide before the money does.",
+				"es": "Dónde deja de servir el método: la fórmula necesita una demanda constante que no se acabe y una máquina con horas libres. Con demanda irregular, compara planes enteros. Con la máquina llena, deciden las horas antes que el dinero."
+			},
+			{
+				"en": "The game does not plan lots for you, so the plans here are judged by this module and not by a run of the factory.",
+				"es": "El juego no planifica lotes por ti, así que estos planes los juzga el módulo y no una partida en la fábrica."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Five ways to make 300 pieces",
+				"es": "Cinco maneras de hacer 300 piezas"
+			},
+			"brief": {
+				"en": "Demand goes up and down. Five planners made five plans for the same six weeks. Work out what each plan costs in set-ups and in stock.",
+				"es": "La demanda sube y baja. Cinco personas hicieron cinco planes para las mismas seis semanas. Calcula cuánto cuesta cada plan en preparaciones y en existencias."
+			},
+			"sheet": [
+				{
+					"en": "Needed in weeks 1 to 6: 10, 20, 110, 50, 70, 40 pieces.",
+					"es": "Necesario en las semanas 1 a 6: 10, 20, 110, 50, 70, 40 piezas."
+				},
+				{
+					"en": "Each row shows the lot that starts in each week. A 0 means no lot.",
+					"es": "Cada fila muestra el lote que empieza cada semana. Un 0 significa que no hay lote."
+				},
+				{
+					"en": "Each lot costs $100 to set up, whatever its size.",
+					"es": "Cada lote cuesta 100 $ de preparación, sea cual sea su tamaño."
+				},
+				{
+					"en": "A piece that waits for the next week costs $0.50 for each week. Pieces left after week 6 are not charged here.",
+					"es": "Una pieza que espera a la semana siguiente cuesta 0,50 $ por cada semana. Lo que queda tras la semana 6 no se cobra aquí."
+				},
+				{
+					"en": "Stock at the start is 0. A lot is ready at the start of its week.",
+					"es": "Las existencias iniciales son 0. Un lote está listo al empezar su semana."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The $0.50 is an estimate, and firms often set it too low. Which plan would lose its place first if the real cost were $1.50?",
+				"es": "Los 0,50 $ son una estimación, y las empresas suelen ponerla demasiado baja. ¿Qué plan perdería antes su puesto si el coste real fuera 1,50 $?"
+			},
+			"task": {
+				"type": "register",
+				"register": "compare"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Steady demand: the lot-size formula",
+				"es": "Demanda constante: la fórmula del lote"
+			},
+			"brief": {
+				"en": "The bracket plate sells the same every week. Find the best lot, then see how far you may move from it.",
+				"es": "La placa se vende igual todas las semanas. Busca el mejor lote y mira cuánto puedes alejarte de él."
+			},
+			"sheet": [
+				{
+					"en": "9,600 plates a year. One set-up costs $75 and takes 1.5 hours.",
+					"es": "9.600 placas al año. Una preparación cuesta 75 $ y lleva 1,5 horas."
+				},
+				{
+					"en": "One plate in stock for a year costs $4.",
+					"es": "Una placa en existencias durante un año cuesta 4 $."
+				},
+				{
+					"en": "One plate takes 0.18 press hours. The press has 1,800 hours a year for this part.",
+					"es": "Una placa lleva 0,18 horas de prensa. La prensa tiene 1.800 horas al año para esta pieza."
+				},
+				{
+					"en": "Best lot = square root of (2 x pieces a year x cost of a set-up / cost of one piece in stock for a year).",
+					"es": "Mejor lote = raíz cuadrada de (2 x piezas al año x coste de una preparación / coste de una pieza en existencias un año)."
+				},
+				{
+					"en": "Yearly cost = number of set-ups x their cost + half a lot x the cost of a piece in stock.",
+					"es": "Coste anual = número de preparaciones x su coste + medio lote x el coste de una pieza en existencias."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The $75 is mostly the wages of the setter, who is paid anyway. What would you count, and what does that do to the lot?",
+				"es": "Los 75 $ son sobre todo el sueldo de quien prepara la máquina, que cobra igual. ¿Qué contarías tú y qué efecto tiene en el lote?"
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "eoq",
+						"label": {
+							"en": "The lot size with the lowest yearly cost (pieces)",
+							"es": "El tamaño de lote con el menor coste anual (piezas)"
+						},
+						"expect": {
+							"value": 600
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "Square root of (2 x 9,600 x 75 / 4) = square root of 360,000 = 600.",
+							"es": "Raíz cuadrada de (2 x 9.600 x 75 / 4) = raíz cuadrada de 360.000 = 600."
+						},
+						"errors": [
+							{
+								"near": 424.26,
+								"tolerance": 1,
+								"misconception": "stock_is_whole_lot",
+								"why": {
+									"en": "The 2 is missing. On average only half a lot is on the shelf, and that is where the 2 comes from.",
+									"es": "Falta el 2. De media solo hay medio lote en el estante, y de ahí sale el 2."
+								}
+							}
+						]
+					},
+					{
+						"id": "cost",
+						"label": {
+							"en": "Set-ups plus stock at that lot size ($ a year)",
+							"es": "Preparaciones más existencias con ese lote ($ al año)"
+						},
+						"expect": {
+							"value": 2400
+						},
+						"tolerance": 5,
+						"why": {
+							"en": "9,600 / 600 = 16 set-ups x $75 = $1,200. Half a lot on the shelf: 300 x $4 = $1,200. Together $2,400.",
+							"es": "9.600 / 600 = 16 preparaciones x 75 $ = 1.200 $. Medio lote en el estante: 300 x 4 $ = 1.200 $. Juntas, 2.400 $."
+						},
+						"errors": [
+							{
+								"near": 3600,
+								"tolerance": 5,
+								"misconception": "stock_is_whole_lot",
+								"why": {
+									"en": "You counted the whole lot as stock all year. It runs down to zero, so the average is half.",
+									"es": "Has contado el lote entero todo el año. Baja hasta cero, así que la media es la mitad."
+								}
+							}
+						]
+					},
+					{
+						"id": "big",
+						"label": {
+							"en": "The same cost with lots of 900 ($ a year)",
+							"es": "El mismo coste con lotes de 900 ($ al año)"
+						},
+						"expect": {
+							"value": 2600
+						},
+						"tolerance": 5,
+						"why": {
+							"en": "9,600 / 900 x $75 = $800, and 450 x $4 = $1,800. Together $2,600. Half as much again in the lot costs only 8% more.",
+							"es": "9.600 / 900 x 75 $ = 800 $, y 450 x 4 $ = 1.800 $. Juntas, 2.600 $. Un lote un 50% mayor cuesta solo un 8% más."
+						},
+						"errors": [
+							{
+								"near": 4400,
+								"tolerance": 5,
+								"misconception": "stock_is_whole_lot",
+								"why": {
+									"en": "You counted the whole lot as stock all year. The average is half.",
+									"es": "Has contado el lote entero todo el año. La media es la mitad."
+								}
+							},
+							{
+								"near": 800,
+								"tolerance": 5,
+								"misconception": "only_setups",
+								"why": {
+									"en": "That is only the set-ups. The bigger lot also waits longer on the shelf.",
+									"es": "Eso son solo las preparaciones. El lote mayor también espera más en el estante."
+								}
+							}
+						]
+					},
+					{
+						"id": "least",
+						"label": {
+							"en": "The smallest lot the press has time for (pieces)",
+							"es": "El lote más pequeño para el que la prensa tiene tiempo (piezas)"
+						},
+						"expect": {
+							"value": 200
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "The pieces take 9,600 x 0.18 = 1,728 of 1,800 hours. The other 72 hours give 72 / 1.5 = 48 set-ups. 9,600 / 48 = 200.",
+							"es": "Las piezas ocupan 9.600 x 0,18 = 1.728 de 1.800 horas. Las otras 72 horas dan 72 / 1,5 = 48 preparaciones. 9.600 / 48 = 200."
+						},
+						"errors": [
+							{
+								"near": 8,
+								"tolerance": 0.5,
+								"misconception": "machine_is_free",
+								"why": {
+									"en": "You gave all 1,800 hours to set-ups. The pieces need 1,728 of them first.",
+									"es": "Has dado las 1.800 horas a las preparaciones. Antes, las piezas necesitan 1.728."
+								}
+							}
+						]
+					},
+					{
+						"id": "quick",
+						"label": {
+							"en": "The best lot size when a set-up costs a quarter: $18.75 (pieces)",
+							"es": "El mejor lote cuando una preparación cuesta la cuarta parte: 18,75 $ (piezas)"
+						},
+						"expect": {
+							"value": 300
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "Square root of (2 x 9,600 x 18.75 / 4) = 300. A quarter of the cost gives half the lot, because of the root.",
+							"es": "Raíz cuadrada de (2 x 9.600 x 18,75 / 4) = 300. Con la cuarta parte del coste sale la mitad del lote, por la raíz."
+						},
+						"errors": [
+							{
+								"near": 150,
+								"tolerance": 1,
+								"misconception": "lot_follows_setup",
+								"why": {
+									"en": "The lot does not shrink as fast as the set-up. A quarter under the root becomes a half.",
+									"es": "El lote no baja tan deprisa como la preparación. Una cuarta parte bajo la raíz se vuelve la mitad."
+								}
+							},
+							{
+								"near": 600,
+								"tolerance": 1,
+								"misconception": "old_lot_kept",
+								"why": {
+									"en": "That was the best lot for the slow set-up. Work it out again with $18.75.",
+									"es": "Ese era el mejor lote para la preparación lenta. Calcúlalo otra vez con 18,75 $."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Your own lots: two products, one press",
+				"es": "Tus propios lotes: dos productos, una prensa"
+			},
+			"brief": {
+				"en": "Decide in which weeks to run each product, and how many. Small lots eat press hours. Big lots fill the shelf. More than one plan works.",
+				"es": "Decide en qué semanas fabricar cada producto y cuántas piezas. Los lotes pequeños se comen horas de prensa. Los grandes llenan el estante. Hay más de un plan bueno."
+			},
+			"sheet": [
+				{
+					"en": "Bracket: 0.2 h each, set-up 3 h and $60. One left at the end of a week costs $1.",
+					"es": "Soporte: 0,2 h cada uno, preparación 3 h y 60 $. Uno que queda al final de una semana cuesta 1 $."
+				},
+				{
+					"en": "Cover: 0.4 h each, set-up 4 h and $90. One left at the end of a week costs $1.50.",
+					"es": "Tapa: 0,4 h cada una, preparación 4 h y 90 $. Una que queda al final de una semana cuesta 1,50 $."
+				},
+				{
+					"en": "Stock at the start is 0. A lot is ready in its own week.",
+					"es": "Las existencias iniciales son 0. Un lote está listo en su misma semana."
+				},
+				{
+					"en": "The press is in service in week 4 and has only 20 hours.",
+					"es": "La prensa está en mantenimiento en la semana 4 y solo tiene 20 horas."
+				},
+				{
+					"en": "Your boss will pay $800 for set-ups and stock together.",
+					"es": "Tu jefa paga 800 $ por preparaciones y existencias juntas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Weeks 5 and 6 are only a forecast. Which of your lots would you fix today, and which would you leave open?",
+				"es": "Las semanas 5 y 6 son solo una previsión. ¿Qué lotes fijarías hoy y cuáles dejarías abiertos?"
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "brackets",
+						"kind": "balance",
+						"column": "brackets",
+						"opening": 0,
+						"demand": [
+							40,
+							60,
+							20,
+							80,
+							50,
+							50
+						],
+						"max": 80,
+						"text": {
+							"en": "Every week has its brackets, and the shelf holds the rest (80 at most).",
+							"es": "Cada semana tiene sus soportes y el resto cabe en el estante (80 como mucho)."
+						},
+						"why": {
+							"en": "Below 0 a customer waits. Above 80 pallets stand in the aisle and block the fork-lift.",
+							"es": "Por debajo de 0 un cliente espera. Por encima de 80 hay palés en el pasillo y la carretilla no pasa."
+						}
+					},
+					{
+						"id": "covers",
+						"kind": "balance",
+						"column": "covers",
+						"opening": 0,
+						"demand": [
+							30,
+							10,
+							50,
+							20,
+							40,
+							30
+						],
+						"max": 80,
+						"text": {
+							"en": "Every week has its covers, and the shelf holds the rest (80 at most).",
+							"es": "Cada semana tiene sus tapas y el resto cabe en el estante (80 como mucho)."
+						},
+						"why": {
+							"en": "Below 0 a customer waits. Above 80 they stand in the aisle.",
+							"es": "Por debajo de 0 un cliente espera. Por encima de 80 quedan en el pasillo."
+						}
+					},
+					{
+						"id": "press",
+						"kind": "load",
+						"uses": {
+							"brackets": 0.2,
+							"covers": 0.4
+						},
+						"setup": {
+							"brackets": 3,
+							"covers": 4
+						},
+						"max": [
+							34,
+							34,
+							34,
+							20,
+							34,
+							34
+						],
+						"text": {
+							"en": "Pieces and set-ups fit the press every week (34 h, and 20 h in week 4).",
+							"es": "Las piezas y las preparaciones caben en la prensa todas las semanas (34 h, y 20 h en la semana 4)."
+						},
+						"why": {
+							"en": "Each lot takes its set-up hours first: 3 for brackets, 4 for covers. Move or join lots until the week fits. Otherwise the night shift inherits the rest.",
+							"es": "Cada lote gasta antes sus horas de preparación: 3 los soportes, 4 las tapas. Mueve o junta lotes hasta que la semana quepa. Si no, el resto lo hereda el turno de noche."
+						}
+					},
+					{
+						"id": "cost",
+						"kind": "lots",
+						"items": [
+							{
+								"column": "brackets",
+								"demand": [
+									40,
+									60,
+									20,
+									80,
+									50,
+									50
+								],
+								"setup": 60,
+								"hold": 1.0
+							},
+							{
+								"column": "covers",
+								"demand": [
+									30,
+									10,
+									50,
+									20,
+									40,
+									30
+								],
+								"setup": 90,
+								"hold": 1.5
+							}
+						],
+						"parts": [
+							{
+								"en": "Set-ups, $",
+								"es": "Preparaciones, $"
+							},
+							{
+								"en": "Stock, $",
+								"es": "Existencias, $"
+							}
+						],
+						"max": 800,
+						"text": {
+							"en": "Set-ups and stock together cost $800 or less.",
+							"es": "Las preparaciones y las existencias juntas cuestan 800 $ o menos."
+						},
+						"why": {
+							"en": "Look at the two parts. Many set-ups: join two weeks. Much stock: split a lot.",
+							"es": "Mira las dos partes. Muchas preparaciones: junta dos semanas. Muchas existencias: divide un lote."
+						}
+					}
+				],
+				"rivals": [
+					{
+						"label": {
+							"en": "A lot every week",
+							"es": "Un lote cada semana"
+						},
+						"cells": {
+							"w1.brackets": 40.0,
+							"w1.covers": 30.0,
+							"w2.brackets": 60.0,
+							"w2.covers": 10.0,
+							"w3.brackets": 20.0,
+							"w3.covers": 50.0,
+							"w4.brackets": 80.0,
+							"w4.covers": 20.0,
+							"w5.brackets": 50.0,
+							"w5.covers": 40.0,
+							"w6.brackets": 50.0,
+							"w6.covers": 30.0
+						}
+					},
+					{
+						"label": {
+							"en": "A lot every two weeks",
+							"es": "Un lote cada dos semanas"
+						},
+						"cells": {
+							"w1.brackets": 100.0,
+							"w1.covers": 40.0,
+							"w2.brackets": 0.0,
+							"w2.covers": 0.0,
+							"w3.brackets": 100.0,
+							"w3.covers": 70.0,
+							"w4.brackets": 0.0,
+							"w4.covers": 0.0,
+							"w5.brackets": 100.0,
+							"w5.covers": 70.0,
+							"w6.brackets": 0.0,
+							"w6.covers": 0.0
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Five people want another lot size",
+				"es": "Cinco personas quieren otro tamaño de lote"
+			},
+			"brief": {
+				"en": "Back to the bracket plate of case 2: lots of 600, $2,400 a year. Work out the figure for each request, then answer. Judge each on its own.",
+				"es": "Volvemos a la placa del caso 2: lotes de 600, 2.400 $ al año. Calcula la cifra de cada petición y responde. Juzga cada una por separado."
+			},
+			"sheet": [
+				{
+					"en": "9,600 plates a year. A set-up costs $75 and takes 1.5 hours. A plate in stock for a year costs $4.",
+					"es": "9.600 placas al año. Una preparación cuesta 75 $ y lleva 1,5 horas. Una placa en existencias un año cuesta 4 $."
+				},
+				{
+					"en": "The pieces take 1,728 of the 1,800 press hours a year.",
+					"es": "Las piezas ocupan 1.728 de las 1.800 horas de prensa al año."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has measured the set-up lately. It could be 1 hour or 2. Which of your five answers would change?",
+				"es": "Nadie ha medido la preparación últimamente. Podría ser 1 hora o 2. ¿Cuál de tus cinco respuestas cambiaría?"
+			},
+			"task": {
+				"type": "register",
+				"register": "desk"
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: vaccines for a clinic",
+			"es": "Caso nuevo: vacunas para un centro de salud"
+		},
+		"brief": {
+			"en": "You buy vaccines. Every delivery has a fee, and every dose in the fridge costs money. Plan the orders on your own.",
+			"es": "Compras vacunas. Cada entrega tiene un coste fijo y cada dosis en la nevera cuesta dinero. Planifica tú los pedidos."
+		},
+		"sheet": [
+			{
+				"en": "30 doses are in the fridge today. An order arrives at the start of its week.",
+				"es": "Hoy hay 30 dosis en la nevera. Un pedido llega al empezar su semana."
+			},
+			{
+				"en": "A delivery costs $90, whatever its size.",
+				"es": "Una entrega cuesta 90 $, sea cual sea su tamaño."
+			},
+			{
+				"en": "A dose left at the end of a week costs $0.50: power, checks and waste.",
+				"es": "Una dosis que queda al final de una semana cuesta 0,50 $: luz, controles y desperdicio."
+			},
+			{
+				"en": "Keep at least 20 doses for an outbreak. The fridge holds 150 at the end of a week.",
+				"es": "Guarda al menos 20 dosis por si hay un brote. Al final de una semana caben 150 en la nevera."
+			},
+			{
+				"en": "The supplier is closed in week 4.",
+				"es": "El proveedor cierra en la semana 4."
+			},
+			{
+				"en": "The budget for deliveries and fridge is $500.",
+				"es": "El presupuesto para entregas y nevera es de 500 $."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "The number of patients is a guess, and doses have an expiry date. What would you ask the nurses before you order for three weeks?",
+			"es": "El número de pacientes es una estimación y las dosis caducan. ¿Qué preguntarías a enfermería antes de pedir para tres semanas?"
+		},
+		"task": {
+			"type": "register",
+			"register": "vaccine",
+			"criteria": [
+				{
+					"id": "doses",
+					"kind": "balance",
+					"column": "order",
+					"opening": 30,
+					"demand": [
+						50,
+						90,
+						30,
+						120,
+						60,
+						40
+					],
+					"min": 20,
+					"max": 150,
+					"text": {
+						"en": "20 to 150 doses are in the fridge at the end of every week.",
+						"es": "Al final de cada semana hay entre 20 y 150 dosis en la nevera."
+					},
+					"why": {
+						"en": "Below 20 there is nothing for an outbreak. Above 150 the door does not close and the doses get warm.",
+						"es": "Por debajo de 20 no hay nada para un brote. Por encima de 150 la puerta no cierra y las dosis se calientan."
+					}
+				},
+				{
+					"id": "cost",
+					"kind": "lots",
+					"items": [
+						{
+							"column": "order",
+							"opening": 30,
+							"demand": [
+								50,
+								90,
+								30,
+								120,
+								60,
+								40
+							],
+							"setup": 90,
+							"hold": 0.5
+						}
+					],
+					"parts": [
+						{
+							"en": "Deliveries, $",
+							"es": "Entregas, $"
+						},
+						{
+							"en": "Fridge, $",
+							"es": "Nevera, $"
+						}
+					],
+					"max": 500,
+					"text": {
+						"en": "Deliveries and fridge together cost $500 or less.",
+						"es": "Las entregas y la nevera juntas cuestan 500 $ o menos."
+					},
+					"why": {
+						"en": "Look at the two parts. A delivery costs as much as 180 doses for a week. Join small weeks, split big ones.",
+						"es": "Mira las dos partes. Una entrega cuesta lo mismo que guardar 180 dosis una semana. Junta semanas pequeñas y divide las grandes."
+					}
+				}
+			],
+			"rivals": [
+				{
+					"label": {
+						"en": "What each week needs",
+						"es": "Lo que pide cada semana"
+					},
+					"cells": {
+						"w1.order": 40.0,
+						"w2.order": 90.0,
+						"w3.order": 150.0,
+						"w4.order": 0.0,
+						"w5.order": 60.0,
+						"w6.order": 40.0
+					}
+				},
+				{
+					"label": {
+						"en": "One big delivery",
+						"es": "Una sola entrega grande"
+					},
+					"cells": {
+						"w1.order": 380.0,
+						"w2.order": 0.0,
+						"w3.order": 0.0,
+						"w4.order": 0.0,
+						"w5.order": 0.0,
+						"w6.order": 0.0
+					}
+				}
+			]
+		}
+	},
+	"registers": {
+		"compare": {
+			"id": "compare",
+			"title": {
+				"en": "Five plans for the same six weeks",
+				"es": "Cinco planes para las mismas seis semanas"
+			},
+			"columns": [
+				{
+					"id": "setups",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 120,
+					"label": {
+						"en": "Set-ups, $",
+						"es": "Preparaciones, $"
+					}
+				},
+				{
+					"id": "carry",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 150,
+					"label": {
+						"en": "Stock carried over, $",
+						"es": "Existencias que pasan de semana, $"
+					}
+				},
+				{
+					"id": "total",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 110,
+					"label": {
+						"en": "Together, $",
+						"es": "Juntas, $"
+					}
+				},
+				{
+					"id": "left",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 150,
+					"label": {
+						"en": "Pieces left after week 6",
+						"es": "Piezas que quedan tras la semana 6"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "each",
+					"label": {
+						"en": "Exactly what each week needs: 10, 20, 110, 50, 70, 40",
+						"es": "Justo lo que pide cada semana: 10, 20, 110, 50, 70, 40"
+					}
+				},
+				{
+					"id": "best",
+					"label": {
+						"en": "Three lots: 30, 0, 160, 0, 110, 0",
+						"es": "Tres lotes: 30, 0, 160, 0, 110, 0"
+					}
+				},
+				{
+					"id": "ppb",
+					"label": {
+						"en": "Two lots, the second one big: 30, 0, 270, 0, 0, 0",
+						"es": "Dos lotes, el segundo grande: 30, 0, 270, 0, 0, 0"
+					}
+				},
+				{
+					"id": "poq",
+					"label": {
+						"en": "Two lots, one every three weeks: 140, 0, 0, 160, 0, 0",
+						"es": "Dos lotes, uno cada tres semanas: 140, 0, 0, 160, 0, 0"
+					}
+				},
+				{
+					"id": "eoq",
+					"label": {
+						"en": "Always 140, the size for steady demand: 140, 0, 0, 140, 0, 140",
+						"es": "Siempre 140, el tamaño para demanda constante: 140, 0, 0, 140, 0, 140"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"each.setups": {
+						"accept": [
+							600
+						],
+						"why": {
+							"en": "6 lots x $100 = $600.",
+							"es": "6 lotes x 100 $ = 600 $."
+						},
+						"errors": {
+							"100": {
+								"en": "You counted one set-up. This plan starts 6 lots, and each needs its own.",
+								"es": "Has contado una preparación. Este plan empieza 6 lotes y cada uno necesita la suya.",
+								"misconception": "setup_once"
+							}
+						}
+					},
+					"each.carry": {
+						"accept": [
+							0.0
+						],
+						"why": {
+							"en": "Pieces left after weeks 1 to 5: 0, 0, 0, 0, 0. Together 0 x $0.50 = $0.",
+							"es": "Piezas que quedan tras las semanas 1 a 5: 0, 0, 0, 0, 0. En total 0 x 0,50 $ = 0 $."
+						}
+					},
+					"each.total": {
+						"accept": [
+							600.0
+						],
+						"why": {
+							"en": "600 + 0 = $600.",
+							"es": "600 + 0 = 600 $."
+						}
+					},
+					"each.left": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "300 made - 300 needed = 0.",
+							"es": "300 fabricadas - 300 necesarias = 0."
+						}
+					},
+					"best.setups": {
+						"accept": [
+							300
+						],
+						"why": {
+							"en": "3 lots x $100 = $300.",
+							"es": "3 lotes x 100 $ = 300 $."
+						},
+						"errors": {
+							"100": {
+								"en": "You counted one set-up. This plan starts 3 lots, and each needs its own.",
+								"es": "Has contado una preparación. Este plan empieza 3 lotes y cada uno necesita la suya.",
+								"misconception": "setup_once"
+							}
+						}
+					},
+					"best.carry": {
+						"accept": [
+							55.0
+						],
+						"why": {
+							"en": "Pieces left after weeks 1 to 5: 20, 0, 50, 0, 40. Together 110 x $0.50 = $55.",
+							"es": "Piezas que quedan tras las semanas 1 a 5: 20, 0, 50, 0, 40. En total 110 x 0,50 $ = 55 $."
+						},
+						"errors": {
+							"110": {
+								"en": "110 is the number of pieces. Each costs $0.50 for each week it waits.",
+								"es": "110 es el número de piezas. Cada una cuesta 0,50 $ por cada semana que espera.",
+								"misconception": "pieces_not_money"
+							}
+						}
+					},
+					"best.total": {
+						"accept": [
+							355.0
+						],
+						"why": {
+							"en": "300 + 55 = $355.",
+							"es": "300 + 55 = 355 $."
+						}
+					},
+					"best.left": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "300 made - 300 needed = 0.",
+							"es": "300 fabricadas - 300 necesarias = 0."
+						}
+					},
+					"ppb.setups": {
+						"accept": [
+							200
+						],
+						"why": {
+							"en": "2 lots x $100 = $200.",
+							"es": "2 lotes x 100 $ = 200 $."
+						},
+						"errors": {
+							"100": {
+								"en": "You counted one set-up. This plan starts 2 lots, and each needs its own.",
+								"es": "Has contado una preparación. Este plan empieza 2 lotes y cada uno necesita la suya.",
+								"misconception": "setup_once"
+							}
+						}
+					},
+					"ppb.carry": {
+						"accept": [
+							165.0
+						],
+						"why": {
+							"en": "Pieces left after weeks 1 to 5: 20, 0, 160, 110, 40. Together 330 x $0.50 = $165.",
+							"es": "Piezas que quedan tras las semanas 1 a 5: 20, 0, 160, 110, 40. En total 330 x 0,50 $ = 165 $."
+						},
+						"errors": {
+							"330": {
+								"en": "330 is the number of pieces. Each costs $0.50 for each week it waits.",
+								"es": "330 es el número de piezas. Cada una cuesta 0,50 $ por cada semana que espera.",
+								"misconception": "pieces_not_money"
+							},
+							"90": {
+								"en": "You charged each piece for one week only. A piece made three weeks early waits three weeks.",
+								"es": "Has cobrado una sola semana por pieza. Una pieza hecha tres semanas antes espera tres semanas.",
+								"misconception": "carried_once"
+							}
+						}
+					},
+					"ppb.total": {
+						"accept": [
+							365.0
+						],
+						"why": {
+							"en": "200 + 165 = $365.",
+							"es": "200 + 165 = 365 $."
+						}
+					},
+					"ppb.left": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "300 made - 300 needed = 0.",
+							"es": "300 fabricadas - 300 necesarias = 0."
+						}
+					},
+					"poq.setups": {
+						"accept": [
+							200
+						],
+						"why": {
+							"en": "2 lots x $100 = $200.",
+							"es": "2 lotes x 100 $ = 200 $."
+						},
+						"errors": {
+							"100": {
+								"en": "You counted one set-up. This plan starts 2 lots, and each needs its own.",
+								"es": "Has contado una preparación. Este plan empieza 2 lotes y cada uno necesita la suya.",
+								"misconception": "setup_once"
+							}
+						}
+					},
+					"poq.carry": {
+						"accept": [
+							195.0
+						],
+						"why": {
+							"en": "Pieces left after weeks 1 to 5: 130, 110, 0, 110, 40. Together 390 x $0.50 = $195.",
+							"es": "Piezas que quedan tras las semanas 1 a 5: 130, 110, 0, 110, 40. En total 390 x 0,50 $ = 195 $."
+						},
+						"errors": {
+							"390": {
+								"en": "390 is the number of pieces. Each costs $0.50 for each week it waits.",
+								"es": "390 es el número de piezas. Cada una cuesta 0,50 $ por cada semana que espera.",
+								"misconception": "pieces_not_money"
+							},
+							"120": {
+								"en": "You charged each piece for one week only. A piece made three weeks early waits three weeks.",
+								"es": "Has cobrado una sola semana por pieza. Una pieza hecha tres semanas antes espera tres semanas.",
+								"misconception": "carried_once"
+							}
+						}
+					},
+					"poq.total": {
+						"accept": [
+							395.0
+						],
+						"why": {
+							"en": "200 + 195 = $395.",
+							"es": "200 + 195 = 395 $."
+						}
+					},
+					"poq.left": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "300 made - 300 needed = 0.",
+							"es": "300 fabricadas - 300 necesarias = 0."
+						}
+					},
+					"eoq.setups": {
+						"accept": [
+							300
+						],
+						"why": {
+							"en": "3 lots x $100 = $300.",
+							"es": "3 lotes x 100 $ = 300 $."
+						},
+						"errors": {
+							"100": {
+								"en": "You counted one set-up. This plan starts 3 lots, and each needs its own.",
+								"es": "Has contado una preparación. Este plan empieza 3 lotes y cada uno necesita la suya.",
+								"misconception": "setup_once"
+							}
+						}
+					},
+					"eoq.carry": {
+						"accept": [
+							175.0
+						],
+						"why": {
+							"en": "Pieces left after weeks 1 to 5: 130, 110, 0, 90, 20. Together 350 x $0.50 = $175.",
+							"es": "Piezas que quedan tras las semanas 1 a 5: 130, 110, 0, 90, 20. En total 350 x 0,50 $ = 175 $."
+						},
+						"errors": {
+							"350": {
+								"en": "350 is the number of pieces. Each costs $0.50 for each week it waits.",
+								"es": "350 es el número de piezas. Cada una cuesta 0,50 $ por cada semana que espera.",
+								"misconception": "pieces_not_money"
+							}
+						}
+					},
+					"eoq.total": {
+						"accept": [
+							475.0
+						],
+						"why": {
+							"en": "300 + 175 = $475.",
+							"es": "300 + 175 = 475 $."
+						}
+					},
+					"eoq.left": {
+						"accept": [
+							120
+						],
+						"why": {
+							"en": "420 made - 300 needed = 120.",
+							"es": "420 fabricadas - 300 necesarias = 120."
+						},
+						"errors": {
+							"0": {
+								"en": "Three lots of 140 make 420 pieces. Only 300 are needed, so 120 stay on the shelf. The $475 does not even count them.",
+								"es": "Tres lotes de 140 son 420 piezas. Solo se necesitan 300, así que quedan 120 en el estante. Los 475 $ ni siquiera las cuentan.",
+								"misconception": "formula_anywhere"
+							}
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Your lots for six weeks",
+				"es": "Tus lotes de seis semanas"
+			},
+			"columns": [
+				{
+					"id": "brackets",
+					"kind": "number",
+					"min": 0,
+					"max": 500,
+					"width": 150,
+					"label": {
+						"en": "Brackets (0 = none)",
+						"es": "Soportes (0 = ninguno)"
+					}
+				},
+				{
+					"id": "covers",
+					"kind": "number",
+					"min": 0,
+					"max": 500,
+					"width": 150,
+					"label": {
+						"en": "Covers (0 = none)",
+						"es": "Tapas (0 = ninguna)"
+					}
+				},
+				{
+					"id": "run",
+					"kind": "computed",
+					"op": "weighted_sum",
+					"of": [
+						"brackets",
+						"covers"
+					],
+					"weights": [
+						0.2,
+						0.4
+					],
+					"width": 150,
+					"label": {
+						"en": "Press hours without set-ups",
+						"es": "Horas de prensa sin preparaciones"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "w1",
+					"label": {
+						"en": "Week 1: 40 brackets and 30 covers due. Press 34 h",
+						"es": "Semana 1: se piden 40 soportes y 30 tapas. Prensa 34 h"
+					}
+				},
+				{
+					"id": "w2",
+					"label": {
+						"en": "Week 2: 60 brackets and 10 covers due. Press 34 h",
+						"es": "Semana 2: se piden 60 soportes y 10 tapas. Prensa 34 h"
+					}
+				},
+				{
+					"id": "w3",
+					"label": {
+						"en": "Week 3: 20 brackets and 50 covers due. Press 34 h",
+						"es": "Semana 3: se piden 20 soportes y 50 tapas. Prensa 34 h"
+					}
+				},
+				{
+					"id": "w4",
+					"label": {
+						"en": "Week 4: 80 brackets and 20 covers due. Press 20 h",
+						"es": "Semana 4: se piden 80 soportes y 20 tapas. Prensa 20 h"
+					}
+				},
+				{
+					"id": "w5",
+					"label": {
+						"en": "Week 5: 50 brackets and 40 covers due. Press 34 h",
+						"es": "Semana 5: se piden 50 soportes y 40 tapas. Prensa 34 h"
+					}
+				},
+				{
+					"id": "w6",
+					"label": {
+						"en": "Week 6: 50 brackets and 30 covers due. Press 34 h",
+						"es": "Semana 6: se piden 50 soportes y 30 tapas. Prensa 34 h"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"w1.brackets": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 155
+							}
+						],
+						"why": {
+							"en": "The press has no hours for more than 155 this week. The checks below judge the whole plan.",
+							"es": "La prensa no tiene horas para más de 155 esta semana. Las comprobaciones de abajo juzgan todo el plan."
+						},
+						"errors": {
+							"300": {
+								"en": "One lot of all 300 needs 63 hours. The press has 34, and the shelf holds 80.",
+								"es": "Un lote con las 300 necesita 63 horas. La prensa tiene 34 y en el estante caben 80.",
+								"misconception": "one_big_lot"
+							}
+						}
+					},
+					"w1.covers": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 75
+							}
+						],
+						"why": {
+							"en": "The press has no hours for more than 75 this week. The checks below judge the whole plan.",
+							"es": "La prensa no tiene horas para más de 75 esta semana. Las comprobaciones de abajo juzgan todo el plan."
+						},
+						"errors": {
+							"180": {
+								"en": "One lot of all 180 needs 76 hours. The press has 34, and the shelf holds 80.",
+								"es": "Un lote con las 180 necesita 76 horas. La prensa tiene 34 y en el estante caben 80.",
+								"misconception": "one_big_lot"
+							}
+						}
+					},
+					"w2.brackets": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 155
+							}
+						],
+						"why": {
+							"en": "The press has no hours for more than 155 this week. The checks below judge the whole plan.",
+							"es": "La prensa no tiene horas para más de 155 esta semana. Las comprobaciones de abajo juzgan todo el plan."
+						}
+					},
+					"w2.covers": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 75
+							}
+						],
+						"why": {
+							"en": "The press has no hours for more than 75 this week. The checks below judge the whole plan.",
+							"es": "La prensa no tiene horas para más de 75 esta semana. Las comprobaciones de abajo juzgan todo el plan."
+						}
+					},
+					"w3.brackets": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 155
+							}
+						],
+						"why": {
+							"en": "The press has no hours for more than 155 this week. The checks below judge the whole plan.",
+							"es": "La prensa no tiene horas para más de 155 esta semana. Las comprobaciones de abajo juzgan todo el plan."
+						}
+					},
+					"w3.covers": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 75
+							}
+						],
+						"why": {
+							"en": "The press has no hours for more than 75 this week. The checks below judge the whole plan.",
+							"es": "La prensa no tiene horas para más de 75 esta semana. Las comprobaciones de abajo juzgan todo el plan."
+						}
+					},
+					"w4.brackets": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 85
+							}
+						],
+						"why": {
+							"en": "The press has no hours for more than 85 this week. The checks below judge the whole plan.",
+							"es": "La prensa no tiene horas para más de 85 esta semana. Las comprobaciones de abajo juzgan todo el plan."
+						}
+					},
+					"w4.covers": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 19
+							}
+						],
+						"why": {
+							"en": "Too many covers for a week of 20 hours. The brackets need the press as well.",
+							"es": "Demasiadas tapas para una semana de 20 horas. Los soportes también necesitan la prensa."
+						},
+						"errors": {
+							"20": {
+								"en": "Covers this week need 12 hours with their set-up. That leaves 8 of the 20 hours, and the brackets need more.",
+								"es": "Las tapas de esta semana necesitan 12 horas con su preparación. Quedan 8 de las 20 horas, y los soportes necesitan más.",
+								"misconception": "zero_stock"
+							}
+						}
+					},
+					"w5.brackets": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 155
+							}
+						],
+						"why": {
+							"en": "The press has no hours for more than 155 this week. The checks below judge the whole plan.",
+							"es": "La prensa no tiene horas para más de 155 esta semana. Las comprobaciones de abajo juzgan todo el plan."
+						}
+					},
+					"w5.covers": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 75
+							}
+						],
+						"why": {
+							"en": "The press has no hours for more than 75 this week. The checks below judge the whole plan.",
+							"es": "La prensa no tiene horas para más de 75 esta semana. Las comprobaciones de abajo juzgan todo el plan."
+						}
+					},
+					"w6.brackets": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 155
+							}
+						],
+						"why": {
+							"en": "The press has no hours for more than 155 this week. The checks below judge the whole plan.",
+							"es": "La prensa no tiene horas para más de 155 esta semana. Las comprobaciones de abajo juzgan todo el plan."
+						}
+					},
+					"w6.covers": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 75
+							}
+						],
+						"why": {
+							"en": "The press has no hours for more than 75 this week. The checks below judge the whole plan.",
+							"es": "La prensa no tiene horas para más de 75 esta semana. Las comprobaciones de abajo juzgan todo el plan."
+						}
+					}
+				}
+			}
+		},
+		"desk": {
+			"id": "desk",
+			"title": {
+				"en": "Five requests about the bracket plate",
+				"es": "Cinco peticiones sobre la placa"
+			},
+			"columns": [
+				{
+					"id": "figure",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 110,
+					"label": {
+						"en": "Your figure",
+						"es": "Tu cifra"
+					}
+				},
+				{
+					"id": "say",
+					"kind": "choice",
+					"width": 240,
+					"label": {
+						"en": "Your answer",
+						"es": "Tu respuesta"
+					},
+					"choices": [
+						{
+							"id": "yes",
+							"label": {
+								"en": "Yes, as asked",
+								"es": "Sí, tal como lo piden"
+							}
+						},
+						{
+							"id": "change",
+							"label": {
+								"en": "Yes, but change the lots",
+								"es": "Sí, pero cambia los lotes"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "No, keep lots of 600",
+								"es": "No, seguimos con lotes de 600"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "pallet",
+					"label": {
+						"en": "Sales wants lots of 640, a full pallet. What do set-ups and stock cost now, $ a year?",
+						"es": "Ventas quiere lotes de 640, un palé completo. ¿Cuánto cuestan ahora preparaciones y existencias, $ al año?"
+					}
+				},
+				{
+					"id": "quarter",
+					"label": {
+						"en": "The foreman wants one lot every quarter, 2,400 pieces: only 4 set-ups. What do set-ups and stock cost, $ a year?",
+						"es": "El encargado quiere un lote por trimestre, 2.400 piezas: solo 4 preparaciones. ¿Cuánto cuestan preparaciones y existencias, $ al año?"
+					}
+				},
+				{
+					"id": "small",
+					"label": {
+						"en": "A manager read that small lots are always better and wants 100. How many press hours a year, with set-ups?",
+						"es": "Un directivo leyó que los lotes pequeños siempre son mejores y quiere 100. ¿Cuántas horas de prensa al año, con preparaciones?"
+					}
+				},
+				{
+					"id": "fixture",
+					"label": {
+						"en": "A quick-change fixture costs $500 a year and cuts a set-up to $18.75. The engineer asks to rent it and keep lots of 600. With the best lot for it, what do set-ups and stock cost, $ a year?",
+						"es": "Un útil de cambio rápido cuesta 500 $ al año y baja la preparación a 18,75 $. Ingeniería pide alquilarlo y seguir con lotes de 600. Con el mejor lote para él, ¿cuánto cuestan preparaciones y existencias, $ al año?"
+					}
+				},
+				{
+					"id": "design",
+					"label": {
+						"en": "The part gets a new design in 5 weeks. You use 200 a week and have 250. The planner wants two more lots of 600. How many pieces do you still need?",
+						"es": "La pieza tendrá un diseño nuevo en 5 semanas. Usas 200 por semana y tienes 250. Planificación quiere dos lotes más de 600. ¿Cuántas piezas necesitas todavía?"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"pallet.figure": {
+						"accept": [
+							{
+								"min": 2400,
+								"max": 2410
+							}
+						],
+						"why": {
+							"en": "9,600 / 640 x 75 = 1,125, and 320 x 4 = 1,280: $2,405.",
+							"es": "9.600 / 640 x 75 = 1.125, y 320 x 4 = 1.280: 2.405 $."
+						},
+						"errors": {
+							"3685": {
+								"en": "You counted the whole lot as stock all year. The average is half.",
+								"es": "Has contado el lote entero todo el año. La media es la mitad.",
+								"misconception": "stock_is_whole_lot"
+							}
+						}
+					},
+					"pallet.say": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "$5 more a year and no broken pallets for the warehouse. Near the best size the cost hardly moves.",
+							"es": "5 $ más al año y ningún palé incompleto en el almacén. Cerca del mejor tamaño el coste casi no cambia."
+						},
+						"errors": {
+							"no": {
+								"en": "600 is the cheapest, but 640 costs only $5 more. The formula gives a region, not an order.",
+								"es": "600 es lo más barato, pero 640 cuesta solo 5 $ más. La fórmula da una zona, no una orden.",
+								"misconception": "exact_or_wrong"
+							}
+						}
+					},
+					"quarter.figure": {
+						"accept": [
+							{
+								"min": 5095,
+								"max": 5105
+							}
+						],
+						"why": {
+							"en": "4 x 75 = 300, and 1,200 x 4 = 4,800: $5,100.",
+							"es": "4 x 75 = 300, y 1.200 x 4 = 4.800: 5.100 $."
+						},
+						"errors": {
+							"300": {
+								"en": "That is only the set-ups. 1,200 pieces on the shelf, on average, cost $4,800.",
+								"es": "Eso son solo las preparaciones. Las 1.200 piezas que hay de media en el estante cuestan 4.800 $.",
+								"misconception": "only_setups"
+							}
+						}
+					},
+					"quarter.say": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "It saves $900 of set-ups and adds $3,600 of stock. And if a lot is bad, a whole quarter is bad.",
+							"es": "Ahorra 900 $ en preparaciones y suma 3.600 $ en existencias. Y si un lote sale mal, sale mal todo un trimestre."
+						},
+						"errors": {
+							"yes": {
+								"en": "Fewer set-ups look good on the shop floor. The bill arrives in the warehouse.",
+								"es": "Menos preparaciones quedan bien en el taller. La factura llega al almacén.",
+								"misconception": "only_setups"
+							}
+						}
+					},
+					"small.figure": {
+						"accept": [
+							{
+								"min": 1871,
+								"max": 1873
+							}
+						],
+						"why": {
+							"en": "1,728 hours for the pieces, and 96 set-ups x 1.5 = 144. Together 1,872.",
+							"es": "1.728 horas para las piezas y 96 preparaciones x 1,5 = 144. En total, 1.872."
+						},
+						"errors": {
+							"1728": {
+								"en": "That is the pieces alone. 96 set-ups take 144 hours more.",
+								"es": "Eso son solo las piezas. 96 preparaciones llevan 144 horas más.",
+								"misconception": "machine_is_free"
+							}
+						}
+					},
+					"small.say": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "The press has 1,800 hours. Orders would queue and get slower, not faster. Shorten the set-up first.",
+							"es": "La prensa tiene 1.800 horas. Los pedidos harían cola y tardarían más, no menos. Acorta antes la preparación."
+						},
+						"errors": {
+							"yes": {
+								"en": "Small lots need spare hours for the set-ups. This press has 72, and they would take 144.",
+								"es": "Los lotes pequeños necesitan horas libres para preparar. Esta prensa tiene 72 y harían falta 144.",
+								"misconception": "machine_is_free"
+							}
+						}
+					},
+					"fixture.figure": {
+						"accept": [
+							{
+								"min": 1195,
+								"max": 1205
+							}
+						],
+						"why": {
+							"en": "The best lot is now 300: 32 x 18.75 = 600, and 150 x 4 = 600. Together $1,200.",
+							"es": "El mejor lote es ahora 300: 32 x 18,75 = 600, y 150 x 4 = 600. En total, 1.200 $."
+						},
+						"errors": {
+							"1500": {
+								"en": "That is with the old lot of 600. The quick set-up pays most when the lot shrinks too.",
+								"es": "Eso es con el lote antiguo de 600. El cambio rápido rinde más si el lote también baja.",
+								"misconception": "old_lot_kept"
+							}
+						}
+					},
+					"fixture.say": {
+						"accept": [
+							"change"
+						],
+						"why": {
+							"en": "Take it, but run lots of 300. That saves $1,200 a year, less $500 for the fixture. With lots of 600 you save $900, less $500.",
+							"es": "Acéptalo, pero con lotes de 300. Ahorra 1.200 $ al año, menos 500 $ del útil. Con lotes de 600 ahorras 900 $, menos 500 $."
+						},
+						"errors": {
+							"yes": {
+								"en": "The fixture is worth it, but with lots of 600 you leave $300 a year on the table.",
+								"es": "El útil compensa, pero con lotes de 600 dejas de ganar 300 $ al año.",
+								"misconception": "old_lot_kept"
+							},
+							"no": {
+								"en": "It costs $500 and saves $1,200 a year.",
+								"es": "Cuesta 500 $ y ahorra 1.200 $ al año."
+							}
+						}
+					},
+					"design.figure": {
+						"accept": [
+							750
+						],
+						"why": {
+							"en": "5 x 200 - 250 = 750.",
+							"es": "5 x 200 - 250 = 750."
+						},
+						"errors": {
+							"1000": {
+								"en": "250 of them are already on the shelf.",
+								"es": "250 de ellas ya están en el estante.",
+								"misconception": "stock_ignored"
+							},
+							"1200": {
+								"en": "That is what the plan makes, not what you need. After week 5 nobody wants the old design.",
+								"es": "Eso es lo que haría el plan, no lo que necesitas. Tras la semana 5 nadie quiere el diseño antiguo.",
+								"misconception": "formula_anywhere"
+							}
+						}
+					},
+					"design.say": {
+						"accept": [
+							"change"
+						],
+						"why": {
+							"en": "Make 750 and stop, in one lot or two. Two lots of 600 leave 450 pieces for the scrap bin. The formula assumes that you use the part for ever.",
+							"es": "Haz 750 y para, en un lote o en dos. Dos lotes de 600 dejan 450 piezas para la chatarra. La fórmula supone que usarás la pieza siempre."
+						},
+						"errors": {
+							"yes": {
+								"en": "600 is right for steady use. This use ends in 5 weeks.",
+								"es": "600 vale para un consumo constante. Este termina en 5 semanas.",
+								"misconception": "formula_anywhere"
+							},
+							"no": {
+								"en": "You do need 750 more, or the customers wait before the new design is here.",
+								"es": "Sí necesitas 750 más; si no, los clientes esperan antes de que llegue el diseño nuevo."
+							}
+						}
+					}
+				}
+			}
+		},
+		"vaccine": {
+			"id": "vaccine",
+			"title": {
+				"en": "Your orders for six weeks",
+				"es": "Tus pedidos de seis semanas"
+			},
+			"columns": [
+				{
+					"id": "order",
+					"kind": "number",
+					"min": 0,
+					"max": 999,
+					"width": 170,
+					"label": {
+						"en": "Doses ordered (0 = no delivery)",
+						"es": "Dosis pedidas (0 = sin entrega)"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "w1",
+					"label": {
+						"en": "Week 1: 50 doses will be given",
+						"es": "Semana 1: se pondrán 50 dosis"
+					}
+				},
+				{
+					"id": "w2",
+					"label": {
+						"en": "Week 2: 90 doses will be given",
+						"es": "Semana 2: se pondrán 90 dosis"
+					}
+				},
+				{
+					"id": "w3",
+					"label": {
+						"en": "Week 3: 30 doses will be given",
+						"es": "Semana 3: se pondrán 30 dosis"
+					}
+				},
+				{
+					"id": "w4",
+					"label": {
+						"en": "Week 4: 120 doses will be given. Supplier closed",
+						"es": "Semana 4: se pondrán 120 dosis. Proveedor cerrado"
+					}
+				},
+				{
+					"id": "w5",
+					"label": {
+						"en": "Week 5: 60 doses will be given",
+						"es": "Semana 5: se pondrán 60 dosis"
+					}
+				},
+				{
+					"id": "w6",
+					"label": {
+						"en": "Week 6: 40 doses will be given",
+						"es": "Semana 6: se pondrán 40 dosis"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"w1.order": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 170
+							}
+						],
+						"why": {
+							"en": "More than 170 does not fit in the fridge this week, even if it is at its lowest.",
+							"es": "Más de 170 no caben en la nevera esta semana, ni siquiera cuando está más vacía."
+						},
+						"errors": {
+							"380": {
+								"en": "One delivery for all six weeks saves fees, but the fridge holds 150.",
+								"es": "Una entrega para las seis semanas ahorra portes, pero en la nevera caben 150.",
+								"misconception": "one_big_lot"
+							}
+						}
+					},
+					"w2.order": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 220
+							}
+						],
+						"why": {
+							"en": "More than 220 does not fit in the fridge this week, even if it is at its lowest.",
+							"es": "Más de 220 no caben en la nevera esta semana, ni siquiera cuando está más vacía."
+						}
+					},
+					"w3.order": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 160
+							}
+						],
+						"why": {
+							"en": "More than 160 does not fit in the fridge this week, even if it is at its lowest.",
+							"es": "Más de 160 no caben en la nevera esta semana, ni siquiera cuando está más vacía."
+						}
+					},
+					"w4.order": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "The supplier is closed in week 4. Nothing can arrive.",
+							"es": "El proveedor cierra en la semana 4. No puede llegar nada."
+						},
+						"errors": {
+							"120": {
+								"en": "Ordering just what the week needs fails when the supplier is closed. Carry it over from week 3.",
+								"es": "Pedir justo lo que necesita la semana falla cuando el proveedor cierra. Tráelo desde la semana 3.",
+								"misconception": "zero_stock"
+							}
+						}
+					},
+					"w5.order": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 190
+							}
+						],
+						"why": {
+							"en": "More than 190 does not fit in the fridge this week, even if it is at its lowest.",
+							"es": "Más de 190 no caben en la nevera esta semana, ni siquiera cuando está más vacía."
+						}
+					},
+					"w6.order": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 170
+							}
+						],
+						"why": {
+							"en": "More than 170 does not fit in the fridge this week, even if it is at its lowest.",
+							"es": "Más de 170 no caben en la nevera esta semana, ni siquiera cuando está más vacía."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "cost",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Set-up cost and stock cost are mixed up or left out.",
+							"es": "El coste de preparación y el de existencias se confunden o faltan."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Most costs of the five plans are right.",
+							"es": "Casi todos los costes de los cinco planes están bien."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 75
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Every cost and every leftover is right.",
+							"es": "Todos los costes y todos los sobrantes están bien."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "size",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The best lot is not found.",
+							"es": "No se encuentra el mejor lote."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Finds the best lot and its yearly cost.",
+							"es": "Encuentra el mejor lote y su coste anual."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.eoq",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.cost",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also shows how flat the cost is, what the press allows and what a faster set-up does.",
+							"es": "Además muestra lo plano que es el coste, lo que permite la prensa y qué hace una preparación más rápida."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.eoq",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.cost",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.big",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.least",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.quick",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "A customer waits, or the press has too few hours.",
+							"es": "Un cliente espera o a la prensa le faltan horas."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Every week has its pieces and fits the press.",
+							"es": "Cada semana tiene sus piezas y cabe en la prensa."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.brackets",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.covers",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.press",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "The plan also stays within the money.",
+							"es": "El plan además respeta el dinero."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.brackets",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.covers",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.press",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.cost",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Requests are answered without the figures.",
+							"es": "Las peticiones se responden sin las cifras."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Refuses the lots that cost far too much or do not fit the press.",
+							"es": "Rechaza los lotes que cuestan demasiado o no caben en la prensa."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.quarter.say",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.small.say",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "All five requests are worked out and answered right.",
+							"es": "Las cinco peticiones están calculadas y bien respondidas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "plan",
+					"when": {
+						"all": [
+							{
+								"metric": "crit.doses",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "cost",
+					"when": {
+						"all": [
+							{
+								"metric": "crit.cost",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "setup_once",
+			"title": {
+				"en": "One set-up for the whole plan",
+				"es": "Una preparación para todo el plan"
+			},
+			"explain": {
+				"en": "Every lot needs its own set-up. Count the weeks in which a lot starts.",
+				"es": "Cada lote necesita su preparación. Cuenta las semanas en que empieza un lote."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.setup_once",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "pieces_not_money",
+			"title": {
+				"en": "Pieces instead of money",
+				"es": "Piezas en vez de dinero"
+			},
+			"explain": {
+				"en": "Multiply the pieces left over by what one costs for one week.",
+				"es": "Multiplica las piezas que quedan por lo que cuesta una en una semana."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.pieces_not_money",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "carried_once",
+			"title": {
+				"en": "Each piece waits only once",
+				"es": "Cada pieza espera una sola vez"
+			},
+			"explain": {
+				"en": "Add up what is left at the end of every week. A piece that waits three weeks counts three times.",
+				"es": "Suma lo que queda al final de cada semana. Una pieza que espera tres semanas cuenta tres veces."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.carried_once",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "formula_anywhere",
+			"title": {
+				"en": "The formula fits every part",
+				"es": "La fórmula vale para cualquier pieza"
+			},
+			"explain": {
+				"en": "It assumes the same use every week, for ever. With uneven or ending demand it leaves stock that nobody wants.",
+				"es": "Supone el mismo consumo cada semana y para siempre. Con demanda irregular o que se acaba, deja existencias que nadie quiere."
+			},
+			"exposed_by": [
+				"s1",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.formula_anywhere",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "stock_is_whole_lot",
+			"title": {
+				"en": "The whole lot is always on the shelf",
+				"es": "El lote entero está siempre en el estante"
+			},
+			"explain": {
+				"en": "The lot runs down to zero, so half of it is there on average.",
+				"es": "El lote baja hasta cero, así que de media hay la mitad."
+			},
+			"exposed_by": [
+				"s2",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.stock_is_whole_lot",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "only_setups",
+			"title": {
+				"en": "Fewer set-ups are always cheaper",
+				"es": "Menos preparaciones siempre es más barato"
+			},
+			"explain": {
+				"en": "Add the stock. The bill for big lots arrives in the warehouse.",
+				"es": "Suma las existencias. La factura de los lotes grandes llega al almacén."
+			},
+			"exposed_by": [
+				"s2",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.only_setups",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "machine_is_free",
+			"title": {
+				"en": "Set-ups take no machine time",
+				"es": "Las preparaciones no gastan máquina"
+			},
+			"explain": {
+				"en": "Take the hours of the pieces off first. What is left limits the number of set-ups.",
+				"es": "Resta primero las horas de las piezas. Lo que queda limita el número de preparaciones."
+			},
+			"exposed_by": [
+				"s2",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.machine_is_free",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "lot_follows_setup",
+			"title": {
+				"en": "A quarter of the set-up gives a quarter of the lot",
+				"es": "Con la cuarta parte de preparación, la cuarta parte del lote"
+			},
+			"explain": {
+				"en": "The cost stands under a square root: a quarter becomes a half.",
+				"es": "El coste está bajo una raíz cuadrada: una cuarta parte se vuelve la mitad."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.lot_follows_setup",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "old_lot_kept",
+			"title": {
+				"en": "Faster set-up, same old lot",
+				"es": "Preparación más rápida, el mismo lote de antes"
+			},
+			"explain": {
+				"en": "Work the lot out again. A faster set-up gives its full gain only when the lot shrinks too.",
+				"es": "Calcula el lote otra vez. Una preparación más rápida solo da toda su mejora si el lote también baja."
+			},
+			"exposed_by": [
+				"s2",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.old_lot_kept",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "one_big_lot",
+			"title": {
+				"en": "One big lot and we are done",
+				"es": "Un lote grande y listo"
+			},
+			"explain": {
+				"en": "Check the hours and the space. A lot must fit in both.",
+				"es": "Comprueba las horas y el espacio. Un lote tiene que caber en los dos."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_big_lot",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "zero_stock",
+			"title": {
+				"en": "Stock is always waste, so make only what the week needs",
+				"es": "Las existencias siempre sobran: hacer solo lo que pide la semana"
+			},
+			"explain": {
+				"en": "A little stock carries you over a week with few hours or no delivery, and saves set-ups.",
+				"es": "Unas pocas existencias te ayudan en una semana con pocas horas o sin entregas, y ahorran preparaciones."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.zero_stock",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "exact_or_wrong",
+			"title": {
+				"en": "Only the exact best lot is right",
+				"es": "Solo vale el lote óptimo exacto"
+			},
+			"explain": {
+				"en": "Near the best size the cost hardly changes. Round to a pallet, a shift or a box.",
+				"es": "Cerca del mejor tamaño el coste casi no cambia. Redondea a un palé, un turno o una caja."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.exact_or_wrong",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "stock_ignored",
+			"title": {
+				"en": "Forgetting what is already on the shelf",
+				"es": "Olvidar lo que ya hay en el estante"
+			},
+			"explain": {
+				"en": "Take the stock off before you decide how many to make.",
+				"es": "Resta las existencias antes de decidir cuántas hacer."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.stock_ignored",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Warm-up: why do you not bake one biscuit at a time? Why not a year's supply?",
+					"es": "Calentamiento: ¿por qué no horneas las galletas de una en una? ¿Y por qué no las de un año entero?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 1. Give each group one plan and draw the shelf week by week. Then put the five costs on the board.",
+					"es": "Caso 1. Cada grupo recibe un plan y dibuja el estante semana a semana. Luego poned los cinco costes en la pizarra."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 2. Let them guess the cost of 900 before they work it out.",
+					"es": "Caso 2. Que adivinen el coste de 900 antes de calcularlo."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 3 in pairs. After the first check, look at the bars: which part is too tall?",
+					"es": "Caso 3 en parejas. Tras la primera comprobación, mirad las barras: ¿qué parte es demasiado alta?"
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 4 alone, then argue two of the answers.",
+					"es": "Caso 4 a solas y luego debatid dos respuestas."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo a solas."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: where in your work do you see a pile that exists because a set-up is slow?",
+					"es": "Cierre: ¿dónde ves en tu trabajo un montón que existe porque una preparación es lenta?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "The setter wants few set-ups, the warehouse wants small lots, sales wants everything in stock. Who should decide the lot size?",
+				"es": "Quien prepara quiere pocas preparaciones, el almacén quiere lotes pequeños y ventas quiere tener de todo. ¿Quién debería decidir el lote?"
+			},
+			{
+				"en": "In case 1 the size for steady demand is the most expensive of the four plans that join weeks. Why?",
+				"es": "En el caso 1 el tamaño para demanda constante es el más caro de los cuatro planes que juntan semanas. ¿Por qué?"
+			},
+			{
+				"en": "What happens to a big lot when the first piece has a fault that nobody sees for a week?",
+				"es": "¿Qué pasa con un lote grande si la primera pieza tiene un fallo que nadie ve en una semana?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations management; inventory; lot sizing",
+				"es": "Gestión de operaciones; inventarios; tamaño de lote"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Schönsleben, P. (ETH Zurich), Operations and Supply Chain Management, online course OPESS, sections 12.4.1, 12.4.2 (comparison of batch-sizing policies), 11.4.2 and 11.4.3 (economic order quantity), no edition printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Gaafar, L. (American University in Cairo), MENG 445, 'Dynamic Lot Sizing, Detailed Calculations', no edition or date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Vienna, Chair of Production and Operations Management, course KFK PM, summer term 2008, lecture slides 'Chapter 7: Production, Capacity and Material Planning', slides 155-157, no author printed",
+				"status": "confirmed"
+			}
+		]
+	}
+}

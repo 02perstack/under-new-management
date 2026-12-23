@@ -11,8 +11,8 @@ const Rubric=preload("res://game/sim/rubric_engine.gd")
 const Stats=preload("res://game/sim/stats.gd")
 const Consequence=preload("res://game/sim/module_consequence.gd")
 const Diagram=preload("res://game/sim/diagram.gd")
-const CRITERIA=["within_hours","mandatory","loss_within","filled","total","group_total","balance","route","load"]
-const FREE_CRITERIA=["filled","total","group_total","balance","route","load"] # judged from the register alone, with no consequence model
+const CRITERIA=["within_hours","mandatory","loss_within","filled","total","group_total","balance","route","load","sequence","lots"]
+const FREE_CRITERIA=["filled","total","group_total","balance","route","load","sequence","lots"] # judged from the register alone, with no consequence model
 const DIR="res://Training/modules/"
 const KINDS=["method_module","framework_example"]
 const TIERS={"A":3,"B":2,"C":1} # fewest scenarios (the follow-up case is extra)
@@ -133,11 +133,15 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 	for i in list.size():
 		var ok: bool=met[i].ok
 		var shown: String=""
+		var value=null # one figure for the whole plan, to set beside the rivals'
+		var parts: Array=[] # the figures it is the sum of
 		match str(list[i].kind):
 			"total","group_total":
 				ok=_totals_ok(list[i],register,response.state)
 				var sums: Dictionary=_sums(list[i],register,response.state)
-				if list[i].get("show",false) and sums.has("all"): shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang),_num(sums.all)]
+				if list[i].get("show",false) and sums.has("all"):
+					value=sums.all
+					shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang),_num(sums.all)]
 			"balance":
 				var left: Array=_balance(list[i],register,response.state)
 				ok=not left.is_empty() and left.min()>=float(list[i].get("min",0.0))-0.000001 and left.max()<=float(list[i].get("max",INF))+0.000001
@@ -152,8 +156,37 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 				var limits=list[i].max
 				ok=not hours.is_empty() and range(hours.size()).all(func(n): return hours[n]<=float(limits[n] if limits is Array else limits)+0.000001)
 				if not hours.is_empty(): shown=" %s %s." % [Text.pick({"en":"Yours, row by row:","es":"Los tuyos, fila a fila:"},lang),", ".join(hours.map(_num))]
+			"sequence":
+				var done: Dictionary=_sequence(list[i],register,response.state)
+				if not done.is_empty():
+					value=_measure(list[i],done)
+					shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu resultado:"},lang),_num(value)]
+					if str(list[i].of)=="mean_flow": shown+=" %s %s." % [Text.pick({"en":"Done one after another at","es":"Terminados uno tras otro en"},lang),", ".join(done.values().map(_num))]
+				ok=value!=null and value<=float(list[i].max)+0.000001
+			"lots":
+				var costs: Array=_lots(list[i],register,response.state)
+				if not costs.is_empty():
+					value=costs[0]+costs[1]
+					parts=[{"name":Text.pick(list[i].parts[0],lang),"value":costs[0]},{"name":Text.pick(list[i].parts[1],lang),"value":costs[1]}]
+					shown=" %s %s + %s = %s." % [Text.pick({"en":"Yours:","es":"Tu resultado:"},lang),_num(costs[0]),_num(costs[1]),_num(value)]
+				ok=value!=null and value<=float(list[i].max)+0.000001
 		out.metrics["crit."+str(list[i].id)]=ok
-		out.criteria.append({"id":met[i].id,"ok":ok,"text":Text.pick(list[i].text,lang)+shown,"explain":"" if ok else Text.pick(list[i].why,lang)})
+		out.criteria.append({"id":met[i].id,"ok":ok,"text":Text.pick(list[i].text,lang)+shown,"explain":"" if ok else Text.pick(list[i].why,lang),"parts":parts+[{"name":Text.pick(list[i].text,lang),"value":value}]})
+
+## The player's plan beside the task's `rivals` (what a plain rule would do), each measured by the same criteria:
+## {answers: [names], rows: [{name, values, shown}]}, or {} when the task has no rivals or the plan is not complete.
+static func compared(module: Dictionary, scenario_id: String, response: Dictionary, lang: String="en") -> Dictionary:
+	var rivals: Array=scenario(module,scenario_id).task.get("rivals",[])
+	if rivals.is_empty(): return {}
+	var results: Array=[check_task(module,scenario_id,response,lang)]
+	for plan in rivals: results.append(check_task(module,scenario_id,{"state":{"cells":plan.cells,"order":[]}},lang))
+	var rows: Array=[]
+	for i in results[0].criteria.size():
+		if results.any(func(result): return result.criteria[i].parts.size()!=results[0].criteria[i].parts.size()): continue
+		for k in results[0].criteria[i].parts.size():
+			var values: Array=results.map(func(result): return result.criteria[i].parts[k].value)
+			if not values.has(null): rows.append({"name":results[0].criteria[i].parts[k].name,"values":values,"shown":values.map(_num)})
+	return {} if rows.is_empty() else {"answers":[Text.pick({"en":"Your plan","es":"Tu plan"},lang)]+rivals.map(func(plan): return Text.pick(plan.label,lang)),"rows":rows}
 
 ## total: the sum over every row of `column` (a number or computed column, or `amounts` {row: {choice: n}} for a choice
 ## column) lies between `min` and `max`. group_total: rows given the same choice in `column` add up to no more than `max`
@@ -219,12 +252,66 @@ static func _loads(c: Dictionary, register: Dictionary, state: Dictionary) -> Ar
 			var given=Reg.value_of(register,state,str(r.id),str(used))
 			if given==null: return []
 			hours+=float(given)*float(c.uses[used])
+			if float(given)>0.0: hours+=float(c.get("setup",{}).get(used,0.0))
 		out.append(hours)
 	return out
 
 static func _loads_issue(c: Dictionary, register: Dictionary) -> String:
 	if c.get("uses",{}).is_empty() or not c.uses.keys().all(func(x): return str(Reg.column(register,str(x)).get("kind","")) in ["number","computed"]): return "needs hours per unit for number columns"
+	if not c.get("setup",{}).keys().all(func(x): return c.uses.has(x)): return "has set-up hours for a column without hours per unit"
 	return "" if c.has("max") and (not c.max is Array or c.max.size()==Reg.rows(register).size()) else "needs a max, or one for every row"
+
+## lots: rows are periods. For each of `items` ({column, demand, opening (0), setup, hold}) a quantity above 0 costs one
+## `setup`, and every piece left at the end of a period costs `hold`. Returns [set-up cost, stock cost], [] while a row is empty.
+static func _lots(c: Dictionary, register: Dictionary, state: Dictionary) -> Array:
+	var out: Array=[0.0,0.0]
+	var periods: Array=Reg.rows(register)
+	for x in c.items:
+		var stock: float=float(x.get("opening",0))
+		for i in periods.size():
+			var given=Reg.value_of(register,state,str(periods[i].id),str(x.column))
+			if given==null: return []
+			if float(given)>0.0: out[0]+=float(x.setup)
+			stock+=float(given)-float(x.demand[i])
+			out[1]+=maxf(0.0,stock)*float(x.hold)
+	return out
+
+static func _lots_issue(c: Dictionary, register: Dictionary) -> String:
+	if not c.has("max") or c.get("items",[]).is_empty() or c.get("parts",[]).size()!=2: return "needs items, a max and two named parts"
+	return "" if c.items.all(func(x): return str(Reg.column(register,str(x.get("column",""))).get("kind","")) in ["number","computed"] and x.get("demand",[]).size()==Reg.rows(register).size() and x.has("setup") and x.has("hold")) else "needs a number column, demand for every row, setup and hold"
+
+## sequence: one machine runs the rows in the order of the numbers in `column`, each number used once. `jobs` {row: {work, due,
+## ready (0)}} on one clock that starts at `start` (0); the machine waits for a job that is not ready. Returns {row: finish} in
+## running order; {} while a row is empty or two rows share a turn.
+static func _sequence(c: Dictionary, register: Dictionary, state: Dictionary) -> Dictionary:
+	var turns: Dictionary={}
+	for r in Reg.rows(register):
+		var given=Reg.value_of(register,state,str(r.id),str(c.column))
+		if given==null or turns.has(float(given)): return {}
+		turns[float(given)]=str(r.id)
+	var order: Array=turns.keys()
+	order.sort()
+	var clock: float=float(c.get("start",0))
+	var out: Dictionary={}
+	for turn in order:
+		var job: Dictionary=c.jobs[turns[turn]]
+		clock=maxf(clock,float(job.get("ready",0)))+float(job.work)
+		out[turns[turn]]=clock
+	return out
+
+## `of`: mean_flow (average time from ready to finished), worst_late (longest delay after a due time, 0 when all are on time)
+## or finish (when `row` is done).
+static func _measure(c: Dictionary, done: Dictionary) -> float:
+	match str(c.of):
+		"mean_flow": return Stats.mean(done.keys().map(func(id): return done[id]-float(c.jobs[id].get("ready",0))))
+		"worst_late": return maxf(0.0,done.keys().map(func(id): return done[id]-float(c.jobs[id].due)).max())
+	return done[str(c.row)]
+
+static func _sequence_issue(c: Dictionary, register: Dictionary) -> String:
+	if str(Reg.column(register,str(c.get("column",""))).get("kind",""))!="number" or not c.has("max"): return "needs a number column and a max"
+	var jobs: Dictionary=c.get("jobs",{})
+	if not Reg.rows(register).all(func(r): return jobs.get(str(r.id)) is Dictionary and float(jobs[str(r.id)].get("work",0))>0.0 and jobs[str(r.id)].has("due")): return "needs work and a due time for every row"
+	return "" if str(c.get("of","")) in ["mean_flow","worst_late"] or (str(c.get("of",""))=="finish" and jobs.has(str(c.get("row","")))) else "needs a known measure"
 
 ## route: rows given the same choice in `column` share one trip. `stops` {row: [places]} and `places` {place: [along the
 ## front, into the aisle]}. A trip goes along the front to its furthest aisle, into each aisle as far as its furthest stop,
@@ -375,10 +462,11 @@ static func _task_issue(m: Dictionary, s: Dictionary, where: String) -> String:
 			for c in task.get("criteria",[]):
 				if not str(c.get("kind","")) in CRITERIA or not str(c.get("id","")).is_valid_identifier() or not Text.has_english(c.get("text","")) or not Text.has_english(c.get("why","")): return "%s: each criterion needs an id, a known kind, text and why" % where
 				if task.get("consequence",{}).is_empty() and not str(c.kind) in FREE_CRITERIA: return "%s: a %s criterion needs a consequence to check against" % [where,c.kind]
-				if str(c.kind) in ["total","group_total","balance","route","load"]:
-					var checker: Callable={"balance":_balance_issue,"route":_route_issue,"load":_loads_issue}.get(str(c.kind),_totals_issue)
+				if str(c.kind) in ["total","group_total","balance","route","load","sequence","lots"]:
+					var checker: Callable={"balance":_balance_issue,"route":_route_issue,"load":_loads_issue,"sequence":_sequence_issue,"lots":_lots_issue}.get(str(c.kind),_totals_issue)
 					var bad_total: String=checker.call(c,m.registers[task.register])
 					if bad_total!="": return "%s: criterion %s %s" % [where,c.id,bad_total]
+			if not task.get("rivals",[]).all(func(plan): return plan is Dictionary and Text.has_english(plan.get("label","")) and plan.get("cells") is Dictionary): return "%s: each rival plan needs a label and cells" % where
 		"calculation","chart":
 			if task.get("items",[]).is_empty(): return "%s: a %s task needs items" % [where,type]
 			for item in task.items:
