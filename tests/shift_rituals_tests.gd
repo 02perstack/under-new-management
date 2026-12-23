@@ -76,7 +76,7 @@ func huddle() -> void:
 	press("Share:")
 	check(page().contains("[x] "),"sharing an item ticks it")
 	press("Owner of")
-	check(links().any(func(b): return b.text=="Owner of station:2: Mara"),"the owner link cycles to a crew member: "+str(links().map(func(b): return b.text)))
+	check(links().any(func(b): return b.text=="Owner of Inspection: Mara"),"the owner link cycles to a crew member: "+str(links().map(func(b): return b.text)))
 	press("Hold the huddle")
 	var actions: Array=model.s.business.daily_actions
 	var rec: Dictionary=Huddle.section(model).records[0]

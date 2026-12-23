@@ -2,6 +2,45 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Clearer screens, a readable floor and phone text (22 December)
+- Vehicle, dock door and room names now stand on readable plates that do not cover each other.
+- When you zoom far out, only the two docks keep their names, so you can see the floor.
+- Alert notices show the problem first and the full name under it. They leave the screen while a desk is open.
+- The order ticket starts folded but still shows the promise most at risk, and opens by itself when you follow an order.
+- The Capacity, Quality and Services views now tint the floor or tag it with short numbers, and say what they show.
+- Photo mode keeps the ground around the workshop instead of a black background.
+- Long messages on the floor take two lines in small windows instead of being cut off.
+- Warning lights now stand on their machines, and the order picker's driver has a whole helmet.
+- Time off is now a crescent moon, and mentoring has its own mark.
+- The manager's office has its own wooden desk.
+- When a shift ends, the floor turns to evening light and the main button says Review.
+- The save picture on Continue and Load now shows your shop: its machines, racks and crew.
+- Sliders, tick boxes, switches, tabs and drop-down arrows match the rest of the game, and on and off are easy to tell apart.
+- Buttons drop when you press them.
+- The main button in a form is orange. Questions that would lose work do not point to an answer.
+- Icons are smooth, and the large ones no longer fill in dark.
+- Dialogs, menus, plain panels and help text grow in small windows like the rest of the game.
+- Settings pages match the other menus, short menu pages end after their last row, and the save, load, products, blueprints and materials panels share one title style.
+- The problem report preview can be read before you save it.
+- The open tab in Safety management no longer looks greyed out.
+- Continue shows the name and date of a short save again, and the cross that closes a dialog can be seen.
+- Report pages now start with one clear line or button, and end where their content ends instead of leaving half a page blank.
+- The debrief board fits every window size and keeps its buttons in view.
+- Performance trend, quality gates, order timeline, value stream and skills matrix pages now show a small chart of the recorded figures, and the control chart lesson plots its readings.
+- All pages of the finance desk and of the people desk share one look.
+- Method modules show the task first and keep the answers at the end.
+- The machine catalogue turns whole pages, never cuts a card, and shows one page at a time in small windows.
+- Machines you can't afford keep their picture, faded, with a stamp across it.
+- The site planner shows the plan first, with its tools in four named groups below.
+- The load page, field guide, workplace names and many report lines are now in Spanish.
+- The game opens in Spanish the first time if your computer or browser is set to Spanish.
+- Counts of one read properly: "1 order", not "1 orders".
+- On a phone, the browser version now uses the larger small-window text and buttons.
+
+## More reasons to replay, and tidier desks (22 December)
+- A finished shift can be replayed to hand over healthier machines, or to sign off a safety event's controls sooner once its checks are ready (#435).
+- Desk pages no longer print their title and opening line twice (#62).
+
 ## Market due times a shop can meet (22 December)
 - Market orders now fall due one every 45 minutes instead of every 20, and urgent ones 20 minutes sooner instead of 40. Before, every firm was late on nearly every order, so delivery could not win work. Results from before cannot be compared with new ones (rules version 3).
 

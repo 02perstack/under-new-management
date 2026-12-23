@@ -33,17 +33,14 @@ Start with the [main README](../README.md) for the project, source preview and f
 | [ROADMAP.md](ROADMAP.md) | Where the game is going |
 | [ROLE_DAYS.md](ROLE_DAYS.md) | The role-day framework, 40 roles as data (10 original, 30 drafts; the production operator's day is playable) |
 | [REVIEW_POLICY.md](REVIEW_POLICY.md) | What "reviewed" means and who reviews each kind of content |
-| [METHOD_MODULES.md](METHOD_MODULES.md) | How a method module is written |
 | [PASS_MARKS.md](PASS_MARKS.md) | Pass marks for each assessment and why they were chosen (draft) |
 | [THIRD_PARTY_ASSETS.md](THIRD_PARTY_ASSETS.md) | File-by-file licence and source map for fonts, pictures and sounds |
 | [SECURITY_REVIEW_MARKET.md](SECURITY_REVIEW_MARKET.md) | AI-assisted security self-assessment of the class market server (not independent) |
 | [PERFORMANCE.md](PERFORMANCE.md) | Release-build timings on one machine and what is left |
 | [BENCHMARK_TASKS.md](BENCHMARK_TASKS.md) | Blank worksheet for the hands-on benchmark against the three approved games (#39) |
 | [ACCESSIBILITY.md](ACCESSIBILITY.md) | Tested accessibility features and gaps |
-| [PASS_MARKS.md](PASS_MARKS.md) | Draft pass marks per assessment, for the owner to accept or change (#1016) |
 | [METHOD_MODULES.md](METHOD_MODULES.md) | How method modules are built and marked; every module is a draft |
 | [TECHNICAL.md](TECHNICAL.md) | Overview for technical reviewers: code size, tests, CI and how the project is built |
-| [SECURITY_REVIEW_MARKET.md](SECURITY_REVIEW_MARKET.md) | Project-internal security review of the class market host (not independent) |
 | [PRIVACY.md](PRIVACY.md) | What the game stores and what the classroom features carry |
 | [../CHANGELOG.md](../CHANGELOG.md) | Merged changes grouped by theme |
 | [../SECURITY.md](../SECURITY.md) | How to report a security problem |

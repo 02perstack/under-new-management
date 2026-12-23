@@ -12,7 +12,10 @@ static func figures(model) -> Dictionary:
 	var quality: Dictionary=model.quality_metrics()
 	trade.merge({"minute":int(model.s.minute),"qualifications":int(model.s.training),"checks":int(quality.first_checks),"passes":int(quality.first_passes)})
 	if model.s.has("finance"): trade.owed=int(model.s.finance.receivables)
+	var signed: Dictionary=Objectives.safety_sign_off(model)
+	if signed.events>0: trade.merge({"safety_delay":int(signed.delay),"safety_open":int(signed.open)})
 	if model.s.has("supply"):
+		trade.wear=Objectives.most_wear(model)
 		for material in Model.MATERIALS.size(): trade["kept_%d" % material]=int(Objectives.material_orders(model,material).on_time)
 	# The first purchase, so a supplier delay can be aimed at a delivery that was really on its way.
 	var purchases: Array=model.s.get("supply",{}).get("purchases",[])
@@ -33,7 +36,7 @@ static func why_not(main) -> String:
 static func first_run(model) -> Dictionary:
 	return model.s.replay_objective.first if model.s.has("replay_objective") else figures(model)
 
-## The scenario's own variants, or up to five whose targets come from the first run of this shift.
+## The scenario's own variants, or up to seven whose targets come from the first run of this shift.
 static func questions(model, opening: Dictionary) -> Array:
 	if not Objectives.variants(model).is_empty(): return Objectives.variants(model).filter(func(item): return Objectives.delay_problem(opening,item).is_empty())
 	var first: Dictionary=first_run(model)
@@ -44,6 +47,10 @@ static func questions(model, opening: Dictionary) -> Array:
 	if failed>0: list.append({"id":"quality","name":"Right first time","on_time_min":maxi(int(first.on_time),1),"first_fail_max":failed-1,"first_pass_min":int(first.passes)+1})
 	var late_supplier: Dictionary=supplier_question(first,opening)
 	if not late_supplier.is_empty(): list.append(late_supplier)
+	# Offered once a machine is worn enough to matter: a third of the way to a certain breakdown.
+	var wear: int=int(first.get("wear",0))
+	if wear*3>=Model.FAILURE_WEAR: list.append({"id":"maintenance","name":"Hand over healthier machines","on_time_min":maxi(int(first.on_time)-1,1),"wear_max":wear*2/3})
+	if int(first.get("safety_delay",0))>0: list.append({"id":"safety","name":"Sign off safety controls sooner","on_time_min":maxi(int(first.on_time)-1,0),"safety_delay_max":int(first.safety_delay)/2})
 	list.append({"id":"training","name":"Protect training time","training_min":mini(int(first.get("qualifications",0))+1,100),"on_time_min":maxi(int(first.on_time)-1,0)})
 	return list
 
@@ -70,9 +77,11 @@ static func targets(item: Dictionary) -> String:
 	var parts: Array[String]=[]
 	if item.has("on_time_min"): parts.append(L.f("at least %d orders on time",[int(item.on_time_min)]))
 	if item.has("cash_min"): parts.append(L.f("at least %s cash at the end",[L.money(int(item.cash_min))]))
-	if item.has("training_min"): parts.append(L.f("at least %d new qualification",[int(item.training_min)]))
+	if item.has("training_min"): parts.append(L.f("at least %d new qualifications",[int(item.training_min)]))
 	if item.has("first_fail_max"): parts.append(L.f("no more than %d failed first checks",[int(item.first_fail_max)]))
 	if item.has("first_pass_min"): parts.append(L.f("at least %d passed first checks",[int(item.first_pass_min)]))
+	if item.has("wear_max"): parts.append(L.f("no machine more than %d minutes of work past its last service",[int(item.wear_max)]))
+	if item.has("safety_delay_max"): parts.append(L.f("every safety event signed off within %d minutes of its checks being ready",[int(item.safety_delay_max)]))
 	if item.has("delayed_on_time_min"): parts.append(L.f("at least %d on time among the orders that need %s",[int(item.delayed_on_time_min),L.t(Model.MATERIALS[int(item[Objectives.DELAY].material)])]))
 	return "; ".join(parts)
 
@@ -130,6 +139,12 @@ static func report_lines(main) -> Array[String]:
 			"first_fail_max": lines.append(L.f("%s: failed first checks %d, target no more than %d",[met,row.value,row.target]))
 			"first_pass_min": lines.append(L.f("%s: passed first checks %d, target at least %d",[met,row.value,row.target]))
 			"delayed_on_time_min": lines.append(L.f("%s: on time among the orders that need %s: %d, target at least %d",[met,L.t(Model.MATERIALS[int(item[Objectives.DELAY].material)]),row.value,row.target]))
+			"wear_max":
+				lines.append(L.f("%s: most worn machine %d minutes since service, target no more than %d",[met,row.value,row.target]))
+				if not row.met: lines.append(L.t("A service puts a machine's wear back to zero and takes it out of use for a while. Plan it for a minute with little work waiting."))
+			"safety_delay_max":
+				lines.append(L.f("%s: longest wait for a safety sign-off %d minutes after the checks were ready, target no more than %d",[met,row.value,row.target]))
+				if row.open>0: lines.append(L.f("Safety events never signed off: %d",[row.open]))
 			"training_min":
 				lines.append(L.f("%s: qualifications %d, target at least %d",[met,row.value,row.target]))
 				if not row.met: lines.append(L.t("Training takes a person off the floor. Plan who trains, when, and who covers their work before the queue builds."))
@@ -140,6 +155,8 @@ static func report_lines(main) -> Array[String]:
 	lines.append(L.f("Cash: first run %s, this run %s",[L.money(int(first.get("cash",0))),L.money(int(now.cash))]))
 	if now.has("owed"): lines.append(L.f("Owed by customers, not yet cash: first run %s, this run %s",[L.money(int(first.get("owed",0))),L.money(int(now.owed))]))
 	lines.append(L.f("Passed first check: first run %d of %d, this run %d of %d",[int(first.get("passes",0)),int(first.get("checks",0)),int(now.passes),int(now.checks)]))
+	if now.has("wear") and first.has("wear"): lines.append(L.f("Most worn machine: first run %d minutes since service, this run %d",[int(first.wear),int(now.wear)]))
+	if now.has("safety_delay") and first.has("safety_delay"): lines.append(L.f("Longest wait for a safety sign-off: first run %d minutes, this run %d minutes",[int(first.safety_delay),int(now.safety_delay)]))
 	if item.has(Objectives.DELAY): lines.append_array(delay_lines(main.model,item))
 	lines.append(L.t("Held the same: opening floor, people, orders and due dates."))
 	return ["\n".join(lines)]

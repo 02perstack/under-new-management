@@ -98,6 +98,9 @@ static func show_board(game) -> void:
 	if not review.is_empty() and business.project==0: lines.append(review)
 	game.report_text.text=L.show("\n\n".join(lines))
 	game.open_detail_report()
+	# The ribbon above already shows the milestone.
+	panels.report_lead=game.report_text.text.get_slice("\n",0)
+	panels.skip_lead()
 
 ## #1306: the company ambition and the measures the period review reads for it.
 static func ambition_lines(model) -> Array[String]:

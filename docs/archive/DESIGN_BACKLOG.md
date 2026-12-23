@@ -25,7 +25,7 @@ Use the [integrated implementation backlog](IMPLEMENTATION_BACKLOG.md) to sequen
 
 ### r8 audit backlog and traceability
 
-The [r8 role audit](../../FactoryFork-Role-Audit-r8.md) is the detailed requirements index. Its 628 numbered role entries, 20 simulated developer/tester seats, 11 findings and five cross-cutting recommendations remain in scope. The tasks below consolidate shared implementation. A role entry is closed only when its challenge, learning evidence and UI path are covered by a shared acceptance test or a specialist case. Record exceptions explicitly. Priorities describe sequencing, and every item below is open unless its acceptance evidence is recorded in [PLAYTEST_CHECKLIST.md](PLAYTEST_CHECKLIST.md).
+The r8 role audit (not in this repository) is the detailed requirements index. Its 628 numbered role entries, 20 simulated developer/tester seats, 11 findings and five cross-cutting recommendations remain in scope. The tasks below consolidate shared implementation. A role entry is closed only when its challenge, learning evidence and UI path are covered by a shared acceptance test or a specialist case. Record exceptions explicitly. Priorities describe sequencing, and every item below is open unless its acceptance evidence is recorded in [PLAYTEST_CHECKLIST.md](PLAYTEST_CHECKLIST.md).
 
 | ID | Priority and owner | Consolidated work | Acceptance evidence |
 |---|---|---|---|

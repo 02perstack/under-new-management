@@ -8,7 +8,7 @@ extends RefCounted
 const Units=preload("res://game/sim/units.gd")
 const Timeline=preload("res://game/sim/scenario_timeline.gd")
 const MAX_VARIANTS=3
-const GATES=["on_time_min","cash_min","training_min","first_fail_max","first_pass_min","delayed_on_time_min"]
+const GATES=["on_time_min","cash_min","training_min","first_fail_max","first_pass_min","delayed_on_time_min","wear_max","safety_delay_max"]
 ## The scenario timeline's own supply_delay event, declared by a variant and added to the replayed shift only.
 const DELAY="supply_delay"
 
@@ -31,6 +31,11 @@ static func problem(value) -> String:
 			if not Units.whole(variant.first_fail_max,0,10000): return "First-check failure gates are 0–10,000 checks."
 			# A failure limit alone is met by checking nothing.
 			if not variant.has("first_pass_min"): return "A first-check failure gate also needs a first-check pass gate."
+		if variant.has("wear_max"):
+			if not Units.whole(variant.wear_max,0,10000): return "Machine wear gates are 0–10,000 minutes."
+			# Machines that run nothing do not wear.
+			if int(variant.get("on_time_min",0))<1: return "A machine wear gate also needs at least one order on time."
+		if variant.has("safety_delay_max") and not Units.whole(variant.safety_delay_max,0,10080): return "Safety sign-off gates are 0–10,080 minutes."
 		if variant.has("delayed_on_time_min") and (not Units.whole(variant.delayed_on_time_min,1,10000) or not variant.has(DELAY)): return "A gate on delayed orders is 1–10,000 orders and needs a supply delay."
 		if variant.has(DELAY):
 			var delay=variant[DELAY]
@@ -45,8 +50,10 @@ static func variant(model, id: String) -> Dictionary:
 		if item.id==id: return item
 	return {}
 
-## "" when the variant's declared delay can be added to this opening, or it declares none. Only scenarios carry a timeline.
+## "" when this opening can answer the question. A sign-off gate needs a scripted safety event, and only scenarios carry a
+## timeline for a declared delay.
 static func delay_problem(state: Dictionary, item: Dictionary) -> String:
+	if item.has("safety_delay_max") and state.get("safety_incidents",[]).is_empty(): return "This shift has no safety event for that question."
 	if not item.has(DELAY): return ""
 	if state.get("mode")!="workplace" or not state.has("supply") or state.get("timeline",[]).size()>=Timeline.MAX_EVENTS \
 		or int(item[DELAY].minute)>=int(state.get("workplace",{}).get("run_minutes",220)): return "This shift cannot take the supplier delay of that question."
@@ -101,6 +108,24 @@ static func short_material(opening: Dictionary, preferred: int=-1) -> int:
 		if need>int(stock[kind]): return kind
 	return -1
 
+## The most worn machine at the end, in minutes of work since its last service. A broken machine counts as fully worn.
+static func most_wear(model) -> int:
+	var worst: int=0
+	for station in model.s.stations: worst=maxi(worst,model.FAILURE_WEAR if station.get("broken",false) else int(station.get("wear",0)))
+	return worst
+
+## The scripted safety events whose controls could be signed off before now: the longest wait after the checks were
+## ready, and how many are still not signed off. The checking time itself is never counted, so a gate cannot reward skipping it.
+static func safety_sign_off(model) -> Dictionary:
+	var result: Dictionary={"events":0,"open":0,"delay":0}
+	for incident in model.s.get("safety_incidents",[]):
+		var ready: int=int(incident.minute)+int(incident.control_minutes)
+		if ready>=int(model.s.minute): continue
+		result.events+=1
+		if not incident.has("controlled_at"): result.open+=1
+		result.delay=maxi(result.delay,int(incident.get("controlled_at",model.s.minute))-ready)
+	return result
+
 ## Each gate on its own: {"gate","value","target","met"}.
 static func gates(model, item: Dictionary) -> Array:
 	var rows: Array=[]
@@ -111,6 +136,10 @@ static func gates(model, item: Dictionary) -> Array:
 	var fails: int=int(model.quality_metrics().first_checks)-passes
 	if item.has("first_fail_max"): rows.append({"gate":"first_fail_max","value":fails,"target":int(item.first_fail_max),"met":fails<=int(item.first_fail_max)})
 	if item.has("first_pass_min"): rows.append({"gate":"first_pass_min","value":passes,"target":int(item.first_pass_min),"met":passes>=int(item.first_pass_min)})
+	if item.has("wear_max"): rows.append({"gate":"wear_max","value":most_wear(model),"target":int(item.wear_max),"met":most_wear(model)<=int(item.wear_max)})
+	if item.has("safety_delay_max"):
+		var signed: Dictionary=safety_sign_off(model)
+		rows.append({"gate":"safety_delay_max","value":signed.delay,"target":int(item.safety_delay_max),"open":signed.open,"met":signed.events>0 and signed.open==0 and signed.delay<=int(item.safety_delay_max)})
 	if item.has("delayed_on_time_min"):
 		var kept: int=material_orders(model,int(item[DELAY].material)).on_time
 		rows.append({"gate":"delayed_on_time_min","value":kept,"target":int(item.delayed_on_time_min),"met":kept>=int(item.delayed_on_time_min)})

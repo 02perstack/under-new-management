@@ -12,25 +12,45 @@ const DocumentExchange=preload("res://game/ui/document_exchange.gd")
 ## Limit: the page lists this many orders, late and open ones first, so it stays one page.
 const PAGE_ORDERS=18
 
-var main
+var plan_of: Callable
+var ghost_of: Callable
+var cover: Callable # closes the report and pauses, before the board opens
+var show_report: Callable
+var jump: Callable # (recorded event)
+var set_status: Callable
 var grid: GridContainer
+var scroll: ScrollContainer
+var base_font: int=16
 var fullscreen: bool=false
+var top: float=96.0 # just under the floor's top strip
 var full_button: Button
 var data: Dictionary={}
 
 class Bars extends Control:
 	var values: Array=[]
 	var colours: Array=[]
+	var names: Array=[] # one word under each bar, so the pair never depends on colour
 	func _draw() -> void:
+		var font: Font=get_theme_font("font","Label")
+		var font_size: int=get_theme_font_size("font_size","Label")
+		var foot: float=font_size+6.0
 		var top: float=maxf(1.0,float(values.max())) if not values.is_empty() else 1.0
 		var low: float=minf(0.0,float(values.min())) if not values.is_empty() else 0.0
 		var span: float=top-low
 		for index in values.size():
-			var height: float=maxf(2.0,(float(values[index])-low)/span*(size.y-2.0))
-			draw_rect(Rect2(index*(size.x/values.size())+2.0,size.y-height,size.x/values.size()-4.0,height),colours[index])
+			var height: float=maxf(2.0,(float(values[index])-low)/span*(size.y-foot-2.0))
+			var slot: float=size.x/values.size()
+			draw_rect(Rect2(index*slot+2.0,size.y-foot-height,slot-4.0,height),colours[index])
+			draw_string(font,Vector2(index*slot+2.0,size.y-4.0),names[index],HORIZONTAL_ALIGNMENT_CENTER,slot-4.0,font_size,UiTheme.INK)
 
-func setup(game) -> void:
-	main=game
+## #80: the board works from the plan, the Ghost and these callbacks and never sees the main scene. It joins `parent`.
+func setup(parent: Control, plan: Callable, ghost: Callable, cover_report: Callable, report: Callable, jump_to: Callable, status: Callable) -> void:
+	plan_of=plan
+	ghost_of=ghost
+	cover=cover_report
+	show_report=report
+	jump=jump_to
+	set_status=status
 	name="DebriefBoard"
 	add_theme_stylebox_override("panel",UiTheme.panel_style(Color("f7f3e8"),12,UiTheme.INK,3,12))
 	var page=VBoxContainer.new()
@@ -40,14 +60,22 @@ func setup(game) -> void:
 	title.name="Title"
 	title.theme_type_variation="HeadingLabel"
 	page.add_child(title)
+	scroll=ScrollContainer.new()
+	scroll.name="BoardScroll"
+	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus=true
+	page.add_child(scroll)
 	grid=GridContainer.new()
 	grid.name="Board"
 	grid.columns=4
-	grid.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	grid.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	# Wrapped cells know their height only once they have a width.
+	grid.minimum_size_changed.connect(func(): if visible: place.call_deferred())
 	grid.add_theme_constant_override("h_separation",12)
 	grid.add_theme_constant_override("v_separation",8)
-	page.add_child(grid)
-	var actions=HBoxContainer.new()
+	scroll.add_child(grid)
+	var actions=HFlowContainer.new()
 	page.add_child(actions)
 	full_button=Button.new()
 	full_button.name="FullScreen"
@@ -58,35 +86,46 @@ func setup(game) -> void:
 	close.text=L.t("Back to the report")
 	close.pressed.connect(func():
 		hide()
-		main.show_report())
+		show_report.call())
 	actions.add_child(close)
 	var save=Button.new()
 	save.name="ExportPage"
 	save.text=L.t("Save one-page debrief")
-	save.pressed.connect(export_page.bind(main))
+	save.pressed.connect(export_page)
 	actions.add_child(save)
-	main.ui.add_child(self)
+	parent.add_child(self)
+	base_font=close.get_theme_font_size("font_size")
+	parent.resized.connect(func(): if visible: place())
 	hide()
 
 func prediction_note() -> String:
-	return str(main.model.s.get("workshop_guide",{}).get("notes",{}).get("prediction",""))
+	return str(plan_of.call().s.get("workshop_guide",{}).get("notes",{}).get("prediction",""))
 
 func open() -> void:
-	main.report_panel.hide()
-	main.running=false
-	data=Board.gather(main.model,main.ghost,prediction_note())
+	cover.call()
+	data=Board.gather(plan_of.call(),ghost_of.call(),prediction_note())
 	rebuild()
 	show()
 	place()
 
 func place() -> void:
-	var logical: Vector2=main.ui.size
+	var logical: Vector2=get_parent_control().size
 	if fullscreen:
 		position=Vector2.ZERO
 		size=logical
 	else:
-		size=Vector2(minf(logical.x-48.0,900.0),minf(logical.y-172.0,520.0))
-		position=Vector2((logical.x-size.x)*0.5,96.0)
+		var width: float=minf(logical.x-48.0,900.0*text_scale())
+		var wanted: float=get_combined_minimum_size().y+grid.get_combined_minimum_size().y+8.0
+		position=Vector2((logical.x-width)*0.5,top)
+		size=Vector2(width,minf(logical.y-position.y-24.0,wanted))
+
+## The canvas shrinks with a small window; the board's words shrink less, as on the report pages.
+func text_scale() -> float:
+	var pixels: Vector2=Vector2(UiTheme.window_pixels(get_window())) if is_inside_tree() else Vector2(1440,900)
+	return clampf(1.0/maxf(minf(pixels.x/1440.0,pixels.y/900.0),0.01),1.0,1.5)
+
+func size_buttons() -> void:
+	for button in find_children("*","Button",true,false): button.add_theme_font_size_override("font_size",roundi(base_font*text_scale()))
 
 func toggle_fullscreen() -> void:
 	fullscreen=not fullscreen
@@ -99,8 +138,15 @@ func cell(text: String, caption: bool=false) -> Label:
 	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	label.add_theme_color_override("font_color",UiTheme.INK)
-	label.add_theme_font_size_override("font_size",(26 if fullscreen else 15) if not caption else (20 if fullscreen else 13))
+	var words: int=(26 if fullscreen else 15) if not caption else (20 if fullscreen else 13)
+	label.add_theme_font_size_override("font_size",words if fullscreen else roundi(words*text_scale()))
 	return label
+
+## The record's figure in the player's language; the record itself stays as saved.
+func shown(id: String, value: int, text: String) -> String:
+	if id=="cash" and text.begins_with("$"): return L.money(value)
+	var parts: PackedStringArray=text.split(" of ")
+	return text if parts.size()<2 else L.f("%d of %d",[int(parts[0]),int(parts[1])])
 
 func rebuild() -> void:
 	find_child("Title",true,false).text=L.t("CASE DEBRIEF · prediction, outcome and unchanged Ghost")
@@ -112,17 +158,23 @@ func rebuild() -> void:
 	var note: String=data.prediction if not str(data.prediction).is_empty() else L.t("No prediction was recorded.")
 	for index in data.rows.size():
 		var row: Dictionary=data.rows[index]
-		grid.add_child(cell(L.t(row.label)))
+		var measure: Label=cell(L.t(row.label))
+		measure.size_flags_vertical=Control.SIZE_SHRINK_BEGIN
+		measure.add_theme_font_override("font",UiTheme.heading_font())
+		grid.add_child(measure)
 		# The prediction is the learner's own words, shown once, beside the first row.
-		grid.add_child(cell(note if index==0 else "—"))
+		var predicted: Label=cell(note if index==0 else "—")
+		predicted.size_flags_vertical=Control.SIZE_SHRINK_BEGIN
+		grid.add_child(predicted)
 		var outcome=VBoxContainer.new()
-		outcome.add_child(cell(row.outcome_text))
+		outcome.add_child(cell(shown(row.id,row.outcome,row.outcome_text)))
 		grid.add_child(outcome)
 		var ghost_cell=VBoxContainer.new()
-		ghost_cell.add_child(cell(row.ghost_text))
+		ghost_cell.add_child(cell(shown(row.id,row.ghost,row.ghost_text)))
 		var chart=Bars.new()
 		chart.name="Chart_"+row.id
-		chart.custom_minimum_size=Vector2(120,36 if not fullscreen else 64)
+		chart.custom_minimum_size=Vector2(120,58 if not fullscreen else 92)
+		chart.names=[L.t("OUTCOME"),L.t("GHOST")]
 		chart.values=[row.outcome,row.ghost]
 		chart.colours=[UiTheme.TEAL_DARK,UiTheme.TANGERINE_DARK]
 		ghost_cell.add_child(chart)
@@ -134,14 +186,14 @@ func rebuild() -> void:
 			var target: Dictionary=row.moment
 			link.pressed.connect(func():
 				hide()
-				main.jump_to_event(target))
+				jump.call(target))
 			ghost_cell.add_child(link)
 		grid.add_child(ghost_cell)
+	size_buttons()
 
-func export_page(game) -> void:
-	var note: String=str(game.model.s.get("workshop_guide",{}).get("notes",{}).get("prediction",""))
-	DocumentExchange.save_text(game,"shift_debrief.html",page(game.model,game.ghost,note),func(outcome: Dictionary):
-		game.set_status(outcome.get("error",L.t("Debrief page saved. Open it in a browser to print."))))
+func export_page() -> void:
+	DocumentExchange.save_text(get_parent(),"shift_debrief.html",page(plan_of.call(),ghost_of.call(),prediction_note()),func(outcome: Dictionary):
+		set_status.call(outcome.get("error",L.t("Debrief page saved. Open it in a browser to print."))))
 
 ## #63: the printable shift debrief, built only from the model's records and the Ghost's.
 static func page(model, ghost, prediction: String) -> String:

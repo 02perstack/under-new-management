@@ -26,7 +26,7 @@ const WORKER_MARKS={
 	"TIME OFF":{"glyph":"moon","color":Color("8a8fc4"),"say":"%s is on approved time off."},
 	"OFF SHIFT":{"glyph":"moon","color":Color("8a8fc4"),"say":"%s is off shift until the roster calls them in."},
 	"TRAINING":{"glyph":"book","color":Color("4a8fd9"),"say":"%s is training and cannot work a machine until it finishes."},
-	"MENTOR":{"glyph":"book","color":Color("4a8fd9"),"say":"%s is mentoring and is not free for machine work."},
+	"MENTOR":{"glyph":"pair","color":Color("4a8fd9"),"say":"%s is mentoring and is not free for machine work."},
 	"SIGN-OFF":{"glyph":"question","color":Color("e8b54a"),"say":"%s has a question for you: a practice step is ready to be signed off."},
 	"AISLE WAIT":{"glyph":"hourglass","color":Color("c98a4a"),"say":"%s waits for an aisle to clear."},
 	"TIRED":{"glyph":"hourglass","color":Color("d99a2b"),"say":"%s is getting tired. A break or a lighter task helps."},
@@ -171,7 +171,14 @@ func draw_status_mark(centre: Vector2, radius: float, status: String, a: float) 
 		"cup":
 			Batched.polyline(main,PackedVector2Array([centre+Vector2(-4,-2)*u,centre+Vector2(-3,4)*u,centre+Vector2(3,4)*u,centre+Vector2(4,-2)*u,centre+Vector2(-4,-2)*u]),white,width,true)
 			Batched.arc(main,centre+Vector2(5,1)*u,2.0*u,-1.2,1.2,6,white,width,true)
-		"moon": Batched.arc(main,centre,4.0*u,0.9,TAU-0.2,12,white,width*1.4,true)
+		"moon":
+			# A solid crescent; the arc it replaces read as the letter C.
+			Batched.circle(main,centre+Vector2(-0.5,0)*u,6.0*u,white)
+			Batched.circle(main,centre+Vector2(2.5,-1.5)*u,5.0*u,Color(spec.color,a))
+		"pair":
+			for figure in [[-2.6,-2.6,2.4],[3.4,-0.6,1.8]]:
+				Batched.circle(main,centre+Vector2(figure[0],figure[1])*u,figure[2]*u,white)
+				Batched.line(main,centre+Vector2(figure[0],figure[1]+figure[2]+1.2)*u,centre+Vector2(figure[0],5.4)*u,white,figure[2]*1.9*u,true)
 		"book":
 			Batched.rect(main,Rect2(centre+Vector2(-5,-4)*u,Vector2(10,8)*u),white,false,width)
 			Batched.line(main,centre+Vector2(0,-4)*u,centre+Vector2(0,4)*u,white,width,true)
@@ -194,6 +201,7 @@ func status_description(index: int, status: String) -> String:
 
 ## Whether a status draws at all: pinned by emergency/important/hover/selection, or still inside its fade.
 func status_alpha(index: int, status: String) -> float:
+	if not status in IMPORTANT and not main.floor_painter.names_shown() and not worker_pinned(index): return 0.0
 	return alpha("worker:%d:%s" % [index,status],status,status in IMPORTANT or worker_pinned(index))
 
 ## Click on a worker's small status mark (the plate drawn last frame): selects them and says what the status means.

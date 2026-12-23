@@ -98,7 +98,6 @@ static func theme_index(id: String) -> int:
 	return THEMES.size()
 
 
-## Prints the pictures in one brown ink, like a period mail-order engraving.
 ## The words a machine earns against the others sold for the same job.
 static func stamps(machine: Dictionary) -> Array[String]:
 	var found: Array[String]=[]
@@ -153,6 +152,18 @@ var flip_at: float=1.0
 var flip_side: int=1
 var flip_tween: Tween
 var header: HFlowContainer
+var heads: BoxContainer
+var masthead: Label
+var gutter: Control
+## Machines down one page; two when both fit whole, otherwise one.
+var rows: int=2
+## The first machine on the open page, so a resize keeps the reader's place.
+var page_first: int=0
+var fit_queued: bool=false
+## Fits left for these cards, so two sizes can never take turns for ever.
+var fits_left: int=0
+## False once the larger picture has squeezed the text of these cards too far.
+var large_picture: bool=true
 ## [control, property, english] fixed texts re-applied on open so a locale change takes effect.
 var fixed_texts: Array=[]
 
@@ -245,13 +256,13 @@ func build_body(page: VBoxContainer) -> void:
 	var left_page=PanelContainer.new()
 	left_page.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	left_page.add_theme_stylebox_override("panel",Print.box(Color.TRANSPARENT,24))
-	left_page.draw.connect(func(): Print.page(left_page,int(left_page.get_meta("leaf",0))))
+	left_page.draw.connect(func(): Print.page(left_page,int(left_page.get_meta("leaf",0)),grid.columns==1))
 	pages=left_page
 	spread.add_child(left_page) # one sheet; the spine is drawn down its middle
 	var centre=VBoxContainer.new()
 	centre.add_theme_constant_override("separation",6)
 	left_page.add_child(centre)
-	var heads=HBoxContainer.new()
+	heads=BoxContainer.new()
 	heads.add_theme_constant_override("separation",64)
 	centre.add_child(heads)
 	var left_head=VBoxContainer.new()
@@ -263,7 +274,7 @@ func build_body(page: VBoxContainer) -> void:
 	title_label=Label.new()
 	title_label.theme_type_variation="HeadingLabel"
 	title_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	var masthead=Label.new()
+	masthead=Label.new()
 	masthead.theme_type_variation="CaptionLabel"
 	masthead.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
 	masthead.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -292,7 +303,6 @@ func build_body(page: VBoxContainer) -> void:
 	card_scroll=ScrollContainer.new()
 	card_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	card_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
-	card_scroll.follow_focus=true
 	card_scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	centre.add_child(card_scroll)
 	grid=GridContainer.new()
@@ -309,7 +319,7 @@ func build_body(page: VBoxContainer) -> void:
 	page_number.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	page_number.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	turner.add_child(page_number)
-	var gutter=Control.new()
+	gutter=Control.new()
 	gutter.custom_minimum_size.x=64
 	turner.add_child(gutter)
 	right_number=Label.new()
@@ -322,9 +332,10 @@ func build_body(page: VBoxContainer) -> void:
 	flip.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	flip.draw.connect(draw_flip)
 	left_page.add_child(flip)
-	card_scroll.get_v_scroll_bar().value_changed.connect(func(_value): show_page_number())
+	# The scroll range settles a frame after the cards do; keep the open page in place when it does.
+	card_scroll.get_v_scroll_bar().changed.connect(func(): card_scroll.scroll_vertical=roundi(current_spread()*spread_height()))
 	card_scroll.gui_input.connect(wheel_turns_page)
-	card_scroll.resized.connect(func(): fit_cards.call_deferred()) # the page height is only known once laid out
+	card_scroll.resized.connect(queue_fit) # the page height is only known once laid out
 	detail_panel=PanelContainer.new()
 	detail_panel.name="SelectedItem"
 	detail_panel.custom_minimum_size.x=300
@@ -481,8 +492,9 @@ func turn_corner(parent: Control, text: String, side: int) -> void:
 ## A leaf sweeping over from one page to the other.
 func draw_flip() -> void:
 	if flip_at>=1.0: return
-	var width: float=flip.size.x*0.5
-	var edge: float=width+width*cos(flip_at*PI)*flip_side
+	var single: bool=grid.columns==1
+	var width: float=0.0 if single else flip.size.x*0.5
+	var edge: float=flip.size.x*(1.0-flip_at if flip_side>0 else flip_at) if single else width+width*cos(flip_at*PI)*flip_side
 	var lift: float=sin(flip_at*PI)*26.0
 	var leaf:=PackedVector2Array([Vector2(width,0),Vector2(edge,-lift),Vector2(edge,flip.size.y-lift),Vector2(width,flip.size.y)])
 	if absf(edge-width)<2.0: return
@@ -498,17 +510,20 @@ func animate_flip(side: int) -> void:
 	flip_tween.tween_method(func(value: float): flip_at=value; flip.queue_redraw(),0.0,1.0,0.35)
 
 
-## A spread is two rows: two machines on the left page, two on the right.
+func per_view() -> int:
+	return rows*maxi(1,grid.columns)
+
+
 func spread_height() -> float:
-	return 2.0*(cards[0].custom_minimum_size.y+grid.get_theme_constant("v_separation")) if not cards.is_empty() else 1.0
+	return rows*(cards[0].custom_minimum_size.y+grid.get_theme_constant("v_separation")) if not cards.is_empty() else 1.0
 
 
 func current_spread() -> int:
-	return roundi(card_scroll.scroll_vertical/spread_height())
+	return page_first/per_view()
 
 
 func spread_count() -> int:
-	return maxi(1,ceili(cards.size()/float(2*maxi(1,grid.columns))))
+	return maxi(1,ceili(cards.size()/float(per_view())))
 
 
 ## Turning past either end of a section opens the next one, so it reads as one book.
@@ -524,6 +539,7 @@ func turn_page(step: int) -> void:
 
 
 func show_spread(index: int) -> void:
+	page_first=index*per_view()
 	card_scroll.scroll_vertical=roundi(index*spread_height())
 	show_page_number()
 
@@ -535,10 +551,11 @@ func wheel_turns_page(event: InputEvent) -> void:
 
 
 func show_page_number() -> void:
-	var left: int=2*mini(current_spread(),spread_count()-1)+1
+	var leaves: int=mini(2,grid.columns)
+	var left: int=leaves*mini(current_spread(),spread_count()-1)+1
 	page_number.text="—  %d  —" % left
 	right_number.text="—  %d  —" % (left+1)
-	pages.set_meta("leaf",tab_buttons.keys().find(tab)*7+left/2)
+	pages.set_meta("leaf",tab_buttons.keys().find(tab)*7+left/leaves)
 	pages.queue_redraw()
 
 
@@ -593,6 +610,8 @@ func refresh_tab_texts() -> void:
 		button.text=(SELECTED_MARK if on else "")+"%s · %d" % [tab_title(id),tab_count(id)]
 		for state in ["normal","hover","pressed","hover_pressed"]:
 			button.add_theme_stylebox_override(state,Print.tab(button.get_meta("swatch"),on,state!="normal"))
+		button.add_theme_stylebox_override("disabled",Print.faded())
+		button.add_theme_color_override("font_disabled_color",Print.INK)
 		button.add_theme_font_override("font",Print.headline())
 		UiTheme.set_accessible(button,L.f("%s tab, %d items",[tab_title(id),tab_count(id)])+(", "+L.t("selected") if on else ""))
 
@@ -722,6 +741,7 @@ func rebuild_cards() -> void:
 		cards.append(card)
 	selected=clampi(selected,0,maxi(0,entries.size()-1))
 	card_scroll.scroll_vertical=0
+	page_first=0
 	show_detail()
 	layout()
 
@@ -801,7 +821,11 @@ func make_card(entry: Dictionary, index: int) -> Button:
 	card.focus_mode=Control.FOCUS_ALL
 	card.clip_contents=true
 	card.pressed.connect(func(): selected=index; show_detail())
-	card.focus_entered.connect(func(): if selected!=index: selected=index; show_detail())
+	card.focus_entered.connect(func():
+		show_spread(index/per_view())
+		if selected!=index:
+			selected=index
+			show_detail())
 	card.gui_input.connect(func(event): if event.is_action_pressed("ui_accept") and not event.is_echo(): focus_place.call_deferred())
 	var stack=VBoxContainer.new()
 	stack.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -812,12 +836,14 @@ func make_card(entry: Dictionary, index: int) -> Button:
 	stack.offset_bottom=-10
 	stack.add_theme_constant_override("separation",4)
 	card.add_child(stack)
+	stack.minimum_size_changed.connect(queue_fit) # wrapped text knows its height only after its width
 	var stage_maker: Array=MAKERS[int(entry.machine.stage)%MAKERS.size()] if entry.has("machine") else HOUSE_MAKER
 	var band: Color=Color(str(Catalogue.stage(int(entry.machine.stage)).get("colour","#e8743b"))) if entry.has("machine") else UiTheme.TEAL
 	var theme_at: int=theme_index(str(entry.machine.id)) if entry.has("machine") else THEMES.size()
 	var theme_name=Label.new()
 	theme_name.name="Theme"
-	theme_name.text="—  %s  —" % (L.t(THEMES[theme_at][0]) if theme_at<THEMES.size() else tab_title(tab))
+	theme_name.set_meta("heading","—  %s  —" % (L.t(THEMES[theme_at][0]) if theme_at<THEMES.size() else tab_title(tab)))
+	theme_name.text=theme_name.get_meta("heading")
 	theme_name.uppercase=true
 	theme_name.add_theme_font_override("font",Print.spaced())
 	theme_name.add_theme_color_override("font_color",band.darkened(0.45))
@@ -833,11 +859,9 @@ func make_card(entry: Dictionary, index: int) -> Button:
 	var plate=Print.Plate.new()
 	plate.name="Art"
 	plate.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	plate.custom_minimum_size=Vector2(132,116)
 	advert.add_child(plate)
 	var glyph=Print.Picture.new()
 	glyph.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	glyph.material=Print.engraving()
 	glyph.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	plate.add_child(glyph)
 	var words=VBoxContainer.new()
@@ -907,11 +931,18 @@ func make_card(entry: Dictionary, index: int) -> Button:
 		spoken=title.text
 		described=does.text
 	var reason: String=entry_blocker(entry)
-	glyph.material=null if reason.is_empty() else Print.engraving()
 	if not reason.is_empty():
-		var unavailable: PanelContainer=tag(tags,L.t("Can't afford" if reason.begins_with(L.f("Not enough cash: $%s needed.","").split("$")[0]) else "Not available").to_upper(),Print.PAPER,"Not available now")
-		unavailable.add_theme_stylebox_override("panel",Print.pill(Color(Print.MUTED,0.12),Print.MUTED))
+		glyph.modulate.a=0.3
+		var unavailable: PanelContainer=tag(plate,L.t("Can't afford" if reason.begins_with(L.f("Not enough cash: $%s needed.","").split("$")[0]) else "Not available").to_upper(),Print.PAPER,"Not available now")
+		unavailable.name="Unavailable"
+		unavailable.add_theme_stylebox_override("panel",Print.pill(Print.WHITE_PAPER,Print.MUTED))
 		unavailable.get_child(0).add_theme_color_override("font_color",Print.MUTED)
+		# Stamped across the picture, a little crooked.
+		unavailable.grow_horizontal=Control.GROW_DIRECTION_BOTH
+		unavailable.grow_vertical=Control.GROW_DIRECTION_BOTH
+		unavailable.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		unavailable.rotation=-0.12
+		unavailable.resized.connect(func(): unavailable.pivot_offset=unavailable.size*0.5)
 		spoken+=", "+reason
 		card.tooltip_text=reason
 	if entry.has("machine"):
@@ -1131,7 +1162,7 @@ func place_selected() -> void:
 
 
 func layout() -> void:
-	var pixels=Vector2(host.get_window().size)
+	var pixels=Vector2(UiTheme.window_pixels(host.get_window()))
 	compact=UiTheme.compact_window(pixels)
 	font_extra=2*int(host.shell.settings.get_value("accessibility","floor_text",false))
 	var body_size: int=(22 if compact else 16)+font_extra
@@ -1142,6 +1173,14 @@ func layout() -> void:
 	var sides: float=maxf(category_panel.custom_minimum_size.x,category_panel.get_combined_minimum_size().x)+maxf(detail_panel.custom_minimum_size.x,detail_panel.get_combined_minimum_size().x)
 	var available: float=maxf(320.0,screen_width-36-sides-82-2*RING_ROOM-card_scroll.get_v_scroll_bar().get_combined_minimum_size().x-4)
 	grid.columns=1 if compact or available<520 else 2 # two facing pages
+	var single: bool=grid.columns==1
+	masthead.visible=not single
+	subtitle_label.visible=not single
+	heads.vertical=single
+	heads.add_theme_constant_override("separation",4 if single else 64)
+	gutter.visible=not single
+	right_number.visible=not single
+	pages.queue_redraw()
 	var card_width: float=floorf((available-grid.get_theme_constant("h_separation")*(grid.columns-1)-14-24)/grid.columns)
 	for card in cards: card.custom_minimum_size=Vector2(card_width,page_base())
 	title_label.add_theme_font_size_override("font_size",(36 if compact else 28)+font_extra)
@@ -1149,26 +1188,74 @@ func layout() -> void:
 	for button in tab_buttons.values():
 		button.custom_minimum_size.y=60 if compact else UiTheme.TARGET
 	apply_fonts(self,body_size)
-	fit_cards.call_deferred()
+	fits_left=8
+	large_picture=true
+	queue_fit()
 	update_focus_chain.call_deferred()
 
 
-## A page fills the view, so scrolling moves on to the next machines.
-func page_base() -> float:
-	return maxf((230 if compact else 200)+font_extra*14,(card_scroll.size.y-2*RING_ROOM-grid.get_theme_constant("v_separation"))*0.5)
+## The least height one of `down` cards needs to fill a page of the book.
+func page_base(down: int=2) -> float:
+	var gap: float=grid.get_theme_constant("v_separation")
+	return floorf((card_scroll.size.y-2*RING_ROOM-gap*(down-1))/down)
 
 
-## Cards in a row share the tallest card's height; a long (translated) name or large text makes the
-## card taller instead of being cut off.
+func queue_fit() -> void:
+	if fit_queued or fits_left<=0: return
+	fit_queued=true
+	fits_left-=1
+	fit_cards.call_deferred()
+
+
+## Cards share the tallest card's height, and a page holds only cards that fit whole: a long (translated)
+## name or large text means one card on the page, never a cut one.
 func fit_cards() -> void:
-	var tallest: float=page_base()
+	fit_queued=false
+	var tallest: float=(230 if compact else 200)+font_extra*14
 	for card in cards:
-		if is_instance_valid(card): tallest=maxf(tallest,card.get_child(0).get_combined_minimum_size().y+18)
-	for card in cards:
-		if is_instance_valid(card): card.custom_minimum_size.y=tallest
+		if not is_instance_valid(card): continue
+		var width: float=card.custom_minimum_size.x-20
+		var picture: Control=card.find_child("Art",true,false)
+		picture.custom_minimum_size=Vector2(132,116)
+		picture.size_flags_vertical=Control.SIZE_FILL
+		var top: Label=card.find_child("Theme",true,false)
+		top.add_theme_font_override("font",Print.spaced())
+		if not fit_line(top,(22 if compact else 16)+font_extra,(17 if compact else 13)+font_extra,width):
+			top.add_theme_font_override("font",Print.tight()) # a long heading gives up its letterspacing before it wraps
+			fit_line(top,(22 if compact else 16)+font_extra,(17 if compact else 13)+font_extra,width)
+		tallest=maxf(tallest,card.get_child(0).get_combined_minimum_size().y+18)
+	rows=2 if tallest<=page_base(2) else 1
+	var roomy: bool=large_picture and page_base(1)-tallest>90
+	large_picture=roomy or rows==2
+	for index in cards.size():
+		if not is_instance_valid(cards[index]): continue
+		# Alone on its page, a machine gets a larger picture.
+		if rows==1 and roomy:
+			var plate: Control=cards[index].find_child("Art",true,false)
+			plate.custom_minimum_size=Vector2(200,200)
+			plate.size_flags_vertical=Control.SIZE_SHRINK_BEGIN
+		cards[index].custom_minimum_size.y=maxf(tallest,page_base(rows))
+		# A heading is printed once, at its first card on the page.
+		var heading: Label=cards[index].find_child("Theme",true,false)
+		var above: int=index-grid.columns
+		var repeated: bool=index%per_view()>=grid.columns and cards[above].find_child("Theme",true,false).get_meta("heading")==heading.get_meta("heading")
+		heading.text="" if repeated else heading.get_meta("heading")
+	var head_width: float=pages.size.x-48 if grid.columns==1 else (pages.size.x-48-64)*0.5
+	fit_line(title_label,(36 if compact else 28)+font_extra,(26 if compact else 20)+font_extra,head_width)
+	fit_line(masthead,(22 if compact else 16)+font_extra-3,12+font_extra,head_width)
 	# Room for a whole last spread, so a section with a spare row still turns to a fresh page.
 	grid.custom_minimum_size.y=spread_count()*spread_height()-grid.get_theme_constant("v_separation")
-	show_page_number()
+	show_spread.call_deferred(current_spread())
+
+
+## Largest size from `most` down to `least` that keeps the label on one line; false when even that is too wide.
+func fit_line(label: Label, most: int, least: int, width: float) -> bool:
+	var text: String=str(label.get_meta("heading",label.text))
+	if label.uppercase: text=text.to_upper()
+	var font: Font=label.get_theme_font("font")
+	while most>least and font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,most).x>width: most-=1
+	label.add_theme_font_size_override("font_size",most)
+	return font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,most).x<=width
 
 
 func apply_fonts(root: Node, body_size: int=-1) -> void:

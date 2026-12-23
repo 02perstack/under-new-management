@@ -74,7 +74,7 @@ var inspected_order: int=-1  ## #325: the order the shared inspector card shows,
 var build_kind = -1
 var moving = false
 const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics","Services"]
-const FLOOR_LEGENDS=["","Dashed to pickup · solid while carrying", "Work / output capacity at machine service points", "Held and reworked batches show labelled markers", "Belts, aisles, internal dispatch and rack occupancy","Utility points, machine ports, order fit and area occupancy"]
+const FLOOR_LEGENDS=["","Dashed to pickup · solid while carrying", "Finished batches waiting at each machine · point at one for more", "Held and reworked batches show labelled markers", "Belts, aisles, internal dispatch and rack occupancy","Utility points, machine ports, order fit and area occupancy"]
 var floor_view: int=0
 var overlay_picker: OptionButton
 var overlay_legend: Label
@@ -123,7 +123,7 @@ var soundscape_key: Array=[]
 var pressure_key: Array=[]
 var pressure_reading: Dictionary={}
 var paused_floor_drawn_ms: int=0
-var font = ThemeDB.fallback_font
+var font: Font = UiTheme.body_font()
 var ui: Control
 var controls: Array = []
 var status: Label
@@ -257,6 +257,7 @@ const AUTOSAVE_INTERVAL = 60
 ## Settled orders are history: each save appends them once to an append-only log (order_log.gd), so saving stays flat as it grows.
 const MAX_SAVE_BYTES = 67108864
 var save_panel: PanelContainer
+var save_title: Label
 var save_selector: OptionButton
 var save_name: LineEdit
 var save_action: Button
@@ -301,7 +302,8 @@ var ghost_evidence:
 		if ghost_evidence_module==null: ghost_evidence_module=load("res://game/ui/ghost_evidence_ui.gd").new(self)
 		return ghost_evidence_module
 var ghost_evidence_module=null
-var layout_routes=LayoutRoutesUi.new(self)
+var layout_routes=LayoutRoutesUi.new(func(): return model,func(): return ghost,begin_report_page,
+	func(label: String, action: Callable): report_link(label,action),show_report_page,jump_to_event,func(): return floor_view==5)
 var debrief_board
 var finance_surface=FinanceSurface.new(self)
 ## The PEOPLE DESK module loads on first use (it is not needed until the desk is opened).
@@ -554,7 +556,7 @@ func button_at(text: String, rect: Rect2, action: Callable, accent: bool = false
 	return b
 
 func layout_floor_toolbar() -> void:
-	var pixels=get_window().size
+	var pixels=UiTheme.window_pixels(get_window())
 	var compact: bool=UiTheme.compact_window(pixels)
 	for control in optional_toolbar: control.visible=not compact
 	floor_tools.visible=compact
@@ -593,6 +595,8 @@ func layout_floor_toolbar() -> void:
 			control.size=Vector2(widths[index],42)
 		control.add_theme_font_size_override("font_size",(26 if compact else 14)+text_extra)
 	if hud!=null: hud.layout(compact,text_extra)
+	for plain in [save_panel,product_panel,experiment_panel,help_panel]:
+		if plain!=null: plain.theme=UiTheme.text_theme(UiTheme.body_size(pixels))
 	SimpleMode.apply(self)
 	fit_button_text()
 
@@ -630,7 +634,10 @@ func make_ui() -> void:
 	make_save_panel()
 	make_business_panel()
 	debrief_board=DebriefBoardUi.new()
-	debrief_board.setup(self)
+	debrief_board.setup(ui,func(): return model,func(): return ghost,func():
+		report_panel.hide()
+		running=false,
+		show_report,jump_to_event,set_status)
 	make_inventory_panel()
 
 ## Overlay picker and the floor tool buttons above the floor.
@@ -795,10 +802,16 @@ func make_floor_labels() -> void:
 func make_report_panel() -> void:
 	help_panel=PanelContainer.new()
 	help_panel.position=Vector2(360,210)
-	help_panel.size=Vector2(700,500)
+	help_panel.size=Vector2(700,540)
 	help_panel.add_theme_stylebox_override("panel",box_style(PANEL_DARK,TEAL))
 	ui.add_child(help_panel)
-	help_panel.add_child(FieldGuide.build())
+	# Its longest page is taller than the room under the floor's top buttons, so it scrolls.
+	var guide_scroll=ScrollContainer.new()
+	guide_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	guide_scroll.follow_focus=true
+	guide_scroll.custom_minimum_size.y=530
+	help_panel.add_child(guide_scroll)
+	guide_scroll.add_child(FieldGuide.build())
 	help_panel.visible=false
 	report_panel=PanelContainer.new()
 	report_panel.position=Vector2(345,170)
@@ -1214,6 +1227,9 @@ func refresh() -> void:
 	if casual and model.open_orders()==0: play_button.tooltip_text=L.t("Pick an order to work on, then start the shift clock.")
 	elif running: play_button.tooltip_text=L.t("Pause the shift clock so you can plan while no time passes.")
 	else: play_button.tooltip_text=L.t("Start the shift clock so the crew and machines begin working.")
+	if session_ended(): # #62: the clock cannot run again, and the button already opens the report
+		play_button.text="%s  [%s]" % [L.t("Review"),L.t(OS.get_keycode_string(shell.shortcut("run")))]
+		play_button.tooltip_text=L.t("Read the shift report: on-time orders, cash and what to learn.")
 	cap_button.text=L.f("WIP limit: %d",model.s.cap)
 	cap_button.tooltip_text=L.t("Most batches released to the floor at once. Click to step the limit up.")+"\n"+ConceptIndex.label("wip")
 	policy_button.text=L.f("Dispatch: %s",L.t(model.s.policy))
@@ -1243,7 +1259,7 @@ func refresh() -> void:
 			mission.text=L.f("Practice sandbox   •   Shift %d\nThe shift closes when all orders are delivered.",b.shift)
 		# #311: a workshop case names its own workplace.
 		var workplace: Dictionary=model.s.get("workplace",{})
-		business_text.text=L.f("%s  /  SHIFT %d\nNext contract: %s   •   Dispatch lead: %s\nExpansion: %s\n%s",[workplace.name if workplace.has("name") else L.t(Model.SECTORS[b.sector]),b.shift,L.t(b.contract),L.t("Owner") if b.lead<0 else model.s.workers[b.lead].name,L.f("%d qualifying shifts left",b.project) if b.project>0 else L.t("No active project"),L.t("Sam: custom fit failures cluster on the most complex setup." if b.defects>0 else "A dispatch lead stays available until other qualified workers are assigned.")])
+		business_text.text=L.f("%s  /  SHIFT %d\nNext contract: %s   •   Dispatch lead: %s\nExpansion: %s\n%s",[L.t(workplace.name) if workplace.has("name") else L.t(Model.SECTORS[b.sector]),b.shift,L.t(b.contract),L.t("Owner") if b.lead<0 else model.s.workers[b.lead].name,L.f("%d qualifying shifts left",b.project) if b.project>0 else L.t("No active project"),L.t("Sam: custom fit failures cluster on the most complex setup." if b.defects>0 else "A dispatch lead stays available until other qualified workers are assigned.")])
 		if not chapter.is_empty():
 			business_text.text+="\n\n"+chapter_brief_text(chapter)+"\n"
 		business_text.text+="\n"+L.dynamic(model.quality_status())
@@ -1270,7 +1286,7 @@ func refresh() -> void:
 		mission.text=L.t("Receive > Cut > Assemble > Inspect > Ship")
 	if model.is_workplace():
 		var customer_orders: int=model.s.jobs.filter(func(job): return not job.has("component_for")).size()
-		mission.text=L.f("%s · Shift %d\n%d customer order" if customer_orders==1 else "%s · Shift %d\n%d customer orders",[model.s.workplace.name,model.s.business.shift,customer_orders])
+		mission.text=L.f("%s · Shift %d\n%d customer order" if customer_orders==1 else "%s · Shift %d\n%d customer orders",[L.t(model.s.workplace.name),model.s.business.shift,customer_orders])
 	var rush_case: bool=report_dialogs.is_rush_workshop()
 	var promise: int=Investigation.pinned_promise(self)
 	rush_promise_button.visible=promise>=0 and not build_mode and active_drawer!="orders" and (hud==null or not hud.desk_open())
@@ -1397,7 +1413,7 @@ func localise_toolbar() -> void:
 	var tools: PopupMenu=floor_tools.get_popup()
 	for index in mini(tools.item_count,optional_toolbar.size()): tools.set_item_text(index,optional_toolbar[index].text)
 	receiving_button.tooltip_text=L.t("Check incoming loads, counts and inspection holds.")
-	overlay_legend.text=L.t(FLOOR_LEGENDS[floor_view])
+	floor_camera.show_legend()
 
 func order_issue(job: Dictionary) -> String: return hud_panels.order_issue(job)
 
@@ -1721,6 +1737,15 @@ func append_campaign_cash_recovery(lines: Array[String], recovery: String) -> vo
 
 func show_report() -> void: report_dialogs.show_report()
 
+## #80: the two steps of a report page, handed to panels that do not know the main scene.
+func begin_report_page(title: String) -> void:
+	report_dialogs.clear_report_links()
+	session_panels.set_report_style(title)
+
+func show_report_page(text: String) -> void:
+	report_text.text=text
+	report_dialogs.open_detail_report()
+
 # Methods, not lambdas: the viewport outlives this node, and a bound method disconnects when it is freed.
 func report_focus_changed(control: Control) -> void:
 	if report_panel.visible and report_scroll.is_ancestor_of(control) and not get_tree().process_frame.is_connected(scroll_to_report_focus):
@@ -1759,6 +1784,10 @@ func make_save_panel() -> void:
 	ui.add_child(save_panel)
 	var content=VBoxContainer.new()
 	save_panel.add_child(content)
+	save_title=Label.new()
+	save_title.name="SaveTitle"
+	save_title.theme_type_variation="RibbonLabel"
+	content.add_child(save_title)
 	save_selector=OptionButton.new()
 	save_selector.item_selected.connect(func(_index): update_save_name())
 	content.add_child(save_selector)
@@ -1792,7 +1821,7 @@ func open_save_panel(for_save: bool) -> void:
 		var data=read_slot(slot)
 		var label=slot_label(slot,data.get("name",""))
 		if not Company.name_of(data.get("current",{})).is_empty(): label+=" · "+Company.name_of(data.current)
-		label+=" · Empty" if data.is_empty() else " · %dm" % int(data.current.minute)
+		label+=" · "+L.t("Empty") if data.is_empty() else " · %dm" % int(data.current.minute)
 		save_selector.add_item(label)
 	save_selector.select(0)
 	update_save_name()
@@ -1804,13 +1833,14 @@ func open_save_panel(for_save: bool) -> void:
 	save_selector.grab_focus.call_deferred()
 
 func slot_label(slot: int, item_name: String) -> String:
-	if slot==3: return "Autosave"
-	return "Slot %d" % (slot+1) if item_name.is_empty() else "Slot %d · %s" % [slot+1,item_name]
+	if slot==3: return L.t("Autosave")
+	return L.f("Slot %d",[slot+1]) if item_name.is_empty() else L.f("Slot %d · %s",[slot+1,item_name])
 
 func update_save_name() -> void:
 	var data=read_slot(save_selector.selected)
 	save_name.text=data.get("name","")
 	save_name.visible=saving_slot
+	save_title.text=L.t("Save game" if saving_slot else "Load game")
 	save_action.text=("Save selected slot" if data.is_empty() else "Replace selected save") if saving_slot else "Load selected slot"
 
 func confirm_save_action() -> void:
@@ -2513,7 +2543,7 @@ func start_workplace_case(source: String) -> String:
 	ghost=model.copy_model()
 	opening_shift=model.s.duplicate(true)
 	floor_camera.fit_site_camera()
-	set_status(L.f("Workplace scenario loaded: %s",model.s.workplace.name))
+	set_status(L.f("Workplace scenario loaded: %s",L.t(model.s.workplace.name)))
 	if shell.is_open(): shell.enter_session()
 	refresh()
 	return ""

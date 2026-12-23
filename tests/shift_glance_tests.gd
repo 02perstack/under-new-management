@@ -130,7 +130,10 @@ func run() -> void:
 	game.shell.settings.set_value("accessibility","floor_text",true)
 	game.report_dialogs.show_happening()
 	for frame in range(6): await process_frame
-	assert(game.report_text.is_visible_in_tree(),"the answer shows at 800x600 with large text")
+	# A one-line answer is the page's opening line, so its copy in the text below may hide.
+	var answer: String=game.report_text.text.strip_edges()
+	var opening: Array=game.session_panels.briefing.get_children().filter(func(part): return part is Label and part.is_visible_in_tree() and part.text==answer)
+	assert(game.report_text.is_visible_in_tree() or not opening.is_empty(),"the answer shows at 800x600 with large text")
 	game.shell.settings.set_value("accessibility","floor_text",false)
 	root.size=Vector2i(1440,900)
 	for frame in range(4): await process_frame

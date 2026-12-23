@@ -22,7 +22,7 @@ func run() -> void:
 	replay_keeps_previous(game)
 	await business_by_decision(game)
 	library_search(game)
-	thumbnail_matches_save(game)
+	await thumbnail_matches_save(game)
 	shift_variety()
 	if failures.is_empty(): print("PASS: %d menu checks (previous attempt, desk groups, library, thumbnail, score)." % checks)
 	else:
@@ -109,14 +109,23 @@ func thumbnail_matches_save(game) -> void:
 	game.launch_business(1)
 	game.save_game(0,"Thumb")
 	var state: Dictionary=game.read_slot(0).current
-	var picture: Image=Thumbnail.image(state)
-	check(picture.get_width()==int(state.get("site",{}).get("width",game.model.W))*Thumbnail.SCALE,"the thumbnail is the site's shape")
-	var cell: Vector2i=game.model.cell_vec(state.stations[0].cell)*Thumbnail.SCALE
-	check(picture.get_pixelv(cell+Vector2i.ONE)!=picture.get_pixel(0,0),"a saved machine is drawn")
-	state.stations.clear()
-	check(Thumbnail.image(state).get_data()!=picture.get_data(),"a different floor draws a different picture")
+	var picture: Control=Thumbnail.node(state)
+	root.add_child(picture)
+	picture.size=Vector2(132,78)
+	picture.fit()
+	check(picture.model.s==state and not state.stations.is_empty(),"the picture draws the saved shop itself")
+	var frame: Rect2=Rect2(Vector2.ZERO,picture.size)
+	var far: Vector2=Vector2(picture.model.site_width(),picture.model.site_height())-Vector2(0.5,0.5)
+	for corner in [Vector2(-0.5,-0.5),Vector2(far.x,-0.5),far,Vector2(-0.5,far.y)]:
+		check(frame.has_point(picture.iso(corner)),"the whole site fits in the picture: %s at %s" % [corner,picture.iso(corner)])
+	check(picture.iso(far).y-picture.iso(Vector2(-0.5,-0.5)).y>picture.size.y*0.4,"the shop fills the picture")
+	picture.queue_free()
+	root.size=Vector2i(1440,900)
 	game.shell.open_title()
 	check(game.shell.find_child("SaveThumbnail",true,false)!=null,"Continue shows the picture")
+	for tick in 6: await process_frame
+	var note: Label=game.shell.find_child("SaveSummary",true,false)
+	check(note.text.contains("Thumb") and note.get_visible_line_count()==note.get_line_count(),"Continue shows the whole name of a short save: %d of %d lines" % [note.get_visible_line_count(),note.get_line_count()])
 
 func shift_variety() -> void:
 	var audio=Audio.new()

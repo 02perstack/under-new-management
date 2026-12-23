@@ -586,6 +586,8 @@ func open_agreement(index: int) -> void:
 	dialog.ok_button_text="Propose"
 	main.add_child(dialog)
 	var content=VBoxContainer.new()
+	# Wide enough for the whole title and its close button.
+	content.custom_minimum_size.x=dialog.get_theme_font("title_font").get_string_size(dialog.title,HORIZONTAL_ALIGNMENT_LEFT,-1,dialog.get_theme_font_size("title_font_size")).x+80
 	dialog.add_child(content)
 	var boxes: Array=[]
 	for field in [["Lead time (minutes into the shift)",ServiceAgreement.LEAD,offer.due],["Payment term (minutes after delivery)",ServiceAgreement.TERM,offer.term],["Price change (%)",ServiceAgreement.PRICE,0]]:
@@ -1012,6 +1014,7 @@ func open_release_rule() -> void:
 	dialog.title="Release to production"
 	dialog.dialog_text=main.model.constraint_release_summary()+"\n"+ConceptIndex.label("release")
 	dialog.ok_button_text="Switch release rule"
+	dialog.get_ok_button().theme_type_variation="AccentButton"
 	dialog.confirmed.connect(func():
 		main.set_status(main.model.toggle_constraint_release())
 		main.refresh()

@@ -5,6 +5,8 @@ extends "res://tests/test_case.gd"
 const Model=preload("res://game/sim/simulation.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const ShiftPlan=preload("res://game/ui/shift_plan_ui.gd")
+const LayoutRoutes=preload("res://game/ui/layout_routes_ui.gd")
+const DebriefBoard=preload("res://game/ui/debrief_board.gd")
 const RegionalNetworkUI=preload("res://game/ui/regional_network_ui.gd")
 
 var status: String=""
@@ -13,6 +15,8 @@ var refreshed: int=0
 func run() -> void:
 	shift_plan()
 	await regional_transfer()
+	material_routes()
+	await debrief()
 	if failures.is_empty(): print("PASS: panel callbacks %d checks: ACC-2148 " % checks)
 	quit(0 if failures.is_empty() else 1)
 
@@ -58,4 +62,42 @@ func regional_transfer() -> void:
 	current[0]=model.copy_model()
 	stale.confirmed.emit()
 	check(model.s.regional_network.transfers.size()==1 and current[0].s.regional_network.transfers.size()==1 and reopened[0]==1,"A dialog from an older game changes nothing.")
+	parent.free()
+
+## #80: the route comparison and the tile diagnosis fill a page through callbacks alone.
+func material_routes() -> void:
+	var branches: Array=[Model.new(),null]
+	var page: Dictionary={"title":"","text":"","links":{}}
+	var routes=LayoutRoutes.new(func(): return branches[0],func(): return branches[1],func(title: String): page.title=title,
+		func(label: String, action: Callable): page.links[label]=action,func(text: String): page.text=text,func(event: Dictionary): page.jumped=event.cell,func(): return false)
+	routes.open()
+	check(page.title=="MATERIAL ROUTES" and page.text.begins_with("Fork a Ghost baseline first"),"#80: without a Ghost the page says what to do first")
+	for index in 2:
+		branches[index]=Model.new()
+		branches[index].s.links=[{"from":[2,2],"to":[5,2]}]
+	routes.open()
+	check(page.text.contains("Link 1 (2, 2) to (5, 2)") and page.links.has("Show link 1 on the floor"),"#80: each link has a line and a floor link: "+page.text)
+	if page.links.has("Show link 1 on the floor"): page.links["Show link 1 on the floor"].call()
+	check(page.get("jumped")==[2,2],"#80: the floor link jumps to where the link starts")
+	check(not routes.inspect_tile(Vector2i(0,0)) and page.title=="MATERIAL ROUTES","#80: a plain tile opens nothing")
+	check(routes.inspect_tile(Vector2i(2,2)) and page.title=="FLOOR DIAGNOSIS" and page.text.begins_with("BELT OR LINK 1"),"#80: a link tile opens its diagnosis")
+	page.clear()  # its links hold the routes object, which holds this page
+
+## #80: the debrief board opens, reads whichever game is running, and goes back to the report through callbacks.
+func debrief() -> void:
+	var branches: Array=[Model.new(),Model.new()]
+	var calls: Array[String]=[]
+	var parent=Control.new()
+	parent.size=Vector2(1440,900)
+	root.add_child(parent)
+	var board=DebriefBoard.new()
+	board.setup(parent,func(): return branches[0],func(): return branches[1],func(): calls.append("cover"),func(): calls.append("report"),func(_event): calls.append("jump"),func(_text): calls.append("status"))
+	await process_frame
+	check(not board.visible and board.get_parent()==parent,"#80: the board joins the parent it is given and starts closed")
+	branches[0]=Model.new()
+	branches[0].s.workshop_guide={"notes":{"prediction":"Two on time."}}
+	board.open()
+	check(board.visible and calls==["cover"] and board.data.prediction=="Two on time.","#80: opening covers the report and reads the game that is running now")
+	board.find_child("BoardBack",true,false).pressed.emit()
+	check(not board.visible and calls==["cover","report"],"#80: Back returns to the report")
 	parent.free()

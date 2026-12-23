@@ -316,6 +316,13 @@ func press(game, text: String) -> bool:
 	return false
 
 ## The timeline is the player's way to skip an optional operation (MF-010).
+## ACC-3745: the timeline page draws exactly the recorded tasks that have started, or says that nothing has.
+func timeline_drawn(game, surface, id: int) -> void:
+	var started: Array=surface.definition().get("tasks",[]).filter(func(task): return int(task.work_order)==id and int(task.actual_start)>=0)
+	var charts: Array=game.session_panels.briefing.get_children().filter(func(part): return part.get_script()==load("res://game/ui/page_chart.gd"))
+	if started.is_empty(): check(charts.is_empty() and game.session_panels.briefing.get_children().any(func(part): return part.has_meta("no_chart")),"an order nobody has started has no timeline to draw")
+	else: check(charts.size()==1 and charts[0].data.rows.map(func(row): return row.from)==started.map(func(task): return int(task.actual_start)),"the timeline draws the recorded starts")
+
 func optional_skip(game, surface) -> void:
 	var order: Dictionary=surface.release("frame",1,900)
 	var id: int=int(order.id)
@@ -325,6 +332,7 @@ func optional_skip(game, surface) -> void:
 	surface.show_timeline(id,-1)
 	await settle(1)
 	check(link not in link_texts(game),"a required operation offers no skip")
+	timeline_drawn(game,surface,id)
 	op.optional=true # only this order's frozen route
 	surface.show_timeline(id,-1)
 	await settle(1)
@@ -559,6 +567,7 @@ func merge_and_timeline(game, surface) -> void:
 	check("Receiving" in phases and "Production" in phases and "Dispatch" in phases,"it covers receiving, production and dispatch: "+str(phases))
 	surface.show_timeline(wo2,-1)
 	await settle(1)
+	timeline_drawn(game,surface,wo2)
 	var last: String=page(game)
 	check(last.contains("Step %d of %d" % [entries.size(),entries.size()]) and last.contains("working since"),"the timeline opens on the latest step: working")
 	var seen: Array=[]

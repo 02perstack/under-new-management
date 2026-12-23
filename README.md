@@ -22,6 +22,13 @@ A management game and training simulator where you learn how a business works by
 
 A rush order is at risk. Pay for express parts and train a second person, then run the shift. The report compares your plan with the **Ghost**, the same factory where you changed nothing. Here the rush promise is kept, the Ghost misses it, and another order still slips. Every choice costs something.
 
+## Ready-made sites
+
+| | |
+| --- | --- |
+| ![Distribution centre: two receiving doors, forklifts, a kitting area and a dispatch door](docs/media/site-distribution-centre.png) **Distribution Centre.** Unload trucks, store pallets, then pick, kit and ship. | ![Electronics assembly: workbenches in an ESD cleanroom beside a QC lab](docs/media/site-electronics-assembly.png) **Electronics Assembly.** Build boards in a cleanroom and test them in the lab. |
+| ![Food packaging: a packing line, a receiving check area, a rework area and a truck at the dispatch door](docs/media/site-food-packaging.png) **Food Packaging Plant.** Run pouch and carton lines with checks at both ends. | ![Heavy fabrication: an L-shaped hall with large machines, forklifts and a maintenance bay](docs/media/site-heavy-fabrication.png) **Heavy Fabrication.** Cut, form and weld steel in an L-shaped hall. |
+
 ## Who it is for
 
 - **New workers:** see how orders, people, machines and safety fit together before the first day.
