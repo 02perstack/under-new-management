@@ -1,0 +1,2098 @@
+{
+	"id": "pr2-master-schedule",
+	"kind": "method_module",
+	"method_id": "PR2",
+	"tier": "B",
+	"wave": 3,
+	"title": {
+		"en": "Master Production Scheduling (PR2)",
+		"es": "Plan maestro de producción (PR2)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Adding and subtracting stock week by week. What a forecast and an order are.",
+		"es": "Sumar y restar existencias semana a semana. Qué son una previsión y un pedido."
+	},
+	"outcomes": [
+		{
+			"id": "project",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out the stock left and what can still be promised, from a schedule and the orders.",
+				"es": "Calcular lo que queda y lo que aún se puede prometer, a partir de un plan y de los pedidos."
+			}
+		},
+		{
+			"id": "build",
+			"bloom": "create",
+			"text": {
+				"en": "Build a master schedule that covers forecast and orders within batch, crew and store limits, and leaves the frozen weeks alone.",
+				"es": "Construir un plan maestro que cubra previsión y pedidos dentro de los límites de lote, equipo y almacén, sin tocar las semanas congeladas."
+			}
+		},
+		{
+			"id": "answer",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge new requests against the schedule: accept, add a batch, offer a later week or ask for an exception.",
+				"es": "Juzgar peticiones nuevas frente al plan: aceptar, añadir un lote, ofrecer una semana posterior o pedir una excepción."
+			}
+		},
+		{
+			"id": "weigh",
+			"bloom": "analyse",
+			"text": {
+				"en": "Compare what late changes cost with what a frozen zone costs.",
+				"es": "Comparar lo que cuestan los cambios de última hora con lo que cuesta una zona congelada."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Schönsleben, P. (ETH Zurich), Operations and Supply Chain Management, online course OPESS, sections 5.3.5 and 5.7.2 'Available-to-Promise', with 5.2.3 (master schedule) and 12.2.2 (demand time fence), no edition printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://opess.ethz.ch/course/section-5-7/5-7-2-available-to-promise-atp/",
+			"jurisdiction": "Switzerland",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Gershwin, S. B. (Massachusetts Institute of Technology), 2.854 Introduction to Manufacturing Systems, Fall 2016, lecture slides 'Material Requirements Planning', copyright 2006, slides on nervousness",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ocw.mit.edu/courses/2-854-introduction-to-manufacturing-systems-fall-2016/4eec617bb52d64f4ea1bed6d9905bc00_MIT2_854F16_MatrialRequire.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "SJCE, Mysuru, course slides, Unit 5 'Aggregate Planning & Master Scheduling', no author or date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://sjce.ac.in/wp-content/uploads/2022/01/Master-Scheduling.pdf",
+			"jurisdiction": "India",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Beasley, J. E. (Brunel University and Imperial College), OR-Notes, 'Master production schedule', no edition or date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://people.brunel.ac.uk/~mastjjb/jeb/or/masprod.html",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "What you can still promise. SJCE works it out for the first week and for each week with a new batch, up to the next batch. ETH says the running total matters, and looks ahead so that a new promise never takes an earlier one.",
+			"es": "Lo que aún puedes prometer. SJCE lo calcula para la primera semana y para cada semana con lote nuevo, hasta el lote siguiente. ETH dice que importa el total acumulado, y mira adelante para que una promesa nueva nunca quite otra anterior."
+		},
+		{
+			"en": "What a master schedule is for. Beasley's builds the cheapest plan from wages, stock and late orders. ETH's says which product is made when, and who may change it.",
+			"es": "Para qué sirve un plan maestro. El de Beasley busca el plan más barato entre sueldos, existencias y retrasos. El de ETH dice qué producto se hace, cuándo, y quién puede cambiarlo."
+		},
+		{
+			"en": "How firm is firm. ETH lets a person change the near weeks by hand, but not the software. None of the four sources gives a right number of frozen weeks, so this module does not either.",
+			"es": "Qué tan firme es lo firme. ETH deja que una persona cambie a mano las semanas cercanas, pero no el programa. Ninguna de las cuatro fuentes da un número correcto de semanas congeladas, y este módulo tampoco."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Projected stock, what can be promised, the demand to plan for, batches, and a frozen zone with its price.",
+				"es": "Existencias previstas, lo que se puede prometer, la demanda con la que planificar, lotes y una zona congelada con su precio."
+			},
+			{
+				"en": "Case 1 uses the figures of an ETH Zurich exercise. The figures of the other cases are the module's own.",
+				"es": "El caso 1 usa las cifras de un ejercicio de ETH Zúrich. Las cifras de los demás casos son propias del módulo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Splitting a product family (PR1), checking machine hours (PR4), timing the parts (PR3) and making the forecast (SU3).",
+				"es": "Repartir una familia de productos (PR1), comprobar horas de máquina (PR4), fechar las piezas (PR3) y hacer la previsión (SU3)."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "One product, whole weeks, no scrap, and every batch is ready in its own week.",
+				"es": "Un producto, semanas enteras, sin desecho, y cada lote está listo en su propia semana."
+			},
+			{
+				"en": "Where the method stops working: when most orders are one of a kind there is no useful forecast to plan with, and when customers never wait a frozen zone only loses sales. A plan for one product also says nothing about others that share the crew.",
+				"es": "Dónde deja de servir el método: si casi todos los pedidos son únicos no hay previsión útil, y si los clientes nunca esperan una zona congelada solo pierde ventas. Un plan de un solo producto tampoco dice nada de otros que comparten equipo."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "How many can sales promise?",
+				"es": "¿Cuántos puede prometer ventas?"
+			},
+			"brief": {
+				"en": "A maker of can openers has a plan for six months and three large orders. Sales asks how many more it may sell.",
+				"es": "Un fabricante de abrelatas tiene un plan para seis meses y tres pedidos grandes. Ventas pregunta cuántos más puede vender."
+			},
+			"sheet": [
+				{
+					"en": "800 can openers are in stock now.",
+					"es": "Ahora hay 800 abrelatas en existencias."
+				},
+				{
+					"en": "What is made in a month is ready on its first day.",
+					"es": "Lo que se hace en un mes está listo el primer día."
+				},
+				{
+					"en": "Each column shows what will be made and what is already sold.",
+					"es": "Cada columna muestra lo que se hará y lo que ya está vendido."
+				},
+				{
+					"en": "A new promise must never take can openers from an order you already have.",
+					"es": "Una promesa nueva nunca puede quitar abrelatas a un pedido que ya tienes."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Only three orders are in the book. A quiet month may mean no customers, or orders that nobody has typed in yet.",
+				"es": "En el libro solo hay tres pedidos. Un mes tranquilo puede significar que no hay clientes o que nadie ha anotado los pedidos."
+			},
+			"task": {
+				"type": "register",
+				"register": "openers"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Build the schedule: desk lamps",
+				"es": "Construye el plan: lámparas de mesa"
+			},
+			"brief": {
+				"en": "Plan six weeks of lamps. The first two weeks are frozen: parts are bought and the crew is booked. There is more than one good plan for the rest.",
+				"es": "Planifica seis semanas de lámparas. Las dos primeras están congeladas: las piezas están compradas y el equipo asignado. Para el resto hay más de un buen plan."
+			},
+			"sheet": [
+				{
+					"en": "20 lamps are in stock now. The frozen plan makes 40 in week 1 and 20 in week 2.",
+					"es": "Ahora hay 20 lámparas. El plan congelado hace 40 en la semana 1 y 20 en la 2."
+				},
+				{
+					"en": "In the frozen weeks count real orders only. From week 3 count the forecast or the orders, whichever is larger.",
+					"es": "En las semanas congeladas cuenta solo pedidos reales. Desde la 3 cuenta la previsión o los pedidos, lo que sea mayor."
+				},
+				{
+					"en": "Lamps made in a week can be sold in that week.",
+					"es": "Las lámparas hechas en una semana se pueden vender en esa semana."
+				},
+				{
+					"en": "They are made in batches of 20. The crew can finish 60 a week.",
+					"es": "Se hacen en lotes de 20. El equipo puede terminar 60 por semana."
+				},
+				{
+					"en": "The store holds up to 50 lamps at a week's end.",
+					"es": "En el almacén caben hasta 50 lámparas al final de la semana."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The forecast for week 5 rests on one shop chain that may still say no. Which of your batches could you still stop?",
+				"es": "La previsión de la semana 5 depende de una cadena de tiendas que aún puede decir que no. ¿Qué lotes tuyos podrías parar todavía?"
+			},
+			"task": {
+				"type": "register",
+				"register": "lamps",
+				"criteria": [
+					{
+						"id": "stock",
+						"kind": "balance",
+						"column": "make",
+						"opening": 20,
+						"demand": [
+							25,
+							50,
+							45,
+							30,
+							60,
+							50
+						],
+						"min": 0,
+						"max": 50,
+						"text": {
+							"en": "Between 0 and 50 lamps are left every week.",
+							"es": "Quedan entre 0 y 50 lámparas todas las semanas."
+						},
+						"why": {
+							"en": "Below 0 a customer waits. Above 50 the store is full and cash stands still. Week 5 needs all the crew can make, so begin earlier.",
+							"es": "Por debajo de 0 espera un cliente. Por encima de 50 el almacén está lleno y el dinero parado. La semana 5 pide todo lo que el equipo puede hacer: empieza antes."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Five calls before lunch",
+				"es": "Cinco llamadas antes de comer"
+			},
+			"brief": {
+				"en": "The plan is agreed. Now the phone rings. Judge each request on its own, as if the other four had not called.",
+				"es": "El plan está acordado. Ahora suena el teléfono. Juzga cada petición por separado, como si las otras cuatro no hubieran llamado."
+			},
+			"sheet": [
+				{
+					"en": "20 lamps in stock. To make: 40, 20, 60, 20, 60 and 40 in weeks 1 to 6.",
+					"es": "20 lámparas en existencias. Se harán 40, 20, 60, 20, 60 y 40 en las semanas 1 a 6."
+				},
+				{
+					"en": "Real orders so far: 25, 50, 20, 10, 5 and 0. The plan also expects sales that nobody has ordered yet.",
+					"es": "Pedidos reales de momento: 25, 50, 20, 10, 5 y 0. El plan cuenta también con ventas que nadie ha pedido aún."
+				},
+				{
+					"en": "Weeks 1 and 2 are frozen. From week 3 the crew can add batches of 20, up to 60 a week.",
+					"es": "Las semanas 1 y 2 están congeladas. Desde la 3 el equipo puede añadir lotes de 20, hasta 60 por semana."
+				},
+				{
+					"en": "House rule: only danger to people opens a frozen week, and only the plant manager can do it.",
+					"es": "Norma de la casa: solo un peligro para las personas abre una semana congelada, y solo la dirección de planta puede hacerlo."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Each caller says it is urgent. You know the lamps and the weeks, but only the caller knows how urgent it really is. Ask.",
+				"es": "Todos dicen que es urgente. Tú conoces las lámparas y las semanas, pero solo quien llama sabe cuánto urge de verdad. Pregunta."
+			},
+			"task": {
+				"type": "register",
+				"register": "requests"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Was freezing worth it?",
+				"es": "¿Valió la pena congelar?"
+			},
+			"brief": {
+				"en": "For 12 weeks one line changed its plan whenever a rush order came. A twin line froze its first two weeks. Compare them.",
+				"es": "Durante 12 semanas una línea cambió su plan con cada pedido urgente. Una línea gemela congeló sus dos primeras semanas. Compáralas."
+			},
+			"sheet": [
+				{
+					"en": "Each line had 10 rush orders.",
+					"es": "Cada línea tuvo 10 pedidos urgentes."
+				},
+				{
+					"en": "Open line: 10 changes to the plan. Every order was delivered.",
+					"es": "Línea abierta: 10 cambios de plan. Se entregaron todos los pedidos."
+				},
+				{
+					"en": "Frozen line: 1 change, for an emergency. 6 customers took a later week, 3 went elsewhere.",
+					"es": "Línea congelada: 1 cambio, por una emergencia. 6 clientes aceptaron una semana posterior y 3 se fueron a otro sitio."
+				},
+				{
+					"en": "One change costs 3 crew hours at $30 and $120 for fast freight.",
+					"es": "Un cambio cuesta 3 horas del equipo a $30 y $120 de transporte rápido."
+				},
+				{
+					"en": "A lost order costs $250 of profit.",
+					"es": "Un pedido perdido cuesta $250 de beneficio."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Two lines and 12 weeks are a small trial, and nobody knows whether the 3 customers will come back. A lost customer may cost far more than one order.",
+				"es": "Dos líneas y 12 semanas son una prueba pequeña, y nadie sabe si volverán los 3 clientes. Perder a un cliente puede costar mucho más que un pedido."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "open",
+						"label": {
+							"en": "Cost of rush orders on the open line, in $",
+							"es": "Coste de los pedidos urgentes en la línea abierta, en $"
+						},
+						"expect": {
+							"value": 2100
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "One change is 3 x $30 + $120 = $210. Ten are $2,100.",
+							"es": "Un cambio son 3 x $30 + $120 = $210. Diez son $2.100."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0,
+								"misconception": "change_is_free",
+								"why": {
+									"en": "Every order was delivered, but ten changes took 30 crew hours and ten fast lorries.",
+									"es": "Se entregó todo, pero diez cambios costaron 30 horas del equipo y diez transportes rápidos."
+								}
+							},
+							{
+								"near": 1200,
+								"tolerance": 0,
+								"misconception": "change_is_free",
+								"why": {
+									"en": "That is only the freight. The crew also lost 3 hours each time.",
+									"es": "Eso es solo el transporte. El equipo también perdió 3 horas cada vez."
+								}
+							}
+						]
+					},
+					{
+						"id": "frozen",
+						"label": {
+							"en": "Cost of rush orders on the frozen line, in $",
+							"es": "Coste de los pedidos urgentes en la línea congelada, en $"
+						},
+						"expect": {
+							"value": 960
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "One change for $210 and three lost orders at $250: $960.",
+							"es": "Un cambio de $210 y tres pedidos perdidos a $250: $960."
+						},
+						"errors": [
+							{
+								"near": 210,
+								"tolerance": 0,
+								"misconception": "freeze_is_free",
+								"why": {
+									"en": "You left out the three customers who went elsewhere. That is $750.",
+									"es": "Has olvidado a los tres clientes que se fueron. Son $750."
+								}
+							},
+							{
+								"near": 0,
+								"tolerance": 0,
+								"misconception": "freeze_is_free",
+								"why": {
+									"en": "Freezing has a price too: one change and three lost orders.",
+									"es": "Congelar también tiene un precio: un cambio y tres pedidos perdidos."
+								}
+							}
+						]
+					},
+					{
+						"id": "hours",
+						"label": {
+							"en": "Crew hours that freezing saved",
+							"es": "Horas del equipo que ahorró congelar"
+						},
+						"expect": {
+							"value": 27
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "9 changes fewer x 3 hours = 27 hours in which the crew could follow its plan.",
+							"es": "9 cambios menos x 3 horas = 27 horas en las que el equipo pudo seguir su plan."
+						},
+						"errors": [
+							{
+								"near": 30,
+								"tolerance": 0,
+								"misconception": "freeze_is_free",
+								"why": {
+									"en": "The frozen line still had one change. 9 were saved, not 10.",
+									"es": "La línea congelada aún tuvo un cambio. Se evitaron 9, no 10."
+								}
+							}
+						]
+					},
+					{
+						"id": "limit",
+						"label": {
+							"en": "From how many lost orders would the frozen line cost more?",
+							"es": "¿Desde cuántos pedidos perdidos costaría más la línea congelada?"
+						},
+						"expect": {
+							"value": 8
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "$210 + 7 x $250 = $1,960 is still cheaper than $2,100. With 8 it is $2,210. So 3 is well on the safe side, but watch the number.",
+							"es": "$210 + 7 x $250 = $1.960 aún es menos que $2.100. Con 8 son $2.210. Así que 3 queda lejos del límite, pero vigila el número."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: meals for a hospital",
+			"es": "Caso nuevo: comidas para un hospital"
+		},
+		"brief": {
+			"en": "A hospital kitchen cooks chilled meals a day ahead and stores them. Plan five days on your own.",
+			"es": "La cocina de un hospital prepara comidas refrigeradas con antelación y las guarda. Planifica tú cinco días."
+		},
+		"sheet": [
+			{
+				"en": "30 meals are in the cold room now.",
+				"es": "Ahora hay 30 comidas en la cámara fría."
+			},
+			{
+				"en": "Monday is frozen: 40 meals. Only ordered meals count that day. From Tuesday count the larger figure.",
+				"es": "El lunes está congelado: 40 comidas. Ese día solo cuentan las pedidas. Desde el martes cuenta la cifra mayor."
+			},
+			{
+				"en": "A trolley holds 40 meals. The cooks can fill two trolleys a day.",
+				"es": "Un carro lleva 40 comidas. La cocina puede llenar dos carros al día."
+			},
+			{
+				"en": "Keep at least 10 meals each night for late admissions. The cold room holds 80.",
+				"es": "Guarda al menos 10 comidas cada noche para ingresos tardíos. En la cámara caben 80."
+			},
+			{
+				"en": "Meals cooked on a day can be served that day.",
+				"es": "Lo cocinado en un día se puede servir ese día."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Wards order late, and Friday shows no orders at all yet. Is it really a quiet day?",
+			"es": "Las plantas piden tarde, y para el viernes aún no hay ningún pedido. ¿De verdad será un día tranquilo?"
+		},
+		"task": {
+			"type": "register",
+			"register": "meals",
+			"criteria": [
+				{
+					"id": "stock",
+					"kind": "balance",
+					"column": "make",
+					"opening": 30,
+					"demand": [
+						55,
+						60,
+						80,
+						60,
+						50
+					],
+					"min": 10,
+					"max": 80,
+					"text": {
+						"en": "Between 10 and 80 meals are left every night.",
+						"es": "Quedan entre 10 y 80 comidas todas las noches."
+					},
+					"why": {
+						"en": "Below 10 a late patient gets no meal. Above 80 the cold room door does not close and food is thrown away.",
+						"es": "Por debajo de 10 un paciente tardío se queda sin comer. Por encima de 80 la puerta de la cámara no cierra y se tira comida."
+					}
+				}
+			]
+		}
+	},
+	"registers": {
+		"openers": {
+			"id": "openers",
+			"title": {
+				"en": "Stock and promises",
+				"es": "Existencias y promesas"
+			},
+			"columns": [
+				{
+					"id": "m1",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 125,
+					"label": {
+						"en": "Jan: make 600, sold 0",
+						"es": "ene.: hacer 600, vendidos 0"
+					}
+				},
+				{
+					"id": "m2",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 125,
+					"label": {
+						"en": "Feb: make 600, sold 1200",
+						"es": "feb.: hacer 600, vendidos 1200"
+					}
+				},
+				{
+					"id": "m3",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 125,
+					"label": {
+						"en": "Mar: make 600, sold 0",
+						"es": "mar.: hacer 600, vendidos 0"
+					}
+				},
+				{
+					"id": "m4",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 125,
+					"label": {
+						"en": "Apr: make 600, sold 1400",
+						"es": "abr.: hacer 600, vendidos 1400"
+					}
+				},
+				{
+					"id": "m5",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 125,
+					"label": {
+						"en": "May: make 450, sold 0",
+						"es": "may.: hacer 450, vendidos 0"
+					}
+				},
+				{
+					"id": "m6",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 125,
+					"label": {
+						"en": "Jun: make 450, sold 450",
+						"es": "jun.: hacer 450, vendidos 450"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "left",
+					"label": {
+						"en": "Left at month end",
+						"es": "Quedan al final del mes"
+					}
+				},
+				{
+					"id": "free",
+					"label": {
+						"en": "Can still be promised by then",
+						"es": "Aún se pueden prometer para entonces"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"left.m1": {
+						"accept": [
+							1400
+						],
+						"why": {
+							"en": "800 there, plus 600 made, less 0 sold: 1400.",
+							"es": "800 que había, más 600 hechos, menos 0 vendidos: 1400."
+						}
+					},
+					"free.m1": {
+						"accept": [
+							600
+						],
+						"why": {
+							"en": "Look at this month and every later one. The lowest stock ahead is 600. Promise more, and somebody who already ordered goes short.",
+							"es": "Mira este mes y todos los siguientes. Lo mínimo que quedará es 600. Si prometes más, le faltará a quien ya pidió."
+						},
+						"errors": {
+							"1400": {
+								"en": "1400 will be on the shelf, but some of it is already sold for a later month. Only 600 is free.",
+								"es": "Habrá 1400 en el estante, pero una parte ya está vendida para un mes posterior. Solo 600 están libres.",
+								"misconception": "shelf_is_free"
+							}
+						}
+					},
+					"left.m2": {
+						"accept": [
+							800
+						],
+						"why": {
+							"en": "1400 there, plus 600 made, less 1200 sold: 800.",
+							"es": "1400 que había, más 600 hechos, menos 1200 vendidos: 800."
+						}
+					},
+					"free.m2": {
+						"accept": [
+							600
+						],
+						"why": {
+							"en": "Look at this month and every later one. The lowest stock ahead is 600. Promise more, and somebody who already ordered goes short.",
+							"es": "Mira este mes y todos los siguientes. Lo mínimo que quedará es 600. Si prometes más, le faltará a quien ya pidió."
+						},
+						"errors": {
+							"800": {
+								"en": "800 will be on the shelf, but some of it is already sold for a later month. Only 600 is free.",
+								"es": "Habrá 800 en el estante, pero una parte ya está vendida para un mes posterior. Solo 600 están libres.",
+								"misconception": "shelf_is_free"
+							}
+						}
+					},
+					"left.m3": {
+						"accept": [
+							1400
+						],
+						"why": {
+							"en": "800 there, plus 600 made, less 0 sold: 1400.",
+							"es": "800 que había, más 600 hechos, menos 0 vendidos: 1400."
+						}
+					},
+					"free.m3": {
+						"accept": [
+							600
+						],
+						"why": {
+							"en": "Look at this month and every later one. The lowest stock ahead is 600. Promise more, and somebody who already ordered goes short.",
+							"es": "Mira este mes y todos los siguientes. Lo mínimo que quedará es 600. Si prometes más, le faltará a quien ya pidió."
+						},
+						"errors": {
+							"1400": {
+								"en": "1400 will be on the shelf, but some of it is already sold for a later month. Only 600 is free.",
+								"es": "Habrá 1400 en el estante, pero una parte ya está vendida para un mes posterior. Solo 600 están libres.",
+								"misconception": "shelf_is_free"
+							}
+						}
+					},
+					"left.m4": {
+						"accept": [
+							600
+						],
+						"why": {
+							"en": "1400 there, plus 600 made, less 1400 sold: 600.",
+							"es": "1400 que había, más 600 hechos, menos 1400 vendidos: 600."
+						}
+					},
+					"free.m4": {
+						"accept": [
+							600
+						],
+						"why": {
+							"en": "Look at this month and every later one. The lowest stock ahead is 600. Promise more, and somebody who already ordered goes short.",
+							"es": "Mira este mes y todos los siguientes. Lo mínimo que quedará es 600. Si prometes más, le faltará a quien ya pidió."
+						}
+					},
+					"left.m5": {
+						"accept": [
+							1050
+						],
+						"why": {
+							"en": "600 there, plus 450 made, less 0 sold: 1050.",
+							"es": "600 que había, más 450 hechos, menos 0 vendidos: 1050."
+						}
+					},
+					"free.m5": {
+						"accept": [
+							1050
+						],
+						"why": {
+							"en": "Look at this month and every later one. The lowest stock ahead is 1050. Promise more, and somebody who already ordered goes short.",
+							"es": "Mira este mes y todos los siguientes. Lo mínimo que quedará es 1050. Si prometes más, le faltará a quien ya pidió."
+						}
+					},
+					"left.m6": {
+						"accept": [
+							1050
+						],
+						"why": {
+							"en": "1050 there, plus 450 made, less 450 sold: 1050.",
+							"es": "1050 que había, más 450 hechos, menos 450 vendidos: 1050."
+						}
+					},
+					"free.m6": {
+						"accept": [
+							1050
+						],
+						"why": {
+							"en": "Look at this month and every later one. The lowest stock ahead is 1050. Promise more, and somebody who already ordered goes short.",
+							"es": "Mira este mes y todos los siguientes. Lo mínimo que quedará es 1050. Si prometes más, le faltará a quien ya pidió."
+						}
+					}
+				}
+			}
+		},
+		"lamps": {
+			"id": "lamps",
+			"title": {
+				"en": "Your master schedule",
+				"es": "Tu plan maestro"
+			},
+			"columns": [
+				{
+					"id": "count",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 150,
+					"label": {
+						"en": "Lamps you plan for",
+						"es": "Lámparas que cuentas"
+					}
+				},
+				{
+					"id": "make",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 150,
+					"label": {
+						"en": "Lamps to make",
+						"es": "Lámparas que haces"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "w1",
+					"label": {
+						"en": "Week 1 (frozen): forecast 30, ordered 25",
+						"es": "Semana 1 (congelada): previsión 30, pedidas 25"
+					}
+				},
+				{
+					"id": "w2",
+					"label": {
+						"en": "Week 2 (frozen): forecast 40, ordered 50",
+						"es": "Semana 2 (congelada): previsión 40, pedidas 50"
+					}
+				},
+				{
+					"id": "w3",
+					"label": {
+						"en": "Week 3: forecast 45, ordered 20",
+						"es": "Semana 3: previsión 45, pedidas 20"
+					}
+				},
+				{
+					"id": "w4",
+					"label": {
+						"en": "Week 4: forecast 30, ordered 10",
+						"es": "Semana 4: previsión 30, pedidas 10"
+					}
+				},
+				{
+					"id": "w5",
+					"label": {
+						"en": "Week 5: forecast 60, ordered 5",
+						"es": "Semana 5: previsión 60, pedidas 5"
+					}
+				},
+				{
+					"id": "w6",
+					"label": {
+						"en": "Week 6: forecast 50, ordered 0",
+						"es": "Semana 6: previsión 50, pedidas 0"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"w1.count": {
+						"accept": [
+							25
+						],
+						"why": {
+							"en": "Weeks 1 and 2 are frozen. Only real orders count there: 25.",
+							"es": "Las semanas 1 y 2 están congeladas. Ahí solo cuentan los pedidos reales: 25."
+						},
+						"errors": {
+							"30": {
+								"en": "30 is the forecast. This close, you know the real orders: 25.",
+								"es": "30 es la previsión. Tan cerca ya conoces los pedidos reales: 25.",
+								"misconception": "forecast_in_fence"
+							},
+							"55": {
+								"en": "You added the two. The orders are part of the 30 you expected, not extra.",
+								"es": "Has sumado las dos. Los pedidos son parte de los 30 que esperabas, no algo más.",
+								"misconception": "added_both"
+							}
+						}
+					},
+					"w1.make": {
+						"accept": [
+							40
+						],
+						"why": {
+							"en": "This week is frozen. Its 40 stays as it is.",
+							"es": "Esta semana está congelada. Sus 40 se quedan como están."
+						},
+						"errors": {
+							"0": {
+								"en": "The parts and the crew are already set for 40. Solve it in an open week.",
+								"es": "Las piezas y el equipo ya están preparados para 40. Resuélvelo en una semana abierta.",
+								"misconception": "change_frozen"
+							},
+							"20": {
+								"en": "The parts and the crew are already set for 40. Solve it in an open week.",
+								"es": "Las piezas y el equipo ya están preparados para 40. Resuélvelo en una semana abierta.",
+								"misconception": "change_frozen"
+							},
+							"60": {
+								"en": "The parts and the crew are already set for 40. Solve it in an open week.",
+								"es": "Las piezas y el equipo ya están preparados para 40. Resuélvelo en una semana abierta.",
+								"misconception": "change_frozen"
+							}
+						}
+					},
+					"w2.count": {
+						"accept": [
+							50
+						],
+						"why": {
+							"en": "Weeks 1 and 2 are frozen. Only real orders count there: 50.",
+							"es": "Las semanas 1 y 2 están congeladas. Ahí solo cuentan los pedidos reales: 50."
+						},
+						"errors": {
+							"40": {
+								"en": "40 is the forecast. This close, you know the real orders: 50.",
+								"es": "40 es la previsión. Tan cerca ya conoces los pedidos reales: 50.",
+								"misconception": "forecast_in_fence"
+							},
+							"90": {
+								"en": "You added the two. The orders are part of the 40 you expected, not extra.",
+								"es": "Has sumado las dos. Los pedidos son parte de los 40 que esperabas, no algo más.",
+								"misconception": "added_both"
+							}
+						}
+					},
+					"w2.make": {
+						"accept": [
+							20
+						],
+						"why": {
+							"en": "This week is frozen. Its 20 stays as it is.",
+							"es": "Esta semana está congelada. Sus 20 se quedan como están."
+						},
+						"errors": {
+							"0": {
+								"en": "The parts and the crew are already set for 20. Solve it in an open week.",
+								"es": "Las piezas y el equipo ya están preparados para 20. Resuélvelo en una semana abierta.",
+								"misconception": "change_frozen"
+							},
+							"40": {
+								"en": "The parts and the crew are already set for 20. Solve it in an open week.",
+								"es": "Las piezas y el equipo ya están preparados para 20. Resuélvelo en una semana abierta.",
+								"misconception": "change_frozen"
+							},
+							"60": {
+								"en": "The parts and the crew are already set for 20. Solve it in an open week.",
+								"es": "Las piezas y el equipo ya están preparados para 20. Resuélvelo en una semana abierta.",
+								"misconception": "change_frozen"
+							}
+						}
+					},
+					"w3.count": {
+						"accept": [
+							45
+						],
+						"why": {
+							"en": "From week 3 count the larger of the two: forecast 45, orders 20.",
+							"es": "Desde la semana 3 cuenta la mayor de las dos: previsión 45, pedidos 20."
+						},
+						"errors": {
+							"20": {
+								"en": "20 are only the orders so far. More will come: plan for the forecast of 45.",
+								"es": "20 son solo los pedidos de momento. Llegarán más: planifica con la previsión de 45.",
+								"misconception": "orders_are_all"
+							},
+							"65": {
+								"en": "You added the two. The orders are part of the 45 you expected, not extra.",
+								"es": "Has sumado las dos. Los pedidos son parte de los 45 que esperabas, no algo más.",
+								"misconception": "added_both"
+							}
+						}
+					},
+					"w3.make": {
+						"accept": [
+							0,
+							20,
+							40,
+							60
+						],
+						"why": {
+							"en": "Lamps are made in batches of 20, and the crew can finish 60 a week: 0, 20, 40 or 60.",
+							"es": "Las lámparas se hacen en lotes de 20 y el equipo termina 60 por semana: 0, 20, 40 o 60."
+						}
+					},
+					"w4.count": {
+						"accept": [
+							30
+						],
+						"why": {
+							"en": "From week 3 count the larger of the two: forecast 30, orders 10.",
+							"es": "Desde la semana 3 cuenta la mayor de las dos: previsión 30, pedidos 10."
+						},
+						"errors": {
+							"10": {
+								"en": "10 are only the orders so far. More will come: plan for the forecast of 30.",
+								"es": "10 son solo los pedidos de momento. Llegarán más: planifica con la previsión de 30.",
+								"misconception": "orders_are_all"
+							},
+							"40": {
+								"en": "You added the two. The orders are part of the 30 you expected, not extra.",
+								"es": "Has sumado las dos. Los pedidos son parte de los 30 que esperabas, no algo más.",
+								"misconception": "added_both"
+							}
+						}
+					},
+					"w4.make": {
+						"accept": [
+							0,
+							20,
+							40,
+							60
+						],
+						"why": {
+							"en": "Lamps are made in batches of 20, and the crew can finish 60 a week: 0, 20, 40 or 60.",
+							"es": "Las lámparas se hacen en lotes de 20 y el equipo termina 60 por semana: 0, 20, 40 o 60."
+						}
+					},
+					"w5.count": {
+						"accept": [
+							60
+						],
+						"why": {
+							"en": "From week 3 count the larger of the two: forecast 60, orders 5.",
+							"es": "Desde la semana 3 cuenta la mayor de las dos: previsión 60, pedidos 5."
+						},
+						"errors": {
+							"5": {
+								"en": "5 are only the orders so far. More will come: plan for the forecast of 60.",
+								"es": "5 son solo los pedidos de momento. Llegarán más: planifica con la previsión de 60.",
+								"misconception": "orders_are_all"
+							},
+							"65": {
+								"en": "You added the two. The orders are part of the 60 you expected, not extra.",
+								"es": "Has sumado las dos. Los pedidos son parte de los 60 que esperabas, no algo más.",
+								"misconception": "added_both"
+							}
+						}
+					},
+					"w5.make": {
+						"accept": [
+							0,
+							20,
+							40,
+							60
+						],
+						"why": {
+							"en": "Lamps are made in batches of 20, and the crew can finish 60 a week: 0, 20, 40 or 60.",
+							"es": "Las lámparas se hacen en lotes de 20 y el equipo termina 60 por semana: 0, 20, 40 o 60."
+						}
+					},
+					"w6.count": {
+						"accept": [
+							50
+						],
+						"why": {
+							"en": "From week 3 count the larger of the two: forecast 50, orders 0.",
+							"es": "Desde la semana 3 cuenta la mayor de las dos: previsión 50, pedidos 0."
+						},
+						"errors": {}
+					},
+					"w6.make": {
+						"accept": [
+							0,
+							20,
+							40,
+							60
+						],
+						"why": {
+							"en": "Lamps are made in batches of 20, and the crew can finish 60 a week: 0, 20, 40 or 60.",
+							"es": "Las lámparas se hacen en lotes de 20 y el equipo termina 60 por semana: 0, 20, 40 o 60."
+						}
+					}
+				}
+			}
+		},
+		"requests": {
+			"id": "requests",
+			"title": {
+				"en": "Five phone calls",
+				"es": "Cinco llamadas"
+			},
+			"columns": [
+				{
+					"id": "free",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 170,
+					"label": {
+						"en": "Lamps still free by that week",
+						"es": "Lámparas aún libres para esa semana"
+					}
+				},
+				{
+					"id": "say",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "Your answer",
+						"es": "Tu respuesta"
+					},
+					"choices": [
+						{
+							"id": "yes",
+							"label": {
+								"en": "Yes, from the plan as it is",
+								"es": "Sí, con el plan tal como está"
+							}
+						},
+						{
+							"id": "batch",
+							"label": {
+								"en": "Yes, and add a batch in an open week",
+								"es": "Sí, y añadir un lote en una semana abierta"
+							}
+						},
+						{
+							"id": "later",
+							"label": {
+								"en": "Not then: offer a later week",
+								"es": "Entonces no: ofrecer una semana posterior"
+							}
+						},
+						{
+							"id": "change",
+							"label": {
+								"en": "Ask the plant manager to open a frozen week",
+								"es": "Pedir a la dirección de planta que abra una semana congelada"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "hotel",
+					"label": {
+						"en": "Hotel: 5 in week 2",
+						"es": "Hotel: 5 en la semana 2"
+					}
+				},
+				{
+					"id": "shop",
+					"label": {
+						"en": "Shop: 20 in week 1",
+						"es": "Tienda: 20 en la semana 1"
+					}
+				},
+				{
+					"id": "clinic",
+					"label": {
+						"en": "Clinic: 10 in week 2, stairs are dark",
+						"es": "Clínica: 10 en la semana 2, escalera a oscuras"
+					}
+				},
+				{
+					"id": "dealer",
+					"label": {
+						"en": "Dealer: 40 in week 3",
+						"es": "Distribuidor: 40 en la semana 3"
+					}
+				},
+				{
+					"id": "export",
+					"label": {
+						"en": "Export: 60 in week 4",
+						"es": "Exportación: 60 en la semana 4"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"hotel.free": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "After week 2, 5 lamps are left that nobody has ordered.",
+							"es": "Tras la semana 2 quedan 5 lámparas que nadie ha pedido."
+						}
+					},
+					"hotel.say": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "5 are free and 5 are asked for. The frozen plan does not change at all.",
+							"es": "Hay 5 libres y piden 5. El plan congelado no cambia en nada."
+						},
+						"errors": {
+							"later": {
+								"en": "Frozen means the making is fixed, not that selling stops. 5 lamps are free.",
+								"es": "Congelado significa que lo que se hace está fijo, no que se deje de vender. Hay 5 lámparas libres.",
+								"misconception": "frozen_means_closed"
+							}
+						}
+					},
+					"shop.free": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "35 are on the shelf after week 1, but week 2 makes only 20 and has 50 ordered. Only 5 are free.",
+							"es": "Tras la semana 1 hay 35 en el estante, pero en la 2 solo se hacen 20 y hay 50 pedidas. Solo 5 están libres."
+						},
+						"errors": {
+							"35": {
+								"en": "30 of the 35 on the shelf are sold for week 2. Only 5 are free.",
+								"es": "30 de las 35 del estante están vendidas para la semana 2. Solo 5 están libres.",
+								"misconception": "shelf_is_free"
+							}
+						}
+					},
+					"shop.say": {
+						"accept": [
+							"later"
+						],
+						"why": {
+							"en": "20 now would leave week 2's customers 15 short. Week 3 has enough.",
+							"es": "20 ahora dejarían a los clientes de la semana 2 con 15 menos. En la semana 3 hay bastantes."
+						},
+						"errors": {
+							"yes": {
+								"en": "Those lamps are on the shelf, but week 2's customers have ordered them.",
+								"es": "Esas lámparas están en el estante, pero son de los clientes de la semana 2.",
+								"misconception": "shelf_is_free"
+							}
+						}
+					},
+					"clinic.free": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "After week 2, 5 lamps are left that nobody has ordered.",
+							"es": "Tras la semana 2 quedan 5 lámparas que nadie ha pedido."
+						}
+					},
+					"clinic.say": {
+						"accept": [
+							"change"
+						],
+						"why": {
+							"en": "Only 5 are free, and people could fall. That is what the exception is for: the plant manager decides, with the cost in view.",
+							"es": "Solo hay 5 libres y alguien podría caerse. Para eso está la excepción: decide la dirección de planta, viendo lo que cuesta."
+						},
+						"errors": {
+							"later": {
+								"en": "A dark staircase cannot wait for week 3. The house rule allows a change when people are in danger.",
+								"es": "Una escalera a oscuras no puede esperar a la semana 3. La norma de la casa permite un cambio si hay personas en peligro.",
+								"misconception": "frozen_means_closed"
+							}
+						}
+					},
+					"dealer.free": {
+						"accept": [
+							45
+						],
+						"why": {
+							"en": "Count real orders only: 45 are free by week 3.",
+							"es": "Cuenta solo pedidos reales: 45 libres para la semana 3."
+						},
+						"errors": {
+							"20": {
+								"en": "20 is what is left if the whole forecast sells. A forecast is not a customer: 45 are free.",
+								"es": "20 es lo que queda si se vende toda la previsión. Una previsión no es un cliente: hay 45 libres.",
+								"misconception": "forecast_is_sold"
+							}
+						}
+					},
+					"dealer.say": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "45 are free and 40 are asked for. This order is part of the sales you expected.",
+							"es": "Hay 45 libres y piden 40. Este pedido es parte de las ventas que esperabas."
+						},
+						"errors": {
+							"later": {
+								"en": "The lamps you keep back are held for a forecast, not for a customer. This is the customer.",
+								"es": "Las lámparas que guardas son para una previsión, no para un cliente. Este es el cliente.",
+								"misconception": "forecast_is_sold"
+							}
+						}
+					},
+					"export.free": {
+						"accept": [
+							55
+						],
+						"why": {
+							"en": "Count real orders only: 55 are free by week 4.",
+							"es": "Cuenta solo pedidos reales: 55 libres para la semana 4."
+						},
+						"errors": {
+							"10": {
+								"en": "10 is what is left if the whole forecast sells. Real orders leave 55 free.",
+								"es": "10 es lo que queda si se vende toda la previsión. Los pedidos reales dejan 55 libres.",
+								"misconception": "forecast_is_sold"
+							}
+						}
+					},
+					"export.say": {
+						"accept": [
+							"batch"
+						],
+						"why": {
+							"en": "5 are missing. Week 4 is open and makes only 20 of the 60 the crew can do, so one more batch covers it.",
+							"es": "Faltan 5. La semana 4 está abierta y hace solo 20 de las 60 posibles: un lote más lo cubre."
+						},
+						"errors": {
+							"later": {
+								"en": "Week 4 is not frozen. One more batch fits, so the customer need not wait.",
+								"es": "La semana 4 no está congelada. Cabe un lote más, así que el cliente no tiene que esperar.",
+								"misconception": "frozen_means_closed"
+							},
+							"yes": {
+								"en": "55 are free and 60 are asked for. Without another batch 5 are missing.",
+								"es": "Hay 55 libres y piden 60. Sin otro lote faltan 5."
+							}
+						}
+					}
+				}
+			}
+		},
+		"meals": {
+			"id": "meals",
+			"title": {
+				"en": "Kitchen plan",
+				"es": "Plan de cocina"
+			},
+			"columns": [
+				{
+					"id": "count",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 150,
+					"label": {
+						"en": "Meals you plan for",
+						"es": "Comidas que cuentas"
+					}
+				},
+				{
+					"id": "make",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 150,
+					"label": {
+						"en": "Meals to cook",
+						"es": "Comidas que cocinas"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "d1",
+					"label": {
+						"en": "Monday (frozen): forecast 50, ordered 55",
+						"es": "Lunes (congelado): previsión 50, pedidas 55"
+					}
+				},
+				{
+					"id": "d2",
+					"label": {
+						"en": "Tuesday: forecast 60, ordered 45",
+						"es": "Martes: previsión 60, pedidas 45"
+					}
+				},
+				{
+					"id": "d3",
+					"label": {
+						"en": "Wednesday: forecast 70, ordered 80",
+						"es": "Miércoles: previsión 70, pedidas 80"
+					}
+				},
+				{
+					"id": "d4",
+					"label": {
+						"en": "Thursday: forecast 60, ordered 20",
+						"es": "Jueves: previsión 60, pedidas 20"
+					}
+				},
+				{
+					"id": "d5",
+					"label": {
+						"en": "Friday: forecast 50, ordered 0",
+						"es": "Viernes: previsión 50, pedidas 0"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"d1.count": {
+						"accept": [
+							55
+						],
+						"why": {
+							"en": "Monday is frozen: only the 55 ordered meals count.",
+							"es": "El lunes está congelado: solo cuentan las 55 comidas pedidas."
+						},
+						"errors": {
+							"50": {
+								"en": "50 is the forecast. For Monday you know the real orders: 55.",
+								"es": "50 es la previsión. Para el lunes ya conoces los pedidos reales: 55.",
+								"misconception": "forecast_in_fence"
+							},
+							"105": {
+								"en": "You added the two. The orders are part of what you expected.",
+								"es": "Has sumado las dos. Los pedidos son parte de lo que esperabas.",
+								"misconception": "added_both"
+							}
+						}
+					},
+					"d1.make": {
+						"accept": [
+							40
+						],
+						"why": {
+							"en": "Monday's food is thawed and the cooks are booked: 40.",
+							"es": "La comida del lunes está descongelada y el personal asignado: 40."
+						},
+						"errors": {
+							"80": {
+								"en": "Monday is frozen. The food for 80 is not thawed.",
+								"es": "El lunes está congelado. No hay comida descongelada para 80.",
+								"misconception": "change_frozen"
+							},
+							"0": {
+								"en": "Monday is frozen. The food for 40 is already thawed.",
+								"es": "El lunes está congelado. La comida para 40 ya está descongelada.",
+								"misconception": "change_frozen"
+							}
+						}
+					},
+					"d2.count": {
+						"accept": [
+							60
+						],
+						"why": {
+							"en": "From Tuesday count the larger of the two: forecast 60, orders 45.",
+							"es": "Desde el martes cuenta la mayor de las dos: previsión 60, pedidos 45."
+						},
+						"errors": {
+							"105": {
+								"en": "You added the two. The orders are part of what you expected.",
+								"es": "Has sumado las dos. Los pedidos son parte de lo que esperabas.",
+								"misconception": "added_both"
+							}
+						}
+					},
+					"d2.make": {
+						"accept": [
+							0,
+							40,
+							80
+						],
+						"why": {
+							"en": "A trolley holds 40 meals and the cooks fill two a day: 0, 40 or 80.",
+							"es": "Un carro lleva 40 comidas y la cocina llena dos al día: 0, 40 u 80."
+						}
+					},
+					"d3.count": {
+						"accept": [
+							80
+						],
+						"why": {
+							"en": "From Tuesday count the larger of the two: forecast 70, orders 80.",
+							"es": "Desde el martes cuenta la mayor de las dos: previsión 70, pedidos 80."
+						},
+						"errors": {
+							"150": {
+								"en": "You added the two. The orders are part of what you expected.",
+								"es": "Has sumado las dos. Los pedidos son parte de lo que esperabas.",
+								"misconception": "added_both"
+							}
+						}
+					},
+					"d3.make": {
+						"accept": [
+							0,
+							40,
+							80
+						],
+						"why": {
+							"en": "A trolley holds 40 meals and the cooks fill two a day: 0, 40 or 80.",
+							"es": "Un carro lleva 40 comidas y la cocina llena dos al día: 0, 40 u 80."
+						}
+					},
+					"d4.count": {
+						"accept": [
+							60
+						],
+						"why": {
+							"en": "From Tuesday count the larger of the two: forecast 60, orders 20.",
+							"es": "Desde el martes cuenta la mayor de las dos: previsión 60, pedidos 20."
+						},
+						"errors": {
+							"80": {
+								"en": "You added the two. The orders are part of what you expected.",
+								"es": "Has sumado las dos. Los pedidos son parte de lo que esperabas.",
+								"misconception": "added_both"
+							}
+						}
+					},
+					"d4.make": {
+						"accept": [
+							0,
+							40,
+							80
+						],
+						"why": {
+							"en": "A trolley holds 40 meals and the cooks fill two a day: 0, 40 or 80.",
+							"es": "Un carro lleva 40 comidas y la cocina llena dos al día: 0, 40 u 80."
+						}
+					},
+					"d5.count": {
+						"accept": [
+							50
+						],
+						"why": {
+							"en": "From Tuesday count the larger of the two: forecast 50, orders 0.",
+							"es": "Desde el martes cuenta la mayor de las dos: previsión 50, pedidos 0."
+						},
+						"errors": {}
+					},
+					"d5.make": {
+						"accept": [
+							0,
+							40,
+							80
+						],
+						"why": {
+							"en": "A trolley holds 40 meals and the cooks fill two a day: 0, 40 or 80.",
+							"es": "Un carro lleva 40 comidas y la cocina llena dos al día: 0, 40 u 80."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "project",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Stock, demand or free lamps are wrong.",
+							"es": "Las existencias, la demanda o lo que queda libre están mal."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Most stock and promises are right, month by month.",
+							"es": "Casi todas las existencias y promesas están bien, mes a mes."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 80
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Every month is right, and the plan counts the right demand each week.",
+							"es": "Todos los meses están bien y el plan cuenta la demanda correcta cada semana."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s2:ok.w1.count",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.w2.count",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.w3.count",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.w4.count",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.w5.count",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.w6.count",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "build",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "A customer waits, the store overflows or a frozen week was changed.",
+							"es": "Un cliente espera, el almacén se desborda o se cambió una semana congelada."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Every week is covered, the store holds it and the frozen weeks stay as they are.",
+							"es": "Cada semana está cubierta, cabe en el almacén y las semanas congeladas no se tocan."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:crit.stock",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.w1.make",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.w2.make",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "The plan also keeps to whole batches and to what the crew can do.",
+							"es": "El plan respeta además los lotes enteros y lo que puede hacer el equipo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:crit.stock",
+									"eq": true
+								},
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "answer",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Lamps are promised twice, or the real emergency is turned away.",
+							"es": "Se prometen lámparas dos veces o se rechaza la emergencia real."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Protects what is already sold and opens a frozen week only for people in danger.",
+							"es": "Protege lo ya vendido y abre una semana congelada solo si hay personas en peligro."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.shop.free",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.shop.say",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.clinic.say",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Every caller gets the best answer the plan allows.",
+							"es": "Cada llamada recibe la mejor respuesta que permite el plan."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "weigh",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Only one side of the cost is seen.",
+							"es": "Solo se ve un lado del coste."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Prices both lines: changes on one side, lost orders on the other.",
+							"es": "Valora las dos líneas: cambios por un lado, pedidos perdidos por el otro."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.open",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.frozen",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also finds the point where freezing stops paying.",
+							"es": "Encuentra también el punto en que congelar deja de compensar."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "project",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.d1.count",
+								"eq": true
+							},
+							{
+								"metric": "ok.d3.count",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "build",
+					"when": {
+						"all": [
+							{
+								"metric": "crit.stock",
+								"eq": true
+							},
+							{
+								"metric": "cells_pct",
+								"gte": 90
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "shelf_is_free",
+			"title": {
+				"en": "It is on the shelf, so I can promise it",
+				"es": "Está en el estante, así que puedo prometerlo"
+			},
+			"explain": {
+				"en": "Part of it may be sold for later. Look ahead before you promise.",
+				"es": "Una parte puede estar vendida para después. Mira adelante antes de prometer."
+			},
+			"exposed_by": [
+				"s1",
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.shelf_is_free",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "forecast_in_fence",
+			"title": {
+				"en": "The forecast counts in every week",
+				"es": "La previsión cuenta en todas las semanas"
+			},
+			"explain": {
+				"en": "Close to delivery you know the real orders. Use those.",
+				"es": "Cerca de la entrega ya conoces los pedidos reales. Usa esos."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.forecast_in_fence",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "orders_are_all",
+			"title": {
+				"en": "What is ordered so far is all there will be",
+				"es": "Lo pedido hasta ahora es todo lo que habrá"
+			},
+			"explain": {
+				"en": "Far ahead the order book is never full. Plan for the larger figure.",
+				"es": "Con mucha antelación el libro de pedidos nunca está lleno. Planifica con la cifra mayor."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.orders_are_all",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "added_both",
+			"title": {
+				"en": "Forecast plus orders",
+				"es": "Previsión más pedidos"
+			},
+			"explain": {
+				"en": "Orders use up the forecast. Adding both counts the same customer twice.",
+				"es": "Los pedidos consumen la previsión. Sumarlos cuenta dos veces al mismo cliente."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.added_both",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "change_frozen",
+			"title": {
+				"en": "The plan can always be changed",
+				"es": "El plan siempre se puede cambiar"
+			},
+			"explain": {
+				"en": "In a frozen week the parts and the crew are already set. Solve it in an open week.",
+				"es": "En una semana congelada las piezas y el equipo ya están preparados. Resuélvelo en una semana abierta."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.change_frozen",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "frozen_means_closed",
+			"title": {
+				"en": "Frozen means we say no",
+				"es": "Congelado significa decir que no"
+			},
+			"explain": {
+				"en": "Free stock can be sold, open weeks can be changed, and danger to people comes first.",
+				"es": "Lo libre se puede vender, las semanas abiertas se pueden cambiar y el peligro para las personas va primero."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.frozen_means_closed",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "forecast_is_sold",
+			"title": {
+				"en": "The forecast is as good as sold",
+				"es": "La previsión es como una venta"
+			},
+			"explain": {
+				"en": "Promise against real orders. An order you get is often the one you expected.",
+				"es": "Promete contra pedidos reales. El pedido que llega suele ser el que esperabas."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.forecast_is_sold",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "change_is_free",
+			"title": {
+				"en": "Changing the plan costs nothing",
+				"es": "Cambiar el plan no cuesta nada"
+			},
+			"explain": {
+				"en": "Each change costs crew time and freight, even when the customer is happy.",
+				"es": "Cada cambio cuesta tiempo del equipo y transporte, aunque el cliente quede contento."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.change_is_free",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "freeze_is_free",
+			"title": {
+				"en": "Freezing the plan costs nothing",
+				"es": "Congelar el plan no cuesta nada"
+			},
+			"explain": {
+				"en": "Some customers will not wait. Count them.",
+				"es": "Algunos clientes no esperan. Cuéntalos."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.freeze_is_free",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Warm-up: who in the room has had a plan changed on the last day? What did it cost?",
+					"es": "Calentamiento: ¿a quién le han cambiado un plan el último día? ¿Qué costó?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone, then explain to a partner why January is 600 and not 1,400.",
+					"es": "Caso 1 a solas y luego explicar a otra persona por qué enero es 600 y no 1.400."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 2 in pairs. Swap plans: which batches could the other pair still stop?",
+					"es": "Caso 2 en parejas. Intercambiad planes: ¿qué lotes podría parar todavía la otra pareja?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 3: one person calls, one answers. Say no in a way that keeps the customer.",
+					"es": "Caso 3: una persona llama y otra responde. Decid que no sin perder al cliente."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 4, then vote: one, two or three frozen weeks?",
+					"es": "Caso 4 y luego votar: ¿una, dos o tres semanas congeladas?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo a solas."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: name one frozen zone in your own work.",
+					"es": "Cierre: nombra una zona congelada en tu propio trabajo."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Who may open a frozen week, and what must they see first? What happens if everyone may?",
+				"es": "¿Quién puede abrir una semana congelada y qué debe ver antes? ¿Qué pasa si puede cualquiera?"
+			},
+			{
+				"en": "Sales is paid per order and the plant per hour. How does each see a frozen zone?",
+				"es": "Ventas cobra por pedido y la planta por hora. ¿Cómo ve cada una la zona congelada?"
+			},
+			{
+				"en": "Gershwin shows that a small change can make a whole plan jump. Who feels that jump first?",
+				"es": "Gershwin muestra que un cambio pequeño puede hacer saltar todo un plan. ¿Quién nota primero ese salto?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations management; production planning and control; sales and operations planning",
+				"es": "Gestión de operaciones; planificación y control de la producción; planificación de ventas y operaciones"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Schönsleben, P. (ETH Zurich), Operations and Supply Chain Management, online course OPESS, sections 5.3.5 and 5.7.2 'Available-to-Promise', with 5.2.3 (master schedule) and 12.2.2 (demand time fence), no edition printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Gershwin, S. B. (Massachusetts Institute of Technology), 2.854 Introduction to Manufacturing Systems, Fall 2016, lecture slides 'Material Requirements Planning', copyright 2006, slides on nervousness",
+				"status": "confirmed"
+			},
+			{
+				"cite": "SJCE, Mysuru, course slides, Unit 5 'Aggregate Planning & Master Scheduling', no author or date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Beasley, J. E. (Brunel University and Imperial College), OR-Notes, 'Master production schedule', no edition or date printed",
+				"status": "confirmed"
+			}
+		]
+	}
+}
