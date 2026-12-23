@@ -204,6 +204,7 @@ static func act(model, action: Array, out: Dictionary) -> void:
 			need(out,Practice.start(model,s.workers.size()-1),"practice")
 			s.workers.back().skills=[]
 		"limit": model.set_wip_cap(int(action[2])) # most orders on the floor at once
+		"faster": s.stations[int(action[2])].process_minutes=int(action[3]) # station, minutes an order there (LE12)
 		"press": s.workers.back().skills=[0] # let onto the press with no practice and no sign-off
 
 ## An emergency route that is clear on this floor: the first tile that raises no warning.

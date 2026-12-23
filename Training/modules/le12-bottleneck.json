@@ -1,0 +1,2407 @@
+{
+	"id": "le12-bottleneck",
+	"kind": "method_module",
+	"method_id": "LE12",
+	"tier": "A",
+	"wave": 2,
+	"title": {
+		"en": "Find the Bottleneck (LE12)",
+		"es": "Encuentra el cuello de botella (LE12)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Dividing minutes by minutes. It helps to have done the takt lesson (LE13).",
+		"es": "Dividir minutos entre minutos. Ayuda haber hecho la lección del takt (LE13)."
+	},
+	"outcomes": [
+		{
+			"id": "find",
+			"bloom": "analyse",
+			"text": {
+				"en": "Find the station that holds up a line when the busiest machine and the biggest pile point elsewhere.",
+				"es": "Hallar la estación que frena una línea cuando la máquina más ocupada y el montón más grande señalan a otra parte."
+			}
+		},
+		{
+			"id": "use",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge which changes give more output from the time already paid for, and which never to make.",
+				"es": "Juzgar qué cambios dan más producción con el tiempo ya pagado y cuáles no hacer nunca."
+			}
+		},
+		{
+			"id": "slow",
+			"bloom": "create",
+			"text": {
+				"en": "Write a week's plan that lets the bottleneck set the pace of the others.",
+				"es": "Escribir el plan de una semana en el que el cuello de botella marque el ritmo de los demás."
+			}
+		},
+		{
+			"id": "again",
+			"bloom": "apply",
+			"text": {
+				"en": "Buy in the order in which the bottleneck moves.",
+				"es": "Comprar en el orden en que se mueve el cuello de botella."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Orchard, R. (MacEwan University), 'An MGTS 352 introduction to Constraint Management using the Theory of Constraints', course text, June 2015",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://roam.macewan.ca:8443/server/api/core/bitstreams/2fb9c4dd-5d5a-466c-9032-e7c4ccc10c82/content",
+			"jurisdiction": "Canada",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Fine, C. (Massachusetts Institute of Technology), slides on 'The Goal', lecture 6 of course 15.772J D-Lab: Supply Chains, fall 2014",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ocw.mit.edu/courses/15-772j-d-lab-supply-chains-fall-2014/resources/mit15_772jf14_lec06/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Schönsleben, P. (ETH Zurich), Integral Logistics Management, online course OPESS, section 5.7.3, 'Exercise: Theory of Constraints', no edition stated",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://opess.ethz.ch/course/section-5-7/5-7-3-theory-of-constraints/",
+			"jurisdiction": "Switzerland",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Roser, C., Nakano, M. and Tanaka, M. (Toyota Central Research and Development Laboratories), 'Comparison of Bottleneck Detection Methods for AGV Systems', Proceedings of the 2003 Winter Simulation Conference",
+			"status": "confirmed",
+			"type": "journal",
+			"url": "https://www.informs-sim.org/wsc03papers/147.pdf",
+			"jurisdiction": "Japan",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "How to find the bottleneck: the MacEwan text takes the station with the lowest capacity. Roser and colleagues measured a line where the busiest machine was not the bottleneck and where the piles said nothing. They made each machine faster in turn and saw which one helped.",
+			"es": "Cómo hallar el cuello de botella: el texto de MacEwan toma la estación con menos capacidad. Roser y sus colegas midieron una línea donde la máquina más ocupada no era el cuello de botella y donde los montones no decían nada. Aceleraron cada máquina por turno y vieron cuál ayudaba."
+		},
+		{
+			"en": "One bottleneck or several: MacEwan and MIT teach one limit at a time. Roser and colleagues find that it moves from hour to hour, and that other machines hold up the line a little too.",
+			"es": "Uno o varios: MacEwan y MIT enseñan un límite cada vez. Roser y sus colegas ven que cambia de una hora a otra y que otras máquinas también frenan un poco la línea."
+		},
+		{
+			"en": "Order of the steps: MIT lists them one after another. MacEwan says that getting more out of the bottleneck and slowing the rest down can come in either order. Only buying comes last.",
+			"es": "Orden de los pasos: MIT los enumera uno tras otro. MacEwan dice que aprovechar mejor el cuello de botella y frenar al resto pueden ir en cualquier orden. Solo comprar va al final."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Finding a bottleneck by trying and from a day's record, getting more out of it, slowing the others to its pace, a safe pile in front of it, buying, and looking again.",
+				"es": "Hallar un cuello de botella probando y a partir del registro de un día, sacarle más partido, frenar a los demás a su ritmo, un montón seguro delante, comprar y volver a mirar."
+			},
+			{
+				"en": "Case 1 plays the game's own workshop. Its figures are measured there. All other figures are the module's own.",
+				"es": "El caso 1 juega el propio taller del juego. Sus cifras se miden allí. Las demás son del propio módulo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Which products to make when the bottleneck cannot make them all: the MacEwan text shows it. Two bottlenecks at once, bottlenecks outside the floor such as sales or a rule, and how to size a safe pile from data.",
+				"es": "Qué productos hacer cuando el cuello de botella no puede con todos: lo muestra el texto de MacEwan. Dos cuellos de botella a la vez, los que están fuera de la planta, como las ventas o una norma, y cómo calcular un montón seguro con datos."
+			},
+			{
+				"en": "How to weld or extract fumes safely.",
+				"es": "Cómo soldar o extraer humos con seguridad."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "From case 2 on, each station needs the same minutes for every piece, and the slowest one sets the pace exactly. Real minutes vary. Then a line finishes a little less than its slowest station can do, and the bottleneck can change within a day.",
+				"es": "Desde el caso 2, cada estación tarda lo mismo en cada pieza y la más lenta marca el ritmo exacto. En la realidad los minutos varían. Entonces una línea acaba algo menos de lo que puede su estación más lenta, y el cuello de botella puede cambiar en un mismo día."
+			},
+			{
+				"en": "The method stops working when no station holds up the work: when there are too few orders, a faster bottleneck makes nothing but stock.",
+				"es": "El método deja de servir cuando ninguna estación frena el trabajo: si faltan pedidos, acelerar el cuello de botella solo crea existencias."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Make it faster and see",
+				"es": "Acelera y mira"
+			},
+			"brief": {
+				"en": "The workshop delivered 3 orders in a shift. The owner can pay for one faster machine and wants the busiest one replaced. Play the shift with each idea first. Then decide.",
+				"es": "El taller entregó 3 pedidos en un turno. La dirección puede pagar una máquina más rápida y quiere cambiar la más ocupada. Juega primero el turno con cada idea. Después decide."
+			},
+			"sheet": [
+				{
+					"en": "Minutes worked in the shift of 220: Cutting 137, Assembly 132, Inspection 90.",
+					"es": "Minutos trabajados en el turno de 220: Corte 137, Montaje 132, Inspección 90."
+				},
+				{
+					"en": "Minutes without work to do: Cutting 83, Assembly 18, Inspection 130.",
+					"es": "Minutos sin trabajo que hacer: Corte 83, Montaje 18, Inspección 130."
+				},
+				{
+					"en": "Assembly stood 70 minutes with nobody there. Jules and Ren can run it, and both had their break and safety talk at the same time.",
+					"es": "Montaje estuvo 70 minutos sin nadie. Jules y Ren saben usarlo, y los dos tuvieron la pausa y la charla de seguridad a la vez."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "It is one shift. And the owner has seen only the first line of these figures.",
+				"es": "Es un solo turno. Y la dirección solo ha visto la primera línea de estas cifras."
+			},
+			"task": {
+				"type": "register",
+				"register": "try1"
+			},
+			"trial": {
+				"run": {
+					"floor_ticks": 0,
+					"run_to": 219
+				},
+				"sim": {
+					"facts": [
+						"delivered",
+						"queue",
+						"lead"
+					]
+				},
+				"responses": [
+					{
+						"label": {
+							"en": "As it was",
+							"es": "Como fue"
+						},
+						"sim": [
+							[
+								40,
+								"away",
+								[
+									1,
+									2
+								],
+								70
+							]
+						]
+					},
+					{
+						"label": {
+							"en": "Faster cutting",
+							"es": "Corte más rápido"
+						},
+						"sim": [
+							[
+								0,
+								"faster",
+								0,
+								4
+							],
+							[
+								40,
+								"away",
+								[
+									1,
+									2
+								],
+								70
+							]
+						]
+					},
+					{
+						"label": {
+							"en": "Faster assembly",
+							"es": "Montaje más rápido"
+						},
+						"sim": [
+							[
+								0,
+								"faster",
+								1,
+								7
+							],
+							[
+								40,
+								"away",
+								[
+									1,
+									2
+								],
+								70
+							]
+						]
+					},
+					{
+						"label": {
+							"en": "One break after the other",
+							"es": "Una pausa tras otra"
+						},
+						"sim": [
+							[
+								40,
+								"away",
+								[
+									1
+								],
+								70
+							],
+							[
+								110,
+								"away",
+								[
+									2
+								],
+								70
+							]
+						]
+					}
+				],
+				"leaves_out": {
+					"en": "One shift of the starting workshop, with nobody making mistakes. A shift with other orders can come out one order higher or lower.",
+					"es": "Un turno del taller inicial, sin errores de nadie. Un turno con otros pedidos puede dar un pedido más o menos."
+				}
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "The biggest pile",
+				"es": "El montón más grande"
+			},
+			"brief": {
+				"en": "Another firm: a line that makes bicycle frames. Three people point at three stations. The foreman says cutting, because it never stops. The planner says painting, because of its huge pile. Work out what each station can do, and find the bottleneck.",
+				"es": "Otra empresa: una línea que hace bastidores de bicicleta. Tres personas señalan tres estaciones. El encargado dice corte, porque nunca para. Quien planifica dice pintura, por su enorme montón. Calcula lo que puede hacer cada estación y halla el cuello de botella."
+			},
+			"sheet": [
+				{
+					"en": "A day has 480 minutes. All figures are minutes, except the piles.",
+					"es": "Un día tiene 480 minutos. Todas las cifras son minutos, salvo los montones."
+				},
+				{
+					"en": "Stood still: breaks, fetching parts, checks, small stops. The station cannot work then.",
+					"es": "Parada: pausas, traer piezas, controles, paradas cortas. Entonces la estación no puede trabajar."
+				},
+				{
+					"en": "Frames a day = (480 - minutes stood still) / minutes a frame.",
+					"es": "Bastidores al día = (480 - minutos parada) / minutos por bastidor."
+				},
+				{
+					"en": "Last week a truck brought 200 frames from another plant that only need paint.",
+					"es": "La semana pasada un camión trajo de otra planta 200 bastidores que solo necesitan pintura."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "It is the record of one day, written by hand. Nobody noted why welding stood still.",
+				"es": "Es el registro de un solo día, escrito a mano. Nadie anotó por qué soldadura estuvo parada."
+			},
+			"task": {
+				"type": "register",
+				"register": "day"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "What you have already paid for",
+				"es": "Lo que ya has pagado"
+			},
+			"brief": {
+				"en": "Welding holds up the line. It makes 45 frames a day, but 5 of them are thrown away because their plates were crooked. So 40 good ones leave. A shop chain wants 60 good frames a day. You asked the welder where the time goes. What do you change?",
+				"es": "Soldadura frena la línea. Hace 45 bastidores al día, pero 5 se tiran porque sus chapas estaban torcidas. Así salen 40 buenos. Una cadena de tiendas quiere 60 buenos al día. Preguntaste a quien suelda en qué se va el tiempo. ¿Qué cambias?"
+			},
+			"sheet": [
+				{
+					"en": "Minutes a day for good frames: Cutting 420, Welding 320, Painting 420, Packing 450.",
+					"es": "Minutos al día para bastidores buenos: Corte 420, Soldadura 320, Pintura 420, Embalaje 450."
+				},
+				{
+					"en": "Minutes a frame: Cutting 6, Welding 8, Painting 6, Packing 5.",
+					"es": "Minutos por bastidor: Corte 6, Soldadura 8, Pintura 6, Embalaje 5."
+				},
+				{
+					"en": "The station that can do the fewest frames sets the pace of the whole line.",
+					"es": "La estación que puede hacer menos bastidores marca el ritmo de toda la línea."
+				},
+				{
+					"en": "Two packers are trained and approved to weld.",
+					"es": "Dos personas de embalaje tienen formación y permiso para soldar."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The minutes come from a talk with the welder, not from a clock. And the chain says 60 'to begin with'.",
+				"es": "Los minutos salen de una charla con quien suelda, no de un cronómetro. Y la cadena dice 60 «para empezar»."
+			},
+			"task": {
+				"type": "register",
+				"register": "more",
+				"line": {
+					"column": "do",
+					"periods": [
+						{
+							"en": "With your changes",
+							"es": "Con tus cambios"
+						}
+					],
+					"demand": 70,
+					"days": 1,
+					"stations": {
+						"cut": {
+							"name": {
+								"en": "Cutting",
+								"es": "Corte"
+							},
+							"cycle": 6,
+							"minutes": 420
+						},
+						"weld": {
+							"name": {
+								"en": "Welding",
+								"es": "Soldadura"
+							},
+							"cycle": 8,
+							"minutes": 320
+						},
+						"paint": {
+							"name": {
+								"en": "Painting",
+								"es": "Pintura"
+							},
+							"cycle": 6,
+							"minutes": 420
+						},
+						"pack": {
+							"name": {
+								"en": "Packing",
+								"es": "Embalaje"
+							},
+							"cycle": 5,
+							"minutes": 450
+						}
+					},
+					"changes": {
+						"lunch": {
+							"cost": 0,
+							"at": {
+								"weld": {
+									"minutes": 45
+								},
+								"pack": {
+									"minutes": -45
+								}
+							},
+							"free": true
+						},
+						"plates": {
+							"cost": 0,
+							"at": {
+								"weld": {
+									"minutes": 40
+								},
+								"cut": {
+									"minutes": -20
+								}
+							},
+							"free": true
+						},
+						"sort": {
+							"cost": 0,
+							"at": {
+								"weld": {
+									"minutes": 40
+								},
+								"cut": {
+									"minutes": -10
+								}
+							},
+							"free": true
+						},
+						"check": {
+							"cost": 0,
+							"at": {
+								"weld": {
+									"minutes": 15
+								}
+							}
+						},
+						"over": {
+							"cost": 60,
+							"at": {
+								"weld": {
+									"minutes": 60
+								}
+							},
+							"buy": true
+						},
+						"cutter": {
+							"cost": 120,
+							"at": {
+								"cut": {
+									"cycle": 5
+								}
+							},
+							"buy": true
+						},
+						"second": {
+							"cost": 420,
+							"at": {
+								"weld": {
+									"machines": 1
+								}
+							},
+							"buy": true
+						}
+					}
+				},
+				"criteria": [
+					{
+						"id": "output",
+						"kind": "line",
+						"measure": "output",
+						"min": 60,
+						"slips": {
+							"idle": "any_faster",
+							"dear": "buy_first"
+						},
+						"text": {
+							"en": "The line finishes 60 good frames a day or more.",
+							"es": "La línea acaba 60 bastidores buenos al día o más."
+						},
+						"why": {
+							"en": "Look at the bars: only the filled one sets the pace. Which minutes is that station still losing?",
+							"es": "Mira las barras: solo la rellena marca el ritmo. ¿Qué minutos sigue perdiendo esa estación?"
+						}
+					},
+					{
+						"id": "cost",
+						"kind": "line",
+						"measure": "cost",
+						"max": 60,
+						"text": {
+							"en": "It costs $60 a day or less.",
+							"es": "Cuesta 60 $ al día o menos."
+						},
+						"why": {
+							"en": "There is a cheaper way. First use every minute the welder loses for nothing.",
+							"es": "Hay una forma más barata. Primero usa cada minuto que soldadura pierde sin motivo."
+						}
+					}
+				],
+				"rivals": [
+					{
+						"label": {
+							"en": "Buy a second welder",
+							"es": "Comprar otro puesto"
+						},
+						"cells": {
+							"lunch.do": "0",
+							"plates.do": "0",
+							"sort.do": "0",
+							"check.do": "0",
+							"over.do": "0",
+							"cutter.do": "0",
+							"second.do": "1"
+						}
+					},
+					{
+						"label": {
+							"en": "Speed up the busiest",
+							"es": "Acelerar la más ocupada"
+						},
+						"cells": {
+							"lunch.do": "0",
+							"plates.do": "0",
+							"sort.do": "0",
+							"check.do": "0",
+							"over.do": "0",
+							"cutter.do": "1",
+							"second.do": "0"
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Slow down the fast ones",
+				"es": "Frena a los rápidos"
+			},
+			"brief": {
+				"en": "The new plan works: welding does 60 a day. But cutting still runs flat out, and 100 frames now lie in front of the welder and block the walkway. Say how many frames cutting makes each day this week. Several plans work.",
+				"es": "El plan nuevo funciona: soldadura hace 60 al día. Pero corte sigue a toda marcha, y ya hay 100 bastidores delante de soldadura que tapan el pasillo. Di cuántos bastidores hace corte cada día de esta semana. Varios planes funcionan."
+			},
+			"sheet": [
+				{
+					"en": "In the evening: frames in the morning + frames cut - frames welded.",
+					"es": "Por la tarde: bastidores de la mañana + cortados - soldados."
+				},
+				{
+					"en": "Keep 20 or more. A new saw blade can stop cutting for two hours, and welding then lives from its pile.",
+					"es": "Deja 20 o más. Cambiar la hoja de sierra puede parar corte dos horas, y soldadura vive entonces de su montón."
+				},
+				{
+					"en": "Keep 50 or fewer. There is room for 50 beside the walkway.",
+					"es": "Deja 50 o menos. Caben 50 junto al pasillo."
+				},
+				{
+					"en": "On Wednesday the welding machine is serviced. On Friday part of the cutting crew has first-aid training.",
+					"es": "El miércoles revisan la máquina de soldar. El viernes parte del equipo de corte tiene formación de primeros auxilios."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The service on Wednesday can take longer. Then you change the plan for Thursday.",
+				"es": "La revisión del miércoles puede alargarse. Entonces cambias el plan del jueves."
+			},
+			"task": {
+				"type": "register",
+				"register": "rope",
+				"criteria": [
+					{
+						"id": "pile",
+						"kind": "balance",
+						"column": "cut",
+						"opening": 100,
+						"demand": [
+							60,
+							60,
+							40,
+							60,
+							60
+						],
+						"min": 20,
+						"max": 50,
+						"text": {
+							"en": "Every evening 20 to 50 frames lie in front of the welder.",
+							"es": "Cada tarde hay entre 20 y 50 bastidores delante de soldadura."
+						},
+						"why": {
+							"en": "Under 20 a small stop at cutting stops everyone. Over 50 the frames lie in the walkway. Go through the week day by day.",
+							"es": "Con menos de 20, una parada corta en corte para a todos. Con más de 50, los bastidores tapan el pasillo. Repasa la semana día a día."
+						}
+					},
+					{
+						"id": "hours",
+						"kind": "load",
+						"uses": {
+							"cut": 6
+						},
+						"max": [
+							390,
+							390,
+							390,
+							390,
+							240
+						],
+						"text": {
+							"en": "Cutting has the minutes for it: 390 a day, 240 on Friday, 6 for each frame.",
+							"es": "Corte tiene los minutos: 390 al día, 240 el viernes, 6 por bastidor."
+						},
+						"why": {
+							"en": "One day asks for more than cutting can do. Make some of it the day before.",
+							"es": "Un día pide más de lo que corte puede hacer. Haz una parte el día anterior."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 5,
+			"follow_up": false,
+			"title": {
+				"en": "Now it is somewhere else",
+				"es": "Ahora está en otro sitio"
+			},
+			"brief": {
+				"en": "A chair factory sells every chair it makes: 28 a day. Nothing is wasted at the glue press any more. Now you may buy. There is $7,000 a month, and a machine works from the month you buy it. What do you buy, and when?",
+				"es": "Una fábrica de sillas vende todas las que hace: 28 al día. En la prensa de encolado ya no se pierde nada. Ahora puedes comprar. Hay 7.000 $ al mes, y una máquina trabaja desde el mes en que la compras. ¿Qué compras y cuándo?"
+			},
+			"sheet": [
+				{
+					"en": "Today, chairs a day: Sawing 40, Gluing 28, Sanding 34, Varnishing 60.",
+					"es": "Hoy, sillas al día: Aserrado 40, Encolado 28, Lijado 34, Barnizado 60."
+				},
+				{
+					"en": "A month has 20 working days. The factory can sell 60 chairs a day.",
+					"es": "Un mes tiene 20 días de trabajo. La fábrica puede vender 60 sillas al día."
+				},
+				{
+					"en": "Money you do not spend in a month goes back to the bank. You cannot save it up.",
+					"es": "El dinero que no gastas en un mes vuelve al banco. No puedes ahorrarlo."
+				},
+				{
+					"en": "After every purchase, ask again: which station can do the fewest now?",
+					"es": "Después de cada compra, vuelve a preguntar: ¿qué estación puede hacer menos ahora?"
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The figures for the new machines come from the sellers. Real ones are often lower at first.",
+				"es": "Las cifras de las máquinas nuevas son de los vendedores. Al principio suelen ser más bajas."
+			},
+			"task": {
+				"type": "register",
+				"register": "buy",
+				"line": {
+					"column": "do",
+					"periods": [
+						{
+							"en": "Month 1",
+							"es": "Mes 1"
+						},
+						{
+							"en": "Month 2",
+							"es": "Mes 2"
+						},
+						{
+							"en": "Month 3",
+							"es": "Mes 3"
+						}
+					],
+					"demand": 60,
+					"days": 20,
+					"stations": {
+						"saw": {
+							"name": {
+								"en": "Sawing",
+								"es": "Aserrado"
+							},
+							"cycle": 12,
+							"minutes": 480
+						},
+						"glue": {
+							"name": {
+								"en": "Gluing",
+								"es": "Encolado"
+							},
+							"cycle": 17,
+							"minutes": 480
+						},
+						"sand": {
+							"name": {
+								"en": "Sanding",
+								"es": "Lijado"
+							},
+							"cycle": 14,
+							"minutes": 480
+						},
+						"var": {
+							"name": {
+								"en": "Varnishing",
+								"es": "Barnizado"
+							},
+							"cycle": 8,
+							"minutes": 480
+						}
+					},
+					"changes": {
+						"saw": {
+							"cost": 7000,
+							"at": {
+								"saw": {
+									"cycle": 8
+								}
+							},
+							"buy": true
+						},
+						"glue": {
+							"cost": 6000,
+							"at": {
+								"glue": {
+									"machines": 1
+								}
+							},
+							"buy": true
+						},
+						"sand": {
+							"cost": 5000,
+							"at": {
+								"sand": {
+									"cycle": 8
+								}
+							},
+							"buy": true
+						},
+						"var": {
+							"cost": 3000,
+							"at": {
+								"var": {
+									"cycle": 4
+								}
+							},
+							"buy": true
+						}
+					}
+				},
+				"criteria": [
+					{
+						"id": "output",
+						"kind": "line",
+						"measure": "output",
+						"min": 50,
+						"slips": {
+							"idle": "any_faster",
+							"early": "order_free"
+						},
+						"text": {
+							"en": "In month 3 the factory makes 50 chairs a day or more.",
+							"es": "En el mes 3 la fábrica hace 50 sillas al día o más."
+						},
+						"why": {
+							"en": "One station still holds it up. Find the filled bar in month 3.",
+							"es": "Una estación todavía la frena. Busca la barra rellena del mes 3."
+						}
+					},
+					{
+						"id": "month",
+						"kind": "line",
+						"measure": "peak",
+						"max": 7000,
+						"text": {
+							"en": "No month costs more than $7,000.",
+							"es": "Ningún mes cuesta más de 7.000 $."
+						},
+						"why": {
+							"en": "Two machines in one month cost too much.",
+							"es": "Dos máquinas en un mes cuestan demasiado."
+						}
+					},
+					{
+						"id": "total",
+						"kind": "line",
+						"measure": "total",
+						"min": 2600,
+						"text": {
+							"en": "In three months you make 2,600 chairs or more.",
+							"es": "En tres meses haces 2.600 sillas o más."
+						},
+						"why": {
+							"en": "Each machine should help from its first day. Buy for the station that holds up the line in that month.",
+							"es": "Cada máquina debería ayudar desde el primer día. Compra para la estación que frena la línea en ese mes."
+						}
+					}
+				],
+				"rivals": [
+					{
+						"label": {
+							"en": "From the first station on",
+							"es": "Desde la primera estación"
+						},
+						"cells": {
+							"saw.do": "1",
+							"glue.do": "2",
+							"sand.do": "3",
+							"var.do": "0"
+						}
+					},
+					{
+						"label": {
+							"en": "Cheapest first",
+							"es": "Primero lo barato"
+						},
+						"cells": {
+							"saw.do": "0",
+							"glue.do": "3",
+							"sand.do": "2",
+							"var.do": "1"
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 5,
+		"follow_up": true,
+		"title": {
+			"en": "New case: a morning at the eye clinic",
+			"es": "Caso nuevo: una mañana en la clínica de ojos"
+		},
+		"brief": {
+			"en": "No machines this time. Every patient passes the desk, a nurse, the doctor and the glasses counter. The clinic sees too few people. Work on your own.",
+			"es": "Esta vez no hay máquinas. Cada paciente pasa por recepción, enfermería, el médico y el mostrador de gafas. La clínica atiende a muy poca gente. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "A morning is 240 minutes.",
+				"es": "Una mañana son 240 minutos."
+			},
+			{
+				"en": "Desk: 5 minutes a patient. At 8 o'clock 20 people come at once, with the bus.",
+				"es": "Recepción: 5 minutos por paciente. A las 8 llegan 20 personas de golpe con el autobús."
+			},
+			{
+				"en": "Two nurses side by side: 12 minutes a patient each.",
+				"es": "Dos enfermeras a la vez: 12 minutos por paciente cada una."
+			},
+			{
+				"en": "One doctor: 15 minutes a patient. Phone calls and forms take 45 minutes of the morning.",
+				"es": "Un médico: 15 minutos por paciente. Las llamadas y los formularios se llevan 45 minutos de la mañana."
+			},
+			{
+				"en": "Glasses counter: 8 minutes a patient.",
+				"es": "Mostrador de gafas: 8 minutos por paciente."
+			},
+			{
+				"en": "Count whole patients. Each question builds on the one before, except the last: for that one, take the clinic as you left it.",
+				"es": "Cuenta pacientes enteros. Cada pregunta parte de la anterior. En la última, toma la clínica como la has dejado."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "15 minutes is what the diary says. Some patients take 5, some 40.",
+			"es": "15 minutos es lo que dice la agenda. Hay pacientes de 5 y de 40."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "now",
+					"label": {
+						"en": "How many patients can the clinic see in a morning today?",
+						"es": "¿A cuántos pacientes puede atender hoy la clínica en una mañana?"
+					},
+					"expect": {
+						"value": 13
+					},
+					"tolerance": 0,
+					"why": {
+						"en": "The doctor can do the fewest: (240 - 45) / 15 = 13.",
+						"es": "Quien menos puede atender es el médico: (240 - 45) / 15 = 13."
+					},
+					"errors": [
+						{
+							"near": 16,
+							"tolerance": 0,
+							"misconception": "paper_capacity",
+							"why": {
+								"en": "That is 240 / 15. The doctor is on the phone for 45 of those minutes.",
+								"es": "Eso es 240 / 15. El médico pasa 45 de esos minutos al teléfono."
+							}
+						},
+						{
+							"near": 48,
+							"tolerance": 0,
+							"misconception": "biggest_pile",
+							"why": {
+								"en": "The crowd at the desk comes with the 8 o'clock bus and is gone by 9.",
+								"es": "La gente de recepción llega con el autobús de las 8 y a las 9 ya no está."
+							}
+						}
+					]
+				},
+				{
+					"id": "calls",
+					"label": {
+						"en": "A nurse takes the phone calls. How many patients now?",
+						"es": "Una enfermera atiende el teléfono. ¿Cuántos pacientes ahora?"
+					},
+					"expect": {
+						"value": 16
+					},
+					"tolerance": 0,
+					"why": {
+						"en": "The doctor has all 240 minutes: 240 / 15 = 16. The nurses can still do more than that.",
+						"es": "El médico tiene los 240 minutos: 240 / 15 = 16. Las enfermeras aún pueden más que eso."
+					}
+				},
+				{
+					"id": "drops",
+					"label": {
+						"en": "The nurses also measure the eyes: 5 minutes less for the doctor, 5 more for the nurse. How many patients now?",
+						"es": "Las enfermeras también miden la vista: 5 minutos menos para el médico, 5 más para la enfermera. ¿Cuántos pacientes ahora?"
+					},
+					"expect": {
+						"value": 24
+					},
+					"tolerance": 0,
+					"why": {
+						"en": "Doctor: 240 / 10 = 24. Nurses: 2 x 240 / 17 = 28. The doctor still sets the pace: 24.",
+						"es": "Médico: 240 / 10 = 24. Enfermeras: 2 x 240 / 17 = 28. El médico sigue marcando el ritmo: 24."
+					},
+					"errors": [
+						{
+							"near": 28,
+							"tolerance": 0,
+							"why": {
+								"en": "That is what the nurses can do. The doctor can do fewer.",
+								"es": "Eso es lo que pueden las enfermeras. El médico puede menos."
+							}
+						}
+					]
+				},
+				{
+					"id": "second",
+					"label": {
+						"en": "After that a second doctor starts, with an equal room. How many patients now?",
+						"es": "Después empieza un segundo médico, con una consulta igual. ¿Cuántos pacientes ahora?"
+					},
+					"expect": {
+						"value": 28
+					},
+					"tolerance": 0,
+					"why": {
+						"en": "Two doctors can see 48. Now the nurses set the pace: 2 x 240 / 17 = 28.",
+						"es": "Dos médicos pueden atender a 48. Ahora marcan el ritmo las enfermeras: 2 x 240 / 17 = 28."
+					},
+					"errors": [
+						{
+							"near": 48,
+							"tolerance": 0,
+							"misconception": "stays_put",
+							"why": {
+								"en": "The two doctors could see 48, but the patients come through the nurses first. The bottleneck has moved.",
+								"es": "Los dos médicos podrían atender a 48, pero antes los pacientes pasan por enfermería. El cuello de botella se ha movido."
+							}
+						},
+						{
+							"near": 30,
+							"tolerance": 0,
+							"why": {
+								"en": "That is the glasses counter. The nurses can do fewer: 28.",
+								"es": "Eso es el mostrador de gafas. Las enfermeras pueden menos: 28."
+							}
+						}
+					]
+				},
+				{
+					"id": "desk",
+					"label": {
+						"en": "The manager wants a second desk for the crowd at 8 o'clock. How many patients more would that bring?",
+						"es": "La gerencia quiere una segunda recepción por la cola de las 8. ¿Cuántos pacientes más traería?"
+					},
+					"expect": {
+						"value": 0
+					},
+					"tolerance": 0,
+					"why": {
+						"en": "None. One desk can take 48. It is not what holds up the clinic.",
+						"es": "Ninguno. Una recepción puede con 48. No es lo que frena la clínica."
+					},
+					"errors": [
+						{
+							"near": 48,
+							"tolerance": 0,
+							"misconception": "any_faster",
+							"why": {
+								"en": "The desk could take 48 more, but nobody behind it can. The clinic sees no patient more.",
+								"es": "La recepción podría con 48 más, pero nadie detrás de ella puede. La clínica no atiende a ningún paciente más."
+							}
+						},
+						{
+							"near": 96,
+							"tolerance": 0,
+							"misconception": "any_faster",
+							"why": {
+								"en": "Two desks could take 96, but nobody behind them can. The clinic sees no patient more.",
+								"es": "Dos recepciones podrían con 96, pero nadie detrás puede. La clínica no atiende a ningún paciente más."
+							}
+						}
+					]
+				}
+			]
+		}
+	},
+	"registers": {
+		"try1": {
+			"id": "try1",
+			"title": {
+				"en": "What each idea brings",
+				"es": "Qué aporta cada idea"
+			},
+			"columns": [
+				{
+					"id": "more",
+					"kind": "number",
+					"min": 0,
+					"max": 20,
+					"width": 120,
+					"label": {
+						"en": "Orders more than before",
+						"es": "Pedidos más que antes"
+					}
+				},
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 240,
+					"label": {
+						"en": "What do you do?",
+						"es": "¿Qué haces?"
+					},
+					"choices": [
+						{
+							"id": "now",
+							"label": {
+								"en": "Do it now",
+								"es": "Hacerlo ya"
+							}
+						},
+						{
+							"id": "later",
+							"label": {
+								"en": "Only if we still need more",
+								"es": "Solo si aún hace falta más"
+							}
+						},
+						{
+							"id": "never",
+							"label": {
+								"en": "Leave it",
+								"es": "Dejarlo"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "cut",
+					"label": {
+						"en": "Cutting machine that needs 4 minutes an order. $4,000.",
+						"es": "Máquina de corte que tarda 4 minutos por pedido. 4.000 $."
+					}
+				},
+				{
+					"id": "asm",
+					"label": {
+						"en": "Assembly bench that needs 7 minutes an order. $4,000.",
+						"es": "Puesto de montaje que tarda 7 minutos por pedido. 4.000 $."
+					}
+				},
+				{
+					"id": "turn",
+					"label": {
+						"en": "Jules and Ren take their break one after the other. $0.",
+						"es": "Jules y Ren hacen la pausa uno tras otro. 0 $."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"cut.more": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "3 orders, the same as before. More parts reached assembly, and waited there.",
+							"es": "3 pedidos, igual que antes. Llegaron más piezas a montaje y allí esperaron."
+						}
+					},
+					"cut.do": {
+						"accept": [
+							"never"
+						],
+						"why": {
+							"en": "It brings no order more. Cutting was the busiest station, but it did not hold up the shop.",
+							"es": "No aporta ni un pedido. Corte era la estación más ocupada, pero no frenaba el taller."
+						},
+						"errors": {
+							"now": {
+								"en": "Cutting worked the most minutes, and making it faster brought nothing. Busy is not the same as holding up the shop.",
+								"es": "Corte trabajó más minutos que nadie y acelerarlo no aportó nada. Estar ocupada no es lo mismo que frenar el taller.",
+								"misconception": "busiest"
+							},
+							"later": {
+								"en": "More of what brings nothing still brings nothing. Assembly holds up the shop.",
+								"es": "Más de lo que no aporta sigue sin aportar. Quien frena el taller es montaje.",
+								"misconception": "busiest"
+							}
+						}
+					},
+					"asm.more": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "4 orders instead of 3. Assembly holds up the shop.",
+							"es": "4 pedidos en vez de 3. Montaje frena el taller."
+						}
+					},
+					"asm.do": {
+						"accept": [
+							"later"
+						],
+						"why": {
+							"en": "It helps, and it costs $4,000. The breaks bring the same order for nothing. Do that first, then measure again.",
+							"es": "Ayuda y cuesta 4.000 $. Las pausas aportan el mismo pedido gratis. Haz eso primero y vuelve a medir."
+						},
+						"errors": {
+							"now": {
+								"en": "It would work. But the bench stood empty for 70 minutes while both people who can run it were away. Use those minutes before you buy more.",
+								"es": "Funcionaría. Pero el puesto estuvo 70 minutos vacío porque se fueron a la vez las dos personas que saben usarlo. Usa esos minutos antes de comprar más.",
+								"misconception": "buy_first"
+							}
+						}
+					},
+					"turn.more": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "4 orders instead of 3, with the machines you have.",
+							"es": "4 pedidos en vez de 3, con las máquinas que tienes."
+						}
+					},
+					"turn.do": {
+						"accept": [
+							"now"
+						],
+						"why": {
+							"en": "It costs nothing and brings as much as the new bench.",
+							"es": "No cuesta nada y aporta tanto como el puesto nuevo."
+						}
+					}
+				}
+			}
+		},
+		"day": {
+			"id": "day",
+			"title": {
+				"en": "One day on the frame line",
+				"es": "Un día en la línea de bastidores"
+			},
+			"columns": [
+				{
+					"id": "can",
+					"kind": "number",
+					"min": 0,
+					"max": 999,
+					"width": 120,
+					"label": {
+						"en": "Frames a day it can do",
+						"es": "Bastidores al día que puede hacer"
+					}
+				},
+				{
+					"id": "pile",
+					"kind": "choice",
+					"width": 170,
+					"label": {
+						"en": "Its pile today",
+						"es": "Su montón hoy"
+					},
+					"choices": [
+						{
+							"id": "up",
+							"label": {
+								"en": "Grew",
+								"es": "Creció"
+							}
+						},
+						{
+							"id": "same",
+							"label": {
+								"en": "Stayed the same",
+								"es": "Quedó igual"
+							}
+						},
+						{
+							"id": "down",
+							"label": {
+								"en": "Shrank",
+								"es": "Bajó"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "Has none",
+								"es": "No tiene"
+							}
+						}
+					]
+				},
+				{
+					"id": "role",
+					"kind": "choice",
+					"width": 190,
+					"label": {
+						"en": "What is it?",
+						"es": "¿Qué es?"
+					},
+					"choices": [
+						{
+							"id": "hold",
+							"label": {
+								"en": "Bottleneck",
+								"es": "Cuello de botella"
+							}
+						},
+						{
+							"id": "free",
+							"label": {
+								"en": "Has spare time",
+								"es": "Tiene margen"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "cut",
+					"label": {
+						"en": "Cutting: 6 min a frame. Worked 420, had no work 0, stood still 60. Takes steel from the store.",
+						"es": "Corte: 6 min por bastidor. Trabajó 420, sin trabajo 0, parada 60. Toma el acero del almacén."
+					}
+				},
+				{
+					"id": "weld",
+					"label": {
+						"en": "Welding: 8 min a frame. Worked 360, had no work 0, stood still 120. Pile in front: 30 in the morning, 55 in the evening.",
+						"es": "Soldadura: 8 min por bastidor. Trabajó 360, sin trabajo 0, parada 120. Montón delante: 30 por la mañana, 55 por la tarde."
+					}
+				},
+				{
+					"id": "paint",
+					"label": {
+						"en": "Painting: 6 min a frame. Worked 390, had no work 30, stood still 60. Pile in front: 120 in the morning, 100 in the evening.",
+						"es": "Pintura: 6 min por bastidor. Trabajó 390, sin trabajo 30, parada 60. Montón delante: 120 por la mañana, 100 por la tarde."
+					}
+				},
+				{
+					"id": "pack",
+					"label": {
+						"en": "Packing: 5 min a frame. Worked 325, had no work 125, stood still 30. Pile in front: 8 in the morning, 8 in the evening.",
+						"es": "Embalaje: 5 min por bastidor. Trabajó 325, sin trabajo 125, parada 30. Montón delante: 8 por la mañana, 8 por la tarde."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"cut.can": {
+						"accept": [
+							70
+						],
+						"why": {
+							"en": "(480 - 60) / 6 = 70.",
+							"es": "(480 - 60) / 6 = 70."
+						},
+						"errors": {
+							"80": {
+								"en": "That is 480 / 6. The station stood still for 60 minutes and could not work then.",
+								"es": "Eso es 480 / 6. La estación estuvo parada 60 minutos y entonces no podía trabajar.",
+								"misconception": "paper_capacity"
+							}
+						}
+					},
+					"weld.can": {
+						"accept": [
+							45
+						],
+						"why": {
+							"en": "(480 - 120) / 8 = 45.",
+							"es": "(480 - 120) / 8 = 45."
+						},
+						"errors": {
+							"60": {
+								"en": "That is 480 / 8. The station stood still for 120 minutes and could not work then.",
+								"es": "Eso es 480 / 8. La estación estuvo parada 120 minutos y entonces no podía trabajar.",
+								"misconception": "paper_capacity"
+							}
+						}
+					},
+					"paint.can": {
+						"accept": [
+							70
+						],
+						"why": {
+							"en": "(480 - 60) / 6 = 70.",
+							"es": "(480 - 60) / 6 = 70."
+						},
+						"errors": {
+							"80": {
+								"en": "That is 480 / 6. The station stood still for 60 minutes and could not work then.",
+								"es": "Eso es 480 / 6. La estación estuvo parada 60 minutos y entonces no podía trabajar.",
+								"misconception": "paper_capacity"
+							}
+						}
+					},
+					"pack.can": {
+						"accept": [
+							90
+						],
+						"why": {
+							"en": "(480 - 30) / 5 = 90.",
+							"es": "(480 - 30) / 5 = 90."
+						},
+						"errors": {
+							"96": {
+								"en": "That is 480 / 5. The station stood still for 30 minutes and could not work then.",
+								"es": "Eso es 480 / 5. La estación estuvo parada 30 minutos y entonces no podía trabajar.",
+								"misconception": "paper_capacity"
+							}
+						}
+					},
+					"weld.pile": {
+						"accept": [
+							"up"
+						],
+						"why": {
+							"en": "55 - 30: it grew by 25 frames in one day. More comes in than goes out.",
+							"es": "55 - 30: creció 25 bastidores en un día. Entra más de lo que sale."
+						}
+					},
+					"paint.pile": {
+						"accept": [
+							"down"
+						],
+						"why": {
+							"en": "100 - 120: it is the biggest pile, and it is getting smaller. Painting is catching up.",
+							"es": "100 - 120: es el montón más grande y va a menos. Pintura se está poniendo al día."
+						}
+					},
+					"pack.pile": {
+						"accept": [
+							"same"
+						],
+						"why": {
+							"en": "8 in the morning, 8 in the evening.",
+							"es": "8 por la mañana, 8 por la tarde."
+						}
+					},
+					"cut.pile": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Cutting has no pile: it takes steel from the store.",
+							"es": "Corte no tiene montón: toma el acero del almacén."
+						}
+					},
+					"cut.role": {
+						"accept": [
+							"free"
+						],
+						"why": {
+							"en": "It can make 70 and welding can take only 45. It is busy filling the pile.",
+							"es": "Puede hacer 70 y soldadura solo admite 45. Está ocupada llenando el montón."
+						},
+						"errors": {
+							"hold": {
+								"en": "It worked the most minutes of all, and 25 of its frames only made the pile bigger. The busiest station need not be the bottleneck.",
+								"es": "Trabajó más minutos que nadie, y 25 de sus bastidores solo agrandaron el montón. La más ocupada no tiene por qué ser el cuello de botella.",
+								"misconception": "busiest"
+							}
+						}
+					},
+					"weld.role": {
+						"accept": [
+							"hold"
+						],
+						"why": {
+							"en": "45 a day is the least of the four, it never ran out of work, and its pile grows.",
+							"es": "45 al día es lo mínimo de las cuatro, nunca se quedó sin trabajo y su montón crece."
+						},
+						"errors": {
+							"free": {
+								"en": "It worked only 360 minutes, but the other 120 were not spare. It stood still with work waiting.",
+								"es": "Trabajó solo 360 minutos, pero los otros 120 no sobraban. Estuvo parada con trabajo esperando.",
+								"misconception": "stopped_is_spare"
+							}
+						}
+					},
+					"paint.role": {
+						"accept": [
+							"free"
+						],
+						"why": {
+							"en": "It can do 70 and had 30 minutes without work. Its pile came with a truck and is shrinking.",
+							"es": "Puede hacer 70 y pasó 30 minutos sin trabajo. Su montón llegó en un camión y va a menos."
+						},
+						"errors": {
+							"hold": {
+								"en": "Its pile is the biggest, but it came in one delivery and shrinks by 20 a day. Look at how a pile changes, not at its size.",
+								"es": "Su montón es el más grande, pero llegó de golpe y baja 20 al día. Mira cómo cambia un montón, no su tamaño.",
+								"misconception": "biggest_pile"
+							}
+						}
+					},
+					"pack.role": {
+						"accept": [
+							"free"
+						],
+						"why": {
+							"en": "It can pack 90 and had no work for 125 minutes.",
+							"es": "Puede embalar 90 y pasó 125 minutos sin trabajo."
+						}
+					}
+				}
+			}
+		},
+		"more": {
+			"id": "more",
+			"title": {
+				"en": "Changes on the frame line",
+				"es": "Cambios en la línea de bastidores"
+			},
+			"columns": [
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 120,
+					"label": {
+						"en": "Do it?",
+						"es": "¿Lo haces?"
+					},
+					"choices": [
+						{
+							"id": "0",
+							"label": {
+								"en": "No",
+								"es": "No"
+							}
+						},
+						{
+							"id": "1",
+							"label": {
+								"en": "Yes",
+								"es": "Sí"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "lunch",
+					"label": {
+						"en": "A packer welds through the lunch break. Welding +45 min, packing -45. $0.",
+						"es": "Alguien de embalaje suelda durante la pausa de comida. Soldadura +45 min, embalaje -45. 0 $."
+					}
+				},
+				{
+					"id": "plates",
+					"label": {
+						"en": "Cutting carries the plates to the welder. Welding +40 min, cutting -20. $0.",
+						"es": "Corte lleva las chapas a soldadura. Soldadura +40 min, corte -20. 0 $."
+					}
+				},
+				{
+					"id": "sort",
+					"label": {
+						"en": "Cutting takes out crooked plates before they are welded. Welding +40 min, cutting -10. $0.",
+						"es": "Corte aparta las chapas torcidas antes de soldarlas. Soldadura +40 min, corte -10. 0 $."
+					}
+				},
+				{
+					"id": "check",
+					"label": {
+						"en": "Skip the daily check of the fume extraction and the guard. Welding +15 min. $0.",
+						"es": "Saltarse el control diario de la extracción de humos y la protección. Soldadura +15 min. 0 $."
+					}
+				},
+				{
+					"id": "over",
+					"label": {
+						"en": "One hour of overtime at welding. +60 min. $60 a day.",
+						"es": "Una hora extra en soldadura. +60 min. 60 $ al día."
+					}
+				},
+				{
+					"id": "cutter",
+					"label": {
+						"en": "Rent a faster cutter: 5 min a frame, not 6. $120 a day.",
+						"es": "Alquilar una cortadora más rápida: 5 min por bastidor en vez de 6. 120 $ al día."
+					}
+				},
+				{
+					"id": "second",
+					"label": {
+						"en": "Rent a second welding station with a welder. $420 a day.",
+						"es": "Alquilar un segundo puesto de soldadura con soldador. 420 $ al día."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"check.do": {
+						"accept": [
+							"0"
+						],
+						"why": {
+							"en": "The check stays. 15 minutes buy two frames, and somebody breathes the fumes.",
+							"es": "El control se queda. 15 minutos dan dos bastidores, y alguien respira los humos."
+						},
+						"errors": {
+							"1": {
+								"en": "These are the only minutes at the welder that are not lost: they protect a person. Look for others.",
+								"es": "Son los únicos minutos de soldadura que no se pierden: protegen a una persona. Busca otros.",
+								"misconception": "safety_minutes"
+							}
+						}
+					}
+				}
+			}
+		},
+		"rope": {
+			"id": "rope",
+			"title": {
+				"en": "Frames to cut each day",
+				"es": "Bastidores que se cortan cada día"
+			},
+			"columns": [
+				{
+					"id": "cut",
+					"kind": "number",
+					"min": 0,
+					"max": 99,
+					"width": 130,
+					"label": {
+						"en": "Frames to cut",
+						"es": "Bastidores"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "mon",
+					"label": {
+						"en": "Monday: welding takes 60. Cutting can do 65.",
+						"es": "Lunes: soldadura usa 60. Corte puede hacer 65."
+					}
+				},
+				{
+					"id": "tue",
+					"label": {
+						"en": "Tuesday: welding takes 60. Cutting can do 65.",
+						"es": "Martes: soldadura usa 60. Corte puede hacer 65."
+					}
+				},
+				{
+					"id": "wed",
+					"label": {
+						"en": "Wednesday: welding takes 40. Cutting can do 65.",
+						"es": "Miércoles: soldadura usa 40. Corte puede hacer 65."
+					}
+				},
+				{
+					"id": "thu",
+					"label": {
+						"en": "Thursday: welding takes 60. Cutting can do 65.",
+						"es": "Jueves: soldadura usa 60. Corte puede hacer 65."
+					}
+				},
+				{
+					"id": "fri",
+					"label": {
+						"en": "Friday: welding takes 60. Cutting can do 40.",
+						"es": "Viernes: soldadura usa 60. Corte puede hacer 40."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"mon.cut": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 10
+							}
+						],
+						"why": {
+							"en": "100 are there and welding takes 60. With more than 10 new ones, more than 50 are left in the evening.",
+							"es": "Hay 100 y soldadura usa 60. Con más de 10 nuevos quedan más de 50 por la tarde."
+						},
+						"errors": {
+							"65": {
+								"en": "That keeps the cutters busy and makes the pile bigger. Welding cannot weld faster because more lies in front of it.",
+								"es": "Eso mantiene ocupado a corte y agranda el montón. Soldadura no va más rápido por tener más delante.",
+								"misconception": "keep_busy"
+							},
+							"60": {
+								"en": "That fits what welding takes, but the 100 frames that are too many stay where they are.",
+								"es": "Eso encaja con lo que usa soldadura, pero los bastidores que sobran se quedan ahí.",
+								"misconception": "keep_busy"
+							}
+						}
+					},
+					"tue.cut": {
+						"accept": [
+							{
+								"min": 30,
+								"max": 65
+							}
+						],
+						"why": {
+							"en": "What was left on Monday, plus what you cut, minus 60, must be 20 to 50.",
+							"es": "Lo que quedó el lunes, más lo que cortas, menos 60, debe dar entre 20 y 50."
+						},
+						"errors": {
+							"20": {
+								"en": "Then welding has almost nothing in front of it. One late blade and the whole line stands still.",
+								"es": "Entonces soldadura no tiene casi nada delante. Si falla una hoja, se para toda la línea.",
+								"misconception": "no_pile"
+							},
+							"10": {
+								"en": "Then welding has almost nothing in front of it. One late blade and the whole line stands still.",
+								"es": "Entonces soldadura no tiene casi nada delante. Si falla una hoja, se para toda la línea.",
+								"misconception": "no_pile"
+							},
+							"0": {
+								"en": "Two days without cutting leave welding with nothing to do. One lost hour there is lost for the whole line.",
+								"es": "Dos días sin cortar dejan a soldadura sin trabajo. Una hora perdida ahí la pierde toda la línea.",
+								"misconception": "no_pile"
+							}
+						}
+					}
+				}
+			}
+		},
+		"buy": {
+			"id": "buy",
+			"title": {
+				"en": "What to buy, and when",
+				"es": "Qué comprar y cuándo"
+			},
+			"columns": [
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 170,
+					"label": {
+						"en": "Buy it in",
+						"es": "Comprar en"
+					},
+					"choices": [
+						{
+							"id": "0",
+							"label": {
+								"en": "Not at all",
+								"es": "Nunca"
+							}
+						},
+						{
+							"id": "1",
+							"label": {
+								"en": "Month 1",
+								"es": "Mes 1"
+							}
+						},
+						{
+							"id": "2",
+							"label": {
+								"en": "Month 2",
+								"es": "Mes 2"
+							}
+						},
+						{
+							"id": "3",
+							"label": {
+								"en": "Month 3",
+								"es": "Mes 3"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "saw",
+					"label": {
+						"en": "Sawing: a new saw. From 40 to 60 chairs a day. $7,000.",
+						"es": "Aserrado: una sierra nueva. De 40 a 60 sillas al día. 7.000 $."
+					}
+				},
+				{
+					"id": "glue",
+					"label": {
+						"en": "Gluing: a second press. From 28 to 56 chairs a day. $6,000.",
+						"es": "Encolado: una segunda prensa. De 28 a 56 sillas al día. 6.000 $."
+					}
+				},
+				{
+					"id": "sand",
+					"label": {
+						"en": "Sanding: a belt sander with dust extraction. From 34 to 60. $5,000.",
+						"es": "Lijado: una lijadora de banda con extracción de polvo. De 34 a 60. 5.000 $."
+					}
+				},
+				{
+					"id": "var",
+					"label": {
+						"en": "Varnishing: a spray robot. From 60 to 120. Special offer: $3,000.",
+						"es": "Barnizado: un robot de pintura. De 60 a 120. Oferta especial: 3.000 $."
+					}
+				}
+			]
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "find",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Follows the busiest station or the biggest pile.",
+							"es": "Se guía por la estación más ocupada o el montón más grande."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Finds the station that holds up the line in both cases.",
+							"es": "Halla en los dos casos la estación que frena la línea."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.cut.do",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.cut.role",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.weld.role",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.paint.role",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.pack.role",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also backs it with figures: what each station can do and what its pile does.",
+							"es": "Además lo apoya con cifras: qué puede hacer cada estación y qué hace su montón."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.cut.more",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.asm.more",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.turn.more",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.cut.do",
+									"eq": true
+								},
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "use",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Buys, or saves on a safety check, and minutes at the bottleneck are still lost.",
+							"es": "Compra, o ahorra en un control de seguridad, y aún se pierden minutos en el cuello de botella."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Reaches the output and keeps the safety check.",
+							"es": "Alcanza la producción y mantiene el control de seguridad."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.output",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.check.do",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Does so with the time already paid for, before buying.",
+							"es": "Lo logra con el tiempo ya pagado, antes de comprar."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.output",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.check.do",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.cost",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "slow",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The pile floods the walkway or runs dry.",
+							"es": "El montón tapa el pasillo o se agota."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Cuts what the bottleneck can take and keeps a small safe pile.",
+							"es": "Corta lo que admite el cuello de botella y mantiene un montón pequeño y seguro."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.pile",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.hours",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "again",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Buys where nothing is held up, or too much at once.",
+							"es": "Compra donde nada frena, o demasiado a la vez."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Opens each bottleneck within the budget.",
+							"es": "Abre cada cuello de botella dentro del presupuesto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:crit.output",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.month",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Buys in the order in which the bottleneck moves.",
+							"es": "Compra en el orden en que se mueve el cuello de botella."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:crit.output",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.month",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.total",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "find",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.now",
+								"eq": true
+							},
+							{
+								"metric": "ok.desk",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "again",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.second",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "busiest",
+			"title": {
+				"en": "The busiest machine is the bottleneck",
+				"es": "La máquina más ocupada es el cuello de botella"
+			},
+			"explain": {
+				"en": "A machine can be busy making things nobody can use yet.",
+				"es": "Una máquina puede estar ocupada haciendo cosas que nadie puede usar todavía."
+			},
+			"exposed_by": [
+				"s1",
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.busiest",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "biggest_pile",
+			"title": {
+				"en": "The biggest pile shows the bottleneck",
+				"es": "El montón más grande señala el cuello de botella"
+			},
+			"explain": {
+				"en": "A pile can come from one big delivery. Ask whether it grows day after day.",
+				"es": "Un montón puede venir de una sola entrega grande. Pregunta si crece día tras día."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.biggest_pile",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "paper_capacity",
+			"title": {
+				"en": "Minutes in the day / minutes a piece",
+				"es": "Minutos del día / minutos por pieza"
+			},
+			"explain": {
+				"en": "Take off the minutes in which the station cannot work.",
+				"es": "Resta los minutos en que la estación no puede trabajar."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.paper_capacity",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "stopped_is_spare",
+			"title": {
+				"en": "It stands still, so it has time to spare",
+				"es": "Está parada, así que le sobra tiempo"
+			},
+			"explain": {
+				"en": "Standing still with work in front is lost time, not spare time.",
+				"es": "Estar parada con trabajo delante es tiempo perdido, no tiempo de sobra."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.stopped_is_spare",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "buy_first",
+			"title": {
+				"en": "Holding us up? Buy another one",
+				"es": "¿Nos frena? Compra otra"
+			},
+			"explain": {
+				"en": "First use the minutes the bottleneck loses today. They are paid for.",
+				"es": "Primero usa los minutos que el cuello de botella pierde hoy. Ya están pagados."
+			},
+			"exposed_by": [
+				"s1",
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.buy_first",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "any_faster",
+			"title": {
+				"en": "Any faster machine helps",
+				"es": "Cualquier máquina más rápida ayuda"
+			},
+			"explain": {
+				"en": "Away from the bottleneck a faster machine only waits longer or makes a bigger pile.",
+				"es": "Fuera del cuello de botella, una máquina más rápida solo espera más o hace un montón mayor."
+			},
+			"exposed_by": [
+				"s3",
+				"s5",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.any_faster",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "safety_minutes",
+			"title": {
+				"en": "A safety check is lost time",
+				"es": "Un control de seguridad es tiempo perdido"
+			},
+			"explain": {
+				"en": "It protects the person at the station that everybody will want to hurry.",
+				"es": "Protege a la persona de la estación a la que todos querrán meter prisa."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.safety_minutes",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "keep_busy",
+			"title": {
+				"en": "Everybody must always have work",
+				"es": "Todo el mundo debe tener siempre trabajo"
+			},
+			"explain": {
+				"en": "Work the bottleneck cannot take only blocks space and money.",
+				"es": "El trabajo que el cuello de botella no admite solo ocupa sitio y dinero."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.keep_busy",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "no_pile",
+			"title": {
+				"en": "The best pile is no pile",
+				"es": "El mejor montón es ninguno"
+			},
+			"explain": {
+				"en": "In front of the bottleneck a small pile keeps the whole line going when something goes wrong before it.",
+				"es": "Delante del cuello de botella, un montón pequeño mantiene la línea en marcha cuando algo falla antes."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.no_pile",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "order_free",
+			"title": {
+				"en": "The order in which you buy does not matter",
+				"es": "El orden de las compras da igual"
+			},
+			"explain": {
+				"en": "A machine bought too early stands idle until the bottleneck gets there.",
+				"es": "Una máquina comprada demasiado pronto espera hasta que el cuello de botella llega a ella."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.order_free",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "stays_put",
+			"title": {
+				"en": "The bottleneck stays where it is",
+				"es": "El cuello de botella no se mueve"
+			},
+			"explain": {
+				"en": "Open one and another station sets the pace. Look again after every change.",
+				"es": "Si abres uno, otra estación marca el ritmo. Vuelve a mirar después de cada cambio."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.stays_put",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 120,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: four people pass 20 cards along a table. One must write a word on each. Where do the cards pile up, and what helps?",
+					"es": "Calentamiento: cuatro personas pasan 20 tarjetas por una mesa. Una debe escribir una palabra en cada una. ¿Dónde se acumulan y qué ayuda?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 1 in pairs. Guess first, then play all four shifts.",
+					"es": "Caso 1 en parejas. Primero adivinad, luego jugad los cuatro turnos."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 2 in threes. Each person defends one station, then work out the figures.",
+					"es": "Caso 2 en grupos de tres. Cada persona defiende una estación y luego calculáis."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 3. Find five lost minutes before anyone says 'buy'.",
+					"es": "Caso 3. Encontrad cinco minutos perdidos antes de que nadie diga «comprar»."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4. One person plays the cutter who has nothing to do on Monday.",
+					"es": "Caso 4. Una persona hace de quien corta y no tiene trabajo el lunes."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 5. Say aloud after each purchase where the bottleneck is now.",
+					"es": "Caso 5. Decid en voz alta tras cada compra dónde está ahora el cuello de botella."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "The clinic, alone.",
+					"es": "La clínica, a solas."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "What is the bottleneck of your own week?",
+					"es": "¿Cuál es el cuello de botella de tu semana?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "On Monday the cutters make almost nothing. How do you explain that to them, and to the owner who walks past?",
+				"es": "El lunes corte no hace casi nada. ¿Cómo se lo explicas al equipo y a la dirección, que pasa por allí?"
+			},
+			{
+				"en": "Everybody now watches the welder. What does that do to the welder, and what do you owe that person?",
+				"es": "Ahora todo el mundo mira a quien suelda. ¿Cómo le afecta y qué le debes a esa persona?"
+			},
+			{
+				"en": "When is it right to buy at once and not look for lost minutes first?",
+				"es": "¿Cuándo es correcto comprar enseguida, sin buscar antes los minutos perdidos?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations management; lean production; production control",
+				"es": "Dirección de operaciones; producción ajustada; control de la producción"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Orchard, R. (MacEwan University), 'An MGTS 352 introduction to Constraint Management using the Theory of Constraints', course text, June 2015",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Fine, C. (Massachusetts Institute of Technology), slides on 'The Goal', lecture 6 of course 15.772J D-Lab: Supply Chains, fall 2014",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Schönsleben, P. (ETH Zurich), Integral Logistics Management, online course OPESS, section 5.7.3, 'Exercise: Theory of Constraints', no edition stated",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Roser, C., Nakano, M. and Tanaka, M. (Toyota Central Research and Development Laboratories), 'Comparison of Bottleneck Detection Methods for AGV Systems', Proceedings of the 2003 Winter Simulation Conference",
+				"status": "confirmed"
+			}
+		]
+	},
+	"floor_task": {
+		"en": "Run your floor for an hour. Open \"Menu\", then \"Constraint and flow\", then \"Theory of Constraints\". The page names the station that holds up your floor and the busiest one. Are they the same? Give that station one thing it lacks, such as a second person who can run it, and look again an hour later.",
+		"es": "Deja correr tu planta una hora. Abre «Menú», luego «Restricción y flujo» y luego «Teoría de las restricciones». La página nombra la estación que frena tu planta y la más ocupada. ¿Son la misma? Dale a esa estación algo que le falte, como otra persona que sepa usarla, y vuelve a mirar una hora después."
+	}
+}

@@ -54,6 +54,14 @@ static func network(heading: String, rows: Array):
 	chart.legend=[[0,1,L.t("No spare time")],[1,5,L.t("Has spare time")]]
 	return chart
 
+## What each station can finish in a day: filled bars are the ones that hold up the line. `rows` as method_module.gd:line_plan gives them.
+static func line(heading: String, rows: Array):
+	var most: int=rows.reduce(func(top_now,row): return maxi(top_now,row.can),0)
+	var spans_of: Array=rows.map(func(row): return {"name":row.name,"from":0,"to":row.can,"open":not row.limit})
+	var chart=new("spans",heading,{"rows":spans_of,"waits":[],"now":most,"start":0,"across":"Pieces a day","bar":"%d to %d a day"})
+	chart.legend=[[0,1,L.t("Holds up the line")],[1,5,L.t("Has spare time")]]
+	return chart
+
 ## One total split into its parts: [name, minutes].
 static func parts(heading: String, split: Array):
 	var total: int=split.reduce(func(sum,part): return sum+int(part[1]),0)

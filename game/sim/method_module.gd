@@ -13,8 +13,9 @@ const Consequence=preload("res://game/sim/module_consequence.gd")
 const Diagram=preload("res://game/sim/diagram.gd")
 const Lesson=preload("res://game/sim/hazard_lesson.gd")
 const Plan=preload("res://game/sim/capacity_plan.gd")
-const CRITERIA=["within_hours","mandatory","loss_within","filled","total","group_total","balance","route","load","sequence","lots","refill","issue_lots","network","cash"]
-const FREE_CRITERIA=["filled","total","group_total","balance","route","load","sequence","lots","refill","issue_lots","network","cash"] # judged from the register alone, with no consequence model
+const Toc=preload("res://game/sim/constraint_analysis.gd")
+const CRITERIA=["within_hours","mandatory","loss_within","filled","total","group_total","balance","route","load","sequence","lots","refill","issue_lots","network","cash","line"]
+const FREE_CRITERIA=["filled","total","group_total","balance","route","load","sequence","lots","refill","issue_lots","network","cash","line"] # judged from the register alone, with no consequence model
 const DIR="res://Training/modules/"
 const LINE_FACTS={"wait":"Minutes waiting in queues, for each order","through":"Minutes to pass the whole line","wip":"Orders in the line, on average"}
 const KINDS=["method_module","framework_example"]
@@ -210,6 +211,16 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 					for slip in list[i].get("slips",{}):
 						if run[slip]: out.metrics["misconception."+str(list[i].slips[slip])]=true
 				ok=value!=null and value<=float(list[i].max)+0.000001
+			"line":
+				var made: Dictionary=line_plan(task.line,register,response.state)
+				if not made.is_empty():
+					value=made[str(list[i].measure)]
+					ok=value>=float(list[i].get("min",-INF)) and value<=float(list[i].get("max",INF))
+					shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu resultado:"},lang),figure.call(value)]
+					out["line"]=made.bars.map(func(bar): return bar.merged({"name":Text.pick(bar.name,lang),"period":Text.pick(bar.period,lang)},true))
+					for slip in list[i].get("slips",{}):
+						if made[slip]: out.metrics["misconception."+str(list[i].slips[slip])]=true
+				else: ok=false
 			"cash":
 				var weeks: Array=cash_path(list[i],register,response.state)
 				ok=not weeks.is_empty() and weeks.min()>=float(list[i].min)-0.000001
@@ -572,6 +583,48 @@ static func _network_issue(c: Dictionary, register: Dictionary, plan: Dictionary
 	if not Reg.rows(register).all(func(r): return plan.get("tasks",{}).get(str(r.id),{}).has("time")) or plan.tasks.size()!=Reg.rows(register).size() or Stats.critical_path(plan.tasks).has("error"): return "needs a time for every row and an order without a loop"
 	return "" if str(c.get("measure","")) in ["finish","cost","early","clash"] and c.has("max") and c.get("slips",{}).keys().all(func(x): return x in ["off","moved","early","clash"]) else "needs a measure (finish, cost, early or clash), a max and known slips"
 
+## line (LE12): what the player's changes do to a line whose slowest station sets the pace (constraint_analysis.gd). `plan`:
+## `stations` {id: {name, cycle, minutes, machines}}, `periods` [names] and `changes` {row: {cost, buy, free, at: {station: change}}}.
+## The choice in `column` is the number of the period a change starts in and "0" for never; it then stays. Measures: output (a day
+## in the last period, never above `demand`), total (every period added up, times `days`), cost, and peak (the most spent in one period).
+## Slips: idle (money for a change that adds nothing), early (money for one that adds nothing yet in its first period) and dear
+## (a `buy` while a `free` change is left undone). `bars` says what each station can do in each period. {} while a row is empty.
+static func line_plan(plan: Dictionary, register: Dictionary, state: Dictionary) -> Dictionary:
+	var from: Dictionary={}
+	for r in Reg.rows(register):
+		var given=Reg.value_of(register,state,str(r.id),str(plan.column))
+		if given==null: return {}
+		from[str(r.id)]=int(given)
+	var out: Dictionary={"output":0,"total":0,"cost":0,"peak":0,"idle":false,"early":false,"dear":false,"bars":[]}
+	for p in range(1,plan.periods.size()+1):
+		var now: Dictionary=_line_in(plan,from,p)
+		out.output=mini(now.bound,int(plan.demand))
+		out.total+=out.output*int(plan.get("days",1))
+		var spent: int=0
+		for id in from: if from[id]==p: spent+=int(plan.changes[id].get("cost",0))
+		out.cost+=spent
+		out.peak=maxi(out.peak,spent)
+		for id in plan.stations: out.bars.append({"period":plan.periods[p-1],"name":plan.stations[id].name,"can":now.can[id],"limit":now.can[id]==now.bound})
+	var total:=func(starts: Dictionary) -> int: return range(1,plan.periods.size()+1).reduce(func(sum,p): return sum+mini(_line_in(plan,starts,p).bound,int(plan.demand))*int(plan.get("days",1)),0)
+	for id in from:
+		if from[id]>0 and int(plan.changes[id].get("cost",0))>0:
+			if total.call(from.merged({id:0},true))==out.total: out.idle=true
+			elif total.call(from.merged({id:from[id]+1},true))==out.total: out.early=true
+		if from[id]==0 and plan.changes[id].get("free",false) and from.keys().any(func(other): return from[other]>0 and plan.changes[other].get("buy",false)): out.dear=true
+	return out
+
+static func _line_in(plan: Dictionary, from: Dictionary, period: int) -> Dictionary:
+	return Toc.changed(plan.stations,from.keys().filter(func(id): return from[id]>0 and from[id]<=period).map(func(id): return plan.changes[id].at))
+
+static func _line_issue(c: Dictionary, register: Dictionary, plan: Dictionary) -> String:
+	if not str(c.get("measure","")) in ["output","total","cost","peak"] or not (c.has("min") or c.has("max")) or not c.get("slips",{}).keys().all(func(x): return x in ["idle","early","dear"]): return "needs a measure (output, total, cost or peak), a min or a max, and known slips"
+	var starts: Array=range(plan.get("periods",[]).size()+1).map(func(p): return str(p))
+	var given: Array=Reg.column(register,str(plan.get("column",""))).get("choices",[]).map(func(x): return str(x.id))
+	given.sort()
+	if starts.size()<2 or given!=starts: return "needs task.line with periods, and a choice for never (0) and each period"
+	if plan.get("stations",{}).is_empty() or not plan.has("demand") or not plan.stations.values().all(func(x): return x.has("name") and int(x.get("cycle",0))>0 and int(x.get("minutes",0))>0): return "needs a demand, and a name, cycle and minutes for every station"
+	return "" if Reg.rows(register).all(func(r): return plan.get("changes",{}).get(str(r.id),{}).get("at",{"":0}).keys().all(func(x): return plan.stations.has(x))) else "needs a change at known stations for every row"
+
 ## cash: what is in the bank at the end of each week. `opening`, `receipts` and `payments` (one a week) are what happens anyway;
 ## `moves` {row: {choice: [change in each week]}} is what the player's choice in `column` adds or takes. It must stay at `min` or
 ## more in every week. `first_gap` names the mistake of closing the first gap and not a later one. [] while a row is empty.
@@ -751,8 +804,8 @@ static func _task_issue(m: Dictionary, s: Dictionary, where: String) -> String:
 			for c in task.get("criteria",[]):
 				if not str(c.get("kind","")) in CRITERIA or not str(c.get("id","")).is_valid_identifier() or not Text.has_english(c.get("text","")) or not Text.has_english(c.get("why","")): return "%s: each criterion needs an id, a known kind, text and why" % where
 				if task.get("consequence",{}).is_empty() and not str(c.kind) in FREE_CRITERIA: return "%s: a %s criterion needs a consequence to check against" % [where,c.kind]
-				if str(c.kind) in ["total","group_total","balance","route","load","sequence","lots","refill","issue_lots","network","cash"]:
-					var checker: Callable={"balance":_balance_issue,"route":_route_issue,"load":_loads_issue,"sequence":_sequence_issue,"lots":_lots_issue,"refill":_refill_issue.bind(task.get("faces",{})),"issue_lots":_issue_lots_issue.bind(task.get("stock",{})),"network":_network_issue.bind(task.get("network",{})),"cash":_cash_issue}.get(str(c.kind),_totals_issue)
+				if str(c.kind) in ["total","group_total","balance","route","load","sequence","lots","refill","issue_lots","network","cash","line"]:
+					var checker: Callable={"balance":_balance_issue,"route":_route_issue,"load":_loads_issue,"sequence":_sequence_issue,"lots":_lots_issue,"refill":_refill_issue.bind(task.get("faces",{})),"issue_lots":_issue_lots_issue.bind(task.get("stock",{})),"network":_network_issue.bind(task.get("network",{})),"line":_line_issue.bind(task.get("line",{})),"cash":_cash_issue}.get(str(c.kind),_totals_issue)
 					var bad_total: String=checker.call(c,m.registers[task.register])
 					if bad_total!="": return "%s: criterion %s %s" % [where,c.id,bad_total]
 			if not task.get("rivals",[]).all(func(plan): return plan is Dictionary and Text.has_english(plan.get("label","")) and plan.get("cells") is Dictionary): return "%s: each rival plan needs a label and cells" % where

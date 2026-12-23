@@ -371,6 +371,13 @@ static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictio
 		feedback.add_child(PageChart.network(L.t("Your plan on the clock"),result.network))
 		label(L.f("Your plan is done after %s hours. Jobs without spare time: %s.",[L.num(result.network.map(func(bar): return bar.to).max()),", ".join(chain)]),feedback)
 		for bar in result.network: label(L.f("%s: hour %s to %s.",[bar.name,L.num(bar.from),L.num(bar.to)]),feedback)
+	if result.has("line"): # what each station can do with the player's changes: drawn, and written below
+		var periods: Array=[]
+		for bar in result.line: if not bar.period in periods: periods.append(bar.period)
+		for period in periods:
+			var bars: Array=result.line.filter(func(bar): return bar.period==period)
+			feedback.add_child(PageChart.line("%s: %s" % [L.t("What each station can finish in a day"),period],bars))
+			label("%s: %s. %s: %s." % [period,", ".join(bars.map(func(bar): return "%s %s" % [bar.name,L.num(bar.can)])),L.t("Holds up the line"),", ".join(bars.filter(func(bar): return bar.limit).map(func(bar): return bar.name))],feedback)
 	if result.has("path"): # what is in the bank week by week, drawn and written
 		feedback.add_child(PageChart.readings(L.t("In the bank at the end of each week"),result.path))
 		label("%s %s" % [L.t("In the bank at the end of each week:"),", ".join(result.path.map(func(n): return ("-" if n<0 else "")+L.money(absi(roundi(n)))))],feedback)
