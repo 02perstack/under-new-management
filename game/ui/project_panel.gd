@@ -84,7 +84,7 @@ static func parse(kind: String, text: String):
 	if kind=="optional": return text
 	if text.is_empty(): return null
 	if kind=="int": return text.to_int() if text.is_valid_int() else null
-	if kind=="number": return text.to_float() if text.is_valid_float() else null
+	if kind=="number": return L.typed_number(text)
 	if kind=="list": return Array(text.split(",",false)).map(func(s): return s.strip_edges())
 	if kind=="evidence" or kind=="strata":
 		var rows: Array=[]

@@ -68,6 +68,7 @@ func run() -> void:
 	check(r.correct==0 and r.missing==2 and not r.complete and r.rank.explain.begins_with("Score every row"),"an empty register: nothing correct, nothing invented, ranking asks for scores")
 	check(Reg.spanish_gaps(s).is_empty(),"the example register has every text in both languages")
 
+	typed_numbers()
 	await ui_checks(s)
 	if failures.is_empty():
 		print("PASS: register builder %d checks: ACC-1701" % checks)
@@ -125,4 +126,26 @@ func ui_checks(s: Dictionary) -> void:
 	await process_frame
 	var spanish_text: String=" ".join(find_by_name(spanish_table,"Feedback").get_children().map(func(l): return l.text))
 	check(spanish_text.contains("0 de 2 entradas correctas") and spanish_text.contains("Sin rellenar"),"Spanish feedback: "+spanish_text)
+	L.select_locale("en")
+
+## A number is read the way the language writes it, and a box that shows a value again reads the same value back.
+func typed_numbers() -> void:
+	var cases: Dictionary={"en":{"8,000":8000.0,"1,234,567.5":1234567.5,"0.625":0.625,"0,625":0.625,"12.5":12.5,"-1,500":-1500.0,"8000":8000.0},
+		"es":{"8.000":8000.0,"1.234.567,5":1234567.5,"0,625":0.625,"0.625":0.625,"67,5":67.5,"-1.500":-1500.0,"8000":8000.0}}
+	for lang in cases:
+		L.select_locale(lang)
+		for text in cases[lang]: check(L.typed_number(" "+text+" ")==cases[lang][text],"%s: %s is read as %s, got %s" % [lang,text,cases[lang][text],L.typed_number(text)])
+		for text in ["","-","eight","1.2.3","8,00,0"]: check(L.typed_number(text)==null,"%s: '%s' is no number" % [lang,text])
+		var number_spec: Dictionary={"id":"typed","title":{"en":"x","es":"x"},"columns":[{"id":"n","label":{"en":"n","es":"n"},"kind":"number","min":-9999,"max":9999999}],"rows":[{"id":"r","label":{"en":"r","es":"r"}}],"answer":{"cells":{}}}
+		var table: Control=RegisterTable.new()
+		root.add_child(table)
+		table.setup(number_spec)
+		var box: LineEdit=find_by_name(table,"cell_r_n")
+		box.text_submitted.emit("1,125" if lang=="es" else "1.125")
+		check(table.state.cells.get(Reg.key("r","n"))==1.125,"%s: the box takes a decimal: %s" % [lang,table.state.cells])
+		table.rebuild("")
+		box=find_by_name(table,"cell_r_n")
+		box.focus_exited.emit()
+		check(table.state.cells.get(Reg.key("r","n"))==1.125,"%s: shown again as '%s', the value stays" % [lang,box.text])
+		table.queue_free()
 	L.select_locale("en")

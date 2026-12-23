@@ -122,7 +122,8 @@ func cell_control(row: String, col: Dictionary, row_text: String) -> Control:
 			control=picker
 		"number":
 			var box:=LineEdit.new()
-			box.text="" if current==null else str(current)
+			# typed_number reads this back when the box loses focus.
+			box.text="" if current==null else str(current).trim_suffix(".0").replace(".",L.decimal_mark())
 			box.placeholder_text="—"
 			box.text_submitted.connect(func(text: String): enter_number(row,col_id,text,box))
 			box.focus_exited.connect(func(): enter_number(row,col_id,box.text,box))
@@ -167,14 +168,14 @@ func enter(row: String, col_id: String, value) -> void:
 		changed.emit()
 
 func enter_number(row: String, col_id: String, text: String, box: LineEdit) -> void:
-	var trimmed: String=text.strip_edges()
-	if trimmed!="" and not trimmed.is_valid_float():
+	var value: Variant=L.typed_number(text)
+	if text.strip_edges()!="" and value==null:
 		show_message(L.t("Enter a number."))
 		box.text=""
 		Reg.set_cell(spec,state,row,col_id,null)
 		return
-	if state.cells.get(Reg.key(row,col_id),null)==(float(trimmed) if trimmed!="" else null): return
-	enter(row,col_id,float(trimmed) if trimmed!="" else null)
+	if state.cells.get(Reg.key(row,col_id),null)==value: return
+	enter(row,col_id,value)
 
 func refresh_computed() -> void:
 	for r in Reg.rows(spec):

@@ -263,8 +263,8 @@ static func render(ctx: Dictionary) -> void:
 			add_check.call(func():
 				var values: Dictionary={}
 				for id in boxes:
-					var text: String=boxes[id].text.strip_edges().replace(",",".")
-					if text.is_valid_float(): values[id]=float(text)
+					var typed: Variant=L.typed_number(boxes[id].text)
+					if typed!=null: values[id]=typed
 				return {"values":values})
 		"register":
 			if task.has("criteria"):
