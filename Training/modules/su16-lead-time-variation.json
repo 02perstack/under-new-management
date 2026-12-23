@@ -303,7 +303,7 @@
 				},
 				{
 					"en": "P-23: ordered day 18. 30 of 50 usable on day 22, the other 20 on day 24.",
-					"es": "P-23: pedido el día 18. 30 de 50 utilizables el día 22, las otras 20 el día 24."
+					"es": "P-23: pedido el día 18. 30 de 50 utilizables el día 22, los otros 20 el día 24."
 				},
 				{
 					"en": "P-24: ordered day 25, arrived day 32, let go by inspection day 34.",
@@ -553,27 +553,31 @@
 				},
 				{
 					"en": "Cost: holding the buffer for a year, plus the fee for a steadier delivery. Empty shelves: orders a year that come too late.",
-					"es": "Costo: mantener el colchón un año, más la tarifa de una entrega más regular. Estantes vacíos: pedidos al año que llegan demasiado tarde."
+					"es": "Coste: mantener el colchón un año, más la tarifa de una entrega más regular. Estantes vacíos: pedidos al año que llegan demasiado tarde."
 				},
 				{
 					"en": "Bearings: 40 a day, SD 8. 7 days, SD 3 (promised 5). Cost $120 / 800 / 1,135 / 600. Empty shelves 6.6 / 0.5 / 0.1 / 0.5.",
-					"es": "Rodamientos: 40 al día, DE 8. 7 días, DE 3 (prometidos 5). Costo 120 / 800 / 1.135 / 600 $. Estantes vacíos 6,6 / 0,5 / 0,1 / 0,5."
+					"es": "Rodamientos: 40 al día, DE 8. 7 días, DE 3 (prometidos 5). Coste 120 / 800 / 1.135 / 600 $. Estantes vacíos 6,6 / 0,5 / 0,1 / 0,5."
 				},
 				{
 					"en": "Motors: 2 a day, SD 1. 20 days, SD 10 (promised 15). Cost $190 / 1,010 / 1,430 / 770. Empty shelves 3.4 / 0.3 / 0.06 / 0.3.",
-					"es": "Motores: 2 al día, DE 1. 20 días, DE 10 (prometidos 15). Costo 190 / 1.010 / 1.430 / 770 $. Estantes vacíos 3,4 / 0,3 / 0,06 / 0,3."
+					"es": "Motores: 2 al día, DE 1. 20 días, DE 10 (prometidos 15). Coste 190 / 1.010 / 1.430 / 770 $. Estantes vacíos 3,4 / 0,3 / 0,06 / 0,3."
 				},
 				{
 					"en": "Packing film: 100 a day, SD 40. 5 days, SD 0.5 (promised 5). Cost $295 / 335 / 475 / 600. Empty shelves 1.5 / 1.0 / 0.2 / 1.0.",
-					"es": "Película de embalaje: 100 al día, DE 40. 5 días, DE 0,5 (prometidos 5). Costo 295 / 335 / 475 / 600 $. Estantes vacíos 1,5 / 1,0 / 0,2 / 1,0."
+					"es": "Película de embalaje: 100 al día, DE 40. 5 días, DE 0,5 (prometidos 5). Coste 295 / 335 / 475 / 600 $. Estantes vacíos 1,5 / 1,0 / 0,2 / 1,0."
 				},
 				{
 					"en": "Seals: 15 a day, SD 5. 10 days, SD 5 (promised 8). Cost $70 / 380 / 535 / 465. Empty shelves 6.4 / 0.6 / 0.12 / 0.6.",
-					"es": "Sellos: 15 al día, DE 5. 10 días, DE 5 (prometidos 8). Costo 70 / 380 / 535 / 465 $. Estantes vacíos 6,4 / 0,6 / 0,12 / 0,6."
+					"es": "Sellos: 15 al día, DE 5. 10 días, DE 5 (prometidos 8). Coste 70 / 380 / 535 / 465 $. Estantes vacíos 6,4 / 0,6 / 0,12 / 0,6."
 				},
 				{
 					"en": "Pumps: 1 a day, SD 1. 30 days, SD 2 (promised 28). Cost $435 / 480 / 680 / 810. Empty shelves 0.5 / 0.2 / 0.04 / 0.2.",
-					"es": "Bombas: 1 al día, DE 1. 30 días, DE 2 (prometidos 28). Costo 435 / 480 / 680 / 810 $. Estantes vacíos 0,5 / 0,2 / 0,04 / 0,2."
+					"es": "Bombas: 1 al día, DE 1. 30 días, DE 2 (prometidos 28). Coste 435 / 480 / 680 / 810 $. Estantes vacíos 0,5 / 0,2 / 0,04 / 0,2."
+				},
+				{
+					"en": "What the figures are made of, parts in the same order. Orders a year: 10 / 6 / 20 / 12 / 4. One part in stock costs $4 / 30 / 2 / 3 / 50 a year. Steadier delivery: fee $300 / 400 / 300 / 300 / 350 a year, SD 1 / 3 / 0.2 / 2 / 1 days.",
+					"es": "De qué salen las cifras, con las piezas en el mismo orden. Pedidos al año: 10 / 6 / 20 / 12 / 4. Una pieza en el estante cuesta 4 / 30 / 2 / 3 / 50 $ al año. Entrega más regular: tarifa 300 / 400 / 300 / 300 / 350 $ al año, DE 1 / 3 / 0,2 / 2 / 1 días."
 				}
 			],
 			"data": {},
@@ -1004,12 +1008,12 @@
 						],
 						"why": {
 							"en": "Day 2 to day 6: 4 days. Until inspection lets them go, nobody may use them.",
-							"es": "Del día 2 al 6: 4 días. Hasta que inspección las libera, nadie puede usarlas."
+							"es": "Del día 2 al 6: 4 días. Hasta que inspección los libera, nadie puede usarlos."
 						},
 						"errors": {
 							"3": {
 								"en": "That is the arrival. Inspection let them go on day 6.",
-								"es": "Eso es la llegada. Inspección las liberó el día 6.",
+								"es": "Eso es la llegada. Inspección los liberó el día 6.",
 								"misconception": "arrived_is_usable"
 							}
 						}
@@ -1020,7 +1024,7 @@
 						],
 						"why": {
 							"en": "Day 2 to day 6: 4 days. Until inspection lets them go, nobody may use them.",
-							"es": "Del día 2 al 6: 4 días. Hasta que inspección las libera, nadie puede usarlas."
+							"es": "Del día 2 al 6: 4 días. Hasta que inspección los libera, nadie puede usarlos."
 						}
 					},
 					"p22.days": {
@@ -1047,7 +1051,7 @@
 						],
 						"why": {
 							"en": "Day 18 to day 24: 6 days. The order is usable when the last 20 are there.",
-							"es": "Del día 18 al 24: 6 días. El pedido se puede usar entero cuando llegan las últimas 20."
+							"es": "Del día 18 al 24: 6 días. El pedido se puede usar entero cuando llegan los últimos 20."
 						},
 						"errors": {
 							"4": {
@@ -1063,7 +1067,7 @@
 						],
 						"why": {
 							"en": "Day 18 to day 24: 6 days. The order is usable when the last 20 are there.",
-							"es": "Del día 18 al 24: 6 días. El pedido se puede usar entero cuando llegan las últimas 20."
+							"es": "Del día 18 al 24: 6 días. El pedido se puede usar entero cuando llegan los últimos 20."
 						}
 					},
 					"p24.days": {
@@ -1077,7 +1081,7 @@
 						"errors": {
 							"7": {
 								"en": "That is the arrival on day 32. Nobody could use them before day 34.",
-								"es": "Eso es la llegada, el día 32. Nadie pudo usarlas antes del 34.",
+								"es": "Eso es la llegada, el día 32. Nadie pudo usarlos antes del 34.",
 								"misconception": "arrived_is_usable"
 							}
 						}
@@ -1786,8 +1790,8 @@
 				"es": "Un proveedor más regular siempre compensa"
 			},
 			"explain": {
-				"en": "If customers cause the swing, the fee buys nothing.",
-				"es": "Si la variación viene de los clientes, la tarifa no compra nada."
+				"en": "If customers cause the swing, as with pumps and packing film, the fee buys almost nothing.",
+				"es": "Si la variación viene de los clientes, como en las bombas y la película de embalaje, la tarifa no compra casi nada."
 			},
 			"exposed_by": [
 				"s4"
@@ -1829,8 +1833,8 @@
 			{
 				"minutes": 15,
 				"activity": {
-					"en": "Case 3. Draw the nine deliveries as dots and mark 230 and 481.",
-					"es": "Caso 3. Dibuja las nueve entregas como puntos y marca 230 y 481."
+					"en": "Case 3. Draw the nine deliveries as dots and mark 5.75 days (230 bearings) and 12 days (481).",
+					"es": "Caso 3. Dibuja las nueve entregas como puntos y marca 5,75 días (230 rodamientos) y 12 días (481)."
 				}
 			},
 			{

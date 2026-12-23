@@ -171,6 +171,9 @@ func su16() -> void:
 		for way in cost: check(absf(rules[0].amounts[k][way]-cost[way])<=2.6,"SU16 s4 %s %s: costs $%.0f" % [k,way,cost[way]])
 		var empty: Dictionary=rules[1].amounts[k]
 		check(absf(empty.promise-late)<=0.051 and absf(empty.b95-q[6]*0.05)<=0.051 and absf(empty.b99-q[6]*0.01)<=0.0051 and empty.steady==empty.b95,"SU16 s4 %s: empty shelves a year" % k)
+	for j in [5,6,7,8]:
+		var line: String=" / ".join(parts.values().map(func(q): return str(q[j])))
+		check(Module.scenario(m,"s4").sheet.any(func(t): return t.en.contains(line)),"SU16 s4: the sheet gives what the figures are made of: "+line)
 	var names: Array=["promise","b95","b99","steady"]
 	var keys: Array=parts.keys()
 	var fit: int=0

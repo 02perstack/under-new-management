@@ -310,8 +310,8 @@
 				"es": "El informe dice: diferencia 0 $"
 			},
 			"brief": {
-				"en": "Ten shelves were counted by someone who could not see the record. Finance is happy: the differences add up to $0. Find out how good the records really are.",
-				"es": "Alguien que no veía el registro contó diez estantes. Finanzas está contenta: las diferencias suman 0 $. Averigua cómo de buenos son de verdad los registros."
+				"en": "Ten shelves were counted by someone who could not see the record. Finance is happy: the differences outside the limits add up to $0. Find out how good the records really are.",
+				"es": "Alguien que no veía el registro contó diez estantes. Finanzas está contenta: las diferencias fuera de los límites suman 0 $. Averigua cómo de buenos son de verdad los registros."
 			},
 			"sheet": [
 				{
@@ -465,8 +465,8 @@
 					"es": "Pedido 311, ayer: cuatro sellos S12 dados de baja. La nota de quien preparó el pedido dice «los cogí de la caja izquierda». La izquierda es S10."
 				},
 				{
-					"en": "Rack D1 (spare places): 12 filters in a carton. No record for this place.",
-					"es": "Estantería D1 (sitios de reserva): 12 filtros en un cartón. Este sitio no tiene registro."
+					"en": "Rack D1 (spare places): 12 filters in a carton. Filters have one record for all places together, and it names only C3.",
+					"es": "Estantería D1 (sitios de reserva): 12 filtros en un cartón. Los filtros tienen un solo registro para todos los sitios, y solo nombra C3."
 				},
 				{
 					"en": "List on the wall by the saw: offcuts of hose thrown away this month, 48 m in all.",
@@ -496,8 +496,8 @@
 				"es": "Planifica el año"
 			},
 			"brief": {
-				"en": "Counting finds an error. Removing the cause stops the next one. You have 110 hours this year for both. Choose for each group and give your reason. Many plans work, many do not.",
-				"es": "Contar encuentra un error. Quitar la causa evita el siguiente. Este año tienes 110 horas para ambas cosas. Elige para cada grupo y di por qué. Muchos planes sirven y muchos no."
+				"en": "Counting finds an error. Removing the cause stops the next one. You have 110 hours this year for both. Choose for each group and give your reason. Several plans work, most do not.",
+				"es": "Contar encuentra un error. Quitar la causa evita el siguiente. Este año tienes 110 horas para ambas cosas. Elige para cada grupo y di por qué. Varios planes sirven, la mayoría no."
 			},
 			"sheet": [
 				{
@@ -690,8 +690,8 @@
 				"es": "Bolsa del equipo de noche: un paquete de 10 guantes, anotado como talla 8. El paquete vacío de la papelera dice talla 7."
 			},
 			{
-				"en": "Ambulance 3 carries four oxygen bottles. Its own list says two.",
-				"es": "La ambulancia 3 lleva cuatro botellas de oxígeno. Su propia lista dice dos."
+				"en": "Spare bottles lent to an ambulance stay in this store's record. Ambulance 3 has two oxygen bottles on loan.",
+				"es": "Las botellas de reserva prestadas a una ambulancia siguen en el registro de este almacén. La ambulancia 3 tiene prestadas dos de oxígeno."
 			},
 			{
 				"en": "Second count by another person: pens 9, torches 6.",
@@ -827,8 +827,8 @@
 				{
 					"id": "filt",
 					"label": {
-						"en": "Filters at C3: record 30, count 18",
-						"es": "Filtros en C3: registro 30, conteo 18"
+						"en": "Filters: record 30, count at C3 18",
+						"es": "Filtros: registro 30, conteo en C3 18"
 					}
 				},
 				{
@@ -861,7 +861,7 @@
 						],
 						"why": {
 							"en": "The 12 came at 9:40 and were typed in at 11:15. The count at 10:00 fell in between. The record says 52 by now: nothing to change.",
-							"es": "Las 12 llegaron a las 9:40 y se anotaron a las 11:15. El conteo de las 10:00 cayó en medio. El registro ya dice 52: no hay nada que cambiar."
+							"es": "Los 12 llegaron a las 9:40 y se anotaron a las 11:15. El conteo de las 10:00 cayó en medio. El registro ya dice 52: no hay nada que cambiar."
 						}
 					},
 					"bear.fix": {
@@ -870,12 +870,12 @@
 						],
 						"why": {
 							"en": "The 12 came at 9:40 and were typed in at 11:15. The count at 10:00 fell in between. The record says 52 by now: nothing to change.",
-							"es": "Las 12 llegaron a las 9:40 y se anotaron a las 11:15. El conteo de las 10:00 cayó en medio. El registro ya dice 52: no hay nada que cambiar."
+							"es": "Los 12 llegaron a las 9:40 y se anotaron a las 11:15. El conteo de las 10:00 cayó en medio. El registro ya dice 52: no hay nada que cambiar."
 						},
 						"errors": {
 							"12": {
 								"en": "The receipt adds these 12 by itself. Now the record says 64.",
-								"es": "La recepción ya suma esas 12. Ahora el registro dice 64.",
+								"es": "La recepción ya suma esos 12. Ahora el registro dice 64.",
 								"misconception": "adjust_first"
 							}
 						}
@@ -976,7 +976,7 @@
 						"errors": {
 							"-12": {
 								"en": "The 12 are at D1. The buyer will now order filters you already have.",
-								"es": "Las 12 están en D1. Ahora compras pedirá filtros que ya tienes.",
+								"es": "Los 12 están en D1. Ahora compras pedirá filtros que ya tienes.",
 								"misconception": "adjust_first"
 							}
 						}
@@ -1343,7 +1343,7 @@
 						],
 						"why": {
 							"en": "4 in the store and 2 on ambulance 3 make 6. Write 'ambulance 3' into the record, so that the crew can find them.",
-							"es": "4 en el almacén y 2 en la ambulancia 3 son 6. Anota «ambulancia 3» en el registro, para que el equipo los encuentre."
+							"es": "4 en el almacén y 2 en la ambulancia 3 son 6. Anota «ambulancia 3» en el registro, para que el equipo las encuentre."
 						}
 					},
 					"oxy.fix": {
@@ -1352,12 +1352,12 @@
 						],
 						"why": {
 							"en": "4 in the store and 2 on ambulance 3 make 6. Write 'ambulance 3' into the record, so that the crew can find them.",
-							"es": "4 en el almacén y 2 en la ambulancia 3 son 6. Anota «ambulancia 3» en el registro, para que el equipo los encuentre."
+							"es": "4 en el almacén y 2 en la ambulancia 3 son 6. Anota «ambulancia 3» en el registro, para que el equipo las encuentre."
 						},
 						"errors": {
 							"-2": {
-								"en": "The two bottles are on ambulance 3. Now nobody will look for them.",
-								"es": "Las dos botellas están en la ambulancia 3. Ahora nadie las buscará.",
+								"en": "The two bottles are on loan to ambulance 3 and stay in this record. Now nobody will look for them.",
+								"es": "Las dos botellas están prestadas a la ambulancia 3 y siguen en este registro. Ahora nadie las buscará.",
 								"misconception": "adjust_first"
 							}
 						}
