@@ -1146,8 +1146,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.r1.waste",
-						"eq": false
+						"metric": "pick.r1.waste",
+						"eq": "motion"
 					}
 				]
 			}
@@ -1168,8 +1168,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.r3.waste",
-						"eq": false
+						"metric": "pick.r3.waste",
+						"eq": "inventory"
 					}
 				]
 			}
@@ -1190,8 +1190,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.p2.verdict",
-						"eq": false
+						"metric": "pick.p2.verdict",
+						"eq": "removes"
 					}
 				]
 			}
@@ -1212,8 +1212,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.r5.waste",
-						"eq": false
+						"metric": "pick.r5.waste",
+						"eq": "processing"
 					}
 				]
 			}
@@ -1232,10 +1232,28 @@
 				"s2"
 			],
 			"detect": {
-				"any": [
+				"all": [
+					{
+						"metric": "pick.r4.action",
+						"eq": "leave"
+					},
 					{
 						"metric": "crit.recover",
 						"eq": false
+					}
+				],
+				"any": [
+					{
+						"metric": "pick.r2.action",
+						"eq": "fix"
+					},
+					{
+						"metric": "pick.r3.action",
+						"eq": "fix"
+					},
+					{
+						"metric": "pick.r6.action",
+						"eq": "fix"
 					}
 				]
 			}
@@ -1256,8 +1274,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.p1.verdict",
-						"eq": false
+						"metric": "pick.p1.verdict",
+						"eq": "removes"
 					}
 				]
 			}
@@ -1278,8 +1296,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.p4.verdict",
-						"eq": false
+						"metric": "pick.p4.verdict",
+						"eq": "removes"
 					}
 				]
 			}

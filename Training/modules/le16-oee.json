@@ -1191,7 +1191,11 @@
 				"s4"
 			],
 			"detect": {
-				"any": [
+				"all": [
+					{
+						"metric": "pick.l1.action",
+						"eq": "fix"
+					},
 					{
 						"metric": "crit.demand",
 						"eq": false
