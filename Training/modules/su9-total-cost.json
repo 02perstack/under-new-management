@@ -1370,16 +1370,16 @@
 					"kind": "number",
 					"min": -99999,
 					"max": 99999,
-					"width": 130,
+					"width": 120,
 					"label": {
-						"en": "Elm minus Oak, $ a year",
-						"es": "Elm menos Oak, $ al año"
+						"en": "Elm minus Oak, $",
+						"es": "Elm menos Oak, $"
 					}
 				},
 				{
 					"id": "know",
 					"kind": "choice",
-					"width": 190,
+					"width": 170,
 					"label": {
 						"en": "How do we know?",
 						"es": "¿Cómo lo sabemos?"
@@ -1411,7 +1411,7 @@
 				{
 					"id": "check",
 					"kind": "choice",
-					"width": 170,
+					"width": 150,
 					"label": {
 						"en": "What do you do?",
 						"es": "¿Qué haces?"
@@ -1443,7 +1443,7 @@
 				{
 					"id": "why",
 					"kind": "text",
-					"width": 230,
+					"width": 190,
 					"label": {
 						"en": "Your reason",
 						"es": "Tu motivo"
