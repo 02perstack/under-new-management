@@ -15,4 +15,10 @@ func run() -> void:
 	var covered: Dictionary=RoleDay.play("chief_people_officer",[2,2,1,1,1])
 	check(alone.counts.rested==0 and covered.counts.rested==1 and covered.counts.kept>alone.counts.kept,"a second assembler keeps orders moving and the weight off one person")
 	check(alone.counts.proven==0 and alone.log.any(func(line): return line.contains("nothing to read")) and covered.counts.proven==1,"nobody is named on a reputation alone")
+	# #489: a page for two plants does not show what only the plant knows, and a report that waits leaves people beside the same danger.
+	var assumed: Dictionary=RoleDay.play("operations_director",[0,0,1,1,1])
+	var asked: Dictionary=RoleDay.play("operations_director",[0,1,1,1,1])
+	check(assumed.counts.extra_late==1 and asked.counts.extra_on_time==1 and asked.counts.kept>assumed.counts.kept,"one question to the plant saves the promise and the plant's own customers")
+	check(RoleDay.play("operations_director",[1,1,0,1,1]).counts.exposed_minutes>0 and asked.counts.exposed_minutes==0,"what one plant learned about a guard protects the other only if it travels at once")
+	check(RoleDay.play("operations_director",[1,1,1,2,1]).counts.gain_held==0 and asked.counts.gain_held==1,"a better bench without an owner does not last")
 	finish("management")
