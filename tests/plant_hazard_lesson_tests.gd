@@ -6,6 +6,7 @@ const CasesUi=preload("res://game/ui/method_cases_ui.gd")
 const L=preload("res://game/ui/localization.gd")
 const LegalBasis=preload("res://game/sim/safety_basis.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
+const PageChart=preload("res://game/ui/page_chart.gd")
 const Lesson=preload("res://game/sim/hazard_lesson.gd")
 
 ## Modules with three university or institute sources recorded. Pinned by name, so losing a source shows up here.
@@ -44,9 +45,29 @@ func measured_result(entry: Dictionary, chosen: Dictionary, shown: String) -> vo
 	if not Lesson.playable(entry):
 		check(not shown.contains("Measured in the simulation"),str(entry.id)+" claims no measured result")
 		return
-	var out: Dictionary=Lesson.play(entry,chosen)
+	var out: Dictionary=Lesson.results(entry)[entry.responses.find(chosen)]
 	var fact: String=Lesson.shown(entry)[0]
 	check(shown.contains("Measured in the simulation") and shown.contains("- %s: %d (" % [Lesson.FACTS[fact],out[fact]]),str(entry.id)+" shows the measured result of the chosen response")
+
+## The chart holds the same figures as the text, one row per fact, with each response's own marker; no chart before choosing.
+func charts(game, cases: Array) -> void:
+	var drawn:=func() -> Array: return game.session_panels.briefing.get_children().filter(func(part): return part.get_script()==PageChart and not part.is_queued_for_deletion())
+	for entry in cases.filter(func(e): return e.id in ["machine-guarding","fatigue-in-roster"]):
+		Ui.show_case(game,entry.id,-1,cases)
+		check(drawn.call().is_empty(),entry.id+" draws nothing before an answer")
+		Ui.show_case(game,entry.id,1,cases)
+		check(drawn.call().size()==1,entry.id+" draws one chart after an answer")
+		if drawn.call().is_empty(): continue
+		var chart=drawn.call()[0]
+		var expected: Array=Lesson.results(entry)
+		check(chart.data.rows.size()==Lesson.shown(entry).size() and range(3).all(func(i): return chart.data.rows[0].values[i]==expected[i][Lesson.shown(entry)[0]]),entry.id+" charts what was measured")
+		check(chart.data.answers==entry.responses.map(func(r): return str(r.label)) and chart.legend.map(func(mark): return mark[1])==[0,1,2],entry.id+" names each response with its own marker")
+		check(chart.legend[1][2].begins_with("Your choice: ") and not chart.legend[0][2].begins_with("Your choice"),entry.id+" marks the player's own answer")
+		check(game.report_text.get_meta("story",false),entry.id+" keeps its text open in a small window")
+		var page: String=game.report_text.text
+		check(page.find(str(entry.responses[1].debrief))<page.find(str(entry.situation)),entry.id+" gives the answer before the case the player has already read")
+	Ui.show_case(game,"near-miss-learning",0,cases)
+	check(drawn.call().is_empty(),"a lesson that is not played draws no chart")
 
 func run() -> void:
 	L.install()
@@ -104,6 +125,7 @@ func run() -> void:
 		check(link(game,L.t("Try another response"))!=null,str(entry.id)+" lets the learner weigh another response")
 		measured_result(entry,bad,shown)
 	check(cases.filter(func(e): return Lesson.playable(e)).size()==24,"24 lessons show a measured result")
+	charts(game,cases)
 	basis_versions(game,cases)
 	L.select_locale("es")
 	for fact in Lesson.FACTS: check(L.has_spanish(Lesson.FACTS[fact]),"the fact '%s' has Spanish" % fact)

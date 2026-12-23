@@ -23,6 +23,7 @@ const FACTS={
 	"tired":"Minutes worked while tired",
 	"peak_fatigue":"Highest fatigue in the crew, in percent",
 	"wages":"Wages paid",
+	"empty":"Minutes before anyone could start",
 	"alone":"Minutes with only one person on site",
 	"response":"First-aid drill response, in seconds",
 	"evacuation":"Fire drill time, in seconds",
@@ -38,6 +39,8 @@ const FACTS={
 ## The first eight lessons share three patterns, timed by their file's `run`.
 const PATTERNS={"stop_fix":"restart_at_fix","stop_redesign":"restart_at_redesign","keep_running":""}
 const PRESSURE_START=50
+## The minute of the working day a lesson starts at changes which machine is busy, so a result is the average of three.
+const STARTS=[12,36,60]
 const CONTRACTOR={"type":"contractor","index":0}
 
 static func steps(entry: Dictionary, response: Dictionary) -> Array:
@@ -53,12 +56,20 @@ static func playable(entry: Dictionary) -> bool:
 static func shown(entry: Dictionary) -> Array:
 	return entry.get("sim",{}).get("facts",["exposed","held","output"])
 
-static func play(entry: Dictionary, response: Dictionary) -> Dictionary:
+## What the player sees: every shown fact for each response, averaged over the starts.
+static func results(entry: Dictionary) -> Array:
+	return entry.responses.map(func(response):
+		var runs: Array=STARTS.map(func(start): return play(entry,response,start))
+		var mean: Dictionary={}
+		for fact in shown(entry): mean[fact]=roundi(runs.reduce(func(sum,out): return sum+int(out[fact]),0)/float(STARTS.size()))
+		return mean)
+
+static func play(entry: Dictionary, response: Dictionary, start: int=-1) -> Dictionary:
 	var model=Model.new()
 	model.start_business(1)
 	Delegation.appoint(model,"floor",1,2,500)
 	Delegation.appoint(model,"gm",3,0,2000)
-	for tick in int(entry.run.floor_ticks): model.tick()
+	for tick in (start if start>=0 else int(entry.run.floor_ticks)): model.tick()
 	var out: Dictionary={"model":model,"refused":[],"refused_early":false,"restarted":false}
 	for fact in FACTS: out[fact]=0
 	var actions: Array=steps(entry,response)
@@ -162,6 +173,7 @@ static func count(model, entry: Dictionary, step: int, out: Dictionary) -> void:
 	out.output+=working.size()
 	out.away+=s.workers.filter(func(w): return not w.has("departed")).size()-here.size()
 	out.wages+=model.wage_per_minute(minute-1)
+	if here.is_empty(): out.empty+=1
 	if here.size()==1: out.alone+=1
 	for index in here:
 		var fatigue: int=int(s.workers[index].get("wellbeing",{}).get("fatigue",0))

@@ -68,21 +68,29 @@ func responses(entry: Dictionary) -> void:
 	check(facts.size()>=3 and facts.all(func(f): return Lesson.FACTS.has(f)),id+" shows only facts the game counts")
 	check(entry.sim_hazard==null or entry.sim_hazard in Safety.REPORT_HAZARDS,id+" uses a hazard label the report book accepts")
 	check(str(entry.sim.note).length()>20 and str(entry.sim.es.note).length()>20 and entry.sim.note!=entry.sim.es.note,id+" says in both languages what the model leaves out")
+	for start in Lesson.STARTS: one_start(entry,start)
+	var mean: Array=Lesson.results(entry)
+	var good: Array=range(3).filter(func(i): return entry.responses[i].defensible).map(func(i): return mean[i])
+	var bad: Dictionary=mean[range(3).filter(func(i): return not entry.responses[i].defensible)[0]]
+	check(facts.any(func(f): return good[0][f]!=good[1][f]),id+": the two defensible responses measure differently")
+	if "output" in facts: check(good.all(func(g): return int(g.output)<=int(bad.output)),"%s: a defensible response is never shown as free extra output (%s v %d)" % [id,good.map(func(g): return g.output),bad.output])
+
+## The risk must come out the same wherever in the working day the lesson starts, so it is no accident of timing.
+func one_start(entry: Dictionary, start: int) -> void:
+	var id: String="%s from minute %d" % [entry.id,start]
 	var good: Array=[]
 	var bad: Dictionary={}
 	for response in entry.responses:
 		check(response.has("sim"),"%s %s has its own steps" % [id,response.id])
-		var out: Dictionary=Lesson.play(entry,response)
+		var out: Dictionary=Lesson.play(entry,response,start)
 		var problem: String=out.model.state_problem()
 		check(out.refused.is_empty() and problem.is_empty(),"%s %s plays as written: %s %s" % [id,response.id,out.refused,problem])
 		for action in Lesson.steps(entry,response):
 			if action[1]=="report": check((int(action[3])>0)==out.restarted and (int(action[3])==0 or out.refused_early),"%s %s: the restart waits for the evidence" % [id,response.id])
 		if response.defensible: good.append(out)
 		else: bad=out
-	var risk: String=facts[0]
+	var risk: String=Lesson.shown(entry)[0]
 	check(good.all(func(g): return int(g[risk])<int(bad[risk])),"%s: the response that is not defensible has the most '%s' (%s v %d)" % [id,risk,good.map(func(g): return g[risk]),bad[risk]])
-	check(facts.any(func(f): return good[0][f]!=good[1][f]),id+": the two defensible responses measure differently")
-	check(good.all(func(g): return int(g.output)<=int(bad.output)),"%s: a defensible response is never shown as free extra output (%s v %d)" % [id,good.map(func(g): return g.output),bad.output])
 
 func content(entry: Dictionary) -> void:
 	var id: String=str(entry.id)

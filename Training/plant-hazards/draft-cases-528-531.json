@@ -608,11 +608,11 @@
         "facts": [
           "alone",
           "response",
-          "output"
+          "empty"
         ],
-        "note": "The first-aid drill shows how fast help would come with what each plan put in place. The delivery itself is played as normal floor work.",
+        "note": "The first-aid drill shows how fast help would come with what each plan put in place.",
         "es": {
-          "note": "El simulacro de primeros auxilios muestra lo que tardaría la ayuda con lo que prevé cada plan. La entrega se representa como trabajo normal del taller."
+          "note": "El simulacro de primeros auxilios muestra lo que tardaría la ayuda con lo que prevé cada plan."
         }
       }
     },

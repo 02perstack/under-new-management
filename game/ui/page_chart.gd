@@ -7,6 +7,8 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const INKS=[Color("00857a"),Color("c4581a"),Color("6d4fc4"),Color("6f685d")]
 const GRID=Color("d5dadd")
 
+const COMPARE_NAME=64
+
 var title: String=""
 var kind: String=""
 var data: Dictionary={}
@@ -63,6 +65,18 @@ static func matrix(heading: String, columns: Array, rows: Array, counts: Array, 
 static func readings(heading: String, values: Array):
 	return new("readings",heading,{"values":values})
 
+## The same few measures for up to three answers, side by side. `rows` are {"name","values","shown"}, one value per answer;
+## each row has its own scale. Long answers are shortened here and written in full in the tooltip and the page's text.
+static func compare(heading: String, answers: Array, rows: Array, chosen: int):
+	var chart=new("compare",heading,{"answers":answers,"rows":rows})
+	for i in answers.size():
+		var short: String=answers[i]
+		if short.length()>COMPARE_NAME:
+			short=short.left(COMPARE_NAME)
+			short=(short.get_slice(",",0) if short.contains(",") else short.left(short.rfind(" ")))+"…"
+		chart.legend.append([i,i,L.f("Your choice: %s",[short]) if i==chosen else short])
+	return chart
+
 static func percent(value: float) -> String:
 	return "%d%%" % roundi(100.0*value)
 
@@ -96,6 +110,7 @@ func fit() -> void:
 		"spans": body=line_height()*(data.rows.size()+2.2)
 		"parts": body=line_height()*1.6
 		"matrix": body=line_height()*(data.rows.size()+2.3)
+		"compare": body=line_height()*(data.rows.size()*2.1+0.4)
 	var tall: float=ceilf(top()+body)
 	if not is_equal_approx(custom_minimum_size.y,tall): custom_minimum_size.y=tall
 	queue_redraw()
@@ -134,6 +149,7 @@ func _draw() -> void:
 		"spans": draw_spans()
 		"parts": draw_parts()
 		"matrix": draw_matrix()
+		"compare": draw_compare()
 
 ## Both charts by shift share one frame: per cent up, shift across.
 func draw_shifts() -> void:
@@ -230,6 +246,23 @@ func draw_parts() -> void:
 		if text_width(share)+8.0<wide: write(share,Vector2(at,top()+line_height()*0.72),bar.size.x,HORIZONTAL_ALIGNMENT_CENTER,Color.WHITE)
 		hits.append([bar,legend[i][2]])
 		at+=wide
+
+func draw_compare() -> void:
+	var slot: float=(size.x-24.0)/data.answers.size()
+	for r in data.rows.size():
+		var row: Dictionary=data.rows[r]
+		var y: float=top()+line_height()*2.1*r
+		write(row.name,Vector2(12.0,y+line_height()*0.7),size.x-24.0,HORIZONTAL_ALIGNMENT_LEFT,UiTheme.INK,UiTheme.heading_font())
+		var most: float=maxf(1.0,row.values.max())
+		for i in row.values.size():
+			var x: float=12.0+slot*i
+			var middle: float=y+line_height()*1.45
+			mark(i,Vector2(x+words*0.6,middle),INKS[i])
+			write(row.shown[i],Vector2(x+words*1.4,middle+words*0.35),words*4.0)
+			var room: float=slot-words*6.4
+			draw_rect(Rect2(x+words*5.4,middle-words*0.3,room,words*0.6),GRID)
+			draw_rect(Rect2(x+words*5.4,middle-words*0.3,room*row.values[i]/most,words*0.6),INKS[i])
+			hits.append([Rect2(x,y+line_height(),slot,line_height()),"%s\n%s: %s" % [data.answers[i],row.name,row.shown[i]]])
 
 func draw_matrix() -> void:
 	var names: float=minf(size.x*0.36,data.rows.reduce(func(most,row): return maxf(most,text_width(row.name)),text_width(L.t("People qualified")))+24.0)
