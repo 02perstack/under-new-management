@@ -1169,6 +1169,20 @@ func business_action(method: String) -> void:
 			set_status(L.f("%s commissioned. The new chapter order is ready to review.",L.t(Model.SECTORS[model.s.business.sector])))
 			CampaignProgressUI.show_board(self)
 	refresh()
+	if model.s.business.shift!=previous_shift: point_at_repair()
+
+## A machine that broke yesterday stays down until somebody presses Repair, so the new shift opens on its card. It comes
+## after refresh(), which announces the shift's goal on the same line.
+func point_at_repair() -> void:
+	if int(model.s.get("supply",{}).get("spares",0))==0 or model.s.has(Model.Maintenance.KEY): return # a technician has work orders
+	for index in model.s.stations.size():
+		var station: Dictionary=model.s.stations[index]
+		if not station.get("broken",false) or int(station.get("service_left",0))>0: continue
+		selected_station=index
+		set_floor_drawer("machine",false)
+		refresh()
+		set_status(L.f("%s has broken down and your spare part is here. Press Repair… on its card, then Run.",L.dynamic(model.station_name(station))))
+		return
 
 ## set_status that also returns the text, for tools that report what they did.
 func set_status_text(text: String) -> String:
