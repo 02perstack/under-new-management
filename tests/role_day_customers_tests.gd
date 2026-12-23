@@ -24,4 +24,10 @@ func quoted_minutes(day: Dictionary) -> void:
 func run() -> void:
 	play_areas("customers")
 	quoted_minutes(RoleDay.roles().sales_representative)
+	# #474: two suppliers with one mill behind them are one supplier; a committed price is cheaper on every load.
+	var same_mill: Dictionary=RoleDay.play("supply_chain_manager",[0,1,1,0,0])
+	var other_mill: Dictionary=RoleDay.play("supply_chain_manager",[0,1,2,0,0])
+	check(same_mill.counts.kept_tomorrow<6 and other_mill.counts.kept_tomorrow>=6,"supply chain: a second name with the same mill keeps %d orders, another mill %d" % [same_mill.counts.kept_tomorrow,other_mill.counts.kept_tomorrow])
+	check(same_mill.log.any(func(line): return line.contains("It has not come")),"supply chain: the Express load that does not come is told before the choice about it")
+	check(RoleDay.play("supply_chain_manager",[1,1,0,0,0]).counts.sheet_cost<RoleDay.play("supply_chain_manager",[0,1,0,0,0]).counts.sheet_cost,"supply chain: the agreed price is paid on the loads that follow")
 	finish("customers")

@@ -46,7 +46,8 @@ const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","
 	"care_round","learn","away","invest","revise_target",
 	"kaizen_start","kaizen_follow","bench_check","customer_dates","note","add_plate","pause_machine","try_on_copy","move_machine","book_installer","install_machine","answer_variation",
 	"take_order","settle_date","buy_from","tell_customers","agree_terms","discount","custom_orders","release_cap","dispatch_rule",
-	"measure_batches","release_passed","customer_checks"]
+	"measure_batches","release_passed","customer_checks",
+	"supplier_trouble","supplier_terms","pay"]
 const WARNED="Customer told that the order may arrive late."
 const PROMISED="Customer told that the order will arrive on time."
 ## What customer service told a customer, as written on the order.
@@ -288,7 +289,7 @@ static func measures() -> Dictionary:
 		"doors_unaware":func(m): return _doors_out(m).filter(func(j): return not j.has("returned_at") and not _told(j,CALLS["door"])).size(),
 		"third_told":func(m): return int(_told(m.s.jobs[2],CALLS["door"])),
 		"doors_told":func(m): return int(measures()["doors_untold"].call(m)==0),
-		"late_untold":func(m): return m.s.jobs.filter(func(j): return (int(j.finished)>int(j.due) or (j.status!="Delivered" and int(j.due)<=int(m.s.minute))) and not _told(j,CALLS["late"])).size(),
+		"late_untold":func(m): return m.s.jobs.filter(func(j): return _late(m,j) and not _told(j,CALLS["late"])).size(),
 		"late_told":func(m): return int(measures()["late_untold"].call(m)==0),
 		"refund_count":func(m): return m.s.jobs.filter(func(j): return j.has("returned_at")).size(),
 		"refunds_few":func(m): return int(measures()["refund_count"].call(m)<=1),
@@ -313,6 +314,9 @@ static func measures() -> Dictionary:
 		"gift_told":func(m): return _noted(m,"gift told"),
 		"file_true":func(m): return _noted(m,"supplier file"),
 		"may_sign":func(m): return int(int(m.s.delegation.roles.dock.limit)>0),
+		"mills_known":func(m): return _noted(m,"mills"),
+		"waited":func(m): return m.s.jobs.filter(func(j): return _late(m,j) and not _told_by_due(j)).size(),
+		"nobody_waited":func(m): return int(measures()["waited"].call(m)==0),
 		"second_place":func(m): return int(int(m.s.business.shift)>1 and m.s.business.has("booked_bid")),
 	}
 
@@ -387,6 +391,14 @@ static func _arrived(model, order: int) -> int:
 
 static func _told(job: Dictionary, what: String) -> bool:
 	return job.get("trace",[]).any(func(line): return str(line).contains(what))
+
+## Delivered after its due minute, or due and still not out.
+static func _late(model, job: Dictionary) -> bool:
+	return int(job.finished)>int(job.due) or (job.status!="Delivered" and int(job.due)<=int(model.s.minute))
+
+## Whether the customer heard about the delay before the promised minute had passed (#474).
+static func _told_by_due(job: Dictionary) -> bool:
+	return job.get("trace",[]).any(func(line): return str(line).contains(CALLS["late"]) and str(line).get_slice("m",0).to_int()<=int(job.due))
 
 ## What the player wrote into the open project record under this name, 0 when nothing.
 static func _noted(model, key: String) -> int:
@@ -958,6 +970,15 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			return _empty_ok("")
 		"custom_orders":
 			model.s.business.contract="Custom"
+			return _empty_ok("")
+		"supplier_trouble": return _empty_ok(Supplier.configure(model,d.profiles)) # from now on; a load already on the road is not touched
+		"supplier_terms":
+			var offered: Dictionary=Supplier.negotiate(model,int(d.supplier),int(d.percent),int(d.lead),int(d.lots))
+			return {"ok":offered.get("outcome","")=="accept","text":str(offered.get("error",offered.get("outcome","")))}
+		"pay":
+			# Money that leaves (or, below 0, comes back) for something the floor does not buy itself.
+			if float(model.s.cash)<float(d.amount): return {"ok":false,"text":"Insufficient cash for this payment."}
+			model.spend(int(d.amount),"upkeep")
 			return _empty_ok("")
 		"release_cap": return _empty_ok(model.set_wip_cap(int(d.cap)))
 		"dispatch_rule": return _empty_ok(model.set_dispatch_policy(str(d.policy)))
