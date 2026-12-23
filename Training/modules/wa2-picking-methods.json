@@ -91,8 +91,8 @@
 			"es": "Qué es una ola. Le-Duc lanza juntos los pedidos que salen juntos, a menudo en un mismo camión. Kay muestra la ola como un ejemplo de zonas y lotes a la vez. Este módulo usa el sentido de Le-Duc."
 		},
 		{
-			"en": "When to batch. Bartholdi and Hackman give a rough limit of about 4 lines an order, and also a cost rule: batch when sorting costs less than the walking it saves. The two can disagree. This module follows the cost.",
-			"es": "Cuándo agrupar. Bartholdi y Hackman dan un límite aproximado de unas 4 líneas por pedido y también una regla de coste: agrupar si clasificar cuesta menos que lo que se deja de andar. Las dos pueden discrepar. Este módulo sigue el coste."
+			"en": "When to batch. Bartholdi and Hackman give a rough limit of about 4 lines an order. They also give a cost rule: batch when sorting costs less than the walking it saves. The two can disagree. This module follows the cost.",
+			"es": "Cuándo agrupar. Bartholdi y Hackman dan un límite aproximado de unas 4 líneas por pedido. También dan una regla de coste: agrupar si clasificar cuesta menos que lo que se deja de andar. Las dos pueden discrepar. Este módulo sigue el coste."
 		},
 		{
 			"en": "The best route. Le-Duc reports that computed shortest routes can look illogical to pickers, who then leave them. A simple rule walks a little more but is followed.",
@@ -2001,7 +2001,8 @@
 				"es": "En una ronda recorres el frente una vez y cada pasillo una vez."
 			},
 			"exposed_by": [
-				"s1"
+				"s1",
+				"f1"
 			],
 			"detect": {
 				"any": [
@@ -2023,7 +2024,8 @@
 				"es": "Cada ronda también vuelve."
 			},
 			"exposed_by": [
-				"s1"
+				"s1",
+				"f1"
 			],
 			"detect": {
 				"any": [
@@ -2091,7 +2093,8 @@
 				"es": "Primero el camión, el peso y las cajas. Después los metros."
 			},
 			"exposed_by": [
-				"s2"
+				"s2",
+				"f1"
 			],
 			"detect": {
 				"any": [

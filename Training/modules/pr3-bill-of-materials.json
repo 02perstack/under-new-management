@@ -2311,7 +2311,8 @@
 			},
 			"exposed_by": [
 				"s1",
-				"s2"
+				"s2",
+				"f1"
 			],
 			"detect": {
 				"any": [
@@ -2335,7 +2336,8 @@
 			"exposed_by": [
 				"s1",
 				"s2",
-				"s3"
+				"s3",
+				"f1"
 			],
 			"detect": {
 				"any": [
@@ -2359,7 +2361,8 @@
 			"exposed_by": [
 				"s2",
 				"s3",
-				"s4"
+				"s4",
+				"f1"
 			],
 			"detect": {
 				"any": [
@@ -2469,7 +2472,8 @@
 				"es": "Lo retenido, doblado o caducado no cuenta."
 			},
 			"exposed_by": [
-				"s4"
+				"s4",
+				"f1"
 			],
 			"detect": {
 				"any": [
