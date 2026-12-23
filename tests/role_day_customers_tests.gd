@@ -30,4 +30,10 @@ func run() -> void:
 	check(same_mill.counts.kept_tomorrow<6 and other_mill.counts.kept_tomorrow>=6,"supply chain: a second name with the same mill keeps %d orders, another mill %d" % [same_mill.counts.kept_tomorrow,other_mill.counts.kept_tomorrow])
 	check(same_mill.log.any(func(line): return line.contains("It has not come")),"supply chain: the Express load that does not come is told before the choice about it")
 	check(RoleDay.play("supply_chain_manager",[1,1,0,0,0]).counts.sheet_cost<RoleDay.play("supply_chain_manager",[0,1,0,0,0]).counts.sheet_cost,"supply chain: the agreed price is paid on the loads that follow")
+	# #477: a second fitting is real work on the floor, and knowing the setting beforehand saves it and the date.
+	var blind: Dictionary=RoleDay.play("estimator",[0,1,1,0,1]).counts
+	var tried: Dictionary=RoleDay.play("estimator",[2,1,1,0,1]).counts
+	check(blind.quoted_minutes==tried.quoted_minutes and blind.took_minutes-tried.took_minutes==blind.refit_minutes and tried.refit_minutes==0,"estimator: the same estimate, and %d minutes of second fitting only for the lid nobody tried" % blind.refit_minutes)
+	check(tried.regular_on_time>blind.regular_on_time and tried.extra_on_time==1 and blind.extra_on_time==0,"estimator: the second fitting costs the date, and %d regular orders on time instead of %d" % [blind.regular_on_time,tried.regular_on_time])
+	check([1,2].map(func(next): return RoleDay.play("estimator",[0,1,1,0,next]).counts.next_right)==[1,0] and [1,2].map(func(next): return RoleDay.play("estimator",[1,1,1,0,next]).counts.next_right)==[1,0],"estimator: while nobody knows the setting, the second fitting belongs in the next estimate")
 	finish("customers")

@@ -23,6 +23,7 @@ const Quote=preload("res://game/sim/quote_model.gd")
 const Ledger=preload("res://game/sim/ledger.gd")
 const EnvRollup=preload("res://game/sim/environment_rollup.gd")
 const People=preload("res://game/sim/people.gd")
+const Zones=preload("res://game/sim/planner_zones.gd")
 const Talk=preload("res://game/sim/difficult_conversation.gd")
 const Capital=preload("res://game/sim/capital_plan.gd")
 const Board=preload("res://game/sim/board_pack.gd")
@@ -47,7 +48,9 @@ const DECISIONS=["report","stop_work","act","teach_begin","teach_step","train","
 	"kaizen_start","kaizen_follow","bench_check","customer_dates","note","add_plate","pause_machine","try_on_copy","move_machine","book_installer","install_machine","answer_variation",
 	"take_order","settle_date","buy_from","tell_customers","agree_terms","discount","custom_orders","release_cap","dispatch_rule",
 	"measure_batches","release_passed","customer_checks",
-	"supplier_trouble","supplier_terms","pay"]
+	"supplier_trouble","supplier_terms","pay","hidden_work","batch_minutes","aisle","stand_still"]
+## The opening in the warehouse manager's site that old pallets block (#466); blocked means that nobody may cross it.
+const GAP=Vector2i(7,1)
 const WARNED="Customer told that the order may arrive late."
 const PROMISED="Customer told that the order will arrive on time."
 ## What customer service told a customer, as written on the order.
@@ -327,6 +330,23 @@ static func measures() -> Dictionary:
 		"message":func(m): return _noted(m,"message"),
 		"deposit":func(m): return _noted(m,"deposit"),
 		"books_true":func(m): return int(_noted(m,"five")==1 and _noted(m,"found")==1 and _noted(m,"early")==0),
+		"steps":func(m): return int(m.s.travel),
+		"gap_open":func(m): return int(Zones.rule_at(m.s.get("site",{}),GAP).direction!="north"),
+		"gap_cleared":func(m): return _noted(m,"cleared"),
+		"nobody_hurt":func(m): return 1-_noted(m,"hurt"),
+		"lane":func(m): return _noted(m,"lane"),
+		"orders_left":func(m): return m.s.jobs.filter(func(j): return j.status!="Delivered").size(),
+		"screens":func(m): return m.s.stations.filter(func(st): return m.station_level(st)>1 and int(st.get("fixture_ready",0))<=int(m.s.minute)).size(),
+		"staged":func(m): return _noted(m,"staged"),
+		"paper":func(m): return _noted(m,"paper"),
+		"access":func(m): return _noted(m,"access"),
+		"traced":func(m): return int(_noted(m,"access")>1),
+		"signed":func(m): return _noted(m,"signed"),
+		"evidence":func(m): return _noted(m,"evidence"),
+		"quoted_minutes":func(m): return int(_quoted_job(m).get("quote",{}).get("labour_minutes",0)),
+		"took_minutes":func(m): return int(_quoted_job(m).get("labour_minutes",0)),
+		"refit_minutes":func(m): return int(m.quality_metrics().get("rework_minutes",0)),
+		"next_right":func(m): return int(_noted(m,"next")>0 and absi(_next_estimate(m)-_repeat_minutes(m))<=3),
 		"second_place":func(m): return int(int(m.s.business.shift)>1 and m.s.business.has("booked_bid")),
 	}
 
@@ -409,6 +429,22 @@ static func _late(model, job: Dictionary) -> bool:
 ## Whether the customer heard about the delay before the promised minute had passed (#474).
 static func _told_by_due(job: Dictionary) -> bool:
 	return job.get("trace",[]).any(func(line): return str(line).contains(CALLS["late"]) and str(line).get_slice("m",0).to_int()<=int(job.due))
+
+## The order that carries the player's own estimate, and what it took so far (#477).
+static func _quoted_job(model) -> Dictionary:
+	for job in model.s.jobs: if job.has("quote"): return job
+	return {}
+
+## Minutes the same batch would take again: the second fitting comes back unless the right setting is known by now.
+static func _repeat_minutes(model) -> int:
+	var known: Dictionary=measures()
+	return known["took_minutes"].call(model)-(known["refit_minutes"].call(model) if _setup_checked(model) else 0)
+
+## The minutes the player put into the next estimate: 1 the old number, 2 all it took, 3 without the second fitting.
+static func _next_estimate(model) -> int:
+	var known: Dictionary=measures()
+	if _noted(model,"next")==1: return known["quoted_minutes"].call(model)
+	return known["took_minutes"].call(model)-(known["refit_minutes"].call(model) if _noted(model,"next")==3 else 0)
 
 ## What the player wrote into the open project record under this name, 0 when nothing.
 static func _noted(model, key: String) -> int:
@@ -972,6 +1008,7 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			# Standing terms, and the first order under them for the next shift.
 			var agreed: String=ServiceAgreement.propose(model,int(d.customer),int(d.lead),int(model.BID_CUSTOMERS[int(d.customer)].term),int(d.percent))
 			if not agreed.contains(" accepts: "): return {"ok":false,"text":agreed}
+			if d.get("estimate",false): return _apply(model,{"do":"book_quote","index":d.customer}) # the estimate stays with the order (#477)
 			return _apply(model,{"do":"take_order","customer":d.customer})
 		"discount":
 			var cheaper: Dictionary=model.s.jobs[int(d.order)]
@@ -989,6 +1026,23 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			# Money that leaves (or, below 0, comes back) for something the floor does not buy itself.
 			if float(model.s.cash)<float(d.amount): return {"ok":false,"text":"Insufficient cash for this payment."}
 			model.spend(int(d.amount),"upkeep")
+			return _empty_ok("")
+		"hidden_work":
+			# The ordered batch turns out to be harder than anything the standard times know (#477).
+			for job in model.s.jobs: if job.has("quote"): job.merge({"spec":2,"route":[0,1,2],"route_index":0,"operation_minutes":d.minutes.map(func(each): return int(each))},true)
+			model.s.cap=maxi(model.s.cap,model.s.jobs.size()) # it goes onto the floor beside the regular orders, not after them
+			return _empty_ok("")
+		"aisle":
+			Zones.set_rule(model.s.site,Vector2i(int(d.tile[0]),int(d.tile[1])),str(d.direction),1)
+			return _empty_ok("")
+		"stand_still":
+			for worker in model.s.workers: worker.get_or_add("incident_absences",[]).append([int(model.s.minute)+1,int(model.s.minute)+1+int(d.minutes)])
+			return _empty_ok("")
+		"batch_minutes":
+			# Writing everything down twice makes each batch take longer at every machine; 0 ends it (#475).
+			for machine in model.s.stations:
+				machine.erase("control_minutes")
+				if int(d.minutes)>0: machine.control_minutes=int(d.minutes)
 			return _empty_ok("")
 		"release_cap": return _empty_ok(model.set_wip_cap(int(d.cap)))
 		"dispatch_rule": return _empty_ok(model.set_dispatch_policy(str(d.policy)))
@@ -1072,6 +1126,7 @@ static func _setup(model, setup: Dictionary) -> void:
 
 ## The scenario floor a role's day opens on, or null when the setup describes an ordinary business.
 static func _case(setup: Dictionary):
+	if setup.has("scenario"): return Scenario.parse(JSON.stringify(setup.scenario)).get("model") # a site of the day's own (#466)
 	if setup.get("case","")!="two_loads_one_dock": return null
 	return Scenario.parse(FileAccess.get_file_as_string("res://Training/two-loads-one-dock.json")).model
 
