@@ -970,7 +970,7 @@ func open_shift_priorities() -> void:
 	scroll.add_child(rows)
 	for item in shift_priorities():
 		var row=Button.new()
-		row.text="%s   #%02d %s" % [item.flag,item.id+1,item.name]
+		row.text="%s   #%02d %s" % [item.flag,item.id+1,L.job(item.name)]
 		row.alignment=HORIZONTAL_ALIGNMENT_LEFT
 		row.tooltip_text=L.dynamic(item.reason)
 		var id: int=item.id

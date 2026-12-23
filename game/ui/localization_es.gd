@@ -4304,6 +4304,30 @@ const CREW={
 ## Names the shipped cases and the game itself give to doors, racks, vehicles, yards and rooms that are not catalogue rows.
 ## Read only by L.site_name; no native speaker has checked them.
 const PLACES={
+	# orders in the shipped cases; "Pump frame 02" follows from "Pump frame"
+	"Breakfast pouch run":"Bolsas de desayuno","Cable harness set":"Juego de mazos de cables","Clip batch":"Lote de clips","Compressor skid":"Bancada de compresor",
+	"Control boards":"Placas de control","Control enclosure":"Carcasa de control","Control harnesses":"Mazos de control","Control module follow-on":"Módulo de control, segundo pedido",
+	"Control panel":"Panel de control","Controls upgrade":"Mejora de controles","Conveyor frame":"Bastidor de transportador","Conveyor panel":"Panel de transportador",
+	"Coupling flange":"Brida de acoplamiento","Display module":"Módulo de pantalla","Display stands":"Expositores","Drive controller":"Controlador de accionamiento",
+	"Drive module revision B":"Módulo de accionamiento, revisión B","Drive mount contract":"Contrato de soportes de accionamiento","Emergency service kits":"Kits de servicio de emergencia","Expedite service bracket":"Soporte de servicio urgente",
+	"Export pallet":"Palé de exportación","Family pack run":"Paquetes familiares","Field bracket":"Soporte de campo","Formed bracket kit":"Kit de soportes plegados",
+	"Frame one":"Bastidor uno","Frame two":"Bastidor dos","Frame three":"Bastidor tres","Frame four":"Bastidor cuatro",
+	"Frame five":"Bastidor cinco","Frame six":"Bastidor seis","Frame seven":"Bastidor siete","Frame eight":"Bastidor ocho",
+	"Gate frames":"Marcos de puerta","Gearbox housing":"Carcasa de reductora","Gearbox spares":"Repuestos de reductora","Guard brackets":"Soportes de protección",
+	"Guard frames":"Marcos de protección","Guard plates":"Placas de protección","Guard rail set":"Juego de barandillas","Handrail sections":"Tramos de pasamanos",
+	"Heater controller":"Controlador de calefactor","Impeller hub":"Cubo de impulsor","Junction box":"Caja de conexiones","Lighting panel":"Panel de iluminación",
+	"Local guards":"Protecciones locales","Machine guards":"Protecciones de máquina","Machined coupling":"Acoplamiento mecanizado","Meter cabinet":"Armario de contadores",
+	"Milk pouches":"Bolsas de leche","Motor control panel":"Cuadro de control de motores","Mounting kit":"Kit de montaje","Mounting plate contract":"Contrato de placas de montaje",
+	"Mounting plates":"Placas de montaje","Mounting rail batch":"Lote de carriles de montaje","Panel guards":"Protecciones de panel","Panel retrofit":"Reforma de panel",
+	"Plain pouches":"Bolsas sin impresión","Precision enclosure":"Carcasa de precisión","Precision retrofit":"Reforma de precisión","Priority harness":"Mazo prioritario",
+	"Promised enclosure order":"Pedido de carcasas prometido","Pump controller":"Controlador de bomba","Pump frame":"Bastidor de bomba","Pump guard kit":"Kit de protección de bomba",
+	"Pump shaft":"Eje de bomba","Pump skid contract":"Contrato de bancadas de bomba","Regional replenishment":"Reposición regional","Remote cabinet":"Armario remoto",
+	"Replacement enclosure":"Carcasa de repuesto","Replacement module":"Módulo de repuesto","Retail display kit":"Kit de expositor para tienda","Retail kit wave":"Kits para tiendas, tanda",
+	"Rush control module":"Módulo de control urgente","Sample boxes":"Cajas de muestra","Sensor boards":"Placas de sensores","Service frame contract":"Contrato de bastidores de servicio",
+	"Service harnesses":"Mazos de servicio","Sheet guards":"Protecciones de chapa","Shelving bundle":"Paquete de estanterías","Snack bar cartons":"Cajas de barritas",
+	"Spacer batch":"Lote de separadores","Standard bracket":"Soporte estándar","Standard guard":"Protección estándar","Store order":"Pedido de tienda",
+	"Store refit pack":"Paquete de reforma de tienda","Tank cradle":"Cuna de depósito","Telemetry assembly":"Conjunto de telemetría","Test lead kit":"Kit de cables de prueba",
+	"Trainer rev 1 batch":"Lote de equipos de prácticas, rev. 1","Trainer rev 2 batch":"Lote de equipos de prácticas, rev. 2","Trainer rev 2 repeat":"Equipos de prácticas rev. 2, repetición","Wide access panel":"Panel de acceso ancho",
 	"Sheet stock":"Chapa","Electrical kits":"Kits eléctricos","Mechanical kits":"Kits mecánicos", # an order also waits for these
 	"Door":"Puerta",
 	"Rack":"Estantería",

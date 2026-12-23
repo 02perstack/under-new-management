@@ -42,7 +42,7 @@ static func show_review(game) -> void:
 		if not plan_trace.is_empty(): lines.append("Your latest recorded event · "+str(plan_trace[-1]))
 		if not ghost_trace.is_empty(): lines.append("Ghost's latest recorded event · "+str(ghost_trace[-1]))
 		if change.plan.finished<0: lines.append("At close · "+game.model.reason(change.plan))
-		game.report_navigation_link(L.f("Trace order %02d · %s",[id+1,L.t(str(change.name))]),func(): show_review(game),func(): game.inspect_order(id))
+		game.report_navigation_link(L.f("Trace order %02d · %s",[id+1,L.job(str(change.name))]),func(): show_review(game),func(): game.inspect_order(id))
 	lines.append("Open a changed order and choose one action to test on the next run.")
 	game.report_text.text="\n\n".join(lines)
 	game.open_detail_report()

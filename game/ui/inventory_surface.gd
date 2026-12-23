@@ -523,7 +523,7 @@ func open_ship(lot_id: int, reopen: Callable) -> ConfirmationDialog:
 	var shipment: String="SHIP-%d" % (ledger().lots.filter(func(other): return other.state=="shipped").size()+1)
 	var fields: Array=[{"name":L.t("Units"),"min":1,"max":int(entry.quantity),"value":int(entry.quantity)}]
 	var jobs: Array=billable_orders(entry.item) if main.model.s.has("finance") else []
-	var names: Array=[L.t("Decide when invoicing")]+jobs.map(func(job): return "%s %s" % [job_ref(job),job.name])
+	var names: Array=[L.t("Decide when invoicing")]+jobs.map(func(job): return "%s %s" % [job_ref(job),L.job(job.name)])
 	if not jobs.is_empty(): fields.append({"name":L.t("For order"),"options":names})
 	return ask(L.f("Ship %s",lot_name(lot_id)),fields,func(values):
 		var chosen: int=names.find(values[1])-1 if values.size()>1 else -1
@@ -536,7 +536,7 @@ func open_take_return(shipment: String, key: String, units: int, reopen: Callabl
 
 func open_invoice(shipment: String, item: String, units: int, reopen: Callable) -> ConfirmationDialog:
 	var jobs: Array=billable_orders(item,shipment)
-	var names: Array=jobs.map(func(job): return "%s %s" % [job_ref(job),job.name])
+	var names: Array=jobs.map(func(job): return "%s %s" % [job_ref(job),L.job(job.name)])
 	# Default to every unit of the item still in finished stock or shipped, so a part shipment does not bill the whole price.
 	var made: int=0
 	for entry in ledger().lots:
@@ -1644,7 +1644,7 @@ func show_rules() -> void:
 		var run: Dictionary=Policy.paced_run(Policy.DEMO_LINE,Policy.DEMO_COUNT,int(policy.pitch))
 		lines.append("  "+L.f("Paced line, %d orders through Cut 3 · Bend 6 · Pack 4 min (teaching fixture, not your orders):",[Policy.DEMO_COUNT]))
 		lines.append("  "+L.f("Pitch %d min against the slowest station %d min · last order out at %d · waiting to start %d min in all",[int(run.pitch),int(run.slowest),int(run.makespan),int(run.head_wait)]))
-		for station in run.stations: lines.append("    "+L.f("%s: blocked %d min · starved %d min",[L.t(station.name),int(station.blocked),int(station.starved)]))
+		for station in run.stations: lines.append("    "+L.f("%s: blocked %d min · starved %d min",[L.dynamic(station.name),int(station.blocked),int(station.starved)]))
 		if run.too_fast: lines.append("  "+L.t("The pitch is faster than the slowest station: orders pile up in front of it and output does not rise."))
 		main.report_dialogs.report_link(L.f("Change pitch (now %d min)",int(policy.pitch)),func(): act(set_rule("policy","paced",PITCHES[(PITCHES.find(int(policy.pitch))+1)%PITCHES.size()]),show_rules))
 	main.report_dialogs.report_link(L.f("Change release policy (now %s)",L.t(Policy.label(policy))),func(): act(set_rule("policy",cycle(Policy.KINDS,policy.kind),2 if policy.kind=="push" else 4),show_rules))

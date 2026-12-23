@@ -389,10 +389,11 @@ static func site_name(english: String) -> String:
 	return english
 
 ## Translates simulation-composed English text line by line (crew events, customer memory).
-## B8: an order's product name on a Spanish page. Generated campaign products have entries; names a
-## scenario author typed stay as written.
+## B8: an order's product name on a Spanish page. Generated campaign products and the orders of the shipped cases have
+## entries, with or without a number after them; names a scenario author typed stay as written.
 static func job(name: String) -> String:
-	return t(name)
+	var out: String=raw(name)
+	return show(out if out!=name else site_name(name))
 
 static func dynamic(text: String) -> String:
 	if text.is_empty() or TranslationServer.get_locale()=="en": return show(hours(text,text))
