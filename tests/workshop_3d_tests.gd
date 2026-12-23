@@ -221,6 +221,12 @@ func screen() -> void:
 	var view=game.view_3d
 	check(view!=null and view.is_visible_in_tree(),"Lenses opens the 3D view")
 	check(view.scene.figures.size()==Scene.things(game.model).size()+1,"everything on the floor, and you, have a figure")
+	var was: Vector2i=root.size
+	root.size=Vector2i(2560,1600)
+	for frame in 4: await process_frame
+	check(view.view.size==Vector2i(2560,1600) and (view.holder.size*view.holder.scale).distance_to(view.size)<1.0,"a large window draws the 3D view with its own pixels (%s)" % view.view.size)
+	root.size=was
+	for frame in 4: await process_frame
 	var drawer: String=game.active_drawer
 	key(KEY_SPACE)
 	check(game.running,"Space runs the shift from the 3D view")

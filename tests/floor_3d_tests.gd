@@ -34,6 +34,7 @@ func run() -> void:
 	await frames()
 	check(floor_3d.on and floor_3d.visible,"Lenses switches the 3D floor on")
 	await lines_up()
+	await sharp()
 	await same_play()
 	await first_person()
 	await training()
@@ -63,12 +64,25 @@ func lines_up() -> void:
 			game.pan=Vector2(40*turn,-25)
 			floor_3d.sync(0.0)
 			for cell in [Vector2.ZERO,Vector2(model.site_width()-1,0),Vector2(3,model.site_height()-1),Vector2(7.5,4)]:
-				var drawn: Vector2=floor_3d.camera.unproject_position(Scene.spot(cell,Scene.tile_m(model)))*floor_3d.size/Vector2(floor_3d.view.size)
+				var drawn: Vector2=floor_3d.camera.unproject_position(Scene.spot(cell,Scene.tile_m(model)))*floor_3d.size*floor_3d.scale/Vector2(floor_3d.view.size)
 				check(drawn.distance_to(game.iso(cell))<1.5,"turn %d zoom %.1f: tile %s is drawn where it is clicked (%s, %s)" % [turn,zoom,cell,drawn,game.iso(cell)])
 	game.wall_view.turn=0
 	game.zoom=1.0
 	game.pan=Vector2.ZERO
 	await frames()
+
+## A large window gets a picture with its own pixels, not a stretched one, and it still covers the floor and lines up.
+func sharp() -> void:
+	var was: Vector2i=root.size
+	for row in [[Vector2i(2560,1600),Vector2i(2560,1600)],[Vector2i(5760,3600),Vector2i(2880,1800)],[Vector2i(960,600),Vector2i(1440,900)]]:
+		root.size=row[0]
+		await frames(4)
+		floor_3d.sync(0.0)
+		check(floor_3d.view.size==row[1],"a window of %s draws the 3D floor at %s, not %s" % [row[0],row[1],floor_3d.view.size])
+		check((floor_3d.size*floor_3d.scale).distance_to(game.size)<1.0,"%s: the picture covers the floor" % row[0])
+		await lines_up()
+	root.size=was
+	await frames(4)
 
 ## Selecting works as on the flat floor, and a shift gives the same result.
 func same_play() -> void:
