@@ -1384,7 +1384,7 @@ func refresh() -> void:
 		UiTheme.set_accessible(rush_promise_button,rush_promise_button.text,L.t("Open the pinned customer order."))
 	var open_alerts: int=Investigation.alerts(self).size()
 	alerts_button.visible=not build_mode and (hud==null or not hud.desk_open())
-	update_attention(alerts_button,"Alerts",open_alerts,"Stoppages and risks: open one to see its cause, affected work and response.","No stoppages or risks right now.")
+	update_attention(alerts_button,"Alerts",open_alerts,"Stoppages and risks: open one to see its cause, affected work and response.",Investigation.no_alerts(model))
 	if rush_case:
 		var commitment: Dictionary=model.s.jobs[0]
 		mission.text=L.f("RUSH CONTROL MODULE · %s · Due %dm · %s\n%s",[L.money(int(commitment.price)),commitment.due,L.t(str(commitment.status)),L.dynamic(model.reason(commitment))])

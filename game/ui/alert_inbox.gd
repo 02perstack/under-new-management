@@ -31,6 +31,12 @@ static func key_of(alert: Dictionary) -> String:
 	return "%s|%s|%d|%s" % [alert.category,alert.entity,int(alert.index),alert.issue]
 
 
+## #669: a shortage gives a claim's answer away, so it stays open but unseen until the claim is settled.
+func hidden(entry: Dictionary) -> bool: return entry.issue=="Materials" and main.model.ClaimWalk.active(main.model)
+
+func kept() -> int: return inbox.filter(func(entry): return not hidden(entry)).size()
+
+
 ## Called from main.refresh(): folds the current alerts into the inbox and redraws the stack when it changed.
 func update() -> void:
 	if main.model==null: return
@@ -41,7 +47,7 @@ func update() -> void:
 	for alert in Investigation.alerts(main): current[key_of(alert)]=alert
 	var minute: int=int(main.model.s.minute)
 	for entry in inbox:
-		if entry.open and not current.has(entry.key):
+		if entry.open and not current.has(entry.key) and not hidden(entry):
 			entry.open=false
 			entry.toast=false
 			entry.cleared=minute
@@ -70,7 +76,7 @@ func toasts() -> Array[Dictionary]:
 	for category in Investigation.CATEGORIES:
 		if guiding and category=="Delivery": continue
 		for entry in inbox:
-			if entry.open and entry.toast and entry.category==category: shown.append(entry)
+			if entry.open and entry.toast and entry.category==category and not hidden(entry): shown.append(entry)
 	return shown
 
 
@@ -208,7 +214,7 @@ func filtered() -> Array[Dictionary]:
 	var found: Array[Dictionary]=[]
 	for entry in inbox:
 		var keep: bool=filter=="All" or (filter=="Open" and entry.open) or (filter=="Resolved" and not entry.open) or entry.category==filter
-		if keep: found.append(entry)
+		if keep and not hidden(entry): found.append(entry)
 	return found
 
 
@@ -223,7 +229,7 @@ func show_inbox() -> void:
 	dialogs.clear_report_links()
 	main.session_panels.set_report_style("ALERT INBOX")
 	var rows: Array[Dictionary]=filtered()
-	main.report_text.text=L.f("Alert inbox · %s · %d of %d. Select an alert to go to its cause.",[L.t(filter),rows.size(),inbox.size()]) if not inbox.is_empty() else L.t("No alerts yet. Stoppages and risks are kept here once raised.")
+	main.report_text.text=L.f("Alert inbox · %s · %d of %d. Select an alert to go to its cause.",[L.t(filter),rows.size(),kept()]) if kept()>0 else L.t(Investigation.no_alerts(main.model) if main.model.ClaimWalk.active(main.model) else "No alerts yet. Stoppages and risks are kept here once raised.")
 	for name in FILTERS+Investigation.CATEGORIES:
 		var chip: Button=dialogs.report_link(("• " if name==filter else "")+L.t(name),func():
 			filter=name

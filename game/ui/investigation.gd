@@ -45,6 +45,10 @@ static func alerts(game) -> Array[Dictionary]:
 	)
 	return found
 
+## What an empty alert list says; while a claim is being checked it must not deny a shortage that it leaves out.
+static func no_alerts(model) -> String:
+	return "Orders short of material are left out until you settle the claim." if model.ClaimWalk.active(model) else "No stoppages or risks right now."
+
 ## #1213: the order's issue, or "At risk" for a customer promise due within the warning window.
 static func alert_issue(game, job: Dictionary) -> String:
 	var issue: String=game.order_issue(job)
@@ -292,6 +296,7 @@ static func blocked_reason(model, job: Dictionary) -> String:
 	var missing: Array[String]=Insights.missing_stations(model,[job])
 	if not missing.is_empty(): return L.f("No machine for %s",[missing[0]])
 	if not model.held_material_lots(job).is_empty(): return "Material held"
+	if model.ClaimWalk.hides(model,job): return model.ClaimWalk.HIDDEN
 	if job.status=="Backlog" and not model.material_ready(job): return "Waiting for materials"
 	return ""
 

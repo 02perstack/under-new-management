@@ -9,6 +9,7 @@ const PATH="res://Training/cases/name-after-cases.json"
 const KEY="gemba_walk"
 const PLACES=["order","dock","machine"]
 const MAX_NOTES=60
+const CLAIM_FIRST="Settle the claim on the floor first, then come back to the order." # the note would write down the reason that is hidden
 
 static func data() -> Dictionary:
 	var parsed=JSON.parse_string(FileAccess.get_file_as_string(PATH))
@@ -60,6 +61,7 @@ static func observe(model, place: String) -> String:
 	var b: Dictionary=book(model)
 	if int(b.started)<0: return "Start at the customer promise first."
 	if place not in PLACES: return "No such place."
+	if place=="order" and model.ClaimWalk.active(model): return CLAIM_FIRST
 	if place!="order" and b.notes.filter(func(n): return n.place=="order").is_empty(): return "Go to the waiting order first, then follow it upstream."
 	var j: Dictionary=job(model)
 	match place:
@@ -134,6 +136,7 @@ static func revisit(model) -> String:
 	if b.action.is_empty(): return "Agree an action first."
 	if int(model.s.minute)<int(b.action.due): return "Come back at minute %d, when the action is due." % int(b.action.due)
 	if not b.revisit.is_empty(): return "Already revisited."
+	if model.ClaimWalk.active(model): return CLAIM_FIRST
 	var first: Array=b.notes.filter(func(n): return n.place=="order")
 	var j: Dictionary=job(model)
 	var now: String=model.reason(j)

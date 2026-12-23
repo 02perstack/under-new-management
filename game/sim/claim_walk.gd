@@ -13,6 +13,8 @@ const SORTS=["fact","said","guess"]
 const VERDICTS=["","true","wrong","none"] # "": still walking; "none": left without a ruling
 const BAR="%s says: “%s waits. %s”"
 const REPORT="The shift report"
+## What the game says instead of its own reason for a wait while a claim is being checked: the reason is the answer.
+const HIDDEN="The game says why once you settle the claim."
 const NOWHERE="This order does not need this machine. Nothing here explains why it waits."
 ## What can hold an order: the claim, what an honest but perhaps mistaken person says about it, and what to do if it is so.
 const CAUSES={
@@ -45,6 +47,10 @@ const PROVES={"stopped":"machine","busy":"machine","person":"person","material":
 
 static func active(model) -> bool:
 	return model.s.has(KEY) and model.s[KEY].verdict==""
+
+## Every waiting order, not only the one in the claim: orders in the same queue wait for the same reason.
+static func hides(model, job: Dictionary) -> bool:
+	return active(model) and job.status in ["Backlog","Waiting"]
 
 static func template(key: String) -> String:
 	var parts: PackedStringArray=key.split(".")

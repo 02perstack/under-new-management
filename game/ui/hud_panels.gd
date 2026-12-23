@@ -748,7 +748,7 @@ func order_issue(job: Dictionary) -> String:
 	if job.get("reworked",false): return "Rework"
 	if job.status=="Blocked output": return "Output blocked"
 	if not main.model.held_material_lots(job).is_empty(): return "Material held"
-	if job.status=="Backlog" and not main.model.material_ready(job): return "Materials"
+	if job.status=="Backlog" and not main.model.ClaimWalk.hides(main.model,job) and not main.model.material_ready(job): return "Materials"
 	return ""
 
 
@@ -978,7 +978,7 @@ func shift_priorities() -> Array[Dictionary]:
 	var items: Array[Dictionary]=[]
 	for job in main.model.s.jobs:
 		var flag: String=order_issue(job)
-		if flag.is_empty() and job.status=="Waiting": flag="Queued"
+		if flag.is_empty() and (job.status=="Waiting" or main.model.ClaimWalk.hides(main.model,job)): flag="Queued"
 		if not flag.is_empty():
 			items.append({"id":job.id,"name":L.job(job.name),"due":job.due,"flag":flag,"reason":main.model.reason(job)})
 	items.sort_custom(func(a,b): return a.due<b.due if a.due!=b.due else a.id<b.id)
