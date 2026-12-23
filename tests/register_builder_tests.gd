@@ -5,6 +5,8 @@ const Reg=preload("res://game/sim/register_builder.gd")
 const RegisterTable=preload("res://game/ui/register_table.gd")
 const Module=preload("res://game/sim/method_module.gd")
 const L=preload("res://game/ui/localization.gd")
+const LengthBox=preload("res://game/ui/length_box.gd")
+const DialogFit=preload("res://game/ui/dialog_fit.gd")
 
 func spec() -> Dictionary:
 	return Module.load_file("res://Training/modules/framework-example.json").module.registers.risk
@@ -69,6 +71,7 @@ func run() -> void:
 	check(Reg.spanish_gaps(s).is_empty(),"the example register has every text in both languages")
 
 	typed_numbers()
+	await number_boxes()
 	await ui_checks(s)
 	if failures.is_empty():
 		print("PASS: register builder %d checks: ACC-1701" % checks)
@@ -138,13 +141,67 @@ func ui_checks(s: Dictionary) -> void:
 	check(spanish_text.contains("0 de 2 entradas correctas") and spanish_text.contains("Sin rellenar"),"Spanish feedback: "+spanish_text)
 	L.select_locale("en")
 
+## Godot's number box reads "1,200" as 1. In the game it takes the thousands mark, by Enter and by leaving the box.
+func number_boxes() -> void:
+	DialogFit.watch(self)
+	var box:=SpinBox.new()
+	box.max_value=100000
+	box.min_value=-100000
+	box.suffix="ft"
+	root.add_child(box)
+	var edit: LineEdit=box.get_line_edit()
+	var seen: Dictionary={"1,200":1200.0,"12.000":12000.0,"-1,500":-1500.0,"8000 ft":8000.0,"40":40.0,"eight":7.0}
+	for by_enter in [true,false]:
+		for text in seen:
+			box.value=7
+			edit.text=text
+			edit.text_changed.emit(text)
+			if by_enter: edit.text_submitted.emit(text)
+			else: edit.editing_toggled.emit(false)
+			await process_frame
+			await process_frame
+			check(box.value==seen[text],"a number box reads '%s' as %s, got %s (Enter: %s)" % [text,seen[text],box.value,by_enter])
+	# A page that redraws itself on an entry frees the box before the entry is read; a script error here fails the run.
+	var gone:=SpinBox.new()
+	root.add_child(gone)
+	gone.get_line_edit().text_changed.emit("5")
+	gone.get_line_edit().text_submitted.emit("5")
+	gone.free()
+	await process_frame
+	check(not is_instance_valid(gone),"a box can go in the middle of an entry")
+	box.step=0.01
+	L.select_locale("es")
+	for entry in [["1,5",1.5],["1.200",1200.0],["1.200,5",1200.5]]:
+		box.value=7
+		edit.text=entry[0]
+		edit.text_changed.emit(entry[0])
+		edit.editing_toggled.emit(false)
+		await process_frame
+		await process_frame
+		check(is_equal_approx(box.value,entry[1]),"es: a number box with decimals reads '%s' as %s, got %s" % [entry[0],entry[1],box.value])
+	L.select_locale("en")
+	box.queue_free()
+
 ## A number is read the way the language writes it, and a box that shows a value again reads the same value back.
 func typed_numbers() -> void:
+	L.install()
 	var cases: Dictionary={"en":{"8,000":8000.0,"1,234,567.5":1234567.5,"0.625":0.625,"0,625":0.625,"12.5":12.5,"-1,500":-1500.0,"8000":8000.0},
 		"es":{"8.000":8000.0,"1.234.567,5":1234567.5,"0,625":0.625,"0.625":0.625,"67,5":67.5,"-1.500":-1500.0,"8000":8000.0}}
 	for lang in cases:
 		L.select_locale(lang)
 		for text in cases[lang]: check(L.typed_number(" "+text+" ")==cases[lang][text],"%s: %s is read as %s, got %s" % [lang,text,cases[lang][text],L.typed_number(text)])
+		check(L.typed_number("−"+("0,5" if lang=="es" else "0.5"))==-0.5,lang+": a printed minus sign counts as one")
+		# The decimal mark before three digits that end in 0: nobody writes 8 like that, so the player is asked.
+		for text in ["8,000","12,500","-1,250"] if lang=="es" else ["8.000","12.500","-1.250"]: check(L.typed_number(text)==null,"%s: %s is asked about, not read as %s" % [lang,text,L.typed_number(text)])
+		var help: String=L.number_help("1,250" if lang=="es" else "1.250")
+		check(help==("1,250 puede ser dos números. Escribe 1,25 o bien 1250." if lang=="es" else "1.250 can mean two numbers. Write 1.25 or 1,250."),lang+": "+help)
+		check(L.number_help("eight").contains("12.345,5" if lang=="es" else "12,345.5"),lang+": the message shows the right form: "+L.number_help("eight"))
+		var wholes: Dictionary={"1,200":1200,"1.200":1200,"-12.000":-12000,"12 000":12000,"1,234,567":1234567,"1200":1200,"1,5":null,"1.234,567":null,"0,625":null,"":null}
+		for text in wholes: check(L.typed_whole(text)==wholes[text],"%s: '%s' as a whole number is %s, got %s" % [lang,text,wholes[text],L.typed_whole(text)])
+		check(LengthBox.typed("1,5 m" if lang=="es" else "1.5 m").get("tenths")==15000,lang+": a length with a decimal")
+		check(LengthBox.typed("12.000 mm" if lang=="es" else "12,000 mm").get("tenths")==120000,lang+": a length with a thousands mark")
+		check(LengthBox.typed("10 ft 6 1/2 in").get("tenths")==32131 and LengthBox.typed("8,000 m" if lang=="es" else "8.000 m").has("error"),lang+": feet and fractions as before, two meanings asked about")
+		check(LengthBox.typed(LengthBox.shown(32004)).get("tenths")==32004,"%s: a shown length is read back: %s" % [lang,LengthBox.shown(32004)])
 		for text in ["","-","eight","1.2.3","8,00,0"]: check(L.typed_number(text)==null,"%s: '%s' is no number" % [lang,text])
 		var number_spec: Dictionary={"id":"typed","title":{"en":"x","es":"x"},"columns":[{"id":"n","label":{"en":"n","es":"n"},"kind":"number","min":-9999,"max":9999999}],"rows":[{"id":"r","label":{"en":"r","es":"r"}}],"answer":{"cells":{}}}
 		var table: Control=RegisterTable.new()
@@ -157,5 +214,16 @@ func typed_numbers() -> void:
 		box=find_by_name(table,"cell_r_n")
 		box.focus_exited.emit()
 		check(table.state.cells.get(Reg.key("r","n"))==1.125,"%s: shown again as '%s', the value stays" % [lang,box.text])
+		box.text="8.000" if lang=="es" else "8,000"
+		box.focus_exited.emit()
+		check(box.text=="8000","%s: the box shows what was read: %s" % [lang,box.text])
+		box.text="8,000" if lang=="es" else "8.000"
+		box.focus_exited.emit()
+		var told: Array=[]
+		table.checked.connect(func(result): told.append(result))
+		table.check_now()
+		check(told.is_empty() and table.feedback.get_child(0).text.contains("8000" if lang=="es" else "8,000"),lang+": the first check says why the entry was not taken")
+		table.check_now()
+		check(told.size()==1,lang+": and the next one checks")
 		table.queue_free()
 	L.select_locale("en")

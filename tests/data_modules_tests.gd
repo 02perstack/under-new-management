@@ -1,19 +1,23 @@
 extends "res://tests/planning_warehouse_modules_tests.gd"
-## Method modules on charts of data: DA1 (Pareto chart, which also covers QU9), DA2 (histogram, run chart, scatter plot) and
-## DA3 (control limits and run rules), ACC-4900 to ACC-4904. The helpers come from the planning and warehouse suite.
+## Method modules on charts of data: DA1 (Pareto chart), DA2 (histogram, run chart, scatter plot) and
+## DA3 (control limits and run rules), ACC-4900 to ACC-4904, and QU9 (Pareto, fishbone, scatter, #633), ACC-5140 to ACC-5142.
+## The helpers come from the planning and warehouse suite.
 ## Published examples are asserted as printed; the module's own cases are worked out again here from what is on the sheet.
 const Player=preload("res://game/ui/module_player.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
+const UiTheme=preload("res://game/ui/ui_theme.gd")
+const L=preload("res://game/ui/localization.gd")
 
 func run() -> void:
 	published()
 	da1()
 	da2()
 	da3()
+	qu9()
 	refused()
 	await on_screen()
-	for file in ["da1-pareto-analysis","da2-run-chart","da3-control-limits-run-rules"]: spanish_numbers(file)
-	if failures.is_empty(): print("PASS: data modules %d checks: ACC-4900, ACC-4901, ACC-4902, ACC-4903, ACC-4904" % checks)
+	for file in ["da1-pareto-analysis","da2-run-chart","da3-control-limits-run-rules","qu9-pareto-fishbone-scatter"]: spanish_numbers(file)
+	if failures.is_empty(): print("PASS: data modules %d checks: ACC-4900, ACC-4901, ACC-4902, ACC-4903, ACC-4904, ACC-5140, ACC-5141, ACC-5142" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func spanish_numbers(file: String) -> void:
@@ -275,12 +279,81 @@ func da3() -> void:
 	var upset: Dictionary=Module.charts(m,"s1",{"values":{"mean":50.0,"ucl":53.0,"lcl":47.0}},"en")[0]
 	check(upset.lines.size()==3 and range(11).filter(func(i): return upset.marks[i].out)==[6],"DA3 s1: with the player's limits only subgroup 7 gets the other shape")
 
+## The numbers behind the words of a sheet, added up: {word: sum}.
+func added(lines: Array, words: Dictionary) -> Dictionary:
+	var out: Dictionary={}
+	for line in lines:
+		for hit in RegEx.create_from_string("(label|dent|lid) (\\d+)").search_all(line.en): out[words[hit.get_string(1)]]=out.get(words[hit.get_string(1)],0)+int(hit.get_string(2))
+	return out
+
+func qu9() -> void:
+	var file:="qu9-pareto-fishbone-scatter.json"
+	var p: Dictionary=Walk.walk(self,file,3,false)
+	if p.is_empty(): return
+	var m: Dictionary=p.module
+	# Oregon State EM 8771, Figure 2 and Table 1: [number, relative cost]. Sorted by money, tear-out passes fuzzy grain and loose knots pass burn marks.
+	var wood: Dictionary={"size":[194,4.92],"fuzzy":[105,1.76],"tear":[61,2.34],"burn":[44,0.72],"stain":[31,1.75],"knots":[18,1.0],"splits":[11,0.32],"raised":[4,0.06],"dents":[3,0.09],"oil":[2,0.03]}
+	var sorted_by: Callable=func(i) -> Array: var keys: Array=wood.keys(); keys.sort_custom(func(a,b): return wood[a][i]>wood[b][i]); return keys
+	check(sorted_by.call(0)==["size","fuzzy","tear","burn","stain","knots","splits","raised","dents","oil"] and sorted_by.call(1)==["size","tear","fuzzy","stain","knots","burn","splits","dents","raised","oil"],"QU9 published: by money the order of the ten wood faults changes")
+	check(absf(wood.values().reduce(func(sum,x): return sum+x[1],0.0)-12.99)<0.001 and near(shares(sorted_by.call(1).map(func(k): return wood[k][1])).slice(0,4),[38,56,69,82],1.0),"QU9 published: the cost table adds up to 12.99")
+	# s1: the cards on the sheet, sorted by fault and in the two groups of the report.
+	var cards: Dictionary=added(Module.scenario(m,"s1").sheet.slice(0,2),{"label":"label","dent":"dent","lid":"lid"})
+	var unit: Dictionary={"label":2,"dent":8,"lid":100}
+	var s1: Dictionary=right_cells(m,"s1")
+	check(cards=={"label":50,"dent":20,"lid":5} and cards.keys().all(func(k): return s1[k+".count"]==cards[k] and s1[k+".money"]==cards[k]*unit[k]),"QU9 s1: the cards on the sheet and their money "+str(cards))
+	check(Module.scenario(m,"s1").task.charts[0].value==[float(cards.label+cards.lid),float(cards.dent)],"QU9 s1: the report puts labels and lids in one bar")
+	check(near(shares([500,160,100]),[s1["lid.cum"]+0.6,s1["dent.cum"]+0.6,s1["label.cum"]+0.6],0.05),"QU9 s1: running shares "+str(shares([500,160,100])))
+	check(cards.lid*unit.lid>0.6*760 and cards.lid<0.1*75 and cards.label*unit.label<0.15*760,"QU9 s1: under a tenth of the cards is over 60% of the money, and the most frequent fault under 15%")
+	# s2: the figures of each box come from its card. The cloud rises, inside each batch it is flat.
+	var s2: Dictionary=right_cells(m,"s2")
+	var boxes: Dictionary={"a":[],"b":[]}
+	for line in Module.scenario(m,"s2").sheet.slice(0,2):
+		for hit in RegEx.create_from_string("Box ([AB]\\d): set (\\d) times?, gap (not measured|[\\d.]+)").search_all(line.en):
+			var k: String=hit.get_string(1).to_lower()
+			var gap: String=hit.get_string(3)
+			check(s2[k+".x"]==float(hit.get_string(2)) and (s2[k+".y"]==float(gap) if gap.is_valid_float() else not s2.has(k+".y") and s2[k+".use"]=="out"),"QU9 s2 %s: the card gives the dot" % k)
+			if gap.is_valid_float(): boxes[k[0]].append([float(hit.get_string(2)),float(gap)])
+	check(boxes.a.size()==3 and boxes.b.size()==2,"QU9 s2: five boxes with both figures")
+	var spread: Callable=func(list) -> float: return list.map(func(x): return x[1]).max()-list.map(func(x): return x[1]).min()
+	check(spread.call(boxes.a)<0.11 and spread.call(boxes.b)<0.11 and boxes.b.map(func(x): return x[1]).min()>boxes.a.map(func(x): return x[1]).max()+0.4,"QU9 s2: the batch parts the gaps, the number of settings does not")
+	check(boxes.a[2][0]>boxes.b[0][0] and boxes.a[2][1]<boxes.b[0][1],"QU9 s2: a box that was set more often has the smaller gap")
+	var dots: Array=Module.charts(m,"s2",{"state":{"cells":s2,"order":["a1","a2","a3","b1","b2","b3"]}},"en")[0].marks
+	check(dots.filter(func(d): return d.value!=null).size()==5 and dots[4].value==null and dots[0].label=="A1","QU9 s2: the missing gap is no dot")
+	slips(m,"s2",{},{"b2.y":null})
+	# s3: every plan, 15,625 in all. A plan that fits tests the batch and changes nothing for good.
+	var fit: Array=[]
+	every_plan(m,"s3","next",func(picks): if totals(m,"s3",picks): fit.append(picks))
+	check(fit.size()==25 and fit.all(func(x): return x.batch=="swap" and x.gauge in ["look","swap"] and "fix" not in x.values() and x.values().any(func(v): return v in ["leave","ask"])),"QU9 s3: %d plans fit, each leaves a cause open" % fit.size())
+	var plan: Dictionary={}
+	for r in fit[0]: plan[r+".next"]=fit[0][r]
+	slips(m,"s3",plan)
+	var most_steps: Dictionary=judge(m,"s3",{"batch.next":"swap","steps.next":"swap","gauge.next":"look","blade.next":"look","glue.next":"look","fixture.next":"look"})
+	check(not most_steps["crit.time"] and most_steps["crit.words"] and most_steps["crit.test"],"QU9 s3: confirming everything takes more than the 12 hours")
+	var hasty: Dictionary=plan.merged({"fixture.next":"fix"},true)
+	check(judge(m,"s3",hasty).get("pick.fixture.next")=="fix" and not judge(m,"s3",hasty)["crit.calm"],"QU9 s3: changing the fixture because the dots rise fails")
+	# The fishbone is drawn from the player's own entries, right or wrong.
+	var empty: Dictionary=Module.charts(m,"s3",{"state":Reg.new_state(m.registers.fish)},"en")[0]
+	check(empty.kind=="fish" and empty.bones.size()==4 and empty.bones.all(func(b): return b.causes.is_empty()) and empty.effect=="The lid does not fit","QU9 s3: an empty table draws the bare bones")
+	var mine: Dictionary=Module.charts(m,"s3",{"state":{"cells":{"blade.bone":"material","batch.bone":"material","batch.have":"seen","gauge.bone":"measure","gauge.have":"guess","glue.have":"told"},"order":[]}},"es")[0]
+	check(mine.bones[0].causes.map(func(x): return [x.label,x.state])==[["Hoja",-1],["Lote",0]] and mine.bones[3].causes.map(func(x): return [x.label,x.state])==[["Calibre",2]] and mine.bones[1].causes.is_empty() and mine.states==["Visto","De oídas","Solo una suposición"],"QU9 s3: the player's causes hang where the player put them "+str(mine.bones))
+	# f1: number times price, from the sheet.
+	var f1: Dictionary=right_cells(m,"f1")
+	var bill: Array=RegEx.create_from_string("(\\d+) [^$]*\\$(\\d+) each").search_all(Module.scenario(m,"f1").sheet[0].en).map(func(hit): return [int(hit.get_string(1)),int(hit.get_string(2))])
+	check(bill==[[18,3],[6,12],[2,80]] and [f1["label.money"],f1["corner.money"],f1["seal.money"]]==[54.0,72.0,160.0] and bill.reduce(func(sum,x): return sum+x[0],0)==26,"QU9 f1: the bar of 26 taken apart "+str(bill))
+	check(near(shares([160,72,54]),[f1["seal.cum"]+0.55,f1["corner.cum"]+0.55,f1["label.cum"]+0.6],0.1),"QU9 f1: running shares "+str(shares([160,72,54])))
+	for sid in ["s1","f1"]: slips(m,sid)
+	finish(m,file,p,{"s3":right_cells(m,"s3").merged(plan)})
+
 ## A chart that cannot be drawn is refused when the module is loaded.
 func refused() -> void:
 	for change in [{"kind":"pie"},{"value":"nothing"},{"x":""},{"line":"nothing"},{"lines":[{"name":"Limit","at":"nothing"}]},{"value":[1,2],"labels":["one"]},{"along":"count"}]:
 		var m: Dictionary=Module.load_file(Module.DIR+"da1-pareto-analysis.json").module.duplicate(true)
 		m.scenarios[0].task.charts[0].merge(change,true)
 		check(Module.module_issue(m)!="","a chart with %s is refused" % change)
+	for change in [{"effect":""},{"value":"next2"},{"status":"next"},{"title":""}]:
+		var m: Dictionary=Module.load_file(Module.DIR+"qu9-pareto-fishbone-scatter.json").module.duplicate(true)
+		m.scenarios[2].task.charts[0].merge(change,true)
+		check(Module.module_issue(m).contains("fish"),"a fishbone with %s is refused" % change)
 	var marks: Array=PageChart.scale_marks(44.0,56.0)
 	check(marks.size()>=3 and marks[0]<=44.0 and marks[-1]>=56.0,"the scale covers every value "+str(marks))
 
@@ -306,5 +379,44 @@ func on_screen() -> void:
 		await process_frame
 		check(plots[0].data.lines.size()==1 and plots[0].data.lines[0].at==53.0 and plots[0].data.marks[6].out,"the player's own limit appears in the chart")
 	d.queue_free()
+	await fishbone(game)
 	game.queue_free()
 	for i in 6: await process_frame
+
+## The fishbone on a phone, in a full and in a small window, in both languages: a cause moves to the bone the player picks, and every word stays inside
+## the drawing and clear of the other words, also when all causes hang on one bone.
+func fishbone(game) -> void:
+	for window in [Vector2i(844,390),Vector2i(1440,900),Vector2i(800,600)]:
+		for locale in ["en","es"]:
+			root.size=window
+			L.select_locale(locale)
+			for i in 4: await process_frame
+			var d=Player.open(game,"qu9-pareto-fishbone-scatter")
+			d.find_child("scenario_s3",true,false).pressed.emit()
+			for i in 6: await process_frame
+			var fish=d.find_children("*","Control",true,false).filter(func(c): return c.get_script()==PageChart)[0]
+			check(fish.words*UiTheme.window_scale(window)>=(11.0 if window.x<1440 else 12.5),"QU9 %s %s: the words are large enough to read (%d)" % [window,locale,fish.words])
+			var table=d.find_child("Register",true,false)
+			table.enter("blade","bone","machine")
+			check(fish.data.bones[1].causes.size()==1 and fish.data.bones[1].causes[0].state==-1,"QU9: a cause hangs on the diagram as soon as it has a bone, still unjudged")
+			for spread in [["material","machine","method","measure"],["method"]]:
+				for i in table.spec.rows.size():
+					table.enter(table.spec.rows[i].id,"bone",spread[i%spread.size()])
+					table.enter(table.spec.rows[i].id,"have",["seen","told","guess"][i%3])
+				for i in 4: await process_frame
+				var at: Dictionary=fish.fish_places()
+				var whole:=Rect2(Vector2.ZERO,fish.size)
+				var words: Array=[at.head]
+				var hung: int=0
+				for bone in at.bones:
+					words.append(bone.name)
+					for cause in bone.causes:
+						words.append(cause.box.grow_individual(0,-1,0,-1))
+						hung+=1
+						check((cause.box.end.y<=at.spine+1.0) if bone.tip.y<at.spine else (cause.box.position.y>=at.spine-1.0),"QU9 %s %s: '%s' stays on its side of the spine" % [window,locale,cause.say])
+						check(fish.text_width(cause.say)<=cause.box.size.x-fish.words*1.4,"QU9 %s %s: '%s' is whole" % [window,locale,cause.say])
+				check(hung==6 and words.all(func(box): return whole.encloses(box)),"QU9 %s %s: the whole fish is inside its drawing" % [window,locale])
+				for i in words.size(): for j in i: check(not words[i].intersects(words[j]),"QU9 %s %s: words %d and %d stand clear" % [window,locale,i,j])
+			d.queue_free()
+			for i in 3: await process_frame
+	L.select_locale("en")

@@ -2,6 +2,13 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## A fishbone lesson, and small faults a player meets (23 December)
+- New lesson QU9: Pareto, fishbone and scatter plot. Take a tall bar apart, find the costly fault behind it, and hang six causes on a fishbone diagram that shows which ones somebody has seen, which were only told and which are a guess. Then plan who confirms what.
+- Numbers you type are read the way your language writes them, in lessons, number boxes and the planner. An entry that can mean two numbers is asked about.
+- An order page no longer ticks material that is missing, a late order that waited also offers the go and see lesson, and an on-time delivery is told in two places instead of three.
+- Spanish: the saved copy is called Ghost everywhere, and Your First Shift Away has its guide card in Spanish.
+- On a phone the end report shows what its key figures mean without scrolling.
+
 ## Fairer first shifts, real talks on the floor and your own figures as charts (23 December)
 - Fairer first shifts: what you order in the evening is there in the morning, new customers are promised dates behind the work you still have, and the first breakdown stops the clock, shows you the machine and asks whether later ones should stop it too.
 - The Cost of quality page shows your own costs as a Pareto chart, and the Capital plan page shows your open projects on a clock with the steps that have no spare time. Both say what to do next.

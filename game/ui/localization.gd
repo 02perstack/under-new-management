@@ -290,14 +290,35 @@ static func num(value) -> String:
 		return text.replace(".",decimal_mark())
 	return str(value)
 
-## A number typed by a player, or null when it is none. Thousands marks count only in the language's own style and in whole
-## groups of three ("8,000", in Spanish "8.000"); any other comma or full stop is the decimal mark.
+## A number typed by a player, or null when it is none or can mean two. Thousands marks count only in the language's own
+## style and in whole groups of three ("8,000", in Spanish "8.000"); any other comma or full stop is the decimal mark.
 static func typed_number(text: String) -> Variant:
-	var clean: String=text.strip_edges()
+	var clean: String=text.strip_edges().replace("−","-")
+	if two_meanings(clean): return null
 	var mark: String="." if decimal_mark()=="," else ","
 	if RegEx.create_from_string("^-?[1-9]\\d{0,2}(\\%s\\d{3})+(\\%s\\d+)?$" % [mark,decimal_mark()]).search(clean)!=null: clean=clean.replace(mark,"")
 	clean=clean.replace(",",".")
 	return float(clean) if clean.is_valid_float() else null
+
+## "8.000" typed in an English game: 8, or 8,000 as other languages write it? "1.125" is a plain decimal, for nobody groups so.
+static func two_meanings(clean: String) -> bool:
+	return RegEx.create_from_string("^-?[1-9]\\d{0,2}\\%s\\d\\d0$" % decimal_mark()).search(clean)!=null
+
+## A whole number typed by a player, or null. No decimals are expected here, so a mark or space before three digits groups thousands.
+static func typed_whole(text: String) -> Variant:
+	var clean: String=text.strip_edges().replace("−","-")
+	if RegEx.create_from_string("^-?[1-9]\\d{0,2}([., ])\\d{3}(\\1\\d{3})*$").search(clean)!=null: clean=clean.replace(",","").replace(".","").replace(" ","")
+	return clean.to_int() if clean.is_valid_int() else null
+
+## What to tell a player whose entry typed_number refused: the right form, with their own figures where they can be guessed.
+static func number_help(text: String) -> String:
+	var clean: String=text.strip_edges().replace("−","-")
+	if two_meanings(clean): return f("%s can mean two numbers. Write %s or %s.",[clean,num(float(clean.replace(",","."))),number(typed_whole(clean))])
+	return f("Enter a number like %s.",[number(12345)+decimal_mark()+"5"])
+
+## A read number as its box shows it again: typed_number reads it back unchanged.
+static func typed_text(value) -> String:
+	return str(value).trim_suffix(".0").replace(".",decimal_mark())
 
 ## Dollar amount for display (ACC-031). English keeps the existing "$12,000" form. Spanish puts the
 ## symbol after the amount with a non-breaking space, as Spanish style guides and CLDR "es" do for

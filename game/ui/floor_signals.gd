@@ -267,7 +267,7 @@ func watch() -> Array:
 		if job.status=="Delivered" and not told.has("delivered:%d:" % int(job.id)):
 			var text: String=L.f("Order %s delivered",order)
 			if not credit: text+=" · +"+L.money(int(job.price))
-			tell(found,"delivered",job,text)
+			tell(found,"delivered",job,text,"",0 if credit else int(job.price))
 		if job.has("paid_at") and not told.has("paid:%d:" % int(job.id)): tell(found,"paid",job,L.f("Order %s paid · +%s",[order,L.money(int(job.price))]),"",int(job.price))
 		for shipment in job.get("shipments",[]):
 			if shipment.has("paid_at") and not told.has("paid:%d:%s" % [int(job.id),str(shipment.id)]): tell(found,"paid",job,L.f("Order %s paid · +%s",[order,L.money(int(shipment.amount))]),str(shipment.id),int(shipment.amount))
@@ -305,9 +305,8 @@ func news_alpha(event: Dictionary) -> float:
 
 ## Good news at the bottom centre: deliveries and payments. Problems stay on the floor.
 func update_notice() -> void:
-	# An on-time delivery on credit is told by its caption and the stamp at the door; a third line said nothing new.
-	var credit: bool=main.model.s.has("finance")
-	var good: Array=effects.filter(func(event): return event.kind=="paid" or (event.kind=="delivered" and not (credit and event.on_time)))
+	# An on-time delivery is told by its caption and by the stamp at the door, which names the cash; a third line said nothing new.
+	var good: Array=effects.filter(func(event): return event.kind=="paid" or (event.kind=="delivered" and not event.on_time))
 	if notice==null:
 		if good.is_empty() or main.ui==null: return
 		notice=Label.new()
@@ -352,7 +351,7 @@ func floor_news() -> Array:
 			group.since=maxi(int(group.since),int(event.since))
 	for group in groups.values():
 		match group.kind:
-			"delivered": group.text=L.t("ON TIME")+(" ×%d" % group.count if group.count>1 else " · #%02d" % group.order)
+			"delivered": group.text=L.t("ON TIME")+(" ×%d" % group.count if group.count>1 else " · #%02d" % group.order)+(" · +"+L.money(int(group.amount)) if group.amount>0 else "")
 			"paid": group.text="+"+L.money(int(group.amount))
 			"risk": if group.count>1: group.text=L.f("%d orders at risk",group.count)
 	return groups.values()

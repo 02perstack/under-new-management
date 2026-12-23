@@ -28730,5 +28730,183 @@
     ],
     "dependencies": [],
     "next_action": "A person must try the game on a real phone; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-5140",
+    "description": "#633: lesson QU9, Pareto, fishbone and scatter plot, is playable in both languages",
+    "acceptance": "data_modules_tests.gd qu9(): three rising cases and an unfamiliar one; the figures are worked out again from the sheet; every slip in the data names its mistake; the ten published wood faults (Oregon State EM 8771) change order when sorted by money and their costs add up to 12.99. lazy_plans_tests.gd: one answer everywhere never passes.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/qu9-pareto-fishbone-scatter.json"
+    ],
+    "tests": [
+      "tests/data_modules_tests.gd",
+      "tests/lazy_plans_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A quality teacher must check the lesson; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-5141",
+    "description": "#633: a lesson's table draws a fishbone diagram that shows what is seen, told or only a guess",
+    "acceptance": "data_modules_tests.gd qu9() and fishbone(): a cause hangs on the bone the player picks, right or wrong, and shows a question mark until it is judged; at 844x390, 1440x900 and 800x600, in English and Spanish, all words are inside the drawing, whole, clear of each other and on their side of the spine, also with six causes on one bone. refused(): a fishbone without title, effect, bones or states is refused.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/method_module.gd",
+      "game/ui/page_chart.gd"
+    ],
+    "tests": [
+      "tests/data_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No person has played it yet."
+  },
+  {
+    "id": "ACC-5142",
+    "description": "#633: the player plans who confirms which cause, and nothing is changed before it is confirmed",
+    "acceptance": "data_modules_tests.gd qu9(): all 15,625 plans are counted, 25 fit; each of them swaps only the batch, has the gauge tried, changes nothing for good and leaves a cause open. Confirming everything takes more than the 12 hours. Changing the fixture because the dots rise fails.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/qu9-pareto-fishbone-scatter.json"
+    ],
+    "tests": [
+      "tests/data_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No person has played it yet."
+  },
+  {
+    "id": "ACC-5160",
+    "description": "A number typed in a lesson is read the way the chosen language writes it, and an entry with two meanings is asked about",
+    "acceptance": "register_builder_tests.gd typed_numbers(), in English and Spanish: thousands marks, decimals with either mark, a printed minus sign; a decimal mark before three digits that end in 0 (8.000 in English, 8,000 in Spanish) is refused with both right forms; the box shows what was read; the first check after a refused entry repeats the reason instead of marking. module_player_tests.gd: a calculation with an entry that cannot be read is not marked and uses up no attempt.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization.gd",
+      "game/ui/register_table.gd",
+      "game/ui/module_player.gd",
+      "game/ui/project_panel.gd",
+      "game/ui/market_panel.gd",
+      "game/planner/scenario_calibration_editor.gd"
+    ],
+    "tests": [
+      "tests/register_builder_tests.gd",
+      "tests/module_player_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who writes numbers in Spanish every day should try it."
+  },
+  {
+    "id": "ACC-5161",
+    "description": "Number boxes and typed lengths take the language's own marks: 1,200 is no longer 1",
+    "acceptance": "register_builder_tests.gd number_boxes(): 1,200, 12.000 and -1,500 by Enter and by leaving the box, and decimals in Spanish in a box that takes them. typed_numbers(): 1,5 m and 12.000 mm in Spanish, 1.5 m and 12,000 mm in English, feet with fractions as before, and a length the planner shows is read back unchanged.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/length_box.gd",
+      "game/ui/dialog_fit.gd",
+      "game/planner/site_editor.gd",
+      "game/planner/planner_terrain_editor.gd"
+    ],
+    "tests": [
+      "tests/register_builder_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No person has played it yet."
+  },
+  {
+    "id": "ACC-5162",
+    "description": "An order page does not tick material that is still missing when the route starts after Cutting",
+    "acceptance": "order_path_tests.gd missing_material(): a route that starts at Assembly shows Material as the open step without stock, ticks it once the material is there, and keeps its ticks when stock runs out later.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/order_path.gd"
+    ],
+    "tests": [
+      "tests/order_path_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No person has played it yet."
+  },
+  {
+    "id": "ACC-5163",
+    "description": "A late order that waited also offers the go and see lesson",
+    "acceptance": "lesson_list_tests.gd report_offer(): with the two flow lessons passed, a wait offers LE19.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/lesson_list.gd"
+    ],
+    "tests": [
+      "tests/lesson_list_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No person has played it yet."
+  },
+  {
+    "id": "ACC-5164",
+    "description": "In Spanish the saved copy has one name, Ghost, and the guide card of Your First Shift Away is in Spanish",
+    "acceptance": "localization_money_tests.gd: no Spanish text says Fantasma. workshop_guide_tests.gd spanish_card(): the card and its button before the shift and during the outage.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization_es.gd",
+      "game/ui/workshop_guide.gd",
+      "Training/modules/le9-faster-changeovers.json",
+      "Training/modules/ma12-mtbf-mttr.json"
+    ],
+    "tests": [
+      "tests/localization_money_tests.gd",
+      "tests/workshop_guide_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A native reader should confirm the word Ghost."
+  },
+  {
+    "id": "ACC-5165",
+    "description": "An on-time delivery is told in two places, not three",
+    "acceptance": "interface_audio_tests.gd order_events(): without credit the stamp at the door names the order and its cash, and the good-news line stays away; the caption stays for everyone who does not hear the cue. A late delivery and a payment keep their line.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_signals.gd"
+    ],
+    "tests": [
+      "tests/interface_audio_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No person has played it yet."
+  },
+  {
+    "id": "ACC-5166",
+    "description": "#62: at 844x390 the words under the end report's key figures are on the first screen",
+    "acceptance": "report_front_page_tests.gd phone_figures(), in English and Spanish, for a missed promise and for every promise kept: each word under the figures and the result sentence end above the fold; at 1440x900 the result still stands above the figures.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/report_front_page_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No person has played it yet."
   }
 ]
