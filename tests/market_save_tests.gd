@@ -6,6 +6,7 @@ const MarketPanel=preload("res://game/ui/market_panel.gd")
 const Session=preload("res://game/sim/market_session.gd")
 const Round=preload("res://game/sim/market_round.gd")
 const Model=preload("res://game/sim/simulation.gd")
+const L=preload("res://game/ui/localization.gd")
 const SHIFTS=4
 
 var folder: String="user://market_save_tests_%d" % Time.get_ticks_usec()
@@ -81,7 +82,7 @@ func run() -> void:
 	await start_over()
 	await damaged()
 	formats()
-	older_rules()
+	await older_rules()
 	if failures.is_empty(): print("PASS: ACC-3680 market save %d checks" % checks)
 	quit(0 if failures.is_empty() else 1)
 
@@ -183,7 +184,25 @@ func older_rules() -> void:
 	var jobs: Array=store.market.firms[0].model.s.jobs
 	for index in jobs.size(): jobs[index].due=86+index*20
 	check(store.save_local(),"the older market is written")
+	var written: Dictionary=Session.read(store.folder.path_join("market.save"))
+	written.erase("rules") # that version did not store the number of its first shift
+	check(store.write("market.save",written),"it is written as that version wrote it")
 	var opened=Session.open_local(store.folder)
+	check(await league(opened.market)=="Ranked on Profit after 1 shifts, rules version 2, class seed 0. Equal results share a rank.","a table of shifts played under older rules names those rules: "+shell.message.text)
 	check(opened.market!=null and opened.market.report.rules==2 and range(jobs.size()).all(func(index): return int(opened.market.firms[0].model.s.jobs[index].due)==86+index*20),"it opens with the due times it had")
 	opened.market.advance(Model.SHIFT_LENGTH)
 	check(opened.market.report.rules==3 and opened.market.firms[0].model.validate_state(),"it plays on under the new rules")
+	check(opened.save_local(),"the resumed market is written")
+	var again=Session.open_local(store.folder).market
+	check((await league(again)).contains("The rules changed from version 2 to version 3 during this market"),"after another restart the table still says that it mixes two rules: "+shell.message.text)
+	check(not (await league(MarketPanel.opening())).contains("changed"),"a market under one version does not")
+	L.select_locale("es")
+	check((await league(again)).contains("Las reglas cambiaron de la versión 2 a la versión 3"),"and it says so in Spanish")
+	L.select_locale("en")
+
+## The line above the league table of this market.
+func league(market) -> String:
+	shell.set_meta("market",market)
+	MarketPanel.standings(shell,"profit")
+	await settle()
+	return shell.message.text

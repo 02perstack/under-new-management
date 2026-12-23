@@ -1,5 +1,6 @@
 extends RefCounted
 const L=preload("res://game/ui/localization.gd")
+const SafetyAuthority=preload("res://game/sim/safety_authority.gd")
 
 static func cash_report(game) -> void:
 	var outlook: Dictionary=game.model.cash_outlook()
@@ -69,8 +70,13 @@ static func maintenance_report(game, index: int) -> void:
 			)
 		if work_left==0:
 			var has_spare: bool=model.s.supply.get("spares",0)>0
+			var blocked: String=SafetyAuthority.service_block(model,index)
+			if not blocked.is_empty():
+				lines.append(L.dynamic(blocked))
+				game.report_navigation_link(L.t("Authorised work"),func(): maintenance_report(game,index),func(): authorise_service(game,index))
 			if broken and not has_spare:
 				game.report_navigation_link("Order a spare part",func(): maintenance_report(game,index),game.open_inventory)
+			elif not blocked.is_empty(): pass
 			elif broken or (model.station_available(station) and model.s.cash>=model.SERVICE_COST):
 				game.report_link(L.t("Start repair · 1 spare part") if broken else L.f("Service now · %s",[money(model.SERVICE_COST)]),func():
 					game.set_status(model.service_station(index))
@@ -81,6 +87,13 @@ static func maintenance_report(game, index: int) -> void:
 			else: lines.append("Immediate service is available when the machine is idle and clear.")
 	game.report_text.text=L.show("\n\n".join(lines))
 	game.open_detail_report()
+
+## The authorisation page, already on this machine and the kind of work a repair needs.
+static func authorise_service(game, index: int) -> void:
+	var page=game.operations_desk.safety_management
+	page.tabs[0].machine=index
+	page.tabs[0].kind=SafetyAuthority.WORK_KINDS.find(SafetyAuthority.SERVICE_KIND)
+	page.open(0)
 
 static func schedule_dialog(game,index: int,last_start: int) -> void:
 	var model=game.model

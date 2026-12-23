@@ -819,10 +819,11 @@ func show_maintenance() -> void:
 	link(L.f("Switch to the %s policy",L.t(policy_label(other))),func():
 		book.policy=other
 		act(L.f("Maintenance policy: %s.",L.t(policy_label(other))),show_maintenance))
-	link(L.f("Compare reactive, planned and operator care over %dm",COMPARE_MINUTES),func():
+	if technicians==0: lines.append(L.t(Maintenance.NO_TECHNICIAN))
+	else: link(L.f("Compare reactive, planned and operator care over %dm",COMPARE_MINUTES),func():
 		last_result=policy_comparison()
 		show_maintenance())
-	if s().has("business"): link(L.f("Compare the three strategies over %d shifts",HORIZON_SHIFTS),func():
+	if technicians>0 and s().has("business"): link(L.f("Compare the three strategies over %d shifts",HORIZON_SHIFTS),func():
 		last_result=horizon_comparison()
 		show_maintenance())
 	var at: int=machine()
@@ -945,6 +946,7 @@ func policy_label(policy: String) -> String:
 
 func policy_comparison() -> Array:
 	var result: Dictionary=Maintenance.compare_policies(model(),COMPARE_MINUTES)
+	if result.has("error"): return [L.t(result.error)]
 	var rows: Array=[L.f("COMPARISON · same orders over %dm",COMPARE_MINUTES)]
 	for policy in Maintenance.POLICIES:
 		var row: Dictionary=result[policy]
@@ -1095,10 +1097,10 @@ func show_kaizen() -> void:
 		var area: Dictionary=Kaizen.area(model())
 		for item in area.items:
 			var id: String=item.id
-			if id not in b.observed: link(L.f("Observe %s at the bench",item.name),func(): act(Kaizen.observe(model(),id),back))
+			if id not in b.observed: link(L.f("Observe %s at the bench",L.t(item.name)),func(): act(Kaizen.observe(model(),id),back))
 			elif item.state=="floor":
-				link(L.f("Plan: remove %s if unused",item.name),func(): act(Kaizen.plan(model(),id,"sort",kaizen_expected),back))
-				link(L.f("Plan: give %s a location",item.name),func(): act(Kaizen.plan(model(),id,"set",kaizen_expected),back))
+				link(L.f("Plan: remove %s if unused",L.t(item.name)),func(): act(Kaizen.plan(model(),id,"sort",kaizen_expected),back))
+				link(L.f("Plan: give %s a location",L.t(item.name)),func(): act(Kaizen.plan(model(),id,"set",kaizen_expected),back))
 		link(L.f("Expected saving per task: %d min (change)",kaizen_expected),func(): kaizen_expected=kaizen_expected%5+1; show_kaizen())
 		link(L.t("Run the planned trial and measure"),func(): act(Kaizen.trial(model()),back))
 		link(L.f("Sustain owner: %s (change)",owner_name()),func(): owner_pick+=1; show_kaizen())

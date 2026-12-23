@@ -28,7 +28,7 @@ func run() -> void:
 	a_sent_crew_member_leaves_a_game_that_saves()
 	await sites_desk()
 	if failures.is_empty():
-		print("PASS: site market: the market lists size, price and rent; a nearly full site warns; a relocation quotes its cost and time, closes the floor, moves or sells the chosen machines, keeps cash, crew, orders and history, and posts balanced entries with unique refs; a second site keeps its own floor, both run on the shared clock, switches, takes the orders sent to it and survives save and reload; the Sites desk drives it ACC-740 ACC-741 ACC-742 ACC-1380 ACC-3662 (%d checks)" % checks)
+		print("PASS: site market: the market lists size, price and rent; a nearly full site warns; a relocation quotes its cost and time, closes the floor, moves or sells the chosen machines, keeps cash, crew, orders and history, and posts balanced entries with unique refs; a second site keeps its own floor, both run on the shared clock, switches, takes the orders sent to it and survives save and reload; the Sites desk drives it ACC-740 ACC-741 ACC-742 ACC-1380 ACC-4063 (%d checks)" % checks)
 	quit(1 if not failures.is_empty() else 0)
 
 

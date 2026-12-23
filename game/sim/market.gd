@@ -35,6 +35,8 @@ const LATE_MINUTES=110
 ## policy ("" for a student), checks and passes (inspections of closed shifts).
 var firms: Array[Dictionary]=[]
 var step: int=0
+## The RULES number its first shift was played under; `report.rules` has the last one.
+var first_rules: int=RULES
 ## Orders the whole market asks for in one step.
 var demand: int=0
 ## Public result of the last step: demand, unmet (orders no firm could take) and one row per firm.

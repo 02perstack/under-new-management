@@ -91,7 +91,7 @@ func open_workshop_library():
 		cases.append([c.title,c.scenario.get_basename(),c.problem+"\nAnswer it on this floor: Safety and quality desk, then Problems to solve on this floor."])
 	var installed: Array=ContentPack.scenarios()
 	for entry in installed:
-		cases.append([entry.name,"","Imported data-only case from "+entry.pack_id,JSON.stringify(entry.scenario)])
+		cases.append([entry.name,"",L.f("Imported data-only case from %s",[entry.pack_id]),JSON.stringify(entry.scenario),entry.pack_id])
 	var cards: Array=cases.map(func(entry):
 		var data=JSON.parse_string(entry[3] if entry.size()>3 else FileAccess.get_file_as_string("res://Training/%s.json" % entry[1]))
 		return Library.card(entry[1],data if data is Dictionary else {}))
@@ -113,12 +113,19 @@ func open_workshop_library():
 	briefing.custom_minimum_size=Vector2(510,150)
 	briefing.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(briefing)
+	var pack_buttons: Array=[Button.new(),Button.new()]
+	var pack_id=func() -> String:
+		var entry: Array=cases[picker.get_selected_metadata()] if picker.selected>=0 else []
+		return entry[4] if entry.size()>4 else ""
 	var describe=func(row: int):
+		for button in pack_buttons:
+			button.disabled=pack_id.call().is_empty()
+			button.tooltip_text="Choose a case from an imported pack first." if button.disabled else ""
 		if row<0: return
 		var index: int=picker.get_item_metadata(row)
 		var note: Dictionary=TeachingNotes.for_scenario(str(cases[index][1])+".json")
-		var notes_text: String="" if note.is_empty() else "\n"+L.f("Objective: %s",note.objective)+"\n"+L.f("Watch for: %s",note.watch_for)
-		briefing.text=cases[index][2]+"\n"+Library.summary(cards[index])+notes_text+L.t("\nStarting replaces the current unsaved shift.")
+		var notes_text: String="" if note.is_empty() else "\n"+L.f("Objective: %s",L.t(note.objective))+"\n"+L.f("Watch for: %s",L.t(note.watch_for))
+		briefing.text=L.dynamic(cases[index][2])+"\n"+Library.summary(cards[index])+notes_text+L.t("\nStarting replaces the current unsaved shift.")
 	picker.item_selected.connect(describe)
 	var fill=func(_changed=null):
 		picker.clear()
@@ -127,7 +134,9 @@ func open_workshop_library():
 			picker.add_item(cases[index][0])
 			picker.set_item_metadata(picker.item_count-1,index)
 		dialog.get_ok_button().disabled=picker.item_count==0
-		if picker.item_count==0: briefing.text=L.t("No case matches. Clear the search or choose any role.")
+		if picker.item_count==0:
+			describe.call(-1)
+			briefing.text=L.t("No case matches. Clear the search or choose any role.")
 		else: describe.call(0)
 	search.text_changed.connect(fill)
 	role.item_selected.connect(fill)
@@ -153,12 +162,23 @@ func open_workshop_library():
 					briefing.text=saved.error
 					confirm.queue_free()
 				else:
+					dialog.hide()
 					dialog.queue_free()
 					open_workshop_library())
 			confirm.canceled.connect(confirm.queue_free)
 			confirm.close_requested.connect(confirm.queue_free)
 			confirm.popup_centered(Vector2i(500,170))))
-	body.add_child(import_pack)
+	var pack_row=HFlowContainer.new()
+	body.add_child(pack_row)
+	pack_row.add_child(import_pack)
+	pack_buttons[0].text="Save pack to a file…"
+	pack_buttons[0].pressed.connect(func():
+		var pack: Dictionary=installed_pack(pack_id.call())
+		Exchange.save_json(dialog,pack.id+".json",JSON.stringify(pack),func(result: Dictionary):
+			briefing.text=result.error if result.has("error") else L.f("%s is saved to a file. Anyone can add it with Import scenario pack.",[pack.name])))
+	pack_buttons[1].text="Remove pack…"
+	pack_buttons[1].pressed.connect(func(): confirm_pack_removal(dialog,installed_pack(pack_id.call()),briefing))
+	for button in pack_buttons: pack_row.add_child(button)
 	var preparation=Button.new()
 	preparation.text=L.t("Changeover preparation practice…")
 	preparation.pressed.connect(func(): main.workshop_guide.open_changeover_practice(dialog))
@@ -180,6 +200,35 @@ func open_workshop_library():
 		else: briefing.text=error
 	)
 	dialog.popup_centered()
+
+
+func installed_pack(id: String) -> Dictionary:
+	return ContentPack.load_installed().packs.filter(func(pack): return pack.id==id)[0]
+
+
+## #207: names the pack and says what happens to the shifts saved from it before anything is removed.
+func confirm_pack_removal(library: Window, pack: Dictionary, briefing: Label) -> void:
+	var confirm=ConfirmationDialog.new()
+	confirm.title="Remove scenario pack"
+	confirm.ok_button_text="Remove pack"
+	confirm.dialog_autowrap=true
+	confirm.dialog_text=L.f("Remove %s (%d scenarios) from the library?\nShifts you saved from it stay in your saves and still open. The active shift is retained.\nTo use the pack again you need its file, so save it to a file first if you may want it back.",[pack.name,pack.scenarios.size()])
+	confirm.get_label().custom_minimum_size.x=468
+	library.add_child(confirm)
+	confirm.confirmed.connect(func():
+		var error: String=ContentPack.remove(pack.id)
+		if not error.is_empty():
+			briefing.text=error
+			confirm.queue_free()
+			return
+		library.hide()
+		library.queue_free()
+		main.set_status(L.f("%s is removed from the library. Your saves are unchanged.",[pack.name]))
+		open_workshop_library())
+	confirm.canceled.connect(confirm.queue_free)
+	confirm.close_requested.connect(confirm.queue_free)
+	confirm.popup_centered(Vector2i(500,220))
+	confirm.get_cancel_button().grab_focus()
 
 
 func casual_source(challenge: String) -> Dictionary:

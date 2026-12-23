@@ -2,7 +2,36 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
-## Play a day in eighteen jobs (22 December)
+## The rest of the game in Spanish (22 December)
+- Changing the language in a running game now changes every panel at once; before, the business panel and some others kept the old language until a restart.
+- Audit lines of a role day name each action in words instead of a code, in English and Spanish.
+- Facilitator notes, the learner record, the leadership debrief and more floor pages have Spanish. No native speaker has checked it.
+- The 5S page opens as a full page like the others.
+- Rooms, racks, dock doors, vehicles and yards are named in Spanish on the floor. Names you type stay as you wrote them.
+
+## Learning: see your progress, and a dilemma without points (22 December)
+- Method modules now show your first saved try beside your latest one, in plain words.
+- Method modules name your weakest outcome so far, with a button that opens the scenario to practise again.
+- A method module no longer calls work you have not tried a poor result.
+- New in the case files, as a draft nobody has reviewed: a dilemma about pressure to change a record. There are no points; you see what your choices caused.
+
+## The game on a phone held sideways (22 December)
+- On a phone held sideways the game fills the whole width, without black bars at the sides, and the shift report shows its key figures and details at a readable size.
+
+## Saves that always work, several first languages, and packs you can remove (22 December)
+- Dismantling a machine you had visited, or sending a crew member to a second site, could leave a game that refused to save. Visits, safety notes, drill lists and crew plans now follow the machine or person they name.
+- A machine with an open follow-up cannot be dismantled until the follow-up is closed. Each site now keeps its own visits, safety walk, drills and improvement event.
+- Brief a team with several first languages: from the shift huddle, give each person the support they ask for and let them say the action back.
+- Agree an adjusted work window with a colleague and a representative from the roster board, after comparing two times against next shift's work.
+- Remove an imported scenario pack from the workshop library, or save it to a file to pass on. Your saves stay as they are.
+- Once you sign someone for the stored energy of a machine, its repairs and services need an authorised person. The maintenance board says who is missing and where to settle it. Other machines are not affected. This is a draft rule, not yet reviewed.
+
+## Play a day in thirty jobs (22 December)
+- You can now play three days as the owner of a small business: a machine to buy before customers pay, a spending limit for someone else, and a good customer to turn down.
+- You can now play a whole quarter as the chief executive: a number for the board, a small limit with late consequences, and news that may never reach you.
+- You can now play four days as the chief people officer: a colleague will be missing, only one person can stand in, and the reason was told to you in private.
+- Five more role days to play: production planner, continuous improvement lead, process engineer, product design engineer and project manager (drafts, not checked by people who do these jobs).
+- Four more role days to play: sales representative, procurement officer, customer service officer and commercial manager (drafts, not checked by people who do these jobs).
 - Three more jobs can be played for a day (Learn > Role days): worker safety representative, team leader and shift supervisor. Each has five situations with no obvious answer, and the day turns out differently. No person who does these jobs has checked them yet.
 - Three more jobs can be played for a day (Learn > Role days): apprentice, maintenance technician and quality inspector. Each has five situations, and what you choose changes what happens later. No person who does these jobs has checked them yet.
 - Three more role days to play: new starter, storeperson and dispatch coordinator (drafts, not checked by people who do these jobs).
@@ -11,6 +40,10 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 - Four more role days to play: plant manager, department manager, maintenance manager and quality manager (drafts, not checked by people who do these jobs).
 - Four more role days can be played under Learn, Role days: people adviser, finance controller, internal auditor and environmental officer. They are drafts that nobody who does the job has checked yet.
 - Role days can now run into the next shift, so you see what a choice about people or money leads to.
+
+## Two tables that say what they compare (22 December)
+- The maintenance page compares policies only when there is a maintenance technician. Without one it no longer shows a floor that never breaks down, and says why.
+- The market league table names the rules version its shifts were played under, and says so when the rules changed during the market.
 
 ## Role days by area of the business (22 December)
 - Role days are grouped into five areas of the business, and each job shows its question and your best result.

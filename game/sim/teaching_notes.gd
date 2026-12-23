@@ -4,13 +4,14 @@ extends RefCounted
 ## Format: version 1, covers, title, learning_objectives[], prerequisite, debrief_questions[],
 ## common_misconceptions[], assessment_can_claim, assessment_cannot_claim. Notes are facilitator text, not scoring.
 const DIR="res://Training/cases/"
+## Files a player works through alone, with no facilitator: the campaign's own questions (#441) and the dilemmas (#541).
+const PLAYED_ALONE=["programme-checks.json","dilemmas.json"]
 const LISTS=["learning_objectives","debrief_questions","common_misconceptions"]
 const TEXTS=["title","prerequisite","assessment_can_claim","assessment_cannot_claim"]
 
 static func case_files() -> Array[String]:
 	var out: Array[String]=[]
-	# The campaign's own questions (#441) are played alone, not run by a facilitator.
-	for f in DirAccess.get_files_at(DIR): if f.ends_with(".json") and f!="programme-checks.json": out.append(f)
+	for f in DirAccess.get_files_at(DIR): if f.ends_with(".json") and f not in PLAYED_ALONE: out.append(f)
 	out.sort()
 	return out
 

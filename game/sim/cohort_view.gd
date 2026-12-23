@@ -99,8 +99,8 @@ static func evaluate(record: Dictionary, rule: Dictionary, policy: String="best"
 		for c in rule.mandatory_cases: total+=scores[c]
 		mean=total/rule.mandatory_cases.size()
 		for c in rule.mandatory_cases:
-			if scores[c]<float(rule.get("case_floor",0)): reasons.append("%s scored %.1f, below the case floor of %.1f" % [c,scores[c],float(rule.case_floor)])
-		if mean<rule.min_score: reasons.append("mean %.1f is below %.1f" % [mean,float(rule.min_score)])
+			if scores[c]<float(rule.get("case_floor",0)): reasons.append("%s scored %s, below the case floor of %s" % [c,"%.1f" % scores[c],"%.1f" % float(rule.case_floor)])
+		if mean<rule.min_score: reasons.append("mean %s is below %s" % ["%.1f" % mean,"%.1f" % float(rule.min_score)])
 	return {"passes":reasons.is_empty() and mean!=null,"reasons":reasons,"mean":mean,"missing":missing}
 
 ## #66: the team result file, in the comparison export's format. The menu's own export exists only in debug builds.

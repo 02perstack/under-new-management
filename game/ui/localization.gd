@@ -66,6 +66,7 @@ const PILOT={
 const Packs=preload("res://game/ui/translation_pack.gd")
 const Learning=preload("res://game/ui/learning_es.gd")
 const EventText=preload("res://game/sim/event_text.gd")
+const WorkplaceCatalogue=preload("res://game/sim/workplace_catalogue.gd")
 const TABLES=[PILOT,Es.UI,Es.EVENTS,Es.HUD,Es.CREW,Es.CATALOGUE,Es.PLACE,Es.REPORT,Es.POLISH,Es.INVESTIGATION,Es.PLANNER,Es.PRODUCTION,Es.STATEMENTS,Es.RITUALS,Es.CLASSROOM,Learning.TEXT]
 
 static var installed: Translation
@@ -337,12 +338,24 @@ static func stage_long(index: int, stage: Dictionary) -> String:
 static func department_name(department: Dictionary) -> String:
 	return catalogue("department.%s.name" % str(department.get("id","")),str(department.get("name","")))
 
-## A room or site name typed into a scenario: translated when it matches a catalogue row name.
-static func site_name(english: String, catalogue_data: Dictionary) -> String:
+## The name of a room, rack, dock door, vehicle or yard, for display only: saves keep the English one. A name the
+## game gives (a catalogue row, a name in Es.PLACES, or either with a number or rack letter after it) is
+## translated; any other name was typed by somebody and stays as written.
+static func site_name(english: String) -> String:
 	if not spanish(): return english
-	for section in ["rooms","storage","handling","packing","site"]:
-		for row in catalogue_data.get(section,[]):
-			if str(row.get("name",""))==english: return row_text(row,"name")
+	var base: String=english
+	var tail: String=""
+	for attempt in 2:
+		if Es.PLACES.has(base): return str(Es.PLACES[base])+tail
+		for section in ["rooms","storage","handling","packing","site"]:
+			for row in WorkplaceCatalogue.data().get(section,[]):
+				if str(row.get("name",""))==base: return row_text(row,"name")+tail
+		var space: int=english.rfind(" ")
+		if space<1 or space==english.length()-1: break
+		tail=english.substr(space)
+		var number: String=tail.substr(2) if tail.unicode_at(1)>=65 and tail.unicode_at(1)<=90 else tail.substr(1)
+		if not number.is_empty() and not number.is_valid_int(): break
+		base=english.left(space)
 	return english
 
 ## Translates simulation-composed English text line by line (crew events, customer memory).
@@ -398,6 +411,7 @@ static func line(text: String, depth: int=0, misses=null) -> String:
 			for index in event[1].size():
 				var value: String=event[1][index]
 				if event[2][index]=="t": value=line(value,depth+1,misses)
+				elif event[2][index]=="o" and misses==null: value=site_name(value)
 				elif event[2][index]=="l": value=", ".join(Array(value.split(", ")).map(func(item): return line(item,depth+1,misses)))
 				values.append(value)
 			if not entry.is_empty(): entry={"text":EventText.text_form(entry.text),"order":entry.order}
@@ -424,7 +438,7 @@ static func line(text: String, depth: int=0, misses=null) -> String:
 		for part in parts.size(): parts[part]=line(parts[part],depth+1,misses) if not parts[part].is_empty() else ""
 		return " · ".join(parts)
 	if misses!=null: misses.append(text)
-	return text
+	return text if misses!=null else site_name(text)
 
 static func spanish_entry(text: String) -> String:
 	for table in TABLES:

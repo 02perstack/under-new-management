@@ -22319,7 +22319,7 @@
     "description": "#451: every role day that can be played is tested from its data alone, whoever wrote it",
     "release": "v1",
     "owner": "Learning",
-    "acceptance": "role_day_tests.gd: for every role with moments, each question stops with a full text and two or more options; the picks in play_best meet every goal; every day one pick away from it finishes in a valid state with no unfilled text; at least three days differ in what they measure; every option is also part of a day that misses a goal; the Spanish day is complete.",
+    "acceptance": "role_day_floor, _planning, _customers, _office and _management_tests.gd: for every role with moments, each question stops with a full text and two or more options; the picks in play_best meet every goal; every day one pick away from it finishes in a valid state with no unfilled text; at least three days differ in what they measure; every option is also part of a day that misses a goal; the Spanish day is complete.",
     "status": "implemented",
     "sources": [
       "tests/role_day_tests.gd",
@@ -22327,7 +22327,11 @@
       "docs/ROLE_DAYS.md"
     ],
     "tests": [
-      "tests/role_day_tests.gd"
+      "tests/role_day_floor_tests.gd",
+      "tests/role_day_planning_tests.gd",
+      "tests/role_day_customers_tests.gd",
+      "tests/role_day_office_tests.gd",
+      "tests/role_day_management_tests.gd"
     ],
     "dependencies": [],
     "next_action": "Automated checks only. The suite grows by a few seconds for each playable role."
@@ -22343,13 +22347,13 @@
       "game/sim/role_day.gd"
     ],
     "tests": [
-      "tests/role_day_tests.gd"
+      "tests/role_day_floor_tests.gd"
     ],
     "dependencies": [
       "ACC-3780"
     ],
     "next_action": "Automated checks and agent-viewed pictures only. No person who does this job has checked the day.",
-    "acceptance": "role_day_tests.gd: the shared loop plays this day from its data: five moments about a loose guard; stopping it first, keeping the name you were given, waiting for a written check and asking before naming anyone meets all four goals, and no single choice does."
+    "acceptance": "role_day_floor_tests.gd: the shared loop plays this day from its data: five moments about a loose guard; stopping it first, keeping the name you were given, waiting for a written check and asking before naming anyone meets all four goals, and no single choice does."
   },
   {
     "id": "ACC-3782",
@@ -22362,13 +22366,13 @@
       "game/sim/role_day.gd"
     ],
     "tests": [
-      "tests/role_day_tests.gd"
+      "tests/role_day_floor_tests.gd"
     ],
     "dependencies": [
       "ACC-3780"
     ],
     "next_action": "Automated checks and agent-viewed pictures only. No person who does this job has checked the day.",
-    "acceptance": "role_day_tests.gd: the shared loop plays this day from its data: five moments about a repair, a lesson, a signature, a crooked screw and a quality hold that is not yours to place; goals read orders delivered, whether the learner was seen doing the job, readiness to speak up and whether the cause was put right."
+    "acceptance": "role_day_floor_tests.gd: the shared loop plays this day from its data: five moments about a repair, a lesson, a signature, a crooked screw and a quality hold that is not yours to place; goals read orders delivered, whether the learner was seen doing the job, readiness to speak up and whether the cause was put right."
   },
   {
     "id": "ACC-3783",
@@ -22381,18 +22385,18 @@
       "game/sim/role_day.gd"
     ],
     "tests": [
-      "tests/role_day_tests.gd"
+      "tests/role_day_floor_tests.gd"
     ],
     "dependencies": [
       "ACC-3780"
     ],
     "next_action": "Automated checks and agent-viewed pictures only. No person who does this job has checked the day.",
-    "acceptance": "role_day_tests.gd: the shared loop plays this day from its data: five moments about servicing, lateness, a manager who goes around you, material and the handover; goals read orders over both shifts, stock left, what the next lead was told, and trust."
+    "acceptance": "role_day_floor_tests.gd: the shared loop plays this day from its data: five moments about servicing, lateness, a manager who goes around you, material and the handover; goals read orders over both shifts, stock left, what the next lead was told, and trust."
   },
   {
     "id": "ACC-3800",
     "description": "#455: play a day as the maintenance technician",
-    "acceptance": "role_day_tests.gd: the shared loop plays this day from its data: five moments about one spare for two machines, asking for the next one, a failed guard switch, a service that is due and an empty shelf; goals read who worked at the failed guard, breakdowns, orders on time and the shelf, and no single choice meets them all.",
+    "acceptance": "role_day_floor_tests.gd: the shared loop plays this day from its data: five moments about one spare for two machines, asking for the next one, a failed guard switch, a service that is due and an empty shelf; goals read who worked at the failed guard, breakdowns, orders on time and the shelf, and no single choice meets them all.",
     "release": "v1",
     "owner": "Learning",
     "status": "implemented",
@@ -22401,7 +22405,7 @@
       "game/sim/role_day.gd"
     ],
     "tests": [
-      "tests/role_day_tests.gd"
+      "tests/role_day_floor_tests.gd"
     ],
     "dependencies": [
       "ACC-3780"
@@ -22411,7 +22415,7 @@
   {
     "id": "ACC-3801",
     "description": "#456: play a day as the quality inspector",
-    "acceptance": "role_day_tests.gd: the shared loop plays this day from its data: five moments about metal without its certificate, a machine setup outside the limit, pressure to let it go, the cause on a report and a measuring tool that reads wrong; goals read when the metal was measured, whether the setup was checked, orders on time, a colleague's readiness to speak up and the second measurement.",
+    "acceptance": "role_day_floor_tests.gd: the shared loop plays this day from its data: five moments about metal without its certificate, a machine setup outside the limit, pressure to let it go, the cause on a report and a measuring tool that reads wrong; goals read when the metal was measured, whether the setup was checked, orders on time, a colleague's readiness to speak up and the second measurement.",
     "release": "v1",
     "owner": "Learning",
     "status": "implemented",
@@ -22420,7 +22424,7 @@
       "game/sim/role_day.gd"
     ],
     "tests": [
-      "tests/role_day_tests.gd"
+      "tests/role_day_floor_tests.gd"
     ],
     "dependencies": [
       "ACC-3780"
@@ -22430,7 +22434,7 @@
   {
     "id": "ACC-3802",
     "description": "#454: play a day as the apprentice",
-    "acceptance": "role_day_tests.gd: the shared loop plays this day from its data: five moments about when to have a lesson, how much of it, a guard tied open, a signature offered for later and your own mistake; goals read a real sign-off by a qualified person, the four parts of the lesson, who worked at the open guard and work sent back.",
+    "acceptance": "role_day_floor_tests.gd: the shared loop plays this day from its data: five moments about when to have a lesson, how much of it, a guard tied open, a signature offered for later and your own mistake; goals read a real sign-off by a qualified person, the four parts of the lesson, who worked at the open guard and work sent back.",
     "release": "v1",
     "owner": "Learning",
     "status": "implemented",
@@ -22439,7 +22443,7 @@
       "game/sim/role_day.gd"
     ],
     "tests": [
-      "tests/role_day_tests.gd"
+      "tests/role_day_floor_tests.gd"
     ],
     "dependencies": [
       "ACC-3780"
@@ -22451,14 +22455,14 @@
     "description": "#457: a storeperson's day can be played: a short delivery, a full receiving area, kits on hold, a near miss with your own trolley, and an offer that is the buyer's to accept.",
     "release": "v1",
     "owner": "#457",
-    "acceptance": "role_day_tests.gd plays the best picks and every day one pick away from them on the Two Loads, One Dock scenario: each leaves a valid state, picks change the measured minutes at the door, orders on time, concerns recorded and express loads bought, the named picks meet all four goals, and no option meets every goal by itself. Kits that have not been inspected cannot be released.",
+    "acceptance": "role_day_floor_tests.gd plays the best picks and every day one pick away from them on the Two Loads, One Dock scenario: each leaves a valid state, picks change the measured minutes at the door, orders on time, concerns recorded and express loads bought, the named picks meet all four goals, and no option meets every goal by itself. Kits that have not been inspected cannot be released.",
     "status": "implemented",
     "sources": [
       "Training/roles/role-days.json",
       "game/sim/role_day.gd"
     ],
     "tests": [
-      "tests/role_day_tests.gd"
+      "tests/role_day_floor_tests.gd"
     ],
     "dependencies": [
       "ACC-3300"
@@ -22470,14 +22474,14 @@
     "description": "#458: a dispatch coordinator's day can be played: one extra van a day, two orders that cannot both be saved, and what the customers are told.",
     "release": "v1",
     "owner": "#458",
-    "acceptance": "role_day_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, picks change which orders arrive on time, whether the paid van leaves empty and how many late customers were not told, the named picks meet all three goals, and no option meets every goal by itself. A second van is refused.",
+    "acceptance": "role_day_floor_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, picks change which orders arrive on time, whether the paid van leaves empty and how many late customers were not told, the named picks meet all three goals, and no option meets every goal by itself. A second van is refused.",
     "status": "implemented",
     "sources": [
       "Training/roles/role-days.json",
       "game/sim/role_day.gd"
     ],
     "tests": [
-      "tests/role_day_tests.gd"
+      "tests/role_day_floor_tests.gd"
     ],
     "dependencies": [
       "ACC-3300"
@@ -22489,14 +22493,14 @@
     "description": "#453: a new starter's day can be played: a rushed induction, supervised practice in four steps, and a loose guard.",
     "release": "v1",
     "owner": "#453",
-    "acceptance": "role_day_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, picks change the learning steps done, the minutes someone works beside the loose guard and whether it is repaired, the named picks meet all three goals, and no option meets every goal by itself. A player who was never shown the stop button cannot stop the machine at once.",
+    "acceptance": "role_day_floor_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, picks change the learning steps done, the minutes someone works beside the loose guard and whether it is repaired, the named picks meet all three goals, and no option meets every goal by itself. A player who was never shown the stop button cannot stop the machine at once.",
     "status": "implemented",
     "sources": [
       "Training/roles/role-days.json",
       "game/sim/role_day.gd"
     ],
     "tests": [
-      "tests/role_day_tests.gd"
+      "tests/role_day_floor_tests.gd"
     ],
     "dependencies": [
       "ACC-3300"
@@ -22508,14 +22512,14 @@
     "description": "#488: a plant manager's day can be played: a $700 spending limit that cannot pay for both the metal and an overdue service, a crew that may or may not speak up, and the morning after.",
     "release": "v1",
     "owner": "#488",
-    "acceptance": "role_day_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, the named picks meet every goal, no option meets every goal by itself, and picks change orders delivered on time, whether a machine breaks down and the minutes someone works beside a loose guard.",
+    "acceptance": "role_day_management_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, the named picks meet every goal, no option meets every goal by itself, and picks change orders delivered on time, whether a machine breaks down and the minutes someone works beside a loose guard.",
     "status": "implemented",
     "sources": [
       "Training/roles/role-days.json",
       "game/sim/role_day.gd"
     ],
     "tests": [
-      "tests/role_day_tests.gd"
+      "tests/role_day_management_tests.gd"
     ],
     "dependencies": [
       "ACC-3300"
@@ -22527,14 +22531,14 @@
     "description": "#463: a department manager's day can be played: the floor lead is away, someone must learn the slowest step, someone must be allowed to decide, and the lead comes back.",
     "release": "v1",
     "owner": "#463",
-    "acceptance": "role_day_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, the named picks meet every goal, no option meets every goal by itself, and picks change orders delivered on time, how many people can assemble, how long a stopped machine waits for a decision and what two people think of you. Someone who knows only one job cannot be put in charge of the floor.",
+    "acceptance": "role_day_management_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, the named picks meet every goal, no option meets every goal by itself, and picks change orders delivered on time, how many people can assemble, how long a stopped machine waits for a decision and what two people think of you. Someone who knows only one job cannot be put in charge of the floor.",
     "status": "implemented",
     "sources": [
       "Training/roles/role-days.json",
       "game/sim/role_day.gd"
     ],
     "tests": [
-      "tests/role_day_tests.gd"
+      "tests/role_day_management_tests.gd"
     ],
     "dependencies": [
       "ACC-3300"
@@ -22546,14 +22550,14 @@
     "description": "#467: a maintenance manager's day can be played: one fitter, one spare part, a broken machine and two overdue services, a favour asked, and a switch that must be tested before the restart.",
     "release": "v1",
     "owner": "#467",
-    "acceptance": "role_day_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, the named picks meet every goal, no option meets every goal by itself, and picks change orders delivered on time, breakdowns, how long the machine stands still and whether a colleague goes on reporting noises.",
+    "acceptance": "role_day_management_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, the named picks meet every goal, no option meets every goal by itself, and picks change orders delivered on time, breakdowns, how long the machine stands still and whether a colleague goes on reporting noises.",
     "status": "implemented",
     "sources": [
       "Training/roles/role-days.json",
       "game/sim/role_day.gd"
     ],
     "tests": [
-      "tests/role_day_tests.gd"
+      "tests/role_day_management_tests.gd"
     ],
     "dependencies": [
       "ACC-3300"
@@ -22565,14 +22569,14 @@
     "description": "#468: a quality manager's day can be played: a supplier doubts one delivery, and you choose what to hold, how to find out, what to answer the plant manager and what customers hear.",
     "release": "v1",
     "owner": "#468",
-    "acceptance": "role_day_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, the named picks meet every goal, no option meets every goal by itself, and picks change orders that leave with parts nobody has measured, orders delivered on time and whether customers hear the reason. After a failed sample the delivery cannot be released unmeasured.",
+    "acceptance": "role_day_management_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, the named picks meet every goal, no option meets every goal by itself, and picks change orders that leave with parts nobody has measured, orders delivered on time and whether customers hear the reason. After a failed sample the delivery cannot be released unmeasured.",
     "status": "implemented",
     "sources": [
       "Training/roles/role-days.json",
       "game/sim/role_day.gd"
     ],
     "tests": [
-      "tests/role_day_tests.gd"
+      "tests/role_day_management_tests.gd"
     ],
     "dependencies": [
       "ACC-3300"
@@ -22584,14 +22588,14 @@
     "description": "#484 (#451): the people adviser is a playable day",
     "release": "v1",
     "owner": "Safety and training content",
-    "acceptance": "role_day_tests.gd: the shared loop plays the day through; the picks named in play_best meet every goal, other picks miss some, no single option meets every goal by itself, texts exist in English and Spanish, and every reached state is valid. The day runs on the simulation's own leave requests, notices, retention commitments, training and trust.",
+    "acceptance": "role_day_office_tests.gd: the shared loop plays the day through; the picks named in play_best meet every goal, other picks miss some, no single option meets every goal by itself, texts exist in English and Spanish, and every reached state is valid. The day runs on the simulation's own leave requests, notices, retention commitments, training and trust.",
     "status": "implemented",
     "sources": [
       "game/sim/role_day.gd",
       "Training/roles/role-days.json"
     ],
     "tests": [
-      "tests/role_day_tests.gd"
+      "tests/role_day_office_tests.gd"
     ],
     "dependencies": [],
     "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person who does the job."
@@ -22601,14 +22605,14 @@
     "description": "#483 (#451): the finance controller is a playable day",
     "release": "v1",
     "owner": "Safety and training content",
-    "acceptance": "role_day_tests.gd: the shared loop plays the day through; the picks named in play_best meet every goal, other picks miss some, no single option meets every goal by itself, texts exist in English and Spanish, and every reached state is valid. The day runs on the simulation's own invoices, late-order prices, payment terms, emergency loan and machine wear; the lowest bank balance is measured every minute.",
+    "acceptance": "role_day_office_tests.gd: the shared loop plays the day through; the picks named in play_best meet every goal, other picks miss some, no single option meets every goal by itself, texts exist in English and Spanish, and every reached state is valid. The day runs on the simulation's own invoices, late-order prices, payment terms, emergency loan and machine wear; the lowest bank balance is measured every minute.",
     "status": "implemented",
     "sources": [
       "game/sim/role_day.gd",
       "Training/roles/role-days.json"
     ],
     "tests": [
-      "tests/role_day_tests.gd"
+      "tests/role_day_office_tests.gd"
     ],
     "dependencies": [],
     "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person who does the job."
@@ -22618,14 +22622,14 @@
     "description": "#485 (#451): the internal auditor is a playable day",
     "release": "v1",
     "owner": "Safety and training content",
-    "acceptance": "role_day_tests.gd: the shared loop plays the day through; the picks named in play_best meet every goal, other picks miss some, no single option meets every goal by itself, texts exist in English and Spanish, and every reached state is valid. The day runs on the delegation audit trail, spending limits, safety reports, trust and next-shift verification.",
+    "acceptance": "role_day_office_tests.gd: the shared loop plays the day through; the picks named in play_best meet every goal, other picks miss some, no single option meets every goal by itself, texts exist in English and Spanish, and every reached state is valid. The day runs on the delegation audit trail, spending limits, safety reports, trust and next-shift verification.",
     "status": "implemented",
     "sources": [
       "game/sim/role_day.gd",
       "Training/roles/role-days.json"
     ],
     "tests": [
-      "tests/role_day_tests.gd"
+      "tests/role_day_office_tests.gd"
     ],
     "dependencies": [],
     "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person who does the job."
@@ -22635,14 +22639,14 @@
     "description": "#476 (#451): the environmental officer is a playable day",
     "release": "v1",
     "owner": "Safety and training content",
-    "acceptance": "role_day_tests.gd: the shared loop plays the day through; the picks named in play_best meet every goal, other picks miss some, no single option meets every goal by itself, texts exist in English and Spanish, and every reached state is valid. The day runs on the machines' metered electricity, held stock that is checked, returned or scrapped, safety reports and trust.",
+    "acceptance": "role_day_office_tests.gd: the shared loop plays the day through; the picks named in play_best meet every goal, other picks miss some, no single option meets every goal by itself, texts exist in English and Spanish, and every reached state is valid. The day runs on the machines' metered electricity, held stock that is checked, returned or scrapped, safety reports and trust.",
     "status": "implemented",
     "sources": [
       "game/sim/role_day.gd",
       "Training/roles/role-days.json"
     ],
     "tests": [
-      "tests/role_day_tests.gd"
+      "tests/role_day_office_tests.gd"
     ],
     "dependencies": [],
     "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person who does the job."
@@ -22652,16 +22656,725 @@
     "description": "#451: part of a role day choice can land later, and an option can be refused",
     "release": "v1",
     "owner": "Safety and training content",
-    "acceptance": "role_day_tests.gd: the playable days whose choices land later (finance controller, internal auditor, environmental officer) and the auditor day in which a check is refused for want of a finding are played to the end in valid states, with every text filled in English and Spanish.",
+    "acceptance": "role_day_office_tests.gd: the playable days whose choices land later (finance controller, internal auditor, environmental officer) and the auditor day in which a check is refused for want of a finding are played to the end in valid states, with every text filled in English and Spanish.",
     "status": "implemented",
     "sources": [
       "game/sim/role_day.gd",
       "Training/roles/role-days.json"
     ],
     "tests": [
-      "tests/role_day_tests.gd"
+      "tests/role_day_office_tests.gd"
     ],
     "dependencies": [],
     "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person who does the job."
+  },
+  {
+    "id": "ACC-3940",
+    "description": "#486 (#451): the small business owner is a playable three days",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "role_day_management_tests.gd: the shared loop plays the day through; the picks named in play_best meet every goal, other picks miss some, no single option meets every goal by itself, texts exist in English and Spanish, and every reached state is valid. Orders kept, the lowest bank balance, loads ordered by others and Mara's readiness to speak up are read from the simulation; nobody can order material while only the owner may.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/role_day.gd",
+      "Training/roles/role-days.json"
+    ],
+    "tests": [
+      "tests/role_day_management_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person who does the job."
+  },
+  {
+    "id": "ACC-3941",
+    "description": "#494 (#451): the chief executive is a playable quarter in four parts",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "role_day_management_tests.gd: the shared loop plays the day through; the picks named in play_best meet every goal, other picks miss some, no single option meets every goal by itself, texts exist in English and Spanish, and every reached state is valid. A crew member put under pressure does not report a loose guard and the player learns of it only in the debrief; after an hour of listening it is reported, the machine is stopped and checked. The number given to the board, the orders kept and broken machines are read from the simulation.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/role_day.gd",
+      "Training/roles/role-days.json"
+    ],
+    "tests": [
+      "tests/role_day_management_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person who does the job."
+  },
+  {
+    "id": "ACC-3942",
+    "description": "#491 (#451): the chief people officer is a playable four days",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "role_day_management_tests.gd: the shared loop plays the day through; the picks named in play_best meet every goal, other picks miss some, no single option meets every goal by itself, texts exist in English and Spanish, and every reached state is valid. Courses, the colleague's absence, tiredness, the first finished assemblies and readiness to speak up are read from the simulation. Without a second assembler one person ends exhausted and fewer orders leave on time; a name goes on the list only after three recorded assemblies.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/role_day.gd",
+      "Training/roles/role-days.json"
+    ],
+    "tests": [
+      "tests/role_day_management_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and agent-viewed pictures only. Not reviewed by a person who does the job."
+  },
+  {
+    "id": "ACC-4060",
+    "description": "#118: the maintenance policies are compared only while someone can repair a machine",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "acceptance": "operations_desk_tests.gd: with work orders on and no maintenance technician neither comparison is offered, the page says why, and compare_policies returns that reason instead of a floor without breakdowns. maintenance_horizon_tests.gd: a comparison over several shifts stops, with the reason, when the only technician leaves.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/maintenance.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/operations_desk_tests.gd",
+      "tests/maintenance_horizon_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; no person has reviewed it."
+  },
+  {
+    "id": "ACC-4061",
+    "description": "#133: the market league table names the rules its shifts were played under",
+    "release": "v1",
+    "owner": "Growth and general management",
+    "acceptance": "market_save_tests.gd: a market saved under rules 2 is labelled with version 2; once a shift is played under version 3 the table says that the rules changed and that it must not be compared with a market under one version, also after another restart and in Spanish; a market under one version does not say so.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market.gd",
+      "game/sim/market_session.gd",
+      "game/ui/market_panel.gd"
+    ],
+    "tests": [
+      "tests/market_save_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; no person has reviewed it."
+  },
+  {
+    "id": "ACC-4062",
+    "description": "#451: the playable role days are tested in five suites side by side",
+    "release": "v1",
+    "owner": "Safety and training content",
+    "acceptance": "role_day_floor, _planning, _customers, _office and _management_tests.gd play the days of their areas with the shared loop in role_day_case.gd; role_day_screen_tests.gd checks that every area of the business is played by exactly one existing suite.",
+    "status": "implemented",
+    "sources": [
+      "tests/role_day_case.gd"
+    ],
+    "tests": [
+      "tests/role_day_screen_tests.gd",
+      "tests/role_day_floor_tests.gd",
+      "tests/role_day_planning_tests.gd",
+      "tests/role_day_customers_tests.gd",
+      "tests/role_day_office_tests.gd",
+      "tests/role_day_management_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only; no person has reviewed it."
+  },
+  {
+    "id": "ACC-3900",
+    "description": "#465: a continuous improvement lead's two days can be played: who stops for twenty minutes to improve one bench, what is tried, and who keeps it that way.",
+    "release": "v1",
+    "owner": "#465",
+    "acceptance": "role_day_planning_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, picks change the minutes spent looking for things, the orders on time and whether the gain is still there a shift later, the named picks meet every goal, and no option meets every goal by itself.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_planning_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-3901",
+    "description": "#464: a production planner's two days can be played: short pallets, a machine due for service, a rush order, an hour off for a colleague and one number for sales.",
+    "release": "v1",
+    "owner": "#464",
+    "acceptance": "role_day_planning_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, picks change the sheets left, the orders on time on both days and whether the promised number comes true, the named picks meet every goal, and no option meets every goal by itself.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_planning_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-3902",
+    "description": "#470: a process engineer's two days can be played: the machine everyone blames, a change tried on a copy of the running floor, a cable across a walkway and a claim for the notice board.",
+    "release": "v1",
+    "owner": "#470",
+    "acceptance": "role_day_planning_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, picks change the machine layout, the orders on time on the second day and the minutes somebody works beside the cable, the named picks meet every goal, and no option meets every goal by itself.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_planning_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-3903",
+    "description": "#471: a product design engineer's two days can be played: a stronger part, orders already on the floor, a parts list, a heavier lift and a colleague's idea.",
+    "release": "v1",
+    "owner": "#471",
+    "acceptance": "role_day_planning_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, picks change the product revision, the sheets used, the orders on time on both days and the minutes worked while the lifting is unsolved, the named picks meet every goal, and no option meets every goal by itself.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_planning_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-3904",
+    "description": "#472: a project manager's two days can be played: where a new machine stands, when it is fitted, a missing guard, an extra bill and a success nobody has measured.",
+    "release": "v1",
+    "owner": "#472",
+    "acceptance": "role_day_planning_tests.gd plays the best picks and every day one pick away from them: each leaves a valid state, picks change where and when the machine is installed, the orders on time on both days and whether it stands still until its guard is on, the named picks meet every goal, and no option meets every goal by itself.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_planning_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-3960",
+    "description": "#479: a sales representative's day can be played: two customers want the one extra place in the next shift, and the player settles date and price, answers the other customer and arranges the cutting machine's service.",
+    "release": "v1",
+    "owner": "#479",
+    "acceptance": "role_day_customers_tests.gd plays the best picks and days one pick away from them: each leaves a valid state, the named picks meet every goal and no option meets every goal by itself. The minutes Jules quotes in the text equal the simulation's own projection, and the text's six regular orders equal the next shift's order count.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_customers_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-3961",
+    "description": "#473: a procurement officer's day can be played: two loads within a spending limit, a load of the wrong grade, a signature or a split order, a colleague's phone order, and the stock for the next shift.",
+    "release": "v1",
+    "owner": "#473",
+    "acceptance": "role_day_customers_tests.gd plays the best picks and days one pick away from them: each leaves a valid state, the named picks meet every goal and no option meets every goal by itself. The eight orders in the text equal the next shift's order count.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_customers_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-3962",
+    "description": "#480: a customer service officer's day can be played: two complaints about one hinge, the person who may hold Assembly, calls about late orders and about the fault, one refund a day, and a customer who wants a name.",
+    "release": "v1",
+    "owner": "#480",
+    "acceptance": "role_day_customers_tests.gd plays the best picks and days one pick away from them: each leaves a valid state, the named picks meet every goal and no option meets every goal by itself. Cabinets that left with the old setting, customers told and orders refunded are counted from the simulation.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_customers_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-3963",
+    "description": "#481: a commercial manager's day can be played: standing terms with one large customer, custom or plain orders, a discount promised above a limit, and the rule for which order goes first.",
+    "release": "v1",
+    "owner": "#481",
+    "acceptance": "role_day_customers_tests.gd plays the best picks and days one pick away from them: each leaves a valid state, the named picks meet every goal and no option meets every goal by itself. Money, regular orders on time and the agreed order's delivery are measured after two shifts of the simulation.",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_customers_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3300"
+    ],
+    "next_action": "No person who does the job has checked it. A player should try it and say whether the choices feel fair."
+  },
+  {
+    "id": "ACC-4063",
+    "description": "Dismantling a machine, undoing a layout change, opening a second site or switching site never leaves a game that cannot be saved",
+    "release": "v1",
+    "owner": "Simulation",
+    "acceptance": "site_market_tests.gd visits and notes machines, removes the last and the first one, undoes and redoes it, sends a crew member named in visits, drill lists and the crew plan to a second site and switches both ways; the save check passes each time. A machine or person with an open follow-up is refused with a reason, and a switch that would break saving is refused.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/sim/people.gd",
+      "game/sim/site_market.gd",
+      "game/sim/safety_walk.gd"
+    ],
+    "tests": [
+      "tests/site_market_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-4040",
+    "description": "#543: brief a team that shares no first language",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "From the shift huddle the player shares today's items, gives each person the support they ask for and allows time for each to say the action back. Missing or wrong support, or too little time, is refused with a reason and changes nothing. The held briefing is recorded with its person-minutes and one owned action. English and Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shift_rituals.gd",
+      "game/sim/huddle.gd"
+    ],
+    "tests": [
+      "tests/shift_rituals_tests.gd",
+      "tests/huddle_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person plays it. The support each colleague asks for follows the crew list order, not a written story."
+  },
+  {
+    "id": "ACC-4041",
+    "description": "#543: agree an adjusted work window",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "From the roster board the player compares the time a colleague asks for with another time against next shift's work, records both answers and reserves the time only when the colleague and a different representative agree and the work stays covered. Each refusal gives its reason. English and Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/adjustment_page.gd",
+      "game/ui/people_surface.gd",
+      "game/sim/people.gd"
+    ],
+    "tests": [
+      "tests/shift_rituals_tests.gd",
+      "tests/people_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person plays it."
+  },
+  {
+    "id": "ACC-4042",
+    "description": "#207: remove an imported scenario pack, or save it to a file",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "In the workshop library both buttons work on the pack of the chosen case and are off for built-in cases. The saved file is accepted by Import. Removal asks first, names the pack and says its saves stay; cancel keeps the pack; a save made from the pack is byte for byte the same afterwards and still loads; a failed write keeps the library.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/content_pack.gd",
+      "game/ui/casual_mode.gd"
+    ],
+    "tests": [
+      "tests/content_pack_tests.gd",
+      "tests/extension_ui_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Criteria 1 and 2 of #207 (own product, own campaign) are not built."
+  },
+  {
+    "id": "ACC-4043",
+    "description": "#445: once someone is signed for a machine's stored energy, its repairs and services need an authorised person (draft)",
+    "release": "v1",
+    "owner": "Operations",
+    "acceptance": "After someone is authorised for stored energy on a machine, a repair or service there starts only while one person is at work, competent and authorised for it. The refusal gives the reason and the way out, spends nothing, and the maintenance board links to the page. Planned services and work orders wait and say why; a working machine keeps running meanwhile. Other machines, and saves from before the rule, work as before. The rule survives save and load and withdrawal of the signature.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_authority.gd",
+      "game/sim/simulation.gd",
+      "game/sim/maintenance.gd",
+      "game/ui/operations_ui.gd",
+      "game/ui/safety_tabs/authorised_work.gd"
+    ],
+    "tests": [
+      "tests/safety_authority_tests.gd",
+      "tests/safety_management_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft, not reviewed. Tier 2: needs three sources and the owner's sign-off."
+  },
+  {
+    "id": "ACC-4044",
+    "description": "#1257: the player simplifies a product with the panel's own controls",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "The Products panel shows today's design, the simpler one and one more machine side by side; ticking the box spends nothing, saving pays the engineering once and leaves released orders unchanged; a product without a simpler design offers none.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/product_ui.gd"
+    ],
+    "tests": [
+      "tests/product_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-4045",
+    "description": "#1350: the game refuses automated play with an unsafe profile folder",
+    "release": "v1",
+    "owner": "Quality",
+    "acceptance": "The real game started with --qa and one of the five profile folders outside harness/runtime stops with exit code 1 and the reason, and writes nothing to that folder.",
+    "status": "implemented",
+    "sources": [
+      "game/automation_profile.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/save_recovery_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-4046",
+    "description": "#1352: spare part, repair and preventive service from the machine card",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "In the Functioning shop the player orders one spare part from the first view of the Stock Terminal, repairs the broken machine and starts a preventive service on an idle one; a second spare cannot be ordered while one is on its way.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/operations_ui.gd",
+      "game/ui/hud_panels.gd"
+    ],
+    "tests": [
+      "tests/machine_inspector_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-4047",
+    "description": "#1041: layout compare, shift-change time and order revisions can be reached in the game",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "The planner compares layouts with labour, transfer and dispatch apart, the shift plan sets the shift-change time, and the product desk makes a new item revision.",
+    "status": "implemented",
+    "sources": [
+      "game/planner/site_editor.gd",
+      "game/ui/shift_plan_ui.gd",
+      "game/ui/production_surface.gd"
+    ],
+    "tests": [
+      "tests/building_gap_tests.gd",
+      "tests/shift_plan_tests.gd",
+      "tests/revision_editor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-4080",
+    "description": "V04, #62: a phone held sideways is filled from edge to edge",
+    "acceptance": "phone_screen_tests.gd: at 844 x 390 and 932 x 430 the canvas takes the window's shape, the picture reaches both sides, the mini-map and Menu stand at the right edge and every strip, rail and bottom control is on the screen; at 1440 x 900, 1280 x 720, 960 x 600, 800 x 600 and 390 x 844 the canvas stays 1440 x 900, and going back to full size puts the floor and panels where they were.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/ui_theme.gd",
+      "game/main.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/floor_camera.gd",
+      "game/ui/alert_inbox.gd",
+      "game/ui/floor_signals.gd",
+      "game/ui/simple_mode.gd"
+    ],
+    "tests": [
+      "tests/phone_screen_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-3696"
+    ],
+    "next_action": "Tested in a window of phone size only. Check on a real phone. Held upright the game still shows bars above and below."
+  },
+  {
+    "id": "ACC-4081",
+    "description": "V04, #62: presses and drags on the floor reach the right tile at every window size",
+    "acceptance": "phone_screen_tests.gd: at seven window sizes the pointer finds each uncovered tile, a press selects the machine under it, a drag moves the floor as far as the finger went, and in Build a dragged machine lands on the tile it is dropped on (upright, the Build buttons cover the machines, so that last part is skipped).",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_camera.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/phone_screen_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4080"
+    ],
+    "next_action": "Mouse events in a test, not touch on a phone."
+  },
+  {
+    "id": "ACC-4082",
+    "description": "V04, #62: the shift report can be read on a phone held sideways",
+    "acceptance": "phone_screen_tests.gd: at 844 x 390 and 932 x 430, in English and Spanish, with and without a Ghost, the report stands clear of the top strip and the tool rail, at least half of it is reading room, all key figures are in view without scrolling, Back to floor is in view, no text in it is under 11 pixels and the opened details are at least 12.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/phone_screen_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4080"
+    ],
+    "next_action": "Check on a real phone."
+  },
+  {
+    "id": "ACC-4000",
+    "description": "The machines that share a full verify on GitHub get even amounts of work",
+    "release": "v1",
+    "owner": "harness",
+    "acceptance": "Every configured suite runs in exactly one shard whatever the recorded durations say; the longest suites are dealt out first, a suite with no record counts as the median, and the real eight shards differ by less than a fifth in recorded work. record-seconds rewrites the durations from verify reports. Pass rules, timeouts and the merge check are unchanged.",
+    "status": "implemented",
+    "sources": [
+      "harness/core.py",
+      "harness/__main__.py",
+      "harness/suite-seconds.json",
+      ".github/workflows/harness.yml"
+    ],
+    "tests": [
+      "harness/tests/test_parallel_verify.py"
+    ],
+    "dependencies": [
+      "HAR-010"
+    ],
+    "next_action": "Compare shard times in the first GitHub run with eight shards; refresh suite-seconds.json from its report."
+  },
+  {
+    "id": "ACC-4001",
+    "description": "The browser smoke test closes each finished page before the next check",
+    "release": "v1",
+    "owner": "harness",
+    "acceptance": "At most one page is open at a time, all checks still run, and a failing check still fails the run and pictures its own page.",
+    "status": "implemented",
+    "sources": [
+      "harness/web_smoke.py"
+    ],
+    "tests": [
+      "harness/tests/test_web_smoke.py"
+    ],
+    "dependencies": [
+      "HAR-010"
+    ],
+    "next_action": "Compare the time of the denied-storage check in the first GitHub run; it took 35 to 90 seconds before."
+  },
+  {
+    "id": "ACC-4100",
+    "description": "#542 criterion 2: a method module sets the first saved try against the latest, per learning outcome, in plain words",
+    "release": "v1",
+    "owner": "Method modules: Module player",
+    "acceptance": "From the second try of a scenario the page says how the outcome was first and is now, better, weaker or the same; one try shows no comparison; the first and latest attempt of every scenario survive the cap of 12 in every module; comparing changes no attempt; English and Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/rubric_engine.gd",
+      "game/sim/method_modules.gd",
+      "game/ui/module_player.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/rubric_engine_tests.gd",
+      "tests/module_player_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-1860",
+      "ACC-1861"
+    ],
+    "next_action": "Retries between the first and the latest are still dropped above 12 attempts. In a save that reached 12 before this change the true first try may already be gone, so the page says first saved try."
+  },
+  {
+    "id": "ACC-4101",
+    "description": "#542 criterion 1: a method module names the weakest outcome tried so far and opens the scenario that holds it back",
+    "release": "v1",
+    "owner": "Method modules: Module player",
+    "acceptance": "The lowest outcome that falls short in a tried scenario is named with a button; the button opens that scenario empty, from the top, with keyboard focus; work not tried is shown as not tried and is never called weak; nothing is shown when nothing tried falls short.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/rubric_engine.gd",
+      "game/ui/module_player.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/rubric_engine_tests.gd",
+      "tests/module_player_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-1861"
+    ],
+    "next_action": "Practice repeats the same scenario with the same figures. The practice journal and the check before a lesson (#542 criteria 3 and 4) are not built."
+  },
+  {
+    "id": "ACC-4102",
+    "description": "#541 criterion 1: a dilemma about pressure to change a record, played on the one simulation",
+    "release": "v1",
+    "owner": "Leadership",
+    "acceptance": "The player chooses what to record, whom to tell and what to promise; all 27 paths end in a valid state; on-time orders, returns, held orders and cash come from the game's hold, order, return and cash rules; there are no goals, points or verdict; the false record is on time and ends with more money, and doubtful parts leave the building.",
+    "status": "implemented",
+    "sources": [
+      "Training/cases/dilemmas.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/dilemma_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft: nobody has reviewed the story, the pressure or the wording. Its customer's own check the next morning is scripted. Criteria 2 to 5 of #541 are not built."
+  },
+  {
+    "id": "ACC-4103",
+    "description": "#541: the dilemma opens from the case files and says that it is an unreviewed draft",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "The link, every step and the result say draft; no goals are ticked and no best result is kept; the player's own floor is untouched; it can be played again and leads back to the case files, in English and Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/method_cases_ui.gd",
+      "game/ui/role_day_ui.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/dilemma_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4102"
+    ],
+    "next_action": "A person has to play it in both languages."
+  },
+  {
+    "id": "ACC-4020",
+    "description": "#1004: changing the language in a running game leaves no text in the old one",
+    "release": "v1",
+    "owner": "Accessibility and language",
+    "acceptance": "Switching from Spanish to English, and from English to Spanish, in a running session shows the business panel and the other panels the test opens in the chosen language without a restart.",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/shell.gd",
+      "game/ui/investigation.gd",
+      "game/ui/alert_inbox.gd"
+    ],
+    "tests": [
+      "tests/language_switch_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The switch closes open panels; a person has not judged how that feels."
+  },
+  {
+    "id": "ACC-4021",
+    "description": "#451, #1004: audit lines of a role day name each action in words, in English and Spanish",
+    "release": "v1",
+    "owner": "Accessibility and language",
+    "acceptance": "No audit line shows a raw action name such as stop_work; done and refused lines have Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/delegation.gd",
+      "game/sim/event_text.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/delegation_tests.gd",
+      "tests/localization_coverage_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No native speaker has checked the Spanish."
+  },
+  {
+    "id": "ACC-4022",
+    "description": "#1004: pages that need a selection or an event, and text folded behind a button, are swept for English",
+    "release": "v1",
+    "owner": "Accessibility and language",
+    "acceptance": "The sweep opens the fifteen pages it used to skip, each with the selection or event it needs, and reads folded page text; no line there reads as English or the same as in English. Facilitator notes, the learner record, the cohort view and the leadership debrief have Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/learning_es.gd",
+      "game/ui/localization_es.gd",
+      "game/sim/event_text.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/casual_mode.gd",
+      "game/ui/production_surface.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/spanish_screens_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No native speaker has checked the Spanish. The scenario editor's JSON is left out of the sweep."
+  },
+  {
+    "id": "ACC-4023",
+    "description": "#1004: rooms, racks, dock doors, vehicles and yards are named in Spanish on the floor",
+    "release": "v1",
+    "owner": "Accessibility and language",
+    "acceptance": "With Spanish chosen, names the game or a shipped case gives to these places read in Spanish on the floor, in the vehicle list and in event lines; other typed names stay as written, and saves keep the English name.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization.gd",
+      "game/ui/localization_es.gd",
+      "game/render/floor_painter.gd",
+      "game/render/vehicle_art.gd",
+      "game/ui/status_vocabulary.gd",
+      "game/ui/wall_view.gd",
+      "game/ui/room_works_ui.gd",
+      "game/ui/people_surface.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/localization_coverage_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No native speaker has checked the Spanish. A typed name spelled exactly like one of the game's own, such as Door 2, cannot be told apart and is translated."
   }
 ]

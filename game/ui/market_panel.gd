@@ -236,7 +236,10 @@ static func round_table(shell, round: Dictionary) -> void:
 ## The league table (#133): ranked on the measure the course picks, with the others beside it.
 static func standings(shell, measure: String) -> void:
 	var market=shell.get_meta("market")
-	shell.show_page("market_standings",L.t("League table"),L.f("Ranked on %s after %d shifts, rules version %d, class seed %d. Equal results share a rank.",[L.t(MEASURE_NAMES[measure]),market.step,Market.RULES,market.class_seed]))
+	var played: int=market.report.get("rules",market.first_rules)
+	var ranked: String=L.f("Ranked on %s after %d shifts, rules version %d, class seed %d. Equal results share a rank.",[L.t(MEASURE_NAMES[measure]),market.step,played,market.class_seed])
+	if played!=market.first_rules: ranked=L.f("Ranked on %s after %d shifts, class seed %d. Equal results share a rank. The rules changed from version %d to version %d during this market, so do not compare it with a market played under one version.",[L.t(MEASURE_NAMES[measure]),market.step,market.class_seed,market.first_rules,played])
+	shell.show_page("market_standings",L.t("League table"),ranked)
 	var table=grid(shell,"MarketStandings",["Rank","Firm","Profit","Cash","On time","First pass"])
 	for row in Standings.rank(Standings.rows(market),measure):
 		for text in [str(row.rank) if row.rank>0 else "–",L.t(NAMES[row.firm]),money(row.profit),money(row.cash),percent(row.delivery),percent(row.quality)]:

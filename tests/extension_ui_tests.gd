@@ -3,7 +3,8 @@ const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
 const ScenarioIo=preload("res://game/sim/scenario_io.gd")
 const ContentPack=preload("res://game/sim/content_pack.gd")
 
-func _initialize() -> void: call_deferred("run")
+func _initialize() -> void:
+	if preload("res://tests/test_case.gd").isolated_profile(self): call_deferred("run")
 
 func find_button(node: Node, title: String):
 	if node is Button and node.text==title: return node
@@ -54,11 +55,65 @@ func run() -> void:
 	for i in picker.item_count:
 		if picker.get_item_text(i)=="Installed UI Case": index=i
 	assert(index>=0)
+	assert(find_button(library,"Remove pack…").disabled and find_button(library,"Save pack to a file…").disabled,"A built-in case has no pack to save or remove.")
 	picker.select(index)
+	picker.item_selected.emit(index)
+	assert(not find_button(library,"Remove pack…").disabled and not find_button(library,"Save pack to a file…").disabled)
 	library.confirmed.emit()
 	assert(game.model.s.workplace.name==pack.scenarios[0].scenario.name)
 	assert(game.model.s.minute==0 and game.model.validate_state())
+	await removal(game,pack)
 	game.queue_free()
 	await process_frame
-	print("PASS: seed controls start a reproducible case; portable save retains its identity; report records local result; imported pack starts from workshop picker.")
+	print("PASS: seed controls start a reproducible case; portable save retains its identity; report records local result; imported pack starts from workshop picker, is saved to a file and is removed without touching a save (ACC-4042).")
 	quit()
+
+func library_of(game):
+	var open: Array=game.get_children().filter(func(child): return child is ConfirmationDialog and child.title=="Workshop scenario library" and not child.is_queued_for_deletion())
+	return open.back() if not open.is_empty() else null
+
+func select_case(library, name: String) -> bool:
+	var picker: OptionButton=library.find_child("CasePicker",true,false)
+	for i in picker.item_count:
+		if picker.get_item_text(i)!=name: continue
+		picker.select(i)
+		picker.item_selected.emit(i)
+		return true
+	return false
+
+## ACC-4042 (#207): the shift started from the pack is saved, the pack is saved to a file and removed after a
+## confirmation, and the save is byte for byte the same and still loads.
+func removal(game, pack: Dictionary) -> void:
+	await process_frame
+	for minute in 5:
+		game.model.tick()
+		game.ghost.tick()
+	assert(game.save_game(0,"From the pack"),game.status.text+game.save_problem)
+	var saved: PackedByteArray=FileAccess.get_file_as_bytes(game.slot_paths(0)[0])
+	game.open_workshop_library()
+	var library=library_of(game)
+	assert(select_case(library,"Installed UI Case"))
+	find_button(library,"Save pack to a file…").pressed.emit()
+	var file_dialog: FileDialog=library.find_children("*","FileDialog",true,false)[0]
+	assert(file_dialog.current_file=="ui-test-pack.json")
+	var target: String=ProjectSettings.globalize_path("user://ui-test-pack.json")
+	file_dialog.file_selected.emit(target)
+	assert(ContentPack.parse(FileAccess.get_file_as_string(target)).pack.name=="UI Test Pack","The saved file is a pack that Import accepts.")
+	await process_frame
+	find_button(library,"Remove pack…").pressed.emit()
+	var ask: ConfirmationDialog=library.get_children().filter(func(child): return child is ConfirmationDialog)[0]
+	assert(ask.dialog_text.contains("Remove UI Test Pack (1 scenario)") and ask.dialog_text.contains("stay in your saves"),ask.dialog_text)
+	ask.canceled.emit()
+	await process_frame
+	assert(ContentPack.load_installed().packs.size()==1,"Cancel keeps the pack.")
+	find_button(library,"Remove pack…").pressed.emit()
+	library.get_children().filter(func(child): return child is ConfirmationDialog)[0].confirmed.emit()
+	await process_frame
+	assert(ContentPack.load_installed().packs.is_empty() and not select_case(library_of(game),"Installed UI Case"),"The library opens again without the pack.")
+	assert(game.status.text.contains("UI Test Pack is removed"))
+	assert(FileAccess.get_file_as_bytes(game.slot_paths(0)[0])==saved,"Removing a pack never touches a save.")
+	library_of(game).queue_free()
+	game.launch_business(1)
+	game.load_game(0)
+	assert(game.model.s.workplace.name==pack.scenarios[0].scenario.name and int(game.model.s.minute)==5 and game.model.validate_state(),"The save from the removed pack still opens.")
+	DirAccess.remove_absolute(target)

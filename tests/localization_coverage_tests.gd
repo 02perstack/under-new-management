@@ -133,7 +133,7 @@ const COMPOSED=[
 	"Last shift review %+d: %s",
 	"Request: %dm–%dm away for %s · %s",
 	"NOTICE · leaves at shift %d · %s%s",
-	"#%d · minute %d · %s (%s) · %s %s · %s → %s%s",
+	"#%d · minute %d · %s (%s) · %s: %s%s%s",
 	"  %s · used %d times · %s%s",
 	"It %s takt.",
 	"%d × %s for order %s%s.",
@@ -306,6 +306,25 @@ func planner_routing() -> void:
 	check(total>300,"the planner scan finds its strings (%d)" % total)
 	counts.planner=total
 
+## ACC-4023: rooms, racks, dock doors, vehicles and yards the game names read in Spanish; typed names stay.
+func place_names() -> void:
+	for pair in [["Door 2","Puerta 2"],["Forklift 3","Carretilla elevadora 3"],["Aisle A1","Pasillo A1"],["Break room 2","Sala de descanso 2"],["Reach truck","Carretilla retráctil"]]:
+		check(L.site_name(pair[0])==pair[1],"%s reads %s, not %s" % [pair[0],pair[1],L.site_name(pair[0])])
+	for typed in ["Home","Door of Ana","Ana's rack 2","Door 2b","7","Metro Steel","Ana ",""]: check(L.site_name(typed)==typed,"a typed name stays: "+typed)
+	var line: String=L.dynamic("Lot 3 put away in Rack A.")
+	check("Estantería A" in line and not "Rack" in line,"an event line names the rack as the floor does: "+line)
+	var names:={}
+	for file in DirAccess.get_files_at("res://Training"):
+		if file.ends_with(".json"): shipped_places(JSON.parse_string(FileAccess.get_file_as_string("res://Training/"+file)),"",names)
+	check(names.size()>40,"the shipped cases name their places (%d)" % names.size())
+	for name in names: check(L.site_name(name)!=name,"no Spanish for the place "+name)
+
+func shipped_places(value, key: String, names: Dictionary) -> void:
+	if value is Array: for item in value: shipped_places(item,key,names)
+	elif value is Dictionary:
+		if key in ["rooms","locations","docks","units","terrain","overhead_cranes"] and value.get("name") is String: names[value.name]=true
+		for field in value: shipped_places(value[field],field,names)
+
 func wall_and_fallback() -> void:
 	for index in WallView.MODE_NAMES.size():
 		check(L.has_spanish(WallView.MODE_NAMES[index]) and L.has_spanish(WallView.MODE_NAMES[index].to_lower()) and L.has_spanish(WallView.MODE_HELP[index]),"wall mode %s is translated" % WallView.MODE_NAMES[index])
@@ -315,6 +334,7 @@ func wall_and_fallback() -> void:
 	L.select_locale("es")
 	check(WallView.sign_caption("QC lab")=="LABORATORIO DE CALIDAD","Spanish room sign: "+WallView.sign_caption("QC lab"))
 	check(WallView.sign_caption("Owner's shed")=="OWNER'S SHED","a custom room name falls back to itself")
+	place_names()
 	check(L.t("Cutaway")=="Corte","Spanish wall mode")
 	check(L.t("No such source string")=="No such source string","untranslated text falls back to English")
 	check(L.catalogue("m99.name","Future machine")=="Future machine","an unknown catalogue id falls back to its English name")

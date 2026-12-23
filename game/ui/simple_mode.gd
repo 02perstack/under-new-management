@@ -48,4 +48,4 @@ static func update_prompt(game) -> void:
 	if game.simple_prompt==null or not game.simple_prompt.visible: return
 	game.simple_prompt.text=next_step(game)
 	# Centred left of the alert notices.
-	UiTheme.fit_plate(game.simple_prompt,640.0)
+	UiTheme.fit_plate(game.simple_prompt,640.0+game.extra_width*0.5)

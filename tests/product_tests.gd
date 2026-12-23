@@ -54,6 +54,7 @@ func _initialize():
 	check(frame.route_index==4,"Rework of a joined batch returns to the joining operation.")
 	simplification()
 	drawn_route()
+	await simplify_screen()
 	print("Product configuration: %d failures." % failures)
 	if failures==0: print("PASS: product configuration — invalid controls and quantities rejected, valid changes create revisions while committed orders keep their design, routes skip or repeat operations correctly, mixed bills scale and block on any missing input, configured production reconciles inventory and finance, subassemblies and rework return to the right operation.")
 	quit(1 if failures else 0)
@@ -94,6 +95,37 @@ func simplification() -> void:
 	check(model.s.cash==cash,"Engineering is paid once per design")
 	var made: Dictionary=catalog.item_definition(0,1,2,Model.TYPES,Model.DURATIONS,true)
 	check(made.routes[0].ops.size()==3,"The item revision carries the shorter route")
+
+## #1257 (ACC-4044): the player finds the choice on the Products panel, reads the three options and saves it with the panel's own controls.
+func simplify_screen() -> void:
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	game.launch_business(1)
+	game.model.set_product_plan(1,1)
+	var panel=game.product_panel
+	panel.open()
+	var shown: String=panel.comparison.text
+	check(panel.is_visible_in_tree() and panel.simplify_box.is_visible_in_tree() and not panel.simplify_box.button_pressed,"The Products panel offers the simpler design")
+	check(shown.contains("Current design: ") and shown.contains("Simplified: ") and shown.contains("Current + one more machine: "),"The panel compares it with today's design and another machine: "+shown)
+	var released: Dictionary=game.model.s.jobs[0].duplicate(true)
+	var cash: float=game.model.s.cash
+	var save: Button=panel.find_children("*","Button",true,false).filter(func(button): return button.text=="Save configuration for next shift")[0]
+	panel.simplify_box.button_pressed=true
+	check(game.model.s.cash==cash,"Ticking the box spends nothing")
+	save.pressed.emit()
+	check(game.model.s.business.product_plan.simplified and game.model.s.cash==cash-Model.Catalog.SIMPLIFICATIONS[1].cost,"Saving keeps the simpler design and pays its engineering once")
+	check(game.model.s.jobs[0]==released,"The released order is unchanged")
+	var other: int=-1
+	for index in panel.module_picker.item_count:
+		if not Model.Catalog.SIMPLIFICATIONS.has(panel.module_picker.get_item_id(index)): other=index
+	panel.open()
+	check(panel.simplify_box.button_pressed,"The saved choice is shown when the panel opens again")
+	panel.module_picker.select(other)
+	panel.module_picker.item_selected.emit(other)
+	check(other>=0 and not panel.simplify_box.visible,"A product without a simpler design offers none")
+	game.queue_free()
+	await process_frame
 
 ## #989 (ACC-3672): customer orders follow the route the player drew, and a check drawn earlier finds a poor fit
 ## before more work goes into the batch.

@@ -213,7 +213,7 @@ func host_view() -> Dictionary:
 func save_market() -> bool:
 	return write("market.save",{"version":VERSION,"teams":teams,"shifts":shifts,"rounds":rounds,"last":last,"step":market.step,
 		"seed":market.class_seed,"demand":market.demand,"report":market.report,"running":running,
-		"firms":market.firms.map(func(firm): return firm.merged({"model":firm.model.s},true))})
+		"rules":market.first_rules,"firms":market.firms.map(func(firm): return firm.merged({"model":firm.model.s},true))})
 
 func save_desk() -> bool:
 	return write("desk.save",{"version":VERSION,"rounds":rounds,"host":host_code,"codes":codes,"drafts":drafts,"revisions":revisions,"receipts":receipts,"notes":notes})
@@ -308,6 +308,8 @@ func load_market(saved) -> bool:
 	market.class_seed=saved.seed
 	market.demand=saved.demand
 	market.report=saved.report
+	# shortcut: a file from before this number was kept knows only its last shift's rules, so an earlier change in it is not seen.
+	if market.step>0: market.first_rules=saved.get("rules",saved.report.get("rules",Market.RULES))
 	for row in saved.firms:
 		var model=Model.new()
 		model.s=Model.migrate_state(row.model)

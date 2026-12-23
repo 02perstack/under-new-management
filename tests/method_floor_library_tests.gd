@@ -3,6 +3,7 @@ extends "res://tests/test_case.gd"
 ## title, and neither the library entry nor the loaded floor's name gives away the method. Seven are then passed
 ## with the desk buttons; the 5S page does not open on its floor (production_surface.gd, #240), so it is not walked.
 
+const L=preload("res://game/ui/localization.gd")
 const Cases=preload("res://game/sim/name_after_cases.gd")
 const METHOD_WORDS=["statistical process","spc","kanban","heijunka","standard work","standardized work","5s","poka","kaizen","gemba"]
 
@@ -93,7 +94,7 @@ func run() -> void:
 			continue
 		picker.select(index)
 		picker.item_selected.emit(index)
-		check(briefing.text.contains(found[0].problem) and unnamed(picker.get_item_text(index)+briefing.text),file+": the entry shows the problem, not the method")
+		check(briefing.text.contains(L.dynamic(found[0].problem)) and unnamed(picker.get_item_text(index)+briefing.text),file+": the entry shows the problem, not the method")
 		library.confirmed.emit()
 		var floor_name: String=JSON.parse_string(FileAccess.get_file_as_string("res://Training/"+file)).name
 		check(game.model.s.workplace.name==floor_name and Cases.active(game.model)==[found[0].id],file+": starting it loads the floor with its case open")

@@ -14,7 +14,7 @@ Checks that need a person are in the [version 1 checklist](V1_RELEASE_CHECKLIST.
 
 ## How progress is counted
 
-Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1148 rows, 1109 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
+Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1185 rows, 1146 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
 
 ## Speed on a large site
 Measured on one developer machine only; figures and method in [PERFORMANCE.md](PERFORMANCE.md). No worker count is claimed as supported, and no minimum hardware is established.
@@ -47,7 +47,7 @@ Most of these come from automated play on 14 December 2026 ([proposals, section 
 
 ## Not verified (needs a person)
 - Screen reader, physical controller and touch. V1 claims keyboard and mouse only.
-- Spanish: a pilot not yet verified by the owner, who is the Spanish reviewer under the [review policy](REVIEW_POLICY.md). Some screens still show English.
+- Spanish: a pilot not yet verified by the owner, who is the Spanish reviewer under the [review policy](REVIEW_POLICY.md). No native speaker has checked the wording, including the facilitator notes and the names on the floor. Some screens still show English, and names typed into a case, such as orders and people, stay as written.
 - Fresh-player sessions, facilitator session and learning transfer, balance (checked by scripted runs only).
 - Owner review of art, motion, equipment tiers, crew legibility and sound.
 - The exact Windows ZIP on a clean system. Only Windows 11 on the developer's machine has been exercised.

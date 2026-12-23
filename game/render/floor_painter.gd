@@ -310,7 +310,7 @@ func draw_backdrop(canvas: CanvasItem) -> void:
 				diamond(point,Color(tint,0.55),tint.darkened(0.3),canvas)
 				if region.kind=="ramp": canvas.draw_line(point+Vector2(-12,0)*main.zoom,point+Vector2(12,0)*main.zoom,FLOOR_GOLD,maxf(1.0,2.0*main.zoom))
 		var first: Vector2=main.floor_camera.iso(Vector2(int(bounds[0]),int(bounds[1])))
-		canvas.draw_string(main.font,first+Vector2(-20,-4)*main.zoom,str(region.name),HORIZONTAL_ALIGNMENT_LEFT,-1,10+floor_text_extra(),LABEL_INK)
+		canvas.draw_string(main.font,first+Vector2(-20,-4)*main.zoom,L.site_name(str(region.name)),HORIZONTAL_ALIGNMENT_LEFT,-1,10+floor_text_extra(),LABEL_INK)
 	for y in range(main.model.site_height()):
 		if not main.model.floor_has(Vector2i(0,y)): continue
 		var p=main.floor_camera.iso(Vector2(-0.6,y))
@@ -742,7 +742,7 @@ func draw_room_works() -> void:
 			var point: Vector2=main.floor_camera.iso(Vector2(cell))
 			diamond(point,Color(color,0.28 if closed else 0.14),color)
 			if closed: Batched.line(main,point+Vector2(-12,0)*main.zoom,point+Vector2(12,0)*main.zoom,color,1.5*main.zoom,true)
-		var caption: String=L.f("%s: %s · ready at minute %d",[str(room.name),(L.t("closed for renovation") if work.kind=="renovate" else L.t("closed for demolition")) if closed else L.t("resizing"),int(work.finish)])
+		var caption: String=L.f("%s: %s · ready at minute %d",[L.site_name(str(room.name)),(L.t("closed for renovation") if work.kind=="renovate" else L.t("closed for demolition")) if closed else L.t("resizing"),int(work.finish)])
 		floor_tag(main.floor_camera.iso(Vector2(area.position))+Vector2(-30,-34)*main.zoom,caption)
 
 
@@ -1258,7 +1258,7 @@ static func service_tags(model) -> Array:
 	for area in model.s.get("site",{}).get("areas",[]):
 		var seen: Dictionary=Model.SiteAreas.occupancy(model,area)
 		var cells: Array=area.tiles.map(func(point): return model.cell_vec(point))
-		var text: String=L.f("%s · %d people · %d/%d batches",[area.name,seen.people.size(),seen.loads.size(),int(area.capacity)])
+		var text: String=L.f("%s · %d people · %d/%d batches",[L.site_name(str(area.name)),seen.people.size(),seen.loads.size(),int(area.capacity)])
 		if not seen.breaches.is_empty(): text+=" · "+L.dynamic(seen.breaches[0])
 		tags.append({"at":cells[0],"cells":cells,"text":text,"colour":WARNING_RED if not seen.breaches.is_empty() else FLOOR_TEAL})
 	return tags
@@ -1274,13 +1274,13 @@ func draw_warehouse_overlay() -> void:
 		if index>=0:
 			diamond(point,Color(0.21,0.64,0.64,0.42),FLOOR_TEAL)
 			if stored>0: draw_workshop_sprite(main.workshop_art.crate,point+Vector2(-10,-2)*main.zoom,48.0)
-		floor_tag(point+Vector2(8,5)*main.zoom,"%s · %d/%d" % [main.model.warehouse_location_name(index),stored,capacity])
+		floor_tag(point+Vector2(8,5)*main.zoom,"%s · %d/%d" % [L.site_name(main.model.warehouse_location_name(index)),stored,capacity])
 	var move: Dictionary=warehouse.move
 	if not move.is_empty():
 		var start=main.floor_camera.iso(Vector2(main.model.warehouse_location_cell(move.from)))
 		var finish=main.floor_camera.iso(Vector2(main.model.warehouse_location_cell(move.to)))
 		main.draw_dashed_line(start,finish,FLOOR_GOLD,2,6)
-		floor_tag(start.lerp(finish,0.5),"MOVE %02d · %dm" % [move.lot+1,maxi(0,move.ready_at-main.model.s.minute)])
+		floor_tag(start.lerp(finish,0.5),L.f("MOVE %02d · %dm",[move.lot+1,maxi(0,move.ready_at-main.model.s.minute)]))
 
 
 func floor_tag(point: Vector2, caption: String) -> void:

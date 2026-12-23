@@ -18,7 +18,11 @@
     "economy_balance_tests.gd": 300,
     "pass_marks_tests.gd": 300,
     "proof_crowded_build_tests.gd": 240,
-    "role_day_tests.gd": 300,
+    "role_day_customers_tests.gd": 240,
+    "role_day_floor_tests.gd": 240,
+    "role_day_management_tests.gd": 300,
+    "role_day_office_tests.gd": 240,
+    "role_day_planning_tests.gd": 300,
     "proof_save_tests.gd": 240
   },
   "godot_suites": [
@@ -97,6 +101,7 @@
     "department_measure_tests.gd",
     "diagram_tests.gd",
     "difficult_conversation_tests.gd",
+    "dilemma_tests.gd",
     "dispatch_route_tests.gd",
     "display_units_tests.gd",
     "dmaic_method_tests.gd",
@@ -165,6 +170,7 @@
     "kaizen_gemba_tests.gd",
     "kanban_tests.gd",
     "keyboard_journey_tests.gd",
+    "language_switch_tests.gd",
     "lateness_cost_tests.gd",
     "layout_preflight_residual_tests.gd",
     "layout_routes_tests.gd",
@@ -231,6 +237,7 @@
     "performance_tests.gd",
     "performance_trend_tests.gd",
     "period_observations_tests.gd",
+    "phone_screen_tests.gd",
     "physical_belt_tests.gd",
     "physical_freight_tests.gd",
     "picking_strategy_tests.gd",
@@ -286,6 +293,11 @@
     "revision_reconcile_tests.gd",
     "risk_register_tests.gd",
     "role_cases_tests.gd",
+    "role_day_customers_tests.gd",
+    "role_day_floor_tests.gd",
+    "role_day_management_tests.gd",
+    "role_day_office_tests.gd",
+    "role_day_planning_tests.gd",
     "role_day_screen_tests.gd",
     "role_day_tests.gd",
     "room_abilities_tests.gd",
@@ -689,6 +701,10 @@
       "pattern": "PASS: difficult conversation \\d+ checks: ACC-309 ",
       "count": 1
     },
+    "dilemma_tests.gd": {
+      "pattern": "PASS: dilemma \\d+ checks: ACC-4102 ACC-4103",
+      "count": 1
+    },
     "dispatch_route_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -969,6 +985,10 @@
       "pattern": "PASS: keyboard journey \\d+ checks: ACC-268 .*ACC-269 ",
       "count": 1
     },
+    "language_switch_tests.gd": {
+      "pattern": "PASS: ACC-4020 language switch, \\d+ checks",
+      "count": 1
+    },
     "lateness_cost_tests.gd": {
       "pattern": "PASS: lateness cost",
       "count": 1
@@ -1225,6 +1245,10 @@
       "pattern": "Period observations: [0-9]+ checks, 0 failures.",
       "count": 1
     },
+    "phone_screen_tests.gd": {
+      "pattern": "PASS: phone screen \\d+ checks",
+      "count": 1
+    },
     "physical_belt_tests.gd": {
       "pattern": "Physical belts: 0 failures\\.",
       "count": 1
@@ -1455,6 +1479,26 @@
     },
     "role_cases_tests.gd": {
       "pattern": "PASS: role cases \\d+ checks: seven role days ",
+      "count": 1
+    },
+    "role_day_customers_tests.gd": {
+      "pattern": "PASS: role day customers \\d+ checks",
+      "count": 1
+    },
+    "role_day_floor_tests.gd": {
+      "pattern": "PASS: role day floor \\d+ checks",
+      "count": 1
+    },
+    "role_day_management_tests.gd": {
+      "pattern": "PASS: role day management \\d+ checks",
+      "count": 1
+    },
+    "role_day_office_tests.gd": {
+      "pattern": "PASS: role day office \\d+ checks",
+      "count": 1
+    },
+    "role_day_planning_tests.gd": {
+      "pattern": "PASS: role day planning \\d+ checks",
       "count": 1
     },
     "role_day_screen_tests.gd": {

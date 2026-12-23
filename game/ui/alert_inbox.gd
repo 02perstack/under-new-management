@@ -94,7 +94,7 @@ func rebuild() -> void:
 		main.hud.root.add_child(stack)
 	Nodes.clear_children(stack)
 	stack.visible=wanted
-	stack.position=Vector2(STACK_RECT.position.x,main.hud.strip_under+68.0)
+	stack.position=Vector2(STACK_RECT.position.x+main.extra_width,main.hud.strip_under+68.0)
 	stack.custom_minimum_size.x=STACK_RECT.size.x
 	if not wanted: return
 	for entry in shown.slice(0,MAX_TOASTS): stack.add_child(toast_row(entry))
@@ -114,7 +114,7 @@ func place() -> void:
 		rebuild()
 	if stack==null or not stack.visible: return
 	var card: Control=main.hud.worker_card
-	var x: float=STACK_RECT.position.x
+	var x: float=STACK_RECT.position.x+main.extra_width
 	if card.visible: x=minf(x,card.position.x-stack.size.x-10.0)
 	if stack.position.x!=x: stack.position.x=x
 	# #1223: a resize moves the top strip and its speed buttons without changing the alerts.
@@ -132,7 +132,7 @@ func toast_row(entry: Dictionary) -> Control:
 	panel.add_child(row)
 	var jump_link=Button.new()
 	# The reason on the first line, what it is about under it (#62); a long name wraps, so nothing is cut. The inbox keeps the category.
-	jump_link.text="! %s\n%s" % [L.t(entry.issue),L.dynamic(str(entry.name))]+(" ×%d" % int(entry.count) if int(entry.count)>1 else "")
+	jump_link.text="! %s\n%s" % [L.t(entry.issue),Investigation.alert_name(entry)]+(" ×%d" % int(entry.count) if int(entry.count)>1 else "")
 	jump_link.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	jump_link.flat=true
 	jump_link.alignment=HORIZONTAL_ALIGNMENT_LEFT

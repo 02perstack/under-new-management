@@ -1186,14 +1186,15 @@ func show_five_s(focus_station: int=-1) -> void:
 		var area_id: String=area.id
 		for item in area.items:
 			var item_id: String=item.id
-			if item.state=="floor": main.report_dialogs.report_link(L.f("Sort: red-tag %s",item.name),func(): act.call(F.sort(model,area_id,item_id)))
-			if item.state=="floor" and F.needed(item) and not item.placed: main.report_dialogs.report_link(L.f("Set in order: give %s a location",item.name),func(): act.call(F.set_in_order(model,area_id,item_id)))
+			if item.state=="floor": main.report_dialogs.report_link(L.f("Sort: red-tag %s",L.t(item.name)),func(): act.call(F.sort(model,area_id,item_id)))
+			if item.state=="floor" and F.needed(item) and not item.placed: main.report_dialogs.report_link(L.f("Set in order: give %s a location",L.t(item.name)),func(): act.call(F.set_in_order(model,area_id,item_id)))
 			if item.state=="tagged":
-				main.report_dialogs.report_link(L.f("Dispose of %s",item.name),func(): act.call(F.dispose(model,area_id,item_id)))
-				main.report_dialogs.report_link(L.f("Return %s to the floor",item.name),func(): act.call(F.restore(model,area_id,item_id)))
-		main.report_dialogs.report_link(L.f("Shine: clean and inspect %s",area.name),func(): act.call(F.shine(model,area_id)))
-		main.report_dialogs.report_link(L.f("Audit %s (standardise, sustain)",area.name),func(): act.call(F.audit(model,area_id)))
+				main.report_dialogs.report_link(L.f("Dispose of %s",L.t(item.name)),func(): act.call(F.dispose(model,area_id,item_id)))
+				main.report_dialogs.report_link(L.f("Return %s to the floor",L.t(item.name)),func(): act.call(F.restore(model,area_id,item_id)))
+		main.report_dialogs.report_link(L.f("Shine: clean and inspect %s",L.t(area.name)),func(): act.call(F.shine(model,area_id)))
+		main.report_dialogs.report_link(L.f("Audit %s (standardise, sustain)",L.t(area.name)),func(): act.call(F.audit(model,area_id)))
 	main.report_dialogs.report_link(L.t("Back to production routing"),func(): show_page(focus_station))
+	main.report_dialogs.open_detail_report()
 
 func open_release(item_id: String, focus_station: int) -> void:
 	var dialog=ConfirmationDialog.new()

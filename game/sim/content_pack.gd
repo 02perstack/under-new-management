@@ -102,11 +102,25 @@ static func install(text: String) -> Dictionary:
 	if not replaced:
 		if packs.size()>=MAX_PACKS: return {"error":"Library already contains 16 packs."}
 		packs.append(checked.pack)
+	var error: String=store(packs)
+	if not error.is_empty(): return {"error":error}
+	checked.installed=true
+	return checked
+
+## #207: takes one pack out of the library. A save holds its own copy of the shift, so no save is touched.
+static func remove(id: String) -> String:
+	var installed: Dictionary=load_installed()
+	if not installed.errors.is_empty(): return "Existing library could not be validated. It was kept unchanged."
+	var kept: Array=installed.packs.filter(func(pack): return pack.id!=id)
+	if kept.size()==installed.packs.size(): return "That pack is not in the library."
+	return store(kept)
+
+static func store(packs: Array) -> String:
 	var contents: String=JSON.stringify({"version":VERSION,"packs":packs})
-	if contents.to_utf8_buffer().size()>MAX_BYTES: return {"error":"Installed library would exceed the 2 MiB limit. Previous library retained."}
+	if contents.to_utf8_buffer().size()>MAX_BYTES: return "Installed library would exceed the 2 MiB limit. Previous library retained."
 	var pending: String=STORAGE_PATH+".pending"
 	var file=FileAccess.open(pending,FileAccess.WRITE)
-	if file==null: return {"error":"Could not write content pack library. Previous library retained."}
+	if file==null: return "Could not write content pack library. Previous library retained."
 	file.store_string(contents)
 	file.flush()
 	var error: Error=file.get_error()
@@ -117,9 +131,8 @@ static func install(text: String) -> Dictionary:
 	if error==OK: error=DirAccess.rename_absolute(pending,STORAGE_PATH)
 	if error!=OK:
 		DirAccess.remove_absolute(pending)
-		return {"error":"Could not commit content pack library. Previous library retained."}
-	checked.installed=true
-	return checked
+		return "Could not commit content pack library. Previous library retained."
+	return ""
 
 static func scenarios() -> Array[Dictionary]:
 	var result: Array[Dictionary]=[]

@@ -1280,6 +1280,9 @@ func layout_panel(panel: PanelContainer) -> void:
 	if logical.x<=0 or logical.y<=0 or pixels.x<=0 or pixels.y<=0: return
 	var canvas_scale=minf(pixels.x/DESIGN_SIZE.x,pixels.y/DESIGN_SIZE.y)
 	var text_scale=clampf(1.0/maxf(canvas_scale,0.01),1.0,2.0)
+	# V04: a phone held sideways is short, so its report takes the room beside the tool rail, down to the bottom edge.
+	var phone: bool=UiTheme.phone_window(Vector2i(pixels))
+	var phone_page: bool=phone and panel==host.report_panel and not short_message
 	var font_extra=2 if host.shell.settings.get_value("accessibility","floor_text",false) else 0
 	size_content(panel,text_scale,font_extra)
 	if panel==host.report_panel: mark_links()
@@ -1290,11 +1293,14 @@ func layout_panel(panel: PanelContainer) -> void:
 		stamp.offset_left=minf(-350.0,-32.0-stamp.get_theme_stylebox("normal").get_minimum_size().x-stamp.get_theme_font("font").get_string_size(stamp.text,HORIZONTAL_ALIGNMENT_LEFT,-1,stamp.get_theme_font_size("font_size")).x)
 	for label in [host.business_text,host.people_text,host.report_text]:
 		if label!=null and panel.is_ancestor_of(label):
-			label.add_theme_font_size_override("font_size",maxi(host.hud.figure_body,32) if font_extra>0 and pixels.x<=720 else host.hud.figure_body)
+			label.add_theme_font_size_override("font_size",maxi(host.hud.figure_body,32) if font_extra>0 and pixels.x<=720 else (maxi(host.hud.figure_body,roundi((14+font_extra)*text_scale)) if phone else host.hud.figure_body))
 	for row in panel.find_children("PanelLayout","BoxContainer",true,false):
 		PanelLayout.fit(row,minf(logical.x-48.0,800.0*sqrt(text_scale)),font_extra>0 or text_scale>1.25)
 		if panel==host.report_panel:
 			host.report_links.columns=1
+			if phone_page and report_totals.visible:
+				report_totals.columns=clampi(report_totals.get_child_count(),2,5)
+				host.report_links.columns=2
 			# A page of one line already shows it as the lead.
 			if not report_lead.is_empty() and host.report_text.text.strip_edges()==report_lead: row.get_node("SelectedItem").hide()
 			if directory and not row.vertical and row.get_node("Categories").visible:
@@ -1314,22 +1320,23 @@ func layout_panel(panel: PanelContainer) -> void:
 		if short_message and font_extra==0:
 			target.x=minf(target.x,690*sqrt(text_scale))
 			target.y=minf(target.y,275*text_scale)
-		report_actions.columns=2 if target.x>=650.0 else 1
+		if phone_page: target.x=minf(available.x,logical.x-240.0)
+		report_actions.columns=3 if phone_page else (2 if target.x>=650.0 else 1)
 	var top: float=96.0+(available.y-target.y)*0.5
 	# Stay under the caption strip so interface captions never sit on an open panel.
 	if host.hud!=null and logical.y>=700.0:
 		top=maxf(top,host.hud.strip_under+UiTheme.TARGET+4.0)
 		if pixels.y<=720 and panel in [host.report_panel,host.people_panel] and not (panel==host.report_panel and short_message):
 			top=maxf(116.0,host.hud.strip_under)
-			target.y=available.y
-	target.y=minf(target.y,logical.y-top-(130.0 if logical.y>=700.0 else 24.0))
+			target.y=logical.y if phone_page else available.y
+	target.y=minf(target.y,logical.y-top-(130.0 if logical.y>=700.0 and not phone_page else 24.0))
 	if panel==host.report_panel:
 		report_room=target.y
 		target.y=report_height()
 	panel.size=target
 	var left_edge: float=(logical.x-target.x)*0.5
 	# Business is the widest desk: keep the right-hand column free for captions when the window has room.
-	if panel==host.business_panel and logical.x>=1300.0: left_edge=minf(left_edge,maxf(1126.0-target.x,92.0))
+	if panel==host.business_panel and logical.x>=1300.0: left_edge=minf(left_edge,maxf(1126.0+host.extra_width-target.x,92.0))
 	panel.position=Vector2(left_edge,top)
 
 ## V11: a page is as tall as what it holds, up to the room it has, and scrolls only past that.

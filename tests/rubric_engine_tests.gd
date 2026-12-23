@@ -53,6 +53,26 @@ func run() -> void:
 	var a: Dictionary=Rubric.evaluate(module,other)
 	check(a.status==passed.status and a.pct==passed.pct and a.outcomes.map(func(o): return o.level)==passed.outcomes.map(func(o): return o.level),"scenario order and time do not change the score")
 
+	# First against latest, and what to practise (ACC-4100, ACC-4101). Reading never changes the book.
+	var back: Dictionary=Rubric.new_book()
+	var kept: String=JSON.stringify(book)
+	check(Rubric.first(book).attempts.map(func(x): return str(x.scenario))==["s1","s2","s3","f1"] and Rubric.started(module,book)["calc"].level==0 and Rubric.evaluate(module,book).outcomes[0].level==2,"ACC-4100: the first attempts score the start, the latest score today")
+	check(not Rubric.started(module,book).has("rank"),"ACC-4100: an outcome tried once has no earlier attempt to compare")
+	check(Rubric.weakest(module,book).is_empty() and Rubric.weakest(module,back).is_empty(),"ACC-4101: nothing tried falls short, or nothing tried: no weakest outcome")
+	check(JSON.stringify(book)==kept,"ACC-4100: comparing leaves the attempts as they were")
+	Rubric.record(back,"s1",{"ok.mtbf":true})
+	check(Rubric.weakest(module,back).is_empty(),"ACC-4101: work not yet attempted is not a weakness")
+	Rubric.record(back,"s2",{"ok.availability":false})
+	check(Rubric.weakest(module,back)=={"id":"calc","scenario":"s2"},"ACC-4101: the scenario that holds the outcome back is the one to practise")
+	Rubric.record(back,"s3",{"rank_consistent":false,"rank_ok":false,"complete":true})
+	check(Rubric.weakest(module,back)=={"id":"rank","scenario":"s3"},"ACC-4101: the lowest outcome comes first")
+	Rubric.record(back,"s1",{"ok.mtbf":false})
+	check(Rubric.started(module,back)["calc"].level==1 and Rubric.evaluate(module,back).outcomes[0].level==0,"ACC-4100: a weaker latest attempt shows as weaker")
+	var strange: Dictionary=Rubric.new_book()
+	for sid in ["s1","s2","s3"]: Rubric.record(strange,sid,Rubric.latest(book)[sid].metrics)
+	Rubric.record(strange,"f1",{"ok.mtbf":false})
+	check(Rubric.weakest(module,strange)=={"id":"calc","scenario":"f1"},"ACC-4101: a failed unfamiliar case is what is left to practise")
+
 	# A level floor: weak on one outcome blocks a pass even with a high total.
 	var weak: Dictionary=module.duplicate(true)
 	weak.rubric.pass.min_pct=10
@@ -92,7 +112,7 @@ func run() -> void:
 		var source: String=FileAccess.get_file_as_string(path)
 		check(not (source.contains("randi") or source.contains("randf") or source.contains("RandomNumberGenerator") or source.contains("shuffle") or source.contains("pick_random")),"no random calls in "+path)
 	if failures.is_empty():
-		print("PASS: rubric engine %d checks: ACC-1702" % checks)
+		print("PASS: rubric engine %d checks: ACC-1702 ACC-4100 ACC-4101" % checks)
 		quit(0)
 	else:
 		print("FAIL: rubric engine %d of %d checks failed" % [failures.size(),checks])

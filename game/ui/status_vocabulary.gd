@@ -117,19 +117,20 @@ static func motion_rows(model) -> Array[Dictionary]:
 static func vehicle_rows(model) -> Array[Dictionary]:
 	var rows: Array[Dictionary]=[]
 	var fleet: Dictionary=model.s.get("fleet",{})
+	var stop=func(endpoint): return L.t(Vehicles.endpoint_name(model,endpoint)) if endpoint.kind=="station" else L.site_name(Vehicles.endpoint_name(model,endpoint))
 	for index in fleet.get("units",[]).size():
 		var unit: Dictionary=fleet.units[index]
 		var cell: Vector2i=model.cell_vec(unit.cell)
 		var move: Dictionary=Vehicles.move_by_id(fleet,int(unit.move)) if int(unit.move)>=0 else {}
 		var doing: String=L.t("Parked")
-		if move.get("status","")=="To pickup": doing=L.f("Heading to pick up at %s",Vehicles.endpoint_name(model,move.from))
-		elif move.get("status","")=="Carrying": doing=L.f("Carrying to %s",Vehicles.endpoint_name(model,move.to))
+		if move.get("status","")=="To pickup": doing=L.f("Heading to pick up at %s",stop.call(move.from))
+		elif move.get("status","")=="Carrying": doing=L.f("Carrying to %s",stop.call(move.to))
 		var driver: String=model.s.workers[int(unit.operator)].name if int(unit.operator)>=0 and int(unit.operator)<model.s.workers.size() else L.t("no driver")
-		rows.append({"kind":"unit","id":index,"text":L.f("%s · tile %d,%d · %s · %s",[unit.name,cell.x,cell.y,doing,driver])})
+		rows.append({"kind":"unit","id":index,"text":L.f("%s · tile %d,%d · %s · %s",[L.site_name(unit.name),cell.x,cell.y,doing,driver])})
 	for truck in fleet.get("trucks",[]):
 		if truck.phase in ["Scheduled","Departed"]: continue
-		var place: String=L.t("in the yard") if truck.phase=="Yard" else L.f("at door %s",str(fleet.docks[int(truck.door)].name) if int(truck.door)>=0 and int(truck.door)<fleet.docks.size() else "?")
-		rows.append({"kind":"truck","id":int(truck.id),"text":L.f("%s truck %d (%s) · %s · %d of %d pallets handled",[L.t("Inbound" if truck.direction=="in" else "Outbound"),int(truck.id)+1,truck.carrier,place,int(truck.handled),int(truck.pallets)])})
+		var place: String=L.t("in the yard") if truck.phase=="Yard" else L.f("at door %s",L.site_name(str(fleet.docks[int(truck.door)].name)) if int(truck.door)>=0 and int(truck.door)<fleet.docks.size() else "?")
+		rows.append({"kind":"truck","id":int(truck.id),"text":L.f("%s truck %d (%s) · %s · %d of %d pallets handled",[L.t("Inbound" if truck.direction=="in" else "Outbound"),int(truck.id)+1,L.site_name(truck.carrier),place,int(truck.handled),int(truck.pallets)])})
 	var pose: Dictionary=DockTruckArt.outbound_pose(model.s.get("shipping",{}),model.s.jobs,float(model.s.minute))
 	if not pose.is_empty():
 		rows.append({"kind":"truck","id":-1,"text":L.f("Outbound carrier · %s · %d loads",[L.t(str(pose.label).capitalize()),int(pose.get("loads",0))])})

@@ -52,12 +52,14 @@ static func seen(value: String) -> String:
 	var whole: String=L.dynamic(value)
 	return whole if whole!=value else ", ".join(Array(value.split(", ")).map(func(part): return L.dynamic(part)))
 
-static func show_day(game, id: String, picks: Array) -> void:
+## `back` leads to the case files for a dilemma (#541), which plays the same way but has no goals, no score and no best.
+static func show_day(game, id: String, picks: Array, back: Callable=Callable()) -> void:
 	var spanish: bool=L.spanish()
-	var role: Dictionary=RoleDay.roles()[id]
+	var dilemma: bool=back.is_valid()
+	var role: Dictionary=RoleDay.dilemmas()[id] if dilemma else RoleDay.roles()[id]
 	var day: Dictionary=RoleDay.play(id,picks,spanish)
 	game.clear_report_links()
-	game.session_panels.set_report_style("ROLE DAYS")
+	game.session_panels.set_report_style("CASE FILE" if dilemma else "ROLE DAYS")
 	var happened: String="" if day.log.is_empty() else L.t("What happened")+"\n"+"\n".join(day.log.map(func(line): return "• "+L.dynamic(line)))
 	var sees: String="\n".join(day.view.sees.map(func(row): return "%s: %s" % [row.label,seen(str(row.value))]))
 	var lines: Array[String]=[]
@@ -70,7 +72,8 @@ static func show_day(game, id: String, picks: Array) -> void:
 		lines.append(L.t("Not yours to see")+"\n"+"\n".join(day.view.hidden.map(func(row): return "• "+str(row.why))))
 		for index in day.options.size():
 			var choice: int=index
-			game.report_link(day.options[index],func(): show_day(game,id,picks+[choice]))
+			game.report_link(day.options[index],func(): show_day(game,id,picks+[choice],back))
+	elif dilemma: lines.append(day.debrief)
 	else:
 		var met: int=day.goals.filter(func(goal): return goal.met).size()
 		var settings: ConfigFile=game.shell.settings
@@ -80,11 +83,16 @@ static func show_day(game, id: String, picks: Array) -> void:
 		lines.append(L.f("Goals met: %d of %d. Your best: %d.",[met,day.goals.size(),best]))
 		lines.append("\n".join(day.goals.map(func(goal): return ("[x] " if goal.met else "[ ] ")+str(goal.text))))
 		lines.append(day.debrief)
+	if day.done:
 		lines.append(happened)
 		lines.append(L.t("Trade-offs")+"\n"+"\n".join(day.tradeoffs.map(func(row): return "%s\n  + %s\n  − %s" % [row.choice,row.gain,row.cost])))
-		game.report_link(L.t("Play the day again"),func(): show_day(game,id,[]))
-	lines.append(L.t("No person who does this job has checked this day."))
-	game.report_link(L.t("All role days"),func(): show_list(game))
+		game.report_link(L.t("Play the day again"),func(): show_day(game,id,[],back))
+	if dilemma:
+		lines.insert(1,L.t("This dilemma is a draft. Nobody has reviewed it."))
+		game.report_link(L.t("All case files"),back)
+	else:
+		lines.append(L.t("No person who does this job has checked this day."))
+		game.report_link(L.t("All role days"),func(): show_list(game))
 	game.report_text.text="\n\n".join(lines)
 	game.report_scroll.set_deferred("scroll_vertical",0)
 	game.open_detail_report()

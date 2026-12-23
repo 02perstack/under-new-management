@@ -98,6 +98,7 @@ var placement_findings: Array=[]
 var pending_paste: Dictionary={}
 var clipboard: Dictionary={}
 var origin = Vector2(735,315)
+var extra_width: float=0.0  ## V04: canvas width beyond 1440 on a phone; half of it moves the floor and centred panels
 var orders_drawer: Array[Node]=[]
 var upgrade_button: Button
 var station_drawer: Array[Node]=[]
@@ -347,6 +348,8 @@ func _ready() -> void:
 	if "--save-host" in launch_args: # #230: only when the provider asks for it
 		load("res://game/save_host.gd").start_saves(self)
 		return
+	# The panels below are built once. Built in English, their text is a key that the tree shows in the chosen language.
+	TranslationServer.set_locale("en")
 	theme=UiTheme.build()
 	DialogFit.watch(get_tree())
 	if get_tree().current_scene==self:
@@ -556,6 +559,12 @@ func button_at(text: String, rect: Rect2, action: Callable, accent: bool = false
 	return b
 
 func layout_floor_toolbar() -> void:
+	var fitted: float=UiTheme.fit_canvas(get_window())
+	var grown: float=fitted-extra_width  # read after fit_canvas, which can lay everything out by itself
+	extra_width=fitted
+	origin.x+=grown*0.5
+	for plain in [save_panel,product_panel,experiment_panel,help_panel]:
+		if plain!=null: plain.position.x+=grown*0.5
 	var pixels=UiTheme.window_pixels(get_window())
 	var compact: bool=UiTheme.compact_window(pixels)
 	for control in optional_toolbar: control.visible=not compact
@@ -1118,6 +1127,15 @@ func set_status_text(text: String) -> String:
 func set_status(message: String) -> void:
 	status.text=L.dynamic(message)
 	if session_panels!=null: session_panels.show_result(status.text)
+
+## Pages, notices and the status line hold finished text, so after a language change nothing written before it stays.
+func language_changed() -> void:
+	inspector_history.clear()
+	hud.close_panels()
+	build_catalogue.hide()
+	if hud.change_marker!=null: hud.change_marker.hide()
+	set_status("")
+	refresh()
 
 ## A refusal: the reason on the status line with the refusal sound (ACC-970).
 func refuse(message: String) -> void:
@@ -2493,7 +2511,7 @@ func rotate_camera(step: int) -> void: floor_camera.rotate_camera(step)
 
 const ZOOM_ANCHOR=Vector2(720,470)
 
-func zoom_camera(amount: float, anchor: Vector2=ZOOM_ANCHOR) -> void: floor_camera.zoom_camera(amount,anchor)
+func zoom_camera(amount: float, anchor: Vector2=floor_camera.middle(ZOOM_ANCHOR)) -> void: floor_camera.zoom_camera(amount,anchor)
 
 func layout_history_step(forward: bool) -> void: placement_tool.layout_history_step(forward)
 
@@ -2504,7 +2522,7 @@ func jump_to_event(row: Dictionary) -> Dictionary:
 	if int(row.get("station",-1))>=0: selected_station=int(row.station)
 	if int(row.get("worker",-1))>=0: selected_worker=int(row.worker)
 	var cell: Array=row.get("cell",[])
-	if cell.size()==2: floor_camera.centre_floor(Vector2i(int(cell[0]),int(cell[1])),size*0.5)
+	if cell.size()==2: floor_camera.centre_floor(Vector2i(int(cell[0]),int(cell[1])),Vector2(720,450))
 	refresh()
 	return {"order":tracked_order,"station":selected_station,"worker":selected_worker,"centre":from_screen(size*0.5)}
 

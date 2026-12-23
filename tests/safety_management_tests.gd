@@ -3,6 +3,7 @@ extends "res://tests/test_case.gd"
 ## by its visible controls. Later tabs add their own block here or reuse press()/page()/open_tab().
 const Model=preload("res://game/sim/simulation.gd")
 const Authority=preload("res://game/sim/safety_authority.gd")
+const OperationsUI=preload("res://game/ui/operations_ui.gd")
 const L=preload("res://game/ui/localization.gd")
 
 var game
@@ -59,10 +60,32 @@ func run() -> void:
 	game.model.tick()
 	game.refresh()
 	authorised_work()
+	maintenance_board()
 	review_findings()
 	if failures.is_empty():
 		print("PASS: safety management page: authorised work (%d checks)." % checks)
 	quit(1 if not failures.is_empty() else 0)
+
+## ACC-4043 (#445): the maintenance board says why a repair may not start and leads to the page that settles it.
+func maintenance_board() -> void:
+	var m=Model.new()
+	m.start_business(1)
+	m.s.supply.spares=1
+	m.s.stations[0].broken=true
+	game.model=m
+	game.refresh()
+	OperationsUI.maintenance_report(game,0)
+	check(links().any(func(button): return button.text=="Start repair · 1 spare part") and not links().any(func(button): return button.text=="Authorised work"),"without records the board offers the repair as before")
+	m.s.stations[0].authorised_service=true
+	OperationsUI.maintenance_report(game,0)
+	check(page().contains("nobody is authorised for it") and not links().any(func(button): return button.text.begins_with("Start repair")),"the board gives the reason instead of the repair: "+page())
+	press("Authorised work")
+	check(page().contains("WHO MAY DO THIS · Stored energy at %s" % m.station_name(m.s.stations[0])),"the link opens the page on this machine and this work: "+page())
+	choose("Person:","Person: %s (change)" % str(m.s.workers[0].name))
+	press("Authorise %s for this work" % str(m.s.workers[0].name))
+	OperationsUI.maintenance_report(game,0)
+	press("Start repair · 1 spare part")
+	check(int(m.s.stations[0].service_left)>0,"with an authorised person the repair starts from the board")
 
 func authorised_work() -> void:
 	var m=game.model
@@ -76,7 +99,7 @@ func authorised_work() -> void:
 	check(text.contains("SAFETY MANAGEMENT · Authorised work"),"the page opens from the desk")
 	check(text.contains("Anyone can stop work for danger") and text.contains("nobody's permission"),"stopping for danger needs no permission")
 	check(text.contains("Draft, not reviewed by a qualified person"),"unsourced safety content is labelled draft")
-	check(text.contains("does not yet stop machines"),"the page says what the record does and does not do")
+	check(text.contains("a repair or service there starts only while someone here is competent and authorised") and text.contains("does not stop machines"),"the page says what the record does and does not do")
 	var first: String=str(workers[0].name)
 	check(text.contains("%s (employee) · attendance: yes · competence: yes · authorisation: no" % first),"the three answers are apart for a competent employee")
 	check(text.contains("%s (employee) · attendance: yes · competence: no · authorisation: no" % str(workers[1].name)),"and for one without the skill")

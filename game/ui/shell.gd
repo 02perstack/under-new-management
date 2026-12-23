@@ -1349,7 +1349,9 @@ func save_settings() -> void:
 
 func apply_settings() -> void:
 	var locale: String=str(settings.get_value("accessibility","locale",L.system_locale()))
+	var before: String=TranslationServer.get_locale()
 	if not L.select_locale(locale): TranslationServer.set_locale("en")
+	if TranslationServer.get_locale()!=before and game.session_panels!=null: game.language_changed()
 	L.feet=bool(settings.get_value("accessibility","feet",false))
 	var currency: String=str(settings.get_value("accessibility","currency","$"))
 	L.currency=currency if currency in L.CURRENCIES else "$"
