@@ -134,7 +134,7 @@ For each outcome, list levels from 0. Each level above 0 has a `when` condition 
 - Operators: `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `in`. `all` and `any` combine them. No evidence means false.
 - `pass`: `{min_pct, min_each_level}`. A zero on one outcome fails the module even if the total is high.
 - `follow_up`: `{scenario, required, outcomes: [{id, when}]}`. Its conditions use plain metric names from the follow-up case. When `required`, the module is "pending" until the follow-up is attempted and "not passed" if a tested outcome does not transfer.
-- Misconceptions: `{id, title, explain, exposed_by: [scenario ids], detect: {any: [{metric: "misconception.<id>", eq: true}]}}`. Each must be exposed by at least one scenario.
+- Misconceptions: `{id, title, explain, exposed_by: [scenario ids], detect: {any: [{metric: "misconception.<id>", eq: true}]}}`. Each must be exposed by at least one scenario. It is named only in the cases `exposed_by` lists. `tests/misconception_exposure_tests.gd` reads every module and checks each one: some wrong answer in each listed case must bring it up, and a blank page or an accepted answer must not.
 
 ### Instructor pack
 

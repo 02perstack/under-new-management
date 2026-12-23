@@ -1,14 +1,53 @@
 extends "res://tests/test_case.gd"
-## Every misconception a module lists is really exposed by each case it names: one wrong answer in that case brings it up,
-## while a blank answer and the right answer do not. Covers the supply, finance, service-level and human performance modules.
+## Every mistake a method module lists is really shown by each case its `exposed_by` names: one wrong answer there brings it
+## up, while a blank page, the right answer and every other accepted answer name nothing. A wrong answer that the data ties to
+## a mistake must bring up that mistake.
+## It reads every file in Training/modules. A new module needs nothing here, unless a detector reads a whole plan (`crit.`):
+## then add a passing plan to GOOD, and to WRONG a mistake that takes more than one change.
 const Module=preload("res://game/sim/method_module.gd")
 const Reg=preload("res://game/sim/register_builder.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
-const IDS=["su1-reorder-eoq","su2-abc-xyz","su3-demand-forecasting","su4-forecast-accuracy","fi4-break-even","fi5-capital-budgeting","cm5-service-level",
-	"hop27-human-performance","hp27-safety-ii-resilience","hp3-precursor-severity","hp4-critical-control-verification","hp5-demand-driven-buffers","hp27-problem-analysis",
-	"crm1-crew-resource-management","hp8-bad-news-up","hp9-operator-early-fault-finding","sa4-human-performance-learning","hp11-safety-quality-cost-tradeoff","hp12-target-gaming"]
+const Walk=preload("res://tests/module_walk.gd")
 
-## The right answers. A plan row with no single right answer is left blank.
+## Modules still being written in batch 12, by the start of the file name. Empty this list when they are merged.
+const SKIP=["pr","wa1-","wa2-"]
+## A passing plan for a register that has no single key: {module: {scenario: {column: {row: choice}}}}.
+const GOOD={
+	"ma1-asset-criticality":{"c1":{"task":{"retort":"service","palletiser":"service","compressor":"service","filler":"none","pump":"none","labeller":"none"}}},
+	"ma2-rcm":{"c1":{"task":{"divert":"test","interlock":"test","switch":"restrict","seal":"none","belt":"cbm","board":"none"}}},
+	"ma3-fmeca":{"c1":{"task":{"lid":"replace","motor":"replace","oil":"replace","belt":"cbm","lift":"test","timer":"none"}}},
+	"ma4-risk-based-inspection":{"c1":{"interval":{"valve":"w26","seal":"w4","pump":"w8","gearbox":"w26","fan":"w26"}}},
+	"ma5-tpm-six-losses":{"c1":{"action":{"stops":"care","setup":"project","scrap":"care","press":"none","guard":"planned"}}},
+	"ma6-autonomous-maintenance":{"c1":{"owner":{"sight":"op_shift","drain":"op_week","chain":"tech","sensor":"op_shift","motor":"tech","noise":"op_week"}}},
+	"ma7-condition-based":{"s4":{"check":{"press":"fortnight","gear":"fortnight","fan":"twice","motor":"monthly","guard":"proof"},"suspect":{"press":"retake","gear":"retake","fan":"retake","motor":"retake","guard":"inspect"}}},
+	"ma8-monitoring-technique":{"c1":{"method":{"bearing":"oil","gear":"oil","terminal":"thermo","gland":"ultra","fan":"rtf"}}},
+	"ma9-pm-optimisation":{"c1":{"do":{"a":"join","b":"drop","c":"drop","d":"keep","e":"keep","f":"keep","g":"keep","h":"keep"}}},
+	"ma10-run-to-failure":{"s2":{"policy":{"lamp":"rtf","pump_a":"rtf","pump_b":"test","standby":"test","printer":"service"}}},
+	"ma11-reliability-block-diagrams":{"c1":{"buy":{"pump":"standby","capper":"none","air":"standby","conveyor":"none"}}},
+	"ma12-mtbf-mttr":{"c1":{"action":{"filler":"none","labeller":"check","packer":"kit"}}},
+	"sa7-energy-isolation":{"s4":{"do":{"who":"own","hold":"locks","check":"try","restart":"auth","fault":"cause"}}},
+	"sa8-permit-to-work":{"s4":{"use":{"move":"in","clear":"out","extinguisher":"out","authorise":"in","selfsign":"out","watch":"in","passby":"out","decantlater":"in","decantbefore":"out","decantbeside":"out","handover":"in","rollover":"out","close":"in","closeearly":"out"}}},
+	"sa24-machine-guarding":{"s4":{"do":{"feed":"method","guard":"interlock","restart":"auth","reports":"reopen","order":"date"}}},
+	"sa28-lifting-operations":{"s2":{"weight":{"plan":"plate"},"hoist":{"plan":"loan_checked"},"sling":{"plan":"a60_750"},"area":{"plan":"after"},"lead":{"plan":"competent"}},"f1":{"weight":{"plan":"plate"},"hoist":{"plan":"own_checked"},"sling":{"plan":"a45_750"},"area":{"plan":"after"},"lead":{"plan":"competent"}}},
+	"wa11-mobile-plant-and-people":{"a1":{"action":{"meet":"reroute","stack":"rebook","cut":"fence","sight":"trail"}}},
+	"le13-takt-line-balancing":{"s4":{"station":{"a":"1","c":"1","e":"1","b":"2","g":"2","d":"3","f":"4","h":"4"}}},
+	"le16-oee":{"s4":{"action":{"l1":"leave","l2":"fix","l3":"fix","l4":"fix","l5":"leave","l6":"leave"}}},
+	"le2-eight-wastes":{"s2":{"action":{"r1":"leave","r2":"fix","r3":"fix","r4":"fix","r5":"leave","r6":"fix"}}},
+}
+## Mistakes that take more than one change: {module: {scenario: [{cell: value}, ...]}}, laid over the right answer.
+const WRONG={
+	"ma1-asset-criticality":{"c1":[{"palletiser.task":"none","filler.task":"service"}]},
+	"le16-oee":{"s4":[{"l1.action":"fix","l2.action":"leave","l4.action":"leave"}]},
+}
+
+var at: String="" # the module being judged, so that each message says where to look
+
+func check(condition: bool, label: String) -> void: super.check(condition,at+label)
+
+func plan_value(accept):
+	return (float(accept.min)+float(accept.max))/2.0 if accept is Dictionary else accept
+
+## The right answer. A plan row with no single key is taken from GOOD, or left blank.
 func right(m: Dictionary, s: Dictionary) -> Dictionary:
 	match str(s.task.type):
 		"decision":
@@ -16,58 +55,71 @@ func right(m: Dictionary, s: Dictionary) -> Dictionary:
 			for o in s.task.options:
 				if int(o.level)>int(best.level): best=o
 			return {"choice":best.id}
-		"calculation":
-			var values: Dictionary={}
-			for item in s.task.items: values[item.id]=Module.expected_value(item)
-			return {"values":values}
+		"calculation": return {"values":Walk.right(s)}
+		"diagram": return {"links":s.task.accept[0]}
+	var spec: Dictionary=Module.register_spec(m,str(s.id))
 	var cells: Dictionary={}
-	var answers: Dictionary=Module.register_spec(m,str(s.id)).get("answer",{}).get("cells",{})
-	for k in answers:
-		var a=answers[k].accept[0]
-		cells[k]=(float(a.min)+float(a.max))/2.0 if a is Dictionary else a
-	return {"state":{"cells":cells,"order":[]}}
+	var answers: Dictionary=spec.get("answer",{}).get("cells",{})
+	for k in answers: cells[k]=plan_value(answers[k].accept[0])
+	var plan: Dictionary=GOOD.get(m.id,{}).get(s.id,{})
+	for c in plan:
+		for r in plan[c]: cells[Reg.key(r,c)]=plan[c][r]
+	for r in Reg.rows(spec):
+		for c in Reg.columns(spec):
+			if str(c.kind)=="text": cells[Reg.key(str(r.id),str(c.id))]="It does its job; a person can check this reason."
+	return ranked(spec,cells)
 
-## Every answer that differs from the right one in one place, by a slip the module knows or another option in the list.
-func one_slip(m: Dictionary, s: Dictionary) -> Array:
+## A register answer in the order its own scores give.
+func ranked(spec: Dictionary, cells: Dictionary) -> Dictionary:
+	var state: Dictionary={"cells":cells,"order":[]}
+	state.order=Reg.sorted_order(spec,state)
+	return {"state":state}
+
+func with_cells(m: Dictionary, s: Dictionary, cells: Dictionary) -> Dictionary:
+	return ranked(Module.register_spec(m,str(s.id)),right(m,s).state.cells.merged(cells,true))
+
+func blank(m: Dictionary, s: Dictionary) -> Dictionary:
+	return {"state":Reg.new_state(Module.register_spec(m,str(s.id)))} if s.task.type=="register" else {"choice":"","values":{},"links":[]}
+
+## Answers wrong in one place, by a slip the module knows or another option in the list, and the plans in WRONG.
+## Each is {answer, what, says: the mistake the data ties to exactly this answer, or ""}.
+func slips(m: Dictionary, s: Dictionary) -> Array:
 	var out: Array=[]
 	var good: Dictionary=right(m,s)
 	match str(s.task.type):
 		"decision":
 			for o in s.task.options:
-				if o.id!=good.choice: out.append({"choice":o.id})
-			return out
+				if o.id!=good.choice: out.append({"answer":{"choice":o.id},"what":str(o.id),"says":""})
 		"calculation":
 			for item in s.task.items:
-				for e in item.get("errors",[]):
-					var slip: Dictionary=good.duplicate(true)
-					slip.values[item.id]=float(e.near)
-					out.append(slip)
-			return out
-	var spec: Dictionary=Module.register_spec(m,str(s.id))
-	for r in Reg.rows(spec):
-		for c in Reg.columns(spec):
-			var picks: Array=[]
-			if str(c.kind)=="choice": picks=c.choices.map(func(x): return x.id)
-			elif str(c.kind)=="score": picks=range(int(Reg.scale_of(spec,c).min),int(Reg.scale_of(spec,c).max)+1)
-			var k: String=Reg.key(str(r.id),str(c.id))
-			for pick in picks:
-				var rule: Dictionary=spec.get("answer",{}).get("cells",{}).get(k,{})
-				if rule.get("accept",[]).any(func(a): return Reg.accepts(a,pick)): continue
-				var slip: Dictionary=good.duplicate(true)
-				slip.state.cells[k]=pick
-				out.append(slip)
+				for e in item.get("errors",[]): out.append({"answer":{"values":good.values.merged({item.id:float(e.near)},true)},"what":"%s = %s" % [item.id,e.near],"says":str(e.get("misconception",""))})
+		"register":
+			var spec: Dictionary=Module.register_spec(m,str(s.id))
+			for r in Reg.rows(spec):
+				for c in Reg.columns(spec):
+					var k: String=Reg.key(str(r.id),str(c.id))
+					var rule: Dictionary=spec.get("answer",{}).get("cells",{}).get(k,{})
+					var errors: Dictionary=rule.get("errors",{})
+					var picks: Array=[]
+					match str(c.kind):
+						"choice": picks=c.choices.map(func(x): return x.id)
+						"score": picks=range(int(Reg.scale_of(spec,c).min),int(Reg.scale_of(spec,c).max)+1)
+						"number": picks=errors.keys().map(func(x): return float(x))
+					for pick in picks:
+						if rule.get("accept",[]).any(func(a): return Reg.accepts(a,pick)) or good.state.cells.get(k)==pick: continue
+						var known=errors.get(str(int(pick)) if pick is float and pick==roundf(pick) else str(pick),"")
+						out.append({"answer":with_cells(m,s,{k:pick}),"what":"%s = %s" % [k,pick],"says":str(known.get("misconception","")) if known is Dictionary else ""})
+			for cells in WRONG.get(m.id,{}).get(s.id,[]): out.append({"answer":with_cells(m,s,cells),"what":str(cells),"says":""})
 	return out
 
 ## The right answers with one cell changed to another accepted option.
 func other_right(m: Dictionary, s: Dictionary) -> Array:
 	var out: Array=[]
-	if str(s.task.type)!="register": return out
+	if s.task.type=="diagram": return s.task.accept.slice(1).map(func(links): return {"links":links})
+	if s.task.type!="register": return out
 	var answers: Dictionary=Module.register_spec(m,str(s.id)).get("answer",{}).get("cells",{})
 	for k in answers:
-		for a in answers[k].accept.slice(1):
-			var other: Dictionary=right(m,s)
-			other.state.cells[k]=(float(a.min)+float(a.max))/2.0 if a is Dictionary else a
-			out.append(other)
+		for a in answers[k].accept.slice(1): out.append(with_cells(m,s,{k:plan_value(a)}))
 	return out
 
 func named(m: Dictionary, sid: String, response: Dictionary) -> Array:
@@ -75,24 +127,37 @@ func named(m: Dictionary, sid: String, response: Dictionary) -> Array:
 	Rubric.record(book,sid,Module.check_task(m,sid,response,"en").metrics,1)
 	return Rubric.misconceptions(m,book,"en").map(func(x): return x.id)
 
+func judge(m: Dictionary) -> void:
+	for s in Walk.scenarios_of(m):
+		var sid: String=str(s.id)
+		var good: Dictionary=right(m,s)
+		var marked: Dictionary=Module.check_task(m,sid,good,"en")
+		check(marked.items.all(func(i): return i.ok),sid+": the model answer used here is marked right")
+		if GOOD.get(m.id,{}).has(sid): check(marked.criteria.all(func(c): return c.ok),sid+": the plan in GOOD passes")
+		check(named(m,sid,blank(m,s)).is_empty(),"%s: a blank page names %s" % [sid,named(m,sid,blank(m,s))])
+		check(named(m,sid,good).is_empty(),"%s: the right answer names %s" % [sid,named(m,sid,good)])
+		for other in other_right(m,s): check(named(m,sid,other).is_empty(),"%s: another accepted answer names %s" % [sid,named(m,sid,other)])
+		var found: Dictionary={}
+		for slip in slips(m,s):
+			var names: Array=named(m,sid,slip.answer)
+			for x in names: found[x]=true
+			check(slip.says=="" or slip.says in names,"%s: %s should name '%s', it names %s (is it listed, with this case in exposed_by?)" % [sid,slip.what,slip.says,names])
+		for x in m.misconceptions:
+			if sid in x.exposed_by: check(found.has(x.id),"%s: exposed_by lists it for '%s', but no wrong answer there brings that up" % [sid,x.id])
+
 func run() -> void:
-	for id in IDS:
-		var loaded: Dictionary=Module.load_file(Module.DIR+id+".json")
-		check(loaded.has("module"),id+" loads: "+str(loaded.get("error","")))
-		if not loaded.has("module"): continue
-		var m: Dictionary=loaded.module
-		var blank: Dictionary={"choice":"","values":{},"state":{"cells":{},"order":[]}}
-		for s in m.scenarios+[m.follow_up_case]:
-			var sid: String=str(s.id)
-			check(named(m,sid,blank).is_empty(),"%s %s: a blank answer names no misconception %s" % [id,sid,named(m,sid,blank)])
-			check(named(m,sid,right(m,s)).is_empty(),"%s %s: the right answer names no misconception %s" % [id,sid,named(m,sid,right(m,s))])
-			for other in other_right(m,s):
-				check(named(m,sid,other).is_empty(),"%s %s: another accepted answer names no misconception %s" % [id,sid,named(m,sid,other)])
-			var found: Dictionary={}
-			for slip in one_slip(m,s):
-				for x in named(m,sid,slip): found[x]=true
-			for x in m.misconceptions:
-				check(found.has(x.id)==(sid in x.exposed_by),"%s %s: one wrong answer brings up '%s' exactly where exposed_by says (found %s)" % [id,sid,x.id,found.has(x.id)])
+	var read: int=0
+	for file in DirAccess.get_files_at(Module.DIR):
+		if not file.ends_with(".json") or SKIP.any(func(start): return file.begins_with(start)): continue
+		var before: Array=[checks,failures.size()]
+		at=file.trim_suffix(".json")+" "
+		var loaded: Dictionary=Module.load_file(Module.DIR+file)
+		check(loaded.has("module"),"does not load: "+str(loaded.get("error","")))
+		if loaded.has("module"): judge(loaded.module)
+		read+=1
+		if failures.size()>before[1]: print("FAIL %s%d of %d checks" % [at,failures.size()-before[1],checks-before[0]])
+	at=""
+	check(read>=53,"every module file is read")
 	# The marks a detector reads: what was picked is recorded, and a blank records nothing.
 	var hp4: Dictionary=Module.load_file(Module.DIR+"hp4-critical-control-verification.json").module
 	var picked: Dictionary=Module.check_task(hp4,"s1",{"state":{"cells":{"c3.hold":"no"},"order":[]}},"en").metrics
@@ -103,6 +168,5 @@ func run() -> void:
 		print("PASS: misconception exposure %d checks: ACC-4580" % checks)
 		quit(0)
 	else:
-		for f in failures: printerr("FAIL: "+f)
 		print("FAIL: misconception exposure %d of %d checks failed" % [failures.size(),checks])
 		quit(1)
