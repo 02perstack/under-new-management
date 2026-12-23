@@ -66,6 +66,7 @@ const SOURCED=[
 	"qu1-control-charts",
 	"qu2-process-capability",
 	"qu3-gauge-study",
+	"qu9-pareto-fishbone-scatter",
 	"sa1-hierarchy-of-controls",
 	"sa2-risk-matrix",
 	"sa10-incident-timeline",

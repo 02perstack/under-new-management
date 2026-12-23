@@ -72,6 +72,7 @@ const GOOD={
 	"sa7-energy-isolation":{"s4":{"do":{"who":"own","hold":"locks","check":"try","restart":"auth","fault":"cause"}}},
 	"sa8-permit-to-work":{"s4":{"use":{"move":"in","clear":"out","extinguisher":"out","authorise":"in","selfsign":"out","watch":"in","passby":"out","decantlater":"in","decantbefore":"out","decantbeside":"out","handover":"in","rollover":"out","close":"in","closeearly":"out"}}},
 	"le19-go-and-see":{"s3":{"way":{"saw":"look","brass":"check","crew":"check","oven":"tally","cust":"ask"}}},
+	"qu9-pareto-fishbone-scatter":{"s3":{"next":{"blade":"look","batch":"swap","glue":"look","steps":"leave","fixture":"ask","gauge":"look"}}},
 	"sa10-incident-timeline":{"s4":{"act":{"corner":"place","pallets":"plan","rush":"plan","reports":"plan"},"owner":{"corner":"site","pallets":"sup","rush":"site","reports":"sup"},"check":{"corner":"watch","pallets":"watch","rush":"watch","reports":"watch"}}},
 	"sa24-machine-guarding":{"s4":{"do":{"feed":"method","guard":"interlock","restart":"auth","reports":"reopen","order":"date"}}},
 	"sa28-lifting-operations":{"s2":{"weight":{"plan":"plate"},"hoist":{"plan":"loan_checked"},"sling":{"plan":"a60_750"},"area":{"plan":"after"},"lead":{"plan":"competent"}},"f1":{"weight":{"plan":"plate"},"hoist":{"plan":"own_checked"},"sling":{"plan":"a45_750"},"area":{"plan":"after"},"lead":{"plan":"competent"}}},
