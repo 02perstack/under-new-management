@@ -128,6 +128,12 @@ func set_words(size_now: int) -> void:
 	words=size_now
 	fit()
 
+## In a lesson the chart follows the size of the text around it, which grows on a small screen.
+func _notification(what: int) -> void:
+	if what==NOTIFICATION_THEME_CHANGED and kind in ["plot","compare"] and get_window() is AcceptDialog:
+		var near: int=maxi(14,roundi(get_theme_font_size("font_size","Label")*0.85))
+		if near!=words: set_words(near)
+
 func line_height() -> float:
 	return words*1.55
 
@@ -311,7 +317,8 @@ func draw_plot() -> void:
 		var at=null if one.value==null else Vector2(middle,y.call(one.value))
 		if bars and at!=null:
 			draw_rect(Rect2(middle-slot*0.35,at.y,slot*0.7,area.end.y-at.y),INKS[0])
-			write(L.num(one.value),Vector2(middle-slot*0.5,minf(at.y+words*1.2,area.end.y-3.0)),slot,HORIZONTAL_ALIGNMENT_CENTER,Color.WHITE if area.end.y-at.y>words*1.4 else UiTheme.INK)
+			var tall: bool=area.end.y-at.y>words*1.6 # a short bar carries its figure on top
+			write(L.num(one.value),Vector2(middle-slot*0.5,at.y+(words*1.2 if tall else -words*0.3)),slot,HORIZONTAL_ALIGNMENT_CENTER,Color.WHITE if tall else UiTheme.INK)
 		elif at!=null and before!=null: draw_line(before,at,INKS[0],2.0,true) # a reading that is missing leaves a gap
 		before=at
 		if at!=null: remember(at,"%s: %s" % [one.label,L.num(one.value)])

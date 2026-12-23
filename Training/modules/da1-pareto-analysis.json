@@ -1526,36 +1526,36 @@
 				{
 					"id": "label",
 					"label": {
-						"en": "Crooked labels: 30 a month, $4 each",
-						"es": "Etiquetas torcidas: 30 al mes, 4 $ cada una"
+						"en": "Labels: printed crooked, 30 a month, $4 each",
+						"es": "Etiquetas: impresas torcidas, 30 al mes, 4 $ cada una"
 					}
 				},
 				{
 					"id": "press",
 					"label": {
-						"en": "Dents at the press: 12 a month, $40 each",
-						"es": "Golpes en la prensa: 12 al mes, 40 $ cada uno"
+						"en": "Press: dents, 12 a month, $40 each",
+						"es": "Prensa: golpes, 12 al mes, 40 $ cada uno"
 					}
 				},
 				{
 					"id": "scratch",
 					"label": {
-						"en": "Scratches from four places: 20 a month, $9 each",
-						"es": "Arañazos de cuatro lugares: 20 al mes, 9 $ cada uno"
+						"en": "Scratches: from four places, 20 a month, $9 each",
+						"es": "Arañazos: de cuatro lugares, 20 al mes, 9 $ cada uno"
 					}
 				},
 				{
 					"id": "manual",
 					"label": {
-						"en": "Boxes without the manual: 6 a month, $50 each",
-						"es": "Cajas sin el manual: 6 al mes, 50 $ cada una"
+						"en": "Manual: not in the box, 6 a month, $50 each",
+						"es": "Manual: falta en la caja, 6 al mes, 50 $ cada una"
 					}
 				},
 				{
 					"id": "bolt",
 					"label": {
-						"en": "Loose brake bolt on a trolley: 1 a month, $60 each",
-						"es": "Tornillo de freno flojo en un carro: 1 al mes, 60 $ cada uno"
+						"en": "Brake bolt: loose on a trolley, 1 a month, $60 each",
+						"es": "Freno: tornillo flojo en un carro, 1 al mes, 60 $ cada uno"
 					}
 				}
 			]
