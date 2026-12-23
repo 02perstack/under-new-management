@@ -538,7 +538,7 @@
 				"criteria": [
 					{
 						"id": "short",
-						"kind": "lots",
+						"kind": "issue_lots",
 						"measure": "short",
 						"max": 0,
 						"text": {
@@ -552,7 +552,7 @@
 					},
 					{
 						"id": "over",
-						"kind": "lots",
+						"kind": "issue_lots",
 						"measure": "over",
 						"max": 0,
 						"text": {
@@ -566,7 +566,7 @@
 					},
 					{
 						"id": "life",
-						"kind": "lots",
+						"kind": "issue_lots",
 						"measure": "late",
 						"max": 0,
 						"slips": {
@@ -584,7 +584,7 @@
 					},
 					{
 						"id": "expired",
-						"kind": "lots",
+						"kind": "issue_lots",
 						"measure": "expired",
 						"max": 10,
 						"slips": {
@@ -804,7 +804,7 @@
 			"criteria": [
 				{
 					"id": "short",
-					"kind": "lots",
+					"kind": "issue_lots",
 					"measure": "short",
 					"max": 0,
 					"text": {
@@ -818,7 +818,7 @@
 				},
 				{
 					"id": "over",
-					"kind": "lots",
+					"kind": "issue_lots",
 					"measure": "over",
 					"max": 0,
 					"text": {
@@ -832,7 +832,7 @@
 				},
 				{
 					"id": "life",
-					"kind": "lots",
+					"kind": "issue_lots",
 					"measure": "late",
 					"max": 0,
 					"slips": {
@@ -849,7 +849,7 @@
 				},
 				{
 					"id": "expired",
-					"kind": "lots",
+					"kind": "issue_lots",
 					"measure": "expired",
 					"max": 1,
 					"slips": {

@@ -347,9 +347,9 @@ static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictio
 		for row in result.refills:
 			var missing: Array=range(row.short.size()).filter(func(i): return row.short[i]>0).map(func(i): return L.f("%s missing in round %d.",[L.num(row.short[i]),i+1]))
 			label("%s. %s %s. %s" % [row.name,L.t("Left after each round:"),", ".join(row.left.map(func(n): return L.num(n)))," ".join(missing)],feedback)
-	if result.has("lots"): # the same for a shipping plan: what each lot holds day by day, and what passed its date
-		feedback.add_child(PageChart.lots(L.t("Your plan, day by day"),result.lots))
-		for row in result.lots:
+	if result.has("issued"): # the same for a shipping plan: what each lot holds day by day, and what passed its date
+		feedback.add_child(PageChart.issued_lots(L.t("Your plan, day by day"),result.issued))
+		for row in result.issued:
 			var gone: Array=range(row.short.size()).filter(func(i): return row.short[i]>0).map(func(i): return L.f("%s past the date on day %d.",[L.num(row.short[i]),i+1]))
 			label("%s. %s %s. %s" % [L.f("Lot %s",row.name),L.t("Left after each day:"),", ".join(row.left.map(func(n): return L.num(n)))," ".join(gone)],feedback)
 	if not result.has("register"): # a register shows its own marks

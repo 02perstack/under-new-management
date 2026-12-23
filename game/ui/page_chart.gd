@@ -85,7 +85,7 @@ static func refills(heading: String, rows: Array):
 	return chart
 
 ## What the player's own shipping plan leaves of each lot, day by day: `rows` as method_module.gd:issue_lots gives them.
-static func lots(heading: String, rows: Array):
+static func issued_lots(heading: String, rows: Array):
 	var chart=new("refills",heading,{"rows":rows,"bar":"%s, day %d: %s left","mark":"%s past the date"})
 	chart.legend=[[0,1,L.t("Left after each day")]]
 	if rows.any(func(row): return row.short.max()>0): chart.legend.append([1,2,L.t("Past the date")])

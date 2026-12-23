@@ -11,8 +11,8 @@ const Rubric=preload("res://game/sim/rubric_engine.gd")
 const Stats=preload("res://game/sim/stats.gd")
 const Consequence=preload("res://game/sim/module_consequence.gd")
 const Diagram=preload("res://game/sim/diagram.gd")
-const CRITERIA=["within_hours","mandatory","loss_within","filled","total","group_total","balance","route","refill","lots"]
-const FREE_CRITERIA=["filled","total","group_total","balance","route","refill","lots"] # judged from the register alone, with no consequence model
+const CRITERIA=["within_hours","mandatory","loss_within","filled","total","group_total","balance","route","refill","issue_lots"]
+const FREE_CRITERIA=["filled","total","group_total","balance","route","refill","issue_lots"] # judged from the register alone, with no consequence model
 const DIR="res://Training/modules/"
 const KINDS=["method_module","framework_example"]
 const TIERS={"A":3,"B":2,"C":1} # fewest scenarios (the follow-up case is extra)
@@ -154,13 +154,13 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 				if not played.is_empty():
 					shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang),_num(total)]
 					out["refills"]=played.map(func(p): return p.merged({"name":Text.pick(p.name,lang).get_slice(":",0)},true))
-			"lots":
+			"issue_lots":
 				var issued: Dictionary=issue_lots(task.stock,register,response.state)
 				ok=float(issued[str(list[i].measure)])<=float(list[i].max)+0.000001
 				if cells.is_empty(): ok=false
 				else:
 					shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang),_num(issued[str(list[i].measure)])]
-					out["lots"]=issued.rows.map(func(p): return p.merged({"name":Text.pick(p.name,lang).get_slice(":",0)},true))
+					out["issued"]=issued.rows.map(func(p): return p.merged({"name":Text.pick(p.name,lang).get_slice(":",0)},true))
 					for slip in list[i].get("slips",{}):
 						if not ok and issued[slip]: out.metrics["misconception."+str(list[i].slips[slip])]=true
 		out.metrics["crit."+str(list[i].id)]=ok
@@ -278,7 +278,7 @@ static func _refill_issue(c: Dictionary, register: Dictionary, faces: Dictionary
 	if not ["min","max"].all(func(x): return str(Reg.column(register,x).get("kind",""))=="number") or not c.has("max") or not str(c.get("measure","")) in ["short","calls"]: return "needs number columns min and max, a measure (short or calls) and a max"
 	return "" if int(faces.get("lead",-1))>=0 and Reg.rows(register).all(func(r): return float(faces.get("items",{}).get(str(r.id),{}).get("pack",0))>0.0 and not faces.items[str(r.id)].get("demand",[]).is_empty()) else "needs task.faces with a lead, and a pack and a demand for every row"
 
-## lots: the player's own shipping plan, played day by day on `stock` {end, lots {column: {units, from, until}}, orders {row:
+## issue_lots: the player's own shipping plan, played day by day on `stock` {end, lots {column: {units, from, until}}, orders {row:
 ## {day, units, life, back}}}. A lot can leave from day `from` up to and including its last good day `until`; the next morning
 ## what is left has expired (inventory_policy.pick_order skips it then too). An order takes only units with `life` days left; what
 ## it gets returns `back` days later if that is set. Rows are in order of day. Measures, in units: short (ordered, not sent),
@@ -332,7 +332,7 @@ static func issue_lots(stock: Dictionary, register: Dictionary, state: Dictionar
 	out.rows=rows.values()
 	return out
 
-static func _lots_issue(c: Dictionary, register: Dictionary, stock: Dictionary) -> String:
+static func _issue_lots_issue(c: Dictionary, register: Dictionary, stock: Dictionary) -> String:
 	if not str(c.get("measure","")) in ["short","over","late","expired"] or not c.has("max") or c.get("slips",{}).keys().any(func(x): return not x in ["past","label","arrival","lent"]): return "needs a measure (short, over, late or expired), a max and known slips"
 	if stock.get("lots",{}).is_empty() or not stock.lots.keys().all(func(k): return str(Reg.column(register,k).get("kind",""))=="number" and stock.lots[k].has_all(["units","from","until"])): return "needs task.stock with units, from and until for a number column of each lot"
 	return "" if stock.has("end") and Reg.rows(register).all(func(r): return stock.get("orders",{}).get(str(r.id),{}).has_all(["day","units","life"])) else "needs an end, and a day, units and life for every row"
@@ -464,8 +464,8 @@ static func _task_issue(m: Dictionary, s: Dictionary, where: String) -> String:
 			for c in task.get("criteria",[]):
 				if not str(c.get("kind","")) in CRITERIA or not str(c.get("id","")).is_valid_identifier() or not Text.has_english(c.get("text","")) or not Text.has_english(c.get("why","")): return "%s: each criterion needs an id, a known kind, text and why" % where
 				if task.get("consequence",{}).is_empty() and not str(c.kind) in FREE_CRITERIA: return "%s: a %s criterion needs a consequence to check against" % [where,c.kind]
-				if str(c.kind) in ["total","group_total","balance","route","refill","lots"]:
-					var checker: Callable={"balance":_balance_issue,"route":_route_issue,"refill":_refill_issue.bind(task.get("faces",{})),"lots":_lots_issue.bind(task.get("stock",{}))}.get(str(c.kind),_totals_issue)
+				if str(c.kind) in ["total","group_total","balance","route","refill","issue_lots"]:
+					var checker: Callable={"balance":_balance_issue,"route":_route_issue,"refill":_refill_issue.bind(task.get("faces",{})),"issue_lots":_issue_lots_issue.bind(task.get("stock",{}))}.get(str(c.kind),_totals_issue)
 					var bad_total: String=checker.call(c,m.registers[task.register])
 					if bad_total!="": return "%s: criterion %s %s" % [where,c.id,bad_total]
 		"calculation","chart":

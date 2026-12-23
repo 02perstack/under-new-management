@@ -450,8 +450,8 @@ func wa5() -> void:
 		if int(o.day)+int(o.life)<=int(stock.lots.B.until): takers+=int(o.units)
 	check(takers==50 and stock.lots.B.units+stock.lots.R.units-takers==10,"WA5 s5: ten boxes are lost whatever you do")
 	var run: Dictionary=Module.check_task(m,"s5",{"state":{"cells":soup,"order":[]}},"es")
-	check(run.lots.size()==5 and run.lots[2].name=="R" and run.lots[2].short[8]==10.0 and run.lots[4].left[9]==10.0,"WA5 s5: the player sees what each lot holds and what passed its date "+str(run.lots[2]))
-	check(not Module.check_task(m,"s5",{"state":{"cells":{},"order":[]}},"en").has("lots"),"WA5 s5: a blank page plays nothing")
+	check(run.issued.size()==5 and run.issued[2].name=="R" and run.issued[2].short[8]==10.0 and run.issued[4].left[9]==10.0,"WA5 s5: the player sees what each lot holds and what passed its date "+str(run.issued[2]))
+	check(not Module.check_task(m,"s5",{"state":{"cells":{},"order":[]}},"en").has("issued"),"WA5 s5: a blank page plays nothing")
 	# f1: every way to serve the first three days, with the best finish: only plans that lend the theatre the youngest bags pass.
 	var bags: Dictionary={"d1.P":4.0,"d2.S":5.0,"d3.Q":5.0,"d4.U":4.0,"d5.S":5.0,"d6.S":1.0,"d6.U":2.0}
 	check(fails.call("f1",bags).is_empty() and named.call("f1",bags).is_empty(),"WA5 f1: a good plan passes "+str(fails.call("f1",bags)))
