@@ -2,6 +2,7 @@ extends RefCounted
 ## #497-#531: plays each response of a hazard lesson on its own fresh model and counts what happened, minute by minute.
 ## The case file gives the timed steps; every step calls a system the game already has. The timings are the lesson's own.
 ## Nothing here touches the player's business. A lesson without steps is not played and shows no numbers.
+## PR11: a method lesson may ask for a trial in the same shape (method_module.gd, "trial"), so there is one way to play a choice.
 
 const Model=preload("res://game/sim/simulation.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
@@ -13,6 +14,7 @@ const Authority=preload("res://game/sim/safety_authority.gd")
 const Practice=preload("res://game/sim/supervised_practice.gd")
 const People=preload("res://game/sim/people.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
+const Flow=preload("res://game/sim/flow_metrics.gd")
 
 ## What can be counted, and how the lesson screen names it.
 const FACTS={
@@ -35,7 +37,13 @@ const FACTS={
 	"pressure":"Team work pressure after three more shifts, 0 to 100",
 	"waited":"Minutes the contractor waited before the motor work",
 	"unauthorised":"Minutes of motor work without an authorisation",
+	"wip":"Orders in the line, on average",
+	"queue":"Of these, waiting in a queue",
+	"delivered":"Orders delivered in the shift",
+	"lead":"Minutes from release to delivery, delivered orders",
 }
+## The flow facts are the game's own flow report, read at the end.
+const FLOW={"wip":"average_wip","queue":"average_queue","delivered":"deliveries","lead":"release_to_delivery_mean"}
 ## The first eight lessons share three patterns, timed by their file's `run`.
 const PATTERNS={"stop_fix":"restart_at_fix","stop_redesign":"restart_at_redesign","keep_running":""}
 const PRESSURE_START=50
@@ -124,6 +132,9 @@ static func minute(entry: Dictionary, response: Dictionary, out: Dictionary) -> 
 		out.held+=int(record.get("held",0))
 	out.peak_fatigue=ceili(out.peak_fatigue/10.0)
 	out.wages=roundi(out.wages)
+	var flow: Dictionary=Flow.capture(model)
+	for fact in FLOW:
+		if flow[FLOW[fact]]!=null: out[fact]=flow[FLOW[fact]]
 	if "pressure" in shown(entry): out.pressure=int(Pressure.projection(model,3,[],PRESSURE_START).back().current)
 	return false
 
@@ -192,6 +203,7 @@ static func act(model, action: Array, out: Dictionary) -> void:
 			s.workers.back().skills=[0]
 			need(out,Practice.start(model,s.workers.size()-1),"practice")
 			s.workers.back().skills=[]
+		"limit": model.set_wip_cap(int(action[2])) # most orders on the floor at once
 		"press": s.workers.back().skills=[0] # let onto the press with no practice and no sign-off
 
 ## An emergency route that is clear on this floor: the first tile that raises no warning.

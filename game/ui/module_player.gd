@@ -231,6 +231,7 @@ static func render(ctx: Dictionary) -> void:
 	elif not s.get("data",{}).is_empty(): label("\n".join(data_lines(s.data)),card)
 	if s.get("data",{}).has("readings"): card.add_child(PageChart.readings(L.t("The readings in time order"),s.data.readings))
 	label("%s: %s" % [L.t("What is imperfect"),Text.pick(s.imperfect,lang())],card)
+	if s.has("trial"): show_trial(ctx,s.trial)
 	var feedback:=VBoxContainer.new()
 	feedback.name="Feedback"
 	var task: Dictionary=s.task
@@ -325,6 +326,29 @@ static func render(ctx: Dictionary) -> void:
 	pack.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
 	pack.pressed.connect(func(): show_pack(ctx))
 	body.add_child(pack)
+
+## Trying a setting before answering: one button for each, and what came of the ones tried, as bars and as text.
+static func show_trial(ctx: Dictionary, trial: Dictionary) -> void:
+	label(L.t("Try each setting before you answer."),ctx.body)
+	var buttons:=HFlowContainer.new()
+	ctx.body.add_child(buttons)
+	var shown:=VBoxContainer.new()
+	shown.name="Trial"
+	ctx.body.add_child(shown)
+	var tried: Dictionary={} # setting: its figures
+	for i in trial.responses.size():
+		button(Text.pick(trial.responses[i].label,lang()),"try_%d" % i,buttons,func():
+			if not tried.has(i): tried[i]=Module.try_setting(trial,i)
+			var order: Array=tried.keys()
+			order.sort()
+			clear(shown)
+			var rows: Array=tried[i].keys().map(func(fact):
+				var values: Array=order.map(func(k): return tried[k][fact])
+				return {"name":L.t(fact),"values":values,"shown":values.map(func(v): return L.num(snappedf(v,0.01)))})
+			var names: Array=order.map(func(k): return Text.pick(trial.responses[k].label,lang()))
+			shown.add_child(PageChart.compare(L.t("What each setting did"),names,rows,-1))
+			for row in rows: label("%s: %s" % [row.name,"; ".join(range(names.size()).map(func(k): return "%s: %s" % [names[k],row.shown[k]]))],shown)
+			label("%s: %s" % [L.t("What this leaves out"),Text.pick(trial.leaves_out,lang())],shown))
 
 static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictionary) -> void:
 	clear(feedback)
