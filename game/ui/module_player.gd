@@ -336,12 +336,17 @@ static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictio
 		if result.has("consequence"):
 			var c: Dictionary=result.consequence
 			label(L.f("Expected loss over the period: $%s with your plan, $%s with one acceptable plan, $%s with no planned service.",[L.num(c.mine),L.num(c.reference),L.num(c.none)]),feedback)
-		if not result.criteria.all(func(x): return x.ok): label(L.t("Your plan does not pass yet, however cheap it looks. Fix what is not met."),feedback)
+		if not result.criteria.all(func(x): return x.ok): label(L.t("Your plan does not pass yet, however cheap it looks. Fix what is not met." if result.has("consequence") else "Your plan does not pass yet. Fix what is not met."),feedback)
 	elif result.has("consequence"):
 		var c: Dictionary=result.consequence
 		label(L.f("What it costs: expected loss over the period is $%s with your work, $%s with the reference work and $%s with no planned service. %s",[L.num(c.mine),L.num(c.reference),L.num(c.none),L.t("Your work is within tolerance of the reference.") if c.ok else L.t("Your work leaves more loss than the reference.")]),feedback)
 	for c in result.get("criteria",[]):
 		label("%s: %s%s" % [L.t("Met") if c.ok else L.t("Not met"),c.text,"" if c.ok else " "+c.explain],feedback)
+	if result.has("refills"): # what the player's own rules did, wave by wave: drawn, and written below for everyone who does not see it
+		feedback.add_child(PageChart.refills(L.t("Your rules, round by round"),result.refills))
+		for row in result.refills:
+			var missing: Array=range(row.short.size()).filter(func(i): return row.short[i]>0).map(func(i): return L.f("%s missing in round %d.",[L.num(row.short[i]),i+1]))
+			label("%s. %s %s. %s" % [row.name,L.t("Left after each round:"),", ".join(row.left.map(func(n): return L.num(n)))," ".join(missing)],feedback)
 	if not result.has("register"): # a register shows its own marks
 		for item in result.items:
 			label("%s: %s" % [str(item.id),L.t("Correct") if item.ok else "%s. %s" % [L.t("Needs another look"),item.explain]],feedback)

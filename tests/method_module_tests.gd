@@ -366,6 +366,17 @@ func free_criteria(example: Dictionary) -> void:
 	check(Module.module_issue(m)=="" and judge.call({"a.station":"one","b.station":"one","c.station":"one"})["crit.walk"] and not judge.call({"a.station":"one","b.station":"two","c.station":"two"})["crit.walk"],"one round of 2 x (15 + 10 + 5) = 60 m passes; rounds of 20 and 60 m do not")
 	check(not judge.call({"a.station":"one","b.station":"one"})["crit.walk"],"an order without a round is not a plan")
 	check(issue_of(m,func(x): x.scenarios[2].task.criteria[1].stops.c=["Z9"]).contains("known stops") and issue_of(m,func(x): x.scenarios[2].task.criteria[1].column="cost").contains("choice column"),"a route with an unknown place or a number column is refused")
+	# #727: refill plays the player's own minimum and maximum: 4 a wave, packs of 5, a refill misses one wave.
+	m.registers.plan.columns.append_array([{"id":"min","kind":"number","label":"Min"},{"id":"max","kind":"number","label":"Max"}])
+	var short: Dictionary={"id":"short","kind":"refill","measure":"short","max":0,"text":"None missing","why":"A place ran empty."}
+	var faces: Dictionary={"lead":1,"items":{}}
+	for row in ["a","b","c"]: faces.items[row]={"pack":5,"opening":10,"demand":[4,4,4]}
+	m.scenarios[2].task.merge({"criteria":[load,short,short.merged({"id":"calls","measure":"calls","max":6},true)],"faces":faces},true)
+	var rules=func(low: int) -> Dictionary: return judge.call({"a.min":low,"b.min":low,"c.min":low,"a.max":11,"b.max":11,"c.max":11})
+	check(Module.module_issue(m)=="" and rules.call(7)["crit.short"] and rules.call(7)["crit.calls"],"below 7 calls after the first wave (6 left): one pack each, in time for the third, and again after it: "+Module.module_issue(m))
+	check(not rules.call(6)["crit.short"],"exactly at the minimum does not call, so the third wave finds 2 of 4")
+	check(not judge.call({"a.min":7,"a.max":10})["crit.short"],"a row without a rule is not a plan")
+	check(issue_of(m,func(x): x.scenarios[2].task.faces.items.erase("b")).contains("every row") and issue_of(m,func(x): x.scenarios[2].task.criteria[1].measure="cost").contains("a measure"),"a refill without a pack and demand for every row, or without a known measure, is refused")
 	m.scenarios[2].task.criteria=[load,budget]
 	check(issue_of(m,func(x): x.scenarios[2].task.criteria[0].amounts.erase("b")).contains("amount for every row") and issue_of(m,func(x): x.scenarios[2].task.criteria[1].amounts.a.erase("two")).contains("every row and choice") and issue_of(m,func(x): x.scenarios[2].task.criteria[0].kind="loss_within").contains("needs a consequence"),"a criterion with missing amounts or no model is refused")
 

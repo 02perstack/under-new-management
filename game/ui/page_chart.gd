@@ -77,6 +77,13 @@ static func compare(heading: String, answers: Array, rows: Array, chosen: int):
 		chart.legend.append([i,i,L.f("Your choice: %s",[short]) if i==chosen else short])
 	return chart
 
+## What the player's own refill rules leave at each pick place, wave by wave: `rows` as method_module.gd:refills gives them.
+static func refills(heading: String, rows: Array):
+	var chart=new("refills",heading,{"rows":rows})
+	chart.legend=[[0,1,L.t("Left after each round")],[2,4,L.t("Minimum")]]
+	if rows.any(func(row): return row.short.max()>0): chart.legend.append([1,2,L.t("Missing")])
+	return chart
+
 static func percent(value: float) -> String:
 	return "%d%%" % roundi(100.0*value)
 
@@ -110,6 +117,7 @@ func fit() -> void:
 		"spans": body=line_height()*(data.rows.size()+2.2)
 		"parts": body=line_height()*1.6
 		"matrix": body=line_height()*(data.rows.size()+2.3)
+		"refills": body=line_height()*(data.rows.size()*2.4+0.4)
 		"compare": body=line_height()*(data.rows.size()*2.1+0.4)
 	var tall: float=ceilf(top()+body)
 	if not is_equal_approx(custom_minimum_size.y,tall): custom_minimum_size.y=tall
@@ -150,6 +158,7 @@ func _draw() -> void:
 		"parts": draw_parts()
 		"matrix": draw_matrix()
 		"compare": draw_compare()
+		"refills": draw_refills()
 
 ## Both charts by shift share one frame: per cent up, shift across.
 func draw_shifts() -> void:
@@ -263,6 +272,28 @@ func draw_compare() -> void:
 			draw_rect(Rect2(x+words*5.4,middle-words*0.3,room,words*0.6),GRID)
 			draw_rect(Rect2(x+words*5.4,middle-words*0.3,room*row.values[i]/most,words*0.6),INKS[i])
 			hits.append([Rect2(x,y+line_height(),slot,line_height()),"%s\n%s: %s" % [data.answers[i],row.name,row.shown[i]]])
+
+func draw_refills() -> void:
+	var names: float=minf(size.x*0.3,data.rows.reduce(func(most,row): return maxf(most,text_width(row.name)),0.0)+24.0)
+	var tall: float=line_height()*1.8
+	for r in data.rows.size():
+		var row: Dictionary=data.rows[r]
+		var ground: float=top()+line_height()*2.4*(r+1)
+		var slot: float=(size.x-names-12.0)/row.left.size()
+		var most: float=maxf(1.0,maxf(row.max,row.min))
+		write(row.name,Vector2(12.0,ground-tall*0.4),names-16.0)
+		draw_line(Vector2(names,ground),Vector2(size.x-12.0,ground),GRID,1.0)
+		for wave in row.left.size():
+			var bar:=Rect2(names+slot*wave+2.0,ground-tall*row.left[wave]/most,slot-4.0,tall*row.left[wave]/most)
+			draw_rect(bar,INKS[0])
+			var text: String=L.f("%s, round %d: %s left",[row.name,wave+1,L.num(row.left[wave])])
+			if row.short[wave]>0:
+				mark(2,Vector2(bar.get_center().x,ground-tall*0.3),INKS[1])
+				write(L.num(row.short[wave]),Vector2(bar.position.x,ground-tall*0.6),bar.size.x,HORIZONTAL_ALIGNMENT_CENTER,INKS[1])
+				text+=", "+L.f("%s missing",L.num(row.short[wave]))
+			hits.append([Rect2(bar.position.x,ground-tall,bar.size.x,tall),text])
+		var line: float=ground-tall*minf(row.min,most)/most
+		draw_dashed_line(Vector2(names,line),Vector2(size.x-12.0,line),INKS[2],2.0,4.0)
 
 func draw_matrix() -> void:
 	var names: float=minf(size.x*0.36,data.rows.reduce(func(most,row): return maxf(most,text_width(row.name)),text_width(L.t("People qualified")))+24.0)

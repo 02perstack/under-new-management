@@ -33,11 +33,16 @@ const GOOD={
 	"le13-takt-line-balancing":{"s4":{"station":{"a":"1","c":"1","e":"1","b":"2","g":"2","d":"3","f":"4","h":"4"}}},
 	"le16-oee":{"s4":{"action":{"l1":"leave","l2":"fix","l3":"fix","l4":"fix","l5":"leave","l6":"leave"}}},
 	"le2-eight-wastes":{"s2":{"action":{"r1":"leave","r2":"fix","r3":"fix","r4":"fix","r5":"leave","r6":"fix"}}},
+	"wa4-putaway-replenishment":{
+		"s3":{"min":{"gloves":60,"tape":40,"filters":30,"valves":16,"signs":8},"max":{"gloves":120,"tape":70,"filters":50,"valves":35,"signs":25}},
+		"s5":{"place":{"filters":"mid","valves":"mid","motors":"mid","loose":"dock"}},
+		"f1":{"min":{"water":72,"juice":42,"milk":24,"soup":12},"max":{"water":108,"juice":84,"milk":60,"soup":36}}},
 }
 ## Mistakes that take more than one change: {module: {scenario: [{cell: value}, ...]}}, laid over the right answer.
 const WRONG={
 	"ma1-asset-criticality":{"c1":[{"palletiser.task":"none","filler.task":"service"}]},
 	"le16-oee":{"s4":[{"l1.action":"fix","l2.action":"leave","l4.action":"leave"}]},
+	"wa4-putaway-replenishment":{"s3":[{"gloves.max":80}],"f1":[{"water.max":84}]},
 }
 
 var at: String="" # the module being judged, so that each message says where to look

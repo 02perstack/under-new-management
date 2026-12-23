@@ -11,8 +11,8 @@ const Rubric=preload("res://game/sim/rubric_engine.gd")
 const Stats=preload("res://game/sim/stats.gd")
 const Consequence=preload("res://game/sim/module_consequence.gd")
 const Diagram=preload("res://game/sim/diagram.gd")
-const CRITERIA=["within_hours","mandatory","loss_within","filled","total","group_total","balance","route"]
-const FREE_CRITERIA=["filled","total","group_total","balance","route"] # judged from the register alone, with no consequence model
+const CRITERIA=["within_hours","mandatory","loss_within","filled","total","group_total","balance","route","refill"]
+const FREE_CRITERIA=["filled","total","group_total","balance","route","refill"] # judged from the register alone, with no consequence model
 const DIR="res://Training/modules/"
 const KINDS=["method_module","framework_example"]
 const TIERS={"A":3,"B":2,"C":1} # fewest scenarios (the follow-up case is extra)
@@ -147,6 +147,13 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 				var length: float=trips.values().reduce(func(a,b): return a+b,0.0)
 				ok=not trips.is_empty() and length<=float(list[i].max)+0.000001
 				if not trips.is_empty(): shown=" %s %s = %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang)," + ".join(trips.values().map(_num)),_num(length)]
+			"refill":
+				var played: Array=refills(task.faces,register,response.state)
+				var total: float=played.reduce(func(sum,p): return sum+(p.calls if str(list[i].measure)=="calls" else p.short.reduce(func(a,b): return a+b,0.0)),0.0)
+				ok=not played.is_empty() and total<=float(list[i].max)+0.000001
+				if not played.is_empty():
+					shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang),_num(total)]
+					out["refills"]=played.map(func(p): return p.merged({"name":Text.pick(p.name,lang).get_slice(":",0)},true))
 		out.metrics["crit."+str(list[i].id)]=ok
 		out.criteria.append({"id":met[i].id,"ok":ok,"text":Text.pick(list[i].text,lang)+shown,"explain":"" if ok else Text.pick(list[i].why,lang)})
 
@@ -225,6 +232,42 @@ static func _trips(c: Dictionary, register: Dictionary, state: Dictionary) -> Di
 static func _route_issue(c: Dictionary, register: Dictionary) -> String:
 	if str(Reg.column(register,str(c.get("column",""))).get("kind",""))!="choice" or not c.has("max"): return "needs a choice column and a max"
 	return "" if Reg.rows(register).all(func(r): return not c.get("stops",{}).get(str(r.id),[]).is_empty() and c.stops[str(r.id)].all(func(x): return c.get("places",{}).get(x,[]).size()==2)) else "needs known stops for every row"
+
+## refill: the player's own rule for each row, played on `faces` {lead, items {row: {pack, demand: [per wave], opening}}}. A place
+## starts at its opening stock (else full to `max`). After each wave a refill is called when the stock there plus what is on
+## its way is below the `min` column, as inventory_policy.reorder_due does; it brings as many whole packs as fit under the
+## `max` column, and it arrives after `lead` more waves. `measure` is "short" (units missing) or "calls" (refills), at most
+## `max` in all. Returns [{name, min, max, left: [per wave], short: [per wave], calls}]; [] while a cell is empty.
+static func refills(faces: Dictionary, register: Dictionary, state: Dictionary) -> Array:
+	var out: Array=[]
+	for r in Reg.rows(register):
+		var id: String=str(r.id)
+		var low=Reg.value_of(register,state,id,"min")
+		var high=Reg.value_of(register,state,id,"max")
+		if low==null or high==null: return []
+		var item: Dictionary=faces.items[id]
+		var here: float=float(item.get("opening",high))
+		var coming: Array=[]
+		coming.resize(item.demand.size()+int(faces.lead)+1)
+		coming.fill(0.0)
+		var row: Dictionary={"name":r.label,"min":float(low),"max":float(high),"left":[],"short":[],"calls":0}
+		for wave in item.demand.size():
+			here+=coming[wave]
+			coming[wave]=0.0
+			row.short.append(maxf(0.0,float(item.demand[wave])-here))
+			here=maxf(0.0,here-float(item.demand[wave]))
+			row.left.append(here)
+			var position: float=here+coming.reduce(func(a,b): return a+b,0.0)
+			var bring: float=floorf((float(high)-position)/float(item.pack))*float(item.pack)
+			if position<float(low) and bring>0.0:
+				row.calls+=1
+				coming[wave+1+int(faces.lead)]+=bring
+		out.append(row)
+	return out
+
+static func _refill_issue(c: Dictionary, register: Dictionary, faces: Dictionary) -> String:
+	if not ["min","max"].all(func(x): return str(Reg.column(register,x).get("kind",""))=="number") or not c.has("max") or not str(c.get("measure","")) in ["short","calls"]: return "needs number columns min and max, a measure (short or calls) and a max"
+	return "" if int(faces.get("lead",-1))>=0 and Reg.rows(register).all(func(r): return float(faces.get("items",{}).get(str(r.id),{}).get("pack",0))>0.0 and not faces.items[str(r.id)].get("demand",[]).is_empty()) else "needs task.faces with a lead, and a pack and a demand for every row"
 
 ## "" when a total or group_total criterion names a real column and an amount for every row (and choice).
 static func _totals_issue(c: Dictionary, register: Dictionary) -> String:
@@ -353,8 +396,8 @@ static func _task_issue(m: Dictionary, s: Dictionary, where: String) -> String:
 			for c in task.get("criteria",[]):
 				if not str(c.get("kind","")) in CRITERIA or not str(c.get("id","")).is_valid_identifier() or not Text.has_english(c.get("text","")) or not Text.has_english(c.get("why","")): return "%s: each criterion needs an id, a known kind, text and why" % where
 				if task.get("consequence",{}).is_empty() and not str(c.kind) in FREE_CRITERIA: return "%s: a %s criterion needs a consequence to check against" % [where,c.kind]
-				if str(c.kind) in ["total","group_total","balance","route"]:
-					var checker: Callable={"balance":_balance_issue,"route":_route_issue}.get(str(c.kind),_totals_issue)
+				if str(c.kind) in ["total","group_total","balance","route","refill"]:
+					var checker: Callable={"balance":_balance_issue,"route":_route_issue,"refill":_refill_issue.bind(task.get("faces",{}))}.get(str(c.kind),_totals_issue)
 					var bad_total: String=checker.call(c,m.registers[task.register])
 					if bad_total!="": return "%s: criterion %s %s" % [where,c.id,bad_total]
 		"calculation","chart":

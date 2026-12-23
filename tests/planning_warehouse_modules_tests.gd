@@ -1,5 +1,6 @@
 extends "res://tests/test_case.gd"
-## Method modules PR3 (material requirements), PR2 (master schedule), WA1 (slotting) and WA2 (picking), ACC-4620.
+## Method modules PR3 (material requirements), PR2 (master schedule), WA1 (slotting), WA2 (picking) and WA4
+## (putaway and refill rules), ACC-4620.
 ## Each published worked example is asserted here as printed, then reworked by the shared statistics engine, and the
 ## module's own cases are checked against what the simulation does with the same numbers.
 const Walk=preload("res://tests/module_walk.gd")
@@ -14,6 +15,7 @@ func run() -> void:
 	pr2()
 	wa1()
 	wa2()
+	wa4()
 	if failures.is_empty(): print("PASS: planning and warehouse modules %d checks: ACC-4620" % checks)
 	quit(0 if failures.is_empty() else 1)
 
@@ -282,4 +284,90 @@ func wa2() -> void:
 	check(fails.call("f1",[1,1,2,2,3,1,3])==["crit.walk"],"WA2 f1: trays as they came walk too far "+str(fails.call("f1",[1,1,2,2,3,1,3])))
 	check(Module.check_task(m,"s2",{"state":{"cells":plans.s2,"order":[]}},"es").criteria[2].text.ends_with("= 240."),"WA2 create: the player sees the metres of each round")
 	slips(m,"s4")
+	finish(m,file,p,plans)
+
+func wa4() -> void:
+	var file:="wa4-putaway-replenishment.json"
+	var p: Dictionary=Walk.walk(self,file,5,false)
+	if p.is_empty(): return
+	var m: Dictionary=p.module
+	# Bartholdi and Hackman, example 8.1: flows 16 and 1, one unit of shelf. Printed: 32 + 2 = 34 refills with equal space, 20 + 5 = 25 with 4/5 and 1/5.
+	# De Vries et al., section 6.1: 30.25 + 1.5 x 17.17, printed as 56. Aerts et al., section 3.2.3: 22 wanted, bins of 10, three bins, 8 left.
+	var first: Dictionary=Walk.right(Module.scenario(m,"s1"))
+	check(first.equal==16/0.5+1/0.5 and first.equal==34 and is_equal_approx(first.fair,16/0.8+1/0.2) and first.fair==25 and roundi(first.low)==56 and first.cartons==ceili(22/10.0) and first.rest==3*10-22,"WA4 s1: the printed figures "+str(first))
+	# Aerts et al., table 2: an empty place, 9 wanted. One bin of 10 leaves 1; a broken bin of 8 leaves 1 missing; no bin leaves 9 missing.
+	var two: Dictionary={"columns":[{"id":"min","kind":"number"},{"id":"max","kind":"number"}],"rows":[{"id":"sku","label":"SKU"}]}
+	var play=func(faces: Dictionary, low: float, high: float) -> Dictionary: return Module.refills(faces,two,{"cells":{"sku.min":low,"sku.max":high}})[0]
+	for row in [[10,1.0,0.0],[8,0.0,1.0],[0,0.0,9.0]]:
+		var bin: Dictionary=play.call({"lead":0,"items":{"sku":{"pack":10,"opening":row[0],"demand":[9]}}},0.0,10.0)
+		check(bin.left==[row[1]] and bin.short==[row[2]],"WA4 published: Antwerp table 2, %d brought %s" % [row[0],bin])
+	# A refill is called below the minimum, not at it, and what is on its way counts: the same rule as the game's own reorder rule.
+	var ledger: Dictionary=Inventory.empty_ledger()
+	ledger.items={"gloves":{"suppliers":[],"reorder":{"point":20,"quantity":10}}}
+	ledger.lots=[{"item":"gloves","state":"available","quantity":12,"expires_at":-1},{"item":"gloves","state":"in_transit","next_state":"available","quantity":20,"expires_at":-1},{"item":"gloves","state":"quarantined","quantity":40,"expires_at":-1}]
+	for point in [20,32,33]:
+		ledger.items.gloves.reorder.point=point
+		var called: bool=play.call({"lead":0,"items":{"sku":{"pack":10,"opening":32,"demand":[0]}}},float(point),50.0).calls==1
+		check(called==(point==33) and (not Inventory.reorder_due(ledger,"gloves",1).is_empty())==called,"WA4: lesson and game call a refill at the same moment, minimum %d" % point)
+	# One wave is missed while a refill is on its way; it brings whole packs and never overfills.
+	var slow: Dictionary=play.call({"lead":1,"items":{"sku":{"pack":10,"demand":[25,10,20]}}},30.0,48.0)
+	check(slow.left==[23.0,13.0,13.0] and slow.short==[0.0,0.0,0.0] and slow.calls==2,"WA4: a refill of 20 called after wave 1 arrives for wave 3 "+str(slow))
+	var fails=func(sid: String, cells: Dictionary) -> Array:
+		var all: Dictionary=right_cells(m,sid).merged(cells,true)
+		var r: Dictionary=judge(m,sid,all)
+		return r.keys().filter(func(k): return (k.begins_with("crit.") or k.begins_with("ok.")) and not r[k])
+	var rules=func(values: Dictionary) -> Dictionary:
+		var cells: Dictionary={}
+		for i in values:
+			cells[i+".min"]=float(values[i][0])
+			cells[i+".max"]=float(values[i][1])
+		return cells
+	var good: Dictionary={"gloves":[60,120],"tape":[40,70],"filters":[30,50],"valves":[16,35],"signs":[8,25]}
+	var other: Dictionary={"gloves":[58,100],"tape":[38,80],"filters":[30,60],"valves":[16,35],"signs":[8,25]}
+	for plan in [good,other]: check(fails.call("s3",rules.call(plan)).is_empty(),"WA4 create: a good set of rules passes %s %s" % [plan,fails.call("s3",rules.call(plan))])
+	check(fails.call("s3",rules.call({"gloves":[47,120],"tape":[31,70],"filters":[21,50],"valves":[11,35],"signs":[5,25]}))==["crit.short"],"WA4 create: hardly more than the average leaves places empty")
+	check(fails.call("s3",rules.call({"gloves":[60,60],"tape":[40,60],"filters":[30,60],"valves":[16,60],"signs":[8,60]})).has("crit.short"),"WA4 create: equal space for all starves the gloves")
+	check(fails.call("s3",rules.call(good.merged({"gloves":[60,80],"signs":[8,65]},true)))==["crit.calls"],"WA4 create: a narrow gap at the busiest item wears out the refiller")
+	check(fails.call("s3",rules.call(good.merged({"gloves":[60,140]},true)))==["crit.space"],"WA4 create: 320 boxes do not fit")
+	var shown: Dictionary=Module.check_task(m,"s3",{"state":{"cells":rules.call(good.merged({"valves":[8,35]},true)),"order":[]}},"es")
+	check(shown.refills.size()==5 and shown.refills[3].name=="Válvulas" and shown.refills[3].short.max()>0.0 and shown.refills[0].short.max()==0.0,"WA4 create: the player sees which place ran empty, and when "+str(shown.refills[3]))
+	check(not Module.check_task(m,"s3",{"state":{"cells":{},"order":[]}},"en").has("refills"),"WA4 create: a blank page plays nothing")
+	# s2: every figure follows from the screen; two lines hide something that the screen does not know.
+	var s2: Dictionary=right_cells(m,"s2")
+	for row in [["gloves",10,12,20,20,50,25],["tape",10,35,0,40,80,20],["filters",10,30,0,30,60,20],["lights",10,20,0,15,40,90]]:
+		var position: int=row[2]+row[3]
+		check(s2[row[0]+".short"]==maxi(0,row[6]-row[2]) and s2[row[0]+".bring"]==(floori((row[5]-position)/float(row[1]))*row[1] if position<row[4] else 0),"WA4 s2: "+row[0])
+	# s4: of the 32 ways to spend the time, those that pass refill belts and seals.
+	var time: Dictionary={"belts":[6,9],"bolts":[8,2],"seals":[4,5],"lamps":[5,1],"fans":[6,0]}
+	for n in 32:
+		var cells: Dictionary={}
+		var spent: int=0
+		var lost: int=0
+		for i in 5:
+			var id: String=time.keys()[i]
+			var now: bool=n & (1<<i)!=0
+			cells[id+".do"]="now" if now else "after"
+			if now: spent+=time[id][0]
+			else: lost+=time[id][1]
+		var r: Dictionary=judge(m,"s4",cells)
+		check(r["crit.minutes"]==(spent<=15) and r["crit.orders"]==(lost<=3) and (r["crit.minutes"] and r["crit.orders"])==(cells["belts.do"]=="now" and cells["seals.do"]=="now" and spent<=15),"WA4 s4: %d minutes, %d orders" % [spent,lost])
+	# s5: metres of each load, dock to row and row to shelf.
+	var walk: Dictionary=Module.scenario(m,"s5").task.criteria.filter(func(c): return c.id=="walk")[0].amounts
+	var loads: Dictionary={"gloves":[2,12],"tape":[1,9],"filters":[1,6],"valves":[1,3],"motors":[1,4],"loose":[1,2]}
+	for i in loads: check([walk[i].near,walk[i].mid,walk[i].dock]==[80.0*loads[i][0]+10*loads[i][1],50.0*loads[i][0]+40*loads[i][1],20.0*loads[i][0]+70*loads[i][1]],"WA4 s5: metres of "+i)
+	var put=func(places: Array) -> Dictionary:
+		var cells: Dictionary={}
+		for i in 6: cells[loads.keys()[i]+".place"]=places[i]
+		return cells
+	var rows: Dictionary=put.call(["near","near","mid","mid","mid","dock"])
+	check(fails.call("s5",rows).is_empty() and fails.call("s5",put.call(["near","mid","dock","mid","mid","near"]))==["crit.walk"] and fails.call("s5",put.call(["near","near","mid","dock","mid","mid"])).is_empty(),"WA4 s5: two different layouts pass")
+	check(fails.call("s5",put.call(["dock","dock","dock","dock","dock","dock"])).has("crit.walk"),"WA4 s5: everything beside the dock walks too far later")
+	check(fails.call("s5",put.call(["near","near","near","mid","mid","dock"])).has("crit.near"),"WA4 s5: four loads do not fit in three places")
+	check(fails.call("s5",put.call(["near","near","mid","mid","near","dock"])).has("ok.motors.place"),"WA4 s5: 900 kg may not go into the near row")
+	var van: Dictionary=rules.call({"water":[72,108],"juice":[42,84],"milk":[24,60],"soup":[12,36]})
+	check(fails.call("f1",van).is_empty() and fails.call("f1",rules.call({"water":[70,120],"juice":[42,84],"milk":[24,48],"soup":[12,36]})).is_empty(),"WA4 f1: two different sets of rules pass")
+	check(fails.call("f1",rules.call({"water":[48,120],"juice":[28,84],"milk":[16,48],"soup":[8,36]})).has("crit.short"),"WA4 f1: covering two days is not enough when the van takes three")
+	var plans: Dictionary={"s3":rules.call(good),"s4":right_cells(m,"s4"),"s5":right_cells(m,"s5").merged(rows,true),"f1":right_cells(m,"f1").merged(van,true)}
+	plans.s4["lamps.do"]="now"
+	for sid in ["s2","s3","s4","s5","f1"]: slips(m,sid,plans.get(sid,{}))
 	finish(m,file,p,plans)
