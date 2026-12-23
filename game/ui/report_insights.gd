@@ -49,15 +49,27 @@ static func cause(model) -> String:
 	var open: String="" if worst.status=="Delivered" else suggestion(model)
 	if open.contains("\n"): return open
 	var waits: Dictionary=late_waits(model)
-	var longest: int=-1
-	for kind in waits:
-		if longest<0 or waits[kind]>waits[longest]: longest=kind
-	if longest<0 or waits[longest]<LATE_WAIT_MINUTES: return open
+	var longest: int=longest_wait(waits)
+	if longest<0: return open
 	var step: String=L.t(model.TYPES[longest])
 	return L.f("Late orders lost most time before %s: %s in all, compared with the quickest order.",[step,L.duration(waits[longest])])+"\n"+L.f("Try next: %s",L.f("Save a copy, shorten the walk to %s, and compare.",step))
 
+## What cause() names, in one word: a word of holdup(), "wait" for time lost before a step, "" for no known cause.
+static func cause_kind(model) -> String:
+	var worst: Dictionary=worst_late(model)
+	if worst.is_empty(): return ""
+	var kind: String="" if worst.status=="Delivered" else holdup(model,worst)
+	return kind if kind!="" or longest_wait(late_waits(model))<0 else "wait"
+
 ## Shorter than this, the time lost before a step does not explain a late order.
 const LATE_WAIT_MINUTES=10
+
+## The kind of machine the late orders lost most time before, -1 when that explains nothing.
+static func longest_wait(waits: Dictionary) -> int:
+	var longest: int=-1
+	for kind in waits:
+		if longest<0 or waits[kind]>waits[longest]: longest=kind
+	return longest if longest>=0 and waits[longest]>=LATE_WAIT_MINUTES else -1
 
 ## Minutes the late orders took to get a place at each kind of machine, beyond the quickest order of this shift: {kind: minutes}.
 ## Read from the orders' own records, so a step only one order reached counts nothing.
@@ -248,29 +260,44 @@ static func recovery(model, can_replay: bool, opening: Dictionary={}) -> String:
 	lines.append(L.t("These are two reasonable options, not the only ones."))
 	return "\n".join(lines)
 
+## What holds this open order now: "missing" machine, "breakdown", "wip", "people", "capacity", "buffer" or "material"; "" for anything else.
+static func holdup(model, order: Dictionary) -> String:
+	# More of what is there cannot help an order whose machine is not there at all.
+	if not missing_stations(model,[order]).is_empty(): return "missing"
+	if not stopped(model,order).is_empty(): return "breakdown"
+	var reason: String=model.reason(order)
+	if reason.contains("WIP slot"): return "wip"
+	if reason.contains("qualified, available person"): return "people"
+	if reason.contains("capacity"): return "capacity"
+	if reason.contains("buffer"): return "buffer"
+	return "material" if reason.begins_with("Waiting for ") and model.s.has("supply") and not model.material_shortage(order).is_empty() else ""
+
+## The breakdown on this order's route, "" when there is none. A stopped machine later on the route outranks whatever the order
+## is queueing for now (#1212), unless it still lacks its material.
+static func stopped(model, order: Dictionary) -> String:
+	if order.status=="Backlog" and model.s.has("supply") and not model.material_shortage(order).is_empty(): return ""
+	for kind in model.remaining_operations(order):
+		var breakdown: String=model.breakdown_reason(int(kind))
+		if not breakdown.is_empty(): return breakdown
+	return ""
+
 ## One experiment for the order that has waited longest among the late ones, only when the cause is known now.
 static func suggestion(model) -> String:
 	var worst: Dictionary=worst_late(model)
 	if worst.is_empty(): return L.t("No order is late, so there is no delay to experiment on.")
 	var lead: String=L.f("Biggest delay: %s, %s waiting.",[L.job(worst.name),L.duration(int(worst.wait))])
 	if worst.status=="Delivered": return lead+" "+L.t("It has been delivered and the cause of its wait was not recorded, so no experiment is suggested.")
-	# More of what is there cannot help an order whose machine is not there at all.
-	var missing: Array[String]=missing_stations(model,[worst])
-	if not missing.is_empty(): return lead+" "+L.f("The floor has no machine for: %s.",[", ".join(missing)])+"\n"+L.f("Try next: %s",L.t("Place the missing machines in Build, then run the shift."))
 	var reason: String=model.reason(worst)
-	# A stopped machine later on the route outranks whatever the order is queueing for now (#1212).
-	var short: bool=worst.status=="Backlog" and model.s.has("supply") and not model.material_shortage(worst).is_empty()
-	for kind in ([] if short else model.remaining_operations(worst)):
-		var breakdown: String=model.breakdown_reason(int(kind))
-		if not breakdown.is_empty(): return lead+" "+L.dynamic(breakdown)+"\n"+L.f("Try next: %s",L.t("Keep a spare part in stock and repair the machine as soon as it fails. More capacity will not help while it is down."))
 	var stage: String=L.t(model.TYPES[worst.stage]) if worst.stage<model.TYPES.size() else ""
 	var advice: String=""
-	if reason.contains("WIP slot"): advice=L.t("Save a copy, raise the work-in-progress limit and compare.")
-	elif reason.contains("qualified, available person"): advice=L.f("Save a copy, give %s another qualified person and compare.",stage)
-	elif reason.contains("capacity"): advice=L.f("Save a copy, shorten the walk to %s or add a machine there, and compare.",stage)
-	elif reason.contains("buffer"): advice=L.t("Save a copy, give the full buffer more space and compare.")
-	elif reason.begins_with("Waiting for ") and model.s.has("supply") and not model.material_shortage(worst).is_empty():
-		advice=L.t("Save a copy, buy the missing material earlier and compare.")
+	match holdup(model,worst):
+		"missing": return lead+" "+L.f("The floor has no machine for: %s.",[", ".join(missing_stations(model,[worst]))])+"\n"+L.f("Try next: %s",L.t("Place the missing machines in Build, then run the shift."))
+		"breakdown": return lead+" "+L.dynamic(stopped(model,worst))+"\n"+L.f("Try next: %s",L.t("Keep a spare part in stock and repair the machine as soon as it fails. More capacity will not help while it is down."))
+		"wip": advice=L.t("Save a copy, raise the work-in-progress limit and compare.")
+		"people": advice=L.f("Save a copy, give %s another qualified person and compare.",stage)
+		"capacity": advice=L.f("Save a copy, shorten the walk to %s or add a machine there, and compare.",stage)
+		"buffer": advice=L.t("Save a copy, give the full buffer more space and compare.")
+		"material": advice=L.t("Save a copy, buy the missing material earlier and compare.")
 	if advice.is_empty(): return lead+" "+L.dynamic(reason)+" "+L.t("No experiment is suggested for this cause.")
 	return lead+" "+L.dynamic(reason)+"\n"+L.f("Try next: %s",advice)
 

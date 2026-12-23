@@ -201,7 +201,7 @@ func export_checks() -> void:
 	for path in scripts("res://game"):
 		if FileAccess.get_file_as_string(path).contains("practice_journal"): users.append(path.get_file())
 	users.sort()
-	check(users==["method_cases_ui.gd","module_player.gd","plant_hazard_ui.gd","practice_journal.gd","practice_journal_ui.gd","report_dialogs.gd"],"ACC-4281: only the screens that open it know the journal: "+str(users))
+	check(users==["lesson_list.gd","method_cases_ui.gd","module_player.gd","plant_hazard_ui.gd","practice_journal.gd","practice_journal_ui.gd","report_dialogs.gd"],"ACC-4281: only the screens that open it know the journal: "+str(users))
 
 func files_with(text: String, folder: String) -> Array:
 	var found: Array=[]
@@ -256,7 +256,7 @@ func gap_checks() -> void:
 		check(told==(row[1] % day(row[0]) if row[1].contains("%s") else row[1]),"ACC-4283: %d days in plain words: %s" % [row[0],told])
 	set_practised({EXAMPLE+"/s1":day(21),"ma1-asset-criticality/s1":day(40),"ma1-asset-criticality/s2":day(21)}) # the list leaves the authors' example out
 	Player.show_list(game)
-	check(game.report_text.text.contains("Last practised 3 weeks ago"),"ACC-4283: the lesson list says how long ago")
+	check(game.report_links.get_node("Lesson_ma1-asset-criticality").text.contains("Last practised 3 weeks ago"),"ACC-4283: the lesson list says how long ago")
 	var dialog: AcceptDialog=Player.open(game,EXAMPLE)
 	await settle()
 	check(find(dialog,"Gap_calc").text.contains("Last practised 3 weeks ago") and find(dialog,"Again_calc").custom_minimum_size.y>=44,"a new factory still knows the day, and offers the skill again")

@@ -24,26 +24,7 @@ static func lang() -> String:
 
 ## The report-panel list of modules, reached from the case files.
 static func show_list(game) -> void:
-	game.clear_report_links()
-	game.session_panels.set_report_style("METHOD MODULES")
-	var lines: Array[String]=[L.t("Method modules: a scenario, the work itself, then feedback. Every module here is a draft that no subject expert has reviewed.")]
-	game.report_link(L.t("My practice journal"),func(): JournalUi.open(game))
-	var practised: Dictionary=Journal.read().practised
-	for id in Module.list():
-		var loaded: Dictionary=Module.load_file(Module.DIR+id+".json")
-		if loaded.has("error") or loaded.module.kind=="framework_example": continue # the example is for authors, not players
-		var m: Dictionary=loaded.module
-		var shown: String=Text.pick(m.title,lang())
-		var days: Array=practised.keys().filter(func(key): return key.begins_with(id+"/")).map(func(key): return practised[key])
-		lines.append("%s · %s%s" % [shown,status_line(game.model,m),"" if days.is_empty() else " · "+JournalUi.ago(days.max())])
-		game.report_link(shown,func(): open(game,id))
-	game.report_text.text="\n\n".join(lines)
-	game.open_detail_report()
-
-static func status_line(model, m: Dictionary) -> String:
-	var score: Dictionary=Rubric.evaluate(m,Modules.book(model,str(m.id)),lang())
-	var state: String=L.t("passed") if score.status=="passed" else (L.t("not passed yet") if score.status=="not_passed" else L.f("%d scenarios left",[score.missing.size()]))
-	return "%s · %s" % [Module.review_label(m,lang()),state]
+	load("res://game/ui/lesson_list.gd").show(game)
 
 static func open(game, id: String) -> AcceptDialog:
 	var loaded: Dictionary=Module.load_file(Module.DIR+id+".json")
@@ -240,6 +221,7 @@ static func render(ctx: Dictionary) -> void:
 			return
 		var result: Dictionary=Modules.attempt(model,m,str(s.id),response,lang())
 		var unsaved: String=Journal.practise(str(m.id),str(s.id)) if not result.has("error") and answered(response) else ""
+		if unsaved=="" and Rubric.evaluate(m,Modules.book(model,str(m.id)),lang()).status=="passed": unsaved=Journal.practise(str(m.id),"passed")
 		if unsaved!="": ctx.game.set_status(L.t(unsaved))
 		show_result(ctx,feedback,result)
 	var add_check:=func(answer: Callable):

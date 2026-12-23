@@ -1106,6 +1106,7 @@ func pin_report_action(source: Button) -> void:
 	host.report_replay.theme_type_variation=""
 	primary_action.text=source.text
 	primary_action.tooltip_text=source.tooltip_text
+	primary_action.custom_minimum_size=source.custom_minimum_size
 	primary_action.pressed.connect(source.pressed.emit)
 	source.hide()
 	primary_action.show()

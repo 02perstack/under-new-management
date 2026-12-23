@@ -138,7 +138,7 @@ func run() -> void:
 	for frame in 3: await process_frame
 	Player.show_list(game)
 	for id in IDS:
-		check(game.report_links.get_children().any(func(b): return b.text==Text.pick(mods[id].title,"en")),id+": listed in the module player")
+		check(game.report_links.get_node_or_null("Lesson_"+id)!=null,id+": listed in the module player")
 	for id in IDS:
 		var dialog: AcceptDialog=Player.open(game,id)
 		await process_frame
