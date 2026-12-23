@@ -110,14 +110,14 @@
 	"scope": {
 		"covers": [
 			{
-				"en": "Counting raw records, a Pareto chart by number, by money and by place, a rate per 100, and a plan for limited hours. It also covers QU9: finding the vital few in defect data, and a grouping that hides them.",
-				"es": "Contar registros sin ordenar, un diagrama de Pareto por número, por dinero y por lugar, una tasa por cada 100 y un plan para horas limitadas. Cubre también QU9: hallar los pocos defectos vitales y una agrupación que los oculta."
+				"en": "Counting raw records, a Pareto chart by number, by money and by place, a rate per 100, and a plan for limited hours. Lesson QU9 goes on from here.",
+				"es": "Contar registros sin ordenar, un diagrama de Pareto por número, por dinero y por lugar, una tasa por cada 100 y un plan para horas limitadas. La lección QU9 sigue a partir de aquí."
 			}
 		],
 		"not_covered": [
 			{
-				"en": "Finding the cause itself (see HP27), cause-and-effect diagrams, testing whether two bars really differ, and charts over time (see DA2).",
-				"es": "Encontrar la causa en sí (consulta HP27), los diagramas de causa y efecto, comprobar si dos barras difieren de verdad y los gráficos en el tiempo (consulta DA2)."
+				"en": "Finding the cause itself (see HP27), cause-and-effect diagrams (see QU9), testing whether two bars really differ, and charts over time (see DA2).",
+				"es": "Encontrar la causa en sí (consulta HP27), los diagramas de causa y efecto (consulta QU9), comprobar si dos barras difieren de verdad y los gráficos en el tiempo (consulta DA2)."
 			}
 		],
 		"simplifications": [
