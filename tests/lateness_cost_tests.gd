@@ -44,7 +44,9 @@ func run() -> void:
 	ghost.s.minute=600
 	assert(Insights.lateness(model,ghost).contains("$200 more work to customers on time than Ghost"),Insights.lateness(model,ghost))
 	# Without a business there is no trust or demand to lose, and the report says so instead of inventing a fee.
+	# The mode goes with it: a campaign really does pay less for a late order.
 	model.s.erase("business")
+	model.s.mode="training"
 	var plain: String=Insights.lateness(model)
 	assert(plain.contains("charges no late fee") and not plain.contains("trust"),plain)
 	for text in ["WHAT LATENESS COST","your previous attempt","This exercise charges no late fee, so closing cash does not fall. Judge the plan by the work that arrived on time."]:

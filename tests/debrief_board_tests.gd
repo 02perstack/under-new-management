@@ -42,6 +42,8 @@ func run() -> void:
 	game.refresh()
 	game.show_report()
 	await settle()
+	game.report_links.get_node("MoreTools").pressed.emit()
+	await settle()
 	var link: Button=button_named(game.report_panel,"Debrief board")
 	check(link!=null,"the report links to the debrief board when a Ghost exists")
 	if link==null:

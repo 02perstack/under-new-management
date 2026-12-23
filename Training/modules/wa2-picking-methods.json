@@ -75,6 +75,14 @@
 			"url": "https://mgkay.github.io/ise453/slides/ISE453S20-15.pdf",
 			"jurisdiction": "United States",
 			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Erasmus Research Institute of Management (Erasmus University Rotterdam), Material Handling Forum, 'Batching strategies', web page, archived copy of 27 September 2021, example of seven orders",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://web.archive.org/web/20210927141452/https://www.erim.eur.nl/material-handling-forum/research-education/tools/calc-order-picking-time/what-to-do/batching-strategies/",
+			"jurisdiction": "Netherlands",
+			"checked": "2026-12-23"
 		}
 	],
 	"disagreements": [
@@ -83,8 +91,8 @@
 			"es": "Qué es una ola. Le-Duc lanza juntos los pedidos que salen juntos, a menudo en un mismo camión. Kay muestra la ola como un ejemplo de zonas y lotes a la vez. Este módulo usa el sentido de Le-Duc."
 		},
 		{
-			"en": "When to batch. Bartholdi and Hackman give a rough limit of about 4 lines an order, and also a cost rule: batch when sorting costs less than the walking it saves. The two can disagree. This module follows the cost.",
-			"es": "Cuándo agrupar. Bartholdi y Hackman dan un límite aproximado de unas 4 líneas por pedido y también una regla de coste: agrupar si clasificar cuesta menos que lo que se deja de andar. Las dos pueden discrepar. Este módulo sigue el coste."
+			"en": "When to batch. Bartholdi and Hackman give a rough limit of about 4 lines an order. They also give a cost rule: batch when sorting costs less than the walking it saves. The two can disagree. This module follows the cost.",
+			"es": "Cuándo agrupar. Bartholdi y Hackman dan un límite aproximado de unas 4 líneas por pedido. También dan una regla de coste: agrupar si clasificar cuesta menos que lo que se deja de andar. Las dos pueden discrepar. Este módulo sigue el coste."
 		},
 		{
 			"en": "The best route. Le-Duc reports that computed shortest routes can look illogical to pickers, who then leave them. A simple rule walks a little more but is followed.",
@@ -98,8 +106,12 @@
 				"es": "La longitud de una ronda, compartir rondas, el tiempo de clasificar, zonas, olas y qué forma encaja con qué pedidos."
 			},
 			{
-				"en": "All figures are the module's own. No source we opened prints a worked example that could be reproduced. The walking rule is the return method that Le-Duc describes.",
-				"es": "Todas las cifras son propias del módulo. Ninguna fuente que abrimos imprime un ejemplo resuelto que se pueda reproducir. La regla de recorrido es el método de retorno que describe Le-Duc."
+				"en": "Case 2 is a published example. Its order sizes, savings, rounds and the times of orders 3 and 5 are printed there. We worked out the other three times from its map.",
+				"es": "El caso 2 es un ejemplo publicado. Allí están impresos los artículos de cada pedido, los ahorros, las rondas y los tiempos de los pedidos 3 y 5. Los otros tres tiempos los calculamos con su plano."
+			},
+			{
+				"en": "The figures of the other cases are the module's own. Their walking rule is the return method that Le-Duc describes. In case 2 the picker walks right through each aisle instead.",
+				"es": "Las cifras de los demás casos son propias del módulo. Su regla de recorrido es el método de retorno que describe Le-Duc. En el caso 2, en cambio, se atraviesa cada pasillo entero."
 			}
 		],
 		"not_covered": [
@@ -110,8 +122,8 @@
 		],
 		"simplifications": [
 			{
-				"en": "The map is flat and small. Time to take an item from the shelf is the same in every method, so it is left out. Nobody waits in an aisle in cases 1 to 3.",
-				"es": "El plano es llano y pequeño. Coger un artículo lleva lo mismo con todos los métodos, así que no se cuenta. En los casos 1 a 3 nadie espera en un pasillo."
+				"en": "The map is flat and small. Time to take an item from the shelf is the same in every method, so it is left out. Nobody waits in an aisle in cases 1 to 4.",
+				"es": "El plano es llano y pequeño. Coger un artículo lleva lo mismo con todos los métodos, así que no se cuenta. En los casos 1 a 4 nadie espera en un pasillo."
 			},
 			{
 				"en": "Where the method stops working: when orders arrive one by one all day, there is no list to plan rounds from. When pickers meet in the aisles, metres no longer tell you the time.",
@@ -272,6 +284,122 @@
 								}
 							}
 						]
+					}
+				]
+			}
+		},
+		{
+			"id": "example",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Who shares the cart?",
+				"es": "¿Quién comparte el carro?"
+			},
+			"brief": {
+				"en": "Seven orders and a cart for 8 items. This is a published example from Erasmus University Rotterdam. Work it through before you plan your own rounds.",
+				"es": "Siete pedidos y un carro para 8 artículos. Es un ejemplo publicado por la Universidad Erasmus de Róterdam. Resuélvelo antes de planificar tus rondas."
+			},
+			"sheet": [
+				{
+					"en": "The orders came in this order, with 3, 2, 6, 4, 2, 5 and 1 items. An order is never split over two rounds.",
+					"es": "Los pedidos llegaron en este orden, con 3, 2, 6, 4, 2, 5 y 1 artículos. Un pedido nunca se parte en dos rondas."
+				},
+				{
+					"en": "As they come: the next order joins the cart if it fits. If not, the cart leaves and a new round starts.",
+					"es": "Según llegan: el siguiente pedido sube al carro si cabe. Si no, el carro sale y empieza otra ronda."
+				},
+				{
+					"en": "Alone, order 1 takes 90 seconds, order 3 takes 102, order 5 takes 58 and order 6 takes 120.",
+					"es": "Por separado, el pedido 1 lleva 90 segundos, el 3 lleva 102, el 5 lleva 58 y el 6 lleva 120."
+				},
+				{
+					"en": "On one round, orders 1 and 6 take 128 seconds. Orders 3 and 5 take 102.",
+					"es": "En una misma ronda, los pedidos 1 y 6 llevan 128 segundos. El 3 y el 5 llevan 102."
+				},
+				{
+					"en": "Saving: the two times alone, minus the time together.",
+					"es": "Ahorro: los dos tiempos por separado, menos el tiempo juntos."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The example counts items. Real carts fill up by size and weight, so one bulky order can take the place of five small ones.",
+				"es": "El ejemplo cuenta artículos. Un carro real se llena por tamaño y peso, y un pedido voluminoso puede ocupar el sitio de cinco pequeños."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "as_they_come",
+						"label": {
+							"en": "Rounds if orders go on the cart as they come",
+							"es": "Rondas si los pedidos suben al carro según llegan"
+						},
+						"expect": {
+							"value": 4
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "3 + 2, then 6, then 4 + 2, then 5 + 1. Four rounds, and no cart has more than 6 items.",
+							"es": "3 + 2, luego 6, luego 4 + 2, luego 5 + 1. Cuatro rondas, y ningún carro lleva más de 6 artículos."
+						},
+						"errors": [
+							{
+								"near": 3,
+								"tolerance": 0,
+								"misconception": "full_carts",
+								"why": {
+									"en": "23 items / 8 = 2.9 works only if orders could be cut in two. Order 3 does not fit after orders 1 and 2, so that cart leaves with 3 empty places.",
+									"es": "23 artículos / 8 = 2,9 solo vale si los pedidos se pudieran partir. El pedido 3 no cabe tras el 1 y el 2, así que ese carro sale con 3 huecos."
+								}
+							}
+						]
+					},
+					{
+						"id": "save_35",
+						"label": {
+							"en": "Seconds saved when orders 3 and 5 share a round",
+							"es": "Segundos ahorrados si los pedidos 3 y 5 comparten ronda"
+						},
+						"expect": {
+							"value": 58
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "102 + 58 - 102 = 58. Order 5 lies on the way of order 3, so it rides along for nothing.",
+							"es": "102 + 58 - 102 = 58. El pedido 5 queda de camino en el 3, así que no cuesta nada llevarlo."
+						}
+					},
+					{
+						"id": "save_16",
+						"label": {
+							"en": "Seconds saved when orders 1 and 6 share a round",
+							"es": "Segundos ahorrados si los pedidos 1 y 6 comparten ronda"
+						},
+						"expect": {
+							"value": 82
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "90 + 120 - 128 = 82. No other pair saves more, so this pair is put together first.",
+							"es": "90 + 120 - 128 = 82. Ninguna otra pareja ahorra más, así que esta se junta primero."
+						}
+					},
+					{
+						"id": "chosen",
+						"label": {
+							"en": "Fewest rounds if you choose who shares",
+							"es": "Mínimo de rondas si eliges quién comparte"
+						},
+						"expect": {
+							"value": 3
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "Orders 1 + 6 fill the cart, and so do 3 + 5. Orders 2, 4 and 7 make 7 items. Three rounds instead of four.",
+							"es": "Los pedidos 1 + 6 llenan el carro, y los 3 + 5 también. Los pedidos 2, 4 y 7 suman 7 artículos. Tres rondas en vez de cuatro."
+						}
 					}
 				]
 			}
@@ -1588,13 +1716,17 @@
 							"es": "Sólido"
 						},
 						"descriptor": {
-							"en": "Turns metres into minutes and adds the sorting.",
-							"es": "Pasa los metros a minutos y suma la clasificación."
+							"en": "Also adds the sorting, and works out what a shared round saves.",
+							"es": "Además suma la clasificación y calcula lo que ahorra una ronda compartida."
 						},
 						"when": {
 							"all": [
 								{
 									"metric": "s1:items_pct",
+									"gte": 100
+								},
+								{
+									"metric": "example:items_pct",
 									"gte": 100
 								}
 							]
@@ -1869,7 +2001,8 @@
 				"es": "En una ronda recorres el frente una vez y cada pasillo una vez."
 			},
 			"exposed_by": [
-				"s1"
+				"s1",
+				"f1"
 			],
 			"detect": {
 				"any": [
@@ -1891,7 +2024,8 @@
 				"es": "Cada ronda también vuelve."
 			},
 			"exposed_by": [
-				"s1"
+				"s1",
+				"f1"
 			],
 			"detect": {
 				"any": [
@@ -1927,6 +2061,28 @@
 			}
 		},
 		{
+			"id": "full_carts",
+			"title": {
+				"en": "Items divided by cart size gives the rounds",
+				"es": "Artículos entre capacidad del carro da las rondas"
+			},
+			"explain": {
+				"en": "Orders stay whole, so carts leave with empty places. Choose who shares to fill them.",
+				"es": "Los pedidos no se parten, así que los carros salen con huecos. Elige quién comparte para llenarlos."
+			},
+			"exposed_by": [
+				"example"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.full_carts",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
 			"id": "short_walk_only",
 			"title": {
 				"en": "The shortest round is the best round",
@@ -1937,7 +2093,8 @@
 				"es": "Primero el camión, el peso y las cajas. Después los metros."
 			},
 			"exposed_by": [
-				"s2"
+				"s2",
+				"f1"
 			],
 			"detect": {
 				"any": [
@@ -2061,7 +2218,7 @@
 		}
 	],
 	"instructor": {
-		"session_minutes": 90,
+		"session_minutes": 100,
 		"plan": [
 			{
 				"minutes": 10,
@@ -2078,24 +2235,31 @@
 				}
 			},
 			{
-				"minutes": 20,
+				"minutes": 10,
 				"activity": {
-					"en": "Case 2 in pairs, then add a ninth order and see whose plan survives.",
-					"es": "Caso 2 en parejas; luego añadid un noveno pedido y ved qué plan aguanta."
+					"en": "Case 2 alone: the published example. Say in words why order 5 costs nothing extra.",
+					"es": "Caso 2 a solas: el ejemplo publicado. Explica con palabras por qué el pedido 5 no cuesta nada más."
 				}
 			},
 			{
 				"minutes": 20,
 				"activity": {
-					"en": "Case 3 in threes, one method each.",
-					"es": "Caso 3 en grupos de tres, un método cada persona."
+					"en": "Case 3 in pairs, then add a ninth order and see whose plan survives.",
+					"es": "Caso 3 en parejas; luego añadid un noveno pedido y ved qué plan aguanta."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 4 in threes, one method each.",
+					"es": "Caso 4 en grupos de tres, un método cada persona."
 				}
 			},
 			{
 				"minutes": 10,
 				"activity": {
-					"en": "Case 4: give your advice in one sentence.",
-					"es": "Caso 4: da tu consejo en una frase."
+					"en": "Case 5: give your advice in one sentence.",
+					"es": "Caso 5: da tu consejo en una frase."
 				}
 			},
 			{
@@ -2144,6 +2308,10 @@
 			},
 			{
 				"cite": "Kay, M. G. (North Carolina State University), ISE 453 Design of Production, Logistics, and Service Systems, lecture slides on order picking, page 180 'Methods of Order Picking', no edition printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Erasmus Research Institute of Management (Erasmus University Rotterdam), Material Handling Forum, 'Batching strategies', web page, archived copy of 27 September 2021, example of seven orders",
 				"status": "confirmed"
 			}
 		]

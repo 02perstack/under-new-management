@@ -39,7 +39,15 @@
             "benefit": "El ruido se elimina en origen, así que no llega a nadie de la planta, ni ahora ni después.",
             "cost": "La prensa se para durante el cambio y el pedido llega tarde.",
             "debrief": "Eliminar la fuente costó más tiempo ahora, pero protege a todos los que trabajan cerca de la prensa, no solo a quienes llevan protección. Hasta que se haga el cambio, los operarios siguen necesitando protección auditiva."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              45
+            ]
+          ]
         },
         {
           "id": "enclose-and-move",
@@ -54,7 +62,23 @@
             "benefit": "La exposición baja para la gente cercana sin esperar a una reforma larga.",
             "cost": "La cabina tarda en diseñarse y la prensa es más difícil de ajustar.",
             "debrief": "La cabina reduce la exposición desde la fuente; es defendible cuando la fuente aún no puede cambiar. La protección auditiva cubre el intervalo mientras se construye la cabina."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              26
+            ],
+            [
+              10,
+              "away",
+              [
+                1
+              ],
+              14
+            ]
+          ]
         },
         {
           "id": "protection-only",
@@ -69,7 +93,15 @@
             "benefit": "La producción se mantiene según el plan y nada cambia en la planta.",
             "cost": "La exposición continúa, y la protección solo sirve si se lleva siempre.",
             "debrief": "La protección es el último control. Confiar solo en ella deja la fuente funcionando y la exposición igual."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              0
+            ]
+          ]
         }
       ],
       "follow_up": {
@@ -156,6 +188,19 @@
       "basis": {
         "version": 1,
         "digest": "695e784e581c6169"
+      },
+      "sim": {
+        "run_to": 60,
+        "facts": [
+          "exposed",
+          "held",
+          "away",
+          "output"
+        ],
+        "note": "The model measures no sound level and does not count hearing protection. The enclosure goes up while the press runs, and planning it takes the floor lead 14 minutes.",
+        "es": {
+          "note": "El modelo no mide el nivel de ruido ni cuenta la protección auditiva. El cerramiento se monta con la prensa en marcha y prepararlo ocupa 14 minutos a la persona encargada de planta."
+        }
       }
     },
     {
@@ -184,7 +229,15 @@
             "benefit": "Se genera menos contaminante desde el principio, así que la zona se mantiene más limpia a cualquier producción.",
             "cost": "Los cambios de proceso necesitan pruebas, y la producción puede bajar mientras se prueba el método.",
             "debrief": "Cambiar el proceso elimina la mayor parte del polvo en su origen; la campana tiene menos que captar. Los operarios siguen necesitando protección respiratoria mientras se prueba el nuevo método."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              45
+            ]
+          ]
         },
         {
           "id": "extract-at-source",
@@ -199,7 +252,15 @@
             "benefit": "El contaminante se capta donde empieza, sin cambiar el trabajo.",
             "cost": "La campana necesita mantenimiento y puede no captar todo con el lote más grande.",
             "debrief": "La extracción en el origen es defendible cuando se prueba a plena producción, no solo cuando se instala. Vuelve a probarla cuando cambie el proceso o la ventilación."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              25
+            ]
+          ]
         },
         {
           "id": "masks-only",
@@ -214,7 +275,15 @@
             "benefit": "La producción se mantiene alta y no hay que cambiar ni comprar nada.",
             "cost": "Todos en la zona respiran el polvo, y las mascarillas se empañan y se quitan en las tandas largas.",
             "debrief": "Las mascarillas son el último control; confiar solo en ellas deja el contaminante en el aire."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              0
+            ]
+          ]
         }
       ],
       "follow_up": {
@@ -292,6 +361,18 @@
       "basis": {
         "version": 1,
         "digest": "e189a063c099a619"
+      },
+      "sim": {
+        "run_to": 60,
+        "facts": [
+          "exposed",
+          "held",
+          "output"
+        ],
+        "note": "The model measures no dust. The trials of the new method and the test of the hood are played as time with the machine stopped, and masks are not counted.",
+        "es": {
+          "note": "El modelo no mide el polvo. Las pruebas del nuevo método y la comprobación de la campana se representan como tiempo con la máquina parada, y las mascarillas no se cuentan."
+        }
       }
     },
     {
@@ -485,7 +566,15 @@
             "benefit": "Se reducen la carga y el alcance para todos los del puesto, no solo para los más afectados.",
             "cost": "Recolocar el puesto lleva un día y puede ralentizar la línea un rato.",
             "debrief": "Cambiar el alcance elimina la causa de la tensión en lugar de pedir a la gente que la aguante."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              40
+            ]
+          ]
         },
         {
           "id": "add-equipment",
@@ -500,7 +589,24 @@
             "benefit": "La elevación se comparte con el equipo y cada caja se alcanza a menor distancia.",
             "cost": "El equipo necesita revisión, espacio y formación, y quizá no resuelva la repetición por sí solo.",
             "debrief": "El equipo es defendible cuando cambia el alcance o la fuerza. Una herramienta que solo añade pasos no lo es."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              21
+            ],
+            [
+              6,
+              "away",
+              [
+                0,
+                2
+              ],
+              14
+            ]
+          ]
         },
         {
           "id": "rest-only",
@@ -515,7 +621,31 @@
             "benefit": "El objetivo no cambia y el puesto sigue funcionando igual.",
             "cost": "La tensión vuelve cada turno porque el trabajo en sí no ha cambiado.",
             "debrief": "El descanso ayuda a la persona un tiempo, pero deja el alcance, la fuerza y la repetición que causan el dolor. La rotación y las pausas pueden apoyar un rediseño, no sustituirlo."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              0
+            ],
+            [
+              15,
+              "away",
+              [
+                0
+              ],
+              10
+            ],
+            [
+              35,
+              "away",
+              [
+                2
+              ],
+              10
+            ]
+          ]
         }
       ],
       "follow_up": {
@@ -593,6 +723,19 @@
       "basis": {
         "version": 1,
         "digest": "61ef9473a3c01375"
+      },
+      "sim": {
+        "run_to": 60,
+        "facts": [
+          "exposed",
+          "held",
+          "away",
+          "output"
+        ],
+        "note": "A day spent changing the station is played as 35 minutes. The training on the new equipment and the longer rests are time off the floor. The model does not measure strain.",
+        "es": {
+          "note": "Un día de cambios en el puesto se representa en 35 minutos. La formación con el equipo nuevo y los descansos más largos son tiempo fuera de planta. El modelo no mide el esfuerzo físico."
+        }
       }
     },
     {

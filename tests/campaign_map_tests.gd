@@ -1,4 +1,5 @@
 extends "res://tests/test_case.gd"
+const L=preload("res://game/ui/localization.gd")
 
 func run() -> void:
 	var game=load("res://main.tscn").instantiate()
@@ -8,6 +9,7 @@ func run() -> void:
 	game.shell.open_campaign()
 	assert(game.shell.screen=="campaign")
 	var menu: VBoxContainer=game.shell.menu_box
+	await opens_on_the_working_shop(game)
 	var buttons: HBoxContainer=menu.get_child(1)
 	buttons.get_child(3).pressed.emit()
 	assert(menu.get_node("Brief").text.contains("minute 190"))
@@ -100,6 +102,43 @@ func run() -> void:
 
 	print("PASS: district selection, Rush Order briefing and launch, Back, and campaign origin launch.")
 	quit()
+
+## ACC-4646: the page opens on the working shop, says so, and shows Start at every window size; the empty site still starts.
+func opens_on_the_working_shop(game) -> void:
+	var menu: VBoxContainer=game.shell.menu_box
+	for locale in ["en","es"]:
+		L.select_locale(locale)
+		for window in [Vector2i(1440,900),Vector2i(960,600),Vector2i(844,390)]:
+			root.size=window
+			game.shell.open_door("Play")
+			game.shell.open_campaign()
+			for frame in 8: await process_frame
+			var shown: Rect2=game.shell.menu_scroll.get_global_rect()
+			var start: Rect2=menu.get_node("Launch").get_global_rect()
+			assert(start.position.y>=shown.position.y and start.end.y<=shown.end.y,"%s %s: Start %s is in view %s" % [locale,window,start,shown])
+	L.select_locale("en")
+	root.size=Vector2i(1440,900)
+	game.shell.open_door("Play")
+	game.shell.page_focus.erase("campaign")
+	game.shell.open_campaign()
+	for frame in 4: await process_frame
+	var sites: Array[Button]=menu.get_node("District").hotspots
+	assert(game.shell.campaign_selection==1 and menu.get_node("Sites").get_child(1).button_pressed and menu.get_node("Launch").text=="Start Functioning shop campaign")
+	assert(menu.get_node("BriefHeading").text=="Functioning shop · Start here" and sites[1].accessibility_name=="Functioning shop. Start here")
+	assert(root.gui_get_focus_owner()==sites[1],"the keyboard starts on the chosen site")
+	assert(L.spanish_entry("Start here")!="")
+	menu.get_node("Launch").pressed.emit()
+	assert(game.model.s.business.origin==1 and not game.model.s.stations.is_empty(),"Start opens a shop with machines")
+	game.shell.open_title()
+	game.shell.open_door("Play")
+	game.shell.open_campaign()
+	menu.get_node("Sites").get_child(0).pressed.emit()
+	assert(menu.get_node("BriefHeading").text=="Empty site" and menu.get_node("Launch").text=="Start Empty site campaign")
+	menu.get_node("Launch").pressed.emit()
+	assert(game.model.s.business.origin==0 and game.model.s.stations.is_empty(),"the empty site is still there")
+	game.shell.open_title()
+	game.shell.open_door("Play")
+	game.shell.open_campaign()
 
 func tap(code: Key) -> void:
 	for pressed in [true,false]:

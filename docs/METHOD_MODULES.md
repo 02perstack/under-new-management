@@ -6,7 +6,7 @@ Modules aim at a draft [college-level standard](planning/college-level-standard.
 
 A module is **one JSON file** in `Training/modules/`. You write data, not code. If you need a new formula, add it to the statistics library with a worked-example test.
 
-The format example is `Training/modules/framework-example.json`. It is marked **framework example**: it shows the format and teaches no method. Copy it to start. The other 53 files in `Training/modules/` (count on 22 December 2026) are draft lessons. Players can open them under **Learn → Method modules**. No subject expert has reviewed any of them.
+The format example is `Training/modules/framework-example.json`. It is marked **framework example**: it shows the format and teaches no method. Copy it to start. The other 57 files in `Training/modules/` (count on 22 December 2026) are draft lessons. Players can open them under **Learn → Method modules**. No subject expert has reviewed any of them.
 
 ## Copy MA1
 
