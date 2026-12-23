@@ -338,7 +338,7 @@ static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictio
 		label(L.t(result.error),feedback)
 		return
 	var right: int=result.items.filter(func(i): return i.ok).size()
-	label(L.f("%d of %d correct",[right,result.items.size()]),feedback)
+	if not result.items.is_empty(): label(L.f("%d of %d correct",[right,result.items.size()]),feedback) # a plan without an answer key is judged by its criteria below
 	if result.has("criteria"): # a plan is judged by its criteria, not by money alone: cheaper is not acceptable when a rule is broken
 		if result.has("consequence"):
 			var c: Dictionary=result.consequence
@@ -437,14 +437,19 @@ static func show_summary(ctx: Dictionary) -> void:
 			var was: Dictionary=before[o.id]
 			var change: String=L.t("That is better than before.") if o.level>was.level else (L.t("That is weaker than before.") if o.level<was.level else L.t("That is the same as before."))
 			label(L.f("First saved try: %s. Latest try: %s. %s",[was.name,o.name,change]),summary).name="Compare_"+str(o.id)
-	if score.pending: label(L.f("Scenarios still to do: %s",[", ".join(score.missing.map(func(sid): return Text.pick(Module.scenario(m,sid).title,lang())))]),summary)
+	if not score.missing.is_empty(): label(L.f("Scenarios still to do: %s",[", ".join(score.missing.map(func(sid): return Text.pick(Module.scenario(m,sid).title,lang())))]),summary)
 	else: label("%s: %s" % [L.t("Result"),L.t("passed") if score.status=="passed" else (L.t("not passed yet") if score.status=="not_passed" else L.t("the unfamiliar case is still to do"))],summary)
+	if score.missing.is_empty() and m.has("floor_task"): label("%s: %s" % [L.t("Try it on your own floor"),Text.pick(m.floor_task,lang())],summary).name="FloorTask"
 	var weak: Dictionary=Rubric.weakest(m,saved)
 	if not weak.is_empty():
 		var goal: Dictionary=m.outcomes.filter(func(x): return str(x.id)==weak.id)[0]
 		label(L.f("Weakest so far: %s",[Text.pick(goal.text,lang())]),summary).name="Weakest"
 		button(L.f("Practise again: %s",[Text.pick(Module.scenario(m,weak.scenario).title,lang())]),"Practise",summary,func(): go_to(ctx,weak.scenario))
-	for x in Rubric.misconceptions(m,saved,lang()): label("%s: %s" % [x.title,x.explain],summary)
+	var named: Array=[] # a mistake met in two cases is explained once
+	for x in Rubric.misconceptions(m,saved,lang()):
+		if x.id in named: continue
+		named.append(x.id)
+		label("%s: %s" % [x.title,x.explain],summary)
 	show_gaps(ctx)
 
 ## Whether a skill held over a gap: the first try of the latest day beside the first try of the practice day before it.

@@ -13,6 +13,10 @@
 		"reviewer": "",
 		"date": ""
 	},
+	"floor_task": {
+		"en": "Run your floor for an hour. Open \"Menu\", then \"Constraint and flow\". Under each order you see its processing minutes and its queue minutes. Which is larger? Look at the busiest machine on the same page: the orders wait in front of the machine that has no spare time.",
+		"es": "Deja correr tu planta una hora. Abre «Menú», luego «Restricción y flujo». En cada pedido ves sus minutos de proceso y sus minutos en cola. ¿Cuáles son más? Mira en la misma página la máquina más ocupada: los pedidos esperan delante de la máquina que no tiene tiempo libre."
+	},
 	"prior_knowledge": {
 		"en": "Percentages, averages and Little's law. PR11 (limits on work in process) helps but is not needed.",
 		"es": "Porcentajes, medias y la ley de Little. PR11 (límites al trabajo en curso) ayuda, pero no es necesario."
