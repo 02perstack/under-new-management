@@ -1805,9 +1805,12 @@ func show_report() -> void:
 	if next_shift_link!=null and order_link!=null: main.report_links.move_child(next_shift_link,0)
 	var build_link: Button=null
 	if next_shift_link!=null and not main.missing_stations().is_empty():
-		build_link=report_link("Place the missing machines",func():
+		# A finished shift takes no changes to the layout, so the next one opens first.
+		build_link=report_link("Next shift: place the missing machines",func():
 			main.report_panel.hide()
-			main.open_build_catalogue())
+			main.business_action("next_business_shift")
+			if main.model.shift_ended(): main.report_panel.show()
+			else: main.open_build_catalogue())
 	if next_shift_link!=null: main.session_panels.pin_report_action(build_link if build_link!=null else (order_link if order_link!=null else next_shift_link))
 	var step: Dictionary=onward()
 	if not step.is_empty() and not main.session_panels.primary_action.visible:

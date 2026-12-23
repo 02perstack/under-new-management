@@ -14,7 +14,7 @@ Checks that need a person are in the [version 1 checklist](V1_RELEASE_CHECKLIST.
 
 ## How progress is counted
 
-Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1351 rows, 1312 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
+Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1357 rows, 1318 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
 
 ## Speed on a large site
 Measured on one developer machine only; figures and method in [PERFORMANCE.md](PERFORMANCE.md). No worker count is claimed as supported, and no minimum hardware is established.
@@ -30,7 +30,7 @@ The largest sample site (50 workers) **does not hold 60 frames a second in the b
 
 ## Partly finished features
 These pass their tests, but a player can use only part of them ([#1041](https://github.com/02perstack/under-new-management/issues/1041)).
-- **Role days:** 40 roles run as data. Those with interactive decision moments can be played from **Learn → Role days (draft, not reviewed)**, and that menu lists every one of them. The others do not have such moments yet and are not on the menu. Nobody who does any of these jobs has checked its day ([ROLE_DAYS.md](ROLE_DAYS.md), [#451](https://github.com/02perstack/under-new-management/issues/451)).
+- **Role days:** All 40 roles can be played from **Learn → Role days (draft, not reviewed)**. Each day is a simplification with a few decisions, not training for the job. Nobody who does any of these jobs has checked its day ([ROLE_DAYS.md](ROLE_DAYS.md), [#451](https://github.com/02perstack/under-new-management/issues/451)).
 - **3D floor, first person and model library** (**Lenses**): a machine larger than its tiles is drawn smaller, buildings outside are scenery, sector decoration is left out, and nobody has reviewed the models' technical accuracy. First person by touch and by controller was tested with simulated input only, not on a real phone or controller. The free 3D view is for looking only.
 - **Safety management:** all ten tabs, including emergency drills ([#448](https://github.com/02perstack/under-new-management/issues/448)) and the safety walk ([#533](https://github.com/02perstack/under-new-management/issues/533)), open from **Menu → Safety and quality desk → Safety management**. No person is recorded as having played the six newest. The content is a draft that no qualified person has reviewed.
 - **Method modules and hazard lessons:** results are not written to the learner record. A hazard lesson stays hidden until it records three checked sources from universities or professional institutes ([#1224](https://github.com/02perstack/under-new-management/issues/1224)). All 32 do, so all 32 can be opened. No qualified person has reviewed any of them.

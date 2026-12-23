@@ -291,7 +291,7 @@ static func suggestion(model) -> String:
 	var stage: String=L.t(model.TYPES[worst.stage]) if worst.stage<model.TYPES.size() else ""
 	var advice: String=""
 	match holdup(model,worst):
-		"missing": return lead+" "+L.f("The floor has no machine for: %s.",[", ".join(missing_stations(model,[worst]))])+"\n"+L.f("Try next: %s",L.t("Place the missing machines in Build, then run the shift."))
+		"missing": return lead+" "+L.f("The floor has no machine for: %s.",[", ".join(missing_stations(model,[worst]))])+"\n"+L.f("Try next: %s",L.t("Go on to the next shift and place the missing machines in Build." if model.shift_ended() and model.is_campaign() else "Place the missing machines in Build, then run the shift."))
 		"breakdown": return lead+" "+L.dynamic(stopped(model,worst))+"\n"+L.f("Try next: %s",L.t("Keep a spare part in stock and repair the machine as soon as it fails. More capacity will not help while it is down."))
 		"wip": advice=L.t("Save a copy, raise the work-in-progress limit and compare.")
 		"people": advice=L.f("Save a copy, give %s another qualified person and compare.",stage)
