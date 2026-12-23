@@ -974,8 +974,8 @@
 					"max": 99999,
 					"width": 110,
 					"label": {
-						"en": "Extra paint hours",
-						"es": "Horas extra de pintura"
+						"en": "Extra hours",
+						"es": "Horas extra"
 					}
 				},
 				{
@@ -992,8 +992,8 @@
 					],
 					"width": 110,
 					"label": {
-						"en": "Paint hours needed",
-						"es": "Horas de pintura necesarias"
+						"en": "Paint hours",
+						"es": "Horas de pintura"
 					}
 				},
 				{
@@ -1010,8 +1010,8 @@
 					],
 					"width": 110,
 					"label": {
-						"en": "Assembly hours needed",
-						"es": "Horas de montaje necesarias"
+						"en": "Assembly hours",
+						"es": "Horas de montaje"
 					}
 				}
 			],
