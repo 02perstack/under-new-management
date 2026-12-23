@@ -45,9 +45,10 @@ static func walk(t, file: String, tier_scenarios: int, slips_in_calculations: bo
 				var slip: Dictionary=good.duplicate()
 				slip[item.id]=float(e.near)
 				var rs: Dictionary=Module.check_task(m,s.id,{"values":slip},"en")
-				t.check(rs.metrics.get("misconception."+e.misconception,false)==true and rs.metrics["ok."+item.id]==false,"%s %s: the slip '%s' is named" % [file,s.id,e.misconception])
+				var names: String=str(e.get("misconception","")) # a near miss may explain itself without being a listed misconception
+				t.check((names=="" or rs.metrics.get("misconception."+names,false)==true) and rs.metrics["ok."+item.id]==false,"%s %s: the slip '%s' is named" % [file,s.id,names])
 				t.check(Module.check_task(m,s.id,{"values":slip},"es").items.any(func(i): return i.explain!="" and not i.explain.begins_with(str(item.why.en).substr(0,12))),"%s %s: the slip explanation is shown in Spanish" % [file,s.id])
-				seen[e.misconception]=s.id
+				seen[names]=s.id
 	for mc in m.misconceptions:
 		if not slips_in_calculations: break
 		if mc.exposed_by.all(func(x): return Module.scenario(m,x).task.type!="calculation"): continue # a register or decision slip, checked by the module's own suite
