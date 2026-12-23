@@ -120,8 +120,8 @@
 		],
 		"not_covered": [
 			{
-				"en": "Reading a chart against the specification and single readings (see QU1), charts for shares and counts, trend rules, CUSUM and EWMA charts, all rules at the same time.",
-				"es": "Leer un gráfico frente a la especificación y las lecturas individuales (consulta QU1), los gráficos de proporciones y recuentos, las reglas de tendencia, los gráficos CUSUM y EWMA, todas las reglas a la vez."
+				"en": "Reading a chart against the specification and single readings (see QU1), limits for the range chart (check it first: means only make sense when the ranges are stable), charts for shares and counts, trend rules, CUSUM and EWMA charts, all rules at the same time.",
+				"es": "Leer un gráfico frente a la especificación y las lecturas individuales (consulta QU1), los límites del gráfico de rangos (revísalo primero: las medias solo dicen algo cuando los rangos son estables), los gráficos de proporciones y recuentos, las reglas de tendencia, los gráficos CUSUM y EWMA, todas las reglas a la vez."
 			}
 		],
 		"simplifications": [
@@ -682,8 +682,8 @@
 						},
 						"tolerance": 6,
 						"why": {
-							"en": "Shift: $1,317 - $437 = $879. Extra false alarms: 1.85 x $60 = $111. Left: about $769.",
-							"es": "Desplazamiento: 1.317 $ - 437 $ = 879 $. Falsas alarmas de más: 1,85 x 60 $ = 111 $. Quedan unos 769 $."
+							"en": "Shift: (43.89 - 14.58) x $30 = $879. Extra false alarms: (3.143 - 1.296) x $60 = $111. Left: about $768.",
+							"es": "Desplazamiento: (43,89 - 14,58) x 30 $ = 879 $. Falsas alarmas de más: (3,143 - 1,296) x 60 $ = 111 $. Quedan unos 768 $."
 						},
 						"errors": [
 							{
@@ -1481,8 +1481,8 @@
 							"es": "Correcto"
 						},
 						"descriptor": {
-							"en": "Finds the first signal of at least three rules.",
-							"es": "Encuentra la primera señal de al menos tres reglas."
+							"en": "Finds the first signal of rules 1, 3 and 4.",
+							"es": "Encuentra la primera señal de las reglas 1, 3 y 4."
 						},
 						"when": {
 							"all": [
@@ -2058,5 +2058,9 @@
 				"status": "confirmed"
 			}
 		]
+	},
+	"floor_task": {
+		"en": "Open \"Menu\", then \"Safety and quality desk\", then \"Quality gates\". Set up a gate, and appoint a quality lead if nobody holds that authority. Once tests are recorded, change the baseline and the subgroup size of its chart, and see which signals come and go. Which setting would you defend?",
+		"es": "Abre «Menú», luego «Mesa de seguridad y calidad» y luego «Controles de calidad». Prepara un control y nombra a alguien responsable de calidad si nadie tiene esa autoridad. Cuando haya pruebas registradas, cambia la línea base y el tamaño de subgrupo de su gráfico y mira qué señales aparecen y cuáles desaparecen. ¿Qué ajuste defenderías?"
 	}
 }

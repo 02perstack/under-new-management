@@ -753,46 +753,174 @@
 			},
 			"sheet": [
 				{
-					"en": "Trays outside the range expected tonight, for each choice:",
-					"es": "Bandejas fuera del margen esperadas esta noche, según lo que elijas:"
+					"en": "The night shift lasts 12 hours. The charts show the 12 hours before it.",
+					"es": "El turno de noche dura 12 horas. Los gráficos muestran las 12 horas anteriores."
 				},
 				{
-					"en": "Let it run and go on plotting: A 120, B 40, C 0.",
-					"es": "Dejarla en marcha y seguir el gráfico: A 120, B 40, C 0."
+					"en": "Line B has two sealing heads that take turns. Lines A and C have one head each.",
+					"es": "La línea B tiene dos cabezales que se alternan. Las líneas A y C tienen un solo cabezal."
 				},
 				{
-					"en": "Turn the setting back after the last value: A 60, B 80, C 30.",
-					"es": "Corregir el ajuste según el último valor: A 60, B 80, C 30."
+					"en": "Testing every tray by hand finds each bad one, but changes nothing at the machine.",
+					"es": "Probar a mano cada bandeja encuentra todas las malas, pero no cambia nada en la máquina."
 				},
 				{
-					"en": "Plot its two sealing heads apart: A 120, B 5, C 0.",
-					"es": "Hacer un gráfico por cada cabezal: A 120, B 5, C 0."
+					"en": "The six trays of case 4: the strong seals were made with hot jaws, late in the shift.",
+					"es": "Las seis bandejas del caso 4: los sellados fuertes se hicieron con mordazas calientes, al final del turno."
 				},
 				{
-					"en": "Look for what has been changing since hour 1: A 10, B 40, C 0.",
-					"es": "Buscar qué ha ido cambiando desde la hora 1: A 10, B 40, C 0."
-				},
-				{
-					"en": "Test every tray by hand tonight: A 0, B 0, C 0.",
-					"es": "Probar a mano cada bandeja esta noche: A 0, B 0, C 0."
-				},
-				{
-					"en": "Stop the line and overhaul it: A 0, B 0, C 0.",
-					"es": "Parar la línea y revisarla entera: A 0, B 0, C 0."
-				},
-				{
-					"en": "Line A gains more than 1 N an hour from the first half of the shift to the second. Line B has two sealing heads that take turns.",
-					"es": "La línea A gana más de 1 N por hora entre la primera mitad del turno y la segunda. La línea B tiene dos cabezales que se alternan."
+					"en": "When you check the plan, the crew estimates how many bad trays it lets through.",
+					"es": "Cuando compruebas el plan, el equipo estima cuántas bandejas malas deja pasar."
 				}
 			],
 			"data": {},
 			"imperfect": {
-				"en": "The expected trays are the crew's estimates from one day of data. The run chart shows that something changes, not what it is.",
-				"es": "Las bandejas esperadas son estimaciones del equipo con los datos de un solo día. El gráfico de secuencia muestra que algo cambia, no qué es."
+				"en": "The crew's estimates rest on one day of data. The run chart shows that something changes, not what it is.",
+				"es": "Las estimaciones del equipo se basan en los datos de un solo día. El gráfico de secuencia muestra que algo cambia, no qué es."
 			},
 			"task": {
 				"type": "register",
 				"register": "night",
+				"charts": [
+					{
+						"kind": "line",
+						"title": {
+							"en": "Line A",
+							"es": "Línea A"
+						},
+						"x": {
+							"en": "Hour of the shift",
+							"es": "Hora del turno"
+						},
+						"y": {
+							"en": "Seal strength (N)",
+							"es": "Fuerza del sellado (N)"
+						},
+						"value": [
+							45,
+							44,
+							47,
+							46,
+							48,
+							49,
+							52,
+							51,
+							53,
+							55,
+							54,
+							56
+						],
+						"lines": [
+							{
+								"name": {
+									"en": "Median",
+									"es": "Mediana"
+								},
+								"at": 50
+							},
+							{
+								"name": {
+									"en": "Customer: at most",
+									"es": "Cliente: como máximo"
+								},
+								"at": 60,
+								"side": "upper"
+							}
+						]
+					},
+					{
+						"kind": "line",
+						"title": {
+							"en": "Line B",
+							"es": "Línea B"
+						},
+						"x": {
+							"en": "Hour of the shift",
+							"es": "Hora del turno"
+						},
+						"y": {
+							"en": "Seal strength (N)",
+							"es": "Fuerza del sellado (N)"
+						},
+						"value": [
+							45,
+							53,
+							44,
+							55,
+							47,
+							52,
+							46,
+							56,
+							48,
+							51,
+							49,
+							54
+						],
+						"lines": [
+							{
+								"name": {
+									"en": "Median",
+									"es": "Mediana"
+								},
+								"at": 50
+							},
+							{
+								"name": {
+									"en": "Customer: at most",
+									"es": "Cliente: como máximo"
+								},
+								"at": 60,
+								"side": "upper"
+							}
+						]
+					},
+					{
+						"kind": "line",
+						"title": {
+							"en": "Line C",
+							"es": "Línea C"
+						},
+						"x": {
+							"en": "Hour of the shift",
+							"es": "Hora del turno"
+						},
+						"y": {
+							"en": "Seal strength (N)",
+							"es": "Fuerza del sellado (N)"
+						},
+						"value": [
+							51,
+							46,
+							48,
+							55,
+							53,
+							44,
+							49,
+							54,
+							45,
+							47,
+							56,
+							52
+						],
+						"lines": [
+							{
+								"name": {
+									"en": "Median",
+									"es": "Mediana"
+								},
+								"at": 50
+							},
+							{
+								"name": {
+									"en": "Customer: at most",
+									"es": "Cliente: como máximo"
+								},
+								"at": 60,
+								"side": "upper"
+							}
+						]
+					}
+				],
 				"criteria": [
 					{
 						"id": "hours",
@@ -802,6 +930,7 @@
 							"a": {
 								"leave": 0,
 								"adjust": 1,
+								"cool": 1,
 								"split": 2,
 								"start": 3,
 								"sort": 4,
@@ -810,6 +939,7 @@
 							"b": {
 								"leave": 0,
 								"adjust": 1,
+								"cool": 1,
 								"split": 2,
 								"start": 3,
 								"sort": 4,
@@ -818,6 +948,7 @@
 							"c": {
 								"leave": 0,
 								"adjust": 1,
+								"cool": 1,
 								"split": 2,
 								"start": 3,
 								"sort": 4,
@@ -843,6 +974,7 @@
 							"a": {
 								"leave": 120,
 								"adjust": 60,
+								"cool": 70,
 								"split": 120,
 								"start": 10,
 								"sort": 0,
@@ -851,6 +983,7 @@
 							"b": {
 								"leave": 40,
 								"adjust": 80,
+								"cool": 60,
 								"split": 5,
 								"start": 40,
 								"sort": 0,
@@ -859,6 +992,7 @@
 							"c": {
 								"leave": 0,
 								"adjust": 30,
+								"cool": 30,
 								"split": 0,
 								"start": 0,
 								"sort": 0,
@@ -870,8 +1004,8 @@
 							"es": "Se esperan esta noche como máximo 20 bandejas fuera de 40 a 60 N."
 						},
 						"why": {
-							"en": "Read each chart again. A line that climbs goes past 60 N soon. A line that jumps has two heads that differ. A line that varies by chance gets worse when you adjust it.",
-							"es": "Lee otra vez cada gráfico. Una línea que sube pasa pronto de 60 N. Una línea que salta tiene dos cabezales distintos. Una línea que varía por azar empeora si la ajustas."
+							"en": "Read each chart again. A line that climbs goes past 60 N soon. A line that jumps has two heads that differ. A line that varies by chance gets worse when you adjust it. A change made for a cause that nobody tested may miss.",
+							"es": "Lee otra vez cada gráfico. Una línea que sube pasa pronto de 60 N. Una línea que salta tiene dos cabezales distintos. Una línea que varía por azar empeora si la ajustas. Un cambio por una causa que nadie comprobó puede fallar."
 						},
 						"show": true,
 						"max": 20
@@ -2215,6 +2349,13 @@
 							}
 						},
 						{
+							"id": "cool",
+							"label": {
+								"en": "Set its jaws cooler, because heat is the cause (1 h)",
+								"es": "Bajar la temperatura de las mordazas, porque el calor es la causa (1 h)"
+							}
+						},
+						{
 							"id": "split",
 							"label": {
 								"en": "Plot its two sealing heads apart (2 h)",
@@ -2258,22 +2399,22 @@
 				{
 					"id": "a",
 					"label": {
-						"en": "Line A: climbs all day",
-						"es": "Línea A: sube todo el día"
+						"en": "Line A",
+						"es": "Línea A"
 					}
 				},
 				{
 					"id": "b",
 					"label": {
-						"en": "Line B: changes side every hour",
-						"es": "Línea B: cambia de lado cada hora"
+						"en": "Line B",
+						"es": "Línea B"
 					}
 				},
 				{
 					"id": "c",
 					"label": {
-						"en": "Line C: no pattern",
-						"es": "Línea C: sin patrón"
+						"en": "Line C",
+						"es": "Línea C"
 					}
 				}
 			]
@@ -2795,6 +2936,28 @@
 			}
 		},
 		{
+			"id": "together_is_cause",
+			"title": {
+				"en": "What rises together is the cause",
+				"es": "Lo que sube a la vez es la causa"
+			},
+			"explain": {
+				"en": "Heat and strength rose together, and both rise with the hours. Test first whether the heat does it, then change the setting.",
+				"es": "El calor y la fuerza subieron juntos, y ambos suben con las horas. Comprueba primero si es el calor y cambia después el ajuste."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.a.do",
+						"eq": "cool"
+					}
+				]
+			}
+		},
+		{
 			"id": "median_counts",
 			"title": {
 				"en": "A value on the median counts for a side",
@@ -2909,5 +3072,9 @@
 				"status": "confirmed"
 			}
 		]
+	},
+	"floor_task": {
+		"en": "Finish at least four shifts. Open \"Menu\", then \"Safety and quality desk\", then \"Performance trend\". Read one measure from the oldest shift to the newest. Does it stay on one side of its middle for long, or does it change sides as chance would?",
+		"es": "Termina al menos cuatro turnos. Abre «Menú», luego «Mesa de seguridad y calidad» y luego «Tendencia de desempeño». Lee una medida desde el turno más antiguo hasta el más reciente. ¿Se queda mucho tiempo en un lado de su valor central o cambia de lado como lo haría el azar?"
 	}
 }

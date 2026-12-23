@@ -206,6 +206,7 @@ func da2() -> void:
 	var dots: Array=Module.charts(m,"s4",{"state":{"cells":right_cells(m,"s4"),"order":["t1","t2","t3","t4","t5","t6"]}},"en")[0].marks
 	check(dots.filter(func(d): return d.value!=null).size()==5 and dots[0].along==180.0 and dots[0].value==44.0,"DA2 s4: five dots, tray 5 left out")
 	plans(m,"s5","do",4,func(x): return x.a in ["start","sort"] and x.b!="leave" and x.b!="adjust" and x.c!="adjust")
+	check(Module.charts(m,"s5",{},"en").map(func(c): return c.marks.map(func(x): return float(x.value)))==[lines.a,lines.b,lines.c],"DA2 s5: the plan stands under the charts it has to be read from")
 	var wait: Array=Module.scenario(m,"f1").task.charts[0].value
 	var f1: Dictionary=Walk.right(Module.scenario(m,"f1"))
 	check(f1.median==8 and f1.useful==12 and f1.runs==2 and f1.longest==6 and absf(f1.now-35/6.0)<0.001 and absf(Stats.mean(wait)-8.5)<0.05,"DA2 f1: "+str(f1))

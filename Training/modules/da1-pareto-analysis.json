@@ -30,8 +30,8 @@
 			"id": "views",
 			"bloom": "analyse",
 			"text": {
-				"en": "Compare the order by number with the order by money, and find a grouping that shows the few big rows.",
-				"es": "Comparar el orden por número con el orden por dinero y encontrar una agrupación que muestre las pocas filas grandes."
+				"en": "Compare the order by number with the order by money, and regroup the same faults so that the few big rows show.",
+				"es": "Comparar el orden por número con el orden por dinero y reagrupar los mismos defectos para que se vean las pocas filas grandes."
 			}
 		},
 		{
@@ -1940,8 +1940,8 @@
 							"es": "Sólido"
 						},
 						"descriptor": {
-							"en": "Also finds the grouping that shows one tall bar.",
-							"es": "Además encuentra la agrupación que muestra una barra alta."
+							"en": "Also regroups the faults so that one tall bar shows.",
+							"es": "Además reagrupa los defectos para que se vea una barra alta."
 						},
 						"when": {
 							"all": [
@@ -2430,5 +2430,9 @@
 				"status": "confirmed"
 			}
 		]
+	},
+	"floor_task": {
+		"en": "Finish a few shifts. Open \"Menu\", then \"Safety and quality desk\", then \"Cost of quality\". Show the records of one kind, count them by cause and add up the money. Which row is tallest by number, and which by money?",
+		"es": "Termina varios turnos. Abre «Menú», luego «Mesa de seguridad y calidad» y luego «Coste de la calidad». Muestra los registros de un tipo, cuéntalos por causa y suma el dinero. ¿Qué fila es la más alta por número y cuál por dinero?"
 	}
 }
