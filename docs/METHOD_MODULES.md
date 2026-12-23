@@ -112,6 +112,7 @@ answer:  {cells: {"row.col": {accept: [4,5] or [{min,max}], why: text, errors: {
 
 - Computed columns: `product`, `sum`, `weighted_sum`, `max`.
 - `accept` lists every answer you will accept. Add alternatives where experts differ (for example severity 4 or 5).
+- An `errors` entry may also name a misconception, as calculation errors do: `errors: {"none": {"en": "...", "es": "...", "misconception": "rare_means_ignore"}}`. That exact answer then records `misconception.rare_means_ignore`. Use this instead of `ok.<row>.<col>` = false, which any wrong or empty answer sets.
 - Cells not listed in `answer.cells` are not scored (free notes, judgement calls).
 - The ranking has two separate checks. **Consistent**: the order follows the player's own scores (they applied the method). **Matches**: the order is one of your accepted orders. A wrong score ranked correctly from itself is consistent but not matching.
 - Register limits: 40 rows, 12 columns. Rows are given by the module; the player does not add rows yet.
