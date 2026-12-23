@@ -5,8 +5,6 @@ const Module=preload("res://game/sim/method_module.gd")
 const Reg=preload("res://game/sim/register_builder.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
 const Walk=preload("res://tests/module_walk.gd")
-## Scenarios still waiting for a facts sheet. Remove a line when its sheet is written; never add one.
-const NO_SHEET_YET={"hp8-bad-news-up":["s1"],"hp11-safety-quality-cost-tradeoff":["s3","s4"]}
 
 func issue_of(m: Dictionary, edit: Callable) -> String:
 	var copy: Dictionary=m.duplicate(true)
@@ -24,7 +22,7 @@ func run() -> void:
 	for id in Module.list(): # a module no other suite names must still open in the player
 		var any: Dictionary=Module.load_file(Module.DIR+id+".json")
 		check(any.has("module"),"%s loads: %s" % [id,any.get("error","")])
-		if any.has("module"): check(Module.without_sheet(any.module)==NO_SHEET_YET.get(id,[]),"%s: each scenario with data needs a sheet with units in both languages. Without one: %s, listed in NO_SHEET_YET: %s" % [id,Module.without_sheet(any.module),NO_SHEET_YET.get(id,[])])
+		if any.has("module"): check(Module.without_sheet(any.module).is_empty(),"%s: each scenario with data needs a sheet with units in both languages. Without one: %s" % [id,Module.without_sheet(any.module)])
 	var loaded: Dictionary=Module.load_file(Module.DIR+"framework-example.json")
 	check(loaded.has("module"),"the framework example loads: "+str(loaded.get("error","")))
 	var m: Dictionary=loaded.module

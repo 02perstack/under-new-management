@@ -241,6 +241,16 @@
 				"en": "Team A reported 5 concerns on the line. Four are marked closed, one is open. Team B reported 2 concerns on the same work and both are marked closed. Each team had six concerns in the scenario. The on-site check found 4 of team A's six fixed and 2 of team B's six. Work out the reported closure rate for each team, then the share of the six that were verified fixed.",
 				"es": "El equipo A reportó 5 inquietudes en la línea. Cuatro están marcadas como cerradas y una está abierta. El equipo B reportó 2 inquietudes sobre el mismo trabajo y ambas están marcadas como cerradas. Cada equipo tuvo seis inquietudes en el escenario. La revisión en sitio encontró 4 de las seis del equipo A solucionadas y 2 de las seis del equipo B. Calcula el cierre reportado de cada equipo y luego la proporción de las seis que fueron soluciones verificadas."
 			},
+			"sheet": [
+				{
+					"en": "Team A: 5 concerns reported, 4 marked closed. On-site check: 4 of 6 fixed.",
+					"es": "Equipo A: 5 inquietudes reportadas, 4 marcadas como cerradas. Revisión en sitio: 4 de 6 solucionadas."
+				},
+				{
+					"en": "Team B: 2 concerns reported, 2 marked closed. On-site check: 2 of 6 fixed.",
+					"es": "Equipo B: 2 inquietudes reportadas, 2 marcadas como cerradas. Revisión en sitio: 2 de 6 solucionadas."
+				}
+			],
 			"data": {
 				"team_a": {
 					"reported": 5,
