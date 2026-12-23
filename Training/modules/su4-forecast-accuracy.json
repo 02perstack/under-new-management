@@ -130,6 +130,16 @@
 				"en": "Six months of actual sales: 120, 135, 110, 150, 140, 125. The forecasts were 130, 142, 118, 160, 149, 131. Work out MAPE (%), bias (average of forecast minus actual, in units) and the tracking signal (sum of errors / MAD).",
 				"es": "Seis meses de ventas reales: 120, 135, 110, 150, 140, 125. Los pronósticos fueron 130, 142, 118, 160, 149, 131. Calcula el MAPE (%), el sesgo (promedio de pronóstico menos real, en unidades) y la señal de seguimiento (suma de errores / MAD)."
 			},
+			"sheet": [
+				{
+					"en": "Actual units, months 1 to 6: 120, 135, 110, 150, 140, 125.",
+					"es": "Unidades reales, meses 1 a 6: 120, 135, 110, 150, 140, 125."
+				},
+				{
+					"en": "Forecast, months 1 to 6: 130, 142, 118, 160, 149, 131.",
+					"es": "Pronóstico, meses 1 a 6: 130, 142, 118, 160, 149, 131."
+				}
+			],
 			"data": {
 				"actuals": [
 					120,
@@ -217,6 +227,20 @@
 				"en": "The same six actual months (120, 135, 110, 150, 140, 125). Forecaster A said 130, 126, 118, 139, 149, 117. Forecaster B said 126, 143, 117, 159, 148, 132. Work out each one's MAPE and B's tracking signal. Then enter who you would ask to fix their method first (1 = A, 2 = B).",
 				"es": "Los mismos seis meses reales (120, 135, 110, 150, 140, 125). El pronosticador A dijo 130, 126, 118, 139, 149, 117. El B dijo 126, 143, 117, 159, 148, 132. Calcula el MAPE de cada uno y la señal de seguimiento de B. Luego indica a quién pedirías corregir primero su método (1 = A, 2 = B)."
 			},
+			"sheet": [
+				{
+					"en": "Actual units, months 1 to 6: 120, 135, 110, 150, 140, 125.",
+					"es": "Unidades reales, meses 1 a 6: 120, 135, 110, 150, 140, 125."
+				},
+				{
+					"en": "Forecaster A: 130, 126, 118, 139, 149, 117.",
+					"es": "Pronosticador A: 130, 126, 118, 139, 149, 117."
+				},
+				{
+					"en": "Forecaster B: 126, 143, 117, 159, 148, 132.",
+					"es": "Pronosticador B: 126, 143, 117, 159, 148, 132."
+				}
+			],
 			"data": {
 				"actuals": [
 					120,
@@ -321,9 +345,59 @@
 				"es": "Una serie publicada: un índice bursátil"
 			},
 			"brief": {
-				"en": "A textbook smoothed a share index over 11 years (2013 to 2023); the actual values and forecasts are in the data. Work out the MAE (the MAD), the MAPE (%) and the bias (average of forecast minus actual).",
-				"es": "Un libro suavizó un índice bursátil durante 11 años (2013 a 2023); los valores reales y los pronósticos están en los datos. Calcula el MAE (la MAD), el MAPE (%) y el sesgo (promedio de pronóstico menos real)."
+				"en": "A textbook smoothed a share index over 11 years (2013 to 2023); the actual values and forecasts are listed below. Work out the MAE (the MAD), the MAPE (%) and the bias (average of forecast minus actual).",
+				"es": "Un libro suavizó un índice bursátil durante 11 años (2013 a 2023); los valores reales y los pronósticos están abajo. Calcula el MAE (la MAD), el MAPE (%) y el sesgo (promedio de pronóstico menos real)."
 			},
+			"sheet": [
+				{
+					"en": "Index points by year, 2013 to 2023:",
+					"es": "Puntos del índice por año, 2013 a 2023:"
+				},
+				{
+					"en": "2013: actual 1,848.36, forecast 1,848.36",
+					"es": "2013: real 1,848.36, pronóstico 1,848.36"
+				},
+				{
+					"en": "2014: actual 2,058.90, forecast 1,848.36",
+					"es": "2014: real 2,058.90, pronóstico 1,848.36"
+				},
+				{
+					"en": "2015: actual 2,043.94, forecast 2,006.27",
+					"es": "2015: real 2,043.94, pronóstico 2,006.27"
+				},
+				{
+					"en": "2016: actual 2,238.83, forecast 2,034.52",
+					"es": "2016: real 2,238.83, pronóstico 2,034.52"
+				},
+				{
+					"en": "2017: actual 2,673.61, forecast 2,187.75",
+					"es": "2017: real 2,673.61, pronóstico 2,187.75"
+				},
+				{
+					"en": "2018: actual 2,506.85, forecast 2,552.15",
+					"es": "2018: real 2,506.85, pronóstico 2,552.15"
+				},
+				{
+					"en": "2019: actual 3,230.78, forecast 2,518.17",
+					"es": "2019: real 3,230.78, pronóstico 2,518.17"
+				},
+				{
+					"en": "2020: actual 3,756.07, forecast 3,052.63",
+					"es": "2020: real 3,756.07, pronóstico 3,052.63"
+				},
+				{
+					"en": "2021: actual 4,766.18, forecast 3,580.21",
+					"es": "2021: real 4,766.18, pronóstico 3,580.21"
+				},
+				{
+					"en": "2022: actual 3,839.50, forecast 4,469.69",
+					"es": "2022: real 3,839.50, pronóstico 4,469.69"
+				},
+				{
+					"en": "2023: actual 4,769.83, forecast 3,997.05",
+					"es": "2023: real 4,769.83, pronóstico 3,997.05"
+				}
+			],
 			"data": {
 				"actuals": [
 					1848.36,
@@ -516,6 +590,16 @@
 			"en": "Actual: 40, 0, 35, 50. Forecast: 44, 8, 38, 55. Work out MAPE (%) and bias. The second month's actual is zero.",
 			"es": "Real: 40, 0, 35, 50. Pronóstico: 44, 8, 38, 55. Calcula el MAPE (%) y el sesgo. El real del segundo mes es cero."
 		},
+		"sheet": [
+			{
+				"en": "Actual units, months 1 to 4: 40, 0, 35, 50.",
+				"es": "Unidades reales, meses 1 a 4: 40, 0, 35, 50."
+			},
+			{
+				"en": "Forecast, months 1 to 4: 44, 8, 38, 55.",
+				"es": "Pronóstico, meses 1 a 4: 44, 8, 38, 55."
+			}
+		],
 		"data": {
 			"actuals": [
 				40,

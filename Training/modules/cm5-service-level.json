@@ -335,6 +335,16 @@
         "en": "A stock item from an MIT lecture. Safety stock needed: 330 units for a 90% cycle service level, 423 for 95% and 601 for 99%. A unit costs $250 and holding it for a year costs 10% of that. Work out the yearly holding cost of the buffer at 95%, the extra yearly cost of going from 95% to 99%, and that extra cost per point of service.",
         "es": "Un artículo de almacén de una clase del MIT. Existencia de seguridad necesaria: 330 unidades para un nivel por ciclo de 90 %, 423 para 95 % y 601 para 99 %. Una unidad cuesta $250 y mantenerla un año cuesta 10 % de eso. Calcula el costo anual de mantener el colchón al 95 %, el costo anual adicional de pasar de 95 % a 99 % y ese adicional por punto de servicio."
       },
+      "sheet": [
+        {
+          "en": "Safety stock: 330 units at 90%, 423 at 95%, 601 at 99%.",
+          "es": "Existencia de seguridad: 330 unidades al 90 %, 423 al 95 %, 601 al 99 %."
+        },
+        {
+          "en": "A unit costs $250. Holding it for a year costs 10% of that.",
+          "es": "Una unidad cuesta $250. Mantenerla un año cuesta el 10 % de eso."
+        }
+      ],
       "data": {
         "safety_90": 330,
         "safety_95": 423,
@@ -615,6 +625,16 @@
       "en": "A parts desk got 60 requests this month. Target: answer within 4 hours for 90% of them. 51 were answered in time. The other 9 count as misses, including 3 still open past 4 hours. Work out the service level (%) and the number of requests that must be on time to reach 90%.",
       "es": "Una mesa de repuestos recibió 60 solicitudes este mes. Meta: responder en 4 horas para 90% de ellas. 51 se respondieron a tiempo. Las otras 9 cuentan como incumplimientos, incluidas 3 todavía abiertas después de 4 horas. Calcula el nivel de servicio (%) y el número de solicitudes que deben estar a tiempo para llegar a 90%."
     },
+    "sheet": [
+      {
+        "en": "60 requests this month: 51 answered within 4 hours, 9 misses (3 of them still open).",
+        "es": "60 solicitudes este mes: 51 respondidas en 4 horas y 9 incumplimientos (3 siguen abiertas)."
+      },
+      {
+        "en": "Target: 90% within 4 hours.",
+        "es": "Meta: 90 % en 4 horas."
+      }
+    ],
     "data": {
       "requests": 60,
       "on_time": 51,
