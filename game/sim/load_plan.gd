@@ -145,6 +145,23 @@ static func depart(model, shipment_id: String) -> String:
 		for id in shipment.loads: Ledger.ship_load(ledger,id,shipment_id,int(shipment.departed_at))
 	return issue
 
+## The loads of a shipment that hold a lot which may not leave.
+static func held_loads(model, shipment: Dictionary) -> Array:
+	return shipment.loads.filter(func(id): return Ledger.lots_in_load(model.s.get(Ledger.KEY,{}),id).any(func(record): return record.state!="finished"))
+
+## Puts the held loads of a loaded truck back in staging, so the others can still leave.
+static func take_off_held(model, shipment_id: String) -> String:
+	var plan: Dictionary=model.s[KEY]
+	var pk: Dictionary=model.s[Packaging.KEY]
+	var shipment: Dictionary=find(plan.shipments,shipment_id)
+	if shipment.is_empty() or shipment.state!="loaded": return "Shipment %s is not loaded." % shipment_id
+	var held: Array=held_loads(model,shipment)
+	if held.is_empty() or held.size()==shipment.loads.size(): return "Shipment %s has no held load to take off, or nothing else to send." % shipment_id
+	for id in held: mark_load(pk,plan,Packaging.load_record(pk,id),"staged",int(model.s.minute))
+	shipment.loads=shipment.loads.filter(func(id): return id not in held)
+	shipment.positions=reserve(find(plan.carriers,shipment.carrier),shipment_loads(pk,shipment)).positions
+	return ""
+
 ## Bills the floor orders of a delivered shipment: each order for its own received units, once.
 static func bill_delivery(model, shipment_id: String) -> void:
 	var received: Dictionary=find(model.s[KEY].shipments,shipment_id).pod.received
@@ -164,11 +181,19 @@ static func collected(model, job: Dictionary, shipment_id: String) -> void:
 	record_payment(plan,order_id,mini(int(shipment.pod.received.get(order_id,0))*int(find(plan.orders,order_id).get("price",0)),balance(plan,order_id)),int(model.s.minute))
 
 ## Every packed lot names a load that lists it at its revision, and has shipped exactly when that load has.
+## The ledger is shared by the sites and the loads stay with the floor that packed them, so parked floors count too.
 static func lots_issue(state: Dictionary) -> String:
 	var units: Dictionary={}
+	var loads: Array=state.get(Packaging.KEY,{}).get("loads",[]).duplicate()
+	var sites=state.get("sites",{}) # site_market.gd KEY; its own check refuses a malformed one
+	var parked=sites.get("parked",{}) if sites is Dictionary else {}
+	for site in parked.values() if parked is Dictionary else []:
+		var floor=site.get("floor") if site is Dictionary else null
+		var packed=floor.get(Packaging.KEY) if floor is Dictionary else null
+		if packed is Dictionary and Packaging.state_issue(packed).is_empty(): loads.append_array(packed.loads)
 	for record in state.get(Ledger.KEY,{}).get("lots",[]):
 		if not record.has("load"): continue
-		var unit_load: Dictionary=find(state.get(Packaging.KEY,{}).get("loads",[]),record.load)
+		var unit_load: Dictionary=find(loads,record.load)
 		var lines: Array=unit_load.get("contents",[]).filter(func(line): return line.item==record.item and lot_label(int(record.id)) in line.get("lots",[]))
 		if lines.size()!=1 or (record.state=="shipped")!=(unit_load.state in ["departed","delivered","refused","returned"]): return "Lot %d does not match load %s." % [int(record.id)+1,record.load]
 		units[record.load]=int(units.get(record.load,0))+int(record.quantity)

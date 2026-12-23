@@ -2,6 +2,32 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Hazards you can see, walking by touch or controller, a material plan and a public crisis (22 December)
+- Safety training in 3D: spills, dust, burn marks, open guards, stored energy, heavy loads and items left in the way can now be seen on the 3D floor and in first person, with the guards, trays and screens you have fitted. Nothing labels them as hazards.
+- The marked emergency route is painted on the 3D floor in green lines.
+- First person stops at a pallet, cart or bin left on the floor, and there is always a way past it.
+- The safety walk now says that some hazards, such as noise, cannot be seen and must be asked about.
+- First person by touch: walk with the arrow buttons, drag the view to look, and use both thumbs at once. Buttons open what you look at, note a hazard during a safety walk, and leave. Tested with simulated input, not on a real phone.
+- First person with a controller: the left stick walks, the right stick looks, A opens or talks, B leaves and Y notes a hazard. Tested with simulated input, not with a real controller.
+- The Lenses menu can be used with a controller: A picks and B closes.
+- In first person the camera's two turn buttons turn you, and the prompt names the keyboard, touch or controller you are using.
+- Hazard lessons: "Look at it in 3D" shows an example of the machine or place beside the lesson's story. Turn it, zoom, start and stop its movement, and go back to the same lesson. Nine lessons you can open today have the link. The models are drafts and nobody has reviewed their technical accuracy.
+- Run the shop while its records system is down: stop, or work on paper and enter the slips afterwards (draft).
+- Answer a journalist or a neighbour about a recall, an incident, a late order or loads at night. A wrong assurance or a missed update comes back in the alert inbox (draft).
+- See which steps are left before the business is back to normal after a serious event (draft).
+- Materials and purchasing has a Material plan: what your accepted orders need and by when, what is in stock, reserved, held or on order, what is short, and the latest minute to buy at the supplier's delivery time.
+- Each shortage opens a purchase with the supplier and quantity filled in. Nothing is bought until you confirm, and the plan says so when it is already too late.
+- Undoing and redoing a machine purchase keeps its authorisations, visits and safety-walk notes. The undo is refused while an open record names the machine.
+- The pinned promise and the dispatch button no longer cover other buttons in the order book.
+- The pages of the shift plan and the experiment desk are in Spanish. The experiment report you export is still in English.
+- You can edit a campaign you made: save over it, or save it as a copy. The game first tells you which progress no longer fits.
+- A load packed for a truck no longer stops you from switching to a second site.
+- When a shortcut key is already taken, the message names the action in your language.
+- Quotes, standard costs and capacity plans now count each step of a planned route at its own minutes. They used the current step's minutes for every step.
+- In first person, the flat floor's name tag for the selected machine no longer hangs in the air.
+- Turning a phone sideways, or resizing the window, no longer leaves the picture squeezed or cropped. In first person on a phone, the tutorial card no longer covers the walking buttons.
+- Outbound desk: when a recalled lot holds a loaded truck, take the held loads off and send the rest. The whole truck used to be stuck for good.
+
 ## Fixes to undo and first person (22 December)
 - Undo a dismantling and the machine gets back its authorisations, your visits and your safety-walk notes. They used to be lost.
 - Start another shift, site or save while in first person and you stand on its floor. You could end up outside the walls, unable to walk.

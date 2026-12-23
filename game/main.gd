@@ -1054,6 +1054,11 @@ func make_inventory_panel() -> void:
 		purchase.pressed.connect(func(): report_action(model.buy_material.bind(kind,hud_panels.order_supplier(kind))); hud_panels.refresh_inventory())
 		inventory_content.add_child(purchase)
 		material_buttons.append(purchase)
+	var material_plan=Button.new()
+	material_plan.name="MaterialPlan"
+	material_plan.text="Material plan"
+	material_plan.pressed.connect(inventory_surface.open_plan)
+	inventory_content.add_child(material_plan)
 	var compare_suppliers=Button.new()
 	compare_suppliers.name="CompareSuppliers"
 	compare_suppliers.text="Compare suppliers"
@@ -2531,6 +2536,7 @@ func diamond(p: Vector2, color: Color, outline: Color = Color.TRANSPARENT) -> vo
 func block(p: Vector2, height: float, color: Color, scale_value: float = 1.0) -> void: floor_painter.block(p,height,color,scale_value)
 
 func _draw() -> void:
+	floor_callouts.update.call_deferred()
 	if view_3d!=null or floor_3d.eyes: return  # nothing of the flat floor shows
 	floor_signals.reset_frame()
 	floor_camera.index_crowds()
@@ -2541,7 +2547,6 @@ func _draw() -> void:
 	placement_tool.draw_blueprint_overlay()
 	floor_camera.draw_stack_chip()
 	floor_camera.crowds=[]
-	floor_callouts.update.call_deferred()
 
 func toggle_routes() -> void: floor_camera.toggle_routes()
 

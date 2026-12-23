@@ -160,6 +160,16 @@ func case_overlap_checks() -> void:
 	for window in [Vector2i(1440,900),Vector2i(960,600)]:
 		root.size=window
 		fresh()
+		game.hud.ticket_chosen=true
+		game.hud.ticket_open=true
+		game.refresh()
+		check(game.rush_promise_button.is_visible_in_tree(),"%s: setup: the promise shows on the open ticket" % window)
+		# Opening the book does not refresh the floor, so the strip must go and return without one.
+		game.set_floor_drawer("orders",false)
+		check(not game.rush_promise_button.visible,"%s: the promise strip gives way as the order book opens" % window)
+		game.set_floor_drawer("",false)
+		check(game.rush_promise_button.is_visible_in_tree(),"%s: and returns as it closes" % window)
+		game.hud.ticket_chosen=false
 		game.open_floor_drawer("orders")
 		game.refresh()
 		await settle(4)
@@ -167,6 +177,14 @@ func case_overlap_checks() -> void:
 		for node in game.orders_drawer:
 			if node is Control and node.is_visible_in_tree():
 				check(not node.get_global_rect().intersects(game.alerts_button.get_global_rect()),"%s: Alerts stays off the order book (%s)" % [window,node.get_global_rect()])
+		for language in ["es","en"]:
+			L.select_locale(language)
+			for policy in ["High value","Due date"]:
+				game.model.s.policy=policy
+				game.refresh()
+				await settle()
+				for below in [game.release_rule_button,game.priorities_button]:
+					check(not game.policy_button.get_global_rect().intersects(below.get_global_rect()),"%s %s: the %s dispatch button stays off %s (%s, %s)" % [window,language,policy,below.text,game.policy_button.get_global_rect(),below.get_global_rect()])
 		game.open_floor_drawer("orders")
 	await desk_close_checks()
 	await desk_text_checks()

@@ -7,12 +7,26 @@ const Scene=preload("res://game/render/workshop_3d_scene.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
 const SafetyWalk=preload("res://game/sim/safety_walk.gd")
+const GamepadInput=preload("res://game/ui/gamepad_input.gd")
 const EYE_HEIGHT=1.65
 const PACE=2.6    # metres a second
 const LOAD_MS=25.0
 const REACH=14.0  # how far ahead a machine or person can be picked, metres
-const PROMPT="W A S D or arrows walk · drag or Q and E look · click or Enter opens what you look at · Escape leaves"
-const WALK_PROMPT="Safety walk: look at a machine and press N to note a hazard."
+const TURN=1.8    # radians a second
+const NUDGE=0.6   # metres for one press of an arrow button that no finger holds
+const NOBODY=-2   # no finger; -1 is the mouse
+## What the prompt says for the input in use.
+const PROMPTS={
+	"keys":"W A S D or arrows walk · drag or Q and E look · click or Enter opens what you look at · Escape leaves",
+	"touch":"Arrow buttons walk · drag the view to look · tap opens what you look at · Leave goes back",
+	"pad":"Left stick walks · right stick looks · A opens what you look at · B leaves"}
+const WALK_PROMPTS={
+	"keys":"Safety walk: look at a machine and press N to note a hazard.",
+	"touch":"Safety walk: look at a machine and tap Note hazard.",
+	"pad":"Safety walk: look at a machine and press Y to note a hazard."}
+## The walking buttons by their place in a grid of three by three: name, the way they push, their arrow.
+const ARROWS={1:["Walk forward",Vector2.UP,"M4 15 L11 7 L18 15"],3:["Step left",Vector2.LEFT,"M15 4 L7 11 L15 18"],
+	5:["Step right",Vector2.RIGHT,"M7 4 L15 11 L7 18"],7:["Walk back",Vector2.DOWN,"M4 7 L11 15 L18 7"]}
 
 var main
 var view: SubViewport
@@ -30,6 +44,22 @@ var aim: Label
 var prompt: Label
 var press:=Vector2.INF
 var shown: Array=[]        # what the last picture was made from
+var using: String="keys"   # the input used last: keys, touch or pad
+var away: bool=false       # another window or a dialog has the input
+var was_free: bool=false   # first person had the input in the last frame
+var pad_device: int=-1
+var sticks: Dictionary={}  # joypad axis -> value
+var thumb:=Vector2.ZERO    # push on the walking buttons, as on a stick: right and down
+var thumb_finger: int=NOBODY
+var look_finger: int=NOBODY
+var walk_pad: GridContainer
+var arrows: Dictionary={}  # way -> its button
+var actions: VBoxContainer
+var open_button: Button
+var hazard_button: Button
+var leave_button: Button
+var text_size: int=0
+var focus_before: WeakRef
 
 func _init(host) -> void:
 	main=host
@@ -38,6 +68,15 @@ func _init(host) -> void:
 	show_behind_parent=true
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	hide()
+
+func _ready() -> void:
+	get_window().focus_exited.connect(set_away.bind(true))
+	get_window().focus_entered.connect(set_away.bind(false))
+	(func(): GamepadInput.steer(main.hud.lens_menu)).call_deferred()  # the HUD is built after the floor
+
+func set_away(gone: bool) -> void:
+	away=gone
+	release()
 
 func set_on(setting: bool) -> void:
 	wanted=setting and Scene.available()
@@ -73,6 +112,46 @@ func build() -> void:
 	aim=make_label(HORIZONTAL_ALIGNMENT_CENTER)
 	prompt=make_label(HORIZONTAL_ALIGNMENT_CENTER)
 	prompt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	build_thumbs()
+
+## The on-screen controls. A finger anywhere on the walking pad steers it, so its arrows only take presses that are
+## no touch: a screen reader's or the keyboard's.
+func build_thumbs() -> void:
+	walk_pad=GridContainer.new()
+	walk_pad.columns=3
+	walk_pad.mouse_filter=Control.MOUSE_FILTER_STOP
+	walk_pad.gui_input.connect(walk_touch)
+	for place in 9:
+		if not ARROWS.has(place):
+			var gap:=Control.new()
+			gap.mouse_filter=Control.MOUSE_FILTER_IGNORE
+			walk_pad.add_child(gap)
+			continue
+		var way: Vector2=ARROWS[place][1]
+		var arrow:=Button.new()
+		arrow.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		arrow.expand_icon=true
+		arrow.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		arrow.icon=UiTheme.picture("<path d='%s' fill='none' stroke='#%s' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/>" % [ARROWS[place][2],UiTheme.INK.to_html(false)],Vector2i(66,66))
+		arrow.pressed.connect(func(): step(stride(way)*NUDGE/Scene.tile_m(main.model)))
+		walk_pad.add_child(arrow)
+		arrows[way]=arrow
+	actions=VBoxContainer.new()
+	actions.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	open_button=add_action(use)
+	hazard_button=add_action(note_hazard)
+	leave_button=add_action(leave_eyes)
+	for controls in [walk_pad,actions]:
+		controls.hide()
+		main.add_child(controls)
+		main.move_child(controls,main.floor_backdrop.get_index()+1)  # panels cover them
+
+func add_action(action: Callable) -> Button:
+	var button:=Button.new()
+	button.pressed.connect(action)
+	button.gui_input.connect(action_touch.bind(button))
+	actions.add_child(button)
+	return button
 
 func make_label(align: int) -> Label:
 	var label:=Label.new()
@@ -90,9 +169,17 @@ func sync(delta: float) -> void:
 	if wanted and not on: load_some(LOAD_MS)
 	var covered: bool=main.shell.is_open() or is_instance_valid(main.view_3d)
 	visible=on and not covered
+	var free: bool=eyes and visible and not busy()
+	if free!=was_free:
+		was_free=free
+		release()
+		# Enter and A open what you look at, not the button a closed page gave the focus back to.
+		if free and get_viewport().gui_get_focus_owner()!=null: get_viewport().gui_release_focus()
 	if aim!=null:
 		aim.visible=eyes and visible and not reading()
 		prompt.visible=aim.visible
+		walk_pad.visible=free and thumbs_wanted()
+		actions.visible=walk_pad.visible
 	if not visible: return
 	position=Vector2.ZERO
 	size=main.size
@@ -131,6 +218,9 @@ func enter_eyes() -> void:
 		set_on(true)
 		if not wanted: return
 		load_some(INF)
+	if not eyes: focus_before=weakref(get_viewport().gui_get_focus_owner())
+	if main.keyboard_floor: main.set_keyboard_floor(false)
+	main.set_floor_drawer("",false)
 	eyes=true
 	stand()
 	main.placement_tool.cancel_tool()
@@ -147,7 +237,10 @@ func stand() -> void:
 func leave_eyes() -> void:
 	if not eyes: return
 	eyes=false
+	release()
 	shown=[]
+	var before=focus_before.get_ref()
+	if get_viewport().gui_get_focus_owner()==null and main.inspector_history.focusable(before): before.grab_focus()
 	main.queue_redraw()
 	main.floor_backdrop.queue_redraw()
 
@@ -159,25 +252,53 @@ func free_tile() -> Vector2i:
 
 func forward() -> Vector2: return Vector2(-sin(heading),-cos(heading))
 
-func reading() -> bool: return main.report_panel.visible or main.people_panel.visible
+func reading() -> bool: return main.hud.desk_open() or main.build_catalogue.visible or main.blueprint_panel.visible
+
+func busy() -> bool: return reading() or main.active_drawer!=""
+
+func thumbs_wanted() -> bool: return using=="touch" or (using=="keys" and UiTheme.phone_window(UiTheme.window_pixels(get_window())))
+
+## Lets go of every finger and stick: a page, a dialog or another window took the input.
+func release() -> void:
+	sticks.clear()
+	thumb=Vector2.ZERO
+	thumb_finger=NOBODY
+	look_finger=NOBODY
+	press=Vector2.INF
+	if actions!=null:
+		for button in actions.get_children(): button.modulate=Color.WHITE
+
+func stick(across: JoyAxis, down: JoyAxis) -> Vector2:
+	return GamepadInput.dead_zone(Vector2(sticks.get(across,0.0),sticks.get(down,0.0)))
+
+## A push on a stick (right and down) as a direction on the floor.
+func stride(push: Vector2) -> Vector2: return forward()*-push.y+Vector2(-forward().y,forward().x)*push.x
 
 func typing() -> bool:
 	var focus: Control=get_viewport().gui_get_focus_owner()
 	return focus is LineEdit or focus is TextEdit or focus is SpinBox
 
 func walk(delta: float) -> void:
-	if typing() or reading() or not get_window().has_focus(): return
-	var ahead: float=float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP))-float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))
-	var side: float=float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT))-float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))
-	heading+=(float(Input.is_key_pressed(KEY_Q))-float(Input.is_key_pressed(KEY_E)))*1.8*delta
-	if ahead!=0.0 or side!=0.0:
-		step((forward()*ahead+Vector2(-forward().y,forward().x)*side).normalized()*PACE*minf(delta,0.1)/Scene.tile_m(main.model))
+	delta=minf(delta,0.1)
+	var push: Vector2=thumb
+	if not (typing() or reading() or away or not get_window().has_focus()):
+		push+=Vector2(float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT))-float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),
+			float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))-float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)))
+		push+=stick(JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y)
+		var look: Vector2=stick(JOY_AXIS_RIGHT_X,JOY_AXIS_RIGHT_Y)
+		turn(Vector2(float(Input.is_key_pressed(KEY_Q))-float(Input.is_key_pressed(KEY_E))-look.x,-look.y)*TURN*delta)
+	if push!=Vector2.ZERO: step(stride(push.limit_length())*PACE*delta/Scene.tile_m(main.model))
+
+func turn(by: Vector2) -> void:
+	heading=wrapf(heading+by.x,-PI,PI)
+	pitch=clampf(pitch+by.y,-1.2,1.2)
 
 ## Walks as far as the floor allows, sliding along machines and walls.
 func step(move: Vector2) -> void:
 	for part in [Vector2(move.x,0),Vector2(0,move.y)]:
 		var from:=Vector2i(at.round())
 		var to:=Vector2i((at+part+part.sign()*0.15).round())
+		if Scene.in_the_way(main.model,at,at+part): continue  # a pallet, cart or bin left on the floor
 		if from==to or (can_stand(to) and main.model.walking_step_allowed(from,to)): at+=part
 	main.owner_pos=at.round()
 	main.owner_path=[]
@@ -191,12 +312,55 @@ func place_eyes() -> void:
 	scene.set_shadow_reach(45.0)
 	scene.show_walls(0,Vector2.ZERO)
 	looking_at=target()
+	lay_out()
+
+## Labels and on-screen controls between the game's own buttons: clear of the rail, the top strip and the bottom rows.
+func lay_out() -> void:
+	var window: Vector2i=UiTheme.window_pixels(get_window())
+	var letters: int=maxi(UiTheme.BODY_SIZE,UiTheme.least_text(window))
+	if letters!=text_size:
+		text_size=letters
+		for part in [aim,prompt,open_button,hazard_button,leave_button]: part.add_theme_font_size_override("font_size",letters)
+		var target: float=maxf(56.0,UiTheme.on_screen(44.0,window))
+		for button in arrows.values(): button.custom_minimum_size=Vector2.ONE*target
+		for button in actions.get_children(): button.custom_minimum_size.y=target
 	aim.text="+" if looking_at.is_empty() else str(looking_at.name)
 	aim.size=aim.get_minimum_size()
 	aim.position=Vector2(main.size.x*0.5-aim.size.x*0.5,main.size.y*0.5+18)
-	prompt.text=L.t(PROMPT)+("\n"+L.t(WALK_PROMPT) if SafetyWalk.active(main.model) else "")
-	prompt.size=Vector2(minf(760.0,main.size.x-24.0),0)
-	prompt.position=Vector2((main.size.x-prompt.size.x)*0.5,main.size.y*0.66)
+	var from: float=12.0
+	var to: float=main.size.x-12.0
+	var taken: Array[Rect2]=main.hud.caption_obstacles()
+	if walk_pad.visible:
+		for place in ARROWS: UiTheme.set_accessible(arrows[ARROWS[place][1]],L.t(ARROWS[place][0]))
+		for way in arrows: arrows[way].modulate=UiTheme.PEACH.darkened(0.15) if thumb.dot(way)>0.35 else Color.WHITE
+		open_button.text=L.t("Talk" if int(looking_at.get("worker",-1))>=0 else "Open machine")
+		open_button.disabled=looking_at.is_empty()
+		hazard_button.text=L.t("Note hazard")
+		hazard_button.visible=SafetyWalk.active(main.model)
+		hazard_button.disabled=int(looking_at.get("station",-1))<0
+		leave_button.text=L.t("Leave")
+		for controls in [walk_pad,actions]: controls.size=controls.get_combined_minimum_size()
+		walk_pad.position.x=main.hud.rail[0].get_global_rect().end.x+14.0
+		walk_pad.position.y=row_top(taken,walk_pad.position.x,walk_pad.position.x+walk_pad.size.x)-walk_pad.size.y
+		actions.position.x=main.size.x-20.0-actions.size.x
+		actions.position.y=row_top(taken,actions.position.x,main.size.x)-actions.size.y
+		# A crew card or an alert on the right pushes the buttons beside it.
+		for rect in taken:
+			if rect.intersects(actions.get_rect()): actions.position.x=minf(actions.position.x,rect.position.x-14.0-actions.size.x)
+		from=walk_pad.get_rect().end.x+14.0
+		to=actions.position.x-14.0
+	prompt.text=L.t(PROMPTS[using])+("\n"+L.t(WALK_PROMPTS[using]) if SafetyWalk.active(main.model) else "")
+	prompt.size=Vector2(minf(760.0*letters/UiTheme.BODY_SIZE,to-from),0)
+	prompt.position.x=clampf((main.size.x-prompt.size.x)*0.5,from,to-prompt.size.x)
+	prompt.position.y=minf(main.size.y*0.66,row_top(taken,prompt.position.x,prompt.get_rect().end.x)-prompt.size.y)
+	aim.position.y=minf(aim.position.y,prompt.position.y-aim.size.y-8.0)  # a flat window has no room for both below the middle
+
+## The top of the HUD's bottom rows between two places, less a gap.
+func row_top(taken: Array[Rect2], from: float, to: float) -> float:
+	var top: float=main.size.y
+	for rect in taken:
+		if rect.position.y>main.size.y*0.4 and rect.position.x<to and rect.end.x>from: top=minf(top,rect.position.y)
+	return top-14.0
 
 ## The first person or machine along the line of sight, by the tiles it passes over.
 func target() -> Dictionary:
@@ -227,15 +391,70 @@ func note_hazard() -> void:
 	main.selected_station=int(looking_at.station)
 	main.operations_desk.safety_management.open_walk()
 
+## The bare floor, by mouse or by finger. A finger's copy as a mouse is left out: a second finger has none.
 func look_input(event: InputEvent) -> void:
+	if event.device==InputEvent.DEVICE_ID_EMULATION: return
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
 		if event.pressed: press=event.position
 		elif press!=Vector2.INF:
 			if press.distance_to(event.position)<6.0: use()
 			press=Vector2.INF
 	elif event is InputEventMouseMotion and event.button_mask&(MOUSE_BUTTON_MASK_LEFT|MOUSE_BUTTON_MASK_RIGHT):
-		heading=wrapf(heading+event.relative.x*0.005,-PI,PI)
-		pitch=clampf(pitch+event.relative.y*0.004,-1.2,1.2)
+		turn(event.relative*Vector2(0.005,0.004))
+	elif event is InputEventScreenTouch:
+		if event.pressed and look_finger==NOBODY:
+			look_finger=event.index
+			press=event.position
+		elif not event.pressed and event.index==look_finger:
+			look_finger=NOBODY
+			if press!=Vector2.INF and not event.canceled: use()
+			press=Vector2.INF
+	elif event is InputEventScreenDrag and event.index==look_finger:
+		if press.distance_to(event.position)>UiTheme.on_screen(10.0,UiTheme.window_pixels(get_window())): press=Vector2.INF
+		turn(event.relative*Vector2(0.005,0.004))
+
+## The walking pad: how far a finger, or the mouse, is from its middle.
+func walk_touch(event: InputEvent) -> void:
+	if event.device==InputEvent.DEVICE_ID_EMULATION: return
+	var finger: int=event.index if event is InputEventScreenTouch or event is InputEventScreenDrag else -1
+	if event is InputEventScreenTouch or (event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT):
+		if event.pressed and thumb_finger==NOBODY: thumb_finger=finger
+		elif not event.pressed and finger==thumb_finger:
+			thumb_finger=NOBODY
+			thumb=Vector2.ZERO
+	if finger==thumb_finger: thumb=GamepadInput.dead_zone((event.position/walk_pad.size-Vector2(0.5,0.5))/0.3)
+
+## Any finger presses these, not only the first one, which is all a button hears by itself.
+func action_touch(event: InputEvent, button: Button) -> void:
+	if event.device==InputEvent.DEVICE_ID_EMULATION: button.accept_event()
+	elif event is InputEventScreenTouch:
+		button.modulate=UiTheme.PEACH.darkened(0.15) if event.pressed else Color.WHITE
+		if event.pressed or event.canceled or button.disabled: return
+		button.release_focus()
+		if Rect2(Vector2.ZERO,button.size).has_point(event.position): button.pressed.emit()
+
+## Remembers which input is in use, in first person or not, so the first prompt is already the right one.
+func note_input(event: InputEvent) -> void:
+	if event.device==InputEvent.DEVICE_ID_EMULATION or event.has_meta("controller"): return
+	if event is InputEventScreenTouch: using="touch"
+	elif event is InputEventKey or event is InputEventMouseButton: using="keys"
+	elif event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value)>0.5): using="pad"
+
+## True when first person used the controller itself; A, B and the rest arrive as the keys they always were.
+func pad_input(event: InputEvent) -> bool:
+	if not eyes or not visible or busy(): return false
+	if event is InputEventJoypadMotion and event.axis in [JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y,JOY_AXIS_RIGHT_X,JOY_AXIS_RIGHT_Y]:
+		if event.device!=pad_device:
+			if absf(event.axis_value)<0.5: return true  # a second controller lying still
+			pad_device=event.device
+			sticks.clear()
+		sticks[event.axis]=event.axis_value
+		main.stick_directions.clear()
+		return true
+	if event is InputEventJoypadButton and event.button_index==JOY_BUTTON_Y:
+		if event.pressed: note_hazard()
+		return true
+	return false
 
 ## True when first person used the key, so the floor's own shortcuts do not also act on it.
 func key_input(event: InputEvent) -> bool:

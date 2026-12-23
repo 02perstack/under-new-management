@@ -13,6 +13,7 @@ const MachineArt=preload("res://game/render/machine_art.gd")
 const VehicleArt=preload("res://game/render/vehicle_art.gd")
 const Placement=preload("res://game/sim/site_placement.gd")
 const Zones=preload("res://game/sim/planner_zones.gd")
+const Hazards=preload("res://game/sim/hazards.gd")
 const IdleDuties=preload("res://game/sim/idle_duties.gd")
 const CrewProfile=preload("res://game/sim/crew_profile.gd")
 const WallView=preload("res://game/ui/wall_view.gd")
@@ -29,6 +30,12 @@ const LAMPS={"working":Color("35c07a"),"blocked":Color("e0483a"),"failed":Color(
 const CLIPS={"Carrying":"Carry","Processing":"Reach"}
 const WALL_HEIGHT=4.2
 const ROOM_HEIGHT=1.1
+const STACKS={"pallet":"kit_crate","cart":"kit_cage","bin":"kit_tote","stock":"kit_carton"}  # what an item left on the floor is drawn as
+const BODY=0.12  # how close first person comes to such an item, in tiles
+const LOADS=[["F-04",Vector3(0.55,14,0.55)],["kit_reel",Vector3(0.7,0.7,0.7)],["H-01",Vector3.ONE]]  # what is lifted by hand, per sector (Hazards.KINDS examples)
+const PAINTS={"steel":[Color("8d979b"),0.5],"dark":[Color("394144"),0.8],"route":[Color("3f8f5a"),0.8],"brass":[Color("c9a24a"),0.4],
+	"wet":[Color(0.08,0.07,0.05,0.74),0.06],"dust":[Color(0.36,0.33,0.28,0.95),1.0],"scorch":[Color(0.06,0.05,0.05,0.85),1.0],
+	"curtain":[Color(0.62,0.25,0.08,0.78),0.4],"mesh":[Color(0.45,0.5,0.52,0.4),0.6]}
 
 static var _records: Dictionary={}   # id -> {name, size [W,D,H], clips}
 static var _shapes: Dictionary={}    # id -> prototype Node3D
@@ -121,7 +128,7 @@ static func point_paint(metal: bool) -> StandardMaterial3D:
 static func missing(model) -> Array:
 	var ids: Dictionary={"world_clad":true,"world_clerestory":true,"crew_office":true}
 	for row in things(model).values(): ids[row.id]=true
-	for piece in surroundings(model): ids[piece[0]]=true
+	for piece in surroundings(model)+safety_props(model): if not SHAPES.has(piece[0]): ids[piece[0]]=true
 	return ids.keys().filter(func(id): return not _shapes.has(id))
 
 ## Frees the loaded models. They are kept while the view is open and dropped when it closes.
@@ -163,18 +170,24 @@ static func things(model, state_of: Callable=Callable()) -> Dictionary:
 	add_yard(found,model,size)
 	return found
 
-static func add_station(found: Dictionary, model, index: int, size: float, state_of: Callable) -> void:
-	var station: Dictionary=model.s.stations[index]
+## Which model a machine is, the middle of its tiles, the way it faces and its scale.
+static func machine_stand(model, station: Dictionary, size: float) -> Dictionary:
 	var id: String=MachineArt.machine_id(station)
-	if id.is_empty(): return
 	var tiles: Vector2i=model.footprint_size(station)
-	var middle: Vector2=Vector2(station.cell[0],station.cell[1])+Vector2(tiles-Vector2i.ONE)*0.5
 	var front: Vector2=Vector2(Placement.SERVICE[int(station.get("rotation",0))%4])
 	var room: Vector2=Vector2(tiles)*size*0.98
 	if front.x!=0.0: room=Vector2(room.y,room.x)
-	var scale: float=fitted(id,room)
+	return {"id":id,"middle":Vector2(station.cell[0],station.cell[1])+Vector2(tiles-Vector2i.ONE)*0.5,"front":front,"scale":fitted(id,room)}
+
+static func add_station(found: Dictionary, model, index: int, size: float, state_of: Callable) -> void:
+	var station: Dictionary=model.s.stations[index]
+	var stand: Dictionary=machine_stand(model,station,size)
+	var id: String=stand.id
+	if id.is_empty(): return
+	var tiles: Vector2i=model.footprint_size(station)
+	var middle: Vector2=stand.middle
 	var clips: Array=records().get(id,{}).get("clips",[])
-	found["station:%d" % index]=entry(id,spot(middle,size),facing(front),scale,str(clips[0]) if not clips.is_empty() and model.station_activity(index)=="Working" else "")
+	found["station:%d" % index]=entry(id,spot(middle,size),facing(stand.front),stand.scale,str(clips[0]) if not clips.is_empty() and model.station_activity(index)=="Working" else "")
 	var corner: Vector2=middle+Vector2(tiles)*0.5*Vector2(0.86,-0.86)
 	var lamp: Dictionary=entry("kit_light",spot(corner,size))
 	lamp.light=LAMPS.get(str(state_of.call(index)) if state_of.is_valid() else "starved",LAMPS.starved)
@@ -373,6 +386,127 @@ static func surroundings(model) -> Array:
 	for step in int(width/2.0): put.call("world_curb",step*2.0,depth+6.0)
 	return placed
 
+## What a person could see of the recorded hazards and their fitted controls: [model or shape, Transform3D, paint].
+## Nothing here is marked as a hazard; the player has to look. Noise has nothing to see, only its enclosure.
+static func safety_props(model) -> Array:
+	var placed: Array=[]
+	var book: Dictionary=model.s.get(Hazards.KEY,{})
+	var size: float=tile_m(model)
+	for item in book.get("obstructions",[]): add_stack(placed,item,size)
+	var route: Array=book.get("egress",[]).map(func(cell): return model.cell_vec(cell))
+	for edge in edges(route): placed.append(["box",slab(edge,0.46,size,0.1,0.004,0.012),"route"])
+	for area in book.get("areas",[]): add_area(placed,model,area,size)
+	return placed
+
+## The outside edges of a group of tiles: [tile, direction].
+static func edges(cells: Array) -> Array:
+	var found: Array=[]
+	for cell in cells: for side in Placement.SERVICE: if cell+side not in cells: found.append([cell,side])
+	return found
+
+## A box along one edge of a tile, `out` tiles from its middle.
+static func slab(edge: Array, out: float, size: float, thick: float, high: float, lift: float) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP,facing(Vector2(edge[1])))*Basis.from_scale(Vector3(size,high,thick)),spot(Vector2(edge[0])+Vector2(edge[1])*out,size,lift))
+
+## The part of its tile an item left on the floor stands on, in tiles: one corner, so there is always a way past it.
+static func item_rect(cell: Vector2, size: float) -> Rect2:
+	var across:=Vector2(minf(0.4,0.9/size),minf(0.5,1.15/size))
+	return Rect2(cell+Vector2(0.48-across.x,-0.48),across)
+
+static func add_stack(placed: Array, item: Dictionary, size: float) -> void:
+	var rect: Rect2=item_rect(Vector2(item.cell[0],item.cell[1]),size)
+	var room: Vector2=Vector2(rect.size.y,rect.size.x)*size  # its long side lies along the tile's depth
+	var high: float=float(item.height_cm)/100.0
+	var base: float=0.0
+	if item.kind=="pallet":
+		base=minf(high,size_of("kit_pallet").y)
+		var flat_scale: float=fitted("kit_pallet",room)
+		placed.append(["kit_pallet",Transform3D(Basis(Vector3.UP,PI*0.5)*Basis.from_scale(Vector3(flat_scale,base/size_of("kit_pallet").y,flat_scale)),spot(rect.get_center(),size))])
+	if high-base<0.02: return
+	var id: String=STACKS[item.kind]
+	var bulk: Vector3=size_of(id)
+	var scale: float=fitted(id,room)
+	var rows: int=maxi(1,int(room.y/(bulk.z*scale)))
+	var layers: int=maxi(1,roundi((high-base)/bulk.y))  # whole layers, each squeezed a little to reach the recorded height
+	for row in rows: for layer in layers:
+		placed.append([id,Transform3D(Basis(Vector3.UP,PI*0.5)*Basis.from_scale(Vector3(scale,(high-base)/layers/bulk.y,scale)),
+			spot(rect.get_center(),size,base+layer*(high-base)/layers)+Vector3((row-(rows-1)*0.5)*bulk.z*scale,0,0))])
+
+## True when a step in first person would go further into an item left on the floor. A step out is always free.
+static func in_the_way(model, from: Vector2, to: Vector2) -> bool:
+	for item in model.s.get(Hazards.KEY,{}).get("obstructions",[]):
+		var rect: Rect2=item_rect(Vector2(item.cell[0],item.cell[1]),tile_m(model)).grow(BODY)
+		if rect.has_point(to) and to.distance_to(rect.get_center())<=from.distance_to(rect.get_center()): return true
+	return false
+
+## One hazard area, against the front of its machine where the operator stands. x runs along the machine, z out towards the operator, in metres.
+static func add_area(placed: Array, model, area: Dictionary, size: float) -> void:
+	var station: Dictionary=model.s.stations[int(area.station)]
+	var stand: Dictionary=machine_stand(model,station,size)
+	var front: Vector2=stand.front
+	var service:=Vector2(model.service_cell(int(area.station)))
+	var face: Vector2=service+front*(front.dot(stand.middle-service)+size_of(stand.id).z*float(stand.scale)*0.5/size)
+	var base:=Transform3D(Basis(Vector3.UP,facing(front)).scaled(Vector3.ONE*minf(1.0,size/2.0)),spot(face,size))
+	var way: float=1.0 if front.x<0.0 else -1.0  # the half of the tile where no item can stand (item_rect)
+	var put=func(id: String, at: Vector3, bulk: Vector3, paint: String="", turn: float=0.0):
+		placed.append([id,base*Transform3D(Basis(Vector3.UP,turn)*Basis.from_scale(bulk),Vector3(at.x*way,at.y,at.z)),paint])
+	var has=func(control: String) -> bool: return control in area.controls
+	var spread: float=lerpf(0.5,0.95,sqrt(int(area.rate)*Hazards.residual(area)/1000.0))  # less is left where controls are in place
+	match str(area.kind):
+		"spill":
+			if has.call("bunding"):
+				put.call("box",Vector3(0.05,0.03,0.42),Vector3(1.2,0.05,0.66),"steel")
+				put.call("patch",Vector3(0.05,0.06,0.42),Vector3(spread*0.55,1,0.26),"wet")
+			else: put.call("patch",Vector3(0.1,0.022,0.6),Vector3(spread,1,spread*0.75),"wet")
+		"dust":
+			for layer in 3: put.call("haze",Vector3(layer*0.45-0.5,0.014+layer*0.003,0.3+0.12*(layer%2)),Vector3(spread*1.3,1,spread),"dust",layer*2.0)
+			if has.call("extraction"): put.call("kit_fan",Vector3(-0.62,0,0.26),Vector3.ONE*0.6)
+		"hot_work":
+			for mark in 14:  # burn marks thin out away from the machine
+				var out: float=sqrt((mark+0.5)/14.0)
+				put.call("patch",Vector3(cos(mark*2.4)*out*spread,0.026,0.12+absf(sin(mark*2.4))*out*spread),Vector3.ONE*(0.11-0.07*out),"scorch",float(mark))
+			if has.call("screens"):
+				for edge in sides(model,station,front): placed.append(["box",slab(edge,0.52,size,0.03,1.7,1.0),"curtain"])
+		"guarding":
+			var shut: bool=has.call("interlock")  # without it the guard stands open
+			put.call("box",Vector3(0,0.7,0.06),Vector3(0.06,1.4,0.06),"steel")
+			var turn: float=(PI if way>0.0 else 0.0) if shut else -PI*0.5
+			var leaf:=Basis(Vector3.UP,turn)
+			for bar in [[0.3,0.62,0.6,0.04],[0.3,1.36,0.6,0.04],[0.58,0.99,0.04,0.74]]:
+				put.call("box",Vector3(0,bar[1],0.06)+leaf*Vector3(bar[0],0,0)*Vector3(way,1,1),Vector3(bar[2],bar[3],0.04),"steel",turn)
+			put.call("box",Vector3(0,0.99,0.06)+leaf*Vector3(0.3,0,0)*Vector3(way,1,1),Vector3(0.54,0.7,0.012),"mesh",turn)
+			if shut: put.call("box",Vector3(-0.62,1.0,0.07),Vector3(0.09,0.18,0.09),"dark")
+		"stored_energy":
+			if sector(model)==1:  # charged capacitors in drives
+				put.call("box",Vector3(0.8,0.35,0.16),Vector3(0.36,0.7,0.24),"dark")
+				for can in 3: put.call("can",Vector3(0.69+can*0.11,0.8,0.16),Vector3(0.09,0.2,0.09),"steel")
+			else:  # a pressure vessel with its gauge
+				put.call("can",Vector3(0.8,0.55,0.16),Vector3(0.22,0.9,0.22),"steel")
+				put.call("dome",Vector3(0.8,1.0,0.16),Vector3(0.11,0.09,0.11),"steel")
+				put.call("can",Vector3(0.8,1.14,0.16),Vector3(0.05,0.14,0.05),"dark")
+				put.call("box",Vector3(0.8,1.2,0.2),Vector3(0.11,0.11,0.03),"brass")
+			if has.call("isolation"):
+				put.call("box",Vector3(-0.9,0.55,0.06),Vector3(0.05,1.1,0.05),"steel")
+				put.call("box",Vector3(-0.9,1.15,0.08),Vector3(0.18,0.26,0.1),"dark")
+				put.call("box",Vector3(-0.9,1.1,0.15),Vector3(0.07,0.08,0.04),"brass")
+		"lifting":
+			var load_row: Array=LOADS[sector(model)]
+			put.call(load_row[0],Vector3(0.36,0,0.28),load_row[1])
+			if has.call("lift_assist"):
+				put.call("box",Vector3(0.64,1.1,0.05),Vector3(0.08,2.2,0.08),"steel")
+				put.call("box",Vector3(0.5,2.16,0.17),Vector3(0.44,0.07,0.07),"steel",0.7*way)
+				put.call("can",Vector3(0.36,1.6,0.28),Vector3(0.025,1.1,0.025),"dark")
+				put.call("can",Vector3(0.36,1.03,0.28),Vector3(0.24,0.06,0.24),"dark")
+		"noise":
+			if has.call("enclosure"):
+				for edge in sides(model,station,front,true): placed.append(["box",slab(edge,0.5,size,0.05,1.5,0.75),"dark"])
+
+static func sector(model) -> int: return clampi(int(model.s.get("business",{}).get("sector",0)),0,LOADS.size()-1)
+
+## The left and right edges of a machine, and its back too when asked.
+static func sides(model, station: Dictionary, front: Vector2, back: bool=false) -> Array:
+	return edges(model.station_cells(station)).filter(func(edge): return Vector2(edge[1])!=front and (back or Vector2(edge[1])!=-front))
+
 ## Outer walls and room partitions as [a, b, outward, outer?] in metres.
 static func walls(model) -> Array:
 	var size: float=tile_m(model)
@@ -468,11 +602,12 @@ func finish_cached(id: String, metres: float) -> StandardMaterial3D:
 
 func ground() -> StandardMaterial3D: return flat("ground",Color("5f7a55"))
 func asphalt() -> StandardMaterial3D: return flat("asphalt",Color("3f4748"))
-func flat(id: String, colour: Color) -> StandardMaterial3D:
+func flat(id: String, colour: Color, roughness: float=0.95) -> StandardMaterial3D:
 	if not _finishes.has(id):
 		_finishes[id]=StandardMaterial3D.new()
 		_finishes[id].albedo_color=colour
-		_finishes[id].roughness=0.95
+		_finishes[id].roughness=roughness
+		if colour.a<1.0: _finishes[id].transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 	return _finishes[id]
 
 func box(parent: Node3D, at: Vector3, size: Vector3, paint: Material) -> MeshInstance3D:
@@ -507,6 +642,56 @@ func add_wall(wall: Array) -> void:
 		panels["world_clerestory" if index%3==1 else "world_clad"].append(Transform3D(turn,Vector3(at.x,0,at.y)))
 	for id in panels: scatter(id,panels[id],holder)
 
+const SHAPES=["box","can","dome","patch","haze"]
+static func shape(id: String) -> Mesh:
+	match id:
+		"box": return BoxMesh.new()
+		"can":
+			var can:=CylinderMesh.new()
+			can.height=1.0
+			can.radial_segments=16
+			return can
+		"dome":
+			var dome:=SphereMesh.new()
+			dome.is_hemisphere=true
+			dome.radius=1.0
+			dome.height=1.0
+			dome.radial_segments=16
+			dome.rings=6
+			return dome
+	var tool:=SurfaceTool.new()  # a flat patch with an uneven edge; "haze" thins out towards it
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_normal(Vector3.UP)
+	var rim=func(step: int) -> Vector3:
+		var turn: float=TAU*step/28.0
+		return Vector3(cos(turn),0,sin(turn))*(0.8+0.12*sin(turn*3.0+0.6)+0.08*sin(turn*5.0+2.0))
+	for step in 28: for corner in [Vector3.ZERO,rim.call(step),rim.call(step+1)]:
+		tool.set_color(Color(1,1,1,0.0 if id=="haze" and corner!=Vector3.ZERO else 1.0))
+		tool.add_vertex(corner)
+	return tool.commit()
+
+var props: Node3D            # what safety_props() lists: rebuilt only when that part of the state changes
+var props_key: int=0
+func refresh_props(model) -> void:
+	var book: Dictionary=model.s.get(Hazards.KEY,{})
+	var key: int=hash([book.get("obstructions"),book.get("egress"),book.get("areas",[]).map(func(area): return [area.station,area.kind,area.rate,area.controls]),
+		tile_m(model),sector(model),model.s.stations.map(func(st): return [st.cell,st.get("rotation",0),st.get("footprint"),st.get("shape")])])
+	if key==props_key and props!=null: return
+	props_key=key
+	if props!=null: props.queue_free()
+	props=Node3D.new()
+	add_child(props)
+	var groups: Dictionary={}
+	for piece in safety_props(model): groups.get_or_add([piece[0],piece[2] if piece.size()>2 else ""],[]).append(piece[1])
+	for group in groups:
+		if not SHAPES.has(group[0]):
+			scatter(group[0],groups[group],props)
+			continue
+		var shown: MultiMeshInstance3D=copies(shape(group[0]),groups[group],Transform3D.IDENTITY,props)
+		shown.material_override=flat(group[1],PAINTS[group[1]][0],PAINTS[group[1]][1])
+		if group[0]=="haze": shown.material_override.vertex_color_use_as_albedo=true
+		if group[0] in ["patch","haze"]: shown.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
 ## Many copies of a fixed model drawn in one go per part.
 func scatter(id: String, spots: Array, parent: Node3D=null) -> void:
 	if spots.is_empty(): return
@@ -519,15 +704,19 @@ func scatter(id: String, spots: Array, parent: Node3D=null) -> void:
 			place=above.transform*place
 			above=above.get_parent()
 		if part==pattern: place=Transform3D.IDENTITY
-		var many:=MultiMesh.new()
-		many.transform_format=MultiMesh.TRANSFORM_3D
-		many.mesh=part.mesh
-		many.instance_count=spots.size()
-		for index in spots.size(): many.set_instance_transform(index,spots[index]*pattern.transform*place)
-		var shown:=MultiMeshInstance3D.new()
-		shown.multimesh=many
-		(parent if parent!=null else shell).add_child(shown)
+		copies(part.mesh,spots,pattern.transform*place,parent if parent!=null else shell)
 	pattern.free()
+
+func copies(mesh: Mesh, spots: Array, place: Transform3D, parent: Node3D) -> MultiMeshInstance3D:
+	var many:=MultiMesh.new()
+	many.transform_format=MultiMesh.TRANSFORM_3D
+	many.mesh=mesh
+	many.instance_count=spots.size()
+	for index in spots.size(): many.set_instance_transform(index,spots[index]*place)
+	var shown:=MultiMeshInstance3D.new()
+	shown.multimesh=many
+	parent.add_child(shown)
+	return shown
 
 ## Leaves out the outer walls, and the scenery beyond them, between the camera and the floor.
 func hide_near_walls(towards_camera: Vector2) -> void: show_walls(0,towards_camera)
@@ -543,7 +732,7 @@ var seen: Array=[]
 func follow(main, with_owner_hidden: bool=false) -> bool:
 	var model=main.model
 	var now: Array=[int(model.s.minute),model.get_instance_id(),main.owner_pos,with_owner_hidden,TranslationServer.get_locale(),
-		0 if main.running else hash([model.s.stations,model.s.get("site",{}),model.s.workers.size(),model.s.jobs.size()])]
+		0 if main.running else hash([model.s.stations,model.s.get("site",{}),model.s.workers.size(),model.s.jobs.size(),model.s.get(Hazards.KEY)])]
 	if now==seen: return false
 	seen=now
 	var owner: Dictionary={} if with_owner_hidden else {"owner":entry("crew_office",spot(Vector2(main.owner_pos),tile_m(model)),PI,1.0,"Look")}
@@ -562,6 +751,7 @@ func animate_for(main) -> bool:
 
 func refresh(model, state_of: Callable, extra: Dictionary={}) -> void:
 	refresh_shell(model)
+	refresh_props(model)
 	var wanted: Dictionary=things(model,state_of).merged(extra)
 	for key in figures.keys():
 		if not wanted.has(key) or wanted[key].id!=figures[key].id:

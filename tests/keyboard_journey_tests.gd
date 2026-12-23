@@ -230,7 +230,7 @@ func remap_keys(game):
 	check(game.shell.shortcut("run")==KEY_J,"Run is remapped to J by keyboard")
 	var walls: OptionButton=picker_for(game.shell,"Cycle walls")
 	await choose_key(walls,KEY_J,"Cycle walls")
-	check(game.shell.shortcut("walls")==KEY_W and game.shell.message.text.contains("assigned to run"),"a key already used is refused and the earlier choice kept: "+game.shell.message.text)
+	check(game.shell.shortcut("walls")==KEY_W and game.shell.message.text.contains("assigned to Run."),"a key already used is refused and the earlier choice kept: "+game.shell.message.text)
 	walls=picker_for(game.shell,"Cycle walls")
 	await choose_key(walls,KEY_N,"Cycle walls")
 	check(game.shell.shortcut("walls")==KEY_N,"Cycle walls is remapped to N")

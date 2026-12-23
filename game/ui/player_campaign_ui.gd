@@ -59,14 +59,24 @@ static func append_report(game, lines: Array[String]) -> void:
 		told.append(L.f("%d. %s: %d of %d orders on time, %s closing cash.",[index+1,row.name,int(row.on_time),int(row.orders),L.money(int(row.cash))]))
 	for index in told.size(): lines.insert(1+index,told[index])
 
-## The builder. `saved` runs with the new pack's identifier once the campaign is in the library.
-static func open_builder(parent: Node, saved: Callable) -> ConfirmationDialog:
+## Names of the open shift and the saves that are part-way through this campaign and could not go on in `pack`.
+static func stranded(game, pack: Dictionary) -> Array:
+	var states: Array=[[L.t("the shift now open"),game.model.s]]
+	for slot in 4:
+		var data: Dictionary=game.read_slot(slot)
+		if not data.is_empty(): states.append([game.slot_label(slot,data.get("name","")),data.current])
+	return states.filter(func(row):
+		var context: Dictionary=row[1].get(Campaign.KEY,{})
+		return context.get("pack")==pack.id and int(context.stage)<context.digests.size()-1 and Campaign.next_in(pack,context).has("error")).map(func(row): return row[0])
+
+## The builder, empty or filled with an installed campaign to edit. `saved` runs with the pack's identifier once it is in the library.
+static func open_builder(game, parent: Node, saved: Callable, editing: Dictionary={}) -> ConfirmationDialog:
 	var installed: Dictionary=ContentPack.load_installed()
 	var offered: Array=ContentPack.scenarios(installed.packs)
-	var chosen: Array=[]
+	var chosen: Array=[] if editing.is_empty() else Campaign.stages(editing).map(func(entry): return {"name":entry.name,"scenario":entry.scenario})
 	var dialog=ConfirmationDialog.new()
-	dialog.title="Make a campaign"
-	dialog.ok_button_text="Save campaign"
+	dialog.title="Make a campaign" if editing.is_empty() else "Edit campaign"
+	dialog.ok_button_text="Save campaign" if editing.is_empty() else "Save changes"
 	dialog.dialog_hide_on_ok=false
 	var body=VBoxContainer.new()
 	dialog.add_child(body)
@@ -77,6 +87,7 @@ static func open_builder(parent: Node, saved: Callable) -> ConfirmationDialog:
 	title.accessibility_name="Campaign name"
 	title.placeholder_text="Campaign name"
 	title.max_length=80
+	title.text=editing.get("name","")
 	body.add_child(title)
 	var add_row=HFlowContainer.new()
 	body.add_child(add_row)
@@ -146,20 +157,40 @@ static func open_builder(parent: Node, saved: Callable) -> ConfirmationDialog:
 		var index: int=selected.call()
 		chosen.remove_at(index)
 		show_order.call(mini(index,chosen.size()-1)))
-	dialog.confirmed.connect(func():
+	var store=func(pack: Dictionary):
+		var error: String=L.dynamic(ContentPack.install(JSON.stringify(pack)).get("error",""))
+		if not error.is_empty():
+			feedback.text=Sound.refused(dialog,error)
+			return
+		dialog.hide()
+		dialog.queue_free()
+		saved.call(pack.id)
+	var save=func(copy: bool):
 		var name: String=title.text.strip_edges()
-		var error: String=""
-		if name.is_empty(): error=L.t("Give the campaign a name.")
-		elif chosen.size()<Campaign.MIN_STAGES: error=L.t("Add at least two scenarios.")
+		var taken: Array=installed.packs.map(func(row): return row.id)
+		if name.is_empty(): feedback.text=Sound.refused(dialog,L.t("Give the campaign a name."))
+		elif chosen.size()<Campaign.MIN_STAGES: feedback.text=Sound.refused(dialog,L.t("Add at least two scenarios."))
+		elif editing.is_empty(): store.call(Campaign.make(name,chosen,taken))
+		elif copy and name==editing.name: feedback.text=Sound.refused(dialog,L.t("Give the copy a name of its own."))
+		elif copy: store.call(Campaign.edited(editing,name,chosen,taken))
 		else:
-			var pack: Dictionary=Campaign.make(name,chosen,installed.packs.map(func(row): return row.id))
-			error=L.dynamic(ContentPack.install(JSON.stringify(pack)).get("error",""))
-			if error.is_empty():
-				dialog.hide()
-				dialog.queue_free()
-				saved.call(pack.id)
-				return
-		feedback.text=Sound.refused(dialog,error))
+			var pack: Dictionary=Campaign.edited(editing,name,chosen)
+			var lost: Array=stranded(game,pack)
+			if lost.is_empty(): store.call(pack)
+			else:
+				var ask=ConfirmationDialog.new()
+				ask.title="Replace the campaign?"
+				ask.ok_button_text="Replace"
+				ask.dialog_autowrap=true
+				ask.dialog_text=L.f("%s has a new order, and this progress no longer matches it: %s.\nThose shifts still open and can be finished, but they cannot go on to the next scenario.\nTo keep them going, cancel and save your changes as a copy.",[name,", ".join(lost)])
+				ask.confirmed.connect(func(): ask.queue_free(); store.call(pack))
+				ask.get_label().custom_minimum_size.x=528
+				DialogFit.present(dialog,ask,Vector2i(560,200))
+				ask.get_cancel_button().grab_focus()
+	dialog.confirmed.connect(save.bind(false))
+	if not editing.is_empty():
+		dialog.add_button("Save as a copy",false,"copy").name="SaveCopy"
+		dialog.custom_action.connect(func(_action): save.call(true))
 	show_order.call(-1)
 	DialogFit.present(parent,dialog,Vector2i(600,420))
 	title.grab_focus()

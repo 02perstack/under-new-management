@@ -11,6 +11,7 @@ const L=preload("res://game/ui/localization.gd")
 const OperationsUI=preload("res://game/ui/operations_ui.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
+const PublicCrisis=preload("res://game/sim/public_crisis.gd")
 const ACTION_NAMES={"service":"service the machine","stop_work":"resume or stop work"}
 
 ## Alert categories, most urgent first. Each row reads "! <Category> · <entity> · <issue>".
@@ -19,7 +20,7 @@ const CATEGORIES=["Safety","Equipment","Staffing","Stock","Quality","Delivery"]
 ## All open alerts for the factory, ordered by category then entity.
 static func alerts(game) -> Array[Dictionary]:
 	var model=game.model
-	var found: Array[Dictionary]=[]
+	var found: Array[Dictionary]=PublicCrisis.alerts(model)
 	for index in model.s.stations.size():
 		var issue: String=game.machine_issue(index)
 		if issue.is_empty(): continue

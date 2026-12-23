@@ -206,14 +206,14 @@ func show_result(output: Dictionary) -> void:
 	adopt_picker.hide()
 	adopt_button.hide()
 	if result.has("error"):
-		result_label.text=result.error
+		result_label.text=Localization.dynamic(result.error)
 		return
 	var base: Dictionary=result.baseline
-	var lines=[Localization.f("Ghost: %d on time · %d open · $%d cash",[base.on_time,base.open,base.cash])]
+	var lines=[Localization.f("Ghost: %d on time · %d open · %s cash",[base.on_time,base.open,Localization.money(int(base.cash))])]
 	for row in result.plans:
 		var metrics: Dictionary=row.metrics
-		lines.append(Localization.f("%s: %d on time · %d open · $%d cash · %+d tiles",[
-			row.name,metrics.on_time,metrics.open,metrics.cash,metrics.travel-base.travel]))
+		lines.append(Localization.f("%s: %d on time · %d open · %s cash · %+d tiles",[
+			Localization.t(row.name),metrics.on_time,metrics.open,Localization.money(int(metrics.cash)),metrics.travel-base.travel]))
 	result_label.text=Localization.show("\n\n".join(lines))
 	adopt_picker.clear()
 	for row in result.plans: adopt_picker.add_item(row.name)
@@ -248,7 +248,7 @@ func confirm_adoption() -> void:
 			host.fit_site_camera()
 			host.save_game(3)
 			host.refresh()
-			host.set_status(Localization.f("Adopted %s. Ghost retains the comparison baseline.",[entry.name]))
+			host.set_status(Localization.f("Adopted %s. Ghost retains the comparison baseline.",[Localization.t(entry.name)]))
 			hide()
 			queue_free()
 		confirm.queue_free()
@@ -279,7 +279,7 @@ static func adoption_cost(live: Dictionary, plan: Dictionary) -> Dictionary:
 func adoption_text(entry: Dictionary) -> String:
 	var L=Localization
 	var cost: Dictionary=adoption_cost(host.model.s,entry.get("start_state",{}))
-	var lines: Array=[L.f("Replace the live factory with the opening state of %s? The trial outcome is retained in the comparison.",entry.name)]
+	var lines: Array=[L.f("Replace the live factory with the opening state of %s? The trial outcome is retained in the comparison.",[L.t(entry.name)])]
 	lines.append(L.f("Cost now: %s cash · %d machine(s) changed · %dm of machine downtime before they run.",[L.signed_money(int(cost.cash)),int(cost.changed),int(cost.downtime)]))
 	var disclosure: Dictionary=host.model.plan_adoption_disclosure(entry.get("start_state",{}))
 	lines.append(L.f("Planning allowance: %dm machine downtime; %dm staff training. This estimate does not add a delay to the saved plan.",[int(disclosure.downtime_minutes),int(disclosure.training_minutes)]))

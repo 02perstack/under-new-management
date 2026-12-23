@@ -14,6 +14,7 @@ const L=preload("res://game/ui/localization.gd")
 func _initialize() -> void:
 	preload("res://game/sim/simulation.gd").check_every_minute=true # HC-43: every simulated minute keeps every state rule
 	bid_preview_and_actual()
+	minutes_per_step()
 	cash_forecast()
 	investments()
 	commissioning()
@@ -37,6 +38,16 @@ func prepared():
 	set_stock(model,0,80)
 	for station in model.s.stations: station.process_minutes=1
 	return model
+
+## Every step of a planned route has its own minutes; the quote used the current step's for all of them.
+func minutes_per_step() -> void:
+	var model=prepared()
+	var job: Dictionary=model.new_order(0,0)
+	job.merge({"route":[0,1,0],"route_index":0,"stage":0,"operation_minutes":[12,7,4]},true)
+	check(Quote.operation_minutes(model,job).map(func(row): return int(row.minutes))==[12,7,4],"each step of a route is quoted at its own minutes")
+	job.route_index=1
+	job.stage=1
+	check(Quote.operation_minutes(model,job).map(func(row): return int(row.minutes))==[7,4],"and only the steps still to do")
 
 func saved_ok(model) -> bool:
 	return model.validate_state() and Save.check_state(Save.normalize(JSON.parse_string(JSON.stringify(model.s))))

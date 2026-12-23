@@ -484,6 +484,10 @@ func activate_floor_tile(cell: Vector2i) -> void:
 func _input(event) -> void:
 	if event is InputEventKey and event.keycode==KEY_ALT and not event.echo:
 		main.queue_redraw()
+	main.floor_3d.note_input(event)
+	if main.floor_3d.pad_input(event):
+		main.get_viewport().set_input_as_handled()
+		return
 	if event is InputEventJoypadMotion and event.axis in [JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y]:
 		var axis_key:=Vector2i(event.device,event.axis)
 		var previous: int=main.stick_directions.get(axis_key,0)
@@ -513,7 +517,7 @@ func _input(event) -> void:
 		main.shell.open_title()
 		main.get_viewport().set_input_as_handled()
 		return
-	if event is InputEventKey and event.pressed and not main.shell.is_open():
+	if event is InputEventKey and event.pressed and not main.shell.is_open() and not main.floor_3d.eyes:
 		var has_overlay: bool=[main.report_panel,main.people_panel,main.inventory_panel,main.business_panel,main.help_panel,main.product_panel,main.experiment_panel,main.save_panel,main.build_catalogue,main.blueprint_panel].any(func(panel): return panel.visible)
 		if has_overlay: return
 		if main.shell.event_key(event)==main.shell.floor_shortcut() and not event.echo:
@@ -699,6 +703,9 @@ func cycle_walls() -> void:
 
 ## Turns the camera a quarter turn around the site centre, keeping the centre where it was on screen.
 func rotate_camera(step: int) -> void:
+	if main.floor_3d.eyes:
+		main.floor_3d.turn(Vector2(-step*PI/8,0))  # looking round without a drag
+		return
 	main.wall_view.set_site(main.model.site_width(),main.model.site_height())
 	var centre=Vector2(main.model.site_width()-1,main.model.site_height()-1)*0.5
 	var before: Vector2=iso(centre)

@@ -143,6 +143,9 @@ func finish_loading(shipment_id: String) -> String:
 func release(shipment_id: String) -> String:
 	return done(LoadPlan.depart(main.model,shipment_id),L.f("%s released and departed through the gate.",shipment_id))
 
+func take_off_held(shipment_id: String) -> String:
+	return done(LoadPlan.take_off_held(main.model,shipment_id),L.f("Held loads are off %s and back in staging.",shipment_id))
+
 func options(shipment_id: String) -> Array:
 	return LoadPlan.missed_options(plan(),pk(),shipment_id,minute())
 
@@ -505,7 +508,9 @@ func show_desk() -> void:
 		match str(shipment.state):
 			"built": main.report_dialogs.report_link(L.f("Start loading %s",ship_id),func(): act(start_loading(ship_id),reopen))
 			"loading": main.report_dialogs.report_link(L.f("Finish loading %s",ship_id),func(): act(finish_loading(ship_id),reopen))
-			"loaded": main.report_dialogs.report_link(L.f("Verify and release %s",ship_id),func(): act(release(ship_id),reopen))
+			"loaded":
+				main.report_dialogs.report_link(L.f("Verify and release %s",ship_id),func(): act(release(ship_id),reopen))
+				if LoadPlan.held_loads(main.model,shipment).size() in range(1,shipment.loads.size()): main.report_dialogs.report_link(L.f("Take the held loads off %s",ship_id),func(): act(take_off_held(ship_id),reopen))
 			"departed":
 				if minute()>=int(shipment.eta): main.report_dialogs.report_link(L.f("Record delivery of %s",ship_id),func(): act(deliver(ship_id,customer_name(customer_of(LoadPlan.shipment_loads(pk(),shipment)[0]))),reopen))
 			"missed":

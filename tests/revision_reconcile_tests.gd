@@ -28,6 +28,7 @@ func _initialize() -> void:
 	duplicate_component_lines()
 	desk_journey()
 	held_lots_keep_their_order()
+	packed_lots_and_a_second_site()
 	old_desk_save()
 	print("Revision reconcile: %d checks, %d failures." % [checks,failures])
 	if failures==0: print("PASS: two revisions, split shipments, $1,120 invoiced and collected once, reload, wrong-order refusal and duplicate bill lines; and one desk journey from a rejected part to $1,219 paid, with named lots, staffed loading and a late truck.")
@@ -356,11 +357,27 @@ func old_desk_save() -> void:
 	for tick in 60: host.model.tick()
 	check(int(host.model.s.jobs[0].started)>=0 and int(host.model.s.jobs[2].started)<0,"the floor makes OA, not OC")
 
+func packed_lots_and_a_second_site() -> void:
+	const Sites=preload("res://game/sim/site_market.gd")
+	var host:=Host.new()
+	host.model=desk_model()
+	make(host.model,4,2)
+	host.model.s.cash=100000
+	Sites.open_site(host.model,"canal")
+	check(Desk.new(host).pack("OA",1,"PK1").begins_with("Packed"),"a load is packed at the first site")
+	Sites.switch(host.model,"canal")
+	check(Sites.current(host.model.s)=="canal" and Save.problem(host.model.s)=="","the paid second site can be entered, and saved from, while a packed load waits at the first")
+	var strange: Dictionary=host.model.s.duplicate(true)
+	strange.sites.parked.hq.floor.packaging.loads.clear()
+	check(LoadPlan.lots_issue(strange)!="","a packed lot whose load is on no floor is still refused")
+	Sites.switch(host.model,"hq")
+	check(Sites.current(host.model.s)=="hq" and Desk.new(host).pk().loads.size()==1 and Save.problem(host.model.s)=="","and the load is there on the way back")
+
 func held_lots_keep_their_order() -> void:
 	var host:=Host.new()
 	host.model=desk_model()
 	var book: Dictionary=host.model.s[Ledger.KEY]
-	var made: Dictionary=make(host.model,4,2)
+	var made: Dictionary=make(host.model,5,2)
 	Ledger.set_fulfilment(book,"guard","make_to_stock",4)
 	var held: Dictionary=Ledger.reserve_finished(book,7,"guard@1",3)
 	check(Ledger.ship(book,int(held.lots[0]),1,"SHIP-1",0,3).get("error","")=="Lot %d is held for order 08." % (int(held.lots[0])+1),"a lot held for one order cannot ship for another")
@@ -374,14 +391,25 @@ func held_lots_keep_their_order() -> void:
 	var desk=Desk.new(host)
 	check(desk.pack("OA",1,"PK1").begins_with("Packed"),"one unit is packed for OA: "+str(made.has("lot")))
 	host.model.s.minute+=2
+	var second: String=desk.pack("OA",1,"PK1")
+	check(second.begins_with("Packed"),"and a second one: "+second)
+	host.model.s.minute+=2
 	desk.stage("LD-0001")
-	desk.book("TRUCK",80,["LD-0001"])
+	desk.stage("LD-0002")
+	desk.book("TRUCK",80,["LD-0001","LD-0002"])
 	Packaging.find(desk.plan().carriers,"TRUCK").dock_skill=-1
 	desk.start_loading("SH-0001")
-	host.model.s.minute+=2
+	host.model.s.minute+=4
 	desk.finish_loading("SH-0001")
+	refused(host,func(): return desk.take_off_held("SH-0001"),"Shipment SH-0001 has no held load to take off, or nothing else to send.")
 	Ledger.lots_in_load(book,"LD-0001")[0].state="blocked"
 	refused(host,func(): return desk.release("SH-0001"),"Load LD-0001 cannot leave: lot %d is blocked." % (int(Ledger.lots_in_load(book,"LD-0001")[0].id)+1))
+	# The held load comes off, and the good one is no longer kept here by it.
+	check(desk.take_off_held("SH-0001").begins_with("Held loads are off") and Packaging.load_record(desk.pk(),"LD-0001").state=="staged" and desk.plan().shipments[0].loads==["LD-0002"] and desk.plan().shipments[0].positions.keys()==["LD-0002"],"the held load goes back to staging")
+	check(host.model.validate_state(),"the state is valid after it: "+host.model.state_problem())
+	var leaving=Host.new()
+	leaving.model=host.model.copy_model()
+	check(Desk.new(leaving).release("SH-0001").contains("departed") and Packaging.load_record(leaving.model.s[Packaging.KEY],"LD-0002").state=="departed","the good load leaves")
 	Ledger.lots_in_load(book,"LD-0001")[0].state="finished"
 	host.model.s.minute=81
 	check(desk.release("SH-0001")=="Shipment SH-0001 missed its pickup at minute 80." and desk.rebook("SH-0001","hold")=="SH-0001 rebooked: hold.","a loaded truck released too late can be booked again")

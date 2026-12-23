@@ -40,6 +40,8 @@ func build(ui, lines: Array) -> void:
 	var category: String=Work.CATEGORIES[kind%Work.CATEGORIES.size()]
 	lines.append("")
 	lines.append(L.t("WALK UNDER WAY · look at a machine, the floor around it and the person working there. Then come back and note what you saw."))
+	lines.append(L.t("Not every hazard can be seen. Noise and how long someone has worked at a hazard leave nothing on the floor, and waiting batches only hint at the pace: ask the people who work there."))
+	if not model.s.get("hazards",{}).get("egress",[]).is_empty() and ui.main.floor_3d.Scene.available(): lines.append(L.t("In 3D, green lines on the floor mark the emergency route."))
 	lines.append(L.f("Your notes: %d",walk.notes.size()))
 	for row in walk.notes: lines.append("  "+note_text(model,row)+" · "+str(row.reason))
 	ui.link(L.t("Go and look at the floor"),func():

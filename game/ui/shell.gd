@@ -968,7 +968,8 @@ func update_guide() -> void:
 		game.hud.sync_goals()
 	guide_goal.text=L.f("Goal: all %d orders on time. So far: %d.",[GUIDE_DUES.size(),game.model.on_time()])
 	game.hud.gate_guide()
-	guide_card.visible=not visible and game.active_drawer!="orders" and not game.report_panel.visible and not game.business_panel.visible
+	var walking: bool=game.floor_3d!=null and game.floor_3d.walk_pad!=null and game.floor_3d.walk_pad.visible  # the card would lie on the walking buttons
+	guide_card.visible=not visible and not walking and game.active_drawer!="orders" and not game.report_panel.visible and not game.business_panel.visible
 
 func open_campaign() -> void:
 	show_page("campaign","Manufacturing district")
@@ -1424,7 +1425,7 @@ func open_controls() -> void:
 			for other in SHORTCUTS:
 				if other!=action and shortcut(other)==key:
 					picker.select(picker.get_item_index(shortcut(action)))
-					refuse("That key is assigned to "+other+". Choose a different key.")
+					refuse(L.f("That key is assigned to %s. Choose a different key.",L.t(SHORTCUT_LABELS[other])))
 					return
 			settings.set_value("controls",action,key)
 			save_settings()
