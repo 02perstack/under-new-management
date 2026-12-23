@@ -1877,7 +1877,7 @@ func show_happening() -> void:
 	var station: int=reading.station
 	if station>=0:
 		main.selected_station=station
-		report_navigation_link(L.f("Inspect %s",L.t(main.model.station_name(main.model.s.stations[station]))),show_happening,func(): investigate("machine",station))
+		report_navigation_link(L.f("Inspect %s",L.dynamic(main.model.station_name(main.model.s.stations[station]))),show_happening,func(): investigate("machine",station))
 	var job: int=reading.job
 	if reading.has("over"): report_navigation_link(L.t("Shift report"),show_happening,main.show_report)
 	if job>=0: report_navigation_link(L.t("Inspect the late order" if reading.has("over") else "Inspect the first waiting order"),show_happening,func(): inspect_order(job))

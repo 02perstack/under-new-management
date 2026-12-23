@@ -211,7 +211,7 @@ static func before_next_shift(model) -> String:
 		for station in model.s.stations:
 			# A repair underway has used the spare, and a service resets wear.
 			if int(station.get("service_left",0))>0: continue
-			var name: String=L.t(model.station_name(station))
+			var name: String=L.dynamic(model.station_name(station))
 			if station.get("broken",false): lines.append(L.f("%s has broken down and you have no spare part. It stays stopped until you order one and repair it.",name))
 			elif int(station.get("wear",0))*2>=model.FAILURE_WEAR and not model.s.has(model.Maintenance.KEY):
 				lines.append(L.f("%s has run %d of the %d minutes after which it can break down, and you have no spare part.",[name,int(station.get("wear",0)),model.FAILURE_WEAR]))

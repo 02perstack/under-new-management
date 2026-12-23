@@ -11,7 +11,7 @@ const L=preload("res://game/ui/localization.gd")
 
 const FULL={"layout":"Layout and access","equipment":"Equipment and energy","materials":"Materials on the floor or in the air","organisation":"How the work is organised","exposure":"Time spent at a hazard"}
 ## Short name and HUD icon of each kind, for the card's buttons.
-const SHORT={"layout":["Access","Routes"],"equipment":["Equipment","Machines"],"materials":["Materials","Batch"],"organisation":["Work pace","Crew"],"exposure":["Exposure","Clock"]}
+const SHORT={"layout":["Access","Routes"],"equipment":["Equipment","Machines"],"materials":["Materials","Batch"],"organisation":["Workload","Crew"],"exposure":["Exposure","Clock"]}
 const FOUND=Color("2e8b57")
 const MISSED=Color("c0392b")
 const PLANT_MS=260
@@ -169,7 +169,7 @@ func press(kind: String) -> void:
 	reason.text=""
 	planted_ms=Time.get_ticks_msec()
 	main.workshop_audio.play_cue("action")
-	main.set_status(L.f("Noted at %s: %s.",[L.t(main.model.station_name(main.model.s.stations[at])),L.t(FULL[kind])]))
+	main.set_status(L.f("Noted at %s: %s.",[L.dynamic(main.model.station_name(main.model.s.stations[at])),L.t(FULL[kind])]))
 	main.refresh()
 
 func explain(text: String) -> void:
@@ -230,7 +230,7 @@ func sync_card() -> void:
 	else: show_result()
 
 func show_kinds() -> void:
-	intro.text=L.t("What is wrong here? One press notes it, another takes it back.")
+	intro.text=L.t("What is wrong here? One press notes it, another takes it back.")+"\n"+heard()
 	var here: Array=notes_at(main.selected_station).map(func(row): return row.category)
 	for kind in buttons:
 		var button: Button=buttons[kind]
@@ -242,6 +242,11 @@ func show_kinds() -> void:
 	back_button.text=L.t("Close")
 	reason.placeholder_text=L.t("What did you see? (optional)")
 	reason.tooltip_text=reason.placeholder_text
+
+## What a picture cannot show and a walk would tell you. Said of every machine alike, and never which kind it is.
+func heard() -> String:
+	var loud: bool=Work.area_kinds(main.model,main.selected_station).any(func(area): return area.kind=="noise")
+	return L.t("You must raise your voice here." if loud else "You can talk normally here.")+" "+L.f("Worked here so far: %d min.",int(main.model.s.stations[main.selected_station].worked))
 
 func show_result() -> void:
 	var here: Dictionary=results.get(main.selected_station,{"found":[],"unproven":[],"missed":[]})

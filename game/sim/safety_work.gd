@@ -13,7 +13,6 @@ const CATEGORIES=["layout","equipment","materials","organisation","exposure"]
 const FACTORS=["layout","equipment","materials","organisation","exposure","decision"]
 const EQUIPMENT_KINDS=["guarding","stored_energy","hot_work"]
 const MATERIAL_KINDS=["spill","dust"]
-const ORGANISATION_KINDS=["lifting","noise"]
 const QUEUE_PRESSURE=3
 const BAND_TITLES={"unknown":"Not enough evidence","low":"Low","medium":"Medium","high":"High"}
 ## Evidence templates. UI code shows each through L.f so it translates; Spanish lives in localization_es.gd.
@@ -52,7 +51,8 @@ static func assess_station(model, index: int) -> Dictionary:
 	var minutes: int=0
 	var dose: int=0
 	for area in areas:
-		var category: String="equipment" if area.kind in EQUIPMENT_KINDS else ("materials" if area.kind in MATERIAL_KINDS else "organisation")
+		var category: String="equipment" if area.kind in EQUIPMENT_KINDS or area.kind=="noise" else ( # noise comes from the machine: sound is energy
+			"materials" if area.kind in MATERIAL_KINDS else "organisation")
 		evidence.append(item(category,category,[Hazards.KINDS[area.kind].title,area.controls.size()]))
 		worst_residual=maxi(worst_residual,Hazards.residual(area))
 		dose+=int(area.exposure)

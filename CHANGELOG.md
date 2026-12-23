@@ -2,6 +2,10 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## The hazard hunt on the floor (23 December)
+- The safety walk is now a hunt: press a machine to step up to it, note what looks wrong with one press, and finish to see on the floor itself what you found and missed.
+- In Spanish, machines are named in Spanish on every card and page. Many still showed their English name.
+
 ## A new problem each shift, thirteen method lessons and a guess before the figures (23 December)
 - Role days: choose from 40 job cards, see the choices without scrolling on a phone, and read each choice beside what followed it.
 - Three new method lessons under Learn → Method modules: rough-cut capacity (PR4), dispatch rules (PR6) and lot sizes (PR7). You build the plan yourself, and any plan that keeps the promises passes.

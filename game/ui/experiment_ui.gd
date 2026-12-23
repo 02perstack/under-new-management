@@ -255,7 +255,7 @@ func open_tooling_project() -> void:
 	var measured: Dictionary=station.get("changeover_observation",{})
 	var trial: Dictionary=station.get("tooling_trial",{})
 	var dialog=ConfirmationDialog.new()
-	dialog.title=L.f("Quick-change tooling · %s",[L.t(main.model.station_name(station))])
+	dialog.title=L.f("Quick-change tooling · %s",[L.dynamic(main.model.station_name(station))])
 	dialog.dialog_text=L.dynamic("Observed baseline: %d changes, %dm total.\nInstallation costs $360 and takes the machine offline for 12m.\nFollow-up measures changeovers from the next shift." % [measured.get("count",0),measured.get("minutes",0)])
 	if not trial.is_empty():
 		dialog.dialog_text+=L.f("\nGhost tested %dm from minute %d: %+d on-time deliveries, %s closing cash.",[trial.minutes,trial.start,trial.on_time_delta,L.signed_money(int(trial.cash_delta))])
@@ -291,7 +291,7 @@ func run_tooling_trial(index: int) -> void:
 	var live_model=main.model
 	var station: Dictionary=main.model.s.stations[index]
 	var setup={"cases":Experiment.configured_cases({}),"trial":{"minutes":minutes,
-		"title":L.f("Quick-change tooling · %s",[L.t(main.model.station_name(station))]),"hypothesis":"Shorter setups can recover the installation time and cost."}}
+		"title":L.f("Quick-change tooling · %s",[L.dynamic(main.model.station_name(station))]),"hypothesis":"Shorter setups can recover the installation time and cost."}}
 	main.business_panel.hide()
 	run_experiment(plan,main.model,setup,func(outcome: Dictionary):
 		if main.model!=live_model or index>=main.model.s.stations.size() or not is_same(station,main.model.s.stations[index]): return

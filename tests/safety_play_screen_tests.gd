@@ -118,6 +118,7 @@ func hunt() -> void:
 	check(hunt.kinds.is_visible_in_tree() and hunt.buttons.size()==Work.CATEGORIES.size() and not game.hud.ask_button.visible,"a pressed machine offers every kind, and nothing that gives a hint")
 	var card: String=game.hud.worker_card.find_children("*","Label",true,false).filter(func(label): return label.is_visible_in_tree()).reduce(func(all,label): return all+label.text+" ","")
 	check(not card.contains("Missed") and not card.contains("Found"),"the card gives nothing away during the walk: "+card)
+	check(card.contains("You can talk normally here. Worked here so far: %d min." % int(m.s.stations[1].worked)),"it says what a walker would hear and be told: "+card)
 	hunt.buttons.equipment.pressed.emit()
 	check(m.s[Walk.KEY].notes.size()==1 and hunt.bar_text.text.contains("1") and hunt.reason.visible,"one press notes it, without a reason first")
 	hunt.reason.text_changed.emit("The guard is loose")
@@ -219,6 +220,19 @@ func stepping_up() -> void:
 	check(view[0]==game.zoom and view[1].is_equal_approx(game.pan),"the debrief shows the whole floor again")
 	hunt.close()
 	game.hud.close_inspector()
+	# Noise cannot be seen on the floor, so the card lets it be heard; it is noted as equipment, where it comes from.
+	m.s.hazards.areas.clear()
+	Hazards.add_area(m,1,"noise",4)
+	hunt.start()
+	select(1)
+	check(hunt.intro.text.contains("raise your voice") and not hunt.intro.text.contains("Noise"),"a loud machine is heard, not named: "+hunt.intro.text)
+	hunt.buttons.equipment.pressed.emit()
+	hunt.finish()
+	check(hunt.result.found==1,"noise counts as equipment")
+	hunt.close()
+	game.hud.close_inspector()
+	m.s.hazards.areas.clear()
+	Hazards.add_area(m,1,"guarding",4)
 	# Many findings at one machine, and the bar without a card, on a desktop and on a phone.
 	for kind in ["spill","dust","noise","lifting","hot_work"]: Hazards.add_area(m,1,kind,4)
 	for area in m.s.hazards.areas: area.exposed={"Ren":40}

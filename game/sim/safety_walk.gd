@@ -16,9 +16,9 @@ const SPARE_NOTES=2
 const MAX_FINDINGS=200
 const WHY={
 	"layout":"Look along routes, aisles and service sides for items left in the way.",
-	"equipment":"Look at guards, stored energy and hot work at each machine.",
+	"equipment":"Look and listen at each machine: guards, stored energy, hot work and noise.",
 	"materials":"Look at the floor and the air: spills, dust and fume.",
-	"organisation":"Look at how the work is paced and lifted: queues, lifting and noise.",
+	"organisation":"Look at the load on people: heavy lifting and queues that push the pace.",
 	"exposure":"Ask how long people have worked at a hazard, not only whether it is there.",
 }
 

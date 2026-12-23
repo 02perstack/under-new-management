@@ -575,7 +575,7 @@ func open_casual_orders() -> void:
 	var upgrade_target=OptionButton.new()
 	upgrade_target.custom_minimum_size.y=target_height
 	for station in main.model.s.stations:
-		upgrade_target.add_item(main.model.station_name(station))
+		upgrade_target.add_item(L.dynamic(main.model.station_name(station)))
 	upgrade_row.add_child(upgrade_target)
 	var upgrade=Button.new()
 	upgrade.name="UpgradeMachine"
@@ -736,7 +736,7 @@ func open_casual_orders() -> void:
 		if not upgrade.disabled:
 			var remaining=int(main.model.s.cash)-main.model.equipment_upgrade_cost(station)
 			upgrade.text+="\n"+L.f("Cash after purchase %s",L.money(remaining))
-		upgrade.tooltip_text=L.f("Processing is 15%% faster per tier. %s pauses during commissioning.",[L.t(main.model.station_name(station))])
+		upgrade.tooltip_text=L.f("Processing is 15%% faster per tier. %s pauses during commissioning.",[L.dynamic(main.model.station_name(station))])
 		replay.visible=complete
 		rating.visible=ScenarioStarsUi.Stars.finished(main.model)
 		if rating.visible:
