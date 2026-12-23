@@ -14,6 +14,7 @@ const Explain=preload("res://game/ui/explain.gd")
 const ConceptIndex=preload("res://game/ui/concept_index.gd")
 const Workshop3D=preload("res://game/ui/workshop_3d.gd")
 const L=preload("res://game/ui/localization.gd")
+const HazardHunt=preload("res://game/ui/hazard_hunt.gd")
 const Status=preload("res://game/ui/status_vocabulary.gd")
 const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
 const ShiftGoals=preload("res://game/sim/shift_goals.gd")
@@ -263,6 +264,7 @@ var worker_section: Array[Control]=[]
 var machine_actions: HFlowContainer
 var machine_proxies: Array[Button]=[]
 var card_hint: Label
+var hunt: HazardHunt  ## #533: the safety walk played on the floor
 var ask_button: Button  ## #71
 var drawer_store: Control
 var minimap: MiniMap
@@ -873,6 +875,8 @@ func build_inspector() -> void:
 	close.pressed.connect(close_inspector)
 	machine_actions.add_child(close)
 	machine_proxies.append(close)
+	hunt=HazardHunt.new(host)
+	hunt.build(stack,root)
 
 
 func machine_source(member: String) -> Button:
@@ -1731,6 +1735,7 @@ func sync() -> void:
 	ghost_button.set_pressed_no_signal(host.floor_painter.show_ghost)
 	sync_crew()
 	sync_worker_card()
+	hunt.sync()
 	minimap.refresh()
 	if happening_button!=null:
 		var signs: int=Explain.warnings(host.model).size()

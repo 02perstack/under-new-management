@@ -134,11 +134,12 @@ func training() -> void:
 	floor_3d.looking_at={"cell":game.model.cell_vec(game.model.s.stations[4].cell),"station":4,"worker":-1,"name":"x"}
 	key(KEY_N)
 	await frames()
-	var desk=game.operations_desk.safety_management
-	check(game.report_panel.visible and desk.tabs[desk.tab].TITLE=="Safety walk" and desk.tabs[desk.tab].machine==4,"N opens the walk's note at the machine you look at")
+	check(game.selected_station==4 and game.hud.hunt.kinds.is_visible_in_tree() and root.gui_get_focus_owner()==game.hud.hunt.buttons.layout,"N offers the kinds of hazard at the machine you look at")
 	floor_3d.sync(0.0)
-	check(not floor_3d.aim.visible and not floor_3d.prompt.visible,"first person's labels leave an open page clear")
-	game.report_panel.hide()
+	check(not floor_3d.aim.visible and not floor_3d.prompt.visible,"first person's labels leave an open card clear")
+	game.hud.hunt.buttons.equipment.pressed.emit()
+	check(game.model.s.safety_walk.notes.size()==1,"one press notes it in first person")
+	game.set_floor_drawer("",false)
 	game.refresh()
 	await frames()
 	check(game.selected_station==4 and not game.floor_callouts.labels.any(func(label): return label.visible),"the flat floor's tag on the noted machine stays out of first person")
@@ -318,9 +319,8 @@ func by_touch() -> void:
 		if int(floor_3d.looking_at.get("station",-1))>=0: break
 	var machine: int=int(floor_3d.looking_at.get("station",-1))
 	await tap(middle(floor_3d.hazard_button))
-	var desk=game.operations_desk.safety_management
-	check(machine>=0 and game.report_panel.visible and desk.tabs[desk.tab].machine==machine,"Note hazard opens the note at the machine you look at")
-	game.report_panel.hide()
+	check(machine>=0 and game.selected_station==machine and game.hud.hunt.kinds.is_visible_in_tree(),"Note hazard offers the kinds at the machine you look at")
+	game.set_floor_drawer("",false)
 	await frames()
 	game.toggle_motion()
 	clear_way()
@@ -402,8 +402,8 @@ func by_controller() -> void:
 		if int(floor_3d.looking_at.get("station",-1))>=0: break
 	check(floor_3d.prompt.text.contains("Y"),"the prompt names the button for a hazard")
 	await button(JOY_BUTTON_Y)
-	check(game.report_panel.visible and not game.keyboard_floor,"Y notes a hazard, and opens no floor cursor")
-	game.report_panel.hide()
+	check(game.hud.hunt.kinds.is_visible_in_tree() and not game.keyboard_floor,"Y notes a hazard, and opens no floor cursor")
+	game.set_floor_drawer("",false)
 	await frames()
 	await button(JOY_BUTTON_B)
 	check(not floor_3d.eyes,"B leaves first person")

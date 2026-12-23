@@ -388,6 +388,7 @@ func draw() -> void:
 	draw_effects()
 	if main.build_mode: return
 	for mark in emergencies(): draw_icon(mark)
+	main.hud.hunt.draw()
 
 func reset_frame() -> void:
 	fading=false

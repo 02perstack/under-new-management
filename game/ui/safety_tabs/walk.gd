@@ -31,8 +31,8 @@ func build(ui, lines: Array) -> void:
 		lines.append("")
 		lines.append(L.t("Walk the floor and look for hazards. While you walk, the game hides its hazard marks and evidence. There is no clock on this, and noting something that turns out to be fine costs nothing."))
 		ui.link(L.t("Start a safety walk"),func():
-			var message: String=Walk.start(model)
-			ui.say(message,not Walk.active(model)))
+			ui.main.hud.hunt.start()
+			ui.main.report_panel.hide())
 		return
 	var walk: Dictionary=model.s[Walk.KEY]
 	machine=machine%model.s.stations.size()
@@ -64,7 +64,7 @@ func build(ui, lines: Array) -> void:
 		if walk.notes.size()>before: reason=""
 		ui.say(message,walk.notes.size()==before))
 	ui.link(L.t("Finish the walk and see the debrief"),func():
-		Walk.finish(model)
+		ui.main.hud.hunt.finish()
 		ui.say("Walk finished.",false))
 
 func debrief(ui, lines: Array) -> void:

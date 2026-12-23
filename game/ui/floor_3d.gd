@@ -385,11 +385,12 @@ func use() -> void:
 	if int(looking_at.worker)>=0: main.hud_panels.talk_to_worker(int(looking_at.worker))
 	else: main.activate_floor_tile(looking_at.cell)
 
-## 3D training: a finding noted where you stand opens the walk's own form with that machine filled in.
+## 3D training: the card of the machine you look at offers the five kinds of hazard.
 func note_hazard() -> void:
 	if not SafetyWalk.active(main.model) or int(looking_at.get("station",-1))<0: return
 	main.selected_station=int(looking_at.station)
-	main.operations_desk.safety_management.open_walk()
+	main.set_floor_drawer("machine",false)
+	if using!="touch": main.hud.hunt.buttons.layout.grab_focus()
 
 ## The bare floor, by mouse or by finger. A finger's copy as a mouse is left out: a second finger has none.
 func look_input(event: InputEvent) -> void:
