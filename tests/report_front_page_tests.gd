@@ -43,7 +43,7 @@ func run() -> void:
 	await working_shop()
 	await tools()
 	await door()
-	for text in ["You kept %d of %d promises.","You kept all %d promises.","The saved copy (Ghost) kept %d.","Next: The Rush Order","Next: run your own shop","More tools (%d)","Fewer tools","Place the missing machines","Late orders lost most time before %s: %s in all, compared with the quickest order.","Save a copy, shorten the walk to %s, and compare.","%d orders at risk","The floor has no machine for: %s.","An order that arrives late pays %d%% of its price.","Waiting for %s: the floor has no machine for it."]:
+	for text in ["You kept %d of %d promises.","You kept all %d promises.","The saved copy (Ghost) kept %d.","Next: The Rush Order","Next: run your own shop","More tools (%d)","Fewer tools","Next shift: place the missing machines","Go on to the next shift and place the missing machines in Build.","Late orders lost most time before %s: %s in all, compared with the quickest order.","Save a copy, shorten the walk to %s, and compare.","%d orders at risk","The floor has no machine for: %s.","An order that arrives late pays %d%% of its price.","Waiting for %s: the floor has no machine for it."]:
 		check(L.spanish_entry(text)!="","no Spanish for: "+text)
 	if failures.is_empty(): print("PASS: report front page, %d checks" % checks)
 	else:
@@ -112,13 +112,17 @@ func empty_campaign() -> void:
 	check(panels.comparison.get_node("ShiftVerdict").text.begins_with("You kept 0 of "),panels.comparison.get_node("ShiftVerdict").text)
 	check(game.hud.shift_complete_message().contains("orange button"),"the status line names the same button")
 	check(panels.report_totals.find_children("*","Label",true,false).any(func(node): return node.text==L.t("Delivered late")),"the late figure says what it counts")
-	check(why.contains("The floor has no machine for: Cutting, Assembly, Inspection.") and why.contains("Place the missing machines in Build"),"the cause is the missing machines: "+why)
+	check(why.contains("The floor has no machine for: Cutting, Assembly, Inspection.") and why.contains("Go on to the next shift and place the missing machines in Build."),"the cause is the missing machines: "+why)
 	check(not game.report_text.text.contains("shorten the walk") and not game.report_text.text.contains("Cutting capacity"),"no advice about a machine that is not there")
 	check(not game.report_text.text.contains("charges no late fee") and game.report_text.text.contains("arrives late pays 70% of its price"),"the late line is true for a campaign")
-	check(panels.primary_action.text=="Place the missing machines" and link("Continue to next shift").visible and link("Order what the next shift needs").visible,"building comes first; ordering and Continue stay")
+	check(panels.primary_action.text=="Next shift: place the missing machines" and link("Continue to next shift").visible and link("Order what the next shift needs").visible,"building comes first; ordering and Continue stay")
 	panels.primary_action.pressed.emit()
 	await settle()
 	check(game.build_mode and not game.report_panel.visible,"the main action opens Build")
+	check(not game.model.shift_ended() and int(game.model.s.business.shift)==2,"and the next shift, because a finished one takes no machines")
+	for y in game.model.site_height(): for x in game.model.site_width():
+		if game.model.s.stations.is_empty(): game.model.place(0,Vector2i(x,y))
+	check(game.model.s.stations.size()==1,"a missing machine can really be placed there")
 	game.set_build_mode(false)
 
 ## ACC-4647: an untouched working shop, where every machine is there and some late orders have already left.
