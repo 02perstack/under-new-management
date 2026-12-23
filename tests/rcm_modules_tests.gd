@@ -215,6 +215,9 @@ func _ma2(rcm: Dictionary) -> void:
 		p[bad[0]]=bad[1]
 		var mb: Dictionary=_rcm_plan(rcm,p).metrics
 		check(not (mb["crit.hours"] and mb["crit.mandatory"] and mb["crit.value"]),"MA2 c1: %s set to %s is refused" % bad)
+	for row in ["divert","interlock"]:
+		for useless in ["none","cbm","replace"]: # reading or swapping a silent device does not show that it works
+			check(not _rcm_plan(rcm,on_belt.merged({row:useless},true)).metrics["crit.mandatory"],"MA2 c1: %s on the %s leaves the protective function untested" % [useless,row])
 	check(not _rcm_plan(rcm,on_belt,"").metrics["crit.reasons"],"MA2 c1: a plan with no written reasons fails that criterion")
 
 	var book: Dictionary=Rubric.new_book()
@@ -271,6 +274,8 @@ func _ma4(ri4: Dictionary) -> void:
 		plan+=float(d1.weeks_per_year)/bands.call(score)*float(a.hours)
 		calendar_h+=float(d1.weeks_per_year)/4.0*float(a.hours)
 	check(is_equal_approx(plan,47.5) and is_equal_approx(calendar_h,78.0) and is_equal_approx(calendar_h-plan,30.5),"MA4 s1: risk plan 47.5 h against a calendar of 78 h, saving 30.5 h")
+	# West, Reliabilityweb (10 April 2016), as printed: interval = P-F / n; 2 years with 5 looks is 0.4 years. Half the interval is n = 2.
+	check(is_equal_approx(2.0/5.0,0.4) and is_equal_approx(6.0/2.0,Module.expected_value(Module.scenario(ri4,"s2").task.items[0])),"MA4 s2: the interval is the P-F interval over the number of looks")
 	var d2: Dictionary=Module.scenario(ri4,"s2").data
 	var pf: float=Stats.mean(d2.pf_weeks)
 	var missed: float=(1.0-pf/float(d2.current_weeks))*float(d2.failures_per_year)
