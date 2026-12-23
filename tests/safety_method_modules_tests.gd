@@ -406,7 +406,7 @@ func plant_hazards_2() -> void:
 		var plan: Dictionary=PLANS_2[id]
 		check(Module.sourced(m) and Module.review_label(m,"en")==Walk.label_of(m) and not Module.is_reviewed(m),id+": three sources, research-based and not reviewed")
 		check(m.title.en.ends_with("(draft, not reviewed)") and m.title.es.ends_with("(borrador, sin revisar)") and Module.spanish_gaps(m).is_empty(),id+": titled a draft, every text in Spanish "+str(Module.spanish_gaps(m).slice(0,3)))
-		check(m.sources.any(func(s): return s.jurisdiction=="New South Wales") and m.sources.any(func(s): return s.type=="law" and s.jurisdiction=="United States (federal OSHA)") and m.sources.all(func(s): return s.checked=="2026-12-21") and not m.disagreements.is_empty(),id+": New South Wales and federal OSHA texts, dated, with disagreements")
+		check(m.sources.any(func(s): return s.jurisdiction=="New South Wales") and m.sources.any(func(s): return s.type=="law" and s.jurisdiction=="United States (federal OSHA)") and m.sources.all(func(s): return s.checked=="2026-12-21" or (id.begins_with("wa11") and s.checked=="2026-12-23")) and not m.disagreements.is_empty(),id+": New South Wales and federal OSHA texts, dated, with disagreements")
 		check(JSON.stringify(m.scope).contains("Not reviewed by a qualified person") and JSON.stringify(m.scope).contains("not a work"),id+": not reviewed, not a work procedure")
 		var all: Dictionary={}
 		for s in m.scenarios+[m.follow_up_case]:
@@ -429,6 +429,23 @@ func plant_hazards_2() -> void:
 	var wa: Dictionary=load_module("wa11-mobile-plant-and-people")
 	check(Module.check_task(wa,"s2",{"values":{"low":66,"high":72,"over":6}},"en").items.all(func(i): return i.ok),"WA11: the report's printed heights")
 	check(Module.check_task(wa,"s2",{"values":{"low":59.5}},"en").metrics.get("misconception.forgets_lift",false),"WA11: leaving out the carry height is explained")
+	# SafeWork NSW pallet racking guide, as printed: a brace at most 10 mm out over 1 m, formal inspections at most 12 months apart.
+	# University of Queensland guideline, clause 14: no stock is taken off until a competent person has assessed the damage.
+	var walk: Dictionary=Module.scenario(wa,"r1")
+	check(JSON.stringify(walk.sheet).contains("10 mm out over a 1 m") and walk.imperfect.en.contains("at least every 12") and 4*1150>4000 and 3*1150<=4000,"WA11: the racking limits, and four pallets overload the bay where three do not")
+	for given in [["bent.act","unload",false],["bent.act","stop",true],["brace.act","use",false],["slight.act","use",true]]:
+		var seen: Dictionary=right_response(wa,"r1")
+		seen.state.cells[given[0]]=given[1]
+		check(Module.check_task(wa,"r1",seen,"en").metrics["ok."+given[0]]==given[2],"WA11 racking: %s %s" % [given[0],given[1]])
+	# SA7: 29 CFR 1910.147(b) and (d)(5): energy left behind one locked switch is found, and each kind is named when missed.
+	var press: Dictionary=load_module("sa7-energy-isolation")
+	for source in ["oil","ram","air","spring","die"]:
+		var walked: Dictionary=right_response(press,"e1")
+		walked.state.cells[source+".left"]="held"
+		check(Module.check_task(press,"e1",walked,"en").metrics.get("misconception.main_switch_is_all",false),"SA7: the missed energy is shown: "+source)
+	# SA24: NSW plant code 4.1: guarding is as hard to bypass as is reasonably practicable. A beaten design is never accepted.
+	var guards: Dictionary=Module.register_spec(load_module("sa24-machine-guarding"),"b1").answer.cells
+	for design in ["fixed","simple","coded","stop"]: check((guards[design+".result"].accept==["beaten"])==(guards[design+".use"].accept==["again"]),"SA24: a design that was beaten is changed and tested again: "+design)
 	# SA26 published sum: Yale fall clearance sample, 6 + 3 1/2 + 6 + 3 = 18 1/2 ft, and 14 1/2 ft with a retractable line.
 	var ht: Dictionary=load_module("sa26-work-at-height")
 	check(Module.check_task(ht,"s2",{"values":{"lanyard":18.5,"retract":14.5,"short":2.5}},"en").items.all(func(i): return i.ok),"SA26: the printed clearance figures")
