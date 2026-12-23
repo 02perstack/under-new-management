@@ -13,6 +13,10 @@
 		"reviewer": "",
 		"date": ""
 	},
+	"floor_task": {
+		"en": "In a workplace that tracks stock by lot, such as the picking shift, open \"Menu\", then \"Inventory ledger\", then \"Set reorder rule\". Order point: what you use while you wait, plus a little extra. Order quantity: one bin. The shift report then shows the minutes without stock and the money tied up.",
+		"es": "En un centro que lleva las existencias por lotes, como el turno de picking, abre «Menú», luego «Libro de inventario» y luego «Fijar la regla de pedido». Punto de pedido: lo que gastas mientras esperas y un poco más. Cantidad: una caja. El informe del turno muestra después los minutos sin existencias y el dinero inmovilizado."
+	},
 	"prior_knowledge": {
 		"en": "Reorder point and safety stock (SU1), takt time (LE13).",
 		"es": "Punto de reorden y existencias de seguridad (SU1), takt (LE13)."

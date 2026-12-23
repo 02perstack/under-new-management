@@ -13,6 +13,10 @@
 		"reviewer": "",
 		"date": ""
 	},
+	"floor_task": {
+		"en": "Open \"Business\", then \"Finance desk\", then \"Capital plan\". Plan two projects and book the same worker to install both. Which project now waits for the other, and what finish does that leave you? A second worker, or the other order, may help.",
+		"es": "Abre «Negocio», luego «Mesa de finanzas» y luego «Plan de inversión». Planifica dos proyectos y asigna la misma persona para instalar los dos. ¿Qué proyecto espera ahora al otro y cuándo terminas? Quizá ayude otra persona, o el orden contrario."
+	},
 	"prior_knowledge": {
 		"en": "Adding and subtracting hours on a clock. No earlier lesson is needed.",
 		"es": "Sumar y restar horas en un reloj. No hace falta ninguna lección anterior."

@@ -13,6 +13,10 @@
 		"reviewer": "",
 		"date": ""
 	},
+	"floor_task": {
+		"en": "Walk your own floor from the last machine back to the first and write down how many orders wait before each. Then open \"Menu\", then \"Constraint and flow\", then \"Value stream map\", and compare. Is most of the time waiting there too?",
+		"es": "Recorre tu propia planta de la última máquina a la primera y apunta cuántos pedidos esperan ante cada una. Luego abre «Menú», después «Restricción y flujo» y después «Mapa de la cadena de valor», y compara. ¿También ahí casi todo el tiempo es espera?"
+	},
 	"prior_knowledge": {
 		"en": "The eight wastes (LE2). Dividing and percentages.",
 		"es": "Los ocho desperdicios (LE2). Divisiones y porcentajes."
