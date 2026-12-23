@@ -1,0 +1,165 @@
+extends "res://tests/test_case.gd"
+## Design review 2026-12 no. 10: from the fourth campaign shift on, one known problem a shift, announced the evening before.
+## ACC-4660 rules of the forecast, ACC-4661 save and load, ACC-4662 where it never applies, ACC-4663 the card.
+const Model=preload("res://game/sim/simulation.gd")
+const Balance=preload("res://game/sim/economy_balance.gd")
+const Save=preload("res://game/sim/save_store.gd")
+const Problems=preload("res://game/sim/shift_problems.gd")
+const Card=preload("res://game/ui/shift_problem_card.gd")
+const L=preload("res://game/ui/localization.gd")
+
+## The evenings of one campaign, one model per closed shift.
+func evenings(origin: int, run_seed: int, shifts: int) -> Array:
+	var kept: Array=[]
+	Balance.run_campaign(origin,1,"sensible",false,Callable(),func(model): kept.append(model.copy_model()),shifts,run_seed)
+	return kept
+
+func play(model) -> void:
+	Balance.order_to_target(model,int(model.s.business.sector),16)
+	while not model.shift_ended():
+		Balance.maintain(model)
+		model.tick()
+
+## `evening` with tomorrow's problem replaced by this kind, or null when that shop has no such problem.
+func with_kind(evening, kind: String):
+	var model=evening.copy_model()
+	var problem: Dictionary=Problems.draw(model,kind,func(_purpose,_size): return 0)
+	if problem.is_empty(): return null
+	model.s.business.get_or_add(Problems.KEY,{}).next=problem.merged({"shift":int(model.s.business.shift)+1,"answer":""})
+	return model
+
+func run() -> void:
+	L.install()
+	L.select_locale("en")
+	var nights: Array=evenings(1,7,7)
+	rules(nights)
+	elsewhere(nights)
+	saving(nights)
+	stop(nights[2])
+	await card(nights[2])
+	for kind in Problems.KINDS:
+		check(Card.ANSWERS[kind].keys().slice(1)==Problems.ANSWERS[kind].keys() and Problems.ANSWERS[kind].size()>=2,kind+" has at least two answers, each with words")
+		for answer in Card.ANSWERS[kind].values():
+			for text in answer: check(L.spanish_entry(text)!="","no Spanish for: "+text)
+	if failures.is_empty(): print("PASS: shift problems, %d checks" % checks)
+	else:
+		for failure in failures: print("FAIL: "+failure)
+	quit(0 if failures.is_empty() else 1)
+
+func rules(nights: Array) -> void:
+	var last: String=""
+	for model in nights:
+		var shift: int=int(model.s.business.shift)
+		var next: Dictionary=Problems.record(model).get("next",{})
+		check(shift>=3 or next.is_empty(),"shift %d is taught without a problem" % (shift+1))
+		check(next.is_empty() or (int(next.shift)==shift+1 and next.kind!=last),"never the same kind two shifts in a row: shift %d %s" % [shift+1,str(next)])
+		last=str(next.get("kind",""))
+		check(Problems.forecast(model)==Problems.forecast(model.copy_model()),"the same evening gives the same forecast")
+		check(model.state_problem().is_empty(),model.state_problem())
+	check(not Problems.tomorrow(nights[2]).is_empty(),"the third evening announces the first problem")
+	var kinds: Dictionary={}
+	for run_seed in 40:
+		var model=nights[2].copy_model()
+		model.s.business[Problems.KEY]={"seed":run_seed}
+		var problem: Dictionary=Problems.forecast(model)
+		kinds[str([problem.kind,problem.get("station",-1),problem.from])]=true
+	check(kinds.size()>=4,"another run meets another problem: %d different first problems in 40 runs" % kinds.size())
+
+func elsewhere(nights: Array) -> void:
+	var finale=nights[2].copy_model()
+	finale.s.business.chapters.finale_ready=true
+	check(Problems.tomorrow(finale).is_empty(),"the finale has its own disruption, so nothing is announced")
+	var replay=nights[2].copy_model()
+	replay.s.business.chapters.replay_next="fabrication"
+	check(Problems.tomorrow(replay).is_empty(),"nothing is announced for a replayed chapter")
+	Problems.choose(nights[2].copy_model(),"")
+	replay.next_business_shift()
+	check(replay.s.business.chapters.current.get("replay",false) and Problems.record(replay).get("now",{}).is_empty() and not replay.s.stations.any(func(station): return station.has("outages") and not station.outages.is_empty()),"a replayed chapter opens without the problem")
+	for mode in ["sandbox","no chapters"]:
+		var model=Model.new()
+		if mode=="sandbox": model.start_sandbox(1)
+		else: model.start_business(1,1,false)
+		model.s.business.shift=5
+		for minute in 230: model.tick()
+		check(not model.s.business.has(Problems.KEY),"no problem in a business of the kind: "+mode)
+
+func saving(nights: Array) -> void:
+	var evening=nights[2].copy_model()
+	var middle=evening.copy_model()
+	middle.next_business_shift()
+	for minute in 60: middle.tick()
+	for model in [evening,middle]:
+		var loaded=Model.new()
+		loaded.s=Save.SaveValidation.normalize(JSON.parse_string(JSON.stringify(model.s)))
+		check(loaded.state_problem().is_empty(),"a saved shift problem loads: "+loaded.state_problem())
+		check(Problems.record(loaded)==Problems.record(model),"and is the same problem")
+	var old=evening.copy_model()
+	old.s.business.erase(Problems.KEY)
+	check(old.state_problem().is_empty() and Problems.tomorrow(old).is_empty(),"an older save has no announcement and loads")
+	old.next_business_shift()
+	check(Problems.record(old).get("now",{}).is_empty(),"so its next shift holds no surprise")
+	play(old)
+	check(not Problems.record(old).get("next",{}).is_empty(),"and its first problem is announced that evening")
+	for damage in [{"kind":"meteor"},{"shift":9},{"answer":"bribe"},{"minutes":-1}]:
+		var broken=evening.copy_model()
+		broken.s.business[Problems.KEY].next.merge(damage,true)
+		check(not broken.state_problem().is_empty(),"a damaged record is refused: "+str(damage))
+
+func stop(evening) -> void:
+	var results: Dictionary={}
+	for answer in ["","later","tonight"]:
+		var model=with_kind(evening,"stop")
+		var cash: float=model.s.cash
+		Problems.choose(model,answer)
+		check(model.s.cash==cash,"a choice is not paid in the evening")
+		model.next_business_shift()
+		var now: Dictionary=Problems.record(model).now
+		check(cash-model.s.cash==Problems.ANSWERS.stop.get(answer,0),"it is paid as the shift opens")
+		var windows: Array=model.s.stations[int(now.station)].get("outages",[])
+		check(windows.size()==(0 if answer=="tonight" else 1),"the stop is on the machine unless it was done overnight")
+		if answer=="later": check(windows[0][1]==model.shift_limit(),"a moved stop ends with the shift")
+		play(model)
+		results[answer]=Problems.result(model)
+		check(model.state_problem().is_empty(),model.state_problem())
+	check(results[""].hit>results.later.hit and results.tonight.hit==0,"fewer orders still need the machine at the end: "+str(results))
+	check(results.tonight.late==0,"nothing is late because of a stop that did not happen")
+	var poor=with_kind(evening,"stop")
+	Problems.choose(poor,"tonight")
+	set_cash(poor,100)
+	poor.next_business_shift()
+	check(poor.s.cash==100 and Problems.record(poor).now.answer=="","without the cash the problem stands as announced")
+	set_cash(poor,0)
+
+func card(evening) -> void:
+	root.size=Vector2i(1440,900)
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	game.shell.launch(1,false)
+	check(game.model.s.business[Problems.KEY].has("seed"),"a new campaign gets its own run seed")
+	game.model=with_kind(evening,"stop")
+	game.ghost=game.model.copy_model()
+	game.show_report()
+	for frame in 6: await process_frame
+	var page=game.session_panels.comparison
+	var shown: Control=page.get_node("TomorrowCard")
+	check(shown.find_child("Announcement",true,false).text.begins_with("TOMORROW: "),"the card says what comes")
+	check(shown.get_global_rect().end.y<=game.report_scroll.get_global_rect().end.y,"the whole card is in view at 1440x900 without scrolling: %s in %s" % [shown.get_global_rect(),game.report_scroll.get_global_rect()])
+	var before: float=game.model.s.cash
+	shown.find_child("TryTomorrow",true,false).pressed.emit()
+	await process_frame
+	shown=page.get_node("TomorrowCard")
+	check(shown.find_child("Answer_none",true,false).text.contains("On a copy: ") and game.model.s.cash==before and game.model.shift_ended(),"trying it changes a copy only")
+	shown.find_child("Answer_tonight",true,false).pressed.emit()
+	await process_frame
+	shown=page.get_node("TomorrowCard")
+	check(Problems.tomorrow(game.model).answer=="tonight" and shown.find_child("Answer_tonight",true,false).button_pressed and shown.find_child("Answer_none",true,false).text.contains("On a copy: "),"the choice is marked and the trial is remembered")
+	game.business_action("next_business_shift")
+	check(game.mission.text.contains("serviced last night") and game.status.text.contains("serviced last night"),"the new shift opens with the problem in its briefing: "+game.status.text)
+	while not game.model.shift_ended():
+		game.model.tick()
+		game.ghost.tick()
+	game.show_report()
+	await process_frame
+	check(page.get_node("ProblemResult").text.contains("cost you no order"),"the next evening says what the preparation did: "+page.get_node("ProblemResult").text)
+	game.queue_free()

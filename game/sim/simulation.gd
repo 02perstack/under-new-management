@@ -7,6 +7,7 @@ const MachineServices=preload("res://game/sim/machine_services.gd")
 const SiteAreas=preload("res://game/sim/site_areas.gd")
 const Practice=preload("res://game/sim/supervised_practice.gd")
 const Chapters=preload("res://game/sim/campaign_chapters.gd")
+const ShiftProblems=preload("res://game/sim/shift_problems.gd")
 const FlowMetrics=preload("res://game/sim/flow_metrics.gd")
 const ScenarioTimeline=preload("res://game/sim/scenario_timeline.gd")
 const Zones=preload("res://game/sim/planner_zones.gd")
@@ -1887,6 +1888,7 @@ func next_business_shift() -> String:
 		s.jobs.append(new_order(first+slot,slot))
 	configure_contract(first,orders)
 	Chapters.open_shift(self,first)
+	ShiftProblems.open_shift(self)
 	release_booked_bid()
 	SalesPipeline.next_shift(self)
 	log_event("Shift %d starts in %s. Customer trust %d/6." % [business.shift,SECTORS[business.sector],business.trust])
@@ -4300,6 +4302,7 @@ static func systems() -> Array[Dictionary]:
 		{name="player campaign",valid=func(st): return PlayerCampaign.valid(st)},
 		{name="scenario timeline",valid=func(st): return ScenarioTimeline.valid_state(st,SHIFT_LENGTH)},
 		{name="chapter",valid=func(st): return Chapters.valid_state(st)},
+		{name="shift problem",valid=func(st): return ShiftProblems.valid_state(st),advance=func(sim): ShiftProblems.advance(sim)},
 		{name="warehouse",valid=func(st): return Warehouse.valid_state(st,MAX_SITE_SIZE,SHIFT_LENGTH)},
 		{name="shipping",valid=func(st): return Shipping.valid_state(st,SHIFT_LENGTH)},
 		{name="safety incident",valid=func(st): return SafetyIncidents.valid_state(st,SHIFT_LENGTH,MAX_SITE_SIZE)},
