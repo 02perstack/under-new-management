@@ -4,6 +4,7 @@ const Units=preload("res://game/sim/units.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const Partial=preload("res://game/sim/partial_blueprints.gd")
 const L=preload("res://game/ui/localization.gd")
+const DialogFit=preload("res://game/ui/dialog_fit.gd")
 const Sound=preload("res://game/audio/workshop_audio.gd")
 const BLUEPRINT_PATH="user://factory_blueprint.json"
 const LIBRARY_PATH="user://factory_blueprints.json"
@@ -91,6 +92,7 @@ func open_blueprints() -> void:
 	blueprints=load_library()
 	refresh_selector(0)
 	popup_centered(Vector2i(560,540))
+	DialogFit.settle(weakref(self))
 	blueprint_name.grab_focus.call_deferred()
 
 
@@ -107,6 +109,7 @@ func receive_region(area: Rect2i) -> void:
 	refresh_selector(0)
 	blueprint_name.text=""
 	popup_centered(Vector2i(560,540))
+	DialogFit.settle(weakref(self))
 	blueprint_name.grab_focus.call_deferred()
 	update_summary()
 

@@ -41,7 +41,10 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const WRITE_OFF_REASONS=["Damaged","Unrecorded use","Lost or stolen","Cause unknown"]
 const Ledger=preload("res://game/sim/inventory_policy.gd")
+const LoadPlan=preload("res://game/sim/load_plan.gd")
 const Tracking=preload("res://game/sim/stock_tracking.gd")
+const Recall=preload("res://game/sim/recall_notice.gd")
+const OrderPath=preload("res://game/ui/order_path.gd")
 const Rules=preload("res://game/sim/scheduling.gd")
 const Policy=preload("res://game/sim/release_policy.gd")
 const Receiving=preload("res://game/sim/receiving.gd")
@@ -508,10 +511,11 @@ func stock_order(order: Dictionary) -> String:
 	var result: Dictionary=Ledger.complete_work_order(ledger(),order,minute(),Ledger.first_zone(ledger(),"finished"))
 	return done(result.error) if result.has("error") else L.f("WO %d made %s as %s.",[int(order.id)+1,amount(result.lot.item,int(result.lot.quantity)),lot_name(int(result.lot.id))])
 
-## Floor orders a stock shipment may bill: unbilled in full, not started on the floor, and the order the shipment is for if one was named.
+## Floor orders a stock shipment may bill: unbilled in full, not started on the floor, not shipped by the outbound desk, and
+## the order the shipment is for if one was named.
 func billable_orders(item: String, shipment: String="") -> Array:
 	var named: Array=ledger().lots.filter(func(entry): return entry.state=="shipped" and entry.shipment==shipment and entry.item==item and entry.has("order")).map(func(entry): return int(entry.order))
-	return main.model.s.jobs.filter(func(job): return job.status!="Delivered" and not job.has("payment_due") and int(job.get("started",-1))<0 and job.get("ledger_item",item)==item and (named.is_empty() or int(job.id) in named))
+	return main.model.s.jobs.filter(func(job): return job.status!="Delivered" and not job.has("payment_due") and int(job.get("started",-1))<0 and job.get("ledger_item",item)==item and not LoadPlan.from_stock(main.model,str(job.get("outbound_order",""))) and (named.is_empty() or int(job.id) in named))
 
 func open_ship(lot_id: int, reopen: Callable) -> ConfirmationDialog:
 	var entry: Dictionary=Ledger.lot(ledger(),lot_id)
@@ -556,8 +560,11 @@ func grade_return(lot_id: int, saleable: int, repairable: int, rejected: int, by
 	var entry: Dictionary=Ledger.lot(ledger(),lot_id)
 	var result: Dictionary=Ledger.grade_return(ledger(),lot_id,saleable,repairable,rejected,by,minute())
 	if result.has("error"): return done(result.error)
-	var credit: int=main.model.credit_shipment_return(str(entry.shipment),str(entry.item),saleable+repairable) if main.model.s.has("finance") else 0
-	return L.f("Graded: %d saleable, %d repairable, %d rejected. Credit %s.",[saleable,repairable,rejected,L.money(credit)])
+	var recalled: bool=Ledger.under_recall(ledger(),lot_id)
+	var sold: Dictionary=entry
+	while sold.state!="shipped" and int(sold.parent)>=0: sold=Ledger.lot(ledger(),int(sold.parent))
+	var credit: int=main.model.credit_shipment_return(str(entry.shipment),str(entry.item),saleable+repairable+(rejected if recalled else 0),int(sold.get("order",-1))) if main.model.s.has("finance") else 0
+	return L.f("Graded: %d saleable, %d repairable, %d rejected. Credit %s.",[saleable,repairable,rejected,L.money(credit)])+(" "+L.t("Recalled: every unit is credited and none goes back on sale.") if recalled else "")
 
 func authoriser_field() -> Dictionary:
 	return {"name":L.t("Authorised by"),"options":Ledger.RETURN_AUTHORISERS.map(func(name): return L.t(name))}
@@ -883,7 +890,8 @@ func lot_line(entry: Dictionary) -> String:
 	var supplier: String=" · %s %s" % [entry.supplier,entry.supplier_lot] if not str(entry.supplier).is_empty() else ""
 	var po: String=" · PO %d" % (int(entry.po)+1) if int(entry.po)>=0 else ""
 	var why: String=" · "+L.dynamic(str(entry.reason)) if entry.has("reason") and not str(entry.reason).is_empty() else ""
-	return "  %s · %s · %s · %s%s%s%s" % [lot_name(int(entry.id)),entry.item,amount(entry.item,int(entry.quantity)),state_word(entry.state)+" · "+where,supplier,po,why]
+	var packed: String=" · "+L.f("load %s",entry.load) if entry.has("load") else ""
+	return "  %s · %s · %s · %s%s%s%s%s" % [lot_name(int(entry.id)),entry.item,amount(entry.item,int(entry.quantity)),state_word(entry.state)+" · "+where,packed,supplier,po,why]
 
 # ---------------------------------------------------------------- clipboard pages
 
@@ -1063,6 +1071,9 @@ func recall_block(lines: Array, reopen: Callable) -> void:
 			[roundi(where.stock),roundi(where.wip),roundi(where.products),roundi(where.external),roundi(where.returned),roundi(where.sent_back),roundi(where.scrapped)]))
 		lines.append("    "+L.f("%d of %d received units accounted for · %d unaffected%s",[roundi(where.total),roundi(where.expected),int(where.unaffected),
 			" · "+L.t("mixed batches held whole") if where.mixed else ""]))
+		var customers: Array=[]
+		recall_customers(customers,"recall",id,reopen)
+		lines.append_array(customers.map(func(line): return "    "+line))
 		if entry.has("requalified"):
 			lines.append("    "+L.f("Supplier requalified by %s: %s",[entry.requalified.by,L.dynamic(entry.requalified.evidence)]))
 		elif entry.trigger=="supplier":
@@ -1080,6 +1091,90 @@ func recall_block(lines: Array, reopen: Callable) -> void:
 		if not supplier.is_empty():
 			main.report_dialogs.report_link(L.f("Recall lot %s for a supplier failure",supplier_lot),func(): act(start_recall(supplier,supplier_lot,"supplier"),reopen))
 
+## The message a customer gets, by what is known; it never says more than the records do (#544).
+const RECALL_MESSAGES={
+	"unknown":"“Lot %s is on hold and may be in your order. We do not know the cause yet. Please set the goods aside and do not use them. We will write again when we know more.”",
+	"fault":"“Lot %s failed %d of %d checks, and your order may have the same fault. Please stop using the goods. We can refund or replace them.”",
+	"no_fault":"“Lot %s is still on hold. We found no fault in %d checked units, but we are not certain yet. Please keep the goods aside until we confirm.”",
+	"clear":"“Lot %s is released. You can use the goods. Thank you for waiting.”"}
+const RECALL_UNKNOWNS={"unknown":"Not known yet: whether there is a fault, and what causes it.","fault":"Not known yet: how many of the shipped units have the fault.",
+	"no_fault":"Not known yet: whether the unchecked units are good."}
+
+func recall_message(kind: String, id: int, known: Dictionary) -> String:
+	var values: Array=[Recall.label(main.model,kind,id)]
+	match Recall.stage(known):
+		"fault": values.append_array([known.failures,known.checked])
+		"no_fault": values.append(known.checked)
+	return L.f(RECALL_MESSAGES[Recall.stage(known)],values)
+
+## Who already has units of a recall: what is known, what each customer was told, and what is still out (#544).
+## `kind` and `id` as in recall_notice.gd: the ledger page shows supplier recalls, the lot page a business lot.
+func recall_customers(lines: Array, kind: String, id: int, reopen: Callable) -> void:
+	shown_state=main.model.s.hash()
+	var rows: Array=Recall.rows(main.model,kind,id)
+	lines.append(L.t("CUSTOMERS WHO HAVE IT"))
+	if rows.is_empty():
+		lines.append("  "+L.t("No units have left the site."))
+		return
+	var sum: Dictionary=Recall.totals(rows)
+	lines.append("  "+L.f("Shipped %d = returned %d + replaced %d + still out %d",[sum.units,sum.returned,sum.replaced,sum.out]))
+	if Recall.record(main.model,kind,id).get("trigger","")=="drill":
+		lines.append("  "+L.t("This is a drill. No customer is told."))
+		return
+	var known: Dictionary=Recall.facts(main.model,kind,id)
+	lines.append("  "+(L.f("Known: %d of %d checked units failed.",[known.failures,known.checked]) if known.checked>0 else L.t("Known: which orders have it. No unit has been checked.")))
+	if known.held: lines.append("  "+L.t(RECALL_UNKNOWNS[Recall.stage(known)]))
+	var spent: Dictionary=Recall.costs(main.model,kind,id)
+	lines.append("  "+L.f("Cost so far: refunds %s · replacements %s",[L.money(roundi(spent.refunds/100.0)),L.money(roundi(spent.replacements/100.0))]))
+	var untold: Array=rows.filter(func(row): return Recall.notice_issue(main.model,kind,id,row.ref,true).is_empty())
+	if not untold.is_empty(): lines.append("  "+L.f("Message ready to send: %s",recall_message(kind,id,known)))
+	if untold.size()>1:
+		main.report_dialogs.report_link(L.f("Tell all %d customers now",untold.size()),func():
+			for row in untold: Recall.decide(main.model,kind,id,row.ref,true)
+			act(L.f("%d customers told.",untold.size()),reopen)).tooltip_text=recall_message(kind,id,known)
+	var records: Array=[]
+	for row in rows:
+		var ref: int=row.ref
+		var name: String=L.f("Order %02d",row.order+1) if row.shipment.is_empty() else L.f("Shipment %s",row.shipment)
+		var who: String=OrderPath.customer(main.model.s.jobs[row.order]) if row.order>=0 else L.t("customer not named")
+		lines.append("  "+L.f("%s · %s · shipped %d · still out %d",[name,who,row.units,row.out])+(" · "+L.t("replacement on its way") if row.pending else ("" if row.arrived else " · "+L.t("In transit"))))
+		var said: Array=Recall.notices(main.model,kind,id,ref)
+		var told: Dictionary=Recall.last_told(main.model,kind,id,ref)
+		if not told.is_empty():
+			lines.append("    "+L.f("Told at minute %d: %s",[int(told.minute),recall_message(kind,id,told)]))
+			if not Recall.same_facts(told,known): lines.append("    "+L.t("You know more now than this customer does."))
+		elif not said.is_empty(): lines.append("    "+L.f("Not told. Waiting for more facts since minute %d.",int(said.back().minute)))
+		else: lines.append("    "+L.t("Not told."))
+		if Recall.notice_issue(main.model,kind,id,ref,true).is_empty():
+			main.report_dialogs.report_link(L.f("%s: tell the customer now",name),func(): recall_act(Recall.decide(main.model,kind,id,ref,true),L.f("%s: customer told.",name),reopen)).tooltip_text=recall_message(kind,id,known)
+		if Recall.notice_issue(main.model,kind,id,ref,false).is_empty():
+			main.report_dialogs.report_link(L.f("%s: wait for more facts",name),func(): recall_act(Recall.decide(main.model,kind,id,ref,false),L.f("%s: waiting. The customer has not been told.",name),reopen))
+		if Recall.remedy_issue(main.model,kind,id,ref).is_empty(): recall_remedies(kind,id,row,name,reopen)
+		if not row.customer.is_empty() and row.customer not in records and main.model.is_business():
+			records.append(row.customer)
+			lines.append("    "+L.dynamic(main.model.customer_relationship_line(row.customer)))
+	if main.model.is_business():
+		lines.append("  "+L.t("Telling a customer costs nothing and does not change its record. A refund gives the price back. A replacement is a normal order at no charge: it uses material and crew time, and arrives on time or late like any other."))
+
+## Refund and replacement go through the return and shipping rules the site already has.
+func recall_remedies(kind: String, id: int, row: Dictionary, name: String, reopen: Callable) -> void:
+	var ref: int=row.ref
+	if kind=="recall":
+		main.report_dialogs.report_link(L.f("Book a customer return from %s…",row.shipment),func(): open_take_return(row.shipment,row.item,row.out,reopen))
+		main.report_dialogs.report_link(L.f("%s: send replacements from good stock",name),func():
+			var sent: Dictionary=Recall.replace(main.model,kind,id,ref)
+			recall_act(sent.get("error",""),"" if sent.has("error") else L.f("%d replacement units sent.",int(sent.lot.quantity)),reopen))
+		return
+	var job: Dictionary=main.model.s.jobs[ref]
+	if main.model.s.has("finance") and job.has("payment_due"):
+		main.report_dialogs.report_link(L.f("%s: take it back and refund %s",[name,L.money(int(job.price))]),func(): act(L.dynamic(main.model.accept_customer_return(ref)),reopen))
+	if main.model.is_business() and not job.has("components"):
+		main.report_dialogs.report_link(L.f("%s: replace at no charge (about %s of material)",[name,L.money(Model.QuoteModel.bill_cost(main.model,job))]),func():
+			recall_act(Recall.replace(main.model,kind,id,ref).get("error",""),L.f("%s: replacement order raised.",name),reopen))
+
+func recall_act(issue: String, success: String, reopen: Callable) -> void:
+	act(success if issue.is_empty() else L.dynamic(issue),reopen)
+
 func start_recall(supplier: String, supplier_lot: String, trigger: String) -> String:
 	var result: Dictionary=Ledger.open_recall(ledger(),supplier,supplier_lot,"Traceability drill." if trigger=="drill" else "Supplier quality failure.",recall_owner(),trigger,minute())
 	if result.has("error"): return L.dynamic(result.error)
@@ -1093,7 +1188,7 @@ func lot_actions(entry: Dictionary, reopen: Callable) -> void:
 			else: main.report_dialogs.report_link(L.f("Inspect %s…",lot_name(id)),func(): open_inspect(id,reopen))
 		"returned":
 			if entry.origin=="customer_return": main.report_dialogs.report_link(L.f("Send %s to inspection…",lot_name(id)),func(): open_inspect_return(id,reopen))
-		"available","reserved","finished":
+		"available","reserved","finished" when not entry.has("load"):
 			main.report_dialogs.report_link(L.f("Move %s…",lot_name(id)),func(): open_move(id,reopen))
 			if entry.state=="available": main.report_dialogs.report_link(L.f("Hold %s…",lot_name(id)),func(): open_hold(id,reopen))
 			if entry.state=="finished": main.report_dialogs.report_link(L.f("Ship %s…",lot_name(id)),func(): open_ship(id,reopen))
@@ -1156,6 +1251,9 @@ func trace_lines(lot_id: int) -> Array[String]:
 func show_trace(lot_id: int, back: Callable=Callable()) -> void:
 	page_start("STOCK TERMINAL")
 	main.report_text.text="\n".join(trace_lines(lot_id))
+	for id in Ledger.descendants(ledger(),lot_id):
+		var load_id: String=str(Ledger.lot(ledger(),int(id)).get("load",""))
+		if not load_id.is_empty(): main.report_dialogs.report_link(L.f("Open load %s",load_id),func(): main.freight_surface.show_load(load_id))
 	main.report_dialogs.report_link(L.t("Back to the inventory ledger"),back if back.is_valid() else show_ledger)
 
 # ---------------------------------------------------------------- dialogs

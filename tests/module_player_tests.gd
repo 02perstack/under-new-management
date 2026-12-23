@@ -13,6 +13,16 @@ const L=preload("res://game/ui/localization.gd")
 func find(node: Node, node_name: String) -> Node:
 	return node.find_child(node_name,true,false)
 
+## Every name and word in a scenario's data.
+func data_words(value) -> Array:
+	if value is String: return [value]
+	var out: Array=[]
+	if value is Dictionary:
+		for key in value: out.append_array([str(key)]+data_words(value[key]))
+	elif value is Array:
+		for entry in value: out.append_array(data_words(entry))
+	return out
+
 func run() -> void:
 	L.install()
 	L.select_locale("en")
@@ -108,9 +118,20 @@ func run() -> void:
 	text=" ".join(es.find_children("*","Label",true,false).map(func(l): return l.text))
 	check(text.contains("Borrador, no revisado por una persona cualificada; fuentes aún sin registrar") and not text.contains("Draft, not reviewed by a qualified person; sources not yet recorded"),"the screen shows Spanish when Spanish is chosen")
 	check(find(es,"CheckButton").text!="Check my answer","screen words are translated")
+	# ACC-4284: every figure name and word a shipped module shows as data has Spanish; codes such as A or H1 stay.
+	for id in Module.list():
+		var shipped: Dictionary=Module.load_file(Module.DIR+id+".json").module
+		var untouched: String=JSON.stringify(shipped)
+		for s in shipped.scenarios+[shipped.follow_up_case]:
+			if s.has("sheet"): continue
+			for word in data_words(s.get("data",{})): check(word.length()<=2 or word=="start" or L.has_spanish(word.left(1).to_upper()+word.substr(1).replace("_"," ")),"ACC-4284: %s %s has no Spanish for the figure \"%s\"" % [id,s.id,word])
+			var shown: String="\n".join(Player.data_lines(s.get("data",{})))
+			check(not shown.contains("_") and not shown.contains("{") and not shown.contains("true") and not shown.contains("false"),"ACC-4284: no raw data on the page: %s %s" % [id,s.id])
+		check(JSON.stringify(shipped)==untouched,"showing the data does not change it: "+id)
+	check(Player.data_lines({"fixed_cost":20000.0,"rate":0.1,"runs":[{"hours":200.0,"failed":true}],"scores":{"H1":[12.0,15.0]}})==(["Costo fijo: 20.000","Tasa: 0,1","Periodos en marcha:","  1. Horas 200, Averiado sí","Puntuaciones:","  H1: 12 · 15"] as Array[String]),"ACC-4284: names, numbers and yes or no are Spanish: "+str(Player.data_lines({"fixed_cost":20000.0,"rate":0.1,"runs":[{"hours":200.0,"failed":true}],"scores":{"H1":[12.0,15.0]}})))
 	L.select_locale("en")
 	if failures.is_empty():
-		print("PASS: module player %d checks: ACC-1860 ACC-1861 ACC-4100 ACC-4101" % checks)
+		print("PASS: module player %d checks: ACC-1860 ACC-1861 ACC-4100 ACC-4101 ACC-4284" % checks)
 		quit(0)
 	else:
 		for failure in failures: printerr(failure)

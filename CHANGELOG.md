@@ -2,6 +2,29 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Customers in a recall, four more dilemmas, and your own campaign (22 December)
+- On a site with an inventory ledger, the outbound desk packs customer orders from named finished lots, and only of the revision the order asks for.
+- The outbound desk now has links to pack an order, book a truck and record a delivery.
+- Orders, loads, lots and the week's revenue now link to each other.
+- Two orders for the same revision on one truck are each invoiced for their own units.
+- A loaded truck that is released too late counts as missed, so it can be booked again.
+- In a small window the order book, notices, cards and guide text are larger, and the shift plan, experiment desk and blueprint library no longer run off the screen.
+- On a phone held sideways the small captions on the floor are readable.
+- A phone held upright now asks you, once, to turn it sideways.
+- Put a material lot on hold and its page now shows which customers already have it. Tell each one early or wait for more facts, then refund or replace the goods, and see what it costs.
+- Four more dilemmas in the case files, as drafts nobody has reviewed: a supplier's gift, a fault in goods already delivered, a written warning that is wanted today, and someone who speaks up. There are no points; you see what your choices caused and what each road gains and costs.
+- Keep a private practice journal: write a short note beside a lesson or case, and read, change or delete it later. Notes stay on your device and are in no save, report or export.
+- Check what you already know before a method module. It uses the module's own questions, saves nothing and changes no score.
+- Method modules say how long ago you last practised a skill, and let you do it again.
+- The figures in method module scenarios have Spanish names and read as plain text.
+- Make your own product in the site designer: name it, set its material, price, steps and minutes, add orders for it and play the shift that makes it.
+- Make your own campaign: put two or more of your own or imported scenarios in an order, play them one after another, and save the campaign as a pack file for another player.
+- The Orders dialog in the site designer keeps a route that uses other machines, and more of it is in Spanish.
+- Role days and dilemmas show their whole story in a small window and on a phone, without opening Details first.
+- A second site can be opened and entered after huddles, handovers, appointments, talks, lessons and audits, and is never paid for when it could not be entered. Each site keeps its own.
+- Role days say so in plain words when a choice could not be carried out.
+- The build catalogue fits again after a phone is turned.
+
 ## The rest of the game in Spanish (22 December)
 - Changing the language in a running game now changes every panel at once; before, the business panel and some others kept the old language until a restart.
 - Audit lines of a role day name each action in words instead of a code, in English and Spanish.

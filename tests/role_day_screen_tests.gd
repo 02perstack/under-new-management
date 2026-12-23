@@ -43,7 +43,7 @@ func run() -> void:
 	check(safe.goals.all(func(goal): return goal.met),"the safe day meets every goal: "+str(safe.goals))
 	check(careless.goals.all(func(goal): return not goal.met),"saying nothing meets none: "+str(careless.goals))
 	var override: Dictionary=RoleDay.play(ID,[0,1,1])
-	check(override.counts.restarts==0 and override.log.any(func(line): return line.contains("Restart needs")),"the operator cannot restart it: "+str(override.log))
+	check(override.counts.restarts==0 and override.refusals.any(func(line): return line.contains("Restart needs")),"the operator cannot restart it: "+str(override.log))
 	check(RoleDay.play(ID,SAFE,true).debrief!=safe.debrief,"the debrief has Spanish")
 	check(safe.debrief.find("{")<0,"no unfilled placeholder: "+safe.debrief)
 	for role in RoleDay.roles():
@@ -100,6 +100,22 @@ func run() -> void:
 		press(L.t("On the shop floor"))
 		for i in 4: await process_frame
 		check(game.report_text.text.contains(L.f("Your best: %d of %d goals.",[3,3])),"ACC-3860: the area shows the best result of each job")
+		# ACC-4320: in a small window the story stays on the page, once and in full; an ordinary page still folds its details.
+		var window: Vector2i=root.size
+		for small in [Vector2i(960,600),Vector2i(844,390)]:
+			root.size=small
+			for i in 4: await process_frame
+			Ui.show_day(game,ID,[])
+			for i in 4: await process_frame
+			var fold: Button=game.report_panel.find_child("DetailToggle",true,false)
+			var story: String=RoleDay.play(ID,[],spanish).prompt
+			check(game.report_text.is_visible_in_tree() and not fold.visible and game.report_text.text.contains(story),"the whole story is on the page at %s in %s" % [small,locale])
+			check(not game.session_panels.briefing.get_children().any(func(part): return part is Label and part.text.ends_with("…")),"no cut copy of the story stands above it at %s in %s" % [small,locale])
+			game.show_report()
+			for i in 4: await process_frame
+			check(fold.visible,"the shift report still folds its details at %s in %s" % [small,locale])
+		root.size=window
+		for i in 4: await process_frame
 		game.report_panel.hide()
 	game.queue_free()
 	await process_frame

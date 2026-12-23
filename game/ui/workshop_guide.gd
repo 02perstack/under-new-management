@@ -16,6 +16,8 @@ const Dialogs=preload("res://game/ui/dialog_fit.gd")
 const DocumentExchange=preload("res://game/ui/document_exchange.gd")
 const WorkshopUpgradeTrial=preload("res://game/sim/workshop_upgrade_trial.gd")
 const Balance=preload("res://game/sim/economy_balance.gd")
+const UiTheme=preload("res://game/ui/ui_theme.gd")
+const TALLEST=690.0  # leaves the top strip and the crew row of the 900 high canvas free
 
 var game
 var heading: Label
@@ -68,7 +70,26 @@ func setup(host) -> void:
 	dismiss_button.text="Close workshop guidance"
 	dismiss_button.pressed.connect(dismiss)
 	body.add_child(dismiss_button)
+	instruction.resized.connect(reset_size,CONNECT_DEFERRED)  # the card shrinks with its text
 	hide()
+
+## #62: larger text in a small window makes a long card taller than the screen. It gets wider first, then its text smaller,
+## until Hide help is on screen. Nothing changes at full size.
+func fit() -> void:
+	var words: int=game.hud.least_text
+	var across: float=maxf(274.0,words*17.0)
+	set_type(words,across)
+	while words>0 and get_combined_minimum_size().y>TALLEST and (across<640.0 or words>UiTheme.BODY_SIZE):
+		if across<640.0: across+=60.0
+		else: words-=1
+		set_type(words,across)
+	reset_size()
+
+func set_type(words: int, across: float) -> void:
+	theme=UiTheme.text_theme(words)
+	custom_minimum_size.x=across
+	instruction.size=Vector2(across-get_theme_stylebox("panel").get_minimum_size().x,0)  # a wrapped label is as tall as its present width makes it
+	instruction.update_minimum_size()
 
 ## #434: on a practice shift the help folds away instead of closing, so it can be asked for again.
 func dismiss() -> void:
@@ -157,7 +178,9 @@ func _process(_delta: float) -> void:
 
 func show_prompt(title: String, text: String, key: String) -> void:
 	if heading.text!=title: heading.text=title
-	if instruction.text!=text: instruction.text=text
+	if instruction.text!=text:
+		instruction.text=text
+		fit.call_deferred()
 	note_key=key
 	var action="Edit" if guide().notes.has(key) else "Record"
 	note_button.text="%s %s" % [action,key]
@@ -188,7 +211,9 @@ func show_ladder() -> void:
 	instruction.visible=not folded
 	dismiss_button.text=L.t("Show help" if folded else "Hide help") if folds() else "Close workshop guidance"
 	if heading.text!=title: heading.text=title
-	if instruction.text!=text: instruction.text=text
+	if instruction.text!=text:
+		instruction.text=text
+		fit.call_deferred()
 	note_key="hint"
 	evidence_button.visible=not folded and int(track.get("index",0))==1 and int(state.minute)==0
 	if evidence_button.visible: evidence_button.text=L.t("Skip the introduction")

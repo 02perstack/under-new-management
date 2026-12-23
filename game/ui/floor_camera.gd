@@ -573,7 +573,7 @@ func handle_floor_cursor(event: InputEventKey) -> bool:
 func keep_floor_cursor_in_view() -> void:
 	var point: Vector2=iso(Vector2(main.hover))
 	var right: float=main.extra_width+(1080.0 if main.active_drawer=="machine" else 1300.0)
-	var left: float=320.0 if main.active_drawer=="orders" else 140.0
+	var left: float=main.orders_drawer[0].get_rect().end.x-50.0 if main.active_drawer=="orders" else 140.0
 	main.pan+=Vector2(clampf(point.x,left,right),clampf(point.y,290.0,718.0))-point
 
 

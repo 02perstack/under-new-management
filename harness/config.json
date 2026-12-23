@@ -23,7 +23,8 @@
     "role_day_management_tests.gd": 300,
     "role_day_office_tests.gd": 240,
     "role_day_planning_tests.gd": 300,
-    "proof_save_tests.gd": 240
+    "proof_save_tests.gd": 240,
+    "dilemma_tests.gd": 240
   },
   "godot_suites": [
     "a3_method_tests.gd",
@@ -92,6 +93,7 @@
     "crew_wellbeing_tests.gd",
     "culture_tests.gd",
     "curriculum_catalogue_tests.gd",
+    "custom_product_tests.gd",
     "customer_account_tests.gd",
     "debrief_board_tests.gd",
     "decision_moment_ui_tests.gd",
@@ -248,9 +250,11 @@
     "plant_gap_tests.gd",
     "plant_hazard_cases_tests.gd",
     "plant_hazard_lesson_tests.gd",
+    "player_campaign_tests.gd",
     "poka_yoke_tests.gd",
     "polish_ui_tests.gd",
     "portable_save_tests.gd",
+    "practice_journal_tests.gd",
     "problem_report_tests.gd",
     "process_audit_tests.gd",
     "product_tests.gd",
@@ -276,6 +280,7 @@
     "quote_actual_tests.gd",
     "rca_evidence_tests.gd",
     "rcm_modules_tests.gd",
+    "recall_customers_tests.gd",
     "receiving_tests.gd",
     "reference_catalogue_tests.gd",
     "reference_factory_tests.gd",
@@ -621,6 +626,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "control_plan_tests.gd": {
+      "pattern": "PASS: control plan \\d+ checks: ACC-3540\\.",
+      "count": 1
+    },
     "controller_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -665,6 +674,10 @@
       "pattern": "PASS: curriculum catalogue tags",
       "count": 1
     },
+    "custom_product_tests.gd": {
+      "pattern": "PASS: a custom product is named.*ACC-4310 to ACC-4312",
+      "count": 1
+    },
     "customer_account_tests.gd": {
       "pattern": "PASS: customer account",
       "count": 1
@@ -675,10 +688,6 @@
     },
     "decision_moment_ui_tests.gd": {
       "pattern": "PASS: \\d+ decision moment screen checks",
-      "count": 1
-    },
-    "modernisation_tests.gd": {
-      "pattern": "PASS: modernisation \\d+ checks:",
       "count": 1
     },
     "delegation_tests.gd": {
@@ -693,6 +702,10 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "department_measure_tests.gd": {
+      "pattern": "PASS:\\ department\\ measure\\ \\d+\\ checks",
+      "count": 1
+    },
     "diagram_tests.gd": {
       "pattern": "PASS: diagram \\d+ checks: ACC-3410",
       "count": 1
@@ -702,7 +715,7 @@
       "count": 1
     },
     "dilemma_tests.gd": {
-      "pattern": "PASS: dilemma \\d+ checks: ACC-4102 ACC-4103",
+      "pattern": "PASS: dilemma \\d+ checks: ACC-4102 ACC-4103 ACC-4260 ACC-4261 ACC-4262 ACC-4263 ACC-4264",
       "count": 1
     },
     "dispatch_route_tests.gd": {
@@ -743,18 +756,6 @@
     },
     "equipment_dispatch_tests.gd": {
       "pattern": "PASS:\\ equipment\\ bindings,\\ dispatch\\ downtime,\\ actual\\ movement,\\ persisted\\ operating\\ costs\\ and\\ UI\\ controls\\.",
-      "count": 1
-    },
-    "department_measure_tests.gd": {
-      "pattern": "PASS:\\ department\\ measure\\ \\d+\\ checks",
-      "count": 1
-    },
-    "investment_portfolio_tests.gd": {
-      "pattern": "PASS: investment portfolio \\d+ checks",
-      "count": 1
-    },
-    "turnaround_plan_tests.gd": {
-      "pattern": "PASS: turnaround plan \\d+ checks",
       "count": 1
     },
     "executive_desk_tests.gd": {
@@ -969,6 +970,10 @@
       "pattern": "Investment appraisal: \\d+ checks, 0 failures\\.",
       "count": 1
     },
+    "investment_portfolio_tests.gd": {
+      "pattern": "PASS: investment portfolio \\d+ checks",
+      "count": 1
+    },
     "item_inventory_tests.gd": {
       "pattern": "\\bPASS\\b",
       "count": 1
@@ -1097,6 +1102,10 @@
       "pattern": "PASS: market rounds \\d+ checks: ACC-1200 ACC-1201 ACC-1202 ACC-1203 ACC-1204 ",
       "count": 1
     },
+    "market_save_tests.gd": {
+      "pattern": "PASS: ACC-3680 market save",
+      "count": 1
+    },
     "market_screen_tests.gd": {
       "pattern": "PASS: market screen \\d+ checks: ACC-964 ",
       "count": 1
@@ -1151,6 +1160,10 @@
     },
     "missed_order_recovery_tests.gd": {
       "pattern": "PASS: missed order recovery",
+      "count": 1
+    },
+    "modernisation_tests.gd": {
+      "pattern": "PASS: modernisation \\d+ checks:",
       "count": 1
     },
     "module_player_tests.gd": {
@@ -1289,6 +1302,10 @@
       "pattern": "PASS: plant hazard lesson \\d+ checks: ACC-1974",
       "count": 1
     },
+    "player_campaign_tests.gd": {
+      "pattern": "PASS: a campaign is built from installed scenarios.*ACC-4301 to ACC-4303",
+      "count": 1
+    },
     "poka_yoke_tests.gd": {
       "pattern": "PASS: poka yoke \\d+ checks: ACC-350 ",
       "count": 1
@@ -1301,8 +1318,16 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
+    "practice_journal_tests.gd": {
+      "pattern": "PASS: practice journal \\d+ checks: ACC-4280",
+      "count": 1
+    },
     "problem_report_tests.gd": {
       "pattern": "PASS: problem report",
+      "count": 1
+    },
+    "process_audit_tests.gd": {
+      "pattern": "PASS: process audit \\d+ checks: ACC-3542\\.",
       "count": 1
     },
     "product_tests.gd": {
@@ -1323,14 +1348,6 @@
     },
     "programme_checks_tests.gd": {
       "pattern": "PASS: programme checks",
-      "count": 1
-    },
-    "spanish_screens_tests.gd": {
-      "pattern": "PASS: ACC-3681 Spanish screens",
-      "count": 1
-    },
-    "market_save_tests.gd": {
-      "pattern": "PASS: ACC-3680 market save",
       "count": 1
     },
     "programme_path_tests.gd": {
@@ -1381,16 +1398,8 @@
       "pattern": "\\bPASS\\b",
       "count": 1
     },
-    "control_plan_tests.gd": {
-      "pattern": "PASS: control plan \\d+ checks: ACC-3540\\.",
-      "count": 1
-    },
     "quality_costs_tests.gd": {
       "pattern": "PASS: quality costs \\d+ checks: ACC-3541\\.",
-      "count": 1
-    },
-    "process_audit_tests.gd": {
-      "pattern": "PASS: process audit \\d+ checks: ACC-3542\\.",
       "count": 1
     },
     "quality_gates_tests.gd": {
@@ -1411,6 +1420,10 @@
     },
     "rcm_modules_tests.gd": {
       "pattern": "PASS: rcm modules \\d+ checks: ACC-1970 ACC-1971 ACC-1972 ACC-1973",
+      "count": 1
+    },
+    "recall_customers_tests.gd": {
+      "pattern": "PASS: recall customers \\d+ checks",
       "count": 1
     },
     "receiving_tests.gd": {
@@ -1761,6 +1774,10 @@
       "pattern": "PASS: soundscape trace \\d+ checks: ACC-2159 .*ACC-2160 .*ACC-2161 ",
       "count": 1
     },
+    "spanish_screens_tests.gd": {
+      "pattern": "PASS: ACC-3681 Spanish screens",
+      "count": 1
+    },
     "spc_practice_tests.gd": {
       "pattern": "PASS: SPC practice \\d+ checks: ACC-298 ",
       "count": 1
@@ -1859,6 +1876,10 @@
     },
     "translation_pack_tests.gd": {
       "pattern": "PASS: a case plays end to end in an installed translation pack",
+      "count": 1
+    },
+    "turnaround_plan_tests.gd": {
+      "pattern": "PASS: turnaround plan \\d+ checks",
       "count": 1
     },
     "ui_restyle_tests.gd": {

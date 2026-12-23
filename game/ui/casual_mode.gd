@@ -10,6 +10,8 @@ const Model = preload("res://game/sim/simulation.gd")
 const Exchange = preload("res://game/ui/document_exchange.gd")
 const L = preload("res://game/ui/localization.gd")
 const ContentPack=preload("res://game/sim/content_pack.gd")
+const PlayerCampaign=preload("res://game/sim/player_campaign.gd")
+const PlayerCampaignUi=preload("res://game/ui/player_campaign_ui.gd")
 const TeachingNotes=preload("res://game/sim/teaching_notes.gd")
 const ScenarioIo=preload("res://game/sim/scenario_io.gd")
 const NameAfter=preload("res://game/sim/name_after_cases.gd")
@@ -25,7 +27,8 @@ func _init(host) -> void:
 	main=host
 
 
-func open_workshop_library():
+## `campaign` is the pack whose campaign opens selected.
+func open_workshop_library(campaign: String="") -> ConfirmationDialog:
 	main.running=false
 	main.business_panel.hide()
 	main.refresh()
@@ -89,10 +92,14 @@ func open_workshop_library():
 	# Method practice floors, listed under the problem title: the method is named only once the learner passes.
 	for c in NameAfter.cases():
 		cases.append([c.title,c.scenario.get_basename(),c.problem+"\nAnswer it on this floor: Safety and quality desk, then Problems to solve on this floor."])
-	var installed: Array=ContentPack.scenarios()
-	for entry in installed:
+	var packs: Array=ContentPack.load_installed().packs
+	for entry in ContentPack.scenarios(packs):
 		cases.append([entry.name,"",L.f("Imported data-only case from %s",[entry.pack_id]),JSON.stringify(entry.scenario),entry.pack_id])
+	# #207: a campaign is one entry; its scenarios are also listed above, to play on their own.
+	for pack in packs:
+		if pack.has("campaign"): cases.append([pack.name,"",campaign_text(pack),"",pack.id,pack])
 	var cards: Array=cases.map(func(entry):
+		if entry.size()>5: return campaign_card(entry[5])
 		var data=JSON.parse_string(entry[3] if entry.size()>3 else FileAccess.get_file_as_string("res://Training/%s.json" % entry[1]))
 		return Library.card(entry[1],data if data is Dictionary else {}))
 	var filters=HBoxContainer.new()
@@ -141,6 +148,10 @@ func open_workshop_library():
 	search.text_changed.connect(fill)
 	role.item_selected.connect(fill)
 	fill.call()
+	for row in cases.size():
+		if cases[row].size()>5 and cases[row][4]==campaign:
+			picker.select(row)
+			describe.call(row)
 	var import_pack=Button.new()
 	import_pack.text="Import scenario pack…"
 	import_pack.pressed.connect(func():
@@ -179,6 +190,15 @@ func open_workshop_library():
 	pack_buttons[1].text="Remove pack…"
 	pack_buttons[1].pressed.connect(func(): confirm_pack_removal(dialog,installed_pack(pack_id.call()),briefing))
 	for button in pack_buttons: pack_row.add_child(button)
+	var build=Button.new()
+	build.name="MakeCampaign"
+	build.text="Make a campaign…"
+	build.pressed.connect(func(): PlayerCampaignUi.open_builder(dialog,func(id: String):
+		dialog.hide()
+		dialog.queue_free()
+		main.set_status(L.t("Your campaign is in the library. Start it here, or save its pack to a file for another player."))
+		open_workshop_library(id)))
+	pack_row.add_child(build)
 	var preparation=Button.new()
 	preparation.text=L.t("Changeover preparation practice…")
 	preparation.pressed.connect(func(): main.workshop_guide.open_changeover_practice(dialog))
@@ -195,11 +215,33 @@ func open_workshop_library():
 		var entry: Array=cases[picker.get_item_metadata(picker.selected)]
 		var path="res://Training/%s.json" % entry[1]
 		var source: String=entry[3] if entry.size()>3 else FileAccess.get_file_as_string(path)
-		var error=main.start_workplace_case(source)
+		var error: String=PlayerCampaignUi.start(main,entry[4]) if entry.size()>5 else main.start_workplace_case(source)
 		if error.is_empty(): dialog.queue_free()
 		else: briefing.text=error
 	)
 	dialog.popup_centered()
+	return dialog
+
+
+## The library with the campaign builder open on it (Create door).
+func open_campaign_builder() -> void:
+	open_workshop_library().find_child("MakeCampaign",true,false).pressed.emit()
+
+
+func campaign_text(pack: Dictionary) -> String:
+	var names: Array=PlayerCampaign.stages(pack).map(func(entry): return entry.name)
+	var shown: String=" → ".join(names.slice(0,6))+(" → …" if names.size()>6 else "")
+	return L.f("Campaign of %d scenarios, played in this order: %s",[names.size(),shown])
+
+
+## A campaign's card: its scenarios' running times together, the hardest one's difficulty and the first one's focus.
+func campaign_card(pack: Dictionary) -> Dictionary:
+	var cards: Array=PlayerCampaign.stages(pack).map(func(entry): return Library.card("",entry.scenario))
+	var whole: Dictionary=cards[0].duplicate()
+	whole.minutes=cards.reduce(func(sum,info): return sum+info.minutes,0)
+	for level in ["Intermediate","Advanced"]:
+		if cards.any(func(info): return info.difficulty==level): whole.difficulty=level
+	return whole
 
 
 func installed_pack(id: String) -> Dictionary:

@@ -3,6 +3,7 @@ extends RefCounted
 ## shows them to a translator (Godot translates Control text on its own). message_templates_tests lists any new one.
 
 const TEXTS=[
+	"+%s · %dm",
 	"#%02d %s has no %s until a new order is placed; due %dm at risk.",
 	"#%02d %s waits for %s arriving at %dm%s.",
 	"%d on time   ·   %d late   ·   %d open\nSelect an order to see the cause and its production history.",

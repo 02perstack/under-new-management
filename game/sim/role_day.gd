@@ -65,6 +65,11 @@ static func dilemmas() -> Dictionary:
 	var parsed=JSON.parse_string(FileAccess.get_file_as_string(DILEMMAS))
 	return parsed.get("cases",{}) if parsed is Dictionary else {}
 
+## The day or dilemma with this id, {} when there is none. The dilemmas are the smaller file, so they are read first.
+static func entry_for(id: String) -> Dictionary:
+	var own: Dictionary=dilemmas()
+	return own[id] if own.has(id) else roles().get(id,{})
+
 static func text(entry, spanish: bool=false) -> String:
 	if entry is Dictionary: return str(entry.get("es" if spanish else "en",entry.get("en","")))
 	return str(entry)
@@ -280,6 +285,8 @@ static func measures() -> Dictionary:
 		"doors_out":func(m): return _doors_out(m).size(),
 		"doors_few":func(m): return int(_doors_out(m).size()<=5),
 		"doors_untold":func(m): return _doors_out(m).filter(func(j): return int(j.id)>=2 and not j.has("returned_at") and not _told(j,CALLS["door"])).size(),
+		"doors_unaware":func(m): return _doors_out(m).filter(func(j): return not j.has("returned_at") and not _told(j,CALLS["door"])).size(),
+		"third_told":func(m): return int(_told(m.s.jobs[2],CALLS["door"])),
 		"doors_told":func(m): return int(measures()["doors_untold"].call(m)==0),
 		"late_untold":func(m): return m.s.jobs.filter(func(j): return (int(j.finished)>int(j.due) or (j.status!="Delivered" and int(j.due)<=int(m.s.minute))) and not _told(j,CALLS["late"])).size(),
 		"late_told":func(m): return int(measures()["late_untold"].call(m)==0),
@@ -302,6 +309,10 @@ static func measures() -> Dictionary:
 		"extra_on_time":func(m): return int(_extra_order(m).get("done",0)>0 and _extra_order(m).done<=_extra_order(m).due),
 		"regular_on_time":func(m): return _regular(m).filter(func(j): return j.status=="Delivered" and int(j.finished)<=int(j.due)).size(),
 		"cutter_failed":func(m): return int(m.s.stations[0].get("broken",false)),
+		"gift_kept":func(m): return _noted(m,"gift kept"),
+		"gift_told":func(m): return _noted(m,"gift told"),
+		"file_true":func(m): return _noted(m,"supplier file"),
+		"may_sign":func(m): return int(int(m.s.delegation.roles.dock.limit)>0),
 		"second_place":func(m): return int(int(m.s.business.shift)>1 and m.s.business.has("booked_bid")),
 	}
 
@@ -443,12 +454,17 @@ static func measured(model, role: Dictionary) -> Dictionary:
 ## A text with its {measures} filled in, followed by the `also` lines whose measure is in range in this day.
 static func say(entry, also: Array, values: Dictionary, spanish: bool) -> String:
 	var lines: Array=[text(entry,spanish)]
-	for line in also:
-		var value: int=int(values.get(line.fact,0))
-		if value>=int(line.get("at_least",value)) and value<=int(line.get("at_most",value)): lines.append(text(line,spanish))
+	for line in also: if _in_range(line,int(values.get(line.fact,0))): lines.append(text(line,spanish))
 	var said: String=" ".join(lines)
 	for key in values: said=said.replace("{%s}" % key,_number(values[key],spanish))
 	return said
+
+static func _in_range(line: Dictionary, value: int) -> bool:
+	return value>=int(line.get("at_least",value)) and value<=int(line.get("at_most",value))
+
+## A decision with `if` happens only when every measure it lists is in range at that minute (#541); otherwise nothing is said.
+static func _holds(model, d: Dictionary) -> bool:
+	return d.get("if",[]).all(func(line): return _in_range(line,int(measures()[line.fact].call(model))))
 
 static func _number(value: int, spanish: bool) -> String:
 	if not spanish: return Model.format_money(value)
@@ -457,7 +473,7 @@ static func _number(value: int, spanish: bool) -> String:
 ## The role's window on a model: only the facts it may see, with their labels. Hidden ones are listed with the reason.
 ## A playable day may show its own window (`play.view`: sees, labels, hidden).
 static func view(model, id: String, spanish: bool=false, playing: bool=false) -> Dictionary:
-	var role: Dictionary=roles().get(id,dilemmas().get(id,{}))
+	var role: Dictionary=entry_for(id)
 	if playing: role=role.merged(role.play.get("view",{}),true)
 	var read: Dictionary=facts()
 	var shown: Array=[]
@@ -506,6 +522,7 @@ static func problems(id: String, role: Dictionary) -> Array:
 	for entry in told:
 		if str(entry["do"]) not in DECISIONS: bad.append("%s uses unknown decision %s" % [id,entry["do"]])
 		for key in ["after","else"]: if entry.has(key) and not _both(entry[key]): bad.append("%s event lacks a language" % id)
+		for line in entry.get("if",[]): if not measures().has(line.fact): bad.append("%s decision depends on unknown measure %s" % [id,line.fact])
 		also.append_array(entry.get("also",[]))
 	for line in also: if not _both(line) or line.get("fact","") not in known: bad.append("%s has an extra line without Spanish or a known measure: %s" % [id,line])
 	if role.has("moments"):
@@ -925,8 +942,9 @@ static func _apply(model, d: Dictionary) -> Dictionary:
 			model.choose_supplier(int(d.material),int(d.supplier))
 			return Delegation.act(model,str(d.role),"purchase",int(d.material))
 		"tell_customers":
-			# About a fault: everyone who already has such an order. About a delay: everyone still waiting for today's.
-			for job in (_doors_out(model) if d.about=="door" else model.s.jobs.filter(func(j): return j.status!="Delivered")): model.trace_order(job,CALLS[d.about])
+			# About a fault: everyone who already has such an order, or only the one named. About a delay: everyone still waiting for today's.
+			if d.has("order"): model.trace_order(model.s.jobs[int(d.order)],CALLS[d.about])
+			else: for job in (_doors_out(model) if d.about=="door" else model.s.jobs.filter(func(j): return j.status!="Delivered")): model.trace_order(job,CALLS[d.about])
 			return _empty_ok("")
 		"agree_terms":
 			# Standing terms, and the first order under them for the next shift.
@@ -1128,7 +1146,7 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 ## A role may name one `station` whose hazard the day follows; the measures are read off the running floor. With
 ## `overnight` the day runs on into the next shift, so a choice about people or money is seen to land.
 static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
-	var role: Dictionary=roles().get(id,dilemmas().get(id,{}))
+	var role: Dictionary=entry_for(id)
 	if not role.has("moments"): return {}
 	var model=_case(role.play.setup)
 	if model==null:
@@ -1141,9 +1159,11 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 	var held: int=0
 	var told_at_once: int=0
 	var low_cash: float=float(model.s.cash)
+	var bare: Array[String]=[] # refusals told only by the simulation's own line; a day should tell them itself
+	var refusals: Array[String]=[] # every decision the simulation refused at once, told or not
 	var due: Array=role.play.get("events",[]).duplicate() # what others do whatever the player picks; later parts of a pick join them
 	for minute in range(int(role.play.length)+1):
-		due=_happen(model,role,due,minute,log,spanish)
+		due=_happen(model,role,due,minute,log,bare,spanish)
 		while next<role.moments.size() and int(role.moments[next].at)==minute:
 			if next>=picks.size():
 				return {"done":false,"moment":next,"prompt":say(role.moments[next].prompt,role.moments[next].get("also",[]),measured(model,role),spanish),"minute":minute,
@@ -1154,16 +1174,24 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 				next+=1
 				continue
 			var refused: Array[String]=[]
+			var instead: Dictionary={}
 			var shown: Dictionary={} # figures a decision worked out on copies, for its own `after` text
 			for d in option.get("do",[]):
 				if d.has("in"):
 					due.append(d.merged({"at":minute+int(d["in"])}))
 					continue
+				if not _holds(model,d): continue
 				var result: Dictionary=_apply(model,d)
 				shown.merge(result.get("shown",{}),true)
-				if not result.ok and not str(result.text).is_empty(): refused.append(str(result.text))
-			log.append(say(option.after,option.get("also",[]),measured(model,role).merged(shown),spanish)) # read after the decision, so it shows what it did
+				if result.ok: continue
+				refusals.append(str(result.text))
+				if d.get("told",false): continue # the option's own text says it was refused
+				if d.has("else"): instead=d["else"]
+				elif not str(result.text).is_empty(): refused.append(str(result.text))
+			if instead.is_empty(): log.append(say(option.after,option.get("also",[]),measured(model,role).merged(shown),spanish)) # read after the decision, so it shows what it did
+			else: log.append(say(instead,[],measured(model,role),spanish)) # `after` would tell what did not happen
 			log.append_array(refused)
+			bare.append_array(refused)
 			if next==0 and not Safety.reports(model.s).is_empty(): told_at_once=1
 			next+=1
 		if minute<int(role.play.length):
@@ -1181,7 +1209,7 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 		"told_at_once":told_at_once,"unexposed":int(exposed==0),"fixed":int(restarts>0),"low_cash":floori(low_cash)}
 	counts.merge(measured(model,role),true)
 	var debrief: String=say(role.play_debrief,role.get("play_also",[]),counts,spanish)
-	return {"done":true,"counts":counts,"log":log,"debrief":debrief,"view":view(model,id,spanish,true),"valid":model.validate_state(),
+	return {"done":true,"counts":counts,"log":log,"bare":bare,"refusals":refusals,"debrief":debrief,"view":view(model,id,spanish,true),"valid":model.validate_state(),
 		"goals":role.play_goals.map(func(g): return {"text":text(g.text,spanish),"met":int(counts.get(g.fact,0))>=int(g.at_least)}),
 		"tradeoffs":role.get("play_tradeoffs",role.tradeoffs).map(func(t): return {"choice":text(t.choice,spanish),"gain":text(t.gain,spanish),"cost":text(t.cost,spanish)})}
 
@@ -1193,13 +1221,16 @@ static func _search_slows_bench(model) -> void:
 
 ## Carries out what falls due this minute. What the floor refuses is tried again for `wait` minutes; after that its `else` text,
 ## or the reason, is told. Returns what is still to come.
-static func _happen(model, role: Dictionary, due: Array, minute: int, log: Array[String], spanish: bool) -> Array:
+static func _happen(model, role: Dictionary, due: Array, minute: int, log: Array[String], bare: Array[String], spanish: bool) -> Array:
 	var later: Array=due.filter(func(d): return int(d.at)>minute)
 	for d in due.filter(func(entry): return int(entry.at)==minute):
+		if not _holds(model,d): continue
 		var result: Dictionary=_apply(model,d)
 		if result.ok:
 			if d.has("after"): log.append(say(d.after,d.get("also",[]),measured(model,role),spanish))
 		elif int(d.get("wait",0))>0: later.append(d.merged({"at":minute+1,"wait":int(d.wait)-1},true))
 		elif d.has("else"): log.append(say(d["else"],[],measured(model,role),spanish))
-		elif not str(result.text).is_empty(): log.append(str(result.text))
+		elif not d.get("told",false) and not str(result.text).is_empty():
+			log.append(str(result.text))
+			bare.append(str(result.text))
 	return later

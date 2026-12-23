@@ -37,6 +37,7 @@ func playable(id: String, role: Dictionary) -> void:
 		var day: Dictionary=RoleDay.play(id,picks)
 		check(day.done and day.valid and day.log.size()>=picks.size(),"%s %s finishes in a valid state" % [id,picks])
 		check((day.debrief+"".join(day.log)).find("{")<0,"%s %s fills its texts" % [id,picks])
+		check(day.bare.is_empty(),"%s %s tells every refusal in its own words, not %s" % [id,picks,day.bare])
 		different[JSON.stringify(day.counts)]=true
 		results[picks]=day.goals.filter(func(goal): return goal.met).size()
 	play.call(best)

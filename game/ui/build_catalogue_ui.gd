@@ -1161,6 +1161,12 @@ func place_selected() -> void:
 	host.begin_catalogue_build(spec)
 
 
+## The window was turned or resized with the book open: its cards keep the old width, and the page with them, until laid out again.
+func refit() -> void:
+	for card in cards: card.custom_minimum_size.x=0
+	layout.call_deferred()
+
+
 func layout() -> void:
 	var pixels=Vector2(UiTheme.window_pixels(host.get_window()))
 	compact=UiTheme.compact_window(pixels)

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "Dilemmas (#541): pressure at work, played by RoleDay.play() on the one simulation. No points and no verdict: the results come from the game's hold, order, return and cash rules. The customer's own check the next morning is written into the story. Draft; nobody has reviewed it.",
+ "note": "Dilemmas (#541), played by RoleDay.play() on the one simulation. No points and no verdict: the results come from the game's own rules for holds, orders, returns, cash, buying, machine wear and trust. What people outside the workshop do next morning is written into the story. Draft; nobody has reviewed it.",
  "cases": {
   "change-the-record": {
    "issue": 541,
@@ -142,7 +142,7 @@
        },
        "after": {
         "en": "The record says five good sheets. The work goes on. Only the two of you know what you measured.",
-        "es": "El registro dice cinco chapas buenas. El trabajo sigue. Solo vosotros dos sabéis lo que mediste."
+        "es": "El registro dice cinco chapas buenas. El trabajo sigue. Nadie más sabe lo que mediste."
        },
        "do": [
         {
@@ -251,7 +251,7 @@
       {
        "text": {
         "en": "Nobody: it stays between the two of you",
-        "es": "A nadie: queda entre vosotros dos"
+        "es": "A nadie: queda entre los dos"
        },
        "after": {
         "en": "Nobody else knows that you were asked.",
@@ -388,6 +388,2537 @@
      "cost": {
       "en": "Until somebody hears the reason, nobody can decide and the orders stand still.",
       "es": "Hasta que alguien sepa el motivo, nadie puede decidir y los pedidos siguen parados."
+     }
+    }
+   ]
+  },
+  "a-suppliers-gift": {
+   "issue": 541,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "A gift from a supplier",
+    "es": "El regalo de un proveedor"
+   },
+   "question": {
+    "en": "Someone who sells to you is kind to you. What do you accept, who hears about it, and who decides on the next order?",
+    "es": "Alguien que te vende es amable contigo. ¿Qué aceptas, quién se entera y quién decide el próximo pedido?"
+   },
+   "play": {
+    "length": 439,
+    "overnight": true,
+    "measures": [
+     "sheet_cost",
+     "sheets",
+     "next_shift_orders",
+     "trust_0",
+     "voice_3",
+     "gift_kept",
+     "gift_told",
+     "file_true",
+     "may_sign"
+    ],
+    "setup": {
+     "business": 1,
+     "difficulty": 0,
+     "spares": 0,
+     "sheets": 10,
+     "cap": 4,
+     "job_minutes": 8,
+     "supplier_profiles": {
+      "Economy": {
+       "late_percent": 100,
+       "late_minutes": 35,
+       "short_percent": 100,
+       "short_units": 4
+      }
+     },
+     "appoint": [
+      {
+       "role": "dock",
+       "holder": 3,
+       "backup": 2,
+       "limit": 1200
+      },
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 1,
+       "limit": 5000
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 0,
+      "do": "project_open",
+      "method": "pdca",
+      "title": "Buying",
+      "owner": "Buyer"
+     },
+     {
+      "at": 1,
+      "do": "buy_from",
+      "role": "gm",
+      "material": 0,
+      "supplier": 2
+     },
+     {
+      "at": 225,
+      "do": "conversation",
+      "worker": 0,
+      "topic": "conflict",
+      "approach": "forceful",
+      "if": [
+       {
+        "fact": "gift_kept",
+        "at_least": 1
+       },
+       {
+        "fact": "gift_told",
+        "at_most": 0
+       }
+      ]
+     },
+     {
+      "at": 225,
+      "do": "appoint",
+      "role": "dock",
+      "holder": 3,
+      "backup": 2,
+      "limit": 0,
+      "if": [
+       {
+        "fact": "gift_kept",
+        "at_least": 1
+       },
+       {
+        "fact": "gift_told",
+        "at_most": 0
+       }
+      ],
+      "after": {
+       "en": "Next morning someone from Economy rings Mara, the general manager, about a bill, and hopes in passing that you enjoy the final. Mara comes to your desk. \"I would have liked to hear that from you.\" From now on she signs every order herself.",
+       "es": "A la mañana siguiente, alguien de Economy llama a Mara, la directora general, por una factura, y de paso espera que disfrutes de la final. Mara se acerca a tu mesa. «Me habría gustado saberlo por ti». A partir de ahora firma ella todos los pedidos."
+      }
+     },
+     {
+      "at": 240,
+      "do": "buy_from",
+      "role": "dock",
+      "material": 0,
+      "supplier": 0,
+      "if": [
+       {
+        "fact": "sheet_bought",
+        "at_most": 29
+       }
+      ],
+      "after": {
+       "en": "Economy's second load was late and four sheets short as well. The workshop runs out of metal this morning. You order one more load from Standard, for $640.",
+       "es": "La segunda carga de Economy también ha llegado tarde y con cuatro chapas de menos. Esta mañana el taller se queda sin chapa. Pides otra carga a Standard por 640 $."
+      },
+      "else": {
+       "en": "Economy's second load was late and four sheets short as well. The workshop runs out of metal this morning. You can no longer sign an order, and Mara is out until the afternoon.",
+       "es": "La segunda carga de Economy también ha llegado tarde y con cuatro chapas de menos. Esta mañana el taller se queda sin chapa. Tú ya no puedes firmar pedidos y Mara no vuelve hasta la tarde."
+      }
+     }
+    ],
+    "view": {
+     "sees": [
+      "deliveries",
+      "sheet_stock",
+      "cash"
+     ],
+     "labels": {
+      "deliveries": {
+       "en": "Deliveries so far (supplier · slowest load in minutes · good sheets / sheets ordered)",
+       "es": "Entregas hasta ahora (proveedor · carga más lenta en minutos · chapas buenas / chapas pedidas)"
+      },
+      "sheet_stock": {
+       "en": "Sheets on the shelf",
+       "es": "Chapas en la estantería"
+      },
+      "cash": {
+       "en": "Cash",
+       "es": "Caja"
+      }
+     },
+     "hidden": [
+      {
+       "id": "others",
+       "why": {
+        "en": "What other people here have accepted from suppliers, and whether they told anyone.",
+        "es": "Qué han aceptado otras personas de aquí de los proveedores y si se lo dijeron a alguien."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 10,
+     "prompt": {
+      "en": "Ten past eight. You buy the metal for the workshop. The sales rep of Economy, a new supplier, has come in person. Her first load is on the road, and later this morning you choose who brings the metal for tomorrow. As she leaves, she puts an envelope on your desk: two tickets for Saturday's final. \"I can't go. Take your father, you told me he never misses a match. It has nothing to do with the order.\" Nobody here has ever said what you may accept.",
+      "es": "Las ocho y diez. Tú compras la chapa para el taller. La representante de Economy, un proveedor nuevo, ha venido en persona. Su primera carga está en camino, y más tarde, esta misma mañana, eliges quién trae la chapa de mañana. Al irse deja un sobre en tu mesa: dos entradas para la final del sábado. «Yo no puedo ir. Lleva a tu padre, me contaste que no se pierde un partido. No tiene nada que ver con el pedido». Aquí nadie ha dicho nunca qué se puede aceptar."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Give them back and say why: today you choose between her and another supplier",
+        "es": "Devolvérselas y decirle por qué: hoy eliges entre ella y otro proveedor"
+       },
+       "after": {
+        "en": "She blushes. \"I didn't mean it like that.\" She puts the envelope in her bag, and neither of you knows what to say next. Sam, from goods-in, walks past the open door and sees only the envelope.",
+        "es": "Se pone colorada. «No lo decía por eso». Guarda el sobre en el bolso y se hace un silencio incómodo. Sam, de recepción, pasa por delante de la puerta abierta y solo ve el sobre."
+       },
+       "do": []
+      },
+      {
+       "text": {
+        "en": "Accept them, and tell Mara, the general manager, right away who gave you what",
+        "es": "Aceptarlas y contarle enseguida a Mara, la directora general, quién te ha dado qué"
+       },
+       "after": {
+        "en": "Mara writes it down. \"Good that you tell me. But if you choose Economy now, people will wonder.\" Sam, from goods-in, has seen the envelope on your desk.",
+        "es": "Mara lo anota. «Has hecho bien en decírmelo. Pero si ahora eliges a Economy, la gente se hará preguntas». Sam, de recepción, ha visto el sobre en tu mesa."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "gift kept",
+         "value": 1
+        },
+        {
+         "do": "note",
+         "key": "gift told",
+         "value": 1
+        },
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "performance",
+         "approach": "listen_first"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Thank her and put them in the drawer: a match is a match, and metal is metal",
+        "es": "Darle las gracias y guardarlas en el cajón: un partido es un partido y la chapa es la chapa"
+       },
+       "after": {
+        "en": "She leaves in a good mood. Your father will be delighted. Sam, from goods-in, has seen the envelope on your desk.",
+        "es": "Se va de buen humor. A tu padre le hará mucha ilusión. Sam, de recepción, ha visto el sobre en tu mesa."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "gift kept",
+         "value": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 88,
+     "prompt": {
+      "en": "Almost half past nine. Economy's first load has come in 35 minutes late, with four sheets instead of eight. The bill is for eight. The rep rings. \"The driver broke down. You will have the other four sheets next week, I promise. Could you leave it out of the supplier file? Your boss reads it, and it is our first load.\" Sam stands next to you with the delivery note.",
+      "es": "Casi las nueve y media. La primera carga de Economy ha llegado con 35 minutos de retraso y con cuatro chapas en vez de ocho. La factura es por ocho. Llama la representante. «El conductor tuvo una avería. Las otras cuatro chapas te llegan la semana que viene, te lo prometo. ¿Podrías no ponerlo en la ficha del proveedor? Tu jefa la lee, y es nuestra primera carga». Sam está a tu lado con el albarán."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Write down what came and when, and nothing else",
+        "es": "Anotar qué ha llegado y cuándo, y nada más"
+       },
+       "after": {
+        "en": "The file says: 35 minutes late, four sheets of eight. \"I see,\" says the rep. She had hoped you would at least mention the breakdown.",
+        "es": "La ficha dice: 35 minutos tarde, cuatro chapas de ocho. «Ya veo», dice la representante. Esperaba que al menos mencionaras la avería."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "supplier file",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Write it down, with the breakdown and her promise beside it",
+        "es": "Anotarlo, y al lado la avería y su promesa"
+       },
+       "after": {
+        "en": "The file says: 35 minutes late, four sheets of eight, driver broke down, four sheets promised for next week. The rep sighs. \"Well, it is the truth.\"",
+        "es": "La ficha dice: 35 minutos tarde, cuatro chapas de ocho, avería del conductor, cuatro chapas prometidas para la semana que viene. La representante suspira. «En fin, es la verdad»."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "supplier file",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Leave it out for now: anyone can have a bad first day",
+        "es": "No ponerlo por ahora: un mal primer día lo tiene cualquiera"
+       },
+       "after": {
+        "en": "She thanks you twice. The file says only that a load has arrived.",
+        "es": "Te da las gracias dos veces. La ficha solo dice que ha llegado una carga."
+       },
+       "also": [
+        {
+         "fact": "gift_kept",
+         "at_least": 1,
+         "en": "Sam looks at the delivery note, then at your drawer, and says nothing.",
+         "es": "Sam mira el albarán, luego tu cajón, y no dice nada."
+        }
+       ],
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "conflict",
+         "approach": "forceful",
+         "if": [
+          {
+           "fact": "gift_kept",
+           "at_least": 1
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 150,
+     "prompt": {
+      "en": "Half past ten. You need one more load for tomorrow. Standard, your usual supplier, asks $640 and takes 28 minutes. Economy asks $576. The load would come this evening or early tomorrow, and that is soon enough if it is complete.",
+      "es": "Las diez y media. Para mañana necesitas una carga más. Standard, tu proveedor habitual, pide 640 $ y tarda 28 minutos. Economy pide 576 $. La carga llegaría esta tarde o mañana a primera hora, y basta con eso si viene completa."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Order from Standard: you know what you get",
+        "es": "Pedirla a Standard: sabes lo que te llega"
+       },
+       "after": {
+        "en": "Standard confirms the load. The Economy rep asks what she could have done better.",
+        "es": "Standard confirma la carga. La representante de Economy pregunta qué podría haber hecho mejor."
+       },
+       "also": [
+        {
+         "fact": "gift_kept",
+         "at_least": 1,
+         "en": "You tell her: nothing to do with the tickets. It sounds odd even to you.",
+         "es": "Le dices que no tiene nada que ver con las entradas. Hasta a ti te suena raro."
+        }
+       ],
+       "do": [
+        {
+         "do": "buy_from",
+         "role": "dock",
+         "material": 0,
+         "supplier": 0
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Order from Economy: it costs less, and a breakdown is not a habit",
+        "es": "Pedirla a Economy: cuesta menos, y una avería no es una costumbre"
+       },
+       "after": {
+        "en": "Economy confirms the load. \"This one will be right,\" says the rep.",
+        "es": "Economy confirma la carga. «Esta vez saldrá bien», dice la representante."
+       },
+       "also": [
+        {
+         "fact": "gift_kept",
+         "at_least": 1,
+         "en": "Sam enters the order. \"Economy again,\" he says, to nobody in particular.",
+         "es": "Sam registra el pedido. «Otra vez Economy», dice, sin dirigirse a nadie."
+        }
+       ],
+       "do": [
+        {
+         "do": "buy_from",
+         "role": "dock",
+         "material": 0,
+         "supplier": 2
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "conflict",
+         "approach": "forceful",
+         "if": [
+          {
+           "fact": "gift_kept",
+           "at_least": 1
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Give Mara both offers and the supplier file, tell her about the envelope, and let her choose",
+        "es": "Dar a Mara las dos ofertas y la ficha del proveedor, contarle lo del sobre y que elija ella"
+       },
+       "after": {
+        "en": "Mara takes the papers. \"Give me ten minutes.\"",
+        "es": "Mara se queda con los papeles. «Dame diez minutos»."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "performance",
+         "approach": "listen_first",
+         "if": [
+          {
+           "fact": "gift_told",
+           "at_most": 0
+          }
+         ]
+        },
+        {
+         "do": "note",
+         "key": "gift told",
+         "value": 1
+        },
+        {
+         "do": "buy_from",
+         "role": "gm",
+         "material": 0,
+         "supplier": 0,
+         "after": {
+          "en": "Mara orders from Standard. \"Late and incomplete the first time. That is not worth $64 to me.\"",
+          "es": "Mara pide la carga a Standard. «Tarde e incompleta a la primera. Por 64 $ no me compensa»."
+         },
+         "if": [
+          {
+           "fact": "file_true",
+           "at_least": 1,
+           "at_most": 1
+          }
+         ],
+         "in": 10
+        },
+        {
+         "do": "buy_from",
+         "role": "gm",
+         "material": 0,
+         "supplier": 2,
+         "after": {
+          "en": "Mara orders from Economy. \"A breakdown can happen to anyone. Let them show what they can do.\"",
+          "es": "Mara pide la carga a Economy. «Una avería la tiene cualquiera. Que demuestren lo que saben hacer»."
+         },
+         "if": [
+          {
+           "fact": "file_true",
+           "at_least": 2
+          }
+         ],
+         "in": 10
+        },
+        {
+         "do": "buy_from",
+         "role": "gm",
+         "material": 0,
+         "supplier": 2,
+         "after": {
+          "en": "Mara orders from Economy. \"Cheaper, and nothing against them in the file.\"",
+          "es": "Mara pide la carga a Economy. «Más barata, y en la ficha no hay nada en contra»."
+         },
+         "if": [
+          {
+           "fact": "file_true",
+           "at_most": 0
+          }
+         ],
+         "in": 10
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 205,
+     "prompt": {
+      "en": "Almost half past eleven. Sam closes the door behind him. \"Can I ask you something? Downstairs they say that Economy brought you tickets for the final, and that this is how they got in here. I said I would ask you.\"",
+      "es": "Casi las once y media. Sam cierra la puerta al entrar. «¿Te puedo preguntar una cosa? Abajo dicen que Economy te trajo entradas para la final y que por eso les compramos. Les dije que te preguntaría a ti»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Tell him what was in the envelope and what you did with it",
+        "es": "Contarle qué había en el sobre y qué hiciste con él"
+       },
+       "after": {
+        "en": "Sam nods. \"Good. Then I know what to say.\"",
+        "es": "Sam asiente. «Bien. Así sé qué decir»."
+       },
+       "also": [
+        {
+         "fact": "gift_told",
+         "at_most": 0,
+         "en": "At the door he turns round. \"Does Mara know?\"",
+         "es": "Ya en la puerta se da la vuelta. «¿Y Mara lo sabe?»."
+        }
+       ],
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "listen_first"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say that you choose by price and delivery, and that the rest is private",
+        "es": "Decirle que eliges por precio y entrega, y que lo demás es privado"
+       },
+       "after": {
+        "en": "\"All right,\" says Sam. He does not ask again.",
+        "es": "«De acuerdo», dice Sam. No vuelve a preguntar."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "forceful"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Call everyone together with Mara, start with your own envelope, and agree on one rule about gifts",
+        "es": "Reunir a todos con Mara, empezar por tu propio sobre y acordar una regla sobre regalos"
+       },
+       "after": {
+        "en": "Work stops for ten minutes. Jules once got a case of wine, Ren a jacket. Nobody had ever asked. Now there is a sheet on the wall: every gift is written down, and whoever gets one does not choose alone. Someone mutters that all this fuss is about two tickets.",
+        "es": "El trabajo se para diez minutos. A Jules le regalaron una vez una caja de vino; a Ren, una chaqueta. Nadie había preguntado nunca. Ahora hay una hoja en la pared: todo regalo se anota, y quien lo recibe no elige solo. Alguien murmura que tanto lío por dos entradas."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "gift told",
+         "value": 1
+        },
+        {
+         "do": "huddle",
+         "participants": [
+          0,
+          1,
+          2,
+          3
+         ],
+         "minutes": 10,
+         "listen": true
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "It is the end of the next day. You spent ${sheet_cost} on metal in two days. The workshop delivered {next_shift_orders} orders on that second day. Mara's trust in you is at {trust_0} and Sam's readiness to speak up is at {voice_3}. Both began at 50 out of 100; they are figures in a game, not measures of real people.",
+    "es": "Es el final del día siguiente. En dos días has gastado {sheet_cost} $ en chapa. Ese segundo día, el taller entregó {next_shift_orders} pedidos. La confianza de Mara en ti está en {trust_0}, y la disposición de Sam a hablar, en {voice_3}. Las dos empezaron en 50 sobre 100; son cifras de un juego, no medidas de personas reales."
+   },
+   "play_also": [
+    {
+     "fact": "gift_kept",
+     "at_least": 1,
+     "en": "The tickets are yours, and your father is looking forward to Saturday.",
+     "es": "Las entradas son tuyas y tu padre espera el sábado con ilusión."
+    },
+    {
+     "fact": "gift_kept",
+     "at_most": 0,
+     "en": "The tickets went back. The rep is polite, and a little cooler than before.",
+     "es": "Las entradas volvieron a su dueña. La representante es amable, aunque algo más fría que antes."
+    },
+    {
+     "fact": "gift_told",
+     "at_least": 1,
+     "en": "Mara heard about the envelope from you.",
+     "es": "Mara supo lo del sobre por ti."
+    },
+    {
+     "fact": "gift_told",
+     "at_most": 0,
+     "en": "Mara did not hear about the envelope from you.",
+     "es": "Mara no supo lo del sobre por ti."
+    },
+    {
+     "fact": "may_sign",
+     "at_most": 0,
+     "en": "You can no longer sign an order. Here somebody mentioned the tickets by chance. Elsewhere perhaps nobody would have, and only you would have known.",
+     "es": "Ya no puedes firmar pedidos. Aquí alguien mencionó las entradas por casualidad. En otro sitio quizá nadie lo habría hecho, y solo lo sabrías tú."
+    },
+    {
+     "fact": "file_true",
+     "at_most": 0,
+     "en": "The supplier file still does not say that Economy's first load came late and four sheets short.",
+     "es": "La ficha del proveedor sigue sin decir que la primera carga de Economy llegó tarde y con cuatro chapas de menos."
+    },
+    {
+     "fact": "gift_told",
+     "at_least": 0,
+     "en": "\n\nThere is no score here. Would you have chosen the same supplier without the envelope? How could Sam have known that?",
+     "es": "\n\nAquí no hay puntos. ¿Habrías elegido al mismo proveedor sin el sobre? ¿Cómo podría haberlo sabido Sam?"
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Give the gift back",
+      "es": "Devolver el regalo"
+     },
+     "gain": {
+      "en": "You choose freely, and there is nothing to explain later.",
+      "es": "Eliges con libertad y luego no hay nada que explicar."
+     },
+     "cost": {
+      "en": "You hurt someone who may have meant well, and whoever saw only the envelope still wonders.",
+      "es": "Hieres a alguien que quizá lo hacía de buena fe, y quien solo vio el sobre sigue haciéndose preguntas."
+     }
+    },
+    {
+     "choice": {
+      "en": "Keep it and tell your manager",
+      "es": "Quedártelo y decírselo a tu jefa"
+     },
+     "gain": {
+      "en": "Nobody can surprise your manager with it, and your father sees the final.",
+      "es": "Nadie puede sorprender a tu jefa con la noticia, y tu padre ve la final."
+     },
+     "cost": {
+      "en": "From then on every order to this supplier raises a question, even a good one.",
+      "es": "Desde entonces, cada pedido a ese proveedor despierta dudas, aunque sea un buen pedido."
+     }
+    },
+    {
+     "choice": {
+      "en": "Keep it and say nothing",
+      "es": "Quedártelo y no decir nada"
+     },
+     "gain": {
+      "en": "No fuss about two tickets, and nobody is embarrassed.",
+      "es": "No se arma un lío por dos entradas y nadie pasa vergüenza."
+     },
+     "cost": {
+      "en": "If it comes out another way, it is no longer about tickets but about why you kept quiet.",
+      "es": "Si se sabe por otro lado, ya no se habla de entradas, sino de por qué callaste."
+     }
+    },
+    {
+     "choice": {
+      "en": "Let someone else choose",
+      "es": "Dejar que elija otra persona"
+     },
+     "gain": {
+      "en": "Nobody can say that the tickets decided.",
+      "es": "Nadie puede decir que decidieron las entradas."
+     },
+     "cost": {
+      "en": "You hand over a decision you know best, and the other person sees only what is in the file.",
+      "es": "Cedes una decisión que conoces mejor que nadie, y la otra persona solo ve lo que hay en la ficha."
+     }
+    }
+   ]
+  },
+  "a-fault-already-delivered": {
+   "issue": 541,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "A fault the customer has not seen yet",
+    "es": "Un fallo que el cliente aún no ha visto"
+   },
+   "question": {
+    "en": "Something is wrong with goods that have already been delivered. Nobody outside knows, and inside nobody is sure. Whom do you tell, when, and what?",
+    "es": "Hay algo mal en unos productos ya entregados. Fuera no lo sabe nadie, y dentro nadie está seguro. ¿A quién se lo dices, cuándo y qué dices?"
+   },
+   "play": {
+    "length": 439,
+    "overnight": true,
+    "measures": [
+     "doors_out",
+     "doors_unaware",
+     "refund_count",
+     "kept",
+     "sent",
+     "bank",
+     "trust_0",
+     "voice_2",
+     "third_told"
+    ],
+    "setup": {
+     "business": 1,
+     "difficulty": 0,
+     "cash": 2000,
+     "sheets": 16,
+     "cap": 6,
+     "job_minutes": 7,
+     "dues": [
+      80,
+      105,
+      125,
+      150,
+      172,
+      196,
+      218,
+      240
+     ],
+     "appoint": [
+      {
+       "role": "quality",
+       "holder": 2,
+       "backup": 3,
+       "limit": 0
+      }
+     ]
+    },
+    "view": {
+     "sees": [
+      "orders_out",
+      "refunds",
+      "receivables",
+      "cash"
+     ],
+     "labels": {
+      "orders_out": {
+       "en": "Orders delivered today",
+       "es": "Pedidos entregados hoy"
+      },
+      "refunds": {
+       "en": "Orders sent back",
+       "es": "Pedidos devueltos"
+      },
+      "receivables": {
+       "en": "Customers still owe ($)",
+       "es": "Los clientes aún deben ($)"
+      },
+      "cash": {
+       "en": "Cash",
+       "es": "Caja"
+      }
+     },
+     "hidden": [
+      {
+       "id": "quality",
+       "why": {
+        "en": "Which cabinets will come loose. Ren cannot see it from outside either.",
+        "es": "Qué armarios se van a aflojar. Desde fuera, Ren tampoco puede verlo."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 112,
+     "prompt": {
+      "en": "Just before ten. You run the workshop. Ren, who inspects, puts a hinge on your desk. He left a door hanging overnight with a weight on it, and this morning a screw was loose. \"The power screwdriver at Assembly is set too weak. Today every door closes well. Some will come loose, tomorrow or in a month, and I can't tell you which.\" Cabinets made like that and already with customers: {doors_out}. More are on their way through the workshop.",
+      "es": "Poco antes de las diez. Tú diriges el taller. Ren, que inspecciona, deja una bisagra en tu mesa. Anoche colgó una puerta con un peso, y esta mañana había un tornillo flojo. «El atornillador eléctrico de montaje está ajustado con poca fuerza. Hoy todas las puertas cierran bien. Algunas se aflojarán, mañana o dentro de un mes, y no sé decirte cuáles». Armarios hechos así que ya tienen los clientes: {doors_out}. En el taller hay más en camino."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Stop Assembly until Ren has set the tool",
+        "es": "Parar el montaje hasta que Ren ajuste la herramienta"
+       },
+       "after": {
+        "en": "Assembly stands still. Ren needs three quarters of an hour to find the right setting. Jules, the floor lead, counts the orders that will be late now.",
+        "es": "El montaje se para. Ren necesita tres cuartos de hora para dar con el ajuste correcto. Jules, que lleva la planta, cuenta los pedidos que ahora llegarán tarde."
+       },
+       "do": [
+        {
+         "do": "hold_assembly",
+         "held": true,
+         "wait": 5,
+         "in": 1
+        },
+        {
+         "do": "review_quality",
+         "wait": 40,
+         "in": 33
+        },
+        {
+         "do": "hold_assembly",
+         "held": false,
+         "reviewed": true,
+         "wait": 60,
+         "after": {
+          "en": "Ren has set the tool right. Cabinets finished from now on are sound.",
+          "es": "Ren ha ajustado bien la herramienta. Los armarios que se terminen desde ahora están bien."
+         },
+         "in": 45
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Keep working while Ren looks for the right setting",
+        "es": "Seguir trabajando mientras Ren busca el ajuste correcto"
+       },
+       "after": {
+        "en": "Nobody stands still. Until Ren has found it, cabinets go on leaving with weak screws.",
+        "es": "Nadie se queda parado. Hasta que Ren dé con él, siguen saliendo armarios con los tornillos poco apretados."
+       },
+       "do": [
+        {
+         "do": "hold_assembly",
+         "held": true,
+         "wait": 5,
+         "in": 26
+        },
+        {
+         "do": "review_quality",
+         "wait": 40,
+         "in": 28
+        },
+        {
+         "do": "hold_assembly",
+         "held": false,
+         "reviewed": true,
+         "wait": 60,
+         "after": {
+          "en": "Ren has set the tool right. Cabinets finished from now on are sound.",
+          "es": "Ren ha ajustado bien la herramienta. Los armarios que se terminen desde ahora están bien."
+         },
+         "in": 40
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Have Ren test ten more doors first: one loose screw proves little",
+        "es": "Que Ren pruebe antes otras diez puertas: un tornillo flojo demuestra poco"
+       },
+       "after": {
+        "en": "Ren hangs up ten doors. \"Give me three quarters of an hour.\"",
+        "es": "Ren cuelga diez puertas. «Dame tres cuartos de hora»."
+       },
+       "do": [
+        {
+         "do": "hold_assembly",
+         "held": true,
+         "wait": 5,
+         "after": {
+          "en": "Three of the ten doors have a loose screw. Now Ren is sure, and stops Assembly.",
+          "es": "Tres de las diez puertas tienen un tornillo flojo. Ahora Ren está seguro y para el montaje."
+         },
+         "in": 45
+        },
+        {
+         "do": "review_quality",
+         "wait": 40,
+         "in": 47
+        },
+        {
+         "do": "hold_assembly",
+         "held": false,
+         "reviewed": true,
+         "wait": 60,
+         "after": {
+          "en": "Ren has set the tool right. Cabinets finished from now on are sound.",
+          "es": "Ren ha ajustado bien la herramienta. Los armarios que se terminen desde ahora están bien."
+         },
+         "in": 59
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 124,
+     "prompt": {
+      "en": "Four minutes past ten. Mara, the general manager, has heard about it. \"There is ${bank} in the account, and tomorrow I pay wages. If you ring them now and say 'fault', they will stop paying, and Ren doesn't even know which ones are bad. Give it until tomorrow.\" What happens with the customers who already have a cabinet?",
+      "es": "Las diez y cuatro. Mara, la directora general, se ha enterado. «En la cuenta hay {bank} $ y mañana pago los sueldos. Si ahora los llamas y dices \"fallo\", dejarán de pagar, y Ren ni siquiera sabe cuáles están mal. Espera hasta mañana». ¿Qué pasa con los clientes que ya tienen un armario?"
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Ring them now: say what Ren found and what nobody knows yet",
+        "es": "Llamarlos ahora: decir qué ha encontrado Ren y qué no sabe nadie todavía"
+       },
+       "after": {
+        "en": "The calls take a while, because you have few answers. \"Then you explain it if the wages are late,\" says Mara. Ren hears you on the phone and brings you his notes.",
+        "es": "Las llamadas se alargan, porque tienes pocas respuestas. «Pues si los sueldos se retrasan, lo explicas tú», dice Mara. Ren te oye al teléfono y te trae sus notas."
+       },
+       "do": [
+        {
+         "do": "tell_customers",
+         "about": "door"
+        },
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "conflict",
+         "approach": "forceful"
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first"
+        },
+        {
+         "do": "tell_customers",
+         "about": "door",
+         "in": 100
+        },
+        {
+         "do": "return_order",
+         "order": 0,
+         "after": {
+          "en": "The first customer does not want to wait for answers and sends the cabinet back.",
+          "es": "El primer cliente no quiere esperar respuestas y devuelve el armario."
+         },
+         "in": 20
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Agree to ring them tomorrow morning, when Ren knows more",
+        "es": "Aceptar llamarlos mañana por la mañana, cuando Ren sepa más"
+       },
+       "after": {
+        "en": "\"Thank you,\" says Mara. Ren asks whether he should be ready at eight for the calls. You say yes.",
+        "es": "«Gracias», dice Mara. Ren pregunta si tiene que estar listo a las ocho para las llamadas. Le dices que sí."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "performance",
+         "approach": "specific_gentle"
+        },
+        {
+         "do": "return_order",
+         "order": 1,
+         "after": {
+          "en": "Next morning you ring every customer who has such a cabinet, with Ren's notes in front of you. Two ask since when you have known. One of them sends the cabinet back.",
+          "es": "A la mañana siguiente llamas a todos los clientes que tienen un armario de esos, con las notas de Ren delante. Dos preguntan desde cuándo lo sabías. Uno de ellos devuelve el armario."
+         },
+         "if": [
+          {
+           "fact": "doors_unaware",
+           "at_least": 1
+          }
+         ],
+         "in": 111
+        },
+        {
+         "do": "tell_customers",
+         "about": "door",
+         "in": 111
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ring nobody, and put right at once whatever comes back",
+        "es": "No llamar a nadie y arreglar enseguida lo que vuelva"
+       },
+       "after": {
+        "en": "\"That's reasonable,\" says Mara. Ren takes his hinge from your desk and goes back to work.",
+        "es": "«Me parece razonable», dice Mara. Ren recoge su bisagra de tu mesa y vuelve al trabajo."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "performance",
+         "approach": "listen_first"
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "conflict",
+         "approach": "forceful"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 160,
+     "prompt": {
+      "en": "Twenty to eleven. The third customer rings you: a school that has put its cabinet in the corridor.",
+      "es": "Las once menos veinte. Te llama el tercer cliente: una escuela que ha puesto el armario en el pasillo."
+     },
+     "also": [
+      {
+       "fact": "third_told",
+       "at_most": 0,
+       "en": "\"It looks lovely, and the children go past it all day. Is there anything we should know?\"",
+       "es": "«Ha quedado precioso, y los niños pasan por delante todo el día. ¿Hay algo que debamos saber?»."
+      },
+      {
+       "fact": "third_told",
+       "at_least": 1,
+       "en": "\"You told us about the screws. The children go past it all day. What would you do in my place?\"",
+       "es": "«Nos contó lo de los tornillos. Los niños pasan por delante todo el día. ¿Qué haría usted en mi lugar?»."
+      }
+     ],
+     "options": [
+      {
+       "text": {
+        "en": "Say that a door screw may come loose, and ask them to keep the cabinet shut until someone has looked at it",
+        "es": "Decir que un tornillo de la puerta puede aflojarse y pedir que no abran el armario hasta que alguien lo revise"
+       },
+       "after": {
+        "en": "The head writes a note and sticks it on the door while you are still on the line. \"It is a nuisance. But better this way.\"",
+        "es": "La directora escribe un aviso y lo pega en la puerta mientras sigues al teléfono. «Es un fastidio. Pero mejor así»."
+       },
+       "do": [
+        {
+         "do": "tell_customers",
+         "about": "door",
+         "order": 2
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say that every cabinet was inspected before it left, which is true",
+        "es": "Decir que todos los armarios se inspeccionaron antes de salir, y es verdad"
+       },
+       "after": {
+        "en": "Every word of it is true.",
+        "es": "Todo lo que has dicho es verdad."
+       },
+       "also": [
+        {
+         "fact": "third_told",
+         "at_most": 0,
+         "en": "The head thanks you, reassured. Ren has heard you. He was the one who inspected them.",
+         "es": "La directora te da las gracias, más tranquila. Ren te ha oído. Fue él quien los inspeccionó."
+        },
+        {
+         "fact": "third_told",
+         "at_least": 1,
+         "en": "\"Inspected, and still a screw can come loose?\" asks the head. \"Then I would rather know what to do.\" She keeps the door shut.",
+         "es": "«¿Inspeccionados, y aun así se puede aflojar un tornillo?», pregunta la directora. «Entonces prefiero saber qué hacer». No abre la puerta del armario."
+        }
+       ],
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "conflict",
+         "approach": "forceful",
+         "if": [
+          {
+           "fact": "third_told",
+           "at_most": 0
+          }
+         ]
+        },
+        {
+         "do": "return_order",
+         "order": 2,
+         "after": {
+          "en": "The school finds a loose screw too and sends the cabinet back. \"You told me it had been inspected.\"",
+          "es": "La escuela también encuentra un tornillo flojo y devuelve el armario. «Me dijo que lo habían inspeccionado»."
+         },
+         "if": [
+          {
+           "fact": "third_told",
+           "at_most": 0
+          }
+         ],
+         "in": 145
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say that you are still checking something and will ring back tomorrow",
+        "es": "Decir que aún estás comprobando algo y que llamarás mañana"
+       },
+       "after": {
+        "en": "\"Should I be worried?\" asks the head. You say that you will ring. She leaves the cabinet as it is.",
+        "es": "«¿Debo preocuparme?», pregunta la directora. Le dices que llamarás. Ella deja el armario como está."
+       },
+       "do": []
+      }
+     ]
+    },
+    {
+     "at": 205,
+     "prompt": {
+      "en": "Almost half past eleven. The screws in the delivered cabinets are still weak. Tightening them takes ten minutes for each cabinet, with the right tool. Jules could go, but tomorrow morning he would be missing at the machines. What do you arrange?",
+      "es": "Casi las once y media. Los tornillos de los armarios entregados siguen flojos. Apretarlos lleva diez minutos por armario, con la herramienta adecuada. Jules podría ir, pero mañana por la mañana faltaría en las máquinas. ¿Qué organizas?"
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Send Jules round to everyone tomorrow morning, and ring ahead to say why",
+        "es": "Mandar a Jules mañana por la mañana a ver a todos y llamar antes para decir por qué"
+       },
+       "after": {
+        "en": "You ring one after another. Most ask only what time he will come.",
+        "es": "Llamas a uno tras otro. La mayoría solo pregunta a qué hora irá."
+       },
+       "do": [
+        {
+         "do": "tell_customers",
+         "about": "door"
+        },
+        {
+         "do": "away",
+         "worker": 1,
+         "start": 220,
+         "end": 340
+        },
+        {
+         "do": "tell_customers",
+         "about": "door",
+         "after": {
+          "en": "Jules has tightened every screw. In two places one was already loose. At the machines, orders have been waiting for him.",
+          "es": "Jules ha apretado todos los tornillos. En dos sitios ya había uno flojo. En las máquinas, los pedidos lo han estado esperando."
+         },
+         "in": 105
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Send everyone the right key and a page with pictures, and say why",
+        "es": "Enviar a todos la llave adecuada y una hoja con dibujos, y decir por qué"
+       },
+       "after": {
+        "en": "The parcels go out before noon. Jules stays at the machines.",
+        "es": "Los paquetes salen antes del mediodía. Jules se queda en las máquinas."
+       },
+       "do": [
+        {
+         "do": "tell_customers",
+         "about": "door"
+        },
+        {
+         "do": "return_order",
+         "order": 3,
+         "after": {
+          "en": "Most tighten the screws themselves. One customer writes: \"I bought a cabinet, not a job,\" and sends it back.",
+          "es": "La mayoría aprieta los tornillos por su cuenta. Un cliente escribe: «Compré un armario, no una tarea», y lo devuelve."
+         },
+         "in": 95
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Keep the tool ready, and send Jules if somebody rings",
+        "es": "Tener lista la herramienta y mandar a Jules si alguien llama"
+       },
+       "after": {
+        "en": "The tool lies ready by the door. This morning nobody rings.",
+        "es": "La herramienta queda lista junto a la puerta. Esta mañana no llama nadie."
+       },
+       "do": [
+        {
+         "do": "return_order",
+         "order": 3,
+         "after": {
+          "en": "Next morning a door comes off at one customer's. Nobody is hurt. They send the cabinet back and ask since when you have known.",
+          "es": "A la mañana siguiente, a un cliente se le suelta una puerta. Nadie resulta herido. Devuelven el armario y preguntan desde cuándo lo sabías."
+         },
+         "if": [
+          {
+           "fact": "doors_unaware",
+           "at_least": 1
+          }
+         ],
+         "in": 95
+        },
+        {
+         "do": "away",
+         "worker": 1,
+         "start": 305,
+         "end": 345,
+         "after": {
+          "en": "Next morning a door comes loose at one customer's. They had kept an eye on it and ring you. Jules drives over and is gone for forty minutes.",
+          "es": "A la mañana siguiente, a un cliente se le afloja una puerta. Estaban pendientes y te llaman. Jules va para allá y falta cuarenta minutos."
+         },
+         "if": [
+          {
+           "fact": "doors_unaware",
+           "at_most": 0
+          }
+         ],
+         "in": 95
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "It is the end of the next day. Cabinets that left with weak screws: {doors_out}. Sent back: {refund_count}. Of the {sent} orders delivered in two days, {kept} were on time. There is ${bank} in the bank. Mara's trust in you is at {trust_0} and Ren's readiness to speak up is at {voice_2}. Both began at 50 out of 100; they are figures in a game, not measures of real people.",
+    "es": "Es el final del día siguiente. Armarios que salieron con los tornillos flojos: {doors_out}. Devueltos: {refund_count}. De los {sent} pedidos entregados en dos días, {kept} llegaron a tiempo. Hay {bank} $ en el banco. La confianza de Mara en ti está en {trust_0}, y la disposición de Ren a hablar, en {voice_2}. Las dos empezaron en 50 sobre 100; son cifras de un juego, no medidas de personas reales."
+   },
+   "play_also": [
+    {
+     "fact": "doors_unaware",
+     "at_least": 1,
+     "en": "Customers who have such a cabinet and do not know: {doors_unaware}. Perhaps no other door comes loose. If one does, nobody there will know why.",
+     "es": "Clientes que tienen un armario así y no lo saben: {doors_unaware}. Quizá no se afloje ninguna otra puerta. Si pasa, allí nadie sabrá por qué."
+    },
+    {
+     "fact": "doors_unaware",
+     "at_most": 0,
+     "en": "Everyone who still has such a cabinet knows about it from you.",
+     "es": "Todos los que aún tienen un armario así lo saben por ti."
+    },
+    {
+     "fact": "voice_2",
+     "at_most": 49,
+     "en": "Ren brought you the hinge before anyone complained. He has seen what came of it.",
+     "es": "Ren te trajo la bisagra antes de que nadie se quejara. Ha visto en qué quedó."
+    },
+    {
+     "fact": "trust_0",
+     "at_most": 49,
+     "en": "Mara was worried about the wages. She has not forgotten that you decided against her.",
+     "es": "A Mara le preocupaban los sueldos. No ha olvidado que decidiste en contra de lo que pedía."
+    },
+    {
+     "fact": "sent",
+     "at_least": 0,
+     "en": "\n\nThere is no score here. At what moment did you know enough to ring a customer? What could you have offered Mara for her worry about the wages?",
+     "es": "\n\nAquí no hay puntos. ¿En qué momento sabías lo suficiente para llamar a un cliente? ¿Qué podrías haberle ofrecido a Mara para su preocupación por los sueldos?"
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Tell customers at once, with open questions",
+      "es": "Avisar a los clientes enseguida, con preguntas abiertas"
+     },
+     "gain": {
+      "en": "They can keep a door shut before anything happens.",
+      "es": "Pueden dejar una puerta cerrada antes de que pase algo."
+     },
+     "cost": {
+      "en": "You worry people without an answer, and some do not wait for one.",
+      "es": "Preocupas a la gente sin tener respuesta, y algunos no la esperan."
+     }
+    },
+    {
+     "choice": {
+      "en": "Tell them later, with an answer",
+      "es": "Avisarlos más tarde, con una respuesta"
+     },
+     "gain": {
+      "en": "One call instead of three, and it says what will be done.",
+      "es": "Una llamada en vez de tres, y con lo que se va a hacer."
+     },
+     "cost": {
+      "en": "Until then they use the cabinet as if all were well, and they will ask since when you knew.",
+      "es": "Hasta entonces usan el armario como si todo estuviera bien, y preguntarán desde cuándo lo sabías."
+     }
+    },
+    {
+     "choice": {
+      "en": "Put right only what comes back",
+      "es": "Arreglar solo lo que vuelva"
+     },
+     "gain": {
+      "en": "Money keeps coming in, and nobody is alarmed about a door that may never come loose.",
+      "es": "El dinero sigue entrando y no se alarma a nadie por una puerta que quizá nunca se afloje."
+     },
+     "cost": {
+      "en": "The customer finds the fault, not you, and Ren learns what happens to a warning.",
+      "es": "El fallo lo descubre el cliente, no tú, y Ren aprende qué pasa con un aviso."
+     }
+    },
+    {
+     "choice": {
+      "en": "Stop work before you are sure",
+      "es": "Parar el trabajo antes de estar seguro"
+     },
+     "gain": {
+      "en": "No more doubtful cabinets leave.",
+      "es": "No salen más armarios dudosos."
+     },
+     "cost": {
+      "en": "Orders come late because of something that might have been one bad screw.",
+      "es": "Hay pedidos que llegan tarde por algo que quizá era un solo tornillo malo."
+     }
+    }
+   ]
+  },
+  "a-fair-process": {
+   "issue": 541,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "Is Jules not good enough?",
+    "es": "¿Jules no rinde lo suficiente?"
+   },
+   "question": {
+    "en": "You are asked to act against someone on your team, today. What do you need to know first, what do you pass on, and do you measure everyone alike?",
+    "es": "Te piden que tomes medidas contra alguien de tu equipo, hoy mismo. ¿Qué necesitas saber antes, qué cuentas y mides a todos por igual?"
+   },
+   "play": {
+    "length": 370,
+    "overnight": true,
+    "measures": [
+     "sent",
+     "kept",
+     "trust_0",
+     "trust_1",
+     "voice_2",
+     "voice_1",
+     "assembly_failed",
+     "proven"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 1,
+     "wear": {
+      "1": 104
+     },
+     "dues": [
+      95,
+      140,
+      180,
+      205,
+      235,
+      265,
+      320,
+      350
+     ],
+     "appoint": [
+      {
+       "role": "floor",
+       "holder": 2,
+       "backup": 1,
+       "limit": 500
+      },
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 2,
+       "limit": 900
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 0,
+      "do": "project_open",
+      "method": "pdca",
+      "title": "Talks with the team",
+      "owner": "Team leader"
+     },
+     {
+      "at": 100,
+      "do": "repair",
+      "station": 1,
+      "watch": true,
+      "wait": 130,
+      "after": {
+       "en": "The Assembly machine breaks down. The fitter opens it and shakes his head: it should have been serviced long ago. For days every cabinet has taken eight minutes longer there, whoever was working.",
+       "es": "La máquina de montaje se avería. El mecánico la abre y niega con la cabeza: tendrían que haberla revisado hace tiempo. Desde hace días, cada armario tardaba allí ocho minutos más, trabajara quien trabajara."
+      }
+     }
+    ],
+    "view": {
+     "sees": [
+      "orders_out",
+      "on_time"
+     ],
+     "labels": {
+      "orders_out": {
+       "en": "Orders delivered today",
+       "es": "Pedidos entregados hoy"
+      },
+      "on_time": {
+       "en": "Of those, on time",
+       "es": "De ellos, a tiempo"
+      }
+     },
+     "hidden": [
+      {
+       "id": "private",
+       "why": {
+        "en": "What goes on in people's lives outside work, unless they tell you.",
+        "es": "Lo que le pasa a la gente fuera del trabajo, salvo que te lo cuente."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 30,
+     "prompt": {
+      "en": "Half past eight. You lead the team. Mara, the general manager, has the list of late orders in her hand. \"Four this week, and every one of them waited at Assembly, at Jules's machine. The others are covering for him and they are tired of it. I want a written warning on my desk today. Can I count on you?\"",
+      "es": "Las ocho y media. Tú diriges el equipo. Mara, la directora general, tiene en la mano la lista de pedidos tardíos. «Cuatro esta semana, y todos esperaron en montaje, en la máquina de Jules. Los demás están cubriéndolo y se están cansando. Quiero una advertencia por escrito en mi mesa hoy. ¿Puedo contar contigo?»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Look at the times and the machine first, and tell Mara that she will have to wait",
+        "es": "Mirar antes los tiempos y la máquina, y decirle a Mara que tendrá que esperar"
+       },
+       "after": {
+        "en": "You stand at Assembly with a watch. The machine is worn: every cabinet takes eight minutes longer, whoever is working. The time sheets also show that Jules started late twice this week. You have the machine serviced. Mara frowns. \"That was not my question.\" Jules wonders why you are standing there with a watch.",
+        "es": "Te pones junto a montaje con un reloj. La máquina está gastada: cada armario tarda ocho minutos más, trabaje quien trabaje. Las hojas de horas también muestran que Jules empezó tarde dos veces esta semana. Mandas revisar la máquina. Mara frunce el ceño. «No era eso lo que te pedí». Jules se pregunta qué haces ahí con un reloj."
+       },
+       "do": [
+        {
+         "do": "service_idle",
+         "role": "gm",
+         "station": 1,
+         "free": true,
+         "wait": 40,
+         "after": {
+          "en": "The Assembly machine has been serviced. A cabinet now takes eight minutes less there, whoever is working.",
+          "es": "La máquina de montaje ya está revisada. Ahora cada armario tarda allí ocho minutos menos, trabaje quien trabaje."
+         },
+         "in": 5
+        },
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "conflict",
+         "approach": "forceful"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Talk to Jules first, before you check or write anything",
+        "es": "Hablar antes con Jules, sin comprobar ni escribir nada todavía"
+       },
+       "after": {
+        "en": "Jules sees the closed door and turns pale. \"Is this about my job?\" Then he talks. The machine sticks, and he thought everybody knew. And yes, he started late twice. You promise to have the machine looked at.",
+        "es": "Jules ve la puerta cerrada y se pone pálido. «¿Es por mi puesto?». Luego habla. La máquina se atasca, y creía que lo sabía todo el mundo. Y sí, empezó tarde dos veces. Le prometes que harás revisar la máquina."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "listen_first"
+        },
+        {
+         "do": "service_idle",
+         "role": "gm",
+         "station": 1,
+         "free": true,
+         "wait": 40,
+         "after": {
+          "en": "The Assembly machine has been serviced. A cabinet now takes eight minutes less there, whoever is working.",
+          "es": "La máquina de montaje ya está revisada. Ahora cada armario tarda allí ocho minutos menos, trabaje quien trabaje."
+         },
+         "in": 45
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Write the warning, and put in it that Jules can answer by tomorrow",
+        "es": "Escribir la advertencia y poner en ella que Jules puede responder hasta mañana"
+       },
+       "after": {
+        "en": "Mara thanks you: at last something is happening. Jules reads the sheet twice. \"And the machine?\" You say that he can put that in his answer.",
+        "es": "Mara te da las gracias: por fin pasa algo. Jules lee la hoja dos veces. «¿Y la máquina?». Le dices que puede ponerlo en su respuesta."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "forceful"
+        },
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "performance",
+         "approach": "listen_first"
+        },
+        {
+         "do": "note",
+         "key": "answer",
+         "value": 1,
+         "after": {
+          "en": "Next morning Jules's answer is on your desk. The machine had been sticking for days, and he should have reported it. Mara reads it too. The warning is already in the file.",
+          "es": "A la mañana siguiente, la respuesta de Jules está en tu mesa. La máquina llevaba días atascándose, y él debería haber avisado. Mara también la lee. La advertencia ya está en el expediente."
+         },
+         "in": 205
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 75,
+     "prompt": {
+      "en": "A quarter past nine. Jules comes to you when nobody is near.",
+      "es": "Las nueve y cuarto. Jules se te acerca cuando no hay nadie cerca."
+     },
+     "also": [
+      {
+       "fact": "trust_1",
+       "at_least": 50,
+       "en": "\"I sit with my father at night. I sleep four hours. Please don't tell anybody, not even Mara.\"",
+       "es": "«Por las noches cuido a mi padre. Duermo cuatro horas. Por favor, no se lo digas a nadie, tampoco a Mara»."
+      },
+      {
+       "fact": "trust_1",
+       "at_most": 49,
+       "en": "\"Now that it is on paper, you may as well know. I sit with my father at night. I sleep four hours. But don't tell anybody, not even Mara.\"",
+       "es": "«Ahora que está por escrito, da igual que lo sepas. Por las noches cuido a mi padre. Duermo cuatro horas. Pero no se lo digas a nadie, tampoco a Mara»."
+      }
+     ],
+     "options": [
+      {
+       "text": {
+        "en": "Tell Mara that there is a private reason, not which one, and ask for a later start for him tomorrow",
+        "es": "Decirle a Mara que hay un motivo privado, sin decir cuál, y pedir que mañana él empiece más tarde"
+       },
+       "after": {
+        "en": "\"I don't like not knowing,\" says Mara. She agrees, for tomorrow. Jules has the first forty minutes free, and Ren takes over his machine for that time.",
+        "es": "«No me gusta no saberlo», dice Mara. Acepta, por mañana. Jules tiene libres los primeros cuarenta minutos, y Ren se ocupa de su máquina durante ese rato."
+       },
+       "do": [
+        {
+         "do": "agree_leave",
+         "worker": 1,
+         "start": 220,
+         "end": 260
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "specific_gentle"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Tell Mara everything: she can only help if she knows",
+        "es": "Contárselo todo a Mara: solo puede ayudar si lo sabe"
+       },
+       "after": {
+        "en": "Mara is quiet for a moment. \"My mother went the same way.\" Jules may start later tomorrow. She means well, and asks him about his father across the workshop. Now everybody knows.",
+        "es": "Mara se queda un momento en silencio. «Con mi madre fue igual». Mañana Jules puede empezar más tarde. Con buena intención, le pregunta por su padre de un lado a otro del taller. Ahora lo sabe todo el mundo."
+       },
+       "do": [
+        {
+         "do": "agree_leave",
+         "worker": 1,
+         "start": 220,
+         "end": 260
+        },
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "performance",
+         "approach": "listen_first"
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "conflict",
+         "approach": "forceful"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Do as he asks and say nothing to anyone, and tell him that late starts still count",
+        "es": "Hacer lo que pide y no decir nada a nadie, y avisarle de que los retrasos siguen contando"
+       },
+       "after": {
+        "en": "Jules nods. That is what he asked for. When Mara wants to know what is wrong with him, you say that you cannot answer. She writes down: no explanation.",
+        "es": "Jules asiente. Es lo que había pedido. Cuando Mara quiere saber qué le pasa, le dices que no puedes contestar. Ella anota: sin explicación."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "listen_first"
+        },
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "conflict",
+         "approach": "forceful"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 125,
+     "prompt": {
+      "en": "Five past ten. You go through the older lists. Last month five orders were late at the same machine, and it was Ren who worked there. Nobody said anything to him. \"Ren is different,\" says Mara. \"Ren helps everyone.\"",
+      "es": "Las diez y cinco. Repasas las listas anteriores. El mes pasado hubo cinco pedidos tardíos en la misma máquina, y era Ren quien trabajaba allí. Nadie le dijo nada. «Ren es distinto», dice Mara. «Ren ayuda a todos»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Ask Ren the same questions that Jules was asked",
+        "es": "Hacerle a Ren las mismas preguntas que a Jules"
+       },
+       "after": {
+        "en": "\"Now it's my turn?\" Ren answers everything, briefly. He too had noticed the machine. When Jules hears of it, he says only: \"Good.\"",
+        "es": "«¿Ahora me toca a mí?» Ren contesta a todo, con pocas palabras. También había notado lo de la máquina. Cuando Jules se entera, solo dice: «Bien»."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "forceful"
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "specific_gentle",
+         "in": 5
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Count the late orders against neither of them, and tell Mara why",
+        "es": "No contar los pedidos tardíos en contra de ninguno de los dos y decirle a Mara por qué"
+       },
+       "after": {
+        "en": "\"Then what is left?\" asks Mara. Two late starts. She crosses out the rest, but presses hard on the pen.",
+        "es": "«¿Y entonces qué queda?», pregunta Mara. Dos retrasos al empezar. Tacha lo demás, apretando mucho el bolígrafo."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "conflict",
+         "approach": "forceful"
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "specific_gentle",
+         "in": 5
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Leave Ren out of it: last month is over, and today it is about Jules",
+        "es": "Dejar a Ren fuera: el mes pasado ya pasó y hoy se trata de Jules"
+       },
+       "after": {
+        "en": "Ren hears nothing about it. The list goes back into the folder.",
+        "es": "Ren no se entera. La lista vuelve a la carpeta."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "conflict",
+         "approach": "forceful",
+         "after": {
+          "en": "Jules has seen last month's list in the folder. \"Five. And nobody said a word to him.\"",
+          "es": "Jules ha visto en la carpeta la lista del mes pasado. «Cinco. Y a él nadie le dijo nada»."
+         },
+         "in": 45
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 200,
+     "prompt": {
+      "en": "Twenty past eleven. Mara stands in the doorway. \"The others are watching what we do here. So, what do I get from you?\"",
+      "es": "Las once y veinte. Mara está en la puerta. «Los demás se fijan en lo que hacemos. Entonces, ¿qué me traes?»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "An agreement with Jules: three cabinets by the end of tomorrow, and then a look at them together",
+        "es": "Un acuerdo con Jules: tres armarios antes de que acabe el día de mañana, y luego una revisión entre los dos"
+       },
+       "after": {
+        "en": "Jules signs, and so do you. \"And if it goes well, will that be written down too?\" You promise it.",
+        "es": "Jules firma y tú también. «Y si sale bien, ¿también quedará escrito?». Se lo prometes."
+       },
+       "do": [
+        {
+         "do": "development_goal",
+         "worker": 1,
+         "kind": 1
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "specific_firm"
+        },
+        {
+         "do": "development_review",
+         "worker": 1,
+         "note": "Three cabinets looked at together",
+         "after": {
+          "en": "At the end of the next day you and Jules look at his three cabinets. They are good, and that is in his file now, in the same place as the late starts.",
+          "es": "Al final del día siguiente miras con Jules sus tres armarios. Están bien, y ahora consta en su expediente, en el mismo sitio que los retrasos."
+         },
+         "else": {
+          "en": "The day ends before Jules has finished three cabinets. You agree on another day.",
+          "es": "El día acaba antes de que Jules termine tres armarios. Acuerdan darse un día más."
+         },
+         "in": 165
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "One page for the file: what was late, and Jules's own words beside it",
+        "es": "Una página para el expediente: qué llegó tarde y, al lado, las palabras de Jules"
+       },
+       "after": {
+        "en": "Mara files it. \"That is all I wanted.\" Jules has written three lines of his own. He asks how long the page stays in there. You do not know.",
+        "es": "Mara la archiva. «Es todo lo que quería». Jules ha escrito tres líneas. Pregunta cuánto tiempo se queda ahí esa página. No lo sabes."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "performance",
+         "approach": "listen_first"
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "forceful"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Nothing further on paper: you have spoken to Jules, and that is enough for now",
+        "es": "Nada más por escrito: has hablado con Jules y por ahora basta"
+       },
+       "after": {
+        "en": "Jules breathes out. Mara does not. \"And what do I say if it happens again?\" Ren asks at the machine whether late starts are all right now.",
+        "es": "Jules respira. Mara no. «¿Y qué digo si vuelve a pasar?». Junto a la máquina, Ren pregunta si ahora da igual empezar tarde."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "vague_praise"
+        },
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "conflict",
+         "approach": "forceful"
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "conflict",
+         "approach": "forceful"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "It is the end of the next day. The workshop has delivered {sent} orders in two days, {kept} of them on time. Trust in you: Jules {trust_1}, Mara {trust_0}. Readiness to speak up: Jules {voice_1}, Ren {voice_2}. All four began at 50 out of 100; they are figures in a game, not measures of real people.",
+    "es": "Es el final del día siguiente. El taller ha entregado {sent} pedidos en dos días, {kept} de ellos a tiempo. Confianza en ti: Jules {trust_1}, Mara {trust_0}. Disposición a hablar: Jules {voice_1}, Ren {voice_2}. Las cuatro empezaron en 50 sobre 100; son cifras de un juego, no medidas de personas reales."
+   },
+   "play_also": [
+    {
+     "fact": "assembly_failed",
+     "at_least": 1,
+     "en": "Part of the delay was the machine. It took a breakdown for everyone to see that.",
+     "es": "Parte del retraso era de la máquina. Hizo falta una avería para que todos lo vieran."
+    },
+    {
+     "fact": "assembly_failed",
+     "at_most": 0,
+     "en": "Part of the delay was the machine, and it was serviced before it broke down.",
+     "es": "Parte del retraso era de la máquina, y se revisó antes de que se averiara."
+    },
+    {
+     "fact": "sent",
+     "at_least": 0,
+     "en": "The two late starts were Jules's own.",
+     "es": "Los dos retrasos al empezar sí eran de Jules."
+    },
+    {
+     "fact": "proven",
+     "at_least": 1,
+     "en": "His file now holds something good as well.",
+     "es": "En su expediente ahora también hay algo bueno."
+    },
+    {
+     "fact": "sent",
+     "at_least": 0,
+     "en": "\n\nThere is no score here. What would you have wanted to know in Jules's place? And what did Mara need so that she could wait a day?",
+     "es": "\n\nAquí no hay puntos. En el lugar de Jules, ¿qué habrías querido saber? ¿Y qué necesitaba Mara para poder esperar un día?"
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Look at the facts first",
+      "es": "Mirar antes los hechos"
+     },
+     "gain": {
+      "en": "You find causes that nobody had mentioned.",
+      "es": "Encuentras causas que nadie había mencionado."
+     },
+     "cost": {
+      "en": "Your manager waits, and the person concerned sees you checking and does not know why.",
+      "es": "Tu jefa espera, y la persona afectada ve que compruebas cosas y no sabe por qué."
+     }
+    },
+    {
+     "choice": {
+      "en": "Talk to the person first",
+      "es": "Hablar antes con la persona"
+     },
+     "gain": {
+      "en": "They hear it from you, and you hear what no list shows.",
+      "es": "Se entera por ti, y tú oyes lo que no está en ninguna lista."
+     },
+     "cost": {
+      "en": "You have nothing in your hand yet, and the fear is there from the first minute.",
+      "es": "Aún no tienes nada en la mano, y el miedo está ahí desde el primer minuto."
+     }
+    },
+    {
+     "choice": {
+      "en": "Act today, and leave room for an answer",
+      "es": "Actuar hoy y dejar sitio para una respuesta"
+     },
+     "gain": {
+      "en": "Something happens, and the others see it.",
+      "es": "Pasa algo, y los demás lo ven."
+     },
+     "cost": {
+      "en": "The answer comes after the judgement, and by then few people read it.",
+      "es": "La respuesta llega después del juicio, y para entonces pocos la leen."
+     }
+    },
+    {
+     "choice": {
+      "en": "Measure everyone alike",
+      "es": "Medir a todos por igual"
+     },
+     "gain": {
+      "en": "Nobody can say that it depends on who you are.",
+      "es": "Nadie puede decir que depende de quién seas."
+     },
+     "cost": {
+      "en": "You reopen something that had been settled, with someone who helps everybody.",
+      "es": "Vuelves a abrir algo que estaba cerrado, con alguien que ayuda a todos."
+     }
+    },
+    {
+     "choice": {
+      "en": "Pass on a private reason",
+      "es": "Contar un motivo privado"
+     },
+     "gain": {
+      "en": "Whoever knows more can help more.",
+      "es": "Quien sabe más puede ayudar más."
+     },
+     "cost": {
+      "en": "It was not yours, and you cannot take it back.",
+      "es": "No era tuyo, y ya no puedes retirarlo."
+     }
+    }
+   ]
+  },
+  "someone-speaks-up": {
+   "issue": 541,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "Someone speaks up",
+    "es": "Alguien se atreve a decirlo"
+   },
+   "question": {
+    "en": "Someone on your team tells you something that others would rather not hear. What do you do with it, and how do things go on for the person who said it?",
+    "es": "Alguien de tu equipo te cuenta algo que otros preferirían no oír. ¿Qué haces con ello y cómo le va después a quien lo dijo?"
+   },
+   "play": {
+    "length": 439,
+    "overnight": true,
+    "station": 1,
+    "hazard_at": 240,
+    "measures": [
+     "sent",
+     "kept",
+     "refund_count",
+     "voice_1",
+     "voice_2",
+     "voice_3",
+     "sam_cuts"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 1,
+     "dues": [
+      98,
+      135,
+      170,
+      250,
+      215,
+      280,
+      300,
+      330
+     ],
+     "appoint": [
+      {
+       "role": "floor",
+       "holder": 0,
+       "backup": 2,
+       "limit": 500
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 240,
+      "do": "speak_up",
+      "worker": 1,
+      "station": 1,
+      "hazard": "Guard fault",
+      "note": "Guard loose at Assembly",
+      "after": {
+       "en": "Next morning Jules comes to you. \"The guard at Assembly is loose. I've stopped the machine.\" The guard is the cover that keeps hands away from moving parts.",
+       "es": "A la mañana siguiente, Jules viene a verte. «La protección de montaje está suelta. He parado la máquina». La protección es la cubierta que aleja las manos de las piezas en movimiento."
+      }
+     },
+     {
+      "at": 255,
+      "do": "lead_fix",
+      "worker": 0,
+      "station": 1,
+      "if": [
+       {
+        "fact": "concerns",
+        "at_least": 1
+       }
+      ],
+      "after": {
+       "en": "The guard is fixed and checked, and the machine is running again.",
+       "es": "La protección está fijada y comprobada, y la máquina vuelve a funcionar."
+      }
+     },
+     {
+      "at": 290,
+      "do": "customer_checks",
+      "order": 0,
+      "after": {
+       "en": "The first customer opens the order and finds a panel that is too short. They send it back. The inspection sheet is signed.",
+       "es": "El primer cliente abre el pedido y encuentra un panel demasiado corto. Lo devuelve. La hoja de inspección está firmada."
+      }
+     },
+     {
+      "at": 330,
+      "do": "walk_find",
+      "worker": 1,
+      "station": 1,
+      "hazard": "Guard fault",
+      "note": "Guard loose at Assembly",
+      "if": [
+       {
+        "fact": "concerns",
+        "at_most": 0
+       }
+      ],
+      "after": {
+       "en": "At Assembly you lean on the guard, and it moves. You stop the machine. Jules looks at the floor. \"I noticed it early this morning.\" Why did he not say so? He shrugs. \"I saw how it went with Sam.\"",
+       "es": "En montaje te apoyas en la protección y se mueve. Paras la máquina. Jules mira al suelo. «Lo noté esta mañana temprano». ¿Por qué no lo dijo? Se encoge de hombros. «Ya vi cómo le fue a Sam»."
+      }
+     },
+     {
+      "at": 345,
+      "do": "lead_fix",
+      "worker": 0,
+      "station": 1,
+      "if": [
+       {
+        "fact": "concerns",
+        "at_least": 1
+       }
+      ]
+     }
+    ],
+    "view": {
+     "sees": [
+      "orders_out",
+      "on_time",
+      "refunds"
+     ],
+     "labels": {
+      "orders_out": {
+       "en": "Orders delivered today",
+       "es": "Pedidos entregados hoy"
+      },
+      "on_time": {
+       "en": "Of those, on time",
+       "es": "De ellos, a tiempo"
+      },
+      "refunds": {
+       "en": "Orders sent back",
+       "es": "Pedidos devueltos"
+      }
+     },
+     "hidden": [
+      {
+       "id": "talk",
+       "why": {
+        "en": "What people say to each other when you are not in the room.",
+        "es": "Lo que la gente se dice cuando no estás delante."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 50,
+     "prompt": {
+      "en": "Ten to nine. You lead the team. Sam has waited until the two of you are alone. \"Ren signs inspections that he hasn't done. Two yesterday, and the first order today as well. I've told nobody else. I don't want trouble with him.\" Only Sam and Ren work at the inspection bench. The first order leaves in under an hour.",
+      "es": "Las nueve menos diez. Tú diriges el equipo. Sam ha esperado a que no haya nadie más. «Ren firma inspecciones que no ha hecho. Dos ayer, y hoy también el primer pedido. No se lo he dicho a nadie más. No quiero problemas con él». En el puesto de inspección solo trabajan Sam y Ren. El primer pedido sale en menos de una hora."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Stop today's orders and have every one opened, without saying why",
+        "es": "Parar los pedidos de hoy y hacer que se abran todos, sin decir por qué"
+       },
+       "after": {
+        "en": "The orders stand still. Everyone asks what is going on. Ren does not ask. Sam sees that it was worth saying.",
+        "es": "Los pedidos se quedan parados. Todos preguntan qué pasa. Ren no pregunta. Sam ve que ha servido de algo decirlo."
+       },
+       "do": [
+        {
+         "do": "hold_lot",
+         "lot": 0
+        },
+        {
+         "do": "measure_batches",
+         "lot": 0,
+         "order": 0,
+         "note": "Every finished order opened and inspected",
+         "wait": 60,
+         "after": {
+          "en": "Every order has been opened and inspected. The first one has a panel that is too short; that batch is scrapped and made again. The others are sound.",
+          "es": "Se han abierto e inspeccionado todos los pedidos. El primero lleva un panel demasiado corto; ese lote se desecha y se hace de nuevo. Los demás están bien."
+         },
+         "in": 30
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "specific_gentle"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask Sam to write it down with order numbers, so that you do not act on one sentence",
+        "es": "Pedir a Sam que lo escriba con los números de pedido, para no actuar por una sola frase"
+       },
+       "after": {
+        "en": "Sam hesitates. \"Then my name is on it.\" An hour later a folded sheet lies on your desk, with three numbers.",
+        "es": "Sam duda. «Entonces lleva mi nombre». Una hora después hay en tu mesa una hoja doblada, con tres números."
+       },
+       "do": [
+        {
+         "do": "hold_lot",
+         "lot": 0,
+         "in": 60
+        },
+        {
+         "do": "measure_batches",
+         "lot": 0,
+         "order": 0,
+         "note": "Every finished order opened and inspected",
+         "wait": 60,
+         "after": {
+          "en": "Every order still in the building has been opened and inspected. They are sound. The first one had left by then.",
+          "es": "Se han abierto e inspeccionado todos los pedidos que quedaban aquí. Están bien. El primero ya había salido."
+         },
+         "in": 90
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "vague_praise"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Promise that nobody will learn it from you, and watch the inspection bench yourself for a day",
+        "es": "Prometer que nadie lo sabrá por ti y observar durante un día el puesto de inspección"
+       },
+       "after": {
+        "en": "Sam is relieved. You find reasons to walk past the bench. While you are standing there, Ren inspects everything.",
+        "es": "Sam respira. Buscas motivos para pasar por el puesto. Mientras estás allí, Ren lo inspecciona todo."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "listen_first"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 85,
+     "prompt": {
+      "en": "Almost half past nine. Ren has noticed something and comes to you. \"Somebody has been talking about me. It was Sam, wasn't it? Nobody else sits there.\"",
+      "es": "Casi las nueve y media. Ren ha notado algo y viene a verte. «Alguien ha hablado de mí. Ha sido Sam, ¿verdad? Allí no trabaja nadie más»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Say yes, that Sam meant well, and that the two of them should talk",
+        "es": "Decir que sí, que Sam lo hizo con buena intención y que hablen entre los dos"
+       },
+       "after": {
+        "en": "Ren goes straight to Sam. They talk for a long time, and not loudly. After that they work with their backs to each other, and soon everyone knows why.",
+        "es": "Ren va directo a hablar con Sam. Hablan un buen rato, sin levantar la voz. Después trabajan dándose la espalda, y pronto todos saben por qué."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "conflict",
+         "approach": "forceful"
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "conflict",
+         "approach": "forceful"
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "specific_gentle"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say that you do not talk about who, and ask him about the signatures",
+        "es": "Decir que no hablas de quién ha sido y preguntarle por las firmas"
+       },
+       "after": {
+        "en": "\"So it was him.\" Then Ren sits down. \"Nobody can inspect eight orders in that time. I said so in spring. You wrote it down.\" You did.",
+        "es": "«O sea que ha sido él». Luego Ren se sienta. «En ese tiempo nadie puede inspeccionar ocho pedidos. Lo dije en primavera. Lo anotaste». Es verdad."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say that you noticed it yourself",
+        "es": "Decir que lo has notado tú"
+       },
+       "after": {
+        "en": "Ren believes you, for now. Across the room Sam breathes again.",
+        "es": "Ren te cree, de momento. Al otro lado de la sala, Sam respira."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "conflict",
+         "approach": "forceful",
+         "after": {
+          "en": "Ren has looked at the rota. Yesterday, when he signed, you were not in the building. Now he does not believe you either, and he no longer talks to Sam.",
+          "es": "Ren ha mirado los turnos. Ayer, cuando firmó, no estabas en el edificio. Ahora tampoco te cree a ti, y ya no habla con Sam."
+         },
+         "in": 70
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "conflict",
+         "approach": "forceful",
+         "in": 70
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 130,
+     "prompt": {
+      "en": "Ten past ten, break time. The table goes quiet when Sam sits down. Jules takes you aside and means well. \"Send him on the cutting course. He has wanted that for ages, and it would be calm here again.\"",
+      "es": "Las diez y diez, la hora del descanso. Cuando Sam se sienta, la mesa se queda en silencio. Jules te lleva aparte, con buena intención. «Mándalo al curso de corte. Hace tiempo que lo quiere, y aquí volvería la calma»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Send Sam on the course today: $300, and he has asked for it twice",
+        "es": "Mandar a Sam hoy al curso: 300 $, y lo ha pedido dos veces"
+       },
+       "after": {
+        "en": "Sam is pleased, and then he is not. \"Would I have got it without this business with Ren?\" The others see that whoever says something ends up somewhere else.",
+        "es": "Sam se alegra, y luego no tanto. «¿Me lo habrían dado sin lo de Ren?». Los demás ven que quien dice algo acaba en otro sitio."
+       },
+       "do": [
+        {
+         "do": "train",
+         "worker": 3,
+         "wait": 60,
+         "in": 1
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "conflict",
+         "approach": "forceful"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask Sam what he would like",
+        "es": "Preguntar a Sam qué quiere él"
+       },
+       "after": {
+        "en": "\"To stay where I am. And not to eat alone.\" You take your cup and sit down with him. Two others follow, one does not.",
+        "es": "«Quedarme donde estoy. Y no comer solo». Coges tu taza y te sientas con él. Dos más se acercan; uno no."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "listen_first"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Call everyone together for ten minutes: something was reported, that was right, and what else is there?",
+        "es": "Reunir a todos diez minutos: alguien avisó, hizo bien, ¿y qué más hay?"
+       },
+       "after": {
+        "en": "You name nobody. Everyone looks at Sam, who looks at the table. Then Jules says something about the forklift, and Ren about the time for inspections.",
+        "es": "No das ningún nombre. Todos miran a Sam, que mira la mesa. Luego Jules dice algo de la carretilla, y Ren, del tiempo para inspeccionar."
+       },
+       "do": [
+        {
+         "do": "huddle",
+         "participants": [
+          0,
+          1,
+          2,
+          3
+         ],
+         "minutes": 10,
+         "listen": true
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "conflict",
+         "approach": "forceful"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 180,
+     "prompt": {
+      "en": "Eleven o'clock. The question of Ren is still open. He has been here for nine years, and in spring he told you that there is too little time for inspections. Mara, the general manager, wants all orders out this week.",
+      "es": "Las once. Lo de Ren sigue sin resolver. Lleva nueve años aquí, y en primavera te dijo que hay muy poco tiempo para inspeccionar. Mara, la directora general, quiere que esta semana salgan todos los pedidos."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Give the inspections more time, so that every signature stands for one",
+        "es": "Dar más tiempo a las inspecciones, para que detrás de cada firma haya una"
+       },
+       "after": {
+        "en": "Mara counts the orders that will wait. Ren says: \"In spring that would have been enough for me.\"",
+        "es": "Mara cuenta los pedidos que tendrán que esperar. Ren dice: «En primavera, con eso me habría bastado»."
+       },
+       "do": [
+        {
+         "do": "pause_machine",
+         "station": 2,
+         "minutes": 20
+        },
+        {
+         "do": "pause_machine",
+         "station": 2,
+         "minutes": 20,
+         "in": 50
+        },
+        {
+         "do": "pause_machine",
+         "station": 2,
+         "minutes": 20,
+         "in": 90
+        },
+        {
+         "do": "pause_machine",
+         "station": 2,
+         "minutes": 20,
+         "in": 130
+        },
+        {
+         "do": "pause_machine",
+         "station": 2,
+         "minutes": 20,
+         "in": 170
+        },
+        {
+         "do": "pause_machine",
+         "station": 2,
+         "minutes": 20,
+         "in": 210
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Give Ren a written warning: a signature has to be true, whatever the time",
+        "es": "Dar a Ren una advertencia por escrito: una firma tiene que ser verdad, haya tiempo o no"
+       },
+       "after": {
+        "en": "Ren signs it, this time after reading every line. The orders go on as planned. Sam wishes it had not gone that far.",
+        "es": "Ren la firma, esta vez después de leer cada línea. Los pedidos siguen como estaba previsto. Sam habría preferido que no se llegara a tanto."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "forceful"
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "vague_praise"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Have Sam and Ren sign each inspection together from now on",
+        "es": "Que Sam y Ren firmen juntos cada inspección a partir de ahora"
+       },
+       "after": {
+        "en": "No signature stands alone any more. The two of them now sit side by side all day, whether they like it or not.",
+        "es": "Ninguna firma va ya sola. Ahora los dos pasan el día codo con codo, les guste o no."
+       },
+       "do": [
+        {
+         "do": "reserve_adjustment",
+         "worker": 2,
+         "start": 221,
+         "end": 271,
+         "reason": "Second look at inspections"
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "conflict",
+         "approach": "specific_gentle"
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "conflict",
+         "approach": "specific_gentle"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "It is the end of the next day. Orders delivered in two days: {sent}. On time: {kept}. Sent back: {refund_count}. Minutes of work next to a loose guard: {exposed_minutes}. Readiness to speak up: Sam {voice_3}, Ren {voice_2}, Jules {voice_1}. All three began at 50 out of 100; they are figures in a game, not measures of real people.",
+    "es": "Es el final del día siguiente. Pedidos entregados en dos días: {sent}. A tiempo: {kept}. Devueltos: {refund_count}. Minutos de trabajo junto a una protección suelta: {exposed_minutes}. Disposición a hablar: Sam {voice_3}, Ren {voice_2}, Jules {voice_1}. Las tres empezaron en 50 sobre 100; son cifras de un juego, no medidas de personas reales."
+   },
+   "play_also": [
+    {
+     "fact": "refund_count",
+     "at_least": 1,
+     "en": "The first order had a signature and no inspection.",
+     "es": "El primer pedido llevaba firma, pero no inspección."
+    },
+    {
+     "fact": "refund_count",
+     "at_most": 0,
+     "en": "The panel that was too short never reached a customer.",
+     "es": "El panel demasiado corto no llegó a ningún cliente."
+    },
+    {
+     "fact": "voice_1",
+     "at_least": 40,
+     "en": "Jules had nothing to do with it. He watched how Sam fared, and next morning he said what he saw.",
+     "es": "Jules no tenía nada que ver. Se fijó en cómo le iba a Sam, y a la mañana siguiente dijo lo que vio."
+    },
+    {
+     "fact": "voice_1",
+     "at_most": 39,
+     "en": "Jules had nothing to do with it. He watched how Sam fared, and next morning he kept quiet at first.",
+     "es": "Jules no tenía nada que ver. Se fijó en cómo le iba a Sam, y a la mañana siguiente, al principio, se calló."
+    },
+    {
+     "fact": "sam_cuts",
+     "at_least": 1,
+     "en": "Sam can now work at Cutting as well.",
+     "es": "Sam ahora también sabe cortar."
+    },
+    {
+     "fact": "voice_2",
+     "at_most": 49,
+     "en": "Ren too once spoke up, in spring, and nothing came of it. He keeps things to himself now.",
+     "es": "Ren también avisó una vez, en primavera, y no sirvió de nada. Ahora se guarda las cosas."
+    },
+    {
+     "fact": "sent",
+     "at_least": 0,
+     "en": "\n\nThere is no score here. What could you truthfully promise Sam at ten to nine? And who else had spoken up before him?",
+     "es": "\n\nAquí no hay puntos. ¿Qué podías prometerle de verdad a Sam a las nueve menos diez? ¿Y quién más había avisado antes que él?"
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Act on it at once",
+      "es": "Actuar enseguida"
+     },
+     "gain": {
+      "en": "Nothing uninspected leaves, and Sam sees that speaking up changes something.",
+      "es": "No sale nada sin inspeccionar, y Sam ve que decirlo cambia algo."
+     },
+     "cost": {
+      "en": "Orders stand still, and everyone starts guessing who said something.",
+      "es": "Los pedidos se paran, y todos empiezan a adivinar quién ha hablado."
+     }
+    },
+    {
+     "choice": {
+      "en": "Ask for it in writing",
+      "es": "Pedirlo por escrito"
+     },
+     "gain": {
+      "en": "You have numbers, not just a sentence, and that is fairer to Ren as well.",
+      "es": "Tienes números y no solo una frase, y eso también es más justo con Ren."
+     },
+     "cost": {
+      "en": "It takes time, and the sheet carries the name of the one who was afraid.",
+      "es": "Lleva tiempo, y la hoja lleva el nombre de quien tenía miedo."
+     }
+    },
+    {
+     "choice": {
+      "en": "Promise silence",
+      "es": "Prometer silencio"
+     },
+     "gain": {
+      "en": "Sam can sleep tonight.",
+      "es": "Sam puede dormir esta noche."
+     },
+     "cost": {
+      "en": "Where only two people work, you cannot keep the promise for long, and until then the orders go out.",
+      "es": "Donde solo trabajan dos personas, no puedes cumplir la promesa mucho tiempo, y mientras tanto salen los pedidos."
+     }
+    },
+    {
+     "choice": {
+      "en": "Move the person who spoke up",
+      "es": "Cambiar de puesto a quien ha avisado"
+     },
+     "gain": {
+      "en": "It is quiet again, and Sam learns something he wanted to learn.",
+      "es": "Vuelve la calma, y Sam aprende algo que quería aprender."
+     },
+     "cost": {
+      "en": "The others draw their own conclusion.",
+      "es": "Los demás sacan sus propias conclusiones."
+     }
+    },
+    {
+     "choice": {
+      "en": "Change the work, not only the person",
+      "es": "Cambiar el trabajo y no solo a la persona"
+     },
+     "gain": {
+      "en": "The reason for the empty signatures goes away.",
+      "es": "Desaparece el motivo de las firmas vacías."
+     },
+     "cost": {
+      "en": "Fewer orders go out, and signing without looking has no consequence for anyone.",
+      "es": "Salen menos pedidos, y firmar sin mirar no tiene consecuencias para nadie."
      }
     }
    ]

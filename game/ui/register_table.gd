@@ -19,6 +19,7 @@ var last_result: Dictionary={}
 var grid: GridContainer
 var feedback: VBoxContainer
 var controls: Dictionary={}
+var marks: bool=true ## false: no check button and no marks, for a check before the lesson
 
 func setup(register_spec: Dictionary, existing_state: Dictionary={}) -> void:
 	spec=register_spec
@@ -72,12 +73,13 @@ func rebuild(focus_name: String="") -> void:
 		sort_button.custom_minimum_size.y=TARGET
 		sort_button.pressed.connect(sort_rows)
 		bar.add_child(sort_button)
-	var check_button:=Button.new()
-	check_button.name="CheckButton"
-	check_button.text=L.t("Check my register")
-	check_button.custom_minimum_size.y=TARGET
-	check_button.pressed.connect(check_now)
-	bar.add_child(check_button)
+	if marks:
+		var check_button:=Button.new()
+		check_button.name="CheckButton"
+		check_button.text=L.t("Check my register")
+		check_button.custom_minimum_size.y=TARGET
+		check_button.pressed.connect(check_now)
+		bar.add_child(check_button)
 	feedback=VBoxContainer.new()
 	feedback.name="Feedback"
 	add_child(feedback)

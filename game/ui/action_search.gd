@@ -117,7 +117,7 @@ static func open(main) -> AcceptDialog:
 			list.add_child(button)
 			var note=Label.new()
 			note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-			note.add_theme_font_size_override("font_size",12)
+			note.add_theme_font_size_override("font_size",12*Dialogs.UiTheme.body_size(Dialogs.UiTheme.window_pixels(main.get_window()))/Dialogs.UiTheme.BODY_SIZE)
 			note.text=row.cost+("" if row.why.is_empty() else "\n"+L.f("Not now: %s",row.why))
 			list.add_child(note)
 	field.text_changed.connect(show)

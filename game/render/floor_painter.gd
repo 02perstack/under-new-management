@@ -91,8 +91,13 @@ func wall_segments() -> Array:
 	return wall_cache
 
 
+func small_window_extra() -> int:
+	return maxi(0,main.hud.least_text-15) if main.hud!=null else 0
+
+
+## The Larger floor text setting, plus what a small window adds so machine, crew and waiting labels stay readable (#62).
 func floor_text_extra() -> int:
-	return 4 if main.shell!=null and bool(main.shell.settings.get_value("accessibility","floor_text",false)) else 0
+	return small_window_extra()+(4 if main.shell!=null and bool(main.shell.settings.get_value("accessibility","floor_text",false)) else 0)
 
 
 ## Station name captions on the floor: zoom-scaled, plus the Larger floor text setting.
@@ -436,7 +441,10 @@ func names_shown() -> bool: return main.zoom>=FAR_ZOOM
 
 ## #62: a vehicle, door or truck name on the same plate as the dock signs, centred on `centre`.
 func name_plate(centre: Vector2, caption: String, size: int) -> void:
-	if names_shown(): plate_requests.append([centre,caption,size+floor_text_extra()])
+	if names_shown(): plate_requests.append([centre,caption,size+plate_text_extra()])
+
+## Room, door and vehicle names grow less, or on a phone they would hide the floor they name.
+func plate_text_extra() -> int: return floor_text_extra()-maxi(0,small_window_extra()-5)
 
 func place_name_plates() -> void:
 	if plate_requests.is_empty(): return
@@ -469,7 +477,7 @@ func draw_room_names(walls: Array, wall_focus) -> void:
 	if key!=room_names_key:
 		room_names_key=key
 		room_names=main.wall_view.sign_walls(walls,wall_focus).map(func(wall): return {"at":(wall.a+wall.b)*0.5,"text":WallView.sign_caption(str(wall.name))})
-	var size: int=maxi(9,int(10*main.zoom))+floor_text_extra()
+	var size: int=maxi(9,int(10*main.zoom))+plate_text_extra()
 	for room in room_names:
 		var extent: Vector2=main.font.get_string_size(room.text,HORIZONTAL_ALIGNMENT_LEFT,-1,size)
 		var top: Vector2=main.floor_camera.iso(room.at)-Vector2(extent.x*0.5,WallView.FULL_HEIGHT*main.zoom+extent.y)
@@ -1319,7 +1327,7 @@ static func crosses_wall(rect: Rect2, edges: Array) -> bool:
 	return false
 
 func draw_worker_names(walls: Array,wall_focus) -> void:
-	var size: int=maxi(int(11*main.zoom),main.hud.figure_body)+floor_text_extra()
+	var size: int=maxi(int(11*main.zoom),maxi(main.hud.figure_body,main.hud.least_text))+floor_text_extra()-small_window_extra()
 	var taken: Array=caption_rects+bar_rects+dock_labels+label_obstacles()
 	var edges: Array=[]
 	var bounds=Rect2(Vector2.ZERO,main.size)

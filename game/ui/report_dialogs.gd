@@ -43,6 +43,7 @@ const ItemInventory=preload("res://game/sim/item_inventory.gd")
 const RegionalNetwork=preload("res://game/sim/regional_network.gd")
 const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
 const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
+const PlayerCampaignUi=preload("res://game/ui/player_campaign_ui.gd")
 const ItemInventoryUI=preload("res://game/ui/item_inventory_ui.gd")
 const RegionalNetworkUI=preload("res://game/ui/regional_network_ui.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
@@ -274,7 +275,7 @@ func inspect_order(id: int, queue_kind: int=-1):
 		if lot_id in shown_lots: continue
 		shown_lots.append(lot_id)
 		report_navigation_link(L.f("Review lot %d",[lot_id+1]),from_order,func(): inspect_material_lot(lot_id,id,queue_kind))
-	if main.model.s.has("finance") and job.status=="Delivered" and job.has("payment_due") and not job.has("returned_at"):
+	if main.model.s.has("finance") and job.status=="Delivered" and job.has("payment_due") and not job.has("returned_at") and not job.has("replaced_by"):
 		report_link("Accept customer return…",func(): confirm_customer_return(id,queue_kind))
 	if OrderStatus.is_resting(job) and not main.model.held_material_lots(job).is_empty():
 		report_link("Scrap batch and remake…",func(): confirm_batch_remake(id,queue_kind))
@@ -884,6 +885,12 @@ func inspect_material_lot(id: int, order_id: int, queue_kind: int, return_action
 			)
 			Dialogs.present(main,dialog)
 		)
+	if held or parent_hold>=0 or lot.has("notices"):
+		var customers: Array=[]
+		main.inventory_surface.recall_customers(customers,"lot",id,func():
+			main.refresh()
+			inspect_material_lot(id,order_id,queue_kind,return_action))
+		main.report_text.text+="\n\n"+"\n".join(customers)
 	if main.inspector_history.has_entries(main):
 		report_link("Back to previous view",func(): main.inspector_history.back(main))
 	elif return_action.is_valid(): report_link("Back to previous view",return_action)
@@ -1185,6 +1192,7 @@ func show_learner_record() -> void:
 	report_link(L.t("Set learner name"),edit_learner_name)
 	report_link(L.t("Export learner record"),export_learner_record)
 	report_link(L.t("Completion record"),func(): show_completion_record(record.data,show_learner_record))
+	report_link(L.t("My practice journal"),func(): preload("res://game/ui/practice_journal_ui.gd").open(main))
 	report_link(L.t("Cohort and course view (instructor)"),show_cohort_view)
 	report_link(L.t("Curriculum tracks"),show_curriculum)
 	report_link(L.t("Calibration fit report"),show_calibration)
@@ -1717,6 +1725,7 @@ func show_report() -> void:
 		report_link(L.t("Teaching notes by case"),show_teaching_notes)
 		SessionDebrief.add_link(main)
 	IndustryCampaign.append_report(main,lines)
+	PlayerCampaignUi.append_report(main,lines)
 	if main.session_ended():
 		var changes: Array[Dictionary]=GhostPromiseReview.changed_promises(main.model,main.ghost)
 		if not changes.is_empty():

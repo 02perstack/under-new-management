@@ -160,6 +160,7 @@ const PlacementTool=preload("res://game/ui/placement_tool.gd")
 const ReportDialogs=preload("res://game/ui/report_dialogs.gd")
 const AlertInbox=preload("res://game/ui/alert_inbox.gd")
 const ExperimentUi=preload("res://game/ui/experiment_ui.gd")
+const PlayerCampaignUi=preload("res://game/ui/player_campaign_ui.gd")
 const HudPanels=preload("res://game/ui/hud_panels.gd")
 const CasualMode=preload("res://game/ui/casual_mode.gd")
 const FloorCallouts=preload("res://game/ui/floor_callouts.gd")
@@ -562,6 +563,7 @@ func layout_floor_toolbar() -> void:
 	var fitted: float=UiTheme.fit_canvas(get_window())
 	var grown: float=fitted-extra_width  # read after fit_canvas, which can lay everything out by itself
 	extra_width=fitted
+	if build_catalogue!=null and build_catalogue.visible: build_catalogue.refit()
 	origin.x+=grown*0.5
 	for plain in [save_panel,product_panel,experiment_panel,help_panel]:
 		if plain!=null: plain.position.x+=grown*0.5
@@ -608,6 +610,33 @@ func layout_floor_toolbar() -> void:
 		if plain!=null: plain.theme=UiTheme.text_theme(UiTheme.body_size(pixels))
 	SimpleMode.apply(self)
 	fit_button_text()
+	ask_to_turn.call_deferred(pixels)
+
+var turn_notice: AcceptDialog
+var turn_asked: bool=false
+
+## #62: a phone held upright shows the wide floor in a small strip. The game stops and asks for the phone to be turned;
+## the notice leaves by itself once it is, and a player who closes it is not asked again until the next launch.
+func ask_to_turn(pixels: Vector2i) -> void:
+	var upright: bool=UiTheme.window_scale(pixels)<0.5 and pixels.y>pixels.x
+	if is_instance_valid(turn_notice):
+		if not upright: turn_notice.queue_free()
+		return
+	if not upright or turn_asked: return
+	running=false
+	turn_notice=AcceptDialog.new()
+	turn_notice.title=""  # text this large does not fit in a title bar
+	turn_notice.dialog_text=L.t("The game is wider than this screen, so everything is small. Turn your phone sideways, or make the window wider.")
+	turn_notice.dialog_autowrap=true
+	turn_notice.get_label().custom_minimum_size.x=1180  # a wrapped label without a width makes the dialog a tall, thin column
+	turn_notice.ok_button_text=L.t("Close")
+	turn_notice.theme=UiTheme.text_theme(int(UiTheme.on_screen(14.0,pixels)))
+	turn_notice.add_theme_constant_override("buttons_min_width",400)
+	turn_notice.add_theme_constant_override("buttons_min_height",int(UiTheme.on_screen(44.0,pixels)))
+	turn_notice.confirmed.connect(func(): turn_asked=true; turn_notice.queue_free())
+	turn_notice.canceled.connect(func(): turn_asked=true)
+	turn_notice.exclusive=not get_window().get_embedded_subwindows().any(func(window): return window.exclusive and window.visible)  # only one window may block the others
+	DialogFit.present(self,turn_notice,Vector2i(1240,440))
 
 ## Large text in a small window (HC-30): a visible HUD button whose caption is wider than its box gets a
 ## smaller font, never below 12, until it fits. The size the layout chose is kept as the base, so a shorter
@@ -623,6 +652,8 @@ func fit_button_text() -> void:
 		if control.icon!=null and control.vertical_icon_alignment==VERTICAL_ALIGNMENT_CENTER: room-=control.icon.get_width()+control.get_theme_constant("h_separation")
 		var font: Font=control.get_theme_font("font")
 		var widest: String=Array(control.text.split("\n")).reduce(func(a,b): return a if a.length()>=b.length() else b,"")
+		# #62: in a small window a build tool wraps to its second line before its text shrinks.
+		if hud!=null and hud.compact and control.autowrap_mode!=TextServer.AUTOWRAP_OFF: widest=Array(widest.split(" ")).reduce(func(a,b): return a if a.length()>=b.length() else b,"")
 		var fitted: int=base
 		while fitted>12 and font.get_string_size(widest,HORIZONTAL_ALIGNMENT_LEFT,-1,fitted).x>room: fitted-=1
 		control.set_meta("fit_base",base)
@@ -1305,6 +1336,8 @@ func refresh() -> void:
 	if model.is_workplace():
 		var customer_orders: int=model.s.jobs.filter(func(job): return not job.has("component_for")).size()
 		mission.text=L.f("%s · Shift %d\n%d customer order" if customer_orders==1 else "%s · Shift %d\n%d customer orders",[L.t(model.s.workplace.name),model.s.business.shift,customer_orders])
+		var place: String=PlayerCampaignUi.place(model)
+		if not place.is_empty(): mission.text=place+"\n"+mission.text
 	var rush_case: bool=report_dialogs.is_rush_workshop()
 	var promise: int=Investigation.pinned_promise(self)
 	rush_promise_button.visible=promise>=0 and not build_mode and active_drawer!="orders" and (hud==null or not hud.desk_open())
@@ -1355,7 +1388,7 @@ func refresh_orders() -> void:
 		b.focus_mode=Control.FOCUS_ALL
 		b.custom_minimum_size=Vector2(228,53)
 		b.alignment=HORIZONTAL_ALIGNMENT_LEFT
-		b.add_theme_font_size_override("font_size",13)
+		hud.fit_order_row(b)
 		b.add_theme_stylebox_override("normal",box_style(Color("1a3036")))
 		b.add_theme_stylebox_override("focus",box_style(Color.TRANSPARENT,GOLD))
 		b.pressed.connect(func():
@@ -2551,6 +2584,8 @@ func open_station_buffer() -> void: hud_panels.open_station_buffer()
 func inspect_queue(kind: int) -> void: hud_panels.inspect_queue(kind)
 
 func open_workshop_library(): return casual_mode.open_workshop_library()
+
+func open_campaign_builder() -> void: casual_mode.open_campaign_builder()
 
 func start_workplace_case(source: String) -> String:
 	var result: Dictionary=ScenarioIo.parse(source)
