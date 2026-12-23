@@ -38,8 +38,8 @@
 			"id": "evaluate",
 			"bloom": "evaluate",
 			"text": {
-				"en": "Judge whether work at the crossing may carry on, and on what terms.",
-				"es": "Juzgar si el trabajo en el cruce puede seguir, y en qué condiciones."
+				"en": "Judge whether work at the crossing and use of damaged racking may carry on, and on what terms.",
+				"es": "Juzgar si el trabajo en el cruce y el uso de una estantería dañada pueden seguir, y en qué condiciones."
 			}
 		},
 		{
@@ -91,6 +91,22 @@
 			"url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.178",
 			"jurisdiction": "United States (federal OSHA)",
 			"checked": "2026-12-21"
+		},
+		{
+			"cite": "SafeWork NSW, 'Pallet racking guide', catalogue WC01277, no date shown, sections Rated capacity, Reporting unsafe situations and damage, and Inspections",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.safework.nsw.gov.au/resource-library/manufacturing/pallet-racking-guide",
+			"jurisdiction": "New South Wales",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "University of Queensland, 'Safe Use of Pallet Racking Guideline', document 455, current version on the date checked, no date shown, clauses 9, 14 to 16 and 19 to 24",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://policies.uq.edu.au/document/view-current.php?id=455",
+			"jurisdiction": "Australia (Queensland)",
+			"checked": "2026-12-23"
 		}
 	],
 	"disagreements": [
@@ -101,25 +117,33 @@
 		{
 			"en": "Warning or separation. On the date checked, the New South Wales code required a warning device where plant may collide with pedestrians. The federal OSHA travel rules read here ask the driver to slow and sound the horn where vision is blocked. Ferris State requires routes for people and vehicles to be separated and marked. This module treats a warning as an extra, not as separation.",
 			"es": "Aviso o separación. En la fecha consultada, el código de Nueva Gales del Sur exigía un dispositivo de aviso cuando el equipo puede chocar con peatones. Las normas federales de OSHA leídas aquí piden reducir y tocar la bocina donde no se ve. Ferris State exige rutas separadas y señalizadas. Este módulo trata el aviso como un extra, no como separación."
+		},
+		{
+			"en": "Stock on damaged racking. The University of Queensland says nobody takes stock off until a competent person has assessed the damage, who then decides whether to unload. The text of the SafeWork NSW guide asks for damage to be reported and assessed, but does not say what to do with the stock; its flowchart was not read. This module follows Queensland.",
+			"es": "Mercancía en una estantería dañada. La Universidad de Queensland dice que nadie retire la mercancía hasta que una persona competente evalúe el daño, y esa persona decide si se descarga. El texto de la guía de SafeWork NSW pide avisar y evaluar el daño, pero no dice qué hacer con la mercancía; su diagrama no se leyó. Este módulo sigue a Queensland."
 		}
 	],
 	"scope": {
 		"covers": [
 			{
-				"en": "Reading near-miss and booking evidence, ranking controls for a shared crossing, deciding whether work carries on, and writing a traffic plan a manager can sign off.",
-				"es": "Leer avisos de casi accidente y citas, ordenar controles para un cruce compartido, decidir si el trabajo sigue y redactar un plan de circulación que un responsable pueda firmar."
+				"en": "Reading near-miss and booking evidence, ranking controls for a shared crossing, deciding whether work carries on, and writing a traffic plan a manager can sign off, and a first look at damaged racking.",
+				"es": "Leer avisos de casi accidente y citas, ordenar controles para un cruce compartido, decidir si el trabajo sigue y redactar un plan de circulación que un responsable pueda firmar, y una primera mirada a estanterías dañadas."
 			}
 		],
 		"not_covered": [
 			{
-				"en": "How to drive, train or certify a forklift operator, racking inspection, road traffic outside the site, and barrier design. This is not a work procedure. Not reviewed by a qualified person; no legal advice is given and country-specific law beyond the cited texts is not in scope.",
-				"es": "Cómo conducir, formar o certificar a un carretillero, la inspección de estanterías, el tráfico fuera del centro y el diseño de barreras. No es un procedimiento de trabajo. No revisado por una persona cualificada; no es asesoramiento legal y la ley de cada país más allá de los textos citados queda fuera de alcance."
+				"en": "How to drive, train or certify a forklift operator, the formal racking inspection by a competent person, rack design, road traffic outside the site, and barrier design. This is not a work procedure. Not reviewed by a qualified person; no legal advice is given and country-specific law beyond the cited texts is not in scope.",
+				"es": "Cómo conducir, formar o certificar a un carretillero, la inspección formal de estanterías por una persona competente, el diseño de estanterías, el tráfico fuera del centro y el diseño de barreras. No es un procedimiento de trabajo. No revisado por una persona cualificada; no es asesoramiento legal y la ley de cada país más allá de los textos citados queda fuera de alcance."
 			}
 		],
 		"simplifications": [
 			{
 				"en": "Costs and the budget are invented for practice. The published case is a fatal collision; its height figures are printed in the report, and the report itself rounds them.",
 				"es": "Los costes y el presupuesto son inventados para practicar. El caso publicado es un atropello mortal; las alturas están impresas en el informe, que las redondea."
+			},
+			{
+				"en": "Published figures used: the 10 mm brace limit and the 12 months between formal inspections (SafeWork NSW). The bays and their load signs are made up.",
+				"es": "Cifras publicadas usadas: el límite de 10 mm en las diagonales y los 12 meses entre inspecciones formales (SafeWork NSW). Los módulos y sus carteles son inventados."
 			}
 		]
 	},
@@ -234,7 +258,18 @@
 						"why": {
 							"en": "5 ft 6 in is 66 in; 72 minus 66 is 6 in. A whole person can stand behind the load.",
 							"es": "5 pies 6 pulgadas son 66; 72 menos 66 son 6. Una persona entera cabe detrás de la carga."
-						}
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0.5,
+								"misconception": "see_over",
+								"why": {
+									"en": "That is the lowest carry, level with the person's head. At 12 in the load stands above it, and the driver does not see who is behind.",
+									"es": "Esa es la altura más baja, a ras de la cabeza. A 12 pulgadas la carga la supera y el conductor no ve a quien está detrás."
+								}
+							}
+						]
 					}
 				]
 			}
@@ -259,6 +294,38 @@
 			"task": {
 				"type": "register",
 				"register": "evidence"
+			}
+		},
+		{
+			"id": "r1",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Walk the racking",
+				"es": "Recorre las estanterías"
+			},
+			"brief": {
+				"en": "After the near miss you walk the racking beside the crossing. Dispatch wants every bay in use by noon. Decide what happens to each one.",
+				"es": "Tras el casi accidente recorres las estanterías junto al cruce. Expediciones quiere todos los módulos en uso a mediodía. Decide qué pasa con cada uno."
+			},
+			"sheet": [
+				{
+					"en": "Signs on this racking: 1,200 kg a pallet at most, 4,000 kg a bay at most.",
+					"es": "Carteles de estas estanterías: 1.200 kg por palé como máximo, 4.000 kg por módulo como máximo."
+				},
+				{
+					"en": "SafeWork NSW guide: a brace may be no more than 10 mm out over a 1 m straight edge.",
+					"es": "Guía de SafeWork NSW: una diagonal no puede desviarse más de 10 mm en una regla de 1 m."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "You looked from the floor, with a rule. The last formal inspection was 14 months ago; the NSW guide asks for one at least every 12.",
+				"es": "Miraste desde el suelo, con una regla. La última inspección formal fue hace 14 meses; la guía de NSW pide una cada 12 como máximo."
+			},
+			"task": {
+				"type": "register",
+				"register": "racking"
 			}
 		},
 		{
@@ -750,7 +817,8 @@
 						"errors": {
 							"eliminate": {
 								"en": "Staggering thins the traffic. The route and the walkway still cross.",
-								"es": "Escalonar reduce el tráfico. La ruta y el pasillo siguen cruzándose."
+								"es": "Escalonar reduce el tráfico. La ruta y el pasillo siguen cruzándose.",
+								"misconception": "timing_removes"
 							}
 						}
 					},
@@ -1057,7 +1125,82 @@
 				}
 			],
 			"answer": {
-				"cells": {}
+				"cells": {
+					"meet.action": {
+						"accept": [
+							"reroute",
+							"fence"
+						],
+						"why": {
+							"en": "Only another route or a barrier keeps people and trucks apart when nobody is looking.",
+							"es": "Solo otra ruta o una barrera separa a personas y carretillas cuando nadie mira."
+						},
+						"errors": {
+							"remind": {
+								"en": "It asks someone to notice in time. Nothing keeps the walker and the truck apart.",
+								"es": "Pide que alguien se dé cuenta a tiempo. Nada separa al peatón de la carretilla.",
+								"misconception": "warning_separates"
+							},
+							"vest": {
+								"en": "It asks someone to notice in time. Nothing keeps the walker and the truck apart.",
+								"es": "Pide que alguien se dé cuenta a tiempo. Nada separa al peatón de la carretilla.",
+								"misconception": "warning_separates"
+							},
+							"beeper": {
+								"en": "It asks someone to notice in time. Nothing keeps the walker and the truck apart.",
+								"es": "Pide que alguien se dé cuenta a tiempo. Nada separa al peatón de la carretilla.",
+								"misconception": "warning_separates"
+							},
+							"rebook": {
+								"en": "Fewer trucks at once, but the route and the walkway still cross.",
+								"es": "Menos carretillas a la vez, pero la ruta y el paso siguen cruzándose.",
+								"misconception": "timing_removes"
+							},
+							"cap": {
+								"en": "Fewer trucks at once, but the route and the walkway still cross.",
+								"es": "Menos carretillas a la vez, pero la ruta y el paso siguen cruzándose.",
+								"misconception": "timing_removes"
+							}
+						}
+					},
+					"cut.action": {
+						"accept": [
+							"reroute",
+							"fence"
+						],
+						"why": {
+							"en": "Only another route or a barrier keeps people and trucks apart when nobody is looking.",
+							"es": "Solo otra ruta o una barrera separa a personas y carretillas cuando nadie mira."
+						},
+						"errors": {
+							"remind": {
+								"en": "It asks someone to notice in time. Nothing keeps the walker and the truck apart.",
+								"es": "Pide que alguien se dé cuenta a tiempo. Nada separa al peatón de la carretilla.",
+								"misconception": "warning_separates"
+							},
+							"vest": {
+								"en": "It asks someone to notice in time. Nothing keeps the walker and the truck apart.",
+								"es": "Pide que alguien se dé cuenta a tiempo. Nada separa al peatón de la carretilla.",
+								"misconception": "warning_separates"
+							},
+							"beeper": {
+								"en": "It asks someone to notice in time. Nothing keeps the walker and the truck apart.",
+								"es": "Pide que alguien se dé cuenta a tiempo. Nada separa al peatón de la carretilla.",
+								"misconception": "warning_separates"
+							},
+							"rebook": {
+								"en": "Fewer trucks at once, but the route and the walkway still cross.",
+								"es": "Menos carretillas a la vez, pero la ruta y el paso siguen cruzándose.",
+								"misconception": "timing_removes"
+							},
+							"cap": {
+								"en": "Fewer trucks at once, but the route and the walkway still cross.",
+								"es": "Menos carretillas a la vez, pero la ruta y el paso siguen cruzándose.",
+								"misconception": "timing_removes"
+							}
+						}
+					}
+				}
 			}
 		},
 		"bay": {
@@ -1154,6 +1297,13 @@
 						"why": {
 							"en": "Paint separates nobody. The entrance brings people who do not know the site.",
 							"es": "La pintura no separa a nadie. La entrada trae personas que no conocen el sitio."
+						},
+						"errors": {
+							"accept": {
+								"en": "Paint separates nobody. The entrance brings people who do not know the site.",
+								"es": "La pintura no separa a nadie. La entrada trae personas que no conocen el sitio.",
+								"misconception": "warning_separates"
+							}
 						}
 					},
 					"fenced.verdict": {
@@ -1190,6 +1340,13 @@
 						"why": {
 							"en": "A warning asks people to get out of the way; it does not separate them.",
 							"es": "Un aviso pide que la gente se aparte; no los separa."
+						},
+						"errors": {
+							"accept": {
+								"en": "A warning asks people to get out of the way; it does not separate them.",
+								"es": "Un aviso pide que la gente se aparte; no los separa.",
+								"misconception": "warning_separates"
+							}
 						}
 					},
 					"view.verdict": {
@@ -1199,6 +1356,180 @@
 						"why": {
 							"en": "On 21 December 2026, 29 CFR 1910.178 asked that a load blocking the view forward be carried trailing.",
 							"es": "El 21 de diciembre de 2026, 29 CFR 1910.178 pedía llevar marcha atrás la carga que tapa la vista."
+						}
+					}
+				}
+			}
+		},
+		"racking": {
+			"id": "racking",
+			"title": {
+				"en": "Racking walk",
+				"es": "Recorrido por las estanterías"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "act",
+					"kind": "choice",
+					"label": {
+						"en": "What you do now",
+						"es": "Qué haces ahora"
+					},
+					"choices": [
+						{
+							"id": "use",
+							"label": {
+								"en": "Keep using it and record the finding",
+								"es": "Seguir usándola y anotar el hallazgo"
+							}
+						},
+						{
+							"id": "hold",
+							"label": {
+								"en": "Do not load it until this is put right",
+								"es": "No cargarla hasta corregirlo"
+							}
+						},
+						{
+							"id": "stop",
+							"label": {
+								"en": "Stop all use, keep people away and call a competent person",
+								"es": "Parar todo uso, alejar a la gente y llamar a una persona competente"
+							}
+						},
+						{
+							"id": "unload",
+							"label": {
+								"en": "Take the pallets out now, then call someone",
+								"es": "Sacar los palés ahora y llamar después"
+							}
+						}
+					]
+				},
+				{
+					"id": "note",
+					"kind": "text",
+					"label": {
+						"en": "Who must be told",
+						"es": "A quién hay que avisar"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "bent",
+					"label": {
+						"en": "Bay 3, loaded: a truck has bent the front upright",
+						"es": "Módulo 3, cargado: una carretilla ha doblado el montante delantero"
+					}
+				},
+				{
+					"id": "brace",
+					"label": {
+						"en": "Bay 5, empty: a brace is 14 mm out over a 1 m straight edge",
+						"es": "Módulo 5, vacío: una diagonal se desvía 14 mm en una regla de 1 m"
+					}
+				},
+				{
+					"id": "slight",
+					"label": {
+						"en": "Bay 7, loaded: a brace is 6 mm out over 1 m, with no dent or crack",
+						"es": "Módulo 7, cargado: una diagonal se desvía 6 mm en 1 m, sin golpe ni grieta"
+					}
+				},
+				{
+					"id": "sign",
+					"label": {
+						"en": "Bay 9, empty: the load sign is missing",
+						"es": "Módulo 9, vacío: falta el cartel de carga"
+					}
+				},
+				{
+					"id": "weight",
+					"label": {
+						"en": "Bay 12, empty: four pallets of 1,150 kg are booked for it",
+						"es": "Módulo 12, vacío: tiene reservados cuatro palés de 1.150 kg"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"bent.act": {
+						"accept": [
+							"stop"
+						],
+						"why": {
+							"en": "A bent upright under load may give way. Keep people out; a competent person decides whether and how to unload.",
+							"es": "Un montante doblado y con carga puede ceder. Aleja a la gente; una persona competente decide si se descarga y cómo."
+						},
+						"errors": {
+							"unload": {
+								"en": "Moving the stock can bring the bay down on the driver. The Queensland guideline says nobody takes stock off until a competent person has assessed it.",
+								"es": "Mover la mercancía puede derribar el módulo sobre el conductor. La guía de Queensland dice que nadie la retire hasta que una persona competente lo evalúe.",
+								"misconception": "unload_first"
+							},
+							"use": {
+								"en": "It is standing now. That does not show what it can still carry.",
+								"es": "Ahora está en pie. Eso no demuestra cuánto puede soportar todavía.",
+								"misconception": "still_standing"
+							},
+							"hold": {
+								"en": "Not loading more is not enough. It is already loaded and people walk past it.",
+								"es": "No basta con no cargar más. Ya está cargado y la gente pasa al lado."
+							}
+						}
+					},
+					"brace.act": {
+						"accept": [
+							"hold",
+							"stop"
+						],
+						"why": {
+							"en": "The SafeWork NSW guide allows a brace to be 10 mm out over 1 m at most. At 14 mm it has to be replaced first.",
+							"es": "La guía de SafeWork NSW permite que una diagonal se desvíe 10 mm en 1 m como máximo. Con 14 mm hay que cambiarla antes."
+						},
+						"errors": {
+							"use": {
+								"en": "14 mm is over the 10 mm limit, even if the bay looks straight.",
+								"es": "14 mm supera el límite de 10 mm, aunque el módulo parezca recto.",
+								"misconception": "still_standing"
+							}
+						}
+					},
+					"slight.act": {
+						"accept": [
+							"use"
+						],
+						"why": {
+							"en": "6 mm is inside the 10 mm limit. Write it down so that the next walk can see whether it grows.",
+							"es": "6 mm está dentro del límite de 10 mm. Anótalo para que el próximo recorrido vea si aumenta."
+						}
+					},
+					"sign.act": {
+						"accept": [
+							"hold",
+							"stop"
+						],
+						"why": {
+							"en": "Without the sign nobody can know the rated load.",
+							"es": "Sin el cartel nadie puede saber la carga admitida."
+						}
+					},
+					"weight.act": {
+						"accept": [
+							"hold"
+						],
+						"why": {
+							"en": "4 x 1,150 = 4,600 kg, over the 4,000 kg the bay may carry. Three pallets would fit.",
+							"es": "4 x 1.150 = 4.600 kg, más de los 4.000 kg que admite el módulo. Cabrían tres palés."
+						},
+						"errors": {
+							"use": {
+								"en": "Each pallet is under 1,200 kg, but four weigh 4,600 kg and the bay may carry 4,000.",
+								"es": "Cada palé pesa menos de 1.200 kg, pero cuatro pesan 4.600 kg y el módulo admite 4.000.",
+								"misconception": "pallet_limit_only"
+							}
 						}
 					}
 				}
@@ -1366,14 +1697,18 @@
 							"es": "Logrado"
 						},
 						"descriptor": {
-							"en": "Removes the meeting point today and names who reopens it.",
-							"es": "Elimina hoy el punto de encuentro y nombra quién reabre."
+							"en": "Removes the meeting point today, names who reopens it and judges the racking rightly.",
+							"es": "Elimina hoy el punto de encuentro, nombra a quien lo reabre y juzga bien las estanterías."
 						},
 						"when": {
 							"all": [
 								{
 									"metric": "s4:decision_level",
 									"gte": 2
+								},
+								{
+									"metric": "r1:cells_pct",
+									"gte": 80
 								}
 							]
 						}
@@ -1494,13 +1829,19 @@
 				"es": "Piden que alguien lo note y reaccione. Una barrera o una ruta distinta funciona aunque nadie mire."
 			},
 			"exposed_by": [
-				"a1"
+				"s4",
+				"a1",
+				"f1"
 			],
 			"detect": {
 				"any": [
 					{
-						"metric": "crit.separate",
-						"eq": false
+						"metric": "decision_level",
+						"eq": 0
+					},
+					{
+						"metric": "misconception.warning_separates",
+						"eq": true
 					}
 				]
 			}
@@ -1516,13 +1857,14 @@
 				"es": "Baja la frecuencia del encuentro. El punto de encuentro sigue."
 			},
 			"exposed_by": [
-				"s1"
+				"s1",
+				"a1"
 			],
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.slots.level",
-						"eq": false
+						"metric": "misconception.timing_removes",
+						"eq": true
 					}
 				]
 			}
@@ -1543,15 +1885,103 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.over",
-						"eq": false
+						"metric": "misconception.see_over",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "forgets_lift",
+			"title": {
+				"en": "The load is as high as the goods are tall",
+				"es": "La carga llega hasta la altura de la mercancía"
+			},
+			"explain": {
+				"en": "It is carried above the floor. Add the carry height before you compare it with a person.",
+				"es": "Se lleva por encima del suelo. Suma esa altura antes de compararla con una persona."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.forgets_lift",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "still_standing",
+			"title": {
+				"en": "If the racking is still standing, it is safe",
+				"es": "Si la estantería sigue en pie, es segura"
+			},
+			"explain": {
+				"en": "Damage takes strength away before anything falls. Measure it, compare it with the limit and stop using it if it is over.",
+				"es": "El daño quita resistencia antes de que algo caiga. Mídelo, compáralo con el límite y deja de usarla si lo supera."
+			},
+			"exposed_by": [
+				"r1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.still_standing",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "unload_first",
+			"title": {
+				"en": "Take the stock off a damaged bay first",
+				"es": "Lo primero es descargar el módulo dañado"
+			},
+			"explain": {
+				"en": "Unloading moves the weight and puts a driver beside it. Keep people away until a competent person has looked.",
+				"es": "Descargar mueve el peso y pone a un conductor al lado. Aleja a la gente hasta que una persona competente lo vea."
+			},
+			"exposed_by": [
+				"r1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.unload_first",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "pallet_limit_only",
+			"title": {
+				"en": "If each pallet is under its limit, the bay is fine",
+				"es": "Si cada palé respeta su límite, el módulo está bien"
+			},
+			"explain": {
+				"en": "A bay has its own total. Add the pallets up.",
+				"es": "El módulo tiene su propio total. Suma los palés."
+			},
+			"exposed_by": [
+				"r1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.pallet_limit_only",
+						"eq": true
 					}
 				]
 			}
 		}
 	],
 	"instructor": {
-		"session_minutes": 75,
+		"session_minutes": 90,
 		"plan": [
 			{
 				"minutes": 15,
@@ -1565,6 +1995,13 @@
 				"activity": {
 					"en": "The published case and the evidence list.",
 					"es": "El caso publicado y la lista de evidencia."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Walk the racking: what stops, and who decides on unloading.",
+					"es": "Recorrer las estanterías: qué se detiene y quién decide si se descarga."
 				}
 			},
 			{
