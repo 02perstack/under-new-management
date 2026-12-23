@@ -6,7 +6,7 @@ what is hidden and why (`hidden`), the decisions it may make (`may`), the day's 
 review status. `game/sim/role_day.gd` loads it, gates decisions by authority (a decision outside `may` is escalated and
 recorded, never performed) and calls existing actions: `Delegation.act`, `SafetyIncidents.report/stop_work`,
 `Teaching`, `Huddle`, `train`. The simulation's own authority rules still apply to anything performed. There is no
-second simulation. `tests/role_day_tests.gd` checks the data of every role and runs the pilot and draft days; `tests/role_day_<area>_tests.gd` (floor, planning, customers, office, management) play every role that has a playable day, each for its areas of the business (`SUITES` in `tests/role_day_case.gd`); `tests/role_cases_tests.gd` runs the seven later roles.
+second simulation. `tests/role_day_tests.gd` checks the data of every role and runs the pilot and draft days; `tests/role_day_<suite>_tests.gd` (floor, planning, customers, office, management, chiefs, directors) play every role that has a playable day, each its own share (`SUITES` and `APART` in `tests/role_day_case.gd`); `tests/role_cases_tests.gd` runs the seven later roles.
 
 Original ten roles: pilots #452 production operator, #461 team leader, #488 plant manager; then (#1120) #466 warehouse manager, #467 maintenance manager, #468 quality manager, #483 finance controller, #489 operations director, #490 chief financial officer, #495 board director.
 

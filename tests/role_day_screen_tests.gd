@@ -54,9 +54,11 @@ func run() -> void:
 	for role in RoleDay.roles(): check(placed.count(role)==1,"ACC-3860: %s is in exactly one area of the business" % role)
 	var played: Array=[]
 	for suite in RoleDayCase.SUITES:
-		played.append_array(RoleDayCase.SUITES[suite])
+		var days: Array=RoleDayCase.days(suite)
+		check(not days.is_empty(),"the %s suite has days to play" % suite)
+		played.append_array(days)
 		check(ResourceLoader.exists("res://tests/role_day_%s_tests.gd" % suite),"the %s days have a suite" % suite)
-	for area in Ui.AREAS: check(played.count(area[0])==1,"the playable days of '%s' are played by exactly one suite" % area[0])
+	for area in Ui.AREAS: for day in Ui.playable(RoleDay.roles(),area): check(played.count(day)==1,"the %s day is played by exactly one suite" % day)
 
 	game=load("res://main.tscn").instantiate()
 	root.add_child(game)
