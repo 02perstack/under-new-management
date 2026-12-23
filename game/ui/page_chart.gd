@@ -79,9 +79,16 @@ static func compare(heading: String, answers: Array, rows: Array, chosen: int):
 
 ## What the player's own refill rules leave at each pick place, wave by wave: `rows` as method_module.gd:refills gives them.
 static func refills(heading: String, rows: Array):
-	var chart=new("refills",heading,{"rows":rows})
+	var chart=new("refills",heading,{"rows":rows,"bar":"%s, round %d: %s left","mark":"%s missing"})
 	chart.legend=[[0,1,L.t("Left after each round")],[2,4,L.t("Minimum")]]
 	if rows.any(func(row): return row.short.max()>0): chart.legend.append([1,2,L.t("Missing")])
+	return chart
+
+## What the player's own shipping plan leaves of each lot, day by day: `rows` as method_module.gd:issue_lots gives them.
+static func lots(heading: String, rows: Array):
+	var chart=new("refills",heading,{"rows":rows,"bar":"%s, day %d: %s left","mark":"%s past the date"})
+	chart.legend=[[0,1,L.t("Left after each day")]]
+	if rows.any(func(row): return row.short.max()>0): chart.legend.append([1,2,L.t("Past the date")])
 	return chart
 
 static func percent(value: float) -> String:
@@ -280,18 +287,19 @@ func draw_refills() -> void:
 		var row: Dictionary=data.rows[r]
 		var ground: float=top()+line_height()*2.4*(r+1)
 		var slot: float=(size.x-names-12.0)/row.left.size()
-		var most: float=maxf(1.0,maxf(row.max,row.min))
+		var most: float=maxf(1.0,maxf(row.max,row.get("min",0.0)))
 		write(row.name,Vector2(12.0,ground-tall*0.4),names-16.0)
 		draw_line(Vector2(names,ground),Vector2(size.x-12.0,ground),GRID,1.0)
 		for wave in row.left.size():
 			var bar:=Rect2(names+slot*wave+2.0,ground-tall*row.left[wave]/most,slot-4.0,tall*row.left[wave]/most)
 			draw_rect(bar,INKS[0])
-			var text: String=L.f("%s, round %d: %s left",[row.name,wave+1,L.num(row.left[wave])])
+			var text: String=L.f(data.bar,[row.name,wave+1,L.num(row.left[wave])])
 			if row.short[wave]>0:
 				mark(2,Vector2(bar.get_center().x,ground-tall*0.3),INKS[1])
 				write(L.num(row.short[wave]),Vector2(bar.position.x,ground-tall*0.6),bar.size.x,HORIZONTAL_ALIGNMENT_CENTER,INKS[1])
-				text+=", "+L.f("%s missing",L.num(row.short[wave]))
+				text+=", "+L.f(data.mark,L.num(row.short[wave]))
 			hits.append([Rect2(bar.position.x,ground-tall,bar.size.x,tall),text])
+		if not row.has("min"): continue
 		var line: float=ground-tall*minf(row.min,most)/most
 		draw_dashed_line(Vector2(names,line),Vector2(size.x-12.0,line),INKS[2],2.0,4.0)
 

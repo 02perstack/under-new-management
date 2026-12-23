@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
-## Method modules PR3 (material requirements), PR2 (master schedule), WA1 (slotting), WA2 (picking) and WA4
-## (putaway and refill rules), ACC-4620.
+## Method modules PR3 (material requirements), PR2 (master schedule), WA1 (slotting), WA2 (picking), WA4
+## (putaway and refill rules) and WA5 (rotation by date), ACC-4620.
 ## Each published worked example is asserted here as printed, then reworked by the shared statistics engine, and the
 ## module's own cases are checked against what the simulation does with the same numbers.
 const Walk=preload("res://tests/module_walk.gd")
@@ -16,6 +16,7 @@ func run() -> void:
 	wa1()
 	wa2()
 	wa4()
+	wa5()
 	if failures.is_empty(): print("PASS: planning and warehouse modules %d checks: ACC-4620" % checks)
 	quit(0 if failures.is_empty() else 1)
 
@@ -51,6 +52,7 @@ func all_slips_named(m: Dictionary) -> void:
 		var found: bool=x.detect.get("any",x.detect.get("all",[])).any(func(c): return not str(c.metric).begins_with("misconception."))
 		for sid in x.exposed_by:
 			var s: Dictionary=Module.scenario(m,sid)
+			if s.task.get("criteria",[]).any(func(c): return x.id in c.get("slips",{}).values()): found=true
 			for i in s.task.get("items",[]):
 				if i.get("errors",[]).any(func(e): return e.misconception==x.id): found=true
 			if s.task.type=="register":
@@ -371,3 +373,94 @@ func wa4() -> void:
 	plans.s4["lamps.do"]="now"
 	for sid in ["s2","s3","s4","s5","f1"]: slips(m,sid,plans.get(sid,{}))
 	finish(m,file,p,plans)
+
+func wa5() -> void:
+	var file:="wa5-stock-rotation.json"
+	var p: Dictionary=Walk.walk(self,file,6,false)
+	if p.is_empty(): return
+	var m: Dictionary=p.module
+	# Pauls-Worm, table 2.3, periods 1 to 4: made 2941, 470, 0, 275 and sold 1900, 950, 40, 80, oldest first, good for three periods.
+	# Printed: 91 of age two after period 2, waste 51 after period 3 and 390 after period 4. The lesson's own engine must find the same.
+	var first: Dictionary=Walk.right(Module.scenario(m,"s1"))
+	check(first.left==91 and first.waste3==51 and first.waste4==390 and absf(first.share-39000.0/470.0)<0.01,"WA5 s1: the printed figures "+str(first))
+	var sauce: Dictionary={"columns":[{"id":"P1","kind":"number","label":"P1"},{"id":"P2","kind":"number","label":"P2"},{"id":"P4","kind":"number","label":"P4"}],"rows":[]}
+	for n in 4: sauce.rows.append({"id":"t%d" % (n+1),"label":"t"})
+	var made: Dictionary={"end":6,"lots":{"P1":{"units":2941,"from":1,"until":3},"P2":{"units":470,"from":2,"until":4},"P4":{"units":275,"from":4,"until":6}},"orders":{}}
+	for row in [["t1",1,1900],["t2",2,950],["t3",3,40],["t4",4,80]]: made.orders[row[0]]={"day":row[1],"units":row[2],"life":0}
+	var sold: Dictionary=Module.issue_lots(made,sauce,{"cells":{"t1.P1":1900.0,"t2.P1":950.0,"t3.P1":40.0,"t4.P2":80.0}})
+	check(sold.short==0 and sold.over==0 and sold.rows[0].left[1]==91 and sold.rows[0].short[3]==51 and sold.rows[1].short[4]==390,"WA5 published: Wageningen table 2.3 played day by day "+str(sold.rows))
+	# s2 and the game's own picking rule agree: by arrival A, B; by date B, A; the lot on hold in neither.
+	var ledger: Dictionary=Inventory.empty_ledger()
+	ledger.items={"box":{}}
+	ledger.lots=[]
+	for lot in [["A",1,20,40,"available"],["B",2,12,30,"available"],["C",3,10,20,"quarantined"]]:
+		ledger.lots.append({"id":ledger.lots.size(),"item":"box","state":lot[4],"zone":"","quantity":lot[3],"received_at":lot[1],"expires_at":lot[2]+1})
+	var s2: Dictionary=right_cells(m,"s2")
+	for rule in ["fifo","fefo"]:
+		var need: int=50
+		var take: Dictionary={"A":0,"B":0,"C":0}
+		for lot in Inventory.pick_order(ledger,"box",5,rule):
+			var id: String=["A","B","C"][int(lot.id)]
+			take[id]=mini(need,int(lot.quantity))
+			need-=take[id]
+		for id in take: check(s2[id+"."+rule]==take[id],"WA5 s2: the game picks lot %s by %s as the lesson does: %d" % [id,rule,take[id]])
+	# The last good day is the same day in lesson and game: still there on day 12, gone on day 13.
+	for day in [12,13]:
+		var one: Dictionary={"end":day,"lots":{"P1":{"units":30,"from":2,"until":12}},"orders":{}}
+		var gone: bool=Module.issue_lots(one,{"columns":[{"id":"P1","kind":"number","label":"B"}],"rows":[]},{"cells":{}}).expired>0
+		check(gone==(day==13) and Inventory.pick_order(ledger,"box",day,"fefo").any(func(x): return int(x.id)==1)==(day==12),"WA5: lot B on day %d" % day)
+	# s4: every figure again from the lots, 12 cans a day from day 21, ten days of life for the customer.
+	var s4: Dictionary=right_cells(m,"s4")
+	var next: int=21
+	var room: int=12
+	for lot in [["a",60,36],["r",30,36],["b",80,40],["d",100,60]]:
+		var here: int=lot[1]
+		while here>0 and next<=lot[2]-10:
+			var go: int=mini(here,room)
+			here-=go
+			room-=go
+			if room==0:
+				next+=1
+				room=12
+		check(s4[lot[0]+".last"]==lot[2]-10 and s4[lot[0]+".over"]==here and (s4[lot[0]+".do"]=="offer")==(here>0),"WA5 s4: lot %s, %d left" % [lot[0],here])
+	var fails=func(sid: String, cells: Dictionary) -> Array:
+		var r: Dictionary=judge(m,sid,cells)
+		return r.keys().filter(func(k): return k.begins_with("crit.") and not r[k])
+	var named=func(sid: String, cells: Dictionary) -> Array:
+		var r: Dictionary=judge(m,sid,cells)
+		return r.keys().filter(func(k): return k.begins_with("misconception.") and r[k])
+	# s5: the plan by date and two other good ones; by arrival, by sticker, and with too few days each fail for their own reason.
+	var soup: Dictionary={"d2.B":30.0,"d4.A":40.0,"d6.R":20.0,"d7.C":30.0,"d9.D":30.0,"d10.C":20.0,"d10.D":10.0}
+	var others: Array=[{"d7.C":20.0,"d7.D":10.0,"d10.C":30.0,"d10.D":0.0},{"d7.C":25.0,"d7.D":5.0,"d10.C":25.0,"d10.D":5.0}]
+	for change in [{}]+others: check(fails.call("s5",soup.merged(change,true)).is_empty(),"WA5 s5: a good plan passes %s %s" % [change,fails.call("s5",soup.merged(change,true))])
+	var arrival: Dictionary={"d2.A":30.0,"d4.A":10.0,"d6.B":20.0,"d7.C":30.0,"d9.D":30.0,"d10.C":20.0,"d10.D":10.0}
+	check("crit.expired" in fails.call("s5",arrival) and named.call("s5",arrival)==["misconception.arrival_is_date"],"WA5 s5: by arrival, lot R and part of B reach their date %s %s" % [fails.call("s5",arrival),named.call("s5",arrival)])
+	var sticker: Dictionary=soup.merged({"d4.R":30.0,"d4.A":10.0,"d6.R":0.0,"d6.A":20.0},true)
+	check("crit.life" in fails.call("s5",sticker) and named.call("s5",sticker)==["misconception.new_label_new_date"],"WA5 s5: the shops send repacked soup back %s %s" % [fails.call("s5",sticker),named.call("s5",sticker)])
+	var short: Dictionary=soup.merged({"d9.D":0.0,"d9.C":20.0,"d9.A":10.0,"d10.C":0.0,"d10.D":30.0},true)
+	check("crit.life" in fails.call("s5",short) and "misconception.any_life_will_do" in named.call("s5",short),"WA5 s5: three days left is not ten")
+	check(fails.call("s5",soup.merged({"d10.D":0.0},true))==["crit.short"] and fails.call("s5",soup.merged({"d10.D":30.0},true))==["crit.over"],"WA5 s5: too few and too many boxes")
+	# No plan can lose fewer than ten boxes: lots B and R hold 60, and only the canteen on days 2 and 6 may take them, 50 in all.
+	var stock: Dictionary=Module.scenario(m,"s5").task.stock
+	var takers: int=0
+	for o in stock.orders.values():
+		if int(o.day)+int(o.life)<=int(stock.lots.B.until): takers+=int(o.units)
+	check(takers==50 and stock.lots.B.units+stock.lots.R.units-takers==10,"WA5 s5: ten boxes are lost whatever you do")
+	var run: Dictionary=Module.check_task(m,"s5",{"state":{"cells":soup,"order":[]}},"es")
+	check(run.lots.size()==5 and run.lots[2].name=="R" and run.lots[2].short[8]==10.0 and run.lots[4].left[9]==10.0,"WA5 s5: the player sees what each lot holds and what passed its date "+str(run.lots[2]))
+	check(not Module.check_task(m,"s5",{"state":{"cells":{},"order":[]}},"en").has("lots"),"WA5 s5: a blank page plays nothing")
+	# f1: every way to serve the first three days, with the best finish: only plans that lend the theatre the youngest bags pass.
+	var bags: Dictionary={"d1.P":4.0,"d2.S":5.0,"d3.Q":5.0,"d4.U":4.0,"d5.S":5.0,"d6.S":1.0,"d6.U":2.0}
+	check(fails.call("f1",bags).is_empty() and named.call("f1",bags).is_empty(),"WA5 f1: a good plan passes "+str(fails.call("f1",bags)))
+	var tried: Array=[]
+	for theatre in ["Q","S"]:
+		for q3 in 6:
+			for s5 in 6:
+				for s6 in 4:
+					var cells: Dictionary={"d1.P":4.0,"d2."+theatre:5.0,"d3.Q":float(q3),"d3.S":5.0-q3,"d4.U":4.0,"d5.S":float(s5),"d5.U":5.0-s5,"d6.S":float(s6),"d6.U":3.0-s6}
+					if fails.call("f1",cells).is_empty(): tried.append(theatre)
+	check(tried.has("S") and not tried.has("Q"),"WA5 f1: of 288 plans %d pass, and none lends the older bags" % tried.size())
+	var lent: Dictionary=bags.merged({"d2.S":0.0,"d2.Q":5.0,"d3.Q":1.0,"d3.S":4.0,"d5.S":2.0,"d5.U":2.0,"d6.S":0.0,"d6.U":0.0},true)
+	check(named.call("f1",lent)==["misconception.oldest_to_standby"],"WA5 f1: the oldest bags wait in the theatre "+str(named.call("f1",lent)))
+	for sid in ["s2","s3","s4"]: slips(m,sid)
+	finish(m,file,p,{"s5":soup,"f1":bags})

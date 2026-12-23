@@ -37,12 +37,16 @@ const GOOD={
 		"s3":{"min":{"gloves":60,"tape":40,"filters":30,"valves":16,"signs":8},"max":{"gloves":120,"tape":70,"filters":50,"valves":35,"signs":25}},
 		"s5":{"place":{"filters":"mid","valves":"mid","motors":"mid","loose":"dock"}},
 		"f1":{"min":{"water":72,"juice":42,"milk":24,"soup":12},"max":{"water":108,"juice":84,"milk":60,"soup":36}}},
+	"wa5-stock-rotation":{"s5":{"A":{"d4":40},"B":{"d2":30},"R":{"d6":20},"C":{"d7":30,"d10":20},"D":{"d9":30,"d10":10}},"f1":{"P":{"d1":4},"Q":{"d3":5},"S":{"d2":5,"d5":5,"d6":1},"U":{"d4":4,"d6":2}}},
 }
 ## Mistakes that take more than one change: {module: {scenario: [{cell: value}, ...]}}, laid over the right answer.
 const WRONG={
 	"ma1-asset-criticality":{"c1":[{"palletiser.task":"none","filler.task":"service"}]},
 	"le16-oee":{"s4":[{"l1.action":"fix","l2.action":"leave","l4.action":"leave"}]},
 	"wa4-putaway-replenishment":{"s3":[{"gloves.max":80}],"f1":[{"water.max":84}]},
+	"wa5-stock-rotation":{
+		"s5":[{"d2.B":0,"d2.A":30,"d4.A":10,"d6.R":0,"d6.B":20},{"d4.R":30,"d4.A":10,"d6.R":0,"d6.A":20},{"d9.D":0,"d9.C":30}],
+		"f1":[{"d2.S":0,"d2.Q":5,"d3.Q":1,"d3.S":4},{"d4.U":0,"d4.Q":1,"d4.S":3}]},
 }
 
 var at: String="" # the module being judged, so that each message says where to look
