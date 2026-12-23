@@ -263,9 +263,11 @@ func statements_card(report: Dictionary,week: int) -> void:
 				host.open_build_catalogue("site:rooms"))
 			briefing.add_child(build)
 
-## V12: the chart a page is named after, above its list and text; `missing` says why there is none yet.
-func add_chart(chart, missing: String="") -> void:
-	if chart!=null: briefing.add_child(chart)
+## V12: the chart a page is named after, above its list and text; `missing` says why there is none yet, `next` what the chart tells the player to do.
+func add_chart(chart, missing: String="", next: String="") -> void:
+	if chart!=null:
+		briefing.add_child(chart)
+		if not next.is_empty(): note(briefing,next,UiTheme.CREAM)
 	else: note(briefing,missing,UiTheme.BUTTER_TINT).set_meta("no_chart",true)
 	briefing.show()
 	layout_panel(host.report_panel)

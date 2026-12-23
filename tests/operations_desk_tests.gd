@@ -27,6 +27,7 @@ const Leadership=preload("res://game/sim/leadership_cases.gd")
 const SandboxReplay=preload("res://game/sim/sandbox_replay.gd")
 const Traffic=preload("res://game/sim/planner_traffic.gd")
 const Vehicles=preload("res://game/sim/vehicles.gd")
+const PageChart=preload("res://game/ui/page_chart.gd")
 
 var game
 
@@ -174,6 +175,7 @@ func quality_manager_pages() -> void:
 	check(page().contains("Control plan: First piece only") and page().contains("escaped to final inspection"),"the desk shows minutes against escapes")
 	press("Calibrate Caliper set")
 	game.operations_desk.show_quality_costs()
+	pareto_page()
 	press("Show the records: Appraisal")
 	check(page().contains("Gauge calibration at minute"),"a cost class opens to its records")
 	press("Close this cost period")
@@ -186,6 +188,40 @@ func quality_manager_pages() -> void:
 	press("Audit 1: record the correction")
 	press("Audit 1: record prevention")
 	check(page().contains("Finding closed"),"the finding closes through both steps")
+
+func drawn_charts() -> Array:
+	return game.session_panels.briefing.get_children().filter(func(part): return part.get_script()==PageChart and not part.is_queued_for_deletion())
+
+func advice() -> String:
+	return "\n".join(game.session_panels.briefing.get_children().filter(func(part): return part is Label and not part.is_queued_for_deletion()).map(func(part): return part.text))
+
+## The Pareto chart of lesson DA1 on the player's own records: one bar, a failure behind it, a tie, many kinds, none.
+func pareto_page() -> void:
+	var desk=game.operations_desk
+	var charts: Array=drawn_charts()
+	check(charts.size()==1 and charts[0].kind=="plot" and charts[0].data.marks.map(func(one): return [one.label,one.value,one.share])==[["Calibration",float(QualityGates.CALIBRATION_COST),100.0]],"one cost is one bar in the lesson's own chart")
+	check(advice().contains("Tallest bar: Calibration") and advice().contains("No failure has cost money yet"),"with checks only, the page finds no fault to hunt")
+	for i in 2: game.model.s.jobs[i].price=500
+	game.model.s.jobs[0].returned_at=0
+	desk.show_quality_costs()
+	check(drawn_charts()[0].data.marks.map(func(one): return one.label)==["Returns","Calibration"],"dearest first")
+	check(page().contains("Returns (External failure): $500 · running share "),"the bars stand in the text too")
+	check(advice().contains("Do next: press \"Show the records: External failure\"") and has_link("Show the records: External failure"),"the page names the button that comes next")
+	var spent=game.model.s.jobs[1].get("cost_cents")
+	game.model.s.jobs[1].merge({"replaces":0,"cost_cents":50000},true)
+	desk.show_quality_costs()
+	check(advice().contains("These failures cost the same: Replacements, Returns."),"two equal failures are both named")
+	game.model.s.jobs[0].erase("returned_at")
+	game.model.s.jobs[1].erase("replaces")
+	if spent==null: game.model.s.jobs[1].erase("cost_cents")
+	else: game.model.s.jobs[1].cost_cents=spent
+	desk.show_quality_costs()
+	var many: Array=range(8).map(func(i): return {"name":"Scrap","class":"internal","cents":800-100*i,"share":0.0})
+	var chart=desk.pareto_chart(many)
+	var marks: Array=chart.data.marks
+	chart.free()
+	check(marks.size()==desk.PARETO_BARS and marks[-1].label=="Other" and marks[-1].value==6.0 and marks[-1].share==100.0,"past six kinds the smallest share the last bar: "+str(marks))
+	check(desk.pareto_chart([])==null and desk.pareto_lines([]).is_empty() and desk.pareto_next([]).is_empty(),"nothing recorded, nothing drawn")
 
 func quality() -> void:
 	fresh()

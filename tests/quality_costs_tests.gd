@@ -18,9 +18,12 @@ func run() -> void:
 	model.s.workers[3].role="quality"
 	Gates.configure(model,{"gauges":[{"name":"Caliper","interval":100000}],"gates":[{"id":"G1","name":"Assembly gate","stage":1,"every":1,"gauge":"Caliper"}]})
 	check(Costs.totals(model)=={"prevention":0,"appraisal":0,"internal":0,"external":0},"a floor with no quality events costs nothing")
+	check(Costs.pareto(model).is_empty(),"nothing recorded, no bar")
 	Gates.calibrate(model,"Caliper",3)
 	Gates.calibrate(model,"Caliper",3)
 	check(posted(model,"buy","calibration:")==2*Gates.CALIBRATION_COST*100,"each calibration is its own posting")
+	var one: Array=Costs.pareto(model)
+	check(one.size()==1 and one[0].name=="Calibration" and one[0].cents==2*Gates.CALIBRATION_COST*100 and one[0].share==100.0,"two records of one kind are one bar that holds everything: "+str(one))
 	for minute in 200:
 		if model.s.jobs[0].has("gate_due"): break
 		model.tick()
@@ -52,6 +55,15 @@ func run() -> void:
 		check(key not in seen,"no record appears twice: "+key)
 		seen.append(key)
 	check(sum==totals.prevention+totals.appraisal+totals.internal+totals.external,"the drill-down adds up to the classes")
+	# Lesson DA1 on these records: the sums and running shares are worked out again here from the rows.
+	var bars: Array=Costs.pareto(model)
+	check(bars.size()==5 and bars.reduce(func(all,bar): return all+bar.cents,0)==sum,"every record stands in one bar: "+str(bars))
+	var running: int=0
+	for i in bars.size():
+		running+=bars[i].cents
+		check(bars[i].cents==Costs.rows(model).filter(func(row): return row.bar==bars[i].name).reduce(func(all,row): return all+int(row.cents),0) and is_equal_approx(bars[i].share,100.0*running/sum),"%s adds up its own records" % bars[i].name)
+		check(i==0 or bars[i-1].cents>=bars[i].cents,"dearest first")
+	check(bars[-1].share==100.0,"the line ends at everything")
 
 	check(Costs.close_period(model).contains("closed"),"the period closes")
 	check(Costs.period(model).appraisal==0 and Costs.period(model,1)==totals,"a new period starts at nothing and keeps the last split")
@@ -61,5 +73,11 @@ func run() -> void:
 	job.erase("returned_at") # set by hand above: a real return needs an invoiced delivery
 	var restored: Dictionary=Save.normalize(JSON.parse_string(JSON.stringify(model.s)))
 	check(Save.check_state(restored) and Costs.valid_state(restored) and model.validate_state(),"periods save and validate")
+	var even=Model.new()
+	even.start_business(1)
+	for i in 2: even.s.jobs[i].price=500
+	even.s.jobs[0].returned_at=0
+	even.s.jobs[1].merge({"replaces":0,"cost_cents":50000})
+	check(Costs.pareto(even).map(func(bar): return [bar.name,bar.share])==[["Replacements",50.0],["Returns",100.0]],"equal bars keep one order: "+str(Costs.pareto(even)))
 	if failures.is_empty(): print("PASS: quality costs %d checks: ACC-3541." % checks)
 	quit(1 if not failures.is_empty() else 0)
