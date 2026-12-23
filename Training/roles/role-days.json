@@ -2759,50 +2759,86 @@
       "research": {
         "duties": [
           {
-            "text": "The board guides corporate strategy, monitors management performance and oversees risk management and internal controls.",
-            "source": "oecd-g20-2023"
+            "text": "The board sets purpose and strategy and answers for the health of the company. Challenge in the boardroom is expected, and an inability to challenge is a risk to good decisions.",
+            "source": "frc-code-guidance"
           }
         ],
         "rhythm": [
           {
-            "text": "The board meets periodically, reviews papers from management and follows up its conditions at the next meeting.",
-            "source": "oecd-g20-2023"
+            "text": "The board meets regularly on papers that should be accurate, clear and sent well in advance. Poor papers and short notice are named as risks to good decisions.",
+            "source": "frc-code-guidance"
           }
         ],
         "authority": [
           {
-            "text": "Directors oversee and may set conditions; management implements. Legal duties and board structures vary by jurisdiction.",
-            "source": "oecd-g20-2023"
+            "text": "Under the UK model articles the directors manage the company's business and may delegate their powers, on terms they set and can take back. Structures and duties differ between countries.",
+            "source": "uk-model-articles"
           },
           {
-            "text": "Directors can be personally exposed if a company incurs debts while unable to pay them (Australian law; other jurisdictions differ).",
-            "source": "asic-insolvency"
+            "text": "In the United Kingdom, a director who should have seen that insolvent liquidation could not be avoided, and did not act to limit creditors' losses, can be ordered to contribute. Other countries differ.",
+            "source": "uk-ia-214"
           }
         ],
         "safety": [
           {
-            "text": "Top management takes overall accountability for health and safety and ensures resources are available.",
-            "source": "iso-45001"
+            "text": "Boards ask how well they know what happens on the ground, what they are told regularly, and whether workers' concerns reach them.",
+            "source": "hse-checklist"
+          },
+          {
+            "text": "Boards watch preventive work such as maintenance and training, not only accident figures, and want to hear early about major changes and failures.",
+            "source": "hse-board-check"
           }
         ],
         "sources": [
           {
-            "id": "oecd-g20-2023",
-            "publisher": "OECD",
-            "title": "G20/OECD Principles of Corporate Governance 2023, chapter V (https://www.oecd.org/en/publications/g20-oecd-principles-of-corporate-governance-2023_ed750b30-en/full-report/component-8.html)",
-            "read_in_this_build": false
+            "id": "frc-code-guidance",
+            "publisher": "Financial Reporting Council",
+            "title": "Corporate Governance Code Guidance (read in part: the first sections, on board leadership and the division of responsibilities)",
+            "url": "https://www.frc.org.uk/library/standards-codes-policy/corporate-governance/corporate-governance-code-guidance/",
+            "edition": "Published 29 January 2024, updated 2 December 2026",
+            "jurisdiction": "United Kingdom (listed companies)",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
           },
           {
-            "id": "asic-insolvency",
-            "publisher": "Australian Securities and Investments Commission",
-            "title": "Insolvency for directors (https://www.asic.gov.au/regulatory-resources/insolvency/insolvency-for-directors/)",
-            "read_in_this_build": false
+            "id": "uk-model-articles",
+            "publisher": "UK legislation",
+            "title": "The Companies (Model Articles) Regulations 2008, Schedule 3, Part 2",
+            "url": "https://www.legislation.gov.uk/uksi/2008/3229/schedule/3/part/2/made",
+            "edition": "As made, 2008",
+            "jurisdiction": "United Kingdom",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
           },
           {
-            "id": "iso-45001",
-            "publisher": "ISO",
-            "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.1, 5.3 and 5.4",
-            "read_in_this_build": false
+            "id": "uk-ia-214",
+            "publisher": "UK legislation",
+            "title": "Insolvency Act 1986, section 214 (wrongful trading)",
+            "url": "https://www.legislation.gov.uk/ukpga/1986/45/section/214",
+            "edition": "Up to date with changes in force on or before 18 December 2026",
+            "jurisdiction": "United Kingdom",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
+          },
+          {
+            "id": "hse-checklist",
+            "publisher": "Health and Safety Executive",
+            "title": "Leadership checklist",
+            "url": "https://www.hse.gov.uk/leadership/checklist.htm",
+            "edition": "Updated 15 January 2026",
+            "jurisdiction": "Great Britain",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
+          },
+          {
+            "id": "hse-board-check",
+            "publisher": "Health and Safety Executive",
+            "title": "Leadership: 3. Check: monitor and report your performance",
+            "url": "https://www.hse.gov.uk/leadership/plan-do-check-act/check.htm",
+            "edition": "Updated 20 January 2026",
+            "jurisdiction": "Great Britain",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
           }
         ]
       },
@@ -2810,7 +2846,39 @@
         "status": "not checked by a person who does the job",
         "reviewer": "",
         "said": ""
-      }
+      },
+      "play": {"length": 659, "overnight": true, "station": 0, "hazard_at": 112, "measures": ["bank", "kept", "kept_share", "promises_missed", "mara_voice", "voice_1", "voice_3", "none_broken", "breakdowns", "board_target", "target_met", "loan_unused"], "setup": {"business": 1, "spares": 1, "cash": 4600, "cells": {"0": [3, 4], "1": [6, 4], "2": [9, 4]}, "wear": {"0": 60, "1": 40, "2": 90}, "voice": {"1": 35, "2": 35, "3": 35}, "appoint": [{"role": "gm", "holder": 0, "backup": 3, "limit": 5000}, {"role": "floor", "holder": 1, "backup": 2, "limit": 500}]}, "events": [{"at": 60, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not pay for the next load of metal.", "es": "Mara no pudo pagar la siguiente carga de metal."}}, {"at": 230, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not pay for the next load of metal.", "es": "Mara no pudo pagar la siguiente carga de metal."}}, {"at": 235, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not pay for the next load of metal.", "es": "Mara no pudo pagar la siguiente carga de metal."}}, {"at": 450, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not pay for the next load of metal.", "es": "Mara no pudo pagar la siguiente carga de metal."}}, {"at": 455, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not pay for the next load of metal.", "es": "Mara no pudo pagar la siguiente carga de metal."}}, {"at": 112, "do": "speak_up", "worker": 3, "station": 0, "hazard": "Guard fault", "note": "Guard loose", "wait": 520, "after": {"en": "Sam stopped the saw and told Mara that its guard was hanging loose. Mara put it in her next note to the board.", "es": "Sam paró la sierra y avisó a Mara de que la protección estaba suelta. Mara lo puso en su siguiente nota al consejo."}}, {"at": 112, "do": "lead_fix", "worker": 1, "station": 0, "wait": 530, "told": true}], "view": {"sees": ["cash", "kept", "concerns", "board_number"], "labels": {"cash": {"en": "Money in the bank", "es": "Dinero en el banco"}, "kept": {"en": "Orders on time so far", "es": "Pedidos a tiempo hasta ahora"}, "concerns": {"en": "Concerns reported", "es": "Avisos de peligro"}, "board_number": {"en": "On time out of 100: the number the board has set", "es": "A tiempo de cada 100: la cifra fijada por el consejo"}}, "hidden": [{"id": "floor", "why": {"en": "The floor itself. You see what management puts in the papers.", "es": "El taller mismo. Ves lo que la dirección pone en los papeles."}}, {"id": "left_out", "why": {"en": "What was left out of the papers. Nobody lies to you, and nobody mentions it.", "es": "Lo que no está en los papeles. Nadie te miente, y nadie lo menciona."}}]}},
+      "play_question": {"en": "You sit on the board. You run nothing and give no orders on the floor. For each paper there is time for one question. Which one shows what the paper leaves out?", "es": "Formas parte del consejo. No diriges nada ni das órdenes en el taller. Para cada informe hay tiempo para una sola pregunta. ¿Cuál muestra lo que el informe no dice?"},
+      "moments": [
+        {"at": 4, "prompt": {"en": "First meeting. Paper 1: Mara, the general manager, asks for $2,400 for a second assembly bench. \"Orders wait there. It pays for itself quickly.\" There is ${bank} in the bank. The board wants at least $1,000 to stay there. You have one question, and then the board votes.", "es": "Primera reunión. Informe 1: Mara, que dirige la empresa, pide 2.400 $ para un segundo banco de montaje. «Los pedidos esperan ahí. Se paga solo enseguida». Hay {bank} $ en el banco. El consejo quiere que queden siempre al menos 1.000 $. Tienes una pregunta, y después el consejo vota."}, "options": [{"text": {"en": "\"How many more orders will go out on time?\"", "es": "«¿Cuántos pedidos más saldrán a tiempo?»"}, "after": {"en": "\"Two more on the first day alone,\" says Mara, and has the sum with her. The board approves. The bench is in use the same day, and ${bank} is left.", "es": "«Dos más ya el primer día», dice Mara, y trae el cálculo. El consejo lo aprueba. El banco se usa ese mismo día y quedan {bank} $."}, "do": [{"do": "invest", "option": "machine"}]}, {"text": {"en": "\"What happens if the customers pay late?\"", "es": "«¿Qué pasa si los clientes pagan tarde?»"}, "after": {"en": "Mara had not asked the lender. She does so before the vote, and gets a yes in writing: $5,000, once, if the account falls below $2,500. The board approves.", "es": "Mara no había hablado con el prestamista. Lo hace antes de la votación y consigue un sí por escrito: 5.000 $, una vez, si la cuenta baja de 2.500 $. El consejo lo aprueba."}, "do": [{"do": "invest", "option": "machine"}, {"do": "emergency_loan", "in": 1, "wait": 640, "after": {"en": "The account fell below $2,500, and the lender paid in the $5,000 as agreed.", "es": "La cuenta bajó de 2.500 $ y el prestamista ingresó los 5.000 $ acordados."}}]}, {"text": {"en": "\"Does it have to be today?\"", "es": "«¿Tiene que ser hoy?»"}, "after": {"en": "Mara thinks aloud: metal and wages go out before the first customer pays. \"Tonight would be safer.\" The board approves it for tonight.", "es": "Mara piensa en voz alta: el metal y los salarios salen antes de que pague el primer cliente. «Esta noche sería más seguro». El consejo lo aprueba para esta noche."}, "do": [{"do": "invest", "option": "machine", "in": 214, "after": {"en": "In the evening the second bench was delivered and paid for.", "es": "Por la noche llegó el segundo banco y se pagó."}, "else": {"en": "In the evening there was no room or money for the bench.", "es": "Por la noche no había sitio o dinero para el banco."}}]}]},
+        {"at": 60, "prompt": {"en": "Paper 2 has one line: \"Safety: no concerns reported this quarter.\" The others nod and turn the page. You raise your hand.", "es": "El informe 2 tiene una sola línea: «Seguridad: ningún aviso de peligro este trimestre». Los demás asienten y pasan la página. Levantas la mano."}, "options": [{"text": {"en": "\"How do other companies like ours compare?\"", "es": "«¿Cómo están otras empresas como la nuestra?»"}, "after": {"en": "\"Worse,\" says Mara, and it is true: they report about one concern a month.", "es": "«Peor», dice Mara, y es verdad: comunican más o menos un aviso al mes."}, "do": []}, {"text": {"en": "\"Is our safety policy signed and up to date?\"", "es": "«¿Está firmada y al día nuestra política de seguridad?»"}, "after": {"en": "It is. Mara passes it round, and the board notes the date.", "es": "Lo está. Mara la hace circular y el consejo anota la fecha."}, "do": []}, {"text": {"en": "\"When did somebody last bring you bad news, and what happened then?\"", "es": "«¿Cuándo te trajo alguien la última mala noticia, y qué pasó después?»"}, "after": {"en": "Mara cannot remember one. After the meeting she sits down with the crew for ten minutes, and mostly listens.", "es": "Mara no recuerda ninguna. Después de la reunión se sienta diez minutos con el equipo, y sobre todo escucha."}, "do": [{"do": "huddle", "participants": [1, 2, 3], "minutes": 10, "listen": true}]}]},
+        {"at": 150, "prompt": {"en": "Paper 3 says: \"All machines are running. Upkeep was $360 under budget.\" The chair calls it good housekeeping, and looks at the clock.", "es": "El informe 3 dice: «Todas las máquinas funcionan. El mantenimiento gastó 360 $ menos de lo previsto». Quien preside lo llama buena gestión y mira el reloj."}, "options": [{"text": {"en": "\"What was put off to save the $360?\"", "es": "«¿Qué se aplazó para ahorrar esos 360 $?»"}, "after": {"en": "Three services, says Mara after a while. She tells Jules, who leads the floor, to do them one after the other from today.", "es": "Tres revisiones, dice Mara al cabo de un momento. Encarga a Jules, que dirige el taller, hacerlas una tras otra desde hoy."}, "do": [{"do": "care_round", "wear": 70, "wait": 500, "in": 1}]}, {"text": {"en": "\"Can it stay that low next quarter?\"", "es": "«¿Puede seguir así de bajo el próximo trimestre?»"}, "after": {"en": "Mara says it can. Jules learns that $360 is now the normal saving.", "es": "Mara dice que sí. Jules se entera de que ahorrar 360 $ es ahora lo normal."}, "do": [{"do": "care_round", "wear": 9999, "wait": 500, "in": 1}]}, {"text": {"en": "\"Which machine is the oldest?\"", "es": "«¿Cuál es la máquina más vieja?»"}, "after": {"en": "The saw. Mara has it looked after the same afternoon. Nobody asks about the others.", "es": "La sierra. Mara manda revisarla esa misma tarde. Nadie pregunta por las demás."}, "do": [{"do": "service_idle", "role": "gm", "station": 0, "in": 1, "wait": 60, "told": true}, {"do": "care_round", "wear": 9999, "wait": 500, "in": 2}]}]},
+        {"at": 235, "prompt": {"en": "Second meeting. {kept} orders have gone out on time so far, {promises_missed} have not. One member of the board says: \"We need a number they can feel.\"", "es": "Segunda reunión. Hasta ahora salieron a tiempo {kept} pedidos; {promises_missed}, no. Alguien del consejo dice: «Necesitamos una cifra que se note»."}, "options": [{"text": {"en": "Set it at 90 out of 100, and ask for a report every day", "es": "Fijarla en 90 de cada 100 y pedir un informe diario"}, "after": {"en": "Mara writes the number down. The next report is shorter, and has no bad news in it.", "es": "Mara apunta la cifra. El siguiente informe es más corto y no trae malas noticias."}, "do": [{"do": "board_commit", "quarter": 0, "revenue": 5000, "on_time_percent": 90}, {"do": "conversation", "worker": 0, "topic": "performance", "approach": "forceful"}]}, {"text": {"en": "Ask Mara which number she would sign, and what could stop her from reaching it", "es": "Preguntar a Mara qué cifra firmaría y qué podría impedirle alcanzarla"}, "after": {"en": "\"Sixty out of a hundred. And if the inspection machine stops, not even that.\" It is the first time you hear about the inspection machine.", "es": "«Sesenta de cada cien. Y si se para la máquina de inspección, ni eso». Es la primera vez que oyes hablar de la máquina de inspección."}, "do": [{"do": "board_commit", "quarter": 0, "revenue": 5000, "on_time_percent": 60}, {"do": "conversation", "worker": 0, "topic": "performance", "approach": "listen_first"}]}, {"text": {"en": "Set no number: it is Mara's job to run the company", "es": "No fijar ninguna cifra: dirigir la empresa es tarea de Mara"}, "after": {"en": "Mara is relieved. The board has nothing to hold her to next time.", "es": "Mara respira. La próxima vez el consejo no tendrá nada que exigirle."}, "do": []}]},
+        {"at": 340, "prompt": {"en": "A letter reaches you at home. Jules, who leads the floor, has written past Mara: \"Somebody from the board should come and look at how we work.\"", "es": "Te llega una carta a casa. Jules, que dirige el taller, ha escrito sin pasar por Mara: «Alguien del consejo debería venir a ver cómo trabajamos»."}, "options": [{"text": {"en": "Go there tomorrow and tell Jules what to change first", "es": "Ir mañana y decirle a Jules qué cambiar primero"}, "after": {"en": "Jules changes it. Mara hears from the crew that the board now runs the floor.", "es": "Jules lo cambia. Mara se entera por el equipo de que ahora el consejo dirige el taller."}, "do": [{"do": "conversation", "worker": 1, "topic": "performance", "approach": "specific_firm"}, {"do": "conversation", "worker": 0, "topic": "performance", "approach": "forceful"}]}, {"text": {"en": "Send the letter on to Mara: staff are her responsibility", "es": "Reenviar la carta a Mara: el personal es responsabilidad suya"}, "after": {"en": "Mara asks Jules about it in front of the others. There will be no second letter.", "es": "Mara le pregunta a Jules delante de los demás. No habrá una segunda carta."}, "do": [{"do": "conversation", "worker": 1, "topic": "performance", "approach": "forceful"}]}, {"text": {"en": "Tell Mara that you would like to visit, and ask her to walk round with you and Jules", "es": "Decir a Mara que te gustaría hacer una visita, y pedirle que la haga contigo y con Jules"}, "after": {"en": "The three of you walk round for half an hour. You give no orders. You ask Jules to explain, and Mara takes the notes.", "es": "Recorréis el taller los tres durante media hora. No das órdenes. Le pides a Jules que explique, y Mara toma notas."}, "do": [{"do": "walk_find", "worker": 1, "station": 0, "hazard": "Guard fault", "note": "Guard loose, seen on the visit"}, {"do": "lead_fix", "worker": 1, "station": 0, "in": 10}, {"do": "conversation", "worker": 1, "topic": "performance", "approach": "listen_first"}]}]}
+      ],
+      "play_best": [1, 2, 0, 1, 2],
+      "play_goals": [
+        {"id": "orders", "fact": "kept", "at_least": 14, "text": {"en": "At least 14 orders leave on time in three days", "es": "Al menos 14 pedidos salen a tiempo en tres días"}},
+        {"id": "reserve", "fact": "low_cash", "at_least": 1000, "text": {"en": "The bank never falls below the board's reserve of $1,000", "es": "El banco nunca baja de la reserva del consejo, 1.000 $"}},
+        {"id": "guard", "fact": "unexposed", "at_least": 1, "text": {"en": "Nobody has to work beside a danger that the papers do not mention", "es": "Nadie tiene que trabajar junto a un peligro que los informes no mencionan"}},
+        {"id": "voice", "fact": "mara_voice", "at_least": 50, "text": {"en": "Mara stays at least as ready to bring you bad news as she was (50 or more)", "es": "Mara sigue al menos tan dispuesta como antes a traerte malas noticias (50 o más)"}}
+      ],
+      "play_debrief": {"en": "Three days: {kept} orders left on time, and {promises_missed} did not. The account was down to ${low_cash} at its lowest, and holds ${bank} now.\n\nYou ran nothing and gave no orders. You had one question for each paper. The answer told you something, and the question told Mara what this board wants to hear about.\n\nNo paper was false. \"No concerns reported\" was true. \"All machines are running\" was true. A paper says what management knows and thinks important. What nobody has dared to say is missing, and the paper does not tell you that it is missing.\n\nQuestions about results have good answers ready. Questions about what was put off, what could go wrong and who last brought bad news take longer. They are about the part that is not on paper.", "es": "Tres días: {kept} pedidos salieron a tiempo, y {promises_missed} no. La cuenta bajó hasta {low_cash} $ en su peor momento y ahora tiene {bank} $.\n\nNo dirigiste nada ni diste órdenes. Tenías una pregunta para cada informe. La respuesta te decía algo a ti, y la pregunta le decía a Mara de qué quiere oír hablar este consejo.\n\nNingún informe era falso. «Ningún aviso de peligro» era verdad. «Todas las máquinas funcionan» era verdad. Un informe dice lo que la dirección sabe y cree importante. Lo que nadie se ha atrevido a decir falta, y el informe no te avisa de que falta.\n\nLas preguntas sobre resultados tienen buenas respuestas preparadas. Las preguntas sobre qué se aplazó, qué podría salir mal y quién trajo la última mala noticia tardan más. Tratan de la parte que no está en el papel."},
+      "play_also": [
+        {"fact": "low_cash", "at_most": 999, "en": "\n\nThe board had wanted at least $1,000 in the bank. On the worst day there was less. The question about the benefit got a true answer, and nobody had asked what pays the wages until the customers pay.", "es": "\n\nEl consejo quería al menos 1.000 $ en el banco. El peor día hubo menos. La pregunta sobre la ventaja recibió una respuesta verdadera, y nadie había preguntado con qué se pagan los salarios hasta que paguen los clientes."},
+        {"fact": "loan_unused", "at_most": 0, "en": "\n\nThe lender's yes was needed. It was there because you had asked about a bad day before the vote.", "es": "\n\nHizo falta el sí del prestamista. Estaba ahí porque habías preguntado por un mal día antes de la votación."},
+        {"fact": "exposed_minutes", "at_least": 1, "en": "\n\nWhat no paper said: for {exposed_minutes} minutes people worked at the saw while its guard, the cover that keeps hands away from the blade, was loose. Sam had seen it and told nobody. Nothing had shown Sam so far that saying it helps.", "es": "\n\nLo que no decía ningún informe: durante {exposed_minutes} minutos se trabajó en la sierra con la protección suelta, la cubierta que aleja las manos de la hoja. Sam lo había visto y no se lo dijo a nadie. Hasta entonces nada le había mostrado que decirlo sirviera de algo."},
+        {"fact": "unexposed", "at_least": 1, "en": "\n\nThe loose guard on the saw was reported as soon as it was seen. Your question about bad news had sent Mara to the crew, and ten minutes of listening had made it worth saying.", "es": "\n\nLa protección suelta de la sierra se comunicó en cuanto se vio. Tu pregunta por las malas noticias había llevado a Mara hasta el equipo, y diez minutos de escucha hicieron que valiera la pena decirlo."},
+        {"fact": "breakdowns", "at_least": 2, "en": "\n\nMachines broke down {breakdowns} times. The $360 that looked like a saving were three services that had not been done.", "es": "\n\nLas máquinas se averiaron {breakdowns} veces. Los 360 $ que parecían un ahorro eran tres revisiones sin hacer."},
+        {"fact": "board_target", "at_least": 90, "en": "\n\nYou asked for 90 out of 100, and it came to {kept_share}. The number moved no machine. Mara's reports have become shorter since.", "es": "\n\nPediste 90 de cada 100, y fueron {kept_share}. La cifra no movió ninguna máquina. Desde entonces, los informes de Mara son más cortos."},
+        {"fact": "board_target", "at_least": 60, "at_most": 60, "en": "\n\nThe number was 60 out of 100, and it came to {kept_share}. Mara had named it herself, together with the machine that could spoil it.", "es": "\n\nLa cifra era 60 de cada 100, y fueron {kept_share}. La había dicho la propia Mara, junto con la máquina que podía estropearla."},
+        {"fact": "voice_1", "at_most": 31, "en": "\n\nNo goal of this day counts it: Jules wrote to you once, and will not do it again. Jules's readiness to speak up went from 35 to {voice_1} out of 100. It is a score in a game, not a measure of a real person.", "es": "\n\nNingún objetivo de este día lo cuenta: Jules te escribió una vez y no volverá a hacerlo. Su disposición a avisar pasó de 35 a {voice_1} sobre 100. Es una puntuación del juego, no mide a una persona real."}
+      ],
+      "play_tradeoffs": [
+        {"choice": {"en": "Ask about the benefit", "es": "Preguntar por la ventaja"}, "gain": {"en": "You hear quickly whether the plan is worth its money.", "es": "Sabes pronto si el plan vale lo que cuesta."}, "cost": {"en": "You hear what management has already worked out.", "es": "Oyes lo que la dirección ya tiene calculado."}},
+        {"choice": {"en": "Ask what was left out", "es": "Preguntar qué falta"}, "gain": {"en": "The part nobody wrote down comes to the table.", "es": "Llega a la mesa la parte que nadie escribió."}, "cost": {"en": "It takes longer, and it can feel like distrust.", "es": "Lleva más tiempo y puede parecer desconfianza."}},
+        {"choice": {"en": "Go to the floor yourself", "es": "Ir tú al taller"}, "gain": {"en": "You see what no paper shows.", "es": "Ves lo que no muestra ningún informe."}, "cost": {"en": "Give one order there, and nobody knows any more who leads.", "es": "Da allí una sola orden, y ya nadie sabe quién dirige."}}
+      ]
     },
     "new_starter": {
       "issue": 453,

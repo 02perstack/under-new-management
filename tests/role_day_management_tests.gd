@@ -40,4 +40,10 @@ func run() -> void:
 	check(newest.counts.kept_today<known.counts.kept_today and RoleDay.play("chief_technology_officer",[2,1,1,2,2]).goals.all(func(goal): return goal.met),"the newest machine helps least, and the small bet is a second way to do the job well")
 	var warned: Dictionary=RoleDay.play("chief_technology_officer",[1,2,1,0,2])
 	check(warned.counts.exposed_minutes>0 and warned.counts.voice_2<50 and known.counts.exposed_minutes==0 and known.counts.voice_2>50,"a written rule leaves the tape in place and costs the next warning")
+	# #495: what is not in the papers comes to the board only when somebody has asked for bad news.
+	var policy: Dictionary=RoleDay.play("board_director",[1,1,0,1,1])
+	var bad_news: Dictionary=RoleDay.play("board_director",[1,2,0,1,1])
+	check(policy.counts.exposed_minutes>0 and not "\n".join(policy.log).contains("guard") and policy.debrief.contains("Sam had seen it"),"the loose guard stays out of the papers when the board asks about the policy")
+	check(bad_news.counts.exposed_minutes==0 and "\n".join(bad_news.log).contains("guard"),"asking for bad news brings the loose guard to the board")
+	check(RoleDay.play("board_director",[0,2,0,1,2]).counts.low_cash<1000 and RoleDay.play("board_director",[2,2,0,1,2]).counts.low_cash>=1000,"the same purchase breaks the reserve in the morning and keeps it in the evening")
 	finish("management")
