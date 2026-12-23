@@ -431,8 +431,9 @@ static func _called_back(model) -> int:
 ## Minutes count from the start of the shift it is made in; `done` is 0 until it has reached the customer.
 static func _extra_order(model) -> Dictionary:
 	for job in model.s.jobs:
-		if job.has("customer"): return {"customer":job.customer,"due":int(job.due)-model.shift_start(),"price":int(job.price),
-			"done":int(job.finished)-model.shift_start() if job.status=="Delivered" else 0}
+		if job.has("customer"):
+			var from: int=(int(job.due)-1)/model.SHIFT_LENGTH*model.SHIFT_LENGTH
+			return {"customer":job.customer,"due":int(job.due)-from,"price":int(job.price),"done":int(job.finished)-from if job.status=="Delivered" else 0}
 	var booked: Dictionary=model.s.business.get("booked_bid",{})
 	return {} if booked.is_empty() else {"customer":booked.name,"due":int(booked.due),"price":int(booked.price),"done":0}
 
