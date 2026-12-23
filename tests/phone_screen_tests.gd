@@ -274,6 +274,158 @@ func check_turn_notice() -> void:
 		check(not is_instance_valid(game.turn_notice),"%s: it is not asked again" % window)
 	L.select_locale("en")
 
+## #62: the cards that stand over the floor leave Alerts and the other shortcuts free, at every step of the first shift.
+func check_cards(window: Vector2i, locale: String) -> void:
+	L.select_locale(locale)
+	await resize(window)
+	var hud=game.hud
+	var shell=game.shell
+	var shortcuts: Array=[game.alerts_button,hud.happening_button,hud.ghost_button,hud.goals_box]
+	var clear:=func(card: Control, name: String) -> void:
+		for control in shortcuts:
+			if control.is_visible_in_tree(): check(not control.get_global_rect().intersects(card.get_global_rect()),"%s: the card leaves %s free (%s, %s)" % [name,control.name,card.get_global_rect(),control.get_global_rect()])
+	shell.start_guide()
+	shell.set_process(false) # the test sets the step
+	var card: Control=shell.guide_card
+	for step in 6:
+		shell.guide_step=step
+		shell.update_guide()
+		for selected in [-1,0]:
+			game.selected_station=selected
+			game.refresh()
+			await settle(8)
+			var name: String="%s %s guide step %d%s" % [window,locale,step+1," with a machine card" if selected==0 else ""]
+			check(card.is_visible_in_tree() and card.get_global_rect().end.y<=hud.notice_rect.position.y,"%s: the card ends above the notices (%s)" % [name,card.get_global_rect()])
+			check(card.size.y<=card.get_combined_minimum_size().y+1.0,"%s: the card is no taller than its text (%s)" % [name,card.size])
+			check(selected==0 or game.alerts_button.is_visible_in_tree(),"%s: Alerts is there" % name)
+			clear.call(card,name)
+			if hud.worker_card.visible: clear.call(hud.worker_card,name)
+			check(root.get_visible_rect().encloses(game.alerts_button.get_global_rect()),"%s: Alerts is on the screen (%s)" % [name,game.alerts_button.get_global_rect()])
+			if step==4 and selected<0:
+				var middle: Vector2=game.alerts_button.get_global_rect().get_center()
+				move(middle)
+				press(middle,true)
+				press(middle,false)
+				await settle()
+				check(game.report_panel.visible,"%s: a press on Alerts opens it" % name)
+				game.report_panel.hide()
+				await settle()
+	shell.set_process(true)
+	shell.stop_guide()
+	game.launch_business(1)
+	for minute in 60: game.model.tick()
+	game.fork_baseline()
+	for worker in game.model.s.workers.size():
+		game.selected_worker=worker
+		game.refresh()
+		await settle(8)
+		check(hud.worker_card.visible,"%s %s: the card of worker %d shows" % [window,locale,worker])
+		clear.call(hud.worker_card,"%s %s worker %d" % [window,locale,worker])
+	game.selected_worker=-1
+	game.refresh()
+	await settle()
+	check(shortcuts.all(func(control): return control.is_visible_in_tree()),"%s %s: with no card open every shortcut is there" % [window,locale])
+	L.select_locale("en")
+
+## #62: a desk is read at the same size as the floor, and a message about the floor stands beside it, never on it.
+func check_desks(window: Vector2i, locale: String) -> void:
+	L.select_locale(locale)
+	await resize(window)
+	game.launch_business(1)
+	for minute in 150: game.model.tick()
+	var name: String="%s %s" % [window,locale]
+	for desk in [[game.business_panel,game.open_business],[game.people_panel,game.open_people],[game.inventory_panel,game.hud_panels.open_inventory]]:
+		desk[1].call()
+		await settle(8)
+		check(desk[0].is_visible_in_tree() and root.get_visible_rect().encloses(desk[0].get_global_rect()),"%s: the desk is on the screen (%s)" % [name,desk[0].get_global_rect()])
+		if UiTheme.phone_window(window): check_words(name+" desk",window)
+		# Business fills a window of 800 or 960 pixels: there a message may lie on it, clear of its buttons (#1214, caption_soundscape).
+		if desk[0]==game.inventory_panel or desk[0]==game.business_panel and not window in [Vector2i(800,600),Vector2i(960,600)]:
+			for cue in ["late","fault"]: game.hud.show_caption(cue,"","warning")
+			await settle(4)
+			var shown: Array=game.hud.visible_captions()
+			check(not shown.is_empty(),"%s: a message shows beside the desk" % name)
+			for row in shown:
+				check(not row.rect.intersects(desk[0].get_global_rect()),"%s: the message %s stands clear of the desk %s" % [name,row.rect,desk[0].get_global_rect()])
+				check(row.label.get_visible_line_count()==row.label.get_line_count(),"%s: the message '%s' shows every line (%d of %d)" % [name,row.text,row.label.get_visible_line_count(),row.label.get_line_count()])
+				check(root.get_visible_rect().encloses(row.rect),"%s: the message is on the screen (%s)" % [name,row.rect])
+		if desk[0]==game.inventory_panel:
+			game.material_buttons[0].pressed.emit()
+			await settle()
+			check(game.status.modulate.a>0.0 and not game.hud.status_box.get_global_rect().intersects(desk[0].get_global_rect()),"%s: the answer to an order shows under the page ('%s')" % [name,game.status.text])
+		desk[0].hide()
+	for row in game.hud.caption_rows.duplicate(): row.until=0
+	await settle(4)
+	L.select_locale("en")
+
+## #62: the title menu shows every door without scrolling, and no caption is cut.
+func check_title(window: Vector2i, locale: String) -> void:
+	L.select_locale(locale)
+	await resize(window)
+	var shell=game.shell
+	shell.open_title()
+	await settle(8)
+	var name: String="%s %s title" % [window,locale]
+	check(root.get_visible_rect().encloses(shell.shell_panel.get_global_rect()),"%s: the menu is on the screen (%s)" % [name,shell.shell_panel.get_global_rect()])
+	var page: Rect2=shell.menu_scroll.get_global_rect().grow(1.0)
+	for button in shell.menu_box.find_children("*","BaseButton",true,false):
+		if not button.is_visible_in_tree(): continue
+		check(page.encloses(button.get_global_rect()),"%s: '%s' is whole without scrolling (%s in %s)" % [name,str(button.get("text")).left(20),button.get_global_rect(),page])
+		check(button.size.x>=button.get_combined_minimum_size().x-0.5,"%s: '%s' has room for its caption" % [name,str(button.get("text")).left(20)])
+	shell.close_menu()
+	await settle()
+	L.select_locale("en")
+
+## #62: the words drawn in every lesson chart and diagram are as large as the small text around them, and names stay in their boxes.
+func check_drawings(window: Vector2i, locale: String) -> void:
+	const PageChart=preload("res://game/ui/page_chart.gd")
+	const Player=preload("res://game/ui/module_player.gd")
+	L.select_locale(locale)
+	await resize(window)
+	var scale: float=UiTheme.window_scale(window)
+	var least: float=11.0 if UiTheme.phone_window(window) else 12.5
+	var dialog: AcceptDialog=Player.open(game,"pj1-critical-path")
+	await settle(6)
+	var body: Control=dialog.find_child("Feedback",true,false).get_parent()
+	var bars: Array=[{"name":"A","from":0,"to":2,"open":false,"max":4.0,"left":[4,2],"short":[0,0]}]
+	for chart in [PageChart.network("x",bars),PageChart.refills("x",bars),PageChart.readings("x",[1.0,2.0]),PageChart.compare("x",["a"],[{"name":"r","values":[1.0],"shown":["1"]}],-1),
+			PageChart.floor_map("x",{"places":{"A1":[5,3]},"trips":[{"name":"a","stops":["A1"],"metres":10.0,"times":2}]}),
+			PageChart.stream("x",{"steps":[{"name":"a","days":1.0,"work":1.0}],"day":480.0,"unit":"min"})]:
+		body.add_child(chart)
+		await settle(2)
+		check(chart.words*scale>=least,"%s %s: the %s chart is drawn at %.1f pixels" % [window,locale,chart.kind,chart.words*scale])
+		check(scale<1.0 or chart.words==14,"%s: the %s chart keeps its size in a full window (%d)" % [window,chart.kind,chart.words])
+	var checked: int=0
+	for file in ["pj1-critical-path","ma11-reliability-block-diagrams","sa10-incident-timeline"]:
+		dialog.queue_free()
+		await settle(2)
+		dialog=Player.open(game,file)
+		for button in dialog.find_children("scenario_*","Button",true,false).map(func(b): return str(b.name)):
+			dialog.find_child(button,true,false).pressed.emit()
+			await settle(3)
+			var builder=dialog.find_child("Diagram",true,false)
+			if builder==null: continue
+			checked+=1
+			for link in builder.task.accept[0]: builder.link(link[0],link[1])
+			await settle(2)
+			check(builder.words()*scale>=least,"%s %s: the diagram of %s is drawn at %.1f pixels" % [window,file,button,builder.words()*scale])
+			var font: Font=builder.get_theme_default_font()
+			var boxes: Dictionary=builder.boxes()
+			for id in boxes:
+				# The width counts the space a line breaks at, so it may run into the margin.
+				var needs: Vector2=font.get_multiline_string_size(builder.names[id],HORIZONTAL_ALIGNMENT_LEFT,boxes[id].size.x-12.0,builder.words())
+				check(needs.x<=boxes[id].size.x and needs.y<=boxes[id].size.y,"%s %s: '%s' is whole in its box (%s in %s)" % [window,file,builder.names[id],needs,boxes[id].size])
+				for other in boxes: check(other==id or not boxes[id].intersects(boxes[other]),"%s %s: box %s stands clear of %s" % [window,file,id,other])
+				check(Rect2(Vector2.ZERO,builder.drawing.custom_minimum_size).encloses(boxes[id]),"%s %s: box %s is inside the drawing" % [window,file,id])
+	check(checked>=3,"%s: diagrams were checked (%d)" % [window,checked])
+	dialog.queue_free()
+	game.operations_desk.show_bullwhip()
+	await settle(4)
+	var curve=game.report_links.get_node("BullwhipChart")
+	check(curve.words*scale>=least and curve.point(0,0.0,1.0).y<curve.size.y-curve.line_height()*curve.series.size(),"%s %s: the order curves are named at %.1f pixels, below the curves" % [window,locale,curve.words*scale])
+	game.report_panel.hide()
+	L.select_locale("en")
+
 func run() -> void:
 	L.install()
 	L.select_locale("en")
@@ -296,6 +448,13 @@ func run() -> void:
 		await check_report(window,"es")
 	for window in [Vector2i(800,600),Vector2i(960,600),PHONES[0]]:
 		for locale in ["en","es"]: await check_small(window,locale)
+	for window in [PHONES[0],Vector2i(800,600),Vector2i(960,600),Vector2i(1440,900)]:
+		for locale in ["en","es"]:
+			await check_title(window,locale)
+			await check_desks(window,locale)
+			await check_cards(window,locale)
+	for window in [PHONES[0],Vector2i(960,600),Vector2i(1440,900)]:
+		for locale in ["en","es"]: await check_drawings(window,locale)
 	# Turning the phone or resizing the window puts everything back where it was.
 	await resize(Vector2i(1440,900))
 	var home: Array=[game.origin,game.help_panel.position,game.save_panel.position,game.hud.minimap.position]

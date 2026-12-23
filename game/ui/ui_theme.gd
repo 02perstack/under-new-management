@@ -596,6 +596,10 @@ static func least_text(pixels: Vector2i) -> int:
 static func on_screen(screen_pixels: float, pixels: Vector2i) -> float:
 	return ceilf(screen_pixels/minf(1.0,window_scale(pixels)))
 
+## The size of words drawn in a chart or a diagram, a little under the `body` text beside it, so it grows with that in a small window.
+static func drawing_text(body: int) -> int:
+	return maxi(14,roundi(body*0.85))
+
 static func set_accessible(control: Control, name: String, description: String="") -> void:
 	# B5: a tooltip never repeats the caption already on the control; it adds the description, if any.
 	var caption: String=str(control.get("text")).strip_edges() if "text" in control else ""

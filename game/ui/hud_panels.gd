@@ -489,12 +489,12 @@ func refresh_inventory() -> void:
 	ItemInventoryUI.refresh_controls(main.model,main.warehouse_inventory_button.get_parent())
 	main.warehouse_inventory_button.visible=supply.has("warehouse")
 	var lines: Array[String]=[L.t("MATERIALS AND PURCHASING")]
+	var lead: String=""
 	# In the evening the page opens with what the next shift lacks, and the orange button is the one that covers it.
 	var short: Dictionary=Insights.shortages(main.model)
 	if not short.is_empty():
-		if short.lines.is_empty(): lines=[L.t("The next shift has what it needs. Go back and continue.")]
-		else: lines.assign([L.t("BEFORE THE NEXT SHIFT")]+short.lines)
-		lines.append("")
+		lead=L.t("The next shift has what it needs. Go back and continue.") if short.lines.is_empty() else "\n".join([L.t("BEFORE THE NEXT SHIFT")]+short.lines)
+		lines=[]
 	main.inventory_panel.find_child("InventoryBack",true,false).theme_type_variation="AccentButton" if short.get("lines",[""]).is_empty() else ""
 	for kind in Model.MATERIALS.size():
 		main.material_buttons[kind].theme_type_variation="AccentButton" if kind in short.get("kinds",[]) else ""
@@ -526,7 +526,14 @@ func refresh_inventory() -> void:
 		var stopped: bool=short.is_empty() and not spare_button.disabled and int(supply.get("spares",0))==0 and main.model.s.stations.any(func(station): return station.get("broken",false) and int(station.get("service_left",0))==0)
 		spare_button.theme_type_variation="AccentButton" if stopped or (short.get("kinds",[0]).is_empty() and not short.lines.is_empty()) else ""
 		spare_button.text=L.t("Spare part on order") if spare_button.disabled else L.f("Order spare part · %s",L.money(Model.SPARE_COST))
-	main.inventory_text.text="\n".join(lines)
+	main.inventory_text.text="\n".join(lines) if lead.is_empty() else lead
+	main.inventory_stock.text="" if lead.is_empty() else "\n".join(lines)
+	main.inventory_stock.visible=not lead.is_empty()
+	# #62: the orange button stands right under its reason, so a small window shows both without scrolling.
+	var usual: Array=[spare_button,main.supplier_picker]+main.material_buttons
+	var orange: Array=usual.filter(func(control): return control.theme_type_variation=="AccentButton")
+	var order: Array=orange+[main.inventory_stock]+usual.filter(func(control): return not control in orange)
+	for index in order.size(): main.inventory_text.get_parent().move_child(order[index],main.inventory_text.get_index()+1+index)
 
 
 func open_business() -> void:

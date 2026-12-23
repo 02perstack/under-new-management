@@ -246,6 +246,7 @@ var difficulty_button: Button
 var money_labels: Array=[]
 var inventory_panel: PanelContainer
 var inventory_text: Label
+var inventory_stock: Label  ## the stock figures; in the evening they stand under what the next shift lacks
 var receiving_button: Button
 var warehouse_button: Button
 var shipping_button: Button
@@ -1035,6 +1036,9 @@ func make_inventory_panel() -> void:
 	inventory_text=Label.new()
 	inventory_text.add_theme_font_size_override("font_size",17)
 	inventory_content.add_child(inventory_text)
+	inventory_stock=Label.new()
+	inventory_stock.add_theme_font_size_override("font_size",17)
+	inventory_content.add_child(inventory_stock)
 	var spare=Button.new()
 	spare.name="SparePartButton"
 	var spare_label=func(): return L.f("Order spare part · %s",L.money(Model.SPARE_COST))
