@@ -12,37 +12,71 @@ const ANSWERS={
 		"later":["Move it to the end of the shift","The machine stops for the last part of the shift. Orders still open then will wait."],
 		"tonight":["Have it done tonight","A crew services the machine overnight, so nothing stops tomorrow."],
 	},
+	"away":{
+		"":["Leave it","It costs nothing tonight. The work waits, or somebody else covers it."],
+		"early":["Pay for a taxi back","A taxi brings them back after a third of the time."],
+		"teach":["Teach %s tonight","An evening course. From tomorrow on, one more person can run this step."],
+	},
 }
 
 static func name_of(problem: Dictionary) -> String: return L.dynamic(str(problem.name))
 
-## What is coming, when, for how long and whom it hits.
-static func announcement(model, problem: Dictionary) -> String:
-	var step: String=L.t(model.TYPES[int(problem.step)])
-	var line: String=L.f("%s stops for planned maintenance from minute %d of the shift, for %d minutes.",[name_of(problem),int(problem.from),int(problem.minutes)])
-	var machines: int=model.s.stations.filter(func(station): return int(station.kind)==int(problem.step)).size()
-	return line+" "+(L.f("It is your only machine for %s.",[step]) if machines==1 else L.f("It does most of the work of your %d machines for %s.",[machines,step]))
+static func step_of(model, problem: Dictionary) -> String: return L.t(model.TYPES[int(problem.step)])
+
+## What is coming, in two short lines: what and when, then whom it hits.
+static func announcement(model, problem: Dictionary) -> Array[String]:
+	var step: String=step_of(model,problem) if problem.has("step") else ""
+	match problem.kind:
+		"stop":
+			var machines: int=model.s.stations.filter(func(station): return int(station.kind)==int(problem.step)).size()
+			return [L.f("%s stops for %s of maintenance, %s into the shift.",[name_of(problem),L.duration(int(problem.minutes)),L.duration(int(problem.from))]),
+				L.f("It is your only machine for %s.",[step]) if machines==1 else L.f("It does most of the work of your %d machines for %s.",[machines,step])]
+		"away":
+			var others: Array=model.s.workers.filter(func(worker): return worker.name!=problem.name and not worker.has("departed") and int(problem.step) in worker.skills)
+			return [L.f("%s is away for the first %s of the shift.",[problem.name,L.duration(int(problem.minutes))]),
+				L.f("Nobody else can run %s.",[step]) if others.is_empty() else L.f("Then only %s can run %s.",[others[0].name,step])]
+	return ["",""]
+
+## The time on the wall clock this many minutes into the running shift.
+static func clock(model, into_shift: int) -> String:
+	var at: int=(model.shift_start()+into_shift+model.OPENING_CLOCK_MINUTE)%model.MINUTES_PER_DAY
+	return L.clock_time(at/60,at%60)
 
 ## Today's problem while the shift runs; "" when there is none.
 static func today(model) -> String:
 	var problem: Dictionary=Problems.record(model).get("now",{})
 	if problem.is_empty(): return ""
-	if int(problem.minutes)==0: return L.f("Today: %s was serviced last night, so it does not stop.",[name_of(problem)])
-	return L.f("Today: %s stops from minute %d to minute %d.",[name_of(problem),int(problem.from),int(problem.from)+int(problem.minutes)])
+	match problem.kind:
+		"stop":
+			if int(problem.minutes)==0: return L.f("Today: %s was serviced last night, so it does not stop.",[name_of(problem)])
+			return L.f("Today: %s stops from %s to %s.",[name_of(problem),clock(model,int(problem.from)),clock(model,int(problem.from)+int(problem.minutes))])
+		"away":
+			var line: String=L.f("Today: %s is away until %s.",[problem.name,clock(model,int(problem.minutes))])
+			return line+(" "+L.f("%s learned %s last night.",[model.s.workers[int(problem.pupil)].name,step_of(model,problem)]) if problem.answer=="teach" else "")
+	return ""
 
-## The evening after: what the problem cost, or that it cost nothing, and what the player had paid.
+## The evening after: what the problem did to the orders and what the preparation cost.
 static func outcome(model) -> String:
 	var found: Dictionary=Problems.result(model)
 	if found.is_empty(): return ""
 	var problem: Dictionary=found.problem
-	if int(problem.minutes)==0: return L.f("Today's stop of %s cost you no order: it was serviced last night, for %s.",[name_of(problem),L.money(found.paid)])
-	var line: String=""
-	if found.hit==0: line=L.f("Today's stop of %s cost you no order: none still needed it when it stopped.",[name_of(problem)])
-	elif found.late==0: line=L.f("Today's stop of %s cost you no order: %d still needed it, and none was late because of it.",[name_of(problem),found.hit])
-	else: line=L.f("Today's stop of %s: %d orders still needed it, and %d of them were late by no more than the stop took. Late orders lost %s.",[name_of(problem),found.hit,found.late,L.money(found.lost)])
+	var about: String=""
+	match problem.kind:
+		"stop":
+			about=L.f("Today's stop of %s",[name_of(problem)])
+			if int(problem.minutes)==0: return L.f("%s did not happen: the machine was serviced last night, for %s.",[about,L.money(found.paid)])
+		"away": about=L.f("Today's absence of %s",[problem.name])
+	var line: String=L.f("%s: no late order can be traced to it.",[about])
+	# An order late by more than the problem lasted would have been late anyway.
+	if found.late>0: line=L.f("%s may have made %d orders late, by less than the problem lasted. Lost: %s.",[about,found.late,L.money(found.lost)])
 	return line+(" "+L.f("You had paid %s to prepare.",[L.money(found.paid)]) if found.paid>0 else "")
 
-## The evening's results of trying tomorrow on a copy: answer -> orders on time. Forgotten when anything else in the shop changes.
+## The words of one answer's button.
+static func label_of(model, problem: Dictionary, answer: String) -> String:
+	var text: String=L.t(ANSWERS[problem.kind][answer][0])
+	return text % model.s.workers[int(problem.pupil)].name if text.contains("%s") else text
+
+## Tomorrow tried on copies: answer -> orders on time. Forgotten when anything but the choice changes in the shop.
 static var tried: Dictionary={}
 static var tried_for: int=0
 
@@ -83,7 +117,12 @@ static func show(main) -> void:
 		label.add_theme_font_size_override("font_size",main.hud.figure_body)
 		body.add_child(label)
 		return label
-	add.call(L.f("TOMORROW: %s",[announcement(main.model,problem)])).name="Announcement"
+	var news: Array[String]=announcement(main.model,problem)
+	var headline: Label=add.call(L.f("TOMORROW: %s",[news[0]]))
+	headline.name="Announcement"
+	headline.add_theme_font_override("font",UiTheme.heading_font())
+	headline.add_theme_font_size_override("font_size",main.hud.figure_body+2)
+	add.call(news[1]).name="WhomItHits"
 	var row=HFlowContainer.new()
 	body.add_child(row)
 	var again=func(name: String):
@@ -96,8 +135,8 @@ static func show(main) -> void:
 		button.toggle_mode=true
 		button.button_pressed=problem.answer==answer
 		var cost: int=int(Problems.ANSWERS[problem.kind].get(answer,0))
-		button.text=L.t(ANSWERS[problem.kind][answer][0])+(" · "+L.money(cost) if cost>0 else "")
-		if tried.has(answer): button.text+="\n"+L.f("On a copy: %d on time",[tried[answer]])
+		button.text=label_of(main.model,problem,answer)+(" · "+L.money(cost) if cost>0 else "")
+		if tried.has(answer): button.text+="\n"+L.f("On a copy: %d on time",[int(tried[answer])])
 		button.tooltip_text=L.t(ANSWERS[problem.kind][answer][1])
 		button.pressed.connect(func():
 			var said: String=Problems.choose(main.model,answer)
@@ -107,11 +146,11 @@ static func show(main) -> void:
 		row.add_child(button)
 	var test=Button.new()
 	test.name="TryTomorrow"
-	test.text=L.t("Try it on a copy")
-	test.tooltip_text=L.t("Runs tomorrow's shift on a copy, with nobody stepping in. Your shop does not change.")
+	test.text=L.t("Try each on a copy")
+	test.tooltip_text=L.t("Runs tomorrow's shift on a copy for each answer, with the material it needs and nobody stepping in. Your shop does not change.")
 	test.pressed.connect(func():
 		tried_for=fingerprint(main.model,problem)
-		tried[problem.answer]=int(Problems.trial(main.model).on_time)
+		for answer in ANSWERS[problem.kind]: tried[answer]=Problems.trial(main.model,answer)
 		again.call("TryTomorrow"))
 	row.add_child(test)
-	add.call(L.t(ANSWERS[problem.kind][problem.answer][1] if tried.get(problem.answer,1)>0 else "The copy kept no promise. Order tomorrow's materials first, then try again.")).name="AnswerMeans"
+	add.call(L.t(ANSWERS[problem.kind][problem.answer][1])).name="AnswerMeans"

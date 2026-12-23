@@ -7,11 +7,15 @@ const Draws=preload("res://game/sim/draws.gd")
 const Units=preload("res://game/sim/units.gd")
 const KEY="shift_problem"
 const FIRST_SHIFT=4
-const KINDS=["stop"]
+const KINDS=["stop","away"]
 ## What the player can choose in the evening, with its price in dollars. Paid when the shift opens, so a choice is free to change.
-const ANSWERS={"stop":{"later":60,"tonight":360}}
+const ANSWERS={"stop":{"later":60,"tonight":360},"away":{"early":90,"teach":360}}
 ## Minutes the planned stop takes, by difficulty.
 const STOP_MINUTES=[45,60,75]
+## Minutes from the opening until the person who is away is back, by difficulty; with "early" they are back after a third of it.
+const AWAY_MINUTES=[75,90,120]
+## The whole numbers each kind keeps beside from and minutes.
+const FIELDS={"stop":["station","step"],"away":["worker","step","pupil"]}
 ## A step counts as busy enough to hurt when each of its machines runs at least this share of the busiest step's minutes.
 const BUSY_PERCENT=60
 
@@ -58,6 +62,27 @@ static func draw(model, kind: String, pick: Callable) -> Dictionary:
 			var at: int=busiest.values()[pick.call("machine",busiest.size())]
 			var station: Dictionary=model.s.stations[at]
 			return {"kind":kind,"station":at,"step":int(station.kind),"name":model.station_name(station),"from":20+5*pick.call("minute",5),"minutes":STOP_MINUTES[difficulty(model)]}
+		"away":
+			# A busy person whose step at most one other person can run, while somebody could still learn it.
+			var crew: Array=range(model.s.workers.size()).filter(func(index): return not model.s.workers[index].has("departed") and not model.s.workers[index].has("temporary"))
+			var most: int=crew.reduce(func(high,index): return maxi(high,int(model.s.workers[index].worked)),0)
+			var people: Array=[]
+			for index in crew:
+				var worker: Dictionary=model.s.workers[index]
+				if most==0 or int(worker.worked)*100<most*BUSY_PERCENT: continue
+				var step: int=-1
+				var cover: int=2
+				for skill in worker.skills:
+					var others: int=crew.filter(func(other): return other!=index and skill in model.s.workers[other].skills).size()
+					if others<cover:
+						cover=others
+						step=int(skill)
+				if step<0: continue
+				var pupil: int=-1
+				for other in crew:
+					if step not in model.s.workers[other].skills and (pupil<0 or int(model.s.workers[other].worked)<int(model.s.workers[pupil].worked)): pupil=other
+				if pupil>=0: people.append({"kind":kind,"worker":index,"step":step,"pupil":pupil,"name":worker.name,"from":0,"minutes":AWAY_MINUTES[difficulty(model)]})
+			if not people.is_empty(): return people[pick.call("person",people.size())]
 	return {}
 
 ## The problem announced for the coming shift; {} while a shift runs, and for a finale or a replayed chapter, which have their own.
@@ -110,7 +135,10 @@ static func open_shift(model) -> void:
 	problem.hit=[]
 	kept.now=problem
 	apply(model,problem)
-	if int(problem.minutes)>0: model.log_f("Today's known problem: %s stops from minute %d to minute %d.",[problem.name,problem.from,int(problem.from)+int(problem.minutes)])
+	watch(model,problem) # one that begins with the shift; the others wait for their minute
+	if int(problem.minutes)>0: match problem.kind:
+		"stop": model.log_f("Today's known problem: %s stops from minute %d to minute %d.",[problem.name,problem.from,int(problem.from)+int(problem.minutes)])
+		"away": model.log_f("Today's known problem: %s is away until minute %d.",[problem.name,problem.minutes])
 
 static func apply(model, problem: Dictionary) -> void:
 	match problem.kind:
@@ -130,6 +158,18 @@ static func apply(model, problem: Dictionary) -> void:
 				windows.append([start,start+int(problem.minutes)])
 				windows.sort_custom(func(a,b): return a[0]<b[0])
 				station.outages=windows
+		"away":
+			var worker: Dictionary=model.s.workers[int(problem.worker)]
+			if worker.has("departed"):
+				problem.minutes=0
+				return
+			if problem.answer=="early": problem.minutes=int(problem.minutes)/3
+			if problem.answer=="teach":
+				var pupil: Dictionary=model.s.workers[int(problem.pupil)]
+				if int(problem.step) not in pupil.skills: pupil.skills.append(int(problem.step))
+				model.Wellbeing.remember(model,pupil,"qualified",int(problem.step))
+			var leave: Array=worker.get_or_add("personal_leave",[])
+			leave.append([model.shift_start(),model.shift_start()+int(problem.minutes)])
 
 ## What today's problem did, read from the orders themselves: how many still needed the step when it began, how many of
 ## those are late by no more than the problem lasted, and the money those lost. {} when the shift has no problem.
@@ -147,12 +187,22 @@ static func result(model) -> Dictionary:
 		lost+=roundi(job.price*(100-model.MARKET_LATE_PERCENT)/(float(model.MARKET_LATE_PERCENT) if job.status=="Delivered" else 100.0))
 	return {"problem":now,"hit":now.hit.size(),"late":late,"lost":lost,"paid":price(now)}
 
-## The coming shift run on a copy with nobody touching it. The real shop does not change.
-static func trial(model) -> Dictionary:
+## Orders on time tomorrow with this answer, on a copy that gets the material its orders need and is then left alone.
+static func trial(model, answer: String) -> int:
 	var copy=model.copy_model()
+	copy.s.business[KEY].next.answer=answer
 	copy.next_business_shift()
+	var need: Array=[0,0,0]
+	for job in copy.s.jobs:
+		if not copy.OrderStatus.is_unreleased(job): continue
+		var bill: Array=copy.order_bill(job)
+		for kind in need.size(): need[kind]+=int(bill[kind])
+	for kind in need.size():
+		var short: int=need[kind]-copy.usable_stock(kind)
+		for delivery in copy.s.supply.incoming: if int(delivery.kind)==kind: short-=int(delivery.units)
+		for lot in ceili(short/float(copy.SUPPLY_LOT)): copy.buy_material(kind)
 	while not copy.shift_ended(): copy.tick()
-	return {"on_time":copy.on_time(),"cash":int(copy.s.cash)}
+	return copy.on_time()
 
 static func valid_state(state: Dictionary) -> bool:
 	var business=state.get("business",{})
@@ -169,6 +219,7 @@ static func valid_problem(state: Dictionary, problem, shift: int, open: bool) ->
 	if not problem is Dictionary or problem.get("kind") not in KINDS or not Units.whole(problem.get("shift"),shift,shift) or shift<FIRST_SHIFT: return false
 	if problem.get("answer")!="" and not (problem.get("answer") is String and ANSWERS[problem.kind].has(problem.answer)): return false
 	if not problem.get("name") is String or problem.name.length()>80: return false
-	if not Units.whole(problem.get("from"),0,220) or not Units.whole(problem.get("minutes"),0,220) or not Units.whole(problem.get("station",0),0,100000): return false
-	if open and not (problem.get("hit") is Array and problem.hit.all(func(id): return Units.whole(id,0,state.jobs.size()-1))): return false
-	return Units.whole(problem.get("step"),0,32)
+	if not Units.whole(problem.get("from"),0,220) or not Units.whole(problem.get("minutes"),0,220): return false
+	if not FIELDS[problem.kind].all(func(field): return Units.whole(problem.get(field),0,100000)): return false
+	if problem.kind=="away" and maxi(int(problem.worker),int(problem.pupil))>=state.workers.size(): return false
+	return not open or (problem.get("hit") is Array and problem.hit.all(func(id): return Units.whole(id,0,state.jobs.size()-1)))

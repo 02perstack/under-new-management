@@ -36,6 +36,8 @@ func run() -> void:
 	elsewhere(nights)
 	saving(nights)
 	stop(nights[2])
+	away(nights[2])
+	for kind in Problems.KINDS: worth_it(nights[2],kind)
 	await card(nights[2])
 	for kind in Problems.KINDS:
 		check(Card.ANSWERS[kind].keys().slice(1)==Problems.ANSWERS[kind].keys() and Problems.ANSWERS[kind].size()>=2,kind+" has at least two answers, each with words")
@@ -130,6 +132,32 @@ func stop(evening) -> void:
 	check(poor.s.cash==100 and Problems.record(poor).now.answer=="","without the cash the problem stands as announced")
 	set_cash(poor,0)
 
+func away(evening) -> void:
+	for answer in ["","early","teach"]:
+		var model=with_kind(evening,"away")
+		Problems.choose(model,answer)
+		model.next_business_shift()
+		var now: Dictionary=Problems.record(model).now
+		var full: int=Problems.AWAY_MINUTES[1]
+		check(int(now.minutes)==(full/3 if answer=="early" else full),"a taxi brings the person back after a third of the time")
+		for minute in full:
+			check(model.within_worker_calendar(model.s.workers[int(now.worker)])==(minute>=int(now.minutes)),"away until the announced minute, not longer: %s minute %d" % [answer,minute])
+			model.tick()
+		check((int(now.step) in model.s.workers[int(now.pupil)].skills)==(answer=="teach"),"only the course teaches the step, and it stays learned")
+	var gone=with_kind(evening,"away")
+	gone.s.workers[int(Problems.tomorrow(gone).worker)].departed={"minute":1,"shift":3,"cause":"test"}
+	gone.next_business_shift()
+	check(int(Problems.record(gone).now.minutes)==0,"somebody who has left the company cannot be away")
+
+## On the third evening of an ordinary run, the best answer must keep more promises than leaving the problem alone.
+func worth_it(evening, kind: String) -> void:
+	var kept: Dictionary={}
+	for answer in Card.ANSWERS[kind]: kept[answer]=Problems.trial(with_kind(evening,kind),answer)
+	var best: int=kept.values().max()
+	print(kind," on a copy: ",kept)
+	check(best>int(kept[""]),"preparing for %s keeps more promises than leaving it: %s" % [kind,str(kept)])
+	check(int(kept[""])>0,"and leaving it still keeps some: "+str(kept))
+
 func card(evening) -> void:
 	root.size=Vector2i(1440,900)
 	var game=load("res://main.tscn").instantiate()
@@ -149,7 +177,7 @@ func card(evening) -> void:
 	shown.find_child("TryTomorrow",true,false).pressed.emit()
 	await process_frame
 	shown=page.get_node("TomorrowCard")
-	check(shown.find_child("Answer_none",true,false).text.contains("On a copy: ") and game.model.s.cash==before and game.model.shift_ended(),"trying it changes a copy only")
+	check(shown.find_child("Answer_none",true,false).text.contains("On a copy: ") and shown.find_child("Answer_later",true,false).text.contains("On a copy: ") and game.model.s.cash==before and game.model.shift_ended(),"one press tries every answer, on copies only")
 	shown.find_child("Answer_tonight",true,false).pressed.emit()
 	await process_frame
 	shown=page.get_node("TomorrowCard")
@@ -161,5 +189,5 @@ func card(evening) -> void:
 		game.ghost.tick()
 	game.show_report()
 	await process_frame
-	check(page.get_node("ProblemResult").text.contains("cost you no order"),"the next evening says what the preparation did: "+page.get_node("ProblemResult").text)
+	check(page.get_node("ProblemResult").text.contains("serviced last night"),"the next evening says what the preparation did: "+page.get_node("ProblemResult").text)
 	game.queue_free()
