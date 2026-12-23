@@ -502,6 +502,50 @@ static func _totals_issue(c: Dictionary, register: Dictionary) -> String:
 	if kind=="choice": return "" if rows.all(func(id): return amounts.get(id) is Dictionary and col.choices.all(func(x): return amounts[id].has(str(x.id)))) else "needs an amount for every row and choice"
 	return "" if kind in ["number","score","computed"] and amounts.is_empty() else "needs a number, score, computed or choice column"
 
+## The charts of a task, drawn from what the player entered so far: `charts` [{kind, title, x, y, value, line, lines}], x and y
+## name the axes. `bars` takes one bar a row in the player's own order; `line` joins readings in time order and `dots` does not.
+## `value` is a number column, or {row: n} or [n, ...] (with `labels`) when the figures are given; `along` is the column for the x axis of
+## dots; `line` is a column of running percentages. `lines` [{name, at, side}] lie across: `at` is a number or the id of an
+## item the player works out, and a reading beyond a line with `side` "upper" or "lower" gets another shape.
+## Returns [{kind, title, x, y, marks: [{label, value (null: a gap), along, share, out}], lines: [{name, at}]}].
+static func charts(module: Dictionary, scenario_id: String, response: Dictionary, lang: String="en") -> Array:
+	var task: Dictionary=scenario(module,scenario_id).get("task",{})
+	var spec: Dictionary=register_spec(module,scenario_id)
+	var state: Dictionary=response.get("state",{"cells":{},"order":[]})
+	var typed: Dictionary=response.get("values",{})
+	return task.get("charts",[]).map(func(c):
+		var out: Dictionary={"kind":str(c.kind),"title":Text.pick(c.title,lang),"x":Text.pick(c.x,lang),"y":Text.pick(c.y,lang),"marks":[],"lines":[]}
+		for l in c.get("lines",[]):
+			var at=typed.get(l.at) if l.at is String else l.at
+			if at!=null: out.lines.append({"name":Text.pick(l.name,lang),"at":float(at),"side":str(l.get("side",""))})
+		if c.value is Array:
+			for i in c.value.size(): out.marks.append({"label":Text.pick(c.labels[i],lang) if c.has("labels") else str(i+1),"value":c.value[i]})
+		else:
+			var names: Dictionary={}
+			for r in Reg.rows(spec): names[str(r.id)]=Text.pick(r.label,lang).get_slice(":",0)
+			for id in state.order:
+				var read: Callable=func(column): return Reg.value_of(spec,state,str(id),str(column))
+				var one: Dictionary={"label":names[str(id)],"value":c.value.get(str(id)) if c.value is Dictionary else read.call(c.value)}
+				if c.has("along"): one["along"]=read.call(c.along)
+				if c.has("line"): one["share"]=read.call(c.line)
+				out.marks.append(one)
+		for one in out.marks: one["out"]=one.value!=null and out.lines.any(func(l): return (l.side=="upper" and one.value>l.at) or (l.side=="lower" and one.value<l.at))
+		return out)
+
+static func _charts_issue(task: Dictionary, register: Dictionary) -> String:
+	var number: Callable=func(id): return str(Reg.column(register,str(id)).get("kind","")) in ["number","computed"]
+	for c in task.get("charts",[]):
+		if not str(c.get("kind","")) in ["bars","line","dots"] or not ["title","x","y"].all(func(k): return Text.has_english(c.get(k,""))): return "each chart needs a kind (bars, line or dots), a title and the names of both axes"
+		if c.get("value") is Dictionary:
+			if not Reg.rows(register).all(func(r): return c.value.has(str(r.id))): return "a chart with given figures needs one for every row"
+		elif c.get("value") is Array:
+			if c.has("labels") and c.labels.size()!=c.value.size(): return "a chart needs one label for each figure"
+		elif not number.call(c.get("value","")): return "a chart draws a number column, or figures that are given"
+		if (str(c.kind)=="dots")!=c.has("along") or not ["along","line"].all(func(k): return not c.has(k) or number.call(c[k])): return "dots need a number column along the x axis, and a running line a number column"
+		for l in c.get("lines",[]):
+			if not Text.has_english(l.get("name","")) or not (l.get("at") is float or l.get("at") is int or task.get("items",[]).any(func(i): return str(i.id)==str(l.get("at","")))): return "each line across a chart needs a name, and a figure or the id of an item"
+	return ""
+
 static func _links(task: Dictionary, links: Array, lang: String) -> String:
 	var names: Dictionary={}
 	for n in task.nodes: names[str(n.id)]=Text.pick(n.label,lang)
@@ -633,6 +677,8 @@ static func _task_issue(m: Dictionary, s: Dictionary, where: String) -> String:
 	var task=s.get("task",{})
 	var type: String=str(task.get("type","")) if task is Dictionary else ""
 	if not type in TASKS: return "%s: task type must be register, calculation, chart, decision or diagram" % where
+	var bad_chart: String=_charts_issue(task,m.get("registers",{}).get(str(task.get("register","")),{}))
+	if bad_chart!="": return "%s: %s" % [where,bad_chart]
 	match type:
 		"register":
 			if not m.get("registers",{}).has(str(task.get("register",""))): return "%s: task names a register the module does not define" % where

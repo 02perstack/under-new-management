@@ -11209,4 +11209,6 @@ const MODELS={
 	"Just as you guessed. The highest figure came with: %s":"Tal como predijiste. La cifra más alta salió con: %s",
 	"You guessed: %s\nThe highest figure came with: %s":"Tu predicción: %s\nLa cifra más alta salió con: %s",
 	"Your guess for the highest figure":"Tu predicción de la cifra más alta",
+	"Running share of the total":"Porcentaje acumulado del total",
+	"Your chart grows here as you fill in the figures.":"Tu gráfico crece aquí a medida que escribes las cifras.",
 }

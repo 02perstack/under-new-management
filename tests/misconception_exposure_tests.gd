@@ -13,6 +13,9 @@ const Walk=preload("res://tests/module_walk.gd")
 const SKIP=[]
 ## A passing plan for a register that has no single key: {module: {scenario: {column: {row: choice}}}}.
 const GOOD={
+	"da1-pareto-analysis":{"s4":{"do":{"label":"leave","press":"project","scratch":"leave","manual":"fix","bolt":"hold"}}},
+	"da2-run-chart":{"s5":{"do":{"a":"start","b":"split","c":"leave"}}},
+	"da3-control-limits-run-rules":{"s4":{"rules":{"torque":"four","fill":"two","label":"one","oven":"two"}}},
 	"pr2-master-schedule":{"s2":{"make":{"w1":40.0,"w2":20.0,"w3":60.0,"w4":20.0,"w5":60.0,"w6":40.0}},"f1":{"make":{"d1":40.0,"d2":80.0,"d3":80.0,"d4":40.0,"d5":80.0}}},
 	"pr3-bill-of-materials":{"s5":{"bench":{"w1":0.0,"w2":20.0,"w3":30.0,"w4":30.0,"w5":30.0,"w6":0.0},"frame":{"w1":20.0,"w2":30.0,"w3":30.0,"w4":0.0,"w5":0.0,"w6":0.0},"slat":{"w1":30.0,"w2":180.0,"w3":180.0,"w4":180.0,"w5":0.0,"w6":0.0}}},
 	"pr4-rough-cut-capacity":{"s3":{"tables":{"w1":28.0,"w2":32.0,"w3":40.0,"w4":24.0,"w5":40.0,"w6":32.0},"benches":{"w1":62.0,"w2":66.0,"w3":60.0,"w4":32.0,"w5":64.0,"w6":48.0},"extra":{"w1":0.0,"w2":0.0,"w3":0.0,"w4":0.0,"w5":0.0,"w6":0.0}},"f1":{"hips":{"d1":5.0,"d2":4.0,"d3":3.0,"d4":6.0,"d5":4.0},"hands":{"d1":5.0,"d2":6.0,"d3":3.0,"d4":2.0,"d5":6.0}}},

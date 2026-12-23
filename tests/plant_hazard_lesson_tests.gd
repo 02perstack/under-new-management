@@ -14,6 +14,9 @@ const Lesson=preload("res://game/sim/hazard_lesson.gd")
 const SOURCED=[
 	"cm5-service-level",
 	"crm1-crew-resource-management",
+	"da1-pareto-analysis",
+	"da2-run-chart",
+	"da3-control-limits-run-rules",
 	"fi4-break-even",
 	"fi5-capital-budgeting",
 	"hop27-human-performance",

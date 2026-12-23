@@ -230,9 +230,22 @@ static func render(ctx: Dictionary) -> void:
 		var last_question: bool=checking and ctx.check.at+1==m.scenarios.size()
 		var check: Button=button(L.t("Check my answer" if not checking else ("See what I can already do" if last_question else "Next question")),"CheckButton",body,func(): submit.call(answer.call()))
 		check.size_flags_horizontal=Control.SIZE_FILL
+	var plots: Array=[] # above the answer, so that the work and the chart are seen together
+	var draw_plots:=func(response: Dictionary):
+		var now: Array=Module.charts(m,str(s.id),response,lang())
+		for i in now.size(): plots[i].show_plot(now[i])
+	for one in Module.charts(m,str(s.id),{"state":Module.Reg.new_state(Module.register_spec(m,str(s.id)))},lang()):
+		plots.append(PageChart.plot(one))
+		body.add_child(plots[-1])
 	match str(task.type):
 		"calculation","chart":
 			var boxes: Dictionary={}
+			var typed_now:=func() -> Dictionary:
+				var values: Dictionary={}
+				for id in boxes:
+					var typed: Variant=L.typed_number(boxes[id].text)
+					if typed!=null: values[id]=typed
+				return {"values":values}
 			for item in task.items:
 				var row:=HBoxContainer.new()
 				body.add_child(row)
@@ -244,12 +257,8 @@ static func render(ctx: Dictionary) -> void:
 				box.accessibility_name=Text.pick(item.label,lang())
 				row.add_child(box)
 				boxes[str(item.id)]=box
-			add_check.call(func():
-				var values: Dictionary={}
-				for id in boxes:
-					var typed: Variant=L.typed_number(boxes[id].text)
-					if typed!=null: values[id]=typed
-				return {"values":values})
+				if not plots.is_empty(): box.text_changed.connect(func(_text): draw_plots.call(typed_now.call()))
+			add_check.call(typed_now)
 		"register":
 			if task.has("criteria"):
 				label(L.t("How your plan is scored"),body,false)
@@ -260,6 +269,7 @@ static func render(ctx: Dictionary) -> void:
 			table.marks=not checking
 			table.setup(Module.register_spec(m,str(s.id)))
 			table.checked.connect(func(_r): submit.call({"state":table.state}))
+			if not plots.is_empty(): table.changed.connect(func(): draw_plots.call({"state":table.state}))
 			if checking: add_check.call(func(): return {"state":table.state})
 			elif task.has("criteria"):
 				var keep:=Button.new()

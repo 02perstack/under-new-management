@@ -97,6 +97,20 @@ static func issued_lots(heading: String, rows: Array):
 	if rows.any(func(row): return row.short.max()>0): chart.legend.append([1,2,L.t("Past the date")])
 	return chart
 
+## A chart of the player's own table or figures, as method_module.gd:charts gives it. `show_plot` draws it again as they type.
+static func plot(content: Dictionary):
+	var chart=new("plot",content.title,content)
+	chart.show_plot(content)
+	return chart
+
+func show_plot(content: Dictionary) -> void:
+	data=content
+	legend=[[0,1 if data.kind=="bars" else 0,data.y]]
+	if data.marks.any(func(one): return one.has("share")): legend.append([1,0,L.t("Running share of the total")])
+	if data.marks.any(func(one): return one.out): legend.append([1,1,L.t("Outside its limits")])
+	for i in data.lines.size(): legend.append([2 if data.lines[i].side=="" else 3,3 if data.lines[i].side=="" else 4,"%s %s" % [data.lines[i].name,L.num(snappedf(data.lines[i].at,0.01))]])
+	fit()
+
 ## The player's plan on the map, as method_module.gd gives it in `floor`. Rounds each get a line of their own; where every
 ## trip fetches one thing (`times` a day), one line grows thicker with the trips that pass.
 static func floor_map(heading: String, plan: Dictionary):
@@ -142,6 +156,7 @@ func fit() -> void:
 		"matrix": body=line_height()*(data.rows.size()+2.3)
 		"refills": body=line_height()*(data.rows.size()*2.4+0.4)
 		"floor": body=line_height()*(9.0 if data.places.values().any(func(at): return at[1]>0) else 6.0)
+		"plot": body=line_height()*8.0
 		"compare": body=line_height()*(data.rows.size()*2.1+0.4)
 	var tall: float=ceilf(top()+body)
 	if not is_equal_approx(custom_minimum_size.y,tall): custom_minimum_size.y=tall
@@ -178,6 +193,7 @@ func _draw() -> void:
 	match kind:
 		"trend","control": draw_shifts()
 		"readings": draw_readings()
+		"plot": draw_plot()
 		"spans": draw_spans()
 		"parts": draw_parts()
 		"matrix": draw_matrix()
@@ -242,6 +258,72 @@ func draw_readings() -> void:
 		remember(at,L.num(values[i]))
 		write(str(i+1),Vector2(at.x-slot*0.5,area.end.y+line_height()*0.9),slot,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
 		before=at
+
+## Round figures for an axis: about four steps of 1, 2 or 5 times a power of ten, from at or below `low` to at or above `high`.
+static func scale_marks(low: float, high: float) -> Array:
+	var rough: float=maxf((high-low)/4.0,0.000001)
+	var ten: float=pow(10.0,floorf(log(rough)/log(10.0)+0.000001))
+	var step: float=ten*[1.0,2.0,5.0,10.0].filter(func(n): return n*ten>=rough*0.999999)[0]
+	return range(floori(low/step+0.000001),ceili(high/step-0.000001)+1).map(func(n): return n*step)
+
+func draw_plot() -> void:
+	var bars: bool=data.kind=="bars"
+	var known: Array=data.marks.filter(func(one): return one.value!=null and one.get("along",0)!=null)
+	var levels: Array=known.map(func(one): return float(one.value))
+	var shares: bool=data.marks.any(func(one): return one.has("share"))
+	var area:=Rect2(words*4.2,top()+4.0,size.x-words*(9.0 if shares else 5.4),size.y-top()-line_height()*2.2)
+	draw_line(area.position+Vector2(0,area.size.y),area.end,INKS[3],1.0)
+	write(data.x,Vector2(area.position.x,area.end.y+line_height()*1.75),area.size.x,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
+	if levels.is_empty():
+		write(L.t("Your chart grows here as you fill in the figures."),Vector2(area.position.x,area.get_center().y),area.size.x,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
+		return
+	for l in data.lines: levels.append(l.at)
+	# With a running share the axis ends at the total, so that the share starts at the corner of the first bar.
+	var total: float=levels.reduce(func(a,b): return a+b,0.0)
+	var ticks: Array=[0.0,total*0.25,total*0.5,total*0.75,total] if shares and total>0.0 else scale_marks(0.0 if bars else levels.min(),maxf(levels.max(),levels.min()+0.01))
+	var low: float=ticks[0]
+	var high: float=ticks[-1]
+	var y=func(value: float) -> float: return area.end.y-area.size.y*clampf((value-low)/(high-low),-0.03,1.03)
+	for tick in ticks:
+		draw_line(Vector2(area.position.x,y.call(tick)),Vector2(area.end.x,y.call(tick)),GRID,1.0)
+		write(L.num(snappedf(tick,0.01)),Vector2(0.0,y.call(tick)+words*0.35),area.position.x-8.0,HORIZONTAL_ALIGNMENT_RIGHT,UiTheme.MUTED)
+		if shares: write(percent((tick-low)/(high-low)),Vector2(area.end.x+8.0,y.call(tick)+words*0.35))
+	for l in data.lines:
+		var ends: Array=[Vector2(area.position.x,y.call(l.at)),Vector2(area.end.x,y.call(l.at))]
+		if l.side=="": draw_line(ends[0],ends[1],INKS[2],2.0)
+		else: draw_dashed_line(ends[0],ends[1],INKS[3],2.0,6.0)
+	if data.kind=="dots":
+		var across: Array=scale_marks(known.map(func(one): return float(one.along)).min(),known.map(func(one): return float(one.along)).max()+0.01)
+		for tick in across: write(L.num(snappedf(tick,0.01)),Vector2(area.position.x+area.size.x*(tick-across[0])/(across[-1]-across[0])-words*3.0,area.end.y+line_height()*0.85),words*6.0,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
+		for one in known:
+			var at:=Vector2(area.position.x+area.size.x*(one.along-across[0])/(across[-1]-across[0]),y.call(one.value))
+			mark(0,at,INKS[0])
+			write(one.label,at+Vector2(words*0.6,-words*0.4))
+			remember(at,"%s: %s, %s" % [one.label,L.num(one.along),L.num(one.value)])
+		return
+	var slot: float=area.size.x/data.marks.size()
+	var before=null
+	var share_before=null
+	for i in data.marks.size():
+		var one: Dictionary=data.marks[i]
+		var middle: float=area.position.x+slot*(i+0.5)
+		write(one.label,Vector2(middle-slot*0.5+1.0,area.end.y+line_height()*0.85),slot-2.0,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
+		var at=null if one.value==null else Vector2(middle,y.call(one.value))
+		if bars and at!=null:
+			draw_rect(Rect2(middle-slot*0.35,at.y,slot*0.7,area.end.y-at.y),INKS[0])
+			write(L.num(one.value),Vector2(middle-slot*0.5,minf(at.y+words*1.2,area.end.y-3.0)),slot,HORIZONTAL_ALIGNMENT_CENTER,Color.WHITE if area.end.y-at.y>words*1.4 else UiTheme.INK)
+		elif at!=null and before!=null: draw_line(before,at,INKS[0],2.0,true) # a reading that is missing leaves a gap
+		before=at
+		if at!=null: remember(at,"%s: %s" % [one.label,L.num(one.value)])
+		if one.get("share")!=null:
+			var spot:=Vector2(middle+slot*0.35,area.end.y-area.size.y*clampf(one.share/100.0,0.0,1.03))
+			if share_before!=null: draw_line(share_before,spot,INKS[1],2.0,true)
+			mark(0,spot,INKS[1])
+			share_before=spot
+		else: share_before=null
+	if not bars:
+		for i in data.marks.size():
+			if data.marks[i].value!=null: mark(int(data.marks[i].out),Vector2(area.position.x+slot*(i+0.5),y.call(data.marks[i].value)),INKS[int(data.marks[i].out)])
 
 func remember(at: Vector2, text: String) -> void:
 	hits.append([Rect2(at-Vector2(words,words),Vector2(words,words)*2.0),text])

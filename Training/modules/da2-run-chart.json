@@ -1,0 +1,2913 @@
+{
+	"id": "da2-run-chart",
+	"kind": "method_module",
+	"method_id": "DA2",
+	"tier": "B",
+	"wave": 1,
+	"title": {
+		"en": "Histogram, run chart and scatter plot (DA2); draft, not reviewed",
+		"es": "Histograma, gráfico de secuencia y diagrama de dispersión (DA2); borrador, sin revisar"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Adding, averages and reading a table. No other lesson is needed.",
+		"es": "Sumar, calcular promedios y leer una tabla. No hace falta otra lección."
+	},
+	"outcomes": [
+		{
+			"id": "draw",
+			"bloom": "apply",
+			"text": {
+				"en": "Draw a histogram, a run chart and a scatter plot from loose records.",
+				"es": "Dibujar un histograma, un gráfico de secuencia y un diagrama de dispersión a partir de registros sueltos."
+			}
+		},
+		{
+			"id": "read",
+			"bloom": "analyse",
+			"text": {
+				"en": "Count runs and tell a drift, a pattern that takes turns and chance apart.",
+				"es": "Contar rachas y distinguir una deriva, un patrón que se alterna y el azar."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge what a chart cannot show: a cause, a value that was not measured, a time order that was lost.",
+				"es": "Juzgar lo que un gráfico no puede mostrar: una causa, un valor sin medir, un orden de tiempo perdido."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Write a plan for several lines in which the pattern decides the step.",
+				"es": "Escribir un plan para varias líneas en el que el patrón decide el paso."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "University of Maryland School of Nursing, NRSG 795 Biostatistics for Evidence-Based Practice, Module 11, 'Run charts', course page and answer file of 22 April 2022 (20 daily means, median 54, 10 runs)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://cf.son.umaryland.edu/NRSG795/V2/module11/subtopic4.htm",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Illowsky, B. and Dean, S., Introductory Statistics 2e, OpenStax (Rice University), 2023, section 2.2 (histograms and time series graphs, Example 2.8)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://openstax.org/books/introductory-statistics-2e/pages/2-2-histograms-frequency-polygons-and-time-series-graphs",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Illowsky, B. and Dean, S., Introductory Statistics 2e, OpenStax (Rice University), 2023, section 12.2 (scatter plots)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://openstax.org/books/introductory-statistics-2e/pages/12-2-scatter-plots",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Perla, R. J., Provost, L. P. and Murray, S. K., 'The run chart: a simple analytical tool for learning from variation in healthcare processes', BMJ Quality & Safety 20, 2011, pp. 46-51, Figure 2 and Table 1",
+			"status": "confirmed",
+			"type": "journal article",
+			"url": "https://cf.son.umaryland.edu/NRSG795/V2/documents/Perla2011.pdf",
+			"jurisdiction": "International",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Anhøj, J. and Olesen, A. V., 'Run Charts Revisited: A Simulation Study of Run Chart Rules for Detection of Non-Random Variation in Health Care Processes', PLOS ONE 9(11), 2014, e113825",
+			"status": "confirmed",
+			"type": "journal article",
+			"url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0113825",
+			"jurisdiction": "International",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.3.25 'Run-Sequence Plot'",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.itl.nist.gov/div898/handbook/eda/section3/runseqpl.htm",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "How long a run must be before it is a signal. Perla and colleagues and the University of Maryland say six values on one side. Anhøj and Olesen say more than log2(n) + 3, which is more than 7 for twelve values. By that rule the six values of line A are not enough; its low number of runs is.",
+			"es": "Qué longitud debe tener una racha para ser una señal. Perla y colegas y la Universidad de Maryland dicen seis valores al mismo lado. Anhøj y Olesen dicen más de log2(n) + 3, es decir, más de 7 para doce valores. Con esa regla los seis valores de la línea A no bastan; su bajo número de rachas, sí."
+		},
+		{
+			"en": "Whether to look for values that rise or fall in a row. Perla and colleagues and the University of Maryland count five in a row as a trend. Anhøj and Olesen tested that rule and found it hardly ever sees a slow drift. This lesson does not use it.",
+			"es": "Si conviene buscar valores que suben o bajan seguidos. Perla y colegas y la Universidad de Maryland cuentan cinco seguidos como tendencia. Anhøj y Olesen probaron esa regla y hallaron que casi nunca ve una deriva lenta. Esta lección no la usa."
+		},
+		{
+			"en": "How many values are needed. Perla and colleagues ask for more than ten for the rules. The University of Maryland asks for 10 to 15 at least and usually 20 to 25.",
+			"es": "Cuántos valores hacen falta. Perla y colegas piden más de diez para las reglas. La Universidad de Maryland pide de 10 a 15 como mínimo y normalmente de 20 a 25."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Histogram with groups of equal width, run chart with the median, number of runs and longest run, scatter plot of pairs, a value that is missing.",
+				"es": "Histograma con grupos de igual anchura, gráfico de secuencia con la mediana, número de rachas y racha más larga, diagrama de dispersión de pares, un valor que falta."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Control limits (see QU1 and DA3), what the customer's limits mean for the spread (see QU2), correlation and regression figures, and groups of unequal width.",
+				"es": "Los límites de control (consulta QU1 y DA3), lo que significan los límites del cliente para la dispersión (consulta QU2), las cifras de correlación y regresión y los grupos de anchura desigual."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Three lines never have exactly the same twelve values. The cases were made so that only the order differs. The published article does the same with 24 values.",
+				"es": "Tres líneas nunca tienen exactamente los mismos doce valores. Los casos se crearon para que solo cambie el orden. El artículo publicado hace lo mismo con 24 valores."
+			},
+			{
+				"en": "The trays expected tonight and the hours of each step are figures made for this lesson. No published example was found for them.",
+				"es": "Las bandejas esperadas esta noche y las horas de cada paso son cifras creadas para esta lección. No se encontró un ejemplo publicado para ellas."
+			},
+			{
+				"en": "The table of runs assumes values that do not depend on the one before. Where a process changes slowly by nature, such as a tank, it gives too many signals.",
+				"es": "La tabla de rachas supone valores que no dependen del anterior. Donde un proceso cambia despacio por naturaleza, como un depósito, da demasiadas señales."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Two lines, one average",
+				"es": "Dos líneas, un promedio"
+			},
+			"brief": {
+				"en": "Two lines seal food trays. Every hour one tray is pulled open and the force is written on a ticket. The shift report says that both lines average 50 N, right in the middle of what the customer accepts. Draw a histogram of each line: count how many seals fall in each group.",
+				"es": "Dos líneas sellan bandejas de comida. Cada hora se abre una bandeja y se anota la fuerza en una boleta. El informe del turno dice que las dos líneas promedian 50 N, justo en el centro de lo que acepta el cliente. Dibuja un histograma de cada línea: cuenta cuántos sellados caen en cada grupo."
+			},
+			"sheet": [
+				{
+					"en": "Line A, in the order the tickets lie on the desk (N): 51, 47, 54, 45, 49, 56, 48, 53, 44, 52, 55, 46",
+					"es": "Línea A, en el orden en que están las boletas en la mesa (N): 51, 47, 54, 45, 49, 56, 48, 53, 44, 52, 55, 46"
+				},
+				{
+					"en": "Line B, in the order the tickets lie on the desk (N): 47, 54, 53, 48, 45, 46, 49, 55, 51, 44, 56, 52",
+					"es": "Línea B, en el orden en que están las boletas en la mesa (N): 47, 54, 53, 48, 45, 46, 49, 55, 51, 44, 56, 52"
+				},
+				{
+					"en": "The customer accepts 40 to 60 N.",
+					"es": "El cliente acepta de 40 a 60 N."
+				},
+				{
+					"en": "A value on a border goes to the group that starts there: 45 belongs to 45 to under 50.",
+					"es": "Un valor en el límite va en el grupo que empieza ahí: 45 va en «45 a menos de 50»."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "One tray an hour is a small sample. The tickets fell off the clip, so they are not in the order of the day.",
+				"es": "Una bandeja por hora es una muestra pequeña. Las boletas se cayeron del sujetapapeles, así que no están en el orden del día."
+			},
+			"task": {
+				"type": "register",
+				"register": "groups",
+				"charts": [
+					{
+						"kind": "bars",
+						"title": {
+							"en": "Your histogram: line A",
+							"es": "Tu histograma: línea A"
+						},
+						"x": {
+							"en": "Group (N)",
+							"es": "Grupo (N)"
+						},
+						"y": {
+							"en": "Number of seals",
+							"es": "Número de sellados"
+						},
+						"value": "a"
+					},
+					{
+						"kind": "bars",
+						"title": {
+							"en": "Your histogram: line B",
+							"es": "Tu histograma: línea B"
+						},
+						"x": {
+							"en": "Group (N)",
+							"es": "Grupo (N)"
+						},
+						"y": {
+							"en": "Number of seals",
+							"es": "Número de sellados"
+						},
+						"value": "b"
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Put the tickets back in time",
+				"es": "Devuelve las boletas a su hora"
+			},
+			"brief": {
+				"en": "The histogram looks calm. The night shift says that line A is not. Put the tickets of line A in the order of the day and say for each hour whether it lies above or below the median. The run chart above the table grows with your figures.",
+				"es": "El histograma parece tranquilo. El turno de noche dice que la línea A no lo está. Pon las boletas de la línea A en el orden del día e indica en cada hora si queda por encima o por debajo de la mediana. El gráfico de secuencia que hay sobre la tabla crece con tus cifras."
+			},
+			"sheet": [
+				{
+					"en": "Tickets: hour smudged: 51 N, hour 3: 47 N, hour 11: 54 N, hour 1: 45 N, hour 6: 49 N, hour 12: 56 N, hour 5: 48 N, hour 9: 53 N, hour 2: 44 N, hour 7: 52 N, hour 10: 55 N, hour 4: 46 N.",
+					"es": "Boletas: hora borrosa: 51 N, hora 3: 47 N, hora 11: 54 N, hora 1: 45 N, hora 6: 49 N, hora 12: 56 N, hora 5: 48 N, hora 9: 53 N, hora 2: 44 N, hora 7: 52 N, hora 10: 55 N, hora 4: 46 N."
+				},
+				{
+					"en": "Median of the twelve values: 50 N. Half of the values lie below it and half above.",
+					"es": "Mediana de los doce valores: 50 N. La mitad de los valores queda por debajo y la otra mitad por encima."
+				},
+				{
+					"en": "The customer accepts 40 to 60 N. The shift had 12 hours, with one ticket for each.",
+					"es": "El cliente acepta de 40 a 60 N. El turno tuvo 12 horas, con una boleta por hora."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The hour on one ticket cannot be read.",
+				"es": "En una boleta no se puede leer la hora."
+			},
+			"task": {
+				"type": "register",
+				"register": "hours",
+				"charts": [
+					{
+						"kind": "line",
+						"title": {
+							"en": "Your run chart: line A",
+							"es": "Tu gráfico de secuencia: línea A"
+						},
+						"x": {
+							"en": "Hour of the shift",
+							"es": "Hora del turno"
+						},
+						"y": {
+							"en": "Seal strength (N)",
+							"es": "Fuerza del sellado (N)"
+						},
+						"value": "value",
+						"lines": [
+							{
+								"name": {
+									"en": "Median",
+									"es": "Mediana"
+								},
+								"at": 50
+							},
+							{
+								"name": {
+									"en": "Customer: at most",
+									"es": "Cliente: como máximo"
+								},
+								"at": 60,
+								"side": "upper"
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Same figures, three stories",
+				"es": "Las mismas cifras, tres historias"
+			},
+			"brief": {
+				"en": "There is a third line, C. All three lines had exactly the same twelve values that day, so their averages, medians and histograms are the same. Only the order differs. Read the run charts and count.",
+				"es": "Hay una tercera línea, C. Ese día las tres líneas tuvieron exactamente los mismos doce valores, así que sus promedios, medianas e histogramas son iguales. Solo cambia el orden. Lee los gráficos de secuencia y cuenta."
+			},
+			"sheet": [
+				{
+					"en": "Line A, hours 1 to 12 (N): 45, 44, 47, 46, 48, 49, 52, 51, 53, 55, 54, 56",
+					"es": "Línea A, horas 1 a 12 (N): 45, 44, 47, 46, 48, 49, 52, 51, 53, 55, 54, 56"
+				},
+				{
+					"en": "Line B, hours 1 to 12 (N): 45, 53, 44, 55, 47, 52, 46, 56, 48, 51, 49, 54",
+					"es": "Línea B, horas 1 a 12 (N): 45, 53, 44, 55, 47, 52, 46, 56, 48, 51, 49, 54"
+				},
+				{
+					"en": "Line C, hours 1 to 12 (N): 51, 46, 48, 55, 53, 44, 49, 54, 45, 47, 56, 52",
+					"es": "Línea C, horas 1 a 12 (N): 51, 46, 48, 55, 53, 44, 49, 54, 45, 47, 56, 52"
+				},
+				{
+					"en": "Median of each line: 50 N.",
+					"es": "Mediana de cada línea: 50 N."
+				},
+				{
+					"en": "A run is a stretch of values on the same side of the median. One value can be a run. Runs = number of times the line crosses the median + 1.",
+					"es": "Una racha es un tramo de valores al mismo lado de la mediana. Un solo valor puede ser una racha. Rachas = veces que la línea cruza la mediana + 1."
+				},
+				{
+					"en": "How many runs chance usually gives (about 5% risk of a wrong call): 11 values, 3 to 10; 12 values, 3 to 11; 13 values, 4 to 11.",
+					"es": "Cuántas rachas suele dar el azar (cerca de un 5 % de riesgo de equivocarse): 11 valores, de 3 a 10; 12 valores, de 3 a 11; 13 valores, de 4 a 11."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Twelve values are just enough for the table. A small change would not show up in them.",
+				"es": "Doce valores bastan justo para la tabla. Un cambio pequeño no se vería en ellos."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "runs_a",
+						"label": {
+							"en": "Line A: number of runs",
+							"es": "Línea A: número de rachas"
+						},
+						"expect": {
+							"stat": "runs",
+							"args": [
+								[
+									45,
+									44,
+									47,
+									46,
+									48,
+									49,
+									52,
+									51,
+									53,
+									55,
+									54,
+									56
+								],
+								50,
+								"runs"
+							]
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "Six hours below, then six above: 2 runs, fewer than chance gives.",
+							"es": "Seis horas por debajo y luego seis por encima: 2 rachas, menos de las que da el azar."
+						},
+						"errors": [
+							{
+								"near": 1,
+								"tolerance": 0,
+								"misconception": "crossings",
+								"why": {
+									"en": "That is the number of times the line crosses the median. There is one run more.",
+									"es": "Ese es el número de veces que la línea cruza la mediana. Hay una racha más."
+								}
+							}
+						]
+					},
+					{
+						"id": "runs_b",
+						"label": {
+							"en": "Line B: number of runs",
+							"es": "Línea B: número de rachas"
+						},
+						"expect": {
+							"stat": "runs",
+							"args": [
+								[
+									45,
+									53,
+									44,
+									55,
+									47,
+									52,
+									46,
+									56,
+									48,
+									51,
+									49,
+									54
+								],
+								50,
+								"runs"
+							]
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "The side changes every hour: 12 runs, more than chance gives.",
+							"es": "El lado cambia cada hora: 12 rachas, más de las que da el azar."
+						},
+						"errors": [
+							{
+								"near": 11,
+								"tolerance": 0,
+								"misconception": "crossings",
+								"why": {
+									"en": "That is the number of times the line crosses the median. There is one run more.",
+									"es": "Ese es el número de veces que la línea cruza la mediana. Hay una racha más."
+								}
+							}
+						]
+					},
+					{
+						"id": "runs_c",
+						"label": {
+							"en": "Line C: number of runs",
+							"es": "Línea C: número de rachas"
+						},
+						"expect": {
+							"stat": "runs",
+							"args": [
+								[
+									51,
+									46,
+									48,
+									55,
+									53,
+									44,
+									49,
+									54,
+									45,
+									47,
+									56,
+									52
+								],
+								50,
+								"runs"
+							]
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "Above 1, below 2, above 2, below 2, above 1, below 2, above 2: 7 runs, as chance gives.",
+							"es": "Encima 1, debajo 2, encima 2, debajo 2, encima 1, debajo 2, encima 2: 7 rachas, como da el azar."
+						},
+						"errors": [
+							{
+								"near": 6,
+								"tolerance": 0,
+								"misconception": "crossings",
+								"why": {
+									"en": "That is the number of times the line crosses the median. There is one run more.",
+									"es": "Ese es el número de veces que la línea cruza la mediana. Hay una racha más."
+								}
+							}
+						]
+					},
+					{
+						"id": "first",
+						"label": {
+							"en": "Line A: average of hours 1 to 6 (N)",
+							"es": "Línea A: promedio de las horas 1 a 6 (N)"
+						},
+						"expect": {
+							"stat": "mean",
+							"args": [
+								[
+									45,
+									44,
+									47,
+									46,
+									48,
+									49
+								]
+							]
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "279 / 6 = 46.5 N.",
+							"es": "279 / 6 = 46,5 N."
+						},
+						"errors": [
+							{
+								"near": 50,
+								"tolerance": 0,
+								"misconception": "average_is_enough",
+								"why": {
+									"en": "That is the average of the whole shift. It mixes the low first half with the high second half.",
+									"es": "Ese es el promedio de todo el turno. Mezcla la primera mitad baja con la segunda mitad alta."
+								}
+							}
+						]
+					},
+					{
+						"id": "second",
+						"label": {
+							"en": "Line A: average of hours 7 to 12 (N)",
+							"es": "Línea A: promedio de las horas 7 a 12 (N)"
+						},
+						"expect": {
+							"stat": "mean",
+							"args": [
+								[
+									52,
+									51,
+									53,
+									55,
+									54,
+									56
+								]
+							]
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "321 / 6 = 53.5 N, 7 N more than in the first half.",
+							"es": "321 / 6 = 53,5 N, 7 N más que en la primera mitad."
+						},
+						"errors": [
+							{
+								"near": 50,
+								"tolerance": 0,
+								"misconception": "average_is_enough",
+								"why": {
+									"en": "That is the average of the whole shift. It mixes the low first half with the high second half.",
+									"es": "Ese es el promedio de todo el turno. Mezcla la primera mitad baja con la segunda mitad alta."
+								}
+							}
+						]
+					},
+					{
+						"id": "signals",
+						"label": {
+							"en": "How many of the three lines have too few or too many runs?",
+							"es": "¿Cuántas de las tres líneas tienen demasiado pocas o demasiadas rachas?"
+						},
+						"expect": {
+							"value": 2
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "Line A has too few (2) and line B too many (12). Line C, with 7, looks like chance.",
+							"es": "La línea A tiene demasiado pocas (2) y la línea B demasiadas (12). La línea C, con 7, parece obra del azar."
+						},
+						"errors": [
+							{
+								"near": 1,
+								"tolerance": 0,
+								"misconception": "crossing_is_chance",
+								"why": {
+									"en": "Too many runs is a signal as well. A line that changes side every hour is not chance: look for two things that take turns.",
+									"es": "Demasiadas rachas también es una señal. Una línea que cambia de lado cada hora no es azar: busca dos cosas que se alternen."
+								}
+							}
+						]
+					}
+				],
+				"charts": [
+					{
+						"kind": "line",
+						"title": {
+							"en": "Line A",
+							"es": "Línea A"
+						},
+						"x": {
+							"en": "Hour of the shift",
+							"es": "Hora del turno"
+						},
+						"y": {
+							"en": "Seal strength (N)",
+							"es": "Fuerza del sellado (N)"
+						},
+						"value": [
+							45,
+							44,
+							47,
+							46,
+							48,
+							49,
+							52,
+							51,
+							53,
+							55,
+							54,
+							56
+						],
+						"lines": [
+							{
+								"name": {
+									"en": "Median",
+									"es": "Mediana"
+								},
+								"at": 50
+							}
+						]
+					},
+					{
+						"kind": "line",
+						"title": {
+							"en": "Line B",
+							"es": "Línea B"
+						},
+						"x": {
+							"en": "Hour of the shift",
+							"es": "Hora del turno"
+						},
+						"y": {
+							"en": "Seal strength (N)",
+							"es": "Fuerza del sellado (N)"
+						},
+						"value": [
+							45,
+							53,
+							44,
+							55,
+							47,
+							52,
+							46,
+							56,
+							48,
+							51,
+							49,
+							54
+						],
+						"lines": [
+							{
+								"name": {
+									"en": "Median",
+									"es": "Mediana"
+								},
+								"at": 50
+							}
+						]
+					},
+					{
+						"kind": "line",
+						"title": {
+							"en": "Line C",
+							"es": "Línea C"
+						},
+						"x": {
+							"en": "Hour of the shift",
+							"es": "Hora del turno"
+						},
+						"y": {
+							"en": "Seal strength (N)",
+							"es": "Fuerza del sellado (N)"
+						},
+						"value": [
+							51,
+							46,
+							48,
+							55,
+							53,
+							44,
+							49,
+							54,
+							45,
+							47,
+							56,
+							52
+						],
+						"lines": [
+							{
+								"name": {
+									"en": "Median",
+									"es": "Mediana"
+								},
+								"at": 50
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Does the heat go with it?",
+				"es": "¿Va el calor de la mano?"
+			},
+			"brief": {
+				"en": "The fitter thinks the sealing jaws of line A get hotter during the shift. Six trays were taken with both figures, but the two lists are in a different order. Bring the two figures of each tray together. Each complete tray becomes a dot in the scatter plot.",
+				"es": "La persona de mantenimiento cree que las mordazas de la línea A se calientan durante el turno. Se tomaron seis bandejas con las dos cifras, pero las dos listas tienen un orden distinto. Junta las dos cifras de cada bandeja. Cada bandeja completa es un punto en el diagrama de dispersión."
+			},
+			"sheet": [
+				{
+					"en": "Machine log, by time: tray 1 180 °C, tray 2 184 °C, tray 3 183 °C, tray 4 188 °C, tray 5 190 °C, tray 6 193 °C.",
+					"es": "Registro de la máquina, por hora: bandeja 1 180 °C, bandeja 2 184 °C, bandeja 3 183 °C, bandeja 4 188 °C, bandeja 5 190 °C, bandeja 6 193 °C."
+				},
+				{
+					"en": "Lab list, strongest first: tray 6 55 N, tray 4 50 N, tray 2 47 N, tray 3 46 N, tray 1 44 N. Tray 5 tore before the test.",
+					"es": "Lista del laboratorio, de mayor a menor: bandeja 6 55 N, bandeja 4 50 N, bandeja 2 47 N, bandeja 3 46 N, bandeja 1 44 N. La bandeja 5 se rompió antes de la prueba."
+				},
+				{
+					"en": "Leave the strength of a tray empty when it is not known.",
+					"es": "Deja vacía la fuerza de una bandeja cuando no se conoce."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The dots may rise together because the heat makes the seal stronger, or because both change with the hours, for another reason. The plot cannot tell which.",
+				"es": "Los puntos pueden subir juntos porque el calor refuerza el sellado, o porque ambos cambian con las horas por otra razón. El diagrama no puede decir cuál."
+			},
+			"task": {
+				"type": "register",
+				"register": "pairs",
+				"charts": [
+					{
+						"kind": "dots",
+						"title": {
+							"en": "Your scatter plot: strength against temperature",
+							"es": "Tu diagrama de dispersión: fuerza frente a temperatura"
+						},
+						"x": {
+							"en": "Jaw temperature (°C)",
+							"es": "Temperatura de la mordaza (°C)"
+						},
+						"y": {
+							"en": "Seal strength (N)",
+							"es": "Fuerza del sellado (N)"
+						},
+						"along": "x",
+						"value": "y"
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 5,
+			"follow_up": false,
+			"title": {
+				"en": "What the night shift gets",
+				"es": "Lo que recibe el turno de noche"
+			},
+			"brief": {
+				"en": "The night shift starts in an hour. The customer sends back trays outside 40 to 60 N, and the crew has 7 hours for all three lines. Decide what happens at each line and write what in the chart made you decide. Hours spent on one line are missing at another.",
+				"es": "El turno de noche empieza en una hora. El cliente devuelve las bandejas fuera de 40 a 60 N, y el equipo tiene 7 horas para las tres líneas. Decide qué se hace en cada línea y escribe qué viste en el gráfico para decidirlo. Las horas que dedicas a una línea le faltan a otra."
+			},
+			"sheet": [
+				{
+					"en": "Trays outside the range expected tonight, for each choice:",
+					"es": "Bandejas fuera del margen esperadas esta noche, según lo que elijas:"
+				},
+				{
+					"en": "Let it run and go on plotting: A 120, B 40, C 0.",
+					"es": "Dejarla en marcha y seguir el gráfico: A 120, B 40, C 0."
+				},
+				{
+					"en": "Turn the setting back after the last value: A 60, B 80, C 30.",
+					"es": "Corregir el ajuste según el último valor: A 60, B 80, C 30."
+				},
+				{
+					"en": "Plot its two sealing heads apart: A 120, B 5, C 0.",
+					"es": "Hacer un gráfico por cada cabezal: A 120, B 5, C 0."
+				},
+				{
+					"en": "Look for what has been changing since hour 1: A 10, B 40, C 0.",
+					"es": "Buscar qué ha ido cambiando desde la hora 1: A 10, B 40, C 0."
+				},
+				{
+					"en": "Test every tray by hand tonight: A 0, B 0, C 0.",
+					"es": "Probar a mano cada bandeja esta noche: A 0, B 0, C 0."
+				},
+				{
+					"en": "Stop the line and overhaul it: A 0, B 0, C 0.",
+					"es": "Parar la línea y revisarla entera: A 0, B 0, C 0."
+				},
+				{
+					"en": "Line A gains more than 1 N an hour from the first half of the shift to the second. Line B has two sealing heads that take turns.",
+					"es": "La línea A gana más de 1 N por hora entre la primera mitad del turno y la segunda. La línea B tiene dos cabezales que se alternan."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The expected trays are the crew's estimates from one day of data. The run chart shows that something changes, not what it is.",
+				"es": "Las bandejas esperadas son estimaciones del equipo con los datos de un solo día. El gráfico de secuencia muestra que algo cambia, no qué es."
+			},
+			"task": {
+				"type": "register",
+				"register": "night",
+				"criteria": [
+					{
+						"id": "hours",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"a": {
+								"leave": 0,
+								"adjust": 1,
+								"split": 2,
+								"start": 3,
+								"sort": 4,
+								"stop": 8
+							},
+							"b": {
+								"leave": 0,
+								"adjust": 1,
+								"split": 2,
+								"start": 3,
+								"sort": 4,
+								"stop": 8
+							},
+							"c": {
+								"leave": 0,
+								"adjust": 1,
+								"split": 2,
+								"start": 3,
+								"sort": 4,
+								"stop": 8
+							}
+						},
+						"text": {
+							"en": "The plan needs at most 7 hours of the crew.",
+							"es": "El plan necesita como máximo 7 horas del equipo."
+						},
+						"why": {
+							"en": "There are two fitters for three lines tonight.",
+							"es": "Esta noche hay dos personas de mantenimiento para tres líneas."
+						},
+						"show": true,
+						"max": 7
+					},
+					{
+						"id": "risk",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"a": {
+								"leave": 120,
+								"adjust": 60,
+								"split": 120,
+								"start": 10,
+								"sort": 0,
+								"stop": 0
+							},
+							"b": {
+								"leave": 40,
+								"adjust": 80,
+								"split": 5,
+								"start": 40,
+								"sort": 0,
+								"stop": 0
+							},
+							"c": {
+								"leave": 0,
+								"adjust": 30,
+								"split": 0,
+								"start": 0,
+								"sort": 0,
+								"stop": 0
+							}
+						},
+						"text": {
+							"en": "At most 20 trays outside 40 to 60 N are expected tonight.",
+							"es": "Se esperan esta noche como máximo 20 bandejas fuera de 40 a 60 N."
+						},
+						"why": {
+							"en": "Read each chart again. A line that climbs goes past 60 N soon. A line that jumps has two heads that differ. A line that varies by chance gets worse when you adjust it.",
+							"es": "Lee otra vez cada gráfico. Una línea que sube pasa pronto de 60 N. Una línea que salta tiene dos cabezales distintos. Una línea que varía por azar empeora si la ajustas."
+						},
+						"show": true,
+						"max": 20
+					},
+					{
+						"id": "reasons",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 12,
+						"text": {
+							"en": "Every row has a written reason.",
+							"es": "Cada fila tiene un motivo escrito."
+						},
+						"why": {
+							"en": "A choice with no written reason cannot be checked or defended by anyone else.",
+							"es": "Nadie más puede comprobar ni defender una elección sin un motivo escrito."
+						}
+					}
+				],
+				"rivals": [
+					{
+						"label": {
+							"en": "Trust the averages",
+							"es": "Fiarse de los promedios"
+						},
+						"cells": {
+							"a.do": "leave",
+							"b.do": "leave",
+							"c.do": "leave"
+						}
+					},
+					{
+						"label": {
+							"en": "Adjust every line",
+							"es": "Ajustar todas las líneas"
+						},
+						"cells": {
+							"a.do": "adjust",
+							"b.do": "adjust",
+							"c.do": "adjust"
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 6,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the telephone queue",
+			"es": "Caso nuevo: la cola del teléfono"
+		},
+		"brief": {
+			"en": "Customer service reports that callers waited 8.5 minutes on average, and that nothing has improved. The team changed its breaks on day 7. Work out the median, watch it appear in the run chart, and read the chart.",
+			"es": "Atención al cliente informa que quien llamó esperó 8,5 minutos en promedio y que nada ha mejorado. El equipo cambió sus descansos el día 7. Calcula la mediana, mira cómo aparece en el gráfico de secuencia y lee el gráfico."
+		},
+		"sheet": [
+			{
+				"en": "Average wait on days 1 to 13 (min): 12, 11, 13, 10, 12, 9, 8, 7, 6, 7, 5, 6, 4",
+				"es": "Espera media de los días 1 a 13 (min): 12, 11, 13, 10, 12, 9, 8, 7, 6, 7, 5, 6, 4"
+			},
+			{
+				"en": "A run is a stretch of values on the same side of the median. One value can be a run. Runs = number of times the line crosses the median + 1.",
+				"es": "Una racha es un tramo de valores al mismo lado de la mediana. Un solo valor puede ser una racha. Rachas = veces que la línea cruza la mediana + 1."
+			},
+			{
+				"en": "A value on the median belongs to neither side: skip it.",
+				"es": "Un valor sobre la mediana no está en ningún lado: sáltalo."
+			},
+			{
+				"en": "How many runs chance usually gives (about 5% risk of a wrong call): 11 values, 3 to 10; 12 values, 3 to 11; 13 values, 4 to 11.",
+				"es": "Cuántas rachas suele dar el azar (cerca de un 5 % de riesgo de equivocarse): 11 valores, de 3 a 10; 12 valores, de 3 a 11; 13 valores, de 4 a 11."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "The number of calls a day is not on the list. Fewer calls could also shorten the wait.",
+			"es": "La lista no dice cuántas llamadas hubo cada día. Menos llamadas también podrían acortar la espera."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "median",
+					"label": {
+						"en": "Median of the 13 days (min)",
+						"es": "Mediana de los 13 días (min)"
+					},
+					"expect": {
+						"stat": "percentile",
+						"args": [
+							[
+								12,
+								11,
+								13,
+								10,
+								12,
+								9,
+								8,
+								7,
+								6,
+								7,
+								5,
+								6,
+								4
+							],
+							50
+						]
+					},
+					"tolerance": 0,
+					"why": {
+						"en": "Sort the 13 values; the 7th is 8 min.",
+						"es": "Ordena los 13 valores; el 7.º es 8 min."
+					}
+				},
+				{
+					"id": "useful",
+					"label": {
+						"en": "Values that do not lie on the median",
+						"es": "Valores que no caen sobre la mediana"
+					},
+					"expect": {
+						"stat": "runs",
+						"args": [
+							[
+								12,
+								11,
+								13,
+								10,
+								12,
+								9,
+								8,
+								7,
+								6,
+								7,
+								5,
+								6,
+								4
+							],
+							8,
+							"useful"
+						]
+					},
+					"tolerance": 0,
+					"why": {
+						"en": "One day lies on the median, so 12 values are left.",
+						"es": "Un día cae sobre la mediana, así que quedan 12 valores."
+					},
+					"errors": [
+						{
+							"near": 13,
+							"tolerance": 0,
+							"misconception": "median_counts",
+							"why": {
+								"en": "The day of exactly 8 min lies on the median. It belongs to neither side, so skip it.",
+								"es": "El día de 8 min justos cae sobre la mediana. No está en ningún lado, así que sáltalo."
+							}
+						}
+					]
+				},
+				{
+					"id": "runs",
+					"label": {
+						"en": "Number of runs",
+						"es": "Número de rachas"
+					},
+					"expect": {
+						"stat": "runs",
+						"args": [
+							[
+								12,
+								11,
+								13,
+								10,
+								12,
+								9,
+								8,
+								7,
+								6,
+								7,
+								5,
+								6,
+								4
+							],
+							8,
+							"runs"
+						]
+					},
+					"tolerance": 0,
+					"why": {
+						"en": "Six days above, one on the median, six below: 2 runs.",
+						"es": "Seis días por encima, uno sobre la mediana y seis por debajo: 2 rachas."
+					},
+					"errors": [
+						{
+							"near": 1,
+							"tolerance": 0,
+							"misconception": "crossings",
+							"why": {
+								"en": "That is the number of times the line crosses the median. There is one run more.",
+								"es": "Ese es el número de veces que la línea cruza la mediana. Hay una racha más."
+							}
+						},
+						{
+							"near": 3,
+							"tolerance": 0,
+							"misconception": "median_counts",
+							"why": {
+								"en": "The day on the median is no run of its own. Skip it.",
+								"es": "El día que cae sobre la mediana no es una racha propia. Sáltalo."
+							}
+						}
+					]
+				},
+				{
+					"id": "longest",
+					"label": {
+						"en": "Values in the longest run",
+						"es": "Valores de la racha más larga"
+					},
+					"expect": {
+						"stat": "runs",
+						"args": [
+							[
+								12,
+								11,
+								13,
+								10,
+								12,
+								9,
+								8,
+								7,
+								6,
+								7,
+								5,
+								6,
+								4
+							],
+							8,
+							"longest"
+						]
+					},
+					"tolerance": 0,
+					"why": {
+						"en": "Six values on one side.",
+						"es": "Seis valores al mismo lado."
+					},
+					"errors": [
+						{
+							"near": 7,
+							"tolerance": 0,
+							"misconception": "median_counts",
+							"why": {
+								"en": "Do not count the day on the median.",
+								"es": "No cuentes el día que cae sobre la mediana."
+							}
+						}
+					]
+				},
+				{
+					"id": "now",
+					"label": {
+						"en": "Average wait on days 8 to 13 (min), the best guess for tomorrow",
+						"es": "Espera media de los días 8 a 13 (min), la mejor estimación para mañana"
+					},
+					"expect": {
+						"stat": "mean",
+						"args": [
+							[
+								7,
+								6,
+								7,
+								5,
+								6,
+								4
+							]
+						]
+					},
+					"tolerance": 0.05,
+					"why": {
+						"en": "35 / 6 = 5.83 min.",
+						"es": "35 / 6 = 5,83 min."
+					},
+					"errors": [
+						{
+							"near": 8.46,
+							"tolerance": 0.06,
+							"misconception": "average_is_enough",
+							"why": {
+								"en": "That is the average of all 13 days. It mixes the time before and after the change, and fits neither.",
+								"es": "Ese es el promedio de los 13 días. Mezcla el tiempo de antes y de después del cambio, y no describe ninguno de los dos."
+							}
+						}
+					]
+				}
+			],
+			"charts": [
+				{
+					"kind": "line",
+					"title": {
+						"en": "The wait, day by day",
+						"es": "La espera, día a día"
+					},
+					"x": {
+						"en": "Day",
+						"es": "Día"
+					},
+					"y": {
+						"en": "Average wait (min)",
+						"es": "Espera media (min)"
+					},
+					"value": [
+						12,
+						11,
+						13,
+						10,
+						12,
+						9,
+						8,
+						7,
+						6,
+						7,
+						5,
+						6,
+						4
+					],
+					"lines": [
+						{
+							"name": {
+								"en": "Your median",
+								"es": "Tu mediana"
+							},
+							"at": "median"
+						}
+					]
+				}
+			]
+		}
+	},
+	"registers": {
+		"groups": {
+			"id": "groups",
+			"title": {
+				"en": "How many seals fall in each group",
+				"es": "Cuántos sellados caen en cada grupo"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "a",
+					"kind": "number",
+					"min": 0,
+					"max": 99,
+					"width": 110,
+					"label": {
+						"en": "Line A",
+						"es": "Línea A"
+					}
+				},
+				{
+					"id": "b",
+					"kind": "number",
+					"min": 0,
+					"max": 99,
+					"width": 110,
+					"label": {
+						"en": "Line B",
+						"es": "Línea B"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "b1",
+					"label": {
+						"en": "40 to under 45 N",
+						"es": "40 a menos de 45 N"
+					}
+				},
+				{
+					"id": "b2",
+					"label": {
+						"en": "45 to under 50 N",
+						"es": "45 a menos de 50 N"
+					}
+				},
+				{
+					"id": "b3",
+					"label": {
+						"en": "50 to under 55 N",
+						"es": "50 a menos de 55 N"
+					}
+				},
+				{
+					"id": "b4",
+					"label": {
+						"en": "55 to under 60 N",
+						"es": "55 a menos de 60 N"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"b1.a": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Count the tickets of line A from 40 up to, but not including, 45: 1.",
+							"es": "Cuenta las boletas de la línea A desde 40 hasta menos de 45: 1."
+						},
+						"errors": {
+							"2": {
+								"en": "A value on a border was put on the wrong side, or counted twice. Here 45 belongs to the group that starts at 45, and 55 to the group that starts at 55.",
+								"es": "Un valor que cae en el límite quedó en el lado equivocado o se contó dos veces. Aquí 45 va en el grupo que empieza en 45, y 55 en el que empieza en 55.",
+								"misconception": "edge"
+							}
+						}
+					},
+					"b1.b": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Count the tickets of line B from 40 up to, but not including, 45: 1.",
+							"es": "Cuenta las boletas de la línea B desde 40 hasta menos de 45: 1."
+						},
+						"errors": {
+							"2": {
+								"en": "A value on a border was put on the wrong side, or counted twice. Here 45 belongs to the group that starts at 45, and 55 to the group that starts at 55.",
+								"es": "Un valor que cae en el límite quedó en el lado equivocado o se contó dos veces. Aquí 45 va en el grupo que empieza en 45, y 55 en el que empieza en 55.",
+								"misconception": "edge"
+							}
+						}
+					},
+					"b2.a": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "Count the tickets of line A from 45 up to, but not including, 50: 5.",
+							"es": "Cuenta las boletas de la línea A desde 45 hasta menos de 50: 5."
+						},
+						"errors": {
+							"4": {
+								"en": "A value on a border was put on the wrong side, or counted twice. Here 45 belongs to the group that starts at 45, and 55 to the group that starts at 55.",
+								"es": "Un valor que cae en el límite quedó en el lado equivocado o se contó dos veces. Aquí 45 va en el grupo que empieza en 45, y 55 en el que empieza en 55.",
+								"misconception": "edge"
+							}
+						}
+					},
+					"b2.b": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "Count the tickets of line B from 45 up to, but not including, 50: 5.",
+							"es": "Cuenta las boletas de la línea B desde 45 hasta menos de 50: 5."
+						},
+						"errors": {
+							"4": {
+								"en": "A value on a border was put on the wrong side, or counted twice. Here 45 belongs to the group that starts at 45, and 55 to the group that starts at 55.",
+								"es": "Un valor que cae en el límite quedó en el lado equivocado o se contó dos veces. Aquí 45 va en el grupo que empieza en 45, y 55 en el que empieza en 55.",
+								"misconception": "edge"
+							}
+						}
+					},
+					"b3.a": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "Count the tickets of line A from 50 up to, but not including, 55: 4.",
+							"es": "Cuenta las boletas de la línea A desde 50 hasta menos de 55: 4."
+						},
+						"errors": {
+							"5": {
+								"en": "A value on a border was put on the wrong side, or counted twice. Here 45 belongs to the group that starts at 45, and 55 to the group that starts at 55.",
+								"es": "Un valor que cae en el límite quedó en el lado equivocado o se contó dos veces. Aquí 45 va en el grupo que empieza en 45, y 55 en el que empieza en 55.",
+								"misconception": "edge"
+							}
+						}
+					},
+					"b3.b": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "Count the tickets of line B from 50 up to, but not including, 55: 4.",
+							"es": "Cuenta las boletas de la línea B desde 50 hasta menos de 55: 4."
+						},
+						"errors": {
+							"5": {
+								"en": "A value on a border was put on the wrong side, or counted twice. Here 45 belongs to the group that starts at 45, and 55 to the group that starts at 55.",
+								"es": "Un valor que cae en el límite quedó en el lado equivocado o se contó dos veces. Aquí 45 va en el grupo que empieza en 45, y 55 en el que empieza en 55.",
+								"misconception": "edge"
+							}
+						}
+					},
+					"b4.a": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Count the tickets of line A from 55 up to, but not including, 60: 2.",
+							"es": "Cuenta las boletas de la línea A desde 55 hasta menos de 60: 2."
+						},
+						"errors": {
+							"1": {
+								"en": "A value on a border was put on the wrong side, or counted twice. Here 45 belongs to the group that starts at 45, and 55 to the group that starts at 55.",
+								"es": "Un valor que cae en el límite quedó en el lado equivocado o se contó dos veces. Aquí 45 va en el grupo que empieza en 45, y 55 en el que empieza en 55.",
+								"misconception": "edge"
+							}
+						}
+					},
+					"b4.b": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Count the tickets of line B from 55 up to, but not including, 60: 2.",
+							"es": "Cuenta las boletas de la línea B desde 55 hasta menos de 60: 2."
+						},
+						"errors": {
+							"1": {
+								"en": "A value on a border was put on the wrong side, or counted twice. Here 45 belongs to the group that starts at 45, and 55 to the group that starts at 55.",
+								"es": "Un valor que cae en el límite quedó en el lado equivocado o se contó dos veces. Aquí 45 va en el grupo que empieza en 45, y 55 en el que empieza en 55.",
+								"misconception": "edge"
+							}
+						}
+					}
+				}
+			}
+		},
+		"hours": {
+			"id": "hours",
+			"title": {
+				"en": "Line A, hour by hour",
+				"es": "Línea A, hora a hora"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "value",
+					"kind": "number",
+					"min": 0,
+					"max": 99,
+					"width": 150,
+					"label": {
+						"en": "Seal strength (N)",
+						"es": "Fuerza del sellado (N)"
+					}
+				},
+				{
+					"id": "side",
+					"kind": "choice",
+					"width": 170,
+					"label": {
+						"en": "Against the median",
+						"es": "Frente a la mediana"
+					},
+					"choices": [
+						{
+							"id": "above",
+							"label": {
+								"en": "Above",
+								"es": "Por encima"
+							}
+						},
+						{
+							"id": "below",
+							"label": {
+								"en": "Below",
+								"es": "Por debajo"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "h1",
+					"label": {
+						"en": "Hour 1",
+						"es": "Hora 1"
+					}
+				},
+				{
+					"id": "h2",
+					"label": {
+						"en": "Hour 2",
+						"es": "Hora 2"
+					}
+				},
+				{
+					"id": "h3",
+					"label": {
+						"en": "Hour 3",
+						"es": "Hora 3"
+					}
+				},
+				{
+					"id": "h4",
+					"label": {
+						"en": "Hour 4",
+						"es": "Hora 4"
+					}
+				},
+				{
+					"id": "h5",
+					"label": {
+						"en": "Hour 5",
+						"es": "Hora 5"
+					}
+				},
+				{
+					"id": "h6",
+					"label": {
+						"en": "Hour 6",
+						"es": "Hora 6"
+					}
+				},
+				{
+					"id": "h7",
+					"label": {
+						"en": "Hour 7",
+						"es": "Hora 7"
+					}
+				},
+				{
+					"id": "h8",
+					"label": {
+						"en": "Hour 8",
+						"es": "Hora 8"
+					}
+				},
+				{
+					"id": "h9",
+					"label": {
+						"en": "Hour 9",
+						"es": "Hora 9"
+					}
+				},
+				{
+					"id": "h10",
+					"label": {
+						"en": "Hour 10",
+						"es": "Hora 10"
+					}
+				},
+				{
+					"id": "h11",
+					"label": {
+						"en": "Hour 11",
+						"es": "Hora 11"
+					}
+				},
+				{
+					"id": "h12",
+					"label": {
+						"en": "Hour 12",
+						"es": "Hora 12"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"h1.value": {
+						"accept": [
+							45
+						],
+						"why": {
+							"en": "Hour 1: 45 N.",
+							"es": "Hora 1: 45 N."
+						},
+						"errors": {
+							"44": {
+								"en": "That puts the values in order of size. A run chart keeps the order of time: use the hour on the ticket.",
+								"es": "Eso ordena los valores por tamaño. Un gráfico de secuencia conserva el orden del tiempo: usa la hora de la boleta.",
+								"misconception": "sorted_values"
+							},
+							"51": {
+								"en": "That is the order in which the tickets lie on the desk. Use the hour on each ticket.",
+								"es": "Ese es el orden en que están las boletas en la mesa. Usa la hora de cada boleta.",
+								"misconception": "desk_order"
+							}
+						}
+					},
+					"h1.side": {
+						"accept": [
+							"below"
+						],
+						"why": {
+							"en": "45 N against the median of 50 N.",
+							"es": "45 N frente a la mediana de 50 N."
+						}
+					},
+					"h2.value": {
+						"accept": [
+							44
+						],
+						"why": {
+							"en": "Hour 2: 44 N.",
+							"es": "Hora 2: 44 N."
+						},
+						"errors": {
+							"45": {
+								"en": "That puts the values in order of size. A run chart keeps the order of time: use the hour on the ticket.",
+								"es": "Eso ordena los valores por tamaño. Un gráfico de secuencia conserva el orden del tiempo: usa la hora de la boleta.",
+								"misconception": "sorted_values"
+							},
+							"47": {
+								"en": "That is the order in which the tickets lie on the desk. Use the hour on each ticket.",
+								"es": "Ese es el orden en que están las boletas en la mesa. Usa la hora de cada boleta.",
+								"misconception": "desk_order"
+							}
+						}
+					},
+					"h2.side": {
+						"accept": [
+							"below"
+						],
+						"why": {
+							"en": "44 N against the median of 50 N.",
+							"es": "44 N frente a la mediana de 50 N."
+						}
+					},
+					"h3.value": {
+						"accept": [
+							47
+						],
+						"why": {
+							"en": "Hour 3: 47 N.",
+							"es": "Hora 3: 47 N."
+						},
+						"errors": {
+							"46": {
+								"en": "That puts the values in order of size. A run chart keeps the order of time: use the hour on the ticket.",
+								"es": "Eso ordena los valores por tamaño. Un gráfico de secuencia conserva el orden del tiempo: usa la hora de la boleta.",
+								"misconception": "sorted_values"
+							},
+							"54": {
+								"en": "That is the order in which the tickets lie on the desk. Use the hour on each ticket.",
+								"es": "Ese es el orden en que están las boletas en la mesa. Usa la hora de cada boleta.",
+								"misconception": "desk_order"
+							}
+						}
+					},
+					"h3.side": {
+						"accept": [
+							"below"
+						],
+						"why": {
+							"en": "47 N against the median of 50 N.",
+							"es": "47 N frente a la mediana de 50 N."
+						}
+					},
+					"h4.value": {
+						"accept": [
+							46
+						],
+						"why": {
+							"en": "Hour 4: 46 N.",
+							"es": "Hora 4: 46 N."
+						},
+						"errors": {
+							"47": {
+								"en": "That puts the values in order of size. A run chart keeps the order of time: use the hour on the ticket.",
+								"es": "Eso ordena los valores por tamaño. Un gráfico de secuencia conserva el orden del tiempo: usa la hora de la boleta.",
+								"misconception": "sorted_values"
+							},
+							"45": {
+								"en": "That is the order in which the tickets lie on the desk. Use the hour on each ticket.",
+								"es": "Ese es el orden en que están las boletas en la mesa. Usa la hora de cada boleta.",
+								"misconception": "desk_order"
+							}
+						}
+					},
+					"h4.side": {
+						"accept": [
+							"below"
+						],
+						"why": {
+							"en": "46 N against the median of 50 N.",
+							"es": "46 N frente a la mediana de 50 N."
+						}
+					},
+					"h5.value": {
+						"accept": [
+							48
+						],
+						"why": {
+							"en": "Hour 5: 48 N.",
+							"es": "Hora 5: 48 N."
+						},
+						"errors": {
+							"49": {
+								"en": "That is the order in which the tickets lie on the desk. Use the hour on each ticket.",
+								"es": "Ese es el orden en que están las boletas en la mesa. Usa la hora de cada boleta.",
+								"misconception": "desk_order"
+							}
+						}
+					},
+					"h5.side": {
+						"accept": [
+							"below"
+						],
+						"why": {
+							"en": "48 N against the median of 50 N.",
+							"es": "48 N frente a la mediana de 50 N."
+						}
+					},
+					"h6.value": {
+						"accept": [
+							49
+						],
+						"why": {
+							"en": "Hour 6: 49 N.",
+							"es": "Hora 6: 49 N."
+						},
+						"errors": {
+							"56": {
+								"en": "That is the order in which the tickets lie on the desk. Use the hour on each ticket.",
+								"es": "Ese es el orden en que están las boletas en la mesa. Usa la hora de cada boleta.",
+								"misconception": "desk_order"
+							}
+						}
+					},
+					"h6.side": {
+						"accept": [
+							"below"
+						],
+						"why": {
+							"en": "49 N against the median of 50 N.",
+							"es": "49 N frente a la mediana de 50 N."
+						}
+					},
+					"h7.value": {
+						"accept": [
+							52
+						],
+						"why": {
+							"en": "Hour 7: 52 N.",
+							"es": "Hora 7: 52 N."
+						},
+						"errors": {
+							"51": {
+								"en": "That puts the values in order of size. A run chart keeps the order of time: use the hour on the ticket.",
+								"es": "Eso ordena los valores por tamaño. Un gráfico de secuencia conserva el orden del tiempo: usa la hora de la boleta.",
+								"misconception": "sorted_values"
+							},
+							"48": {
+								"en": "That is the order in which the tickets lie on the desk. Use the hour on each ticket.",
+								"es": "Ese es el orden en que están las boletas en la mesa. Usa la hora de cada boleta.",
+								"misconception": "desk_order"
+							}
+						}
+					},
+					"h7.side": {
+						"accept": [
+							"above"
+						],
+						"why": {
+							"en": "52 N against the median of 50 N.",
+							"es": "52 N frente a la mediana de 50 N."
+						}
+					},
+					"h8.value": {
+						"accept": [
+							51
+						],
+						"why": {
+							"en": "Eleven tickets show their hour. The one without an hour fills the only gap: hour 8, 51 N.",
+							"es": "Once boletas muestran su hora. La que no la tiene llena el único hueco: hora 8, 51 N."
+						},
+						"errors": {
+							"52": {
+								"en": "That puts the values in order of size. A run chart keeps the order of time: use the hour on the ticket.",
+								"es": "Eso ordena los valores por tamaño. Un gráfico de secuencia conserva el orden del tiempo: usa la hora de la boleta.",
+								"misconception": "sorted_values"
+							},
+							"53": {
+								"en": "That is the order in which the tickets lie on the desk. Use the hour on each ticket.",
+								"es": "Ese es el orden en que están las boletas en la mesa. Usa la hora de cada boleta.",
+								"misconception": "desk_order"
+							}
+						}
+					},
+					"h8.side": {
+						"accept": [
+							"above"
+						],
+						"why": {
+							"en": "51 N against the median of 50 N.",
+							"es": "51 N frente a la mediana de 50 N."
+						}
+					},
+					"h9.value": {
+						"accept": [
+							53
+						],
+						"why": {
+							"en": "Hour 9: 53 N.",
+							"es": "Hora 9: 53 N."
+						},
+						"errors": {
+							"44": {
+								"en": "That is the order in which the tickets lie on the desk. Use the hour on each ticket.",
+								"es": "Ese es el orden en que están las boletas en la mesa. Usa la hora de cada boleta.",
+								"misconception": "desk_order"
+							}
+						}
+					},
+					"h9.side": {
+						"accept": [
+							"above"
+						],
+						"why": {
+							"en": "53 N against the median of 50 N.",
+							"es": "53 N frente a la mediana de 50 N."
+						}
+					},
+					"h10.value": {
+						"accept": [
+							55
+						],
+						"why": {
+							"en": "Hour 10: 55 N.",
+							"es": "Hora 10: 55 N."
+						},
+						"errors": {
+							"54": {
+								"en": "That puts the values in order of size. A run chart keeps the order of time: use the hour on the ticket.",
+								"es": "Eso ordena los valores por tamaño. Un gráfico de secuencia conserva el orden del tiempo: usa la hora de la boleta.",
+								"misconception": "sorted_values"
+							},
+							"52": {
+								"en": "That is the order in which the tickets lie on the desk. Use the hour on each ticket.",
+								"es": "Ese es el orden en que están las boletas en la mesa. Usa la hora de cada boleta.",
+								"misconception": "desk_order"
+							}
+						}
+					},
+					"h10.side": {
+						"accept": [
+							"above"
+						],
+						"why": {
+							"en": "55 N against the median of 50 N.",
+							"es": "55 N frente a la mediana de 50 N."
+						}
+					},
+					"h11.value": {
+						"accept": [
+							54
+						],
+						"why": {
+							"en": "Hour 11: 54 N.",
+							"es": "Hora 11: 54 N."
+						},
+						"errors": {
+							"55": {
+								"en": "That is the order in which the tickets lie on the desk. Use the hour on each ticket.",
+								"es": "Ese es el orden en que están las boletas en la mesa. Usa la hora de cada boleta.",
+								"misconception": "desk_order"
+							}
+						}
+					},
+					"h11.side": {
+						"accept": [
+							"above"
+						],
+						"why": {
+							"en": "54 N against the median of 50 N.",
+							"es": "54 N frente a la mediana de 50 N."
+						}
+					},
+					"h12.value": {
+						"accept": [
+							56
+						],
+						"why": {
+							"en": "Hour 12: 56 N.",
+							"es": "Hora 12: 56 N."
+						},
+						"errors": {
+							"46": {
+								"en": "That is the order in which the tickets lie on the desk. Use the hour on each ticket.",
+								"es": "Ese es el orden en que están las boletas en la mesa. Usa la hora de cada boleta.",
+								"misconception": "desk_order"
+							}
+						}
+					},
+					"h12.side": {
+						"accept": [
+							"above"
+						],
+						"why": {
+							"en": "56 N against the median of 50 N.",
+							"es": "56 N frente a la mediana de 50 N."
+						}
+					}
+				}
+			}
+		},
+		"pairs": {
+			"id": "pairs",
+			"title": {
+				"en": "Six trays, two figures each",
+				"es": "Seis bandejas, dos cifras cada una"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "x",
+					"kind": "number",
+					"min": 0,
+					"max": 400,
+					"width": 190,
+					"label": {
+						"en": "Jaw temperature (°C)",
+						"es": "Temperatura de la mordaza (°C)"
+					}
+				},
+				{
+					"id": "y",
+					"kind": "number",
+					"min": 0,
+					"max": 99,
+					"width": 170,
+					"label": {
+						"en": "Seal strength (N)",
+						"es": "Fuerza del sellado (N)"
+					}
+				},
+				{
+					"id": "use",
+					"kind": "choice",
+					"width": 240,
+					"label": {
+						"en": "In the chart",
+						"es": "En el gráfico"
+					},
+					"choices": [
+						{
+							"id": "dot",
+							"label": {
+								"en": "Draw a dot",
+								"es": "Dibujar un punto"
+							}
+						},
+						{
+							"id": "out",
+							"label": {
+								"en": "Leave it out and say so",
+								"es": "Dejarla fuera e indicarlo"
+							}
+						},
+						{
+							"id": "zero",
+							"label": {
+								"en": "Draw it at 0 N",
+								"es": "Dibujarla en 0 N"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "t1",
+					"label": {
+						"en": "Tray 1",
+						"es": "Bandeja 1"
+					}
+				},
+				{
+					"id": "t2",
+					"label": {
+						"en": "Tray 2",
+						"es": "Bandeja 2"
+					}
+				},
+				{
+					"id": "t3",
+					"label": {
+						"en": "Tray 3",
+						"es": "Bandeja 3"
+					}
+				},
+				{
+					"id": "t4",
+					"label": {
+						"en": "Tray 4",
+						"es": "Bandeja 4"
+					}
+				},
+				{
+					"id": "t5",
+					"label": {
+						"en": "Tray 5",
+						"es": "Bandeja 5"
+					}
+				},
+				{
+					"id": "t6",
+					"label": {
+						"en": "Tray 6",
+						"es": "Bandeja 6"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"t1.x": {
+						"accept": [
+							180
+						],
+						"why": {
+							"en": "The machine log gives 180 °C for tray 1.",
+							"es": "El registro de la máquina da 180 °C para la bandeja 1."
+						}
+					},
+					"t1.y": {
+						"accept": [
+							44
+						],
+						"why": {
+							"en": "The lab list gives 44 N for tray 1.",
+							"es": "La lista del laboratorio da 44 N para la bandeja 1."
+						},
+						"errors": {
+							"55": {
+								"en": "That takes the lab list line by line. Both figures of a dot must come from the same tray: match the tray number.",
+								"es": "Eso toma la lista del laboratorio línea por línea. Las dos cifras de un punto deben ser de la misma bandeja: busca el número de bandeja.",
+								"misconception": "broken_pair"
+							}
+						}
+					},
+					"t1.use": {
+						"accept": [
+							"dot"
+						],
+						"why": {
+							"en": "Both figures are known, so this tray is a dot.",
+							"es": "Se conocen las dos cifras, así que esta bandeja es un punto."
+						}
+					},
+					"t2.x": {
+						"accept": [
+							184
+						],
+						"why": {
+							"en": "The machine log gives 184 °C for tray 2.",
+							"es": "El registro de la máquina da 184 °C para la bandeja 2."
+						}
+					},
+					"t2.y": {
+						"accept": [
+							47
+						],
+						"why": {
+							"en": "The lab list gives 47 N for tray 2.",
+							"es": "La lista del laboratorio da 47 N para la bandeja 2."
+						},
+						"errors": {
+							"50": {
+								"en": "That takes the lab list line by line. Both figures of a dot must come from the same tray: match the tray number.",
+								"es": "Eso toma la lista del laboratorio línea por línea. Las dos cifras de un punto deben ser de la misma bandeja: busca el número de bandeja.",
+								"misconception": "broken_pair"
+							}
+						}
+					},
+					"t2.use": {
+						"accept": [
+							"dot"
+						],
+						"why": {
+							"en": "Both figures are known, so this tray is a dot.",
+							"es": "Se conocen las dos cifras, así que esta bandeja es un punto."
+						}
+					},
+					"t3.x": {
+						"accept": [
+							183
+						],
+						"why": {
+							"en": "The machine log gives 183 °C for tray 3.",
+							"es": "El registro de la máquina da 183 °C para la bandeja 3."
+						}
+					},
+					"t3.y": {
+						"accept": [
+							46
+						],
+						"why": {
+							"en": "The lab list gives 46 N for tray 3.",
+							"es": "La lista del laboratorio da 46 N para la bandeja 3."
+						},
+						"errors": {
+							"47": {
+								"en": "That takes the lab list line by line. Both figures of a dot must come from the same tray: match the tray number.",
+								"es": "Eso toma la lista del laboratorio línea por línea. Las dos cifras de un punto deben ser de la misma bandeja: busca el número de bandeja.",
+								"misconception": "broken_pair"
+							}
+						}
+					},
+					"t3.use": {
+						"accept": [
+							"dot"
+						],
+						"why": {
+							"en": "Both figures are known, so this tray is a dot.",
+							"es": "Se conocen las dos cifras, así que esta bandeja es un punto."
+						}
+					},
+					"t4.x": {
+						"accept": [
+							188
+						],
+						"why": {
+							"en": "The machine log gives 188 °C for tray 4.",
+							"es": "El registro de la máquina da 188 °C para la bandeja 4."
+						}
+					},
+					"t4.y": {
+						"accept": [
+							50
+						],
+						"why": {
+							"en": "The lab list gives 50 N for tray 4.",
+							"es": "La lista del laboratorio da 50 N para la bandeja 4."
+						},
+						"errors": {
+							"46": {
+								"en": "That takes the lab list line by line. Both figures of a dot must come from the same tray: match the tray number.",
+								"es": "Eso toma la lista del laboratorio línea por línea. Las dos cifras de un punto deben ser de la misma bandeja: busca el número de bandeja.",
+								"misconception": "broken_pair"
+							}
+						}
+					},
+					"t4.use": {
+						"accept": [
+							"dot"
+						],
+						"why": {
+							"en": "Both figures are known, so this tray is a dot.",
+							"es": "Se conocen las dos cifras, así que esta bandeja es un punto."
+						}
+					},
+					"t5.x": {
+						"accept": [
+							190
+						],
+						"why": {
+							"en": "The machine log gives 190 °C for tray 5.",
+							"es": "El registro de la máquina da 190 °C para la bandeja 5."
+						}
+					},
+					"t6.x": {
+						"accept": [
+							193
+						],
+						"why": {
+							"en": "The machine log gives 193 °C for tray 6.",
+							"es": "El registro de la máquina da 193 °C para la bandeja 6."
+						}
+					},
+					"t6.y": {
+						"accept": [
+							55
+						],
+						"why": {
+							"en": "The lab list gives 55 N for tray 6.",
+							"es": "La lista del laboratorio da 55 N para la bandeja 6."
+						}
+					},
+					"t6.use": {
+						"accept": [
+							"dot"
+						],
+						"why": {
+							"en": "Both figures are known, so this tray is a dot.",
+							"es": "Se conocen las dos cifras, así que esta bandeja es un punto."
+						}
+					},
+					"t5.use": {
+						"accept": [
+							"out"
+						],
+						"why": {
+							"en": "The strength of tray 5 is not known. Leave it out and say so.",
+							"es": "No se conoce la fuerza de la bandeja 5. Déjala fuera e indícalo."
+						},
+						"errors": {
+							"zero": {
+								"en": "Not measured is not zero. A dot at 0 N would say that the seal had no strength at all.",
+								"es": "No medido no es cero. Un punto en 0 N diría que el sellado no tenía ninguna fuerza.",
+								"misconception": "missing_is_zero"
+							},
+							"dot": {
+								"en": "There is no strength to draw.",
+								"es": "No hay ninguna fuerza que dibujar."
+							}
+						}
+					}
+				}
+			}
+		},
+		"night": {
+			"id": "night",
+			"title": {
+				"en": "Before the night shift",
+				"es": "Antes del turno de noche"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 400,
+					"label": {
+						"en": "What you do",
+						"es": "Qué haces"
+					},
+					"choices": [
+						{
+							"id": "leave",
+							"label": {
+								"en": "Let it run and go on plotting (0 h)",
+								"es": "Dejarla en marcha y seguir el gráfico (0 h)"
+							}
+						},
+						{
+							"id": "adjust",
+							"label": {
+								"en": "Turn the setting back after the last value (1 h)",
+								"es": "Corregir el ajuste según el último valor (1 h)"
+							}
+						},
+						{
+							"id": "split",
+							"label": {
+								"en": "Plot its two sealing heads apart (2 h)",
+								"es": "Hacer un gráfico por cada cabezal (2 h)"
+							}
+						},
+						{
+							"id": "start",
+							"label": {
+								"en": "Look for what has been changing since hour 1 (3 h)",
+								"es": "Buscar qué ha ido cambiando desde la hora 1 (3 h)"
+							}
+						},
+						{
+							"id": "sort",
+							"label": {
+								"en": "Test every tray by hand tonight (4 h)",
+								"es": "Probar a mano cada bandeja esta noche (4 h)"
+							}
+						},
+						{
+							"id": "stop",
+							"label": {
+								"en": "Stop the line and overhaul it (8 h)",
+								"es": "Parar la línea y revisarla entera (8 h)"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 300,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "a",
+					"label": {
+						"en": "Line A: climbs all day",
+						"es": "Línea A: sube todo el día"
+					}
+				},
+				{
+					"id": "b",
+					"label": {
+						"en": "Line B: changes side every hour",
+						"es": "Línea B: cambia de lado cada hora"
+					}
+				},
+				{
+					"id": "c",
+					"label": {
+						"en": "Line C: no pattern",
+						"es": "Línea C: sin patrón"
+					}
+				}
+			]
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "draw",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The values are not in groups, or have lost their time.",
+							"es": "Los valores no están en grupos o han perdido su hora."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Draws the histogram and puts nearly every hour in its place.",
+							"es": "Dibuja el histograma y pone casi todas las horas en su sitio."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 75
+								},
+								{
+									"metric": "s2:cells_pct",
+									"gte": 80
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "All three charts are drawn without a mistake.",
+							"es": "Los tres gráficos están dibujados sin errores."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s4:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "read",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Reads the average only.",
+							"es": "Solo lee el promedio."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Counts the runs of all three lines.",
+							"es": "Cuenta las rachas de las tres líneas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.runs_a",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.runs_b",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.runs_c",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also says which lines have a signal, and how far line A moved.",
+							"es": "Además dice qué líneas dan una señal y cuánto se movió la línea A."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Treats a missing value as a figure, or chance as a fault.",
+							"es": "Trata un valor que falta como una cifra, o el azar como un fallo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Leaves out what was not measured and keeps the pairs together.",
+							"es": "Deja fuera lo que no se midió y mantiene juntos los pares."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.t5.use",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.t1.y",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also chooses steps that fit the patterns.",
+							"es": "Además elige pasos que encajan con los patrones."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.t5.use",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.t1.y",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.risk",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "There is no plan that fits the hours.",
+							"es": "No hay un plan que quepa en las horas."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Has a plan within the hours, with a reason for each line.",
+							"es": "Tiene un plan dentro de las horas, con un motivo en cada línea."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:crit.hours",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.reasons",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "The plan meets every condition.",
+							"es": "El plan cumple todas las condiciones."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:crit.hours",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.reasons",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.risk",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 75,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "draw",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.median",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "read",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.runs",
+								"eq": true
+							},
+							{
+								"metric": "ok.now",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "edge",
+			"title": {
+				"en": "A value on a border may go anywhere",
+				"es": "Un valor en el límite puede ir en cualquier lado"
+			},
+			"explain": {
+				"en": "Agree on one side and keep to it, or the counts no longer add up.",
+				"es": "Hay que acordar un lado y respetarlo; si no, los recuentos dejan de cuadrar."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.edge",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "desk_order",
+			"title": {
+				"en": "The order of the papers does not matter",
+				"es": "El orden de los papeles no importa"
+			},
+			"explain": {
+				"en": "A run chart is only right when the values stand in the order of time.",
+				"es": "Un gráfico de secuencia solo es correcto si los valores siguen el orden del tiempo."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.desk_order",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "sorted_values",
+			"title": {
+				"en": "Values belong in order of size",
+				"es": "Los valores van por tamaño"
+			},
+			"explain": {
+				"en": "Sorting by size makes every process look as if it climbs.",
+				"es": "Ordenar por tamaño hace que cualquier proceso parezca subir."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.sorted_values",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "crossings",
+			"title": {
+				"en": "Crossings and runs are the same",
+				"es": "Cruces y rachas son lo mismo"
+			},
+			"explain": {
+				"en": "There is always one run more than there are crossings.",
+				"es": "Siempre hay una racha más que cruces."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.crossings",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "average_is_enough",
+			"title": {
+				"en": "If the average is good, all is well",
+				"es": "Si el promedio es bueno, todo va bien"
+			},
+			"explain": {
+				"en": "The same average can hide a drift. Look at the values in the order of time.",
+				"es": "El mismo promedio puede ocultar una deriva. Mira los valores en el orden del tiempo."
+			},
+			"exposed_by": [
+				"s3",
+				"s5",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.average_is_enough",
+						"eq": true
+					},
+					{
+						"metric": "pick.a.do",
+						"eq": "leave"
+					}
+				]
+			}
+		},
+		{
+			"id": "crossing_is_chance",
+			"title": {
+				"en": "A line that often crosses the median is just chance",
+				"es": "Una línea que cruza mucho la mediana es puro azar"
+			},
+			"explain": {
+				"en": "Too many runs is a signal too: two machines, heads or people take turns.",
+				"es": "Demasiadas rachas también es una señal: dos máquinas, cabezales o personas se alternan."
+			},
+			"exposed_by": [
+				"s3",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.crossing_is_chance",
+						"eq": true
+					},
+					{
+						"metric": "pick.b.do",
+						"eq": "leave"
+					}
+				]
+			}
+		},
+		{
+			"id": "broken_pair",
+			"title": {
+				"en": "Two lists can be read side by side",
+				"es": "Dos listas se pueden leer una junto a otra"
+			},
+			"explain": {
+				"en": "A dot needs both figures of the same piece. Match the numbers first.",
+				"es": "Un punto necesita las dos cifras de la misma pieza. Busca primero los números."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.broken_pair",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "missing_is_zero",
+			"title": {
+				"en": "Not measured means zero",
+				"es": "No medido significa cero"
+			},
+			"explain": {
+				"en": "Leave a gap and say why. A zero would pull the picture down.",
+				"es": "Deja un hueco y di por qué. Un cero deformaría la imagen."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.missing_is_zero",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "chase_chance",
+			"title": {
+				"en": "Every change needs an adjustment",
+				"es": "Cada cambio pide un ajuste"
+			},
+			"explain": {
+				"en": "Line C varies by chance. Turning the setting after each value adds variation.",
+				"es": "La línea C varía por azar. Mover el ajuste tras cada valor añade variación."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.c.do",
+						"eq": "adjust"
+					}
+				]
+			}
+		},
+		{
+			"id": "median_counts",
+			"title": {
+				"en": "A value on the median counts for a side",
+				"es": "Un valor sobre la mediana cuenta para un lado"
+			},
+			"explain": {
+				"en": "It belongs to neither side. Skip it when you count values and runs.",
+				"es": "No está en ningún lado. Sáltalo al contar valores y rachas."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.median_counts",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 100,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Show the report with the two equal averages. Ask who would do something today.",
+					"es": "Muestra el informe con los dos promedios iguales. Pregunta quién haría algo hoy."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Cases 1 and 2 with real slips of paper: count them, then lay them in the order of time.",
+					"es": "Casos 1 y 2 con papelitos de verdad: contarlos y después ponerlos en el orden del tiempo."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 3 in pairs. One reads the line aloud as above or below, the other counts runs.",
+					"es": "Caso 3 en parejas. Una persona lee la línea en voz alta como encima o debajo; la otra cuenta rachas."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4. Collect other reasons why both figures could rise together.",
+					"es": "Caso 4. Recoge otras razones por las que las dos cifras podrían subir juntas."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 5 in groups, then compare what each group read in the charts.",
+					"es": "Caso 5 en grupos; después se compara lo que cada grupo leyó en los gráficos."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "New case alone, without help.",
+					"es": "Caso nuevo de forma individual, sin ayuda."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Which figure in your own weekly report is an average? What would its run chart show?",
+				"es": "¿Qué cifra de tu informe semanal es un promedio? ¿Qué mostraría su gráfico de secuencia?"
+			},
+			{
+				"en": "Line A was right in the middle on average. Who would have noticed the drift first, and what would it have cost?",
+				"es": "La línea A estaba justo en el centro en promedio. ¿Quién habría notado primero la deriva y cuánto habría costado?"
+			},
+			{
+				"en": "The dots of case 4 rise together. What test would show whether the heat is the reason?",
+				"es": "Los puntos del caso 4 suben juntos. ¿Qué prueba mostraría si el calor es la razón?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Descriptive statistics; quality tools; process improvement",
+				"es": "Estadística descriptiva; herramientas de calidad; mejora de procesos"
+			}
+		],
+		"reading": [
+			{
+				"cite": "University of Maryland School of Nursing, NRSG 795 Biostatistics for Evidence-Based Practice, Module 11, 'Run charts', course page and answer file of 22 April 2022 (20 daily means, median 54, 10 runs)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Illowsky, B. and Dean, S., Introductory Statistics 2e, OpenStax (Rice University), 2023, section 2.2 (histograms and time series graphs, Example 2.8)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Illowsky, B. and Dean, S., Introductory Statistics 2e, OpenStax (Rice University), 2023, section 12.2 (scatter plots)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Perla, R. J., Provost, L. P. and Murray, S. K., 'The run chart: a simple analytical tool for learning from variation in healthcare processes', BMJ Quality & Safety 20, 2011, pp. 46-51, Figure 2 and Table 1",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Anhøj, J. and Olesen, A. V., 'Run Charts Revisited: A Simulation Study of Run Chart Rules for Detection of Non-Random Variation in Health Care Processes', PLOS ONE 9(11), 2014, e113825",
+				"status": "confirmed"
+			},
+			{
+				"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.3.25 'Run-Sequence Plot'",
+				"status": "confirmed"
+			}
+		]
+	}
+}

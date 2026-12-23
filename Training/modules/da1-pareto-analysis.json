@@ -1,0 +1,2434 @@
+{
+	"id": "da1-pareto-analysis",
+	"kind": "method_module",
+	"method_id": "DA1",
+	"tier": "B",
+	"wave": 1,
+	"title": {
+		"en": "Pareto chart: decide where to act (DA1); draft, not reviewed",
+		"es": "Diagrama de Pareto: decide dónde actuar (DA1); borrador, sin revisar"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Adding, multiplying and percentages. No other lesson is needed.",
+		"es": "Sumar, multiplicar y calcular porcentajes. No hace falta otra lección."
+	},
+	"outcomes": [
+		{
+			"id": "tally",
+			"bloom": "apply",
+			"text": {
+				"en": "Turn raw records into a sorted table with a running share.",
+				"es": "Convertir registros sin ordenar en una tabla ordenada con porcentaje acumulado."
+			}
+		},
+		{
+			"id": "views",
+			"bloom": "analyse",
+			"text": {
+				"en": "Compare the order by number with the order by money, and find a grouping that shows the few big rows.",
+				"es": "Comparar el orden por número con el orden por dinero y encontrar una agrupación que muestre las pocas filas grandes."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge which rows deserve the time, and which must be made safe whatever their size.",
+				"es": "Juzgar qué filas merecen el tiempo y cuáles hay que asegurar sea cual sea su tamaño."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Write a plan for a limited number of hours, with a reason for each row.",
+				"es": "Escribir un plan para un número limitado de horas, con un motivo en cada fila."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Leavengood, S. and Reeb, J. E. (Oregon State University), Statistical Process Control, Part 3: Pareto Analysis and Check Sheets, Oregon State University Extension EM 8771, January 2002, reviewed 2024, Figures 1 to 4 and Table 1",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://extension.oregonstate.edu/sites/extd8/files/catalog/auto/EM8771.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "University of South Carolina, Organizational Excellence, 'Pareto Diagram', web page, no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.sc.edu/about/offices_and_divisions/organizational_excellence/resources/facilitation/pareto_diagram.php",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Illowsky, B. and Dean, S., Introductory Statistics 2e, OpenStax (Rice University), 2023, section 1.2 (Pareto charts and the 'Other/Unknown' bar)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://openstax.org/books/introductory-statistics-2e/pages/1-2-data-sampling-and-variation-in-data-and-sampling",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Illowsky, B. and Dean, S., Introductory Statistics 2e, OpenStax (Rice University), 2023, section 1.3 (cumulative relative frequency)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://openstax.org/books/introductory-statistics-2e/pages/1-3-frequency-frequency-tables-and-levels-of-measurement",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Agency for Healthcare Research and Quality, Workflow Assessment for Health IT Toolkit, 'Pareto Chart', web page, no date printed",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://digital.ahrq.gov/health-it-tools-and-resources/evaluation-resources/workflow-assessment-health-it-toolkit/all-workflow-tools/pareto-chart",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "How strict 80 and 20 are. The University of South Carolina page looks for the few causes behind about 80% of the effect. Oregon State says that 80 and 20 are no fixed numbers. This lesson sets no 80% line.",
+			"es": "Hasta qué punto valen el 80 y el 20. La página de la Universidad de Carolina del Sur busca las pocas causas que explican cerca del 80 % del efecto. La de Oregón dice que 80 y 20 no son cifras fijas. Esta lección no traza ninguna línea en el 80 %."
+		},
+		{
+			"en": "What the bars measure. OpenStax sorts by how often something occurs. Oregon State also multiplies by the cost, and in its example the second and third places change. This lesson does both.",
+			"es": "Qué miden las barras. OpenStax ordena según la frecuencia. Oregón multiplica además por el costo, y en su ejemplo cambian el segundo y el tercer puesto. Esta lección hace las dos cosas."
+		},
+		{
+			"en": "What to do with records without a cause. OpenStax gives them their own bar and shows how large it is. The other pages do not mention them. This lesson keeps them in the total.",
+			"es": "Qué hacer con los registros sin causa. OpenStax les da una barra propia y muestra lo grande que es. Las demás páginas no los mencionan. Esta lección los deja en el total."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Counting raw records, a Pareto chart by number, by money and by place, a rate per 100, and a plan for limited hours. It also covers QU9: finding the vital few in defect data, and a grouping that hides them.",
+				"es": "Contar registros sin ordenar, un diagrama de Pareto por número, por dinero y por lugar, una tasa por cada 100 y un plan para horas limitadas. Cubre también QU9: hallar los pocos defectos vitales y una agrupación que los oculta."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Finding the cause itself (see HP27), cause-and-effect diagrams, testing whether two bars really differ, and charts over time (see DA2).",
+				"es": "Encontrar la causa en sí (consulta HP27), los diagramas de causa y efecto, comprobar si dos barras difieren de verdad y los gráficos en el tiempo (consulta DA2)."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Each ticket has one fault. In a real plant one piece can have several, and then the shares are shares of faults, not of pieces.",
+				"es": "Cada boleta tiene un solo defecto. En una planta real una pieza puede tener varios, y entonces los porcentajes son de defectos, no de piezas."
+			},
+			{
+				"en": "The cost of each fault is one average figure, and a project removes a fixed share of the faults. All the cases and their figures were made for this lesson.",
+				"es": "El costo de cada defecto es una sola cifra media, y un proyecto elimina una parte fija de los defectos. Todos los casos y sus cifras se crearon para esta lección."
+			},
+			{
+				"en": "The chart works when a few rows are much larger than the rest. When all bars are alike, it only says that this grouping does not help.",
+				"es": "El gráfico sirve cuando unas pocas filas son mucho mayores que el resto. Cuando todas las barras se parecen, solo dice que esa agrupación no ayuda."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Forty complaint tickets",
+				"es": "Cuarenta boletas de quejas"
+			},
+			"brief": {
+				"en": "A box of complaint tickets stands on your desk, in the order they came in. The sales manager wants to know what to work on first. Count the tickets by kind of fault, put the rows in order from most to fewest, then work out the running share. The chart above the table is drawn from your own figures.",
+				"es": "En tu mesa hay una caja con boletas de quejas, en el orden en que llegaron. El responsable de ventas quiere saber por dónde empezar. Cuenta las boletas por tipo de defecto, ordena las filas de más a menos y calcula el porcentaje acumulado. El gráfico que hay sobre la tabla se dibuja con tus propias cifras."
+			},
+			"sheet": [
+				{
+					"en": "Monday: 1 dent, 2 dent, 3 dent, 4 no cause written, 5 dent, 6 no cause written, 7 dent, 8 label.",
+					"es": "Lunes: 1 golpe, 2 golpe, 3 golpe, 4 sin causa escrita, 5 golpe, 6 sin causa escrita, 7 golpe, 8 etiqueta."
+				},
+				{
+					"en": "Tuesday: 9 label, 10 dent, 11 dent, 12 scratch, 13 does not fit, 14 label, 15 label, 16 label.",
+					"es": "Martes: 9 etiqueta, 10 golpe, 11 golpe, 12 arañazo, 13 no encaja, 14 etiqueta, 15 etiqueta, 16 etiqueta."
+				},
+				{
+					"en": "Wednesday: 17 does not fit, 18 dent, 19 label, 20 scratch, 21 label, 22 label, 23 scratch, 24 label.",
+					"es": "Miércoles: 17 no encaja, 18 golpe, 19 etiqueta, 20 arañazo, 21 etiqueta, 22 etiqueta, 23 arañazo, 24 etiqueta."
+				},
+				{
+					"en": "Thursday: 25 label, 26 scratch, 27 dent, 28 does not fit, 19 label, 29 scratch, 30 label, 31 label, 32 label.",
+					"es": "Jueves: 25 etiqueta, 26 arañazo, 27 golpe, 28 no encaja, 19 etiqueta, 29 arañazo, 30 etiqueta, 31 etiqueta, 32 etiqueta."
+				},
+				{
+					"en": "Friday: 33 label, 34 label, 35 label, 36 scratch, 37 dent, 38 label, 39 dent, 40 label.",
+					"es": "Viernes: 33 etiqueta, 34 etiqueta, 35 etiqueta, 36 arañazo, 37 golpe, 38 etiqueta, 39 golpe, 40 etiqueta."
+				},
+				{
+					"en": "A ticket number is used once. If the same number stands there twice, one ticket was copied twice.",
+					"es": "Cada número de boleta se usa una sola vez. Si el mismo número aparece dos veces, la boleta se copió dos veces."
+				},
+				{
+					"en": "Running share: the tickets of this row and of all rows above it, as a percentage of all tickets. Put the rows in order first.",
+					"es": "Porcentaje acumulado: las boletas de esta fila y de todas las de arriba, como porcentaje del total. Ordena primero las filas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "One ticket was copied twice, and two tickets do not say what was wrong. Customers who did not complain are not in the box.",
+				"es": "Una boleta se copió dos veces y otras dos no dicen qué fallaba. Los clientes que no se quejaron no están en la caja."
+			},
+			"task": {
+				"type": "register",
+				"register": "tickets",
+				"charts": [
+					{
+						"kind": "bars",
+						"title": {
+							"en": "Your Pareto chart: complaints by number",
+							"es": "Tu diagrama de Pareto: quejas por número"
+						},
+						"x": {
+							"en": "Kind of fault, in your order",
+							"es": "Tipo de defecto, en tu orden"
+						},
+						"y": {
+							"en": "Tickets",
+							"es": "Boletas"
+						},
+						"value": "count",
+						"line": "cum"
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "The same tickets, counted in money",
+				"es": "Las mismas boletas, contadas en dinero"
+			},
+			"brief": {
+				"en": "The finance manager has the bills for the same week and says the labels are not the problem. Work out what each kind of fault cost, put the rows in order by money and work out the running share again. Then compare the two charts: the second shows the number of tickets in the order you made for money.",
+				"es": "Quien dirige finanzas tiene las facturas de la misma semana y dice que el problema no son las etiquetas. Calcula cuánto costó cada tipo de defecto, ordena las filas por dinero y vuelve a calcular el acumulado. Después compara los dos gráficos: el segundo muestra el número de boletas en el orden que hiciste para el dinero."
+			},
+			"sheet": [
+				{
+					"en": "Label: 18 tickets, $4 each for a new label.",
+					"es": "Etiqueta: 18 boletas, 4 $ cada una por una etiqueta nueva."
+				},
+				{
+					"en": "Dent: 11 tickets, $12 each for a new cover.",
+					"es": "Golpe: 11 boletas, 12 $ cada una por una tapa nueva."
+				},
+				{
+					"en": "Scratch: 6 tickets, $6 each for touching up.",
+					"es": "Arañazo: 6 boletas, 6 $ cada uno por el retoque."
+				},
+				{
+					"en": "No fit: 3 tickets, $120 each. The product comes back and a new one is sent.",
+					"es": "No encaja: 3 boletas, 120 $ cada una. El producto vuelve y se envía otro."
+				},
+				{
+					"en": "The 2 tickets without a cause have no bill yet. They stay out of this chart, and you say so when you show it.",
+					"es": "Las 2 boletas sin causa aún no tienen factura. No entran en este gráfico, y lo dices al mostrarlo."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The bills cover repair and freight only. A customer who does not buy again is not in them.",
+				"es": "Las facturas solo cubren la reparación y el transporte. No incluyen al cliente que no vuelve a comprar."
+			},
+			"task": {
+				"type": "register",
+				"register": "money",
+				"charts": [
+					{
+						"kind": "bars",
+						"title": {
+							"en": "Your Pareto chart: complaints by money",
+							"es": "Tu diagrama de Pareto: quejas por dinero"
+						},
+						"x": {
+							"en": "Kind of fault, in your order",
+							"es": "Tipo de defecto, en tu orden"
+						},
+						"y": {
+							"en": "Cost of the week ($)",
+							"es": "Costo de la semana ($)"
+						},
+						"value": "money",
+						"line": "cum"
+					},
+					{
+						"kind": "bars",
+						"title": {
+							"en": "The same rows by number of tickets",
+							"es": "Las mismas filas por número de boletas"
+						},
+						"x": {
+							"en": "Kind of fault, in your order",
+							"es": "Tipo de defecto, en tu orden"
+						},
+						"y": {
+							"en": "Tickets",
+							"es": "Boletas"
+						},
+						"value": {
+							"label": 18,
+							"dent": 11,
+							"scratch": 6,
+							"fit": 3
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "The chart with no tall bar",
+				"es": "El gráfico sin barra alta"
+			},
+			"brief": {
+				"en": "A month later the report shows four bars of nearly the same height, one for each kind of fault. The production manager wants four teams. The inspectors also wrote down where each fault arose. Group the same sixty faults by place, put the rows in order and work out the running share.",
+				"es": "Un mes después, el informe muestra cuatro barras casi iguales, una por tipo de defecto. Quien dirige producción quiere cuatro equipos. Los inspectores anotaron además dónde surgió cada defecto. Agrupa los mismos sesenta defectos por lugar, ordena las filas y calcula el acumulado."
+			},
+			"sheet": [
+				{
+					"en": "Saw: scratch 3, dent 3, crack 2, stain 4.",
+					"es": "Sierra: arañazo 3, golpe 3, grieta 2, mancha 4."
+				},
+				{
+					"en": "Press: scratch 9, dent 8, crack 9, stain 7.",
+					"es": "Prensa: arañazo 9, golpe 8, grieta 9, mancha 7."
+				},
+				{
+					"en": "Packing: scratch 2, dent 1, crack 2, stain 1.",
+					"es": "Embalaje: arañazo 2, golpe 1, grieta 2, mancha 1."
+				},
+				{
+					"en": "Washing: scratch 2, dent 3, crack 2, stain 2.",
+					"es": "Lavado: arañazo 2, golpe 3, grieta 2, mancha 2."
+				},
+				{
+					"en": "The report by kind of fault: scratch 16, dent 15, crack 15, stain 14.",
+					"es": "El informe por tipo de defecto: arañazo 16, golpe 15, grieta 15, mancha 14."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The place is where the inspector thinks the fault arose. A tall bar says where to look. It does not say why.",
+				"es": "El lugar es donde el inspector cree que surgió el defecto. Una barra alta dice dónde mirar. No dice por qué."
+			},
+			"task": {
+				"type": "register",
+				"register": "places",
+				"charts": [
+					{
+						"kind": "bars",
+						"title": {
+							"en": "Your Pareto chart: faults by place",
+							"es": "Tu diagrama de Pareto: defectos por lugar"
+						},
+						"x": {
+							"en": "Place, in your order",
+							"es": "Lugar, en tu orden"
+						},
+						"y": {
+							"en": "Faults",
+							"es": "Defectos"
+						},
+						"value": "count",
+						"line": "cum"
+					},
+					{
+						"kind": "bars",
+						"title": {
+							"en": "The report: the same faults by kind",
+							"es": "El informe: los mismos defectos por tipo"
+						},
+						"x": {
+							"en": "Kind of fault",
+							"es": "Tipo de defecto"
+						},
+						"y": {
+							"en": "Faults",
+							"es": "Defectos"
+						},
+						"value": [
+							16,
+							15,
+							15,
+							14
+						],
+						"labels": [
+							{
+								"en": "scratch",
+								"es": "arañazo"
+							},
+							{
+								"en": "dent",
+								"es": "golpe"
+							},
+							{
+								"en": "crack",
+								"es": "grieta"
+							},
+							{
+								"en": "stain",
+								"es": "mancha"
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Thirty hours for five problems",
+				"es": "Treinta horas para cinco problemas"
+			},
+			"brief": {
+				"en": "The improvement team has 30 hours this month. Decide what happens with each problem and write why. Production waits for the press, sales waits for the labels, and the trolley is used by people who trust its brake. Whatever you choose, something that costs money has to wait.",
+				"es": "El equipo de mejora tiene 30 horas este mes. Decide qué pasa con cada problema y escribe por qué. Producción espera por la prensa, ventas espera por las etiquetas y quienes usan el carro confían en su freno. Elijas lo que elijas, algo que cuesta dinero tendrá que esperar."
+			},
+			"sheet": [
+				{
+					"en": "Project: 16 hours, and 80% fewer faults of that row.",
+					"es": "Proyecto: 16 horas, y un 80 % menos de defectos de esa fila."
+				},
+				{
+					"en": "Quick fix: 6 hours, and 40% fewer faults of that row.",
+					"es": "Arreglo rápido: 6 horas, y un 40 % menos de defectos de esa fila."
+				},
+				{
+					"en": "Check every piece before it leaves: 8 hours. No faulty piece gets out, but the fault still arises, so no money is saved.",
+					"es": "Revisar cada pieza antes de salir: 8 horas. No sale ninguna pieza defectuosa, pero el defecto sigue surgiendo, así que no se ahorra dinero."
+				},
+				{
+					"en": "Leave it for now: 0 hours, nothing changes.",
+					"es": "Dejarlo por ahora: 0 horas, nada cambia."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The 80% and the 40% are the team's guesses from earlier work. The dollar figures leave out what an accident would cost.",
+				"es": "El 80 % y el 40 % son estimaciones del equipo a partir de trabajos anteriores. Las cifras en dólares no incluyen lo que costaría un accidente."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"charts": [
+					{
+						"kind": "bars",
+						"title": {
+							"en": "Faults a month",
+							"es": "Defectos al mes"
+						},
+						"x": {
+							"en": "Row of the plan",
+							"es": "Fila del plan"
+						},
+						"y": {
+							"en": "Faults",
+							"es": "Defectos"
+						},
+						"value": {
+							"label": 30,
+							"press": 12,
+							"scratch": 20,
+							"manual": 6,
+							"bolt": 1
+						}
+					},
+					{
+						"kind": "bars",
+						"title": {
+							"en": "Cost a month",
+							"es": "Costo al mes"
+						},
+						"x": {
+							"en": "Row of the plan",
+							"es": "Fila del plan"
+						},
+						"y": {
+							"en": "Cost ($)",
+							"es": "Costo ($)"
+						},
+						"value": {
+							"label": 120,
+							"press": 480,
+							"scratch": 180,
+							"manual": 300,
+							"bolt": 60
+						}
+					}
+				],
+				"criteria": [
+					{
+						"id": "hours",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"label": {
+								"project": 16,
+								"fix": 6,
+								"hold": 8,
+								"leave": 0
+							},
+							"press": {
+								"project": 16,
+								"fix": 6,
+								"hold": 8,
+								"leave": 0
+							},
+							"scratch": {
+								"project": 16,
+								"fix": 6,
+								"hold": 8,
+								"leave": 0
+							},
+							"manual": {
+								"project": 16,
+								"fix": 6,
+								"hold": 8,
+								"leave": 0
+							},
+							"bolt": {
+								"project": 16,
+								"fix": 6,
+								"hold": 8,
+								"leave": 0
+							}
+						},
+						"text": {
+							"en": "The plan needs at most 30 hours of the team.",
+							"es": "El plan necesita como máximo 30 horas del equipo."
+						},
+						"why": {
+							"en": "Work that nobody has time for is not done.",
+							"es": "El trabajo para el que nadie tiene tiempo no se hace."
+						},
+						"show": true,
+						"max": 30
+					},
+					{
+						"id": "saving",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"label": {
+								"project": 96.0,
+								"fix": 48.0,
+								"hold": 0,
+								"leave": 0
+							},
+							"press": {
+								"project": 384.0,
+								"fix": 192.0,
+								"hold": 0,
+								"leave": 0
+							},
+							"scratch": {
+								"project": 144.0,
+								"fix": 72.0,
+								"hold": 0,
+								"leave": 0
+							},
+							"manual": {
+								"project": 240.0,
+								"fix": 120.0,
+								"hold": 0,
+								"leave": 0
+							},
+							"bolt": {
+								"project": 48.0,
+								"fix": 24.0,
+								"hold": 0,
+								"leave": 0
+							}
+						},
+						"text": {
+							"en": "The plan saves at least $450 a month.",
+							"es": "El plan ahorra al menos 450 $ al mes."
+						},
+						"why": {
+							"en": "The hours went to rows that cost little. Look at number times cost.",
+							"es": "Las horas fueron a filas que cuestan poco. Mira el número por el costo."
+						},
+						"show": true,
+						"min": 450
+					},
+					{
+						"id": "safe",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"label": {
+								"project": 0,
+								"fix": 0,
+								"hold": 0,
+								"leave": 0
+							},
+							"press": {
+								"project": 0,
+								"fix": 0,
+								"hold": 0,
+								"leave": 0
+							},
+							"scratch": {
+								"project": 0,
+								"fix": 0,
+								"hold": 0,
+								"leave": 0
+							},
+							"manual": {
+								"project": 0,
+								"fix": 0,
+								"hold": 0,
+								"leave": 0
+							},
+							"bolt": {
+								"project": 1,
+								"fix": 1,
+								"hold": 0,
+								"leave": 1
+							}
+						},
+						"text": {
+							"en": "No trolley with a loose brake bolt leaves the building.",
+							"es": "Ningún carro con un tornillo de freno flojo sale del edificio."
+						},
+						"why": {
+							"en": "One a month is the shortest bar, but a trolley that does not brake can hurt somebody. A project or a quick fix still lets some through; checking every piece does not.",
+							"es": "Uno al mes es la barra más baja, pero un carro que no frena puede herir a alguien. Un proyecto o un arreglo rápido aún deja pasar alguno; revisar cada pieza, no."
+						},
+						"max": 0
+					},
+					{
+						"id": "reasons",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 12,
+						"text": {
+							"en": "Every row has a written reason.",
+							"es": "Cada fila tiene un motivo escrito."
+						},
+						"why": {
+							"en": "A choice with no written reason cannot be checked or defended by anyone else.",
+							"es": "Nadie más puede comprobar ni defender una elección sin un motivo escrito."
+						}
+					}
+				],
+				"rivals": [
+					{
+						"label": {
+							"en": "By number of tickets",
+							"es": "Por número de boletas"
+						},
+						"cells": {
+							"label.do": "project",
+							"press.do": "fix",
+							"scratch.do": "fix",
+							"manual.do": "leave",
+							"bolt.do": "leave"
+						}
+					},
+					{
+						"label": {
+							"en": "By money alone",
+							"es": "Solo por dinero"
+						},
+						"cells": {
+							"label.do": "leave",
+							"press.do": "project",
+							"scratch.do": "fix",
+							"manual.do": "fix",
+							"bolt.do": "leave"
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 5,
+		"follow_up": true,
+		"title": {
+			"en": "New case: four carriers",
+			"es": "Caso nuevo: cuatro transportistas"
+		},
+		"brief": {
+			"en": "The store wants to drop the carrier with the most late deliveries. You have the slips and the number of deliveries. Count, put the rows in order, work out the running share, then the number of late ones per 100 deliveries. Look at both charts before you name a carrier.",
+			"es": "El almacén quiere dejar al transportista con más entregas con retraso. Tienes los avisos y el número de entregas. Cuenta, ordena las filas, calcula el acumulado y después los retrasos por cada 100 entregas. Mira los dos gráficos antes de nombrar a un transportista."
+		},
+		"sheet": [
+			{
+				"en": "Week 1: 1 North, 2 Hill, 3 North, 4 North, 5 River.",
+				"es": "Semana 1: 1 Norte, 2 Colina, 3 Norte, 4 Norte, 5 Río."
+			},
+			{
+				"en": "Week 2: 6 River, 7 North, 8 North, 9 Hill, 10 River.",
+				"es": "Semana 2: 6 Río, 7 Norte, 8 Norte, 9 Colina, 10 Río."
+			},
+			{
+				"en": "Week 3: 11 River, 12 North, 13 North, 14 River, 15 North.",
+				"es": "Semana 3: 11 Río, 12 Norte, 13 Norte, 14 Río, 15 Norte."
+			},
+			{
+				"en": "Week 4: 16 North, 17 Coast, 7 North, 18 Coast, 19 Hill, 20 River.",
+				"es": "Semana 4: 16 Norte, 17 Costa, 7 Norte, 18 Costa, 19 Colina, 20 Río."
+			},
+			{
+				"en": "Deliveries in the four weeks, late or not: North 300, River 60, Hill 100, Coast 100.",
+				"es": "Entregas en las cuatro semanas, con retraso o no: Norte 300, Río 60, Colina 100, Costa 100."
+			},
+			{
+				"en": "Late per 100 deliveries = late deliveries / all deliveries x 100.",
+				"es": "Retrasos por cada 100 entregas = entregas con retraso / todas las entregas x 100."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "One slip was copied twice. Nobody wrote down how late the deliveries were, nor which roads were closed.",
+			"es": "Un aviso se copió dos veces. Nadie anotó cuánto se retrasaron las entregas ni qué carreteras estaban cortadas."
+		},
+		"task": {
+			"type": "register",
+			"register": "late",
+			"charts": [
+				{
+					"kind": "bars",
+					"title": {
+						"en": "Your Pareto chart: late deliveries",
+						"es": "Tu diagrama de Pareto: entregas con retraso"
+					},
+					"x": {
+						"en": "Carrier, in your order",
+						"es": "Transportista, en tu orden"
+					},
+					"y": {
+						"en": "Late deliveries",
+						"es": "Con retraso"
+					},
+					"value": "count",
+					"line": "cum"
+				},
+				{
+					"kind": "bars",
+					"title": {
+						"en": "Your figures: late per 100 deliveries",
+						"es": "Tus cifras: retrasos por cada 100 entregas"
+					},
+					"x": {
+						"en": "Carrier, in your order",
+						"es": "Transportista, en tu orden"
+					},
+					"y": {
+						"en": "Late per 100 deliveries",
+						"es": "Retrasos por cada 100"
+					},
+					"value": "rate"
+				}
+			]
+		}
+	},
+	"registers": {
+		"tickets": {
+			"id": "tickets",
+			"title": {
+				"en": "Complaints of the week",
+				"es": "Quejas de la semana"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "count",
+					"kind": "number",
+					"min": 0,
+					"max": 999,
+					"width": 110,
+					"label": {
+						"en": "Tickets",
+						"es": "Boletas"
+					}
+				},
+				{
+					"id": "cum",
+					"kind": "number",
+					"min": 0,
+					"max": 100,
+					"width": 130,
+					"label": {
+						"en": "Running share (%)",
+						"es": "Acumulado (%)"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "fit",
+					"label": {
+						"en": "No fit: the lid does not close",
+						"es": "No encaja: la tapa no cierra"
+					}
+				},
+				{
+					"id": "dent",
+					"label": {
+						"en": "Dent: in the cover",
+						"es": "Golpe: en la tapa"
+					}
+				},
+				{
+					"id": "unknown",
+					"label": {
+						"en": "No cause: nothing written",
+						"es": "Sin causa: nada escrito"
+					}
+				},
+				{
+					"id": "label",
+					"label": {
+						"en": "Label: printed crooked",
+						"es": "Etiqueta: impresa torcida"
+					}
+				},
+				{
+					"id": "scratch",
+					"label": {
+						"en": "Scratch: in the paint",
+						"es": "Arañazo: en la pintura"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"label.count": {
+						"accept": [
+							18
+						],
+						"why": {
+							"en": "Go through the days once more and tick off each number.",
+							"es": "Repasa los días otra vez y tacha cada número."
+						},
+						"errors": {
+							"19": {
+								"en": "Ticket 19 stands there twice. It is one label, copied twice.",
+								"es": "La boleta 19 aparece dos veces. Es una sola etiqueta, copiada dos veces.",
+								"misconception": "counted_twice"
+							}
+						}
+					},
+					"dent.count": {
+						"accept": [
+							11
+						],
+						"why": {
+							"en": "Go through the days once more and tick off each number.",
+							"es": "Repasa los días otra vez y tacha cada número."
+						}
+					},
+					"scratch.count": {
+						"accept": [
+							6
+						],
+						"why": {
+							"en": "Go through the days once more and tick off each number.",
+							"es": "Repasa los días otra vez y tacha cada número."
+						}
+					},
+					"fit.count": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Go through the days once more and tick off each number.",
+							"es": "Repasa los días otra vez y tacha cada número."
+						}
+					},
+					"unknown.count": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Go through the days once more and tick off each number.",
+							"es": "Repasa los días otra vez y tacha cada número."
+						}
+					},
+					"label.cum": {
+						"accept": [
+							{
+								"min": 44.4,
+								"max": 45.6
+							}
+						],
+						"why": {
+							"en": "18 of 40 = 45%.",
+							"es": "18 de 40 = 45 %."
+						},
+						"errors": {
+							"47.4": {
+								"en": "That leaves out the two tickets without a cause. They are complaints too: keep them in the total and show them.",
+								"es": "Eso deja fuera las dos boletas sin causa. También son quejas: déjalas en el total y muéstralas.",
+								"misconception": "unknown_dropped"
+							}
+						}
+					},
+					"dent.cum": {
+						"accept": [
+							{
+								"min": 71.9,
+								"max": 73.1
+							}
+						],
+						"why": {
+							"en": "29 of 40 = 72.5%.",
+							"es": "29 de 40 = 72,5 %."
+						},
+						"errors": {
+							"27.5": {
+								"en": "That is the share of this row alone. The running share adds all the rows above it.",
+								"es": "Ese es el porcentaje de esta fila sola. El acumulado suma todas las filas de arriba.",
+								"misconception": "own_share"
+							},
+							"76.3": {
+								"en": "That leaves out the two tickets without a cause. They are complaints too: keep them in the total and show them.",
+								"es": "Eso deja fuera las dos boletas sin causa. También son quejas: déjalas en el total y muéstralas.",
+								"misconception": "unknown_dropped"
+							}
+						}
+					},
+					"scratch.cum": {
+						"accept": [
+							{
+								"min": 86.9,
+								"max": 88.1
+							}
+						],
+						"why": {
+							"en": "35 of 40 = 87.5%.",
+							"es": "35 de 40 = 87,5 %."
+						},
+						"errors": {
+							"15": {
+								"en": "That is the share of this row alone. The running share adds all the rows above it.",
+								"es": "Ese es el porcentaje de esta fila sola. El acumulado suma todas las filas de arriba.",
+								"misconception": "own_share"
+							},
+							"92.1": {
+								"en": "That leaves out the two tickets without a cause. They are complaints too: keep them in the total and show them.",
+								"es": "Eso deja fuera las dos boletas sin causa. También son quejas: déjalas en el total y muéstralas.",
+								"misconception": "unknown_dropped"
+							}
+						}
+					},
+					"fit.cum": {
+						"accept": [
+							{
+								"min": 94.4,
+								"max": 95.6
+							}
+						],
+						"why": {
+							"en": "38 of 40 = 95%.",
+							"es": "38 de 40 = 95 %."
+						},
+						"errors": {
+							"7.5": {
+								"en": "That is the share of this row alone. The running share adds all the rows above it.",
+								"es": "Ese es el porcentaje de esta fila sola. El acumulado suma todas las filas de arriba.",
+								"misconception": "own_share"
+							},
+							"100": {
+								"en": "That leaves out the two tickets without a cause. They are complaints too: keep them in the total and show them.",
+								"es": "Eso deja fuera las dos boletas sin causa. También son quejas: déjalas en el total y muéstralas.",
+								"misconception": "unknown_dropped"
+							}
+						}
+					},
+					"unknown.cum": {
+						"accept": [
+							{
+								"min": 99.4,
+								"max": 100.6
+							}
+						],
+						"why": {
+							"en": "40 of 40 = 100%.",
+							"es": "40 de 40 = 100 %."
+						},
+						"errors": {
+							"5": {
+								"en": "That is the share of this row alone. The running share adds all the rows above it.",
+								"es": "Ese es el porcentaje de esta fila sola. El acumulado suma todas las filas de arriba.",
+								"misconception": "own_share"
+							}
+						}
+					}
+				},
+				"rank": {
+					"accept": [
+						[
+							"label",
+							"dent",
+							"scratch",
+							"fit",
+							"unknown"
+						]
+					],
+					"why": {
+						"en": "Most tickets first: label 18, dent 11, scratch 6, no fit 3, no cause 2.",
+						"es": "Primero la que tiene más boletas: etiqueta 18, golpe 11, arañazo 6, no encaja 3, sin causa 2."
+					}
+				}
+			},
+			"rank": {
+				"by": "count",
+				"order": "desc",
+				"why_inconsistent": {
+					"en": "The rows are not in order from the largest figure to the smallest. A Pareto chart starts with the largest.",
+					"es": "Las filas no van de la cifra mayor a la menor. Un diagrama de Pareto empieza por la mayor."
+				}
+			}
+		},
+		"money": {
+			"id": "money",
+			"title": {
+				"en": "The same complaints in money",
+				"es": "Las mismas quejas en dinero"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "money",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 150,
+					"label": {
+						"en": "Cost of the week ($)",
+						"es": "Costo de la semana ($)"
+					}
+				},
+				{
+					"id": "cum",
+					"kind": "number",
+					"min": 0,
+					"max": 100,
+					"width": 130,
+					"label": {
+						"en": "Running share (%)",
+						"es": "Acumulado (%)"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "label",
+					"label": {
+						"en": "Label: printed crooked",
+						"es": "Etiqueta: impresa torcida"
+					}
+				},
+				{
+					"id": "dent",
+					"label": {
+						"en": "Dent: in the cover",
+						"es": "Golpe: en la tapa"
+					}
+				},
+				{
+					"id": "scratch",
+					"label": {
+						"en": "Scratch: in the paint",
+						"es": "Arañazo: en la pintura"
+					}
+				},
+				{
+					"id": "fit",
+					"label": {
+						"en": "No fit: the lid does not close",
+						"es": "No encaja: la tapa no cierra"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"fit.money": {
+						"accept": [
+							360
+						],
+						"why": {
+							"en": "3 tickets x $120 = $360.",
+							"es": "3 boletas x 120 $ = 360 $."
+						},
+						"errors": {
+							"120": {
+								"en": "That is the cost of one. Multiply it by the number of tickets.",
+								"es": "Ese es el costo de una sola. Multiplícalo por el número de boletas.",
+								"misconception": "one_piece_cost"
+							}
+						}
+					},
+					"dent.money": {
+						"accept": [
+							132
+						],
+						"why": {
+							"en": "11 tickets x $12 = $132.",
+							"es": "11 boletas x 12 $ = 132 $."
+						},
+						"errors": {
+							"12": {
+								"en": "That is the cost of one. Multiply it by the number of tickets.",
+								"es": "Ese es el costo de una sola. Multiplícalo por el número de boletas.",
+								"misconception": "one_piece_cost"
+							}
+						}
+					},
+					"label.money": {
+						"accept": [
+							72
+						],
+						"why": {
+							"en": "18 tickets x $4 = $72.",
+							"es": "18 boletas x 4 $ = 72 $."
+						},
+						"errors": {
+							"4": {
+								"en": "That is the cost of one. Multiply it by the number of tickets.",
+								"es": "Ese es el costo de una sola. Multiplícalo por el número de boletas.",
+								"misconception": "one_piece_cost"
+							}
+						}
+					},
+					"scratch.money": {
+						"accept": [
+							36
+						],
+						"why": {
+							"en": "6 tickets x $6 = $36.",
+							"es": "6 boletas x 6 $ = 36 $."
+						},
+						"errors": {
+							"6": {
+								"en": "That is the cost of one. Multiply it by the number of tickets.",
+								"es": "Ese es el costo de una sola. Multiplícalo por el número de boletas.",
+								"misconception": "one_piece_cost"
+							}
+						}
+					},
+					"fit.cum": {
+						"accept": [
+							{
+								"min": 59.4,
+								"max": 60.6
+							}
+						],
+						"why": {
+							"en": "360 of 600 = 60%.",
+							"es": "360 de 600 = 60 %."
+						},
+						"errors": {
+							"100": {
+								"en": "That running share follows the order by number of tickets. This chart is about money: put the most expensive row first.",
+								"es": "Ese acumulado sigue el orden por número de boletas. Este gráfico trata de dinero: pon primero la fila más cara.",
+								"misconception": "count_is_cost"
+							}
+						}
+					},
+					"dent.cum": {
+						"accept": [
+							{
+								"min": 81.4,
+								"max": 82.6
+							}
+						],
+						"why": {
+							"en": "492 of 600 = 82%.",
+							"es": "492 de 600 = 82 %."
+						},
+						"errors": {
+							"22": {
+								"en": "That is the share of this row alone. The running share adds all the rows above it.",
+								"es": "Ese es el porcentaje de esta fila sola. El acumulado suma todas las filas de arriba.",
+								"misconception": "own_share"
+							},
+							"34": {
+								"en": "That running share follows the order by number of tickets. This chart is about money: put the most expensive row first.",
+								"es": "Ese acumulado sigue el orden por número de boletas. Este gráfico trata de dinero: pon primero la fila más cara.",
+								"misconception": "count_is_cost"
+							}
+						}
+					},
+					"label.cum": {
+						"accept": [
+							{
+								"min": 93.4,
+								"max": 94.6
+							}
+						],
+						"why": {
+							"en": "564 of 600 = 94%.",
+							"es": "564 de 600 = 94 %."
+						},
+						"errors": {
+							"12": {
+								"en": "That is the share of this row alone. The running share adds all the rows above it.",
+								"es": "Ese es el porcentaje de esta fila sola. El acumulado suma todas las filas de arriba.",
+								"misconception": "own_share"
+							}
+						}
+					},
+					"scratch.cum": {
+						"accept": [
+							{
+								"min": 99.4,
+								"max": 100.6
+							}
+						],
+						"why": {
+							"en": "600 of 600 = 100%.",
+							"es": "600 de 600 = 100 %."
+						},
+						"errors": {
+							"6": {
+								"en": "That is the share of this row alone. The running share adds all the rows above it.",
+								"es": "Ese es el porcentaje de esta fila sola. El acumulado suma todas las filas de arriba.",
+								"misconception": "own_share"
+							},
+							"40": {
+								"en": "That running share follows the order by number of tickets. This chart is about money: put the most expensive row first.",
+								"es": "Ese acumulado sigue el orden por número de boletas. Este gráfico trata de dinero: pon primero la fila más cara.",
+								"misconception": "count_is_cost"
+							}
+						}
+					}
+				},
+				"rank": {
+					"accept": [
+						[
+							"fit",
+							"dent",
+							"label",
+							"scratch"
+						]
+					],
+					"why": {
+						"en": "Most money first: no fit $360, dent $132, label $72, scratch $36.",
+						"es": "Primero la más cara: no encaja 360 $, golpe 132 $, etiqueta 72 $, arañazo 36 $."
+					}
+				}
+			},
+			"rank": {
+				"by": "money",
+				"order": "desc",
+				"why_inconsistent": {
+					"en": "The rows are not in order from the largest figure to the smallest. A Pareto chart starts with the largest.",
+					"es": "Las filas no van de la cifra mayor a la menor. Un diagrama de Pareto empieza por la mayor."
+				}
+			}
+		},
+		"places": {
+			"id": "places",
+			"title": {
+				"en": "Sixty faults by the place where they arose",
+				"es": "Sesenta defectos por el lugar donde surgieron"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "count",
+					"kind": "number",
+					"min": 0,
+					"max": 999,
+					"width": 110,
+					"label": {
+						"en": "Faults",
+						"es": "Defectos"
+					}
+				},
+				{
+					"id": "cum",
+					"kind": "number",
+					"min": 0,
+					"max": 100,
+					"width": 130,
+					"label": {
+						"en": "Running share (%)",
+						"es": "Acumulado (%)"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "saw",
+					"label": {
+						"en": "Saw",
+						"es": "Sierra"
+					}
+				},
+				{
+					"id": "press",
+					"label": {
+						"en": "Press",
+						"es": "Prensa"
+					}
+				},
+				{
+					"id": "pack",
+					"label": {
+						"en": "Packing",
+						"es": "Embalaje"
+					}
+				},
+				{
+					"id": "wash",
+					"label": {
+						"en": "Washing",
+						"es": "Lavado"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"saw.count": {
+						"accept": [
+							12
+						],
+						"why": {
+							"en": "Add the four figures of this place: 3 + 3 + 2 + 4 = 12.",
+							"es": "Suma las cuatro cifras de este lugar: 3 + 3 + 2 + 4 = 12."
+						},
+						"errors": {
+							"16": {
+								"en": "That adds up one kind of fault over all places, so it is the old grouping again. Add up the four faults found at this place.",
+								"es": "Eso suma un tipo de defecto en todos los lugares, así que vuelve a la agrupación antigua. Suma los cuatro defectos hallados en este lugar.",
+								"misconception": "wrong_grouping"
+							}
+						}
+					},
+					"press.count": {
+						"accept": [
+							33
+						],
+						"why": {
+							"en": "Add the four figures of this place: 9 + 8 + 9 + 7 = 33.",
+							"es": "Suma las cuatro cifras de este lugar: 9 + 8 + 9 + 7 = 33."
+						},
+						"errors": {
+							"15": {
+								"en": "That adds up one kind of fault over all places, so it is the old grouping again. Add up the four faults found at this place.",
+								"es": "Eso suma un tipo de defecto en todos los lugares, así que vuelve a la agrupación antigua. Suma los cuatro defectos hallados en este lugar.",
+								"misconception": "wrong_grouping"
+							}
+						}
+					},
+					"pack.count": {
+						"accept": [
+							6
+						],
+						"why": {
+							"en": "Add the four figures of this place: 2 + 1 + 2 + 1 = 6.",
+							"es": "Suma las cuatro cifras de este lugar: 2 + 1 + 2 + 1 = 6."
+						},
+						"errors": {
+							"15": {
+								"en": "That adds up one kind of fault over all places, so it is the old grouping again. Add up the four faults found at this place.",
+								"es": "Eso suma un tipo de defecto en todos los lugares, así que vuelve a la agrupación antigua. Suma los cuatro defectos hallados en este lugar.",
+								"misconception": "wrong_grouping"
+							}
+						}
+					},
+					"wash.count": {
+						"accept": [
+							9
+						],
+						"why": {
+							"en": "Add the four figures of this place: 2 + 3 + 2 + 2 = 9.",
+							"es": "Suma las cuatro cifras de este lugar: 2 + 3 + 2 + 2 = 9."
+						},
+						"errors": {
+							"14": {
+								"en": "That adds up one kind of fault over all places, so it is the old grouping again. Add up the four faults found at this place.",
+								"es": "Eso suma un tipo de defecto en todos los lugares, así que vuelve a la agrupación antigua. Suma los cuatro defectos hallados en este lugar.",
+								"misconception": "wrong_grouping"
+							}
+						}
+					},
+					"press.cum": {
+						"accept": [
+							{
+								"min": 54.4,
+								"max": 55.6
+							}
+						],
+						"why": {
+							"en": "33 of 60 = 55%.",
+							"es": "33 de 60 = 55 %."
+						}
+					},
+					"saw.cum": {
+						"accept": [
+							{
+								"min": 74.4,
+								"max": 75.6
+							}
+						],
+						"why": {
+							"en": "45 of 60 = 75%.",
+							"es": "45 de 60 = 75 %."
+						},
+						"errors": {
+							"20": {
+								"en": "That is the share of this row alone. The running share adds all the rows above it.",
+								"es": "Ese es el porcentaje de esta fila sola. El acumulado suma todas las filas de arriba.",
+								"misconception": "own_share"
+							}
+						}
+					},
+					"wash.cum": {
+						"accept": [
+							{
+								"min": 89.4,
+								"max": 90.6
+							}
+						],
+						"why": {
+							"en": "54 of 60 = 90%.",
+							"es": "54 de 60 = 90 %."
+						},
+						"errors": {
+							"15": {
+								"en": "That is the share of this row alone. The running share adds all the rows above it.",
+								"es": "Ese es el porcentaje de esta fila sola. El acumulado suma todas las filas de arriba.",
+								"misconception": "own_share"
+							}
+						}
+					},
+					"pack.cum": {
+						"accept": [
+							{
+								"min": 99.4,
+								"max": 100.6
+							}
+						],
+						"why": {
+							"en": "60 of 60 = 100%.",
+							"es": "60 de 60 = 100 %."
+						},
+						"errors": {
+							"10": {
+								"en": "That is the share of this row alone. The running share adds all the rows above it.",
+								"es": "Ese es el porcentaje de esta fila sola. El acumulado suma todas las filas de arriba.",
+								"misconception": "own_share"
+							}
+						}
+					}
+				},
+				"rank": {
+					"accept": [
+						[
+							"press",
+							"saw",
+							"wash",
+							"pack"
+						]
+					],
+					"why": {
+						"en": "Most faults first: press 33, saw 12, washing 9, packing 6.",
+						"es": "Primero el lugar con más defectos: prensa 33, sierra 12, lavado 9, embalaje 6."
+					}
+				}
+			},
+			"rank": {
+				"by": "count",
+				"order": "desc",
+				"why_inconsistent": {
+					"en": "The rows are not in order from the largest figure to the smallest. A Pareto chart starts with the largest.",
+					"es": "Las filas no van de la cifra mayor a la menor. Un diagrama de Pareto empieza por la mayor."
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Thirty hours of the improvement team",
+				"es": "Treinta horas del equipo de mejora"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What you do",
+						"es": "Qué haces"
+					},
+					"choices": [
+						{
+							"id": "project",
+							"label": {
+								"en": "Project: 16 hours, 80% fewer",
+								"es": "Proyecto: 16 horas, 80 % menos"
+							}
+						},
+						{
+							"id": "fix",
+							"label": {
+								"en": "Quick fix: 6 hours, 40% fewer",
+								"es": "Arreglo rápido: 6 horas, 40 % menos"
+							}
+						},
+						{
+							"id": "hold",
+							"label": {
+								"en": "Check every piece before it leaves: 8 hours",
+								"es": "Revisar cada pieza antes de salir: 8 horas"
+							}
+						},
+						{
+							"id": "leave",
+							"label": {
+								"en": "Leave it for now",
+								"es": "Dejarlo por ahora"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 300,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "label",
+					"label": {
+						"en": "Crooked labels: 30 a month, $4 each",
+						"es": "Etiquetas torcidas: 30 al mes, 4 $ cada una"
+					}
+				},
+				{
+					"id": "press",
+					"label": {
+						"en": "Dents at the press: 12 a month, $40 each",
+						"es": "Golpes en la prensa: 12 al mes, 40 $ cada uno"
+					}
+				},
+				{
+					"id": "scratch",
+					"label": {
+						"en": "Scratches from four places: 20 a month, $9 each",
+						"es": "Arañazos de cuatro lugares: 20 al mes, 9 $ cada uno"
+					}
+				},
+				{
+					"id": "manual",
+					"label": {
+						"en": "Boxes without the manual: 6 a month, $50 each",
+						"es": "Cajas sin el manual: 6 al mes, 50 $ cada una"
+					}
+				},
+				{
+					"id": "bolt",
+					"label": {
+						"en": "Loose brake bolt on a trolley: 1 a month, $60 each",
+						"es": "Tornillo de freno flojo en un carro: 1 al mes, 60 $ cada uno"
+					}
+				}
+			]
+		},
+		"late": {
+			"id": "late",
+			"title": {
+				"en": "Late deliveries of four carriers",
+				"es": "Entregas con retraso de cuatro transportistas"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "count",
+					"kind": "number",
+					"min": 0,
+					"max": 999,
+					"width": 120,
+					"label": {
+						"en": "Late deliveries",
+						"es": "Con retraso"
+					}
+				},
+				{
+					"id": "cum",
+					"kind": "number",
+					"min": 0,
+					"max": 100,
+					"width": 130,
+					"label": {
+						"en": "Running share (%)",
+						"es": "Acumulado (%)"
+					}
+				},
+				{
+					"id": "rate",
+					"kind": "number",
+					"min": 0,
+					"max": 100,
+					"width": 160,
+					"label": {
+						"en": "Late per 100 deliveries",
+						"es": "Retrasos por cada 100"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "coast",
+					"label": {
+						"en": "Coast",
+						"es": "Costa"
+					}
+				},
+				{
+					"id": "river",
+					"label": {
+						"en": "River",
+						"es": "Río"
+					}
+				},
+				{
+					"id": "hill",
+					"label": {
+						"en": "Hill",
+						"es": "Colina"
+					}
+				},
+				{
+					"id": "north",
+					"label": {
+						"en": "North",
+						"es": "Norte"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"north.count": {
+						"accept": [
+							9
+						],
+						"why": {
+							"en": "Go through the weeks once more and tick off each number.",
+							"es": "Repasa las semanas otra vez y tacha cada número."
+						},
+						"errors": {
+							"10": {
+								"en": "Slip 7 stands there twice. It is one late delivery.",
+								"es": "El aviso 7 aparece dos veces. Es una sola entrega con retraso.",
+								"misconception": "counted_twice"
+							}
+						}
+					},
+					"river.count": {
+						"accept": [
+							6
+						],
+						"why": {
+							"en": "Go through the weeks once more and tick off each number.",
+							"es": "Repasa las semanas otra vez y tacha cada número."
+						}
+					},
+					"hill.count": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Go through the weeks once more and tick off each number.",
+							"es": "Repasa las semanas otra vez y tacha cada número."
+						}
+					},
+					"coast.count": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Go through the weeks once more and tick off each number.",
+							"es": "Repasa las semanas otra vez y tacha cada número."
+						}
+					},
+					"north.cum": {
+						"accept": [
+							{
+								"min": 44.4,
+								"max": 45.6
+							}
+						],
+						"why": {
+							"en": "9 of 20 = 45%.",
+							"es": "9 de 20 = 45 %."
+						}
+					},
+					"river.cum": {
+						"accept": [
+							{
+								"min": 74.4,
+								"max": 75.6
+							}
+						],
+						"why": {
+							"en": "15 of 20 = 75%.",
+							"es": "15 de 20 = 75 %."
+						},
+						"errors": {
+							"30": {
+								"en": "That is the share of this row alone. The running share adds all the rows above it.",
+								"es": "Ese es el porcentaje de esta fila sola. El acumulado suma todas las filas de arriba.",
+								"misconception": "own_share"
+							}
+						}
+					},
+					"hill.cum": {
+						"accept": [
+							{
+								"min": 89.4,
+								"max": 90.6
+							}
+						],
+						"why": {
+							"en": "18 of 20 = 90%.",
+							"es": "18 de 20 = 90 %."
+						},
+						"errors": {
+							"15": {
+								"en": "That is the share of this row alone. The running share adds all the rows above it.",
+								"es": "Ese es el porcentaje de esta fila sola. El acumulado suma todas las filas de arriba.",
+								"misconception": "own_share"
+							}
+						}
+					},
+					"coast.cum": {
+						"accept": [
+							{
+								"min": 99.4,
+								"max": 100.6
+							}
+						],
+						"why": {
+							"en": "20 of 20 = 100%.",
+							"es": "20 de 20 = 100 %."
+						},
+						"errors": {
+							"10": {
+								"en": "That is the share of this row alone. The running share adds all the rows above it.",
+								"es": "Ese es el porcentaje de esta fila sola. El acumulado suma todas las filas de arriba.",
+								"misconception": "own_share"
+							}
+						}
+					},
+					"north.rate": {
+						"accept": [
+							{
+								"min": 2.95,
+								"max": 3.05
+							}
+						],
+						"why": {
+							"en": "9 / 300 x 100 = 3.",
+							"es": "9 / 300 x 100 = 3."
+						},
+						"errors": {
+							"9": {
+								"en": "That is the number of late deliveries, not the number per 100. A carrier with many trips has more late ones even when it is careful.",
+								"es": "Ese es el número de retrasos, no el número por cada 100. Un transportista con muchos viajes tiene más retrasos aunque sea cuidadoso.",
+								"misconception": "count_not_rate"
+							}
+						}
+					},
+					"river.rate": {
+						"accept": [
+							{
+								"min": 9.95,
+								"max": 10.05
+							}
+						],
+						"why": {
+							"en": "6 / 60 x 100 = 10.",
+							"es": "6 / 60 x 100 = 10."
+						},
+						"errors": {
+							"6": {
+								"en": "That is the number of late deliveries, not the number per 100. A carrier with many trips has more late ones even when it is careful.",
+								"es": "Ese es el número de retrasos, no el número por cada 100. Un transportista con muchos viajes tiene más retrasos aunque sea cuidadoso.",
+								"misconception": "count_not_rate"
+							}
+						}
+					},
+					"hill.rate": {
+						"accept": [
+							{
+								"min": 2.95,
+								"max": 3.05
+							}
+						],
+						"why": {
+							"en": "3 / 100 x 100 = 3.",
+							"es": "3 / 100 x 100 = 3."
+						}
+					},
+					"coast.rate": {
+						"accept": [
+							{
+								"min": 1.95,
+								"max": 2.05
+							}
+						],
+						"why": {
+							"en": "2 / 100 x 100 = 2.",
+							"es": "2 / 100 x 100 = 2."
+						}
+					}
+				},
+				"rank": {
+					"accept": [
+						[
+							"north",
+							"river",
+							"hill",
+							"coast"
+						]
+					],
+					"why": {
+						"en": "Most late deliveries first: North 9, River 6, Hill 3, Coast 2.",
+						"es": "Primero el que tiene más retrasos: Norte 9, Río 6, Colina 3, Costa 2."
+					}
+				}
+			},
+			"rank": {
+				"by": "count",
+				"order": "desc",
+				"why_inconsistent": {
+					"en": "The rows are not in order from the largest figure to the smallest. A Pareto chart starts with the largest.",
+					"es": "Las filas no van de la cifra mayor a la menor. Un diagrama de Pareto empieza por la mayor."
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "tally",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The rows are not counted or not in order.",
+							"es": "Las filas no están contadas o no están en orden."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Counts the tickets and puts the rows in order.",
+							"es": "Cuenta las boletas y ordena las filas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:rank_ok",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.label.count",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also has every running share right, with the tickets that have no cause.",
+							"es": "Además acierta todos los acumulados, con las boletas que no tienen causa."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:rank_ok",
+									"eq": true
+								},
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "views",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Sees one order only.",
+							"es": "Solo ve un orden."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Shows that the order changes when money is counted.",
+							"es": "Muestra que el orden cambia cuando se cuenta el dinero."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:rank_ok",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also finds the grouping that shows one tall bar.",
+							"es": "Además encuentra la agrupación que muestra una barra alta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:rank_ok",
+									"eq": true
+								},
+								{
+									"metric": "s3:rank_ok",
+									"eq": true
+								},
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Follows the height of the bars and lets a dangerous row through.",
+							"es": "Sigue la altura de las barras y deja pasar una fila peligrosa."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Makes the dangerous row safe although its bar is short.",
+							"es": "Asegura la fila peligrosa aunque su barra sea baja."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.safe",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also puts the hours where they save most.",
+							"es": "Además pone las horas donde más se ahorra."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.safe",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.saving",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "There is no plan that fits the hours.",
+							"es": "No hay un plan que quepa en las horas."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Has a plan within the hours, with a reason for each row.",
+							"es": "Tiene un plan dentro de las horas, con un motivo en cada fila."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.hours",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.reasons",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "The plan meets every condition.",
+							"es": "El plan cumple todas las condiciones."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.hours",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.reasons",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.saving",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.safe",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 75,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "tally",
+					"when": {
+						"all": [
+							{
+								"metric": "rank_ok",
+								"eq": true
+							},
+							{
+								"metric": "ok.north.count",
+								"eq": true
+							},
+							{
+								"metric": "ok.river.cum",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "views",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.river.rate",
+								"eq": true
+							},
+							{
+								"metric": "ok.north.rate",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "counted_twice",
+			"title": {
+				"en": "Every line is one record",
+				"es": "Cada línea es un registro"
+			},
+			"explain": {
+				"en": "Raw records hold copies. Check the ticket numbers before you count.",
+				"es": "Los registros sin ordenar traen copias. Comprueba los números de boleta antes de contar."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.counted_twice",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "unknown_dropped",
+			"title": {
+				"en": "Records without a cause do not count",
+				"es": "Los registros sin causa no cuentan"
+			},
+			"explain": {
+				"en": "If you drop them, every other row looks larger than it is. Give them a row of their own.",
+				"es": "Si los quitas, las demás filas parecen mayores de lo que son. Dales una fila propia."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.unknown_dropped",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "own_share",
+			"title": {
+				"en": "The running share is the share of one row",
+				"es": "El acumulado es el porcentaje de una fila"
+			},
+			"explain": {
+				"en": "The running share adds up from the first row, and the last row reaches 100%.",
+				"es": "El acumulado se suma desde la primera fila, y la última llega al 100 %."
+			},
+			"exposed_by": [
+				"s1",
+				"s2",
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.own_share",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "one_piece_cost",
+			"title": {
+				"en": "The dearest piece is the dearest problem",
+				"es": "La pieza más cara es el problema más caro"
+			},
+			"explain": {
+				"en": "The cost of a problem is the cost of one piece times how often it occurs.",
+				"es": "El costo de un problema es el costo de una pieza por las veces que ocurre."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_piece_cost",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "count_is_cost",
+			"title": {
+				"en": "The most frequent fault is the most expensive one",
+				"es": "El defecto más frecuente es el más caro"
+			},
+			"explain": {
+				"en": "Sort again when you change from number to money. The order can turn round.",
+				"es": "Vuelve a ordenar cuando pasas del número al dinero. El orden puede cambiar por completo."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.count_is_cost",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "wrong_grouping",
+			"title": {
+				"en": "If the bars are equal, there are no big causes",
+				"es": "Si las barras son iguales, no hay causas grandes"
+			},
+			"explain": {
+				"en": "Equal bars may mean that you sorted by the wrong thing. Try place, shift or supplier.",
+				"es": "Unas barras iguales pueden indicar que agrupaste por el dato equivocado. Prueba con el lugar, el turno o el proveedor."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.wrong_grouping",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "tallest_first",
+			"title": {
+				"en": "The tallest bar always comes first",
+				"es": "La barra más alta siempre va primero"
+			},
+			"explain": {
+				"en": "Most tickets is not most money, and 30 labels cost less than 12 dents at the press.",
+				"es": "Más boletas no es más dinero, y 30 etiquetas cuestan menos que 12 golpes en la prensa."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.label.do",
+						"eq": "project"
+					}
+				]
+			}
+		},
+		{
+			"id": "rare_can_wait",
+			"title": {
+				"en": "What happens once a month can wait",
+				"es": "Lo que ocurre una vez al mes puede esperar"
+			},
+			"explain": {
+				"en": "A chart by number or money does not show who can get hurt. Make such a row safe first, whatever its height.",
+				"es": "Un gráfico por número o por dinero no muestra quién puede salir herido. Asegura primero esa fila, sea cual sea su altura."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.bolt.do",
+						"eq": "leave"
+					}
+				]
+			}
+		},
+		{
+			"id": "count_not_rate",
+			"title": {
+				"en": "Most late deliveries means the worst carrier",
+				"es": "Más retrasos significa el peor transportista"
+			},
+			"explain": {
+				"en": "Divide by the number of deliveries. North has the most late ones and River is late most often.",
+				"es": "Divide por el número de entregas. Norte tiene más retrasos, pero Río se retrasa con más frecuencia."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.count_not_rate",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Show a box of mixed tickets. Ask what to work on first, before anyone counts.",
+					"es": "Muestra una caja de boletas mezcladas. Pregunta por dónde empezar antes de que nadie cuente."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 1 in pairs: one reads the tickets, the other counts. Compare how each pair found the copy.",
+					"es": "Caso 1 en parejas: una persona lee las boletas y la otra cuenta. Después se compara cómo encontró la copia cada pareja."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 2 alone. Then ask who would show which chart to sales and to finance.",
+					"es": "Caso 2 de forma individual. Después pregunta qué gráfico enseñarían a ventas y cuál a finanzas."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3: the same faults, two groupings. Collect other groupings for your own site.",
+					"es": "Caso 3: los mismos defectos, dos agrupaciones. Recoge otras agrupaciones para tu propio centro."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 4 in groups, then compare plans and what each group let wait.",
+					"es": "Caso 4 en grupos; después se comparan los planes y lo que cada grupo dejó esperar."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "New case alone, without help.",
+					"es": "Caso nuevo de forma individual, sin ayuda."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Two people count the same box and get different totals. What was not agreed beforehand?",
+				"es": "Dos personas cuentan la misma caja y obtienen totales distintos. ¿Qué no se acordó antes?"
+			},
+			{
+				"en": "After the project the tallest bar is gone and the chart looks the same as before, with new names. Did the project help? How would you show it?",
+				"es": "Después del proyecto, la barra más alta ha desaparecido y el gráfico se ve igual que antes, con otros nombres. ¿Ayudó el proyecto? ¿Cómo lo mostrarías?"
+			},
+			{
+				"en": "Which row in your plan of case 4 waits, and who has to be told?",
+				"es": "¿Qué fila de tu plan del caso 4 espera y a quién hay que avisar?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Quality tools; improvement projects; descriptive statistics",
+				"es": "Herramientas de calidad; proyectos de mejora; estadística descriptiva"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Leavengood, S. and Reeb, J. E. (Oregon State University), Statistical Process Control, Part 3: Pareto Analysis and Check Sheets, Oregon State University Extension EM 8771, January 2002, reviewed 2024, Figures 1 to 4 and Table 1",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of South Carolina, Organizational Excellence, 'Pareto Diagram', web page, no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Illowsky, B. and Dean, S., Introductory Statistics 2e, OpenStax (Rice University), 2023, section 1.2 (Pareto charts and the 'Other/Unknown' bar)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Illowsky, B. and Dean, S., Introductory Statistics 2e, OpenStax (Rice University), 2023, section 1.3 (cumulative relative frequency)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Agency for Healthcare Research and Quality, Workflow Assessment for Health IT Toolkit, 'Pareto Chart', web page, no date printed",
+				"status": "confirmed"
+			}
+		]
+	}
+}
