@@ -20,9 +20,13 @@ const Draws=preload("res://game/sim/draws.gd")
 ## The customer markets (#123). Allocation rule: the step's demand splits between markets by weight, then each
 ## market's orders are shared only among the firms that pursue it. A customer pays the firm's price times
 ## `percent` and wants delivery `sooner` minutes before a normal due time.
-const MARKETS=[{"name":"Trade accounts","weight":3,"percent":100,"sooner":0},{"name":"Urgent buyers","weight":2,"percent":120,"sooner":40}]
+const MARKETS=[{"name":"Trade accounts","weight":3,"percent":100,"sooner":0},{"name":"Urgent buyers","weight":2,"percent":120,"sooner":20}]
 ## Shared outside events (#131). A new RULES number means two results are not comparable.
-const RULES=2 # 2: a late order pays Model.MARKET_LATE_PERCENT of its price
+const RULES=3 # 2: a late order pays Model.MARKET_LATE_PERCENT of its price. 3: due times a shop can meet unaided
+## A shift's orders fall due one at a time from FIRST_DUE. Campaign orders come 20 minutes apart, which a player meets
+## by stepping in; nobody can in a market, where the starting shop finishes one about every 30 minutes.
+const FIRST_DUE=86
+const DUE_EVERY=45
 const SWING_PERCENT=25
 const LATE_CHANCE=0.1
 const LATE_MINUTES=110
@@ -180,7 +184,7 @@ static func book(firm: Dictionary, counts: Array) -> void:
 			var job: Dictionary=model.s.jobs[slot]
 			job.market=m
 			job.price=roundi(firm.price*MARKETS[m].percent/100.0)
-			job.due-=MARKETS[m].sooner
+			job.due=model.shift_start()+FIRST_DUE+(slot-first)*DUE_EVERY-MARKETS[m].sooner
 			slot+=1
 
 static func run(firm: Dictionary, minutes: int) -> String:

@@ -81,6 +81,7 @@ func run() -> void:
 	await start_over()
 	await damaged()
 	formats()
+	older_rules()
 	if failures.is_empty(): print("PASS: ACC-3680 market save %d checks" % checks)
 	quit(0 if failures.is_empty() else 1)
 
@@ -171,3 +172,18 @@ func formats() -> void:
 		out.store_var({"version":version,"teams":2})
 		out.close()
 		check((Session.read(path)!=null)==(version==1),"Version %d is %s." % [version,"read" if version==1 else "refused"])
+
+## A market saved before the due times changed (rules 2) opens, keeps the due times it promised, and plays on.
+func older_rules() -> void:
+	var store=Session.new()
+	store.folder=folder.path_join("rules2")
+	store.market=MarketPanel.opening()
+	store.market.advance(Model.SHIFT_LENGTH)
+	store.market.report.rules=2
+	var jobs: Array=store.market.firms[0].model.s.jobs
+	for index in jobs.size(): jobs[index].due=86+index*20
+	check(store.save_local(),"the older market is written")
+	var opened=Session.open_local(store.folder)
+	check(opened.market!=null and opened.market.report.rules==2 and range(jobs.size()).all(func(index): return int(opened.market.firms[0].model.s.jobs[index].due)==86+index*20),"it opens with the due times it had")
+	opened.market.advance(Model.SHIFT_LENGTH)
+	check(opened.market.report.rules==3 and opened.market.firms[0].model.validate_state(),"it plays on under the new rules")
