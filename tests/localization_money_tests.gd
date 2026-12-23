@@ -200,7 +200,8 @@ func legacy_screens():
 	await settle()
 	check(game.metrics.text.contains("123.456\u00a0$ en caja") and game.metrics.text.contains("abiertos"),"Spanish metrics: "+game.metrics.text)
 	spanish_money(game.metrics.text,"metrics")
-	check(game.compare.text.begins_with("MODO FANTASMA") or game.compare.text.begins_with("FANTASMA"),"Spanish Ghost line: "+game.compare.text)
+	check(game.compare.text.begins_with("MODO GHOST") or game.compare.text.begins_with("GHOST"),"Spanish Ghost line: "+game.compare.text)
+	for table in L.TABLES: check(table.values().all(func(words): return not str(words).to_lower().contains("fantasma")),"the saved copy has one name in Spanish, Ghost, as on its button")
 	check(game.mission.text.contains("Turno "),"Spanish mission line: "+game.mission.text)
 	spanish_money(game.business_text.text,"business text")
 	# Shift report.

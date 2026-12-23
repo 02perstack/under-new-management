@@ -133,7 +133,7 @@
 				"es": "Seis prensas, tres averías"
 			},
 			"brief": {
-				"en": "The maintenance planner has the log of six presses. Three have failed and three are still running. Work out MTBF and the failure rate per 1000 hours. Sales will plan spare parts from your number.",
+				"en": "The maintenance planner has the log of six presses. Three have failed and three are still running. Work out MTBF and the failure rate per 1000 hours. Purchasing will plan spare parts from your number.",
 				"es": "El planificador de mantenimiento tiene el registro de seis prensas. Tres han fallado y tres siguen en marcha. Calcula el MTBF y la tasa de fallos por 1000 horas. Compras planificará repuestos con tu cifra."
 			},
 			"sheet": [

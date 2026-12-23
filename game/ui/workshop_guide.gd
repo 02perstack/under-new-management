@@ -151,8 +151,8 @@ func after_tick() -> bool:
 	var minute: int=game.model.s.minute
 	if minute not in exercise.outage: return false
 	game.running=false
-	game.set_status("Assembly is offline. Inspect a commitment before deciding how to respond." if minute==exercise.outage[0] else
-		"Assembly is back. Check what changed and record how you will recover.")
+	game.set_status(L.t("Assembly is offline. Inspect a commitment before deciding how to respond." if minute==exercise.outage[0] else
+		"Assembly is back. Check what changed and record how you will recover."))
 	game.refresh()
 	return true
 
@@ -168,22 +168,23 @@ func _process(_delta: float) -> void:
 	var minute: int=game.model.s.minute
 	var first: Dictionary=game.model.s.jobs[exercise.orders[0]]
 	if prediction_available() and not exercise.notes.has("prediction"):
-		show_prompt("Your First Shift Away","No electrical kits are available. %s is due at minute %d. Predict the effect of buying now or giving a lead purchasing authority." % [first.name,first.due],"prediction")
+		show_prompt("Your First Shift Away",L.f("No electrical kits are available. %s is due at minute %d. Predict the effect of buying now or giving a lead purchasing authority.",[L.job(first.name),first.due]),"prediction")
 	elif minute<exercise.outage[0]:
-		show_prompt("Set the shift plan","Choose coverage and purchasing authority in Business, or buy the kits yourself in Inventory. Record your choice before the disruption.", "decision")
+		show_prompt("Set the shift plan",L.t("Choose coverage and purchasing authority in Business, or buy the kits yourself in Inventory. Record your choice before the disruption."), "decision")
 	elif minute<exercise.outage[1]:
-		show_prompt("Assembly outage","Assembly is offline until minute %d. Inspect the order and decide whether to protect a promise, coach the setup, or wait for recovery." % exercise.outage[1],"recovery")
+		show_prompt("Assembly outage",L.f("Assembly is offline until minute %d. Inspect the order and decide whether to protect a promise, coach the setup, or wait for recovery.",exercise.outage[1]),"recovery")
 	else:
-		show_prompt("Recover the promises","Assembly is back. Inspect the evidence and record your response. At shift close compare on-time delivery, cash and rework with Ghost.","recovery")
+		show_prompt("Recover the promises",L.t("Assembly is back. Inspect the evidence and record your response. At shift close compare on-time delivery, cash and rework with Ghost."),"recovery")
 
 func show_prompt(title: String, text: String, key: String) -> void:
+	title=L.t(title)
 	if heading.text!=title: heading.text=title
 	if instruction.text!=text:
 		instruction.text=text
 		fit.call_deferred()
 	note_key=key
 	var action="Edit" if guide().notes.has(key) else "Record"
-	note_button.text="%s %s" % [action,key]
+	note_button.text=L.t("%s %s" % [action,key])
 	instruction.show()
 	evidence_button.show()
 	note_button.show()
@@ -320,7 +321,7 @@ func open_note(key: String) -> void:
 		exercise.notes[key]=answer
 		game.save_game(3)
 		dialog.queue_free()
-		game.set_status("%s recorded for this workshop." % key.capitalize())
+		game.set_status(L.f("%s recorded for this workshop.",[L.t(key.capitalize())]))
 		if key=="debrief" or exercise.kind in [GuideState.RUSH,GuideState.TRANSFER]: game.show_report()
 	)
 	dialog.canceled.connect(dialog.queue_free)
