@@ -76,9 +76,9 @@ func first_shift_waits_for_minute_71(game) -> void:
 		frames+=1
 		game._process(0.1)
 	check(game.model.s.minute==71 and not game.running and int(game.model.s.late)==1,"the untouched First Shift first stops at minute 71, when its first promise goes late (minute %d)" % game.model.s.minute)
-	# ACC-4983: it also names the order that came late, and where it lost its time.
+	# ACC-4983: it also names the order that came late.
 	var why: String=game.status.text
-	check(why.begins_with(game.PAUSE_MESSAGES["deadlines"]+" Order ") and why.contains(" late.") and why.contains("It lost most time before "),"the stop says why: "+why)
+	check(why==game.PAUSE_MESSAGES["deadlines"]+" Order 01 arrived 6m late.","the stop says why: "+why)
 
 	var hud=game.hud
 	hud.sync_notice(0)

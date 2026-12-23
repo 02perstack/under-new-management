@@ -150,7 +150,11 @@ func working_shop() -> void:
 	better.place(1,Vector2i(1,5),1)
 	for minute in better.shift_limit(): better.tick()
 	check(better.on_time()>game.model.on_time(),"a shorter walk to Assembly keeps %d promises, not %d" % [better.on_time(),game.model.on_time()])
+	# ACC-4983: the pause for a late delivery names the order and its step, from the same record.
+	var pause: String=Insights.arrived_late(game.model)
+	check(pause.begins_with("Order ") and pause.contains(" late.") and pause.contains("It lost most time before "),"the late order and where it lost its time: "+pause)
 	for job in game.model.s.jobs: job.trace=[]
+	check(not Insights.arrived_late(game.model).contains("lost most time"),"without a record the pause blames no step")
 	check(Insights.late_waits(game.model).is_empty() and not Insights.cause(game.model).contains("lost most time"),"without a record no step is blamed")
 
 ## ACC-4980: a second shift without sheet stock. Three late orders of the first shift have left, six new ones never started.
