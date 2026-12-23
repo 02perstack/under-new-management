@@ -677,8 +677,8 @@
 					"es": "Fila central: 50 m al muelle, 40 m al estante, 3 sitios. Fila del muelle: 20 m y 70 m, 6 sitios."
 				},
 				{
-					"en": "Labels: their pick place holds 60 boxes. 12 are there and 20 are on their way.",
-					"es": "Etiquetas: en su sitio de picking caben 60 cajas. Hay 12 y vienen 20."
+					"en": "Labels: their pick place holds 60 boxes. 12 are there and 20 are on their way. The pick places of the other goods are full.",
+					"es": "Etiquetas: en su sitio de picking caben 60 cajas. Hay 12 y vienen 20. Los sitios de picking de las demás cargas están llenos."
 				},
 				{
 					"en": "The chemical store has a spill tray. The hold area is for goods that quality has not checked.",
@@ -1263,7 +1263,7 @@
 						},
 						"errors": {
 							"30": {
-								"en": "20 are already on their way. With 30 more, 62 units would arrive at a place for 50.",
+								"en": "20 are already on their way. With 30 more there would be 62 units in a place for 50.",
 								"es": "Ya vienen 20. Con 30 más habría 62 unidades en un sitio para 50.",
 								"misconception": "forget_on_the_way"
 							},
