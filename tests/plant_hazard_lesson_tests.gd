@@ -5,6 +5,9 @@ const Ui=preload("res://game/ui/plant_hazard_ui.gd")
 const CasesUi=preload("res://game/ui/method_cases_ui.gd")
 const L=preload("res://game/ui/localization.gd")
 const LegalBasis=preload("res://game/sim/safety_basis.gd")
+const Safety=preload("res://game/sim/safety_incidents.gd")
+const PageChart=preload("res://game/ui/page_chart.gd")
+const Lesson=preload("res://game/sim/hazard_lesson.gd")
 
 ## Modules with three university or institute sources recorded. Pinned by name, so losing a source shows up here.
 const SOURCED=["cm5-service-level","crm1-crew-resource-management","fi4-break-even","fi5-capital-budgeting","hop27-human-performance","hp11-safety-quality-cost-tradeoff","hp12-target-gaming","hp27-problem-analysis","hp27-safety-ii-resilience","hp3-precursor-severity","hp4-critical-control-verification","hp5-demand-driven-buffers","hp8-bad-news-up","hp9-operator-early-fault-finding","le13-takt-line-balancing","le16-oee","le2-eight-wastes","le4-standard-work","lr35-union-organizing-decision","ma1-asset-criticality","ma10-run-to-failure","ma11-reliability-block-diagrams","ma12-mtbf-mttr","ma2-rcm","ma3-fmeca","ma4-risk-based-inspection","ma5-tpm-six-losses","ma6-autonomous-maintenance","ma7-condition-based","ma8-monitoring-technique","ma9-pm-optimisation","qu1-control-charts","qu2-process-capability","qu3-gauge-study","sa1-hierarchy-of-controls","sa2-risk-matrix","sa24-machine-guarding","sa25-electrical-safety","sa26-work-at-height","sa27-confined-space","sa28-lifting-operations","sa3-job-safety-analysis","sa4-human-performance-learning","sa7-energy-isolation","sa8-permit-to-work","su1-reorder-eoq","su2-abc-xyz","su3-demand-forecasting","su4-forecast-accuracy","us10-tariff-cost","us11-workers-comp-two-states","us9-overtime-pay","wa11-mobile-plant-and-people"]
@@ -36,6 +39,35 @@ func basis_versions(game, cases: Array) -> void:
 	Ui.show_case(game,entry.id,-1,[entry])
 	check(game.report_text.text.contains("You answered this on version 1 of its sources. They are now version 2, so read it again."),"a player who answered the old version is told")
 	check(game.report_text.text.contains("Sources, version 2") and not LegalBasis.unchanged({}),"the lesson names its version, and a lesson without one is never current")
+
+## ACC-4604 to ACC-4619: the player sees what was counted for the chosen response, and nothing where nothing was played.
+func measured_result(entry: Dictionary, chosen: Dictionary, shown: String) -> void:
+	if not Lesson.playable(entry):
+		check(not shown.contains("Measured in the simulation"),str(entry.id)+" claims no measured result")
+		return
+	var out: Dictionary=Lesson.results(entry)[entry.responses.find(chosen)]
+	var fact: String=Lesson.shown(entry)[0]
+	check(shown.contains("Measured in the simulation") and shown.contains("- %s: %d (" % [Lesson.FACTS[fact],out[fact]]),str(entry.id)+" shows the measured result of the chosen response")
+
+## The chart holds the same figures as the text, one row per fact, with each response's own marker; no chart before choosing.
+func charts(game, cases: Array) -> void:
+	var drawn:=func() -> Array: return game.session_panels.briefing.get_children().filter(func(part): return part.get_script()==PageChart and not part.is_queued_for_deletion())
+	for entry in cases.filter(func(e): return e.id in ["machine-guarding","fatigue-in-roster"]):
+		Ui.show_case(game,entry.id,-1,cases)
+		check(drawn.call().is_empty(),entry.id+" draws nothing before an answer")
+		Ui.show_case(game,entry.id,1,cases)
+		check(drawn.call().size()==1,entry.id+" draws one chart after an answer")
+		if drawn.call().is_empty(): continue
+		var chart=drawn.call()[0]
+		var expected: Array=Lesson.results(entry)
+		check(chart.data.rows.size()==Lesson.shown(entry).size() and range(3).all(func(i): return chart.data.rows[0].values[i]==expected[i][Lesson.shown(entry)[0]]),entry.id+" charts what was measured")
+		check(chart.data.answers==entry.responses.map(func(r): return str(r.label)) and chart.legend.map(func(mark): return mark[1])==[0,1,2],entry.id+" names each response with its own marker")
+		check(chart.legend[1][2].begins_with("Your choice: ") and not chart.legend[0][2].begins_with("Your choice"),entry.id+" marks the player's own answer")
+		check(game.report_text.get_meta("story",false),entry.id+" keeps its text open in a small window")
+		var page: String=game.report_text.text
+		check(page.find(str(entry.responses[1].debrief))<page.find(str(entry.situation)),entry.id+" gives the answer before the case the player has already read")
+	Ui.show_case(game,"near-miss-learning",0,cases)
+	check(drawn.call().is_empty(),"a lesson that is not played draws no chart")
 
 func run() -> void:
 	L.install()
@@ -91,8 +123,18 @@ func run() -> void:
 		check(shown.contains(str(entry.follow_up.principle)) and shown.contains("federal OSHA") and shown.contains("New South Wales") and shown.contains("not legal advice"),str(entry.id)+" shows the follow-up and labelled sources")
 		check(entry.sources.all(func(s): return shown.contains(str(s.url)) and shown.contains(str(s.type))),str(entry.id)+" shows each source's link and type")
 		check(link(game,L.t("Try another response"))!=null,str(entry.id)+" lets the learner weigh another response")
+		measured_result(entry,bad,shown)
+	check(cases.filter(func(e): return Lesson.playable(e)).size()==24,"24 lessons show a measured result")
+	charts(game,cases)
 	basis_versions(game,cases)
 	L.select_locale("es")
+	for fact in Lesson.FACTS: check(L.has_spanish(Lesson.FACTS[fact]),"the fact '%s' has Spanish" % fact)
+	for hazard in Safety.REPORT_HAZARDS: check(L.has_spanish(hazard),"the hazard '%s' has Spanish" % hazard)
+	var heat: Dictionary=cases.filter(func(e): return e.id=="heat-and-deadline")[0]
+	var floor_before: String=JSON.stringify(game.model.s)
+	Ui.show_case(game,"heat-and-deadline",2,cases)
+	check(game.report_text.text.contains("Medido en la simulación") and game.report_text.text.contains(str(heat.sim.es.note)) and not game.report_text.text.contains("Minutes"),"the measured result reads in Spanish")
+	check(JSON.stringify(game.model.s)==floor_before,"playing a lesson leaves the player's own business as it was")
 	Ui.show_case(game,str(cases[0].id),0,cases)
 	check(game.report_text.text.contains(str(cases[0].responses[0].es.benefit)) and game.report_text.text.contains("Nueva Gales del Sur"),"the benefit, cost and places read in Spanish")
 	Ui.show_case(game,str(cases[0].id),-1,cases)
