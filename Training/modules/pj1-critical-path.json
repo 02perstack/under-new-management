@@ -1563,15 +1563,15 @@
 				{
 					"id": "out",
 					"label": {
-						"en": "Old press out: 6 h, after lock power off. Up to 2 h less, $90 an hour.",
-						"es": "Sacar la vieja: 6 h, después de cortar energía. Hasta 2 h menos, 90 $ por hora."
+						"en": "Old press out: 6 h. Waits for: lock power off. Up to 2 h less, $90 an hour.",
+						"es": "Sacar la vieja: 6 h. Espera a: cortar energía. Hasta 2 h menos, 90 $ por hora."
 					}
 				},
 				{
 					"id": "floor",
 					"label": {
-						"en": "Mend floor: 16 h, after old press out. Up to 4 h less, $120 an hour.",
-						"es": "Reparar piso: 16 h, después de sacar la vieja. Hasta 4 h menos, 120 $ por hora."
+						"en": "Mend floor: 16 h. Waits for: old press out. Up to 4 h less, $120 an hour.",
+						"es": "Reparar piso: 16 h. Espera a: sacar la vieja. Hasta 4 h menos, 120 $ por hora."
 					}
 				},
 				{
@@ -1584,36 +1584,36 @@
 				{
 					"id": "cable",
 					"label": {
-						"en": "Lay cable: 8 h, after lock power off. Up to 4 h less, $45 an hour.",
-						"es": "Tender cable: 8 h, después de cortar energía. Hasta 4 h menos, 45 $ por hora."
+						"en": "Lay cable: 8 h. Waits for: lock power off. Up to 4 h less, $45 an hour.",
+						"es": "Tender cable: 8 h. Espera a: cortar energía. Hasta 4 h menos, 45 $ por hora."
 					}
 				},
 				{
 					"id": "panel",
 					"label": {
-						"en": "Build panel: 20 h, after unpack press. Up to 3 h less, $70 an hour.",
-						"es": "Armar tablero: 20 h, después de desembalar. Hasta 3 h menos, 70 $ por hora."
+						"en": "Build panel: 20 h. Waits for: unpack press. Up to 3 h less, $70 an hour.",
+						"es": "Armar tablero: 20 h. Espera a: desembalar. Hasta 3 h menos, 70 $ por hora."
 					}
 				},
 				{
 					"id": "place",
 					"label": {
-						"en": "Set press: 5 h, after mend floor and unpack press. Up to 1 h less, $200 an hour.",
-						"es": "Poner prensa: 5 h, después de reparar piso y desembalar. Hasta 1 h menos, 200 $ por hora."
+						"en": "Set press: 5 h. Waits for: mend floor, unpack press. Up to 1 h less, $200 an hour.",
+						"es": "Poner prensa: 5 h. Espera a: reparar piso, desembalar. Hasta 1 h menos, 200 $ por hora."
 					}
 				},
 				{
 					"id": "wire",
 					"label": {
-						"en": "Connect: 4 h, after set press and lay cable and build panel. Up to 1 h less, $150 an hour.",
-						"es": "Conectar: 4 h, después de poner prensa y tender cable y armar tablero. Hasta 1 h menos, 150 $ por hora."
+						"en": "Connect: 4 h. Waits for: set press, lay cable, build panel. Up to 1 h less, $150 an hour.",
+						"es": "Conectar: 4 h. Espera a: poner prensa, tender cable, armar tablero. Hasta 1 h menos, 150 $ por hora."
 					}
 				},
 				{
 					"id": "test",
 					"label": {
-						"en": "Test run: 5 h, after connect. Up to 3 h less, $20 an hour.",
-						"es": "Prueba: 5 h, después de conectar. Hasta 3 h menos, 20 $ por hora."
+						"en": "Test run: 5 h. Waits for: connect. Up to 3 h less, $20 an hour.",
+						"es": "Prueba: 5 h. Espera a: conectar. Hasta 3 h menos, 20 $ por hora."
 					}
 				}
 			],
@@ -1678,57 +1678,57 @@
 				{
 					"id": "old",
 					"label": {
-						"en": "Old oven out: 4 h, crane. After cool down and lock.",
-						"es": "Sacar el horno viejo: 4 h, grúa. Después de enfriar y bloquear."
+						"en": "Old oven out: 4 h, crane. Waits for: cool down and lock.",
+						"es": "Sacar el horno viejo: 4 h, grúa. Espera a: enfriar y bloquear."
 					}
 				},
 				{
 					"id": "duct",
 					"label": {
-						"en": "New air duct: 6 h, own crew. After cool down and lock.",
-						"es": "Conducto de aire nuevo: 6 h, equipo propio. Después de enfriar y bloquear."
+						"en": "New air duct: 6 h, own crew. Waits for: cool down and lock.",
+						"es": "Conducto de aire nuevo: 6 h, equipo propio. Espera a: enfriar y bloquear."
 					}
 				},
 				{
 					"id": "roof",
 					"label": {
-						"en": "Fan onto the roof: 3 h, crane. After cool down and lock.",
-						"es": "Ventilador al techo: 3 h, grúa. Después de enfriar y bloquear."
+						"en": "Fan onto the roof: 3 h, crane. Waits for: cool down and lock.",
+						"es": "Ventilador al techo: 3 h, grúa. Espera a: enfriar y bloquear."
 					}
 				},
 				{
 					"id": "new",
 					"label": {
-						"en": "New oven in: 4 h, crane. After old oven out.",
-						"es": "Meter el horno nuevo: 4 h, grúa. Después de sacar el horno viejo."
+						"en": "New oven in: 4 h, crane. Waits for: old oven out.",
+						"es": "Meter el horno nuevo: 4 h, grúa. Espera a: sacar el horno viejo."
 					}
 				},
 				{
 					"id": "panel",
 					"label": {
-						"en": "Rewire the panel: 7 h, electrician. After cool down and lock.",
-						"es": "Recablear el tablero: 7 h, electricista. Después de enfriar y bloquear."
+						"en": "Rewire the panel: 7 h, electrician. Waits for: cool down and lock.",
+						"es": "Recablear el tablero: 7 h, electricista. Espera a: enfriar y bloquear."
 					}
 				},
 				{
 					"id": "join",
 					"label": {
-						"en": "Connect the oven: 3 h, electrician. After new oven in and rewire the panel.",
-						"es": "Conectar el horno: 3 h, electricista. Después de meter el horno nuevo y recablear el tablero."
+						"en": "Connect the oven: 3 h, electrician. Waits for: new oven in, rewire the panel.",
+						"es": "Conectar el horno: 3 h, electricista. Espera a: meter el horno nuevo, recablear el tablero."
 					}
 				},
 				{
 					"id": "fan",
 					"label": {
-						"en": "Connect the fan: 2 h, electrician. After fan onto the roof and new air duct.",
-						"es": "Conectar el ventilador: 2 h, electricista. Después de ventilador al techo y conducto de aire nuevo."
+						"en": "Connect the fan: 2 h, electrician. Waits for: fan onto the roof, new air duct.",
+						"es": "Conectar el ventilador: 2 h, electricista. Espera a: ventilador al techo, conducto de aire nuevo."
 					}
 				},
 				{
 					"id": "burn",
 					"label": {
-						"en": "Hot test: 4 h, own crew. After connect the oven and connect the fan.",
-						"es": "Prueba en caliente: 4 h, equipo propio. Después de conectar el horno y conectar el ventilador."
+						"en": "Hot test: 4 h, own crew. Waits for: connect the oven, connect the fan.",
+						"es": "Prueba en caliente: 4 h, equipo propio. Espera a: conectar el horno, conectar el ventilador."
 					}
 				}
 			]
