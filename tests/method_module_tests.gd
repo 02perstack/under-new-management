@@ -237,7 +237,7 @@ func people_modules() -> void:
 			"good":[{"contain.action":"hold","interact.action":"swap","revision.action":"drawing","gauge.action":"master"},{"contain.action":"quar","interact.action":"seat","revision.action":"swap","gauge.action":"master"}],
 			"bad":{"contain":{"contain.action":"ship"},"test":{"gauge.action":"retrain"},"hours":{"interact.action":"swap","revision.action":"swap"}}},
 		# Härgestam et al. 2013, BMJ Open 3(10) e003525: 319 call-outs, 45 closed loops, 14%. Ryan et al. 2025, WestJEM 26(6): 13 of 21 blood orders, 61.9%.
-		"crm1-crew-resource-management":{"figures":["o1",{"closed_share":14.1,"per_loop":7.1,"blood_closed":61.9}],
+		"crm1-crew-resource-management":{"figures":["o1",{"received":45.0,"closed_share":14.1,"per_loop":7.1,"blood_closed":61.9}],
 			"good":[{"first.who":"lead","query.who":"deputy","crane.who":"sup","brief.who":"lead","first.how":"loop","query.how":"two","crane.how":"two","brief.how":"signed"},{"first.who":"sup","query.who":"lead","crane.who":"deputy","brief.who":"s2","first.how":"signed","query.how":"two","crane.how":"two","brief.how":"loop"}],
 			"bad":{"release":{"crane.who":"s2"},"check":{"crane.how":"assume"},"loop":{"brief.how":"once"},"load":{"query.who":"sup"}}},
 		# Tucker and Edmondson 2003, California Management Review 45(2): 194 failures, 166 problems, 86%.
