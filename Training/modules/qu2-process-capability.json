@@ -58,7 +58,7 @@
 			"type": "university",
 			"url": "https://extension.oregonstate.edu/sites/extd8/files/documents/em9111.pdf",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "Steiner, S., Abraham, B. and MacKay, J. (University of Waterloo), Understanding Process Capability Indices, Institute for Improvement of Quality and Productivity, sections 2 to 4 (Pilot OD example), undated; research report, not shown as peer reviewed",
@@ -66,7 +66,7 @@
 			"type": "university",
 			"url": "https://sas.uwaterloo.ca/~shsteine/papers/cap.pdf",
 			"jurisdiction": "Canada",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "Hardt, D. and Boning, D. (Massachusetts Institute of Technology), 2.830J Control of Manufacturing Processes, Spring 2008, Lecture 8: Process Capability and Alternative SPC Methods, MIT OpenCourseWare",
@@ -82,7 +82,7 @@
 			"type": "government",
 			"url": "https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		}
 	],
 	"scope": {
