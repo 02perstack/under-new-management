@@ -1,5 +1,9 @@
 # Review policy
 
+**For trainers, subject experts and lesson authors.** What the labels "draft", "not reviewed" and "reviewed" mean in this project, and who may apply them.
+
+**Today no lesson has been reviewed by a qualified person.** If you could review one, please [open an issue](https://github.com/02perstack/under-new-management/issues/new/choose) and say what you are qualified to check.
+
 Status: approved by the project owner on 16 December 2026. Where `docs/METHOD_MODULES.md` or
 `docs/planning/college-level-standard.md` disagree with this policy, this policy applies.
 

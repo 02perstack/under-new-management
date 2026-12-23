@@ -6,7 +6,7 @@ body:
     id: who
     attributes:
       label: Who needs it and why
-      description: For example, "A trainer running a workshop needs to..." Do not include personal or client data.
+      description: For example, "A trainer running a workshop needs to..." This page is public, so leave out personal and client data.
     validations:
       required: true
   - type: textarea

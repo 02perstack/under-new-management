@@ -1,14 +1,16 @@
 # Security policy
 
-Under New Management: A Matter of Process is a development preview. No packaged release has been published, so no version is formally supported. Reports against `main` are welcome.
+**For anyone who has found a security problem.** This page says how to report it privately and what counts.
+
+Under New Management: A Matter of Process is a development preview. No release has been published, so no version is formally supported. Reports against `main` are welcome.
 
 ## Report a problem privately
 
-Use GitHub's private reporting: open the repository's **Security** tab and choose **Report a vulnerability**. This creates a private security advisory that only you and the maintainers can see. Please do not post details in a public issue or pull request.
+Use GitHub's private reporting: open the repository's **Security** tab and choose [**Report a vulnerability**](https://github.com/02perstack/under-new-management/security/advisories/new). Only you and the maintainer can see the report. Please do not post details in a public issue or pull request.
 
-If the **Report a vulnerability** button is not shown, private reporting has not been switched on. In that case open a public issue that says only "I have a security report and need a private way to send it". Do not include details. The maintainer will arrange a private route.
+If you cannot use the form, open a public issue that says only "I have a security report and need a private way to send it". The maintainer will arrange a private route.
 
-This project has no security mailbox and no paid bounty. Reports are handled by one volunteer maintainer, so answers may take days. Nothing here is a promise of a fix date.
+One maintainer handles reports, so an answer may take days. There is no paid bounty and no promised fix date.
 
 ## What is in scope
 
@@ -21,7 +23,7 @@ This project has no security mailbox and no paid bounty. Reports are handled by 
 
 ## What is out of scope
 
-- Attacks that need a network you do not trust: the class market is plain HTTP by design and is documented as unsafe on public networks.
+- Attacks that need an untrusted network. The class market and class save hosts use plain HTTP by design, and their guides say not to use them on public networks.
 - Game balance, wrong simulation results or learning content errors. Report those as ordinary [issues](https://github.com/02perstack/under-new-management/issues/new/choose).
 - Findings in Godot itself. Report those to the [Godot project](https://godotengine.org/).
 - Reports from automated scanners without a working example.

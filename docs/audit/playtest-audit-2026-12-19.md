@@ -1,6 +1,8 @@
 # Playtest audit · 19 December 2026
 
-**In progress.** Windows recovered. [Triage snapshot](audit/triage-2026-12-19.md) covers 340 original issues plus #1348. Godot 4.7.2 GL Compatibility on Intel Iris Xe produced the 1152×720 captures below in isolated profiles. Files are in the local work/screens scratch directory. #1349 fixes Market exit. Remaining work includes smallest-size and reduced-motion passes, actual frame timing, sound cues, origin enumeration and per-screen scores.
+> **Dated working record.** Notes from one review session, kept as written. Several findings have been fixed since. The [open issues](https://github.com/02perstack/under-new-management/issues) hold the current list.
+
+**In progress.** Windows recovered. [Triage snapshot](triage-2026-12-19.md) covers 340 original issues plus #1348. Godot 4.7.2 GL Compatibility on Intel Iris Xe produced the 1152×720 captures below in isolated profiles. Files are in the local work/screens scratch directory. #1349 fixes Market exit. Remaining work includes smallest-size and reduced-motion passes, actual frame timing, sound cues, origin enumeration and per-screen scores.
 
 ## Recovery
 

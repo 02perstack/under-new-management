@@ -7,6 +7,50 @@ const RoleDay=preload("res://game/sim/role_day.gd")
 const PILOTS=["production_operator","team_leader","plant_manager"]
 const DRAFTS=["new_starter","worker_safety_representative","shift_supervisor","internal_auditor","apprentice_tradesperson","maintenance_technician","quality_inspector","procurement_officer","supply_chain_manager","storeperson","dispatch_coordinator","department_manager","production_planner","continuous_improvement_lead","process_engineer","project_manager","estimator","sales_representative","customer_service_officer","commercial_manager","accounts_officer","environmental_officer","people_adviser","chief_people_officer","small_business_owner","chief_commercial_officer","chief_technology_officer","chief_executive_officer","product_design_engineer","systems_manager"]
 
+## Every role with `moments`, by its data alone: a new playable day needs no code here. `play_best` in its data is a set of picks
+## that meets every goal (the first options when absent). The loop plays that day and each day one pick away from it, about a
+## dozen days a role; playing every combination would take minutes.
+func playable(id: String, role: Dictionary) -> void:
+	var started: int=Time.get_ticks_msec()
+	var best: Array=[]
+	for moment in role.moments.size(): best.append(int(role.play_best[moment]) if role.has("play_best") else 0)
+	for answered in best.size():
+		var open: Dictionary=RoleDay.play(id,best.slice(0,answered),answered%2==1)
+		check(not open.done and open.valid and open.moment==answered and open.options.size()>=2 and open.prompt.find("{")<0,"%s stops for a complete question at moment %d" % [id,answered])
+	var results: Dictionary={} # picks -> how many goals they meet
+	var different: Dictionary={}
+	var play=func(picks: Array) -> void:
+		var day: Dictionary=RoleDay.play(id,picks)
+		check(day.done and day.valid and day.log.size()>=picks.size(),"%s %s finishes in a valid state" % [id,picks])
+		check((day.debrief+"".join(day.log)).find("{")<0,"%s %s fills its texts" % [id,picks])
+		different[JSON.stringify(day.counts)]=true
+		results[picks]=day.goals.filter(func(goal): return goal.met).size()
+	play.call(best)
+	var goals: int=role.play_goals.size()
+	check(goals>=2 and results[best]==goals,"%s: play_best %s meets every goal: %d of %d" % [id,best,results[best],goals])
+	var worst: Array=best
+	for moment in best.size():
+		for option in role.moments[moment].options.size():
+			var picks: Array=best.duplicate()
+			picks[moment]=option
+			if not results.has(picks): play.call(picks)
+			if results[picks]<results[worst]: worst=picks
+	check(different.size()>=3,"%s: different picks give different days, not %d" % [id,different.size()])
+	# No option may win the day whatever else is picked: each must also be part of a day that misses a goal.
+	for moment in best.size():
+		for option in role.moments[moment].options.size():
+			var misses=func(): return results.keys().any(func(picks): return picks[moment]==option and results[picks]<goals)
+			if not misses.call():
+				# Start from a day that misses a goal because of another moment; changing the same moment back would rebuild the best day.
+				var others: Array=results.keys().filter(func(row): return results[row]<goals and row[moment]==best[moment])
+				var picks: Array=(worst if others.is_empty() else others[0]).duplicate()
+				picks[moment]=option
+				if not results.has(picks): play.call(picks)
+			check(misses.call(),"%s: option %d of moment %d does not meet every goal by itself" % [id,option,moment])
+	var spanish: Dictionary=RoleDay.play(id,best,true)
+	check((spanish.debrief+"".join(spanish.log)).find("{")<0 and spanish.debrief!=RoleDay.play(id,best).debrief,id+" has a complete Spanish day")
+	print("%s: %d days played in %d ms, goals met %s" % [id,results.size(),Time.get_ticks_msec()-started,results])
+
 func run() -> void:
 	var roles: Dictionary=RoleDay.roles()
 	check(PILOTS.all(func(p): return roles.has(p)),"the file holds the three pilot roles")
@@ -118,6 +162,12 @@ func run() -> void:
 		if id=="systems_manager":
 			check(result.counts.capital_planned==1 and result.counts.refused==1,"not-ready capability launch remains blocked")
 		print(id,result.counts,result.goals.map(func(g): return g.met))
+	for id in roles: if roles[id].has("moments"): playable(id,roles[id])
+	# #453, #457, #458: what these three may not do is refused by the simulation or the day itself, not only by the text.
+	check("Record an incoming inspection before releasing this lot." in RoleDay.play("storeperson",[0,0,0,0,2]).log,"a storeperson cannot release kits nobody has inspected")
+	var vans: Dictionary=RoleDay.play("dispatch_coordinator",[1,1,0,0,1])
+	check(vans.counts.van_empty==1 and "No earlier collection can be booked for this shift." in vans.log,"the van leaves without a boxed order, and there is no second one")
+	check(RoleDay.play("new_starter",[0,2,1,1,1]).counts.exposed_minutes>0 and RoleDay.play("new_starter",[1,2,1,1,1]).counts.exposed_minutes==0,"only a starter who was shown the stop button can stop the machine at once")
 	for id in PILOTS: print(id,results[id].counts,results[id].goals.map(func(g): return g.met))
 	if failures.is_empty():
 		print("PASS: role days %d checks: #451 pilot and draft roles run as data over the one simulation with sourced research, Spanish text and no claimed expert check." % checks)

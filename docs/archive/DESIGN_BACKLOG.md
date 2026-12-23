@@ -1,6 +1,6 @@
 # Work in Motion design and acceptance backlog
 
-> **Archived 2026-12-03.** Superseded by [BACKLOG.md](../BACKLOG.md) (development work) and [V1_RELEASE_CHECKLIST.md](../V1_RELEASE_CHECKLIST.md) (person checks). Kept for history; links to files that no longer exist are left as they were.
+> **Archived 2026-12-03.** Superseded by [BACKLOG.md](BACKLOG.md) (development work) and [V1_RELEASE_CHECKLIST.md](../V1_RELEASE_CHECKLIST.md) (person checks). Kept for history; links to files that no longer exist are left as they were.
 
 Use this alongside PROJECT_BRIEF.md. Preserve the three origins, the isometric floor and owner character, worker autonomy, cross-shift continuity, and reproducible Ghost comparisons. Each new mechanic should produce an observable operating consequence and an explainable decision.
 

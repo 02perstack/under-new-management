@@ -1,10 +1,12 @@
 # Under New Management development backlog
 
-This is a historical development-work reference, reconciled where noted. Native GitHub issues and Cairn relationships are the operational backlog. Do not create duplicate tasks from this file. Checks that need a person, such as playtests, owner art review, clean-machine runs, native-speaker review and publishing approval, are tracked in [V1_RELEASE_CHECKLIST.md](V1_RELEASE_CHECKLIST.md). They are not backlog items.
+> **Archived 22 December 2026.** An early task list, kept for background and not updated. The live backlog is the [GitHub issues](https://github.com/02perstack/under-new-management/issues). Do not create tasks from this file.
 
-- **Traceability:** IDs (PX, MF, HC, HF, AUD) point to rows in [`harness/requirements.json`](../harness/requirements.json), which stays the status ledger. Close a task by setting its row to `implemented` and naming the test.
+Checks that need a person, such as playtests, owner art review, clean-machine runs, native-speaker review and publishing approval, are tracked in [V1_RELEASE_CHECKLIST.md](../V1_RELEASE_CHECKLIST.md). They are not backlog items.
+
+- **Traceability:** IDs (PX, MF, HC, HF, AUD) point to rows in [`harness/requirements.json`](../../harness/requirements.json), which stays the status ledger. Close a task by setting its row to `implemented` and naming the test.
 - **Definition of done:** the behaviour works in the game, and one Godot suite covers it and passes under `python -m harness verify`.
-- **History:** the earlier design, implementation, play-experience and manufacturing backlogs are in [archive/](archive/). Use them for background only. Current issue scope, recorded owner decisions, source and requirement/evidence ledgers take precedence. See [development entry point](../CLAUDE.md).
+- **History:** the earlier design, implementation, play-experience and manufacturing backlogs are in [this folder](README.md). Use them for background only. Current issue scope, recorded owner decisions, source and requirement/evidence ledgers take precedence. See [development entry point](../../CLAUDE.md).
 
 Tasks are listed in priority order within each section. Do section 1 first: the rest build on it.
 
@@ -78,7 +80,7 @@ Product-level restoration of networking, rivals and hosted saves is not blanket 
 
 ## Not in this backlog
 
-These are person checks, research or approvals, kept in [V1_RELEASE_CHECKLIST.md](V1_RELEASE_CHECKLIST.md): PX-002, PX-006, PX-021, PX-022, PX-024, PX-026, PX-080, PX-090–093, PX-100, HC-25, HC-26, HC-29, HC-34, HC-37–40, HC-42, HF-25 and HC-43. They become development work only when a check finds a defect. Those defects go at the top of section 2.
+These are person checks, research or approvals, kept in [V1_RELEASE_CHECKLIST.md](../V1_RELEASE_CHECKLIST.md): PX-002, PX-006, PX-021, PX-022, PX-024, PX-026, PX-080, PX-090–093, PX-100, HC-25, HC-26, HC-29, HC-34, HC-37–40, HC-42, HF-25 and HC-43. They become development work only when a check finds a defect. Those defects go at the top of section 2.
 
 ## Done 2026-12-03
 

@@ -1,5 +1,7 @@
 # Third-party asset inventory
 
+**For anyone who wants to reuse or redistribute the game.** Where each font, picture and sound came from, and under what licence.
+
 This inventory lists every font, picture and sound tracked in the repository, with its licence and source. [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) and [Art/PROVENANCE.md](../Art/PROVENANCE.md) hold the notices players see; this file is the file-by-file map that `harness/tests/test_third_party_assets.py` checks.
 
 Rules for this file:

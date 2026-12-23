@@ -1,12 +1,14 @@
 # Privacy
 
-Written from the source on `main`. This is a description of what the code does, not legal advice and not a privacy-law review. Nothing here has been reviewed by a privacy professional.
+**For players, instructors and training providers.** What the game stores, where, and what can leave your computer.
+
+This page describes what the code on `main` does. It is not legal advice, and no privacy professional has reviewed it.
 
 ## Short version
 
 - The game has no accounts, no analytics and no telemetry. It does not send data to the project or to anyone else.
 - It stores files on your own computer (or in your browser's storage for the web build).
-- Two optional teaching features can move data to other people: the SCORM package and the class market. Both are described below.
+- Three optional teaching features can move data to other people: the learning platform package, the class market and the class save host. All are off unless someone sets them up, and all are described below.
 
 ## What the game stores locally
 
@@ -19,13 +21,17 @@ On Windows these live in Godot's user data folder (`user://`). In the browser th
 | Progress, stars, challenge rankings | `user://campaign_progress.cfg`, `casual_progress.cfg`, `scenario_stars.cfg`, `seeded-challenge-rankings-v1.json` |
 | Learner record: a random id, the display name you type, attempts, scores and reflections | `user://learner_record.json` |
 | Instructor cohort: learner records you drop in | `user://cohort/` |
-| Your own plans, blueprints, Ghost experiments, brand and translation packs | `user://factory_blueprints.json`, `ghost_experiments`, `brand.json`, `translations`, `content-packs.json` |
+| Team results you import to compare a class | `user://class_results` |
+| Results of timed workshops | `user://workshop-result-*` |
+| Photos you take in the game, and plan pictures you place under a floor | `user://photos`, `user://underlays` |
+| Your own plans, blueprints, Ghost experiments, trial setups and variants, brand and translation packs | `user://factory_blueprints.json`, `ghost_experiments`, `ghost_trial_setups.cfg`, `ghost_variants`, `brand.json`, `translations`, `content-packs.json` |
+| The moment you mark under "Try a different decision", with what you wrote there, and observations you enter for the calibration report | `user://decision_moment.json`, `user://calibration.json` |
 | Market against computer rivals: the saved market and its backup | `user://market` |
 | Class market session (instructor only) | `user://market_session` |
 | Class save host: learner codes and each learner's latest save (provider only) | the host's `folder`, default `user://class_saves` |
 | Log | `user://logs/godot.log` |
 
-The learner record is a private local file. It keeps a random id and the name you type. It does not match records by name, and it is not a certificate (`game/sim/learner_record.gd`). Delete the files, or clear site data in the browser, to remove everything.
+The learner record is a private local file. It keeps a random id and the name you type. It does not match records by name, and it is not a certificate. Delete the files, or clear site data in the browser, to remove everything.
 
 ## What leaves your computer, and only when you choose
 
@@ -38,5 +44,5 @@ The learner record is a private local file. It keeps a random id and the name yo
 ## Gaps
 
 - No independent privacy review has been done.
-- The web build is hosted by the training provider who serves it (owner decision, #1014); the project runs no hosted service, and the provider's own logging is outside the game.
+- The web build is hosted by the training provider who serves it ([#1014](https://github.com/02perstack/under-new-management/issues/1014)). The project runs no hosted service, and the game does not control what the provider's server logs.
 - Whether learner records or SCORM results are personal data in your country, and what you must tell learners, is for the course owner to decide.

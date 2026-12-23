@@ -14,7 +14,7 @@
       "docs/archive/PLAYTEST_CHECKLIST.md"
     ],
     "current": {
-      "development_backlog": "Native GitHub issues in 02perstack/under-new-management; docs/BACKLOG.md is a historical reference",
+      "development_backlog": "Native GitHub issues in 02perstack/under-new-management; docs/archive/BACKLOG.md is a historical reference",
       "human_release_gates": "docs/V1_RELEASE_CHECKLIST.md",
       "requirement_status": "harness/requirements.json"
     }
