@@ -115,7 +115,7 @@ func drawing(game) -> void:
 	backdrop.sync()
 	check(backdrop.key!=before,"moving the camera redraws the still layer")
 	before=backdrop.key
-	game.zoom_camera(0.2)
+	game.zoom_camera(-0.2) # out: a small shop opens at the largest zoom
 	backdrop.sync()
 	check(backdrop.key!=before,"zooming redraws the still layer")
 	game.running=true

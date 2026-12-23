@@ -31,6 +31,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 - A small shop now opens larger on screen, as close as shows all of it.
 - An on-time delivery is told once: the message, and a stamp at the door with the order's number. The payment line no longer covers a warning.
 - A finished shift's report no longer shows two experiment buttons that could only refuse.
+- Translation packs: the game had outgrown its own limit, so a template it saved could not be opened again. A pack now holds 20,000 messages and 8 MiB.
 - Orders with the same trouble share one pop-up that names them all, so other warnings are no longer pushed out.
 - Lesson boxes read numbers the way your language writes them: 1.125 in Spanish is one thousand one hundred and twenty-five, in English a little over one.
 
