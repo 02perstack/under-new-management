@@ -1,0 +1,4789 @@
+{
+	"id": "pe3-feedback-on-a-mistake",
+	"kind": "method_module",
+	"method_id": "PE3",
+	"tier": "A",
+	"wave": 2,
+	"title": {
+		"en": "Feedback on a mistake: the same words, different people (PE3)",
+		"es": "Hablar de un fallo: las mismas palabras, distintas personas (PE3)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "None. It helps to have seen a mistake at work from both sides.",
+		"es": "Ninguno. Ayuda haber vivido un fallo en el trabajo desde los dos lados."
+	},
+	"outcomes": [
+		{
+			"id": "prepare",
+			"bloom": "analyse",
+			"text": {
+				"en": "Before a talk, separate what you saw, what is on record, what somebody told you and what you only guess.",
+				"es": "Antes de una charla, separar lo que viste, lo que está registrado, lo que te contaron y lo que solo supones."
+			}
+		},
+		{
+			"id": "say",
+			"bloom": "apply",
+			"text": {
+				"en": "Tell a person about a mistake so that they know the fact and its effect, you hear the cause, and one thing changes.",
+				"es": "Hablar con una persona de un fallo de modo que conozca el hecho y su efecto, tú oigas la causa y cambie una cosa."
+			}
+		},
+		{
+			"id": "adapt",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge from the history between you how a sentence will land, and change the opening without lowering the standard.",
+				"es": "Juzgar, por la historia que hay entre los dos, cómo caerá una frase, y cambiar el comienzo sin bajar la exigencia."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Plan three talks about the same mistake with three people, with your own first sentences and a day to look again.",
+				"es": "Planear tres charlas sobre el mismo fallo con tres personas, con tus propias primeras frases y un día para volver a mirarlo."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Jordan, S. (The Open University), 'Not all feedback interactions are helpful', blog post, 13 December 2010, on Kluger, A. N. and DeNisi, A., 'The effects of feedback interventions on performance', Psychological Bulletin 119(2), 1996 (the 1996 paper itself was not opened)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.open.ac.uk/blogs/SallyJordan/?p=267",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Wisniewski, B., Zierer, K. (University of Augsburg) and Hattie, J. (University of Melbourne), 'The Power of Feedback Revisited: A Meta-Analysis of Educational Feedback Research', Frontiers in Psychology 10, 2020, 3087",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.frontiersin.org/articles/10.3389/fpsyg.2019.03087/full",
+			"jurisdiction": "Germany and Australia",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Gnepp, J., Klayman, J. (University of Chicago), Williamson, I. O. and Barlas, S., 'The future of feedback: Motivating performance improvement through future-focused feedback', PLOS ONE 15(6), 2020, e0234444",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0234444",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Lefroy, J. (Keele University), Watling, C., Teunissen, P. W. and Brand, P., 'Guidelines: the do's, don'ts and don't knows of feedback for clinical education', Perspectives on Medical Education 4, 2015, pp. 284-299",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.med.upenn.edu/oaa/assets/user-content/documents/Lefroy%20_Feedback%20Dos,%20Donts%20and%20Don't%20Knows.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "University of Alabama at Birmingham, Human Resources, 'Situation-Behavior-Impact Feedback Model' (one page, no date stated)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.uab.edu/humanresources/home/images/LearnDev/PerformanceMgmt/_Tools.Learning.STAFF/Feedback_Model_SBI.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Song, Y., Peng, P. and Yu, G., 'I Would Speak Up to Live Up to Your Trust: The Role of Psychological Safety and Regulatory Focus', Frontiers in Psychology 10, 2020, 2966",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.frontiersin.org/articles/10.3389/fpsyg.2019.02966/full",
+			"jurisdiction": "China",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "How often feedback does harm. The 1996 review of 607 results, as the Open University page reports it, found a moderate gain on average, but more than 38% of the results were negative. The 2020 review of learning studies found 17% negative and also a medium gain. Neither says which talk of yours will be the bad one.",
+			"es": "Con qué frecuencia perjudica el feedback. La revisión de 1996 con 607 resultados, según la página de la Open University, halló una mejora media moderada, pero más del 38% de los resultados fueron negativos. La revisión de 2020 sobre estudios de aprendizaje halló un 17% negativos y también una mejora media. Ninguna dice cuál de tus charlas será la mala."
+		},
+		{
+			"en": "Look back or look forward. The university guide from Alabama describes what happened and what it caused, then asks. Gnepp and colleagues found that after talking over the causes the two sides were further apart than before, and that people accepted criticism more when the talk felt directed at the future. They used role plays and measured intentions, not later work. This lesson does both: one checkable sentence about the past, then the next step.",
+			"es": "Mirar atrás o adelante. La guía de la universidad de Alabama describe lo que pasó y lo que provocó, y luego pregunta. Gnepp y sus colegas vieron que, tras discutir las causas, las dos partes estaban más lejos que antes, y que la crítica se aceptaba mejor cuando la charla parecía mirar al futuro. Usaron juegos de rol y midieron intenciones, no el trabajo posterior. Esta lección hace las dos cosas: una frase comprobable sobre el pasado y luego el siguiente paso."
+		},
+		{
+			"en": "Praise around the criticism. Lefroy and colleagues write that the \"sandwich\" may help at the delicate start of a relationship, that evidence for it is lacking, and that no single way of giving feedback has been shown to be best. So this lesson does not teach a fixed formula.",
+			"es": "El elogio alrededor de la crítica. Lefroy y sus colegas escriben que el \"sándwich\" puede ayudar al delicado comienzo de una relación, que faltan pruebas de que funcione y que ninguna forma de dar feedback ha demostrado ser la mejor. Por eso esta lección no enseña una fórmula fija."
+		},
+		{
+			"en": "How much to say. In the 2020 review, feedback with a lot of information worked far better than plain praise or blame. Lefroy and colleagues list the right amount as something nobody knows yet, and mention studies in which more was less.",
+			"es": "Cuánto decir. En la revisión de 2020, el feedback con mucha información funcionó mucho mejor que el simple elogio o reproche. Lefroy y sus colegas ponen la cantidad justa entre lo que aún no se sabe, y citan estudios en los que más fue menos."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Preparing and holding a short talk about a mistake: facts and guesses, the opening, listening, one step, a day to look again. How the history between two people changes how a sentence lands. Taking a warning about your own mistake.",
+				"es": "Preparar y tener una charla corta sobre un fallo: hechos y suposiciones, el comienzo, escuchar, un paso, un día para volver a mirarlo. Cómo la historia entre dos personas cambia lo que se oye. Encajar un aviso sobre un fallo propio."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Warnings and dismissal, employment law, bullying and harassment, illness, yearly appraisals and pay. For a formal step, use your company's procedure and the law of your country.",
+				"es": "Amonestaciones y despidos, derecho laboral, acoso, enfermedad, evaluaciones anuales y salario. Para un paso formal, sigue el procedimiento de tu empresa y la ley de tu país."
+			},
+			{
+				"en": "How people from different countries or backgrounds like to be spoken to. The lesson says nothing about that, and marks no manners or accents.",
+				"es": "Cómo prefiere que le hablen cada persona según su país o su entorno. La lección no dice nada de eso y no puntúa modales ni acentos."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "The people are invented and their answers are written by the authors. A real person can answer differently, and one sentence rarely changes this much.",
+				"es": "Las personas son inventadas y sus respuestas las escribieron los autores. Una persona real puede responder otra cosa, y una sola frase rara vez cambia tanto."
+			},
+			{
+				"en": "Trust, openness and clarity are numbers of this game, the same ones the crew on your floor uses. They do not come from a study and measure nobody.",
+				"es": "La confianza, la franqueza y la claridad son números de este juego, los mismos que usa el equipo de tu planta. No salen de ningún estudio y no miden a nadie."
+			},
+			{
+				"en": "The lesson contains no calculation, so there is no published worked example to compare with. The research supports the direction, not the figures.",
+				"es": "La lección no contiene cálculos, así que no hay un ejemplo resuelto publicado con el que comparar. La investigación apoya la dirección, no las cifras."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Before you say a word",
+				"es": "Antes de decir nada"
+			},
+			"brief": {
+				"en": "On Wednesday you want to talk to Dana about three wrong labels. These are the six notes in your notebook. Sort them: what is each one, and what do you do with it in the talk?",
+				"es": "El miércoles quieres hablar con Dana de tres etiquetas equivocadas. Estas son las seis notas de tu cuaderno. Ordénalas: ¿qué es cada una y qué haces con ella en la charla?"
+			},
+			"sheet": [
+				{
+					"en": "Dana labels pallets on the evening shift and has worked with you for three years.",
+					"es": "Dana etiqueta palés en el turno de tarde y lleva tres años contigo."
+				},
+				{
+					"en": "What you say, Dana must be able to check. What you do not know, you can ask.",
+					"es": "Lo que digas, Dana tiene que poder comprobarlo. Lo que no sabes, lo puedes preguntar."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "You were not there on Tuesday evening. Two of the six notes are not about the work at all.",
+				"es": "Tú no estabas el martes por la tarde. Dos de las seis notas ni siquiera hablan del trabajo."
+			},
+			"task": {
+				"type": "register",
+				"register": "notes"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Dana: three wrong labels",
+				"es": "Dana: tres etiquetas equivocadas"
+			},
+			"brief": {
+				"en": "It is Wednesday, forty minutes before the end of the shift. Talk to Dana. Dana answers what you really say, not what you meant.",
+				"es": "Es miércoles y faltan cuarenta minutos para acabar el turno. Habla con Dana. Dana responde a lo que dices, no a lo que querías decir."
+			},
+			"sheet": [
+				{
+					"en": "What you know: on Tuesday 3 of Dana's 20 pallets had another order's label. None of the 60 before. Sorting took the customer two hours: $180.",
+					"es": "Lo que sabes: el martes, 3 de los 20 palés de Dana llevaban la etiqueta de otro pedido. Ninguno de los 60 anteriores. Ordenarlos le costó al cliente dos horas: $180."
+				},
+				{
+					"en": "What you do not know: how it happened.",
+					"es": "Lo que no sabes: cómo pasó."
+				},
+				{
+					"en": "You and Dana: three years. Last month Dana told you about a cut strap before anyone asked. You kept your word about swapping a day off.",
+					"es": "Dana y tú: tres años. El mes pasado Dana te avisó de una correa cortada antes de que nadie preguntara. Tú cumpliste lo del cambio de día libre."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "A new scanner went in on Tuesday. Whether it has anything to do with it, nobody has said.",
+				"es": "El martes pusieron un escáner nuevo. Si tiene algo que ver, nadie lo ha dicho."
+			},
+			"task": {
+				"type": "talk",
+				"who": {
+					"en": "Dana",
+					"es": "Dana"
+				},
+				"start": {
+					"trust": 60,
+					"voice": 55,
+					"clarity": 20
+				},
+				"recent": 0,
+				"topic": "performance",
+				"open": {
+					"en": "Hi. If it's about the strap on line two, I've already changed it.",
+					"es": "Hola. Si es por la correa de la línea dos, ya la cambié."
+				},
+				"turns": [
+					{
+						"id": "t1",
+						"ask": {
+							"en": "Dana is at the bench with two others. Where and when do you talk?",
+							"es": "Dana está en el puesto con otras dos personas. ¿Dónde y cuándo hablas con Dana?"
+						},
+						"options": [
+							{
+								"id": "t1_bench",
+								"say": {
+									"en": "Dana, about Tuesday's labels. We can do it right here.",
+									"es": "Dana, lo de las etiquetas del martes. Lo hablamos aquí mismo."
+								},
+								"change": {
+									"trust": -8,
+									"voice": -8
+								},
+								"sets": [
+									"public"
+								],
+								"why": {
+									"en": "Two people are listening. Now Dana has to look good first and think second.",
+									"es": "Hay dos personas escuchando. Ahora Dana tiene que quedar bien primero y pensar después."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Here? ... All right.",
+											"es": "¿Aquí? ... Bueno."
+										}
+									}
+								]
+							},
+							{
+								"id": "t1_text",
+								"say": {
+									"en": "(You send a message that evening:) We need to talk tomorrow about Tuesday.",
+									"es": "(Le escribes esa noche:) Mañana tenemos que hablar de lo del martes."
+								},
+								"change": {
+									"trust": -4,
+									"voice": -4
+								},
+								"sets": [
+									"private"
+								],
+								"why": {
+									"en": "It was meant to be polite, and it cost Dana a night. Say what it is about, or wait until you can talk at once.",
+									"es": "Querías ser amable y a Dana le costó la noche. Di de qué se trata, o espera hasta poder hablarlo en el momento."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "I hardly slept. What did I do?",
+											"es": "Casi no dormí. ¿Qué hice?"
+										}
+									}
+								]
+							},
+							{
+								"id": "t1_office",
+								"say": {
+									"en": "Have you got ten minutes in the small office before you clean up?",
+									"es": "¿Tienes diez minutos en la oficina pequeña antes de recoger?"
+								},
+								"sets": [
+									"private"
+								],
+								"why": {
+									"en": "Soon after it happened, just the two of you, and Dana knows how long it takes.",
+									"es": "Poco después del fallo, sin nadie más, y Dana sabe cuánto va a durar."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Sure. Did something happen?",
+											"es": "Claro. ¿Pasó algo?"
+										}
+									}
+								]
+							}
+						]
+					},
+					{
+						"id": "t2",
+						"ask": {
+							"en": "How do you start?",
+							"es": "¿Cómo empiezas?"
+						},
+						"options": [
+							{
+								"id": "t2_fact",
+								"say": {
+									"en": "On Tuesday three of your twenty pallets went out with another order's label. The customer needed two hours to sort them out. What happened at your end?",
+									"es": "El martes, tres de tus veinte palés salieron con la etiqueta de otro pedido. El cliente tardó dos horas en ordenarlos. ¿Qué pasó por tu lado?"
+								},
+								"approach": "specific_firm",
+								"sets": [
+									"fact"
+								],
+								"why": {
+									"en": "Dana can check every word of it: which pallets, what it caused. And then you ask, because you were not there.",
+									"es": "Dana puede comprobar cada palabra: qué palés y qué provocaron. Y luego preguntas, porque tú no estabas."
+								},
+								"replies": [
+									{
+										"if": {
+											"has": [
+												"public"
+											]
+										},
+										"text": {
+											"en": "(looks at the other two) ... I'll have a look at it.",
+											"es": "(mira a las otras dos personas) ... Ya lo miraré."
+										},
+										"why": {
+											"en": "The sentence was good. In front of two others, Dana gives you a short answer and keeps the rest.",
+											"es": "La frase era buena. Delante de otras dos personas, Dana responde corto y se guarda el resto."
+										}
+									},
+									{
+										"text": {
+											"en": "Three? I scanned every single one. It's that new scanner: it beeps before the number changes. If you're quick, you print the one before.",
+											"es": "¿Tres? Si los escaneé todos. Es el escáner nuevo: pita antes de que cambie el número. Si vas rápido, imprimes la etiqueta anterior."
+										},
+										"sets": [
+											"cause"
+										]
+									}
+								]
+							},
+							{
+								"id": "t2_vague",
+								"say": {
+									"en": "The labels could be a bit better lately. But you're doing great, really. Just keep an eye on it, OK?",
+									"es": "Las etiquetas podrían ir un poquito mejor últimamente. Pero lo haces genial, de verdad. Tú échales un ojo, ¿vale?"
+								},
+								"approach": "vague_praise",
+								"sets": [
+									"vague"
+								],
+								"why": {
+									"en": "Dana heard \"great\". Which labels, which day, what it caused: none of that was in it.",
+									"es": "Dana oyó \"genial\". Qué etiquetas, qué día, qué provocaron: nada de eso salió."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Oh, thanks! Will do.",
+											"es": "¡Ah, gracias! Lo haré."
+										}
+									}
+								]
+							},
+							{
+								"id": "t2_fish",
+								"say": {
+									"en": "So, how do you think Tuesday went?",
+									"es": "Bueno, ¿cómo crees que fue el martes?"
+								},
+								"change": {
+									"trust": -2
+								},
+								"why": {
+									"en": "You know something and Dana does not. A question like that feels like a test.",
+									"es": "Tú sabes algo y Dana no. Una pregunta así suena a examen."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Fine, I think. Why, what's wrong?",
+											"es": "Bien, creo. ¿Por qué? ¿Qué pasa?"
+										}
+									}
+								]
+							},
+							{
+								"id": "t2_judge",
+								"say": {
+									"en": "Three wrong labels, Dana! You weren't paying attention, it's as simple as that.",
+									"es": "¡Tres etiquetas mal, Dana! No estabas a lo que estabas, así de sencillo."
+								},
+								"approach": "forceful",
+								"sets": [
+									"judged",
+									"fact"
+								],
+								"why": {
+									"en": "You were not there, so you cannot know that. Now Dana has to defend a person and not explain a job.",
+									"es": "Tú no estabas, así que no puedes saberlo. Ahora Dana tiene que defenderse y no explicar un trabajo."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "If that's what you think.",
+											"es": "Si eso es lo que piensas."
+										}
+									}
+								]
+							}
+						]
+					},
+					{
+						"id": "t3",
+						"ask": {
+							"en": "What do you say to that?",
+							"es": "¿Qué respondes?"
+						},
+						"options": [
+							{
+								"id": "t3_fact",
+								"if": {
+									"not": [
+										"fact"
+									]
+								},
+								"say": {
+									"en": "What I should have said first: three of Tuesday's twenty pallets had another order's label, and the customer needed two hours to sort them. What happened at your end?",
+									"es": "Lo que debí decir primero: tres de los veinte palés del martes llevaban la etiqueta de otro pedido, y el cliente tardó dos horas en ordenarlos. ¿Qué pasó por tu lado?"
+								},
+								"approach": "specific_firm",
+								"sets": [
+									"fact"
+								],
+								"why": {
+									"en": "Late, but now Dana knows what this is about.",
+									"es": "Tarde, pero ahora Dana sabe de qué va esto."
+								},
+								"replies": [
+									{
+										"if": {
+											"has": [
+												"public"
+											]
+										},
+										"text": {
+											"en": "(looks at the other two) ... I'll have a look at it.",
+											"es": "(mira a las otras dos personas) ... Ya lo miraré."
+										}
+									},
+									{
+										"text": {
+											"en": "Three? I scanned every single one. It's that new scanner: it beeps before the number changes. If you're quick, you print the one before.",
+											"es": "¿Tres? Si los escaneé todos. Es el escáner nuevo: pita antes de que cambie el número. Si vas rápido, imprimes la etiqueta anterior."
+										},
+										"sets": [
+											"cause"
+										]
+									}
+								]
+							},
+							{
+								"id": "t3_missing",
+								"if": {
+									"has": [
+										"fact"
+									],
+									"not": [
+										"cause"
+									]
+								},
+								"say": {
+									"en": "I may be missing something. What was different on Tuesday?",
+									"es": "A lo mejor me falta algo. ¿Qué tuvo de distinto el martes?"
+								},
+								"approach": "listen_first",
+								"why": {
+									"en": "You admit that you do not know everything. That makes room for an answer.",
+									"es": "Reconoces que no lo sabes todo. Eso deja sitio para una respuesta."
+								},
+								"replies": [
+									{
+										"if": {
+											"has": [
+												"public"
+											]
+										},
+										"text": {
+											"en": "Can we talk about that somewhere else?",
+											"es": "¿Podemos hablarlo en otro sitio?"
+										}
+									},
+									{
+										"if": {
+											"has": [
+												"judged"
+											]
+										},
+										"text": {
+											"en": "... The scanner. It beeps before the number changes. But I wasn't paying attention, was I?",
+											"es": "... El escáner. Pita antes de que cambie el número. Pero yo no estaba a lo que estaba, ¿no?"
+										},
+										"sets": [
+											"cause"
+										]
+									},
+									{
+										"text": {
+											"en": "Three? I scanned every single one. It's that new scanner: it beeps before the number changes. If you're quick, you print the one before.",
+											"es": "¿Tres? Si los escaneé todos. Es el escáner nuevo: pita antes de que cambie el número. Si vas rápido, imprimes la etiqueta anterior."
+										},
+										"sets": [
+											"cause"
+										]
+									}
+								]
+							},
+							{
+								"id": "t3_careful",
+								"say": {
+									"en": "OK. Just be more careful from now on.",
+									"es": "Vale. Pues a partir de ahora, más cuidado."
+								},
+								"sets": [
+									"care"
+								],
+								"why": {
+									"en": "Dana was careful sixty times in a row. \"More careful\" does not tell anyone what to do at the next pallet.",
+									"es": "Dana tuvo cuidado sesenta veces seguidas. \"Más cuidado\" no le dice a nadie qué hacer con el próximo palé."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "OK.",
+											"es": "Vale."
+										}
+									}
+								]
+							},
+							{
+								"id": "t3_others",
+								"if": {
+									"has": [
+										"cause"
+									]
+								},
+								"say": {
+									"en": "Everybody else manages with that scanner.",
+									"es": "Los demás se apañan con ese escáner."
+								},
+								"change": {
+									"trust": -6,
+									"voice": -10
+								},
+								"why": {
+									"en": "Dana told you something you did not know, and got a slap for it. The next one stays with Dana.",
+									"es": "Dana te contó algo que no sabías y se llevó un corte. Lo próximo se lo callará."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Then I suppose it's me.",
+											"es": "Pues será cosa mía."
+										}
+									}
+								]
+							},
+							{
+								"id": "t3_show",
+								"if": {
+									"has": [
+										"cause"
+									]
+								},
+								"say": {
+									"en": "I didn't know that. Show me on the next pallet.",
+									"es": "Eso no lo sabía. Enséñamelo con el próximo palé."
+								},
+								"change": {
+									"trust": 3,
+									"voice": 3
+								},
+								"why": {
+									"en": "You go and look. That is worth more than believing or doubting.",
+									"es": "Vas y lo miras. Eso vale más que creer o dudar."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Look. Beep ... and now the number changes. See it?",
+											"es": "Mira. Pita ... y ahora cambia el número. ¿Lo ves?"
+										}
+									}
+								]
+							}
+						]
+					},
+					{
+						"id": "t4",
+						"ask": {
+							"en": "What changes at the bench?",
+							"es": "¿Qué cambia en el puesto?"
+						},
+						"options": [
+							{
+								"id": "t4_leave",
+								"say": {
+									"en": "Good. You know what to do, then.",
+									"es": "Bien. Pues ya sabes lo que hay que hacer."
+								},
+								"why": {
+									"en": "Does Dana know? You said nothing that can be done.",
+									"es": "¿Lo sabe? No has dicho nada que se pueda hacer."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "... Yes. Sure.",
+											"es": "... Sí. Claro."
+										}
+									}
+								]
+							},
+							{
+								"id": "t4_control",
+								"say": {
+									"en": "Then somebody checks every label you print from now on.",
+									"es": "Entonces, a partir de ahora alguien revisa cada etiqueta que imprimas."
+								},
+								"change": {
+									"trust": -5,
+									"voice": -4
+								},
+								"why": {
+									"en": "That costs a person forty minutes a day and tells Dana that you trust nobody. The scanner still beeps too early.",
+									"es": "Eso cuesta cuarenta minutos de una persona al día y le dice a Dana que no te fías. El escáner sigue pitando antes de tiempo."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Every one? ... Fine.",
+											"es": "¿Todas? ... Bien."
+										}
+									}
+								]
+							},
+							{
+								"id": "t4_ask",
+								"say": {
+									"en": "What would stop it, even on a busy evening?",
+									"es": "¿Qué lo evitaría, incluso en una tarde de mucho lío?"
+								},
+								"approach": "listen_first",
+								"why": {
+									"en": "Dana knows the bench better than you do, and will do a thing that Dana chose.",
+									"es": "Dana conoce el puesto mejor que tú, y hará lo que ha elegido."
+								},
+								"replies": [
+									{
+										"if": {
+											"has": [
+												"cause"
+											]
+										},
+										"text": {
+											"en": "I wait for the second beep and read the number off the screen. That's a minute a pallet, though. And somebody has to fix that thing.",
+											"es": "Esperar al segundo pitido y leer el número en la pantalla. Eso sí, es un minuto por palé. Y alguien tiene que arreglar ese trasto."
+										},
+										"sets": [
+											"step"
+										]
+									},
+									{
+										"text": {
+											"en": "I don't know. Nothing in particular.",
+											"es": "No sé. Nada en especial."
+										},
+										"why": {
+											"en": "You ask for a cure before anyone has said what is wrong.",
+											"es": "Pides el remedio antes de que nadie haya dicho qué falla."
+										}
+									}
+								]
+							},
+							{
+								"id": "t4_rule",
+								"if": {
+									"has": [
+										"cause"
+									]
+								},
+								"say": {
+									"en": "Then wait for the second beep and read the number off the screen. Does that work at your pace?",
+									"es": "Entonces espera al segundo pitido y lee el número en la pantalla. ¿Te da tiempo a tu ritmo?"
+								},
+								"sets": [
+									"step"
+								],
+								"why": {
+									"en": "You say what to do, it fits the cause, and you ask whether it can be done.",
+									"es": "Dices qué hacer, encaja con la causa y preguntas si se puede hacer."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "A minute a pallet more. If you're fine with that, so am I.",
+											"es": "Es un minuto más por palé. Si a ti te vale, a mí también."
+										}
+									}
+								]
+							}
+						]
+					},
+					{
+						"id": "t5",
+						"ask": {
+							"en": "How do you finish?",
+							"es": "¿Cómo terminas?"
+						},
+						"options": [
+							{
+								"id": "t5_door",
+								"say": {
+									"en": "Thanks for the talk. My door is always open!",
+									"es": "Gracias por la charla. ¡Mi puerta está siempre abierta!"
+								},
+								"sets": [
+									"door"
+								],
+								"why": {
+									"en": "Friendly, and nothing will happen. Nobody knows when you both look again.",
+									"es": "Muy amable, y no pasará nada. Nadie sabe cuándo se va a mirar otra vez."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Thanks.",
+											"es": "Gracias."
+										}
+									}
+								]
+							},
+							{
+								"id": "t5_friday",
+								"say": {
+									"en": "I'll ring maintenance today. On Friday at two we look at three days of labels together.",
+									"es": "Hoy llamo a mantenimiento. El viernes a las dos miramos juntos las etiquetas de tres días."
+								},
+								"change": {
+									"trust": 2
+								},
+								"sets": [
+									"check"
+								],
+								"why": {
+									"en": "A day, a place, and something you owe Dana too.",
+									"es": "Un día, una hora y algo que también tú le debes a Dana."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Friday at two. Good.",
+											"es": "El viernes a las dos. Bien."
+										}
+									}
+								]
+							},
+							{
+								"id": "t5_threat",
+								"say": {
+									"en": "If it happens again, we'll have a very different talk.",
+									"es": "Si vuelve a pasar, tendremos otra charla muy distinta."
+								},
+								"change": {
+									"trust": -6,
+									"voice": -8
+								},
+								"why": {
+									"en": "Next time you will not hear about the fourth pallet.",
+									"es": "La próxima vez no te enterarás del cuarto palé."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Understood.",
+											"es": "Entendido."
+										}
+									}
+								]
+							}
+						]
+					}
+				],
+				"after": [
+					[
+						{
+							"text": {
+								"en": "Next week: 58 pallets, no wrong label. Maintenance finds the delay in the scanner. The night shift had seen it too and told nobody.",
+								"es": "La semana siguiente: 58 palés, ninguna etiqueta equivocada. Mantenimiento encuentra el retraso del escáner. El turno de noche también lo había notado y no se lo dijo a nadie."
+							},
+							"if": {
+								"has": [
+									"cause",
+									"step",
+									"check"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "Next week the labels are right. But the scanner still beeps too early, nobody rang maintenance, and Dana loses a minute on every pallet.",
+								"es": "La semana siguiente las etiquetas van bien. Pero el escáner sigue pitando antes de tiempo, nadie llamó a mantenimiento y Dana pierde un minuto en cada palé."
+							},
+							"if": {
+								"has": [
+									"cause",
+									"step"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "On Thursday two more pallets go out with a wrong label. \"You said I was doing great,\" Dana says, and means it. The customer sends a second bill.",
+								"es": "El jueves salen otros dos palés con la etiqueta equivocada. \"Dijiste que lo hacía genial\", dice Dana, y lo dice en serio. El cliente manda otra factura."
+							},
+							"if": {
+								"has": [
+									"vague"
+								],
+								"not": [
+									"fact"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "On Thursday two more pallets go out with a wrong label. The customer sends a second bill.",
+								"es": "El jueves salen otros dos palés con la etiqueta equivocada. El cliente manda otra factura."
+							}
+						}
+					],
+					[
+						{
+							"text": {
+								"en": "On Friday Dana shows you, without being asked, that the roll in the printer is running out.",
+								"es": "El viernes Dana te avisa, sin que preguntes, de que se acaba el rollo de la impresora."
+							},
+							"if": {
+								"at_least": {
+									"voice": 60
+								}
+							}
+						},
+						{
+							"text": {
+								"en": "Dana says hello and does the work. You hear about the empty printer roll from the driver.",
+								"es": "Dana saluda y hace su trabajo. De que se acabó el rollo de la impresora te enteras por el conductor."
+							},
+							"if": {
+								"at_least": {
+									"voice": 45
+								}
+							}
+						},
+						{
+							"text": {
+								"en": "Dana says as little as possible. When the printer roll runs out, the bench stands still for half an hour before anyone tells you.",
+								"es": "Dana habla lo mínimo. Cuando se acaba el rollo de la impresora, el puesto pasa media hora parado antes de que alguien te lo diga."
+							}
+						}
+					]
+				],
+				"goals": [
+					{
+						"id": "fact",
+						"text": {
+							"en": "Dana knows which pallets it is about and what they caused.",
+							"es": "Dana sabe de qué palés se trata y qué provocaron."
+						},
+						"if": {
+							"has": [
+								"fact"
+							]
+						},
+						"why": {
+							"en": "Say the day, the number and what the customer had to do.",
+							"es": "Di el día, la cantidad y lo que tuvo que hacer el cliente."
+						}
+					},
+					{
+						"id": "cause",
+						"text": {
+							"en": "You heard something from Dana that you did not know.",
+							"es": "Dana te contó algo que no sabías."
+						},
+						"if": {
+							"has": [
+								"cause"
+							]
+						},
+						"why": {
+							"en": "Dana was there. Ask, away from the others, and before you have the answer ready.",
+							"es": "Dana estaba allí. Pregunta, sin nadie delante y antes de tener lista la respuesta."
+						}
+					},
+					{
+						"id": "step",
+						"text": {
+							"en": "One thing changes at the bench that fits the cause.",
+							"es": "En el puesto cambia una cosa que encaja con la causa."
+						},
+						"if": {
+							"has": [
+								"step"
+							]
+						},
+						"why": {
+							"en": "Agree on something you could film: what Dana does at the next pallet.",
+							"es": "Acuerda algo que se pudiera grabar en vídeo: qué hace Dana con el próximo palé."
+						}
+					},
+					{
+						"id": "check",
+						"text": {
+							"en": "There is a day on which you both look again.",
+							"es": "Hay un día para volver a mirarlo entre los dos."
+						},
+						"if": {
+							"has": [
+								"check"
+							]
+						},
+						"why": {
+							"en": "Name a day and look at the same figure again.",
+							"es": "Pon un día y vuelve a mirar el mismo dato con Dana."
+						}
+					},
+					{
+						"id": "trust",
+						"text": {
+							"en": "Dana trusts you more than before, and still tells you things.",
+							"es": "Dana confía en ti más que antes y te sigue contando cosas."
+						},
+						"if": {
+							"at_least": {
+								"trust": 63,
+								"voice": 58
+							}
+						},
+						"why": {
+							"en": "Somewhere in this talk Dana had to put up a guard. Look for it below.",
+							"es": "En algún momento Dana tuvo que ponerse a la defensiva. Búscalo abajo."
+						}
+					}
+				],
+				"slips": [
+					{
+						"id": "vague_is_kind",
+						"if": {
+							"has": [
+								"vague"
+							],
+							"not": [
+								"fact"
+							]
+						}
+					},
+					{
+						"id": "person_not_work",
+						"if": {
+							"has": [
+								"judged"
+							]
+						}
+					},
+					{
+						"id": "try_harder",
+						"if": {
+							"has": [
+								"care"
+							],
+							"not": [
+								"step"
+							]
+						}
+					},
+					{
+						"id": "no_date",
+						"if": {
+							"has": [
+								"door"
+							]
+						}
+					}
+				],
+				"best": [
+					"t1_office",
+					"t2_fact",
+					"t3_show",
+					"t4_ask",
+					"t5_friday"
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Milo: the same mistake, another past",
+				"es": "Milo: el mismo fallo, otra historia"
+			},
+			"brief": {
+				"en": "Milo labels on the night shift. The same thing happened there on Tuesday: three of twenty. The words that worked with Dana are on offer again. Read the notes before you use them.",
+				"es": "Milo etiqueta en el turno de noche. Allí pasó lo mismo el martes: tres de veinte. Las palabras que funcionaron con Dana vuelven a estar disponibles. Lee las notas antes de usarlas."
+			},
+			"sheet": [
+				{
+					"en": "What you know: 3 of Milo's 20 pallets on Tuesday night had another order's label. The customer needed two hours again.",
+					"es": "Lo que sabes: 3 de los 20 palés de Milo del martes por la noche llevaban la etiqueta de otro pedido. El cliente volvió a tardar dos horas."
+				},
+				{
+					"en": "Two weeks ago you told Milo off for a bent frame, loudly, in front of six people. Later you heard that a forklift driver had done it. You never came back to it.",
+					"es": "Hace dos semanas regañaste a Milo por un bastidor doblado, a gritos, delante de seis personas. Luego supiste que fue alguien con la carretilla. No volviste a hablar de ello."
+				},
+				{
+					"en": "Since then Milo answers you in single words. Last week he repaired a jammed printer himself and told nobody.",
+					"es": "Desde entonces Milo te responde con monosílabos. La semana pasada desatascó una impresora y no se lo dijo a nadie."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "With Dana it was the scanner. Milo has the same scanner. That proves nothing about Tuesday night.",
+				"es": "Con Dana fue el escáner. Milo tiene el mismo. Eso no demuestra nada sobre la noche del martes."
+			},
+			"task": {
+				"type": "talk",
+				"who": {
+					"en": "Milo",
+					"es": "Milo"
+				},
+				"start": {
+					"trust": 30,
+					"voice": 25,
+					"clarity": 20
+				},
+				"recent": 0,
+				"topic": "performance",
+				"open": {
+					"en": "(does not sit down) You wanted something?",
+					"es": "(no se sienta) ¿Querías algo?"
+				},
+				"turns": [
+					{
+						"id": "t1",
+						"ask": {
+							"en": "The door is shut. It is just you two. How do you start?",
+							"es": "La puerta está cerrada. No hay nadie más. ¿Cómo empiezas?"
+						},
+						"options": [
+							{
+								"id": "t1_ask",
+								"say": {
+									"en": "What happened on Tuesday night?",
+									"es": "¿Qué pasó el martes por la noche?"
+								},
+								"approach": "listen_first",
+								"why": {
+									"en": "A good question, too early. Milo does not know yet whether an answer will be used against him.",
+									"es": "Buena pregunta, demasiado pronto. Milo aún no sabe si usarás la respuesta en su contra."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Don't know. Busy night.",
+											"es": "No sé. Una noche movida."
+										}
+									}
+								]
+							},
+							{
+								"id": "t1_praise",
+								"say": {
+									"en": "Milo! One of my best people. How are things?",
+									"es": "¡Milo! De lo mejorcito que tengo. ¿Qué tal todo?"
+								},
+								"approach": "vague_praise",
+								"change": {
+									"trust": -6,
+									"voice": -2
+								},
+								"sets": [
+									"vague"
+								],
+								"why": {
+									"en": "After two weeks without a word about it, praise from you sounds like the start of something bad.",
+									"es": "Después de dos semanas sin arreglarlo, un elogio tuyo suena a que viene algo malo."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Fine. Is this about the pallets?",
+											"es": "Bien. ¿Es por los palés?"
+										}
+									}
+								]
+							},
+							{
+								"id": "t1_fact",
+								"say": {
+									"en": "On Tuesday three of your twenty pallets went out with another order's label. The customer needed two hours to sort them out. What happened at your end?",
+									"es": "El martes, tres de tus veinte palés salieron con la etiqueta de otro pedido. El cliente tardó dos horas en ordenarlos. ¿Qué pasó por tu lado?"
+								},
+								"approach": "specific_firm",
+								"sets": [
+									"fact",
+									"factfirst"
+								],
+								"why": {
+									"en": "Word for word what worked with Dana. But Milo still remembers being blamed in front of six people for something somebody else did. Your sheet says so: Milo answers in single words since then.",
+									"es": "Palabra por palabra lo que funcionó con Dana. Pero Milo aún recuerda que le echaste la culpa delante de seis personas de algo que hizo otro. Está en tus notas: desde entonces responde con monosílabos."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "I'll be more careful.",
+											"es": "Tendré más cuidado."
+										}
+									}
+								]
+							},
+							{
+								"id": "t1_own",
+								"say": {
+									"en": "Before anything else: two weeks ago I blamed you in front of everyone for the bent frame. It wasn't you. I was wrong, and I should have told you that same day.",
+									"es": "Antes de nada: hace dos semanas te eché la culpa delante de todos por el bastidor doblado. No fuiste tú. Me equivoqué, y te lo tenía que haber dicho ese mismo día."
+								},
+								"change": {
+									"trust": 12,
+									"voice": 8
+								},
+								"sets": [
+									"owned"
+								],
+								"why": {
+									"en": "Milo is waiting for this. As long as it is not said, everything else sounds like the next unfair thing.",
+									"es": "Milo está esperando esto. Mientras no lo digas, todo lo demás suena a la siguiente injusticia."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "... No. It wasn't me. (sits down)",
+											"es": "... No. No fui yo. (se sienta)"
+										}
+									}
+								]
+							}
+						]
+					},
+					{
+						"id": "t2",
+						"ask": {
+							"en": "And now?",
+							"es": "¿Y ahora?"
+						},
+						"options": [
+							{
+								"id": "t2_fact",
+								"if": {
+									"not": [
+										"fact"
+									]
+								},
+								"say": {
+									"en": "On Tuesday three of your twenty pallets went out with another order's label. The customer needed two hours to sort them out. What happened at your end?",
+									"es": "El martes, tres de tus veinte palés salieron con la etiqueta de otro pedido. El cliente tardó dos horas en ordenarlos. ¿Qué pasó por tu lado?"
+								},
+								"approach": "specific_firm",
+								"sets": [
+									"fact"
+								],
+								"why": {
+									"en": "Which pallets, what it caused, and a question. Now he can listen to it.",
+									"es": "Qué palés, qué provocaron y una pregunta. Ahora sí puede escucharlo."
+								},
+								"replies": [
+									{
+										"if": {
+											"has": [
+												"owned"
+											]
+										},
+										"text": {
+											"en": "Three? I thought I'd caught them all.",
+											"es": "¿Tres? Creía que los había pillado todos."
+										}
+									},
+									{
+										"text": {
+											"en": "I'll be more careful.",
+											"es": "Tendré más cuidado."
+										},
+										"why": {
+											"en": "He gives you the sentence that ends the talk fastest. Something between you two is still open.",
+											"es": "Te da la frase que acaba antes la charla. Entre tú y él queda algo pendiente."
+										}
+									}
+								]
+							},
+							{
+								"id": "t2_careful",
+								"say": {
+									"en": "Well, a bit more care, then. OK?",
+									"es": "Bueno, pues un poco más de cuidado. ¿Vale?"
+								},
+								"sets": [
+									"care"
+								],
+								"why": {
+									"en": "Milo has heard that one before. It changes nothing at the bench.",
+									"es": "Eso Milo ya lo ha oído. En el puesto no cambia nada."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "OK.",
+											"es": "Vale."
+										}
+									}
+								]
+							},
+							{
+								"id": "t2_own",
+								"if": {
+									"not": [
+										"owned"
+									]
+								},
+								"say": {
+									"en": "There's something else. Two weeks ago I blamed you for the bent frame. That was wrong. I'm sorry.",
+									"es": "Hay otra cosa. Hace dos semanas te eché la culpa del bastidor doblado. Me equivoqué. Lo siento."
+								},
+								"change": {
+									"trust": 6,
+									"voice": 4
+								},
+								"sets": [
+									"owned"
+								],
+								"why": {
+									"en": "Right, but second. After the pallets it sounds like a way to soften him up.",
+									"es": "Correcto, pero en segundo lugar. Después de los palés suena a que quieres ablandarlo."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "That was two weeks ago.",
+											"es": "Eso fue hace dos semanas."
+										}
+									}
+								]
+							},
+							{
+								"id": "t2_scanner",
+								"say": {
+									"en": "It was the new scanner, wasn't it? Same as with Dana.",
+									"es": "Fue el escáner nuevo, ¿verdad? Igual que con Dana."
+								},
+								"sets": [
+									"assumed"
+								],
+								"why": {
+									"en": "You brought the answer with you. Milo only has to nod, and you go home with the wrong cause.",
+									"es": "Traías la respuesta puesta. Milo solo tiene que asentir, y tú te vas con la causa equivocada."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "If you say so.",
+											"es": "Si tú lo dices."
+										}
+									}
+								]
+							}
+						]
+					},
+					{
+						"id": "t3",
+						"ask": {
+							"en": "He looks at the clock. What do you ask?",
+							"es": "Mira el reloj. ¿Qué preguntas?"
+						},
+						"options": [
+							{
+								"id": "t3_done",
+								"say": {
+									"en": "OK. You know what matters, then.",
+									"es": "Vale. Pues ya sabes lo que importa."
+								},
+								"sets": [
+									"care"
+								],
+								"why": {
+									"en": "He does not know, and you do not either.",
+									"es": "No lo sabe, y tú tampoco."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Yes.",
+											"es": "Sí."
+										}
+									}
+								]
+							},
+							{
+								"id": "t3_fact",
+								"if": {
+									"not": [
+										"fact"
+									]
+								},
+								"say": {
+									"en": "On Tuesday three of your twenty pallets went out with another order's label. The customer needed two hours to sort them out. What happened at your end?",
+									"es": "El martes, tres de tus veinte palés salieron con la etiqueta de otro pedido. El cliente tardó dos horas en ordenarlos. ¿Qué pasó por tu lado?"
+								},
+								"approach": "specific_firm",
+								"sets": [
+									"fact"
+								],
+								"why": {
+									"en": "Now at least he knows what this is about.",
+									"es": "Al menos ahora sabe de qué va esto."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Three. OK.",
+											"es": "Tres. Vale."
+										}
+									}
+								]
+							},
+							{
+								"id": "t3_see",
+								"say": {
+									"en": "What do you see at that bench at night that I can't see from here?",
+									"es": "¿Qué ves en ese puesto por la noche que yo no veo desde aquí?"
+								},
+								"approach": "listen_first",
+								"why": {
+									"en": "You ask for what only he can know.",
+									"es": "Preguntas por lo que solo él puede saber."
+								},
+								"replies": [
+									{
+										"if": {
+											"has": [
+												"fact"
+											],
+											"at_least": {
+												"voice": 40
+											}
+										},
+										"text": {
+											"en": "Bench four has been printing on our printer since theirs broke. Both orders drop into one tray. I told the last shift lead in March. Nothing happened.",
+											"es": "El puesto cuatro imprime en nuestra impresora desde que se rompió la suya. Los dos pedidos caen en la misma bandeja. Se lo dije en marzo a quien llevaba el turno. No pasó nada."
+										},
+										"sets": [
+											"cause"
+										]
+									},
+									{
+										"if": {
+											"not": [
+												"fact"
+											]
+										},
+										"text": {
+											"en": "Which bench? What are we talking about?",
+											"es": "¿Qué puesto? ¿De qué estamos hablando?"
+										},
+										"why": {
+											"en": "He does not know yet what this is about.",
+											"es": "Todavía no sabe de qué va esto."
+										}
+									},
+									{
+										"text": {
+											"en": "Nothing special.",
+											"es": "Nada especial."
+										},
+										"why": {
+											"en": "The question is right. He is not ready to answer it: what stood between you came too late or not at all.",
+											"es": "La pregunta es buena. Él no está listo para responderla: lo que quedaba pendiente entre tú y él salió tarde o no salió."
+										}
+									}
+								]
+							},
+							{
+								"id": "t3_home",
+								"say": {
+									"en": "Is something wrong at home?",
+									"es": "¿Pasa algo en casa?"
+								},
+								"change": {
+									"trust": -8,
+									"voice": -8
+								},
+								"sets": [
+									"person"
+								],
+								"why": {
+									"en": "You make up a reason about his life. You came to talk about labels.",
+									"es": "Te inventas un motivo sobre su vida. Habías venido a hablar de etiquetas."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "That's none of your business.",
+											"es": "Eso no es asunto tuyo."
+										}
+									}
+								]
+							}
+						]
+					},
+					{
+						"id": "t4",
+						"ask": {
+							"en": "He told someone in March and nothing happened. What now?",
+							"es": "Lo dijo en marzo y no pasó nada. ¿Y ahora?"
+						},
+						"options": [
+							{
+								"id": "t4_meeting",
+								"say": {
+									"en": "I can't buy a printer on my own. I'll bring it up on Thursday, and I'll come by afterwards, whatever they say.",
+									"es": "Yo no puedo comprar una impresora por mi cuenta. El jueves lo planteo, y luego paso a contarte lo que digan, sea lo que sea."
+								},
+								"change": {
+									"trust": 4,
+									"voice": 3
+								},
+								"sets": [
+									"promise"
+								],
+								"why": {
+									"en": "You say what is not yours to decide. That is more believable than any \"no problem\".",
+									"es": "Dices lo que no depende de ti. Eso es más creíble que cualquier \"sin problema\"."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "At least you say so.",
+											"es": "Por lo menos lo dices."
+										}
+									}
+								]
+							},
+							{
+								"id": "t4_promise",
+								"say": {
+									"en": "I'm ringing maintenance now, while you're here. On Thursday I'll tell you what they said, even if it's no.",
+									"es": "Llamo a mantenimiento ahora mismo, contigo delante. El jueves te digo qué han dicho, aunque sea que no."
+								},
+								"change": {
+									"trust": 5,
+									"voice": 4
+								},
+								"sets": [
+									"promise"
+								],
+								"why": {
+									"en": "A small promise you can keep. After March, that counts more than a big one.",
+									"es": "Una promesa pequeña que puedes cumplir. Después de lo de marzo, vale más que una grande."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "(waits until you have hung up) ... Thursday, then.",
+											"es": "(espera a que cuelgues) ... Pues el jueves."
+										}
+									}
+								]
+							},
+							{
+								"id": "t4_big",
+								"say": {
+									"en": "You'll have your own printer tomorrow. I promise.",
+									"es": "Mañana tienes tu propia impresora. Te lo prometo."
+								},
+								"change": {
+									"trust": 4
+								},
+								"sets": [
+									"big"
+								],
+								"why": {
+									"en": "You do not decide that, and tomorrow Milo will know it.",
+									"es": "Eso no lo decides tú, y mañana Milo lo sabrá."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Tomorrow. Right.",
+											"es": "Mañana. Ya."
+										}
+									}
+								]
+							},
+							{
+								"id": "t4_sooner",
+								"say": {
+									"en": "You should have told me that sooner!",
+									"es": "¡Eso me lo tenías que haber dicho antes!"
+								},
+								"change": {
+									"trust": -6,
+									"voice": -12
+								},
+								"why": {
+									"en": "He did tell someone. Now he knows what telling you brings.",
+									"es": "Sí que lo dijo. Ahora ya sabe qué se gana contándotelo a ti."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "I told someone. In March.",
+											"es": "Lo dije. En marzo."
+										}
+									}
+								]
+							}
+						],
+						"if": {
+							"has": [
+								"cause"
+							]
+						}
+					},
+					{
+						"id": "t5",
+						"ask": {
+							"en": "The night shift starts in an hour. How do you finish?",
+							"es": "El turno de noche empieza en una hora. ¿Cómo terminas?"
+						},
+						"options": [
+							{
+								"id": "t5_tonight",
+								"say": {
+									"en": "What keeps tonight's pallets right until then?",
+									"es": "¿Cómo aseguramos los palés de esta noche mientras tanto?"
+								},
+								"approach": "listen_first",
+								"why": {
+									"en": "The printer takes days. Tonight's twenty pallets do not wait for it.",
+									"es": "Lo de la impresora tardará días. Los veinte palés de esta noche no esperan."
+								},
+								"replies": [
+									{
+										"if": {
+											"has": [
+												"cause"
+											]
+										},
+										"text": {
+											"en": "I write the order number on the box before I go to the printer. Then I can see if it fits.",
+											"es": "Apunto el número de pedido en la caja antes de ir a la impresora. Así veo si coincide."
+										},
+										"sets": [
+											"step"
+										]
+									},
+									{
+										"text": {
+											"en": "I'll look twice.",
+											"es": "Miraré dos veces."
+										},
+										"why": {
+											"en": "He offers what costs him least, because the cause never came up.",
+											"es": "Ofrece lo que menos le cuesta, porque la causa no ha salido."
+										}
+									}
+								]
+							},
+							{
+								"id": "t5_tray",
+								"if": {
+									"has": [
+										"cause"
+									]
+								},
+								"say": {
+									"en": "Until then: number on the box first, then to the printer. Can you do that tonight?",
+									"es": "Mientras tanto: primero el número en la caja y luego a la impresora. ¿Puedes hacerlo esta noche?"
+								},
+								"sets": [
+									"step"
+								],
+								"why": {
+									"en": "Clear, small, and you ask whether it can be done.",
+									"es": "Claro, pequeño, y preguntas si se puede hacer."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Yes. I can do that.",
+											"es": "Sí. Eso puedo hacerlo."
+										}
+									}
+								]
+							},
+							{
+								"id": "t5_bye",
+								"say": {
+									"en": "Good talk. Back to work!",
+									"es": "Buena charla. ¡A trabajar!"
+								},
+								"sets": [
+									"door"
+								],
+								"why": {
+									"en": "For you it was one. Ask Milo.",
+									"es": "Para ti, sí. Pregúntale a Milo."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "(is already gone)",
+											"es": "(ya se ha ido)"
+										}
+									}
+								]
+							},
+							{
+								"id": "t5_later",
+								"if": {
+									"not": [
+										"cause"
+									]
+								},
+								"say": {
+									"en": "I'm at the desk until six. If anything comes back to you, tell me there, or not at all if you'd rather not.",
+									"es": "Estoy en la mesa hasta las seis. Si te acuerdas de algo, dímelo allí, o no me lo digas si prefieres."
+								},
+								"change": {
+									"trust": 2,
+									"voice": 2
+								},
+								"why": {
+									"en": "You leave a door open, with a place and a time. It may work tomorrow. It does not fix tonight.",
+									"es": "Dejas una puerta abierta, con lugar y hora. Quizá funcione mañana. Lo de esta noche no lo arregla."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Mm.",
+											"es": "Mm."
+										}
+									}
+								]
+							}
+						]
+					}
+				],
+				"after": [
+					[
+						{
+							"text": {
+								"en": "That night twenty pallets go out, all with the right label. On Thursday you say: a new printer in three weeks. Milo nods.",
+								"es": "Esa noche salen veinte palés, todos con su etiqueta. El jueves se lo dices: impresora nueva en tres semanas. Milo asiente."
+							},
+							"if": {
+								"has": [
+									"cause",
+									"step",
+									"promise"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "There is no new printer the next day, and none the day after. Milo does not ask. He just stops telling you things.",
+								"es": "Al día siguiente no hay impresora nueva, ni al otro. Milo no pregunta. Simplemente deja de contarte cosas."
+							},
+							"if": {
+								"has": [
+									"big"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "You have the scanner replaced for $240. The next night two of Milo's pallets carry a wrong label again.",
+								"es": "Mandas cambiar el escáner por $240. La noche siguiente, dos palés de Milo vuelven a llevar mal la etiqueta."
+							},
+							"if": {
+								"has": [
+									"assumed"
+								],
+								"not": [
+									"cause"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "The next night two of Milo's pallets carry a wrong label again. He sees one of them himself and tells nobody.",
+								"es": "La noche siguiente, dos palés de Milo vuelven a llevar mal la etiqueta. Uno lo ve él mismo y no se lo dice a nadie."
+							},
+							"if": {
+								"not": [
+									"cause"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "You know the cause now, but tonight or on Thursday something is missing: a step at the bench or your answer from maintenance.",
+								"es": "Ya conoces la causa, pero falta algo, esta noche o el jueves: un paso en el puesto o tu respuesta de mantenimiento."
+							}
+						}
+					],
+					[
+						{
+							"text": {
+								"en": "On Monday he comes to your desk by himself: the brake on the forklift is pulling to the left.",
+								"es": "El lunes viene él solo a tu mesa: el freno de la carretilla tira hacia la izquierda."
+							},
+							"if": {
+								"at_least": {
+									"voice": 45
+								},
+								"not": [
+									"big"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "On Monday you hear in the canteen that the forklift brake has been pulling to the left for days. Milo knew.",
+								"es": "El lunes oyes en el comedor que el freno de la carretilla lleva días tirando hacia la izquierda. Milo lo sabía."
+							}
+						}
+					]
+				],
+				"goals": [
+					{
+						"id": "owned",
+						"text": {
+							"en": "You put your own mistake right.",
+							"es": "Reconociste tu propio error."
+						},
+						"if": {
+							"has": [
+								"owned"
+							]
+						},
+						"why": {
+							"en": "Two weeks ago you blamed Milo for something he had not done. It is in your notes.",
+							"es": "Hace dos semanas culpaste a Milo de algo que no hizo. Está en tus notas."
+						}
+					},
+					{
+						"id": "fact",
+						"text": {
+							"en": "Milo knows which pallets it is about and what they caused.",
+							"es": "Milo sabe de qué palés se trata y qué provocaron."
+						},
+						"if": {
+							"has": [
+								"fact"
+							]
+						},
+						"why": {
+							"en": "Being careful with Milo does not mean keeping quiet about the pallets.",
+							"es": "Ir con tacto no significa callarse lo de los palés."
+						}
+					},
+					{
+						"id": "cause",
+						"text": {
+							"en": "Milo told you what happens at the bench at night.",
+							"es": "Milo te contó qué pasa en el puesto por la noche."
+						},
+						"if": {
+							"has": [
+								"cause"
+							]
+						},
+						"why": {
+							"en": "He tells you when he can expect a fair hearing. Look at what you said first.",
+							"es": "Te lo cuenta cuando puede esperar un trato justo. Mira qué dijiste primero."
+						}
+					},
+					{
+						"id": "step",
+						"text": {
+							"en": "Tonight's pallets have a step that fits the cause.",
+							"es": "Los palés de esta noche tienen un paso que encaja con la causa."
+						},
+						"if": {
+							"has": [
+								"step"
+							]
+						},
+						"why": {
+							"en": "A new printer takes weeks. Agree on something for tonight.",
+							"es": "Una impresora nueva tarda semanas. Acuerda con él algo para esta noche."
+						}
+					},
+					{
+						"id": "promise",
+						"text": {
+							"en": "You promised something that you can keep, with a day.",
+							"es": "Prometiste algo que puedes cumplir, con fecha."
+						},
+						"if": {
+							"has": [
+								"promise"
+							]
+						},
+						"why": {
+							"en": "Promise a call and an answer, not a printer.",
+							"es": "Promete una llamada y una respuesta, no una impresora."
+						}
+					}
+				],
+				"slips": [
+					{
+						"id": "same_for_all",
+						"if": {
+							"has": [
+								"factfirst"
+							],
+							"not": [
+								"cause"
+							]
+						}
+					},
+					{
+						"id": "guess_is_fact",
+						"if": {
+							"has": [
+								"assumed"
+							],
+							"not": [
+								"cause"
+							]
+						}
+					},
+					{
+						"id": "try_harder",
+						"if": {
+							"has": [
+								"care"
+							],
+							"not": [
+								"step"
+							]
+						}
+					},
+					{
+						"id": "big_promise",
+						"if": {
+							"has": [
+								"big"
+							]
+						}
+					},
+					{
+						"id": "vague_is_kind",
+						"if": {
+							"has": [
+								"vague"
+							],
+							"not": [
+								"fact"
+							]
+						}
+					}
+				],
+				"best": [
+					"t1_own",
+					"t2_fact",
+					"t3_see",
+					"t4_promise",
+					"t5_tonight"
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Vera: the best one skips the check",
+				"es": "Vera: quien mejor trabaja se salta la revisión"
+			},
+			"brief": {
+				"en": "It is 14:30. Vera has closed a crate with twelve frames and has not checked the bolts. The van goes at 15:00. Doing this right will cost you something.",
+				"es": "Son las 14:30. Vera ha cerrado una caja con doce bastidores sin revisar el apriete de los tornillos. La furgoneta sale a las 15:00. Hacerlo bien te va a costar algo."
+			},
+			"sheet": [
+				{
+					"en": "Each frame holds the guard of a press. A loose bolt cannot be seen from outside. Checking twelve frames takes two people twenty minutes.",
+					"es": "Cada bastidor sujeta el resguardo de una prensa. Un tornillo flojo no se ve desde fuera. Revisar doce bastidores les lleva veinte minutos a dos personas."
+				},
+				{
+					"en": "If the crate misses the van, an extra run costs $220 and the order counts as late.",
+					"es": "Si la caja pierde la furgoneta, un viaje extra cuesta $220 y el pedido cuenta como tarde."
+				},
+				{
+					"en": "Vera: twenty years here, nobody builds better. She tells you openly what she thinks.",
+					"es": "Vera: veinte años aquí, nadie monta mejor. Te dice a la cara lo que piensa."
+				},
+				{
+					"en": "You have already spoken to her twice this week: about a late report and about gloves. Both are settled.",
+					"es": "Ya hablaste con ella dos veces esta semana: por un informe tarde y por los guantes. Las dos cosas están zanjadas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Perhaps all twelve are tight. Nobody knows, and you will never know what would have happened.",
+				"es": "Puede que los doce estén bien apretados. Nadie lo sabe, y nunca sabrás qué habría pasado."
+			},
+			"task": {
+				"type": "talk",
+				"who": {
+					"en": "Vera",
+					"es": "Vera"
+				},
+				"start": {
+					"trust": 80,
+					"voice": 70,
+					"clarity": 40
+				},
+				"recent": 2,
+				"topic": "performance",
+				"open": {
+					"en": "You look as if something's burning.",
+					"es": "Traes cara de que se quema algo."
+				},
+				"turns": [
+					{
+						"id": "t1",
+						"ask": {
+							"en": "The forklift is on its way to the crate. What do you say first?",
+							"es": "La carretilla va ya a por la caja. ¿Qué dices primero?"
+						},
+						"options": [
+							{
+								"id": "t1_pile",
+								"say": {
+									"en": "What is it with you this week? First the report, then the gloves, and now this!",
+									"es": "¿Qué te pasa esta semana? Primero el informe, luego los guantes, ¡y ahora esto!"
+								},
+								"approach": "specific_firm",
+								"sets": [
+									"pile"
+								],
+								"why": {
+									"en": "Three things at once, two of them long settled. Vera will now defend the gloves.",
+									"es": "Tres cosas a la vez, dos ya zanjadas. Ahora Vera defenderá lo de los guantes."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "The gloves? You're coming to me with the gloves now?",
+											"es": "¿Los guantes? ¿Ahora me vienes con los guantes?"
+										}
+									}
+								]
+							},
+							{
+								"id": "t1_stop",
+								"say": {
+									"en": "Stop, please. That crate stays here until the twelve frames are checked.",
+									"es": "Para, por favor. Esa caja no sale hasta que se revisen los doce bastidores."
+								},
+								"sets": [
+									"stopped"
+								],
+								"why": {
+									"en": "Short and clear. A loose frame holds a machine guard: that comes before any talk.",
+									"es": "Corto y claro. De un bastidor flojo cuelga el resguardo de una máquina: eso va antes que cualquier charla."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "The van goes in half an hour! They're fine. I've built two thousand of those.",
+											"es": "¡La furgoneta sale en media hora! Están bien. He montado dos mil de esos."
+										}
+									}
+								]
+							},
+							{
+								"id": "t1_chat",
+								"say": {
+									"en": "Vera, have you got a minute? I'd like to understand how you're getting on with the checks.",
+									"es": "Vera, ¿tienes un minuto? Me gustaría saber cómo te va con las revisiones."
+								},
+								"sets": [
+									"wait"
+								],
+								"why": {
+									"en": "A good question for tomorrow. Behind you the crate is moving.",
+									"es": "Buena pregunta para mañana. A tu espalda, la caja se mueve."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Sure. Mind the forklift, they're loading my crate.",
+											"es": "Claro. Cuidado con la carretilla, están cargando mi caja."
+										}
+									}
+								]
+							},
+							{
+								"id": "t1_monday",
+								"say": {
+									"en": "I'll let this one go. We'll talk about it calmly on Monday.",
+									"es": "Esta la dejo pasar. El lunes lo hablamos con calma."
+								},
+								"sets": [
+									"gone",
+									"nice"
+								],
+								"why": {
+									"en": "Nice of you. But nobody has checked those twelve frames.",
+									"es": "Muy amable. Pero esos doce bastidores no los ha revisado nadie."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Fine by me.",
+											"es": "Por mí, bien."
+										}
+									}
+								]
+							}
+						]
+					},
+					{
+						"id": "t2",
+						"ask": {
+							"en": "She shrugs: \"You know my work.\"",
+							"es": "Se encoge de hombros: \"Ya conoces mi trabajo\"."
+						},
+						"options": [
+							{
+								"id": "t2_lecture",
+								"say": {
+									"en": "Let me explain once more why we have this check. It started with the accident at ...",
+									"es": "Te vuelvo a explicar por qué existe esta revisión. Todo empezó con el accidente de ..."
+								},
+								"approach": "specific_gentle",
+								"sets": [
+									"pile"
+								],
+								"why": {
+									"en": "Vera knows the check: she wrote it with you. It is the third lecture this week.",
+									"es": "Vera conoce la revisión: la escribió contigo. Es el tercer sermón de la semana."
+								},
+								"replies": [
+									{
+										"if": {
+											"not": [
+												"stopped"
+											]
+										},
+										"text": {
+											"en": "(behind you the van drives off)",
+											"es": "(a tu espalda, la furgoneta arranca y se va)"
+										},
+										"sets": [
+											"gone"
+										]
+									},
+									{
+										"text": {
+											"en": "That's the third talk this week. Give me the wrench.",
+											"es": "Es la tercera charla de la semana. Dame la llave."
+										}
+									}
+								]
+							},
+							{
+								"id": "t2_rules",
+								"say": {
+									"en": "Rules are rules, Vera.",
+									"es": "Las normas son las normas, Vera."
+								},
+								"change": {
+									"trust": -5,
+									"voice": -5
+								},
+								"sets": [
+									"stopped"
+								],
+								"why": {
+									"en": "The check happens. But you gave a reason that is not one.",
+									"es": "La revisión se hace. Pero has dado una razón que no lo es."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Yes, boss.",
+											"es": "A la orden."
+										}
+									}
+								]
+							},
+							{
+								"id": "t2_exempt",
+								"say": {
+									"en": "You're right. If you built them, they're fine. Send it.",
+									"es": "Tienes razón. Si los montaste tú, están bien. Que salga."
+								},
+								"sets": [
+									"gone",
+									"exempt"
+								],
+								"why": {
+									"en": "A rule that does not count for the best is a rule for the others only. They are watching.",
+									"es": "Una norma que no vale para quien mejor trabaja es una norma solo para los demás. Y están mirando."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "See?",
+											"es": "¿Lo ves?"
+										}
+									}
+								]
+							},
+							{
+								"id": "t2_both",
+								"say": {
+									"en": "I do. But I can't see from outside which one is loose, and nor can the customer. Twelve checks, you and me, twenty minutes.",
+									"es": "Lo conozco. Pero desde fuera no veo cuál está flojo, y el cliente tampoco. Doce comprobaciones, tú y yo, veinte minutos."
+								},
+								"change": {
+									"trust": 2
+								},
+								"sets": [
+									"stopped"
+								],
+								"why": {
+									"en": "Her skill is not in doubt, and the check still happens. And you hold the wrench.",
+									"es": "No dudas de su oficio, y la revisión se hace igual. Y la llave la sujetas tú."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Twenty minutes. Then the van's gone, you know that?",
+											"es": "Veinte minutos. Entonces la furgoneta se va, ¿lo sabes?"
+										}
+									}
+								]
+							}
+						],
+						"if": {
+							"not": [
+								"gone"
+							]
+						}
+					},
+					{
+						"id": "t3",
+						"ask": {
+							"en": "Frame seven turns a quarter. Nobody says anything. And you?",
+							"es": "El bastidor siete gira un cuarto de vuelta. Nadie dice nada. ¿Y tú?"
+						},
+						"options": [
+							{
+								"id": "t3_why",
+								"say": {
+									"en": "What got in the way of the check today?",
+									"es": "¿Qué te impidió hacer la revisión hoy?"
+								},
+								"why": {
+									"en": "One question. No \"see?\".",
+									"es": "Una pregunta. Sin \"¿lo ves?\"."
+								},
+								"replies": [
+									{
+										"if": {
+											"has": [
+												"pile"
+											]
+										},
+										"text": {
+											"en": "Do you want to add that to the list as well?",
+											"es": "¿Eso también lo apuntas a la lista?"
+										},
+										"why": {
+											"en": "After the list of old complaints she hears the next one, not a question.",
+											"es": "Después de la lista de quejas viejas, oye la siguiente y no una pregunta."
+										}
+									},
+									{
+										"text": {
+											"en": "The torque wrench has been at bench nine since Monday. That's four minutes there and back, for every frame. And you ask me every hour how many are done.",
+											"es": "La llave dinamométrica está en el puesto nueve desde el lunes. Son cuatro minutos entre ir y volver, por cada bastidor. Y tú me preguntas cada hora cuántos llevo."
+										},
+										"sets": [
+											"cause"
+										]
+									}
+								]
+							},
+							{
+								"id": "t3_gloat",
+								"say": {
+									"en": "See? That's exactly what I meant.",
+									"es": "¿Lo ves? A eso me refería."
+								},
+								"change": {
+									"trust": -8,
+									"voice": -10
+								},
+								"why": {
+									"en": "You are right, and it gets you nothing. She already saw it.",
+									"es": "Tienes razón y no sacas nada. Ya lo ha visto."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Yes. I can see it.",
+											"es": "Sí. Ya lo veo."
+										}
+									}
+								]
+							},
+							{
+								"id": "t3_hide",
+								"say": {
+									"en": "Tighten it. Nobody needs to hear about this one.",
+									"es": "Apriétalo. De este no tiene por qué enterarse nadie."
+								},
+								"sets": [
+									"hidden"
+								],
+								"why": {
+									"en": "Meant kindly. But then nobody asks why it happened, and the next loose frame is not at the bench.",
+									"es": "Con buena intención. Pero así nadie pregunta por qué pasó, y el próximo bastidor flojo no estará en el puesto."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "... OK.",
+											"es": "... Vale."
+										}
+									}
+								]
+							}
+						],
+						"if": {
+							"not": [
+								"gone"
+							]
+						}
+					},
+					{
+						"id": "t4",
+						"ask": {
+							"en": "What is different from tomorrow on?",
+							"es": "¿Qué cambia a partir de mañana?"
+						},
+						"options": [
+							{
+								"id": "t4_careful",
+								"say": {
+									"en": "Then please take the time for it, always.",
+									"es": "Entonces, por favor, tómate siempre el tiempo."
+								},
+								"sets": [
+									"care"
+								],
+								"why": {
+									"en": "Which time? You ask for the count every hour.",
+									"es": "¿Qué tiempo? Tú preguntas cada hora cuántos lleva."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Sure. The time.",
+											"es": "Claro. El tiempo."
+										}
+									}
+								]
+							},
+							{
+								"id": "t4_need",
+								"if": {
+									"has": [
+										"cause"
+									]
+								},
+								"say": {
+									"en": "What would you need so that the check happens even with the van at the door?",
+									"es": "¿Qué te haría falta para que la revisión se haga incluso con la furgoneta en la puerta?"
+								},
+								"change": {
+									"trust": 3,
+									"voice": 2
+								},
+								"sets": [
+									"step"
+								],
+								"why": {
+									"en": "She knows better than you do. You only have to do your half.",
+									"es": "Lo sabe mejor que tú. Tú solo tienes que cumplir tu mitad."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "The wrench, here. And count a crate when it's checked, not when it's shut. Then I'll write frame seven down myself.",
+											"es": "La llave, aquí. Y cuenta una caja cuando esté revisada, no cuando esté cerrada. Entonces el bastidor siete lo apunto yo misma."
+										}
+									}
+								]
+							},
+							{
+								"id": "t4_sheet",
+								"say": {
+									"en": "From now on you sign a sheet for every frame.",
+									"es": "A partir de ahora firmas una hoja por cada bastidor."
+								},
+								"change": {
+									"trust": -3
+								},
+								"why": {
+									"en": "A signature does not bring the wrench any closer. It is one more thing to do in a hurry.",
+									"es": "Una firma no acerca la llave. Es una cosa más que hacer con prisa."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "One more sheet. Lovely.",
+											"es": "Otra hoja. Qué bien."
+										}
+									}
+								]
+							},
+							{
+								"id": "t4_watch",
+								"if": {
+									"not": [
+										"cause"
+									]
+								},
+								"say": {
+									"en": "I'll stand next to you for the next crate. I want to see what gets in the way.",
+									"es": "Con la próxima caja me quedo a tu lado. Quiero ver qué estorba."
+								},
+								"sets": [
+									"cause",
+									"step"
+								],
+								"why": {
+									"en": "It costs you an hour. But you will see the walk to bench nine yourself.",
+									"es": "Te cuesta una hora. Pero verás con tus ojos el paseo hasta el puesto nueve."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Bring good shoes.",
+											"es": "Trae buen calzado."
+										}
+									}
+								]
+							},
+							{
+								"id": "t4_mine",
+								"if": {
+									"has": [
+										"cause"
+									]
+								},
+								"say": {
+									"en": "That's my part too: I asked how many, and never about the check. The wrench moves to your bench today. And frame seven goes into the book, with the reason.",
+									"es": "Eso también es cosa mía: pregunté cuántos y nunca por la revisión. La llave viene hoy a tu puesto. Y el bastidor siete se anota, con el motivo."
+								},
+								"change": {
+									"trust": 5,
+									"voice": 4
+								},
+								"sets": [
+									"step"
+								],
+								"why": {
+									"en": "You change what got in the way, also the part that was you.",
+									"es": "Cambias lo que estorbaba, incluida la parte que eras tú."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Then ask me about the check tomorrow, too.",
+											"es": "Pues mañana pregúntame también por la revisión."
+										}
+									}
+								]
+							}
+						],
+						"if": {
+							"not": [
+								"gone"
+							]
+						}
+					},
+					{
+						"id": "t5",
+						"ask": {
+							"en": "The van has left without the crate. The customer is waiting. What do you tell them?",
+							"es": "La furgoneta se fue sin la caja. El cliente espera. ¿Qué le dices?"
+						},
+						"options": [
+							{
+								"id": "t5_van",
+								"say": {
+									"en": "We'll say the van broke down.",
+									"es": "Decimos que se averió la furgoneta."
+								},
+								"change": {
+									"trust": -6,
+									"voice": -6
+								},
+								"why": {
+									"en": "Now Vera knows how you deal with mistakes. Next time it could be hers that you talk about.",
+									"es": "Ahora Vera sabe cómo tratas los fallos. La próxima vez podrías contar algo sobre los suyos."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "If you like.",
+											"es": "Como quieras."
+										}
+									}
+								]
+							},
+							{
+								"id": "t5_quiet",
+								"say": {
+									"en": "If they don't ask, we don't say anything.",
+									"es": "Si no preguntan, no decimos nada."
+								},
+								"why": {
+									"en": "They stand there without the crate tomorrow. Then they will ask.",
+									"es": "Mañana estarán allí sin la caja. Entonces preguntarán."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "They'll ask.",
+											"es": "Preguntarán."
+										}
+									}
+								]
+							},
+							{
+								"id": "t5_true",
+								"say": {
+									"en": "I'm ringing them now: the crate comes tomorrow at eight. We found one loose frame and put it right.",
+									"es": "Los llamo ahora: la caja llega mañana a las ocho. Encontramos un bastidor flojo y lo arreglamos."
+								},
+								"sets": [
+									"told"
+								],
+								"why": {
+									"en": "It is unpleasant and it is true. And Vera hears that you do not hide a mistake.",
+									"es": "Es incómodo y es verdad. Y Vera oye que no escondes un fallo."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "(nods) I'll pack it for eight.",
+											"es": "(asiente) La dejo lista para las ocho."
+										}
+									}
+								]
+							}
+						],
+						"if": {
+							"not": [
+								"gone"
+							]
+						}
+					}
+				],
+				"after": [
+					[
+						{
+							"text": {
+								"en": "The van leaves with the crate. Eleven frames are fine. On the twelfth the guard comes off a running press two weeks later. Nobody is hurt, by luck.",
+								"es": "La furgoneta se va con la caja. Once bastidores están bien. En el duodécimo, dos semanas después, el resguardo se suelta con la prensa en marcha. Nadie sale herido, por suerte."
+							},
+							"if": {
+								"has": [
+									"gone"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "The crate was already in the van. Unloading it takes a quarter of an hour, and three other customers get their goods late. The extra run costs $220 on top.",
+								"es": "La caja ya estaba en la furgoneta. Descargarla lleva un cuarto de hora y otros tres clientes reciben tarde lo suyo. El viaje extra cuesta además $220."
+							},
+							"if": {
+								"has": [
+									"wait"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "The crate missed the van. An extra run costs $220, and one more order counts as late this month. No frame leaves the house loose.",
+								"es": "La caja perdió la furgoneta. Un viaje extra cuesta $220 y este mes hay un pedido tarde más. Ningún bastidor sale flojo."
+							}
+						}
+					],
+					[
+						{
+							"text": {
+								"en": "The wrench hangs at Vera's bench. Next week she stops a crate herself, before anyone asks.",
+								"es": "La llave cuelga en el puesto de Vera. La semana siguiente es ella quien para una caja, antes de que nadie pregunte."
+							},
+							"if": {
+								"has": [
+									"step"
+								],
+								"not": [
+									"hidden",
+									"gone"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "At the next bench somebody says: \"If she needn't check, why should I?\"",
+								"es": "En el puesto de al lado alguien dice: \"Si ella no tiene que revisar, ¿por qué yo sí?\"."
+							},
+							"if": {
+								"has": [
+									"gone"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "The wrench is still at bench nine. On Friday the check is skipped again.",
+								"es": "La llave sigue en el puesto nueve. El viernes la revisión se vuelve a saltar."
+							}
+						}
+					]
+				],
+				"goals": [
+					{
+						"id": "safe",
+						"text": {
+							"en": "The crate stops at once, and no unchecked frame leaves.",
+							"es": "La caja se para al momento y no sale ningún bastidor sin revisar."
+						},
+						"if": {
+							"has": [
+								"stopped"
+							],
+							"not": [
+								"gone",
+								"wait"
+							]
+						},
+						"why": {
+							"en": "First the crate, then the talk. In that order.",
+							"es": "Primero la caja, luego la charla. En ese orden."
+						}
+					},
+					{
+						"id": "few",
+						"text": {
+							"en": "You spoke about this one thing only, and Vera still says what she thinks.",
+							"es": "Hablaste solo de esto, y Vera sigue diciendo lo que piensa."
+						},
+						"if": {
+							"has": [
+								"stopped"
+							],
+							"not": [
+								"pile"
+							],
+							"at_least": {
+								"voice": 68
+							}
+						},
+						"why": {
+							"en": "You already spoke to Vera twice this week. Every old complaint and every \"see?\" makes the important sentence smaller.",
+							"es": "Ya hablaste con Vera dos veces esta semana. Cada queja vieja y cada \"¿lo ves?\" empequeñecen la frase importante."
+						}
+					},
+					{
+						"id": "cause",
+						"text": {
+							"en": "You know what got in the way of the check.",
+							"es": "Sabes qué impidió la revisión."
+						},
+						"if": {
+							"has": [
+								"cause"
+							]
+						},
+						"why": {
+							"en": "Vera has done this check for years. Something was different this week.",
+							"es": "Vera lleva años haciendo esta revisión. Algo cambió esta semana."
+						}
+					},
+					{
+						"id": "step",
+						"text": {
+							"en": "What got in the way is gone, and the loose frame is on record.",
+							"es": "Lo que estorbaba ya no está, y el bastidor flojo queda registrado."
+						},
+						"if": {
+							"has": [
+								"step"
+							],
+							"not": [
+								"hidden"
+							]
+						},
+						"why": {
+							"en": "Move the wrench, not just the person. And write frame seven down.",
+							"es": "Mueve la llave, no solo a la persona. Y anota el bastidor siete."
+						}
+					},
+					{
+						"id": "told",
+						"text": {
+							"en": "The customer hears the truth.",
+							"es": "El cliente oye la verdad."
+						},
+						"if": {
+							"has": [
+								"told"
+							]
+						},
+						"why": {
+							"en": "Say when the crate comes and why it is late.",
+							"es": "Di cuándo llega la caja y por qué va tarde."
+						}
+					}
+				],
+				"slips": [
+					{
+						"id": "talk_before_stop",
+						"if": {
+							"any": [
+								"wait",
+								"nice"
+							]
+						}
+					},
+					{
+						"id": "star_exempt",
+						"if": {
+							"has": [
+								"exempt"
+							]
+						}
+					},
+					{
+						"id": "pile_up",
+						"if": {
+							"has": [
+								"pile"
+							]
+						}
+					},
+					{
+						"id": "try_harder",
+						"if": {
+							"has": [
+								"care"
+							],
+							"not": [
+								"step"
+							]
+						}
+					}
+				],
+				"best": [
+					"t1_stop",
+					"t2_both",
+					"t3_why",
+					"t4_mine",
+					"t5_true"
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Your own plan: one mistake, three people",
+				"es": "Tu propio plan: un fallo, tres personas"
+			},
+			"brief": {
+				"en": "The handover sheet tells the day shift which machine is standing still. Lately it is sometimes empty. Tonight you have ten minutes with each of three people. Plan the three talks and write each first sentence the way you would really say it.",
+				"es": "La hoja de relevo le dice al turno de día qué máquina está parada. Últimamente a veces está vacía. Esta noche tienes diez minutos con cada una de tres personas. Planea las tres charlas y escribe cada primera frase como la dirías de verdad."
+			},
+			"sheet": [
+				{
+					"en": "Because of an empty sheet the day shift started a machine last week that was waiting for a part. Forty minutes were lost.",
+					"es": "Por una hoja vacía, la semana pasada el turno de día arrancó una máquina que esperaba una pieza. Se perdieron cuarenta minutos."
+				},
+				{
+					"en": "What each person has behind them is in the table.",
+					"es": "Lo que cada persona lleva detrás está en la tabla."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "You have only seen the sheets. Why they were empty, you know in one case out of six.",
+				"es": "Solo has visto las hojas. De seis vacías, sabes el porqué de una."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "words",
+						"kind": "filled",
+						"column": "words",
+						"min_length": 25,
+						"text": {
+							"en": "Each talk has a first sentence in your own words (25 characters or more).",
+							"es": "Cada charla tiene una primera frase con tus palabras (25 caracteres o más)."
+						},
+						"why": {
+							"en": "Write what you would really say. Read it aloud once: would you want to hear it yourself?",
+							"es": "Escribe lo que dirías de verdad. Léelo en voz alta una vez: ¿te gustaría oírlo a ti?"
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "New case: this time the mistake is yours",
+			"es": "Caso nuevo: esta vez el fallo es tuyo"
+		},
+		"brief": {
+			"en": "You run a small bakery. At five in the morning Sami, in the third week, comes up to you. This time you are the one who hears about a mistake. How you take it decides what you will hear in future.",
+			"es": "Llevas una pequeña panadería. A las cinco de la mañana se te acerca Sami, en su tercera semana. Esta vez eres tú quien se entera de un fallo. De cómo lo encajes depende lo que te cuenten en adelante."
+		},
+		"sheet": [
+			{
+				"en": "The card on the mixer lists what the bread contains. You write the cards. The shops copy them for the shelf.",
+				"es": "La ficha de la amasadora dice qué lleva el pan. Las fichas las escribes tú. Las tiendas las copian para el estante."
+			},
+			{
+				"en": "Some customers have a nut allergy. For them a wrong card is dangerous.",
+				"es": "Hay clientes con alergia a los frutos secos. Para ellos, una ficha equivocada es un peligro."
+			},
+			{
+				"en": "Sami has asked very little so far. The last new person left after a month.",
+				"es": "Sami ha preguntado muy poco hasta ahora. La última persona nueva se fue al mes."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Sami is not sure. New people often take normal things for mistakes. This may be one of those times.",
+			"es": "Sami no está seguro. A quien es nuevo, a menudo lo normal le parece un fallo. Esta podría ser una de esas veces."
+		},
+		"task": {
+			"type": "talk",
+			"who": {
+				"en": "Sami",
+				"es": "Sami"
+			},
+			"start": {
+				"trust": 45,
+				"voice": 45
+			},
+			"recent": 0,
+			"topic": "performance",
+			"open": {
+				"en": "Sorry ... I'm probably wrong. But the card on the mixer says there are no nuts in the filling. And the bag says almond.",
+				"es": "Perdona ... seguro que me equivoco. Pero la ficha de la amasadora dice que el relleno no lleva frutos secos. Y en el saco pone almendra."
+			},
+			"turns": [
+				{
+					"id": "t1",
+					"ask": {
+						"en": "You wrote that card. The mixer is about to start. What do you say?",
+						"es": "Esa ficha la escribiste tú. La amasadora está a punto de arrancar. ¿Qué dices?"
+					},
+					"options": [
+						{
+							"id": "t1_show",
+							"say": {
+								"en": "Leave the mixer off. Show me.",
+								"es": "No enciendas la amasadora. Enséñamelo."
+							},
+							"change": {
+								"trust": 4,
+								"voice": 4
+							},
+							"sets": [
+								"looked"
+							],
+							"why": {
+								"en": "Three seconds, no praise, no defence. You stop and look.",
+								"es": "Tres segundos, sin elogios ni excusas. Paras y miras."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "Here. This line.",
+										"es": "Aquí. Esta línea."
+									}
+								}
+							]
+						},
+						{
+							"id": "t1_mine",
+							"say": {
+								"en": "I wrote that card myself. It's right.",
+								"es": "Esa ficha la escribí yo. Está bien."
+							},
+							"change": {
+								"trust": -8,
+								"voice": -12
+							},
+							"sets": [
+								"brushed"
+							],
+							"why": {
+								"en": "You defend the card and do not look at the bag.",
+								"es": "Defiendes la ficha y no miras el saco."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "Oh. OK.",
+										"es": "Ah. Vale."
+									}
+								}
+							]
+						},
+						{
+							"id": "t1_now",
+							"say": {
+								"en": "And you tell me that now, with everything ready to go?",
+								"es": "¿Y me lo dices ahora, con todo listo?"
+							},
+							"change": {
+								"trust": -5,
+								"voice": -10
+							},
+							"sets": [
+								"looked"
+							],
+							"why": {
+								"en": "You do look. But Sami learns that there is a wrong time to warn you.",
+								"es": "Sí que miras. Pero Sami aprende que hay malos momentos para avisarte."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "Sorry. Here, this line.",
+										"es": "Perdona. Aquí, esta línea."
+									}
+								}
+							]
+						},
+						{
+							"id": "t1_nice",
+							"say": {
+								"en": "Great that you're thinking for yourself! Just follow the card for now, OK?",
+								"es": "¡Qué bien que pienses por tu cuenta! Tú de momento sigue la ficha, ¿vale?"
+							},
+							"approach": "vague_praise",
+							"change": {
+								"voice": -8
+							},
+							"sets": [
+								"brushed"
+							],
+							"why": {
+								"en": "Sounds friendly. What Sami hears: it was not worth saying.",
+								"es": "Suena amable. Lo que Sami oye: no valía la pena decirlo."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "OK. (reaches for the switch)",
+										"es": "Vale. (alarga la mano al interruptor)"
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "t2",
+					"ask": {
+						"en": "Sami is still standing there, one hand on the bag.",
+						"es": "Sami sigue ahí, con una mano en el saco."
+					},
+					"options": [
+						{
+							"id": "t2_wait",
+							"say": {
+								"en": "Wait. Show me that bag after all.",
+								"es": "Espera. Enséñame ese saco, anda."
+							},
+							"change": {
+								"trust": 3,
+								"voice": 4
+							},
+							"sets": [
+								"looked"
+							],
+							"why": {
+								"en": "Late, but in time.",
+								"es": "Tarde, pero a tiempo."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "Here. Almond, see?",
+										"es": "Aquí. Almendra, ¿ves?"
+									}
+								}
+							]
+						},
+						{
+							"id": "t2_else",
+							"say": {
+								"en": "Is there anything else?",
+								"es": "¿Algo más?"
+							},
+							"why": {
+								"en": "After that sentence there is nothing else.",
+								"es": "Después de esa frase, no hay nada más."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "No.",
+										"es": "No."
+									}
+								}
+							]
+						}
+					],
+					"if": {
+						"has": [
+							"brushed"
+						]
+					}
+				},
+				{
+					"id": "t3",
+					"ask": {
+						"en": "The bag says almond. You copied the wrong line. Forty loaves with this filling are already cooling.",
+						"es": "En el saco pone almendra. Copiaste la línea equivocada. Hay cuarenta panes con ese relleno enfriándose."
+					},
+					"options": [
+						{
+							"id": "t3_swap",
+							"say": {
+								"en": "I'll swap the card. No need to make a story out of it.",
+								"es": "Cambio la ficha y ya está. Tampoco hay que montar una historia."
+							},
+							"sets": [
+								"swapped"
+							],
+							"why": {
+								"en": "The card is right now. The forty loaves are not.",
+								"es": "La ficha ya está bien. Los cuarenta panes no."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "And those there?",
+										"es": "¿Y esos de ahí?"
+									}
+								}
+							]
+						},
+						{
+							"id": "t3_own",
+							"say": {
+								"en": "You're right. I copied the wrong line. Those forty stay here.",
+								"es": "Tienes razón. Copié la línea equivocada. Esos cuarenta no salen."
+							},
+							"change": {
+								"trust": 6,
+								"voice": 4
+							},
+							"sets": [
+								"owned",
+								"held"
+							],
+							"why": {
+								"en": "No \"but\". You say whose mistake it was and what stops now.",
+								"es": "Sin \"peros\". Dices de quién fue el fallo y qué se para ya."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "(breathes out) OK.",
+										"es": "(respira) Vale."
+									}
+								}
+							]
+						},
+						{
+							"id": "t3_rank",
+							"say": {
+								"en": "Thanks. Next time take it to the shift lead first, please.",
+								"es": "Gracias. La próxima vez pásaselo antes a quien lleve el turno, por favor."
+							},
+							"change": {
+								"trust": -4,
+								"voice": -10
+							},
+							"sets": [
+								"held"
+							],
+							"why": {
+								"en": "You make the way longer for the next warning.",
+								"es": "Alargas el camino del próximo aviso."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "OK. Next time.",
+										"es": "Vale. La próxima vez."
+									}
+								}
+							]
+						}
+					],
+					"if": {
+						"has": [
+							"looked"
+						]
+					}
+				},
+				{
+					"id": "t4",
+					"ask": {
+						"en": "Sami does not go back to work.",
+						"es": "Sami no vuelve al trabajo."
+					},
+					"options": [
+						{
+							"id": "t4_fine",
+							"say": {
+								"en": "Then everything's fine again. Don't worry about it!",
+								"es": "Pues ya está todo bien. ¡No te preocupes!"
+							},
+							"sets": [
+								"calmed"
+							],
+							"why": {
+								"en": "You wanted to calm Sami down. Now you do not hear about yesterday.",
+								"es": "Querías tranquilizar a Sami. Ahora no te enteras de lo de ayer."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "OK ...",
+										"es": "Vale ..."
+									}
+								}
+							]
+						},
+						{
+							"id": "t4_since",
+							"say": {
+								"en": "How long has that card been bothering you?",
+								"es": "¿Desde cuándo te extraña esa ficha?"
+							},
+							"approach": "listen_first",
+							"why": {
+								"en": "You ask about the time before today. That is where the rest is.",
+								"es": "Preguntas por antes de hoy. Ahí está lo que falta."
+							},
+							"replies": [
+								{
+									"if": {
+										"at_least": {
+											"voice": 55
+										}
+									},
+									"text": {
+										"en": "Since yesterday. It was the same card. I didn't dare to say anything.",
+										"es": "Desde ayer. Era la misma ficha. No me atreví a decir nada."
+									},
+									"sets": [
+										"yesterday"
+									]
+								},
+								{
+									"text": {
+										"en": "... Only just now.",
+										"es": "... Desde ahora mismo."
+									},
+									"why": {
+										"en": "That is not true, and Sami has a reason not to tell you: the last few minutes.",
+										"es": "No es verdad, y Sami tiene un motivo para no decírtelo: estos últimos minutos."
+									}
+								}
+							]
+						},
+						{
+							"id": "t4_sooner",
+							"say": {
+								"en": "If you'd said it an hour ago, we would have saved forty loaves.",
+								"es": "Si lo llegas a decir hace una hora, nos ahorramos cuarenta panes."
+							},
+							"change": {
+								"trust": -6,
+								"voice": -12
+							},
+							"why": {
+								"en": "That may be so. And next time you will hear it even later.",
+								"es": "Puede ser. Y la próxima vez te enterarás aún más tarde."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "Yes. Sorry.",
+										"es": "Sí. Perdona."
+									}
+								}
+							]
+						},
+						{
+							"id": "t4_more",
+							"say": {
+								"en": "What else did you notice? Yesterday, for example?",
+								"es": "¿Qué más has notado? Ayer, por ejemplo."
+							},
+							"approach": "listen_first",
+							"why": {
+								"en": "You assume that a first warning is seldom the whole story.",
+								"es": "Das por hecho que un primer aviso rara vez es toda la historia."
+							},
+							"replies": [
+								{
+									"if": {
+										"at_least": {
+											"voice": 55
+										}
+									},
+									"text": {
+										"en": "It was the same card yesterday. I wondered about it then. I didn't dare to say anything.",
+										"es": "Ayer estaba la misma ficha. Ya me extrañó. No me atreví a decir nada."
+									},
+									"sets": [
+										"yesterday"
+									]
+								},
+								{
+									"text": {
+										"en": "... No. That's all.",
+										"es": "... No. Eso es todo."
+									},
+									"why": {
+										"en": "Something is still there. After the last few minutes Sami will not say it.",
+										"es": "Algo hay. Después de estos minutos, Sami no lo va a decir."
+									}
+								}
+							]
+						}
+					],
+					"if": {
+						"has": [
+							"looked"
+						]
+					}
+				},
+				{
+					"id": "t5",
+					"ask": {
+						"en": "Yesterday's forty loaves are in two shops.",
+						"es": "Los cuarenta panes de ayer están en dos tiendas."
+					},
+					"options": [
+						{
+							"id": "t5_wait",
+							"say": {
+								"en": "Let's see if anyone complains.",
+								"es": "A ver si alguien se queja."
+							},
+							"change": {
+								"voice": -6
+							},
+							"why": {
+								"en": "With an allergy the complaint is an ambulance.",
+								"es": "Con una alergia, la queja es una ambulancia."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "(says nothing)",
+										"es": "(no dice nada)"
+									}
+								}
+							]
+						},
+						{
+							"id": "t5_drive",
+							"say": {
+								"en": "You take over the oven. I'm driving to both shops with new cards and bringing the loaves back.",
+								"es": "Encárgate tú del horno. Voy a las dos tiendas con fichas nuevas y me traigo los panes."
+							},
+							"change": {
+								"trust": 3,
+								"voice": 2
+							},
+							"sets": [
+								"recall"
+							],
+							"why": {
+								"en": "It costs you the morning. And you leave Sami the oven: that is trust one can see.",
+								"es": "Te cuesta la mañana. Y le dejas el horno a Sami: esa confianza se nota."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "The oven? ... OK. I can do that.",
+										"es": "¿El horno? ... Vale. Puedo."
+									}
+								}
+							]
+						},
+						{
+							"id": "t5_ring",
+							"say": {
+								"en": "I'm ringing both shops now. They take them off the shelf, and today they put up a notice.",
+								"es": "Llamo ahora mismo a las dos tiendas. Que los retiren y pongan hoy un aviso."
+							},
+							"change": {
+								"trust": 3,
+								"voice": 2
+							},
+							"sets": [
+								"recall"
+							],
+							"why": {
+								"en": "Expensive and embarrassing. Someone with a nut allergy cannot see it from the bread.",
+								"es": "Caro y embarazoso. Alguien con alergia no lo ve mirando el pan."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "I'll get you the numbers.",
+										"es": "Te busco los números."
+									}
+								}
+							]
+						}
+					],
+					"if": {
+						"has": [
+							"yesterday"
+						]
+					}
+				},
+				{
+					"id": "t6",
+					"ask": {
+						"en": "At seven the whole team meets. What do they hear?",
+						"es": "A las siete se reúne todo el equipo. ¿Qué van a oír?"
+					},
+					"options": [
+						{
+							"id": "t6_ask",
+							"say": {
+								"en": "I'll tell them the card was my mistake. May I say that you spotted it?",
+								"es": "Voy a contar que la ficha fue fallo mío. ¿Puedo decir que lo viste tú?"
+							},
+							"change": {
+								"trust": 4,
+								"voice": 4
+							},
+							"sets": [
+								"open"
+							],
+							"why": {
+								"en": "The others learn that a warning is welcome. And Sami decides about the name.",
+								"es": "Los demás aprenden que avisar es bienvenido. Y el nombre lo decide Sami."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "If you say that about the card ... yes.",
+										"es": "Si dices lo de la ficha ... sí."
+									}
+								}
+							]
+						},
+						{
+							"id": "t6_name",
+							"say": {
+								"en": "Everyone will hear that Sami found my mistake!",
+								"es": "¡Todos van a saber que Sami me pilló un fallo!"
+							},
+							"change": {
+								"trust": -3,
+								"voice": -3
+							},
+							"sets": [
+								"open"
+							],
+							"why": {
+								"en": "Well meant. In the third week not everybody wants to stand in the middle.",
+								"es": "Con buena intención. En la tercera semana no todo el mundo quiere ser el centro."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "Oh. Do you have to?",
+										"es": "Uf. ¿Hace falta?"
+									}
+								}
+							]
+						},
+						{
+							"id": "t6_quiet",
+							"say": {
+								"en": "This stays between the two of us.",
+								"es": "Esto queda entre tú y yo."
+							},
+							"why": {
+								"en": "Then nobody checks the other cards, and nobody learns that you listen.",
+								"es": "Entonces nadie revisa las otras fichas ni aprende que escuchas."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "OK.",
+										"es": "Vale."
+									}
+								}
+							]
+						}
+					],
+					"if": {
+						"has": [
+							"looked"
+						]
+					}
+				}
+			],
+			"after": [
+				[
+					{
+						"text": {
+							"en": "Sami starts the mixer. That afternoon eighty loaves with almond and without a warning are on the shelves.",
+							"es": "Sami enciende la amasadora. Esa tarde hay en las tiendas ochenta panes con almendra y sin aviso."
+						},
+						"if": {
+							"not": [
+								"looked"
+							]
+						}
+					},
+					{
+						"text": {
+							"en": "Both shops clear the shelf before nine. The two batches cost you $260, and nobody is harmed.",
+							"es": "Las dos tiendas vacían el estante antes de las nueve. Las dos hornadas te cuestan $260 y nadie sufre daño."
+						},
+						"if": {
+							"has": [
+								"held",
+								"recall"
+							]
+						}
+					},
+					{
+						"text": {
+							"en": "Today's loaves stay in the bakery. Two days later a customer rings: swollen lips, from yesterday's bread. Sami had known about it.",
+							"es": "Los panes de hoy se quedan en la panadería. Dos días después llama una clienta: labios hinchados, por el pan de ayer. Sami lo sabía."
+						},
+						"if": {
+							"has": [
+								"held"
+							]
+						}
+					},
+					{
+						"text": {
+							"en": "The card is right. The loaves that were baked with the wrong one are sold.",
+							"es": "La ficha está bien. Los panes hechos con la equivocada se venden."
+						}
+					}
+				],
+				[
+					{
+						"text": {
+							"en": "In the next two weeks you get three more warnings, two of them for nothing. You say thank you for all three.",
+							"es": "En las dos semanas siguientes te llegan tres avisos más, dos por nada. Das las gracias por los tres."
+						},
+						"if": {
+							"has": [
+								"open"
+							],
+							"at_least": {
+								"voice": 60
+							}
+						}
+					},
+					{
+						"text": {
+							"en": "It is quiet in the next two weeks. You cannot tell whether that is good.",
+							"es": "Las dos semanas siguientes son tranquilas. No puedes saber si eso es bueno."
+						}
+					}
+				]
+			],
+			"goals": [
+				{
+					"id": "held",
+					"text": {
+						"en": "Nothing with the wrong card is sold today.",
+						"es": "Hoy no se vende nada con la ficha equivocada."
+					},
+					"if": {
+						"has": [
+							"held"
+						]
+					},
+					"why": {
+						"en": "Stop, look, and keep back what was already baked.",
+						"es": "Para, mira y aparta lo que ya está horneado."
+					}
+				},
+				{
+					"id": "owned",
+					"text": {
+						"en": "You said that the mistake was yours.",
+						"es": "Dijiste que el fallo era tuyo."
+					},
+					"if": {
+						"has": [
+							"owned"
+						]
+					},
+					"why": {
+						"en": "It was your card. One sentence is enough.",
+						"es": "La ficha era tuya. Basta una frase."
+					}
+				},
+				{
+					"id": "recall",
+					"text": {
+						"en": "Yesterday's loaves come off the shelf too.",
+						"es": "También se retiran los panes de ayer."
+					},
+					"if": {
+						"has": [
+							"recall"
+						]
+					},
+					"why": {
+						"en": "Sami knew more. That only comes out when the first warning was welcome and you ask again.",
+						"es": "Sami sabía más. Eso solo sale si el primer aviso fue bien recibido y vuelves a preguntar."
+					}
+				},
+				{
+					"id": "voice",
+					"text": {
+						"en": "Sami will speak up again, and the team knows it is welcome.",
+						"es": "Sami volverá a avisar, y el equipo sabe que se agradece."
+					},
+					"if": {
+						"has": [
+							"open"
+						],
+						"at_least": {
+							"voice": 60
+						}
+					},
+					"why": {
+						"en": "Tell the team what happened, and let Sami decide about the name.",
+						"es": "Cuenta al equipo lo que pasó y deja que Sami decida sobre su nombre."
+					}
+				}
+			],
+			"slips": [
+				{
+					"id": "vague_is_kind",
+					"if": {
+						"has": [
+							"brushed"
+						],
+						"not": [
+							"looked"
+						]
+					}
+				},
+				{
+					"id": "vague_is_kind",
+					"if": {
+						"has": [
+							"calmed"
+						]
+					}
+				}
+			],
+			"best": [
+				"t1_show",
+				"t3_own",
+				"t4_more",
+				"t5_ring",
+				"t6_ask"
+			]
+		}
+	},
+	"registers": {
+		"notes": {
+			"id": "notes",
+			"title": {
+				"en": "Your notebook",
+				"es": "Tu cuaderno"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "kind",
+					"kind": "choice",
+					"width": 210,
+					"label": {
+						"en": "What is it?",
+						"es": "¿Qué es?"
+					},
+					"choices": [
+						{
+							"id": "seen",
+							"label": {
+								"en": "I saw it myself",
+								"es": "Lo vi yo"
+							}
+						},
+						{
+							"id": "record",
+							"label": {
+								"en": "A record shows it",
+								"es": "Lo dice un registro"
+							}
+						},
+						{
+							"id": "told",
+							"label": {
+								"en": "Somebody told me",
+								"es": "Me lo contaron"
+							}
+						},
+						{
+							"id": "guess",
+							"label": {
+								"en": "My own guess",
+								"es": "Lo supongo yo"
+							}
+						}
+					]
+				},
+				{
+					"id": "use",
+					"kind": "choice",
+					"width": 190,
+					"label": {
+						"en": "In the talk",
+						"es": "En la charla"
+					},
+					"choices": [
+						{
+							"id": "say",
+							"label": {
+								"en": "Say it",
+								"es": "Lo digo"
+							}
+						},
+						{
+							"id": "ask",
+							"label": {
+								"en": "Ask about it",
+								"es": "Pregunto por ello"
+							}
+						},
+						{
+							"id": "leave",
+							"label": {
+								"en": "Leave it out",
+								"es": "Lo dejo fuera"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "pallet",
+					"label": {
+						"en": "Pallet 14: the label says order 218, the boxes are order 281. You stood in front of it.",
+						"es": "Palé 14: la etiqueta dice pedido 218 y las cajas son del 281. Lo tuviste delante."
+					}
+				},
+				{
+					"id": "count",
+					"label": {
+						"en": "Shipping list: 3 of Dana's 20 pallets on Tuesday had a wrong label. None of the 60 before.",
+						"es": "Lista de envíos: 3 de los 20 palés de Dana del martes llevaban mal la etiqueta. Ninguno de los 60 anteriores."
+					}
+				},
+				{
+					"id": "phone",
+					"label": {
+						"en": "The driver says Dana \"was on the phone all evening\".",
+						"es": "El conductor dice que Dana \"se pasó la tarde con el móvil\"."
+					}
+				},
+				{
+					"id": "care",
+					"label": {
+						"en": "Dana has stopped caring since the shifts changed.",
+						"es": "A Dana le da igual todo desde que cambiaron los turnos."
+					}
+				},
+				{
+					"id": "scanner",
+					"label": {
+						"en": "Maintenance log: a new scanner went in at Dana's bench on Tuesday at 17:00.",
+						"es": "Parte de mantenimiento: el martes a las 17:00 pusieron un escáner nuevo en el puesto de Dana."
+					}
+				},
+				{
+					"id": "bill",
+					"label": {
+						"en": "The customer sorted the pallets for two hours and sent a bill for $180.",
+						"es": "El cliente tardó dos horas en ordenar los palés y mandó una factura de $180."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"pallet.kind": {
+						"accept": [
+							"seen"
+						],
+						"why": {
+							"en": "You stood in front of it and read both numbers.",
+							"es": "Lo tuviste delante y leíste los dos números."
+						}
+					},
+					"pallet.use": {
+						"accept": [
+							"say"
+						],
+						"why": {
+							"en": "One pallet you saw yourself is the strongest thing you can bring. Nobody has to argue about it.",
+							"es": "Un palé que viste con tus ojos es lo más sólido que puedes llevar. No hay nada que discutir."
+						}
+					},
+					"count.kind": {
+						"accept": [
+							"record"
+						],
+						"why": {
+							"en": "It comes from the shipping list. You did not watch it happen.",
+							"es": "Sale de la lista de envíos. Tú no lo viste pasar."
+						}
+					},
+					"count.use": {
+						"accept": [
+							"say"
+						],
+						"why": {
+							"en": "Say both halves: three on Tuesday, and none of the sixty before. The second half shows that Dana can do this.",
+							"es": "Di las dos mitades: tres el martes y ninguno de los sesenta anteriores. La segunda mitad demuestra que Dana sabe hacerlo."
+						}
+					},
+					"phone.kind": {
+						"accept": [
+							"told"
+						],
+						"why": {
+							"en": "The driver says so. You did not see it.",
+							"es": "Lo dice el conductor. Tú no lo viste."
+						}
+					},
+					"phone.use": {
+						"accept": [
+							"leave"
+						],
+						"why": {
+							"en": "Bring what you can show. Once Dana hears gossip from you, the three pallets are forgotten and you are talking about the driver.",
+							"es": "Lleva lo que puedas enseñar. En cuanto Dana te oiga un chisme, se acabaron los tres palés y la charla será sobre el conductor."
+						},
+						"errors": {
+							"say": {
+								"en": "That is hearsay. Dana will ask who said it, and from then on you talk about the driver and not about the labels.",
+								"es": "Eso es de oídas. Dana preguntará quién lo dijo, y a partir de ahí la charla será sobre el conductor y no sobre las etiquetas.",
+								"misconception": "hearsay"
+							},
+							"ask": {
+								"en": "\"Were you on the phone?\" still brings the gossip into the room. Ask what happened. If the phone matters, it will come up.",
+								"es": "Con \"¿estabas con el móvil?\" el chisme entra igual en la charla. Pregunta qué pasó. Si el móvil importa, saldrá solo.",
+								"misconception": "hearsay"
+							}
+						}
+					},
+					"care.kind": {
+						"accept": [
+							"guess"
+						],
+						"why": {
+							"en": "Nobody can see \"stopped caring\". You saw wrong labels and made up the reason.",
+							"es": "\"Le da igual\" no se puede ver. Viste etiquetas equivocadas y el motivo lo pusiste tú."
+						},
+						"errors": {
+							"seen": {
+								"en": "What did you see, exactly? You saw labels. \"Stopped caring\" is the story you put around them.",
+								"es": "¿Qué viste exactamente? Viste etiquetas. \"Le da igual\" es la historia que les pusiste alrededor.",
+								"misconception": "guess_is_fact"
+							}
+						}
+					},
+					"care.use": {
+						"accept": [
+							"leave"
+						],
+						"why": {
+							"en": "It is about the person and not about the work, and you do not know it.",
+							"es": "Habla de la persona y no del trabajo, y además no lo sabes."
+						},
+						"errors": {
+							"say": {
+								"en": "You would open the talk with a verdict on Dana that you cannot show. Sixty clean pallets speak against it.",
+								"es": "Abrirías la charla con un juicio sobre Dana que no puedes demostrar. Sesenta palés sin fallo dicen lo contrario.",
+								"misconception": "guess_is_fact"
+							},
+							"ask": {
+								"en": "\"Have you stopped caring?\" is a verdict with a question mark. Ask about Tuesday.",
+								"es": "\"¿Es que te da igual?\" es un juicio con signos de interrogación. Pregunta por el martes.",
+								"misconception": "guess_is_fact"
+							}
+						}
+					},
+					"scanner.kind": {
+						"accept": [
+							"record"
+						],
+						"why": {
+							"en": "It is in the maintenance log, with the time.",
+							"es": "Está en el parte de mantenimiento, con la hora."
+						}
+					},
+					"scanner.use": {
+						"accept": [
+							"ask"
+						],
+						"why": {
+							"en": "That a scanner went in is a fact. That it mixed up the labels is not, yet. Dana was there and you were not: ask.",
+							"es": "Que pusieron un escáner es un hecho. Que mezclara las etiquetas, todavía no. Dana estaba allí y tú no: pregunta."
+						},
+						"errors": {
+							"say": {
+								"en": "You do not know yet that the scanner did it. If you say so, Dana will just agree, and you will never hear what really happened.",
+								"es": "Aún no sabes si fue el escáner. Si lo afirmas, Dana dirá que sí y no sabrás nunca qué pasó de verdad.",
+								"misconception": "guess_is_fact"
+							},
+							"leave": {
+								"en": "It is the one thing that was different on Tuesday. If you leave it out, you may blame a person for a machine.",
+								"es": "Es lo único que cambió el martes. Si te lo callas, puedes culpar a una persona de lo que hizo una máquina."
+							}
+						}
+					},
+					"bill.kind": {
+						"accept": [
+							"record"
+						],
+						"why": {
+							"en": "The bill is on your desk.",
+							"es": "La factura está en tu mesa."
+						}
+					},
+					"bill.use": {
+						"accept": [
+							"say"
+						],
+						"why": {
+							"en": "Without it, Dana cannot know why three labels matter.",
+							"es": "Sin eso, Dana no puede saber por qué importan tres etiquetas."
+						},
+						"errors": {
+							"leave": {
+								"en": "Then Dana hears about three labels and not why they matter. The effect belongs in the talk, without drama.",
+								"es": "Entonces Dana oye hablar de tres etiquetas y no de por qué importan. El efecto tiene que salir, sin dramas."
+							}
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Three talks before the shift",
+				"es": "Tres charlas antes del turno"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "count",
+					"kind": "number",
+					"min": 0,
+					"max": 9,
+					"width": 130,
+					"label": {
+						"en": "Sheets I bring up",
+						"es": "Hojas que menciono"
+					}
+				},
+				{
+					"id": "start",
+					"kind": "choice",
+					"width": 290,
+					"label": {
+						"en": "How I start",
+						"es": "Cómo empiezo"
+					},
+					"choices": [
+						{
+							"id": "fact",
+							"label": {
+								"en": "With the fact, then a question",
+								"es": "Con el hecho y una pregunta"
+							}
+						},
+						{
+							"id": "own",
+							"label": {
+								"en": "With what I owe this person",
+								"es": "Con lo que le debo"
+							}
+						},
+						{
+							"id": "clear",
+							"label": {
+								"en": "No new telling-off: I ask what is in the way",
+								"es": "Sin regañar otra vez: pregunto qué estorba"
+							}
+						},
+						{
+							"id": "praise",
+							"label": {
+								"en": "With praise, so it hurts less",
+								"es": "Con un elogio, para que duela menos"
+							}
+						}
+					]
+				},
+				{
+					"id": "check",
+					"kind": "choice",
+					"width": 270,
+					"label": {
+						"en": "When we look again",
+						"es": "Cuándo lo volvemos a mirar"
+					},
+					"choices": [
+						{
+							"id": "three",
+							"label": {
+								"en": "After three shifts, day agreed now",
+								"es": "Tras tres turnos, con fecha ya puesta"
+							}
+						},
+						{
+							"id": "tonight",
+							"label": {
+								"en": "Tonight, at the handover, together",
+								"es": "Esta noche, en el relevo, juntos"
+							}
+						},
+						{
+							"id": "again",
+							"label": {
+								"en": "If it happens again",
+								"es": "Si vuelve a pasar"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "Not needed",
+								"es": "No hace falta"
+							}
+						}
+					]
+				},
+				{
+					"id": "words",
+					"kind": "text",
+					"width": 330,
+					"max_length": 240,
+					"label": {
+						"en": "My first sentence, in my own words",
+						"es": "Mi primera frase, con mis palabras"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "noor",
+					"label": {
+						"en": "Noor, third week here. Two empty sheets in five shifts. One was the night when the computers were down.",
+						"es": "Noor, tercera semana aquí. Dos hojas vacías en cinco turnos. Una fue la noche en que se cayeron los ordenadores."
+					}
+				},
+				{
+					"id": "pavel",
+					"label": {
+						"en": "Pavel. Three empty sheets. You promised him a lamp at the handover desk in October. There is no lamp.",
+						"es": "Pavel. Tres hojas vacías. En octubre le prometiste una lámpara para la mesa del relevo. No hay lámpara."
+					}
+				},
+				{
+					"id": "lin",
+					"label": {
+						"en": "Lin. One empty sheet. Two colleagues and the planner have already told Lin off about it this week.",
+						"es": "Lin. Una hoja vacía. Esta semana ya se lo han echado en cara dos compañeros y el planificador."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"noor.count": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "One. With the computers down, nobody could fill in a sheet.",
+							"es": "Una. Con los ordenadores caídos, nadie podía rellenar una hoja."
+						},
+						"errors": {
+							"2": {
+								"en": "The second one was the night when the computers were down. If you count it, Noor will talk about the computers, and will be right.",
+								"es": "La segunda fue la noche en que se cayeron los ordenadores. Si la cuentas, Noor hablará de los ordenadores, y con razón.",
+								"misconception": "guess_is_fact"
+							}
+						}
+					},
+					"pavel.count": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Three. Your broken promise does not make them disappear.",
+							"es": "Tres. Tu promesa incumplida no las borra."
+						}
+					},
+					"lin.count": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "One, and Lin knows it.",
+							"es": "Una, y Lin lo sabe."
+						}
+					},
+					"noor.start": {
+						"accept": [
+							"fact"
+						],
+						"why": {
+							"en": "There is no history between you. Say what is missing on the sheet, why the day shift needs it, and ask.",
+							"es": "No hay nada pendiente entre tú y Noor. Di qué falta en la hoja, por qué lo necesita el turno de día, y pregunta."
+						},
+						"errors": {
+							"praise": {
+								"en": "In the third week somebody needs to know what is missing. Wrapped in praise, Noor may not notice that there was anything.",
+								"es": "En la tercera semana hace falta saber qué falta. Envuelto en elogios, puede que Noor ni se entere.",
+								"misconception": "vague_is_kind"
+							}
+						}
+					},
+					"pavel.start": {
+						"accept": [
+							"own"
+						],
+						"why": {
+							"en": "He is waiting for the lamp. Say that first. After that you can speak about three sheets.",
+							"es": "Está esperando la lámpara. Di eso primero. Después puedes hablar de tres hojas."
+						},
+						"errors": {
+							"fact": {
+								"en": "With Noor that is right. Pavel will think of the lamp and not of the sheets.",
+								"es": "Con Noor es lo correcto. Pavel pensará en la lámpara y no en las hojas.",
+								"misconception": "same_for_all"
+							},
+							"praise": {
+								"en": "Pavel is waiting for a lamp, not for praise.",
+								"es": "Pavel espera una lámpara, no un elogio.",
+								"misconception": "vague_is_kind"
+							}
+						}
+					},
+					"lin.start": {
+						"accept": [
+							"clear"
+						],
+						"why": {
+							"en": "Lin has heard it three times. A fourth time adds nothing. What is in the way is the only new question.",
+							"es": "Lin ya lo ha oído tres veces. La cuarta no aporta nada. Lo único nuevo que puedes preguntar es qué estorba."
+						},
+						"errors": {
+							"fact": {
+								"en": "It would be the fourth time this week. Lin knows the fact. What nobody has asked is what got in the way.",
+								"es": "Sería la cuarta vez esta semana. Lin conoce el hecho. Lo que nadie ha preguntado es qué se lo impidió.",
+								"misconception": "pile_up"
+							},
+							"praise": {
+								"en": "After three telling-offs, praise sounds like a fourth.",
+								"es": "Después de tres regaños, un elogio suena al cuarto.",
+								"misconception": "vague_is_kind"
+							}
+						}
+					},
+					"noor.check": {
+						"accept": [
+							"three",
+							"tonight"
+						],
+						"why": {
+							"en": "Both are fine: a set day, and you look at the same sheet.",
+							"es": "Las dos valen: hay un día fijado y se mira la misma hoja entre los dos."
+						},
+						"errors": {
+							"again": {
+								"en": "Then the next sign you get is the next empty sheet.",
+								"es": "Entonces la próxima señal será la próxima hoja vacía.",
+								"misconception": "no_date"
+							},
+							"none": {
+								"en": "Then nobody finds out whether anything changed.",
+								"es": "Entonces nadie sabrá si cambió algo.",
+								"misconception": "no_date"
+							}
+						}
+					},
+					"pavel.check": {
+						"accept": [
+							"three",
+							"tonight"
+						],
+						"why": {
+							"en": "Both are fine: a set day, and you look at the same sheet.",
+							"es": "Las dos valen: hay un día fijado y se mira la misma hoja entre los dos."
+						},
+						"errors": {
+							"again": {
+								"en": "Then the next sign you get is the next empty sheet.",
+								"es": "Entonces la próxima señal será la próxima hoja vacía.",
+								"misconception": "no_date"
+							},
+							"none": {
+								"en": "Then nobody finds out whether anything changed.",
+								"es": "Entonces nadie sabrá si cambió algo.",
+								"misconception": "no_date"
+							}
+						}
+					},
+					"lin.check": {
+						"accept": [
+							"three",
+							"tonight"
+						],
+						"why": {
+							"en": "Both are fine: a set day, and you look at the same sheet.",
+							"es": "Las dos valen: hay un día fijado y se mira la misma hoja entre los dos."
+						},
+						"errors": {
+							"again": {
+								"en": "Then the next sign you get is the next empty sheet.",
+								"es": "Entonces la próxima señal será la próxima hoja vacía.",
+								"misconception": "no_date"
+							},
+							"none": {
+								"en": "Then nobody finds out whether anything changed.",
+								"es": "Entonces nadie sabrá si cambió algo.",
+								"misconception": "no_date"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "prepare",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Hearsay or guesses go into the talk as facts.",
+							"es": "Rumores o suposiciones entran en la charla como hechos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Leaves gossip and guesses out.",
+							"es": "Deja fuera rumores y suposiciones."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.phone.use",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.care.use",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Sorts all six notes and asks about the one thing that was different.",
+							"es": "Ordena las seis notas y pregunta por lo único que era distinto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "say",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Afterwards the other person does not know what it was about, or you do not know why it happened.",
+							"es": "Después, la otra persona no sabe de qué iba, o tú no sabes por qué pasó."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Names the fact, hears the cause and agrees one step with Dana.",
+							"es": "Dice el hecho, oye la causa y acuerda un paso con Dana."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.fact",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.cause",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.step",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Dana's talk meets every goal, with a day to look again.",
+							"es": "La charla con Dana cumple todos los objetivos, con un día para volver a mirarlo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.talk",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "adapt",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Uses the same words for everyone.",
+							"es": "Usa las mismas palabras con todo el mundo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Finds the way in with Milo, and stops Vera's crate at once.",
+							"es": "Encuentra cómo llegar a Milo y para al momento la caja de Vera."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.cause",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.safe",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Both talks meet every goal: another opening, the same standard.",
+							"es": "Las dos charlas cumplen todos los objetivos: otra forma de empezar, la misma exigencia."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.talk",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.talk",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The three talks start the same way, or have no first sentence.",
+							"es": "Las tres charlas empiezan igual, o no tienen primera frase."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Three first sentences in your own words, and the right start for Pavel and Lin.",
+							"es": "Tres primeras frases con tus palabras, y el comienzo adecuado para Pavel y Lin."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:crit.words",
+									"eq": true
+								},
+								{
+									"metric": "s5:ok.pavel.start",
+									"eq": true
+								},
+								{
+									"metric": "s5:ok.lin.start",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Every plan also has the right number of sheets and a day to look again.",
+							"es": "Cada plan tiene además el número justo de hojas y un día para volver a mirarlo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:crit.words",
+									"eq": true
+								},
+								{
+									"metric": "s5:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "say",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.held",
+								"eq": true
+							},
+							{
+								"metric": "ok.owned",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "adapt",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.recall",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "vague_is_kind",
+			"title": {
+				"en": "Being vague is being kind",
+				"es": "Ser impreciso es ser amable"
+			},
+			"explain": {
+				"en": "Friendly words that name nothing leave a person exactly where they were. The next mistake then comes as a surprise to both of you.",
+				"es": "Unas palabras amables que no concretan nada dejan a la persona donde estaba. Y el siguiente fallo será una sorpresa para los dos."
+			},
+			"exposed_by": [
+				"s2",
+				"s3",
+				"s5",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.vague_is_kind",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "person_not_work",
+			"title": {
+				"en": "The mistake shows what kind of person it is",
+				"es": "El fallo dice cómo es la persona"
+			},
+			"explain": {
+				"en": "\"You weren't paying attention\" is about the person, and you cannot know it. The person defends themselves and you learn nothing about the job.",
+				"es": "\"No estabas a lo que estabas\" habla de la persona, y no puedes saberlo. La persona se defiende y tú no aprendes nada del trabajo."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.person_not_work",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "guess_is_fact",
+			"title": {
+				"en": "I know why it happened",
+				"es": "Yo ya sé por qué pasó"
+			},
+			"explain": {
+				"en": "A guess, said as a fact, ends the search. People nod, and you repair the wrong thing.",
+				"es": "Una suposición dicha como un hecho corta la búsqueda. La gente asiente y tú arreglas lo que no es."
+			},
+			"exposed_by": [
+				"s1",
+				"s3",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.guess_is_fact",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "hearsay",
+			"title": {
+				"en": "What a colleague told me belongs in the talk",
+				"es": "Lo que me contó alguien vale para la charla"
+			},
+			"explain": {
+				"en": "The other person cannot check it and will want to know who said it. Bring what you saw or what is on record.",
+				"es": "La otra persona no puede comprobarlo y querrá saber quién lo dijo. Lleva lo que viste o lo que está registrado."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.hearsay",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "try_harder",
+			"title": {
+				"en": "\"Be more careful\" is a solution",
+				"es": "\"Más cuidado\" es una solución"
+			},
+			"explain": {
+				"en": "It does not say what to do differently at the next piece. What got in the way is still there tomorrow.",
+				"es": "No dice qué hacer distinto con la próxima pieza. Lo que estorbaba sigue ahí mañana."
+			},
+			"exposed_by": [
+				"s2",
+				"s3",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.try_harder",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "no_date",
+			"title": {
+				"en": "A good talk is enough",
+				"es": "Con una buena charla basta"
+			},
+			"explain": {
+				"en": "Without a day on which you both look again, neither of you finds out whether anything changed.",
+				"es": "Sin un día para volver a mirarlo, nadie sabrá si algo ha cambiado."
+			},
+			"exposed_by": [
+				"s2",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.no_date",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "same_for_all",
+			"title": {
+				"en": "What worked with one person works with everyone",
+				"es": "Lo que funcionó con una persona funciona con todas"
+			},
+			"explain": {
+				"en": "The same sentence is heard through what happened between you before. Look at that history first, not at the person's character.",
+				"es": "La misma frase se oye a través de lo que pasó antes entre los dos. Mira primero esa historia, no el carácter de la persona."
+			},
+			"exposed_by": [
+				"s3",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.same_for_all",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "big_promise",
+			"title": {
+				"en": "A big promise repairs trust",
+				"es": "Una gran promesa repara la confianza"
+			},
+			"explain": {
+				"en": "It feels good for one evening. If it is not yours to keep, it costs more trust than you had.",
+				"es": "Sienta bien una noche. Si cumplirla no depende de ti, cuesta más confianza de la que tenías."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.big_promise",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "talk_before_stop",
+			"title": {
+				"en": "Always listen first",
+				"es": "Siempre se escucha primero"
+			},
+			"explain": {
+				"en": "When something unsafe is about to leave, you stop it first, in few words. The question comes after.",
+				"es": "Si algo peligroso está a punto de salir, primero se para, con pocas palabras. La pregunta viene después."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.talk_before_stop",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "star_exempt",
+			"title": {
+				"en": "The best people need no check",
+				"es": "A quien mejor trabaja no hay que revisarle nada"
+			},
+			"explain": {
+				"en": "Skill makes a loose bolt rarer, not visible. And everyone else sees for whom the rule counts.",
+				"es": "El oficio hace que haya menos tornillos flojos, no que se vean. Y los demás ven para quién vale la norma."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.star_exempt",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "pile_up",
+			"title": {
+				"en": "While we are at it, let us settle everything",
+				"es": "Ya que estamos, lo hablamos todo"
+			},
+			"explain": {
+				"en": "Every old complaint makes the important sentence smaller. And one more reminder of the same thing brings less, not more.",
+				"es": "Cada queja vieja empequeñece la frase importante. Y recordar otra vez lo mismo consigue menos, no más."
+			},
+			"exposed_by": [
+				"s4",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.pile_up",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 120,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Everyone writes down one sentence somebody once said about a mistake of theirs that they still remember. No names. What made it stay?",
+					"es": "Cada persona escribe una frase que alguien le dijo una vez sobre un fallo suyo y que aún recuerda. Sin nombres. ¿Por qué se quedó?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone, then in pairs: which notes would you still take into the talk?",
+					"es": "Caso 1 en solitario y luego en parejas: ¿qué notas llevarías aún a la charla?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Dana in pairs, one reads aloud, the other listens as Dana. Play the vague talk on purpose once and compare the week after.",
+					"es": "Dana en parejas: una persona lee en voz alta y la otra escucha como Dana. Se juega una vez la charla imprecisa a propósito y se compara la semana siguiente."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Milo alone. Then the group lists what in the notes should have warned them that Dana's sentence would fail here.",
+					"es": "Milo en solitario. Luego el grupo enumera qué había en las notas para prever que la frase de Dana fallaría aquí."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Vera together. Vote before the first sentence: listen or stop? Count what stopping costs.",
+					"es": "Vera, todo el grupo. Votación antes de la primera frase: ¿escuchar o parar? Se calcula lo que cuesta parar."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "The plan for three people. Swap first sentences and read them aloud to each other. The listener says what they heard.",
+					"es": "El plan para tres personas. Se intercambian las primeras frases y se leen en voz alta. Quien escucha dice qué ha oído."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Sami alone, as the unfamiliar case. Close with one talk you owe somebody this week: which fact, which day?",
+					"es": "Sami en solitario, como caso nuevo. Para cerrar: una charla que le debes a alguien esta semana. ¿Qué hecho, qué día?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "The same sentence worked with Dana and failed with Milo. Which line in the notes could have told you? What would you look for with your own people?",
+				"es": "La misma frase funcionó con Dana y falló con Milo. ¿Qué línea de las notas te lo podía decir? ¿En qué te fijarías con tu propia gente?"
+			},
+			{
+				"en": "With Vera you speak first and listen later. Where is the line for you? Name one case from your work on each side of it.",
+				"es": "Con Vera primero hablas y luego escuchas. ¿Dónde está para ti el límite? Pon un caso de tu trabajo a cada lado."
+			},
+			{
+				"en": "The talk with Vera goes well and still costs $220 and a late order. How do you explain that to the person who only sees the figures?",
+				"es": "La charla con Vera sale bien y aun así cuesta $220 y un pedido tarde. ¿Cómo se lo explicas a quien solo ve las cifras?"
+			},
+			{
+				"en": "Studies do not agree on whether it helps to talk about causes. When would you leave them out?",
+				"es": "Los estudios no coinciden en si ayuda hablar de las causas. ¿Cuándo las dejarías fuera?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Leading a team; communication at work; learning from mistakes; supervision in production",
+				"es": "Dirección de equipos; comunicación en el trabajo; aprender de los errores; mando intermedio en producción"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Jordan, S. (The Open University), 'Not all feedback interactions are helpful', blog post, 13 December 2010, on Kluger, A. N. and DeNisi, A., 'The effects of feedback interventions on performance', Psychological Bulletin 119(2), 1996 (the 1996 paper itself was not opened)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Wisniewski, B., Zierer, K. (University of Augsburg) and Hattie, J. (University of Melbourne), 'The Power of Feedback Revisited: A Meta-Analysis of Educational Feedback Research', Frontiers in Psychology 10, 2020, 3087",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Gnepp, J., Klayman, J. (University of Chicago), Williamson, I. O. and Barlas, S., 'The future of feedback: Motivating performance improvement through future-focused feedback', PLOS ONE 15(6), 2020, e0234444",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Lefroy, J. (Keele University), Watling, C., Teunissen, P. W. and Brand, P., 'Guidelines: the do's, don'ts and don't knows of feedback for clinical education', Perspectives on Medical Education 4, 2015, pp. 284-299",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Alabama at Birmingham, Human Resources, 'Situation-Behavior-Impact Feedback Model' (one page, no date stated)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Song, Y., Peng, P. and Yu, G., 'I Would Speak Up to Live Up to Your Trust: The Role of Psychological Safety and Regulatory Focus', Frontiers in Psychology 10, 2020, 2966",
+				"status": "confirmed"
+			}
+		]
+	}
+}

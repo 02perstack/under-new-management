@@ -11,6 +11,7 @@ const Modules=preload("res://game/sim/method_modules.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
 const RegisterTable=preload("res://game/ui/register_table.gd")
 const DiagramBuilder=preload("res://game/ui/diagram_builder.gd")
+const TalkPage=preload("res://game/ui/talk_page.gd")
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
@@ -145,7 +146,7 @@ static func read_from_top(ctx: Dictionary) -> void:
 	ribbon.grab_focus()
 
 static func answered(response: Dictionary) -> bool:
-	return str(response.get("choice",""))!="" or not response.get("values",{}).is_empty() or not response.get("links",[]).is_empty() or not response.get("state",{}).get("cells",{}).is_empty()
+	return str(response.get("choice",""))!="" or not response.get("said",[]).is_empty() or not response.get("values",{}).is_empty() or not response.get("links",[]).is_empty() or not response.get("state",{}).get("cells",{}).is_empty()
 
 static func check_answer(ctx: Dictionary, response: Dictionary) -> void:
 	if answered(response): Rubric.record(ctx.check.book,ctx.scenario,Module.check_task(ctx.module,ctx.scenario,response,lang()).metrics)
@@ -274,6 +275,14 @@ static func render(ctx: Dictionary) -> void:
 			body.add_child(builder)
 			builder.setup(task)
 			add_check.call(func(): return {"links":builder.links})
+		"talk":
+			var talk:=TalkPage.new()
+			talk.name="Talk"
+			body.add_child(talk)
+			talk.setup(task)
+			talk.restarted.connect(func(): clear(feedback))
+			if checking: add_check.call(func(): return {"said":talk.said})
+			else: talk.finished.connect(func(): submit.call({"said":talk.said})) # the talk marks itself when the last line is said
 		"decision":
 			var chosen:=[""]
 			var group:=ButtonGroup.new()
@@ -336,6 +345,10 @@ static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictio
 	clear(feedback)
 	if result.has("error"):
 		label(L.t(result.error),feedback)
+		return
+	if result.has("talk"):
+		ctx.body.find_child("Talk",true,false).outcome(result,feedback)
+		if ctx.has("summary") and is_instance_valid(ctx.summary): show_summary(ctx)
 		return
 	var right: int=result.items.filter(func(i): return i.ok).size()
 	label(L.f("%d of %d correct",[right,result.items.size()]),feedback)

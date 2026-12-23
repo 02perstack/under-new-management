@@ -11209,4 +11209,7 @@ const MODELS={
 	"Just as you guessed. The highest figure came with: %s":"Tal como predijiste. La cifra más alta salió con: %s",
 	"You guessed: %s\nThe highest figure came with: %s":"Tu predicción: %s\nLa cifra más alta salió con: %s",
 	"Your guess for the highest figure":"Tu predicción de la cifra más alta",
+	"You":"Tú","Trust in you":"Confianza en ti","Tells you about problems":"Te cuenta los problemas","Knows what to change":"Sabe qué cambiar","Can do it without you":"Puede hacerlo sin ti",
+	"Start the talk again":"Empezar otra vez la charla","What came of it":"Qué pasó después","Your talk, line by line":"Tu charla, frase a frase",
+	"%s: %d, was %d":"%s: %d, antes %d","Goals of the talk met: %d of %d":"Objetivos de la charla cumplidos: %d de %d",
 }
