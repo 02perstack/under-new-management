@@ -1,0 +1,2469 @@
+{
+	"id": "pr4-rough-cut-capacity",
+	"kind": "method_module",
+	"method_id": "PR4",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Rough-Cut Capacity Planning (PR4)",
+		"es": "Planificación aproximada de capacidad (PR4)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Multiplying, adding and percentages. What a master schedule is (PR2) helps but is not needed.",
+		"es": "Multiplicar, sumar y porcentajes. Ayuda saber qué es un plan maestro (PR2), pero no hace falta."
+	},
+	"outcomes": [
+		{
+			"id": "load",
+			"bloom": "apply",
+			"text": {
+				"en": "Turn a production plan into hours for each week and each key step, and compare them with the hours available.",
+				"es": "Pasar un plan de producción a horas por semana y por paso clave, y compararlas con las disponibles."
+			}
+		},
+		{
+			"id": "proven",
+			"bloom": "analyse",
+			"text": {
+				"en": "Tell the hours on paper from the hours a shop has proven, and find work that waits for the same person.",
+				"es": "Distinguir las horas del papel de las que un taller ha demostrado, y encontrar el trabajo que espera a la misma persona."
+			}
+		},
+		{
+			"id": "fit",
+			"bloom": "create",
+			"text": {
+				"en": "Change a plan before release so that the limiting step fits every week and customers still get their orders.",
+				"es": "Cambiar un plan antes de lanzarlo para que el paso que limita quepa cada semana y los clientes reciban sus pedidos."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge requests from other departments by what they do to the hours of the limiting step.",
+				"es": "Juzgar peticiones de otros departamentos por lo que hacen a las horas del paso que limita."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "University of Vienna, Chair of Production and Operations Management, course KFK PM, summer term 2008, lecture slides 'Chapter 7: Production, Capacity and Material Planning', slides 117-124, no author printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://prolog.univie.ac.at/teaching/LVAs/KFK-PM/SS08/pm_ch7.pdf",
+			"jurisdiction": "Austria",
+			"checked": "2026-12-22"
+		},
+		{
+			"cite": "Schönsleben, P. (ETH Zurich), Operations and Supply Chain Management, online course OPESS, sections 14.7.1 (exercise 'Capacity Determination'), 5.2.3c (rough-cut capacity planning) and 14.4 (rough-cut loading), no edition printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://opess.ethz.ch/course/section-14-7/14-7-1-exercise-capacity-determination/",
+			"jurisdiction": "Switzerland",
+			"checked": "2026-12-22"
+		},
+		{
+			"cite": "Najy, R. J. (Foundation of Technical Education, Technical Institute of Babylon), 'Rough Cut Capacity Planning (RCCP) (Case Study)', Advances in Theoretical and Applied Mechanics 7(2), 2014, pages 53-66",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.m-hikari.com/atam/atam2014/atam1-4-2014/najyATAM1-4-2014.pdf",
+			"jurisdiction": "Iraq",
+			"checked": "2026-12-22"
+		},
+		{
+			"cite": "Reid, R. D. and Sanders, N. R., Operations Management, online Supplement D 'Master Scheduling and Rough-Cut Capacity Planning', Wiley, edition not printed in the file",
+			"status": "confirmed",
+			"type": "textbook supplement",
+			"url": "https://higheredbcs.wiley.com/legacy/college/reid/0470325046/supp_ch/suppd.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-22"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "How to turn a plan into hours. Vienna and Najy use hours per piece for each product. Reid and Sanders also share out one total by past percentages, which is quicker. Najy warns that this quick way does not notice a change in the product mix.",
+			"es": "Cómo pasar un plan a horas. Viena y Najy usan horas por pieza de cada producto. Reid y Sanders también reparten un total según porcentajes del pasado, que es más rápido. Najy avisa de que esa vía rápida no nota un cambio en la mezcla de productos."
+		},
+		{
+			"en": "Which week carries the hours. Vienna puts all the work in the week the product is due. ETH and Najy also describe a version that puts each step in the week it really happens. This module uses the simple version.",
+			"es": "Qué semana lleva las horas. Viena pone todo el trabajo en la semana en que se entrega el producto. ETH y Najy describen además una versión que pone cada paso en la semana en que ocurre. Este módulo usa la versión sencilla."
+		},
+		{
+			"en": "How exact to be. Vienna marks any week over the limit. ETH says that when the forecast itself is 20% unsure, a difference of 10% from capacity is probably close enough. So a week at 101% is a question, not an alarm.",
+			"es": "Qué tan exacto hay que ser. Viena marca toda semana que pasa del límite. ETH dice que, si la previsión ya tiene un 20% de duda, una diferencia del 10% respecto a la capacidad es probablemente bastante precisa. Una semana al 101% es una pregunta, no una alarma."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Hours needed for each week, proven hours, the limiting step, moving work earlier, extra hours, and requests after release.",
+				"es": "Horas necesarias por semana, horas demostradas, el paso que limita, adelantar trabajo, horas extra y peticiones tras el lanzamiento."
+			},
+			{
+				"en": "Case 1 uses the figures of a University of Vienna example, and the first figures of case 2 are from an ETH Zurich exercise. All other figures are the module's own.",
+				"es": "El caso 1 usa las cifras de un ejemplo de la Universidad de Viena, y las primeras del caso 2 son de un ejercicio de ETH Zúrich. Todas las demás son propias del módulo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "The order of jobs on the line (PR6), lot sizes and colour changes (PR7), the timing of parts (PR3), and detailed schedules by machine and hour.",
+				"es": "El orden de los trabajos en la línea (PR6), los tamaños de lote y cambios de color (PR7), las fechas de las piezas (PR3) y los programas detallados por máquina y hora."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "All work falls in the week the piece is delivered or painted. In real shops the early steps come weeks before. Hours a piece are averages, without changes of colour.",
+				"es": "Todo el trabajo cae en la semana en que se entrega o pinta la pieza. En talleres reales los primeros pasos van semanas antes. Las horas por pieza son medias, sin cambios de color."
+			},
+			{
+				"en": "Where the method stops working: when the limiting step changes with the mix every week, when most jobs are one of a kind, or when hours a piece are only a guess. A plan that fits can still run late, because queues grow quickly when a step is almost full.",
+				"es": "Dónde deja de servir el método: si el paso que limita cambia cada semana con la mezcla, si casi todos los trabajos son únicos o si las horas por pieza son una suposición. Un plan que cabe aún puede retrasarse, porque las colas crecen deprisa cuando un paso está casi lleno."
+			},
+			{
+				"en": "The game's own capacity report works in the same way, with minutes from the order book and the roster. It also counts a person who knows two jobs in both, so read its hours as the most you could get.",
+				"es": "El informe de capacidad del juego funciona igual, con minutos del libro de pedidos y del turno. También cuenta dos veces a quien sabe dos trabajos: lee sus horas como el máximo posible."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Does January fit?",
+				"es": "¿Cabe enero?"
+			},
+			"brief": {
+				"en": "Sales wants four products in January. Before you release the plan, turn it into hours and look at each week.",
+				"es": "Ventas quiere cuatro productos en enero. Antes de lanzar el plan, pásalo a horas y mira cada semana."
+			},
+			"sheet": [
+				{
+					"en": "Assembly minutes a piece: A 20, B 24, C 22, D 25.",
+					"es": "Minutos de montaje por pieza: A 20, B 24, C 22, D 25."
+				},
+				{
+					"en": "Inspection minutes a piece: A 2, B 2.5, C 2, D 2.4.",
+					"es": "Minutos de inspección por pieza: A 2, B 2,5, C 2, D 2,4."
+				},
+				{
+					"en": "Hours available each week: assembly 1,200, inspection 110.",
+					"es": "Horas disponibles cada semana: montaje 1.200, inspección 110."
+				},
+				{
+					"en": "The whole month needs 4,433 of 4,800 assembly hours and 423 of 440 inspection hours.",
+					"es": "El mes entero necesita 4.433 de 4.800 horas de montaje y 423 de 440 de inspección."
+				},
+				{
+					"en": "Round to whole hours.",
+					"es": "Redondea a horas enteras."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The minutes are averages from last year, and the hours left out breakdowns. How much room would you want before you say that a week fits?",
+				"es": "Los minutos son medias del año pasado y las horas no cuentan averías. ¿Cuánto margen querrías antes de decir que una semana cabe?"
+			},
+			"task": {
+				"type": "register",
+				"register": "january"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "What can the shop really do?",
+				"es": "¿Qué puede hacer de verdad el taller?"
+			},
+			"brief": {
+				"en": "The plan is compared with a number of hours. If that number is wrong, the whole check is wrong. Find the real one.",
+				"es": "El plan se compara con un número de horas. Si ese número está mal, toda la comprobación está mal. Encuentra el real."
+			},
+			"sheet": [
+				{
+					"en": "5 equal machines, 10 shifts a week, 8 hours a shift.",
+					"es": "5 máquinas iguales, 10 turnos por semana, 8 horas por turno."
+				},
+				{
+					"en": "Standard hours of good work, last six weeks: 220, 160, 240, 280, 220, 220.",
+					"es": "Horas estándar de trabajo bueno, últimas seis semanas: 220, 160, 240, 280, 220, 220."
+				},
+				{
+					"en": "Week 2 had only 4 working days. The others had 5.",
+					"es": "La semana 2 tuvo solo 4 días de trabajo. Las demás, 5."
+				},
+				{
+					"en": "The new plan needs 245 standard hours a week.",
+					"es": "El plan nuevo necesita 245 horas estándar por semana."
+				},
+				{
+					"en": "At the end of the line, taping and packing each need 400 minutes a shift. A shift has 480 minutes, and only Ana can do both jobs.",
+					"es": "Al final de la línea, precintar y embalar necesitan 400 minutos cada uno por turno. Un turno tiene 480 minutos y solo Ana sabe hacer los dos trabajos."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Week 4 reached 280 hours. Nobody wrote down why. Was it a good week, or were easy jobs saved up for it?",
+				"es": "La semana 4 llegó a 280 horas. Nadie anotó por qué. ¿Fue una buena semana o se guardaron trabajos fáciles para ella?"
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "paper",
+						"label": {
+							"en": "Machine hours a week on paper",
+							"es": "Horas de máquina por semana sobre el papel"
+						},
+						"expect": {
+							"value": 400
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "5 machines x 10 shifts x 8 hours = 400.",
+							"es": "5 máquinas x 10 turnos x 8 horas = 400."
+						}
+					},
+					{
+						"id": "proven",
+						"label": {
+							"en": "Average standard hours in a normal 5-day week",
+							"es": "Media de horas estándar en una semana normal de 5 días"
+						},
+						"expect": {
+							"value": 230
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "Week 2 at 5 days would be 160 x 5 / 4 = 200. Then the average of 220, 200, 240, 280, 220 and 220 is 230.",
+							"es": "La semana 2 con 5 días sería 160 x 5 / 4 = 200. La media de 220, 200, 240, 280, 220 y 220 es 230."
+						},
+						"errors": [
+							{
+								"near": 223.33,
+								"tolerance": 0.5,
+								"misconception": "short_week",
+								"why": {
+									"en": "You counted the 4-day week as a full one. At 5 days it would have been 200 hours.",
+									"es": "Has contado la semana de 4 días como completa. Con 5 días habrían sido 200 horas."
+								}
+							},
+							{
+								"near": 400,
+								"tolerance": 0,
+								"misconception": "paper_capacity",
+								"why": {
+									"en": "That is the paper figure. The shop has never made more than 280.",
+									"es": "Esa es la cifra del papel. El taller nunca ha pasado de 280."
+								}
+							}
+						]
+					},
+					{
+						"id": "full",
+						"label": {
+							"en": "The new plan as a percentage of the proven hours",
+							"es": "El plan nuevo como porcentaje de las horas demostradas"
+						},
+						"expect": {
+							"value": 106.5
+						},
+						"tolerance": 0.6,
+						"why": {
+							"en": "245 / 230 = 106.5%. It is over, although on paper the shop looks half empty.",
+							"es": "245 / 230 = 106,5%. Se pasa, aunque sobre el papel el taller parece medio vacío."
+						},
+						"errors": [
+							{
+								"near": 61.25,
+								"tolerance": 0.8,
+								"misconception": "paper_capacity",
+								"why": {
+									"en": "That compares with the 400 hours on paper. Breaks, service, small stops and slow work are in the proven 230.",
+									"es": "Eso compara con las 400 horas del papel. Las pausas, el mantenimiento, las paradas y el trabajo lento ya están en las 230 demostradas."
+								}
+							}
+						]
+					},
+					{
+						"id": "ana",
+						"label": {
+							"en": "Minutes Ana is short each shift",
+							"es": "Minutos que le faltan a Ana en cada turno"
+						},
+						"expect": {
+							"value": 320
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "400 + 400 = 800 minutes of work for one person with 480: 320 short.",
+							"es": "400 + 400 = 800 minutos de trabajo para una persona con 480: faltan 320."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0,
+								"misconception": "people_forgotten",
+								"why": {
+									"en": "Each job alone fits, at 83%. But the same Ana is counted twice.",
+									"es": "Cada trabajo por separado cabe, al 83%. Pero se cuenta dos veces a la misma Ana."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Make the plan fit before you release it",
+				"es": "Haz que el plan quepa antes de lanzarlo"
+			},
+			"brief": {
+				"en": "Garden tables and benches share one paint line. In week 4 the line is down for its service, just when most orders are due. Build a plan that works. There is more than one.",
+				"es": "Las mesas y los bancos de jardín comparten una línea de pintura. En la semana 4 la línea para por mantenimiento, justo cuando vencen más pedidos. Construye un plan que funcione. Hay más de uno."
+			},
+			"sheet": [
+				{
+					"en": "Paint: 0.5 hours a table, 0.25 hours a bench.",
+					"es": "Pintura: 0,5 horas por mesa, 0,25 horas por banco."
+				},
+				{
+					"en": "Assembly: 0.5 hours a table, 0.75 hours a bench. The crew has 72 hours a week.",
+					"es": "Montaje: 0,5 horas por mesa, 0,75 horas por banco. El equipo tiene 72 horas por semana."
+				},
+				{
+					"en": "The paint line has 36 proven hours a week, and 20 in week 4.",
+					"es": "La línea de pintura tiene 36 horas demostradas por semana, y 20 en la semana 4."
+				},
+				{
+					"en": "Extra paint hours: at most 6 a week and 12 in all. They cost $45 each.",
+					"es": "Horas extra de pintura: como mucho 6 por semana y 12 en total. Cuestan $45 cada una."
+				},
+				{
+					"en": "Nothing is in stock at the start. The store holds 30 tables and 50 benches at a week's end.",
+					"es": "Al empezar no hay existencias. En el almacén caben 30 mesas y 50 bancos al final de la semana."
+				},
+				{
+					"en": "Work done in a week can be delivered in that week.",
+					"es": "Lo hecho en una semana se puede entregar en esa semana."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The orders for weeks 5 and 6 come from a garden chain that changes its mind when it rains. What would you rather paint early, and why?",
+				"es": "Los pedidos de las semanas 5 y 6 son de una cadena de jardinería que cambia de idea cuando llueve. ¿Qué preferirías pintar antes y por qué?"
+			},
+			"task": {
+				"type": "register",
+				"register": "fit",
+				"criteria": [
+					{
+						"id": "paint",
+						"kind": "load",
+						"uses": {
+							"line": 1,
+							"extra": -1
+						},
+						"max": [
+							36,
+							36,
+							36,
+							20,
+							36,
+							36
+						],
+						"text": {
+							"en": "Paint hours, less the extra hours, fit the line every week (36 h, and 20 h in week 4).",
+							"es": "Las horas de pintura, menos las extra, caben en la línea todas las semanas (36 h, y 20 h en la semana 4)."
+						},
+						"why": {
+							"en": "Work over the limit does not get done. It waits in front of the line and makes the next week late too.",
+							"es": "El trabajo que pasa del límite no se hace. Espera delante de la línea y retrasa también la semana siguiente."
+						}
+					},
+					{
+						"id": "crew",
+						"kind": "load",
+						"uses": {
+							"crew": 1
+						},
+						"max": 72,
+						"text": {
+							"en": "Assembly needs 72 hours a week or less.",
+							"es": "Montaje necesita 72 horas por semana o menos."
+						},
+						"why": {
+							"en": "You helped the paint line but overfilled assembly. A bench takes more assembly time than a table, so change the mix.",
+							"es": "Has aliviado la línea de pintura pero has llenado montaje. Un banco lleva más montaje que una mesa: cambia la mezcla."
+						}
+					},
+					{
+						"id": "tables",
+						"kind": "balance",
+						"column": "tables",
+						"opening": 0,
+						"demand": [
+							20,
+							24,
+							36,
+							44,
+							40,
+							32
+						],
+						"min": 0,
+						"max": 30,
+						"text": {
+							"en": "Tables left at each week's end: 0 to 30.",
+							"es": "Mesas que quedan al final de cada semana: de 0 a 30."
+						},
+						"why": {
+							"en": "Below 0 a customer waits. Above 30 the tables stand in the rain.",
+							"es": "Por debajo de 0 espera un cliente. Por encima de 30 las mesas quedan bajo la lluvia."
+						}
+					},
+					{
+						"id": "benches",
+						"kind": "balance",
+						"column": "benches",
+						"opening": 0,
+						"demand": [
+							48,
+							40,
+							60,
+							72,
+							64,
+							48
+						],
+						"min": 0,
+						"max": 50,
+						"text": {
+							"en": "Benches left at each week's end: 0 to 50.",
+							"es": "Bancos que quedan al final de cada semana: de 0 a 50."
+						},
+						"why": {
+							"en": "Below 0 a customer waits. Above 50 the store is full.",
+							"es": "Por debajo de 0 espera un cliente. Por encima de 50 el almacén está lleno."
+						}
+					},
+					{
+						"id": "rest",
+						"kind": "total",
+						"column": "extra",
+						"max": 12,
+						"show": true,
+						"text": {
+							"en": "12 extra hours or fewer in all six weeks.",
+							"es": "12 horas extra o menos en las seis semanas."
+						},
+						"why": {
+							"en": "The same two painters do all the extra hours. Tired people make mistakes near solvents.",
+							"es": "Las mismas dos personas hacen todas las horas extra. Con cansancio se cometen errores cerca de los disolventes."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Everyone wants something from week 5",
+				"es": "Todos quieren algo de la semana 5"
+			},
+			"brief": {
+				"en": "The plan is released. Now five departments ask for a change. Judge each request on its own against the paint line, the step that limits this shop.",
+				"es": "El plan está lanzado. Ahora cinco departamentos piden un cambio. Juzga cada petición por separado frente a la línea de pintura, el paso que limita este taller."
+			},
+			"sheet": [
+				{
+					"en": "Paint hours used in weeks 1 to 6: 31, 30, 36, 20, 36, 28.",
+					"es": "Horas de pintura usadas en las semanas 1 a 6: 31, 30, 36, 20, 36, 28."
+				},
+				{
+					"en": "Paint hours available: 36 a week, and 20 in week 4. No extra hours are left.",
+					"es": "Horas de pintura disponibles: 36 por semana, y 20 en la semana 4. Ya no quedan horas extra."
+				},
+				{
+					"en": "A table needs 0.5 paint hours. Work can be done in an earlier week, not in a later one.",
+					"es": "Una mesa necesita 0,5 horas de pintura. El trabajo se puede adelantar, no retrasar."
+				},
+				{
+					"en": "The service lead says that the bearings of the paint line have reached their limit.",
+					"es": "Mantenimiento dice que los rodamientos de la línea de pintura han llegado a su límite."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Each department shows only its own numbers. The 5% of quality is a guess after one bad batch. What would you ask before you move work for it?",
+				"es": "Cada departamento enseña solo sus cifras. El 5% de calidad es una estimación tras un lote malo. ¿Qué preguntarías antes de mover trabajo por eso?"
+			},
+			"task": {
+				"type": "register",
+				"register": "ask"
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: clean instruments for a hospital",
+			"es": "Caso nuevo: instrumental limpio para un hospital"
+		},
+		"brief": {
+			"en": "A hospital plans operations by surgeon and by room. Nobody has checked whether the instruments can be cleaned in time. Check the list, then plan the week on your own.",
+			"es": "Un hospital planifica operaciones por cirujano y por sala. Nadie ha comprobado si da tiempo a limpiar el instrumental. Comprueba la lista y luego planifica tú la semana."
+		},
+		"sheet": [
+			{
+				"en": "Washer: 1.5 hours for a hip operation, 0.5 hours for a hand operation.",
+				"es": "Lavadora: 1,5 horas por operación de cadera, 0,5 horas por operación de mano."
+			},
+			{
+				"en": "Steriliser: 1 hour for a hip, 0.75 hours for a hand. It has 9 hours a day.",
+				"es": "Esterilizador: 1 hora por cadera, 0,75 horas por mano. Tiene 9 horas al día."
+			},
+			{
+				"en": "The washer has 10 hours a day, and 6 on Wednesday, when it is serviced. One more hour a day is kept for emergencies and is not in these figures.",
+				"es": "La lavadora tiene 10 horas al día, y 6 el miércoles, por mantenimiento. Otra hora diaria se guarda para urgencias y no está en estas cifras."
+			},
+			{
+				"en": "All 22 hips and 22 hands must be done this week. The surgeons accept another day.",
+				"es": "Hay que hacer las 22 caderas y las 22 manos esta semana. Cirugía acepta otro día."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "The hours are for routine cases. A difficult hip can need a second set of instruments, and you only learn that during the operation.",
+			"es": "Las horas son de casos normales. Una cadera difícil puede necesitar un segundo juego de instrumental, y eso solo se sabe durante la operación."
+		},
+		"task": {
+			"type": "register",
+			"register": "theatre",
+			"criteria": [
+				{
+					"id": "washer",
+					"kind": "load",
+					"uses": {
+						"wash": 1
+					},
+					"max": [
+						10,
+						10,
+						6,
+						10,
+						10
+					],
+					"text": {
+						"en": "The washer fits every day (10 h, and 6 h on Wednesday).",
+						"es": "La lavadora alcanza todos los días (10 h, y 6 h el miércoles)."
+					},
+					"why": {
+						"en": "Dirty instruments wait overnight, and the first operation next morning is put off.",
+						"es": "El instrumental sucio espera toda la noche y se aplaza la primera operación de la mañana."
+					}
+				},
+				{
+					"id": "steriliser",
+					"kind": "load",
+					"uses": {
+						"oven": 1
+					},
+					"max": 9,
+					"text": {
+						"en": "The steriliser needs 9 hours a day or less.",
+						"es": "El esterilizador necesita 9 horas al día o menos."
+					},
+					"why": {
+						"en": "You helped the washer but overfilled the steriliser. Hands take more of its time than of the washer's.",
+						"es": "Has aliviado la lavadora pero has llenado el esterilizador. Las manos le quitan más tiempo que a la lavadora."
+					}
+				},
+				{
+					"id": "hips",
+					"kind": "total",
+					"column": "hips",
+					"min": 22,
+					"max": 22,
+					"show": true,
+					"text": {
+						"en": "22 hip operations in the week.",
+						"es": "22 operaciones de cadera en la semana."
+					},
+					"why": {
+						"en": "Somebody would wait in pain for another week, or you planned one too many.",
+						"es": "Alguien esperaría otra semana con dolor, o has planificado de más."
+					}
+				},
+				{
+					"id": "hands",
+					"kind": "total",
+					"column": "hands",
+					"min": 22,
+					"max": 22,
+					"show": true,
+					"text": {
+						"en": "22 hand operations in the week.",
+						"es": "22 operaciones de mano en la semana."
+					},
+					"why": {
+						"en": "Somebody would wait for another week, or you planned one too many.",
+						"es": "Alguien esperaría otra semana, o has planificado de más."
+					}
+				}
+			]
+		}
+	},
+	"registers": {
+		"january": {
+			"id": "january",
+			"title": {
+				"en": "January, week by week",
+				"es": "Enero, semana a semana"
+			},
+			"columns": [
+				{
+					"id": "asm",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 170,
+					"label": {
+						"en": "Assembly hours needed",
+						"es": "Horas de montaje necesarias"
+					}
+				},
+				{
+					"id": "ins",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 170,
+					"label": {
+						"en": "Inspection hours needed",
+						"es": "Horas de inspección necesarias"
+					}
+				},
+				{
+					"id": "say",
+					"kind": "choice",
+					"width": 260,
+					"label": {
+						"en": "Does the week fit?",
+						"es": "¿Cabe la semana?"
+					},
+					"choices": [
+						{
+							"id": "fits",
+							"label": {
+								"en": "Yes, both fit",
+								"es": "Sí, caben las dos"
+							}
+						},
+						{
+							"id": "asm",
+							"label": {
+								"en": "No, assembly is too full",
+								"es": "No, montaje está demasiado lleno"
+							}
+						},
+						{
+							"id": "ins",
+							"label": {
+								"en": "No, inspection is too full",
+								"es": "No, inspección está demasiado llena"
+							}
+						},
+						{
+							"id": "both",
+							"label": {
+								"en": "No, both are too full",
+								"es": "No, las dos están demasiado llenas"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "w1",
+					"label": {
+						"en": "Week 1, pieces: A 1000, C 1500, D 600",
+						"es": "Semana 1, piezas: A 1000, C 1500, D 600"
+					}
+				},
+				{
+					"id": "w2",
+					"label": {
+						"en": "Week 2, pieces: A 1000, B 500, C 1500",
+						"es": "Semana 2, piezas: A 1000, B 500, C 1500"
+					}
+				},
+				{
+					"id": "w3",
+					"label": {
+						"en": "Week 3, pieces: A 1000, B 500, C 1500, D 600",
+						"es": "Semana 3, piezas: A 1000, B 500, C 1500, D 600"
+					}
+				},
+				{
+					"id": "w4",
+					"label": {
+						"en": "Week 4, pieces: A 1000, C 1500",
+						"es": "Semana 4, piezas: A 1000, C 1500"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"w1.asm": {
+						"accept": [
+							{
+								"min": 1132.3,
+								"max": 1134.3
+							}
+						],
+						"why": {
+							"en": "1000 x 20 + 1500 x 22 + 600 x 25 = 68000 minutes. Divide by 60: 1133 hours.",
+							"es": "1000 x 20 + 1500 x 22 + 600 x 25 = 68000 minutos. Entre 60: 1133 horas."
+						},
+						"errors": {
+							"68000": {
+								"en": "68000 is in minutes. The limit is in hours, so divide by 60.",
+								"es": "68000 son minutos. El límite está en horas: divide entre 60.",
+								"misconception": "minutes_for_hours"
+							}
+						}
+					},
+					"w1.ins": {
+						"accept": [
+							{
+								"min": 106.3,
+								"max": 108.3
+							}
+						],
+						"why": {
+							"en": "1000 x 2 + 1500 x 2 + 600 x 2.4 = 6440 minutes. Divide by 60: 107 hours.",
+							"es": "1000 x 2 + 1500 x 2 + 600 x 2.4 = 6440 minutos. Entre 60: 107 horas."
+						},
+						"errors": {
+							"6440": {
+								"en": "6440 is in minutes. The limit is in hours, so divide by 60.",
+								"es": "6440 son minutos. El límite está en horas: divide entre 60.",
+								"misconception": "minutes_for_hours"
+							}
+						}
+					},
+					"w2.asm": {
+						"accept": [
+							{
+								"min": 1082.3,
+								"max": 1084.3
+							}
+						],
+						"why": {
+							"en": "1000 x 20 + 500 x 24 + 1500 x 22 = 65000 minutes. Divide by 60: 1083 hours.",
+							"es": "1000 x 20 + 500 x 24 + 1500 x 22 = 65000 minutos. Entre 60: 1083 horas."
+						},
+						"errors": {
+							"65000": {
+								"en": "65000 is in minutes. The limit is in hours, so divide by 60.",
+								"es": "65000 son minutos. El límite está en horas: divide entre 60.",
+								"misconception": "minutes_for_hours"
+							}
+						}
+					},
+					"w2.ins": {
+						"accept": [
+							{
+								"min": 103.2,
+								"max": 105.2
+							}
+						],
+						"why": {
+							"en": "1000 x 2 + 500 x 2.5 + 1500 x 2 = 6250 minutes. Divide by 60: 104 hours.",
+							"es": "1000 x 2 + 500 x 2.5 + 1500 x 2 = 6250 minutos. Entre 60: 104 horas."
+						},
+						"errors": {
+							"6250": {
+								"en": "6250 is in minutes. The limit is in hours, so divide by 60.",
+								"es": "6250 son minutos. El límite está en horas: divide entre 60.",
+								"misconception": "minutes_for_hours"
+							}
+						}
+					},
+					"w3.asm": {
+						"accept": [
+							{
+								"min": 1332.3,
+								"max": 1334.3
+							}
+						],
+						"why": {
+							"en": "1000 x 20 + 500 x 24 + 1500 x 22 + 600 x 25 = 80000 minutes. Divide by 60: 1333 hours.",
+							"es": "1000 x 20 + 500 x 24 + 1500 x 22 + 600 x 25 = 80000 minutos. Entre 60: 1333 horas."
+						},
+						"errors": {
+							"80000": {
+								"en": "80000 is in minutes. The limit is in hours, so divide by 60.",
+								"es": "80000 son minutos. El límite está en horas: divide entre 60.",
+								"misconception": "minutes_for_hours"
+							}
+						}
+					},
+					"w3.ins": {
+						"accept": [
+							{
+								"min": 127.19999999999999,
+								"max": 129.2
+							}
+						],
+						"why": {
+							"en": "1000 x 2 + 500 x 2.5 + 1500 x 2 + 600 x 2.4 = 7690 minutes. Divide by 60: 128 hours.",
+							"es": "1000 x 2 + 500 x 2.5 + 1500 x 2 + 600 x 2.4 = 7690 minutos. Entre 60: 128 horas."
+						},
+						"errors": {
+							"7690": {
+								"en": "7690 is in minutes. The limit is in hours, so divide by 60.",
+								"es": "7690 son minutos. El límite está en horas: divide entre 60.",
+								"misconception": "minutes_for_hours"
+							}
+						}
+					},
+					"w4.asm": {
+						"accept": [
+							{
+								"min": 882.3,
+								"max": 884.3
+							}
+						],
+						"why": {
+							"en": "1000 x 20 + 1500 x 22 = 53000 minutes. Divide by 60: 883 hours.",
+							"es": "1000 x 20 + 1500 x 22 = 53000 minutos. Entre 60: 883 horas."
+						},
+						"errors": {
+							"53000": {
+								"en": "53000 is in minutes. The limit is in hours, so divide by 60.",
+								"es": "53000 son minutos. El límite está en horas: divide entre 60.",
+								"misconception": "minutes_for_hours"
+							}
+						}
+					},
+					"w4.ins": {
+						"accept": [
+							{
+								"min": 82.3,
+								"max": 84.3
+							}
+						],
+						"why": {
+							"en": "1000 x 2 + 1500 x 2 = 5000 minutes. Divide by 60: 83 hours.",
+							"es": "1000 x 2 + 1500 x 2 = 5000 minutos. Entre 60: 83 horas."
+						},
+						"errors": {
+							"5000": {
+								"en": "5000 is in minutes. The limit is in hours, so divide by 60.",
+								"es": "5000 son minutos. El límite está en horas: divide entre 60.",
+								"misconception": "minutes_for_hours"
+							}
+						}
+					},
+					"w1.say": {
+						"accept": [
+							"fits"
+						],
+						"why": {
+							"en": "1,133 of 1,200 and 107 of 110: both fit. But inspection has under 3 hours to spare. The game's own capacity report warns from 85%.",
+							"es": "1.133 de 1.200 y 107 de 110: caben las dos. Pero a inspección le sobran menos de 3 horas. El informe de capacidad del juego avisa desde el 85%."
+						}
+					},
+					"w2.say": {
+						"accept": [
+							"fits"
+						],
+						"why": {
+							"en": "1,083 of 1,200 and 104 of 110: both fit.",
+							"es": "1.083 de 1.200 y 104 de 110: caben las dos."
+						}
+					},
+					"w3.say": {
+						"accept": [
+							"both"
+						],
+						"why": {
+							"en": "1,333 of 1,200 and 128 of 110: both are too full. Products B and D meet in this week.",
+							"es": "1.333 de 1.200 y 128 de 110: las dos están demasiado llenas. En esta semana coinciden los productos B y D."
+						},
+						"errors": {
+							"fits": {
+								"en": "The month as a whole fits: 4,433 of 4,800 hours. But hours not used in week 4 cannot do the work of week 3.",
+								"es": "El mes entero cabe: 4.433 de 4.800 horas. Pero las horas que sobran en la semana 4 no pueden hacer el trabajo de la 3.",
+								"misconception": "month_average"
+							},
+							"asm": {
+								"en": "Assembly has the bigger number, but compare each with its own limit. Inspection is at 117%, assembly at 111%.",
+								"es": "Montaje tiene el número mayor, pero compara cada uno con su límite. Inspección está al 117% y montaje al 111%.",
+								"misconception": "big_number"
+							},
+							"ins": {
+								"en": "Inspection is the tighter one, at 117%. But assembly is over too: 1,333 of 1,200.",
+								"es": "Inspección es la más justa, al 117%. Pero montaje también se pasa: 1.333 de 1.200."
+							}
+						}
+					},
+					"w4.say": {
+						"accept": [
+							"fits"
+						],
+						"why": {
+							"en": "883 of 1,200 and 83 of 110: both fit, with room left.",
+							"es": "883 de 1.200 y 83 de 110: caben las dos y sobra sitio."
+						}
+					}
+				}
+			}
+		},
+		"fit": {
+			"id": "fit",
+			"title": {
+				"en": "Your plan for six weeks",
+				"es": "Tu plan de seis semanas"
+			},
+			"columns": [
+				{
+					"id": "tables",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 110,
+					"label": {
+						"en": "Tables to paint",
+						"es": "Mesas para pintar"
+					}
+				},
+				{
+					"id": "benches",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 110,
+					"label": {
+						"en": "Benches to paint",
+						"es": "Bancos para pintar"
+					}
+				},
+				{
+					"id": "extra",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 110,
+					"label": {
+						"en": "Extra paint hours",
+						"es": "Horas extra de pintura"
+					}
+				},
+				{
+					"id": "line",
+					"kind": "computed",
+					"op": "weighted_sum",
+					"of": [
+						"tables",
+						"benches"
+					],
+					"weights": [
+						0.5,
+						0.25
+					],
+					"width": 110,
+					"label": {
+						"en": "Paint hours needed",
+						"es": "Horas de pintura necesarias"
+					}
+				},
+				{
+					"id": "crew",
+					"kind": "computed",
+					"op": "weighted_sum",
+					"of": [
+						"tables",
+						"benches"
+					],
+					"weights": [
+						0.5,
+						0.75
+					],
+					"width": 110,
+					"label": {
+						"en": "Assembly hours needed",
+						"es": "Horas de montaje necesarias"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "w1",
+					"label": {
+						"en": "Week 1: 20 tables, 48 benches ordered. Paint line 36 h",
+						"es": "Semana 1: pedidas 20 mesas y 48 bancos. Línea de pintura 36 h"
+					}
+				},
+				{
+					"id": "w2",
+					"label": {
+						"en": "Week 2: 24 tables, 40 benches ordered. Paint line 36 h",
+						"es": "Semana 2: pedidas 24 mesas y 40 bancos. Línea de pintura 36 h"
+					}
+				},
+				{
+					"id": "w3",
+					"label": {
+						"en": "Week 3: 36 tables, 60 benches ordered. Paint line 36 h",
+						"es": "Semana 3: pedidas 36 mesas y 60 bancos. Línea de pintura 36 h"
+					}
+				},
+				{
+					"id": "w4",
+					"label": {
+						"en": "Week 4: 44 tables, 72 benches ordered. Paint line 20 h",
+						"es": "Semana 4: pedidas 44 mesas y 72 bancos. Línea de pintura 20 h"
+					}
+				},
+				{
+					"id": "w5",
+					"label": {
+						"en": "Week 5: 40 tables, 64 benches ordered. Paint line 36 h",
+						"es": "Semana 5: pedidas 40 mesas y 64 bancos. Línea de pintura 36 h"
+					}
+				},
+				{
+					"id": "w6",
+					"label": {
+						"en": "Week 6: 32 tables, 48 benches ordered. Paint line 36 h",
+						"es": "Semana 6: pedidas 32 mesas y 48 bancos. Línea de pintura 36 h"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"w1.tables": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 72
+							}
+						],
+						"why": {
+							"en": "Whole tables, 0 or more. The checks below say whether the week works.",
+							"es": "Mesas enteras, 0 o más. Las comprobaciones de abajo dicen si la semana funciona."
+						}
+					},
+					"w1.benches": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 144
+							}
+						],
+						"why": {
+							"en": "Whole benches, 0 or more. The checks below say whether the week works.",
+							"es": "Bancos enteros, 0 o más. Las comprobaciones de abajo dicen si la semana funciona."
+						}
+					},
+					"w1.extra": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 6
+							}
+						],
+						"why": {
+							"en": "The painters can work at most 6 extra hours a week.",
+							"es": "El equipo de pintura puede hacer como mucho 6 horas extra por semana."
+						}
+					},
+					"w2.tables": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 72
+							}
+						],
+						"why": {
+							"en": "Whole tables, 0 or more. The checks below say whether the week works.",
+							"es": "Mesas enteras, 0 o más. Las comprobaciones de abajo dicen si la semana funciona."
+						}
+					},
+					"w2.benches": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 144
+							}
+						],
+						"why": {
+							"en": "Whole benches, 0 or more. The checks below say whether the week works.",
+							"es": "Bancos enteros, 0 o más. Las comprobaciones de abajo dicen si la semana funciona."
+						}
+					},
+					"w2.extra": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 6
+							}
+						],
+						"why": {
+							"en": "The painters can work at most 6 extra hours a week.",
+							"es": "El equipo de pintura puede hacer como mucho 6 horas extra por semana."
+						}
+					},
+					"w3.tables": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 72
+							}
+						],
+						"why": {
+							"en": "Whole tables, 0 or more. The checks below say whether the week works.",
+							"es": "Mesas enteras, 0 o más. Las comprobaciones de abajo dicen si la semana funciona."
+						}
+					},
+					"w3.benches": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 144
+							}
+						],
+						"why": {
+							"en": "Whole benches, 0 or more. The checks below say whether the week works.",
+							"es": "Bancos enteros, 0 o más. Las comprobaciones de abajo dicen si la semana funciona."
+						}
+					},
+					"w3.extra": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 6
+							}
+						],
+						"why": {
+							"en": "The painters can work at most 6 extra hours a week.",
+							"es": "El equipo de pintura puede hacer como mucho 6 horas extra por semana."
+						}
+					},
+					"w4.tables": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 43
+							}
+						],
+						"why": {
+							"en": "Too many for this week. The line has 20 hours, plus 6 extra at most, and benches need some of them.",
+							"es": "Demasiadas para esta semana. La línea tiene 20 horas, más 6 extra como mucho, y los bancos necesitan una parte."
+						},
+						"errors": {
+							"44": {
+								"en": "44 tables take 22 hours. The line has only 20 this week, because of its service. Paint some earlier.",
+								"es": "44 mesas llevan 22 horas. La línea solo tiene 20 esta semana, por su mantenimiento. Pinta parte antes.",
+								"misconception": "service_is_spare"
+							}
+						}
+					},
+					"w4.benches": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 144
+							}
+						],
+						"why": {
+							"en": "Whole benches, 0 or more. The checks below say whether the week works.",
+							"es": "Bancos enteros, 0 o más. Las comprobaciones de abajo dicen si la semana funciona."
+						}
+					},
+					"w4.extra": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 6
+							}
+						],
+						"why": {
+							"en": "The painters can work at most 6 extra hours a week.",
+							"es": "El equipo de pintura puede hacer como mucho 6 horas extra por semana."
+						}
+					},
+					"w5.tables": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 72
+							}
+						],
+						"why": {
+							"en": "Whole tables, 0 or more. The checks below say whether the week works.",
+							"es": "Mesas enteras, 0 o más. Las comprobaciones de abajo dicen si la semana funciona."
+						}
+					},
+					"w5.benches": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 144
+							}
+						],
+						"why": {
+							"en": "Whole benches, 0 or more. The checks below say whether the week works.",
+							"es": "Bancos enteros, 0 o más. Las comprobaciones de abajo dicen si la semana funciona."
+						}
+					},
+					"w5.extra": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 6
+							}
+						],
+						"why": {
+							"en": "The painters can work at most 6 extra hours a week.",
+							"es": "El equipo de pintura puede hacer como mucho 6 horas extra por semana."
+						}
+					},
+					"w6.tables": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 72
+							}
+						],
+						"why": {
+							"en": "Whole tables, 0 or more. The checks below say whether the week works.",
+							"es": "Mesas enteras, 0 o más. Las comprobaciones de abajo dicen si la semana funciona."
+						}
+					},
+					"w6.benches": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 144
+							}
+						],
+						"why": {
+							"en": "Whole benches, 0 or more. The checks below say whether the week works.",
+							"es": "Bancos enteros, 0 o más. Las comprobaciones de abajo dicen si la semana funciona."
+						}
+					},
+					"w6.extra": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 6
+							}
+						],
+						"why": {
+							"en": "The painters can work at most 6 extra hours a week.",
+							"es": "El equipo de pintura puede hacer como mucho 6 horas extra por semana."
+						}
+					}
+				}
+			}
+		},
+		"ask": {
+			"id": "ask",
+			"title": {
+				"en": "Five requests",
+				"es": "Cinco peticiones"
+			},
+			"columns": [
+				{
+					"id": "left",
+					"kind": "number",
+					"min": -99,
+					"max": 99,
+					"width": 220,
+					"label": {
+						"en": "Paint hours left that week if you say yes (minus = short)",
+						"es": "Horas de pintura que quedan esa semana si dices que sí (menos = faltan)"
+					}
+				},
+				{
+					"id": "say",
+					"kind": "choice",
+					"width": 320,
+					"label": {
+						"en": "Your answer",
+						"es": "Tu respuesta"
+					},
+					"choices": [
+						{
+							"id": "yes",
+							"label": {
+								"en": "Yes, it fits",
+								"es": "Sí, cabe"
+							}
+						},
+						{
+							"id": "move",
+							"label": {
+								"en": "Yes, if work moves to another week first",
+								"es": "Sí, si antes se pasa trabajo a otra semana"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "No",
+								"es": "No"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "sales",
+					"label": {
+						"en": "Sales: 12 more tables in week 6",
+						"es": "Ventas: 12 mesas más en la semana 6"
+					}
+				},
+				{
+					"id": "bench",
+					"label": {
+						"en": "Engineering: buy a second assembly bench for week 5, $9,000",
+						"es": "Ingeniería: comprar otro puesto de montaje para la semana 5, $9.000"
+					}
+				},
+				{
+					"id": "service",
+					"label": {
+						"en": "Production: skip the service in week 4, gain 16 h",
+						"es": "Producción: saltarse el mantenimiento de la semana 4 y ganar 16 h"
+					}
+				},
+				{
+					"id": "rework",
+					"label": {
+						"en": "Quality: paint 5% of week 5's hours a second time",
+						"es": "Calidad: volver a pintar el 5% de las horas de la semana 5"
+					}
+				},
+				{
+					"id": "train",
+					"label": {
+						"en": "Training: the only painter on shift is away 8 h in week 2",
+						"es": "Formación: la única persona de pintura del turno falta 8 h en la semana 2"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"sales.left": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Week 6 has 8 hours left. 12 tables x 0.5 h take 6. That leaves 2.",
+							"es": "A la semana 6 le quedan 8 horas. 12 mesas x 0,5 h son 6. Quedan 2."
+						}
+					},
+					"sales.say": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "The hours are there, so the order can be promised.",
+							"es": "Las horas están, así que se puede prometer el pedido."
+						}
+					},
+					"bench.left": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Week 5 has 0 paint hours left, and a new assembly bench does not paint anything: still 0.",
+							"es": "A la semana 5 le quedan 0 horas de pintura, y un puesto de montaje no pinta nada: siguen siendo 0."
+						}
+					},
+					"bench.say": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "Assembly is not what holds the plan back. The paint line is.",
+							"es": "Lo que frena el plan no es montaje. Es la línea de pintura."
+						},
+						"errors": {
+							"yes": {
+								"en": "More assembly only builds a bigger heap in front of the paint line. Not one more table leaves the shop.",
+								"es": "Más montaje solo hace un montón mayor delante de la pintura. No sale ni una mesa más.",
+								"misconception": "any_capacity_helps"
+							},
+							"move": {
+								"en": "No work has to move, because the bench adds nothing at the paint line. Keep the $9,000.",
+								"es": "No hay que mover trabajo, porque el puesto no añade nada en la pintura. Guarda los $9.000.",
+								"misconception": "any_capacity_helps"
+							}
+						}
+					},
+					"service.left": {
+						"accept": [
+							16
+						],
+						"why": {
+							"en": "The service takes 16 hours. Without it week 4 would show 16 hours left.",
+							"es": "El mantenimiento lleva 16 horas. Sin él, la semana 4 tendría 16 horas libres."
+						}
+					},
+					"service.say": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "The bearings are at their limit. If they fail in week 5, you lose a full week, not 16 hours.",
+							"es": "Los rodamientos están en su límite. Si fallan en la semana 5, pierdes una semana entera, no 16 horas."
+						},
+						"errors": {
+							"yes": {
+								"en": "Those 16 hours are not free. The service protects all the other hours of the only paint line.",
+								"es": "Esas 16 horas no son gratis. El mantenimiento protege todas las demás horas de la única línea de pintura.",
+								"misconception": "service_is_spare"
+							}
+						}
+					},
+					"rework.left": {
+						"accept": [
+							-1.8
+						],
+						"why": {
+							"en": "5% of 36 hours is 1.8 hours more, and week 5 has none left: 1.8 short.",
+							"es": "El 5% de 36 horas son 1,8 horas más, y a la semana 5 no le queda ninguna: faltan 1,8."
+						},
+						"errors": {
+							"0": {
+								"en": "Painting a second time uses the line again. 5% of 36 hours is 1.8 hours you do not have.",
+								"es": "Pintar otra vez ocupa la línea de nuevo. El 5% de 36 horas son 1,8 horas que no tienes.",
+								"misconception": "rework_is_free"
+							}
+						}
+					},
+					"rework.say": {
+						"accept": [
+							"move"
+						],
+						"why": {
+							"en": "The pieces must be right, so the hours must come from somewhere. Week 2 has 6 hours left: paint 1.8 hours of week 5's work then.",
+							"es": "Las piezas tienen que estar bien, así que las horas deben salir de algún sitio. A la semana 2 le quedan 6: pinta entonces 1,8 horas del trabajo de la semana 5."
+						},
+						"errors": {
+							"yes": {
+								"en": "Week 5 is already full. Repainting takes 1.8 hours that are not there.",
+								"es": "La semana 5 ya está llena. Repintar lleva 1,8 horas que no hay.",
+								"misconception": "rework_is_free"
+							},
+							"no": {
+								"en": "Then customers get bad pieces. Find the 1.8 hours in a week with room.",
+								"es": "Entonces el cliente recibe piezas malas. Busca las 1,8 horas en una semana con sitio."
+							}
+						}
+					},
+					"train.left": {
+						"accept": [
+							-2
+						],
+						"why": {
+							"en": "The line has 6 hours left in week 2, but nobody can run it for 8 of them: 2 short.",
+							"es": "A la línea le quedan 6 horas en la semana 2, pero en 8 no hay nadie que la lleve: faltan 2."
+						},
+						"errors": {
+							"6": {
+								"en": "The line is free for 6 hours, but without a painter it stands still. Take off the 8 hours.",
+								"es": "La línea tiene 6 horas libres, pero sin nadie que pinte está parada. Resta las 8 horas.",
+								"misconception": "people_forgotten"
+							}
+						}
+					},
+					"train.say": {
+						"accept": [
+							"move"
+						],
+						"why": {
+							"en": "Move 2 hours of work to week 1, which has 5 left. A person with more skills helps every later week.",
+							"es": "Pasa 2 horas de trabajo a la semana 1, que tiene 5 libres. Una persona mejor formada ayuda en todas las semanas siguientes."
+						},
+						"errors": {
+							"yes": {
+								"en": "The machine hours are there, the painter is not. 2 hours of work would be left undone.",
+								"es": "Las horas de máquina están, la persona no. Quedarían 2 horas de trabajo sin hacer.",
+								"misconception": "people_forgotten"
+							},
+							"no": {
+								"en": "Only one person on the shift can paint. That is a risk you want to train away. Find the 2 hours in week 1.",
+								"es": "Solo una persona del turno sabe pintar. Ese riesgo se quita con formación. Busca las 2 horas en la semana 1."
+							}
+						}
+					}
+				}
+			}
+		},
+		"theatre": {
+			"id": "theatre",
+			"title": {
+				"en": "Operations for the week",
+				"es": "Operaciones de la semana"
+			},
+			"columns": [
+				{
+					"id": "wish",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 160,
+					"label": {
+						"en": "Washer hours for the surgeons' list",
+						"es": "Horas de lavadora para la lista de cirugía"
+					}
+				},
+				{
+					"id": "hips",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 110,
+					"label": {
+						"en": "Your plan: hips",
+						"es": "Tu plan: caderas"
+					}
+				},
+				{
+					"id": "hands",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 110,
+					"label": {
+						"en": "Your plan: hands",
+						"es": "Tu plan: manos"
+					}
+				},
+				{
+					"id": "wash",
+					"kind": "computed",
+					"op": "weighted_sum",
+					"of": [
+						"hips",
+						"hands"
+					],
+					"weights": [
+						1.5,
+						0.5
+					],
+					"width": 110,
+					"label": {
+						"en": "Washer hours",
+						"es": "Horas de lavadora"
+					}
+				},
+				{
+					"id": "oven",
+					"kind": "computed",
+					"op": "weighted_sum",
+					"of": [
+						"hips",
+						"hands"
+					],
+					"weights": [
+						1,
+						0.75
+					],
+					"width": 110,
+					"label": {
+						"en": "Steriliser hours",
+						"es": "Horas de esterilizador"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "d1",
+					"label": {
+						"en": "Monday: the list has 5 hips, 4 hands. Washer 10 h",
+						"es": "Lunes: la lista tiene 5 caderas y 4 manos. Lavadora 10 h"
+					}
+				},
+				{
+					"id": "d2",
+					"label": {
+						"en": "Tuesday: the list has 4 hips, 6 hands. Washer 10 h",
+						"es": "Martes: la lista tiene 4 caderas y 6 manos. Lavadora 10 h"
+					}
+				},
+				{
+					"id": "d3",
+					"label": {
+						"en": "Wednesday: the list has 4 hips, 4 hands. Washer 6 h",
+						"es": "Miércoles: la lista tiene 4 caderas y 4 manos. Lavadora 6 h"
+					}
+				},
+				{
+					"id": "d4",
+					"label": {
+						"en": "Thursday: the list has 6 hips, 2 hands. Washer 10 h",
+						"es": "Jueves: la lista tiene 6 caderas y 2 manos. Lavadora 10 h"
+					}
+				},
+				{
+					"id": "d5",
+					"label": {
+						"en": "Friday: the list has 3 hips, 6 hands. Washer 10 h",
+						"es": "Viernes: la lista tiene 3 caderas y 6 manos. Lavadora 10 h"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"d1.wish": {
+						"accept": [
+							9.5
+						],
+						"why": {
+							"en": "5 hips x 1.5 h + 4 hands x 0.5 h = 9.5 hours.",
+							"es": "5 caderas x 1,5 h + 4 manos x 0,5 h = 9,5 horas,"
+						},
+						"errors": {
+							"9": {
+								"en": "That is the number of operations. A hip takes three times as long to wash as a hand.",
+								"es": "Ese es el número de operaciones. Una cadera lleva tres veces más lavado que una mano.",
+								"misconception": "pieces_for_hours"
+							}
+						}
+					},
+					"d1.hips": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 12
+							}
+						],
+						"why": {
+							"en": "Whole operations, 0 or more.",
+							"es": "Operaciones enteras, 0 o más."
+						}
+					},
+					"d1.hands": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 20
+							}
+						],
+						"why": {
+							"en": "Whole operations, 0 or more.",
+							"es": "Operaciones enteras, 0 o más."
+						}
+					},
+					"d2.wish": {
+						"accept": [
+							9.0
+						],
+						"why": {
+							"en": "4 hips x 1.5 h + 6 hands x 0.5 h = 9 hours.",
+							"es": "4 caderas x 1,5 h + 6 manos x 0,5 h = 9 horas."
+						},
+						"errors": {
+							"10": {
+								"en": "That is the number of operations. A hip takes three times as long to wash as a hand.",
+								"es": "Ese es el número de operaciones. Una cadera lleva tres veces más lavado que una mano.",
+								"misconception": "pieces_for_hours"
+							}
+						}
+					},
+					"d2.hips": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 12
+							}
+						],
+						"why": {
+							"en": "Whole operations, 0 or more.",
+							"es": "Operaciones enteras, 0 o más."
+						}
+					},
+					"d2.hands": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 20
+							}
+						],
+						"why": {
+							"en": "Whole operations, 0 or more.",
+							"es": "Operaciones enteras, 0 o más."
+						}
+					},
+					"d3.wish": {
+						"accept": [
+							8.0
+						],
+						"why": {
+							"en": "4 hips x 1.5 h + 4 hands x 0.5 h = 8 hours.",
+							"es": "4 caderas x 1,5 h + 4 manos x 0,5 h = 8 horas."
+						}
+					},
+					"d3.hips": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 12
+							}
+						],
+						"why": {
+							"en": "Whole operations, 0 or more.",
+							"es": "Operaciones enteras, 0 o más."
+						}
+					},
+					"d3.hands": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 20
+							}
+						],
+						"why": {
+							"en": "Whole operations, 0 or more.",
+							"es": "Operaciones enteras, 0 o más."
+						}
+					},
+					"d4.wish": {
+						"accept": [
+							10.0
+						],
+						"why": {
+							"en": "6 hips x 1.5 h + 2 hands x 0.5 h = 10 hours.",
+							"es": "6 caderas x 1,5 h + 2 manos x 0,5 h = 10 horas."
+						},
+						"errors": {
+							"8": {
+								"en": "That is the number of operations. A hip takes three times as long to wash as a hand.",
+								"es": "Ese es el número de operaciones. Una cadera lleva tres veces más lavado que una mano.",
+								"misconception": "pieces_for_hours"
+							}
+						}
+					},
+					"d4.hips": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 12
+							}
+						],
+						"why": {
+							"en": "Whole operations, 0 or more.",
+							"es": "Operaciones enteras, 0 o más."
+						}
+					},
+					"d4.hands": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 20
+							}
+						],
+						"why": {
+							"en": "Whole operations, 0 or more.",
+							"es": "Operaciones enteras, 0 o más."
+						}
+					},
+					"d5.wish": {
+						"accept": [
+							7.5
+						],
+						"why": {
+							"en": "3 hips x 1.5 h + 6 hands x 0.5 h = 7.5 hours.",
+							"es": "3 caderas x 1,5 h + 6 manos x 0,5 h = 7,5 horas,"
+						},
+						"errors": {
+							"9": {
+								"en": "That is the number of operations. A hip takes three times as long to wash as a hand.",
+								"es": "Ese es el número de operaciones. Una cadera lleva tres veces más lavado que una mano.",
+								"misconception": "pieces_for_hours"
+							}
+						}
+					},
+					"d5.hips": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 12
+							}
+						],
+						"why": {
+							"en": "Whole operations, 0 or more.",
+							"es": "Operaciones enteras, 0 o más."
+						}
+					},
+					"d5.hands": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 20
+							}
+						],
+						"why": {
+							"en": "Whole operations, 0 or more.",
+							"es": "Operaciones enteras, 0 o más."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "load",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The plan is not turned into hours, or a full week is called free.",
+							"es": "El plan no se pasa a horas, o una semana llena se da por libre."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Most hours are right, and week 3 is stopped.",
+							"es": "Casi todas las horas están bien y se detiene la semana 3."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 75
+								},
+								{
+									"metric": "s1:ok.w3.say",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Every week and both departments are right.",
+							"es": "Todas las semanas y las dos secciones están bien."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "proven",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The plan is compared with hours that exist only on paper.",
+							"es": "El plan se compara con horas que solo existen sobre el papel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Finds the proven hours and corrects the short week.",
+							"es": "Encuentra las horas demostradas y corrige la semana corta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.proven",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also sees that the plan is over, and that one person cannot be counted twice.",
+							"es": "Ve además que el plan se pasa y que no se puede contar dos veces a la misma persona."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "fit",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The paint line is too full in some week.",
+							"es": "La línea de pintura está demasiado llena alguna semana."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "The paint line fits every week and every order is delivered.",
+							"es": "La línea de pintura alcanza todas las semanas y se entregan todos los pedidos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.paint",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.tables",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.benches",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Assembly, the store and the painters' rest hold too.",
+							"es": "También se respetan montaje, el almacén y el descanso del equipo de pintura."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.paint",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.crew",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.tables",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.benches",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.rest",
+									"eq": true
+								},
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Says yes without looking at the hours of the limiting step.",
+							"es": "Dice que sí sin mirar las horas del paso que limita."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Refuses what does not help the paint line and protects its service.",
+							"es": "Rechaza lo que no ayuda a la línea de pintura y protege su mantenimiento."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.bench.say",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.service.say",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Every request gets the right hours and the right answer.",
+							"es": "Cada petición recibe las horas y la respuesta correctas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "load",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.d1.wish",
+								"eq": true
+							},
+							{
+								"metric": "ok.d3.wish",
+								"eq": true
+							},
+							{
+								"metric": "ok.d5.wish",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "fit",
+					"when": {
+						"all": [
+							{
+								"metric": "crit.washer",
+								"eq": true
+							},
+							{
+								"metric": "crit.steriliser",
+								"eq": true
+							},
+							{
+								"metric": "crit.hips",
+								"eq": true
+							},
+							{
+								"metric": "crit.hands",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "minutes_for_hours",
+			"title": {
+				"en": "Minutes against hours",
+				"es": "Minutos frente a horas"
+			},
+			"explain": {
+				"en": "Work times are in minutes and limits in hours. Divide by 60 before you compare.",
+				"es": "Los tiempos de trabajo van en minutos y los límites en horas. Divide entre 60 antes de comparar."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.minutes_for_hours",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "month_average",
+			"title": {
+				"en": "The month fits, so every week fits",
+				"es": "El mes cabe, así que cabe cada semana"
+			},
+			"explain": {
+				"en": "Hours not used this week are gone. Check each week by itself.",
+				"es": "Las horas que no se usan esta semana se pierden. Comprueba cada semana por separado."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.month_average",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "big_number",
+			"title": {
+				"en": "The most hours is the bottleneck",
+				"es": "La que más horas necesita es el cuello de botella"
+			},
+			"explain": {
+				"en": "Compare each department with its own limit. The fullest one, in percent, holds you back.",
+				"es": "Compara cada sección con su propio límite. La más llena, en porcentaje, es la que frena."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.big_number",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "paper_capacity",
+			"title": {
+				"en": "Machines x shifts x hours is what we can do",
+				"es": "Máquinas x turnos x horas es lo que podemos hacer"
+			},
+			"explain": {
+				"en": "Plan with the hours the shop has proven, not with those on paper.",
+				"es": "Planifica con las horas que el taller ha demostrado, no con las del papel."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.paper_capacity",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "short_week",
+			"title": {
+				"en": "Every past week counts the same",
+				"es": "Todas las semanas pasadas cuentan igual"
+			},
+			"explain": {
+				"en": "Bring a week with a holiday to normal length before you take the average.",
+				"es": "Pasa una semana con festivo a su duración normal antes de hacer la media."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.short_week",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "people_forgotten",
+			"title": {
+				"en": "Count the machines, forget the people",
+				"es": "Contar las máquinas y olvidar a las personas"
+			},
+			"explain": {
+				"en": "One person cannot be in two places. Add up all the work that waits for the same person.",
+				"es": "Una persona no puede estar en dos sitios. Suma todo el trabajo que espera a la misma persona."
+			},
+			"exposed_by": [
+				"s2",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.people_forgotten",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "service_is_spare",
+			"title": {
+				"en": "Service time is spare time",
+				"es": "El tiempo de mantenimiento es tiempo libre"
+			},
+			"explain": {
+				"en": "The planned stop protects all the other hours of the step you depend on most.",
+				"es": "La parada planificada protege todas las demás horas del paso del que más dependes."
+			},
+			"exposed_by": [
+				"s3",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.service_is_spare",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "any_capacity_helps",
+			"title": {
+				"en": "More capacity anywhere helps",
+				"es": "Más capacidad, donde sea, ayuda"
+			},
+			"explain": {
+				"en": "Only more hours at the limiting step let more work out of the door.",
+				"es": "Solo más horas en el paso que limita hacen que salga más trabajo."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.any_capacity_helps",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "rework_is_free",
+			"title": {
+				"en": "Rework takes no capacity",
+				"es": "Repetir trabajo no gasta capacidad"
+			},
+			"explain": {
+				"en": "Work done twice uses the hours twice.",
+				"es": "El trabajo hecho dos veces gasta las horas dos veces."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.rework_is_free",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "pieces_for_hours",
+			"title": {
+				"en": "Counting pieces instead of hours",
+				"es": "Contar piezas en vez de horas"
+			},
+			"explain": {
+				"en": "Two days with the same number of jobs can need very different hours.",
+				"es": "Dos días con el mismo número de trabajos pueden necesitar horas muy distintas."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.pieces_for_hours",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Warm-up: who has seen a plan that everybody knew could not work? Who said so, and when?",
+					"es": "Calentamiento: ¿quién ha visto un plan que todos sabían imposible? ¿Quién lo dijo y cuándo?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone. Then cover the weeks and look only at the month: would you have released it?",
+					"es": "Caso 1 a solas. Luego tapad las semanas y mirad solo el mes: ¿lo habríais lanzado?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 2 in pairs. Argue for 230, 258 or 280 hours as the figure to plan with.",
+					"es": "Caso 2 en parejas. Defended 230, 258 o 280 horas como cifra para planificar."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 3 in pairs. One pair uses no extra hours, the next pair uses as many as allowed. Compare what each plan costs and risks.",
+					"es": "Caso 3 en parejas. Una pareja no usa horas extra; la otra usa todas las permitidas. Comparad qué cuesta y qué arriesga cada plan."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4: five people each defend one request, one person answers.",
+					"es": "Caso 4: cinco personas defienden cada una una petición y otra responde."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo a solas."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: name the step that limits your own workplace. How do you know?",
+					"es": "Cierre: nombra el paso que limita tu lugar de trabajo. ¿Cómo lo sabes?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "ETH rates its shop at 258 hours, but it proved 230. Which figure would you give to sales, and what would you do about the gap?",
+				"es": "ETH calcula 258 horas para su taller, pero demostró 230. ¿Qué cifra darías a ventas y qué harías con la diferencia?"
+			},
+			{
+				"en": "Painting early fills the store, extra hours tire people and a late order angers a customer. Who should choose, and who must be asked?",
+				"es": "Pintar antes llena el almacén, las horas extra cansan y un pedido tarde enfada al cliente. ¿Quién debe elegir y a quién hay que preguntar?"
+			},
+			{
+				"en": "How full would you plan the limiting step: 85%, 95% or 100%? What does the empty part buy?",
+				"es": "¿Hasta dónde llenarías el paso que limita: 85%, 95% o 100%? ¿Qué se compra con la parte vacía?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations management; production planning and control; capacity management",
+				"es": "Gestión de operaciones; planificación y control de la producción; gestión de la capacidad"
+			}
+		],
+		"reading": [
+			{
+				"cite": "University of Vienna, Chair of Production and Operations Management, course KFK PM, summer term 2008, lecture slides 'Chapter 7: Production, Capacity and Material Planning', slides 117-124, no author printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Schönsleben, P. (ETH Zurich), Operations and Supply Chain Management, online course OPESS, sections 14.7.1 (exercise 'Capacity Determination'), 5.2.3c (rough-cut capacity planning) and 14.4 (rough-cut loading), no edition printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Najy, R. J. (Foundation of Technical Education, Technical Institute of Babylon), 'Rough Cut Capacity Planning (RCCP) (Case Study)', Advances in Theoretical and Applied Mechanics 7(2), 2014, pages 53-66",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Reid, R. D. and Sanders, N. R., Operations Management, online Supplement D 'Master Scheduling and Rough-Cut Capacity Planning', Wiley, edition not printed in the file",
+				"status": "confirmed"
+			}
+		]
+	}
+}

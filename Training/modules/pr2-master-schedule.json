@@ -1837,7 +1837,8 @@
 				"es": "Cerca de la entrega ya conoces los pedidos reales. Usa esos."
 			},
 			"exposed_by": [
-				"s2"
+				"s2",
+				"f1"
 			],
 			"detect": {
 				"any": [
@@ -1881,7 +1882,8 @@
 				"es": "Los pedidos consumen la previsión. Sumarlos cuenta dos veces al mismo cliente."
 			},
 			"exposed_by": [
-				"s2"
+				"s2",
+				"f1"
 			],
 			"detect": {
 				"any": [
@@ -1903,7 +1905,8 @@
 				"es": "En una semana congelada las piezas y el equipo ya están preparados. Resuélvelo en una semana abierta."
 			},
 			"exposed_by": [
-				"s2"
+				"s2",
+				"f1"
 			],
 			"detect": {
 				"any": [
