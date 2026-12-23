@@ -198,9 +198,15 @@ static func trade_off(model, ghost, previous: Dictionary={}) -> String:
 	return L.f("PREVIOUS ATTEMPT (minute %d): %d on time, %d missed, %s cash.",[int(previous.minute),int(previous.on_time),int(previous.late),L.money(int(previous.cash))])+" "+promises(previous)+"\n"+line
 
 ## #1217: what the next shift will run short of, said while there is still time to buy it; "" when nothing is.
-## Demand is read by opening the next shift on a copy, so it is the real order book, not an estimate.
 static func before_next_shift(model) -> String:
-	if not model.shift_ended() or not model.is_campaign() or model.is_workplace() or not model.s.has("supply"): return ""
+	var lines: Array=shortages(model).get("lines",[])
+	if lines.is_empty(): return ""
+	return "\n".join([L.t("BEFORE THE NEXT SHIFT")]+lines+[L.t("Order from Materials and purchasing before you continue.")])
+
+## The same as {lines, kinds: materials still to order}; {} outside the evening of a campaign shift.
+## Demand is read by opening the next shift on a copy, so it is the real order book, not an estimate.
+static func shortages(model) -> Dictionary:
+	if not model.shift_ended() or not model.is_campaign() or model.is_workplace() or not model.s.has("supply"): return {}
 	var supply: Dictionary=model.s.supply
 	var next=model.copy_model()
 	next.next_business_shift()
@@ -210,12 +216,15 @@ static func before_next_shift(model) -> String:
 			var bill: Array=next.order_bill(job)
 			for kind in need.size(): need[kind]+=int(bill[kind])
 	var lines: Array[String]=[]
+	var kinds: Array[int]=[]
 	for kind in need.size():
 		var coming: int=0
 		for delivery in supply.incoming:
 			if int(delivery.kind)==kind: coming+=int(delivery.units)
 		var have: int=model.usable_stock(kind)
-		if need[kind]>have+coming: lines.append(L.f("%s: next shift's orders need %d. You have %d and %d on order.",[L.t(model.MATERIALS[kind]),need[kind],have,coming]))
+		if need[kind]>have+coming:
+			kinds.append(kind)
+			lines.append(L.f("%s: next shift's orders need %d. You have %d and %d on order.",[L.t(model.MATERIALS[kind]),need[kind],have,coming]))
 	if int(supply.get("spares",0))==0 and int(supply.get("spare_due",0))==0:
 		for station in model.s.stations:
 			# A repair underway has used the spare, and a service resets wear.
@@ -224,10 +233,7 @@ static func before_next_shift(model) -> String:
 			if station.get("broken",false): lines.append(L.f("%s has broken down and you have no spare part. It stays stopped until you order one and repair it.",name))
 			elif int(station.get("wear",0))*2>=model.FAILURE_WEAR and not model.s.has(model.Maintenance.KEY):
 				lines.append(L.f("%s has run %d of the %d minutes after which it can break down, and you have no spare part.",[name,int(station.get("wear",0)),model.FAILURE_WEAR]))
-	if lines.is_empty(): return ""
-	lines.push_front(L.t("BEFORE THE NEXT SHIFT"))
-	lines.append(L.t("Order from Materials and purchasing before you continue."))
-	return "\n".join(lines)
+	return {"lines":lines,"kinds":kinds}
 
 ## The late customer order (delivered late or open past due) that waited longest; {} when none is late.
 static func worst_late(model) -> Dictionary:

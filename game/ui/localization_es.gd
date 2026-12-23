@@ -5578,6 +5578,7 @@ const PLACE={
 	"%s: next shift's orders need %d. You have %d and %d on order.":"%s: los pedidos del próximo turno necesitan %d. Tienes %d y %d en camino.",
 	"%s has broken down and you have no spare part. It stays stopped until you order one and repair it.":"%s se ha averiado y no tienes repuesto. Seguirá parada hasta que pidas uno y la repares.",
 	"%s has run %d of the %d minutes after which it can break down, and you have no spare part.":"%s lleva %d de los %d minutos tras los que puede averiarse, y no tienes repuesto.",
+	"The next shift has what it needs. Go back and continue.":"El próximo turno tiene lo que necesita. Vuelve atrás y continúa.",
 	"Order from Materials and purchasing before you continue.":"Haz el pedido en Materiales y compras antes de continuar.",
 	"Recruiting is available in a business campaign":"Puedes contratar en una campaña de empresa",
 	"Recruiting opens when the next shift starts":"Podrás contratar cuando empiece el próximo turno",
