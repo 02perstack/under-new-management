@@ -1018,25 +1018,25 @@
       "research": {
         "duties": [
           {
-            "text": "Supervises and coordinates mechanics and repairers, assigns and schedules work, and checks completed work.",
+            "text": "Sets the order of work and crew assignments by priority, equipment and skill, and inspects and tests finished work.",
             "source": "onet-49-1011"
           }
         ],
         "rhythm": [
           {
-            "text": "Daily balance of breakdown calls against planned and preventive work, with handovers between shifts.",
+            "text": "Schedules repair, installation and maintenance, watches parts stocks and shop conditions, and keeps maintenance records. Balancing breakdowns against planned work is this exercise's own problem, not a task the page names.",
             "source": "onet-49-1011"
           }
         ],
         "authority": [
           {
-            "text": "Who may release a machine back to production is set by the employer's programme; the game models it as the floor role's allowed actions.",
-            "source": "iso-45001"
+            "text": "The employer's written energy control procedures set out authorisation and the steps for removing locks and testing. Who may release a machine back to production is modelled in the game as the floor role's allowed actions.",
+            "source": "osha-1910-147"
           }
         ],
         "safety": [
           {
-            "text": "Servicing machines requires control of hazardous energy by lockout or tagout, done by authorised employees.",
+            "text": "Servicing where a machine could start or release stored energy needs lockout or tagout, done only by authorised employees.",
             "source": "osha-1910-147"
           }
         ],
@@ -1044,20 +1044,18 @@
           {
             "id": "onet-49-1011",
             "publisher": "U.S. Department of Labor, O*NET",
-            "title": "Summary report for 49-1011.00, First-Line Supervisors of Mechanics, Installers, and Repairers",
-            "read_in_this_build": false
+            "title": "First-Line Supervisors of Mechanics, Installers, and Repairers, 49-1011.00, updated 2026",
+            "url": "https://www.onetonline.org/link/summary/49-1011.00",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
             "id": "osha-1910-147",
             "publisher": "U.S. OSHA",
             "title": "29 CFR 1910.147 The control of hazardous energy (lockout/tagout)",
-            "read_in_this_build": false
-          },
-          {
-            "id": "iso-45001",
-            "publisher": "ISO",
-            "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.1, 5.3 and 5.4",
-            "read_in_this_build": false
+            "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           }
         ]
       },
