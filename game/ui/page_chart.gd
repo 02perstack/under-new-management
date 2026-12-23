@@ -183,8 +183,8 @@ func mark(shape: int, at: Vector2, ink: Color) -> void:
 		0: draw_circle(at,r,ink)
 		1: draw_rect(Rect2(at-Vector2(r,r),Vector2(r,r)*2.0),ink)
 		2: draw_colored_polygon(PackedVector2Array([at+Vector2(0,-r*1.2),at+Vector2(r*1.2,r),at+Vector2(-r*1.2,r)]),ink)
-		3: draw_line(at-Vector2(r*1.6,0),at+Vector2(r*1.6,0),ink,2.0)
-		4: draw_dashed_line(at-Vector2(r*1.8,0),at+Vector2(r*1.8,0),ink,2.0,4.0)
+		3: draw_line(at-Vector2(r*1.6,0),at+Vector2(r*1.6,0),ink,3.0) # a small window shrinks the page: 2 pixels can fall between two rows
+		4: draw_dashed_line(at-Vector2(r*1.8,0),at+Vector2(r*1.8,0),ink,3.0,4.0)
 		5: draw_rect(Rect2(at-Vector2(r*1.6,r),Vector2(r*3.2,r*2.0)),ink,false,2.0)
 
 func _draw() -> void:
@@ -296,15 +296,19 @@ func draw_plot() -> void:
 		if shares: write(percent((tick-low)/(high-low)),Vector2(area.end.x+8.0,y.call(tick)+words*0.35))
 	for l in data.lines:
 		var ends: Array=[Vector2(area.position.x,y.call(l.at)),Vector2(area.end.x,y.call(l.at))]
-		if l.side=="": draw_line(ends[0],ends[1],INKS[2],2.0)
-		else: draw_dashed_line(ends[0],ends[1],INKS[3],2.0,6.0)
+		if l.side=="": draw_line(ends[0],ends[1],INKS[2],3.0)
+		else: draw_dashed_line(ends[0],ends[1],INKS[3],3.0,6.0)
 	if data.kind=="dots":
 		var across: Array=scale_marks(known.map(func(one): return float(one.along)).min(),known.map(func(one): return float(one.along)).max()+0.01)
 		for tick in across: write(L.num(snappedf(tick,0.01)),Vector2(area.position.x+area.size.x*(tick-across[0])/(across[-1]-across[0])-words*3.0,area.end.y+line_height()*0.85),words*6.0,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
+		var names: Array=[] # where a name stands already: the next one goes under its dot
 		for one in known:
 			var at:=Vector2(area.position.x+area.size.x*(one.along-across[0])/(across[-1]-across[0]),y.call(one.value))
 			mark(0,at,INKS[0])
-			write(one.label,at+Vector2(words*0.6,-words*0.4))
+			var spot:=Rect2(at+Vector2(words*0.6,-words*1.4),Vector2(get_theme_font("font","Label").get_string_size(one.label,HORIZONTAL_ALIGNMENT_LEFT,-1,words).x,words*1.2))
+			if names.any(func(taken): return taken.intersects(spot)): spot.position.y+=words*2.0
+			names.append(spot)
+			write(one.label,spot.position+Vector2(0.0,words))
 			remember(at,"%s: %s, %s" % [one.label,L.num(one.along),L.num(one.value)])
 		return
 	var slot: float=area.size.x/data.marks.size()

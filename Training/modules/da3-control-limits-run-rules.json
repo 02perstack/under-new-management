@@ -5,8 +5,8 @@
 	"tier": "A",
 	"wave": 2,
 	"title": {
-		"en": "Set control limits and choose run rules (DA3); draft, not reviewed",
-		"es": "Fija los límites de control y elige las reglas de rachas (DA3); borrador, sin revisar"
+		"en": "Control limits and run rules (DA3); draft, not reviewed",
+		"es": "Límites de control y reglas de rachas (DA3); borrador, sin revisar"
 	},
 	"review": {
 		"state": "draft",

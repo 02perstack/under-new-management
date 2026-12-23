@@ -68,6 +68,11 @@ func published() -> void:
 	check(near(shares(cost).slice(0,6),[38,56,69,82,90,96],1.0) and absf(0.41*12-cost[0])<0.001,"DA1 published: running shares by relative cost "+str(shares(cost)))
 	# OpenStax, section 1.3: 3, 5, 3, 6, 2 and 1 of 20 students add up to .15 .40 .55 .85 .95 1.00.
 	check(near(shares([3,5,3,6,2,1]),[15,40,55,85,95,100],0.001),"DA1 published: cumulative relative frequency")
+	# OpenStax, section 2.2, Example 2.8: books bought by 50 students, groups from 0.5 to 6.5.
+	var books: Array=[]
+	for pair in [[1,11],[2,10],[3,16],[4,6],[5,5],[6,2]]:
+		for n in pair[1]: books.append(pair[0])
+	check(books.size()==50 and in_bins(books,[0.5,1.5,2.5,3.5,4.5,5.5,6.5])==[11,10,16,6,5,2],"DA2 published: histogram of 50 students")
 	# University of Maryland, answer file: 20 daily means, median 54, 10 runs, no value on the median.
 	var days: Array=[57.25,30,70,39.75,46,69.75,57.5,41.75,56.5,63.5,72,47.75,40,51.25,28.25,66.5,77,61.25,38.75,51.5]
 	var read: Dictionary=Stats.runs(days,54)

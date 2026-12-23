@@ -126,8 +126,8 @@
 				"es": "Cada boleta tiene un solo defecto. En una planta real una pieza puede tener varios, y entonces los porcentajes son de defectos, no de piezas."
 			},
 			{
-				"en": "The cost of each fault is one average figure, and a project removes a fixed share of the faults. All the cases and their figures were made for this lesson.",
-				"es": "El costo de cada defecto es una sola cifra media, y un proyecto elimina una parte fija de los defectos. Todos los casos y sus cifras se crearon para esta lección."
+				"en": "The cost of each fault is one average figure, and a project removes a fixed share of the faults. All the cases and their figures were made for this lesson. No published example stands behind the plan of thirty hours or the rate per 100.",
+				"es": "El costo de cada defecto es una sola cifra media, y un proyecto elimina una parte fija de los defectos. Todos los casos y sus cifras se crearon para esta lección. No hay un ejemplo publicado detrás del plan de treinta horas ni de la tasa por cada 100."
 			},
 			{
 				"en": "The chart works when a few rows are much larger than the rest. When all bars are alike, it only says that this grouping does not help.",

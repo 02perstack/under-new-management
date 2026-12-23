@@ -6,7 +6,7 @@
 	"wave": 1,
 	"title": {
 		"en": "Histogram, run chart and scatter plot (DA2); draft, not reviewed",
-		"es": "Histograma, gráfico de secuencia y diagrama de dispersión (DA2); borrador, sin revisar"
+		"es": "Histograma, secuencia y dispersión (DA2); borrador, sin revisar"
 	},
 	"review": {
 		"state": "draft",
@@ -170,8 +170,8 @@
 					"es": "El cliente acepta de 40 a 60 N."
 				},
 				{
-					"en": "A value on a border goes to the group that starts there: 45 belongs to 45 to under 50.",
-					"es": "Un valor en el límite va en el grupo que empieza ahí: 45 va en «45 a menos de 50»."
+					"en": "A value on a border goes to the group that starts there: 45 belongs to 45-50, not to 40-45.",
+					"es": "Un valor en el límite va en el grupo que empieza ahí: 45 va en 45-50, no en 40-45."
 				}
 			],
 			"data": {},
@@ -1383,29 +1383,29 @@
 				{
 					"id": "b1",
 					"label": {
-						"en": "40 to under 45 N",
-						"es": "40 a menos de 45 N"
+						"en": "40-45: from 40 to under 45 N",
+						"es": "40-45: de 40 a menos de 45 N"
 					}
 				},
 				{
 					"id": "b2",
 					"label": {
-						"en": "45 to under 50 N",
-						"es": "45 a menos de 50 N"
+						"en": "45-50: from 45 to under 50 N",
+						"es": "45-50: de 45 a menos de 50 N"
 					}
 				},
 				{
 					"id": "b3",
 					"label": {
-						"en": "50 to under 55 N",
-						"es": "50 a menos de 55 N"
+						"en": "50-55: from 50 to under 55 N",
+						"es": "50-55: de 50 a menos de 55 N"
 					}
 				},
 				{
 					"id": "b4",
 					"label": {
-						"en": "55 to under 60 N",
-						"es": "55 a menos de 60 N"
+						"en": "55-60: from 55 to under 60 N",
+						"es": "55-60: de 55 a menos de 60 N"
 					}
 				}
 			],
@@ -2026,10 +2026,10 @@
 					"kind": "number",
 					"min": 0,
 					"max": 400,
-					"width": 190,
+					"width": 150,
 					"label": {
-						"en": "Jaw temperature (°C)",
-						"es": "Temperatura de la mordaza (°C)"
+						"en": "Jaws (°C)",
+						"es": "Mordazas (°C)"
 					}
 				},
 				{
