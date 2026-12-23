@@ -1009,7 +1009,7 @@
 							1670
 						],
 						"why": {
-							"en": "20 x 45 + 14 x 55 = 1670 dollars.",
+							"en": "20 x 45 + 14 x 55 = 1,670 dollars.",
 							"es": "20 x 45 + 14 x 55 = 1670 dólares."
 						},
 						"errors": {
@@ -1170,8 +1170,8 @@
 							0
 						],
 						"why": {
-							"en": "0 = 0 dollars.",
-							"es": "0 = 0 dólares."
+							"en": "No fault starts here, so 0 dollars.",
+							"es": "Aquí no empieza ningún fallo: 0 dólares."
 						},
 						"errors": {
 							"1320": {
@@ -1311,7 +1311,7 @@
 							}
 						],
 						"why": {
-							"en": "82000 / 722 = 113.57 dollars.",
+							"en": "82,000 / 722 = 113.57 dollars.",
 							"es": "82000 / 722 = 113,57 dólares."
 						},
 						"errors": {
@@ -1348,7 +1348,7 @@
 							}
 						],
 						"why": {
-							"en": "73600 / 722 = 101.94 dollars.",
+							"en": "73,600 / 722 = 101.94 dollars.",
 							"es": "73600 / 722 = 101,94 dólares."
 						},
 						"errors": {
@@ -1385,7 +1385,7 @@
 							}
 						],
 						"why": {
-							"en": "81120 / 722 = 112.35 dollars.",
+							"en": "81,120 / 722 = 112.35 dollars.",
 							"es": "81120 / 722 = 112,35 dólares."
 						},
 						"errors": {
@@ -1422,7 +1422,7 @@
 							}
 						],
 						"why": {
-							"en": "74720 / 722 = 103.49 dollars.",
+							"en": "74,720 / 722 = 103.49 dollars.",
 							"es": "74720 / 722 = 103,49 dólares."
 						},
 						"errors": {
@@ -1443,8 +1443,8 @@
 						},
 						"errors": {
 							"best": {
-								"en": "Compare the last column. More checks are not always cheaper: this one costs more than it saves.",
-								"es": "Compara la última columna. Más controles no siempre salen más baratos: este cuesta más de lo que ahorra.",
+								"en": "Compare the dollars for each good part. More checks are not always cheaper: this one costs more than it saves.",
+								"es": "Compara los dólares por pieza buena. Más controles no siempre salen más baratos: este cuesta más de lo que ahorra.",
 								"misconception": "check_everything"
 							}
 						}
@@ -1702,7 +1702,7 @@
 				{
 					"id": "start",
 					"kind": "choice",
-					"width": 230,
+					"width": 210,
 					"label": {
 						"en": "Where do you start?",
 						"es": "¿Dónde empiezas?"
@@ -1871,7 +1871,7 @@
 						},
 						"errors": {
 							"first": {
-								"en": "Its yield is the lowest, but three of four of its returns began at intake.",
+								"en": "Its yield is the lowest, but three out of four of its returns began at intake.",
 								"es": "Su rendimiento es el más bajo, pero tres de cada cuatro devoluciones empezaron en recepción.",
 								"misconception": "found_is_started"
 							}

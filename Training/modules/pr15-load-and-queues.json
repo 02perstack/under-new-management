@@ -187,29 +187,29 @@
 				"responses": [
 					{
 						"label": {
-							"en": "Load 50%: 20 orders a day",
-							"es": "Carga 50%: 20 pedidos al día"
+							"en": "Load 50% (20 orders a day)",
+							"es": "Carga 50% (20 pedidos al día)"
 						},
 						"load": 50
 					},
 					{
 						"label": {
-							"en": "Load 80%: 32 orders a day",
-							"es": "Carga 80%: 32 pedidos al día"
+							"en": "Load 80% (32 orders a day)",
+							"es": "Carga 80% (32 pedidos al día)"
 						},
 						"load": 80
 					},
 					{
 						"label": {
-							"en": "Load 90%: 36 orders a day",
-							"es": "Carga 90%: 36 pedidos al día"
+							"en": "Load 90% (36 orders a day)",
+							"es": "Carga 90% (36 pedidos al día)"
 						},
 						"load": 90
 					},
 					{
 						"label": {
-							"en": "Load 95%: 38 orders a day",
-							"es": "Carga 95%: 38 pedidos al día"
+							"en": "Load 95% (38 orders a day)",
+							"es": "Carga 95% (38 pedidos al día)"
 						},
 						"load": 95
 					}
@@ -244,6 +244,10 @@
 				{
 					"en": "Load factor = load / (100 - load).",
 					"es": "Factor de carga = carga / (100 - carga)."
+				},
+				{
+					"en": "Splitting big jobs makes the work steadier, so b falls. An even release makes a fall.",
+					"es": "Dividir los trabajos grandes hace la tarea más regular: baja b. Lanzar a ritmo regular baja a."
 				},
 				{
 					"en": "Variation factor = (a x a + b x b) / 2. Here a says how unevenly orders arrive and b how uneven the work is. 0 is always the same, 1 is very uneven.",
@@ -508,10 +512,10 @@
 					"kind": "number",
 					"min": 0,
 					"max": 99999,
-					"width": 150,
+					"width": 130,
 					"label": {
-						"en": "Minutes longer through the line",
-						"es": "Minutos más en la línea"
+						"en": "Minutes longer",
+						"es": "Minutos más"
 					}
 				},
 				{
@@ -521,8 +525,8 @@
 					"max": 99999,
 					"width": 170,
 					"label": {
-						"en": "Minutes longer for each extra order a day",
-						"es": "Minutos más por cada pedido extra al día"
+						"en": "Minutes longer per extra order",
+						"es": "Minutos más por pedido extra"
 					}
 				},
 				{
@@ -530,8 +534,8 @@
 					"kind": "choice",
 					"width": 300,
 					"label": {
-						"en": "The 10-hour promise at the new load",
-						"es": "El plazo de 10 horas con la carga nueva"
+						"en": "The 10-hour promise",
+						"es": "El plazo de 10 horas"
 					},
 					"choices": [
 						{
@@ -838,15 +842,15 @@
 				{
 					"id": "split",
 					"label": {
-						"en": "Split the big jobs, so that the work is steadier: load 90%, a = 1, b = 0.5",
-						"es": "Dividir los trabajos grandes para que la tarea sea más regular: carga 90%, a = 1, b = 0,5"
+						"en": "Split big jobs: load 90%, a = 1, b = 0.5",
+						"es": "Dividir los trabajos grandes: carga 90%, a = 1, b = 0,5"
 					}
 				},
 				{
 					"id": "both",
 					"label": {
-						"en": "Split big jobs and release orders evenly: load 90%, a = 0.5, b = 0.5",
-						"es": "Dividir los trabajos grandes y lanzar los pedidos a ritmo regular: carga 90%, a = 0,5, b = 0,5"
+						"en": "Split big jobs, release evenly: load 90%, a = 0.5, b = 0.5",
+						"es": "Dividir y lanzar a ritmo regular: carga 90%, a = 0,5, b = 0,5"
 					}
 				},
 				{
@@ -1349,8 +1353,8 @@
 						},
 						"errors": {
 							"18.5": {
-								"en": "That is what the job card gives. The stops make the real queue four times as long.",
-								"es": "Eso es lo que da la ficha. Con las paradas, la cola real es cuatro veces más larga.",
+								"en": "That is what the job card gives. The stops make the real queue more than four times as long.",
+								"es": "Eso es lo que da la ficha. Con las paradas, la cola real es más de cuatro veces más larga.",
 								"misconception": "paper_load"
 							}
 						}
@@ -1877,29 +1881,29 @@
 				{
 					"id": "a",
 					"label": {
-						"en": "Room A: booked, one every 15 minutes (a = 0). Always 12 minutes (b = 0)",
-						"es": "Sala A: con cita, uno cada 15 minutos (a = 0). Siempre 12 minutos (b = 0)"
+						"en": "Room A: booked, 4 an hour, a = 0. Always 12 minutes, b = 0",
+						"es": "Sala A: con cita, 4 por hora, a = 0. Siempre 12 minutos, b = 0"
 					}
 				},
 				{
 					"id": "b",
 					"label": {
-						"en": "Room B: walk-ins, 4 an hour (a = 1). About 12 minutes, very uneven (b = 1)",
-						"es": "Sala B: sin cita, 4 por hora (a = 1). Unos 12 minutos, muy irregular (b = 1)"
+						"en": "Room B: walk-ins, 4 an hour, a = 1. About 12 minutes, b = 1",
+						"es": "Sala B: sin cita, 4 por hora, a = 1. Unos 12 minutos, b = 1"
 					}
 				},
 				{
 					"id": "c",
 					"label": {
-						"en": "Room C: walk-ins, 4 an hour (a = 1). Always 12 minutes (b = 0)",
-						"es": "Sala C: sin cita, 4 por hora (a = 1). Siempre 12 minutos (b = 0)"
+						"en": "Room C: walk-ins, 4 an hour, a = 1. Always 12 minutes, b = 0",
+						"es": "Sala C: sin cita, 4 por hora, a = 1. Siempre 12 minutos, b = 0"
 					}
 				},
 				{
 					"id": "d",
 					"label": {
-						"en": "Room D: walk-ins, 5.5 an hour (a = 1). About 12 minutes, very uneven (b = 1)",
-						"es": "Sala D: sin cita, 5,5 por hora (a = 1). Unos 12 minutos, muy irregular (b = 1)"
+						"en": "Room D: walk-ins, 5.5 an hour, a = 1. About 12 minutes, b = 1",
+						"es": "Sala D: sin cita, 5,5 por hora, a = 1. Unos 12 minutos, b = 1"
 					}
 				}
 			],
