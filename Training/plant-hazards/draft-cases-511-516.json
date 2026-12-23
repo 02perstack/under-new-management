@@ -611,7 +611,15 @@
             "benefit": "Se encuentran y cambian las condiciones que dejaron caer la paleta, y la gente sigue informando.",
             "cost": "La línea se ralentiza un rato mientras se revisa la estantería.",
             "debrief": "Investigar las condiciones trata un casi accidente como una advertencia, y agradecer al informante mantiene los avisos."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              25
+            ]
+          ]
         },
         {
           "id": "reopen-and-contain",
@@ -626,7 +634,15 @@
             "benefit": "El pasillo queda seguro mientras se reúne el historial y se ve si hay un patrón.",
             "cost": "El pasillo se cierra y las entregas pueden esperar.",
             "debrief": "Reabrir las tarjetas anteriores muestra si el casi accidente es un patrón; contener el pasillo protege a la gente mientras dura la revisión."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              45
+            ]
+          ]
         },
         {
           "id": "blame-and-close",
@@ -641,7 +657,23 @@
             "benefit": "La tarjeta se cierra rápido y la auditoría parece ordenada.",
             "cost": "La estantería sigue sin revisar, quien informó aprende a no informar, y la siguiente paleta quizá no falle.",
             "debrief": "Culpar al operario cierra la tarjeta y deja las condiciones que causaron el casi accidente."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              0
+            ],
+            [
+              10,
+              "away",
+              [
+                0
+              ],
+              10
+            ]
+          ]
         }
       ],
       "follow_up": {
@@ -719,6 +751,19 @@
       "basis": {
         "version": 1,
         "digest": "74afd64930f99dd7"
+      },
+      "sim": {
+        "run_to": 60,
+        "facts": [
+          "exposed",
+          "held",
+          "away",
+          "output"
+        ],
+        "note": "The rack and its walkway are played as one work place. The retraining takes one person off the floor for ten minutes. The model does not count later near misses.",
+        "es": {
+          "note": "La estantería y su pasillo se representan como un puesto de trabajo. Repetir la formación aparta a una persona de la planta durante diez minutos. El modelo no cuenta casi accidentes posteriores."
+        }
       }
     },
     {

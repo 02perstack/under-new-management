@@ -244,7 +244,24 @@
       "benefit": "Se mantiene a la gente fuera del peligro, y equipos formados se ocupan del derrame.",
       "cost": "La zona queda fuera de uso y se retrasa el inicio del turno.",
       "debrief": "Despejar el área y llamar a equipos formados es defendible cuando el derrame supera la formación del equipo."
-     }
+     },
+     "sim": [
+      [
+       2,
+       "alarm"
+      ],
+      [
+       3,
+       "away",
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       45
+      ]
+     ]
     },
     {
      "id": "contain-with-trained",
@@ -259,7 +276,27 @@
       "benefit": "La propagación se limita mientras el área la despejan personas que conocen el material.",
       "cost": "Alguien queda cerca de un peligro, y el desagüe hay que bloquearlo deprisa.",
       "debrief": "Contener el derrame una persona formada es defendible solo si es seguro y los demás han salido antes. El derrame también debe estar dentro de lo que cubre la formación de esa persona; si es mayor, o hay dudas, corresponde a los equipos de emergencia."
-     }
+     },
+     "sim": [
+      [
+       2,
+       "alarm"
+      ],
+      [
+       3,
+       "away",
+       [
+        0,
+        2,
+        3
+       ],
+       22
+      ],
+      [
+       25,
+       "all_clear"
+      ]
+     ]
     },
     {
      "id": "mop-and-reopen",
@@ -274,7 +311,13 @@
       "benefit": "La zona se reabre y el turno mantiene su horario.",
       "cost": "El ácido llega al desagüe de aguas pluviales, y el recién llegado queda expuesto a un químico desconocido.",
       "debrief": "Limpiar un derrame corrosivo cerca de un desagüe extiende el peligro y expone a quien menos sabe de él."
-     }
+     },
+     "sim": [
+      [
+       2,
+       "alarm"
+      ]
+     ]
     }
    ],
    "follow_up": {
@@ -352,6 +395,18 @@
    "basis": {
     "version": 1,
     "digest": "b04a2de291b53af7"
+   },
+   "sim": {
+    "run_to": 60,
+    "facts": [
+     "inside",
+     "away",
+     "output"
+    ],
+    "note": "The whole workshop is played as the bay by the doorway. Mopping is not played as making it safe, because the acid still reaches the drain. The acid itself and the new starter are not simulated.",
+    "es": {
+     "note": "Todo el taller representa la zona junto a la puerta. Fregar no cuenta como dejarla segura, porque el ácido llega igualmente al desagüe. No se simulan el ácido ni la persona recién llegada."
+    }
    }
   },
   {
@@ -761,7 +816,15 @@
       "benefit": "Se encuentran los nuevos riesgos y la revisión vuelve antes de que alguien resulte herido por una ruta que nadie comprobó.",
       "cost": "La preparación de pedidos se ralentiza mientras se restaura el diseño antiguo o se comprueba el nuevo.",
       "debrief": "Parar un cambio que se saltó la revisión pone la revisión delante de los riesgos, no después."
-     }
+     },
+     "sim": [
+      [
+       5,
+       "report",
+       true,
+       40
+      ]
+     ]
     },
     {
      "id": "contain-during-review",
@@ -776,7 +839,24 @@
       "benefit": "La preparación de pedidos mantiene su velocidad, y peatones y carretillas quedan separados mientras dura la evaluación.",
       "cost": "Las barreras y el sentido único son un control nuevo que también necesita evaluación.",
       "debrief": "Contener el nuevo diseño durante la revisión es defendible solo si la revisión se hace de verdad y también se comprueban las barreras. Los pasillos peatonales también deben estar claramente señalizados."
-     }
+     },
+     "sim": [
+      [
+       5,
+       "report",
+       false,
+       15
+      ],
+      [
+       5,
+       "away",
+       [
+        2,
+        3
+       ],
+       9
+      ]
+     ]
     },
     {
      "id": "accept-without-review",
@@ -791,7 +871,15 @@
       "benefit": "La preparación de pedidos sigue rápida, y nadie tiene que explicar el cambio.",
       "cost": "Hay una ruta que nadie evaluó en uso, y los casi accidentes pueden quedar sin informar.",
       "debrief": "Tres días sin lesiones informadas no son una revisión. Los riesgos son nuevos y siguen sin conocerse. En Nueva Gales del Sur, la guía de SafeWork NSW es revisar los controles de tráfico antes de cambiar la distribución (en la fecha consultada)."
-     }
+     },
+     "sim": [
+      [
+       5,
+       "report",
+       false,
+       0
+      ]
+     ]
     }
    ],
    "follow_up": {
@@ -878,6 +966,19 @@
    "basis": {
     "version": 1,
     "digest": "6ec6ece6c83552d1"
+   },
+   "sim": {
+    "run_to": 60,
+    "facts": [
+     "exposed",
+     "held",
+     "away",
+     "output"
+    ],
+    "note": "The shared route is played as one work place. Two people put up the barriers while the route stays in use. The model does not count forklift or walking trips.",
+    "es": {
+     "note": "La ruta compartida se representa como un puesto de trabajo. Dos personas colocan las barreras mientras la ruta sigue en uso. El modelo no cuenta los viajes de las carretillas ni de los peatones."
+    }
    }
   }
  ]
