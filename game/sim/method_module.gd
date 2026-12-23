@@ -588,6 +588,7 @@ static func module_issue(m: Dictionary) -> String:
 		if str(o.get("id",""))=="" or str(o.id) in outcome_ids or not Text.has_english(o.get("text","")): return "%s: each outcome needs a unique id and text" % id
 		if not str(o.get("bloom","")) in BLOOM: return "%s: outcome %s must be at apply, analyse, evaluate or create level (not recall)" % [id,o.id]
 		outcome_ids.append(str(o.id))
+	if m.has("floor_task") and not Text.has_both(m.floor_task): return "%s: floor_task (what to try on the player's own floor) needs both languages" % id
 	if not Text.has_english(m.get("prior_knowledge","")): return "%s: prior_knowledge missing" % id
 	if m.get("sources",[]).is_empty() or m.sources.any(func(s): return str(s.get("cite",""))=="" or not str(s.get("status","")) in ["confirmed","to be confirmed"]): return "%s: sources need cite and status (confirmed or to be confirmed)" % id
 	var scope: Dictionary=m.get("scope",{})

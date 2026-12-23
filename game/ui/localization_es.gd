@@ -10535,6 +10535,7 @@ const CLASSROOM={
 	"Check my answer":"Comprobar mi respuesta",
 	"%d of %d correct":"%d de %d correctos",
 	"Your progress":"Tu progreso",
+	"Try it on your own floor":"Pruébalo en tu propia planta",
 	"%s First try on %s: %s. First try after the gap: %s. %s":"%s Primer intento el %s: %s. Primer intento después de la pausa: %s. %s",
 	"First saved try: %s. Latest try: %s. %s":"Primer intento guardado: %s. Último intento: %s. %s",
 	"Not tried yet.":"Aún sin intentar.",

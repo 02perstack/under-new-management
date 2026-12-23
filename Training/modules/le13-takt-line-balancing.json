@@ -13,6 +13,10 @@
 		"reviewer": "",
 		"date": ""
 	},
+	"floor_task": {
+		"en": "Open \"Menu\", then \"Constraint and flow\", then \"Standard work\". The page works out the takt for your own orders and says which process meets it and which misses it. Then ask: which one machine or person would you move first, and what does the takt say afterwards?",
+		"es": "Abre «Menú», luego «Restricción y flujo» y luego «Trabajo estandarizado». La página calcula el takt de tus propios pedidos y dice qué proceso lo cumple y cuál no. Después piensa: ¿qué máquina o persona moverías primero, y qué dice el takt después?"
+	},
 	"prior_knowledge": {
 		"en": "Division and rounding up. Reading a station load from a list of work elements.",
 		"es": "División y redondeo hacia arriba. Leer la carga de una estación a partir de una lista de elementos."
