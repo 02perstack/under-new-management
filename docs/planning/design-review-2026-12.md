@@ -111,7 +111,7 @@ Ranked by player benefit against effort. Effort: S = about a day, M = a few days
 - **Evidence:** sameness and running out of goals is the largest group of complaints, 42 of 100 negative reviews in all ten games (my count).
 - **Player benefit:** hour ten is different from hour two.
 - **Change:** each shift from the fourth brings one known problem from the existing methods library, announced the evening before, so that preparing for it is the game. This changes balance, so it was built and tuned on its own.
-- **Built:** four kinds (a planned machine stop, someone away, a late supplier, a rush order), each with at least two answers besides leaving it. The numbers from the bots are in [shift-problems-playtest.md](shift-problems-playtest.md). No player has tried it.
+- **Built:** four kinds (a planned machine stop, someone away, a late supplier, a rush order), each with at least two answers besides leaving it. On Standard and Hard only: Supported could not keep its promise to forgive a costly start. The numbers from the bots are in [shift-problems-playtest.md](shift-problems-playtest.md). No player has tried it.
 - **How we would know:** no two shifts in a row share the same main constraint in bot runs, and testers can name what was different.
 
 ## What already works and should stay

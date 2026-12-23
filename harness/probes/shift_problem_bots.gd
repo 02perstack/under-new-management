@@ -25,6 +25,9 @@ static func play(model) -> void:
 		model.tick()
 
 func _initialize() -> void:
+	if preload("res://tests/test_case.gd").isolated_profile(self): call_deferred("run")
+
+func run() -> void:
 	var args: PackedStringArray=OS.get_cmdline_user_args()
 	if args.is_empty(): args=get_script().resource_path.get_file().get_basename().split("_").slice(1)
 	if args[0]=="pairs": pairs(int(args[1]),int(args[2]))

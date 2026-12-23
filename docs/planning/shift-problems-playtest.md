@@ -47,6 +47,20 @@ Against leaving every problem, trying the answers first kept more orders on time
 - **A late supplier is the hardest problem.** Left alone, it takes most of the shift.
 - **Hard, Turnaround start:** a player who runs the shop well but never answers a problem did not win the district contract in 16 shifts. In the same campaign without these problems it takes 9. The balance test therefore plays a careful player who answers each evening, always the same cheap way: move the stop, pay the taxi, collect the material, refuse the rush order.
 
+## Why Supported has no announced problems
+
+Supported promises to forgive a costly start (`tests/economy_balance_tests.gd`). Without these problems, a player who buys the dearest cutting machine on day one still wins in 12 shifts. With them, answering in the careful way each evening, that player won only some campaigns within 16 shifts:
+
+| Rule tried on Supported, Empty site | Campaigns won |
+|---|---|
+| Same as on Standard | 2 of 8 |
+| Problems a third shorter | 1 of 8 |
+| None after a shift that missed its delivery target | 5 of 8 |
+| None after a shift with under half the promises kept | 5 of 8 |
+| Only after a shift with three quarters of the promises kept | 10 of 16 |
+
+No rule kept the promise, so Supported announces no problems. The tables above were measured before that decision and still include Supported.
+
 ## Not measured
 
 - People. The "Try each on a copy" button may make the choice too easy, because it shows the best answer.

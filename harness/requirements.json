@@ -26654,5 +26654,938 @@
     ],
     "dependencies": [],
     "next_action": "None planned."
+  },
+  {
+    "id": "ACC-4506",
+    "description": "A role day shows the last news and the choices first, and the debrief puts each choice beside what followed",
+    "acceptance": "role_day_screen_tests.gd: the header names the job and the decision (3 of 5); only the news since the last choice stands above the question; older news, what the job can see and what it may not see stand at the foot; every choice is on the page at 1440x900, and at 960x600 and 844x390 the first choice of every decision of two days is in view; the debrief lists each choice in order with what followed it. English and Spanish.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/role_day_ui.gd",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_screen_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person should play a day on a real phone."
+  },
+  {
+    "id": "ACC-4507",
+    "description": "The list of 40 jobs is a board of cards",
+    "acceptance": "role_day_screen_tests.gd: the five areas are on the first page without scrolling at 1440x900, 960x600 and 844x390 and count the days played; each job's card names the job, says what its playable day is about (not the question of the older scripted case) and shows the best result. English and Spanish.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/role_day_ui.gd",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_screen_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Four cards (production operator, team leader, storeperson, dispatch coordinator) still use the question of the scripted case, because their day has no play_question; read them for fit."
+  },
+  {
+    "id": "ACC-4508",
+    "description": "python -m harness role-day plays every set of choices of the role days and names what is wrong",
+    "acceptance": "harness/tests/test_role_days.py: no winning set, a play_best that misses a goal, a goal that every set or no set meets, an option that wins by itself, a share outside 1 to 25%, a refusal told in engine words, an unfilled figure, an invalid state and missing sets are each named; an option that never wins, is in most winning sets, or wins as often as the option of play_best is shown to the author with its text. A long day is shared by runs of about a minute each.",
+    "release": "v1",
+    "owner": "Harness",
+    "status": "implemented",
+    "sources": [
+      "harness/role_days.py",
+      "harness/probes/role_day_sets.gd"
+    ],
+    "tests": [
+      "harness/tests/test_role_days.py"
+    ],
+    "dependencies": [],
+    "next_action": "Run it after every change to a role day; it is too long for the full verify."
+  },
+  {
+    "id": "ACC-4509",
+    "description": "The clock, cash and orders of the player's own floor are hidden above a role day",
+    "acceptance": "role_day_screen_tests.gd: the three chips are hidden while a role day is on screen and return with the shift report and on the floor.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd",
+      "game/ui/session_panels.gd",
+      "game/ui/role_day_ui.gd"
+    ],
+    "tests": [
+      "tests/role_day_screen_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Method modules show their own figures too and could use the same switch."
+  },
+  {
+    "id": "ACC-4510",
+    "description": "A production operator who tries to restart a stopped machine without authority misses the goal about the restart",
+    "acceptance": "role_day_screen_tests.gd plays all 18 sets of choices: only those that stop the machine at once and leave the restart to the lead can meet every goal (2 of 18; before, the wrong idea was in as many winning sets as the right one).",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_screen_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who does the job must check the day; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4680",
+    "description": "Method module PR4: rough-cut capacity against the bottleneck",
+    "acceptance": "planning_control_modules_tests.gd pr4(): the printed examples come out as printed, the lesson agrees with the game's own capacity plan, different plans that fit the bottleneck pass, unworkable ones fail for their own reason, and every listed slip is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/pr4-rough-cut-capacity.json",
+      "game/sim/method_module.gd"
+    ],
+    "tests": [
+      "tests/planning_control_modules_tests.gd",
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A named subject expert must review it; the label stays draft or research-based, not reviewed."
+  },
+  {
+    "id": "ACC-4681",
+    "description": "Method module PR6: dispatch rules, lateness against time in the shop",
+    "acceptance": "planning_control_modules_tests.gd pr6(): average time and average days late of four rules come out as printed by the University of Kentucky; the game's own first come, shortest and due date rules run those jobs in the printed order; in the two cases where the player sets the order each of those rules alone breaks a promise, while different orders of the player's own pass; in case 3 the keyed job never makes the longest delay worse than the other choice; every listed slip is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/pr6-dispatch-rules.json",
+      "game/sim/method_module.gd",
+      "game/sim/scheduling.gd"
+    ],
+    "tests": [
+      "tests/planning_control_modules_tests.gd",
+      "tests/method_module_tests.gd",
+      "tests/misconception_exposure_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A named subject expert must review it; the label stays draft or research-based, not reviewed. The game has no critical ratio rule yet."
+  },
+  {
+    "id": "ACC-4682",
+    "description": "Method module PR7: lot sizes, set-up against stock cost",
+    "acceptance": "planning_control_modules_tests.gd pr7(): four plans of an ETH Zurich comparison cost 355, 365, 395 and 475 as printed, and two plans of the American University in Cairo cost 1,022 and 966; the best lot comes from the game's own formula; the cheapest plan does not fit the press while different plans pass; every listed slip is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/pr7-lot-sizes.json",
+      "game/sim/method_module.gd",
+      "game/sim/stats.gd"
+    ],
+    "tests": [
+      "tests/planning_control_modules_tests.gd",
+      "tests/method_module_tests.gd",
+      "tests/misconception_exposure_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A named subject expert must review it; the label stays draft or research-based, not reviewed."
+  },
+  {
+    "id": "ACC-4683",
+    "description": "After a check, the player's plan stands beside the plans that plain rules would give",
+    "acceptance": "method_module_tests.gd: the player's plan and each rival are measured by the same criteria; nothing is compared before the plan is complete; a rival without a plan is refused.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "game/sim/method_module.gd",
+      "game/ui/module_player.gd"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd",
+      "tests/planning_control_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None planned."
+  },
+  {
+    "id": "ACC-4684",
+    "description": "A long row text in a method lesson table wraps, so the answer boxes stay in the window",
+    "acceptance": "register_builder_tests.gd: a row text of 250 letters takes several lines and at most 360 pixels, and the table is not wider for it.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "game/ui/register_table.gd"
+    ],
+    "tests": [
+      "tests/register_builder_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None planned."
+  },
+  {
+    "id": "ACC-4700",
+    "description": "Method module WA4: putaway and replenishment rules",
+    "acceptance": "planning_warehouse_modules_tests.gd: 34 and 25 refills, a minimum of 56 and three cartons with 8 left match printed examples from Georgia Tech, Rotterdam and Antwerp; two different sets of rules pass; rules that cover only the average, share the space equally, refill too often or need too much space fail for their own reason; a refill is called at the same moment as by the game's own reorder rule.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/wa4-putaway-replenishment.json",
+      "game/sim/method_module.gd",
+      "game/ui/page_chart.gd"
+    ],
+    "tests": [
+      "tests/planning_warehouse_modules_tests.gd",
+      "tests/method_module_tests.gd",
+      "tests/misconception_exposure_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A named subject expert must review it; the label stays draft or research-based, not reviewed."
+  },
+  {
+    "id": "ACC-4701",
+    "description": "Method module WA5: rotating stock by date",
+    "acceptance": "planning_warehouse_modules_tests.gd: 91, 51 and 390 boxes match a printed table from Wageningen, played day by day; the lesson picks lots by arrival and by date as the game does, and leaves the lot on hold; a lot is good up to and including its last day in lesson and game; three shipping plans pass; plans by arrival, by the new sticker, with too few days left or that lend the oldest bags fail for their own reason; no plan can lose fewer than ten boxes.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/wa5-stock-rotation.json",
+      "game/sim/method_module.gd",
+      "game/ui/page_chart.gd"
+    ],
+    "tests": [
+      "tests/planning_warehouse_modules_tests.gd",
+      "tests/method_module_tests.gd",
+      "tests/misconception_exposure_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A named subject expert must review it; the label stays draft or research-based, not reviewed."
+  },
+  {
+    "id": "ACC-4702",
+    "description": "WA1 and WA2 draw the player's own plan on the map of the store",
+    "acceptance": "planning_warehouse_modules_tests.gd: the trips drawn add up to the same metres as the plan is judged by, every trip ends at a place on the map, and a blank page draws nothing; the same facts stand below the map as text.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "game/sim/method_module.gd",
+      "game/ui/page_chart.gd",
+      "game/ui/module_player.gd",
+      "Training/modules/wa1-slotting.json"
+    ],
+    "tests": [
+      "tests/planning_warehouse_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4820",
+    "description": "Design review no. 8: the lesson list says once that no lesson is reviewed",
+    "acceptance": "lesson_list_tests.gd: the draft notice stands once above the list, a lesson with another state says so on its own row, and the label still stands on each lesson's own page.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/lesson_list.gd",
+      "docs/REVIEW_POLICY.md"
+    ],
+    "tests": [
+      "tests/lesson_list_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-4821",
+    "description": "Design review no. 8: lessons are grouped in topics that fold",
+    "acceptance": "lesson_list_tests.gd: every lesson and every method in the catalogue has one topic; a new player sees at most ten rows; Enter unfolds a topic and Tab goes on to its first lesson; open topics stay open until the game closes.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/lesson_list.gd",
+      "docs/planning/method-tiers.md"
+    ],
+    "tests": [
+      "tests/lesson_list_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Try it with a real controller and a real touch screen."
+  },
+  {
+    "id": "ACC-4822",
+    "description": "Design review no. 8: a first lesson for every job, as the one next step",
+    "acceptance": "lesson_list_tests.gd: each of the 40 jobs has a first lesson that builds on no other lesson in the list; the next step is the orange button and has the first focus; after a pass the next lesson of the same topic follows, its own family of methods first; the job is kept.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/lesson_list.gd",
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/lesson_list_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "People who do the jobs should say whether their first lesson is the right one."
+  },
+  {
+    "id": "ACC-4823",
+    "description": "Design review no. 8: the list shows what is started and passed",
+    "acceptance": "lesson_list_tests.gd: a ring is empty, half full or ticked, and the row says it in words; Continue names the lesson of the latest day; a passed lesson stays passed in a new factory; the row is up to date when the lesson closes.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/lesson_list.gd",
+      "game/ui/module_player.gd",
+      "game/sim/practice_journal.gd"
+    ],
+    "tests": [
+      "tests/lesson_list_tests.gd",
+      "tests/practice_journal_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A pass before this version was not written to the journal, so it shows only in the save where it was made."
+  },
+  {
+    "id": "ACC-4824",
+    "description": "Design review no. 8: the shift report offers the one lesson for the cause it names",
+    "acceptance": "lesson_list_tests.gd: the cause word and the sentence in the report agree; a breakdown and missing material each offer their lesson; a passed lesson makes way for the next; nothing is offered during a shift, without a late order, or for a cause without a fitting lesson; a lesson that is not installed is passed over.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/lesson_list.gd",
+      "game/ui/report_insights.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/lesson_list_tests.gd",
+      "tests/breakdown_cause_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No lesson yet for too few qualified people or a full buffer; the lesson on work-in-progress limits (PR11) is used once it is installed."
+  },
+  {
+    "id": "ACC-4825",
+    "description": "A long menu keeps readable text in a small window",
+    "acceptance": "lesson_list_tests.gd: at 844 x 390 the list of 40 jobs has the same text size as the page and rows as tall as a finger; a menu that can show all its rows still shrinks to do so.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/dialog_fit.gd",
+      "game/ui/lesson_list.gd"
+    ],
+    "tests": [
+      "tests/lesson_list_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Try it on a real phone."
+  },
+  {
+    "id": "ACC-4720",
+    "description": "Importing a scenario pack says what it replaces before anything changes",
+    "acceptance": "player_campaign_tests.gd: a file that is already in the library changes nothing and says so; a new pack is called new; an update names the old pack, the scenarios that come, change and go, another campaign order, and the shift now open that cannot go on. Cancel leaves the library file byte for byte as it was. English and Spanish.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/content_pack.gd",
+      "game/ui/casual_mode.gd",
+      "game/ui/player_campaign_ui.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/player_campaign_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Scenarios are matched by content, then by name: one that was renamed and changed at once shows as one that goes and one that comes."
+  },
+  {
+    "id": "ACC-4721",
+    "description": "Every case that comes with the game can be put in a campaign",
+    "acceptance": "player_campaign_tests.gd: with no pack installed the campaign page offers all built-in cases; every one passes the pack checks; two of them are put in a campaign, saved and played in order.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/ui/casual_mode.gd",
+      "game/ui/player_campaign_ui.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/player_campaign_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Titles are stored in the language in which the campaign was made."
+  },
+  {
+    "id": "ACC-4722",
+    "description": "A broken promise of quiet nights shuts the gate at night until the neighbours hear the facts",
+    "acceptance": "public_crisis_tests.gd: loads that leave at night after a promise of quiet make the landlord shut the gate from 22:00 to 06:00. Silence does not open it; the facts do, from the next morning. No load leaves meanwhile, the state survives a save, a damaged value is refused, and the recovery list shows the step. English and Spanish.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/public_crisis.gd",
+      "game/ui/public_crisis_page.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/public_crisis_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Fictional balance. It is about night loads only; a wider relation with the neighbourhood is a proposal in the batch report."
+  },
+  {
+    "id": "ACC-4723",
+    "description": "A false word about safety costs the crew's readiness to speak up",
+    "acceptance": "public_crisis_tests.gd: a machine is called safe in public while nobody has checked it; when the records contradict it, every present crew member speaks up less readily and the log says why. English and Spanish.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/public_crisis.gd",
+      "game/ui/public_crisis_page.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/public_crisis_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Ten points of 100 is fictional balance. Customers do not react to a false statement; that is a deliberate limit after the owner's comment on fixed penalties."
+  },
+  {
+    "id": "ACC-4724",
+    "description": "After a gap a lesson shows whether the skill held",
+    "acceptance": "practice_journal_tests.gd: the first try of the latest day stands beside the first try of the practice day before it, for each outcome and across factories; a retry on the same day does not count; a skill tried on one day is not compared; damaged data are refused and older journals open. English and Spanish.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "game/sim/practice_journal.gd",
+      "game/ui/module_player.gd",
+      "game/ui/localization_es.gd",
+      "docs/PRIVACY.md"
+    ],
+    "tests": [
+      "tests/practice_journal_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Same scenarios and figures as before, so it also measures memory of the answers. It makes no claim about retention."
+  },
+  {
+    "id": "ACC-4725",
+    "description": "A played negotiation in which the crew's representative answers",
+    "acceptance": "dilemma_tests.gd: two people are owed the same forty minutes and four orders are due. For each opening, no path keeps more delivery promises than asking what people need and then splitting the time; not asking, or changing nothing, keeps fewer. Deciding alone after asking keeps as many, and lowers readiness to speak up. The harshest path pleases the general manager and costs customers and crew. Taking agreed time back costs trust. Whoever did not ask finds out next morning. The roster page leads to it. English and Spanish.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/cases/dilemmas.json",
+      "game/sim/role_day.gd",
+      "game/ui/adjustment_page.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/dilemma_tests.gd",
+      "tests/shift_rituals_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Draft: wording and the law on consultation need a qualified person. The answers come from the case, not from free text."
+  },
+  {
+    "id": "ACC-4726",
+    "description": "A briefing with the support each person asks for has a result an ordinary huddle does not",
+    "acceptance": "huddle_tests.gd: after the same item, whoever said it back is a little quicker on the next six batches, and whoever heard it in an ordinary huddle is not. shift_rituals_tests.gd: the page says so before the briefing is held. English and Spanish.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/huddle.gd",
+      "game/ui/shift_rituals.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/huddle_tests.gd",
+      "tests/shift_rituals_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Six batches is fictional balance. An ordinary huddle still informs a crew that shares no language; a played case could show what is misunderstood."
+  },
+  {
+    "id": "ACC-4760",
+    "description": "#691 (#680): limiting work in process (PR11) is a method lesson with five cases and a follow-up",
+    "acceptance": "flow_modules_tests.gd: Gallego's steady and uneven lines and three printed Little's law examples are reproduced; every figure of case 1 equals a shift played with that limit; three different plans pass case 4 and each unworkable one fails for its own reason; every listed slip names its mistake.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/pr11-wip-limits.json"
+    ],
+    "tests": [
+      "tests/flow_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject expert must check the lesson; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4761",
+    "description": "#691 (#680): a method lesson lets the player try a setting on a fresh workshop before answering",
+    "acceptance": "flow_modules_tests.gd: the buttons show one chart and the same figures in words, only for settings tried; the player's own workshop is unchanged; hazard_lesson.gd plays it, so a limit gives exactly the figures of the game's flow report.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/method_module.gd",
+      "game/ui/module_player.gd"
+    ],
+    "tests": [
+      "tests/flow_modules_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person should try it on a phone."
+  },
+  {
+    "id": "ACC-4762",
+    "description": "#695 (#680): load and queues (PR15) is a method lesson with five cases and a follow-up",
+    "acceptance": "flow_modules_tests.gd: the game's waiting formula reproduces Eindhoven tables 4.1 and 6.1, Roser's example and the Hong Kong line of two; 150,000 orders played through the line agree with the time and the share late; no single load target for all areas passes case 4; every mistake the three lessons name can be typed into its box.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/pr15-load-and-queues.json",
+      "game/sim/capacity_plan.gd"
+    ],
+    "tests": [
+      "tests/flow_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject expert must check the lesson; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4763",
+    "description": "#692 (#680): yield and scrap by step (PR12) is a method lesson with five cases and a follow-up",
+    "acceptance": "flow_modules_tests.gd: the Maryland, Minitab and Zurich examples are reproduced; 60 scrap tags are each found, started and paid once; 4 of the 81 plans in case 4 pass, all of them by removing the main cause; the promised savings never exceed what the tags of case 2 allow; a repaired order is not a first pass in the game either.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/pr12-yield-and-scrap.json"
+    ],
+    "tests": [
+      "tests/flow_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject expert must check the lesson; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4780",
+    "description": "#706 (SU7): a player scores suppliers on cost, delivery and quality and sees the weights flip the choice",
+    "acceptance": "supplier_choice_modules_tests.gd: the seven totals in table 6.4 of the British multi-criteria manual come out as printed; late orders, good parts and cost of a good part match the game's own supplier records for the same orders; Alder wins with cost at 50 and Cedar at 40, with the tie at 45.5; a supplier without the certificate has the most points and cannot win; weights set by the player must add up to 100 and fit what each gap is worth. Every text in English and Spanish.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/su7-supplier-scorecard.json",
+      "game/sim/supplier_performance.gd"
+    ],
+    "tests": [
+      "tests/supplier_choice_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A purchasing expert must check the lesson; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4781",
+    "description": "#708 (SU9): a player adds freight, duty, bad parts, stock and late orders to a price and sees the ranking flip",
+    "acceptance": "supplier_choice_modules_tests.gd: the sums of the HEC Montreal thesis and the Singapore case come out as printed; one rule recomputes all 15 costs of the three offers; the cheapest price comes last in total at any cost of a late order; two offers tie at $2,000 for a late order; of 243 checking plans 6 pass, and all six look up the biggest guess; in the new case the cheap mould wins for two years and loses over four. Every text in English and Spanish.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/su9-total-cost.json"
+    ],
+    "tests": [
+      "tests/supplier_choice_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A purchasing expert must check the lesson; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4748",
+    "description": "#497-#531 After choosing a response to a hazard lesson, the player may guess in one click which response comes out highest, and then sees that guess framed beside the measured figures",
+    "acceptance": "plant_hazard_lesson_tests.gd guessing(), in English and Spanish: the guess page names the figure and shows no verdict or result; the first guess has the keyboard focus; one click opens the result of the response chosen; the chart frames the guess; a guess that shares the highest figure counts as a match; the question comes once for each lesson in a session, can be skipped, and nothing about it is saved or scored.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "game/ui/panel_layout.gd",
+      "game/ui/session_panels.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4604"
+    ],
+    "next_action": "Not tried with players; Spanish not checked by a native speaker."
+  },
+  {
+    "id": "ACC-4749",
+    "description": "#497-#531 A hazard lesson plays its nine runs a little each frame while the player reads, so the first answer no longer freezes the page",
+    "acceptance": "plant_hazard_lesson_tests.gd played_in_pieces(): the shortest turn plays one simulated minute at most and gives the same figures; the runs start on the case page; leaving the page stops them; behind a menu they wait and then go on; a quick player reads the answer first and the chart follows on the same page, with the keyboard focus kept.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/ui/plant_hazard_ui.gd"
+    ],
+    "tests": [
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4604"
+    ],
+    "next_action": "Frame time was measured on one PC only."
+  },
+  {
+    "id": "ACC-4750",
+    "description": "#506-#531 The response that is not defensible no longer always stands third in a hazard lesson",
+    "acceptance": "plant_hazard_lesson_tests.gd run(): each of the three places holds that response in at least nine of the 32 lessons, and in every lesson it alone has the highest risk figure.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "Training/plant-hazards/draft-cases-506-510.json",
+      "Training/plant-hazards/draft-cases-511-516.json",
+      "Training/plant-hazards/draft-cases-517-521.json",
+      "Training/plant-hazards/draft-cases-522-527.json",
+      "Training/plant-hazards/draft-cases-528-531.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-1974"
+    ],
+    "next_action": "Not tried with players."
+  },
+  {
+    "id": "ACC-4800",
+    "description": "Method module SU14: match order, receipt and invoice",
+    "acceptance": "stock_records_modules_tests.gd: the $6,380 printed in OpenStax Principles of Accounting 1, section 6.3 is the answer of case 1; the finding and the sum for each of 15 papers are worked out again from orders, receipts, earlier payments and the price limit; paying nobody at all earns no level; six of 243 checking rules fit both limits, two different ones pass and one check for every bill fails; every listed slip is named. Spanish amounts read as the game writes them (8.000 $).",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/su14-invoice-matching.json"
+    ],
+    "tests": [
+      "tests/stock_records_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A named subject expert must review it; the label stays draft or research-based, not reviewed."
+  },
+  {
+    "id": "ACC-4801",
+    "description": "Method module SU17: cycle counts and the causes of record errors",
+    "acceptance": "stock_records_modules_tests.gd: 46,000 counts a year and 184 a day match a training company's printed example; record accuracy, net and gross difference are reworked from ten shelves; for 15 differences the correction equals what stands in the building less what the record says by now; 43 of 3,125 plans fit both limits, every one removes at least one cause, and counting everything monthly or yearly fails; every listed slip is named. Spanish amounts read as the game writes them (8.000 $).",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/su17-cycle-counting.json"
+    ],
+    "tests": [
+      "tests/stock_records_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A named subject expert must review it; the label stays draft or research-based, not reviewed."
+  },
+  {
+    "id": "ACC-4802",
+    "description": "Method module SU16: lead-time variation and stock against it",
+    "acceptance": "stock_records_modules_tests.gd: safety stocks of 182, 153 and 179 printed in Chopra, Reinhardt and Dada's Table 1 come out of the shared reorder formula; lead times follow the order dates and feed the next case; the reorder point is replayed on nine deliveries; every cost and stock-out in the plan comes from the shared formula; 18 of 1,024 plans fit both limits and the same way for every part fails; every listed slip is named. Spanish amounts read as the game writes them (8.000 $).",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/su16-lead-time-variation.json",
+      "game/sim/stats.gd"
+    ],
+    "tests": [
+      "tests/stock_records_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A named subject expert must review it; the label stays draft or research-based, not reviewed."
+  },
+  {
+    "id": "ACC-4660",
+    "description": "From the fourth campaign shift, on Standard and Hard, each shift brings one problem known the evening before",
+    "acceptance": "shift_problems_tests.gd: drawn from the run seed and the shift number, so the same evening gives the same forecast; never on shifts 1 to 3; never the same kind twice in a row; other runs meet other problems. Four kinds: a planned machine stop, a person away, a late supplier, a rush order; on the tested evening the best answer to each keeps more promises and earns more than leaving it, and leaving it still keeps some.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/shift_problems.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/shift_problems_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No player has tried it yet; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4661",
+    "description": "The known problem survives a save, and a damaged one is refused",
+    "acceptance": "shift_problems_tests.gd: an evening save and a mid-shift save load with the same problem; an older save without one loads and gets its first problem the next evening; a wrong kind, shift, answer or minute, and a step, worker, supplier, material or order number past the end of its list, is refused instead of loaded.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/shift_problems.gd"
+    ],
+    "tests": [
+      "tests/shift_problems_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No player has tried it yet; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4662",
+    "description": "No known problem on Supported, in the finale, a replayed chapter, the sandbox or a business without chapters",
+    "acceptance": "shift_problems_tests.gd: nothing is announced or applied in any of the five.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/shift_problems.gd"
+    ],
+    "tests": [
+      "tests/shift_problems_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No player has tried it yet; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4663",
+    "description": "The evening report shows tomorrow's problem with its answers, and can try each on a copy",
+    "acceptance": "shift_problems_tests.gd: the card stands in view at 1440x900 without scrolling; choosing costs nothing until the shift opens; the trial plays the copies in small parts between frames, goes on when the page is drawn again, gives the same counts as in one go and changes nothing in the shop; the next evening says what the problem or the preparation did. Every text has Spanish.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shift_problem_card.gd",
+      "game/sim/shift_problems.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/shift_problems_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No player has tried it yet; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4664",
+    "description": "Preparing beats leaving it in bot runs",
+    "acceptance": "harness/probes/shift_problem_bots.gd, results in docs/planning/shift-problems-playtest.md: over 205 replayed shifts every kind has an answer that keeps more orders on time than leaving it; over ten shifts, trying the answers first kept more on time in 16 of 18 runs and ended with more cash in all 18. economy_balance_tests.gd: a careful player who answers each evening in the same cheap way still fulfils the district contract from every start on every difficulty.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "harness/probes/shift_problem_bots.gd",
+      "docs/planning/shift-problems-playtest.md"
+    ],
+    "tests": [
+      "tests/shift_problems_tests.gd",
+      "tests/economy_balance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Bots only: a player test must show whether it is fun."
+  },
+  {
+    "id": "ACC-4665",
+    "description": "The status line and the evening report name the same next step",
+    "acceptance": "shift_problems_tests.gd: after a campaign shift the status line points at the orange button of the report, and that button is there.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/shift_problems_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No player has tried it yet; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4668",
+    "description": "An order whose machine is not on the floor says so",
+    "acceptance": "ux_faults_tests.gd: the ticket and the order list name the missing machine instead of On track.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/investigation.gd",
+      "game/ui/job_ticket.gd"
+    ],
+    "tests": [
+      "tests/ux_faults_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No player has tried it yet; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4669",
+    "description": "The Play page has one recommended card",
+    "acceptance": "campaign_map_tests.gd and title_doors_tests.gd: the next step this player has not taken (first shift, The Rush Order, campaign) comes first and is the largest; the campaign is offered once.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/campaign_map_tests.gd",
+      "tests/title_doors_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No player has tried it yet; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4670",
+    "description": "Continue says what was left open",
+    "acceptance": "title_doors_tests.gd: the card counts the promises kept and the orders still open, and says nothing when none is open.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/title_doors_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No player has tried it yet; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4840",
+    "description": "A small shop opens at the closest view that shows all of it",
+    "acceptance": "report_front_page_tests.gd: a new campaign shop opens at more than 1.4 times and all four corners are on the screen; phone_screen_tests.gd: the view is centred and every open tile can be pressed.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_camera.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/report_front_page_tests.gd",
+      "tests/phone_screen_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Sites of 16 by 16 tiles and larger keep the view they had."
+  },
+  {
+    "id": "ACC-4841",
+    "description": "An on-time delivery on credit is told once in words and once at the door",
+    "acceptance": "interface_audio_tests.gd: the caption and the door stamp with the order number show, and no third line; report_front_page_tests.gd: the good-news line never covers a caption at 1440x900, 960x600 and 844x390.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_signals.gd"
+    ],
+    "tests": [
+      "tests/interface_audio_tests.gd",
+      "tests/report_front_page_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "An order at risk still has a floor sign beside its pop-up: the sign shows where."
+  },
+  {
+    "id": "ACC-4842",
+    "description": "The shift report offers an experiment only while one can run",
+    "acceptance": "report_front_page_tests.gd: on a finished shift the two experiment buttons, which could only refuse, are not shown.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/session_panels.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/report_front_page_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The buttons return on a report opened during the shift, and after a trial."
+  },
+  {
+    "id": "ACC-4843",
+    "description": "Orders with the same trouble share one pop-up",
+    "acceptance": "controls_wave3_tests.gd: three orders at risk and a stopped machine make two pop-ups; the one for the orders names all three, and closing it keeps them in the alert inbox.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/alert_inbox.gd"
+    ],
+    "tests": [
+      "tests/controls_wave3_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Pressing it opens the alert inbox, where each order leads to its cause."
+  },
+  {
+    "id": "ACC-4844",
+    "description": "A lesson's answer box reads a number the way the language writes it",
+    "acceptance": "register_builder_tests.gd: thousands marks count only in the language's own style and in whole groups of three, any other comma or dot is the decimal mark, and text that is no number is refused; a Spanish box refilled with its own answer keeps its value.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization.gd",
+      "game/ui/register_table.gd",
+      "game/ui/module_player.gd",
+      "game/ui/project_panel.gd"
+    ],
+    "tests": [
+      "tests/register_builder_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None planned."
   }
 ]

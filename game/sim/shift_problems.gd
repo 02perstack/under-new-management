@@ -40,7 +40,8 @@ static func difficulty(model) -> int: return int(model.s.business.get("difficult
 ## The problem of the coming shift, drawn from the run seed and the shift number; {} when nothing would hit this shop.
 static func forecast(model) -> Dictionary:
 	var shift: int=int(model.s.get("business",{}).get("shift",0))+1
-	if not model.Chapters.enabled(model) or shift<FIRST_SHIFT: return {}
+	# Supported forgives a costly start; in bot runs even milder or rarer problems broke that promise (shift-problems-playtest.md).
+	if not model.Chapters.enabled(model) or shift<FIRST_SHIFT or difficulty(model)==0: return {}
 	var kept: Dictionary=record(model)
 	var run_seed: int=int(kept.get("seed",0))
 	var now: Dictionary=kept.get("now",{})

@@ -4291,6 +4291,7 @@ const CREW={
 ## Names the shipped cases and the game itself give to doors, racks, vehicles, yards and rooms that are not catalogue rows.
 ## Read only by L.site_name; no native speaker has checked them.
 const PLACES={
+	"Sheet stock":"Chapa","Electrical kits":"Kits eléctricos","Mechanical kits":"Kits mecánicos", # an order also waits for these
 	"Door":"Puerta",
 	"Rack":"Estantería",
 	"Aisle":"Pasillo",

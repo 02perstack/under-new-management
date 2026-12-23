@@ -80,6 +80,10 @@ func elsewhere(nights: Array) -> void:
 	Problems.choose(nights[2].copy_model(),"")
 	replay.next_business_shift()
 	check(replay.s.business.chapters.current.get("replay",false) and Problems.record(replay).get("now",{}).is_empty() and not replay.s.stations.any(func(station): return station.has("outages") and not station.outages.is_empty()),"a replayed chapter opens without the problem")
+	var supported=nights[2].copy_model()
+	check(not Problems.forecast(supported).is_empty(),"Standard announces a problem for shift 4")
+	supported.s.business.difficulty=0
+	check(Problems.forecast(supported).is_empty(),"ACC-4662: Supported announces none, because it forgives a costly start")
 	for mode in ["sandbox","no chapters"]:
 		var model=Model.new()
 		if mode=="sandbox": model.start_sandbox(1)

@@ -4,7 +4,9 @@ extends SceneTree
 const RoleDay=preload("res://game/sim/role_day.gd")
 
 func _initialize() -> void:
-	if not preload("res://tests/test_case.gd").isolated_profile(self): return
+	if preload("res://tests/test_case.gd").isolated_profile(self): call_deferred("run")
+
+func run() -> void:
 	var args: PackedStringArray=OS.get_cmdline_user_args()
 	var sizes: Array=RoleDay.roles()[args[0]].moments.map(func(moment): return moment.options.size())
 	for number in range(int(args[1]),sizes.reduce(func(product,size): return product*size,1),int(args[2])):

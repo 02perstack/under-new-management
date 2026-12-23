@@ -226,6 +226,7 @@ func spanish() -> void:
 	press("Compartir")
 	press("Informar a un equipo")
 	check(L.dynamic("Order 08 waits: Sheet stock")=="El pedido 08 espera: "+L.t("Sheet stock"),"a waiting order on the board reads in Spanish: "+L.dynamic("Order 08 waits: Sheet stock"))
+	for material in game.model.MATERIALS: check(L.dynamic("Waiting for %s." % material)=="Esperando "+L.t(material)+"." and L.t(material)!=material,"the report names a missing material in Spanish: "+L.dynamic("Waiting for %s." % material))
 	check(page().contains("REUNIÓN EN VARIOS IDIOMAS") and page().contains("Mara pide un intérprete."),"the briefing renders in Spanish: "+page())
 	game.people_surface.show_roster()
 	press("Acordar un horario adaptado")
