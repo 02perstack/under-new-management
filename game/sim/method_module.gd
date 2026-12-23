@@ -288,7 +288,6 @@ static func _check_numbers(task: Dictionary, values: Dictionary, lang: String) -
 
 # ---- checking the data ------------------------------------------------------------------------------------------------------
 
-## "" when the module is usable, else the first problem found, naming where.
 ## PR11: a scenario may let the player try settings before answering. A trial is written like a played hazard lesson
 ## (`run`, `sim`, `responses`; hazard_lesson.gd) and played on a fresh workshop. With `line` {stations, minutes} in place
 ## of `sim` it is worked out with the game's own waiting-time formula, and each response has a `load` in percent.
@@ -310,6 +309,7 @@ static func try_setting(trial: Dictionary, index: int) -> Dictionary:
 	for fact in (Lesson.shown(trial) if line.is_empty() else LINE_FACTS.keys()): out[names[fact]]=float(got[fact])
 	return out
 
+## "" when the module is usable, else the first problem found, naming where.
 static func module_issue(m: Dictionary) -> String:
 	var id: String=str(m.get("id",""))
 	if id=="": return "module: id missing"

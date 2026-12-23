@@ -1266,6 +1266,11 @@
 								"es": "Los retenidos, los que se mueven y las reparaciones también ocupan sitio. Cuéntalos: 12 de 12.",
 								"misconception": "hold_is_free"
 							},
+							"4": {
+								"en": "Held, moving and repair orders fill places too. Count them: 12 of 12.",
+								"es": "Los retenidos, los que se mueven y las reparaciones también ocupan sitio. Cuéntalos: 12 de 12.",
+								"misconception": "hold_is_free"
+							},
 							"5": {
 								"en": "Held, moving and repair orders fill places too. Count them: 12 of 12.",
 								"es": "Los retenidos, los que se mueven y las reparaciones también ocupan sitio. Cuéntalos: 12 de 12.",
@@ -1719,8 +1724,8 @@
 							20
 						],
 						"why": {
-							"en": "5 a day x 4 days = 20. Ten files must leave the desks before a new one starts.",
-							"es": "5 al día x 4 días = 20. Diez expedientes deben salir de las mesas antes de empezar uno nuevo."
+							"en": "5 a day x 4 days = 20. The pile must first fall by ten.",
+							"es": "5 al día x 4 días = 20. Primero el montón debe bajar en diez."
 						},
 						"errors": {
 							"100": {
