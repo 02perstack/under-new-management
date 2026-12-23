@@ -510,8 +510,11 @@ static func valid(state: Dictionary) -> bool:
 		if pair.size()!=2 or not pair[0].is_valid_int() or not pair[1].is_valid_int(): return false
 		if int(pair[0])<0 or int(pair[0])>=int(pair[1]) or int(pair[1])>=count: return false
 		if not Units.whole(rapport_records[key],0,RAPPORT_MAX): return false
+	# An order's last operator is one of the crew at the site that made it, which may not be the site in view.
+	var sites=load("res://game/sim/site_market.gd")
 	for job in state.jobs:
-		if job.has("last_operator") and not Units.whole(job.last_operator,0,count-1): return false
+		if not job is Dictionary: return false
+		if job.has("last_operator") and not Units.whole(job.last_operator,0,sites.floor_of(state,job).get("workers",[]).size()-1): return false
 	return true
 
 const PRICE_FLOOR_PERCENT=-15

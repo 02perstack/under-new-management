@@ -52,7 +52,8 @@ const BLOCKING_EFFECTS=["dock","wall","leveller"]
 ## is not checked by switch(); add its key here (and to the test) when a system binds to stations or workers.
 const FLOOR_KEYS=["stations","workers","site","site_items","site_item_next","site_base","links","shipping",
 	"equipment","five_s","hazards","maintenance","continuity","quality_gates","poka_yoke","outbound","utility_interruption",
-	"safety_incidents","safety_reports","safety_authority","safety_ergonomics","safety_psychosocial","room_works","packaging","item_store_cell","crew_plan","roles"]
+	"safety_incidents","safety_reports","safety_authority","safety_ergonomics","safety_psychosocial","room_works","packaging","item_store_cell","crew_plan","roles",
+	"floor_walks","safety_walk","safety_drills","kaizen_event","inherited","crew_rapport"]
 ## Business fields that are crew numbers on one floor; they travel with it as its "roles".
 const ROLES=["lead","purchasing_backup"]
 const MARKET=[
@@ -382,21 +383,54 @@ static func stock_blocker(model) -> String:
 	return ""
 
 
+## The rule a save must pass, asked before an action that could break it.
+static func unsaveable(state: Dictionary) -> String:
+	return load("res://game/sim/save_validation.gd").problem(state)
+
+
+## Takes the last crew member off this floor, with every record that names them by position.
+static func take_last_worker(state: Dictionary) -> Dictionary:
+	var worker: Dictionary=state.workers.pop_back()
+	var index: int=state.workers.size()
+	preload("res://game/sim/safety_authority.gd").drop_worker(state,index)
+	preload("res://game/sim/people.gd").drop_walk_worker(state,index)
+	for role in ROLES:
+		if int(state.get("business",{}).get(role,-1))==index: state.business[role]=-1
+	for list in ["wardens","first_aiders"]:
+		if state.has("safety_drills"): state.safety_drills[list]=state.safety_drills[list].filter(func(at): return int(at)!=index)
+	if state.has("kaizen_event"): state.kaizen_event.team=state.kaizen_event.team.filter(func(at): return int(at)!=index)
+	if state.has("crew_plan"): state.crew_plan=state.crew_plan.map(func(at): return -1 if int(at)==index else at)
+	for pair in state.get("crew_rapport",{}).keys():
+		if int(str(pair).get_slice(":",1))==index: state.crew_rapport.erase(pair)
+	for job in state.jobs:
+		if int(job.get("last_operator",-1))==index and is_same(floor_of(state,job),state): job.erase("last_operator")
+	for field in ["mentoring_partner","duty"]: worker.erase(field)
+	for other in state.workers:
+		if other.get("mentoring_partner",-1)==index: other.erase("mentoring_partner")
+		drop_career_peer(other,func(peer): return peer==index)
+	drop_career_peer(worker,func(peer): return peer>=0) # their colleagues stay here
+	return worker
+
+
+static func drop_career_peer(worker: Dictionary, gone: Callable) -> void:
+	var state: Dictionary=worker.get("wellbeing",{})
+	if state.has("career"): state.career=state.career.filter(func(item): return not gone.call(int(item.peer)))
+
+
 static func open_site(model, offer_id: String) -> String:
 	var plan: Dictionary=open_quote(model,offer_id)
 	if not plan.ok: return str(plan.error)
+	var named: String=str(model.s.workers.back().name)
+	var trial: Dictionary=model.s.duplicate(true)
+	take_last_worker(trial)
+	if unsaveable(model.s).is_empty() and not unsaveable(trial).is_empty():
+		return L.f("%s is still named in this floor's records. Close their follow-ups and sign-offs, then try again.",named)
 	var section: Dictionary=ensure(model)
 	var entry: Dictionary=offer(offer_id)
-	var worker: Dictionary=model.s.workers.pop_back()
-	preload("res://game/sim/safety_authority.gd").drop_worker(model.s,model.s.workers.size())
-	for role in ROLES:
-		if int(model.s.get("business",{}).get(role,-1))==model.s.workers.size(): model.s.business[role]=-1
+	var worker: Dictionary=take_last_worker(model.s)
 	var receiving: Array=[0,int(entry.height)/2]
 	for key in ["cell","previous"]: worker[key]=receiving.duplicate()
 	worker.path=[]
-	worker.erase("mentoring_partner")
-	for other in model.s.workers:
-		if other.get("mentoring_partner",-1)==model.s.workers.size(): other.erase("mentoring_partner")
 	var floor: Dictionary={"stations":[],"workers":[worker],"site":{"width":int(entry.width),"height":int(entry.height),"receiving":receiving}}
 	stamp(model)
 	section.parked[str(entry.id)]={"floor":floor}
@@ -423,8 +457,13 @@ static func switch_blocker(model, id: String) -> String:
 static func switch(model, id: String) -> String:
 	var refused: String=switch_blocker(model,id)
 	if not refused.is_empty(): return refused
+	var sound: bool=unsaveable(model.s).is_empty()
+	var here: String=current(model.s)
 	stamp(model)
 	swap(model,id)
+	if sound and not unsaveable(model.s).is_empty():
+		swap(model,here)
+		return L.t("A record on this floor names its crew or machines, so the game could not be saved from the other site. Finish the night run or the open record, then switch.")
 	model.layout_history.clear()
 	model.layout_redo.clear()
 	for meta in ["site_history","site_redo"]: model.remove_meta(meta)
