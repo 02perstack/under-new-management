@@ -324,7 +324,7 @@ func lay_out() -> void:
 		var target: float=maxf(56.0,UiTheme.on_screen(44.0,window))
 		for button in arrows.values(): button.custom_minimum_size=Vector2.ONE*target
 		for button in actions.get_children(): button.custom_minimum_size.y=target
-	aim.text="+" if looking_at.is_empty() else str(looking_at.name)+main.hud.hunt.noted_at(int(looking_at.get("station",-1)))
+	aim.text="+" if looking_at.is_empty() else str(looking_at.name)+"".join(main.hud.hunts.map(func(walk): return walk.noted_at(int(looking_at.get("station",-1)))))
 	aim.size=aim.get_minimum_size()
 	aim.position=Vector2(main.size.x*0.5-aim.size.x*0.5,main.size.y*0.5+18)
 	var from: float=12.0

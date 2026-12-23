@@ -32,7 +32,7 @@ const FIRST={
 	"maintenance_technician":"ma12-mtbf-mttr","quality_inspector":"hp27-problem-analysis","storeperson":"su1-reorder-eoq","dispatch_coordinator":"cm5-service-level",
 	"worker_safety_representative":"sa1-hierarchy-of-controls","team_leader":"le13-takt-line-balancing","shift_supervisor":"le16-oee",
 	"production_planner":"pr2-master-schedule","process_engineer":"le13-takt-line-balancing","continuous_improvement_lead":"le2-eight-wastes",
-	"product_design_engineer":"pr3-bill-of-materials","project_manager":"hp11-safety-quality-cost-tradeoff","systems_manager":"su3-demand-forecasting",
+	"product_design_engineer":"pr3-bill-of-materials","project_manager":"pj1-critical-path","systems_manager":"su3-demand-forecasting",
 	"customer_service_officer":"cm5-service-level","sales_representative":"fi4-break-even","estimator":"fi4-break-even","procurement_officer":"su1-reorder-eoq",
 	"commercial_manager":"fi4-break-even","supply_chain_manager":"su3-demand-forecasting",
 	"accounts_officer":"fi4-break-even","finance_controller":"fi4-break-even","internal_auditor":"hp12-target-gaming","people_adviser":"hop27-human-performance",

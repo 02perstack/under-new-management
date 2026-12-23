@@ -13,6 +13,10 @@
 		"reviewer": "",
 		"date": ""
 	},
+	"floor_task": {
+		"en": "Open \"Menu\", then \"Inventory ledger\". \"Set reorder rule\" lets you enter your own reorder point and order quantity for each item. The shift report then shows how long the item was out of stock and how much cash sat on the shelf. If your floor keeps no ledger, the same page offers a practice site that does.",
+		"es": "Abre «Menú», luego «Libro de inventario». Con «Fijar la regla de pedido» introduces tu propio punto de pedido y tu cantidad para cada artículo. El informe del turno muestra después cuánto tiempo faltó el artículo y cuánto dinero estuvo parado en el estante. Si tu planta no lleva libro, la misma página ofrece una planta de práctica que sí lo lleva."
+	},
 	"prior_knowledge": {
 		"en": "Mean and standard deviation (STAT). Units: per day, per year. Why stock costs money to hold.",
 		"es": "Media y desviación estándar (STAT). Unidades: por día, por año. Por qué mantener existencias cuesta dinero."

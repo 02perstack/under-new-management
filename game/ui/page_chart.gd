@@ -47,6 +47,21 @@ static func spans(heading: String, rows: Array, waits: Array, now: int):
 	if not waits.is_empty(): chart.legend.append([2,2,L.t("Waiting")])
 	return chart
 
+## A plan's jobs on one clock that starts at 0, `rows` as method_module.gd:_bars gives them: filled bars have no spare time.
+static func network(heading: String, rows: Array, minutes: bool=false):
+	var ends: float=rows.reduce(func(most,row): return maxf(most,row.to),0.0)
+	var chart=new("spans",heading,{"rows":rows,"waits":[],"now":ceili(ends),"start":0,"across":"Minutes from the start" if minutes else "Hours from the start","bar":"minute %d to %d" if minutes else "hour %d to %d"})
+	chart.legend=[[0,1,L.t("No spare time")],[1,5,L.t("Has spare time")]]
+	return chart
+
+## What each station can finish in a day: filled bars are the ones that hold up the line. `rows` as method_module.gd:line_plan gives them.
+static func line(heading: String, rows: Array):
+	var most: int=rows.reduce(func(top_now,row): return maxi(top_now,row.can),0)
+	var spans_of: Array=rows.map(func(row): return {"name":row.name,"from":0,"to":row.can,"open":not row.limit})
+	var chart=new("spans",heading,{"rows":spans_of,"waits":[],"now":most,"start":0,"across":"Pieces a day","bar":"%d to %d a day"})
+	chart.legend=[[0,1,L.t("Holds up the line")],[1,5,L.t("Has spare time")]]
+	return chart
+
 ## One total split into its parts: [name, minutes].
 static func parts(heading: String, split: Array):
 	var total: int=split.reduce(func(sum,part): return sum+int(part[1]),0)
@@ -83,8 +98,24 @@ static func short(answer: String) -> String:
 	var comma: int=start.rfind(",")
 	return start.left(comma if comma*2>=COMPARE_NAME else start.rfind(" "))+"…"
 
+## The player's value stream map, as method_module.gd:stream_map gives it: the stock before each step, the step, and below them
+## the whole time to scale. The legend adds up what is filled in so far.
+static func stream(heading: String, map: Dictionary):
+	var chart=new("stream",heading,map)
+	var days: float=map.steps.reduce(func(sum,step): return sum+(0.0 if step.days==null else step.days),0.0)
+	var work: float=map.steps.reduce(func(sum,step): return sum+(0.0 if step.work==null else step.work),0.0)
+	var share: String="" if days<=0.0 else L.f(" = %s%% of that time",L.num(snappedf(100.0*work/(days*map.day),0.01)))
+	chart.legend=[[1,2,L.f("Waiting: %s days in all",L.num(snappedf(days,0.01)))],[0,1,L.f("Work: %s %s in all",[L.num(snappedf(work,0.01)),map.unit])+share]]
+	return chart
+
 ## What the player's own refill rules leave at each pick place, wave by wave: `rows` as method_module.gd:refills gives them.
+## Card loops have no minimum and run by the day.
 static func refills(heading: String, rows: Array):
+	if not rows[0].has("min"):
+		var loops=new("refills",heading,{"rows":rows,"bar":"%s, day %d: %s left","mark":"%s missing"})
+		loops.legend=[[0,1,L.t("Left after each day")]]
+		if rows.any(func(row): return row.short.max()>0): loops.legend.append([1,2,L.t("Missing")])
+		return loops
 	var chart=new("refills",heading,{"rows":rows,"bar":"%s, round %d: %s left","mark":"%s missing"})
 	chart.legend=[[0,1,L.t("Left after each round")],[2,4,L.t("Minimum")]]
 	if rows.any(func(row): return row.short.max()>0): chart.legend.append([1,2,L.t("Missing")])
@@ -96,6 +127,20 @@ static func issued_lots(heading: String, rows: Array):
 	chart.legend=[[0,1,L.t("Left after each day")]]
 	if rows.any(func(row): return row.short.max()>0): chart.legend.append([1,2,L.t("Past the date")])
 	return chart
+
+## A chart of the player's own table or figures, as method_module.gd:charts gives it. `show_plot` draws it again as they type.
+static func plot(content: Dictionary):
+	var chart=new("plot",content.title,content)
+	chart.show_plot(content)
+	return chart
+
+func show_plot(content: Dictionary) -> void:
+	data=content
+	legend=[[0,1 if data.kind=="bars" else 0,data.y]]
+	if data.marks.any(func(one): return one.has("share")): legend.append([1,0,L.t("Running share of the total")])
+	if data.marks.any(func(one): return one.out): legend.append([1,1,L.t("Outside its limits")])
+	for i in data.lines.size(): legend.append([2 if data.lines[i].side=="" else 3,3 if data.lines[i].side=="" else 4,"%s %s" % [data.lines[i].name,L.num(snappedf(data.lines[i].at,0.01))]])
+	fit()
 
 ## The player's plan on the map, as method_module.gd gives it in `floor`. Rounds each get a line of their own; where every
 ## trip fetches one thing (`times` a day), one line grows thicker with the trips that pass.
@@ -113,6 +158,12 @@ static func percent(value: float) -> String:
 func set_words(size_now: int) -> void:
 	words=size_now
 	fit()
+
+## In a lesson the chart follows the size of the text around it, which grows on a small screen.
+func _notification(what: int) -> void:
+	if what==NOTIFICATION_THEME_CHANGED and kind in ["plot","compare"] and get_window() is AcceptDialog:
+		var near: int=maxi(14,roundi(get_theme_font_size("font_size","Label")*0.85))
+		if near!=words: set_words(near)
 
 func line_height() -> float:
 	return words*1.55
@@ -141,7 +192,9 @@ func fit() -> void:
 		"parts": body=line_height()*1.6
 		"matrix": body=line_height()*(data.rows.size()+2.3)
 		"refills": body=line_height()*(data.rows.size()*2.4+0.4)
+		"stream": body=line_height()*5.4
 		"floor": body=line_height()*(9.0 if data.places.values().any(func(at): return at[1]>0) else 6.0)
+		"plot": body=line_height()*8.0
 		"compare": body=line_height()*(data.rows.size()*2.1+0.4)
 	var tall: float=ceilf(top()+body)
 	if not is_equal_approx(custom_minimum_size.y,tall): custom_minimum_size.y=tall
@@ -162,8 +215,8 @@ func mark(shape: int, at: Vector2, ink: Color) -> void:
 		0: draw_circle(at,r,ink)
 		1: draw_rect(Rect2(at-Vector2(r,r),Vector2(r,r)*2.0),ink)
 		2: draw_colored_polygon(PackedVector2Array([at+Vector2(0,-r*1.2),at+Vector2(r*1.2,r),at+Vector2(-r*1.2,r)]),ink)
-		3: draw_line(at-Vector2(r*1.6,0),at+Vector2(r*1.6,0),ink,2.0)
-		4: draw_dashed_line(at-Vector2(r*1.8,0),at+Vector2(r*1.8,0),ink,2.0,4.0)
+		3: draw_line(at-Vector2(r*1.6,0),at+Vector2(r*1.6,0),ink,3.0) # a small window shrinks the page: 2 pixels can fall between two rows
+		4: draw_dashed_line(at-Vector2(r*1.8,0),at+Vector2(r*1.8,0),ink,3.0,4.0)
 		5: draw_rect(Rect2(at-Vector2(r*1.6,r),Vector2(r*3.2,r*2.0)),ink,false,2.0)
 
 func _draw() -> void:
@@ -178,12 +231,14 @@ func _draw() -> void:
 	match kind:
 		"trend","control": draw_shifts()
 		"readings": draw_readings()
+		"plot": draw_plot()
 		"spans": draw_spans()
 		"parts": draw_parts()
 		"matrix": draw_matrix()
 		"compare": draw_compare()
 		"refills": draw_refills()
 		"floor": draw_floor()
+		"stream": draw_stream()
 
 ## Both charts by shift share one frame: per cent up, shift across.
 func draw_shifts() -> void:
@@ -243,12 +298,87 @@ func draw_readings() -> void:
 		write(str(i+1),Vector2(at.x-slot*0.5,area.end.y+line_height()*0.9),slot,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
 		before=at
 
+## Round figures for an axis: about four steps of 1, 2 or 5 times a power of ten, from at or below `low` to at or above `high`.
+static func scale_marks(low: float, high: float) -> Array:
+	var rough: float=maxf((high-low)/4.0,0.000001)
+	var ten: float=pow(10.0,floorf(log(rough)/log(10.0)+0.000001))
+	var step: float=ten*[1.0,2.0,5.0,10.0].filter(func(n): return n*ten>=rough*0.999999)[0]
+	return range(floori(low/step+0.000001),ceili(high/step-0.000001)+1).map(func(n): return n*step)
+
+## The name of a reading in time order, or its number where the name does not fit: "Hour 12" would be cut to "Hour".
+func short_name(text: String, i: int, width: float) -> String:
+	return text if get_theme_font("font","Label").get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,words).x<=width else str(i+1)
+
+func draw_plot() -> void:
+	var bars: bool=data.kind=="bars"
+	var known: Array=data.marks.filter(func(one): return one.value!=null and one.get("along",0)!=null)
+	var levels: Array=known.map(func(one): return float(one.value))
+	var shares: bool=data.marks.any(func(one): return one.has("share"))
+	var area:=Rect2(words*4.2,top()+4.0,size.x-words*(9.0 if shares else 5.4),size.y-top()-line_height()*2.2)
+	draw_line(area.position+Vector2(0,area.size.y),area.end,INKS[3],1.0)
+	write(data.x,Vector2(area.position.x,area.end.y+line_height()*1.75),area.size.x,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
+	if levels.is_empty():
+		write(L.t("Your chart grows here as you fill in the figures."),Vector2(area.position.x,area.get_center().y),area.size.x,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
+		return
+	for l in data.lines: levels.append(l.at)
+	# With a running share the axis ends at the total, so that the share starts at the corner of the first bar.
+	var total: float=levels.reduce(func(a,b): return a+b,0.0)
+	var ticks: Array=[0.0,total*0.25,total*0.5,total*0.75,total] if shares and total>0.0 else scale_marks(0.0 if bars else levels.min(),maxf(levels.max(),levels.min()+0.01))
+	var low: float=ticks[0]
+	var high: float=ticks[-1]
+	var y=func(value: float) -> float: return area.end.y-area.size.y*clampf((value-low)/(high-low),-0.03,1.03)
+	for tick in ticks:
+		draw_line(Vector2(area.position.x,y.call(tick)),Vector2(area.end.x,y.call(tick)),GRID,1.0)
+		write(L.num(snappedf(tick,0.01)),Vector2(0.0,y.call(tick)+words*0.35),area.position.x-8.0,HORIZONTAL_ALIGNMENT_RIGHT,UiTheme.MUTED)
+		if shares: write(percent((tick-low)/(high-low)),Vector2(area.end.x+8.0,y.call(tick)+words*0.35))
+	for l in data.lines:
+		var ends: Array=[Vector2(area.position.x,y.call(l.at)),Vector2(area.end.x,y.call(l.at))]
+		if l.side=="": draw_line(ends[0],ends[1],INKS[2],3.0)
+		else: draw_dashed_line(ends[0],ends[1],INKS[3],3.0,6.0)
+	if data.kind=="dots":
+		var across: Array=scale_marks(known.map(func(one): return float(one.along)).min(),known.map(func(one): return float(one.along)).max()+0.01)
+		for tick in across: write(L.num(snappedf(tick,0.01)),Vector2(area.position.x+area.size.x*(tick-across[0])/(across[-1]-across[0])-words*3.0,area.end.y+line_height()*0.85),words*6.0,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
+		var names: Array=[] # where a name stands already: the next one goes under its dot
+		for one in known:
+			var at:=Vector2(area.position.x+area.size.x*(one.along-across[0])/(across[-1]-across[0]),y.call(one.value))
+			mark(0,at,INKS[0])
+			var spot:=Rect2(at+Vector2(words*0.6,-words*1.4),Vector2(get_theme_font("font","Label").get_string_size(one.label,HORIZONTAL_ALIGNMENT_LEFT,-1,words).x,words*1.2))
+			if names.any(func(taken): return taken.intersects(spot)): spot.position.y+=words*2.0
+			names.append(spot)
+			write(one.label,spot.position+Vector2(0.0,words))
+			remember(at,"%s: %s, %s" % [one.label,L.num(one.along),L.num(one.value)])
+		return
+	var slot: float=area.size.x/data.marks.size()
+	var before=null
+	var share_before=null
+	for i in data.marks.size():
+		var one: Dictionary=data.marks[i]
+		var middle: float=area.position.x+slot*(i+0.5)
+		write(one.label if bars else short_name(one.label,i,slot-2.0),Vector2(middle-slot*0.5+1.0,area.end.y+line_height()*0.85),slot-2.0,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
+		var at=null if one.value==null else Vector2(middle,y.call(one.value))
+		if bars and at!=null:
+			draw_rect(Rect2(middle-slot*0.35,at.y,slot*0.7,area.end.y-at.y),INKS[0])
+			var tall: bool=area.end.y-at.y>words*1.6 # a short bar carries its figure on top
+			write(L.num(one.value),Vector2(middle-slot*0.5,at.y+(words*1.2 if tall else -words*0.3)),slot,HORIZONTAL_ALIGNMENT_CENTER,Color.WHITE if tall else UiTheme.INK)
+		elif at!=null and before!=null: draw_line(before,at,INKS[0],2.0,true) # a reading that is missing leaves a gap
+		before=at
+		if at!=null: remember(at,"%s: %s" % [one.label,L.num(one.value)])
+		if one.get("share")!=null:
+			var spot:=Vector2(middle+slot*0.35,area.end.y-area.size.y*clampf(one.share/100.0,0.0,1.03))
+			if share_before!=null: draw_line(share_before,spot,INKS[1],2.0,true)
+			mark(0,spot,INKS[1])
+			share_before=spot
+		else: share_before=null
+	if not bars:
+		for i in data.marks.size():
+			if data.marks[i].value!=null: mark(int(data.marks[i].out),Vector2(area.position.x+slot*(i+0.5),y.call(data.marks[i].value)),INKS[int(data.marks[i].out)])
+
 func remember(at: Vector2, text: String) -> void:
 	hits.append([Rect2(at-Vector2(words,words),Vector2(words,words)*2.0),text])
 
 func draw_spans() -> void:
 	var rows: Array=data.rows
-	var start: int=rows.reduce(func(least,row): return mini(least,row.from),data.now)
+	var start: int=rows.reduce(func(least,row): return mini(least,row.from),data.get("start",data.now))
 	for minute in data.waits: start=mini(start,minute)
 	var span: float=maxf(1.0,data.now-start)
 	var names: float=minf(size.x*0.36,rows.reduce(func(most,row): return maxf(most,text_width(row.name)),0.0)+24.0)
@@ -258,7 +388,7 @@ func draw_spans() -> void:
 		var minute: int=roundi(start+span*step/4.0)
 		draw_line(Vector2(x.call(minute),area.position.y),Vector2(x.call(minute),area.end.y),GRID,1.0)
 		write(str(minute),Vector2(x.call(minute)-words*3.0,area.end.y+line_height()*0.9),words*6.0,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
-	write(L.t("Simulated minute"),Vector2(area.position.x,area.end.y+line_height()*1.8),area.size.x,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
+	write(L.t(data.get("across","Simulated minute")),Vector2(area.position.x,area.end.y+line_height()*1.8),area.size.x,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
 	for i in rows.size():
 		var row: Dictionary=rows[i]
 		var y: float=area.position.y+line_height()*(i+0.5)
@@ -266,7 +396,7 @@ func draw_spans() -> void:
 		var bar:=Rect2(x.call(row.from),y-words*0.45,maxf(3.0,x.call(row.to)-x.call(row.from)),words*0.9)
 		if row.open: draw_rect(bar.grow(-1.0),INKS[1],false,2.0)
 		else: draw_rect(bar,INKS[0])
-		hits.append([bar.grow(4.0),"%s · %s" % [row.name,L.f("minute %d to %d",[row.from,row.to])]])
+		hits.append([bar.grow(4.0),"%s · %s" % [row.name,L.f(data.get("bar","minute %d to %d"),[row.from,row.to])]])
 	for minute in data.waits: mark(2,Vector2(x.call(minute),area.end.y),INKS[2])
 
 func draw_parts() -> void:
@@ -351,6 +481,40 @@ func draw_floor() -> void:
 			write(place,at-Vector2(words*5.0,wide),words*10.0,HORIZONTAL_ALIGNMENT_CENTER)
 			write(names,at-Vector2(words*9.0,wide+line_height()*(1+data.places.keys().find(place)%2)),words*18.0,HORIZONTAL_ALIGNMENT_CENTER)
 		hits.append([Rect2(at-Vector2(wide,wide)*0.6,Vector2(wide,wide)*1.2),place+(": "+names if not names.is_empty() else "")])
+
+func draw_stream() -> void:
+	var slot: float=(size.x-24.0)/data.steps.size()
+	var days: float=0.0
+	var work: float=0.0
+	for i in data.steps.size():
+		var step: Dictionary=data.steps[i]
+		var x: float=12.0+slot*i
+		var y: float=top()+line_height()
+		var stock: String="?" if step.days==null else L.num(snappedf(step.days,0.01))
+		var effort: String="?" if step.work==null else "%s %s" % [L.num(snappedf(step.work,0.01)),data.unit]
+		mark(2,Vector2(x+words*1.2,y-words*0.2),INKS[1])
+		write(stock,Vector2(x,y+line_height()),words*2.4,HORIZONTAL_ALIGNMENT_CENTER,INKS[1],UiTheme.heading_font())
+		var box:=Rect2(x+words*2.6,top()+2.0,slot-words*3.0,line_height()*2.4)
+		draw_rect(box,INKS[0],false,2.0)
+		write(step.name,box.position+Vector2(4.0,line_height()*0.9),box.size.x-8.0)
+		write(effort,box.position+Vector2(4.0,line_height()*1.9),box.size.x-8.0,HORIZONTAL_ALIGNMENT_LEFT,INKS[0],UiTheme.heading_font())
+		hits.append([Rect2(x,top(),slot,line_height()*2.4),L.f("%s: waits %s days, work %s",[step.name,stock,effort])])
+		days+=0.0 if step.days==null else step.days
+		work+=0.0 if step.work==null else step.work
+	if days<=0.0: return
+	# The same time as one line to scale. Work comes last and at least two pixels wide, so that it can be seen at all.
+	var whole: float=days+work/data.day
+	var line: float=top()+line_height()*3.1
+	var at: float=12.0
+	var slivers: Array=[]
+	for step in data.steps:
+		var wait: float=(size.x-24.0)*(0.0 if step.days==null else step.days)/whole
+		var busy: float=(size.x-24.0)*(0.0 if step.work==null else step.work/data.day)/whole
+		draw_rect(Rect2(at,line,wait,line_height()*0.8),INKS[1])
+		if busy>0.0: slivers.append(Rect2(at+wait,line-3.0,maxf(2.0,busy),line_height()*0.8+6.0))
+		at+=wait+busy
+	for bar in slivers: draw_rect(bar,INKS[0])
+	write(L.t("The whole time, to scale"),Vector2(12.0,line+line_height()*1.8),size.x-24.0,HORIZONTAL_ALIGNMENT_LEFT,UiTheme.MUTED)
 
 func draw_refills() -> void:
 	var names: float=minf(size.x*0.3,data.rows.reduce(func(most,row): return maxf(most,text_width(row.name)),0.0)+24.0)

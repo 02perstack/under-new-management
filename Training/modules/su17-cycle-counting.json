@@ -13,6 +13,10 @@
 		"reviewer": "",
 		"date": ""
 	},
+	"floor_task": {
+		"en": "Open \"Menu\", then \"Inventory ledger\". \"Count stock\" compares what is in a zone with what the record says. When they differ, look for the cause first and write it off last. If your floor keeps no ledger, the same page offers a practice site that does.",
+		"es": "Abre «Menú», luego «Libro de inventario». «Contar existencias» compara lo que hay en una zona con lo que dice el registro. Si no coinciden, busca primero la causa y da de baja la diferencia al final. Si tu planta no lleva libro, la misma página ofrece una planta de práctica que sí lo lleva."
+	},
 	"prior_knowledge": {
 		"en": "ABC classes (SU2). Percentages and simple chances.",
 		"es": "Clases ABC (SU2). Porcentajes y probabilidades sencillas."

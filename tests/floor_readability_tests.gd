@@ -430,6 +430,8 @@ func foreman_checks() -> void:
 		check(not say.is_empty() and not say.to_lower().contains("fork baseline"),"step %d is said in plain words: %s" % [step+1,say])
 	game.shell.guide_step=2
 	check(foreman.target().tile.x>=0 and not game.model.blocked(foreman.target().tile,foreman.station_index("Assembly")),"the move step tapes a clear floor tile")
+	# ACC-4981: the marks follow the three presses of the move, and nothing says "Press Run" while the plans run.
+	await foreman_move(foreman)
 	# Completing a step makes the foreman confirm it, then the next instruction.
 	foreman.now_ms=5000
 	game.shell.guide_step=0
@@ -453,6 +455,40 @@ func foreman_checks() -> void:
 	L.select_locale("en")
 	game.shell.stop_guide()
 	check(foreman.speech().is_empty() and foreman.target().kind=="none","no foreman outside the guided shift")
+
+func foreman_move(foreman) -> void:
+	game.shell.guide_step=1
+	game.fork_baseline()
+	game.shell.guide_step=2
+	foreman.shown_step=2
+	foreman.confirm_until=0
+	game.selected_station=-1
+	check(foreman.target().kind=="station" and foreman.target().name=="Assembly","first the machine")
+	game.selected_station=foreman.station_index("Assembly")
+	game.set_floor_drawer("machine",true)
+	game.refresh()
+	await settle()
+	var button: Button=game.hud.move_action()
+	check(foreman.target().kind=="button" and foreman.target().rect==button.get_global_rect() and button.theme_type_variation=="AccentButton","then the move icon on its card: "+str(foreman.target()))
+	check(foreman.speech().contains("four-arrow icon on this card"),foreman.speech())
+	check(foreman.bubble.has_area() and not foreman.bubble.intersects(game.hud.worker_card.get_global_rect()) and not foreman.bubble.intersects(game.shell.guide_card.get_global_rect()),"the bubble stands clear of both cards")
+	for spot in game.floor_callouts.last.placed: check(not spot.rect.intersects(foreman.bubble),"no machine tag covers the bubble")
+	button.pressed.emit()
+	await settle()
+	check(game.moving and foreman.target().kind=="tile" and foreman.target().tile==foreman.move_tile() and button.theme_type_variation=="IconButton","then the taped tile: "+str(foreman.target()))
+	check(foreman.speech()==L.t("Now click the taped tile, closer to Cutting."),foreman.speech())
+	check(foreman.bubble.has_area() and not foreman.bubble.intersects(game.hud.worker_card.get_global_rect()),"nor does the machine card cover it then")
+	game.placement_tool.cancel_tool()
+	game.shell.guide_step=3
+	game.running=true
+	game.shell.update_guide()
+	check(foreman.speech().is_empty() and foreman.target().kind=="none" and not game.shell.guide_text.text.contains("Press Run"),"nothing asks for Run while both plans run: "+game.shell.guide_text.text)
+	game.running=false
+	game.shell.update_guide()
+	check(foreman.target().kind=="button" and game.shell.guide_text.text.contains("Press Run"),"paused, it does")
+	game.ghost=null
+	game.selected_station=-1
+	game.refresh()
 
 func ticket() -> Array:
 	var step: int=game.shell.guide_step if game.shell.guided_model==game.model else -1

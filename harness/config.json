@@ -42,6 +42,7 @@
     "back_button_tests.gd",
     "bid_money_tests.gd",
     "board_pack_tests.gd",
+    "bottleneck_changeover_modules_tests.gd",
     "brand_pack_tests.gd",
     "breakdown_cause_tests.gd",
     "budget_variance_tests.gd",
@@ -97,6 +98,7 @@
     "curriculum_catalogue_tests.gd",
     "custom_product_tests.gd",
     "customer_account_tests.gd",
+    "data_modules_tests.gd",
     "debrief_board_tests.gd",
     "decision_moment_ui_tests.gd",
     "delegation_tests.gd",
@@ -251,6 +253,7 @@
     "physical_belt_tests.gd",
     "physical_freight_tests.gd",
     "picking_strategy_tests.gd",
+    "plan_cash_modules_tests.gd",
     "planner_catalogue_tests.gd",
     "planner_preview_tests.gd",
     "planner_spanish_tests.gd",
@@ -397,10 +400,12 @@
     "stock_records_modules_tests.gd",
     "stop_work_tests.gd",
     "strategy_policy_tests.gd",
+    "stream_modules_tests.gd",
     "supervised_practice_tests.gd",
     "supplier_choice_modules_tests.gd",
     "supply_module_tests.gd",
     "sweep_proof_tests.gd",
+    "talk_modules_tests.gd",
     "teaching_notes_tests.gd",
     "teaching_notes_ui_tests.gd",
     "teaching_tests.gd",
@@ -2014,6 +2019,26 @@
     },
     "supplier_choice_modules_tests.gd": {
       "pattern": "PASS: supplier choice modules \\d+ checks: ACC-4780 ACC-4781",
+      "count": 1
+    },
+    "bottleneck_changeover_modules_tests.gd": {
+      "pattern": "PASS: bottleneck and changeover modules \\d+ checks: ACC-4862, ACC-4863, ACC-4864, ACC-4865",
+      "count": 1
+    },
+    "data_modules_tests.gd": {
+      "pattern": "PASS: data modules \\d+ checks: ACC-4900, ACC-4901, ACC-4902, ACC-4903, ACC-4904",
+      "count": 1
+    },
+    "plan_cash_modules_tests.gd": {
+      "pattern": "PASS: plan and cash modules \\d+ checks: ACC-4940, ACC-4941",
+      "count": 1
+    },
+    "stream_modules_tests.gd": {
+      "pattern": "PASS: stream modules \\d+ checks: ACC-4880, ACC-4881, ACC-4882, ACC-4883, ACC-4884",
+      "count": 1
+    },
+    "talk_modules_tests.gd": {
+      "pattern": "PASS: talk modules \\d+ checks: ACC-4920 ACC-4921 ACC-4922 ACC-4924 ACC-4925",
       "count": 1
     }
   }

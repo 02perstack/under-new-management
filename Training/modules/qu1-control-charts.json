@@ -13,6 +13,10 @@
 		"reviewer": "",
 		"date": ""
 	},
+	"floor_task": {
+		"en": "Finish a few shifts. Open \"Menu\", then \"Safety and quality desk\", then \"Performance trend\". At the bottom is a control chart of your own orders that failed their first inspection. Is the last shift a signal, or only noise? Decide that before you change anything on the floor.",
+		"es": "Termina varios turnos. Abre «Menú», luego «Mesa de seguridad y calidad» y luego «Tendencia de desempeño». Abajo hay un gráfico de control de tus propios pedidos que no pasaron la primera inspección. ¿El último turno es una señal o solo ruido? Decídelo antes de cambiar nada en la planta."
+	},
 	"prior_knowledge": {
 		"en": "Mean, range and standard deviation; reading a time series; what a specification limit is (STAT, #887).",
 		"es": "Media, rango y desviación estándar; leer una serie temporal; qué es un límite de especificación (STAT, #887)."

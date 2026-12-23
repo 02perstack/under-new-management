@@ -1,0 +1,2066 @@
+{
+	"id": "da3-control-limits-run-rules",
+	"kind": "method_module",
+	"method_id": "DA3",
+	"tier": "A",
+	"wave": 2,
+	"title": {
+		"en": "Control limits and run rules (DA3); draft, not reviewed",
+		"es": "Límites de control y reglas de rachas (DA3); borrador, sin revisar"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Reading a control chart (QU1) and a run chart with its runs (DA2). Averages, multiplying and dividing.",
+		"es": "Leer un gráfico de control (QU1) y un gráfico de secuencia con sus rachas (DA2). Promedios, multiplicar y dividir."
+	},
+	"outcomes": [
+		{
+			"id": "limits",
+			"bloom": "apply",
+			"text": {
+				"en": "Set control limits from a baseline and decide which subgroups belong in it.",
+				"es": "Fijar los límites de control a partir de una base y decidir qué subgrupos pertenecen a ella."
+			}
+		},
+		{
+			"id": "rules",
+			"bloom": "analyse",
+			"text": {
+				"en": "Apply four run rules to new points and compare how soon each one sees a change.",
+				"es": "Aplicar cuatro reglas de rachas a puntos nuevos y comparar cuándo ve cada una un cambio."
+			}
+		},
+		{
+			"id": "price",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Weigh the cost of false alarms against the cost of a shift that nobody sees.",
+				"es": "Sopesar el costo de las falsas alarmas frente al de un desplazamiento que nadie ve."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Choose the rules for several charts that share one crew, with a reason for each.",
+				"es": "Elegir las reglas de varios gráficos que comparten un equipo, con un motivo para cada uno."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Leavengood, S. and Reeb, J. E. (Oregon State University), Statistical Process Control, Part 7: Variables Control Charts, Oregon State University Extension EM 9109, May 2015, Tables 3 to 7 and Figure 5",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://extension.oregonstate.edu/sites/extd8/files/documents/em9109.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Hardt, D. and Boning, D. (Massachusetts Institute of Technology), 2.830J Control of Manufacturing Processes, Spring 2008, Lecture 7: Shewhart SPC and Process Capability, MIT OpenCourseWare, slides 20 to 32",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.ocw.mit.edu/courses/2-830j-control-of-manufacturing-processes-sma-6303-spring-2008/32c071efec280c555ecd79d24a3b2309_lecture7.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Durtka, S. (Montana State University), Simulation Study of Average Run Lengths in Statistical Process Control, master's writing project, 4 May 2018, section 2.2 and Table 1",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.math.montana.edu/grad_students/writing-projects/2018/SteveDurka.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Knoth, S., R package spc, help page xshewhartrunsrules.arl, which prints the original results of Champ, C. W. and Woodall, W. H., 'Exact Results for Shewhart Control Charts with Supplementary Runs Rules', Technometrics 29, 1987, Table 1 (the article itself was not opened)",
+			"status": "confirmed",
+			"type": "software documentation",
+			"url": "https://search.r-project.org/CRAN/refmans/spc/html/xshewhartrunsrules.arl.html",
+			"jurisdiction": "International",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.3.2 'What are Variables Control Charts?' (the Western Electric rules)",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc32.htm",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "How many points in a row on one side are a signal. NIST and the MIT lecture say eight. Oregon State says seven. This lesson uses eight, because the published table was worked out for eight.",
+			"es": "Cuántos puntos seguidos en un mismo lado son una señal. NIST y la clase del MIT dicen ocho. Oregon State dice siete. Esta lección usa ocho, porque la tabla publicada se calculó para ocho."
+		},
+		{
+			"en": "Whether points that rise or fall in a row count. Oregon State counts five steps, NIST and the MIT lecture six points. This lesson leaves such a rule out.",
+			"es": "Si cuentan los puntos que suben o bajan seguidos. Oregon State cuenta cinco pasos; NIST y la clase del MIT, seis puntos. Esta lección no incluye esa regla."
+		},
+		{
+			"en": "How often a false alarm comes. The MIT lecture rounds to once in 333 points, NIST to once in 371, and the published table says 370.40.",
+			"es": "Con qué frecuencia llega una falsa alarma. La clase del MIT redondea a una de cada 333, NIST a una de cada 371, y la tabla publicada dice 370,40."
+		},
+		{
+			"en": "Whether to use all rules. Oregon State advises all of them for processes that are critical to quality and perhaps only rule 1 for the others. The other pages give no advice.",
+			"es": "Si conviene usar todas las reglas. Oregon State aconseja usarlas todas en los procesos críticos para la calidad y quizá solo la regla 1 en los demás. Las otras páginas no dan ningún consejo."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Limits from means and ranges, taking an explained upset out of the baseline, four Western Electric rules, average number of points until a signal, false alarms and missed shifts in money.",
+				"es": "Límites a partir de medias y rangos, sacar de la base un incidente explicado, cuatro reglas de Western Electric, número medio de puntos hasta una señal, falsas alarmas y desplazamientos sin ver en dinero."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Reading a chart against the specification and single readings (see QU1), limits for the range chart (check it first: means only make sense when the ranges are stable), charts for shares and counts, trend rules, CUSUM and EWMA charts, all rules at the same time.",
+				"es": "Leer un gráfico frente a la especificación y las lecturas individuales (consulta QU1), los límites del gráfico de rangos (revísalo primero: las medias solo dicen algo cuando los rangos son estables), los gráficos de proporciones y recuentos, las reglas de tendencia, los gráficos CUSUM y EWMA, todas las reglas a la vez."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Every chart shifts exactly once a month and stays shifted until it is seen. Real processes drift, jump back or shift twice.",
+				"es": "Cada gráfico se desplaza exactamente una vez al mes y sigue así hasta que alguien lo ve. Los procesos reales derivan, vuelven atrás o se desplazan dos veces."
+			},
+			{
+				"en": "The costs, the crew's limit of five false alarms and the size of each shift were made for this lesson. No published example was found for them.",
+				"es": "Los costos, el límite de cinco falsas alarmas y el tamaño de cada desplazamiento se crearon para esta lección. No se encontró un ejemplo publicado para ellos."
+			},
+			{
+				"en": "The number of points until a signal assumes a normal curve, independent points and limits that are exactly right. With limits from few subgroups the real numbers differ.",
+				"es": "El número de puntos hasta una señal supone una curva normal, puntos independientes y límites exactos. Con límites de pocos subgrupos, los números reales son distintos."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Limits for the filling line",
+				"es": "Límites para la línea de llenado"
+			},
+			"brief": {
+				"en": "A machine fills spice jars. Every half hour five jars are weighed; their mean is one point. Lesson QU1 showed how to read limits. Now you set them, from the first eleven subgroups, and you decide which of them belong to the normal process. Your limits appear in the chart as you type.",
+				"es": "Una máquina llena frascos de especias. Cada media hora se pesan cinco frascos; su media es un punto. La lección QU1 enseñó a leer los límites. Ahora los fijas tú, a partir de los once primeros subgrupos, y decides cuáles pertenecen al proceso normal. Tus límites aparecen en el gráfico mientras escribes."
+			},
+			"sheet": [
+				{
+					"en": "Means of subgroups 1 to 11 (g): 50.4, 49.3, 52.6, 49.8, 50.7, 48.9, 56.6, 49.5, 50.6, 49.0, 49.2",
+					"es": "Medias de los subgrupos 1 a 11 (g): 50,4; 49,3; 52,6; 49,8; 50,7; 48,9; 56,6; 49,5; 50,6; 49,0; 49,2"
+				},
+				{
+					"en": "Ranges of subgroups 1 to 11 (g): 5.0, 4.6, 5.8, 5.4, 4.9, 5.6, 10.4, 5.1, 5.3, 4.8, 5.5",
+					"es": "Rangos de los subgrupos 1 a 11 (g): 5,0; 4,6; 5,8; 5,4; 4,9; 5,6; 10,4; 5,1; 5,3; 4,8; 5,5"
+				},
+				{
+					"en": "Log: at subgroup 7 the wrong nozzle was fitted. It was found and changed before subgroup 8. Subgroup 3 was checked, and nothing unusual was found.",
+					"es": "Registro: en el subgrupo 7 estaba montada la boquilla equivocada. Se descubrió y se cambió antes del subgrupo 8. Se revisó el subgrupo 3 y no se halló nada raro."
+				},
+				{
+					"en": "Take a subgroup out only when its cause is known and gone. Limits = centre line ± A2 x average range, with A2 = 0.577 for five jars.",
+					"es": "Quita un subgrupo solo cuando se conoce su causa y ya no existe. Límites = línea central ± A2 x rango medio, con A2 = 0,577 para cinco frascos."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Eleven subgroups are few. Oregon State asks for at least 25 before you trust the limits.",
+				"es": "Once subgrupos son pocos. Oregon State pide al menos 25 antes de fiarse de los límites."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "mean",
+						"label": {
+							"en": "Centre line without the known upset (g)",
+							"es": "Línea central sin el incidente conocido (g)"
+						},
+						"expect": {
+							"value": 50.0
+						},
+						"tolerance": 0.02,
+						"why": {
+							"en": "The ten other means add up to 500; 500 / 10 = 50.0 g.",
+							"es": "Las otras diez medias suman 500; 500 / 10 = 50,0 g."
+						},
+						"errors": [
+							{
+								"near": 50.6,
+								"tolerance": 0.02,
+								"misconception": "keep_upset",
+								"why": {
+									"en": "Subgroup 7 is still in. Its cause was found and removed, so it does not belong to the normal process.",
+									"es": "El subgrupo 7 sigue dentro. Se encontró y eliminó su causa, así que no pertenece al proceso normal."
+								}
+							},
+							{
+								"near": 49.711,
+								"tolerance": 0.02,
+								"misconception": "trim_high",
+								"why": {
+									"en": "Subgroup 3 was taken out as well. It only looks high: nobody found a cause, so it stays in.",
+									"es": "También se quitó el subgrupo 3. Solo parece alto: nadie encontró una causa, así que se queda."
+								}
+							}
+						]
+					},
+					{
+						"id": "range",
+						"label": {
+							"en": "Average range (g)",
+							"es": "Rango medio (g)"
+						},
+						"expect": {
+							"value": 5.2
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "The ten other ranges add up to 52; 52 / 10 = 5.2 g.",
+							"es": "Los otros diez rangos suman 52; 52 / 10 = 5,2 g."
+						},
+						"errors": [
+							{
+								"near": 5.673,
+								"tolerance": 0.01,
+								"misconception": "keep_upset",
+								"why": {
+									"en": "Subgroup 7 is still in. Its cause was found and removed, so it does not belong to the normal process.",
+									"es": "El subgrupo 7 sigue dentro. Se encontró y eliminó su causa, así que no pertenece al proceso normal."
+								}
+							},
+							{
+								"near": 5.133,
+								"tolerance": 0.01,
+								"misconception": "trim_high",
+								"why": {
+									"en": "Subgroup 3 was taken out as well. It only looks high: nobody found a cause, so it stays in.",
+									"es": "También se quitó el subgrupo 3. Solo parece alto: nadie encontró una causa, así que se queda."
+								}
+							}
+						]
+					},
+					{
+						"id": "ucl",
+						"label": {
+							"en": "Upper control limit (g)",
+							"es": "Límite de control superior (g)"
+						},
+						"expect": {
+							"value": 53.0004
+						},
+						"tolerance": 0.02,
+						"why": {
+							"en": "50.0 + 0.577 x 5.2 = 53.0 g.",
+							"es": "50,0 + 0,577 x 5,2 = 53,0 g."
+						},
+						"errors": [
+							{
+								"near": 53.873,
+								"tolerance": 0.03,
+								"misconception": "keep_upset",
+								"why": {
+									"en": "Subgroup 7 is still in. Its cause was found and removed, so it does not belong to the normal process.",
+									"es": "El subgrupo 7 sigue dentro. Se encontró y eliminó su causa, así que no pertenece al proceso normal."
+								}
+							},
+							{
+								"near": 55.2,
+								"tolerance": 0.02,
+								"misconception": "range_is_limit",
+								"why": {
+									"en": "That uses the average range itself. Multiply it by A2 first.",
+									"es": "Eso usa el rango medio tal cual. Multiplícalo antes por A2."
+								}
+							}
+						]
+					},
+					{
+						"id": "lcl",
+						"label": {
+							"en": "Lower control limit (g)",
+							"es": "Límite de control inferior (g)"
+						},
+						"expect": {
+							"value": 46.9996
+						},
+						"tolerance": 0.02,
+						"why": {
+							"en": "50.0 - 0.577 x 5.2 = 47.0 g.",
+							"es": "50,0 - 0,577 x 5,2 = 47,0 g."
+						},
+						"errors": [
+							{
+								"near": 47.327,
+								"tolerance": 0.03,
+								"misconception": "keep_upset",
+								"why": {
+									"en": "Subgroup 7 is still in. Its cause was found and removed, so it does not belong to the normal process.",
+									"es": "El subgrupo 7 sigue dentro. Se encontró y eliminó su causa, así que no pertenece al proceso normal."
+								}
+							},
+							{
+								"near": 44.8,
+								"tolerance": 0.02,
+								"misconception": "range_is_limit",
+								"why": {
+									"en": "That uses the average range itself. Multiply it by A2 first.",
+									"es": "Eso usa el rango medio tal cual. Multiplícalo antes por A2."
+								}
+							}
+						]
+					},
+					{
+						"id": "step",
+						"label": {
+							"en": "One step: a third of the way from the centre to a limit (g)",
+							"es": "Un paso: un tercio de la distancia del centro a un límite (g)"
+						},
+						"expect": {
+							"value": 1.0001
+						},
+						"tolerance": 0.02,
+						"why": {
+							"en": "(53.0 - 50.0) / 3 = 1.0 g. Statisticians call this step one sigma of the mean.",
+							"es": "(53,0 - 50,0) / 3 = 1,0 g. En estadística este paso se llama una sigma de la media."
+						}
+					}
+				],
+				"charts": [
+					{
+						"kind": "line",
+						"title": {
+							"en": "Means of the subgroups with your limits",
+							"es": "Medias de los subgrupos con tus límites"
+						},
+						"x": {
+							"en": "Subgroup",
+							"es": "Subgrupo"
+						},
+						"y": {
+							"en": "Mean (g)",
+							"es": "Media (g)"
+						},
+						"value": [
+							50.4,
+							49.3,
+							52.6,
+							49.8,
+							50.7,
+							48.9,
+							56.6,
+							49.5,
+							50.6,
+							49.0,
+							49.2
+						],
+						"lines": [
+							{
+								"name": {
+									"en": "Your centre line",
+									"es": "Tu línea central"
+								},
+								"at": "mean"
+							},
+							{
+								"name": {
+									"en": "Your upper limit",
+									"es": "Tu límite superior"
+								},
+								"at": "ucl",
+								"side": "upper"
+							},
+							{
+								"name": {
+									"en": "Your lower limit",
+									"es": "Tu límite inferior"
+								},
+								"at": "lcl",
+								"side": "lower"
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Four rules on the same twenty points",
+				"es": "Cuatro reglas en los mismos veinte puntos"
+			},
+			"brief": {
+				"en": "The limits stay as they are. Twenty new points come in. Afterwards the fitter finds that the nozzle began to wear right after point 8, and jars have been too full since then. Work out for each rule at which point it would have given its first signal, and how many points after the change that is.",
+				"es": "Los límites se quedan como están. Llegan veinte puntos nuevos. Después, la persona de mantenimiento descubre que la boquilla empezó a gastarse justo tras el punto 8, y desde entonces los frascos van demasiado llenos. Calcula para cada regla en qué punto habría dado su primera señal y cuántos puntos después del cambio es eso."
+			},
+			"sheet": [
+				{
+					"en": "Centre line 50.0 g, limits 47.0 and 53.0 g, one step = 1.0 g.",
+					"es": "Línea central 50,0 g, límites 47,0 y 53,0 g, un paso = 1,0 g."
+				},
+				{
+					"en": "Points 1 to 10 (g): 49.6, 50.7, 52.2, 47.8, 50.4, 49.2, 49.7, 49.8, 50.8, 51.3",
+					"es": "Puntos 1 a 10 (g): 49,6; 50,7; 52,2; 47,8; 50,4; 49,2; 49,7; 49,8; 50,8; 51,3"
+				},
+				{
+					"en": "Points 11 to 20 (g): 50.6, 51.4, 51.2, 51.6, 52.3, 50.9, 52.4, 51.1, 51.5, 53.4",
+					"es": "Puntos 11 a 20 (g): 50,6; 51,4; 51,2; 51,6; 52,3; 50,9; 52,4; 51,1; 51,5; 53,4"
+				},
+				{
+					"en": "The signal is the point that completes the pattern, not the point where the pattern begins. Point 9 is the first point after the change.",
+					"es": "La señal es el punto que completa el patrón, no el punto donde empieza. El punto 9 es el primero tras el cambio."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "In real life nobody tells you when the change began. Here you know it afterwards, so that you can compare the rules.",
+				"es": "En la vida real nadie te dice cuándo empezó el cambio. Aquí lo sabes después, para que puedas comparar las reglas."
+			},
+			"task": {
+				"type": "register",
+				"register": "rules",
+				"charts": [
+					{
+						"kind": "line",
+						"title": {
+							"en": "Twenty new points",
+							"es": "Veinte puntos nuevos"
+						},
+						"x": {
+							"en": "Point",
+							"es": "Punto"
+						},
+						"y": {
+							"en": "Mean (g)",
+							"es": "Media (g)"
+						},
+						"value": [
+							49.6,
+							50.7,
+							52.2,
+							47.8,
+							50.4,
+							49.2,
+							49.7,
+							49.8,
+							50.8,
+							51.3,
+							50.6,
+							51.4,
+							51.2,
+							51.6,
+							52.3,
+							50.9,
+							52.4,
+							51.1,
+							51.5,
+							53.4
+						],
+						"lines": [
+							{
+								"name": {
+									"en": "Centre line",
+									"es": "Línea central"
+								},
+								"at": 50
+							},
+							{
+								"name": {
+									"en": "Limit",
+									"es": "Límite"
+								},
+								"at": 53,
+								"side": "upper"
+							},
+							{
+								"name": {
+									"en": "2 steps",
+									"es": "2 pasos"
+								},
+								"at": 52,
+								"side": "zone"
+							},
+							{
+								"name": {
+									"en": "1 step",
+									"es": "1 paso"
+								},
+								"at": 51,
+								"side": "zone"
+							},
+							{
+								"name": {
+									"en": "Limit",
+									"es": "Límite"
+								},
+								"at": 47,
+								"side": "lower"
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "What an alarm costs, and what silence costs",
+				"es": "Lo que cuesta una alarma y lo que cuesta el silencio"
+			},
+			"brief": {
+				"en": "More rules see a shift sooner, and they also ring more often for nothing. The production manager asks why the line should stop for a false alarm. Put both sides in dollars, for one chart with 480 points a month.",
+				"es": "Con más reglas se ve antes un desplazamiento, y también suena más veces la alarma por nada. Quien dirige producción pregunta por qué debe parar la línea por una falsa alarma. Pon los dos lados en dólares, para un gráfico con 480 puntos al mes."
+			},
+			"sheet": [
+				{
+					"en": "Average number of points until a signal (Champ and Woodall 1987):",
+					"es": "Número medio de puntos hasta una señal (Champ y Woodall 1987):"
+				},
+				{
+					"en": "Nothing has changed, so the signal is false: rule 1 alone 370.40; with rule 2 225.44; with rule 3 166.05; with rule 4 152.73.",
+					"es": "Nada ha cambiado, así que la señal es falsa: regla 1 sola 370,40; con la regla 2 225,44; con la regla 3 166,05; con la regla 4 152,73."
+				},
+				{
+					"en": "The process has moved by one step: rule 1 alone 43.89; with rule 2 20.01; with rule 3 12.66; with rule 4 14.58.",
+					"es": "El proceso se ha movido un paso: regla 1 sola 43,89; con la regla 2 20,01; con la regla 3 12,66; con la regla 4 14,58."
+				},
+				{
+					"en": "Each alarm: one hour of looking for a cause, $60. Each point taken while the shift is not seen: $30 of overfilled jars.",
+					"es": "Cada alarma: una hora buscando la causa, 60 $. Cada punto tomado mientras no se ve el desplazamiento: 30 $ en frascos demasiado llenos."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "These are averages. A shift can be seen at the first point or after a hundred. How often shifts occur is a guess: one a month.",
+				"es": "Son promedios. Un desplazamiento puede verse en el primer punto o después de cien. La frecuencia de los desplazamientos es una suposición: uno al mes."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "false1",
+						"label": {
+							"en": "False alarms a month with rule 1 alone",
+							"es": "Falsas alarmas al mes con la regla 1 sola"
+						},
+						"expect": {
+							"value": 1.2959
+						},
+						"tolerance": 0.02,
+						"why": {
+							"en": "480 / 370.4 = 1.3 a month.",
+							"es": "480 / 370,4 = 1,3 al mes."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0,
+								"misconception": "limits_never_wrong",
+								"why": {
+									"en": "Points beyond 3 steps are rare, but they do occur by chance: about once in 370 points.",
+									"es": "Los puntos más allá de 3 pasos son raros, pero ocurren por azar: cerca de uno de cada 370."
+								}
+							},
+							{
+								"near": 10.94,
+								"tolerance": 0.05,
+								"misconception": "wrong_column",
+								"why": {
+									"en": "That uses the points until a real shift is seen. For false alarms take the points between two of them when nothing has changed.",
+									"es": "Eso usa los puntos que faltan para ver un desplazamiento real. Para las falsas alarmas toma los puntos entre dos de ellas cuando nada ha cambiado."
+								}
+							}
+						]
+					},
+					{
+						"id": "false8",
+						"label": {
+							"en": "False alarms a month with rules 1 and 4",
+							"es": "Falsas alarmas al mes con las reglas 1 y 4"
+						},
+						"expect": {
+							"value": 3.1428
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "480 / 152.73 = 3.1 a month.",
+							"es": "480 / 152,73 = 3,1 al mes."
+						},
+						"errors": [
+							{
+								"near": 32.92,
+								"tolerance": 0.05,
+								"misconception": "wrong_column",
+								"why": {
+									"en": "That uses the points until a real shift is seen. For false alarms take the points between two of them when nothing has changed.",
+									"es": "Eso usa los puntos que faltan para ver un desplazamiento real. Para las falsas alarmas toma los puntos entre dos de ellas cuando nada ha cambiado."
+								}
+							}
+						]
+					},
+					{
+						"id": "miss1",
+						"label": {
+							"en": "Cost of one shift until rule 1 sees it ($)",
+							"es": "Costo de un desplazamiento hasta que lo ve la regla 1 ($)"
+						},
+						"expect": {
+							"value": 1316.7
+						},
+						"tolerance": 3,
+						"why": {
+							"en": "43.89 points x $30 = $1,317.",
+							"es": "43,89 puntos x 30 $ = 1.317 $."
+						},
+						"errors": [
+							{
+								"near": 11112.0,
+								"tolerance": 5,
+								"misconception": "wrong_column",
+								"why": {
+									"en": "That uses the points between false alarms. A shift of one step is seen after 43.89 points on average.",
+									"es": "Eso usa los puntos entre falsas alarmas. Un desplazamiento de un paso se ve tras 43,89 puntos en promedio."
+								}
+							},
+							{
+								"near": 30,
+								"tolerance": 0,
+								"misconception": "seen_at_once",
+								"why": {
+									"en": "A small shift is not seen at the next point. With rule 1 it takes almost 44 points on average.",
+									"es": "Un desplazamiento pequeño no se ve en el punto siguiente. Con la regla 1 tarda casi 44 puntos en promedio."
+								}
+							}
+						]
+					},
+					{
+						"id": "miss8",
+						"label": {
+							"en": "Cost of one shift until rules 1 and 4 see it ($)",
+							"es": "Costo de un desplazamiento hasta que lo ven las reglas 1 y 4 ($)"
+						},
+						"expect": {
+							"value": 437.4
+						},
+						"tolerance": 2,
+						"why": {
+							"en": "14.58 points x $30 = $437.",
+							"es": "14,58 puntos x 30 $ = 437 $."
+						},
+						"errors": [
+							{
+								"near": 240,
+								"tolerance": 0,
+								"misconception": "seen_at_once",
+								"why": {
+									"en": "Eight in a row is the least it can take. Points of a shifted process still fall on the other side now and then.",
+									"es": "Ocho seguidos es lo mínimo que puede tardar. Los puntos de un proceso desplazado aún caen a veces en el otro lado."
+								}
+							}
+						]
+					},
+					{
+						"id": "saved",
+						"label": {
+							"en": "What rule 4 saves in a month with one shift, after its extra false alarms ($)",
+							"es": "Lo que ahorra la regla 4 en un mes con un desplazamiento, descontadas sus falsas alarmas de más ($)"
+						},
+						"expect": {
+							"value": 768.49
+						},
+						"tolerance": 6,
+						"why": {
+							"en": "Shift: (43.89 - 14.58) x $30 = $879. Extra false alarms: (3.143 - 1.296) x $60 = $111. Left: about $768.",
+							"es": "Desplazamiento: (43,89 - 14,58) x 30 $ = 879 $. Falsas alarmas de más: (3,143 - 1,296) x 60 $ = 111 $. Quedan unos 768 $."
+						},
+						"errors": [
+							{
+								"near": 879.3,
+								"tolerance": 3,
+								"misconception": "false_alarm_free",
+								"why": {
+									"en": "That leaves out the extra false alarms. Each one costs $60 and some trust.",
+									"es": "Eso no descuenta las falsas alarmas de más. Cada una cuesta 60 $ y algo de confianza."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Rules for four charts",
+				"es": "Reglas para cuatro gráficos"
+			},
+			"brief": {
+				"en": "Four charts share one crew. Every alarm sends somebody to look, and after too many false ones nobody goes any more. Choose the rules for each chart and write why. The torque keeps wheels on, sales promised the fill weight, and you cannot have the best rules everywhere.",
+				"es": "Cuatro gráficos comparten un equipo. Cada alarma manda a alguien a mirar, y tras demasiadas falsas ya no va nadie. Elige las reglas de cada gráfico y escribe por qué. El par sujeta las ruedas, ventas prometió el peso de llenado, y no puedes tener las mejores reglas en todas partes."
+			},
+			"sheet": [
+				{
+					"en": "False alarms a month = points a month / points until a false signal.",
+					"es": "Falsas alarmas al mes = puntos al mes / puntos hasta una señal falsa."
+				},
+				{
+					"en": "Loss = points until the shift is seen x cost of a point.",
+					"es": "Pérdida = puntos hasta que se ve el desplazamiento x costo de un punto."
+				},
+				{
+					"en": "Points until a false signal: rule 1 alone 370.40; with rule 2 225.44; with rule 3 166.05; with rule 4 152.73.",
+					"es": "Puntos hasta una señal falsa: regla 1 sola 370,40; con la regla 2 225,44; con la regla 3 166,05; con la regla 4 152,73."
+				},
+				{
+					"en": "Points until a shift of 0.6 steps is seen: rule 1 alone 119.67; with rule 2 57.92; with rule 3 33.99; with rule 4 33.64.",
+					"es": "Puntos hasta ver un desplazamiento de 0,6 pasos: regla 1 sola 119,67; con la regla 2 57,92; con la regla 3 33,99; con la regla 4 33,64."
+				},
+				{
+					"en": "Points until a shift of 1 step is seen: rule 1 alone 43.89; with rule 2 20.01; with rule 3 12.66; with rule 4 14.58.",
+					"es": "Puntos hasta ver un desplazamiento de 1 paso: regla 1 sola 43,89; con la regla 2 20,01; con la regla 3 12,66; con la regla 4 14,58."
+				},
+				{
+					"en": "Points until a shift of 2 steps is seen: rule 1 alone 6.30; with rule 2 3.65; with rule 3 3.68; with rule 4 4.89.",
+					"es": "Puntos hasta ver un desplazamiento de 2 pasos: regla 1 sola 6,30; con la regla 2 3,65; con la regla 3 3,68; con la regla 4 4,89."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The size of the shift that matters and the cost of a point are estimates. The table holds for points that follow a normal curve and do not depend on each other.",
+				"es": "El tamaño del desplazamiento que importa y el costo de un punto son estimaciones. La tabla vale para puntos que siguen una curva normal y no dependen unos de otros."
+			},
+			"task": {
+				"type": "register",
+				"register": "choice",
+				"criteria": [
+					{
+						"id": "alarms",
+						"kind": "total",
+						"column": "rules",
+						"amounts": {
+							"torque": {
+								"one": 0.54,
+								"two": 0.887,
+								"four": 1.204,
+								"eight": 1.31
+							},
+							"fill": {
+								"one": 1.08,
+								"two": 1.774,
+								"four": 2.409,
+								"eight": 2.619
+							},
+							"label": {
+								"one": 1.08,
+								"two": 1.774,
+								"four": 2.409,
+								"eight": 2.619
+							},
+							"oven": {
+								"one": 0.54,
+								"two": 0.887,
+								"four": 1.204,
+								"eight": 1.31
+							}
+						},
+						"text": {
+							"en": "At most 5 false alarms a month over all four charts.",
+							"es": "Como máximo 5 falsas alarmas al mes entre los cuatro gráficos."
+						},
+						"why": {
+							"en": "With more than that the crew stops looking when it rings. Give up a rule where a missed shift costs little.",
+							"es": "Con más, el equipo deja de mirar cuando suena. Renuncia a una regla donde un desplazamiento sin ver cuesta poco."
+						},
+						"show": true,
+						"max": 5.0
+					},
+					{
+						"id": "missed",
+						"kind": "total",
+						"column": "rules",
+						"amounts": {
+							"torque": {
+								"one": 2194.5,
+								"two": 1000.5,
+								"four": 633.0,
+								"eight": 729.0
+							},
+							"fill": {
+								"one": 438.9,
+								"two": 200.1,
+								"four": 126.6,
+								"eight": 145.8
+							},
+							"label": {
+								"one": 31.5,
+								"two": 18.2,
+								"four": 18.4,
+								"eight": 24.4
+							},
+							"oven": {
+								"one": 598.4,
+								"two": 289.6,
+								"four": 170.0,
+								"eight": 168.2
+							}
+						},
+						"text": {
+							"en": "At most $1,400 lost when each process shifts once and nobody has seen it yet.",
+							"es": "Como máximo 1.400 $ perdidos si cada proceso se desplaza una vez y nadie lo ha visto todavía."
+						},
+						"why": {
+							"en": "Look where a point costs most and the shift is small: there a second rule earns the most.",
+							"es": "Mira dónde cuesta más cada punto y el desplazamiento es pequeño: ahí una segunda regla rinde más."
+						},
+						"show": true,
+						"max": 1400
+					},
+					{
+						"id": "reasons",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 12,
+						"text": {
+							"en": "Every row has a written reason.",
+							"es": "Cada fila tiene un motivo escrito."
+						},
+						"why": {
+							"en": "A choice with no written reason cannot be checked or defended by anyone else.",
+							"es": "Nadie más puede comprobar ni defender una elección sin un motivo escrito."
+						}
+					}
+				],
+				"rivals": [
+					{
+						"label": {
+							"en": "Rule 1 on every chart",
+							"es": "Regla 1 en todos los gráficos"
+						},
+						"cells": {
+							"torque.rules": "one",
+							"fill.rules": "one",
+							"label.rules": "one",
+							"oven.rules": "one"
+						}
+					},
+					{
+						"label": {
+							"en": "Rules 1 and 3 on every chart",
+							"es": "Reglas 1 y 3 en todos los gráficos"
+						},
+						"cells": {
+							"torque.rules": "four",
+							"fill.rules": "four",
+							"label.rules": "four",
+							"oven.rules": "four"
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 5,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the control sample in a laboratory",
+			"es": "Caso nuevo: la muestra de control de un laboratorio"
+		},
+		"brief": {
+			"en": "A hospital laboratory measures the same control sample every hour, four times each. A wrong reading reaches doctors and patients. No point has been outside the limits, so the laboratory says that all is well. Set the lower limit and the step, then apply rules 3 and 4 to the last 13 points.",
+			"es": "El laboratorio de un hospital mide cada hora la misma muestra de control, cuatro veces cada una. Una lectura equivocada llega a médicos y pacientes. Ningún punto ha salido de los límites, así que el laboratorio dice que todo va bien. Fija el límite inferior y el paso, y aplica después las reglas 3 y 4 a los 13 últimos puntos."
+		},
+		"sheet": [
+			{
+				"en": "Baseline: centre line 120.0 mg, average range 8.23 mg. A2 = 0.729 for four measurements.",
+				"es": "Base: línea central 120,0 mg, rango medio 8,23 mg. A2 = 0,729 para cuatro mediciones."
+			},
+			{
+				"en": "Points 1 to 13 (mg): 121.1, 118.9, 122.3, 119.2, 120.8, 118.4, 117.8, 119.5, 117.3, 117.6, 119.1, 118.7, 117.9",
+				"es": "Puntos 1 a 13 (mg): 121,1; 118,9; 122,3; 119,2; 120,8; 118,4; 117,8; 119,5; 117,3; 117,6; 119,1; 118,7; 117,9"
+			},
+			{
+				"en": "Rule 3: 4 of 5 points beyond 1 step on the same side. Rule 4: 8 points in a row on one side.",
+				"es": "Regla 3: 4 de 5 puntos más allá de 1 paso en el mismo lado. Regla 4: 8 puntos seguidos en un mismo lado."
+			},
+			{
+				"en": "Rules 1 and 4 together ring falsely once in 152.73 points.",
+				"es": "Las reglas 1 y 4 juntas suenan en falso una vez cada 152,73 puntos."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Nobody wrote down when a new bottle of reagent was opened.",
+			"es": "Nadie anotó cuándo se abrió un frasco nuevo de reactivo."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "lcl",
+					"label": {
+						"en": "Lower control limit (mg)",
+						"es": "Límite de control inferior (mg)"
+					},
+					"expect": {
+						"value": 114.0003
+					},
+					"tolerance": 0.03,
+					"why": {
+						"en": "120 - 0.729 x 8.23 = 114.0 mg.",
+						"es": "120 - 0,729 x 8,23 = 114,0 mg."
+					},
+					"errors": [
+						{
+							"near": 111.77,
+							"tolerance": 0.03,
+							"misconception": "range_is_limit",
+							"why": {
+								"en": "That uses the average range itself. Multiply it by A2 first.",
+								"es": "Eso usa el rango medio tal cual. Multiplícalo antes por A2."
+							}
+						}
+					]
+				},
+				{
+					"id": "step",
+					"label": {
+						"en": "One step (mg)",
+						"es": "Un paso (mg)"
+					},
+					"expect": {
+						"value": 1.9999
+					},
+					"tolerance": 0.02,
+					"why": {
+						"en": "(120.0 - 114.0) / 3 = 2.0 mg.",
+						"es": "(120,0 - 114,0) / 3 = 2,0 mg."
+					}
+				},
+				{
+					"id": "rule3",
+					"label": {
+						"en": "Point at which rule 3 gives its first signal (0 = never)",
+						"es": "Punto en el que la regla 3 da su primera señal (0 = nunca)"
+					},
+					"expect": {
+						"stat": "run_rule",
+						"args": [
+							[
+								121.1,
+								118.9,
+								122.3,
+								119.2,
+								120.8,
+								118.4,
+								117.8,
+								119.5,
+								117.3,
+								117.6,
+								119.1,
+								118.7,
+								117.9
+							],
+							120,
+							2,
+							3
+						]
+					},
+					"tolerance": 0,
+					"why": {
+						"en": "Beyond 1 step means below 118.0 mg. Points 7, 9, 10 and 13 lie there, but never four within five points: no signal.",
+						"es": "Más allá de 1 paso significa por debajo de 118,0 mg. Ahí están los puntos 7, 9, 10 y 13, pero nunca cuatro dentro de cinco puntos: ninguna señal."
+					}
+				},
+				{
+					"id": "rule4",
+					"label": {
+						"en": "Point at which rule 4 gives its first signal (0 = never)",
+						"es": "Punto en el que la regla 4 da su primera señal (0 = nunca)"
+					},
+					"expect": {
+						"stat": "run_rule",
+						"args": [
+							[
+								121.1,
+								118.9,
+								122.3,
+								119.2,
+								120.8,
+								118.4,
+								117.8,
+								119.5,
+								117.3,
+								117.6,
+								119.1,
+								118.7,
+								117.9
+							],
+							120,
+							2,
+							4
+						]
+					},
+					"tolerance": 0,
+					"why": {
+						"en": "Points 6 to 13 all lie below 120.0 mg. The eighth is point 13.",
+						"es": "Los puntos 6 a 13 están todos por debajo de 120,0 mg. El octavo es el punto 13."
+					},
+					"errors": [
+						{
+							"near": 6,
+							"tolerance": 0,
+							"misconception": "start_is_signal",
+							"why": {
+								"en": "That is where the row begins. The signal comes with the eighth point.",
+								"es": "Ahí empieza la fila. La señal llega con el octavo punto."
+							}
+						}
+					]
+				},
+				{
+					"id": "alarms",
+					"label": {
+						"en": "False alarms a month with rules 1 and 4, at 600 points a month",
+						"es": "Falsas alarmas al mes con las reglas 1 y 4, con 600 puntos al mes"
+					},
+					"expect": {
+						"value": 3.929
+					},
+					"tolerance": 0.05,
+					"why": {
+						"en": "600 / 152.73 = 3.9 a month.",
+						"es": "600 / 152,73 = 3,9 al mes."
+					},
+					"errors": [
+						{
+							"near": 0,
+							"tolerance": 0,
+							"misconception": "limits_never_wrong",
+							"why": {
+								"en": "Every rule rings now and then for nothing.",
+								"es": "Toda regla suena alguna vez por nada."
+							}
+						}
+					]
+				}
+			],
+			"charts": [
+				{
+					"kind": "line",
+					"title": {
+						"en": "The control sample, hour by hour",
+						"es": "La muestra de control, hora a hora"
+					},
+					"x": {
+						"en": "Point",
+						"es": "Punto"
+					},
+					"y": {
+						"en": "Mean (mg)",
+						"es": "Media (mg)"
+					},
+					"value": [
+						121.1,
+						118.9,
+						122.3,
+						119.2,
+						120.8,
+						118.4,
+						117.8,
+						119.5,
+						117.3,
+						117.6,
+						119.1,
+						118.7,
+						117.9
+					],
+					"lines": [
+						{
+							"name": {
+								"en": "Centre line",
+								"es": "Línea central"
+							},
+							"at": 120
+						},
+						{
+							"name": {
+								"en": "Your lower limit",
+								"es": "Tu límite inferior"
+							},
+							"at": "lcl",
+							"side": "lower"
+						}
+					]
+				}
+			]
+		}
+	},
+	"registers": {
+		"rules": {
+			"id": "rules",
+			"title": {
+				"en": "When does each rule give its first signal?",
+				"es": "¿Cuándo da cada regla su primera señal?"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "first",
+					"kind": "number",
+					"min": 0,
+					"max": 20,
+					"width": 150,
+					"label": {
+						"en": "At which point",
+						"es": "En qué punto"
+					}
+				},
+				{
+					"id": "delay",
+					"kind": "number",
+					"min": 0,
+					"max": 20,
+					"width": 200,
+					"label": {
+						"en": "Points since the change",
+						"es": "Puntos desde el cambio"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "one",
+					"label": {
+						"en": "Rule 1: 1 point beyond 3 steps",
+						"es": "Regla 1: 1 punto más allá de 3 pasos"
+					}
+				},
+				{
+					"id": "two",
+					"label": {
+						"en": "Rule 2: 2 of 3 beyond 2 steps, same side",
+						"es": "Regla 2: 2 de 3 más allá de 2 pasos, mismo lado"
+					}
+				},
+				{
+					"id": "four",
+					"label": {
+						"en": "Rule 3: 4 of 5 beyond 1 step, same side",
+						"es": "Regla 3: 4 de 5 más allá de 1 paso, mismo lado"
+					}
+				},
+				{
+					"id": "eight",
+					"label": {
+						"en": "Rule 4: 8 in a row on one side",
+						"es": "Regla 4: 8 seguidos en un mismo lado"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"one.first": {
+						"accept": [
+							20
+						],
+						"why": {
+							"en": "The first point beyond 53.0 g is point 20, with 53.4 g.",
+							"es": "El primer punto por encima de 53,0 g es el 20, con 53,4 g."
+						}
+					},
+					"two.first": {
+						"accept": [
+							17
+						],
+						"why": {
+							"en": "Points 15 (52.3 g) and 17 (52.4 g) lie above 52.0 g, within three points.",
+							"es": "Los puntos 15 (52,3 g) y 17 (52,4 g) están por encima de 52,0 g, dentro de tres puntos."
+						},
+						"errors": {
+							"4": {
+								"en": "Points 3 and 4 lie on opposite sides. Both must lie on the same side: that shows a shift, the other shows spread.",
+								"es": "Los puntos 3 y 4 están en lados opuestos. Los dos deben estar en el mismo lado: eso muestra un desplazamiento; lo otro, dispersión.",
+								"misconception": "either_side"
+							},
+							"15": {
+								"en": "That is where the pattern begins. On that day nobody could know it. The signal comes with the point that completes the pattern.",
+								"es": "Ahí empieza el patrón. Ese día nadie podía saberlo. La señal llega con el punto que completa el patrón.",
+								"misconception": "start_is_signal"
+							}
+						}
+					},
+					"four.first": {
+						"accept": [
+							14
+						],
+						"why": {
+							"en": "Of points 10 to 14, four lie above 51.0 g: 10, 12, 13 and 14.",
+							"es": "De los puntos 10 a 14, cuatro están por encima de 51,0 g: 10, 12, 13 y 14."
+						},
+						"errors": {
+							"15": {
+								"en": "Four of the last five is enough. They need not follow each other: points 10, 12, 13 and 14.",
+								"es": "Bastan cuatro de los cinco últimos. No tienen que ir seguidos: puntos 10, 12, 13 y 14.",
+								"misconception": "must_be_unbroken"
+							},
+							"10": {
+								"en": "That is where the pattern begins. On that day nobody could know it. The signal comes with the point that completes the pattern.",
+								"es": "Ahí empieza el patrón. Ese día nadie podía saberlo. La señal llega con el punto que completa el patrón.",
+								"misconception": "start_is_signal"
+							}
+						}
+					},
+					"eight.first": {
+						"accept": [
+							16
+						],
+						"why": {
+							"en": "Points 9 to 16 all lie above 50.0 g.",
+							"es": "Los puntos 9 a 16 están todos por encima de 50,0 g."
+						},
+						"errors": {
+							"9": {
+								"en": "That is where the pattern begins. On that day nobody could know it. The signal comes with the point that completes the pattern.",
+								"es": "Ahí empieza el patrón. Ese día nadie podía saberlo. La señal llega con el punto que completa el patrón.",
+								"misconception": "start_is_signal"
+							}
+						}
+					},
+					"one.delay": {
+						"accept": [
+							12
+						],
+						"why": {
+							"en": "Points 9 to 20 are 12 points.",
+							"es": "Del punto 9 al 20 hay 12 puntos."
+						},
+						"errors": {
+							"20": {
+								"en": "That counts from the first point on the chart. Count from point 9, the first one after the change: point 9 is 1.",
+								"es": "Eso cuenta desde el primer punto del gráfico. Cuenta desde el punto 9, el primero tras el cambio: el punto 9 es el 1.",
+								"misconception": "delay_from_start"
+							}
+						}
+					},
+					"two.delay": {
+						"accept": [
+							9
+						],
+						"why": {
+							"en": "Points 9 to 17 are 9 points.",
+							"es": "Del punto 9 al 17 hay 9 puntos."
+						},
+						"errors": {
+							"17": {
+								"en": "That counts from the first point on the chart. Count from point 9, the first one after the change: point 9 is 1.",
+								"es": "Eso cuenta desde el primer punto del gráfico. Cuenta desde el punto 9, el primero tras el cambio: el punto 9 es el 1.",
+								"misconception": "delay_from_start"
+							}
+						}
+					},
+					"four.delay": {
+						"accept": [
+							6
+						],
+						"why": {
+							"en": "Points 9 to 14 are 6 points.",
+							"es": "Del punto 9 al 14 hay 6 puntos."
+						},
+						"errors": {
+							"14": {
+								"en": "That counts from the first point on the chart. Count from point 9, the first one after the change: point 9 is 1.",
+								"es": "Eso cuenta desde el primer punto del gráfico. Cuenta desde el punto 9, el primero tras el cambio: el punto 9 es el 1.",
+								"misconception": "delay_from_start"
+							}
+						}
+					},
+					"eight.delay": {
+						"accept": [
+							8
+						],
+						"why": {
+							"en": "Points 9 to 16 are 8 points.",
+							"es": "Del punto 9 al 16 hay 8 puntos."
+						},
+						"errors": {
+							"16": {
+								"en": "That counts from the first point on the chart. Count from point 9, the first one after the change: point 9 is 1.",
+								"es": "Eso cuenta desde el primer punto del gráfico. Cuenta desde el punto 9, el primero tras el cambio: el punto 9 es el 1.",
+								"misconception": "delay_from_start"
+							}
+						}
+					}
+				}
+			}
+		},
+		"choice": {
+			"id": "choice",
+			"title": {
+				"en": "Which rules on which chart?",
+				"es": "¿Qué reglas en qué gráfico?"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "rules",
+					"kind": "choice",
+					"width": 190,
+					"label": {
+						"en": "Rules in use",
+						"es": "Reglas en uso"
+					},
+					"choices": [
+						{
+							"id": "one",
+							"label": {
+								"en": "Rule 1 alone",
+								"es": "Regla 1 sola"
+							}
+						},
+						{
+							"id": "two",
+							"label": {
+								"en": "Rules 1 and 2",
+								"es": "Reglas 1 y 2"
+							}
+						},
+						{
+							"id": "four",
+							"label": {
+								"en": "Rules 1 and 3",
+								"es": "Reglas 1 y 3"
+							}
+						},
+						{
+							"id": "eight",
+							"label": {
+								"en": "Rules 1 and 4",
+								"es": "Reglas 1 y 4"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 300,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "torque",
+					"label": {
+						"en": "Wheel bolt torque: 200 points, shift of 1 step, $50 a point",
+						"es": "Par de los tornillos de rueda: 200 puntos, desplazamiento de 1 paso, 50 $ por punto"
+					}
+				},
+				{
+					"id": "fill",
+					"label": {
+						"en": "Fill weight: 400 points, shift of 1 step, $10 a point",
+						"es": "Peso de llenado: 400 puntos, desplazamiento de 1 paso, 10 $ por punto"
+					}
+				},
+				{
+					"id": "label",
+					"label": {
+						"en": "Label position: 400 points, shift of 2 steps, $5 a point",
+						"es": "Posición de la etiqueta: 400 puntos, desplazamiento de 2 pasos, 5 $ por punto"
+					}
+				},
+				{
+					"id": "oven",
+					"label": {
+						"en": "Oven temperature: 200 points, shift of 0.6 steps, $5 a point",
+						"es": "Temperatura del horno: 200 puntos, desplazamiento de 0,6 pasos, 5 $ por punto"
+					}
+				}
+			]
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "limits",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The limits come from the wrong subgroups or the wrong formula.",
+							"es": "Los límites salen de los subgrupos equivocados o de una fórmula equivocada."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Sets both limits from the normal process.",
+							"es": "Fija los dos límites a partir del proceso normal."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.ucl",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.lcl",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also has the centre, the range and the step right.",
+							"es": "Además acierta el centro, el rango y el paso."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "rules",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The rules are not applied as written.",
+							"es": "Las reglas no se aplican como están escritas."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Finds the first signal of rules 1, 3 and 4.",
+							"es": "Encuentra la primera señal de las reglas 1, 3 y 4."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.one.first",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.eight.first",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.four.first",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Finds every signal and how late each one comes.",
+							"es": "Encuentra todas las señales y cuánto tarda cada una."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "price",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Sees only the alarms or only the shifts.",
+							"es": "Ve solo las alarmas o solo los desplazamientos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Works out both the false alarms and the cost of a shift.",
+							"es": "Calcula tanto las falsas alarmas como el costo de un desplazamiento."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.false1",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.miss1",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also says in dollars whether the extra rule pays.",
+							"es": "Además dice en dólares si la regla de más compensa."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The plan breaks one of the two limits.",
+							"es": "El plan rompe uno de los dos límites."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Keeps the false alarms within the limit and sees the costly shifts in time.",
+							"es": "Mantiene las falsas alarmas dentro del límite y ve a tiempo los desplazamientos caros."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.alarms",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.missed",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also gives a reason for each chart.",
+							"es": "Además da un motivo para cada gráfico."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.alarms",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.reasons",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.missed",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 75,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "limits",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.lcl",
+								"eq": true
+							},
+							{
+								"metric": "ok.step",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "rules",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.rule3",
+								"eq": true
+							},
+							{
+								"metric": "ok.rule4",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "price",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.alarms",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "keep_upset",
+			"title": {
+				"en": "Every subgroup belongs in the baseline",
+				"es": "Todo subgrupo pertenece a la base"
+			},
+			"explain": {
+				"en": "An upset whose cause is known and gone makes the limits too wide. Take it out and write down why.",
+				"es": "Un incidente cuya causa se conoce y ya no existe ensancha demasiado los límites. Quítalo y anota por qué."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.keep_upset",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "trim_high",
+			"title": {
+				"en": "Take out whatever looks high",
+				"es": "Quitar todo lo que parezca alto"
+			},
+			"explain": {
+				"en": "Without a cause a high point is part of the process. Taking it out makes the limits too tight and the alarms false.",
+				"es": "Sin una causa, un punto alto es parte del proceso. Quitarlo estrecha demasiado los límites y crea falsas alarmas."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.trim_high",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "range_is_limit",
+			"title": {
+				"en": "The average range is the distance to the limit",
+				"es": "El rango medio es la distancia al límite"
+			},
+			"explain": {
+				"en": "Means vary less than single jars. The factor A2 turns the range into the distance for means.",
+				"es": "Las medias varían menos que los frascos sueltos. El factor A2 convierte el rango en la distancia para medias."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.range_is_limit",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "either_side",
+			"title": {
+				"en": "Two far points are a signal, on any side",
+				"es": "Dos puntos lejanos son una señal, en cualquier lado"
+			},
+			"explain": {
+				"en": "Rules 2 and 3 count points on the same side only.",
+				"es": "Las reglas 2 y 3 solo cuentan puntos en el mismo lado."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.either_side",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "must_be_unbroken",
+			"title": {
+				"en": "The points must follow each other",
+				"es": "Los puntos tienen que ir seguidos"
+			},
+			"explain": {
+				"en": "Four of the last five may have one other point between them.",
+				"es": "Cuatro de los cinco últimos pueden tener otro punto en medio."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.must_be_unbroken",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "start_is_signal",
+			"title": {
+				"en": "The signal is where the pattern begins",
+				"es": "La señal está donde empieza el patrón"
+			},
+			"explain": {
+				"en": "The pattern is only complete at its last point. That is when somebody can act.",
+				"es": "El patrón solo está completo en su último punto. Es entonces cuando alguien puede actuar."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.start_is_signal",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "delay_from_start",
+			"title": {
+				"en": "The delay counts from the first point of the chart",
+				"es": "El retraso se cuenta desde el primer punto del gráfico"
+			},
+			"explain": {
+				"en": "Count from the first point after the change.",
+				"es": "Cuenta desde el primer punto tras el cambio."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.delay_from_start",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "limits_never_wrong",
+			"title": {
+				"en": "A point beyond a limit is always real",
+				"es": "Un punto fuera del límite siempre es real"
+			},
+			"explain": {
+				"en": "Chance alone puts a point beyond 3 steps about once in 370.",
+				"es": "El azar por sí solo pone un punto más allá de 3 pasos cerca de una vez de cada 370."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.limits_never_wrong",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "wrong_column",
+			"title": {
+				"en": "The points between false alarms and the points until a shift is seen are the same",
+				"es": "Los puntos entre falsas alarmas y los puntos hasta ver un desplazamiento son lo mismo"
+			},
+			"explain": {
+				"en": "The first should be long, the second short. A rule makes both shorter.",
+				"es": "Los primeros deben ser muchos y los segundos pocos. Una regla acorta ambos."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.wrong_column",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "seen_at_once",
+			"title": {
+				"en": "A chart sees a shift at once",
+				"es": "Un gráfico ve un desplazamiento enseguida"
+			},
+			"explain": {
+				"en": "A shift of one step takes almost 44 points with rule 1 alone.",
+				"es": "Un desplazamiento de un paso tarda casi 44 puntos con la regla 1 sola."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.seen_at_once",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "false_alarm_free",
+			"title": {
+				"en": "An extra rule costs nothing",
+				"es": "Una regla de más no cuesta nada"
+			},
+			"explain": {
+				"en": "Every rule adds false alarms. They cost time, and after a while nobody looks any more.",
+				"es": "Cada regla añade falsas alarmas. Cuestan tiempo y, al cabo de un rato, ya nadie mira."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.false_alarm_free",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "rule1_is_enough",
+			"title": {
+				"en": "Rule 1 is enough for the most important chart",
+				"es": "La regla 1 basta para el gráfico más importante"
+			},
+			"explain": {
+				"en": "The torque loses $50 with every point. Rule 1 alone needs almost 44 points to see a shift of one step.",
+				"es": "El par pierde 50 $ con cada punto. La regla 1 sola necesita casi 44 puntos para ver un desplazamiento de un paso."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.torque.rules",
+						"eq": "one"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 120,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Recall QU1: what do the limits say, and what do they not say? Collect stories of alarms that nobody believed.",
+					"es": "Recuerda QU1: ¿qué dicen los límites y qué no dicen? Recoge historias de alarmas que nadie creyó."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 1 alone, then compare which subgroups were taken out and why.",
+					"es": "Caso 1 de forma individual; después se compara qué subgrupos se quitaron y por qué."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 2 in groups of four, one rule for each person. The first to see a signal calls out the point.",
+					"es": "Caso 2 en grupos de cuatro, una regla por persona. Quien ve primero una señal dice el punto en voz alta."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 3 in pairs: one counts the false alarms, the other the missed shift.",
+					"es": "Caso 3 en parejas: una persona cuenta las falsas alarmas y la otra el desplazamiento sin ver."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 4 in groups. Each group defends one chart, then the crew's limit is shared out.",
+					"es": "Caso 4 en grupos. Cada grupo defiende un gráfico; después se reparte el límite del equipo."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone, then talk about what the laboratory should tell the doctors.",
+					"es": "Caso nuevo de forma individual; después se habla de lo que el laboratorio debería decir a los médicos."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "When was the last alarm at your site that everybody ignored? Which rule or limit caused it?",
+				"es": "¿Cuándo fue la última alarma de tu centro que todos ignoraron? ¿Qué regla o límite la causó?"
+			},
+			{
+				"en": "Who may take a subgroup out of the baseline, and what must be written down?",
+				"es": "¿Quién puede quitar un subgrupo de la base y qué hay que anotar?"
+			},
+			{
+				"en": "With more points a month the same rules ring more often. What would you change first: the rules, the number of points or the crew?",
+				"es": "Con más puntos al mes las mismas reglas suenan más. ¿Qué cambiarías primero: las reglas, el número de puntos o el equipo?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Statistical process control; quality engineering; operations management",
+				"es": "Control estadístico de procesos; ingeniería de la calidad; gestión de operaciones"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Leavengood, S. and Reeb, J. E. (Oregon State University), Statistical Process Control, Part 7: Variables Control Charts, Oregon State University Extension EM 9109, May 2015, Tables 3 to 7 and Figure 5",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Hardt, D. and Boning, D. (Massachusetts Institute of Technology), 2.830J Control of Manufacturing Processes, Spring 2008, Lecture 7: Shewhart SPC and Process Capability, MIT OpenCourseWare, slides 20 to 32",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Durtka, S. (Montana State University), Simulation Study of Average Run Lengths in Statistical Process Control, master's writing project, 4 May 2018, section 2.2 and Table 1",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Knoth, S., R package spc, help page xshewhartrunsrules.arl, which prints the original results of Champ, C. W. and Woodall, W. H., 'Exact Results for Shewhart Control Charts with Supplementary Runs Rules', Technometrics 29, 1987, Table 1 (the article itself was not opened)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 6.3.2 'What are Variables Control Charts?' (the Western Electric rules)",
+				"status": "confirmed"
+			}
+		]
+	},
+	"floor_task": {
+		"en": "Open \"Menu\", then \"Safety and quality desk\", then \"Quality gates\". Set up a gate, and appoint a quality lead if nobody holds that authority. Once tests are recorded, change the baseline and the subgroup size of its chart, and see which signals come and go. Which setting would you defend?",
+		"es": "Abre «Menú», luego «Mesa de seguridad y calidad» y luego «Controles de calidad». Prepara un control y nombra a alguien responsable de calidad si nadie tiene esa autoridad. Cuando haya pruebas registradas, cambia la línea base y el tamaño de subgrupo de su gráfico y mira qué señales aparecen y cuáles desaparecen. ¿Qué ajuste defenderías?"
+	}
+}
