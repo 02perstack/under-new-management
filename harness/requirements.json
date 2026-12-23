@@ -26365,7 +26365,7 @@
   {
     "id": "ACC-4623",
     "description": "Method module WA2: batch, wave and zone picking on the same map",
-    "acceptance": "planning_warehouse_modules_tests.gd: the module says its figures are its own and every one is recomputed; three different round plans pass, and plans that walk too far, overfill the cart or miss the 10:00 lorry fail; the map equals that of WA1.",
+    "acceptance": "planning_warehouse_modules_tests.gd: case 2 is a published Erasmus University example; its order sizes, the times 102 and 58 seconds, the four and three rounds and 16 of the 17 printed savings come out of its map. The other cases say their figures are their own and every one is recomputed; three different round plans pass, and plans that walk too far, overfill the cart or miss the 10:00 lorry fail.",
     "release": "v1",
     "owner": "Training",
     "status": "implemented",
@@ -26391,6 +26391,22 @@
     ],
     "tests": [
       "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None planned."
+  },
+  {
+    "id": "ACC-4625",
+    "description": "Method lessons: feedback names the question",
+    "acceptance": "module_player_tests.gd: a marked number is named by its question in the player's language, not by its data name, and a failed plan without costs is not called cheap.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "game/ui/module_player.gd"
+    ],
+    "tests": [
+      "tests/module_player_tests.gd"
     ],
     "dependencies": [],
     "next_action": "None planned."

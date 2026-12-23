@@ -10,6 +10,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 - Five more jobs can be played, as drafts that no one in the job has checked: operations director, chief financial officer, chief commercial officer, chief technology officer and board director. Each has five decisions over two or three days, and a debrief that tells what you could not see.
 - All 32 hazard lessons are now played, not only written: after you choose, a chart shows what each response measured, such as minutes worked beside the hazard, minutes stopped and work done. The answer now comes first, and a small window no longer folds the case away.
 - Four new method lessons under Learn → Method modules: material requirements (PR3), master schedule with frozen weeks (PR2), slotting (WA1) and picking methods (WA2). In each one you build the plan, and any plan that keeps to the limits passes.
+- Method lessons name the question in their feedback, instead of a short data name.
 - Maintenance lessons name a mistake only when you make it, and no longer blame a blank page.
 - The TPM lesson now shows which losses, OEE and money moved a quarter after the plan.
 - The energy isolation lesson asks you to find every energy source on a press.
