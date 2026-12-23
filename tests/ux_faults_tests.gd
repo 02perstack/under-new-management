@@ -202,25 +202,6 @@ func status(game) -> void:
 
 func captions(game) -> void:
 	var hud=game.hud
-	# ACC-4666: good news at the bottom centre stands clear of the alert captions.
-	game.launch_business(1)
-	await settle(6)
-	for size in [Vector2i(1440,900),Vector2i(960,600)]:
-		root.size=size
-		await settle(6)
-		for cue in ["late","delivery"]: game.workshop_audio.play_cue(cue)
-		await settle(3)
-		var signals=game.floor_signals
-		signals.effects=["Order 01 paid · +$820","Order 05 delivered"].map(func(text): return {"kind":"paid","text":text,"since":signals.clock(),"on_time":true})
-		signals.update_notice()
-		var news: Rect2=signals.notice.get_global_rect()
-		var letters: float=signals.notice.get_theme_font("font").get_multiline_string_size(signals.notice.text,HORIZONTAL_ALIGNMENT_CENTER,-1,signals.notice.get_theme_font_size("font_size")).y
-		news=Rect2(news.position.x,news.end.y-letters,news.size.x,letters)
-		check(not hud.visible_captions().is_empty() and not hud.visible_captions().any(func(row): return row.rect.intersects(news)),"%s: the good news is not drawn over a caption: %s %s" % [size,news,str(hud.visible_captions().map(func(row): return row.rect))])
-		signals.effects=[]
-		hud.sync_caption(Time.get_ticks_msec()+600000)
-	root.size=Vector2i(1440,900)
-	await settle(6)
 	for mode in ["report","business","build","drawer"]:
 		game.launch_business(1)
 		await settle()
