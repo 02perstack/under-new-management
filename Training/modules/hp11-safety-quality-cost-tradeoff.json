@@ -887,6 +887,37 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "gate_for_sale",
+			"title": {
+				"en": "Enough money can buy a safety gate",
+				"es": "Con suficiente dinero se puede comprar una puerta de seguridad"
+			},
+			"explain": {
+				"en": "A gate is yes or no. An option that fails it is out before any money is counted, whatever premium it brings.",
+				"es": "Una puerta es sí o no. La opción que no la pasa queda fuera antes de contar el dinero, traiga la prima que traiga."
+			},
+			"exposed_by": [
+				"s2",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "run_all_today"
+					},
+					{
+						"metric": "pick.bypass.do",
+						"eq": "yes"
+					},
+					{
+						"metric": "pick.skip.do",
+						"eq": "yes"
+					}
+				]
+			}
 		}
 	],
 	"instructor": {

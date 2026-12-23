@@ -75,6 +75,14 @@
 			"url": "https://ocw.mit.edu/courses/esd-260j-logistics-systems-fall-2006/107446a7d15453bf194f05a4c6098c93_lect3.pdf",
 			"jurisdiction": "United States",
 			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Drane, M. and Faramarzi, H. (Seneca College), Introduction to Operations Management, section 3.6 'Time series methods', Business LibreTexts copy (no edition printed)",
+			"status": "confirmed",
+			"type": "open textbook",
+			"url": "https://biz.libretexts.org/Bookshelves/Management/Introduction_to_Operations_Management/03%3A_Forecasting/3.06%3A_Time_Series_Methods",
+			"jurisdiction": "Canada",
+			"checked": "2026-12-23"
 		}
 	],
 	"scope": {
@@ -973,13 +981,18 @@
 				"es": "Las promociones, faltantes y eventos únicos distorsionan el historial. Corrígelos o márcalos antes de pronosticar y anota por qué."
 			},
 			"exposed_by": [
-				"s3"
+				"s3",
+				"s5"
 			],
 			"detect": {
 				"any": [
 					{
 						"metric": "misconception.outlier_kept",
 						"eq": true
+					},
+					{
+						"metric": "pick.pump.data",
+						"eq": "raw"
 					}
 				]
 			}
@@ -1064,6 +1077,14 @@
 			{
 				"cite": "Caplice, C. (Massachusetts Institute of Technology), ESD.260J Logistics Systems, Fall 2006, Lecture 3 'Demand forecasting I: time series analysis' (MIT OpenCourseWare)",
 				"status": "confirmed"
+			},
+			{
+				"cite": "Drane, M. and Faramarzi, H. (Seneca College), Introduction to Operations Management, section 3.6 'Time series methods', Business LibreTexts copy (no edition printed)",
+				"status": "confirmed",
+				"type": "open textbook",
+				"url": "https://biz.libretexts.org/Bookshelves/Management/Introduction_to_Operations_Management/03%3A_Forecasting/3.06%3A_Time_Series_Methods",
+				"jurisdiction": "Canada",
+				"checked": "2026-12-23"
 			}
 		],
 		"course_topics": [

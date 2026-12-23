@@ -75,6 +75,14 @@
 			"url": "https://www.kellogg.northwestern.edu/faculty/chopra/htm/research/lead-timejuly31-2003.pdf",
 			"jurisdiction": "United States",
 			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Brigham Young University-Idaho, 'Inventory Management', course chapter (no author, edition or year printed)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://books.byui.edu/docx/12405",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
 		}
 	],
 	"scope": {
@@ -1387,6 +1395,14 @@
 			{
 				"cite": "Chopra, S. (Northwestern University), Reinhardt, G. (DePaul) and Dada, M. (Purdue), 'The effect of lead time uncertainty on safety stocks', Decision Sciences 35(1), 2004, pp. 1-24; text read: the authors' manuscript of 2003, sections 1-2 and 4",
 				"status": "confirmed"
+			},
+			{
+				"cite": "Brigham Young University-Idaho, 'Inventory Management', course chapter (no author, edition or year printed)",
+				"status": "confirmed",
+				"type": "university",
+				"url": "https://books.byui.edu/docx/12405",
+				"jurisdiction": "United States",
+				"checked": "2026-12-23"
 			}
 		],
 		"course_topics": [

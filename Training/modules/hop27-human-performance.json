@@ -120,6 +120,10 @@
 			{
 				"en": "Five factors per case, where a real case has many linked ones. The classifications are a teaching view for a subject expert to check.",
 				"es": "Cinco factores por caso, cuando un caso real tiene muchos vinculados. Las clasificaciones son una visión didáctica que debe revisar un experto."
+			},
+			{
+				"en": "The method has no calculation, so nothing here is computed: the published examples are sorted, not worked out. It stops working when nobody will say what really happened, or when the evidence was cleared before anyone looked.",
+				"es": "El método no tiene cálculo, así que aquí no se calcula nada: los ejemplos publicados se clasifican, no se resuelven. Deja de servir cuando nadie cuenta lo que pasó de verdad, o cuando la evidencia se retiró antes de mirar."
 			}
 		]
 	},
@@ -1329,17 +1333,39 @@
 			},
 			"exposed_by": [
 				"s2",
-				"a1"
+				"a1",
+				"f1"
 			],
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.blame.use",
-						"eq": false
+						"metric": "pick.blame.use",
+						"eq": "do"
 					},
 					{
-						"metric": "crit.fatal",
-						"eq": false
+						"metric": "pick.lockout.action",
+						"in": [
+							"retrain",
+							"warn"
+						]
+					},
+					{
+						"metric": "pick.reports.action",
+						"in": [
+							"retrain",
+							"warn"
+						]
+					},
+					{
+						"metric": "pick.tool.action",
+						"in": [
+							"retrain",
+							"warn"
+						]
+					},
+					{
+						"metric": "choice",
+						"eq": "discipline"
 					}
 				]
 			}
@@ -1360,8 +1386,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.declare_safe.use",
-						"eq": false
+						"metric": "pick.declare_safe.use",
+						"eq": "do"
 					}
 				]
 			}
@@ -1377,13 +1403,46 @@
 				"es": "Vienen de decisiones anteriores y pueden corregirse antes de que nadie se equivoque."
 			},
 			"exposed_by": [
-				"o1"
+				"o1",
+				"s1"
 			],
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.pressure.kind",
-						"eq": false
+						"metric": "pick.pressure.kind",
+						"eq": "active"
+					},
+					{
+						"metric": "pick.staff.kind",
+						"eq": "active"
+					},
+					{
+						"metric": "pick.alarm.kind",
+						"eq": "active"
+					},
+					{
+						"metric": "pick.procedure.kind",
+						"eq": "active"
+					},
+					{
+						"metric": "pick.design.kind",
+						"eq": "active"
+					},
+					{
+						"metric": "pick.tool_down.source",
+						"eq": "individual"
+					},
+					{
+						"metric": "pick.deadlines.source",
+						"eq": "individual"
+					},
+					{
+						"metric": "pick.instruction.source",
+						"eq": "individual"
+					},
+					{
+						"metric": "pick.no_check.source",
+						"eq": "individual"
 					}
 				]
 			}

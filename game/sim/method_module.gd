@@ -110,7 +110,7 @@ static func check_task(module: Dictionary, scenario_id: String, response: Dictio
 			for o in task.get("options",[]):
 				if str(o.id)==chosen:
 					var top: int=task.options.map(func(x): return int(x.level)).max()
-					return {"metrics":{"decision_level":int(o.level),"ok.choice":int(o.level)==top,"complete":true},"items":[{"id":"choice","ok":int(o.level)==top,"explain":Text.pick(o.get("why",""),lang)}]}
+					return {"metrics":{"choice":chosen,"decision_level":int(o.level),"ok.choice":int(o.level)==top,"complete":true},"items":[{"id":"choice","ok":int(o.level)==top,"explain":Text.pick(o.get("why",""),lang)}]}
 			return {"metrics":{"complete":false,"ok.choice":false},"items":[{"id":"choice","ok":false,"explain":Text.pick({"en":"Not answered.","es":"Sin responder."},lang)}]}
 	return {"metrics":{},"items":[]}
 

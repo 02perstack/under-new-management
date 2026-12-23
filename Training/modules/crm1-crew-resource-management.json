@@ -129,6 +129,32 @@
 				"type": "calculation",
 				"items": [
 					{
+						"id": "received",
+						"label": {
+							"en": "Call-outs the study can show were received, Härgestam",
+							"es": "Avisos que el estudio puede mostrar que se recibieron, Härgestam"
+						},
+						"expect": {
+							"value": 45
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "Only the 45 closed loops were repeated back and confirmed. The other 274 were said; nobody can show they were heard.",
+							"es": "Solo los 45 bucles cerrados se repitieron y confirmaron. Los otros 274 se dijeron; nadie puede mostrar que se oyeran."
+						},
+						"errors": [
+							{
+								"near": 319,
+								"tolerance": 0.5,
+								"misconception": "said_is_heard",
+								"why": {
+									"en": "319 is every message that was said. Saying it does not show that anyone received it.",
+									"es": "319 son todos los mensajes dichos. Decirlos no muestra que alguien los recibiera."
+								}
+							}
+						]
+					},
+					{
 						"id": "closed_share",
 						"label": {
 							"en": "Call-outs that became a closed loop, Härgestam (%)",
@@ -146,7 +172,6 @@
 							{
 								"near": 12.4,
 								"tolerance": 0.2,
-								"misconception": "added_totals",
 								"why": {
 									"en": "45 of 364 adds the loops to the call-outs. The loops are already among the call-outs counted.",
 									"es": "45 de 364 suma los bucles a los avisos. La cifra publicada divide entre los 319 avisos."
@@ -155,7 +180,6 @@
 							{
 								"near": 85.9,
 								"tolerance": 0.2,
-								"misconception": "open_loops",
 								"why": {
 									"en": "That is the share left open.",
 									"es": "Esa es la parte que quedó abierta."
@@ -692,6 +716,10 @@
 								{
 									"metric": "o1:ok.blood_closed",
 									"eq": true
+								},
+								{
+									"metric": "o1:ok.received",
+									"eq": true
 								}
 							]
 						}
@@ -869,16 +897,36 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "misconception.added_totals",
+						"metric": "misconception.said_is_heard",
 						"eq": true
 					},
 					{
-						"metric": "misconception.open_loops",
-						"eq": true
+						"metric": "pick.first.how",
+						"in": [
+							"once",
+							"assume"
+						]
 					},
 					{
-						"metric": "crit.loop",
-						"eq": false
+						"metric": "pick.query.how",
+						"in": [
+							"once",
+							"assume"
+						]
+					},
+					{
+						"metric": "pick.crane.how",
+						"in": [
+							"once",
+							"assume"
+						]
+					},
+					{
+						"metric": "pick.brief.how",
+						"in": [
+							"once",
+							"assume"
+						]
 					}
 				]
 			}
@@ -901,8 +949,12 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "decision_level",
-						"eq": 0
+						"metric": "choice",
+						"in": [
+							"lead_decides",
+							"proceed_on_report",
+							"restart_on_board"
+						]
 					}
 				]
 			}
@@ -918,17 +970,32 @@
 				"es": "Hasta que la comprobación responda, la retención sigue y nadie sin autoridad la levanta."
 			},
 			"exposed_by": [
-				"a1"
+				"s2",
+				"a1",
+				"f1"
 			],
 			"detect": {
 				"any": [
 					{
-						"metric": "crit.check",
-						"eq": false
+						"metric": "choice",
+						"in": [
+							"escalate_and_wait",
+							"restart_with_observer"
+						]
 					},
 					{
-						"metric": "crit.release",
-						"eq": false
+						"metric": "pick.crane.how",
+						"in": [
+							"once",
+							"assume"
+						]
+					},
+					{
+						"metric": "pick.crane.who",
+						"in": [
+							"lead",
+							"s2"
+						]
 					}
 				]
 			}

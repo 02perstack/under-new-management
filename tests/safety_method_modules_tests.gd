@@ -292,8 +292,8 @@ func run() -> void:
 	var report: Dictionary=Module.scenario(sa4,"r1")
 	check(report.brief.en.contains("15 people") and report.brief.en.contains("180") and JSON.stringify(report.sheet).contains("39 consecutive days"),"SA4: the report's printed figures")
 	var traced: Dictionary=right_response(sa4,"r1")
-	traced.state.cells["f_board.failure"]="fatigue"
-	check(Rubric.misconceptions(sa4,play(sa4,{"r1":traced}),"en").any(func(x): return x.id=="frontline_cause"),"SA4: a finding traced to the wrong failure is named")
+	traced.state.cells["f_board.failure"]="operators"
+	check(Rubric.misconceptions(sa4,play(sa4,{"r1":traced}),"en").any(func(x): return x.id=="frontline_cause"),"SA4: a finding blamed on the front line is named")
 	# SA1: the module's numbers are the hazard model's own.
 	var g: Dictionary=Hazards.KINDS.guarding.controls
 	check(int(g.interlock.reduction)==85 and int(g.guard_check.reduction)==35 and int(g.interlock.cost)==1500,"SA1 s1 uses the sim's guarding controls")

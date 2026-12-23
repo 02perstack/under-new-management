@@ -75,6 +75,14 @@
 			"url": "https://ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/06b2ce70ad26ae3d3be8d94145495be6_MIT15_401F08_lec18.pdf",
 			"jurisdiction": "United States",
 			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Pennsylvania State University, EME 801 Energy Markets, Policy, and Regulation, 'Project Decision Metrics: Internal Rate of Return' (no author or year shown)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://courses.ems.psu.edu/eme801/book/export/html/559",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
 		}
 	],
 	"scope": {
@@ -1174,6 +1182,14 @@
 			{
 				"cite": "Lo, A. W. (Massachusetts Institute of Technology), 15.401 Finance Theory I, Lectures 18-20: Capital Budgeting, 2007-2008 slides (MIT OpenCourseWare, Fall 2008), Alternatives to the NPV Rule",
 				"status": "confirmed"
+			},
+			{
+				"cite": "Pennsylvania State University, EME 801 Energy Markets, Policy, and Regulation, 'Project Decision Metrics: Internal Rate of Return' (no author or year shown)",
+				"status": "confirmed",
+				"type": "university",
+				"url": "https://courses.ems.psu.edu/eme801/book/export/html/559",
+				"jurisdiction": "United States",
+				"checked": "2026-12-23"
 			}
 		],
 		"course_topics": [

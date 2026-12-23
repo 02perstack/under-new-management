@@ -145,11 +145,17 @@ func human_performance() -> void:
 		var good: Dictionary=Rubric.evaluate(m,book_of(m,responses),"en")
 		check(good.status=="passed" and is_equal_approx(good.pct,100.0),id+": the right work passes at 100%: "+str(good.status)+" "+str(good.pct))
 		check(Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": right work shows no misconception "+str(Rubric.misconceptions(m,book_of(m,responses),"en")))
+		for plan in cases[id].good: check(Rubric.misconceptions(m,book_of(m,{"a1":careful(m,Module.scenario(m,"a1"),plan)}),"en").is_empty(),id+": a sound plan names no misconception")
 		var other: Dictionary=Module.check_task(m,"a1",careful(m,Module.scenario(m,"a1"),cases[id].good[1]),"en").metrics
 		check(other.keys().filter(func(k): return k.begins_with("crit.")).all(func(k): return other[k]),id+": a second plan passes too")
 		check(cases[id].good[0]!=cases[id].good[1],id+": the second plan is a different plan, not the first one in another order")
 		responses.a1=careful(m,Module.scenario(m,"a1"),cases[id].unsafe)
 		check(Rubric.evaluate(m,book_of(m,responses),"en").status=="not_passed" and not Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": the unsafe plan fails and is named")
+	# HP2: the two counts follow from the shift log the learner reads.
+	var shifts: Dictionary=Module.scenario(Module.load_file(Module.DIR+"hp27-safety-ii-resilience.json").module,"s1")
+	var minutes:=RegEx.create_from_string("(\\d+) minutes left")
+	var log_lines: Array=shifts.sheet.map(func(l): return str(l.en)).filter(func(l): return l.begins_with("Shift "))
+	check(log_lines.size()==10 and log_lines.filter(func(l): return "approved" in l).size()==Module.expected_value(shifts.task.items[0]) and log_lines.filter(func(l): return int(minutes.search(l).get_string(1))<30).size()==Module.expected_value(shifts.task.items[1]),"HP2: the log gives 7 approved changes and 3 thin shifts")
 
 ## #966, #967, #969: the US law modules. Each published case is marked as printed, the right work passes, two different
 ## plans pass the Create task and an unlawful one fails.
@@ -236,11 +242,11 @@ func people_modules() -> void:
 			"good":[{"contain.action":"hold","interact.action":"swap","revision.action":"drawing","gauge.action":"master"},{"contain.action":"quar","interact.action":"seat","revision.action":"swap","gauge.action":"master"}],
 			"bad":{"contain":{"contain.action":"ship"},"test":{"gauge.action":"retrain"},"hours":{"interact.action":"swap","revision.action":"swap"}}},
 		# Härgestam et al. 2013, BMJ Open 3(10) e003525: 319 call-outs, 45 closed loops, 14%. Ryan et al. 2025, WestJEM 26(6): 13 of 21 blood orders, 61.9%.
-		"crm1-crew-resource-management":{"figures":["o1",{"closed_share":14.1,"per_loop":7.1,"blood_closed":61.9}],
+		"crm1-crew-resource-management":{"figures":["o1",{"received":45.0,"closed_share":14.1,"per_loop":7.1,"blood_closed":61.9}],
 			"good":[{"first.who":"lead","query.who":"deputy","crane.who":"sup","brief.who":"lead","first.how":"loop","query.how":"two","crane.how":"two","brief.how":"signed"},{"first.who":"sup","query.who":"lead","crane.who":"deputy","brief.who":"s2","first.how":"signed","query.how":"two","crane.how":"two","brief.how":"loop"}],
 			"bad":{"release":{"crane.who":"s2"},"check":{"crane.how":"assume"},"loop":{"brief.how":"once"},"load":{"query.who":"sup"}}},
-		# Tucker and Edmondson 2003, California Management Review 45(2): 194 failures, 166 problems, 86%.
-		"hp8-bad-news-up":{"figures":["o1",{"problems":166.0,"problem_share":85.6}],
+		# Tucker and Edmondson 2003, California Management Review 45(2): 194 failures, 166 problems, 86%; 93% stopped at the quick fix.
+		"hp8-bad-news-up":{"figures":["o1",{"problems":166.0,"problem_share":85.6,"unreported":93.0}],
 			"good":[{"first.action":"thank","parts.action":"hold","customer.action":"tell","feedback.action":"named","follow.action":"review"},{"first.action":"facts","parts.action":"split","customer.action":"tell","feedback.action":"board","follow.action":"review"}],
 			"bad":{"reporter":{"first.action":"blame"},"contain":{"parts.action":"ship"},"customer":{"customer.action":"silent"},"heard":{"feedback.action":"close"},"cause":{"follow.action":"warn"}}},
 		# Bevan and Hamblin 2009, JRSS A 172(1), Table 3: 3 services met the 75% in 8 minutes target in 2000-01 (of 32), 26 in 2004-05 (of 31).
@@ -274,6 +280,7 @@ func people_modules() -> void:
 		var good: Dictionary=Rubric.evaluate(m,book_of(m,responses),"en")
 		check(good.status=="passed" and is_equal_approx(good.pct,100.0),id+": the right work passes at 100%: "+str(good.status)+" "+str(good.pct))
 		check(Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": right work shows no misconception "+str(Rubric.misconceptions(m,book_of(m,responses),"en")))
+		for plan in c.good: check(Rubric.misconceptions(m,book_of(m,{"a1":plan_for.call(plan)}),"en").is_empty(),id+": a sound plan names no misconception")
 		var other: Dictionary=Module.check_task(m,"a1",plan_for.call(c.good[1]),"en").metrics
 		check(other.keys().filter(func(k): return k.begins_with("crit.")).all(func(k): return other[k]) and c.good[0]!=c.good[1],id+": a second, different plan passes too "+str(other))
 		for criterion in c.bad:
