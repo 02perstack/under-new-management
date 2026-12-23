@@ -253,7 +253,7 @@ func station_cause(index: int) -> Dictionary:
 func inspector_lines(index: int) -> Array[String]:
 	var lines: Array[String]=[]
 	var row: Dictionary=station_cause(index)
-	if row.is_empty(): return lines
+	if row.is_empty() or main.model.s.stations[index].get("broken",false): return lines # the breakdown is the cause, and the card says so
 	var result: Dictionary=diagnosis()
 	if row.constraint: lines.append(L.f("CONSTRAINT · %s",L.t(CAUSE_NAMES[result.constraint.cause])))
 	else: lines.append(L.f("Cause · %s",L.t(CAUSE_NAMES.get(row.cause,row.cause))))

@@ -35,6 +35,7 @@ func the_first_breakdown_asks(game) -> void:
 		game.decision_seen=true
 		break_down(game,1)
 		check(not game.running and game.selected_station==1 and "Press Repair… on its card to order the spare part" in game.status.text,"the clock stops on the broken machine: "+game.status.text)
+		check(not "Cause ·" in game.inspector.text and not "CONSTRAINT ·" in game.inspector.text,"its card names no other cause: "+game.inspector.text)
 		var asks: Array=game.find_children("BreakdownQuestion","ConfirmationDialog",true,false)
 		check(asks.size()==1 and asks[0].visible,"the first breakdown asks")
 		if asks.size()!=1: return
