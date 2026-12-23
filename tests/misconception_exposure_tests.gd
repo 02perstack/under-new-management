@@ -45,6 +45,14 @@ const GOOD={
 		"s4":{"how":{"deposit":"some","split":"none","loan":"lot","stock":"none"}}},
 	"wa1-slotting":{"s2":{"place":{"gloves":"A1","tape":"A2","filters":"B1","oil":"C1","valves":"B2","hoses":"B3","acid":"C2","signs":"A3"}}},
 	"wa11-mobile-plant-and-people":{"a1":{"action":{"meet":"reroute","stack":"rebook","cut":"fence","sight":"trail"}}},
+	"le12-bottleneck":{
+		"s3":{"do":{"lunch":"1","plates":"1","sort":"1","check":"0","over":"1","cutter":"0","second":"0"}},
+		"s4":{"cut":{"mon":10,"tue":60,"wed":40,"thu":60,"fri":40}},
+		"s5":{"do":{"saw":"3","glue":"1","sand":"2","var":"0"}}},
+	"le9-faster-changeovers":{
+		"s2":{"do":{"heat":"1","clamps":"1","hose":"0","sheet":"1","cart":"0","leak":"0"}},
+		"s3":{"start":{"run":0,"fetch":0,"lay":14,"lock":20,"out":23,"clean":23,"load":31,"in":30,"hose":38,"guard":38,"first":43,"store":41}},
+		"s5":{"extra":{"lids":600,"cups":0,"grips":0},"runs":{"lids":0,"cups":25,"grips":30}}},
 	"le13-takt-line-balancing":{"s4":{"station":{"a":"1","c":"1","e":"1","b":"2","g":"2","d":"3","f":"4","h":"4"}}},
 	"le16-oee":{"s4":{"action":{"l1":"leave","l2":"fix","l3":"fix","l4":"fix","l5":"leave","l6":"leave"}}},
 	"le2-eight-wastes":{"s2":{"action":{"r1":"leave","r2":"fix","r3":"fix","r4":"fix","r5":"leave","r6":"fix"}}},
@@ -63,6 +71,8 @@ const WRONG={
 		"s3":[{"cable.cut":4},{"floor.cut":4,"out.cut":0,"panel.cut":0,"wire.cut":0}],
 		"s4":[{"new.start":5},{"roof.start":3,"fan.start":9}]},
 	"fi7-weekly-cash-forecast":{"s4":[{"deposit.how":"lot","loan.how":"none"}]},
+	"le12-bottleneck":{"s3":[{"lunch.do":"0","second.do":"1"},{"cutter.do":"1"}],"s5":[{"var.do":"1"},{"saw.do":"1","glue.do":"2","sand.do":"3"}]},
+	"le9-faster-changeovers":{"s3":[{"in.start":28},{"store.start":30}]},
 	"wa5-stock-rotation":{
 		"s5":[{"d2.B":0,"d2.A":30,"d4.A":10,"d6.R":0,"d6.B":20},{"d4.R":30,"d4.A":10,"d6.R":0,"d6.A":20},{"d9.D":0,"d9.C":30}],
 		"f1":[{"d2.S":0,"d2.Q":5,"d3.Q":1,"d3.S":4},{"d4.U":0,"d4.Q":1,"d4.S":3}]},

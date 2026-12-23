@@ -1,5 +1,5 @@
 extends "res://tests/plan_cash_modules_tests.gd"
-## Method module LE12 (find the bottleneck), ACC-4862 and ACC-4863.
+## Method modules LE12 (find the bottleneck), ACC-4862 and ACC-4863, and LE9 (faster changeovers), ACC-4864 and ACC-4865.
 ## Published examples are asserted as printed; case 1 is played on the real workshop here and must show the figures on its sheet;
 ## every set of choices is played to show that no wrong idea passes.
 const Toc=preload("res://game/sim/constraint_analysis.gd")
@@ -15,9 +15,11 @@ class Host extends RefCounted:
 func run() -> void:
 	published_lines()
 	le12()
-	for file in ["le12-bottleneck"]: spanish_numbers(file)
+	published_changeovers()
+	le9()
+	for file in ["le12-bottleneck","le9-faster-changeovers"]: spanish_numbers(file)
 	await on_screen()
-	if failures.is_empty(): print("PASS: bottleneck and changeover modules %d checks: ACC-4862, ACC-4863" % checks)
+	if failures.is_empty(): print("PASS: bottleneck and changeover modules %d checks: ACC-4862, ACC-4863, ACC-4864, ACC-4865" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func published_lines() -> void:
@@ -125,6 +127,111 @@ func tried_best(m: Dictionary, sid: String) -> Dictionary:
 	for r in Module.register_spec(m,sid).rows: cells[r.id+".do"]="1" if r.id in ["lunch","plates","sort","over"] else "0"
 	return cells
 
+## A register of one choice or number column, so that a published table runs through the lesson's own criteria.
+func table_of(ids: Array, column: Dictionary) -> Dictionary: return {"rows":ids.map(func(id): return {"id":id,"label":id}),"columns":[column.merged({"id":"v","label":"v"})]}
+
+func published_changeovers() -> void:
+	# Sahin and Kologlu (Gazi University), table 1: five improvements save 10, 19, 291, 140 and 28 minutes, 488 of 1418, and 930 are left.
+	var before: Dictionary={"tools":10,"cutting":19,"chucks":918,"measuring":182,"bolts":289}
+	var after: Dictionary={"tools":0,"cutting":0,"chucks":627,"measuring":42,"bolts":261}
+	var steps: Dictionary=table_of(before.keys(),{"kind":"choice","choices":[{"id":"old","label":"old"},{"id":"new","label":"new"}]})
+	var minutes: Dictionary={"kind":"total","column":"v","amounts":{}}
+	for id in before: minutes.amounts[id]={"old":before[id],"new":after[id]}
+	var sum:=func(choice: String) -> float:
+		var cells: Dictionary={}
+		for id in before: cells[id+".v"]=choice
+		return Module._sums(minutes,steps,{"cells":cells}).all
+	check(sum.call("old")==1418.0 and sum.call("new")==930.0 and sum.call("old")-sum.call("new")==488.0,"Sahin and Kologlu table 1: 1418, 930 and 488 minutes")
+	# Moreira and Pais (University of Aveiro), table 17: 5 x 72, 6 x 89 and 1 x 125 minutes a day are 1019; the small machines go to 5 x 39 = 195 and win 165.
+	# The 350 printed for 6 x 50 does not add up, so it is not used.
+	var day: Callable=func(times: Array) -> float: return Module._loads({"uses":{"v":times[1]}},table_of(["m"],{"kind":"number"}),{"cells":{"m.v":float(times[0])}})[0]
+	check(day.call([5,72])==360.0 and day.call([6,89])==534.0 and day.call([5,72])+day.call([6,89])+day.call([1,125])==1019.0 and day.call([5,39])==195.0 and day.call([5,72])-day.call([5,39])==165.0,"Moreira and Pais table 17: 1019 minutes a day, 165 won on the small machines")
+	# Their page 133: 3 hours of changeover, 1 minute a piece, batches of 100, 48 an hour: 2.24 a piece.
+	check(is_equal_approx(each(180,1,100)*48/60,2.24),"Moreira and Pais: 2.24 a piece")
+	# Schönsleben (ETH Zurich), OPESS 6.8.1: setup, run time and batch give operation time and time per unit as printed.
+	for row in [[200,4,600,150],[200,20,2200,110],[100,20,2100,105],[100,5,600,120],[100,2,300,150]]:
+		check(each(row[0],100,row[1])==row[3] and each(row[0],100,row[1])*row[1]==row[2],"OPESS 6.8.1: setup %d, batch %d: %d and %d" % row)
+
+## Machine minutes a piece with its share of the changeover, as in case 4.
+func each(setup: float, run_time: float, batch: float) -> float: return (setup+batch*run_time)/batch
+
+func le9() -> void:
+	var file:="le9-faster-changeovers.json"
+	var p: Dictionary=Walk.walk(self,file,5,false)
+	if p.is_empty(): return
+	var m: Dictionary=p.module
+	var named:=func(metrics: Dictionary) -> Array: return metrics.keys().filter(func(k): return k.begins_with("misconception."))
+	# s1: the minutes in the table are the minutes in the plan, and safety steps moved out of the stop do not pass.
+	slips(m,"s1")
+	var film: Dictionary=m.scenarios[0].task.criteria[0].amounts
+	check(m.registers.sort.rows.all(func(r): return str(r.label.en).begins_with("%d min" % film[r.id].stop)) and film.values().reduce(func(sum,row): return sum+row.stop,0)==88,"LE9 s1: 88 minutes of film")
+	var cells: Dictionary=right_cells(m,"s1")
+	check(Module._sums(m.scenarios[0].task.criteria[0],m.registers.sort,{"cells":cells}).all==55.0,"LE9 s1: 55 minutes stay in the stop")
+	var stopped: Dictionary={}
+	for k in cells: stopped[k]="stop"
+	check(not judge(m,"s1",stopped)["crit.stop"] and named.call(judge(m,"s1",stopped))==["misconception.all_inside"],"LE9 s1: everything inside the stop names the mistake")
+	# s2: all 64 plans. Two pass; no plan with the cart or without the leak check does.
+	var tried: Array=plans(m,"s2","do")
+	var fit: Array=tried.filter(func(plan): return plan.metrics["crit.saved"] and plan.metrics["crit.cost"] and plan.metrics["ok.leak.do"])
+	check(tried.size()==64 and fit.size()==2 and fit.all(func(plan): return plan.cells["cart.do"]=="0" and named.call(plan.metrics).is_empty()),"LE9 s2: %d of 64 plans pass" % fit.size())
+	check(tried.all(func(plan): return plan.metrics["ok.leak.do"] or plan.metrics.get("misconception.check_is_waste",false)),"LE9 s2: a plan without the leak check is always told so")
+	var beside: Dictionary=Module.compared(m,"s2",{"state":{"cells":fit[0].cells,"order":[]}},"en")
+	check(beside.rows.map(func(r): return r.values.slice(1))==[[31.0,7.0],[3100.0,0.0]],"LE9 s2: beside the rivals "+str(beside.rows.map(func(r): return r.values)))
+	# s3: 29 minutes is the shortest stop for two people, and several timetables reach it.
+	var plan: Dictionary=m.scenarios[2].task.network
+	var net: Dictionary=Stats.critical_path(plan.tasks)
+	check(net.tasks.first.early+plan.tasks.first.time==49.0,"LE9 s3: no crew, however large, has a good lid before minute 49")
+	var starts: Dictionary={"run":0,"fetch":0,"lay":14,"lock":20,"out":23,"clean":23,"load":31,"in":30,"hose":38,"guard":38,"first":43,"store":41}
+	var good: Dictionary={}
+	for id in starts: good[id+".start"]=float(starts[id])
+	var seen: Dictionary=judge(m,"s3",good)
+	check(seen["crit.early"] and seen["crit.clash"] and seen["crit.stop"] and named.call(seen).is_empty(),"LE9 s3: a timetable with a stop of 29 minutes is accepted")
+	for other in [{"fetch.start":6.0,"lay.start":0.0},{"load.start":23.0,"clean.start":26.0},{"store.start":43.0}]:
+		check(judge(m,"s3",good.merged(other,true))["crit.stop"] and named.call(judge(m,"s3",good.merged(other,true))).is_empty(),"LE9 s3: another timetable is accepted too "+str(other))
+	# The old habit: put the old mould away first, then bring the new one in.
+	var tidy: Dictionary=good.merged({"store.start":30.0,"in.start":35.0,"hose.start":43.0,"guard.start":43.0,"first.start":48.0},true)
+	check(judge(m,"s3",tidy)["crit.early"] and judge(m,"s3",tidy)["crit.clash"] and not judge(m,"s3",tidy)["crit.stop"],"LE9 s3: tidying up first keeps the machine waiting 5 minutes")
+	# Fetching the new mould only when the machine has stopped costs even more.
+	var late: Dictionary=good.merged({"fetch.start":30.0,"in.start":44.0,"hose.start":52.0,"guard.start":52.0,"first.start":57.0,"store.start":55.0},true)
+	check(judge(m,"s3",late)["crit.clash"] and not judge(m,"s3",late)["crit.stop"],"LE9 s3: fetching during the stop costs 14 minutes")
+	check(judge(m,"s3",good.merged({"store.start":30.0},true)).get("misconception.two_places",false) and judge(m,"s3",good.merged({"in.start":28.0},true)).get("misconception.before_ready",false),"LE9 s3: the setter twice at once, and a mould that goes in before the old one is out")
+	check(named.call(judge(m,"s3",{})).is_empty() and not judge(m,"s3",{})["crit.stop"],"LE9 s3: a blank page passes nothing and names nothing")
+	var broken: Dictionary=m.duplicate(true)
+	broken.scenarios[2].task.criteria[2].row="nobody"
+	check(Module.module_issue(broken).contains("known row"),"LE9: a finish for an unknown step is refused")
+	# s4: worked out again; the freed minutes are gone once the batches shrink as far as the changeover did.
+	var asked: Dictionary=Walk.right(Module.scenario(m,"s4"))
+	check(is_equal_approx(asked.each,each(60,1,300)) and is_equal_approx(each(20,1,asked.small),each(60,1,300)) and asked.back==10*(20+100) and asked.free==10*(60-20) and asked.left==10*60-3000/100*20,"LE9 s4: "+str(asked))
+	# s5: every plan in steps of 5 changeovers and 150 pieces. No machine spends a minute twice, and only what each machine's customers wait for passes.
+	slips(m,"s5",{},{})
+	var wins: int=0
+	var twice: int=0
+	for n in int(pow(35,3)):
+		var picks: Array=[n%35,n/35%35,n/1225]
+		var given: Dictionary={}
+		var over: bool=false
+		var runs: int=0
+		var right_use: bool=true
+		for i in 3:
+			var extra: int=picks[i]%5*150
+			var times: int=picks[i]/5*5
+			given[["lids","cups","grips"][i]+".extra"]=float(extra)
+			given[["lids","cups","grips"][i]+".runs"]=float(times)
+			over=over or extra+times*20>600
+			runs+=times
+			right_use=right_use and ((extra>=450 and times<=7) if i==0 else (extra==0 and times>=20))
+		if over: twice+=1
+		if n%97!=0 and not (right_use and not over and runs<=55): continue
+		var r: Dictionary=judge(m,"s5",given)
+		check(r["crit.fits"]!=over and r["crit.crew"]==(runs<=55) and (r.cells_pct==100.0)==right_use,"LE9 s5: "+str(given))
+		if r["crit.fits"] and r["crit.crew"] and r.cells_pct==100.0: wins+=1
+	check(wins==22,"LE9 s5: %d plans pass, %d of 42875 spend a minute twice" % [wins,twice])
+	# f1: the day of the operating room.
+	var room: Dictionary=Walk.right(m.follow_up_case)
+	var fits:=func(gap: int) -> int: return range(12).filter(func(n): return n*60+(n-1)*gap<=500).max()
+	check(room.gap==48-8-7 and room.freed==4*(48-33) and room.more==fits.call(33)-5 and room.side==fits.call(33-12)-5 and room.count==0 and fits.call(48)==5,"LE9 f1: "+str(room))
+	finish(m,file,p,{"s2":fit[0].cells,"s3":good,"s5":{"lids.extra":600.0,"lids.runs":0.0,"cups.extra":0.0,"cups.runs":25.0,"grips.extra":0.0,"grips.runs":30.0}})
+
 ## The line with the player's changes is written out below its bars, in both languages.
 func on_screen() -> void:
 	L.install()
@@ -147,6 +254,17 @@ func on_screen() -> void:
 		var words: String={"en":"With your changes: Cutting 65, Welding 63, Painting 70, Packing 81. Holds up the line: Welding.","es":"Con tus cambios: Corte 65, Soldadura 63, Pintura 70, Embalaje 81. Frena la línea: Soldadura."}[lang]
 		check(text_of(dialog).contains(words),"LE12 s3 %s: the line is written out" % lang)
 		dialog.queue_free()
+		for frame in 2: await process_frame
+		var clock: AcceptDialog=Player.open(game,"le9-faster-changeovers")
+		await process_frame
+		clock.find_child("scenario_s3",true,false).pressed.emit()
+		await process_frame
+		var sheet=clock.find_child("Register",true,false)
+		sheet.state={"cells":{"run.start":0.0,"fetch.start":0.0,"lay.start":14.0,"lock.start":20.0,"out.start":23.0,"clean.start":23.0,"load.start":31.0,"in.start":30.0,"hose.start":38.0,"guard.start":38.0,"first.start":43.0,"store.start":41.0},"order":[]}
+		sheet.check_now()
+		await process_frame
+		check(text_of(clock).contains({"en":"Your plan is done after 49 minutes.","es":"Tu plan termina a los 49 minutos."}[lang]) and text_of(clock).contains({"en":"New mould in: minute 30 to 38.","es":"Meter el molde nuevo: minuto 30 a 38."}[lang]),"LE9 s3 %s: the timetable is written out in minutes" % lang)
+		clock.queue_free()
 		for frame in 2: await process_frame
 	L.select_locale("en")
 	game.queue_free()

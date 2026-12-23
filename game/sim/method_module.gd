@@ -205,9 +205,10 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 			"network":
 				var run: Dictionary=network(task.network,register,response.state)
 				if not run.is_empty():
-					value=run[str(list[i].measure)]
+					value=run.ends[str(list[i].row)] if list[i].has("row") else run[str(list[i].measure)] # LE9: when one task is done
 					shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu resultado:"},lang),figure.call(value)]
 					out["network"]=_bars(run.net,Reg.rows(register),run.starts,lang)
+					out["minutes"]=str(task.network.get("unit",""))=="minutes"
 					for slip in list[i].get("slips",{}):
 						if run[slip]: out.metrics["misconception."+str(list[i].slips[slip])]=true
 				ok=value!=null and value<=float(list[i].max)+0.000001
@@ -525,7 +526,7 @@ static func issue_lots(stock: Dictionary, register: Dictionary, state: Dictionar
 ## network: the player's plan for the rows as tasks {row: {time, after, who, cut, price}} of `task.network`. With a `cut` column the player buys
 ## hours at `price` each, and no more than `cut` of them save time; with a `start` column the player sets the hour each task
 ## starts. Measures: finish, cost, early (hours of work begun before what must come first is done) and clash (hours in which one
-## `who` is needed in two places). The slips: off (an hour bought on a task that had spare time before anything was bought),
+## `who` is needed in two places); finish with a `row` is when that one task of a timetable is done. The slips: off (an hour bought on a task that had spare time before anything was bought),
 ## moved (an hour bought that saves nothing, because another chain is the longest by now), early and clash. {} while a cell is empty.
 static func network(plan: Dictionary, register: Dictionary, state: Dictionary) -> Dictionary:
 	var out: Dictionary={"finish":0.0,"cost":0.0,"early":0.0,"clash":0.0,"off":false,"moved":false,"starts":{}}
@@ -550,6 +551,7 @@ static func network(plan: Dictionary, register: Dictionary, state: Dictionary) -
 		return out
 	out.net=Stats.critical_path(tasks)
 	var end: Dictionary={}
+	out.ends=end
 	for id in ids:
 		out.starts[id]=float(typed[id])
 		end[id]=float(typed[id])+float(tasks[id].time)
@@ -581,6 +583,7 @@ static func _bars(net: Dictionary, rows: Array, starts: Dictionary, lang: String
 static func _network_issue(c: Dictionary, register: Dictionary, plan: Dictionary) -> String:
 	if not str(plan.get("sets","")) in ["cut","start"] or str(Reg.column(register,str(plan.get("column",""))).get("kind",""))!="number": return "needs task.network that sets cut or start in a number column"
 	if not Reg.rows(register).all(func(r): return plan.get("tasks",{}).get(str(r.id),{}).has("time")) or plan.tasks.size()!=Reg.rows(register).size() or Stats.critical_path(plan.tasks).has("error"): return "needs a time for every row and an order without a loop"
+	if c.has("row") and not (str(c.get("measure",""))=="finish" and str(plan.sets)=="start" and plan.tasks.has(str(c.row))): return "can only ask when a known row of a timetable is done"
 	return "" if str(c.get("measure","")) in ["finish","cost","early","clash"] and c.has("max") and c.get("slips",{}).keys().all(func(x): return x in ["off","moved","early","clash"]) else "needs a measure (finish, cost, early or clash), a max and known slips"
 
 ## line (LE12): what the player's changes do to a line whose slowest station sets the pace (constraint_analysis.gd). `plan`:

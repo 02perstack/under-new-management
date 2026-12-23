@@ -32,6 +32,7 @@ const SOURCED=[
 	"le16-oee",
 	"le2-eight-wastes",
 	"le4-standard-work",
+	"le9-faster-changeovers",
 	"lr35-union-organizing-decision",
 	"ma1-asset-criticality",
 	"ma10-run-to-failure",

@@ -367,10 +367,11 @@ static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictio
 			var gone: Array=range(row.short.size()).filter(func(i): return row.short[i]>0).map(func(i): return L.f("%s past the date on day %d.",[L.num(row.short[i]),i+1]))
 			label("%s. %s %s. %s" % [L.f("Lot %s",row.name),L.t("Left after each day:"),", ".join(row.left.map(func(n): return L.num(n)))," ".join(gone)],feedback)
 	if result.has("network"): # the jobs on the clock, drawn and written: from the player's own links, hours or starts
+		var minutes: bool=result.get("minutes",false)
 		var chain: Array=result.network.filter(func(bar): return not bar.open).map(func(bar): return bar.name)
-		feedback.add_child(PageChart.network(L.t("Your plan on the clock"),result.network))
-		label(L.f("Your plan is done after %s hours. Jobs without spare time: %s.",[L.num(result.network.map(func(bar): return bar.to).max()),", ".join(chain)]),feedback)
-		for bar in result.network: label(L.f("%s: hour %s to %s.",[bar.name,L.num(bar.from),L.num(bar.to)]),feedback)
+		feedback.add_child(PageChart.network(L.t("Your plan on the clock"),result.network,minutes))
+		label(L.f("Your plan is done after %s minutes. Steps without spare time: %s." if minutes else "Your plan is done after %s hours. Jobs without spare time: %s.",[L.num(result.network.map(func(bar): return bar.to).max()),", ".join(chain)]),feedback)
+		for bar in result.network: label(L.f("%s: minute %s to %s." if minutes else "%s: hour %s to %s.",[bar.name,L.num(bar.from),L.num(bar.to)]),feedback)
 	if result.has("line"): # what each station can do with the player's changes: drawn, and written below
 		var periods: Array=[]
 		for bar in result.line: if not bar.period in periods: periods.append(bar.period)

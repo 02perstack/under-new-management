@@ -48,9 +48,9 @@ static func spans(heading: String, rows: Array, waits: Array, now: int):
 	return chart
 
 ## A plan's jobs on one clock that starts at 0, `rows` as method_module.gd:_bars gives them: filled bars have no spare time.
-static func network(heading: String, rows: Array):
+static func network(heading: String, rows: Array, minutes: bool=false):
 	var ends: float=rows.reduce(func(most,row): return maxf(most,row.to),0.0)
-	var chart=new("spans",heading,{"rows":rows,"waits":[],"now":ceili(ends),"start":0,"across":"Hours from the start","bar":"hour %d to %d"})
+	var chart=new("spans",heading,{"rows":rows,"waits":[],"now":ceili(ends),"start":0,"across":"Minutes from the start" if minutes else "Hours from the start","bar":"minute %d to %d" if minutes else "hour %d to %d"})
 	chart.legend=[[0,1,L.t("No spare time")],[1,5,L.t("Has spare time")]]
 	return chart
 
