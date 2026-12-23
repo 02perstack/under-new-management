@@ -81,8 +81,8 @@ static func longest_wait(waits: Dictionary) -> int:
 	return longest if longest>=0 and waits[longest]>=LATE_WAIT_MINUTES else -1
 
 ## Minutes the late orders took to get a place at each kind of machine, beyond the quickest order of this shift: {kind: minutes}.
-## Read from the orders' own records, so a step only one order reached counts nothing.
-static func late_waits(model) -> Dictionary:
+## Read from the orders' own records, so a step only one order reached counts nothing. `only` names one late order's id.
+static func late_waits(model, only: int=-1) -> Dictionary:
 	var quickest: Dictionary={}
 	var rows: Array=[]
 	for job in model.s.jobs:
@@ -99,7 +99,7 @@ static func late_waits(model) -> Dictionary:
 				var key: String="%s>%d" % [before,kind]
 				var minutes: int=minute-since
 				quickest[key]=mini(quickest.get(key,minutes),minutes)
-				if late: rows.append([key,kind,minutes])
+				if late and only in [-1,int(job.id)]: rows.append([key,kind,minutes])
 				since=-1
 			elif detail=="Released to production." or detail.contains(" began "):
 				before=detail.get_slice(" began ",1)
@@ -251,6 +251,16 @@ static func without_material(model) -> Array:
 	var late: Array=late_orders(model)
 	var starved: Array=late.filter(func(job): return job.status!="Delivered" and holdup(model,job)=="material")
 	return starved if starved.size()*2>late.size() else []
+
+## The order that has just arrived late and the step it lost most time before; "" when none has.
+static func arrived_late(model) -> String:
+	var last: Dictionary={}
+	for job in late_orders(model):
+		if job.status=="Delivered" and (last.is_empty() or job.finished>last.finished): last=job
+	if last.is_empty(): return ""
+	var line: String=L.f("Order %02d arrived %s late.",[int(last.id)+1,L.duration(int(last.finished-last.due))])
+	var step: int=longest_wait(late_waits(model,int(last.id)))
+	return line if step<0 else line+" "+L.f("It lost most time before %s.",[L.t(model.TYPES[step])])
 
 ## #431: the missed promise traced to what its record holds, then two responses with what each keeps.
 ## Neither is presented as the only answer; the original due minute is never rewritten.

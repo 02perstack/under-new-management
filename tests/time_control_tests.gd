@@ -76,7 +76,9 @@ func first_shift_waits_for_minute_71(game) -> void:
 		frames+=1
 		game._process(0.1)
 	check(game.model.s.minute==71 and not game.running and int(game.model.s.late)==1,"the untouched First Shift first stops at minute 71, when its first promise goes late (minute %d)" % game.model.s.minute)
-	check(game.status.text==game.PAUSE_MESSAGES["deadlines"],"the stop says why: "+game.status.text)
+	# ACC-4983: it also names the order that came late, and where it lost its time.
+	var why: String=game.status.text
+	check(why.begins_with(game.PAUSE_MESSAGES["deadlines"]+" Order ") and why.contains(" late.") and why.contains("It lost most time before "),"the stop says why: "+why)
 
 	var hud=game.hud
 	hud.sync_notice(0)
@@ -93,10 +95,10 @@ func first_shift_waits_for_minute_71(game) -> void:
 	hud.sync_notice(21000)
 	check("12" in game.status.text and game.status.modulate.a==1.0,"a temporary notice still shows during a pause: "+game.status.text)
 	hud.sync_notice(30000)
-	check(game.status.text==game.PAUSE_MESSAGES["deadlines"] and game.status.modulate.a==1.0,"the reason returns after the temporary notice")
+	check(game.status.text==why and game.status.modulate.a==1.0,"the reason returns after the temporary notice")
 	game.toggle_run()
 	hud.sync_notice(30001)
-	check(game.running and game.status.text!=game.PAUSE_MESSAGES["deadlines"],"resuming clears the pause explanation")
+	check(game.running and game.status.text!=why,"resuming clears the pause explanation")
 	game.reduced_motion=false
 
 ## ACC-2800: a skip is for waiting that holds no decision, so a hold or a late delivery ends it whatever the settings say.
