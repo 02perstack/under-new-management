@@ -615,7 +615,7 @@
 							"es": "960 / 1000 = 96%."
 						},
 						"errors": {
-							"98.0": {
+							"98": {
 								"en": "Repaired parts are in this figure. They cost extra time, so the first-time yield leaves them out.",
 								"es": "En esta cifra están las reparadas. Cuestan tiempo extra, así que el rendimiento a la primera las deja fuera.",
 								"misconception": "repair_hidden"
@@ -660,6 +660,11 @@
 						},
 						"errors": {
 							"96.9": {
+								"en": "Repaired parts are in this figure. They cost extra time, so the first-time yield leaves them out.",
+								"es": "En esta cifra están las reparadas. Cuestan tiempo extra, así que el rendimiento a la primera las deja fuera.",
+								"misconception": "repair_hidden"
+							},
+							"96.94": {
 								"en": "Repaired parts are in this figure. They cost extra time, so the first-time yield leaves them out.",
 								"es": "En esta cifra están las reparadas. Cuestan tiempo extra, así que el rendimiento a la primera las deja fuera.",
 								"misconception": "repair_hidden"
@@ -713,6 +718,11 @@
 								"es": "En esta cifra están las reparadas. Cuestan tiempo extra, así que el rendimiento a la primera las deja fuera.",
 								"misconception": "repair_hidden"
 							},
+							"94.74": {
+								"en": "Repaired parts are in this figure. They cost extra time, so the first-time yield leaves them out.",
+								"es": "En esta cifra están las reparadas. Cuestan tiempo extra, así que el rendimiento a la primera las deja fuera.",
+								"misconception": "repair_hidden"
+							},
 							"89.3": {
 								"en": "Divide by the parts that entered this step, not by the 1,000 at the start.",
 								"es": "Divide entre las piezas que entraron en este paso, no entre las 1000 del principio.",
@@ -758,6 +768,11 @@
 						},
 						"errors": {
 							"99.3": {
+								"en": "Repaired parts are in this figure. They cost extra time, so the first-time yield leaves them out.",
+								"es": "En esta cifra están las reparadas. Cuestan tiempo extra, así que el rendimiento a la primera las deja fuera.",
+								"misconception": "repair_hidden"
+							},
+							"99.33": {
 								"en": "Repaired parts are in this figure. They cost extra time, so the first-time yield leaves them out.",
 								"es": "En esta cifra están las reparadas. Cuestan tiempo extra, así que el rendimiento a la primera las deja fuera.",
 								"misconception": "repair_hidden"
