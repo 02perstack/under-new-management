@@ -7,6 +7,7 @@ const MachineServices=preload("res://game/sim/machine_services.gd")
 const SiteAreas=preload("res://game/sim/site_areas.gd")
 const Practice=preload("res://game/sim/supervised_practice.gd")
 const Chapters=preload("res://game/sim/campaign_chapters.gd")
+const ShiftProblems=preload("res://game/sim/shift_problems.gd")
 const FlowMetrics=preload("res://game/sim/flow_metrics.gd")
 const ScenarioTimeline=preload("res://game/sim/scenario_timeline.gd")
 const Zones=preload("res://game/sim/planner_zones.gd")
@@ -1206,7 +1207,7 @@ func material_quote(kind: int, supplier: int) -> int:
 	return int(MATERIAL_PRICES[kind]*SUPPLY_LOT*int(agreed.get("percent",SUPPLIERS[supplier].percent))/100)
 
 func supplier_lead(supplier: int) -> int:
-	return int(SupplierPerformance.agreed(self,supplier).get("lead",SUPPLIERS[supplier].lead))
+	return int(SupplierPerformance.agreed(self,supplier).get("lead",SUPPLIERS[supplier].lead))+ShiftProblems.extra_lead(self,supplier)
 
 ## The supplier the player set for this material from the comparison; Standard until then.
 func supplier_for(kind: int) -> int:
@@ -1887,6 +1888,7 @@ func next_business_shift() -> String:
 		s.jobs.append(new_order(first+slot,slot))
 	configure_contract(first,orders)
 	Chapters.open_shift(self,first)
+	ShiftProblems.open_shift(self)
 	release_booked_bid()
 	SalesPipeline.next_shift(self)
 	log_event("Shift %d starts in %s. Customer trust %d/6." % [business.shift,SECTORS[business.sector],business.trust])
@@ -3898,6 +3900,11 @@ func release_work() -> void:
 		if s.jobs[RUSH_ORDER].status=="Backlog":
 			release_queue.erase(s.jobs[RUSH_ORDER])
 			release_queue.push_front(s.jobs[RUSH_ORDER])
+	var first: int=ShiftProblems.first_order(self)
+	if first>=0 and s.jobs[first].status=="Backlog":
+		release_queue=release_queue.duplicate()
+		release_queue.erase(s.jobs[first])
+		release_queue.push_front(s.jobs[first])
 	var bare: bool=s.has(SiteMarket.KEY) and s.stations.is_empty() # #371: no order goes to an empty second building
 	var available_slots: int=0 if release_paused() or bare else maxi(0,s.cap-active_count())
 	if not PublicCrisis.paper_event(s).is_empty(): available_slots=mini(available_slots,1)
@@ -4300,6 +4307,7 @@ static func systems() -> Array[Dictionary]:
 		{name="player campaign",valid=func(st): return PlayerCampaign.valid(st)},
 		{name="scenario timeline",valid=func(st): return ScenarioTimeline.valid_state(st,SHIFT_LENGTH)},
 		{name="chapter",valid=func(st): return Chapters.valid_state(st)},
+		{name="shift problem",valid=func(st): return ShiftProblems.valid_state(st),advance=func(sim): ShiftProblems.advance(sim)},
 		{name="warehouse",valid=func(st): return Warehouse.valid_state(st,MAX_SITE_SIZE,SHIFT_LENGTH)},
 		{name="shipping",valid=func(st): return Shipping.valid_state(st,SHIFT_LENGTH)},
 		{name="safety incident",valid=func(st): return SafetyIncidents.valid_state(st,SHIFT_LENGTH,MAX_SITE_SIZE)},

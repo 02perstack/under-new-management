@@ -78,14 +78,14 @@ Ranked by player benefit against effort. Effort: S = about a day, M = a few days
 - **Built:** "Functioning shop" is selected first and carries a "Start here" sign. Start stands above the optional choices, so it is in view at 1440×900, 960×600 and 844×390. The empty site is still there, unchanged.
 - **How we would know:** fewer first campaign shifts end with no delivery.
 
-### 6. Promises on screen tell the truth before the shift starts · S
+### 6. Promises on screen tell the truth before the shift starts · **Built** · S
 - **Seen:** with no machine on the floor, the ticket said an order was "On track". The largest report figure said 0 late while seven orders were past due.
 - **Evidence:** the same reviews about not seeing what is wrong, and the action to result link in Kao, Ballou et al.
 - **Player benefit:** the warning arrives while it can still be used.
 - **Change:** a promise with no machine for one of its steps names that machine, and overdue orders count in the large "late" figure.
 - **How we would know:** a test that no order reads "On track" while the floor cannot make it.
 
-### 7. One recommended way in, others below it · S
+### 7. One recommended way in, others below it · **Built** · S
 - **Seen:** the Play page gives six modes the same weight.
 - **Evidence:** the first minutes decide whether people stay (Factorio, FFF-342). PF-80 already proposes this.
 - **Player benefit:** no choice between six unknown words.
@@ -99,18 +99,19 @@ Ranked by player benefit against effort. Effort: S = about a day, M = a few days
 - **Change:** the report offers the one lesson that matches the cause it names. The list shows the draft notice once, progress, and a first lesson for each role.
 - **How we would know:** share of lessons opened from a report compared with the list, and the retry that follows.
 
-### 9. Coming back shows what was unfinished · S
+### 9. Coming back shows what was unfinished · **Built** · S
 - **Seen:** the Continue card gives the mode, minute, date and backup state, but no goal.
 - **Evidence:** the tendency to go back to unfinished tasks (Ghibellini and Meier).
 - **Player benefit:** the player remembers why they wanted to come back.
 - **Change:** one line on the card, for example "5 of 8 promises kept, two still open". No streaks, and no guilt (PF-23).
 - **How we would know:** testers who return a day later can say what they were doing before they press Continue.
 
-### 10. A later shift asks a new question · **Approved by the owner on 2026-12-22, to be built in batch 13** · L
+### 10. A later shift asks a new question · **Built, approved by the owner on 2026-12-22** · L
 - **Seen in part:** I played only the first shifts, so this one rests on others' findings. PF-03 found that the event log is empty from shift 4 for a competent bot.
 - **Evidence:** sameness and running out of goals is the largest group of complaints, 42 of 100 negative reviews in all ten games (my count).
 - **Player benefit:** hour ten is different from hour two.
-- **Change:** each shift from the fourth brings one known problem from the existing methods library, announced the evening before, so that preparing for it is the game. This changes balance, so it is built and tuned on its own in batch 13.
+- **Change:** each shift from the fourth brings one known problem from the existing methods library, announced the evening before, so that preparing for it is the game. This changes balance, so it was built and tuned on its own.
+- **Built:** four kinds (a planned machine stop, someone away, a late supplier, a rush order), each with at least two answers besides leaving it. The numbers from the bots are in [shift-problems-playtest.md](shift-problems-playtest.md). No player has tried it.
 - **How we would know:** no two shifts in a row share the same main constraint in bot runs, and testers can name what was different.
 
 ## What already works and should stay

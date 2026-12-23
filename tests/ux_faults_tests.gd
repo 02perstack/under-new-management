@@ -190,6 +190,15 @@ func status(game) -> void:
 	check(Investigation.risk(game.model,game.model.s.jobs[0])=="Waiting for materials","a rush order with no kits is not On track")
 	check(game.rush_promise_button.text.contains("Waiting for materials"),"the pinned promise says so: "+game.rush_promise_button.text)
 	check(not StatusVocabulary.motion_rows(game.model)[0].text.contains("On track"),"the machine board agrees")
+	# ACC-4668: an order whose machine is not on the floor names that machine.
+	game.launch_business(1)
+	var kept: Array=game.model.s.stations
+	game.model.s.stations=kept.filter(func(station): return int(station.kind)!=1)
+	var job: Dictionary=game.model.s.jobs[0]
+	check(Investigation.risk(game.model,job)=="No machine for Assembly","a promise the floor cannot make names the machine: "+Investigation.risk(game.model,job))
+	check(preload("res://game/ui/job_ticket.gd").progress_line(game.model,job).contains("needs a machine you do not have: Assembly."),"and so does the ticket")
+	game.model.s.stations=kept
+	check(not Investigation.risk(game.model,job).contains("No machine"),"with the machine the line is gone")
 
 func captions(game) -> void:
 	var hud=game.hud
