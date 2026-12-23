@@ -246,12 +246,12 @@
 					"es": "Factor de carga = carga / (100 - carga)."
 				},
 				{
-					"en": "Splitting big jobs makes the work steadier, so b falls. An even release makes a fall.",
-					"es": "Dividir los trabajos grandes hace la tarea más regular: baja b. Lanzar a ritmo regular baja a."
-				},
-				{
 					"en": "Variation factor = (a x a + b x b) / 2. Here a says how unevenly orders arrive and b how uneven the work is. 0 is always the same, 1 is very uneven.",
 					"es": "Factor de variación = (a x a + b x b) / 2. Aquí a dice lo irregular que es la llegada y b lo irregular que es el trabajo. 0 es siempre igual, 1 es muy irregular."
+				},
+				{
+					"en": "Splitting big jobs makes the work steadier, so b falls. An even release makes a fall.",
+					"es": "Dividir los trabajos grandes hace la tarea más regular: baja b. Lanzar a ritmo regular baja a."
 				}
 			],
 			"data": {},
@@ -857,14 +857,14 @@
 					"id": "fewer",
 					"label": {
 						"en": "Take 4 orders an hour in place of 4.5: load 80%, a = 1, b = 1",
-						"es": "Aceptar 4 pedidos por hora en vez de 4,5: carga 80%, a = 1, b = 1"
+						"es": "Aceptar 4 por hora, no 4,5: carga 80%, a = 1, b = 1"
 					}
 				},
 				{
 					"id": "bunch",
 					"label": {
 						"en": "Release a whole batch each morning: load 90%, a = 2, b = 1",
-						"es": "Lanzar un lote entero cada mañana: carga 90%, a = 2, b = 1"
+						"es": "Lanzar un lote cada mañana: carga 90%, a = 2, b = 1"
 					}
 				}
 			],

@@ -1674,7 +1674,7 @@
 					"width": 110,
 					"label": {
 						"en": "Files in",
-						"es": "Expedientes que entran"
+						"es": "Entran"
 					}
 				},
 				{
@@ -1685,7 +1685,7 @@
 					"width": 150,
 					"label": {
 						"en": "Right first time in %",
-						"es": "Correctos a la primera en %"
+						"es": "A la primera en %"
 					}
 				},
 				{
@@ -1696,7 +1696,7 @@
 					"width": 160,
 					"label": {
 						"en": "Returns that began here",
-						"es": "Devoluciones que empezaron aquí"
+						"es": "Empezaron aquí"
 					}
 				},
 				{
