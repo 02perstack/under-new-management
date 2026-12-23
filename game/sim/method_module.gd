@@ -13,14 +13,15 @@ const Consequence=preload("res://game/sim/module_consequence.gd")
 const Diagram=preload("res://game/sim/diagram.gd")
 const Lesson=preload("res://game/sim/hazard_lesson.gd")
 const Plan=preload("res://game/sim/capacity_plan.gd")
-const CRITERIA=["within_hours","mandatory","loss_within","filled","total","group_total","balance","route","load","sequence","lots","refill","issue_lots"]
-const FREE_CRITERIA=["filled","total","group_total","balance","route","load","sequence","lots","refill","issue_lots"] # judged from the register alone, with no consequence model
+const Conversation=preload("res://game/sim/conversation.gd")
+const CRITERIA=["within_hours","mandatory","loss_within","filled","total","group_total","balance","route","load","sequence","lots","refill","issue_lots","network","cash"]
+const FREE_CRITERIA=["filled","total","group_total","balance","route","load","sequence","lots","refill","issue_lots","network","cash"] # judged from the register alone, with no consequence model
 const DIR="res://Training/modules/"
 const LINE_FACTS={"wait":"Minutes waiting in queues, for each order","through":"Minutes to pass the whole line","wip":"Orders in the line, on average"}
 const KINDS=["method_module","framework_example"]
 const TIERS={"A":3,"B":2,"C":1} # fewest scenarios (the follow-up case is extra)
 const BLOOM=["apply","analyse","evaluate","create"]
-const TASKS=["register","calculation","chart","decision","diagram"]
+const TASKS=["register","calculation","chart","decision","diagram","talk"]
 const DRAFT_LABEL={"en":"Research-based, not reviewed by a qualified person","es":"Basado en investigación, no revisado por una persona cualificada"} # docs/REVIEW_POLICY.md tier 2, rule 3: exact wording
 const UNSOURCED_LABEL={"en":"Draft, not reviewed by a qualified person; sources not yet recorded","es":"Borrador, no revisado por una persona cualificada; fuentes aún sin registrar"}
 const MAX_SCENARIOS=6
@@ -86,7 +87,8 @@ static func review_label(module: Dictionary, lang: String="en") -> String:
 
 # ---- checking a player's work --------------------------------------------------------------------------------------------
 
-## response: calculation/chart {"values": {item id: number}}, register {"state": register state}, decision {"choice": option id}.
+## response: calculation/chart {"values": {item id: number}}, register {"state": register state}, decision {"choice": option id},
+## talk {"said": [option ids]}.
 ## Returns {metrics, items: [{id, ok, explain}], register (the register check, for a register task)}. `metrics` is the evidence
 ## to hand to rubric_engine.record(): "ok.<id>", "items_pct", "complete", "misconception.<id>", and for a register the keys of
 ## register_builder.check (cells_pct, complete, rank_consistent, rank_ok, ok.<row>.<col>).
@@ -98,6 +100,9 @@ static func check_task(module: Dictionary, scenario_id: String, response: Dictio
 			var items: Array=result.cells.map(func(c): return {"id":c.row+"."+c.col,"ok":c.ok,"explain":c.explain})
 			var out: Dictionary={"metrics":result.metrics,"items":items,"register":result}
 			_consequence(task,register_spec(module,scenario_id),response,out,lang)
+			if task.has("path"): # a column of balances, drawn as the player worked it out
+				var typed: Array=Reg.rows(register_spec(module,scenario_id)).map(func(r): return response.get("state",{}).get("cells",{}).get(Reg.key(str(r.id),str(task.path)),null))
+				if not typed.has(null): out["path"]=typed
 			return out
 		"calculation","chart":
 			return _check_numbers(task,response.get("values",{}),lang)
@@ -107,7 +112,15 @@ static func check_task(module: Dictionary, scenario_id: String, response: Dictio
 			var explain: String="" if found.ok else Text.pick(task.why,lang)
 			for side in [["missing",{"en":"Missing","es":"Falta"}],["extra",{"en":"Should not be there","es":"Sobra"}]]:
 				if not found[side[0]].is_empty(): explain+=" %s: %s." % [Text.pick(side[1],lang),_links(task,found[side[0]],lang)]
-			return {"metrics":{"ok.diagram":found.ok,"complete":not links.is_empty()},"items":[{"id":"diagram","ok":found.ok,"explain":explain}]}
+			var drawn: Dictionary={"metrics":{"ok.diagram":found.ok,"complete":not links.is_empty()},"items":[{"id":"diagram","ok":found.ok,"explain":explain}]}
+			if task.has("times") and not links.is_empty(): # what follows from the player's own links, right or wrong
+				var tasks: Dictionary={}
+				for n in task.nodes: tasks[str(n.id)]={"time":task.times[str(n.id)],"after":links.filter(func(l): return str(l[1])==str(n.id)).map(func(l): return str(l[0]))}
+				var net: Dictionary=Stats.critical_path(tasks)
+				if not net.has("error"): drawn["network"]=_bars(net,task.nodes,{},lang)
+			return drawn
+		"talk":
+			return Conversation.check(task,response.get("said",[]),lang)
 		"decision":
 			var chosen: String=str(response.get("choice",""))
 			for o in task.get("options",[]):
@@ -181,6 +194,7 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 				var total: float=played.reduce(func(sum,p): return sum+(p.calls if str(list[i].measure)=="calls" else p.short.reduce(func(a,b): return a+b,0.0)),0.0)
 				ok=not played.is_empty() and total<=float(list[i].max)+0.000001
 				if not played.is_empty():
+					value=total
 					shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang),figure.call(total)]
 					out["refills"]=played.map(func(p): return p.merged({"name":Text.pick(p.name,lang).get_slice(":",0)},true))
 			"issue_lots":
@@ -192,6 +206,24 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 					out["issued"]=issued.rows.map(func(p): return p.merged({"name":Text.pick(p.name,lang).get_slice(":",0)},true))
 					for slip in list[i].get("slips",{}):
 						if not ok and issued[slip]: out.metrics["misconception."+str(list[i].slips[slip])]=true
+			"network":
+				var run: Dictionary=network(task.network,register,response.state)
+				if not run.is_empty():
+					value=run[str(list[i].measure)]
+					shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu resultado:"},lang),figure.call(value)]
+					out["network"]=_bars(run.net,Reg.rows(register),run.starts,lang)
+					for slip in list[i].get("slips",{}):
+						if run[slip]: out.metrics["misconception."+str(list[i].slips[slip])]=true
+				ok=value!=null and value<=float(list[i].max)+0.000001
+			"cash":
+				var weeks: Array=cash_path(list[i],register,response.state)
+				ok=not weeks.is_empty() and weeks.min()>=float(list[i].min)-0.000001
+				if not weeks.is_empty():
+					shown=" %s %s." % [Text.pick({"en":"Yours, week by week:","es":"Los tuyos, semana a semana:"},lang),", ".join(weeks.map(figure))]
+					if not out.has("path"): out["path"]=weeks
+					# the first gap is closed and a later one is not
+					var before: Array=Stats.project(float(list[i].opening),list[i].receipts,list[i].payments)
+					if list[i].has("first_gap") and not ok and first_low(weeks,list[i].min)>first_low(before,list[i].min): out.metrics["misconception."+str(list[i].first_gap)]=true
 		out.metrics["crit."+str(list[i].id)]=ok
 		out.criteria.append({"id":met[i].id,"ok":ok,"text":Text.pick(list[i].text,lang)+shown,"explain":"" if ok else Text.pick(list[i].why,lang),"parts":parts+[{"name":Text.pick(list[i].text,lang),"value":value}]})
 
@@ -212,7 +244,7 @@ static func compared(module: Dictionary, scenario_id: String, response: Dictiona
 	return {} if rows.is_empty() else {"answers":[Text.pick({"en":"Your plan","es":"Tu plan"},lang)]+rivals.map(func(plan): return Text.pick(plan.label,lang)),"rows":rows}
 
 ## total: the sum over every row of `column` (a number or computed column, or `amounts` {row: {choice: n}} for a choice
-## column) lies between `min` and `max`. group_total: rows given the same choice in `column` add up to no more than `max`
+## column, or `each` {row: price} for a number) lies between `min` and `max`. group_total: rows given the same choice in `column` add up to no more than `max`
 ## (`amounts` {row: n}: a station's work, a person's hours), and each `before` pair [a, b] puts a no later than b in the
 ## column's own order of choices. A row left empty never passes. `show` prints the player's own total beside a total.
 static func _totals_ok(c: Dictionary, register: Dictionary, state: Dictionary) -> bool:
@@ -234,7 +266,7 @@ static func _sums(c: Dictionary, register: Dictionary, state: Dictionary) -> Dic
 		var given=Reg.value_of(register,state,str(r.id),col)
 		if given==null: return {}
 		if str(c.kind)=="group_total": sums[str(given)]=float(sums.get(str(given),0.0))+float(amounts[str(r.id)])
-		else: sums["all"]=float(sums.get("all",0.0))+float(amounts[str(r.id)].get(str(given),INF) if not amounts.is_empty() else given)
+		else: sums["all"]=float(sums.get("all",0.0))+float(amounts[str(r.id)].get(str(given),INF) if not amounts.is_empty() else float(given)*float(c.get("each",{}).get(str(r.id),1.0)))
 	return sums
 
 ## balance: the rows are periods in order. Each entry in `column` arrives `lead` rows later, on top of `opening` and
@@ -391,24 +423,54 @@ static func _route_issue(c: Dictionary, register: Dictionary) -> String:
 	if str(Reg.column(register,str(c.get("column",""))).get("kind",""))!="choice" or not c.has("max"): return "needs a choice column and a max"
 	return "" if Reg.rows(register).all(func(r): return not c.get("stops",{}).get(str(r.id),[]).is_empty() and c.stops[str(r.id)].all(func(x): return c.get("places",{}).get(x,[]).size()==2)) else "needs known stops for every row"
 
+## A value stream map of the player's own figures: `stream` {days, work: {column, amounts (as in total)}, unit: the time unit of
+## `work`, day: how many of it a working day has}. Rows are the steps in order. Returns {steps: [{name, days, work}], unit, day};
+## a figure not given yet is null.
+static func stream_map(stream: Dictionary, register: Dictionary, cells: Dictionary, lang: String) -> Dictionary:
+	var out: Dictionary={"steps":[],"unit":Text.pick(stream.unit,lang),"day":float(stream.day)}
+	for r in Reg.rows(register):
+		var step: Dictionary={"name":Text.pick(r.label,lang).get_slice(":",0)}
+		for part in ["days","work"]:
+			var given=Reg.value_of(register,{"cells":cells},str(r.id),str(stream[part].column))
+			if given!=null and stream[part].has("amounts"): given=stream[part].amounts[str(r.id)].get(str(given))
+			step[part]=null if given==null else float(given)
+		out.steps.append(step)
+	return out
+
+static func _stream_issue(stream: Dictionary, register: Dictionary) -> String:
+	if not Text.has_english(stream.get("unit","")) or float(stream.get("day",0))<=0.0: return "stream needs a unit and a working day"
+	for part in ["days","work"]:
+		var bad: String=_totals_issue({"kind":"total","max":0}.merged(stream.get(part,{})),register)
+		if bad!="": return "stream %s %s" % [part,bad]
+	return ""
+
 ## refill: the player's own rule for each row, played on `faces` {lead, items {row: {pack, demand: [per wave], opening}}}. A place
 ## starts at its opening stock (else full to `max`). After each wave a refill is called when the stock there plus what is on
 ## its way is below the `min` column, as inventory_policy.reorder_due does; it brings as many whole packs as fit under the
 ## `max` column, and it arrives after `lead` more waves. `measure` is "short" (units missing) or "calls" (refills), at most
 ## `max` in all. Returns [{name, min, max, left: [per wave], short: [per wave], calls}]; [] while a cell is empty.
+## A register with a `cards` column plays card loops instead: a bin of `size` (that column, else the item's `pack`) has one card,
+## and the card of an emptied bin brings a full one. So the most is cards x size, and any emptied bin calls. An item's `late`
+## {period: periods more} holds back what is called after that period. A loop's row has no `min`.
 static func refills(faces: Dictionary, register: Dictionary, state: Dictionary) -> Array:
 	var out: Array=[]
+	var loops: bool=not Reg.column(register,"cards").is_empty()
 	for r in Reg.rows(register):
 		var id: String=str(r.id)
-		var low=Reg.value_of(register,state,id,"min")
-		var high=Reg.value_of(register,state,id,"max")
-		if low==null or high==null: return []
 		var item: Dictionary=faces.items[id]
+		var pack=Reg.value_of(register,state,id,"size") if loops and not Reg.column(register,"size").is_empty() else item.pack
+		var low=Reg.value_of(register,state,id,"cards" if loops else "min")
+		if low==null or pack==null or float(pack)<=0.0: return []
+		if loops: low=float(low)*float(pack)
+		var high=low if loops else Reg.value_of(register,state,id,"max")
+		if high==null: return []
 		var here: float=float(item.get("opening",high))
 		var coming: Array=[]
-		coming.resize(item.demand.size()+int(faces.lead)+1)
+		var late: Dictionary=item.get("late",{})
+		coming.resize(item.demand.size()+int(faces.lead)+1+int(late.values().max() if not late.is_empty() else 0))
 		coming.fill(0.0)
 		var row: Dictionary={"name":r.label,"min":float(low),"max":float(high),"left":[],"short":[],"calls":0}
+		if loops: row.erase("min")
 		for wave in item.demand.size():
 			here+=coming[wave]
 			coming[wave]=0.0
@@ -416,15 +478,16 @@ static func refills(faces: Dictionary, register: Dictionary, state: Dictionary) 
 			here=maxf(0.0,here-float(item.demand[wave]))
 			row.left.append(here)
 			var position: float=here+coming.reduce(func(a,b): return a+b,0.0)
-			var bring: float=floorf((float(high)-position)/float(item.pack))*float(item.pack)
+			var bring: float=floorf((float(high)-position)/float(pack))*float(pack)
 			if position<float(low) and bring>0.0:
 				row.calls+=1
-				coming[wave+1+int(faces.lead)]+=bring
+				coming[wave+1+int(faces.lead)+int(late.get(str(wave+1),0))]+=bring
 		out.append(row)
 	return out
 
 static func _refill_issue(c: Dictionary, register: Dictionary, faces: Dictionary) -> String:
-	if not ["min","max"].all(func(x): return str(Reg.column(register,x).get("kind",""))=="number") or not c.has("max") or not str(c.get("measure","")) in ["short","calls"]: return "needs number columns min and max, a measure (short or calls) and a max"
+	var columns: Array=["cards"] if not Reg.column(register,"cards").is_empty() else ["min","max"]
+	if not columns.all(func(x): return str(Reg.column(register,x).get("kind",""))=="number") or not c.has("max") or not str(c.get("measure","")) in ["short","calls"]: return "needs number columns min and max, or cards, a measure (short or calls) and a max"
 	return "" if int(faces.get("lead",-1))>=0 and Reg.rows(register).all(func(r): return float(faces.get("items",{}).get(str(r.id),{}).get("pack",0))>0.0 and not faces.items[str(r.id)].get("demand",[]).is_empty()) else "needs task.faces with a lead, and a pack and a demand for every row"
 
 ## issue_lots: the player's own shipping plan, played day by day on `stock` {end, lots {column: {units, from, until}}, orders {row:
@@ -484,6 +547,90 @@ static func issue_lots(stock: Dictionary, register: Dictionary, state: Dictionar
 	out.rows=rows.values()
 	return out
 
+## network: the player's plan for the rows as tasks {row: {time, after, who, cut, price}} of `task.network`. With a `cut` column the player buys
+## hours at `price` each, and no more than `cut` of them save time; with a `start` column the player sets the hour each task
+## starts. Measures: finish, cost, early (hours of work begun before what must come first is done) and clash (hours in which one
+## `who` is needed in two places). The slips: off (an hour bought on a task that had spare time before anything was bought),
+## moved (an hour bought that saves nothing, because another chain is the longest by now), early and clash. {} while a cell is empty.
+static func network(plan: Dictionary, register: Dictionary, state: Dictionary) -> Dictionary:
+	var out: Dictionary={"finish":0.0,"cost":0.0,"early":0.0,"clash":0.0,"off":false,"moved":false,"starts":{}}
+	var ids: Array=Reg.rows(register).map(func(r): return str(r.id))
+	var tasks: Dictionary=plan.tasks.duplicate(true)
+	var typed: Dictionary={}
+	for id in ids:
+		typed[id]=Reg.value_of(register,state,id,str(plan.column))
+		if typed[id]==null: return {}
+	if str(plan.sets)=="cut":
+		for id in ids:
+			out.cost+=float(typed[id])*float(tasks[id].get("price",0))
+			tasks[id].time-=minf(float(typed[id]),float(tasks[id].get("cut",0)))
+		out.net=Stats.critical_path(tasks)
+		out.finish=out.net.finish
+		var spare: Dictionary=Stats.critical_path(plan.tasks).tasks
+		for id in ids:
+			if float(typed[id])<=0.0 or float(typed[id])>float(tasks[id].get("cut",0)): continue
+			var less: Dictionary=tasks.duplicate(true)
+			less[id].time+=minf(1.0,float(typed[id]))
+			if Stats.critical_path(less).finish<=out.finish+0.000001: out["off" if spare[id].float>0.000001 else "moved"]=true
+		return out
+	out.net=Stats.critical_path(tasks)
+	var end: Dictionary={}
+	for id in ids:
+		out.starts[id]=float(typed[id])
+		end[id]=float(typed[id])+float(tasks[id].time)
+		out.finish=maxf(out.finish,end[id])
+	# Spare time in a timetable: one crane does its lifts one after another, in the player's order.
+	var shared: Dictionary=tasks.duplicate(true)
+	for id in ids:
+		for other in ids:
+			if str(tasks[id].get("who",""))!="" and tasks[id].who==tasks[other].get("who","") and out.starts[other]<out.starts[id]: shared[id].after.append(other)
+	var queued: Dictionary=Stats.critical_path(shared)
+	if not queued.has("error"): out.net=queued
+	for i in ids.size():
+		var id: String=ids[i]
+		for before in tasks[id].get("after",[]): out.early+=maxf(0.0,end[before]-out.starts[id])
+		for other in ids.slice(i+1):
+			if str(tasks[id].get("who",""))!="" and tasks[id].who==tasks[other].get("who",""): out.clash+=maxf(0.0,minf(end[id],end[other])-maxf(out.starts[id],out.starts[other]))
+	return out
+
+## A network as bars for the page: [{name, from, to, open}], `open` where the task has spare time, in order of start. `starts`
+## are the player's own; without them each task starts as early as it can.
+static func _bars(net: Dictionary, rows: Array, starts: Dictionary, lang: String) -> Array:
+	var bars: Array=rows.map(func(r):
+		var t: Dictionary=net.tasks[str(r.id)]
+		var from: float=starts.get(str(r.id),t.early)
+		return {"name":Text.pick(r.label,lang).get_slice(":",0),"from":from,"to":from+t.end-t.early,"open":t.float>0.000001})
+	bars.sort_custom(func(a,b): return a.from<b.from)
+	return bars
+
+static func _network_issue(c: Dictionary, register: Dictionary, plan: Dictionary) -> String:
+	if not str(plan.get("sets","")) in ["cut","start"] or str(Reg.column(register,str(plan.get("column",""))).get("kind",""))!="number": return "needs task.network that sets cut or start in a number column"
+	if not Reg.rows(register).all(func(r): return plan.get("tasks",{}).get(str(r.id),{}).has("time")) or plan.tasks.size()!=Reg.rows(register).size() or Stats.critical_path(plan.tasks).has("error"): return "needs a time for every row and an order without a loop"
+	return "" if str(c.get("measure","")) in ["finish","cost","early","clash"] and c.has("max") and c.get("slips",{}).keys().all(func(x): return x in ["off","moved","early","clash"]) else "needs a measure (finish, cost, early or clash), a max and known slips"
+
+## cash: what is in the bank at the end of each week. `opening`, `receipts` and `payments` (one a week) are what happens anyway;
+## `moves` {row: {choice: [change in each week]}} is what the player's choice in `column` adds or takes. It must stay at `min` or
+## more in every week. `first_gap` names the mistake of closing the first gap and not a later one. [] while a row is empty.
+static func cash_path(c: Dictionary, register: Dictionary, state: Dictionary) -> Array:
+	var into: Array=c.receipts.duplicate()
+	for r in Reg.rows(register):
+		var given=Reg.value_of(register,state,str(r.id),str(c.column))
+		if given==null: return []
+		var moved: Array=c.moves[str(r.id)][str(given)]
+		for i in moved.size(): into[i]+=moved[i]
+	return Stats.project(float(c.opening),into,c.payments)
+
+## The first week that ends under `least`, counted from 0; the number of weeks when none does.
+static func first_low(weeks: Array, least: float) -> int:
+	for i in weeks.size(): if weeks[i]<least-0.000001: return i
+	return weeks.size()
+
+static func _cash_issue(c: Dictionary, register: Dictionary) -> String:
+	var weeks: int=c.get("receipts",[]).size()
+	if weeks<1 or c.get("payments",[]).size()!=weeks or not c.has("opening") or not c.has("min"): return "needs an opening, a min, and receipts and payments for every week"
+	var choices: Array=Reg.column(register,str(c.get("column",""))).get("choices",[])
+	return "" if not choices.is_empty() and Reg.rows(register).all(func(r): return choices.all(func(x): return c.get("moves",{}).get(str(r.id),{}).get(str(x.id),[]).size() in [0,weeks] and c.moves[str(r.id)].has(str(x.id)))) else "needs moves for every row and choice, one a week or none"
+
 static func _issue_lots_issue(c: Dictionary, register: Dictionary, stock: Dictionary) -> String:
 	if not str(c.get("measure","")) in ["short","over","late","expired"] or not c.has("max") or c.get("slips",{}).keys().any(func(x): return not x in ["past","sticker","arrival","lent"]): return "needs a measure (short, over, late or expired), a max and known slips"
 	if stock.get("lots",{}).is_empty() or not stock.lots.keys().all(func(k): return str(Reg.column(register,k).get("kind",""))=="number" and stock.lots[k].has_all(["units","from","until"])): return "needs task.stock with units, from and until for a number column of each lot"
@@ -500,7 +647,52 @@ static func _totals_issue(c: Dictionary, register: Dictionary) -> String:
 		if kind!="choice" or not c.has("max") or not rows.all(func(id): return amounts.has(id)): return "needs a choice column, a max and an amount for every row"
 		return "" if c.get("before",[]).all(func(p): return p.size()==2 and str(p[0]) in rows and str(p[1]) in rows) else "before must name pairs of rows"
 	if kind=="choice": return "" if rows.all(func(id): return amounts.get(id) is Dictionary and col.choices.all(func(x): return amounts[id].has(str(x.id)))) else "needs an amount for every row and choice"
+	if c.has("each") and not rows.all(func(id): return c.each.has(id)): return "each needs a price for every row"
 	return "" if kind in ["number","score","computed"] and amounts.is_empty() else "needs a number, score, computed or choice column"
+
+## The charts of a task, drawn from what the player entered so far: `charts` [{kind, title, x, y, value, line, lines}], x and y
+## name the axes. `bars` takes one bar a row in the player's own order; `line` joins readings in time order and `dots` does not.
+## `value` is a number column, or {row: n} or [n, ...] (with `labels`) when the figures are given; `along` is the column for the x axis of
+## dots; `line` is a column of running percentages. `lines` [{name, at, side}] lie across: `at` is a number or the id of an
+## item the player works out, and a reading beyond a line with `side` "upper" or "lower" gets another shape.
+## Returns [{kind, title, x, y, marks: [{label, value (null: a gap), along, share, out}], lines: [{name, at}]}].
+static func charts(module: Dictionary, scenario_id: String, response: Dictionary, lang: String="en") -> Array:
+	var task: Dictionary=scenario(module,scenario_id).get("task",{})
+	var spec: Dictionary=register_spec(module,scenario_id)
+	var state: Dictionary=response.get("state",{"cells":{},"order":[]})
+	var typed: Dictionary=response.get("values",{})
+	return task.get("charts",[]).map(func(c):
+		var out: Dictionary={"kind":str(c.kind),"title":Text.pick(c.title,lang),"x":Text.pick(c.x,lang),"y":Text.pick(c.y,lang),"marks":[],"lines":[]}
+		for l in c.get("lines",[]):
+			var at=typed.get(l.at) if l.at is String else l.at
+			if at!=null: out.lines.append({"name":Text.pick(l.name,lang),"at":float(at),"side":str(l.get("side",""))})
+		if c.value is Array:
+			for i in c.value.size(): out.marks.append({"label":Text.pick(c.labels[i],lang) if c.has("labels") else str(i+1),"value":c.value[i]})
+		else:
+			var names: Dictionary={}
+			for r in Reg.rows(spec): names[str(r.id)]=Text.pick(r.label,lang).get_slice(":",0)
+			for id in state.order:
+				var read: Callable=func(column): return Reg.value_of(spec,state,str(id),str(column))
+				var one: Dictionary={"label":names[str(id)],"value":c.value.get(str(id)) if c.value is Dictionary else read.call(c.value)}
+				if c.has("along"): one["along"]=read.call(c.along)
+				if c.has("line"): one["share"]=read.call(c.line)
+				out.marks.append(one)
+		for one in out.marks: one["out"]=one.value!=null and out.lines.any(func(l): return (l.side=="upper" and one.value>l.at) or (l.side=="lower" and one.value<l.at))
+		return out)
+
+static func _charts_issue(task: Dictionary, register: Dictionary) -> String:
+	var number: Callable=func(id): return str(Reg.column(register,str(id)).get("kind","")) in ["number","computed"]
+	for c in task.get("charts",[]):
+		if not str(c.get("kind","")) in ["bars","line","dots"] or not ["title","x","y"].all(func(k): return Text.has_english(c.get(k,""))): return "each chart needs a kind (bars, line or dots), a title and the names of both axes"
+		if c.get("value") is Dictionary:
+			if not Reg.rows(register).all(func(r): return c.value.has(str(r.id))): return "a chart with given figures needs one for every row"
+		elif c.get("value") is Array:
+			if c.has("labels") and c.labels.size()!=c.value.size(): return "a chart needs one label for each figure"
+		elif not number.call(c.get("value","")): return "a chart draws a number column, or figures that are given"
+		if (str(c.kind)=="dots")!=c.has("along") or not ["along","line"].all(func(k): return not c.has(k) or number.call(c[k])): return "dots need a number column along the x axis, and a running line a number column"
+		for l in c.get("lines",[]):
+			if not Text.has_english(l.get("name","")) or not (l.get("at") is float or l.get("at") is int or task.get("items",[]).any(func(i): return str(i.id)==str(l.get("at","")))): return "each line across a chart needs a name, and a figure or the id of an item"
+	return ""
 
 static func _links(task: Dictionary, links: Array, lang: String) -> String:
 	var names: Dictionary={}
@@ -633,18 +825,23 @@ static func module_issue(m: Dictionary) -> String:
 static func _task_issue(m: Dictionary, s: Dictionary, where: String) -> String:
 	var task=s.get("task",{})
 	var type: String=str(task.get("type","")) if task is Dictionary else ""
-	if not type in TASKS: return "%s: task type must be register, calculation, chart, decision or diagram" % where
+	if not type in TASKS: return "%s: task type must be register, calculation, chart, decision, diagram or talk" % where
+	var bad_chart: String=_charts_issue(task,m.get("registers",{}).get(str(task.get("register","")),{}))
+	if bad_chart!="": return "%s: %s" % [where,bad_chart]
 	match type:
 		"register":
 			if not m.get("registers",{}).has(str(task.get("register",""))): return "%s: task names a register the module does not define" % where
 			for c in task.get("criteria",[]):
 				if not str(c.get("kind","")) in CRITERIA or not str(c.get("id","")).is_valid_identifier() or not Text.has_english(c.get("text","")) or not Text.has_english(c.get("why","")): return "%s: each criterion needs an id, a known kind, text and why" % where
 				if task.get("consequence",{}).is_empty() and not str(c.kind) in FREE_CRITERIA: return "%s: a %s criterion needs a consequence to check against" % [where,c.kind]
-				if str(c.kind) in ["total","group_total","balance","route","load","sequence","lots","refill","issue_lots"]:
-					var checker: Callable={"balance":_balance_issue,"route":_route_issue,"load":_loads_issue,"sequence":_sequence_issue,"lots":_lots_issue,"refill":_refill_issue.bind(task.get("faces",{})),"issue_lots":_issue_lots_issue.bind(task.get("stock",{}))}.get(str(c.kind),_totals_issue)
+				if str(c.kind) in ["total","group_total","balance","route","load","sequence","lots","refill","issue_lots","network","cash"]:
+					var checker: Callable={"balance":_balance_issue,"route":_route_issue,"load":_loads_issue,"sequence":_sequence_issue,"lots":_lots_issue,"refill":_refill_issue.bind(task.get("faces",{})),"issue_lots":_issue_lots_issue.bind(task.get("stock",{})),"network":_network_issue.bind(task.get("network",{})),"cash":_cash_issue}.get(str(c.kind),_totals_issue)
 					var bad_total: String=checker.call(c,m.registers[task.register])
 					if bad_total!="": return "%s: criterion %s %s" % [where,c.id,bad_total]
 			if not task.get("rivals",[]).all(func(plan): return plan is Dictionary and Text.has_english(plan.get("label","")) and plan.get("cells") is Dictionary): return "%s: each rival plan needs a label and cells" % where
+			if task.has("stream"):
+				var bad_stream: String=_stream_issue(task.stream,m.registers[task.register])
+				if bad_stream!="": return "%s: %s" % [where,bad_stream]
 			if task.has("floor"):
 				var bad_floor: String=_floor_issue(task.floor,m.registers[task.register])
 				if bad_floor!="": return "%s: %s" % [where,bad_floor]
@@ -655,7 +852,11 @@ static func _task_issue(m: Dictionary, s: Dictionary, where: String) -> String:
 				if expected_value(item)==null: return "%s: item %s has no usable expected value" % [where,item.get("id","")]
 		"diagram":
 			var bad: String=Diagram.task_issue(task)
+			if bad=="" and task.has("times") and not task.nodes.all(func(n): return task.times.has(str(n.id))): bad="needs a time for every box"
 			if bad!="": return "%s: %s" % [where,bad]
+		"talk":
+			var bad_talk: String=Conversation.issue(task)
+			if bad_talk!="": return "%s: %s" % [where,bad_talk]
 		"decision":
 			var options: Array=task.get("options",[])
 			if options.size()<2 or options.any(func(o): return str(o.get("id",""))=="" or not Text.has_english(o.get("label","")) or not Text.has_english(o.get("why",""))): return "%s: a decision needs 2 or more options, each with id, label and why" % where
@@ -723,6 +924,13 @@ static func export_markdown(m: Dictionary, lang: String="en") -> String:
 			"diagram":
 				for accepted in s.task.accept: out.append("- %s: %s" % [t.call({"en":"accepted diagram","es":"diagrama aceptado"}),_links(s.task,accepted,lang)])
 				out.append(t.call(s.task.why))
+			"talk":
+				for turn in s.task.turns:
+					out.append("- %s" % t.call(turn.ask))
+					for o in turn.options:
+						out.append("  - %s%s" % ["**%s** " % t.call({"en":"[model talk]","es":"[charla modelo]"}) if o.id in s.task.best else "",t.call(o.say)])
+						for r in o.replies: out.append("    - %s: %s _%s_" % [t.call(s.task.who),t.call(r.text),t.call(r.get("why",o.get("why","")))])
+				for goal in s.task.goals: out.append("- %s: %s %s" % [t.call({"en":"Goal","es":"Objetivo"}),t.call(goal.text),t.call(goal.why)])
 			"decision":
 				for o in s.task.options: out.append("- %s [level %d]: %s" % [t.call(o.label),int(o.level),t.call(o.why)])
 			"register":

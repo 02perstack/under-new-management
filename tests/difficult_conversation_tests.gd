@@ -57,6 +57,17 @@ func run() -> void:
 	Talk.follow_through(kept,0,true)
 	check(Talk.state_for(kept,0).trust==k0+6,"a kept commitment builds trust, less than a broken one costs")
 
+	# A second attendance talk does not wipe an open promise (#803); once it is recorded, the next talk makes a new one.
+	var twice=fixture()
+	twice.s.minute=5
+	Talk.hold(twice,0,"attendance","specific_gentle")
+	twice.s.minute=15
+	Talk.hold(twice,0,"attendance","specific_gentle")
+	check(int(Talk.state_for(twice,0).commitment.minute)==5 and int(Talk.state_for(twice,0).commitment.kept)==-1,"the first promise is still open after a second talk")
+	Talk.follow_through(twice,0,false)
+	Talk.hold(twice,0,"attendance","specific_gentle")
+	check(int(Talk.state_for(twice,0).commitment.minute)==15 and int(Talk.state_for(twice,0).commitment.kept)==-1,"a promise that was recorded makes room for a new one")
+
 	# Process is scored apart from outcome.
 	var good: int=Talk.process_score("listen_first",0,"attendance",{"commitment":{}})
 	var poor: int=Talk.process_score("forceful",2,"attendance",{})

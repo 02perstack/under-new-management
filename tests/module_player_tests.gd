@@ -28,7 +28,7 @@ func captions(game) -> Array:
 	var menu: PopupMenu=game.game_menu.get_popup()
 	var out: Array=range(menu.item_count).map(func(i): return menu.get_item_text(i))
 	for button in [game.game_menu,game.orders_toggle,game.optional_toolbar[0],game.cap_button,game.policy_button]+game.business_panel.find_children("*","Button",true,false): out.append(L.t(button.text))
-	for open_page in [game.inventory_surface.open_flow,game.inventory_surface.open_ledger,game.operations_desk.open_desk,game.operations_desk.show_performance,func(): game.operations_desk.safety_management.open()]:
+	for open_page in [game.inventory_surface.open_flow,game.inventory_surface.open_ledger,game.operations_desk.open_desk,game.operations_desk.show_performance,game.finance_surface.open_desk,game.hud_panels.talk_to_worker.bind(0),func(): game.operations_desk.safety_management.open()]:
 		open_page.call()
 		for button in game.report_links.get_children(): out.append(button.text)
 	return out
@@ -47,13 +47,16 @@ func floor_tasks(game) -> void:
 		check(not en.is_empty() and en.size()==es.size(),"ACC-4860: %s names a button, and the same number in both languages" % id)
 		for i in mini(en.size(),es.size()): told[en[i]]=es[i]
 	check(told.size()>=8,"ACC-4860: floor tasks were found")
-	game.start_workplace_case(FileAccess.get_file_as_string("res://Training/picking-shift.json")) # keeps a stock ledger
+	var shown: Dictionary={"en":[],"es":[]}
+	for start in [func(): game.start_workplace_case(FileAccess.get_file_as_string("res://Training/picking-shift.json")),func(): game.launch_business(1)]: # one keeps a stock ledger, the other has a finance desk
+		start.call()
+		for locale in shown:
+			L.select_locale(locale)
+			game.refresh()
+			await process_frame
+			shown[locale].append_array(captions(game))
 	for pair in [["en",told.keys()],["es",told.values()]]:
-		L.select_locale(pair[0])
-		game.refresh()
-		await process_frame
-		var shown: Array=captions(game)
-		for name in pair[1]: check(shown.any(func(text): return text.begins_with(name)),"ACC-4860: no button on these pages is called \"%s\" (%s)" % [name,pair[0]])
+		for name in pair[1]: check(shown[pair[0]].any(func(text): return text.begins_with(name)),"ACC-4860: no button on these pages is called \"%s\" (%s)" % [name,pair[0]])
 	L.select_locale("en")
 	game.refresh()
 

@@ -67,7 +67,7 @@ The brief mentioned `Training/role-days.json`. It does not exist in this checkou
 
 ## Sources
 
-I name no textbook per row. The standard requires named sources with edition; I am not confident enough of editions to list them row by row, so each row's source is **source to be confirmed** by whoever writes that module. Standards I am confident exist and would be starting points: ISO 55000, ISO 45001, ISO 9001, ISO 14001, ISO 50001, ISO 31000, ISO 22301, IEC 60812 (FMEA), IEC 61882 (HAZOP), IEC 61511 and IEC 61508 (functional safety), SAE JA1011 (RCM criteria), ISO 12100 (machinery safety), ISO 10012 and ISO/IEC 17025 (measurement and calibration). The NIST/SEMATECH e-Handbook of Statistical Methods exists and is already cited in `maintenance.gd`. Editions and clause numbers to be confirmed.
+The approved source list is in [METHOD_MODULES.md](../METHOD_MODULES.md#approved-sources) (owner decision, 17 December 2026, #990); the rest of this paragraph is from before it. I name no textbook per row. The standard requires named sources with edition; I am not confident enough of editions to list them row by row, so each row's source is **source to be confirmed** by whoever writes that module. Standards I am confident exist and would be starting points: ISO 55000, ISO 45001, ISO 9001, ISO 14001, ISO 50001, ISO 31000, ISO 22301, IEC 60812 (FMEA), IEC 61882 (HAZOP), IEC 61511 and IEC 61508 (functional safety), SAE JA1011 (RCM criteria), ISO 12100 (machinery safety), ISO 10012 and ISO/IEC 17025 (measurement and calibration). The NIST/SEMATECH e-Handbook of Statistical Methods exists and is already cited in `maintenance.gd`. Editions and clause numbers to be confirmed.
 
 ## Maintenance and asset management (29)
 
@@ -602,7 +602,7 @@ Criticality (MA1) before FMECA (MA3), RCM (MA2), risk-based maintenance (MA4) an
 2. Approve Wave 1 as the first build, and decide whether to pause after it for play and marking.
 3. Approve building the case builder, rubric engine, register builder and statistics engine before any Wave 1 module.
 4. Decide how to find outside subject experts for post-release review (open in docs/REVIEW_POLICY.md).
-5. Decide which textbooks the modules cite; I have not confirmed any edition.
+5. Decided on 17 December 2026 (#990): see the approved sources in [METHOD_MODULES.md](../METHOD_MODULES.md#approved-sources).
 6. Confirm the finance model: one model for payback, NPV and life-cycle cost, with the straight-line depreciation decision posted.
 7. Decide whether the 162 tier C lessons wait until all A and B methods of a role are done, or ship alongside.
 8. Decide the rule for soft-skill methods: scored by rubric on evidence only, or marked as unscored practice.
