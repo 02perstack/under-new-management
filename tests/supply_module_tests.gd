@@ -39,6 +39,9 @@ func cm5() -> void:
 	var p: Dictionary=Walk.walk(self,"cm5-service-level.json",5)
 	var m: Dictionary=p.module
 	check(near(expect_of(m,"s4","cost95"),423*250*0.1,0.1) and near(expect_of(m,"s4","extra99"),(601-423)*250*0.1,0.1) and near(Stats.reorder_policy(250,1316.0/sqrt(52.0),2,0,0.99).safety_stock,601,2.0),"CM5 published: $10,575 at 95% and $4,450 more for 99%")
+	# Published share on time: Goncalves, Fiix, 2023: 250 of 300 orders is 83.3%. The same sum gives this module's desk figures.
+	var on_time=func(met: float, due: float) -> float: return 100.0*met/due
+	check(near(on_time.call(250,300),83.3,0.05) and near(on_time.call(18,20),expect_of(m,"s1","response_pct"),0.01) and near(on_time.call(15,20),expect_of(m,"s1","resolution_pct"),0.01),"CM5 published: 83.3% on time, and the case's own 90% and 75%")
 	var plan=func(targets: Array, reason: String) -> Dictionary:
 		var cells: Dictionary={}
 		for i in 3:

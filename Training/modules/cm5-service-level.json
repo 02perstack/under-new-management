@@ -75,6 +75,14 @@
       "url": "https://www.kellogg.northwestern.edu/faculty/chopra/htm/research/lead-timejuly31-2003.pdf",
       "jurisdiction": "United States",
       "checked": "2026-12-21"
+    },
+    {
+      "cite": "Goncalves, T., 'What is on-time delivery?', Fiix (Rockwell Automation), 20 March 2023",
+      "status": "confirmed",
+      "type": "software vendor",
+      "url": "https://fiixsoftware.com/maintenance-metrics/what-is-on-time-delivery/",
+      "jurisdiction": "Canada",
+      "checked": "2026-12-23"
     }
   ],
   "scope": {
@@ -98,6 +106,10 @@
       {
         "en": "The published case is a warehouse stock item; the other cases are a support desk. Both buy a higher share with more buffer (stock or people), but the stock formulas do not apply to a desk queue.",
         "es": "El caso publicado es un artículo de almacén; los demás son una mesa de atención. Ambos compran una parte mayor con más colchón (existencias o personas), pero las fórmulas de almacén no sirven para una cola de atención."
+      },
+      {
+        "en": "The share met is the ordinary on-time sum: met on time, divided by all that were due. The agents needed and the cost per point are plain division on invented figures; no published worked example of those two steps was found.",
+        "es": "La parte cumplida es la cuenta habitual de puntualidad: lo cumplido a tiempo entre todo lo que vencía. Los agentes necesarios y el costo por punto son divisiones simples con cifras inventadas; no se encontró un ejemplo publicado de esos dos pasos."
       }
     ]
   },
@@ -947,6 +959,10 @@
           {
             "metric": "misconception.closed_cases_only",
             "eq": true
+          },
+          {
+            "metric": "choice",
+            "eq": "closed_only"
           }
         ]
       }
@@ -1067,6 +1083,14 @@
       {
         "cite": "Chopra, S. (Northwestern University), Reinhardt, G. (DePaul) and Dada, M. (Purdue), 'The effect of lead time uncertainty on safety stocks', Decision Sciences 35(1), 2004, pp. 1-24; text read: the authors' manuscript of 2003, sections 1-2 and 4",
         "status": "confirmed"
+      },
+      {
+        "cite": "Goncalves, T., 'What is on-time delivery?', Fiix (Rockwell Automation), 20 March 2023",
+        "status": "confirmed",
+        "type": "software vendor",
+        "url": "https://fiixsoftware.com/maintenance-metrics/what-is-on-time-delivery/",
+        "jurisdiction": "Canada",
+        "checked": "2026-12-23"
       }
     ],
     "course_topics": [
