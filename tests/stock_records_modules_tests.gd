@@ -7,8 +7,17 @@ func run() -> void:
 	su14()
 	su17()
 	su16()
+	for file in ["su14-invoice-matching","su16-lead-time-variation","su17-cycle-counting"]: spanish_numbers(file)
 	if failures.is_empty(): print("PASS: stock records modules %d checks: ACC-4800, ACC-4801, ACC-4802" % checks)
 	quit(0 if failures.is_empty() else 1)
+
+## Spanish amounts read as the game writes them, "8.000 $": no "$8", no "8,000", no "0.4".
+func spanish_numbers(file: String) -> void:
+	var line:=RegEx.create_from_string("\"es\": \".*")
+	var english:=RegEx.create_from_string("\\$\\d|\\d,\\d{3} \\$|\\d,000|\\d\\.\\d{1,2}(?!\\d)")
+	var lines: Array=line.search_all(FileAccess.get_file_as_string("res://Training/modules/%s.json" % file))
+	var bad: Array=lines.map(func(m): return m.get_string()).filter(func(t): return english.search(t)!=null)
+	check(not lines.is_empty() and bad.is_empty(),"%s: Spanish numbers in the Spanish style %s" % [file,bad])
 
 func su14() -> void:
 	var file:="su14-invoice-matching.json"

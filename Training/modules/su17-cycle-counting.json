@@ -307,11 +307,11 @@
 			"follow_up": false,
 			"title": {
 				"en": "The report says: difference $0",
-				"es": "El informe dice: diferencia $0"
+				"es": "El informe dice: diferencia 0 $"
 			},
 			"brief": {
 				"en": "Ten shelves were counted by someone who could not see the record. Finance is happy: the differences add up to $0. Find out how good the records really are.",
-				"es": "Alguien que no veía el registro contó diez estantes. Finanzas está contenta: las diferencias suman $0. Averigua cómo de buenos son de verdad los registros."
+				"es": "Alguien que no veía el registro contó diez estantes. Finanzas está contenta: las diferencias suman 0 $. Averigua cómo de buenos son de verdad los registros."
 			},
 			"sheet": [
 				{
@@ -320,15 +320,15 @@
 				},
 				{
 					"en": "A, record / count: pump kits 40 / 40. Motor starters ($30 each) 30 / 29.",
-					"es": "A, registro / conteo: kits de bomba 40 / 40. Arranques de motor ($30 cada uno) 30 / 29."
+					"es": "A, registro / conteo: kits de bomba 40 / 40. Arranques de motor (30 $ cada uno) 30 / 29."
 				},
 				{
 					"en": "B, record / count: hydraulic seals 200 / 195. Filters ($8) 100 / 96. Couplings ($20) 50 / 54.",
-					"es": "B, registro / conteo: sellos hidráulicos 200 / 195. Filtros ($8) 100 / 96. Acoplamientos ($20) 50 / 54."
+					"es": "B, registro / conteo: sellos hidráulicos 200 / 195. Filtros (8 $) 100 / 96. Acoplamientos (20 $) 50 / 54."
 				},
 				{
 					"en": "C, record / count: gloves 250 / 241. Labels 100 / 100. Bolts 6,000 / 5,760. Tape ($3) 60 / 54. Washers 900 / 900.",
-					"es": "C, registro / conteo: guantes 250 / 241. Etiquetas 100 / 100. Tornillos 6.000 / 5.760. Cinta ($3) 60 / 54. Arandelas 900 / 900."
+					"es": "C, registro / conteo: guantes 250 / 241. Etiquetas 100 / 100. Tornillos 6.000 / 5.760. Cinta (3 $) 60 / 54. Arandelas 900 / 900."
 				},
 				{
 					"en": "Production plans jobs from the records. A normal job needs three different parts.",
@@ -506,23 +506,23 @@
 				},
 				{
 					"en": "20 A items: motors, pump kits. Cause: typed in hours after they reach the shelf. Hours 2 / 8 / 24 / 12 / 18. Loss $3,000 / 1,500 / 900 / 900 / 450.",
-					"es": "20 artículos A: motores, kits de bomba. Causa: se anotan horas después de llegar al estante. Horas 2 / 8 / 24 / 12 / 18. Pérdida $3.000 / 1.500 / 900 / 900 / 450."
+					"es": "20 artículos A: motores, kits de bomba. Causa: se anotan horas después de llegar al estante. Horas 2 / 8 / 24 / 12 / 18. Pérdida 3.000 / 1.500 / 900 / 900 / 450 $."
 				},
 				{
 					"en": "60 B items: seals, couplings. Cause: look-alikes in neighbouring bins. Hours 6 / 24 / 72 / 26 / 44. Loss $2,400 / 1,200 / 720 / 720 / 360.",
-					"es": "60 artículos B: sellos, acoplamientos. Causa: artículos parecidos en cajas vecinas. Horas 6 / 24 / 72 / 26 / 44. Pérdida $2.400 / 1.200 / 720 / 720 / 360."
+					"es": "60 artículos B: sellos, acoplamientos. Causa: artículos parecidos en cajas vecinas. Horas 6 / 24 / 72 / 26 / 44. Pérdida 2.400 / 1.200 / 720 / 720 / 360 $."
 				},
 				{
 					"en": "200 C items: screws, tape, labels. Cause: handfuls taken without a slip. Hours 20 / 80 / 240 / 60 / 120. Loss $800 / 400 / 240 / 240 / 120.",
-					"es": "200 artículos C: tornillos, cinta, etiquetas. Causa: se cogen puñados sin vale. Horas 20 / 80 / 240 / 60 / 120. Pérdida $800 / 400 / 240 / 240 / 120."
+					"es": "200 artículos C: tornillos, cinta, etiquetas. Causa: se cogen puñados sin vale. Horas 20 / 80 / 240 / 60 / 120. Pérdida 800 / 400 / 240 / 240 / 120 $."
 				},
 				{
 					"en": "10 cheap C items that stop a machine. Cause: kept in two places, one of them unwritten. Hours 1 / 4 / 12 / 7 / 10. Loss $4,000 / 2,000 / 1,200 / 1,200 / 600.",
-					"es": "10 artículos C baratos que paran una máquina. Causa: están en dos sitios y uno no consta. Horas 1 / 4 / 12 / 7 / 10. Pérdida $4.000 / 2.000 / 1.200 / 1.200 / 600."
+					"es": "10 artículos C baratos que paran una máquina. Causa: están en dos sitios y uno no consta. Horas 1 / 4 / 12 / 7 / 10. Pérdida 4.000 / 2.000 / 1.200 / 1.200 / 600 $."
 				},
 				{
 					"en": "30 items cut to length: hose, cable. Cause: offcuts are never booked. Hours 3 / 12 / 36 / 15 / 24. Loss $3,600 / 1,800 / 1,080 / 1,080 / 540.",
-					"es": "30 artículos que se cortan: manguera, cable. Causa: los recortes nunca se anotan. Horas 3 / 12 / 36 / 15 / 24. Pérdida $3.600 / 1.800 / 1.080 / 1.080 / 540."
+					"es": "30 artículos que se cortan: manguera, cable. Causa: los recortes nunca se anotan. Horas 3 / 12 / 36 / 15 / 24. Pérdida 3.600 / 1.800 / 1.080 / 1.080 / 540 $."
 				},
 				{
 					"en": "Loss is what wrong records cost in a year: stopped machines, rushed orders, wrong parts sent.",
@@ -635,7 +635,7 @@
 						"show": true,
 						"text": {
 							"en": "No more than $4,500 lost a year.",
-							"es": "No más de $4.500 perdidos al año."
+							"es": "No más de 4.500 $ perdidos al año."
 						},
 						"why": {
 							"en": "Too much still goes wrong. Where does removing the cause save more than another count?",
@@ -842,7 +842,7 @@
 					"id": "gear",
 					"label": {
 						"en": "Gearboxes ($1,500): record 6, first count 5",
-						"es": "Reductoras ($1.500): registro 6, primer conteo 5"
+						"es": "Reductoras (1.500 $): registro 6, primer conteo 5"
 					}
 				},
 				{
@@ -2111,7 +2111,7 @@
 			},
 			"explain": {
 				"en": "A $2 fuse can stop a machine. Value alone does not say what matters.",
-				"es": "Un fusible de $2 puede parar una máquina. El valor solo no dice qué importa."
+				"es": "Un fusible de 2 $ puede parar una máquina. El valor solo no dice qué importa."
 			},
 			"exposed_by": [
 				"s4"
@@ -2147,7 +2147,7 @@
 				"minutes": 15,
 				"activity": {
 					"en": "Case 2 in pairs. Explain to finance why $0 is bad news.",
-					"es": "Caso 2 en parejas. Explica a finanzas por qué $0 es mala noticia."
+					"es": "Caso 2 en parejas. Explica a finanzas por qué 0 $ es mala noticia."
 				}
 			},
 			{
