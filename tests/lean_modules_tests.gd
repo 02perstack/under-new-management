@@ -87,9 +87,11 @@ func run() -> void:
 	var m4: Dictionary=p4.module
 	# Printed figure: MIT ESD.60 module 8.1 (Ducharme and Ruddick), 8 hours / 4 units = takt of 2 hours.
 	check(near(want(m4,"s1","mit_takt"),2.0),"LE4: the MIT takt example gives 2 hours")
+	# Printed figure: Santos, Santos and Santos 2021, Gestão & Produção 28(1): 510 minutes for 3 routes = 170 minutes a route.
+	check(near(Standard.takt(510,3).takt,170.0),"LE4: the published case study's takt of 170 minutes a route")
 	var keep: Dictionary={"load":"before","deburr":"during","gauge":"after","walk":"after","unload":"after"}
 	var move: Dictionary={"load":"before","deburr":"next","gauge":"during","walk":"during","unload":"after"}
-	create(m4,"s4","when",[keep,move],[["safe",move.merged({"gauge":"next"},true)],["safe",move.merged({"load":"during"},true)],["during",keep.merged({"walk":"during"},true)],["outside",move.merged({"deburr":"after","gauge":"after","walk":"after"},true)]],"drop_the_check",p4)
+	create(m4,"s4","when",[keep,move],[["check",move.merged({"gauge":"next"},true)],["check",move.merged({"gauge":"before"},true)],["safe",move.merged({"load":"during"},true)],["during",keep.merged({"walk":"during"},true)],["outside",move.merged({"deburr":"after","gauge":"after","walk":"after"},true)]],"drop_the_check",p4)
 	var d1: Dictionary=scenario_of(m4,"s1").data
 	var takt1: float=Standard.takt(450,300).takt*60.0
 	var c1: Dictionary=Standard.check_sequence(seq_of(m4,"s1"))
