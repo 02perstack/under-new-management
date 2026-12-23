@@ -189,8 +189,8 @@
 				"es": "¿Dónde empieza la chatarra?"
 			},
 			"brief": {
-				"en": "Most scrap is thrown out at machining, so the machinists get the blame. Sort the 60 tags by where the fault was found and where it started.",
-				"es": "La mayor parte de la chatarra se tira en mecanizado, así que culpan a los mecanizadores. Ordena las 60 etiquetas según dónde se encontró el fallo y dónde empezó."
+				"en": "More scrap is thrown out at machining than anywhere else, so the machinists get the blame. Sort the 60 tags by where the fault was found and where it started.",
+				"es": "En mecanizado se tira más chatarra que en ningún otro sitio, así que culpan a los mecanizadores. Ordena las 60 etiquetas según dónde se encontró el fallo y dónde empezó."
 			},
 			"sheet": [
 				{
@@ -274,20 +274,20 @@
 			},
 			"sheet": [
 				{
-					"en": "Cutting: gauge 300, saves 900 a month. Remove the cause 1,200, saves 1,500.",
-					"es": "Corte: calibre 300, ahorra 900 al mes. Quitar la causa 1200, ahorra 1500."
+					"en": "Cutting: a gauge costs 300 dollars and saves 900 a month. Removing the cause costs 1,200 and saves 1,500.",
+					"es": "Corte: un calibre cuesta 300 dólares y ahorra 900 al mes. Quitar la causa cuesta 1200 y ahorra 1500."
 				},
 				{
-					"en": "Welding: gauge 900, saves 2,400 a month. Remove the cause 2,800, saves 4,600.",
-					"es": "Soldadura: calibre 900, ahorra 2400 al mes. Quitar la causa 2800, ahorra 4600."
+					"en": "Welding: a gauge costs 900 dollars and saves 2,400 a month. Removing the cause costs 2,800 and saves 4,600.",
+					"es": "Soldadura: un calibre cuesta 900 dólares y ahorra 2400 al mes. Quitar la causa cuesta 2800 y ahorra 4600."
 				},
 				{
-					"en": "Machining: gauge 700, saves 500 a month. Remove the cause 2,000, saves 1,700.",
-					"es": "Mecanizado: calibre 700, ahorra 500 al mes. Quitar la causa 2000, ahorra 1700."
+					"en": "Machining: a gauge costs 700 dollars and saves 300 a month. Removing the cause costs 2,000 and saves 1,700.",
+					"es": "Mecanizado: un calibre cuesta 700 dólares y ahorra 300 al mes. Quitar la causa cuesta 2000 y ahorra 1700."
 				},
 				{
-					"en": "Painting: gauge 500, saves 50 a month. Remove the cause 1,500, saves 350.",
-					"es": "Pintura: calibre 500, ahorra 50 al mes. Quitar la causa 1500, ahorra 350."
+					"en": "Painting: a gauge costs 500 dollars and saves 50 a month. Removing the cause costs 1,500 and saves 350.",
+					"es": "Pintura: un calibre cuesta 500 dólares y ahorra 50 al mes. Quitar la causa cuesta 1500 y ahorra 350."
 				}
 			],
 			"data": {},
@@ -354,7 +354,7 @@
 							},
 							"mach": {
 								"none": 0,
-								"gauge": 500,
+								"gauge": 300,
 								"cause": 1700
 							},
 							"paint": {
@@ -367,8 +367,8 @@
 						"max": 99999,
 						"show": true,
 						"text": {
-							"en": "It saves at least 5,500 dollars a month.",
-							"es": "Ahorra al menos 5500 dólares al mes."
+							"en": "By the engineer's estimates it saves at least 5,500 dollars a month.",
+							"es": "Según las estimaciones de la ingeniera, ahorra al menos 5500 dólares al mes."
 						},
 						"why": {
 							"en": "Start with the step where most of the money is lost.",
@@ -432,7 +432,7 @@
 							"es": "Desecho las 40 y hago otras"
 						},
 						"why": {
-							"en": "Safe for the customer, but it throws away 2,200 dollars, and probably 30 good parts with it. The order is late as well.",
+							"en": "Safe for the customer, but it throws away 2,200 dollars, and probably about 30 good parts with it. The order is late as well.",
 							"es": "Seguro para el cliente, pero tira 2200 dólares y probablemente unas 30 piezas buenas. Además, el pedido llega tarde."
 						}
 					},
@@ -1086,8 +1086,8 @@
 						},
 						"errors": {
 							"first": {
-								"en": "Most scrap is found here, but little of it starts here.",
-								"es": "Aquí se encuentra mucha chatarra, pero poca empieza aquí.",
+								"en": "Much scrap is found here, but little or none of it starts here.",
+								"es": "Aquí se encuentra mucha chatarra, pero poca o ninguna empieza aquí.",
 								"misconception": "found_is_started"
 							}
 						}
@@ -1191,8 +1191,8 @@
 						},
 						"errors": {
 							"first": {
-								"en": "Most scrap is found here, but little of it starts here.",
-								"es": "Aquí se encuentra mucha chatarra, pero poca empieza aquí.",
+								"en": "Much scrap is found here, but little or none of it starts here.",
+								"es": "Aquí se encuentra mucha chatarra, pero poca o ninguna empieza aquí.",
 								"misconception": "found_is_started"
 							}
 						}

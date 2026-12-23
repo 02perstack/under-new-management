@@ -228,6 +228,9 @@ func pr12() -> void:
 	check(int(totals[0])==60 and int(totals[1])==60 and int(totals[2])==6*25+30*45+24*55,"PR12 s2: every tag is found once, starts once and is paid once")
 	var cost: Array=[[30,0.8],[40,0.95],[10,0.95]]
 	for row in [["end",[]],["weld",[0]],["mach",[1]],["all",[0,1]]]: check(inside(m,"s3",row[0]+".each",yielded(cost,row[1],2)) and near(right_cells(m,"s3")[row[0]+".money"],yielded(cost,row[1],2)*722),"PR12 s3: checks "+row[0])
+	# s4 agrees with the tags of case 2: four weeks of finding a fault at its own step, not later, save at least what the gauge promises.
+	var saves: Dictionary=Module.scenario(m,"s4").task.criteria[1].amounts
+	for row in [["cut",4*420],["weld",4*(20*(45-25)+14*(55-25))],["mach",4*8*(55-45)],["paint",4*2*(55-45)]]: check(saves[row[0]].gauge<=row[1] and saves[row[0]].cause<=4*s2[row[0]+".cost"],"PR12 s4: the savings fit the tags at "+row[0])
 	# s4: all 81 plans. Those that pass all remove the cause at welding.
 	var passed: Array=[]
 	var choices: Array=["none","gauge","cause"]
