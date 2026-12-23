@@ -3,6 +3,7 @@ extends RefCounted
 ## right answers, with each listed slip, and with wrong answers, and checks the rubric, misconceptions and instructor export.
 const Module=preload("res://game/sim/method_module.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
+const Conversation=preload("res://game/sim/conversation.gd")
 
 static func scenarios_of(m: Dictionary) -> Array:
 	var all: Array=m.scenarios.duplicate()
@@ -14,6 +15,14 @@ static func right(s: Dictionary) -> Dictionary:
 	var values: Dictionary={}
 	for item in s.task.items: values[item.id]=float(Module.expected_value(item))
 	return values
+
+## Every talk a learner can have: the picks of each path, from the first line to the end.
+static func talks(task: Dictionary, said: Array=[]) -> Array:
+	var played: Dictionary=Conversation.play(task,said)
+	if played.done: return [said]
+	var out: Array=[]
+	for option in played.options: out.append_array(talks(task,said+[str(option.id)]))
+	return out
 
 ## The label a module has earned: "Research-based" only with three recorded university or institute sources.
 static func label_of(m: Dictionary) -> String:

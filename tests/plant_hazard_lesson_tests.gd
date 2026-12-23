@@ -50,6 +50,8 @@ const SOURCED=[
 	"ma8-monitoring-technique",
 	"ma9-pm-optimisation",
 	"pj1-critical-path",
+	"pe2-grow-coaching",
+	"pe3-feedback-on-a-mistake",
 	"pr11-wip-limits",
 	"pr12-yield-and-scrap",
 	"pr15-load-and-queues",

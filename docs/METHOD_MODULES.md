@@ -6,7 +6,7 @@ Modules aim at a draft [college-level standard](planning/college-level-standard.
 
 A module is **one JSON file** in `Training/modules/`. You write data, not code. If you need a new formula, add it to the statistics library with a worked-example test.
 
-The format example is `Training/modules/framework-example.json`. It is marked **framework example**: it shows the format and teaches no method. Copy it to start. The other 57 files in `Training/modules/` (count on 22 December 2026) are draft lessons. Players can open them under **Learn → Method modules**. No subject expert has reviewed any of them.
+The format example is `Training/modules/framework-example.json`. It is marked **framework example**: it shows the format and teaches no method. Copy it to start. The other files in `Training/modules/` are draft lessons. Players can open them under **Learn → Method modules**. No subject expert has reviewed any of them.
 
 ## Copy MA1
 
@@ -107,6 +107,7 @@ Every scenario has `title`, `brief`, `imperfect` (what is wrong with the data), 
   - The name under a bar is the row label up to its first colon, so write "Press: dents, 12 a month". Keep that part to one or two short words: it must fit on a phone.
   - Examples: `da1-pareto-analysis.json` (bars with a running share), `da2-run-chart.json` (line, dots), `da3-control-limits-run-rules.json` (limits the player sets).
 - `decision`: `{"type": "decision", "options": [{id, label, level 0-2, why}]}`. Use it only as the last step after the player has done a calculation or built a register. Picking from a list alone does not meet the standard.
+- `talk`: a conversation that the learner holds line by line (`game/sim/conversation.gd`, page `game/ui/talk_page.gd`). `{"type": "talk", "who", "start": {trust, voice, clarity or growth}, "open", "turns", "after", "goals", "slips", "best"}`. Each turn has `ask` and `options`, and with `times: 3` it comes up to three times and offers each line once (a pool of questions); an option has `say`, `why`, `replies` (the first one whose `if` holds is the answer, the last one has no `if`) and may set flags (`sets`), move the figures (`change`) or name an `approach`, which then lands by the rule of `difficult_conversation.gd` that the crew on the floor uses. A condition is `{"has": [all], "any": [one], "not": [none], "at_least": {figure: n}}`. `goals` are what the talk is judged by, `slips` name a misconception, `after` tells what happened next. `department` picks the clothes in the portrait. Nothing is random and the player's own crew is not touched. The checker plays `best` and refuses the lesson when it misses a goal. `tests/talk_modules_tests.gd` plays every possible talk: a line outside the model talk may not win more often than the model line where both are on offer, and a player who always takes the first, the longest or the shortest line may meet 60% of the goals at most.
 
 - `diagram`: `{"type": "diagram", "nodes": [{id, label}], "accept": [[[from, to], ...], ...], "why": text}`. `"meaning": "order"` accepts any links that give the same before-and-after order; the default `"links"` compares links exactly. `"acyclic": false` allows loops. Recorded as `ok.diagram`. `"times": {box: hours}` also draws the critical path that follows from the player's own links, right or wrong.
 

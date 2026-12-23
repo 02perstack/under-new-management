@@ -89,6 +89,7 @@ func right(m: Dictionary, s: Dictionary) -> Dictionary:
 				if int(o.level)>int(best.level): best=o
 			return {"choice":best.id}
 		"calculation": return {"values":Walk.right(s)}
+		"talk": return {"said":s.task.best}
 		"diagram": return {"links":s.task.accept[0]}
 	var spec: Dictionary=Module.register_spec(m,str(s.id))
 	var cells: Dictionary={}
@@ -112,7 +113,7 @@ func with_cells(m: Dictionary, s: Dictionary, cells: Dictionary) -> Dictionary:
 	return ranked(Module.register_spec(m,str(s.id)),right(m,s).state.cells.merged(cells,true))
 
 func blank(m: Dictionary, s: Dictionary) -> Dictionary:
-	return {"state":Reg.new_state(Module.register_spec(m,str(s.id)))} if s.task.type=="register" else {"choice":"","values":{},"links":[]}
+	return {"state":Reg.new_state(Module.register_spec(m,str(s.id)))} if s.task.type=="register" else {"choice":"","values":{},"links":[],"said":[]}
 
 ## Answers wrong in one place, by a slip the module knows or another option in the list, and the plans in WRONG.
 ## Each is {answer, what, says: the mistake the data ties to exactly this answer, or ""}.
@@ -123,6 +124,9 @@ func slips(m: Dictionary, s: Dictionary) -> Array:
 		"decision":
 			for o in s.task.options:
 				if o.id!=good.choice: out.append({"answer":{"choice":o.id},"what":str(o.id),"says":""})
+		"talk": # every talk that misses a goal
+			for said in Walk.talks(s.task):
+				if not Module.check_task(m,str(s.id),{"said":said},"en").metrics["ok.talk"]: out.append({"answer":{"said":said},"what":str(said),"says":""})
 		"calculation":
 			for item in s.task.items:
 				for e in item.get("errors",[]): out.append({"answer":{"values":good.values.merged({item.id:float(e.near)},true)},"what":"%s = %s" % [item.id,e.near],"says":str(e.get("misconception",""))})
@@ -149,6 +153,7 @@ func slips(m: Dictionary, s: Dictionary) -> Array:
 func other_right(m: Dictionary, s: Dictionary) -> Array:
 	var out: Array=[]
 	if s.task.type=="diagram": return s.task.accept.slice(1).map(func(links): return {"links":links})
+	if s.task.type=="talk": return Walk.talks(s.task).filter(func(said): return Module.check_task(m,str(s.id),{"said":said},"en").metrics["ok.talk"]).map(func(said): return {"said":said})
 	if s.task.type!="register": return out
 	var answers: Dictionary=Module.register_spec(m,str(s.id)).get("answer",{}).get("cells",{})
 	for k in answers:

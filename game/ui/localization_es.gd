@@ -6221,6 +6221,7 @@ const POLISH={
 	"Decide how to run it, then close this and start the clock. Each target is checked when the shift ends.":"Decide cómo llevarlo, luego cierra esto y pon en marcha el reloj. Cada meta se comprueba cuando termina el turno.",
 	"Met":"Cumplida",
 	"Not met":"No cumplida",
+	"Goal missed":"Objetivo no cumplido",
 	"%s: orders on time %d, target at least %d":"%s: pedidos a tiempo %d, meta al menos %d",
 	"%s: cash %s, target at least %s":"%s: caja %s, meta al menos %s",
 	"%s: qualifications %d, target at least %d":"%s: cualificaciones %d, meta al menos %d",
@@ -11230,4 +11231,7 @@ const MODELS={
 	"Your guess for the highest figure":"Tu predicción de la cifra más alta",
 	"Running share of the total":"Porcentaje acumulado del total",
 	"Your chart grows here as you fill in the figures.":"Tu gráfico crece aquí a medida que escribes las cifras.",
+	"You":"Tú","Trust in you":"Confianza en ti","Tells you about problems":"Te cuenta los problemas","Knows what to change":"Sabe qué cambiar","Can do it without you":"Puede hacerlo sin ti",
+	"Start the talk again":"Empezar otra vez la charla","What came of it":"Qué pasó después","Your talk, line by line":"Tu charla, frase a frase",
+	"%s: %d, was %d":"%s: %d, antes %d","Goals of the talk met: %d of %d":"Objetivos de la charla cumplidos: %d de %d",
 }
