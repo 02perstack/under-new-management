@@ -58,6 +58,10 @@ func run() -> void:
 	var m13: Dictionary=p13.module
 	# Printed figure: Lean Enterprise Institute, Lexicon, "Takt Time": 480 minutes / 240 widgets = 2 minutes.
 	check(near(want(m13,"s1","lei_takt"),2.0),"LE13: the Lean Enterprise Institute takt example gives 2 minutes")
+	# Printed solved exercise: King Saud University IE 314, Lecture 5: 200 min / 60 units = 3.33 min, 13 min of work, 4 stations at least, 78% against takt and 86.7% against the slowest station.
+	check(near(snappedf(Standard.takt(200,60).takt,0.01),3.33) and int(ceil(13.0/Standard.takt(200,60).takt))==4 and near(want(m13,"s2","ksu_pct"),100.0*13.0/(5*3),0.05) and near(13.0/(5*Standard.takt(200,60).takt),0.78),"LE13: the King Saud University exercise gives 4 stations and 86.7%")
+	# Printed table: Reginato et al. 2016, 480 min / 37 products = 12.97 min; 66.3 min of work needs 5.11, so 6 stations.
+	check(near(Standard.takt(480,37).takt,12.97) and near(66.3/Standard.takt(480,37).takt,5.11) and int(ceil(66.3/Standard.takt(480,37).takt))==6,"LE13: the published mixed-line table gives 6 stations")
 	var one: Dictionary={"a":1,"b":1,"c":2,"d":2,"e":3,"f":3,"g":4,"h":4}
 	var two: Dictionary={"a":1,"c":1,"e":1,"b":2,"g":2,"d":3,"f":4,"h":4}
 	create(m13,"s4","station",[one,two],[["takt",one.merged({"b":2,"d":1},true)],["takt",one.merged({"f":2},true)],["four",one.merged({"h":5},true)]],"sum_only",p13)
