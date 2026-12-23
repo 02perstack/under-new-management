@@ -506,8 +506,8 @@
      "title": "SafeWork NSW, Contractors and labour hire",
      "url": "https://www.safework.nsw.gov.au/legal-obligations/contractors-and-labour-hire",
      "version": "no date shown on the page",
-     "claim": "Site and task induction is expected, and consultation between duty holders is a legal requirement.",
-     "checked": "2026-12-21"
+     "claim": "Consultation between duty holders is a legal requirement, and the page asks for induction and site and task training for labour hire workers.",
+     "checked": "2026-12-23"
     },
     {
      "jurisdiction": "federal OSHA (general industry)",
@@ -562,8 +562,8 @@
     "stage": "draft"
    },
    "basis": {
-    "version": 1,
-    "digest": "35f983870734845c"
+    "version": 2,
+    "digest": "7f8148812b9b34aa"
    }
   },
   {
@@ -571,7 +571,7 @@
    "issue": 521,
    "title": "A layout moved over the weekend",
    "station": 0,
-   "sim_hazard": null,
+   "sim_hazard": "Vehicle crossing",
    "situation": "A forklift route and a pedestrian walkway were moved over the weekend by the night crew to speed up picking. No review was held before the change went live.",
    "evidence_trail": [
     "The change log has a note from the night crew but no risk assessment or sign-off.",

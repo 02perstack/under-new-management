@@ -18,7 +18,7 @@
       "issue": 522,
       "title": "The manager who wants the interlock bypassed",
       "station": 0,
-      "sim_hazard": null,
+      "sim_hazard": "Guard fault",
       "situation": "A production manager asks a shift lead to run a machine with its interlock bypassed for the afternoon, because a customer visit is due and the line is behind. The shift lead has the authority to say no.",
       "evidence_trail": [
         "The interlock trips whenever the cover is opened for a clearance, and the bypass key is kept in the manager's drawer.",
