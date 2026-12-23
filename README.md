@@ -16,6 +16,14 @@ A management game and training simulator where you learn how a business works by
 
 ![A heavy fabrication floor in motion: laser cutters, press brake, robot weld cell, paint booth, forklifts and crew](docs/media/heavy-fabrication.gif)
 
+## Walk your own floor
+
+![The 3D floor during a shift: machines, forklifts and crew, with one worker's card open](docs/media/floor-3d.png)
+
+![First person view: a worker carries parts past the robot weld cell](docs/media/first-person.png)
+
+Run the shift from above, or open **Lenses** and walk the floor you built. Click a person to see how they are doing and to talk to them. (The line that lists the walking keys is hidden in the second picture.)
+
 ## One decision, played out
 
 ![A rush order shift: express parts are bought, a worker starts training, the shift runs and the report compares the result with doing nothing](docs/media/decision-loop.gif)
@@ -79,7 +87,7 @@ The aim is affordable management training that reaches a college-level standard.
 
 ## Play it
 
-Free and open source. In English, with a Spanish pilot (some screens are still in English). No packaged download is published yet. With [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) installed:
+Free and open source. In English and Spanish; no native speaker has checked the Spanish yet. No packaged download is published yet. With [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) installed:
 
 ```text
 git clone https://github.com/02perstack/under-new-management.git

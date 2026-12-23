@@ -1,12 +1,12 @@
 # Known limitations
 
-**For players, trainers and reviewers who want to know what is unfinished before they rely on the game.** Version: build20-dev, a development preview and not a release. Edited on 22 December 2026. Points that rest on an older check give its date. V1 means the first release, 1.0.0.
+**For players, trainers and reviewers who want to know what is unfinished before they rely on the game.** Version: build20-dev, a development preview and not a release. Edited on 23 December 2026. Points that rest on an older check give its date. V1 means the first release, 1.0.0.
 
 **The short version**
 
 - Large sites run slowly in the browser.
 - No subject expert has reviewed the lessons, and no classroom trial is recorded.
-- Some Spanish screens still show English.
+- The Spanish has not been checked by a native speaker.
 - Only keyboard and mouse on one Windows 11 computer, and Chrome in automated tests, have been exercised.
 - Nothing has been published, so no download has been tested by a player.
 
@@ -48,7 +48,7 @@ Most of these come from automated play on 14 December 2026 ([proposals, section 
 
 ## Not verified (needs a person)
 - Screen reader, physical controller and touch. V1 claims keyboard and mouse only.
-- Spanish: a pilot not yet verified by the owner, who is the Spanish reviewer under the [review policy](REVIEW_POLICY.md). No native speaker has checked the wording, including the facilitator notes and the names on the floor. Some screens still show English, and names typed into a case, such as orders and people, stay as written.
+- Spanish: a pilot not yet verified by the owner, who is the Spanish reviewer under the [review policy](REVIEW_POLICY.md). No native speaker has checked the wording, including the facilitator notes and the names on the floor. Names typed into a case, such as orders and people, stay as written.
 - Fresh-player sessions, facilitator session and learning transfer, balance (checked by scripted runs only).
 - Owner review of art, motion, equipment tiers, crew legibility and sound.
 - The exact Windows ZIP on a clean system. Only Windows 11 on the developer's machine has been exercised.

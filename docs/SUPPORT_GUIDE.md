@@ -9,7 +9,7 @@ Version: build20-dev, a development preview. Nothing has been published yet, so 
 - **Settings reset.** Settings live in the same folder as your saves. They reset if that folder is moved or deleted, or if a different Windows account runs the game. In a browser they reset when site data is cleared or the address changes.
 - **Web build stays on loading or shows a blank page.** Serve it over HTTP from the correct subfolder (not `file://`), keep every exported file together, and use a current desktop Chrome or Edge with WebGL 2. Try a hard refresh. A message that a game file did not load means the server's copy is incomplete.
 - **Web saves vanished.** Browser privacy settings or cleared site data remove them; the page warns when the browser blocks storage. Export a portable save regularly.
-- **Language.** Choose it in Settings (English or Español). Spanish is a pilot: reports, order lists and some older panels may still show English. Numbers and money follow the chosen language. You can also install up to eight [translation packs](#translation-packs) from **Settings → Translation packs…**.
+- **Language.** Choose it in Settings (English or Español). No native speaker has checked the Spanish yet. Numbers and money follow the chosen language. You can also install up to eight [translation packs](#translation-packs) from **Settings → Translation packs…**.
 
 ## Send a save with a report
 The quickest report is **Escape → Save problem report…**. It shows you the file before saving it: the build, the save (including names you typed) and the end of the game log with your home folder name removed.

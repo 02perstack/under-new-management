@@ -122,7 +122,7 @@ GitHub issues are the backlog. Cairn, a Claude Code plugin, is how coding agents
 2. **Order of work:** plan the epic, break it into features, record the epic's architecture (one `<!-- cairn key=architecture -->` comment on the epic), break a feature into tasks, then build. Each feature is one pull request, and each task is a commit on it.
 3. **Decisions go on the issue,** as `**Decision:**`, `**Question:**` or `**Blocked:**` comments. Never edit a posted comment; post a new one.
 4. **A pull request that finishes part of an issue says `Part of #n`,** never a closing word.
-5. **Issue states stay current.** After merging, run `python harness/issue_status.py --write`. It labels every open issue and updates its one status comment (the only comment edited in place). Set `status:waiting-person`, `status:waiting-decision` or `status:deferred` by hand, and remove it by hand when it no longer applies.
+5. **Issue states stay current.** After merging, run `python harness/issue_status.py --write`. It labels every open issue and updates its one status comment (the only comment edited in place). Set `status:waiting-person`, `status:waiting-decision` or `status:deferred` by hand, and remove it by hand when it no longer applies. An issue that waits only for an outside review closes, and the review goes on one of the lists in the [review policy](docs/REVIEW_POLICY.md).
 
 Ask in plain words: "plan this idea: …", "break down epic #102", "design the architecture for epic #102", "break down feature #145", "work on #145", "is #1104 ready?", "prepare a release". Cairn asks before it merges or publishes.
 

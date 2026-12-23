@@ -79,7 +79,7 @@ There are no accounts, no analytics and no project server. If you host the brows
 
 ## Language
 
-English, with a Spanish pilot. Some screens still show English, and the Spanish has not yet been verified.
+English and Spanish. The Spanish has not yet been verified by a native speaker.
 
 ## What is planned
 
