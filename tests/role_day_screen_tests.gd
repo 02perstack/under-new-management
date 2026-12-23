@@ -38,7 +38,7 @@ func run() -> void:
 		for second in 3:
 			for third in 2:
 				var path: Dictionary=RoleDay.play(ID,[first,second,third])
-				check(path.done and path.valid and (first==0 or not path.goals.all(func(goal): return goal.met)),"only stopping it at once can meet every goal: %s %s" % [[first,second,third],path.counts])
+				check(path.done and path.valid and (first==0 and second!=1 or not path.goals.all(func(goal): return goal.met)),"only stopping it at once, and leaving the restart to the lead, can meet every goal: %s %s" % [[first,second,third],path.counts])
 	check(safe.counts.held_minutes>0 and safe.counts.held_minutes<60,"stopping costs time, and the fix gives the machine back: %d" % safe.counts.held_minutes)
 	check(safe.goals.all(func(goal): return goal.met),"the safe day meets every goal: "+str(safe.goals))
 	check(careless.goals.all(func(goal): return not goal.met),"saying nothing meets none: "+str(careless.goals))
@@ -87,9 +87,9 @@ func run() -> void:
 		for i in 4: await process_frame
 		var shown: String=game.report_text.text
 		check(shown.contains(RoleDay.play(ID,SAFE,spanish).debrief) and shown.contains(L.f("Goals met: %d of %d. Your best: %d.",[3,3,3])),"the result is on screen in %s: %s" % [locale,shown.left(400)])
-		var told: Dictionary=RoleDay.play(ID,SAFE,spanish)
+		var safe_day: Dictionary=RoleDay.play(ID,SAFE,spanish)
 		for index in SAFE.size(): # ACC-4506: cause beside effect
-			check(shown.contains("%d. %s\n   → %s" % [index+1,RoleDay.text(RoleDay.roles()[ID].moments[index].options[SAFE[index]].text,spanish),L.dynamic(told.log[told.marks[index]])]),"each choice stands with what followed it, in %s: %d" % [locale,index+1])
+			check(shown.contains("%d. %s\n   → %s" % [index+1,RoleDay.text(RoleDay.roles()[ID].moments[index].options[SAFE[index]].text,spanish),L.dynamic(safe_day.log[safe_day.marks[index]])]),"each choice stands with what followed it, in %s: %d" % [locale,index+1])
 		check(shown.contains(L.t("No person who does this job has checked this day.")),"the screen says it is unchecked, in "+locale)
 		check(game.model.s==floor_before,"the player's own floor is untouched")
 		if spanish: check(not shown.contains("Goals met") and not shown.contains("What happened"),"no English left: "+shown.left(400))
@@ -125,6 +125,7 @@ func run() -> void:
 			var foot: String=game.session_panels.story.get_child(0).text
 			var before: int=day.marks[-1]
 			check(before>0 and before<day.log.size(),"%s has news and older news" % id)
+			for row in day.view.sees: check(foot.contains("%s: %s" % [row.label,Ui.seen(str(row.value))]) and not game.report_text.text.contains(str(row.label)+": "),"%s: what the job can see stands under the choices, in %s: %s" % [id,locale,row.label])
 			for line in day.log.size():
 				var told: String=L.dynamic(day.log[line])
 				check(game.report_text.text.contains(told)==(line>=before) and foot.contains(told)==(line<before),"%s: only the news since the last choice stands above, in %s: %s" % [id,locale,told])

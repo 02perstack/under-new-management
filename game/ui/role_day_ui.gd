@@ -82,7 +82,7 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable()) 
 		if picks.is_empty(): lines.append(RoleDay.text(role.get("play_question",role.question),spanish))
 		lines.append(latest)
 		lines.append(day.prompt)
-		lines.append("  |  ".join(day.view.sees.map(func(row): return "%s: %s" % [row.label,seen(str(row.value))])))
+		below.push_front("  |  ".join(day.view.sees.map(func(row): return "%s: %s" % [row.label,seen(str(row.value))])))
 		below.append(told.call("Not yours to see",day.view.hidden.map(func(row): return row.why)))
 		for index in day.options.size():
 			var choice: int=index
