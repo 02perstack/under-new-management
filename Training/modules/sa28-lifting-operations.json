@@ -1538,10 +1538,16 @@
 				"f1"
 			],
 			"detect": {
+				"all": [
+					{
+						"metric": "complete",
+						"eq": true
+					}
+				],
 				"any": [
 					{
-						"metric": "ok.leg60",
-						"eq": false
+						"metric": "misconception.half_each",
+						"eq": true
 					},
 					{
 						"metric": "crit.sling",
@@ -1568,12 +1574,12 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.pct",
-						"eq": false
+						"metric": "misconception.rating_is_enough",
+						"eq": true
 					},
 					{
-						"metric": "crit.hoist",
-						"eq": false
+						"metric": "pick.plan.hoist",
+						"eq": "loan_trust"
 					}
 				]
 			}
@@ -1595,8 +1601,11 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "crit.area",
-						"eq": false
+						"metric": "pick.plan.area",
+						"in": [
+							"spotter",
+							"slow"
+						]
 					}
 				]
 			}
@@ -1617,8 +1626,11 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.choice",
-						"eq": false
+						"metric": "choice",
+						"in": [
+							"retry",
+							"operator"
+						]
 					}
 				]
 			}

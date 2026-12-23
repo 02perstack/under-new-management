@@ -931,20 +931,20 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.c2.verdict",
-						"eq": false
+						"metric": "pick.c2.verdict",
+						"eq": "shown"
 					},
 					{
-						"metric": "ok.c3.verdict",
-						"eq": false
+						"metric": "pick.c3.verdict",
+						"eq": "shown"
 					},
 					{
-						"metric": "ok.c4.verdict",
-						"eq": false
+						"metric": "pick.c4.verdict",
+						"eq": "shown"
 					},
 					{
-						"metric": "ok.sensor.source",
-						"eq": false
+						"metric": "pick.sensor.source",
+						"eq": "overseas"
 					}
 				]
 			}

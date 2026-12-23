@@ -1528,8 +1528,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.defenders.level",
-						"eq": false
+						"metric": "pick.defenders.level",
+						"lte": 4
 					}
 				]
 			}
@@ -1550,8 +1550,11 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "crit.fatal",
-						"eq": false
+						"metric": "pick.crossing.control",
+						"in": [
+							"admin",
+							"ppe"
+						]
 					}
 				]
 			}

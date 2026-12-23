@@ -1261,6 +1261,12 @@
 				"s4"
 			],
 			"detect": {
+				"all": [
+					{
+						"metric": "complete",
+						"eq": true
+					}
+				],
 				"any": [
 					{
 						"metric": "crit.takt",

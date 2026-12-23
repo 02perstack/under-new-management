@@ -1475,13 +1475,40 @@
 				"es": "Una herramienta puede funcionar con la carcasa o el cable dañados. Solo la inspección y el ensayo por una persona competente muestran su estado."
 			},
 			"exposed_by": [
+				"s1",
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.works_is_proof",
+						"eq": true
+					},
+					{
+						"metric": "choice",
+						"eq": "try"
+					}
+				]
+			}
+		},
+		{
+			"id": "units",
+			"title": {
+				"en": "The k in kΩ can be left out",
+				"es": "La k de kΩ se puede omitir"
+			},
+			"explain": {
+				"en": "200 kΩ is 200,000 Ω. Without the kilo the current comes out a thousand times too high.",
+				"es": "200 kΩ son 200 000 Ω. Sin el kilo, la corriente sale mil veces más alta de lo que es."
+			},
+			"exposed_by": [
 				"s1"
 			],
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.proof",
-						"eq": false
+						"metric": "misconception.units",
+						"eq": true
 					}
 				]
 			}
@@ -1503,8 +1530,11 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "crit.now",
-						"eq": false
+						"metric": "pick.plan.now",
+						"in": [
+							"tape",
+							"note"
+						]
 					}
 				]
 			}
@@ -1526,8 +1556,11 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "crit.dead",
-						"eq": false
+						"metric": "pick.plan.dead",
+						"in": [
+							"switch",
+							"light"
+						]
 					}
 				]
 			}
@@ -1549,8 +1582,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "crit.trace",
-						"eq": false
+						"metric": "pick.plan.trace",
+						"eq": "none"
 					}
 				]
 			}
@@ -1571,8 +1604,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.choice",
-						"eq": false
+						"metric": "choice",
+						"eq": "note"
 					}
 				]
 			}
