@@ -623,7 +623,7 @@ func choose_lead() -> void:
 
 func choose_purchasing_backup() -> void:
 	if not main.model.s.has("business") or main.model.s.business.lead<0:
-		main.set_status("Appoint a dispatch lead first.")
+		main.refuse("Appoint a dispatch lead first.")
 		return
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Purchasing backup"
@@ -646,7 +646,7 @@ func choose_purchasing_backup() -> void:
 
 func toggle_selected_stop_work() -> void:
 	if main.selected_station<0 or main.selected_station>=main.model.s.stations.size():
-		main.set_status("Select a machine on the floor first.")
+		main.refuse("Select a machine on the floor first.")
 		return
 	var held: bool=main.model.s.stations[main.selected_station].get("stop_work",false)
 	main.set_status(main.model.set_station_stop_work(main.selected_station,not held))
@@ -776,7 +776,7 @@ func show_machine_overview() -> void:
 		var b_issue: bool=not machine_issue(b).is_empty()
 		return a_issue if a_issue!=b_issue else a<b
 	)
-	main.report_text.text="Select a machine to see its current work and available actions." if not machines.is_empty() else "No machines installed. Enter Build to place one."
+	main.report_text.text=L.t("Select a machine to see its current work and available actions.") if not machines.is_empty() else "No machines installed. Enter Build to place one."
 	for index in machines:
 		var issue: String=machine_issue(index)
 		var title: String=main.model.station_name(main.model.s.stations[index])
@@ -942,7 +942,7 @@ func open_shift_priorities() -> void:
 		var row=Button.new()
 		row.text="%s   #%02d %s" % [item.flag,item.id+1,item.name]
 		row.alignment=HORIZONTAL_ALIGNMENT_LEFT
-		row.tooltip_text=item.reason
+		row.tooltip_text=L.dynamic(item.reason)
 		var id: int=item.id
 		row.pressed.connect(func():
 			main.inspector_history.push(main,open_shift_priorities)
@@ -974,7 +974,7 @@ func shift_priorities() -> Array[Dictionary]:
 
 func open_station_buffer() -> void:
 	if main.selected_station<0 or main.selected_station>=main.model.s.stations.size():
-		main.set_status("Select a machine first.")
+		main.refuse("Select a machine first.")
 		return
 	main.running=false
 	var index=main.selected_station

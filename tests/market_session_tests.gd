@@ -71,6 +71,9 @@ func authority() -> void:
 	check(rival.draft.price==900 and rival.table==team.table,"Another firm sees the public table, not this team's decision.")
 	check(session.handle({"code":session.host_code,"action":"run","round":1}).ok,"The instructor runs the round.")
 	check(not session.handle({"code":session.host_code,"action":"run","round":1}).ok,"Pressed twice, it runs once.")
+	# #153: two classes are two folders, and the code alone decides whose market is reached.
+	check([sales,session.host_code].all(func(code): return thirty.handle({"code":code,"action":"view","folder":folder.path_join("a")}).reason==thirty.handle({"code":"nope","action":"view"}).reason),
+		"Another class's codes are refused like codes that never existed.")
 	check(not send(session,sales,{"price":700},"late").ok,"No decision lands while the round runs.")
 	check(send(session,sales,{"price":800},"c1",{"revision":0})==first,"A retry after the lock still gets its first reply.")
 	while not session.running.is_empty(): session.step()

@@ -477,12 +477,23 @@ func product_plan_blockers() -> Array[String]:
 	var missing: Array[String]=[]
 	var plan: Dictionary=s.get("business",{}).get("product_plan",{})
 	if not plan.has("module"): return missing
-	for kind in Catalog.added_stages(int(plan.module)):
+	for kind in extra_stages(plan):
 		if not s.stations.any(func(station): return int(station.kind)==kind and not station.get("broken",false)):
 			missing.append("Install a %s station." % TYPES[kind])
 		if not s.workers.any(func(worker): return kind in worker.skills and not worker.has("departed")):
 			missing.append("Qualify someone for %s." % TYPES[kind])
 	return missing
+
+## The stages the planned product runs through: the player's drawn route (#989), or the catalogue's.
+func product_route(sector: int, module: int, simplified: bool) -> Array:
+	var drawn: Array=Catalog.drawn_steps(s,sector,module,simplified,TYPES)
+	return drawn if not drawn.is_empty() else Catalog.route_for(sector,module,simplified)
+
+func extra_stages(plan: Dictionary) -> Array:
+	var stages: Array=[]
+	for kind in product_route(int(plan.get("sector",0)),int(plan.module),plan.get("simplified",false)):
+		if kind>=CORE_STAGES and kind not in stages: stages.append(kind)
+	return stages
 
 func configure_product(job: Dictionary) -> void:
 	var plan: Dictionary=s.business.product_plan
@@ -493,7 +504,8 @@ func configure_product(job: Dictionary) -> void:
 	job.bom=Catalog.bill(job.sector,module,quantity,job.units)
 	var simplified: bool=use_plan and plan.get("simplified",false)
 	if simplified: job.product.simplified=true
-	job.route=Catalog.route_for(job.sector,module,simplified)
+	job.route=product_route(job.sector,module,simplified)
+	if use_plan and not Catalog.drawn_steps(s,job.sector,module,simplified,TYPES).is_empty(): job.product.drawn=true
 	job.route_index=0
 	job.stage=job.route[0]
 	if module>0:
@@ -520,7 +532,8 @@ func advance_operation(job: Dictionary) -> void:
 func start_rework(job: Dictionary) -> void:
 	job.stage=ASSEMBLY
 	if job.has("route"):
-		job.route_index=job.route.rfind(ASSEMBLY)
+		job.route_index=job.route.rfind(ASSEMBLY,maxi(0,int(job.route_index)-1)) # the last Assembly before the check that failed it
+		if int(job.route_index)<0: job.route_index=job.route.rfind(ASSEMBLY) # stopped at a gate before its first Assembly
 
 func order_bill(job: Dictionary) -> Array:
 	if job.has("bom"): return job.bom
@@ -2353,12 +2366,14 @@ func finish_station_batch(index: int, job: Dictionary, operator_name: String="")
 	job.erase("automated_this_step")
 	job.status="Waiting"
 	if station.has("instruction"): ProcessAudit.batch(self,station,job)
-	var cause: String=fit_failure_cause(job) if job.stage==DONE_STAGE else ""
+	# #989: an inspection the player drew earlier in the route finds a poor fit before more work goes into it.
+	var early: bool=job.stage!=DONE_STAGE and int(station.kind)==INSPECTION and job.get("product",{}).get("drawn",false) and ASSEMBLY in job.route.slice(0,int(job.route_index))
+	var cause: String=fit_failure_cause(job) if job.stage==DONE_STAGE or early else ""
 	if cause.is_empty() and job.stage==DONE_STAGE: cause=PokaYoke.on_complete(self,job) # poka_yoke.gd hook: "" without s.poka_yoke
 	if cause.is_empty() and job.stage==DONE_STAGE and job.has("gate_defect"): cause=QualityGates.ControlPlan.found(self,job)
 	if cause.is_empty() and job.stage==DONE_STAGE and job.has("drift_defect"): cause=ProcessAudit.found(job)
 	var failed: bool=not cause.is_empty()
-	if job.stage==DONE_STAGE: record_inspection(job,failed)
+	if job.stage==DONE_STAGE or (early and failed): record_inspection(job,failed)
 	if failed:
 		start_rework(job)
 		job.reworked=true
@@ -2544,7 +2559,7 @@ func workplace_stages() -> Array:
 		for step in job.get("route",[]): used[int(step)]=true
 	var plan: Dictionary=s.get("business",{}).get("product_plan",{})
 	if not is_workplace() and plan.has("module"):
-		for step in Catalog.added_stages(int(plan.module)): used[int(step)]=true
+		for step in extra_stages(plan): used[int(step)]=true
 	var stages: Array=used.keys(); stages.sort()
 	return stages
 

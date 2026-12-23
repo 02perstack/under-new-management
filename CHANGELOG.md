@@ -2,8 +2,40 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## An ending for the campaign (21 December)
+- Campaign progress now lets you practise the stage you are on, or skip it by answering two questions. After the last stage comes a final challenge in a business you have not run, then an account of what was hard, what you now handle and what to practise next (#441).
+- From there you can replay the shift with another question, start another business, open free play or keep going. It is not a qualification.
+
+## Clearer screens and answers (21 December)
+- Run warns once in a campaign when the floor lacks a machine the orders need, and the shift report puts ordering stock first when the next shift would run short.
+- The first-shift guide names the right button and says what to press next. Casual orders say what is left of the goal.
+- In the market, Back goes one page back and the last result shows beside Run.
+- Floor tools no longer show through an open desk, and machine and worker cards stay inside small windows (#62).
+- A refused action on any desk says what is in the way and what to do, and the message stays in sight while the desk is open (#69).
+- What is happening? now says how a finished shift went and links to the report or the late order. Customer work is called an order on the order and stock screens, and long times read in hours and minutes (#71).
+- Flow measures refuse a batch listed twice (#986).
+- Management pages show the answer to what you just did, or why it was refused, above Back to floor.
+- Maintenance work orders can no longer stop a machine for good when nobody on the crew is a maintenance technician.
+- Safety reports, hazards and maintenance pages let you pick the machine, and delegation, succession and roster buttons say what they will change to.
+- The cash forecast shows the same closing figure in its card and its text.
+
+## A calmer first order (21 December)
+- The first order dialog asks one question with two answers, and stays on the screen when More details is open (#1346).
+- The job ticket waits folded while the guided shift is teaching, and the guide explains what the Ghost is (#432).
+
+## New questions for a finished shift, and a market that keeps (21 December)
+- Replay a finished shift to get work right first time, or to keep promises when a supplier is late. The delay is stated before you start, and the report shows which orders were kept (#435).
+- The revised ETA has three questions of its own. Shifts that offer no different question now say why.
+- The market against three computer rivals is saved after every finished shift or round, and the game offers to resume it after a restart (#166).
+- Hazard examples now come from the sector you work in, and about 1,500 more results, refusals and menu texts read in Spanish (#1004).
+
+## Hazard lessons say when their sources change (21 December)
+- Each hazard lesson names the version of its sources. If they change after you answered it, the lesson tells you to read it again (#439).
+- The benefit and cost of each response, and where each source applies, now read in Spanish.
+
 ## Draw how your product is made (21 December)
 - The diagram builder now works on your own product: from Production routing, link which operations must finish before which, see how soon a piece could be done, and build new work orders that way (#989).
+- Add your own operations too, such as an extra inspection before powder coating. New customer orders follow your drawing from the next shift.
 
 ## Succession plan (21 December)
 - Name a successor for each delegated duty, see how ready they are from their recorded practice, and see which minutes of the next shift are uncovered if someone is away (#1288).

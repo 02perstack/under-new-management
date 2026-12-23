@@ -48,6 +48,11 @@ func has_link(prefix: String) -> bool:
 func page() -> String:
 	return game.report_text.text
 
+## The visible answer above the Back button; the floor's own status line is hidden behind the page.
+func answer() -> String:
+	var line: Label=game.report_panel.find_child("ResultLine",true,false)
+	return line.text if line.is_visible_in_tree() else ""
+
 func tick(minutes: int) -> void:
 	for minute in minutes: game.model.tick()
 
@@ -154,8 +159,8 @@ func traffic() -> void:
 	fresh()
 	var before: String=JSON.stringify(game.model.s)
 	game.operations_desk.show_traffic()
-	press("Run the study for the next 60m")
-	check(page().contains("60m studied") and page().contains("exposure minute"),"the study reports the next hour")
+	press("Run the study for the next 1h 0m")
+	check(page().contains("1h 0m studied") and page().contains("exposure minute"),"the study reports the next hour")
 	check(JSON.stringify(game.model.s)==before,"the study runs on a copy")
 
 ## #1279-#1281: the control plan, cost of quality and process audit by their links.
@@ -231,10 +236,25 @@ func quality() -> void:
 
 func maintenance() -> void:
 	fresh()
+	game.selected_station=-1
+	game.operations_desk.show_maintenance()
+	check(not has_link("Use work orders") and page().contains("Work orders need a maintenance technician"),"a crew without a technician cannot switch on work orders that would never finish")
+	Maintenance.configure(game.model,{})
+	game.operations_desk.show_maintenance()
+	press("Machine: Cutting (change)")
+	press("Plan service at Assembly now")
+	check(game.model.s[Maintenance.KEY].orders.is_empty() and answer().contains("Nobody here has the maintenance role"),"service nobody can do is refused and the page says why: "+answer())
+	press("Machine: Assembly (change)")
+	check(has_link("Plan service at Inspection now") and answer().is_empty(),"any machine can be chosen on the page, and the old answer is gone")
+	game.model.s.erase(Maintenance.KEY)
+	game.model.s.workers[0].role="maintenance"
 	game.operations_desk.show_maintenance()
 	press("Use work orders")
-	game.model.s.workers[0].role="maintenance"
-	press("Compare reactive, planned and operator care over 60m")
+	check(answer().contains("Maintenance work orders in use."),"the page answers an accepted action: "+answer())
+	game.report_panel.hide()
+	game.report_panel.show()
+	check(answer().is_empty(),"an answer does not come back when the page is opened again")
+	press("Compare reactive, planned and operator care over 1h 0m")
 	check(page().contains("COMPARISON") and page().contains("planned:") and page().contains("breakdown:"),"planned and breakdown compared on the same orders")
 	game.selected_station=0
 	game.operations_desk.show_maintenance()
@@ -331,7 +351,7 @@ func circuits() -> void:
 func continuity() -> void:
 	fresh()
 	game.operations_desk.show_continuity()
-	press("Compare the three responses over 60m")
+	press("Compare the three responses over 1h 0m")
 	for name in ["Manual fallback","Shift the work","Controlled shutdown"]:
 		check(page().contains(name+":"),"the comparison lists %s" % name)
 	press("Schedule it now")
@@ -422,7 +442,7 @@ func fleet_traffic() -> void:
 	var study: Dictionary=Traffic.vehicle_exposure(game.model,game.operations_desk.COMPARE_MINUTES)
 	var warnings: Array=Traffic.crossing_warnings(game.model,study)
 	game.operations_desk.show_traffic()
-	press("Run the study for the next 60m")
+	press("Run the study for the next 1h 0m")
 	check(page().contains("%d exposure minute(s)" % int(study.exposure_minutes)),"the page reports the planner's exposure")
 	for warning in warnings.slice(0,6): check(page().contains(warning.text),"the page lists the crossing warning: "+warning.text)
 	if warnings.is_empty(): check(page().contains("No congested crossings"),"no warnings is said in words")

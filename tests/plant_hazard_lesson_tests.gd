@@ -4,6 +4,7 @@ extends "res://tests/test_case.gd"
 const Ui=preload("res://game/ui/plant_hazard_ui.gd")
 const CasesUi=preload("res://game/ui/method_cases_ui.gd")
 const L=preload("res://game/ui/localization.gd")
+const LegalBasis=preload("res://game/sim/safety_basis.gd")
 
 ## Modules with three university or institute sources recorded. Pinned by name, so losing a source shows up here.
 const SOURCED=["cm5-service-level","crm1-crew-resource-management","fi4-break-even","fi5-capital-budgeting","hop27-human-performance","hp11-safety-quality-cost-tradeoff","hp12-target-gaming","hp27-problem-analysis","hp27-safety-ii-resilience","hp3-precursor-severity","hp4-critical-control-verification","hp5-demand-driven-buffers","hp8-bad-news-up","hp9-operator-early-fault-finding","le13-takt-line-balancing","le16-oee","le2-eight-wastes","le4-standard-work","lr35-union-organizing-decision","ma1-asset-criticality","ma10-run-to-failure","ma11-reliability-block-diagrams","ma12-mtbf-mttr","ma2-rcm","ma3-fmeca","ma4-risk-based-inspection","ma5-tpm-six-losses","ma6-autonomous-maintenance","ma7-condition-based","ma8-monitoring-technique","ma9-pm-optimisation","qu1-control-charts","qu2-process-capability","qu3-gauge-study","sa1-hierarchy-of-controls","sa2-risk-matrix","sa24-machine-guarding","sa25-electrical-safety","sa26-work-at-height","sa27-confined-space","sa28-lifting-operations","sa3-job-safety-analysis","sa4-human-performance-learning","sa7-energy-isolation","sa8-permit-to-work","su1-reorder-eoq","su2-abc-xyz","su3-demand-forecasting","su4-forecast-accuracy","us10-tariff-cost","us11-workers-comp-two-states","us9-overtime-pay","wa11-mobile-plant-and-people"]
@@ -20,6 +21,25 @@ func link(game, text: String) -> Button:
 	for button in game.report_links.get_children():
 		if button.text==text: return button
 	return null
+
+## #439: a lesson's legal basis never changes silently.
+func basis_versions(game, cases: Array) -> void:
+	for entry in cases:
+		check(LegalBasis.unchanged(entry),"%s: its sources changed. Check the lesson still holds, then raise basis.version and set basis.digest to %s" % [entry.id,LegalBasis.digest(entry)])
+		check(entry.responses.all(func(r): return r.get("es",{}).has_all(["benefit","cost","label","debrief"])),str(entry.id)+" gives each response in Spanish")
+	var entry: Dictionary=cases[0].duplicate(true)
+	entry.id="basis-fixture"
+	Ui.show_case(game,entry.id,0,[entry])
+	check(Ui.answered(game,entry)==1,"answering records the version of the sources")
+	Ui.show_case(game,entry.id,-1,[entry])
+	check(not game.report_text.text.contains("read it again"),"nothing is said while the sources are the same")
+	entry.sources[0].version="2027 edition"
+	Ui.show_case(game,entry.id,-1,[entry])
+	check(game.report_text.text.contains("This lesson needs a review."),"an edited source asks for a review")
+	entry.basis={"version":2,"digest":LegalBasis.digest(entry)}
+	Ui.show_case(game,entry.id,-1,[entry])
+	check(game.report_text.text.contains("You answered this on version 1 of its sources. They are now version 2, so read it again."),"a player who answered the old version is told")
+	check(game.report_text.text.contains("Sources, version 2") and not LegalBasis.unchanged({}),"the lesson names its version, and a lesson without one is never current")
 
 func run() -> void:
 	L.install()
@@ -71,7 +91,10 @@ func run() -> void:
 		check(shown.contains(str(entry.follow_up.principle)) and shown.contains("federal OSHA") and shown.contains("New South Wales") and shown.contains("not legal advice"),str(entry.id)+" shows the follow-up and labelled sources")
 		check(entry.sources.all(func(s): return shown.contains(str(s.url)) and shown.contains(str(s.type))),str(entry.id)+" shows each source's link and type")
 		check(link(game,L.t("Try another response"))!=null,str(entry.id)+" lets the learner weigh another response")
+	basis_versions(game,cases)
 	L.select_locale("es")
+	Ui.show_case(game,str(cases[0].id),0,cases)
+	check(game.report_text.text.contains(str(cases[0].responses[0].es.benefit)) and game.report_text.text.contains("Nueva Gales del Sur"),"the benefit, cost and places read in Spanish")
 	Ui.show_case(game,str(cases[0].id),-1,cases)
 	check(game.report_text.text.contains(str(cases[0].es.situation)) and link(game,str(cases[0].responses[0].es.label))!=null,"the lesson shows Spanish when Spanish is chosen")
 	check(game.report_text.text.contains("Se basa en") and game.report_text.text.contains(label(cases[0],"es")),"the basis line shows Spanish when Spanish is chosen")

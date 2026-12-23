@@ -58,7 +58,7 @@ static func ensure(model) -> Dictionary:
 	return model.s[KEY]
 
 static func sector_example(model, kind: String) -> String:
-	var sector: int=clampi(int(model.s.get("business",{}).get("origin",0)),0,SECTORS.size()-1)
+	var sector: int=clampi(int(model.s.get("business",{}).get("sector",0)),0,SECTORS.size()-1)
 	return "%s: %s" % [SECTORS[sector],KINDS[kind].examples[sector]]
 
 # --- Hazard areas and controls (MF-025) ---------------------------------------------------------

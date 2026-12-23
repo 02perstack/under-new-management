@@ -3,6 +3,7 @@ extends RefCounted
 const Model=preload("res://game/sim/simulation.gd")
 const L=preload("res://game/ui/localization.gd")
 const MethodCasesUi=preload("res://game/ui/method_cases_ui.gd")
+const ProgrammeUi=preload("res://game/ui/programme_ui.gd")
 const FUNDING_COST=preload("res://game/sim/simulation.gd").EXPANSION_COST
 const FUNDING_TRUST=2
 
@@ -161,16 +162,18 @@ static func programme_text(game) -> String:
 	var lines: Array[String]=[L.t("PROGRAMME PATH · not a qualification. It locks nothing: every screen and free play stay open.")]
 	for index in rows.size():
 		var row: Dictionary=rows[index]
-		var state: String=L.f("shown on shift %d",row.shown) if row.shown>0 else L.t("closed" if row.closed else ("you are here" if row.current else "not shown yet"))
+		var state: String=L.f("shown on shift %d",row.shown) if row.shown>0 else L.f("covered by its two questions on shift %d",row.skipped) if row.skipped>0 else L.t("closed" if row.closed else ("you are here" if row.current else "not shown yet"))
 		lines.append(L.f("%d. %s · %s · Shows readiness: %s",[index+1,L.t(row.title),state,L.t(row.goal)]))
-		if row.closed: lines.append("   "+L.dynamic(row.evidence))
+		if row.closed and row.skipped==0: lines.append("   "+L.dynamic(row.evidence))
 		if not row.current: continue
 		if row.id!="order":
 			lines.append(L.f("   Decision: %s · %s",[L.t("on record" if row.decided else "missing"),L.dynamic(row.evidence)]))
 		lines.append(L.t("   Chapter promise: kept. A stage is marked when the shift closes." if row.kept else ("   Chapter promise: missed this shift. A decision counts only on a shift that delivers; try again next shift." if game.model.shift_ended() else "   Chapter promise: not delivered yet this shift.")))
 		lines.append(L.f("   Next step: %s",L.t(NEXT_STEPS[row.id][0])))
 		next_link(game,row.id)
+	ProgrammeUi.links(game,rows)
 	if rows.all(func(row): return row.shown>0): lines.append(L.t("Every stage has been shown. Keep running the business as you like."))
+	if Model.Chapters.final_open(game.model): lines.append(L.t("The final challenge is open: five decisions in a business you have not run."))
 	return "\n".join(lines)
 
 const NEXT_STEPS={

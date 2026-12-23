@@ -20,6 +20,7 @@ On Windows these live in Godot's user data folder (`user://`). In the browser th
 | Learner record: a random id, the display name you type, attempts, scores and reflections | `user://learner_record.json` |
 | Instructor cohort: learner records you drop in | `user://cohort/` |
 | Your own plans, blueprints, Ghost experiments, brand and translation packs | `user://factory_blueprints.json`, `ghost_experiments`, `brand.json`, `translations`, `content-packs.json` |
+| Market against computer rivals: the saved market and its backup | `user://market` |
 | Class market session (instructor only) | `user://market_session` |
 | Class save host: learner codes and each learner's latest save (provider only) | the host's `folder`, default `user://class_saves` |
 | Log | `user://logs/godot.log` |

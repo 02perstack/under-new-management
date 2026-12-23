@@ -191,6 +191,7 @@
     "market_oracle_tests.gd",
     "market_performance_tests.gd",
     "market_round_tests.gd",
+    "market_save_tests.gd",
     "market_screen_tests.gd",
     "market_session_tests.gd",
     "market_tests.gd",
@@ -248,6 +249,7 @@
     "production_parts_tests.gd",
     "production_surface_tests.gd",
     "profile_report_tests.gd",
+    "programme_checks_tests.gd",
     "programme_path_tests.gd",
     "project_methods_tests.gd",
     "project_panel_tests.gd",
@@ -348,6 +350,7 @@
     "site_stock_tests.gd",
     "skills_matrix_tests.gd",
     "soundscape_trace_tests.gd",
+    "spanish_screens_tests.gd",
     "spc_practice_tests.gd",
     "speed_tests.gd",
     "standard_cost_tests.gd",
@@ -1291,6 +1294,18 @@
     },
     "profile_report_tests.gd": {
       "pattern": "PASS: profile selection, training comparison",
+      "count": 1
+    },
+    "programme_checks_tests.gd": {
+      "pattern": "PASS: programme checks",
+      "count": 1
+    },
+    "spanish_screens_tests.gd": {
+      "pattern": "PASS: ACC-3681 Spanish screens",
+      "count": 1
+    },
+    "market_save_tests.gd": {
+      "pattern": "PASS: ACC-3680 market save",
       "count": 1
     },
     "programme_path_tests.gd": {

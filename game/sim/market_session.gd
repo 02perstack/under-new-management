@@ -36,6 +36,11 @@ var last: Dictionary={}
 var running: Dictionary={}
 ## Why the last write to disk failed, or "".
 var save_problem: String=""
+## Single player only (#166): damaged files kept aside, whether the backup was loaded, and whether a damaged file
+## that could not be moved is in the way of saving.
+var kept: Array[String]=[]
+var recovered: bool=false
+var locked: bool=false
 var table: Array=[]
 var table_step: int=-1
 
@@ -207,19 +212,50 @@ func host_view() -> Dictionary:
 
 func save_market() -> bool:
 	return write("market.save",{"version":VERSION,"teams":teams,"shifts":shifts,"rounds":rounds,"last":last,"step":market.step,
-		"seed":market.class_seed,"demand":market.demand,"report":market.report,
+		"seed":market.class_seed,"demand":market.demand,"report":market.report,"running":running,
 		"firms":market.firms.map(func(firm): return firm.merged({"model":firm.model.s},true))})
 
 func save_desk() -> bool:
 	return write("desk.save",{"version":VERSION,"rounds":rounds,"host":host_code,"codes":codes,"drafts":drafts,"revisions":revisions,"receipts":receipts,"notes":notes})
 
-## Written beside the file and renamed over it, so a stopped host never leaves half a file.
+## #166: the single-player market is the same market.save with no desk beside it, and the save before it kept as
+## its backup. `market` stays null when there is nothing to resume. `running` is the round the game was closed in:
+## the market is the one from before that round. A file that cannot be read is kept beside it.
+static func open_local(path: String):
+	var store=new()
+	store.folder=path
+	for name in ["market.save","market.save.backup"]:
+		var file: String=path.path_join(name)
+		if not FileAccess.file_exists(file): continue
+		if store.load_market(read(file)) and store.market.firms.all(func(firm): return firm.model.validate_state()):
+			store.recovered=name!="market.save"
+			# The backup is a save older than whatever came next, so its round may well have finished.
+			if store.recovered: store.running={}
+			break
+		store.market=null
+		var aside: String="%s.corrupt-%d" % [file,int(Time.get_unix_time_from_system())]
+		if DirAccess.rename_absolute(file,aside)==OK: store.kept.append(aside.get_file())
+		else: store.locked=true
+	return store
+
+func save_local() -> bool:
+	var path: String=folder.path_join("market.save")
+	if locked or DirAccess.make_dir_recursive_absolute(folder)!=OK or (FileAccess.file_exists(path) and DirAccess.copy_absolute(path,path+".backup")!=OK):
+		save_problem="The session could not be saved."
+		return false
+	return save_market()
+
+## Written beside the file and renamed over it, so a stopped host never leaves half a file. A digest follows
+## the data, so a file damaged later is recognised.
 func write(name: String, data: Dictionary) -> bool:
 	var path: String=folder.path_join(name)
 	var file=FileAccess.open(path+".tmp",FileAccess.WRITE)
 	var ok: bool=file!=null
 	if ok:
-		file.store_var(data) # no objects are encoded, and get_var() below decodes none
+		var bytes: PackedByteArray=var_to_bytes(data) # no objects are encoded, and bytes_to_var() below decodes none
+		file.store_32(bytes.size())
+		file.store_buffer(bytes)
+		file.store_buffer(digest(bytes))
 		file.flush()
 		ok=file.get_error()==OK
 		file.close()
@@ -228,34 +264,30 @@ func write(name: String, data: Dictionary) -> bool:
 	if not ok: printerr(save_problem+" "+path)
 	return ok
 
+static func digest(bytes: PackedByteArray) -> PackedByteArray:
+	var context=HashingContext.new()
+	context.start(HashingContext.HASH_SHA256)
+	context.update(bytes)
+	return context.finish()
+
 static func read(path: String):
 	var file=FileAccess.open(path,FileAccess.READ)
-	# get_var() starts with the byte count; a file that disagrees is damaged and is not decoded.
-	if file==null or file.get_length()<4 or file.get_32()+4!=file.get_length(): return null
-	file.seek(0)
-	var data=file.get_var()
+	# The file starts with the byte count; one that disagrees, or whose digest does, is damaged and is not decoded.
+	if file==null or file.get_length()<4: return null
+	var size: int=file.get_32()
+	var rest: int=file.get_length()-4-size
+	if rest!=0 and rest!=32: return null # 0: written before the digest was added
+	var bytes: PackedByteArray=file.get_buffer(size)
+	if rest==32 and file.get_buffer(32)!=digest(bytes): return null
+	var data=bytes_to_var(bytes)
 	return data if data is Dictionary and data.get("version")==VERSION else null
 
 ## An unreadable session is left as it is: the instructor gets the reason, not a new market over it.
 func restore() -> String:
 	var saved=read(folder.path_join("market.save"))
 	var desk=read(folder.path_join("desk.save"))
-	if saved==null or desk==null or not saved.has_all(["teams","shifts","rounds","last","step","seed","demand","report","firms"]) \
-			or not desk.has_all(["rounds","host","codes","drafts","revisions","receipts","notes"]):
+	if desk==null or not desk.has_all(["rounds","host","codes","drafts","revisions","receipts","notes"]) or not load_market(saved):
 		return "The saved session cannot be read. Choose another folder to start a new one."
-	market=Market.new()
-	market.step=saved.step
-	market.class_seed=saved.seed
-	market.demand=saved.demand
-	market.report=saved.report
-	for row in saved.firms:
-		var model=Model.new()
-		model.s=row.model
-		market.firms.append(row.merged({"model":model},true))
-	teams=saved.teams
-	shifts=saved.shifts
-	rounds=saved.rounds
-	last=saved.last
 	host_code=desk.host
 	codes=desk.codes
 	drafts=desk.drafts
@@ -268,3 +300,21 @@ func restore() -> String:
 			draft.fixture=false
 			draft.upgrade=-1
 	return ""
+
+func load_market(saved) -> bool:
+	if saved==null or not saved.has_all(["teams","shifts","rounds","last","step","seed","demand","report","firms"]): return false
+	market=Market.new()
+	market.step=saved.step
+	market.class_seed=saved.seed
+	market.demand=saved.demand
+	market.report=saved.report
+	for row in saved.firms:
+		var model=Model.new()
+		model.s=Model.migrate_state(row.model)
+		market.firms.append(row.merged({"model":model},true))
+	teams=saved.teams
+	shifts=saved.shifts
+	rounds=saved.rounds
+	last=saved.last
+	running=saved.get("running",{})
+	return true

@@ -1,0 +1,682 @@
+{
+ "note": "Draft, not reviewed. #441: one short check for each programme stage and the closing challenge in a business the player has not run. Each answer scores 0 to 2. Keep every right answer within 1.25 times the length of the longest wrong one, in both languages.",
+ "checks": {
+  "order": {
+   "practice": "the_late_kit_meeting",
+   "situation": {
+    "en": "A shop has one order due at minute 120. Cutting takes 20 minutes, Assembly 35 and Inspection 10, one after the other. The kit for it arrives at minute 40.",
+    "es": "Un taller tiene un pedido para el minuto 120. Corte tarda 20 minutos, Montaje 35 e Inspección 10, uno tras otro. El kit llega en el minuto 40."
+   },
+   "questions": [
+    {
+     "prompt": {
+      "en": "When can it be finished at the soonest?",
+      "es": "¿Cuándo puede estar terminado como pronto?"
+     },
+     "options": [
+      {
+       "score": 1,
+       "text": {
+        "en": "Minute 65, because the three steps add up to 65 minutes of work.",
+        "es": "Minuto 65, porque los tres pasos suman 65 minutos de trabajo."
+       },
+       "why": {
+        "en": "The work is 65 minutes, but it cannot start before the kit is there.",
+        "es": "El trabajo son 65 minutos, pero no puede empezar antes de que llegue el kit."
+       }
+      },
+      {
+       "score": 2,
+       "text": {
+        "en": "Minute 105: the kit comes at 40, then 65 minutes of work.",
+        "es": "Minuto 105: el kit llega en el 40 y luego hay 65 minutos."
+       },
+       "why": {
+        "en": "Yes. That leaves 15 minutes to spare before the promise.",
+        "es": "Sí. Quedan 15 minutos de margen antes de la promesa."
+       }
+      },
+      {
+       "score": 0,
+       "text": {
+        "en": "Minute 120, because that is its due date.",
+        "es": "Minuto 120, porque es la fecha prometida."
+       },
+       "why": {
+        "en": "The due date is a promise, not a forecast. The work decides when it finishes.",
+        "es": "La fecha es una promesa, no una previsión. El trabajo decide cuándo termina."
+       }
+      }
+     ]
+    },
+    {
+     "prompt": {
+      "en": "At minute 60 Assembly stops for 20 minutes. What do you do first?",
+      "es": "En el minuto 60 Montaje se para 20 minutos. ¿Qué haces primero?"
+     },
+     "options": [
+      {
+       "score": 0,
+       "text": {
+        "en": "Say nothing: 5 minutes late is close enough.",
+        "es": "No decir nada: 5 minutos tarde casi es cumplir."
+       },
+       "why": {
+        "en": "The customer may have a van booked. They cannot plan around what they do not know.",
+        "es": "El cliente puede tener una furgoneta reservada. No puede organizarse con lo que no sabe."
+       }
+      },
+      {
+       "score": 1,
+       "text": {
+        "en": "Wait and see if the team can win the 5 minutes back in Inspection.",
+        "es": "Esperar a ver si el equipo recupera los 5 minutos en Inspección."
+       },
+       "why": {
+        "en": "They might, but each minute you wait is one the customer cannot use.",
+        "es": "Quizá, pero cada minuto de espera es uno que el cliente pierde para organizarse."
+       }
+      },
+      {
+       "score": 2,
+       "text": {
+        "en": "Tell the customer it may be 5 minutes late and ask what they need.",
+        "es": "Avisar al cliente de que puede llegar 5 minutos tarde y preguntar qué necesita."
+       },
+       "why": {
+        "en": "The 15 spare minutes do not cover 20. Early news leaves them a choice.",
+        "es": "Los 15 minutos de margen no cubren 20. Avisar pronto les deja elegir."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "plan": {
+   "practice": "the_faster_machine",
+   "situation": {
+    "en": "Cutting can make 60 units a shift, Assembly 40 and Inspection 55. Customers want 50 a shift. You can afford one machine.",
+    "es": "Corte puede hacer 60 unidades por turno, Montaje 40 e Inspección 55. Los clientes quieren 50 por turno. Puedes pagar una máquina."
+   },
+   "questions": [
+    {
+     "prompt": {
+      "en": "Where does more capacity let you ship more?",
+      "es": "¿Dónde te permite enviar más el aumento de capacidad?"
+     },
+     "options": [
+      {
+       "score": 0,
+       "text": {
+        "en": "At Cutting, because work starts there.",
+        "es": "En Corte, porque el trabajo empieza ahí."
+       },
+       "why": {
+        "en": "Cutting already makes more than Assembly can use. The extra parts would wait.",
+        "es": "Corte ya hace más de lo que Montaje puede usar. Las piezas de más esperarían."
+       }
+      },
+      {
+       "score": 2,
+       "text": {
+        "en": "At Assembly: it holds the whole line to 40 units a shift.",
+        "es": "En Montaje: limita toda la línea a 40 unidades por turno."
+       },
+       "why": {
+        "en": "Yes. The slowest step sets what the line can ship.",
+        "es": "Sí. El paso más lento marca lo que la línea puede enviar."
+       }
+      },
+      {
+       "score": 1,
+       "text": {
+        "en": "At Inspection, because its 55 units are only just above demand.",
+        "es": "En Inspección, porque sus 55 unidades apenas superan la demanda."
+       },
+       "why": {
+        "en": "It is worth watching, but it is not what stops you today.",
+        "es": "Conviene vigilarla, pero no es lo que te frena hoy."
+       }
+      }
+     ]
+    },
+    {
+     "prompt": {
+      "en": "With a second Assembly machine, what will the line ship each shift?",
+      "es": "Con una segunda máquina de Montaje, ¿cuánto enviará la línea por turno?"
+     },
+     "options": [
+      {
+       "score": 2,
+       "text": {
+        "en": "About 50: all that customers want, and Inspection can keep up.",
+        "es": "Unas 50: todo lo que piden los clientes, e Inspección da abasto."
+       },
+       "why": {
+        "en": "Yes. Past that point you would be making stock nobody has asked for.",
+        "es": "Sí. A partir de ahí harías existencias que nadie ha pedido."
+       }
+      },
+      {
+       "score": 1,
+       "text": {
+        "en": "55, because Inspection is now the slowest step and sets the pace.",
+        "es": "55, porque Inspección es ahora el paso más lento y marca el ritmo."
+       },
+       "why": {
+        "en": "That is what it could make. Customers only want 50.",
+        "es": "Eso es lo que podría hacer. Los clientes solo quieren 50."
+       }
+      },
+      {
+       "score": 0,
+       "text": {
+        "en": "80, because Assembly can now make twice as many units as before.",
+        "es": "80, porque Montaje puede hacer ahora el doble de unidades que antes."
+       },
+       "why": {
+        "en": "The other two steps cannot feed or check 80.",
+        "es": "Los otros dos pasos no pueden alimentar ni comprobar 80."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "delegate": {
+   "practice": "seventy_to_ninety",
+   "situation": {
+    "en": "Your floor lead may approve spending up to $200. A guard repair is quoted at $150 and a new motor at $900. You are away until the afternoon.",
+    "es": "Tu jefe de turno puede aprobar gastos de hasta 200 $. Reparar una protección cuesta 150 $ y un motor nuevo 900 $. No vuelves hasta la tarde."
+   },
+   "questions": [
+    {
+     "prompt": {
+      "en": "Who decides on each one?",
+      "es": "¿Quién decide cada cosa?"
+     },
+     "options": [
+      {
+       "score": 1,
+       "text": {
+        "en": "Both wait for you: spending should have only one decision maker.",
+        "es": "Las dos te esperan: el gasto debe tener una sola persona que decida."
+       },
+       "why": {
+        "en": "Safe for the budget, but the guard waits for no reason.",
+        "es": "Es prudente con el presupuesto, pero la protección espera sin motivo."
+       }
+      },
+      {
+       "score": 0,
+       "text": {
+        "en": "The lead approves both, because a stopped line costs more than $900.",
+        "es": "El jefe de turno aprueba las dos, porque parar la línea cuesta más de 900 $."
+       },
+       "why": {
+        "en": "A limit that is dropped when it is awkward is not a limit.",
+        "es": "Un límite que se quita cuando molesta no es un límite."
+       }
+      },
+      {
+       "score": 2,
+       "text": {
+        "en": "The lead approves the repair now. The motor goes to your stand-in.",
+        "es": "El jefe de turno aprueba ya la reparación. El motor va a tu suplente."
+       },
+       "why": {
+        "en": "Yes. The routine decision is quick and the large one still has an owner.",
+        "es": "Sí. La decisión habitual es rápida y la grande sigue teniendo responsable."
+       }
+      }
+     ]
+    },
+    {
+     "prompt": {
+      "en": "What makes this handover of authority work next week?",
+      "es": "¿Qué hace que esta delegación funcione la próxima semana?"
+     },
+     "options": [
+      {
+       "score": 2,
+       "text": {
+        "en": "A named owner, a clear limit and a set time to review it together.",
+        "es": "Un responsable con nombre, un límite claro y una hora para revisarlo juntos."
+       },
+       "why": {
+        "en": "Yes. Each side knows what is theirs and when they will talk.",
+        "es": "Sí. Cada parte sabe qué le toca y cuándo hablarán."
+       }
+      },
+      {
+       "score": 1,
+       "text": {
+        "en": "A written list of every case, so the lead never has to decide alone.",
+        "es": "Una lista escrita de cada caso, para que el jefe nunca decida por su cuenta."
+       },
+       "why": {
+        "en": "It helps on the first day, but no list covers every case.",
+        "es": "Ayuda el primer día, pero ninguna lista cubre todos los casos."
+       }
+      },
+      {
+       "score": 0,
+       "text": {
+        "en": "Trust: say the job is theirs now, and do not ask about it again.",
+        "es": "Confianza: decir que el trabajo ya es suyo y no volver a preguntar por él."
+       },
+       "why": {
+        "en": "Without a review, neither of you learns when the limit is wrong.",
+        "es": "Sin revisión, ninguno de los dos aprende cuándo el límite está mal puesto."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "monitor": {
+   "practice": "the_gain_that_vanished",
+   "situation": {
+    "en": "On Monday 12 orders were queueing at the packing bench, so you added a second person there. It is now Wednesday.",
+    "es": "El lunes había 12 pedidos en cola en la mesa de embalaje, así que pusiste una segunda persona. Hoy es miércoles."
+   },
+   "questions": [
+    {
+     "prompt": {
+      "en": "How do you tell whether it worked?",
+      "es": "¿Cómo sabes si ha funcionado?"
+     },
+     "options": [
+      {
+       "score": 0,
+       "text": {
+        "en": "The action is marked done, so it can come off the list of open items.",
+        "es": "La acción figura como hecha, así que puede salir de la lista de pendientes."
+       },
+       "why": {
+        "en": "Done means the person moved. It does not say the queue did.",
+        "es": "Hecha significa que la persona se movió. No dice que la cola lo hiciera."
+       }
+      },
+      {
+       "score": 2,
+       "text": {
+        "en": "Compare the queue now with 12, on a day with similar orders.",
+        "es": "Comparar la cola de hoy con 12, en un día de pedidos parecidos."
+       },
+       "why": {
+        "en": "Yes. Same measure, similar conditions.",
+        "es": "Sí. La misma medida, en condiciones parecidas."
+       }
+      },
+      {
+       "score": 1,
+       "text": {
+        "en": "Ask the packers if it feels better now.",
+        "es": "Preguntar a quienes embalan si va mejor."
+       },
+       "why": {
+        "en": "Worth hearing, but it does not tell you by how much.",
+        "es": "Vale la pena oírlo, pero no dice cuánto."
+       }
+      }
+     ]
+    },
+    {
+     "prompt": {
+      "en": "The queue is down to 3, but orders now wait at dispatch. What next?",
+      "es": "La cola ha bajado a 3, pero ahora los pedidos esperan en expedición. ¿Y ahora qué?"
+     },
+     "options": [
+      {
+       "score": 1,
+       "text": {
+        "en": "Keep both people at packing, because that action has met its aim.",
+        "es": "Dejar a las dos personas en embalaje, porque esa acción ha cumplido su objetivo."
+       },
+       "why": {
+        "en": "It did, but customers are still waiting for the same orders.",
+        "es": "Lo ha cumplido, pero los clientes siguen esperando los mismos pedidos."
+       }
+      },
+      {
+       "score": 2,
+       "text": {
+        "en": "Look at dispatch before adding anyone: the slow point has moved.",
+        "es": "Mirar expedición antes de añadir a nadie: el punto lento se ha movido."
+       },
+       "why": {
+        "en": "Yes. Fixing one step shows you the next one.",
+        "es": "Sí. Arreglar un paso te enseña el siguiente."
+       }
+      },
+      {
+       "score": 0,
+       "text": {
+        "en": "Move the second packer back, because the change made a new problem.",
+        "es": "Devolver a la segunda persona a su puesto, porque el cambio creó otro problema."
+       },
+       "why": {
+        "en": "The wait at dispatch was hidden by the first queue, not made by the change.",
+        "es": "La espera en expedición la tapaba la primera cola; no la creó el cambio."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "approve": {
+   "practice": "the_customer_return",
+   "situation": {
+    "en": "A machine will be down for 40 minutes. Three orders need it: one for a hospital due today, one regular order due tomorrow and one for stock.",
+    "es": "Una máquina estará parada 40 minutos. Tres pedidos la necesitan: uno para un hospital, para hoy; uno habitual, para mañana; y uno para existencias."
+   },
+   "questions": [
+    {
+     "prompt": {
+      "en": "What do you decide first?",
+      "es": "¿Qué decides primero?"
+     },
+     "options": [
+      {
+       "score": 2,
+       "text": {
+        "en": "The hospital order goes first, and the regular customer hears today.",
+        "es": "El pedido del hospital va primero, y el cliente habitual lo sabe hoy."
+       },
+       "why": {
+        "en": "Yes. The order that cannot wait is protected and nobody is surprised.",
+        "es": "Sí. Se protege el pedido que no puede esperar y nadie se lleva una sorpresa."
+       }
+      },
+      {
+       "score": 1,
+       "text": {
+        "en": "Run them in the order they arrived, so that nobody calls it unfair.",
+        "es": "Hacerlos por orden de llegada, para que nadie diga que es injusto."
+       },
+       "why": {
+        "en": "Easy to defend, but it treats stock as if a patient were waiting for it.",
+        "es": "Es fácil de defender, pero trata las existencias como si un paciente las esperara."
+       }
+      },
+      {
+       "score": 0,
+       "text": {
+        "en": "Wait until it is running again, then decide with all of the facts.",
+        "es": "Esperar a que vuelva a funcionar y decidir entonces con todos los datos."
+       },
+       "why": {
+        "en": "By then the choice has been made for you.",
+        "es": "Para entonces ya se habrá decidido por ti."
+       }
+      }
+     ]
+    },
+    {
+     "prompt": {
+      "en": "A supervisor offers to run it with the safety interlock bypassed. Your answer?",
+      "es": "Un supervisor propone usarla con el enclavamiento de seguridad anulado. ¿Qué respondes?"
+     },
+     "options": [
+      {
+       "score": 0,
+       "text": {
+        "en": "Yes, but for the hospital order only, with a trained person beside it.",
+        "es": "Sí, pero solo para el pedido del hospital y con una persona formada al lado."
+       },
+       "why": {
+        "en": "No order makes it safe, and a person standing by does not replace the interlock.",
+        "es": "Ningún pedido lo hace seguro, y una persona al lado no sustituye el enclavamiento."
+       }
+      },
+      {
+       "score": 1,
+       "text": {
+        "en": "No, and leave the orders alone until the machine has been repaired.",
+        "es": "No, y dejar los pedidos quietos hasta que la máquina esté reparada."
+       },
+       "why": {
+        "en": "Right to refuse, but the customers still need to hear from you.",
+        "es": "Haces bien en negarte, pero los clientes todavía necesitan noticias tuyas."
+       }
+      },
+      {
+       "score": 2,
+       "text": {
+        "en": "No. The outage stands, and we change the promises that can change.",
+        "es": "No. La parada se mantiene y cambiamos las promesas que se puedan cambiar."
+       },
+       "why": {
+        "en": "Yes. The dates can move. The protection cannot.",
+        "es": "Sí. Las fechas pueden moverse. La protección no."
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "final": {
+  "title": {
+   "en": "Harbour Linen",
+   "es": "Lavandería del Puerto"
+  },
+  "situation": {
+   "en": "You take over a laundry today. You have never run one. It washes bedding for four hospitals: linen is sorted, washed, dried, pressed and sent out. In an hour it can sort 300 kg, wash 240, dry 160 and press 200. The hospitals need 1,400 kg by the end of an 8-hour day.",
+   "es": "Esta mañana te haces cargo de una lavandería. Nunca has llevado una. Lava la ropa de cama de cuatro hospitales: se clasifica, se lava, se seca, se plancha y se envía. En una hora puede clasificar 300 kg, lavar 240, secar 160 y planchar 200. Los hospitales necesitan 1.400 kg al final de una jornada de 8 horas."
+  },
+  "questions": [
+   {
+    "prompt": {
+     "en": "The first van leaves at 11:00 with 300 kg for the children's hospital. The dryers are full until 09:30. Will it be ready?",
+     "es": "La primera furgoneta sale a las 11:00 con 300 kg para el hospital infantil. Las secadoras están llenas hasta las 09:30. ¿Estará lista?"
+    },
+    "options": [
+     {
+      "score": 0,
+      "text": {
+       "en": "Yes. Washing 300 kg takes 75 minutes, so it will be ready well before the van.",
+       "es": "Sí. Lavar 300 kg lleva 75 minutos, así que estará lista mucho antes de la furgoneta."
+      },
+      "why": {
+       "en": "Washing is not the last step, nor the slow one.",
+       "es": "Lavar no es el último paso, ni el lento."
+      }
+     },
+     {
+      "score": 2,
+      "text": {
+       "en": "No. Drying alone runs to about 11:20. Ring them now and agree a split load.",
+       "es": "No. Solo secar dura hasta las 11:20. Llamar ya y acordar una carga repartida."
+      },
+      "why": {
+       "en": "Yes. 300 kg at 160 an hour is nearly two hours, and pressing comes after it.",
+       "es": "Sí. 300 kg a 160 por hora son casi dos horas, y después viene el planchado."
+      }
+     },
+     {
+      "score": 1,
+      "text": {
+       "en": "Perhaps. Ask everyone to hurry, and ring the hospital at 11:00 if it is late.",
+       "es": "Quizá. Pedir a todos que se den prisa y llamar al hospital a las 11:00 si va tarde."
+      },
+      "why": {
+       "en": "Hurrying does not make a dryer faster, and at 11:00 the ward has no time to plan.",
+       "es": "Las prisas no aceleran una secadora, y a las 11:00 la planta ya no puede organizarse."
+      }
+     }
+    ],
+    "stage": "order"
+   },
+   {
+    "prompt": {
+     "en": "Which change gets all 1,400 kg out today?",
+     "es": "¿Qué cambio permite sacar hoy los 1.400 kg?"
+    },
+    "options": [
+     {
+      "score": 1,
+      "text": {
+       "en": "Rent a second press, so that 200 kg an hour is no longer the limit there.",
+       "es": "Alquilar otra planchadora, para que 200 kg por hora dejen de ser el límite ahí."
+      },
+      "why": {
+       "en": "Pressing can do 1,600 kg in the day. It is not what holds you to 1,280.",
+       "es": "Planchar puede con 1.600 kg al día. No es lo que te deja en 1.280."
+      }
+     },
+     {
+      "score": 2,
+      "text": {
+       "en": "Run the dryers one more hour: the day goes from 1,280 to 1,440 kg.",
+       "es": "Usar las secadoras una hora más: la jornada pasa de 1.280 a 1.440 kg."
+      },
+      "why": {
+       "en": "Yes. Drying is the slow step, and one more hour of it covers the gap.",
+       "es": "Sí. El secado es el paso lento, y una hora más cubre la diferencia."
+      }
+     },
+     {
+      "score": 0,
+      "text": {
+       "en": "Start a third washer: washing is what a laundry does.",
+       "es": "Encender otra lavadora: lavar es lo que hace una lavandería."
+      },
+      "why": {
+       "en": "It would only make the pile of wet linen bigger.",
+       "es": "Solo haría más grande el montón de ropa mojada."
+      }
+     }
+    ],
+    "stage": "plan"
+   },
+   {
+    "prompt": {
+     "en": "The evening lead may spend up to $300. A dryer belt costs $180 and renting a dryer $1,100. What do you leave with them?",
+     "es": "La persona encargada de la tarde puede gastar hasta 300 $. Una correa de secadora cuesta 180 $ y alquilar una secadora 1.100 $. ¿Qué le dejas?"
+    },
+    "options": [
+     {
+      "score": 0,
+      "text": {
+       "en": "Both. They know this laundry better than you do, so forget the limit tonight.",
+       "es": "Las dos. Conoce esta lavandería mejor que tú, así que olvida el límite esta noche."
+      },
+      "why": {
+       "en": "Knowing the work is a reason to raise the limit openly, not to drop it.",
+       "es": "Conocer el trabajo es motivo para subir el límite a las claras, no para quitarlo."
+      }
+     },
+     {
+      "score": 1,
+      "text": {
+       "en": "Neither. They send you both requests, and you will answer in the morning.",
+       "es": "Ninguna. Te envía las dos solicitudes y tú respondes por la mañana."
+      },
+      "why": {
+       "en": "A $180 belt could cost you the whole evening of drying.",
+       "es": "Una correa de 180 $ podría costarte toda la tarde de secado."
+      }
+     },
+     {
+      "score": 2,
+      "text": {
+       "en": "The belt is theirs to approve. The rental comes to you, on this number.",
+       "es": "La correa la aprueba esa persona. El alquiler te llega a ti, a este número."
+      },
+      "why": {
+       "en": "Yes. The routine repair is quick, and the big one can still be decided tonight.",
+       "es": "Sí. La reparación habitual es rápida, y la grande también puede decidirse esta noche."
+      }
+     }
+    ],
+    "stage": "delegate"
+   },
+   {
+    "prompt": {
+     "en": "You add a person at the dryers. Two days later they give 175 kg an hour, and wet linen still waits there. What do you conclude?",
+     "es": "Añades una persona en las secadoras. Dos días después dan 175 kg por hora y todavía espera ropa mojada. ¿Qué concluyes?"
+    },
+    "options": [
+     {
+      "score": 2,
+      "text": {
+       "en": "It helped by 15 kg an hour, and drying is still the slow step. Keep at it.",
+       "es": "Ayudó en 15 kg por hora, y secar sigue siendo el paso lento. Seguir ahí."
+      },
+      "why": {
+       "en": "Yes. It is better, by an amount you can name, and it is not finished.",
+       "es": "Sí. Ha mejorado, en una cantidad que puedes decir, y no está terminado."
+      }
+     },
+     {
+      "score": 1,
+      "text": {
+       "en": "It worked, because the number went up. Close the action and look at pressing.",
+       "es": "Funcionó, porque la cifra subió. Cerrar la acción y mirar el planchado."
+      },
+      "why": {
+       "en": "It did go up. Pressing at 200 an hour is still waiting for the dryers.",
+       "es": "Es verdad que subió. El planchado, a 200 por hora, sigue esperando a las secadoras."
+      }
+     },
+     {
+      "score": 0,
+      "text": {
+       "en": "It failed, because linen is still waiting. Put the person back where they were.",
+       "es": "Falló, porque todavía espera ropa. Devolver a la persona a su puesto anterior."
+      },
+      "why": {
+       "en": "You would give up 15 kg an hour because it was not more.",
+       "es": "Renunciarías a 15 kg por hora porque no fueron más."
+      }
+     }
+    ],
+    "stage": "monitor"
+   },
+   {
+    "prompt": {
+     "en": "At 14:00 a dryer fails and 200 kg will not be ready. Two hospitals hold a day of spare linen and two hold none. What do you do?",
+     "es": "A las 14:00 falla una secadora y 200 kg no estarán listos. Dos hospitales tienen ropa de reserva para un día y dos no tienen. ¿Qué haces?"
+    },
+    "options": [
+     {
+      "score": 1,
+      "text": {
+       "en": "Cut every delivery by the same share, so that all four hospitals are treated alike.",
+       "es": "Recortar cada entrega en la misma parte, para tratar igual a los cuatro hospitales."
+      },
+      "why": {
+       "en": "It looks fair, but two of them would run out.",
+       "es": "Parece justo, pero dos de ellos se quedarían sin ropa."
+      }
+     },
+     {
+      "score": 0,
+      "text": {
+       "en": "Send it damp but on time: the contract counts late vans.",
+       "es": "Enviarla húmeda pero a tiempo: el contrato cuenta los retrasos."
+      },
+      "why": {
+       "en": "It meets the measure and fails the ward.",
+       "es": "Cumple la medida y le falla a la planta."
+      }
+     },
+     {
+      "score": 2,
+      "text": {
+       "en": "Supply the two with none in full, and agree a new time with the other two now.",
+       "es": "Servir completo a los dos que no tienen y acordar ya otra hora con los otros dos."
+      },
+      "why": {
+       "en": "Yes. Nobody runs out, and the two who can wait hear it from you first.",
+       "es": "Sí. Nadie se queda sin ropa, y los dos que pueden esperar lo saben por ti."
+      }
+     }
+    ],
+    "stage": "approve"
+   }
+  ]
+ }
+}

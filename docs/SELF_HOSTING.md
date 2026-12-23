@@ -112,6 +112,8 @@ Isolation is by process and folder ([#153](https://github.com/02perstack/under-n
 | A learner reaching another learner's or class's save | The code alone decides; each class is its own folder and process | One class per folder; never reuse a folder |
 | A malformed or huge request | Bodies over the limit, non-ASCII bytes, non-JSON and wrong types are refused; nothing is decoded but plain JSON values; no file is served | Keep the game updated |
 | Flooding the host | At most 256 connections and a 10 s timeout | Put a proxy with rate limits in front on any shared network |
+| The instructor code read from a log | None: both hosts print it to the window, the console and Godot's log (`user://logs/`) | Do not share the log while the class runs; restrict the folder |
+| A client's names, orders or notes inside a shared file | None: a portable save or scenario holds whatever was typed into it, and nothing is removed for you | Use made-up names; read a file before sharing it |
 | Someone reading the class folder or a backup | None | Restrict file permissions; encrypt backups |
 | A stale browser overwriting a newer save | Revision check; nothing merged | None |
 

@@ -27,6 +27,14 @@ static func reach(links: Array, start: String) -> Array:
 				todo.append(str(l[1]))
 	return seen
 
+## The links once a box is taken out: what came before it now comes before what followed it.
+static func without(links: Array, id: String) -> Array:
+	var kept: Array=links.filter(func(l): return id not in l)
+	for before in links.filter(func(l): return l[1]==id):
+		for after in links.filter(func(l): return l[0]==id):
+			if [before[0],after[1]] not in kept: kept.append([before[0],after[1]])
+	return kept
+
 ## The same order with every link the others already imply left out.
 static func reduced(links: Array) -> Array:
 	return links.filter(func(l): return str(l[1]) not in reach(links.filter(func(other): return other!=l),str(l[0])))

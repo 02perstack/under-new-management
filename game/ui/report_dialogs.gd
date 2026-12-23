@@ -67,6 +67,7 @@ func clear_report_links() -> void:
 func report_link(label: String, action: Callable) -> Button:
 	var link=Button.new()
 	link.text=L.show(label)
+	link.pressed.connect(func(): main.session_panels.show_result("")) # the last answer belongs to the last action
 	link.pressed.connect(action)
 	main.report_links.add_child(link)
 	return link
@@ -949,7 +950,7 @@ func show_supplier_comparison(kind: int, requested: Dictionary={}, result: Dicti
 func propose_supplier_terms(kind: int, supplier: int, percent: int, lead: int, min_lots: int) -> void:
 	var result: Dictionary=Model.SupplierPerformance.negotiate(main.model,supplier,percent,lead,min_lots)
 	if result.has("error"):
-		main.set_status(L.dynamic(result.error))
+		main.refuse(result.error)
 		return
 	main.hud_panels.refresh_inventory()
 	show_supplier_comparison(kind,{"supplier":supplier},result)
@@ -1084,7 +1085,7 @@ func show_leadership_debrief() -> void:
 	clear_report_links()
 	main.session_panels.set_report_style("LEADERSHIP")
 	var entry: Dictionary=Leadership.cases().get(LEADERSHIP_CASE,{})
-	var lines: Array[String]=["LEADERSHIP · three routes from the same start",""]
+	var lines: Array[String]=[L.t("LEADERSHIP · three routes from the same start"),""]
 	lines.append_array(Guide.leadership_debrief_lines(entry,Leadership.run_case(LEADERSHIP_CASE)))
 	for route in entry.get("routes",[]): lines.append("\n%s\n%s" % [route.label,route.debrief])
 	report_link("Back to shift results",show_report)
@@ -1146,11 +1147,11 @@ func show_run_scoring() -> void:
 	for a in record.data.attempts: if a.attempt_id==recorded_attempt: kind=a.get("evidence","practice")
 	report_link(L.t("Attempt type: independent transfer (unfamiliar case, no help)") if kind=="transfer" else L.t("Attempt type: practice"),func():
 		var problem: String=record.update_attempt(recorded_attempt,{"evidence":"practice" if kind=="transfer" else "transfer"})
-		if not problem.is_empty(): main.set_status(problem)
+		if not problem.is_empty(): main.refuse(problem)
 		show_run_scoring())
 	report_link(L.t("Save this assessment to the learner record"),func():
 		var problem: String=record.set_assessment(recorded_attempt,rubric_levels,result)
-		main.set_status(L.t("Assessment saved.") if problem.is_empty() else problem)
+		main.answer(problem,L.t("Assessment saved."))
 		show_learner_record())
 	report_link("Back to shift results",show_report)
 	main.report_text.text="
@@ -1206,7 +1207,7 @@ func edit_learner_name() -> void:
 	dialog.register_text_enter(field)
 	dialog.confirmed.connect(func():
 		record.set_display_name(field.text)
-		if not record.save_record(): main.set_status(L.t("Could not save the learner record."))
+		if not record.save_record(): main.refuse("Could not save the learner record.")
 		dialog.queue_free()
 		show_learner_record())
 	popup_work_dialog(dialog)
@@ -1217,17 +1218,17 @@ func export_learner_record() -> void:
 	record.load_record()
 	# Saved first, so the exported learner id is the one this device keeps.
 	if not record.save_record():
-		main.set_status(L.t("Could not save the learner record."))
+		main.refuse("Could not save the learner record.")
 		return
 	DocumentExchange.save_json(main,"learner_record_%s.json" % record.data.learner_id.left(6).validate_filename(),record.export_text(),func(outcome: Dictionary):
-		main.set_status(outcome.get("error",L.t("Learner record exported."))))
+		main.answer(outcome.get("error",""),L.t("Learner record exported.")))
 
 
 func import_cohort_record() -> void:
 	DocumentExchange.open_json(main,4194304,func(result: Dictionary):
-		if result.has("error"): main.set_status(result.error)
+		if result.has("error"): main.refuse(result.error)
 		elif LearnerRecord.add_to_cohort(result.text): main.set_status(L.t("Learner record added to the cohort."))
-		else: main.set_status(L.t("That file is not a valid learner record."))
+		else: main.refuse("That file is not a valid learner record.")
 		show_cohort_view())
 
 
@@ -1360,7 +1361,7 @@ func import_team_result() -> void:
 		dialog.register_text_enter(field)
 		dialog.confirmed.connect(func():
 			var problem: String=add_team_result(field.text,file.text)
-			main.set_status(L.t("Team result added.") if problem.is_empty() else problem)
+			main.answer(problem,L.t("Team result added."))
 			dialog.queue_free()
 			show_team_results())
 		popup_work_dialog(dialog))
@@ -1471,7 +1472,7 @@ func show_sandbox_assumptions() -> void:
 	for line in SandboxReplay.assumptions(main.model): lines.append("· "+L.t(line))
 	lines.append("")
 	lines.append(L.t("This run started from"))
-	for line in SandboxReplay.settings(main.opening_shift): lines.append("· "+line)
+	for line in SandboxReplay.settings(main.opening_shift): lines.append("· "+L.dynamic(line))
 	report_link("Replay from the opening with one decision changed",show_sandbox_decisions)
 	report_link("Back to shift results",show_report)
 	main.report_text.text="\n".join(lines)
@@ -1484,7 +1485,7 @@ func show_sandbox_decisions() -> void:
 	var minutes: int=maxi(SandboxReplay.MIN_MINUTES,int(main.model.s.minute)-int(main.opening_shift.get("minute",0)))
 	main.report_text.text=L.f("Change one decision and replay the opening for %dm. Everything else stays as it started.",minutes)
 	for decision in SandboxReplay.decisions(main.opening_shift):
-		report_link(decision.label,func():
+		report_link(L.dynamic(decision.label),func():
 			clear_report_links()
 			main.report_text.text="\n".join(SandboxReplay.lines(SandboxReplay.compare(main.opening_shift,decision,minutes)))
 			report_link("Change a different decision",show_sandbox_decisions)
@@ -1499,7 +1500,7 @@ func replay_rush_with_absence() -> void:
 	source.workers[3].incident_absences[0][1]+=10
 	var error=main.start_workplace_case(JSON.stringify(source))
 	if error.is_empty(): main.set_status("Replay: Sam returns at minute 100. Both plans use this absence.")
-	else: main.set_status(error)
+	else: main.refuse(error)
 
 
 func append_campaign_results(lines: Array[String]) -> void:
@@ -1532,6 +1533,7 @@ func append_campaign_results(lines: Array[String]) -> void:
 		for prior in history:
 			lines.append(L.f("Shift %d · %s · %d on time · %s closing cash",[
 				prior.shift,L.t(Model.SECTORS[prior.sector]),prior.on_time,L.money(int(prior.cash))]))
+		preload("res://game/ui/programme_ui.gd").final_link(main)
 		report_link("Return to title",main.shell.open_title)
 	elif business.project>0:
 		var blocker: String=main.model.commissioning_blocker()
@@ -1545,7 +1547,7 @@ func append_campaign_results(lines: Array[String]) -> void:
 		main.business_action("next_business_shift")
 		if main.model.shift_ended(): main.report_panel.show()
 	)
-	main.session_panels.pin_report_action(proceed)
+	next_shift_link=proceed
 	report_navigation_link("Review campaign progress",show_report,func(): CampaignProgressUI.show_board(main))
 
 
@@ -1577,8 +1579,12 @@ func append_campaign_cash_recovery(lines: Array[String], recovery: String) -> vo
 	report_link("Return to title",main.shell.open_title)
 
 
+## "Continue to next shift" on the report being built, or null when the campaign cannot go on.
+var next_shift_link: Button
+
 func show_report() -> void:
 	clear_report_links()
+	next_shift_link=null
 	main.session_panels.set_report_style("SHIFT REPORT")
 	main.session_panels.set_report_totals(main.model.on_time(),main.model.s.late,main.model.open_orders())
 	main.product_panel.hide()
@@ -1722,9 +1728,11 @@ func show_report() -> void:
 	report_navigation_link(L.t("How these numbers are worked out"),show_report,show_arithmetic)
 	var head: Array[String]=[Insights.headline(main.model)]
 	var warning: String=Insights.before_next_shift(main.model)
+	var order_link: Button=null
 	if not warning.is_empty():
 		head.append(warning)
-		report_navigation_link("Open materials and purchasing",show_report,main.hud_panels.open_inventory)
+		report_navigation_link("Order what the next shift needs",show_report,main.hud_panels.open_inventory)
+		order_link=main.report_links.get_child(-1)
 	if main.session_ended():
 		head.append(Insights.promises(Insights.attempt(main.model)))
 		main.report_replay.visible=not main.model.s.has("business") or not main.opening_shift.is_empty()
@@ -1739,6 +1747,11 @@ func show_report() -> void:
 	if not traded.is_empty(): head.append(traded)
 	if not main.session_ended(): head.append(Insights.suggestion(main.model))
 	ReplayQuestion.add_link(main)
+	# A next shift without materials ships nothing on time, so then ordering is the big button and Continue the first link.
+	if next_shift_link!=null and order_link!=null: main.report_links.move_child(next_shift_link,0)
+	if next_shift_link!=null: main.session_panels.pin_report_action(order_link if order_link!=null else next_shift_link)
+	var not_offered: String=ReplayQuestion.why_not(main)
+	if not not_offered.is_empty(): lines.append(not_offered)
 	head=ReplayQuestion.report_lines(main)+head
 	head.append(L.t("DETAILS"))
 	# A special lead (cash shortfall, workshop debrief) stays first; the figures follow it.
@@ -1794,7 +1807,8 @@ func show_happening() -> void:
 		main.selected_station=station
 		report_navigation_link(L.f("Inspect %s",L.t(main.model.station_name(main.model.s.stations[station]))),show_happening,func(): investigate("machine",station))
 	var job: int=reading.job
-	if job>=0: report_navigation_link(L.t("Inspect the first waiting order"),show_happening,func(): inspect_order(job))
+	if reading.has("over"): report_navigation_link(L.t("Shift report"),show_happening,main.show_report)
+	if job>=0: report_navigation_link(L.t("Inspect the late order" if reading.has("over") else "Inspect the first waiting order"),show_happening,func(): inspect_order(job))
 	for found in signs:
 		if found.entity.is_empty(): continue
 		var entity: String=found.entity
@@ -1830,7 +1844,7 @@ func link_pin(entry: Dictionary, event_id: int) -> void:
 	report_link(L.f("Pin as evidence: minute %d, %s",[int(entry.minute),L.dynamic(str(entry.text)).left(40)]),func():
 		var order: int=int(entry.get("order",-1))
 		var error: String=RcaEvidence.pin(main.model,event_id,"This event explains the delay",order)
-		main.set_status(L.t(error) if not error.is_empty() else L.t("Pinned. A hypothesis is a claim; the evidence stays with it even after the log rotates."))
+		main.answer(error,L.t("Pinned. A hypothesis is a claim; the evidence stays with it even after the log rotates."))
 		show_shift_event_log())
 
 ## Pinned root-cause evidence, readable after the original log row has rotated away (#115).
@@ -1858,7 +1872,7 @@ func show_rca_evidence() -> void:
 			if project.method!="a3" or project.closed or project.evidence.any(func(e): return e.ref==ref.left(160).strip_edges()): continue
 			report_link(L.f("Add evidence #%d to A3 %d",[int(row.event_id),id+1]),func():
 				var error: String=ProjectRecord.link(main.model,id,"event",ref.left(160))
-				main.set_status(L.dynamic(error) if not error.is_empty() else L.t("Added to the A3. Its current condition page now lists this event."))
+				main.answer(error,L.t("Added to the A3. Its current condition page now lists this event."))
 				show_rca_evidence())
 		report_link(L.f("Remove pin #%d",[int(row.event_id)]),func():
 			RcaEvidence.remove(main.model,at)

@@ -40,6 +40,20 @@ static func source_lines(id: String) -> Array:
 static func needs_review(id: String, recorded_version: int) -> bool:
 	return supported(id) and int(PROFILES[id].version)!=recorded_version
 
+## A lesson records its sources' version and digest. An edited source no longer matches, so the lesson asks for review
+## until someone checks the change and raises the version: the legal basis never changes silently.
+static func digest(lesson: Dictionary) -> String:
+	var parts: PackedStringArray=[]
+	for source in lesson.get("sources",[]):
+		for key in ["jurisdiction","type","title","url","version","claim","checked"]: parts.append(str(source.get(key,"")))
+	return "\n".join(parts).sha256_text().left(16)
+
+static func version(lesson: Dictionary) -> int:
+	return int(lesson.get("basis",{}).get("version",0))
+
+static func unchanged(lesson: Dictionary) -> bool:
+	return version(lesson)>0 and str(lesson.basis.get("digest",""))==digest(lesson)
+
 static func valid() -> bool:
 	for id in PROFILES:
 		var entry: Dictionary=PROFILES[id]

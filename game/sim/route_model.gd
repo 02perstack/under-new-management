@@ -136,6 +136,44 @@ static func redrawn(route: Dictionary, drawn: Array) -> Dictionary:
 	for op in out.ops: op.predecessors=kept.filter(func(l): return l[1]==op.id).map(func(l): return l[0])
 	return out
 
+## Adds one of the player's own operations just before the last check, and returns its id ("" when the route is full).
+static func add_op(route: Dictionary, name: String, minutes: int, checks: bool) -> String:
+	if route.ops.size()>=MAX_OPS: return ""
+	var number: int=1
+	while route.ops.any(func(op): return op.id=="added-%d" % number): number+=1
+	var op: Dictionary={"id":"added-%d" % number,"name":name,"capability":name.to_lower(),"predecessors":[],"time":{"cycle":minutes,"source":"assumed"},"added":true}
+	if checks: op.check=true
+	var last: Array=route.ops.filter(func(other): return other.get("check",false))
+	if last.is_empty(): op.predecessors=order(route).slice(-1)
+	else:
+		op.predecessors=last.back().predecessors
+		last.back().predecessors=[op.id]
+	route.ops.append(op)
+	return op.id
+
+## Why a drawn route cannot be used, or "": a check comes after the work it checks, and nothing leaves unchecked.
+static func drawing_issue(route: Dictionary) -> Array:
+	var index: Dictionary=op_index(route)
+	for op in route.ops:
+		if op.has("rework_to") and op.rework_to!=op.id and op.rework_to not in ancestors(route,op.id):
+			return ["%s checks the work of %s, so it has to come after it.",op.name,index[op.rework_to].name]
+	if not route.ops.any(func(op): return op.get("check",false)): return []
+	for op in route.ops:
+		if op.get("check",false) or route.ops.any(func(other): return other.get("check",false) and op.id in ancestors(route,other.id)): continue
+		return ["Nothing checks %s after it is done. Link it to an inspection.",op.name]
+	return []
+
+## Failed pieces at a check the player added go back to the work just before it.
+static func aim_rework(route: Dictionary) -> void:
+	var index: Dictionary=op_index(route)
+	var placed: Array=order(route)
+	for op in route.ops:
+		if not op.get("added",false) or not op.get("check",false): continue
+		var work: Array=ancestors(route,op.id).filter(func(id): return not index[id].get("check",false))
+		work.sort_custom(func(a,b): return placed.find(a)<placed.find(b))
+		if work.is_empty(): op.erase("rework_to")
+		else: op.rework_to=work.back()
+
 ## Minutes for one piece with nothing else in the way: all the work, and the longest chain of operations that must
 ## follow each other, which is the soonest it can finish.
 static func span(route: Dictionary) -> Dictionary:

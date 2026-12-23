@@ -360,7 +360,7 @@ func delegation(game) -> void:
 	model.s.delegation.roles.floor.erase("successor")
 	game.people_surface.show_delegation()
 	await settle()
-	check(await click_link(game,"Simulate Jules's absence (60m)"),"the holder's absence is simulated by mouse")
+	check(await click_link(game,"Simulate Jules's absence (1h 0m)"),"the holder's absence is simulated by mouse")
 	check(page(game).contains("acting now: Ren (backup for Jules)"),"the backup acts while the holder is away")
 	game.selected_station=1
 	game.people_surface.show_delegation()
@@ -391,7 +391,7 @@ func delegation(game) -> void:
 	var text: String=page(game)
 	check(header(game)=="AUDIT TRAIL","the AUDIT TRAIL page is open")
 	for entry in model.s.delegation.audit:
-		check(text.contains("#%d · shift %d · minute %d · %s (%s) · %s %s" % [int(entry.id),int(entry.shift),int(entry.minute),entry.actor,entry.authority,entry.action,entry.target]),"PX-044 record #%d shows who, when, authority and target" % int(entry.id))
+		check(text.contains("#%d · shift %d · minute %d · %s (%s) · %s %s" % [int(entry.id),int(entry.shift),int(entry.minute),entry.actor,entry.authority,str(entry.action).replace("_"," "),entry.target]),"PX-044 record #%d shows who, when, authority and target" % int(entry.id))
 		check(entry.before.is_empty() or text.contains(entry.before),"PX-044 record #%d shows the state before" % int(entry.id))
 		collect(entry,model.s.workers.map(func(worker): return worker.name))
 	check(await click_link(game,"Show Dock lead"),"the trail filters by role by mouse")
@@ -539,12 +539,12 @@ func labour(game) -> void:
 	var first: int=int(model.s.business.shift)
 	var standard: Dictionary=People.labour_plan(model,game.people_surface.labour_demand())
 	check(standard.within_coverage and page(game).contains("LABOUR PLAN · Standard shift · shift %d · within qualified coverage" % (first+1)),"MF-037 the standard plan stays inside qualified coverage: "+str(standard.rows))
-	check(await click_link(game,"Plan for: Surge"),"the surge plan is chosen by mouse")
+	check(await click_link(game,"Switch plan to: Surge"),"the surge plan is chosen by mouse")
 	var surge: Dictionary=People.labour_plan(model,game.people_surface.labour_demand())
 	check(surge.within_coverage and not surge.overtime.is_empty(),"MF-037 the surge plan stays within qualified coverage and hours using overtime: "+str(surge.rows))
 	var text: String=page(game)
 	for row in surge.rows:
-		check(text.contains("%s: %dm needed · %dm regular · %dm overtime · %dm short" % [row.role,row.needed,row.regular,row.overtime,row.gap]),"the %s row is shown" % row.role)
+		check(text.contains("%s: %s needed · %s regular · %s overtime · %s short" % ([row.role]+[row.needed,row.regular,row.overtime,row.gap].map(func(minutes): return L.duration(int(minutes))))),"the %s row is shown" % row.role)
 	check(text.contains("PEAK · OVERTIME, A TEMPORARY WORKER OR DECLINING WORK") and text.contains("Overtime: wage cost") and text.contains("Temporary worker: wage cost") and text.contains("Decline work: wage cost"),"#1289 the labour plan page compares overtime, a temporary worker and declining work")
 	# #1302: the draft survives a page change and a save and load, goes stale when availability changes, and a stale one is refused.
 	check(People.draft(model).demand==1 and not People.draft(model).stale,"the chosen plan is kept as a current draft")
@@ -601,7 +601,7 @@ func labour(game) -> void:
 	check(page(game).contains("IMPROVEMENT IDEAS") and page(game).contains("Recorded: ") and await click_link(game,"Ask %s for an idea" % asker),"#1290 the roster offers an idea from a recorded delay")
 	check(page(game).contains("%s proposes: Remove the cause of this delay" % asker) and page(game).contains("waiting for your answer"),"#1290 the proposal names the worker and its delay")
 	model.s.completed=maxi(int(model.s.completed),1) # a baseline needs something delivered
-	check(await click_link(game,"Fund %s's idea now" % asker) and page(game).contains("trial running, 60m protected"),"#1290 funding protects the time and starts the trial")
+	check(await click_link(game,"Fund %s's idea now" % asker) and page(game).contains("trial running, 1h 0m protected"),"#1290 funding protects the time and starts the trial")
 	proved.append("ACC-283 standard and surge plans within qualified coverage; repeated overtime visible the next shift and the shift after starts tired")
 
 # ---------------------------------------------------------------- ACC-284 floor walk
@@ -742,7 +742,7 @@ func overnight(game) -> void:
 	for record in scripted:
 		var responded: Array=model.s.delegation.audit.filter(func(entry): return entry.action=="respond" and entry.target==record.id)
 		check(not responded.is_empty() and text.contains("respond %s" % record.id),"HC-05 the lead's response to %s is listed" % record.id)
-	check(text.contains("OWNER OVERRIDES · 1") and text.contains("Owner (owner override) · stop_work"),"the owner's override is listed")
+	check(text.contains("OWNER OVERRIDES · 1") and text.contains("Owner (owner override) · stop work"),"the owner's override is listed")
 	var waiting: Array=scripted.filter(func(record): return record.state!="verified")
 	check(waiting.size()==2 and text.contains("FOLLOW-UP · %d case(s) not yet verified" % (model.s.delegation.cases.filter(func(record): return record.state!="verified").size())),"cases awaiting follow-up are listed")
 	for worker in model.s.workers:
@@ -815,17 +815,17 @@ func handling(game) -> void:
 	check(carted.ok and text.contains("plan: "+carted.method) and text.contains("push: starting %d N, keeping it moving %d N · within the site limits" % [int(carted.push.initial_n),int(carted.push.sustained_n)]),"HF-13 the cart plan passes with the push assessed separately")
 	dynamic.append(carted.method)
 	check(await click_link(game,"Plan without an aid"),"back to no aid")
-	check(await click_link(game,"Site profile: Mixed-workforce site"),"the site profile is changed by mouse")
+	check(await click_link(game,"Switch site profile to: Mixed-workforce site"),"the site profile is changed by mouse")
 	var cautious: Dictionary=Handling.plan(Surface.TASKS[1],"cautious","")
 	check(float(cautious.lift.limit_kg)<float(tote.lift.limit_kg) and page(game).contains("site profile: Mixed-workforce site") and page(game).contains("Bracket tote · 11 kg · limit %.1f kg" % float(cautious.lift.limit_kg)),"HF-13 the limit depends on the selected site profile, not a universal figure")
-	check(await click_link(game,"Site profile: Standard site"),"back to the standard profile")
+	check(await click_link(game,"Switch site profile to: Standard site"),"back to the standard profile")
 	# HF-15 equipment against the bay and the crane runway.
 	var report: Dictionary=surface.handling_report(1)
 	check(int(report.bay.aisle_mm)==4000,"the bay in front of Assembly is two tiles deep: "+str(report.bay))
 	var counterbalance: Dictionary=truck(report,0,"counterbalance_2t5")
 	check(not counterbalance.check.ok and counterbalance.check.failed==["turn"] and counterbalance.check.checks[0].ok,"HF-15 the counterbalance truck is within capacity but cannot turn into the bay: "+str(counterbalance.check.failed))
 	text=page(game)
-	check(text.contains("Counterbalance truck 2.5 t · cannot do it: turn") and text.contains("FAIL turn: loaded turn needs a 4050 mm aisle; the bay has 4000 mm"),"the turn failure is shown with its evidence")
+	check(text.contains("Counterbalance truck 2.5 t · cannot do it: turn\n") and text.contains("FAIL turn: loaded turn needs a 4050 mm aisle; the bay has 4000 mm"),"the turn failure is shown with its evidence")
 	check(report.plans[0].options!=report.plans[1].options and not report.plans[1].options.is_empty() and int(Surface.LOADS[0].kg)==int(Surface.LOADS[1].kg),"HF-15 two 900 kg loads have different handling options: %s / %s" % [report.plans[0].options,report.plans[1].options])
 	check(text.contains("Sheet stock pallet · 900 kg · 1200 × 1000 mm · options: Reach truck 1.6 t, Powered pallet truck 2 t") and text.contains("Long panel crate · 900 kg · 1900 × 2300 mm · options: Powered pallet truck 2 t"),"both loads' options are shown")
 	check(report.crane.ok and text.contains("OVERHEAD CRANE · Bay crane · can lift here"),"HF-15 the crane can lift inside its runway with a licensed operator")
@@ -873,7 +873,7 @@ func handling(game) -> void:
 	await settle()
 	text=page(game)
 	for row in moved.compare:
-		check(text.contains("%s · %d moves a shift (%+d)" % [row.option,int(row.capacity),int(row.capacity_change)]) and text.contains("%d operator minutes, %d driver(s) · cash now %s" % [int(row.operator_minutes),int(row.drivers_needed),L.money(int(row.cash_now))]),"HF-17 %s shows capacity, labour and cash" % row.option)
+		check(text.contains("%s · %d moves a shift (%+d)" % [str(row.option).replace("_"," "),int(row.capacity),int(row.capacity_change)]) and text.contains("%d operator minutes, %d driver(s) · cash now %s" % [int(row.operator_minutes),int(row.drivers_needed),L.money(int(row.cash_now))]),"HF-17 %s shows capacity, labour and cash" % row.option)
 	var options: Dictionary={}
 	for row in moved.compare: options[row.option]=row
 	check(int(options.buy.capacity_change)>0 and int(options.buy.cash_now)>int(options.lease.cash_now) and int(options.lease.per_shift)>int(options.buy.per_shift) and int(options.dock_slot.drivers_needed)==1 and int(options.buy.drivers_needed)==2,"HF-17 buying and leasing add capacity and a driver; lease trades cash now for cost per shift; a dock slot adds no labour")
@@ -885,7 +885,7 @@ func handling(game) -> void:
 	surface.show_handling(1)
 	await settle()
 	check(int(units[0].minutes)>=60 and page(game).contains("1h %02dm worked" % (int(units[0].minutes)%60)),"HF-17 hours worked accumulate on the unit")
-	check(await click_link(game,"Bay lift height: 3.0 m"),"the bay height is raised by mouse")
+	check(await click_link(game,"Change bay lift height to 3.0 m"),"the bay height is raised by mouse")
 	check(page(game).contains("bay lift 3.0 m") and page(game).contains("FAIL lift_height: 3.0 m bay, 0.2 m maximum lift"),"the pallet truck cannot reach a 3 m bay")
 	surface.bay_lift=0
 	proved.append("ACC-286 manual tasks against a site profile, trucks and crane against the bay and runway, conflict re-route wait and pause, a move changing the bay and journey, options compared, unit leased and retained")
@@ -955,7 +955,7 @@ func fit(game, label: String) -> void:
 	check(panel.visible,"%s: the clipboard is open" % label)
 	check(view.encloses(panel.get_global_rect()),"%s: the clipboard stays on screen %s in %s" % [label,str(panel.get_global_rect()),str(view)])
 	check(panel.get_global_rect().encloses(scroll.get_global_rect().grow(-0.5)),"%s: the page area stays inside the clipboard" % label)
-	check(text.get_global_rect().end.x<=scroll.get_global_rect().end.x+1,"%s: the page text is not wider than its area" % label)
+	check(not text.is_visible_in_tree() or text.get_global_rect().end.x<=scroll.get_global_rect().end.x+1,"%s: the page text is not wider than its area" % label)
 	check(text.get_visible_line_count()==text.get_line_count() and text.size.y>=text.get_combined_minimum_size().y-0.5,"%s: every line of the page is laid out (%d of %d)" % [label,text.get_visible_line_count(),text.get_line_count()])
 	check(text.text.length()>20,"%s: the page has content" % label)
 	var title: Label=game.session_panels.report_header

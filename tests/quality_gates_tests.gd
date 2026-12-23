@@ -104,7 +104,7 @@ func failed_test_follows_genealogy() -> void:
 	var rework: Dictionary=ncr.dispositions[0]
 	check(rework.capacity_minutes==Model.DURATIONS[1] and rework.cost==roundi(Model.DURATIONS[1]*model.wage_per_minute()),"rework capacity and labour cost are recorded")
 	check(rework.allocations==failed.material_lots and failed.get("reworked",false) and not failed.has("gate_due") and not failed.has("ncr"),"rework keeps the order's genealogy and sends it back")
-	check(stage_before==1 and failed.stage==1,"rework returns the order to Assembly")
+	check(stage_before==1 and failed.stage==1 and failed.route[int(failed.route_index)]==1,"rework returns the order to Assembly")
 	check(Gates.dispose(model,1,id,"scrap",3,"Again").contains("already has"),"one disposition per order")
 	var scrapped: int=-1
 	for order in others:

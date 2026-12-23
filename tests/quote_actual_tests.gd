@@ -479,7 +479,7 @@ func spanish() -> void:
 	var samples: Dictionary={
 		"Routine responses up to $200 are delegated.":"Las respuestas rutinarias de hasta 200 $ se delegan.",
 		"Cash is negative. Agree a recovery plan before advancing.":"La caja está en negativo. Acuerda un plan de recuperación antes de avanzar.",
-		"CP-001 launched: Cutting capacity proves itself after 30 minutes of production.":"CP-001 en marcha: capacidad de Cutting se demuestra tras 30 minutos de producción.",
+		"CP-001 launched: Cutting capacity proves itself after 30 minutes of production.":"CP-001 en marcha: capacidad de Corte se demuestra tras 30 minutos de producción.",
 		"Complete a chapter before replaying it.":"Completa un capítulo antes de repetirlo.",
 	}
 	for english in samples:

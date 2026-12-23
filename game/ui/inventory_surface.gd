@@ -712,7 +712,7 @@ func pick_block(lines: Array[String], reopen: Callable) -> void:
 	if wave().is_empty(): return
 	lines.append("")
 	lines.append(L.f("OUTBOUND PICKS · shift ends minute %d",int(wave().ends)))
-	for line in wave().picks: lines.append("  %s · %s" % [line.ref,amount(line.item,int(line.quantity))])
+	for line in wave().picks: lines.append("  %s · %s" % [L.show(line.ref),amount(line.item,int(line.quantity))])
 	if not wave().has("done") and minute()<int(wave().ends):
 		var preview: Dictionary=Ledger.pick_preview(ledger(),minute())
 		for policy in preview:
@@ -731,7 +731,7 @@ func open_pick_site() -> void:
 	main.confirm_session_change("Leave this game and open the picking shift?",func():
 		var error: String=main.start_workplace_case(FileAccess.get_file_as_string(PICK_SITE))
 		if error.is_empty(): open_ledger()
-		else: main.set_status(L.dynamic(error)))
+		else: main.refuse(error))
 
 # ---------------------------------------------------------------- shortages, reorder and decisions (MF-007, HF-26)
 
@@ -889,6 +889,7 @@ func lot_line(entry: Dictionary) -> String:
 func page_start(kind: String) -> void:
 	main.report_dialogs.clear_report_links()
 	main.session_panels.set_report_style(kind)
+	shown_state=main.model.s.hash()
 
 func open_page(show: Callable) -> void:
 	sync()
@@ -902,8 +903,11 @@ func open_rules() -> void: open_page(show_rules)
 func open_flow() -> void: open_page(show_flow)
 func open_zone(zone_id: String): open_page(func(): show_ledger(zone_id))
 
+var shown_state: int=0
+
 func act(message: String, reopen: Callable) -> void:
-	main.set_status(message)
+	# An action that changed nothing was refused (#69).
+	main.answer(message if main.model.s.hash()==shown_state else "",message)
 	reopen.call()
 	main.queue_redraw()
 
@@ -938,7 +942,7 @@ func tracked(issue: String, success: String) -> String:
 func show_ledger(focus_zone: String="") -> void:
 	page_start("STOCK TERMINAL")
 	if not has_ledger():
-		main.report_text.text=L.t("This site keeps no inventory ledger. Load a workplace scenario with an inventory_ledger block to track lots, purchase lines and zones.")
+		main.report_text.text=L.t("This workplace does not track stock by lot and place. Open the picking shift to practise that.")
 		main.report_dialogs.report_link(L.t("Open the picking shift practice site…"),open_pick_site)
 		return
 	var book: Dictionary=ledger()
@@ -1169,7 +1173,7 @@ func ask(title: String, fields: Array, apply: Callable) -> ConfirmationDialog:
 		body.add_child(caption)
 		if field.has("options"):
 			var picker=OptionButton.new()
-			for option in field.options: picker.add_item(option)
+			for option in field.options: picker.add_item(L.show(option))
 			body.add_child(picker)
 			inputs.append(picker)
 		else:
@@ -1180,7 +1184,8 @@ func ask(title: String, fields: Array, apply: Callable) -> ConfirmationDialog:
 			body.add_child(spin)
 			inputs.append(spin)
 	dialog.confirmed.connect(func():
-		var values: Array=inputs.map(func(input): return input.get_item_text(input.selected) if input is OptionButton else int(input.value))
+		# The option as offered, not as shown: an order's reference is written another way on screen.
+		var values: Array=range(inputs.size()).map(func(index): return fields[index].options[inputs[index].selected] if inputs[index] is OptionButton else int(inputs[index].value))
 		dialog.queue_free()
 		apply.call(values)
 	)
@@ -1337,7 +1342,8 @@ func truck_text(row: Dictionary) -> String:
 func show_dock() -> void:
 	page_start("DOCK TERMINAL")
 	if not has_ledger():
-		main.report_text.text=L.t("This site keeps no inventory ledger. Load a workplace scenario with an inventory_ledger block to track lots, purchase lines and zones.")
+		main.report_text.text=L.t("This workplace does not track stock by lot and place. Open the picking shift to practise that.")
+		main.report_dialogs.report_link(L.t("Open the picking shift practice site…"),open_pick_site)
 		return
 	var plan: Dictionary=dock_plan()
 	var lines: Array[String]=[L.f("DOCK APPOINTMENTS · shared dock · 1 door · staging %d units%s",[staging_capacity()," · "+L.t("fast receiving") if fast_receiving else ""])]

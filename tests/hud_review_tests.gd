@@ -414,7 +414,7 @@ func goals_checks(game) -> void:
 	L.select_locale("es")
 	game.refresh()
 	await settle(1)
-	check(hud.ticket_toggle.text.contains("ORDEN DE TRABAJO") and hud.goals_label.text.contains("HECHO · Entrega 2 pedidos"),"the goals read in Spanish: "+hud.goals_label.text)
+	check(hud.ticket_toggle.text.contains("FICHA DE PEDIDO") and hud.goals_label.text.contains("HECHO · Entrega 2 pedidos"),"the goals read in Spanish: "+hud.goals_label.text)
 	L.select_locale("en")
 	model.s.mode="sandbox"
 	game.refresh()

@@ -97,12 +97,15 @@ func run() -> void:
 	var rich: Dictionary=game.model.s.replay_objective.first
 	rich.cash=1000000
 	rich.qualifications=1
-	var asked: Array=game.report_dialogs.ReplayQuestion.questions(game.model)
+	var asked: Array=game.report_dialogs.ReplayQuestion.questions(game.model,game.opening_shift)
 	check(not asked.any(func(item): return item.id=="less_money"),"ACC-2975: no cash question when the cash gate cannot exceed the first run")
 	check(asked.filter(func(item): return item.id=="training")[0].training_min==2,"ACC-2975: the training gate asks for more qualifications than the first run had")
 	game.opening_shift={}
 	game.restart()
 	check(game.model.s.has("jobs") and not game.model.s.has("replay_objective"),"ACC-2977: restart without a kept opening never loads an empty shift")
+
+	await late_supplier()
+	await no_offer()
 
 	var shop=game.Model.new()
 	shop.start_business(1)
@@ -114,6 +117,61 @@ func run() -> void:
 	var message: String=shop.next_business_shift()
 	check(int(shop.s.business.shift)==2 and not shop.s.has("replay_objective"),"ACC-2977: the next campaign shift does not inherit the question: "+message)
 	done()
+
+## #435: a scenario with a material shortage offers a late supplier, says what it changes, and reports the recovery.
+func late_supplier() -> void:
+	game.start_workplace_case(FileAccess.get_file_as_string("res://Training/late-kit.json"))
+	var opening: Dictionary=game.opening_shift.duplicate(true)
+	game.model.buy_material(1,0)
+	finish()
+	var kept: int=game.model.on_time()
+	game.show_report()
+	link("different question").pressed.emit()
+	await process_frame
+	check(game.report_text.text.contains("Electrical kits delivery still on its way at minute 14 comes 36 minutes later. The first run did not have this delay."),"#435: the delay is declared before the question is chosen: "+game.report_text.text)
+	var choice: Button=link("supplier is late")
+	check(choice!=null,"#435: a shift that needs a delivery offers a late supplier")
+	if choice==null: return
+	choice.pressed.emit()
+	await process_frame
+	dialog().confirmed.emit()
+	await process_frame
+	var delay: Array=game.model.s.get("timeline",[])
+	check(delay.size()==1 and game.ghost.s.timeline==delay and game.opening_shift==opening,"#435: the replay and its Ghost carry the delay; the kept opening does not")
+	check(game.model.s.replay_objective.variant.on_time_min==kept,"#435: the target is the first run's orders on time")
+	check(game.report_text.text.contains("36 minutes later"),"#435: the delay is on screen before the clock starts")
+	game.restart()
+	check(game.model.s.timeline.size()==1,"#435: restarting adds the delay once")
+	game.model.buy_material(1,0)
+	finish()
+	game.show_report()
+	var text: String=game.report_text.text
+	check(text.contains("Not met: on time among the orders that need Electrical kits: 0, target at least 1"),"#435: repeating the first plan under the delay does not meet the question: "+text.left(1600))
+	check(text.contains("Orders that need Electrical kits:") and text.contains("Your deliveries the delay moved: 1") and text.contains("aught up"),"#435: the result shows orders kept and recovery: "+text.left(1600))
+	var loaded: Dictionary=game.parse_save_text(game.portable_save_text())
+	check(not loaded.is_empty() and loaded.current.timeline.size()==1,"#435: a finished late-supplier run saves and loads")
+	game.start_workplace_case(FileAccess.get_file_as_string("res://Training/revised-eta.json"))
+	finish()
+	game.show_report()
+	link("different question").pressed.emit()
+	await process_frame
+	check(link("Every order on time")!=null and link("supplier is late")==null,"#435: a scenario's own questions are offered instead of made-up ones")
+	game.start_workplace_case(load("res://game/sim/scenario_io.gd").template())
+	finish()
+	game.show_report()
+	link("different question").pressed.emit()
+	await process_frame
+	check(link("Right first time")!=null and game.report_text.text.contains("no more than 0 failed first checks; at least 4 passed first checks") and link("supplier is late")==null,"#435: a failed first check offers a quality question; enough stock offers no late supplier: "+game.report_text.text)
+
+## #435: a finished shift with no kept opening says why it has no other question.
+func no_offer() -> void:
+	game.reset_shift(true)
+	finish()
+	game.show_report()
+	check(game.session_ended() and link("different question")==null and game.report_text.text.contains("exact opening was not kept"),"#435: Friday Rush says why it offers no other question")
+	game.start_casual_factory()
+	game.show_report()
+	check(link("different question")==null and game.report_text.text.contains("no last minute"),"#435: Casual Factory says why it offers no other question")
 
 func done() -> void:
 	if failures.is_empty(): print("PASS: %d replay question checks" % checks)

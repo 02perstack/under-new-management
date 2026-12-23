@@ -4,6 +4,7 @@ extends "res://game/ui/desk_page.gd"
 ## `func build(ui, lines: Array) -> void` that appends report lines and adds controls through `ui`)
 ## and add its preload to TABS. A tab keeps its own selections in member variables; it is created once.
 
+const RefusalAdvice=preload("res://game/ui/refusal_advice.gd")
 const TABS=[
 	preload("res://game/ui/safety_tabs/authorised_work.gd"),
 	preload("res://game/ui/safety_tabs/resource_recovery.gd"),
@@ -55,8 +56,9 @@ func field(placeholder: String, text: String, changed: Callable) -> LineEdit:
 
 ## Run a model action, keep its answer on the page and rebuild the tab.
 func say(message: String, refused: bool, extra: Array=[]) -> void:
-	result=[L.dynamic(message)]+extra
+	result=[RefusalAdvice.add(L.dynamic(message)) if refused else L.dynamic(message)]+extra
 	if refused: main.refuse(L.dynamic(message))
 	else: main.set_status(L.dynamic(message))
+	main.session_panels.show_result("") # this page shows its own answer at the top
 	main.refresh()
 	open()

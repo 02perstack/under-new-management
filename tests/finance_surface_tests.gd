@@ -276,6 +276,7 @@ func cash(game) -> void:
 	var forecast: Dictionary=CashOutlook.forecast(model)
 	var text: String=page(game)
 	check(header(game)=="CASH FORECAST","the forecast page is open")
+	check(text.contains("Forecast close %s " % L.money(roundi(forecast.close))),"the forecast close is rounded the way the card above it is")
 	check(text.contains("EARNED (invoiced on delivery): %s on 1 invoice(s)" % L.money(int(forecast.earned))) and text.contains("awaiting payment"),"earned revenue is the invoice raised on delivery")
 	check(text.contains("RECEIVED this shift: %s" % L.money(0)) and text.contains("Receipt %s due at minute %d" % [L.money(int(first.price)),int(first.payment_due)]),"receipts are kept apart, one scheduled")
 	check(text.contains("UPCOMING PAYMENTS") and text.contains("payroll ") and text.contains("carrying ") and text.contains("service "),"upcoming payments: payroll, carrying and the planned service")
@@ -319,7 +320,7 @@ func capital(game) -> void:
 	text=page(game)
 	check(text.contains("CP-001 · ") and text.contains("owner "+project.owner) and text.contains("accept: %dm trial" % Capital.TRIAL_MINUTES),"the project shows owner, downtime and acceptance")
 	for check_row in Capital.readiness(model,project):
-		check(text.contains(("Ready " if check_row.ready else "Open ")+check_row.check+": "+check_row.evidence),"readiness: "+check_row.check)
+		check(text.contains(("Ready " if check_row.ready else "Open ")+check_row.check+": "+L.dynamic(check_row.evidence)),"readiness: "+check_row.check)
 		dynamic.append(check_row.evidence)
 	check(await click_link(game,"Launch CP-001"),"launch is tried by mouse")
 	check(project.state=="planned" and game.status.text.contains("not ready"),"launch waits for the new machine: "+game.status.text)

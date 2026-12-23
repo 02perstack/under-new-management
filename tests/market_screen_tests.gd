@@ -32,7 +32,16 @@ func start() -> void:
 	button(L.t("Market")).pressed.emit()
 	await settle()
 
+## A restart asks first once a shift has been played (#166).
+func restart() -> void:
+	button("Restart from the same opening").pressed.emit()
+	await settle()
+	for child in shell.get_children():
+		if child is ConfirmationDialog: child.get_ok_button().pressed.emit()
+	await settle()
+
 func run() -> void:
+	MarketPanel.folder="user://market_screen_tests_%d" % Time.get_ticks_usec()
 	var game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await settle()
@@ -50,16 +59,14 @@ func run() -> void:
 	check(table.size()==7*5 and table[7+2]==str(level.orders) and table[7+4]==str(level.sales) and table[7+6]==MarketPanel.money(level.cash),
 		"The table shows the market's own result.")
 
-	button("Restart from the same opening").pressed.emit()
-	await settle()
+	await restart()
 	market=shell.get_meta("market")
 	check(market.step==0 and market.report.is_empty(),"Restart gives the same opening.")
 	button("Run next shift").pressed.emit()
 	await settle()
 	check(market.report.firms[0]==level,"The same decisions replay to the same result.")
 
-	button("Restart from the same opening").pressed.emit()
-	await settle()
+	await restart()
 	market=shell.get_meta("market")
 	controls(LineEdit)[0].text="700"
 	button("Run next shift").pressed.emit()
@@ -81,8 +88,7 @@ func run() -> void:
 	check(market.step==before and controls(Label).any(func(item): return item.text.contains("Price must be")),"A price that is not a number is refused.")
 
 	# Keyboard only: focus starts on a button, Tab reaches the price and Enter runs the step.
-	button("Restart from the same opening").pressed.emit()
-	await settle()
+	await restart()
 	market=shell.get_meta("market")
 	var price: LineEdit=controls(LineEdit)[0]
 	var reached: Dictionary={}
@@ -94,6 +100,10 @@ func run() -> void:
 	button("Run next shift").grab_focus()
 	await press(KEY_ENTER)
 	check(market.step==1,"Enter on Run advances the market.")
+	var mine: Dictionary=market.report.firms[0]
+	check(shell.message.text.contains("Last shift: you won %d orders, delivered %d" % [mine.orders,mine.sales]),"The note under the page gives the result, as the tables are above the scroll.")
+	await press(KEY_ENTER)
+	check(market.step==2,"Focus stays on Run, so Enter again runs the next shift.")
 
 	for page in ["market","market_standings"]:
 		for escape in [false,true]:
@@ -109,7 +119,7 @@ func run() -> void:
 			else:
 				shell.back_button.pressed.emit()
 				await settle()
-			check(shell.screen==shell.TITLE,("Escape" if escape else "Back")+" exits "+page)
+			check(shell.screen==("door_Play" if page=="market" else "market"),("Escape" if escape else "Back")+" goes back one page from "+page)
 
 	L.select_locale("es")
 	MarketPanel.open(shell)

@@ -84,7 +84,7 @@ func folds() -> bool:
 func start_next_shift(skipped: bool) -> void:
 	var error: String=game.start_workplace_case(Track.next_source(game.model,game.opening_shift,Ladder.hints_used(game.model.s),skipped))
 	if error.is_empty(): game.report_panel.hide()
-	else: game.set_status(error)
+	else: game.refuse(error)
 
 func activate_case(source: String) -> void:
 	var authored=JSON.parse_string(source)
@@ -241,7 +241,7 @@ func open_note(key: String) -> void:
 	var exercise=guide()
 	if exercise.is_empty() or key not in GuideState.NOTES: return
 	if key=="prediction" and not prediction_available():
-		game.set_status(L.t("Predictions are locked after the first operating change or elapsed minute. Record your explanation in the debrief."))
+		game.refuse(L.t("Predictions are locked after the first operating change or elapsed minute. Record your explanation in the debrief."))
 		return
 	game.running=false
 	game.refresh()
@@ -510,7 +510,7 @@ func start_transfer() -> void:
 	var prior: Array=guide().get("rubric",[]).duplicate()
 	var rush: Dictionary=rush_assessment() if guide().get("kind")==GuideState.RUSH else {}
 	var error: String=game.start_workplace_case(FileAccess.get_file_as_string(TRANSFER_PATH))
-	if not error.is_empty(): game.set_status(error)
+	if not error.is_empty(): game.refuse(error)
 	elif not prior.is_empty():
 		var record: Dictionary={"kind":GuideState.TRANSFER,"notes":{},"prior_rubric":prior}
 		if not rush.is_empty():
@@ -570,7 +570,7 @@ func open_upgrade_comparison() -> void:
 	game.running=false
 	var result: Dictionary=WorkshopUpgradeTrial.compare(game.opening_shift)
 	if result.has("error"):
-		game.set_status(result.error)
+		game.refuse(result.error)
 		return
 	var dialog=AcceptDialog.new()
 	dialog.title="Compare equipment upgrades"

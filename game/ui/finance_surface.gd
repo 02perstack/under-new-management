@@ -91,7 +91,7 @@ func open_desk() -> void:
 			[L.t("Projected close"),L.money_cents(cash.close),cash.close<0]])
 	var lines: Array=[L.f("FINANCE DESK · shift %d · minute %d · cash %s",[int(model().s.business.shift),int(model().s.minute),L.money(int(model().s.cash))])]
 	if not forecast.is_empty():
-		lines.append(L.f("Forecast close %s · earned %s · received %s",[L.money(int(forecast.close)),L.money(int(forecast.earned)),L.money(int(forecast.received))]))
+		lines.append(L.f("Forecast close %s · earned %s · received %s",[L.money(roundi(forecast.close)),L.money(int(forecast.earned)),L.money(int(forecast.received))]))
 		if not forecast.shortage.is_empty():
 			lines.append(L.dynamic(forecast.shortage.text))
 			lines.append_array(tied_lines(forecast))
@@ -242,7 +242,7 @@ func show_cash() -> void:
 		for payment in forecast.payments:
 			var when: String=L.f(" at minute %d",int(payment.minute)) if payment.has("minute") else ""
 			lines.append(L.f("  %s %s",[L.t(payment.kind),L.money(int(payment.amount))])+when)
-		lines.append(L.f("Forecast close %s · after bridge repayment %s",[L.money(int(forecast.close)),L.money(int(forecast.after_bridge))]))
+		lines.append(L.f("Forecast close %s · after bridge repayment %s",[L.money(roundi(forecast.close)),L.money(roundi(forecast.after_bridge))]))
 		if forecast.shortage.is_empty():
 			lines.append(L.t("No cash shortage is forecast before close."))
 		else:

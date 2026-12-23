@@ -34,6 +34,7 @@ PRIVATE = re.compile(r"""(^|/)(
     (first_shift|smoke|autosave|save_\d+)(\.backup|\.pending)?\.json | (learner_record|content-packs|calibration|brand)\.json |
     factory_(blueprints?|comparison)\.\w+ | seeded-challenge-rankings[^/]* | workshop-result-[^/]* |
     (campaign_progress|casual_progress|scenario_stars|shell_settings|view_settings|ghost_trial_setups|export_credentials)\.cfg |
+    [^/]*\.save(\.[^/]*)? | # market, class and learner saves, their backups and damaged copies
     \.env[^/]* | [^/]*\.(log|pem|key|pfx|p12) | settings\.local\.json |
     (saves|user-data|class_results|cohort|ghost_experiments|ghost_variants|underlays|\.claude)/.* )$""", re.X)
 SECRETS = re.compile(rb'BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{36}|github_pat_\w{40}|AKIA[0-9A-Z]{16}|sk-ant-[\w-]{32}')

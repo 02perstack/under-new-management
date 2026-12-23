@@ -5,6 +5,7 @@ const Module=preload("res://game/sim/method_module.gd")
 ## and sees its benefit, cost and debrief, the unfamiliar follow-up and the labelled sources. Draft, not reviewed.
 
 const L=preload("res://game/ui/localization.gd")
+const LegalBasis=preload("res://game/sim/safety_basis.gd")
 const DIR="res://Training/plant-hazards/"
 
 ## Every case from every file in the folder, in file then list order.
@@ -51,8 +52,19 @@ static func show_list(game, from: Array=player_cases()) -> void:
 static func basis_line(entry: Dictionary) -> String:
 	var places: Array[String]=[]
 	for source in entry.get("sources",[]):
-		if not places.has(str(source.get("jurisdiction",""))): places.append(str(source.get("jurisdiction","")))
-	return "%s: %s\n%s" % [L.t("Rests on"),"; ".join(PackedStringArray(places)),L.t(Module.label_for(entry).en)]
+		var place: String=L.t(str(source.get("jurisdiction","")))
+		if not places.has(place): places.append(place)
+	var current: String=L.f("Sources, version %d",[LegalBasis.version(entry)]) if LegalBasis.unchanged(entry) else L.t("The sources have changed since they were last recorded. This lesson needs a review.")
+	return "%s: %s\n%s\n%s" % [L.t("Rests on"),"; ".join(PackedStringArray(places)),current,L.t(Module.label_for(entry).en)]
+
+## The version of the sources the player last answered this lesson on, 0 when never. Kept with the player's progress.
+static func answered(game, entry: Dictionary) -> int:
+	return int(game.shell.campaign_progress.get_value("lesson_basis",str(entry.id),0))
+
+static func remember(game, entry: Dictionary) -> void:
+	if answered(game,entry)==LegalBasis.version(entry): return
+	game.shell.campaign_progress.set_value("lesson_basis",str(entry.id),LegalBasis.version(entry))
+	if game.shell.campaign_progress.save(game.shell.CAMPAIGN_PROGRESS_PATH)!=OK: game.set_status(L.t("Could not save which version of this lesson you answered."))
 
 static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases()) -> void:
 	var entry: Dictionary=find_case(id,from)
@@ -60,6 +72,8 @@ static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases
 	game.clear_report_links()
 	game.session_panels.set_report_style("HAZARD LESSON")
 	var lines: Array[String]=[str(text(entry,"title")),basis_line(entry),str(text(entry,"situation"))]
+	var before: int=answered(game,entry)
+	if before>0 and before!=LegalBasis.version(entry): lines.append(L.f("You answered this on version %d of its sources. They are now version %d, so read it again.",[before,LegalBasis.version(entry)]))
 	lines.append(L.t("Evidence")+"\n"+"\n".join(Array(text(entry,"evidence_trail")).map(func(fact): return "- "+str(fact))))
 	if chosen<0:
 		lines.append(L.t("Which response would you choose?"))
@@ -68,15 +82,15 @@ static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases
 			game.report_link(str(text(entry.responses[index],"label")),func(): show_case(game,id,pick,from))
 	else:
 		var response: Dictionary=entry.responses[chosen]
+		remember(game,entry)
 		lines.append("%s\n%s" % [str(text(response,"label")),L.t("A defensible response" if response.defensible else "Not a defensible response")])
-		# Benefit and cost have no Spanish in the case data yet; they show in English.
-		lines.append("%s: %s\n%s: %s\n%s" % [L.t("Benefit"),str(response.benefit),L.t("Cost"),str(response.cost),str(text(response,"debrief"))])
+		lines.append("%s: %s\n%s: %s\n%s" % [L.t("Benefit"),str(text(response,"benefit")),L.t("Cost"),str(text(response,"cost")),str(text(response,"debrief"))])
 		var follow: Dictionary=entry.get("follow_up",{})
 		if not follow.is_empty():
 			lines.append("%s · %s\n%s\n%s" % [L.t("Follow-up"),str(text(follow,"title")),str(text(follow,"situation")),str(text(follow,"principle"))])
 		var sources: Array[String]=[]
 		for source in entry.get("sources",[]):
-			sources.append("- %s · %s · %s\n  %s · %s" % ["jurisdiction","type","title","version","url"].map(func(key): return str(source.get(key,""))))
+			sources.append("- %s · %s · %s\n  %s · %s" % ["jurisdiction","type","title","version","url"].map(func(key): return L.t(str(source.get(key,""))) if key in ["jurisdiction","type"] else str(source.get(key,""))))
 		lines.append(L.t("Sources (not legal advice)")+"\n"+"\n".join(sources))
 		game.report_link(L.t("Try another response"),func(): show_case(game,id,-1,from))
 	game.report_link(L.t("All hazard lessons"),func(): show_list(game,from))

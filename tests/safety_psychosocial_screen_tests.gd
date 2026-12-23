@@ -36,6 +36,7 @@ func run() -> void:
 	check(page().contains("factor total 8"),"with a tired crew the capped demands are still read from the floor")
 	choose("Try:","Try: Let the crew set the job sequence (change)")
 	check(page().contains("with the control:"),"the trial shows the projection first")
+	check(page().contains("one you have not put in place yet: Let the crew set the job sequence"),"the page names the control the second bar belongs to")
 	press("Put in place:")
 	check("crew_sequence" in Psy.controls(m) and page().contains("Projected pressure after 10 shifts: 100 before this control, 0 after."),"the control is recorded and its projected effect shown")
 	check(Model.valid_systems(m.s),"the state the tab made is a valid save")

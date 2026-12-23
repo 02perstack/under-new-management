@@ -1,6 +1,7 @@
 extends RefCounted
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const Quote=preload("res://game/sim/quote_model.gd")
+const Routes=preload("res://game/sim/route_model.gd")
 
 const VERSION=1
 const DEFAULT_ROUTES=[[0,1,2],[0,1,2],[0,1,0,2]]
@@ -50,6 +51,39 @@ static func route_for(sector: int, module: int, simplified: bool=false) -> Array
 	var route: Array=SIMPLIFICATIONS[module].route if simplified and SIMPLIFICATIONS.has(module) else MODULES[module].route
 	return (DEFAULT_ROUTES[sector] if route.is_empty() else route).duplicate()
 
+static func product_id(sector: int, module: int) -> String:
+	return "%s-%d-%d" % [MODULES[module].name.to_lower().replace(" ","-"),sector,module]
+
+## #989: the stages a drawn route sends a customer order through, one at a time, or [] when the floor cannot run it:
+## it must still hold every operation the customer pays for and end in an inspection. A product joined from
+## subassemblies keeps its own order.
+static func steps_of(route: Dictionary, sector: int, module: int, simplified: bool, stage_names: Array) -> Array:
+	if MODULES[module].has("components"): return []
+	var capabilities: Array=stage_names.map(func(name): return str(name).to_lower())
+	var steps: Array=[]
+	var own: Array=[]
+	var index: Dictionary=Routes.op_index(route)
+	for id in Routes.order(route):
+		var kind: int=capabilities.find(str(index[id].capability))
+		if kind<0: return []
+		steps.append(kind)
+		if not index[id].get("added",false): own.append(kind)
+	var sold: Array=route_for(sector,module,simplified)
+	sold.sort()
+	own.sort()
+	return steps if own==sold and steps.back()==Catalogue.INSPECTION and Catalogue.ASSEMBLY in steps else []
+
+## The drawn route new customer orders follow, or [] when the player drew none for this product.
+static func drawn_steps(state: Dictionary, sector: int, module: int, simplified: bool, stage_names: Array) -> Array:
+	var definition: Dictionary=state.get(Routes.KEY,{})
+	for item in definition.get("items",[]):
+		if item.id!=product_id(sector,module): continue
+		for record in item.revisions:
+			if int(record.revision)!=int(item.default_revision): continue
+			var route: Dictionary=Routes.find_route(definition,str(record.route))
+			if route.get("drawn",false): return steps_of(route,sector,module,simplified,stage_names)
+	return []
+
 
 ## ACC-130: a catalogue product as an item-master revision with its linear route, so the
 ## existing modules validate in the production definition model. The three materials are purchased
@@ -58,7 +92,7 @@ static func route_for(sector: int, module: int, simplified: bool=false) -> Array
 const MATERIAL_ITEMS=[["sheet-stock","Sheet stock"],["electrical-kit","Electrical kits"],["mechanical-kit","Mechanical kits"]]
 
 static func item_definition(sector: int, module: int, revision: int, stage_names: Array, stage_minutes: Array, simplified: bool=false) -> Dictionary:
-	var product_id: String="%s-%d-%d" % [MODULES[module].name.to_lower().replace(" ","-"),sector,module]
+	var made: String=product_id(sector,module)
 	var ops: Array=[]
 	var last_assembly: String=""
 	var steps: Array=route_for(sector,module,simplified)
@@ -80,9 +114,9 @@ static func item_definition(sector: int, module: int, revision: int, stage_names
 	for material in MATERIAL_ITEMS:
 		items.append({"id":material[0],"name":material[1],"kind":"purchased","default_revision":1,"revisions":[{"revision":1,"unit":"ea","lot_policy":"lot",
 			"yield_percent":100,"dims_cm":[100,50,10],"mass_kg":20,"bom":[],"stages":[],"substitutes":{},"route":""}]})
-	items.append({"id":product_id,"name":NAMES[sector][0],"kind":"manufactured","default_revision":revision,"revisions":[{"revision":revision,"unit":"ea",
-		"lot_policy":"lot","yield_percent":100,"dims_cm":[120,80,60],"mass_kg":45,"bom":bom,"stages":[],"substitutes":{},"route":product_id+"-route"}]})
-	return {"items":items,"routes":[{"id":product_id+"-route","revision":revision,"ops":ops}],"machines":[],"work_orders":[],"staging":{},"tasks":[]}
+	items.append({"id":made,"name":NAMES[sector][0]+(" · "+MODULES[module].name if module>0 else ""),"kind":"manufactured","default_revision":revision,"revisions":[{"revision":revision,"unit":"ea",
+		"lot_policy":"lot","yield_percent":100,"dims_cm":[120,80,60],"mass_kg":45,"bom":bom,"stages":[],"substitutes":{},"route":made+"-route"}]})
+	return {"items":items,"routes":[{"id":made+"-route","revision":revision,"ops":ops}],"machines":[],"work_orders":[],"staging":{},"tasks":[]}
 
 ## Per-order minutes, constraint load and contribution of the current design, the simplified revision and
 ## the current design with one more machine at the constraint. A repeat order at list terms; side-effect free.

@@ -143,6 +143,10 @@
         "qualified_person_check": "outstanding",
         "migrate_to": "#439 jurisdiction label mechanism when it lands",
         "stage": "draft"
+      },
+      "basis": {
+        "version": 1,
+        "digest": "03bb804bff055542"
       }
     },
     {
@@ -275,6 +279,10 @@
         "qualified_person_check": "outstanding",
         "migrate_to": "#439 jurisdiction label mechanism when it lands",
         "stage": "draft"
+      },
+      "basis": {
+        "version": 1,
+        "digest": "b77f9990015d12c3"
       }
     },
     {
@@ -416,6 +424,10 @@
         "qualified_person_check": "outstanding",
         "migrate_to": "#439 jurisdiction label mechanism when it lands",
         "stage": "draft"
+      },
+      "basis": {
+        "version": 1,
+        "digest": "93f5a310b400d723"
       }
     },
     {
@@ -557,6 +569,10 @@
         "qualified_person_check": "outstanding",
         "migrate_to": "#439 jurisdiction label mechanism when it lands",
         "stage": "draft"
+      },
+      "basis": {
+        "version": 1,
+        "digest": "bcc02f91521b6312"
       }
     },
     {
@@ -698,6 +714,10 @@
         "qualified_person_check": "outstanding",
         "migrate_to": "#439 jurisdiction label mechanism when it lands",
         "stage": "draft"
+      },
+      "basis": {
+        "version": 1,
+        "digest": "de4698951644b1b5"
       }
     }
   ]

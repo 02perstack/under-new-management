@@ -1058,6 +1058,8 @@ func open_business() -> void: hud_panels.open_business()
 
 func launch_business(origin_cell: int, sandbox: bool=false) -> void:
 	reset_shift(false)
+	empty_floor_warned=false
+	stations_warned=false
 	if sandbox: model.start_sandbox(origin_cell)
 	else:
 		model.start_business(origin_cell,next_difficulty,true)
@@ -1102,12 +1104,19 @@ func set_status_text(text: String) -> String:
 
 func set_status(message: String) -> void:
 	status.text=L.dynamic(message)
+	if session_panels!=null: session_panels.show_result(status.text)
 
 ## A refusal: the reason on the status line with the refusal sound (ACC-970).
 func refuse(message: String) -> void:
 	var advised: String=RefusalAdvice.add(message)
 	status.text=L.dynamic(message)+advised.trim_prefix(message)
+	if session_panels!=null: session_panels.show_result(status.text)
 	workshop_audio.feedback("refuse")
+
+## #69: the answer to one action: its reason when it was refused, else what was done.
+func answer(reason: String, done: String) -> void:
+	if reason.is_empty(): set_status(done)
+	else: refuse(reason)
 
 ## Runs a model action that answers with a message; one that changed nothing was refused.
 func report_action(action: Callable) -> void:
@@ -1275,7 +1284,7 @@ func refresh() -> void:
 		var commitment: Dictionary=model.s.jobs[0]
 		mission.text=L.f("RUSH CONTROL MODULE · %s · Due %dm · %s\n%s",[L.money(int(commitment.price)),commitment.due,L.t(str(commitment.status)),L.dynamic(model.reason(commitment))])
 	if not model.s.has("business"):
-		business_text.text=L.t("NO BUSINESS OPEN\nStart a business from New game on the title screen.")
+		business_text.text=L.t("NO BUSINESS OPEN\nStart one from the title screen: Play, then Campaign.")
 	if active_drawer=="orders": refresh_orders()
 	hud_panels.refresh_station_details()
 	alert_inbox.update()
@@ -1497,6 +1506,17 @@ func run_night() -> void:
 const EMPTY_FLOOR_PROMPT="Your floor is empty. Choose Build and place a cutting station before you press Run."
 
 var empty_floor_warned:=false
+var stations_warned:=false
+
+## The kinds of machine that open orders still need and the floor does not have (#1223: a newcomer who placed only a cutter ran a shift that could not finish an order).
+func missing_stations() -> Array[String]:
+	var missing: Array[String]=[]
+	for job in model.s.jobs:
+		if job.status in ["Delivered","In transit","Consumed"]: continue
+		for kind in job.route.slice(int(job.get("route_index",0))) if job.has("route") else range(int(job.stage),Model.CORE_STAGES):
+			var needed: String=L.t(Model.TYPES[int(kind)])
+			if needed not in missing and not model.s.stations.any(func(station): return int(station.kind)==int(kind)): missing.append(needed)
+	return missing
 
 func toggle_run() -> void:
 	advance_until=-1
@@ -1506,6 +1526,13 @@ func toggle_run() -> void:
 		refuse(EMPTY_FLOOR_PROMPT+" Press Run again to run it empty anyway.")
 		open_build_catalogue()
 		return
+	if not running and not stations_warned and model.is_campaign() and not model.s.stations.is_empty() and not session_ended():
+		var missing: Array[String]=missing_stations()
+		if not missing.is_empty():
+			stations_warned=true
+			set_build_mode(true)
+			refuse(L.f("Orders also need: %s. Place each one before you press Run, or press Run again to go on without.",[", ".join(missing)]))
+			return
 	if not running and model.s.get("casual_factory",false) and model.open_orders()==0 and not session_ended():
 		casual_mode.open_casual_orders()
 		return

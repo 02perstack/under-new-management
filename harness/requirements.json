@@ -13107,7 +13107,7 @@
     ],
     "dependencies": [],
     "notes": "Issue #69. Proved by: interface_audio_tests.gd:save_tick",
-    "next_action": "Rewrite the remaining refusal messages as advice (#69)."
+    "next_action": "Editor and save-file messages carry no remedy (#69)."
   },
   {
     "id": "ACC-983",
@@ -13227,7 +13227,7 @@
       "tests/market_screen_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "A person has not yet played it with a keyboard. The market is not saved; buying and selling machines is not on the screen."
+    "next_action": "A person has not yet played it with a keyboard. Buying and selling machines is not on the screen."
   },
   {
     "id": "ACC-965",
@@ -13540,7 +13540,7 @@
       "tests/shift_glance_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Changed numbers are not highlighted, words are not unified and older screens still show plain minutes."
+    "next_action": "Delivery figures are marked when they change (ACC-1442); cash and open-order changes are not."
   },
   {
     "id": "ACC-1260",
@@ -14115,10 +14115,11 @@
       "game/ui/report_dialogs.gd"
     ],
     "tests": [
-      "tests/message_gap_tests.gd"
+      "tests/message_gap_tests.gd",
+      "tests/display_units_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Desk pages still show plain minutes."
+    "next_action": "Clock points, ranges and written sums keep minutes on purpose; the formatter reads finished text, so a new way to write a clock time needs adding to it."
   },
   {
     "id": "ACC-1444",
@@ -14136,7 +14137,7 @@
       "tests/message_gap_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Desk-page and editor validation messages are not covered."
+    "next_action": "Desk pages are covered by ACC-3684. Editor and save-file messages carry no remedy."
   },
   {
     "id": "ACC-1445",
@@ -14566,7 +14567,7 @@
       "tests/logic_regression_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Most other refusal messages are not yet rewritten as advice."
+    "next_action": "Desk pages are covered by ACC-3684. Editor and save-file messages carry no remedy."
   },
   {
     "id": "ACC-1346",
@@ -16917,7 +16918,7 @@
       "tests/save_host_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Tried with two simulated browsers and once in a real browser on one computer; a second machine and a packaged Web build are owed."
+    "next_action": "Tried with two simulated browsers and, on 21 December 2026, with two separate Chromium profiles against the real host page on one computer (by an AI agent, once, not a suite). A second machine and a packaged Web build are owed."
   },
   {
     "id": "ACC-2341",
@@ -17067,7 +17068,7 @@
       "tests/first_delivery_feedback_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "No manual dispatch command was added: the line reports custody the simulation records. The first retained promise celebration (#430, #320), a guide prompt tying to the line, and the inspect who/what/when drill-down are not wired here; no human playtest."
+    "next_action": "The line reports custody the simulation records; the player's own dispatch command came later (ACC-2804). The first retained promise celebration (#430, #320), a guide prompt tying to the line, and the inspect who/what/when drill-down are not wired here; no human playtest."
   },
   {
     "id": "ACC-2137",
@@ -17162,7 +17163,7 @@
       "tests/replay_objectives_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Draft, not reviewed. Gates are on-time orders and closing cash only; no player screen to pick a variant yet."
+    "next_action": "Draft, not reviewed. Gates cover on-time orders, closing cash, new qualifications, failed first checks and orders hit by a declared delay. There is no gate for maintenance or safety."
   },
   {
     "id": "ACC-2134",
@@ -17200,7 +17201,7 @@
       "tests/replay_objectives_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Trade-offs are not yet shown on a screen."
+    "next_action": "Not played or reviewed by a person."
   },
   {
     "id": "ACC-2975",
@@ -18669,10 +18670,12 @@
     "description": "During the guided first shift the guide is the one prompt: delivery risks wait in the alert inbox and later controls stay hidden until their step.",
     "release": "v1",
     "owner": "#432",
-    "acceptance": "In the guided shift, Crew, Orders, the floor shortcuts and Business are hidden at step 1; at the compare step a delivery risk is kept in Alerts and raises no pop-up; stoppage notices still pop up; a held risk pops up when the tutorial is closed, on a paused floor too.",
+    "acceptance": "In the guided shift, Crew, Orders, the floor shortcuts and Business are hidden at step 1; at the compare step a delivery risk is kept in Alerts and raises no pop-up; stoppage notices still pop up; a held risk pops up when the tutorial is closed, on a paused floor too. The job ticket waits folded during the guided steps unless the player opens it or follows an order, and opens when the guide ends; step 5 explains the word Ghost.",
     "status": "implemented",
     "sources": [
-      "game/ui/alert_inbox.gd"
+      "game/ui/alert_inbox.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/shell.gd"
     ],
     "tests": [
       "tests/guided_journey_tests.gd"
@@ -20073,7 +20076,7 @@
     "description": "Choose order is its own button beside Run in the casual factory, with a fixed label and place, disabled while an order is open; Escape or Not now on the order dialog returns the focus to it (#1346)",
     "release": "v1",
     "owner": "Interface",
-    "acceptance": "fabrication_tests.gd checks the button is separate from Run, does not overlap it, keeps its label and place during the shift and is disabled while an order is open; that a real Escape press closes the dialog and focus returns to it; and the headline and closed More details.",
+    "acceptance": "fabrication_tests.gd checks the button is separate from Run, does not overlap it, keeps its label and place during the shift and is disabled while an order is open; that a real Escape press closes the dialog and focus returns to it; and the headline and closed More details. The first order dialog shows only Accept order and Not now, with what unlocks next and My workshop under More details; Enter accepts; the dialog stays on the screen with the details open.",
     "status": "implemented",
     "sources": [
       "game/main.gd",
@@ -21188,6 +21191,355 @@
       "tests/diagram_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Automated checks only. Not played or reviewed by a person. Operations can be re-ordered but not added or removed yet."
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3672",
+    "description": "New customer orders follow the route the player drew, with operations added or taken out, and a check drawn earlier finds a poor fit before more work goes into the batch (#989)",
+    "release": "v1",
+    "owner": "Production and routing",
+    "acceptance": "product_tests.gd: with nothing drawn the catalogue route runs; a drawn route is the next orders' route; an early check sends a poor fit back before coating and counts as a failed first check; a drawing without work the customer pays for is not used. revision_editor_tests.gd: an operation is added, linked, taken out and refused when nothing checks it; orders on the floor keep their route.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/product_catalog.gd",
+      "game/sim/route_model.gd",
+      "game/sim/simulation.gd",
+      "game/ui/production_surface.gd"
+    ],
+    "tests": [
+      "tests/product_tests.gd",
+      "tests/revision_editor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3673",
+    "description": "The programme path has an end: practise a stage, skip one by answering its two questions, take a five-decision final challenge in a business the player has not run, read a closing account built from recorded shifts and answers, and choose how to play on (#441 criteria 3-6)",
+    "release": "v1",
+    "owner": "Player experience",
+    "acceptance": "programme_checks_tests.gd: a pass moves to the next stage and is never recorded as shown in the business; the final is refused until every stage is shown or covered; the account keeps first difficulties after a retry, separates business evidence from answers and names what to practise next; damaged records are refused and older saves load; every page is reached by its buttons in English and Spanish; free play and another business ask before replacing the one on screen.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/programme_checks.gd",
+      "game/sim/campaign_chapters.gd",
+      "game/ui/programme_ui.gd",
+      "Training/cases/programme-checks.json"
+    ],
+    "tests": [
+      "tests/programme_checks_tests.gd",
+      "tests/programme_path_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. The questions and their Spanish are drafts, not reviewed by a person."
+  },
+  {
+    "id": "ACC-3674",
+    "description": "A hazard lesson names the version of the sources it rests on. An edited source asks for a review until its version is raised, and a player who answered an older version is told to read it again. Benefit, cost, source type and place read in Spanish (#439, #1004)",
+    "release": "v1",
+    "owner": "Safety and learning",
+    "acceptance": "plant_hazard_lesson_tests.gd: every lesson's recorded digest matches its sources; an edited source shows that a review is needed; a raised version tells a player who answered the old one; every response has Spanish benefit and cost.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/safety_basis.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "Training/plant-hazards/plant-hazard-cases.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No qualified person has reviewed a lesson or its sources."
+  },
+  {
+    "id": "ACC-3675",
+    "description": "#435: a finished shift can be replayed for quality, with a limit on failed first checks that only counts beside a minimum of passed first checks",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "After a run with a failed first check the report offers Right first time, with a limit on failed first checks, a minimum of passed ones and an on-time minimum; one good check and no more does not meet it.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/replay_objectives.gd",
+      "game/ui/replay_question.gd"
+    ],
+    "tests": [
+      "tests/replay_objectives_tests.gd",
+      "tests/replay_question_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3676",
+    "description": "#435: a scenario shift that depends on a delivery can be replayed with a late supplier",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "Offered only when the opening orders need more of a material than is in stock. The material, minute and length of the delay are on screen before the choice and before the clock starts; the shift and Ghost both carry it; the result shows affected orders on time, late and undelivered, deliveries moved and when they caught up.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/replay_objectives.gd",
+      "game/ui/replay_question.gd",
+      "game/sim/scenario_timeline.gd",
+      "game/sim/save_validation.gd"
+    ],
+    "tests": [
+      "tests/replay_objectives_tests.gd",
+      "tests/replay_question_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Scenario shifts only: campaign and sandbox shifts have no timeline to carry the delay. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3677",
+    "description": "#435: a shipped scenario, The revised ETA, has three questions of its own",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "Doing nothing meets none of the three; buying Express at minute 0, and buying Standard at minute 0 with highest value first, both meet Keep three promises.",
+    "status": "implemented",
+    "sources": [
+      "Training/revised-eta.json",
+      "game/sim/replay_objectives.gd"
+    ],
+    "tests": [
+      "tests/replay_objectives_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The three targets are drafts set from automated runs. The owner has not approved them."
+  },
+  {
+    "id": "ACC-3678",
+    "description": "#435: a replayed shift with a declared delay saves and loads",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "A run with a declared delay saves and loads; a save whose declared delay is damaged or missing from its shift is refused.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/save_validation.gd",
+      "game/sim/replay_objectives.gd"
+    ],
+    "tests": [
+      "tests/replay_objectives_tests.gd",
+      "tests/replay_question_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3679",
+    "description": "#435: a shift that offers no different question says why",
+    "release": "v1",
+    "owner": "Replays and objectives",
+    "acceptance": "A finished Friday Rush, any finished shift without a kept opening, and Casual Factory each say in the report why no different question is offered.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/replay_question.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/replay_question_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3680",
+    "description": "The market against three computer rivals survives a restart (#166)",
+    "release": "v1",
+    "owner": "Market",
+    "acceptance": "market_save_tests.gd: after any finished shift step or round the market is on disk and offered back with its shifts, rounds and last result; it plays on exactly as if the game had not closed; a round cut short is named and the market is back at the last finished shift; starting over asks first; a damaged file is kept aside and the backup opens, or the page says there is none.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/market_panel.gd",
+      "game/sim/market_session.gd"
+    ],
+    "tests": [
+      "tests/market_save_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Restarts were simulated by clearing memory and rereading the files, not by killing the process. Not tried in a Web build. Not played by a person."
+  },
+  {
+    "id": "ACC-3681",
+    "description": "With Spanish chosen, no main page shows a line of English (#1004)",
+    "release": "v1",
+    "owner": "Accessibility and language",
+    "acceptance": "spanish_screens_tests.gd opens every title, finance, production, operations, report and floor page that needs no selection, reads what the player would see, and fails on a line with English function words in it.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization_es.gd",
+      "game/sim/event_text.gd",
+      "game/ui/localization.gd"
+    ],
+    "tests": [
+      "tests/spanish_screens_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Pages that open only after something is selected or an event is running are not swept. No native speaker has checked the Spanish."
+  },
+  {
+    "id": "ACC-3682",
+    "description": "An open desk or tall card has the screen to itself, and machine and worker cards stay inside small windows (#62)",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "floor_readability_tests.gd at 800x600, 960x600 and 1440x900, in English and in Spanish with large text: the tool rail, camera pad, minimap, crew strip and order book hide while a desk touches them and return when it closes; the experiment desk starts below a two-row top strip.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd",
+      "game/ui/session_panels.gd",
+      "game/ui/floor_callouts.gd",
+      "game/ui/experiment_ui.gd"
+    ],
+    "tests": [
+      "tests/floor_readability_tests.gd",
+      "tests/callout_text_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Still seen by an AI agent at 800x600: long status notices are cut, some help text is very small, and report buttons cover part of the figures. No person has reviewed it."
+  },
+  {
+    "id": "ACC-3683",
+    "description": "What is happening? tells a shift not started, stalled, running and finished apart (#71)",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "shift_glance_tests.gd: a finished shift says every promise was kept or names the late order, with links to the report and the order; a short answer never folds under Details.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/panel_layout.gd"
+    ],
+    "tests": [
+      "tests/shift_glance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3684",
+    "description": "A refused action on any desk page says what is in the way and what to do, in sight while the desk is open (#69)",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "action_feedback_tests.gd: remedies read muted with reduced motion, at three window sizes and in Spanish; the previewed price equals the charge for a placement and a move; a refusal charges nothing.",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/refusal_advice.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/desk_page.gd",
+      "game/ui/inventory_surface.gd",
+      "game/ui/production_surface.gd"
+    ],
+    "tests": [
+      "tests/action_feedback_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Scenario editor and save-file messages carry no remedy. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3685",
+    "description": "A report or crew page shows the answer to the last action above its Back button",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "operations_desk_tests.gd: with a desk open, an accepted or refused action shows its message on the page; the next button or opening the page again clears it. The floor notice does not repeat it.",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/session_panels.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/operations_desk_tests.gd",
+      "tests/session_panels_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3686",
+    "description": "Maintenance work orders are offered, and service planned, only when someone on the crew has the maintenance role; the machine can be chosen on the Safety reports, Hazards and Maintenance pages",
+    "release": "v1",
+    "owner": "Maintenance",
+    "acceptance": "operations_desk_tests.gd: a crew without a technician cannot switch work orders on, service nobody can do is refused with the reason, and any machine can be chosen on the maintenance page.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/maintenance.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/operations_desk_tests.gd",
+      "tests/maintenance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A save already stuck, or a shop whose only technician leaves, still has a stopped machine. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3687",
+    "description": "The first-shift guide names the button on screen, compares when each plan finished Assembly, and says what to press after its last step (#432)",
+    "release": "v1",
+    "owner": "#432",
+    "acceptance": "guided_journey_tests.gd: step 3 names Relocate machine, step 5 gives the finish minute in each plan, and the end tells the player to press Run.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/ui/foreman_guide.gd"
+    ],
+    "tests": [
+      "tests/guided_journey_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3688",
+    "description": "Run warns once in a campaign when the floor lacks a machine the open orders need, and the build shelf, alerts and machine card stay clear of what the player needs (#1223)",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "first_30_minutes_tests.gd: a shift with only a cutter names the missing machines before it runs, and a second press runs it. build_shelf_tests.gd and inspector_card_tests.gd: the shelf leaves once a card is chosen and the card stays on the screen.",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/placement_tool.gd",
+      "game/ui/alert_inbox.gd",
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/first_30_minutes_tests.gd",
+      "tests/build_shelf_tests.gd",
+      "tests/inspector_card_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3689",
+    "description": "The shift report puts ordering stock first when the next shift would run short, and Continue stays available (#1217)",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "next_shift_warning_tests.gd: with a shortage the report's main button orders what the next shift needs; without one it continues.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/next_shift_warning_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3690",
+    "description": "The casual order dialog says what is left of the challenge goal once three orders have shipped (#1346)",
+    "release": "v1",
+    "owner": "Interface",
+    "acceptance": "fabrication_tests.gd: with the goal open the dialog names the upgrade or the goal still to meet.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/casual_mode.gd"
+    ],
+    "tests": [
+      "tests/fabrication_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
   }
 ]

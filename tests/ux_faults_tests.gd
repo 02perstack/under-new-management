@@ -139,7 +139,7 @@ func plan(game) -> void:
 	var actual=game.model.copy_model()
 	finish(actual)
 	for job in actual.s.jobs:
-		var line: String=rows.filter(func(text): return text.begins_with("  Job %d:" % (int(job.id)+1)))[0]
+		var line: String=rows.filter(func(text): return text.begins_with("  Order %02d:" % (int(job.id)+1)))[0]
 		if job.finished<0: check(line.contains("not delivered"),"an unfinished order is forecast as unfinished: "+line)
 		elif job.finished>job.due: check(line.contains("minute %d, %d min late" % [job.finished,job.finished-job.due]),"a late order is forecast late: "+line)
 		else: check(line.contains("minute %d, on time" % job.finished),"an on-time order is forecast on time: "+line)

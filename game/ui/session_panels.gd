@@ -15,6 +15,7 @@ const PanelLayout=preload("res://game/ui/panel_layout.gd")
 
 var host
 var briefing: VBoxContainer
+var result_lines: Dictionary={} # panel -> the line that answers the last action
 
 # Keep the complete evidence in the existing detail view and lead with the decision.
 func report_family(kind: String) -> Array:
@@ -344,7 +345,7 @@ static func employee_voice(model, person: Dictionary) -> String:
 	match state.get("ambition","steady"):
 		"mentor": return L.t("Who could use a hand learning my job?")
 		"broaden": return L.t("Could I learn another process this shift?")
-		"priorities": return L.t("Which job should I put first if the queue grows?")
+		"priorities": return L.t("Which order should I put first if the queue grows?")
 		"steady": return L.t("I'd like to keep this rhythm going.")
 	return L.f("Can I take more %s work today?",L.t(model.TYPES[int(str(state.ambition).get_slice(":",1))]))
 
@@ -903,6 +904,25 @@ func pin_backs() -> void:
 			[host.product_panel,"ProductBack"],[host.help_panel,guide_back]]:
 		var back: Button=pair[1] if pair[1] is Button else pair[0].find_child(pair[1],true,false)
 		UiTheme.pin_back(pair[0],back)
+		if not pair[0] in [host.report_panel,host.people_panel]: continue
+		var line=Label.new()
+		line.name="ResultLine"
+		line.add_theme_color_override("font_color",UiTheme.INK)
+		line.hide()
+		back.add_sibling(line)
+		back.get_parent().move_child(line,back.get_index())
+		pair[0].visibility_changed.connect(line.hide)
+		result_lines[pair[0]]=line
+
+func answering() -> bool:
+	return result_lines.values().any(func(line): return line.visible)
+
+## The floor's status line is hidden while the report or crew panel is open, so the answer to an action shows above
+## that panel's Back button. An empty text clears it.
+func show_result(text: String) -> void:
+	for panel in result_lines:
+		result_lines[panel].text=text
+		result_lines[panel].visible=panel.visible and not text.is_empty()
 
 func make_cards() -> GridContainer:
 	var grid=GridContainer.new()
@@ -1180,6 +1200,11 @@ func layout_panel(panel: PanelContainer) -> void:
 	var text_scale=clampf(1.0/maxf(canvas_scale,0.01),1.0,2.0)
 	var font_extra=2 if host.shell.settings.get_value("accessibility","floor_text",false) else 0
 	size_content(panel,text_scale,font_extra)
+	var stamp: Button=report_header.get_node_or_null("ShiftStamp") if panel==host.report_panel and report_header!=null else null
+	if stamp!=null:
+		# #62: one line, widened to its words; a second line hung over the totals.
+		stamp.autowrap_mode=TextServer.AUTOWRAP_OFF
+		stamp.offset_left=minf(-350.0,-32.0-stamp.get_theme_stylebox("normal").get_minimum_size().x-stamp.get_theme_font("font").get_string_size(stamp.text,HORIZONTAL_ALIGNMENT_LEFT,-1,stamp.get_theme_font_size("font_size")).x)
 	for label in [host.business_text,host.people_text,host.report_text]:
 		if label!=null and panel.is_ancestor_of(label):
 			label.add_theme_font_size_override("font_size",maxi(host.hud.figure_body,32) if font_extra>0 and pixels.x<=720 else host.hud.figure_body)
@@ -1210,7 +1235,7 @@ func layout_panel(panel: PanelContainer) -> void:
 	if host.hud!=null and logical.y>=700.0:
 		top=maxf(top,host.hud.strip_under+UiTheme.TARGET+4.0)
 		if pixels.y<=720 and panel in [host.report_panel,host.people_panel] and not (panel==host.report_panel and short_message):
-			top=116.0
+			top=maxf(116.0,host.hud.strip_under)
 			target.y=available.y
 	target.y=minf(target.y,logical.y-top-(130.0 if logical.y>=700.0 else 24.0))
 	panel.size=target

@@ -152,6 +152,10 @@
         "qualified_person_check": "outstanding",
         "migrate_to": "#439 jurisdiction label mechanism when it lands",
         "stage": "draft"
+      },
+      "basis": {
+        "version": 1,
+        "digest": "29f49663b631bc94"
       }
     },
     {
@@ -293,6 +297,10 @@
         "qualified_person_check": "outstanding",
         "migrate_to": "#439 jurisdiction label mechanism when it lands",
         "stage": "draft"
+      },
+      "basis": {
+        "version": 1,
+        "digest": "abf1ba2c8c2be29d"
       }
     },
     {
@@ -425,6 +433,10 @@
         "qualified_person_check": "outstanding",
         "migrate_to": "#439 jurisdiction label mechanism when it lands",
         "stage": "draft"
+      },
+      "basis": {
+        "version": 1,
+        "digest": "5a5753e968059121"
       }
     },
     {
@@ -557,6 +569,10 @@
         "qualified_person_check": "outstanding",
         "migrate_to": "#439 jurisdiction label mechanism when it lands",
         "stage": "draft"
+      },
+      "basis": {
+        "version": 1,
+        "digest": "7fc7aeb6cc5110f9"
       }
     }
   ]
