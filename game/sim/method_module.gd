@@ -11,9 +11,12 @@ const Rubric=preload("res://game/sim/rubric_engine.gd")
 const Stats=preload("res://game/sim/stats.gd")
 const Consequence=preload("res://game/sim/module_consequence.gd")
 const Diagram=preload("res://game/sim/diagram.gd")
+const Lesson=preload("res://game/sim/hazard_lesson.gd")
+const Plan=preload("res://game/sim/capacity_plan.gd")
 const CRITERIA=["within_hours","mandatory","loss_within","filled","total","group_total","balance","route"]
 const FREE_CRITERIA=["filled","total","group_total","balance","route"] # judged from the register alone, with no consequence model
 const DIR="res://Training/modules/"
+const LINE_FACTS={"wait":"Minutes waiting in queues, for each order","through":"Minutes to pass the whole line","wip":"Orders in the line, on average"}
 const KINDS=["method_module","framework_example"]
 const TIERS={"A":3,"B":2,"C":1} # fewest scenarios (the follow-up case is extra)
 const BLOOM=["apply","analyse","evaluate","create"]
@@ -286,6 +289,27 @@ static func _check_numbers(task: Dictionary, values: Dictionary, lang: String) -
 # ---- checking the data ------------------------------------------------------------------------------------------------------
 
 ## "" when the module is usable, else the first problem found, naming where.
+## PR11: a scenario may let the player try settings before answering. A trial is written like a played hazard lesson
+## (`run`, `sim`, `responses`; hazard_lesson.gd) and played on a fresh workshop. With `line` {stations, minutes} in place
+## of `sim` it is worked out with the game's own waiting-time formula, and each response has a `load` in percent.
+static func _trial_issue(trial: Dictionary) -> String:
+	if trial.is_empty(): return ""
+	var responses: Array=trial.get("responses",[])
+	if trial.has("line")==trial.has("sim"): return "a trial has either a line or a sim"
+	if responses.size() not in [2,3,4] or not responses.all(func(r): return r.has("label") and r.has("load" if trial.has("line") else "sim")): return "a trial needs two to four settings, each with a label and a load or sim"
+	if trial.has("sim") and not trial.sim.get("facts",[]).all(func(fact): return Lesson.FACTS.has(fact)): return "a trial shows a fact the game does not measure"
+	return "" if trial.has("leaves_out") else "a trial says what it leaves out"
+
+## {shown name: figure} for one setting. No random numbers; the player's own workshop is not touched.
+static func try_setting(trial: Dictionary, index: int) -> Dictionary:
+	var response: Dictionary=trial.responses[index]
+	var line: Dictionary=trial.get("line",{})
+	var names: Dictionary=Lesson.FACTS if line.is_empty() else LINE_FACTS
+	var got: Dictionary=Lesson.play(trial,response,0) if line.is_empty() else Plan.line_load(response.load/100.0,int(line.stations),float(line.minutes))
+	var out: Dictionary={}
+	for fact in (Lesson.shown(trial) if line.is_empty() else LINE_FACTS.keys()): out[names[fact]]=float(got[fact])
+	return out
+
 static func module_issue(m: Dictionary) -> String:
 	var id: String=str(m.get("id",""))
 	if id=="": return "module: id missing"
@@ -328,6 +352,8 @@ static func module_issue(m: Dictionary) -> String:
 			if s.get("follow_up",false): return "%s/%s: the follow-up case goes in follow_up_case" % [id,sid]
 			last_difficulty=d
 		elif not s.get("follow_up",false): return "%s: follow_up_case must set follow_up true" % id
+		var trial_issue: String=_trial_issue(s.get("trial",{}))
+		if trial_issue!="": return "%s/%s: %s" % [id,sid,trial_issue]
 		var task_issue: String=_task_issue(m,s,id+"/"+sid)
 		if task_issue!="": return task_issue
 	if scenarios.size()>1 and int(scenarios[scenarios.size()-1].difficulty)<=int(scenarios[0].difficulty): return "%s: scenarios must rise in difficulty" % id
