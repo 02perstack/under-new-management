@@ -67,15 +67,21 @@ static func readings(heading: String, values: Array):
 
 ## The same few measures for up to three answers, side by side. `rows` are {"name","values","shown"}, one value per answer;
 ## each row has its own scale. Long answers are shortened here and written in full in the tooltip and the page's text.
-static func compare(heading: String, answers: Array, rows: Array, chosen: int):
-	var chart=new("compare",heading,{"answers":answers,"rows":rows})
+## `guessed` is the answer the player expected to be highest in the first row, -1 for none: it gets a frame there.
+static func compare(heading: String, answers: Array, rows: Array, chosen: int, guessed: int=-1):
+	var chart=new("compare",heading,{"answers":answers,"rows":rows,"guessed":guessed})
 	for i in answers.size():
-		var short: String=answers[i]
-		if short.length()>COMPARE_NAME:
-			short=short.left(COMPARE_NAME)
-			short=(short.get_slice(",",0) if short.contains(",") else short.left(short.rfind(" ")))+"…"
-		chart.legend.append([i,i,L.f("Your choice: %s",[short]) if i==chosen else short])
+		var name_now: String=short(answers[i])
+		chart.legend.append([i,i,L.f("Your choice: %s",[name_now]) if i==chosen else name_now])
+	if guessed>=0: chart.legend.append([3,5,L.t("Your guess for the highest figure")])
 	return chart
+
+## A long answer cut at a comma, or at a whole word when a comma would leave too little to tell two answers apart.
+static func short(answer: String) -> String:
+	if answer.length()<=COMPARE_NAME: return answer
+	var start: String=answer.left(COMPARE_NAME)
+	var comma: int=start.rfind(",")
+	return start.left(comma if comma*2>=COMPARE_NAME else start.rfind(" "))+"…"
 
 static func percent(value: float) -> String:
 	return "%d%%" % roundi(100.0*value)
@@ -262,6 +268,7 @@ func draw_compare() -> void:
 			var room: float=slot-words*6.4
 			draw_rect(Rect2(x+words*5.4,middle-words*0.3,room,words*0.6),GRID)
 			draw_rect(Rect2(x+words*5.4,middle-words*0.3,room*row.values[i]/most,words*0.6),INKS[i])
+			if r==0 and i==data.guessed: draw_rect(Rect2(x-words*0.3,middle-words*0.75,slot-words*0.4,words*1.5),INKS[3],false,2.0)
 			hits.append([Rect2(x,y+line_height(),slot,line_height()),"%s\n%s: %s" % [data.answers[i],row.name,row.shown[i]]])
 
 func draw_matrix() -> void:

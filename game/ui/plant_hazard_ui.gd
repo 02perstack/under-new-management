@@ -105,37 +105,75 @@ static func measured_lines(entry: Dictionary, chosen: int, rows: Array) -> Array
 	if entry.has("sim"): lines.append(str(text(entry.sim,"note")))
 	return lines
 
+## Lesson id -> the response the player expected to measure the most risk, -1 when they skipped the question. Asked once
+## for each lesson in a session, before its figures are first shown. It is never saved or scored.
+static var guesses: Dictionary={}
+
+## A response's name short enough for one line on a phone. The player has just read it in full.
+static func short_name(response: Dictionary) -> String:
+	return PageChart.short(str(text(response,"label")))
+
+## Between the player's choice and its result: one optional guess.
+static func ask_guess(game, id: String, chosen: int, from: Array) -> void:
+	var entry: Dictionary=find_case(id,from)
+	if guesses.has(id) or not Lesson.playable(entry): return show_case(game,id,chosen,from)
+	game.clear_report_links()
+	game.session_panels.set_report_style("HAZARD LESSON")
+	game.report_text.set_meta("story",true)
+	for index in range(entry.responses.size())+[-1]:
+		var label: String=L.t("Skip this and show the result") if index<0 else L.f("My guess: %s",[short_name(entry.responses[index])])
+		game.report_link(label,func():
+			guesses[id]=index
+			show_case(game,id,chosen,from))
+	game.report_text.text="%s\n\n%s\n\n%s\n%s" % [str(text(entry,"title")),
+		L.f("Before you see the figures: which response will come out highest here?\n“%s”",[L.t(Lesson.FACTS[Lesson.shown(entry)[0]])]),
+		L.f("Your choice: %s",[short_name(entry.responses[chosen])]),L.t("Just a guess: no score, and nothing is saved.")]
+	game.open_detail_report()
+	game.report_links.get_children().filter(func(part): return not part.is_queued_for_deletion())[0].grab_focus() # one press answers, with keys or a controller too
+
+## What the player expected next to what was measured; "" without a guess. No right or wrong: the figures speak.
+static func guess_line(entry: Dictionary, rows: Array) -> String:
+	var guess: int=guesses.get(str(entry.id),-1)
+	if guess<0 or rows.is_empty(): return ""
+	var most: int=rows[0].values.find(rows[0].values.max())
+	if guess==most: return L.f("Just as you guessed. The highest figure came with: %s",[short_name(entry.responses[most])])
+	return L.f("You guessed: %s\nThe highest figure came with: %s",[short_name(entry.responses[guess]),short_name(entry.responses[most])])
+
 static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases()) -> void:
 	var entry: Dictionary=find_case(id,from)
 	if entry.is_empty(): return show_list(game,from)
 	game.clear_report_links()
 	game.session_panels.set_report_style("HAZARD LESSON")
 	game.report_text.set_meta("story",true) # the case is read before choosing, so a small window never folds it away
-	var lines: Array[String]=[str(text(entry,"title")),basis_line(entry)]
+	game.report_text.set_meta("links_first",chosen>=0)
+	var lines: Array[String]=[str(text(entry,"title"))]
 	var before: int=answered(game,entry)
 	if before>0 and before!=LegalBasis.version(entry): lines.append(L.f("You answered this on version %d of its sources. They are now version %d, so read it again.",[before,LegalBasis.version(entry)]))
 	var case: Array[String]=[str(text(entry,"situation")),L.t("Evidence")+"\n"+"\n".join(Array(text(entry,"evidence_trail")).map(func(fact): return "- "+str(fact)))]
 	var rows: Array=[]
+	var verdict: String=""
 	if chosen<0:
+		lines.insert(1,basis_line(entry))
 		lines.append_array(case)
 		lines.append(L.t("Which response would you choose?"))
 		for index in entry.responses.size():
 			var pick: int=index
-			game.report_link(str(text(entry.responses[index],"label")),func(): show_case(game,id,pick,from))
+			game.report_link(str(text(entry.responses[index],"label")),func(): ask_guess(game,id,pick,from))
 	else:
 		var response: Dictionary=entry.responses[chosen]
 		remember(game,entry)
-		lines.append("%s\n%s" % [str(text(response,"label")),L.t("A defensible response" if response.defensible else "Not a defensible response")])
-		lines.append("%s: %s\n%s: %s\n%s" % [L.t("Benefit"),str(text(response,"benefit")),L.t("Cost"),str(text(response,"cost")),str(text(response,"debrief"))])
 		rows=measured(entry)
+		verdict=L.t("A defensible response" if response.defensible else "Not a defensible response")
+		lines.append("%s\n%s" % [str(text(response,"label")),verdict])
+		lines.append("%s: %s\n%s: %s\n%s" % [L.t("Benefit"),str(text(response,"benefit")),L.t("Cost"),str(text(response,"cost")),str(text(response,"debrief"))])
 		if not rows.is_empty(): lines.append("\n".join(measured_lines(entry,chosen,rows)))
 		var follow: Dictionary=entry.get("follow_up",{})
 		if not follow.is_empty():
 			lines.append("%s · %s\n%s\n%s" % [L.t("Follow-up"),str(text(follow,"title")),str(text(follow,"situation")),str(text(follow,"principle"))])
-		lines.append_array(case) # already read before choosing, so it comes after the answer
+		lines.append_array(case+[basis_line(entry)]) # already read before choosing, so it comes after the answer
 		var sources: Array[String]=[]
 		for source in entry.get("sources",[]):
-			sources.append("- %s · %s · %s\n  %s · %s" % ["jurisdiction","type","title","version","url"].map(func(key): return L.t(str(source.get(key,""))) if key in ["jurisdiction","type"] else str(source.get(key,""))))
+			sources.append("- %s · %s · %s\n  %s · %s" % ["jurisdiction","type","title","version","url"].map(func(key): return L.t(str(source.get(key,""))) if key in ["jurisdiction","type","version"] else str(source.get(key,""))))
 		lines.append(L.t("Sources (not legal advice)")+"\n"+"\n".join(sources))
 		game.report_link(L.t("Try another response"),func(): show_case(game,id,-1,from))
 	if not model_for(id).is_empty():
@@ -145,4 +183,6 @@ static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases
 	game.report_link(L.t("All hazard lessons"),func(): show_list(game,from))
 	game.report_text.text="\n\n".join(lines)
 	game.open_detail_report()
-	if not rows.is_empty(): game.session_panels.add_chart(PageChart.compare(L.t("What each response measured"),entry.responses.map(func(response): return str(text(response,"label"))),rows,chosen))
+	if not rows.is_empty(): # the verdict and the guess stand above the chart, so a phone shows them first
+		game.session_panels.note(game.session_panels.briefing,"\n".join([verdict,guess_line(entry,rows)]).strip_edges())
+		game.session_panels.add_chart(PageChart.compare(L.t("What each response measured"),entry.responses.map(func(response): return str(text(response,"label"))),rows,chosen,guesses.get(id,-1)))

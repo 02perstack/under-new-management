@@ -51,7 +51,7 @@ func charts(game, cases: Array) -> void:
 	var drawn:=func() -> Array: return game.session_panels.briefing.get_children().filter(func(part): return part.get_script()==PageChart and not part.is_queued_for_deletion())
 	for entry in cases.filter(func(e): return e.id in ["machine-guarding","fatigue-in-roster"]):
 		Ui.show_case(game,entry.id,-1,cases)
-		check(drawn.call().is_empty(),entry.id+" draws nothing before an answer")
+		check(drawn.call().is_empty() and not game.report_text.get_meta("links_first",false),entry.id+" draws nothing before an answer, and puts the case above its responses")
 		Ui.show_case(game,entry.id,1,cases)
 		check(drawn.call().size()==1,entry.id+" draws one chart after an answer")
 		if drawn.call().is_empty(): continue
@@ -60,6 +60,9 @@ func charts(game, cases: Array) -> void:
 		check(chart.data.rows.size()==Lesson.shown(entry).size() and range(3).all(func(i): return chart.data.rows[0].values[i]==expected[i][Lesson.shown(entry)[0]]),entry.id+" charts what was measured")
 		check(chart.data.answers==entry.responses.map(func(r): return str(r.label)) and chart.legend.map(func(mark): return mark[1])==[0,1,2],entry.id+" names each response with its own marker")
 		check(chart.legend[1][2].begins_with("Your choice: ") and not chart.legend[0][2].begins_with("Your choice"),entry.id+" marks the player's own answer")
+		var top: Array=game.session_panels.briefing.get_children().filter(func(part): return not part.is_queued_for_deletion())
+		check(top.find(chart)>0 and top[top.find(chart)-1] is Label and top[top.find(chart)-1].text.begins_with("A defensible response" if entry.responses[1].defensible else "Not a defensible response"),entry.id+" gives the verdict above the chart")
+		check(game.report_text.get_meta("links_first",false),entry.id+" keeps the next steps above the long text in a small window")
 		check(game.report_text.get_meta("story",false),entry.id+" keeps its text open in a small window")
 		var page: String=game.report_text.text
 		check(page.find(str(entry.responses[1].debrief))<page.find(str(entry.situation)),entry.id+" gives the answer before the case the player has already read")
@@ -68,6 +71,38 @@ func charts(game, cases: Array) -> void:
 	for response in written.responses: response.erase("sim")
 	Ui.show_case(game,written.id,0,[written])
 	check(drawn.call().is_empty() and not game.report_text.text.contains("Measured in the simulation"),"a lesson without steps claims no measured result and draws no chart")
+
+## ACC-4748: between the choice and its figures the player may guess, once, which response measures the most risk.
+func guessing(game, entry: Dictionary, bad: int, cases: Array) -> void:
+	var id: String=str(entry.id)
+	var good: int=0 if bad!=0 else 1
+	var note:=func() -> String: return "\n".join(game.session_panels.briefing.get_children().filter(func(part): return part is Label and not part.is_queued_for_deletion()).map(func(part): return part.text))
+	for lang in ["en","es"]:
+		L.select_locale(lang)
+		for guess in [bad,good]:
+			Ui.guesses.erase(id)
+			Ui.ask_guess(game,id,good,cases)
+			check(root.gui_get_focus_owner()==link(game,L.f("My guess: %s",[Ui.short_name(entry.responses[0])])),"%s %s: one key press can answer" % [lang,id])
+			var page: String=game.report_text.text
+			check(page.contains(L.t(Lesson.FACTS[Lesson.shown(entry)[0]])) and not page.contains(L.t("Measured in the simulation")) and not page.contains(str(Ui.text(entry.responses[bad],"debrief"))),"%s %s asks before it shows anything" % [lang,id])
+			link(game,L.f("My guess: %s",[Ui.short_name(entry.responses[guess])])).pressed.emit()
+			var told: String=note.call()
+			check(told.contains(L.f("Just as you guessed. The highest figure came with: %s",[Ui.short_name(entry.responses[bad])]))==(guess==bad),"%s %s: says so only when the guess matched the figures" % [lang,id])
+			check(game.report_text.text.contains(L.t("Measured in the simulation")) and game.report_text.text.contains(str(Ui.text(entry.responses[good],"debrief"))),"%s %s: one click shows the result of the response chosen, not of the guess" % [lang,id])
+			var chart=game.session_panels.briefing.get_children().filter(func(part): return part.get_script()==PageChart and not part.is_queued_for_deletion())[0]
+			check(chart.data.guessed==guess and chart.legend.back()[2]==L.t("Your guess for the highest figure"),"%s %s: the chart frames the guess beside the figures" % [lang,id])
+			if guess==good: check(told.contains(Ui.short_name(entry.responses[bad])) and told.contains(Ui.short_name(entry.responses[good])),"%s %s names the guess and the measured answer" % [lang,id])
+		for other in cases:
+			var names: Array=other.responses.map(Ui.short_name)
+			check(names[0]!=names[1] and names[1]!=names[2] and names[0]!=names[2],"%s %s: the short names still tell the responses apart: %s" % [lang,other.id,names])
+	L.select_locale("en")
+	check(not game.shell.campaign_progress.encode_to_text().contains("guess"),id+" keeps no guess with the player's progress")
+	Ui.ask_guess(game,id,bad,cases)
+	check(game.report_text.text.contains("Measured in the simulation"),id+" asks only once: after the figures are known there is nothing to guess")
+	Ui.guesses.erase(id)
+	Ui.ask_guess(game,id,bad,cases)
+	link(game,"Skip this and show the result").pressed.emit()
+	check(game.report_text.text.contains("Measured in the simulation") and not note.call().to_lower().contains("guess"),id+" says nothing about a guess that was skipped")
 
 func run() -> void:
 	L.install()
@@ -118,12 +153,18 @@ func run() -> void:
 		check(entry.responses.all(func(r): return link(game,str(r.label))!=null),str(entry.id)+" offers every response")
 		var bad: Dictionary=entry.responses.filter(func(r): return not r.defensible)[0]
 		link(game,str(bad.label)).pressed.emit()
+		if entry!=cases[0]: link(game,L.t("Skip this and show the result")).pressed.emit()
+		else: guessing(game,entry,entry.responses.find(bad),cases)
 		var shown: String=game.report_text.text
 		check(shown.contains("Not a defensible response") and shown.contains(str(bad.debrief)) and shown.contains(str(bad.cost)),str(entry.id)+" debriefs the response with its cost")
 		check(shown.contains(str(entry.follow_up.principle)) and shown.contains("federal OSHA") and shown.contains("New South Wales") and shown.contains("not legal advice"),str(entry.id)+" shows the follow-up and labelled sources")
 		check(entry.sources.all(func(s): return shown.contains(str(s.url)) and shown.contains(str(s.type))),str(entry.id)+" shows each source's link and type")
 		check(link(game,L.t("Try another response"))!=null,str(entry.id)+" lets the learner weigh another response")
 		measured_result(entry,bad,shown)
+	for place in 3: check(cases.filter(func(e): return not e.responses[place].defensible).size()>=9,"the response that is not defensible has no usual place, so its place gives nothing away (%d)" % place)
+	for entry in cases:
+		var risk: Array=Ui.measured(entry)[0].values
+		check(risk.count(risk.max())==1 and not entry.responses[risk.find(risk.max())].defensible,str(entry.id)+" has one highest figure to guess, and it belongs to the response that is not defensible")
 	check(cases.filter(func(e): return Lesson.playable(e)).size()==32,"all 32 lessons show a measured result")
 	charts(game,cases)
 	basis_versions(game,cases)
@@ -133,6 +174,7 @@ func run() -> void:
 	var heat: Dictionary=cases.filter(func(e): return e.id=="heat-and-deadline")[0]
 	var floor_before: String=JSON.stringify(game.model.s)
 	Ui.show_case(game,"heat-and-deadline",2,cases)
+	check(not game.report_text.text.contains("no date shown"),"a source without a date says so in Spanish")
 	check(game.report_text.text.contains("Medido en la simulación") and game.report_text.text.contains(str(heat.sim.es.note)) and not game.report_text.text.contains("Minutes"),"the measured result reads in Spanish")
 	check(JSON.stringify(game.model.s)==floor_before,"playing a lesson leaves the player's own business as it was")
 	Ui.show_case(game,str(cases[0].id),0,cases)
