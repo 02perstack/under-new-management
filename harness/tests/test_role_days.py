@@ -1,6 +1,6 @@
 import itertools
 import unittest
-from harness.role_days import summary, table
+from harness.role_days import parts_for, summary, table
 
 
 def role(*options):
@@ -35,7 +35,7 @@ class RoleDayTests(unittest.TestCase):
         self.assertIn('no set meets the goal: a goal', faults(set()))
         self.assertIn('play_best 01 misses: a goal', faults({(1, 0)}))
         self.assertIn('every set meets the goal', faults(set(itertools.product(range(4), range(3)))))
-        self.assertIn('33% of the sets win', faults({(0, 1), (1, 0), (2, 1), (3, 0)}))
+        self.assertIn('33.3% of the sets win', faults({(0, 1), (1, 0), (2, 1), (3, 0)}))
         self.assertIn('moment 0, option 0 wins whatever else', faults({(0, 0), (0, 1), (0, 2)}))
         self.assertIn('told in engine words: "Not enough cash." (1 sets, first 01)', faults({(0, 1)}, lambda played: played[1].update(bare=['Not enough cash.'])))
         self.assertIn('unfilled figure: "{sent} left"', faults({(0, 1)}, lambda played: played[0].update(holes=['{sent} left'])))
@@ -44,6 +44,11 @@ class RoleDayTests(unittest.TestCase):
     def test_the_most_popular_option_is_shown_to_the_author(self):
         found = summary(role(4, 3), rows((4, 3), {(0, 1), (1, 1), (2, 0)}))
         self.assertIn('moment 1, option 1 is in 2 of 3 winning sets: option 1', found['look'])
+        self.assertIn('moment 0, option 1 wins as often as option 0 of play_best (1 against 1): option 1', found['look'])
+        self.assertFalse([line for line in found['look'] if 'moment 1' in line and 'as often as' in line]) # 1 against 2
+
+    def test_a_long_day_is_shared_by_more_runs(self):
+        self.assertEqual([parts_for(role(*[3]*n) | {'play': {'length': length}}) for n, length in ((2, 240), (5, 439), (6, 879))], [1, 3, 12])
 
     def test_missing_sets_are_an_error(self):
         with self.assertRaisesRegex(ValueError, 'Incomplete: 11'): summary(role(4, 3), rows((4, 3), set())[1:])

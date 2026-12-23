@@ -22,7 +22,7 @@ def main():
     s.add_argument('reports', nargs='+')
     d = sub.add_parser('role-day', help='play every set of choices of role days (all when none is named) and say how each can be won')
     d.add_argument('role', nargs='*'); d.add_argument('--jobs', type=int, default=3, help='Godot runs side by side')
-    d.add_argument('--parts', type=int, default=3, help='runs that share one day, so that each is short')
+    d.add_argument('--parts', type=int, default=0, help='runs that share one day (default: as many as make each take about a minute)')
     p = sub.add_parser('plan')
     p.add_argument('task'); p.add_argument('requirements', nargs='+')
     p.add_argument('--max-attempts', type=int, default=2)

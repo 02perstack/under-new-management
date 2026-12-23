@@ -14,7 +14,8 @@ func _initialize() -> void:
 			picks.append(rest%size)
 			@warning_ignore("integer_division")
 			rest/=size
+		var started: int=Time.get_ticks_msec()
 		var day: Dictionary=RoleDay.play(args[0],picks)
 		var told: Array=day.log+[day.debrief]
-		print("SET ",JSON.stringify({"picks":picks,"met":day.goals.map(func(goal): return goal.met),"valid":day.valid,"bare":day.bare,"holes":told.filter(func(line): return line.contains("{"))}))
+		print("SET ",JSON.stringify({"picks":picks,"met":day.goals.map(func(goal): return goal.met),"valid":day.valid,"bare":day.bare,"ms":Time.get_ticks_msec()-started,"holes":told.filter(func(line): return line.contains("{"))}))
 	quit()
