@@ -10504,7 +10504,7 @@ const CLASSROOM={
 	"%s: hour %s to %s.":"%s: hora %s a %s.",
 	"No spare time":"Sin margen",
 	"Has spare time":"Con margen",
-	"Your plan is done after %s hours. The chain without spare time: %s.":"Tu plan termina a las %s horas. La cadena sin margen: %s.",
+	"Your plan is done after %s hours. Jobs without spare time: %s.":"Tu plan termina a las %s horas. Tareas sin margen: %s.",
 	"In the bank at the end of each week":"En el banco al final de cada semana",
 	"In the bank at the end of each week:":"En el banco al final de cada semana:",
 	"Left after each round":"Queda tras cada ronda",

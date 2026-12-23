@@ -543,6 +543,13 @@ static func network(plan: Dictionary, register: Dictionary, state: Dictionary) -
 		out.starts[id]=float(typed[id])
 		end[id]=float(typed[id])+float(tasks[id].time)
 		out.finish=maxf(out.finish,end[id])
+	# Spare time in a timetable: one crane does its lifts one after another, in the player's order.
+	var shared: Dictionary=tasks.duplicate(true)
+	for id in ids:
+		for other in ids:
+			if str(tasks[id].get("who",""))!="" and tasks[id].who==tasks[other].get("who","") and out.starts[other]<out.starts[id]: shared[id].after.append(other)
+	var queued: Dictionary=Stats.critical_path(shared)
+	if not queued.has("error"): out.net=queued
 	for i in ids.size():
 		var id: String=ids[i]
 		for before in tasks[id].get("after",[]): out.early+=maxf(0.0,end[before]-out.starts[id])

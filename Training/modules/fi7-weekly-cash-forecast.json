@@ -356,7 +356,7 @@
 								"tolerance": 0.5,
 								"misconception": "zero_is_enough",
 								"why": {
-									"en": "That brings you to exactly zero. One late customer and the wages bounce.",
+									"en": "That brings you to exactly zero. One late customer, and you cannot pay the wages.",
 									"es": "Eso te deja justo en cero. Un cliente que se atrase y los salarios no se pagan."
 								}
 							},
@@ -1406,8 +1406,7 @@
 							},
 							"2000": {
 								"en": "The steel from week 1 has to be paid now.",
-								"es": "Ahora hay que pagar el acero de la semana 1.",
-								"misconception": "bill_is_payment"
+								"es": "Ahora hay que pagar el acero de la semana 1."
 							}
 						}
 					},
@@ -2652,14 +2651,14 @@
 			}
 		},
 		{
-			"id": "paying_late_is_free",
+			"id": "no_need_to_ask",
 			"title": {
-				"en": "Paying late without a word is a free loan",
-				"es": "Pagar tarde sin avisar es un préstamo gratis"
+				"en": "No need to ask, just do it",
+				"es": "No hace falta pedirlo: se hace y ya"
 			},
 			"explain": {
-				"en": "You pay with trust, stopped loads and default charges. Asking first is cheaper.",
-				"es": "Se paga con confianza, cargas frenadas y recargos. Pedirlo antes sale más barato."
+				"en": "You pay with trust, lost orders, stopped loads and charges. Asking first is cheaper.",
+				"es": "Se paga con confianza, pedidos perdidos, cargas frenadas y recargos. Pedirlo antes sale más barato."
 			},
 			"exposed_by": [
 				"s3"

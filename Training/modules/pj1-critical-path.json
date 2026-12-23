@@ -734,8 +734,8 @@
 				"es": "Montar el escáner, 4 días: deben estar el muro, la refrigeración y el escáner. Después, formar al personal, 5 días, y a la vez la inspección de la licencia, 2 días. Entonces abre la clínica."
 			},
 			{
-				"en": "A shorter wall: $150 a day, up to 3 days. Shorter cooling: $100 a day, up to 2. Shorter fitting: $600, 1 day. Shorter training: $200, 1 day.",
-				"es": "Muro más rápido: 150 $ por día, hasta 3 días. Refrigeración más rápida: 100 $ por día, hasta 2. Montaje más corto: 600 $, 1 día. Formación más corta: 200 $, 1 día."
+				"en": "A shorter wall: $150 a day, up to 3 days. Shorter cooling: $120 a day, up to 2. Shorter fitting: $600, 1 day. Shorter training: $200, 1 day.",
+				"es": "Muro más rápido: 150 $ por día, hasta 3 días. Refrigeración más rápida: 120 $ por día, hasta 2. Montaje más corto: 600 $, 1 día. Formación más corta: 200 $, 1 día."
 			}
 		],
 		"data": {},
@@ -992,12 +992,20 @@
 							}
 						},
 						{
-							"near": 200,
+							"near": 240,
 							"tolerance": 0.5,
 							"misconception": "any_faster_helps",
 							"why": {
 								"en": "Faster cooling is cheap and useless: the room now waits for the scanner.",
 								"es": "Una refrigeración más rápida es barata e inútil: ahora la sala espera al escáner."
+							}
+						},
+						{
+							"near": 200,
+							"tolerance": 0.5,
+							"why": {
+								"en": "That wins one day of the two: day 26.",
+								"es": "Con eso recuperas un día de los dos: día 26."
 							}
 						},
 						{

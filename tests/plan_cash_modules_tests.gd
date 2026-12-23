@@ -145,6 +145,9 @@ func pj1() -> void:
 	for s in starts:
 		var r: Dictionary=judge(m,"s4",s)
 		check(r["crit.early"] and r["crit.clash"] and r["crit.finish"],"PJ1 s4: a timetable that works is accepted")
+	var loose: Array=Module.check_task(m,"s4",{"state":{"cells":starts[0],"order":[]}},"en").network.filter(func(bar): return bar.open).map(func(bar): return bar.name)
+	loose.sort()
+	check(loose==["New air duct","Rewire the panel"],"PJ1 s4: with one crane the fan lift has no spare time either, only the duct and the panel do: "+str(loose))
 	var soon: Dictionary={}
 	for id in table.tasks: soon[id+".start"]=Stats.critical_path(table.tasks).tasks[id].early
 	var twice: Dictionary=judge(m,"s4",soon)
@@ -231,7 +234,7 @@ func on_screen() -> void:
 	for frame in 3: await process_frame
 	for lang in ["en","es"]:
 		L.select_locale(lang)
-		var words: Dictionary={"en":["Your plan is done after 33 hours. The chain without spare time: Unpack press → Build panel → Connect → Test run.","In the bank at the end of each week: $8,500, $3,500, -$500"],"es":["Tu plan termina a las 33 horas. La cadena sin margen: Desembalar → Armar tablero → Conectar → Prueba.","En el banco al final de cada semana: 8500"]}
+		var words: Dictionary={"en":["Your plan is done after 33 hours. Jobs without spare time: Unpack press, Build panel, Connect, Test run.","In the bank at the end of each week: $8,500, $3,500, -$500"],"es":["Tu plan termina a las 33 horas. Tareas sin margen: Desembalar, Armar tablero, Conectar, Prueba.","En el banco al final de cada semana: 8500"]}
 		var dialog: AcceptDialog=Player.open(game,"pj1-critical-path")
 		await process_frame
 		var builder=dialog.find_child("Diagram",true,false)
