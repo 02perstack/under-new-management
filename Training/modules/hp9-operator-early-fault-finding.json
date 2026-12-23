@@ -1181,12 +1181,12 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.r2.route",
-						"eq": false
+						"metric": "pick.r2.route",
+						"eq": "within_authority"
 					},
 					{
-						"metric": "ok.r4.route",
-						"eq": false
+						"metric": "pick.r4.route",
+						"eq": "within_authority"
 					}
 				]
 			}
@@ -1208,12 +1208,12 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.r5.route",
-						"eq": false
+						"metric": "pick.r5.route",
+						"eq": "within_authority"
 					},
 					{
-						"metric": "crit.hands",
-						"eq": false
+						"metric": "pick.d.who",
+						"eq": "do"
 					}
 				]
 			}
@@ -1234,8 +1234,11 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.r3.route",
-						"eq": false
+						"metric": "pick.r3.route",
+						"in": [
+							"report",
+							"escalate_pattern"
+						]
 					}
 				]
 			}
