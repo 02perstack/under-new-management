@@ -105,6 +105,11 @@ func run() -> void:
 	for pair in [[0.80,217],[0.90,330],[0.95,423],[0.99,601]]:
 		var mit: Dictionary=Stats.reorder_policy(13000.0/52.0,1316.0/sqrt(52.0),2,0,pair[0])
 		check(near(mit.safety_stock,pair[1],2.0),"SU1 published: safety stock %d at %.2f" % [pair[1],pair[0]])
+	# Published yearly costs: BYU-Idaho, Inventory Management chapter: D 3,600, S $70, H $2.20 give EOQ 479, $526 to order and $526 to hold.
+	var byu: float=Stats.eoq(3600,70,2.2)
+	check(near(byu,479,0.5) and near(3600.0/byu*70.0,526,0.75) and near(byu/2.0*2.2,526,0.75),"SU1 published: EOQ 479, ordering $526, holding $526")
+	# Published variable lead time: King 2011, p. 35: 50 a week (sd 10), 8 days (sd 0.07 weeks), z 1.65: 19 rolls, against 18 with a steady lead time.
+	check(near(Stats.reorder_policy(50,10,8.0/7.0,0.07,0.95).safety_stock,19,0.5) and near(Stats.reorder_policy(50,10,8.0/7.0,0,0.95).safety_stock,18,0.5),"SU1 published: safety stock 19 with a variable lead time, 18 without")
 	check(near(expect_of(m1,"s4","safety95"),423,0.1) and near(expect_of(m1,"s4","safety99"),601,0.1) and near(expect_of(m1,"s4","rop95"),500+423,0.1),"SU1 s4 asks for the printed figures")
 	check(near(expect_of(m1,"f1","rop"),Stats.reorder_policy(5000.0/52.0,20,2,0,0.95).reorder_point,0.1),"SU1 follow-up reorder point 238.8")
 	var plan=func(levels: Array, reason: String) -> Dictionary:
